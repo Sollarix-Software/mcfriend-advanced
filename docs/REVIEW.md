@@ -23,7 +23,7 @@
 | Резолв обсуждений до слияния | требуется |
 | Approve: сколько | 1, от Code Owners |
 | Сброс approve после новых коммитов | включено |
-| CODEOWNERS | мейнтейнеры Sollarix Software на весь репозиторий |
+| CODEOWNERS | команда `@Sollarix-Software/mcfriend-team` (MCFriend Team) на весь репозиторий |
 
 `Settings → General → Pull Requests`: выключить `Allow auto-merge` (автослияние обходит
 подтверждение) и `Allow merge commits`, оставить только squash.
