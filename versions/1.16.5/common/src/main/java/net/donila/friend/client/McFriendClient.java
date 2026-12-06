@@ -98,6 +98,7 @@ public class McFriendClient {
             client.options.keySprint.setPressed(false);
             client.options.keyJump.setPressed(false);
         });
+        Platform.get().client().tickEnd(ЯзыкКлиент::тик);
         Platform.get().client().tickEnd(Bubbles::слушать);
         Platform.get().client().tickEnd(МирЗагруженКлиент::тик);
         Platform.get().client().hud((холст, доля) -> BubbleHud.draw(new net.minecraft.client.util.math.MatrixStack()));

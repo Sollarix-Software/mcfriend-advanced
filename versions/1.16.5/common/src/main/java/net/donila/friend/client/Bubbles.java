@@ -51,7 +51,7 @@ public final class Bubbles {
             return;
         }
         Bubble облако = говорящий.bubble();
-        String текст = облако.текст();
+        String текст = облако.текстДляКлиента();
         if (текст == null || текст.isEmpty()) {
             return;
         }
@@ -94,7 +94,7 @@ public final class Bubbles {
             Bubble облако = говорит.bubble();
             int номер = облако.номер();
             Integer было = СКАЗАННОЕ.put(рядом.getEntityId(), номер);
-            if (было == null || было == номер || облако.текст().isEmpty() && !"мурчит".equals(облако.настроение())) continue;
+            if (было == null || было == номер || облако.текстДляКлиента().isEmpty() && !"мурчит".equals(облако.настроение())) continue;
             Sounds.мяу(рядом, облако.настроение());
         }
     }

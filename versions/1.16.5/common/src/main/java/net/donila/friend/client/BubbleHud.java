@@ -62,7 +62,7 @@ public final class BubbleHud {
             return;
         }
         TextRenderer шрифт = игра.textRenderer;
-        String текст = ((Speaks)говорящий).bubble().текст();
+        String текст = ((Speaks)говорящий).bubble().текстДляКлиента();
         List строки = шрифт.wrapLines((StringVisitable)new LiteralText((String)текст), 220);
         if (строки.isEmpty()) {
             return;
@@ -116,7 +116,7 @@ public final class BubbleHud {
             String текст;
             if (!(рядом instanceof Speaks)) continue;
             Speaks говорит = (Speaks)рядом;
-            if (!(рядом instanceof LivingEntity) || (текст = (облако = говорит.bubble()).текст()) == null || текст.isEmpty() || где == Где.НАД_ГОЛОВОЙ && BubbleHud.смотрит(игрок, рядом) || !((даль = игрок.squaredDistanceTo(рядом)) < ближе)) continue;
+            if (!(рядом instanceof LivingEntity) || (текст = (облако = говорит.bubble()).текстДляКлиента()) == null || текст.isEmpty() || где == Где.НАД_ГОЛОВОЙ && BubbleHud.смотрит(игрок, рядом) || !((даль = игрок.squaredDistanceTo(рядом)) < ближе)) continue;
             ближе = даль;
             лучший = рядом;
         }
