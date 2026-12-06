@@ -21,11 +21,11 @@ public final class КиркаХозяйки {
 
     public static ItemStack новая() {
         ItemStack s = new ItemStack(Items.WOODEN_PICKAXE);
-        s.set(DataComponents.ITEM_NAME, Component.literal("Кирка прежней хозяйки"));
+        s.set(DataComponents.ITEM_NAME, Component.translatable("item.mcfriend.former_owner_pickaxe"));
         s.set(
             DataComponents.LORE,
             new ItemLore(
-                List.of(Component.literal("Досталась Боре от прежней хозяйки. Совсем старая.").withStyle(стиль -> стиль.withColor(ChatFormatting.GRAY).withItalic(false)))
+                List.of(Component.translatable("item.mcfriend.former_owner_pickaxe.lore").withStyle(стиль -> стиль.withColor(ChatFormatting.GRAY).withItalic(false)))
             )
         );
         CompoundTag метка = new CompoundTag();
