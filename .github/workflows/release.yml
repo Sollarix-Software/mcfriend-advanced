@@ -11,10 +11,11 @@ name: release
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
 #   2. сборка пяти Gradle-целей с -Pmod_version=<версия тега>;
-#   3. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
-#   4. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
-#   5. только потом опубликовать;
-#   6. выложить каждый jar на Modrinth отдельной версией. Если секрета
+#   3. build provenance attestation для всех jar;
+#   4. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
+#   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
+#   6. только потом опубликовать;
+#   7. выложить каждый jar на Modrinth отдельной версией. Если секрета
 #      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован.
 # Опубликованный релиз больше не меняем.
 #
@@ -169,6 +170,10 @@ jobs:
     needs: [verify-version, build]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
 
@@ -178,6 +183,11 @@ jobs:
           pattern: release-*
           path: dist
           merge-multiple: true
+
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.jar
 
       - name: Черновик, ассеты, затем публикация
         env:
