@@ -36,6 +36,7 @@ import net.donila.friend.move.Surface;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Кирка;
 
 import net.minecraft.core.BlockPos;
@@ -423,7 +424,7 @@ public class WalkerEntity extends PathfinderMob {
         if (player instanceof ServerPlayer) {
             player.openMenu(new MenuProvider() {
                 public Component getDisplayName() {
-                    return Component.literal("Мешок Ходока");
+                    return Component.literal(ЯзыкИгрока.т(player, "Мешок Ходока"));
                 }
 
                 public AbstractContainerMenu createMenu(int id, Inventory theirs, Player who) {
@@ -919,7 +920,8 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         ItemStack now = this.getMainHandItem();
-        player.displayClientMessage(Component.literal("[Ходок взял: " + (now.isEmpty() ? "ничего" : now.getHoverName().getString()) + "]"), true);
+        String took = now.isEmpty() ? ЯзыкИгрока.т(player, "ничего") : now.getHoverName().getString();
+        player.displayClientMessage(Component.literal(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "[Ходок взял: %s]"), took)), true);
         if (!now.isEmpty()) {
             this.given(player, now);
         }
@@ -1588,7 +1590,7 @@ public class WalkerEntity extends PathfinderMob {
                         this.stop();
                     }
                 } else {
-                    this.tell(this.mode == WalkerEntity.Mode.DIRECTION ? "Иду в сторону " + this.goal.toShortString() : "Иду в " + this.goal.toShortString());
+                    this.tell(this.mode == WalkerEntity.Mode.DIRECTION ? "Иду в сторону %s" : "Иду в %s", this.goal.toShortString());
                 }
             } else {
                 if (this.объездИдёт) {
@@ -1611,11 +1613,11 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
-    private void tell(String text) {
+    private void tell(String text, Object... args) {
         if (this.orderedBy != null && this.level() instanceof ServerLevel server) {
             Player player = server.getPlayerByUUID(this.orderedBy);
             if (player != null) {
-                player.displayClientMessage(Component.literal("[ходок] " + text), true);
+                player.displayClientMessage(Component.literal(ЯзыкИгрока.т(player, "[ходок] ") + String.format(Locale.ROOT, ЯзыкИгрока.т(player, text), args)), true);
             }
         }
     }

@@ -54,6 +54,7 @@ import net.donila.friend.talk.Said;
 import net.donila.friend.talk.Speaks;
 import net.donila.friend.talk.Talk;
 import net.donila.friend.talk.TalkPanel;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Ashore;
 import net.donila.friend.task.Boom;
 import net.donila.friend.task.Enemies;
@@ -2057,11 +2058,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return false;
         }
         if (player.distanceTo(this) > 4.5) {
-            player.displayClientMessage(Component.literal("Подойди ближе к Боре"), true);
+            player.displayClientMessage(Component.literal(ЯзыкИгрока.т(player, "Подойди ближе к Боре")), true);
             return false;
         }
         if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) {
-            player.displayClientMessage(Component.literal("Слишком мало здоровья, чтобы поднять Борю"), true);
+            player.displayClientMessage(Component.literal(ЯзыкИгрока.т(player, "Слишком мало здоровья, чтобы поднять Борю")), true);
             return false;
         }
         this.оживляет = player.getUUID();
