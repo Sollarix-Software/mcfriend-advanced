@@ -4,7 +4,7 @@
 package net.donila.friend.item;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 
 import java.util.List;
 import net.donila.friend.skills.MineProgress;
@@ -25,9 +25,9 @@ public final class КиркаХозяйки {
 
     public static ItemStack новая() {
         ItemStack s = new ItemStack((ItemConvertible)Items.WOODEN_PICKAXE);
-        s.setCustomName(new LiteralText((String)"Кирка прежней хозяйки"));
+        s.setCustomName(new TranslatableText("item.mcfriend.former_owner_pickaxe"));
         NbtList lore = new NbtList();
-        lore.add(NbtString.of(Text.Serializer.toJson(new LiteralText((String)"Досталась Боре от прежней хозяйки. Совсем старая.").styled(стиль -> стиль.withColor(Formatting.GRAY).withItalic(Boolean.valueOf(false))))));
+        lore.add(NbtString.of(Text.Serializer.toJson(new TranslatableText("item.mcfriend.former_owner_pickaxe.lore").styled(стиль -> стиль.withColor(Formatting.GRAY).withItalic(Boolean.valueOf(false))))));
         NbtCompound display = s.getOrCreateTag().getCompound("display");
         display.put("Lore", lore);
         s.getOrCreateTag().put("display", display);

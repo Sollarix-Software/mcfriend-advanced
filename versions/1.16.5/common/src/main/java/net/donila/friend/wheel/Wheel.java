@@ -22,6 +22,7 @@ import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
@@ -407,7 +408,7 @@ public final class Wheel {
     public static void открыть(ServerPlayerEntity игрок, WheelAsk просьба) {
         BoryaEntity боря = Wheel.ближний(игрок);
         if (боря == null) {
-            игрок.sendMessage((Text)new LiteralText((String)"Бори рядом нет"), true);
+            игрок.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(игрок, "Бори рядом нет")), true);
             return;
         }
         BlockPos кровать = Wheel.кровать(игрок, просьба.смотрю());
