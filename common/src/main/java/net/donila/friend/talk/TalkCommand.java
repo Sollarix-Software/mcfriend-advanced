@@ -8,6 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
+import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -40,7 +41,7 @@ public final class TalkCommand {
     private static int answer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
         Talk.Reply reply = Talk.answer(LongArgumentType.getLong(context, "line"), IntegerArgumentType.getInteger(context, "index"), player);
-        player.sendSystemMessage(Component.literal(reply.taken() ? "→ " + reply.text() : "(" + reply.text() + ")").withStyle(ChatFormatting.GRAY));
+        player.sendSystemMessage(Component.literal(reply.taken() ? "→ " + ЯзыкИгрока.т(player, reply.text()) : "(" + ЯзыкИгрока.т(player, reply.text()) + ")").withStyle(ChatFormatting.GRAY));
         return reply.taken() ? 1 : 0;
     }
 
@@ -58,7 +59,7 @@ public final class TalkCommand {
         }
 
         if (who == null) {
-            player.sendSystemMessage(Component.literal("(Бори рядом нет)").withStyle(ChatFormatting.GRAY));
+            player.sendSystemMessage(Component.literal("(" + ЯзыкИгрока.т(player, "Бори рядом нет") + ")").withStyle(ChatFormatting.GRAY));
             return 0;
         } else {
             BoryaEntity speaker = who;
@@ -73,7 +74,7 @@ public final class TalkCommand {
                 speaker.switched("говорить через ЛЛМ"),
                 null
             );
-            line.then = answer -> player.sendSystemMessage(Component.literal("<" + speaker.getName().getString() + "> понял: «" + answer + "»"));
+            line.then = answer -> player.sendSystemMessage(Component.literal(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "<%s> понял: «%s»"), speaker.getName().getString(), ЯзыкИгрока.т(player, answer))));
             return 1;
         }
     }
