@@ -2,6 +2,7 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.Язык;
 import net.donila.friend.client.okno.ОкноБориКлиент;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
@@ -139,7 +140,7 @@ public class McFriendClient {
             while (togglePlaced != null && togglePlaced.wasPressed()) {
                 int режим = PlacedRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(режим == 1 ? "[дом] поставленное игроком" : режим == 2 ? "[дом] примерная зона" : "[дом] скрыто"), true);
+                    client.player.sendMessage(new LiteralText(Язык.т(режим == 1 ? "[дом] поставленное игроком" : режим == 2 ? "[дом] примерная зона" : "[дом] скрыто")), true);
                 }
             }
             PlacedRenderer.tick(client);
@@ -147,19 +148,19 @@ public class McFriendClient {
                 int mode = RouteDebugRenderer.cycle();
                 FaceLayer.lasers(mode != 0);
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(mode == 1 ? "[маршрут] плитки" : mode == 2 ? "[маршрут] плитки с номерами" : "[маршрут] выключено"), true);
+                    client.player.sendMessage(new LiteralText(Язык.т(mode == 1 ? "[маршрут] плитки" : mode == 2 ? "[маршрут] плитки с номерами" : "[маршрут] выключено")), true);
                 }
             }
             while (togglePaths != null && togglePaths.wasPressed()) {
                 PathDebugRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен"), true);
+                    client.player.sendMessage(new LiteralText(Язык.т(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен")), true);
                 }
             }
             while (toggleEyes != null && toggleEyes.wasPressed()) {
                 EyesDebugRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен"), true);
+                    client.player.sendMessage(new LiteralText(Язык.т(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен")), true);
                 }
             }
         });

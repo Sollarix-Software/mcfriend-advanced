@@ -6,6 +6,7 @@
  */
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 
@@ -79,7 +80,7 @@ public final class RouteDebugRenderer {
             return;
         }
         double perCell = (double)report.millis() * 1000.0 / (double)report.cells();
-        client.player.sendMessage((Text)new LiteralText((String)String.format("%s  %.1f мс · %d клеток · %.0f мкс/клетка", report.channel() == 1 ? "Указка:" : "Ходок:", Float.valueOf(report.millis()), report.cells(), perCell)), true);
+        client.player.sendMessage((Text)new LiteralText((String)String.format(Язык.т("%s  %.1f мс · %d клеток · %.0f мкс/клетка"), Язык.т(report.channel() == 1 ? "Указка:" : "Ходок:"), Float.valueOf(report.millis()), report.cells(), perCell)), true);
     }
 
     public static void forget() {
@@ -105,7 +106,7 @@ public final class RouteDebugRenderer {
             boolean human = report.channel() == 2;
             stack.push();
             if (report.goal() != null) {
-                DebugRenderer.drawString("ЦЕЛЬ", (double)report.goal().getX() + 0.5, (double)report.goal().getY() + 1.2, (double)report.goal().getZ() + 0.5, -1);
+                DebugRenderer.drawString(Язык.т("ЦЕЛЬ"), (double)report.goal().getX() + 0.5, (double)report.goal().getY() + 1.2, (double)report.goal().getZ() + 0.5, -1);
             }
             if (mode == 2) {
                 List<BlockPos> steps = report.steps();
