@@ -16,6 +16,7 @@
  */
 package net.donila.friend.client.okno;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import net.minecraft.text.LiteralText;
@@ -502,8 +503,13 @@ extends HandledScreen<ОкноБори> {
     static String далью(double блоков) {
         long n = Math.round(блоков);
         if (блоков < 1.0) {
-            return "рядом с тобой";
+            return Язык.т("рядом с тобой");
         }
+
+        if (Язык.английский()) {
+            return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
+        }
+
         boolean одном = n % 10L == 1L && n % 100L != 11L;
         return "в " + n + (одном ? " блоке" : " блоках") + " от тебя";
     }
@@ -615,12 +621,15 @@ extends HandledScreen<ОкноБори> {
     private void справа(MatrixStack g, ОкноБориСостояние с) {
         int x = 208;
         this.ящик(g, 203, 30, 353, 58);
-        this.textRenderer.drawWithShadow(g, "Где он:", x, 35, -4934476);
+        String где = Язык.т("Где он:");
+        String что = Язык.т("Что делает:");
+        String нужно = Язык.т("Ему нужно:");
+        this.textRenderer.drawWithShadow(g, где, x, 35, -4934476);
         this.ящик(g, 203, 62, 353, 104);
-        this.textRenderer.drawWithShadow(g, "Что делает:", x, 67, -4934476);
+        this.textRenderer.drawWithShadow(g, что, x, 67, -4934476);
         this.ящик(g, 203, 108, 353, 170);
         this.ящик(g, 203, 174, 353, 206);
-        this.textRenderer.drawWithShadow(g, "Ему нужно:", x, 179, -4934476);
+        this.textRenderer.drawWithShadow(g, нужно, x, 179, -4934476);
         if (с == null) {
             return;
         }
@@ -630,12 +639,12 @@ extends HandledScreen<ОкноБори> {
             this.textRenderer.drawWithShadow(g, "X: " + с.x() + "   Y: " + с.y() + "   Z: " + с.z(), x, 47, -1);
         }
         if (!this.вДругомМире()) {
-            this.даль(g, с, x + this.textRenderer.getWidth("Где он: "), 35);
+            this.даль(g, с, x + this.textRenderer.getWidth(где + " "), 35);
         }
         int ty = 80;
         int тx = x + 20;
         this.значокДела(g, с, x, ty);
-        List<OrderedText> строки = this.textRenderer.wrapLines((StringVisitable)new LiteralText((String)с.дело()), 348 - тx);
+        List<OrderedText> строки = this.textRenderer.wrapLines((StringVisitable)new LiteralText((String)Язык.т(с.дело())), 348 - тx);
         if (строки.size() == 1) {
             this.textRenderer.drawWithShadow(g, (OrderedText)строки.get(0), тx, ty + 4, -1);
         } else {
@@ -649,9 +658,9 @@ extends HandledScreen<ОкноБори> {
         if (с.блоки() >= 0.0f) {
             int ny = 188;
             this.вещь(g, new ItemStack((ItemConvertible)Items.DIRT), x, ny, 1.0f);
-            this.textRenderer.drawWithShadow(g, "Блоки", x + 20, ny + 4, -1);
+            this.textRenderer.drawWithShadow(g, Язык.т("Блоки"), x + 20, ny + 4, -1);
             int полных = с.блоки() <= 0.0f ? 0 : Math.max(1, Math.round(с.блоки() * 10.0f));
-            int px = x + 22 + this.textRenderer.getWidth("Блоки") + 6;
+            int px = x + 22 + this.textRenderer.getWidth(Язык.т("Блоки")) + 6;
             int py = ny + 3;
             int часть = Math.max(4, Math.min(12, (348 - px) / 10));
             for (int i = 0; i < 10; ++i) {
@@ -671,7 +680,7 @@ extends HandledScreen<ОкноБори> {
             boolean мелко = с.блоки() >= 0.0f;
             float мас = мелко ? 0.75f : 1.0f;
             int шаг = мелко ? 13 : 18;
-            int vx = мелко ? x + this.textRenderer.getWidth("Ему нужно:") + 6 : x;
+            int vx = мелко ? x + this.textRenderer.getWidth(нужно) + 6 : x;
             int vy = мелко ? 176 : 188;
             for (ДеревянныеВещи.Вещь вещь : ДеревянныеВещи.Вещь.values()) {
                 for (ДеревянныеВещи.Ступень ст : ДеревянныеВещи.Ступень.values()) {

@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import net.donila.friend.entity.BoryaBag;
@@ -61,10 +62,12 @@ extends HandledScreen<BoryaBag> {
 
     protected void drawForeground(MatrixStack g, int mouseX, int mouseY) {
         super.drawForeground(g, mouseX, mouseY);
-        int ширина = this.textRenderer.getWidth(ПОДПИСЬ);
-        this.textRenderer.draw(g, ПОДПИСЬ, (float)(-22 - ширина / 2), 7.0f, -12566464);
-        ширина = this.textRenderer.getWidth(БРОНЯ);
-        this.textRenderer.draw(g, БРОНЯ, (float)(-22 - ширина / 2), 38.0f, -12566464);
+        String вРуке = Язык.т(ПОДПИСЬ);
+        String броня = Язык.т(БРОНЯ);
+        int ширина = this.textRenderer.getWidth(вРуке);
+        this.textRenderer.draw(g, вРуке, (float)(-22 - ширина / 2), 7.0f, -12566464);
+        ширина = this.textRenderer.getWidth(броня);
+        this.textRenderer.draw(g, броня, (float)(-22 - ширина / 2), 38.0f, -12566464);
     }
 
     protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top, int button) {

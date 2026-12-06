@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.wheel;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 
@@ -108,7 +109,7 @@ extends Screen {
     }
 
     public WheelScreen(WheelShow колесо) {
-        super((Text)new LiteralText((String)колесо.вопрос()));
+        super((Text)new LiteralText((String)Язык.т(колесо.вопрос())));
         this.колесо = колесо;
         this.клавишаОтпущена = клавиша == null || !клавиша.isPressed();
     }
@@ -159,8 +160,8 @@ extends Screen {
     private void разложить() {
         int i;
         this.назадВидно = !this.папка.isEmpty();
-        this.строкиВопроса = this.перенести(this.назадВидно ? WheelShow.имяПапки(this.папка) : this.колесо.вопрос());
-        this.центрW = this.назадВидно ? (float)this.textRenderer.getWidth(НАЗАД_ТЕКСТ) * 0.8888889f : 0.0f;
+        this.строкиВопроса = this.перенести(this.назадВидно ? Язык.т(WheelShow.имяПапки(this.папка)) : Язык.т(this.колесо.вопрос()));
+        this.центрW = this.назадВидно ? (float)this.textRenderer.getWidth(Язык.т(НАЗАД_ТЕКСТ)) * 0.8888889f : 0.0f;
         for (String с : this.строкиВопроса) {
             this.центрW = Math.max(this.центрW, (float)this.textRenderer.getWidth(с) * 1.3333334f);
         }
@@ -173,7 +174,7 @@ extends Screen {
         int[] w = new int[n];
         for (int i2 = 0; i2 < n; ++i2) {
             Кнопка к = this.кнопки.get(i2);
-            w[i2] = к.w = Math.min(200, Math.max(64, this.textRenderer.getWidth(к.ответ.текст()) + 20));
+            w[i2] = к.w = Math.min(200, Math.max(64, this.textRenderer.getWidth(Язык.т(к.ответ.текст())) + 20));
         }
         for (int r = 52; r <= 700; r += 2) {
             for (int i3 = 0; i3 < n; ++i3) {
@@ -261,7 +262,7 @@ extends Screen {
         if (!this.уходит) {
             for (Кнопка к2 : this.кнопки) {
                 if (к2.ответ.можно() || к2.ответ.почему().isEmpty() || !this.под(к2, mouseX, mouseY)) continue;
-                this.renderTooltip(context, (Text)new LiteralText((String)к2.ответ.почему()), mouseX, mouseY);
+                this.renderTooltip(context, (Text)new LiteralText((String)Язык.т(к2.ответ.почему())), mouseX, mouseY);
             }
         }
     }
@@ -314,7 +315,7 @@ extends Screen {
         DrawableHelper.drawTexture(g, -w / 2, -h / 2, w, h, 0.0f, (float)v, 200, 20, 256, 256);
         RenderSystem.color4f(1.0f, 1.0f, 1.0f, 1.0f);
         if (o > 0.1f) {
-            String текст = к.ответ.текст();
+            String текст = Язык.т(к.ответ.текст());
             int цвет = можно ? 0xFFFFFF : 0xA0A0A0;
             drawStringWithShadow(g, this.textRenderer,  текст, -this.textRenderer.getWidth(текст) / 2, -4, WheelScreen.argbЦвет(o, цвет));
         }
@@ -344,7 +345,7 @@ extends Screen {
             g.push();
             g.translate(this.cx, this.cy + низ + 5.0f * this.вопрос.m * this.доля, 0.0f);
             g.scale(sн, sн, 1.0f);
-            drawStringWithShadow(g, this.textRenderer,  НАЗАД_ТЕКСТ, -this.textRenderer.getWidth(НАЗАД_ТЕКСТ) / 2, -4, WheelScreen.argbЦвет(o, 0xA0A0A0));
+            drawStringWithShadow(g, this.textRenderer,  Язык.т(НАЗАД_ТЕКСТ), -this.textRenderer.getWidth(Язык.т(НАЗАД_ТЕКСТ)) / 2, -4, WheelScreen.argbЦвет(o, 0xA0A0A0));
             g.pop();
         }
     }
@@ -568,7 +569,7 @@ extends Screen {
         this.выбранВ = Util.getMeasuringTimeMs();
                 Platform.get().sendToServer(new WheelPick(к.ответ.id(), this.колесо.кровать()));
         if (this.client.player != null) {
-            this.client.player.sendMessage((Text)new LiteralText((String)("Выбрано: " + к.ответ.текст())), true);
+            this.client.player.sendMessage((Text)new LiteralText((String)(Язык.т("Выбрано: ") + Язык.т(к.ответ.текст()))), true);
         }
     }
 

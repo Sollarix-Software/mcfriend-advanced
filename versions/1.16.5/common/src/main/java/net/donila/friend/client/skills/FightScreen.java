@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 
@@ -376,7 +377,7 @@ extends Screen {
     }
 
     public FightScreen(SkillsScreen родитель) {
-        super((Text)new LiteralText((String)"Бой"));
+        super((Text)new LiteralText((String)Язык.т("Бой")));
         this.родитель = родитель;
         List<Integer> с = FightProgress.показСтенки();
         List<String> у = FightProgress.показУзлы();
@@ -1044,7 +1045,7 @@ extends Screen {
         this.обвести(g, ур, ox - this.textRenderer.getWidth(ур) / 2 + 1, oy - 9, -8323296, а);
         int очки = FightProgress.очки();
         if (очки > 0) {
-            String тк = "Очки: " + очки;
+            String тк = Язык.т("Очки: ") + очки;
             this.текст(g, тк, 353 - this.textRenderer.getWidth(тк), oy - 2, FightScreen.сАльфой(-8323296, а), true);
         }
     }
@@ -1484,8 +1485,8 @@ extends Screen {
             стр.add(new Строка("Взято", 0x55FF55));
         } else if (в == Вид.МОЖНО) {
             Строка строка = new Строка("Можно взять — нужно очко", 0xFFAA00);
-            строка.хвост = ПАСХАЛКА;
-            строка.хвост2 = ПАСХАЛКА2;
+            строка.хвост = Язык.т(ПАСХАЛКА);
+            строка.хвост2 = Язык.т(ПАСХАЛКА2);
             стр.add(строка);
         } else {
             Узел узел;
@@ -1493,7 +1494,7 @@ extends Screen {
                 стр.add(new Строка("Откроется позже", 0x8A8A8A));
             }
             if ((узел = FightScreen.предыдущий(n)) != null && !FightProgress.взят(узел.id())) {
-                стр.add(new Строка("Требуется навык: «" + узел.имя() + "»", 0x8A8A8A));
+                стр.add(new Строка(Язык.т("Требуется навык: «") + узел.имя() + Язык.т("»"), 0x8A8A8A));
             }
         }
         return стр;
@@ -1574,6 +1575,18 @@ extends Screen {
 
     @ClientOnly
     record Узел(String id, int ряд, int ст, String значок, boolean объём, int sx, int sy, float рукX, float рукY, List<Веер> веер, int поле, String нужен, String имя, String шутка, String даёт) {
+        public String имя() {
+            return Язык.т(this.имя);
+        }
+
+        public String шутка() {
+            return Язык.т(this.шутка);
+        }
+
+        public String даёт() {
+            return Язык.т(this.даёт);
+        }
+
         float cx() {
             return (float)(10 + this.ст * 70) - 35.0f;
         }
@@ -1677,7 +1690,7 @@ extends Screen {
         double хвост2А;
 
         Строка(String t, int c) {
-            this.t = t;
+            this.t = Язык.т(t);
             this.c = c;
         }
     }

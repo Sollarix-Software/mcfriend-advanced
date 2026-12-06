@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 
@@ -321,7 +322,7 @@ extends Screen {
             DrawableHelper.drawTexture(g, ox - 91, oy, 0, 0.0f, 69.0f, пw, 5, 256, 256);
         }
         if ((очки = BoryaProgress.очки()) > 0) {
-            String тк = "Очки: " + очки;
+            String тк = Язык.т("Очки: ") + очки;
             drawStringWithShadow(g, this.textRenderer, тк, 353 - this.textRenderer.getWidth(тк), oy - 2, 8453920);
         }
         String ур = String.valueOf(BoryaProgress.заработано());
@@ -342,16 +343,16 @@ extends Screen {
     private List<FightScreen.Строка> строки(Branches.Узел n) {
         FightScreen.Строка как;
         if (n.вид() == Branches.Вид.ПУСТО) {
-            return List.of(new FightScreen.Строка(this.ветка.ряды().get(n.ряд()) + " — ступень " + n.ст(), 0xFFFFFF), new FightScreen.Строка("Что здесь будет — решим.", 0xAAAAAA));
+            return List.of(new FightScreen.Строка(Язык.т(this.ветка.ряды().get(n.ряд())) + Язык.т(" — ступень ") + n.ст(), 0xFFFFFF), new FightScreen.Строка("Что здесь будет — решим.", 0xAAAAAA));
         }
         if (this.вид(n) == Branches.Вид.ЕСТЬ) {
             как = new FightScreen.Строка("Взято", 0x55FF55);
         } else if (!BoryaProgress.доступен(n.id())) {
-            как = new FightScreen.Строка("Сначала: " + this.предыдущий(n), 0x8A8A8A);
+            как = new FightScreen.Строка(Язык.т("Сначала: ") + this.предыдущий(n), 0x8A8A8A);
         } else {
             как = new FightScreen.Строка("Можно взять — нужно очко", 0xFFAA00);
-            как.хвост = "твое";
-            как.хвост2 = ". Нагибайся";
+            как.хвост = Язык.т(FightScreen.ПАСХАЛКА);
+            как.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
         }
         ArrayList<FightScreen.Строка> стр = new ArrayList<FightScreen.Строка>(List.of(new FightScreen.Строка(n.имя(), 0xFFFFFF), new FightScreen.Строка(n.что(), 0xAAAAAA)));
         if (Branches.ЗАБАГОВАНЫ.contains(n.id())) {

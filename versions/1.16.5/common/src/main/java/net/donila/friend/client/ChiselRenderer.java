@@ -5,6 +5,7 @@
  */
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import net.donila.friend.move.Breaking;
@@ -52,7 +53,7 @@ public final class ChiselRenderer {
             return;
         }
         double ticks = Breaking.ticks((BlockView)client.world, pos, state, (LivingEntity)client.player);
-        String line = ticks >= 1000000.0 ? "не сломать" : String.format("%.1f тика · %.2f сек", ticks, ticks / 20.0);
+        String line = ticks >= 1000000.0 ? Язык.т("не сломать") : String.format(Язык.т("%.1f тика · %.2f сек"), ticks, ticks / 20.0);
         double top = state.getOutlineShape((BlockView)client.world, pos).isEmpty() ? 1.0 : state.getOutlineShape((BlockView)client.world, pos).getMax(Direction.Axis.Y);
         DebugRenderer.drawString(line, (double)pos.getX() + 0.5, (double)pos.getY() + top + 0.55, (double)pos.getZ() + 0.5, -1, 0.012f);
     }
