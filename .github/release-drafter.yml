@@ -1,0 +1,51 @@
+# Черновик заметок следующего релиза. Заголовки на русском, лейблы — существующие
+# в репозитории. Ничего не публикует и git-теги не создаёт (см. workflow).
+#
+# Чтобы поднять minor или major, повесьте на PR лейбл `minor` или `major`
+# (их можно завести в репозитории). Иначе резолвер даёт patch.
+
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+
+categories:
+  - title: "Новое"
+    labels:
+      - enhancement
+  - title: "Исправления"
+    labels:
+      - bug
+  - title: "Порты"
+    labels:
+      - port
+  - title: "Документация"
+    labels:
+      - documentation
+  - title: "CI и сборка"
+    labels:
+      - ci
+
+exclude-labels:
+  - duplicate
+  - invalid
+  - wontfix
+
+version-resolver:
+  major:
+    labels:
+      - major
+  minor:
+    labels:
+      - minor
+  patch:
+    labels:
+      - patch
+      - bug
+      - documentation
+      - ci
+  default: patch
+
+change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
+change-title-escapes: '\<*_&'
+no-changes-template: "Изменений с прошлого релиза в этих категориях нет."
+template: |
+  $CHANGES
