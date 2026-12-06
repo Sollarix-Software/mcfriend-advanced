@@ -1,0 +1,122 @@
+name: ci
+
+# Полные проверки и сборка всех Gradle-целей на каждый пуш и PR в main.
+# Заменяет .github/workflows/build.yml (его удалить в том же PR).
+# Имена job-ов — это имена обязательных статус-чеков в ruleset на main:
+#   checkCommonPurity, fabric-1.21.1, forge-1.21.1, neoforge-1.21.1,
+#   forge-1.20.1, fabric-1.16.5
+#   (+ forge-1.16.5 — отдельным PR, когда конвейер перестанет быть Windows-only).
+#
+# Релизы здесь НЕ публикуются: только артефакты на 14 дней.
+# checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
+# (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-common-purity:
+    name: checkCommonPurity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить, что common/ не знает про лоадеры
+        shell: bash
+        run: |
+          set -euo pipefail
+          roots=(
+            common/src/main/java
+            versions/forge-1.20.1/common/src/main/java
+            versions/1.16.5/common/src/main/java
+          )
+          pattern='net\.fabricmc|net\.minecraftforge|net\.neoforged'
+          fail=0
+          for root in "${roots[@]}"; do
+            if [ ! -d "$root" ]; then
+              echo "нет каталога: $root" >&2
+              fail=1
+              continue
+            fi
+            hits="$(grep -R -E -l --include='*.java' "$pattern" "$root" || true)"
+            count="$(find "$root" -name '*.java' | wc -l)"
+            if [ -n "$hits" ]; then
+              echo "НЕЙТРАЛЬНОСТЬ НАРУШЕНА в $root:"
+              echo "$hits"
+              fail=1
+            else
+              echo "ok: $root ($count файлов)"
+            fi
+          done
+          exit "$fail"
+
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+          - target: forge-1.21.1
+            dir: loaders/forge-1.21.1
+            java: "21"
+          - target: neoforge-1.21.1
+            dir: loaders/neoforge-1.21.1
+            java: "21"
+          # Gradle-JVM 21; toolchain в build.gradle сам берёт JDK 17.
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+          # Компиляция --release 16, toolchain Java 21.
+          - target: fabric-1.16.5
+            dir: versions/1.16.5/fabric
+            java: "21"
+          # forge-1.16.5 сознательно нет: tools/build-forge.py и build.ps1
+          # зашиты под Windows (javac.exe, D:\need\..., classpath через «;»).
+          # Добавить job после PR с переносом конвейера на Linux.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # У versions/1.16.5/{fabric,forge}/gradlew в git сейчас режим 644.
+      - name: Бит исполнения у gradlew
+        run: chmod +x "${{ matrix.dir }}/gradlew"
+
+      - name: JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: build
+        working-directory: ${{ matrix.dir }}
+        run: ./gradlew build --console=plain --no-daemon
+
+      - name: jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            ${{ matrix.dir }}/build/libs/*.jar
+            !${{ matrix.dir }}/build/libs/*-sources.jar
+            !${{ matrix.dir }}/build/libs/*-javadoc.jar
+            !${{ matrix.dir }}/build/libs/*-dev.jar
+            !${{ matrix.dir }}/build/libs/*-slim.jar
+          if-no-files-found: error
+          retention-days: 14
