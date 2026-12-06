@@ -117,12 +117,7 @@ public class McFriendClient {
             client.options.keySprint.setDown(false);
             client.options.keyJump.setDown(false);
         });
-        // Язык читаем на тике, а не здесь: при инициализации клиента options ещё может быть null.
-        Platform.get().client().tickEnd(client -> {
-            if (client.options != null) {
-                Язык.установить(client.options.languageCode);
-            }
-        });
+        Platform.get().client().tickEnd(ЯзыкКлиент::тик);
         Platform.get().client().tickEnd(Bubbles::слушать);
         Platform.get().client().tickEnd(МирЗагруженКлиент::тик);
         Platform.get().client().hud((холст, доля) -> {

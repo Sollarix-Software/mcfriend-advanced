@@ -1108,7 +1108,7 @@ public final class Lines {
     private static int отложено;
     private static final String ПАПКА = "assets/mcfriend/lines/";
     private static final String ПАПКА_АНГЛ = "assets/mcfriend/lines_en/";
-    private static boolean загруженАнглийский;
+    private static final Map<String, String> АНГЛ_МЕТКИ = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe");
     private static final Pattern С_НОМЕРОМ = Pattern.compile("^\\d+\\.\\s*(.*)$");
     private static final Pattern ПРИОРИТЕТ_СТРОКА = Pattern.compile("^приоритет\\s+(-?\\d+)$");
     private static final Pattern ВЗГЛЯД_СТРОКА = Pattern.compile("^взгляд\\s+(.+)$");
@@ -1353,22 +1353,12 @@ public final class Lines {
         return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), 16.0, ты -> !ты.isSpectator() && ты.isAlive()) != null;
     }
 
-    /** Перечитать реплики, если язык игры сменился между английским и остальными. */
-    public static void обновитьЯзык() {
-        if (загруженАнглийский != Язык.английский()) {
-            load();
-        }
+    private static List<String> прочитать(String имя) {
+        return прочитатьИз(ПАПКА, имя);
     }
 
-    private static List<String> прочитать(String имя) {
-        if (Язык.английский()) {
-            List<String> английские = прочитатьИз(ПАПКА_АНГЛ, имя);
-            if (английские != null) {
-                return английские;
-            }
-        }
-
-        return прочитатьИз(ПАПКА, имя);
+    private static List<String> прочитатьАнгл(String имя) {
+        return прочитатьИз(ПАПКА_АНГЛ, имя);
     }
 
     private static List<String> прочитатьИз(String папка, String имя) {
@@ -1394,7 +1384,6 @@ public final class Lines {
     }
 
     public static void load() {
-        загруженАнглийский = Язык.английский();
         ПРО.clear();
         ЗОВУТ.clear();
         ПРИОРИТЕТ.clear();
@@ -1408,13 +1397,14 @@ public final class Lines {
         ГРУППА.clear();
 
         for (ResourceLocation вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
-            List<String> строки = прочитать("minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath());
+            String файл = "minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath();
+            List<String> строки = прочитать(файл);
             if (строки != null) {
                 String группа = группа(строки);
                 if (группа != null) {
                     ГРУППА.put(вид, McFriend.id(группа));
                 } else {
-                    разобрать(вид, строки);
+                    разобрать(вид, строки, прочитатьАнгл(файл));
                 }
             }
         }
@@ -1425,35 +1415,35 @@ public final class Lines {
                 McFriend.LOGGER
                     .warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), "assets/mcfriend/lines/", группа.getPath()});
             } else {
-                разобрать(группа, строки);
+                разобрать(группа, строки, прочитатьАнгл(группа.getPath()));
             }
         }
 
         for (ResourceLocation что : НЕ_ЗВЕРИ) {
             List<String> строки = прочитать(что.getPath());
             if (строки != null) {
-                разобрать(что, строки);
+                разобрать(что, строки, прочитатьАнгл(что.getPath()));
             }
         }
 
         for (ResourceLocation что : ЦВЕТЫ) {
             List<String> строки = прочитать(что.getPath());
             if (строки != null) {
-                разобрать(что, строки);
+                разобрать(что, строки, прочитатьАнгл(что.getPath()));
             }
         }
 
         for (ResourceLocation что : ЕДА) {
             List<String> строки = прочитать(что.getPath());
             if (строки != null) {
-                разобрать(что, строки);
+                разобрать(что, строки, прочитатьАнгл(что.getPath()));
             }
         }
 
         for (ResourceLocation что : ПОДАРКИ) {
             List<String> строки = прочитать(что.getPath());
             if (строки != null) {
-                разобрать(что, строки);
+                разобрать(что, строки, прочитатьАнгл(что.getPath()));
             } else {
                 McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.getPath());
             }
@@ -1463,9 +1453,19 @@ public final class Lines {
         McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ПРО.size(), всего, отложено});
     }
 
-    private static void разобрать(ResourceLocation вид, List<String> строки) {
+    /**
+     * Разобрать файл реплик.
+     *
+     * <p>Русский файл главный: он задаёт условия, метки и порядок, по нему Боря выбирает реплику и ведёт
+     * учёт сказанного (русский текст остаётся ключом в сохранении). Английский файл только даёт текст
+     * той же реплики: он берётся по номеру строки и не влияет на выбор, поэтому один и тот же жребий
+     * годится для игроков с любым языком. Нет английской строки — игрок получит русскую.
+     */
+    private static void разобрать(ResourceLocation вид, List<String> строки, List<String> англСтроки) {
         ЗОВУТ.put(вид, вид.getPath());
         ПРИОРИТЕТ.put(вид, 1);
+        List<String> англ = англСтроки == null ? List.of() : номерные(англСтроки);
+        int порядок = 0;
 
         for (String сырая : строки) {
             String строка = сырая.trim();
@@ -1516,6 +1516,7 @@ public final class Lines {
                                 Matcher номер = С_НОМЕРОМ.matcher(строка);
                                 if (номер.matches()) {
                                     String текст = номер.group(1).trim();
+                                    int этот = порядок++;
                                     if (текст.contains("(")) {
                                         отложено++;
                                     } else {
@@ -1523,7 +1524,7 @@ public final class Lines {
                                         if (реплика == null) {
                                             отложено++;
                                         } else if (!реплика.текст().isEmpty()) {
-                                            ПРО.computeIfAbsent(вид, любой -> new ArrayList<>()).add(реплика);
+                                            ПРО.computeIfAbsent(вид, любой -> new ArrayList<>()).add(сАнглийской(реплика, англ, этот));
                                         }
                                     }
                                 }
@@ -1533,6 +1534,30 @@ public final class Lines {
                 }
             }
         }
+    }
+
+    private static List<String> номерные(List<String> строки) {
+        List<String> номерные = new ArrayList<>();
+
+        for (String сырая : строки) {
+            Matcher номер = С_НОМЕРОМ.matcher(сырая.trim());
+            if (номер.matches()) {
+                номерные.add(номер.group(1).trim());
+            }
+        }
+
+        return номерные;
+    }
+
+    private static Lines.Реплика сАнглийской(Lines.Реплика русская, List<String> англ, int номер) {
+        if (номер >= англ.size()) {
+            return русская;
+        }
+
+        Lines.Реплика английская = реплика(англ.get(номер));
+        return английская == null || английская.текст().isEmpty()
+            ? русская
+            : new Lines.Реплика(русская.текст(), русская.условия(), русская.части(), английская);
     }
 
     private static Lines.Реплика реплика(String строка) {
@@ -1626,7 +1651,7 @@ public final class Lines {
             текст.append(текст.isEmpty() ? "" : " ").append(ч.текст().isEmpty() && "мурчит".equals(ч.голос()) ? "(мурчит)" : ч.текст());
         }
 
-        return new Lines.Реплика(текст.toString(), List.copyOf(условия), List.copyOf(части));
+        return new Lines.Реплика(текст.toString(), List.copyOf(условия), List.copyOf(части), null);
     }
 
     private static Lines.Что разобрать(String сырая, String строка) {
@@ -1793,10 +1818,15 @@ public final class Lines {
         String голосЗверя = голос(вид);
         String голосСначала = ГОЛОС_СНАЧАЛА.get(вид);
         List<Lines.Кусок> куски = new ArrayList<>();
+        List<String> англ = английскиеТексты(выбрана);
 
         for (Lines.Часть ч : выбрана.части()) {
             String голосКуска = ч.голос() != null ? ч.голос() : (куски.isEmpty() && голосСначала != null ? голосСначала : голосЗверя);
-            куски.add(new Lines.Кусок(ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядЗверя, голосКуска, ч.пауза(), ч.моргнуть()));
+            куски.add(
+                new Lines.Кусок(
+                    ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядЗверя, голосКуска, ч.пауза(), ч.моргнуть(), англ == null ? null : англ.get(куски.size())
+                )
+            );
         }
 
         Set<String> повадки = new HashSet<>(выбрана.условия());
@@ -1806,6 +1836,47 @@ public final class Lines {
         }
 
         return new Lines.Фраза(List.copyOf(куски), взглядЗверя, голосЗверя, Set.copyOf(повадки));
+    }
+
+    /**
+     * Английский текст для каждого куска русской реплики или {@code null}, если перевода нет.
+     *
+     * <p>Время, лицо и голос ведут русские куски, а английский лишь подменяет текст. Предложений
+     * по-английски обычно столько же, сколько по-русски. Если больше, лишние идут в последний кусок,
+     * если меньше, у хвоста русской реплики английского текста нет и он остаётся пустым.
+     */
+    private static List<String> английскиеТексты(Lines.Реплика русская) {
+        if (русская.англ() == null) {
+            return null;
+        }
+
+        List<String> английские = new ArrayList<>();
+
+        for (Lines.Часть ч : русская.англ().части()) {
+            if (!ч.текст().isEmpty()) {
+                английские.add(ч.текст());
+            }
+        }
+
+        List<String> вышло = new ArrayList<>();
+        int слот = 0;
+        int слотов = (int)русская.части().stream().filter(ч -> !ч.текст().isEmpty()).count();
+
+        for (Lines.Часть ч : русская.части()) {
+            if (ч.текст().isEmpty()) {
+                вышло.add("");
+            } else {
+                String текст = "";
+                if (слот < английские.size()) {
+                    текст = слот == слотов - 1 ? String.join(" ", английские.subList(слот, английские.size())) : английские.get(слот);
+                }
+
+                вышло.add(текст);
+                слот++;
+            }
+        }
+
+        return вышло;
     }
 
     public static Set<String> тексты(ResourceLocation вид, String условие) {
@@ -1961,13 +2032,32 @@ public final class Lines {
         return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse(null);
     }
 
-    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть) {
+    /**
+     * Кусок реплики. {@code англ} — тот же кусок по-английски; {@code null}, если перевода нет
+     * (динамический текст, нет английского файла). Сервер всегда работает с {@code текст} (русским),
+     * а какой из двух показать, решает клиент по языку своего игрока.
+     */
+    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть, String англ) {
         public Кусок(String текст, int взгляд, String голос) {
-            this(текст, взгляд, голос, 0, false);
+            this(текст, взгляд, голос, 0, false, null);
         }
 
         public Кусок(String текст, int взгляд, String голос, int пауза) {
-            this(текст, взгляд, голос, пауза, false);
+            this(текст, взгляд, голос, пауза, false, null);
+        }
+
+        public Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть) {
+            this(текст, взгляд, голос, пауза, моргнуть, null);
+        }
+
+        /** Тот же кусок с другим текстом и английским двойником. */
+        Кусок сТекстом(String новый, String новыйАнгл) {
+            return new Кусок(новый, this.взгляд, this.голос, this.пауза, this.моргнуть, новыйАнгл);
+        }
+
+        /** Что увидит игрок: английский текст, если игрок на английском и перевод есть, иначе русский. */
+        public String текстДля(boolean английский) {
+            return Bubble.выбрать(this.текст, this.англ, английский);
         }
 
         public boolean мурчит() {
@@ -1979,7 +2069,7 @@ public final class Lines {
         }
     }
 
-    private record Реплика(String текст, List<String> условия, List<Lines.Часть> части) {
+    private record Реплика(String текст, List<String> условия, List<Lines.Часть> части, Lines.Реплика англ) {
     }
 
     public record Фраза(List<Lines.Кусок> куски, int взгляд, String голос, Set<String> повадки) {
@@ -2032,7 +2122,7 @@ public final class Lines {
             List<Lines.Кусок> вышло = new ArrayList<>();
 
             for (Lines.Кусок к : this.куски) {
-                вышло.add(new Lines.Кусок(к.текст(), лицо != null ? лицо : к.взгляд(), голос != null ? голос : к.голос(), к.пауза(), к.моргнуть()));
+                вышло.add(new Lines.Кусок(к.текст(), лицо != null ? лицо : к.взгляд(), голос != null ? голос : к.голос(), к.пауза(), к.моргнуть(), к.англ()));
             }
 
             return new Lines.Фраза(List.copyOf(вышло), лицо != null ? лицо : this.взгляд, голос != null ? голос : this.голос, this.повадки);
@@ -2043,7 +2133,7 @@ public final class Lines {
 
             for (Lines.Кусок к : this.куски) {
                 тише.add(
-                    new Lines.Кусок(к.текст(), к.взгляд() == 5 ? 15 : к.взгляд(), "урон".equals(к.голос()) ? "ворчит" : к.голос(), к.пауза(), к.моргнуть())
+                    new Lines.Кусок(к.текст(), к.взгляд() == 5 ? 15 : к.взгляд(), "урон".equals(к.голос()) ? "ворчит" : к.голос(), к.пауза(), к.моргнуть(), к.англ())
                 );
             }
 
@@ -2058,28 +2148,43 @@ public final class Lines {
             List<Lines.Кусок> вышло = new ArrayList<>();
 
             for (Lines.Кусок к : this.куски) {
-                String т = к.текст();
-
-                for (Entry<String, String> с : слова.entrySet()) {
-                    String метка = "{" + с.getKey() + "}";
-
-                    int i;
-                    while ((i = т.indexOf(метка)) >= 0) {
-                        String до = т.substring(0, i).stripTrailing();
-                        boolean сБольшой = до.isEmpty() || до.endsWith(".") || до.endsWith("!") || до.endsWith("?");
-                        String слово = с.getValue();
-                        if (сБольшой && !слово.isEmpty()) {
-                            слово = Character.toUpperCase(слово.charAt(0)) + слово.substring(1);
-                        }
-
-                        т = т.substring(0, i) + слово + т.substring(i + метка.length());
-                    }
-                }
-
-                вышло.add(new Lines.Кусок(т, к.взгляд(), к.голос(), к.пауза(), к.моргнуть()));
+                String англ = к.англ() == null ? null : вставить(к.англ(), слова, true);
+                вышло.add(к.сТекстом(вставить(к.текст(), слова, false), англ));
             }
 
             return new Lines.Фраза(List.copyOf(вышло), this.взгляд, this.голос, this.повадки);
+        }
+
+        /**
+         * Подставить слова в метки {@code {где}}. В английском тексте метки названы по-английски
+         * ({@code {where}}), а сами слова берутся из словаря {@code ui_en.json}: русское слово из кода
+         * остаётся ключом, как и у остальных строк интерфейса.
+         */
+        private static String вставить(String текст, Map<String, String> слова, boolean англ) {
+            String т = текст;
+
+            for (Entry<String, String> с : слова.entrySet()) {
+                String метка = "{" + (англ ? АНГЛ_МЕТКИ.getOrDefault(с.getKey(), с.getKey()) : с.getKey()) + "}";
+
+                int i;
+                while ((i = т.indexOf(метка)) >= 0) {
+                    String до = т.substring(0, i).stripTrailing();
+                    boolean сБольшой = до.isEmpty() || до.endsWith(".") || до.endsWith("!") || до.endsWith("?");
+                    String слово = англ ? Язык.англ(с.getValue()) : с.getValue();
+                    if (сБольшой && !слово.isEmpty()) {
+                        слово = Character.toUpperCase(слово.charAt(0)) + слово.substring(1);
+                    }
+
+                    String перед = т.substring(0, i);
+                    if (англ && !слово.isEmpty() && "aeiouAEIOU".indexOf(слово.charAt(0)) >= 0) {
+                        перед = перед.replaceFirst("(^|[^A-Za-z])([Aa]) $", "$1$2n ");
+                    }
+
+                    т = перед + слово + т.substring(i + метка.length());
+                }
+            }
+
+            return т;
         }
 
         public String текст() {

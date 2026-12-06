@@ -8,7 +8,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
-import net.donila.friend.talk.Язык;
 import net.donila.friend.task.Spots;
 import net.donila.friend.task.Teleport;
 import net.donila.friend.task.Уход;
@@ -59,20 +58,8 @@ public final class Появление extends SavedData {
         return nbt;
     }
 
-    private static final int ПЕРИОД_ПРОВЕРКИ_ЯЗЫКА = 100;
-
     public static void register() {
-        Platform.get().events().playerJoin((связь, сервер) -> {
-            Язык.установить(связь.clientInformation().language());
-            Lines.обновитьЯзык();
-            вошёл(связь, сервер);
-        });
-        // Одиночная игра: язык могли сменить в настройках уже после входа в мир.
-        Platform.get().events().serverTickEnd(сервер -> {
-            if (сервер.getTickCount() % ПЕРИОД_ПРОВЕРКИ_ЯЗЫКА == 0) {
-                Lines.обновитьЯзык();
-            }
-        });
+        Platform.get().events().playerJoin((связь, сервер) -> вошёл(связь, сервер));
         Platform.get().events().playerDisconnect((связь, сервер) -> ЗАГРУЖЕНЫ.remove(связь.getUUID()));
         Platform.get().network().c2s(МирЗагружен.TYPE, МирЗагружен.CODEC);
         Platform.get().network().onServer(МирЗагружен.TYPE, (знак, context) -> context.server().execute(() -> загрузился(context.player())));

@@ -37,7 +37,7 @@ public final class Bubbles {
     public static void draw(Entity who, PoseStack pose, MultiBufferSource buffers, int light) {
         if (who instanceof Speaks говорящий && !who.isInvisible()) {
             Bubble облако = говорящий.bubble();
-            String текст = облако.текст();
+            String текст = облако.текстДляКлиента();
             if (текст != null && !текст.isEmpty()) {
                 Minecraft игра = Minecraft.getInstance();
                 EntityRenderDispatcher рисует = игра.getEntityRenderDispatcher();
@@ -76,7 +76,7 @@ public final class Bubbles {
                     Bubble облако = говорит.bubble();
                     int номер = облако.номер();
                     Integer было = СКАЗАННОЕ.put(рядом.getId(), номер);
-                    if (было != null && было != номер && (!облако.текст().isEmpty() || "мурчит".equals(облако.настроение()))) {
+                    if (было != null && было != номер && (!облако.текстДляКлиента().isEmpty() || "мурчит".equals(облако.настроение()))) {
                         Sounds.мяу(рядом, облако.настроение());
                     }
                 }

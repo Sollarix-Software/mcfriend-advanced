@@ -1,6 +1,6 @@
 package net.donila.friend.debug;
 
-import net.donila.friend.talk.Язык;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.platform.Platform;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -68,7 +68,7 @@ public final class SkillsCommand {
     }
 
     private static int сказать(CommandSourceStack откуда) {
-        откуда.sendSuccess(() -> Component.literal(Язык.т("Бой: уровень ") + FightProgress.уровень() + Язык.т(", очков ") + FightProgress.очки()), false);
+        откуда.sendSuccess(() -> Component.literal(т(откуда, "Бой: уровень ") + FightProgress.уровень() + т(откуда, ", очков ") + FightProgress.очки()), false);
         return 1;
     }
 
@@ -83,17 +83,22 @@ public final class SkillsCommand {
     private static int сказатьШахта(CommandSourceStack откуда) {
         откуда.sendSuccess(
             () -> Component.literal(
-                Язык.т("Шахта: уровень ")
+                т(откуда, "Шахта: уровень ")
                     + MineProgress.уровень()
-                    + Язык.т(", очков ")
+                    + т(откуда, ", очков ")
                     + MineProgress.очки()
-                    + Язык.т(", опыт ")
+                    + т(откуда, ", опыт ")
                     + MineProgress.опыт()
-                    + Язык.т(" из ")
+                    + т(откуда, " из ")
                     + MineProgress.нужноОпыта()
             ),
             false
         );
         return 1;
+    }
+
+    /** Ответ команды на языке того, кто её вызвал; из консоли — русский. */
+    private static String т(CommandSourceStack откуда, String русский) {
+        return ЯзыкИгрока.т(откуда.getPlayer(), русский);
     }
 }
