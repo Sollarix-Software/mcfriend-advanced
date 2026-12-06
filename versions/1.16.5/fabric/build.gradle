@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.0-1.16.5'
+apply from: '../../../gradle/mod-version.gradle'
 group = 'net.donila'
 
 base {

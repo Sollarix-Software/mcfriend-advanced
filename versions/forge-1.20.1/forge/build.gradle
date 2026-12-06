@@ -3,7 +3,7 @@ plugins {
     id 'org.spongepowered.mixin' version '0.7.+'
 }
 
-version = project.mod_version
+apply from: '../../../gradle/mod-version.gradle'
 group = project.maven_group
 
 base {
@@ -77,6 +77,13 @@ tasks.withType(JavaCompile).configureEach {
 // Forge discovers a development mod by looking for mods.toml and the @Mod classes in the same
 // directory, so resources are staged next to the compiled classes instead of build/resources/main.
 sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
 
 // Reobfuscation to the runtime names of 1.20.1 (SRG) and the manifest entries Forge reads on start.
 tasks.named('jar', Jar).configure {
