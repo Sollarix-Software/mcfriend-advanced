@@ -1107,6 +1107,8 @@ public final class Lines {
     private static final Map<ResourceLocation, String> ЗОВУТ = new LinkedHashMap<>();
     private static int отложено;
     private static final String ПАПКА = "assets/mcfriend/lines/";
+    private static final String ПАПКА_АНГЛ = "assets/mcfriend/lines_en/";
+    private static boolean загруженАнглийский;
     private static final Pattern С_НОМЕРОМ = Pattern.compile("^\\d+\\.\\s*(.*)$");
     private static final Pattern ПРИОРИТЕТ_СТРОКА = Pattern.compile("^приоритет\\s+(-?\\d+)$");
     private static final Pattern ВЗГЛЯД_СТРОКА = Pattern.compile("^взгляд\\s+(.+)$");
@@ -1351,8 +1353,26 @@ public final class Lines {
         return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), 16.0, ты -> !ты.isSpectator() && ты.isAlive()) != null;
     }
 
+    /** Перечитать реплики, если язык игры сменился между английским и остальными. */
+    public static void обновитьЯзык() {
+        if (загруженАнглийский != Язык.английский()) {
+            load();
+        }
+    }
+
     private static List<String> прочитать(String имя) {
-        String файл = "assets/mcfriend/lines/" + имя + ".md";
+        if (Язык.английский()) {
+            List<String> английские = прочитатьИз(ПАПКА_АНГЛ, имя);
+            if (английские != null) {
+                return английские;
+            }
+        }
+
+        return прочитатьИз(ПАПКА, имя);
+    }
+
+    private static List<String> прочитатьИз(String папка, String имя) {
+        String файл = папка + имя + ".md";
 
         try (InputStream in = Lines.class.getClassLoader().getResourceAsStream(файл)) {
             return in == null ? null : new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList();
@@ -1374,6 +1394,7 @@ public final class Lines {
     }
 
     public static void load() {
+        загруженАнглийский = Язык.английский();
         ПРО.clear();
         ЗОВУТ.clear();
         ПРИОРИТЕТ.clear();
