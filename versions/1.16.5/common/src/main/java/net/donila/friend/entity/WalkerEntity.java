@@ -33,7 +33,6 @@ import net.donila.friend.entity.МешокБори;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Breaking;
-import net.donila.friend.move.Campfires;
 import net.donila.friend.move.Danger;
 import net.donila.friend.move.Escape;
 import net.donila.friend.move.Flood;
@@ -1213,11 +1212,15 @@ extends PathAwareEntity {
         }
         BlockPos best = null;
         double bestGap = Double.MAX_VALUE;
+        boolean bestSafe = false;
         for (BlockPos cell : BlockPos.iterate((BlockPos)goal.add(-2, -3, -2), (BlockPos)goal.add(2, 2, 2))) {
-            double gap;
-            if (!Terrain.standable((BlockView)this.getEntityWorld(), cell, body.height()) || body.fearsWater() && Terrain.wet((BlockView)this.getEntityWorld(), cell) || !((gap = cell.getSquaredDistance((Vec3i)goal)) < bestGap) && (gap != bestGap || cell.getY() >= best.getY())) continue;
+            if (!Terrain.standable((BlockView)this.getEntityWorld(), cell, body.height()) || body.fearsWater() && Terrain.wet((BlockView)this.getEntityWorld(), cell)) continue;
+            boolean safe = !Terrain.уКолючки((BlockView)this.getEntityWorld(), cell);
+            double gap = cell.getSquaredDistance((Vec3i)goal);
+            if (best != null && (!safe || bestSafe) && (safe != bestSafe || !(gap < bestGap) && (gap != bestGap || cell.getY() >= best.getY()))) continue;
             best = cell.toImmutable();
             bestGap = gap;
+            bestSafe = safe;
         }
         if (best == null) {
             return goal;
@@ -2318,14 +2321,18 @@ extends PathAwareEntity {
         double рост = this.body().height();
         BlockPos лучшая = null;
         double ближе = Double.MAX_VALUE;
+        boolean чисто = false;
         for (int dy = 1; dy >= -1; --dy) {
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dz = -1; dz <= 1; ++dz) {
-                    double даль;
                     BlockPos клетка = ноги.add(dx, dy, dz);
-                    if (dx == 0 && dz == 0 && dy != 1 || !Terrain.standable((BlockView)this.getEntityWorld(), клетка, рост) || Terrain.wet((BlockView)this.getEntityWorld(), клетка) || !((даль = Vec3d.ofBottomCenter((Vec3i)клетка).squaredDistanceTo(this.getPos())) < ближе)) continue;
+                    if (dx == 0 && dz == 0 && dy != 1 || !Terrain.standable((BlockView)this.getEntityWorld(), клетка, рост) || Terrain.wet((BlockView)this.getEntityWorld(), клетка)) continue;
+                    boolean safe = !Terrain.уКолючки((BlockView)this.getEntityWorld(), клетка);
+                    double даль = Vec3d.ofBottomCenter((Vec3i)клетка).squaredDistanceTo(this.getPos());
+                    if (лучшая != null && (!safe || чисто) && (safe != чисто || !(даль < ближе))) continue;
                     ближе = даль;
                     лучшая = клетка;
+                    чисто = safe;
                 }
             }
         }
@@ -3372,8 +3379,8 @@ extends PathAwareEntity {
             this.flee(this.isInLava() ? "в лаве" : "огонь в самой клетке");
             return;
         }
-        if (this.наКостре()) {
-            this.flee(new Campfires((BlockView)this.getEntityWorld()), 1, "стоит на костре");
+        if (this.наОпасном()) {
+            this.отступитьОтБлока("у опасного блока");
             return;
         }
         if (!going && here < 3) {
@@ -3404,11 +3411,28 @@ extends PathAwareEntity {
         }
     }
 
-    private boolean наКостре() {
-        Box тело = this.getBoundingBox().contract(0.001);
-        for (BlockPos клетка : BlockPos.iterate((BlockPos)new BlockPos((double)тело.minX, (double)тело.minY, (double)тело.minZ), (BlockPos)new BlockPos((double)тело.maxX, (double)Math.min(тело.maxY, тело.minY + 1.0), (double)тело.maxZ))) {
-            if (!Terrain.litCampfire(this.getEntityWorld().getBlockState(клетка))) continue;
+    private boolean наОпасном() {
+        Box тело = this.getBoundingBox().contract(1.0E-4);
+        for (BlockPos клетка : BlockPos.iterate(new BlockPos(тело.minX, тело.minY, тело.minZ), new BlockPos(тело.maxX, тело.maxY, тело.maxZ))) {
+            if (!Terrain.больноВ((BlockView)this.getEntityWorld(), клетка)) continue;
             return true;
+        }
+        return this.isOnGround() && Terrain.больноПод((BlockView)this.getEntityWorld(), new BlockPos(this.getX(), this.getBoundingBox().minY - 0.2, this.getZ()));
+    }
+
+    private boolean отступитьОтБлока(String why) {
+        Hazard опасность = Escape.опасность((BlockView)this.getEntityWorld());
+        if (this.flee(Escape.find((BlockView)this.getEntityWorld(), this.getBlockPos(), this.body(), опасность, 2), why)) {
+            return true;
+        }
+        BlockPos здесь = this.getBlockPos();
+        if (!Terrain.больноСтоять((BlockView)this.getEntityWorld(), здесь) && Terrain.standable((BlockView)this.getEntityWorld(), здесь, this.body().height())) {
+            Vec3d центр = Vec3d.ofBottomCenter((Vec3i)здесь);
+            if (Math.hypot(this.getX() - центр.x, this.getZ() - центр.z) > 0.08) {
+                this.getNavigation().stop();
+                this.getMoveControl().moveTo(центр.x, центр.y, центр.z, 1.0);
+                return true;
+            }
         }
         return false;
     }
@@ -3525,11 +3549,19 @@ extends PathAwareEntity {
 
     private BlockPos cooler(BlockPos destination) {
         Heat around = Heat.of((BlockView)this.getEntityWorld());
-        if (around.body(destination) >= 3) {
-            return destination;
+        if (around.body(destination) < 3) {
+            Route aside = Escape.find((BlockView)this.getEntityWorld(), destination, this.body(), around);
+            if (!aside.moves().isEmpty()) {
+                return aside.moves().get(aside.moves().size() - 1).to();
+            }
         }
-        Route aside = Escape.find((BlockView)this.getEntityWorld(), destination, this.body(), around);
-        return aside.moves().isEmpty() ? destination : aside.moves().get(aside.moves().size() - 1).to();
+        if (Terrain.больноСтоять((BlockView)this.getEntityWorld(), destination)) {
+            Route aside = Escape.find((BlockView)this.getEntityWorld(), destination, this.body(), Escape.опасность((BlockView)this.getEntityWorld()), 2);
+            if (!aside.moves().isEmpty()) {
+                return aside.moves().get(aside.moves().size() - 1).to();
+            }
+        }
+        return destination;
     }
 
     private void calm() {
@@ -3784,7 +3816,27 @@ extends PathAwareEntity {
         if (!this.getEntityWorld().isClient) {
             McFriend.LOGGER.info(this.ярлык() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}", new Object[]{String.format("%.1f", Float.valueOf(amount)), source.getName(), String.format("%.1f", Float.valueOf(this.getHealth())), String.format("%.1f", Float.valueOf(Math.max(0.0f, this.getHealth() - amount))), this.getBlockPos().toShortString(), this.step, this.route.size(), this.leaping});
         }
-        return super.damage(source, amount);
+        boolean больно = super.damage(source, amount);
+        if (больно && !this.getEntityWorld().isClient && this.isAlive() && !this.isSleeping() && !this.безСознания() && WalkerEntity.уронОтБлока(source)) {
+            boolean нужно = !this.fleeing || this.route.isEmpty();
+            if (!нужно && this.goal != null) {
+                Hazard опасность = Escape.опасность((BlockView)this.getEntityWorld());
+                нужно = опасность.body(this.goal) < 2 && опасность.body(this.getBlockPos()) < 2;
+            }
+            if (нужно && (source != DamageSource.WITHER || this.наОпасном())) {
+                this.отступитьОтБлока("урон от блока «" + source.getName() + "»");
+            }
+        }
+        return больно;
+    }
+
+    private static boolean уронОтБлока(DamageSource source) {
+        return source == DamageSource.CACTUS
+            || source == DamageSource.SWEET_BERRY_BUSH
+            || source == DamageSource.HOT_FLOOR
+            || source == DamageSource.IN_FIRE
+            || source == DamageSource.LAVA
+            || source == DamageSource.WITHER && source.getAttacker() == null && source.getSource() == null;
     }
 
     protected boolean hasWaterDoor() {

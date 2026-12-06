@@ -45,22 +45,51 @@ public final class Escape {
         return Escape.find(level, start, body, heat, enough, радиус, клеток, Set.of());
     }
 
+    public static Hazard опасность(final BlockView level) {
+        return new Hazard(){
+
+            @Override
+            public int body(BlockPos feet) {
+                if (Terrain.больноСтоять(level, feet)) {
+                    return 0;
+                }
+                return Terrain.уКолючки(level, feet) ? 1 : 2;
+            }
+
+            @Override
+            public double toll(BlockPos feet, double walkCost) {
+                int levelHere = this.body(feet);
+                if (levelHere == 0) {
+                    return 100.0 * walkCost;
+                }
+                return levelHere == 1 ? 5.0 * walkCost : 0.0;
+            }
+        };
+    }
+
     public static Route find(BlockView level, BlockPos start, Moves.Body body, Hazard heat, int enough, int радиус, int клеток, Set<Router.Leap> нельзя) {
         Moves.Body light = new Moves.Body(body.walkCost(), body.stepHeight(), body.height(), false, body.width(), body.honest(), body.airKeep(), Moves.Digging.NO, Moves.Laying.NO, false);
-        HashSet<BlockPos> burning = new HashSet<BlockPos>();
+        HashSet<BlockPos> carved = new HashSet<BlockPos>();
+        boolean hot = false;
         for (BlockPos cell : List.of(start, start.up())) {
-            if (!Terrain.burning(level, cell) && !level.getBlockState(cell).isOf(Blocks.FIRE) && !level.getBlockState(cell).isOf(Blocks.SOUL_FIRE) && !Terrain.litCampfire(level.getBlockState(cell))) continue;
-            burning.add(cell.toImmutable());
-        }
-        if (!burning.isEmpty()) {
-            for (BlockPos cell : BlockPos.iterate((BlockPos)start.add(-3, -1, -3), (BlockPos)start.add(3, 2, 3))) {
-                boolean flowing;
-                FluidState fluid = level.getFluidState(cell);
-                boolean bl = flowing = fluid.isIn(FluidTags.LAVA) && !fluid.isStill();
-                if (!flowing && !level.getBlockState(cell).isOf(Blocks.FIRE) && !level.getBlockState(cell).isOf(Blocks.SOUL_FIRE)) continue;
-                burning.add(cell.toImmutable());
+            boolean burns = Terrain.burning(level, cell) || level.getBlockState(cell).isOf(Blocks.FIRE) || level.getBlockState(cell).isOf(Blocks.SOUL_FIRE) || Terrain.litCampfire(level.getBlockState(cell));
+            if (burns) {
+                hot = true;
             }
-            level = new Carved(level, burning);
+            if (burns || Terrain.ранит(level, cell)) {
+                carved.add(cell.toImmutable());
+            }
+        }
+        if (hot) {
+            for (BlockPos cell : BlockPos.iterate((BlockPos)start.add(-3, -1, -3), (BlockPos)start.add(3, 2, 3))) {
+                FluidState fluid = level.getFluidState(cell);
+                boolean flowing = fluid.isIn(FluidTags.LAVA) && !fluid.isStill();
+                if (!flowing && !level.getBlockState(cell).isOf(Blocks.FIRE) && !level.getBlockState(cell).isOf(Blocks.SOUL_FIRE)) continue;
+                carved.add(cell.toImmutable());
+            }
+        }
+        if (!carved.isEmpty()) {
+            level = new Carved(level, carved);
         }
         PriorityQueue<Node> open = new PriorityQueue<Node>(Comparator.comparingDouble(Node::cost));
         HashMap<BlockPos, Double> best = new HashMap<BlockPos, Double>();

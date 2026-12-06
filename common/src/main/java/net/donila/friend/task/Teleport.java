@@ -622,18 +622,9 @@ public final class Teleport {
     }
 
     private static boolean безопасно(ServerLevel мир, BlockPos ноги, Heat жар) {
-        BlockState под = мир.getBlockState(ноги.below());
         BlockState тут = мир.getBlockState(ноги);
-        return !Terrain.burning(мир, ноги)
-            && !Terrain.burning(мир, ноги.below())
-            && !под.is(Blocks.MAGMA_BLOCK)
-            && !под.is(Blocks.CAMPFIRE)
-            && !под.is(Blocks.SOUL_CAMPFIRE)
-            && !под.is(Blocks.CACTUS)
-            && !тут.is(Blocks.FIRE)
-            && !тут.is(Blocks.SOUL_FIRE)
-            && !тут.is(Blocks.POWDER_SNOW)
-            && !тут.is(Blocks.SWEET_BERRY_BUSH)
+        return !Terrain.больноСтоять(мир, ноги)
+            && !Terrain.уКолючки(мир, ноги)
             && !тут.is(Blocks.COBWEB)
             && жар.body(ноги) >= 3;
     }
