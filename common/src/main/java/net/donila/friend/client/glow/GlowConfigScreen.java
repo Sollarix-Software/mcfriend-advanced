@@ -3,6 +3,7 @@ package net.donila.friend.client.glow;
 import java.util.function.IntConsumer;
 import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.talk.Язык;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -20,7 +21,7 @@ public final class GlowConfigScreen extends Screen {
     private int markerB;
 
     public GlowConfigScreen(Screen parent) {
-        super(Component.literal("Боря: Подсветка"));
+        super(Component.literal(Язык.т("Боря: Подсветка")));
         this.parent = parent;
         int glow = GlowSettings.glow();
         int marker = GlowSettings.marker();
@@ -35,36 +36,36 @@ public final class GlowConfigScreen extends Screen {
     @Override
     protected void init() {
         int x = this.width / 2 - 100;
-        addRenderableWidget(slider(x, 34, "Красный", glowR, value -> {
+        addRenderableWidget(slider(x, 34, Язык.т("Красный"), glowR, value -> {
             glowR = value;
             persist();
         }));
-        addRenderableWidget(slider(x, 54, "Зелёный", glowG, value -> {
+        addRenderableWidget(slider(x, 54, Язык.т("Зелёный"), glowG, value -> {
             glowG = value;
             persist();
         }));
-        addRenderableWidget(slider(x, 74, "Синий", glowB, value -> {
+        addRenderableWidget(slider(x, 74, Язык.т("Синий"), glowB, value -> {
             glowB = value;
             persist();
         }));
-        addRenderableWidget(slider(x, 116, "Красный", markerR, value -> {
+        addRenderableWidget(slider(x, 116, Язык.т("Красный"), markerR, value -> {
             markerR = value;
             persist();
         }));
-        addRenderableWidget(slider(x, 136, "Зелёный", markerG, value -> {
+        addRenderableWidget(slider(x, 136, Язык.т("Зелёный"), markerG, value -> {
             markerG = value;
             persist();
         }));
-        addRenderableWidget(slider(x, 156, "Синий", markerB, value -> {
+        addRenderableWidget(slider(x, 156, Язык.т("Синий"), markerB, value -> {
             markerB = value;
             persist();
         }));
 
         int buttons = this.height - 28;
-        addRenderableWidget(Button.builder(Component.literal("Сбросить"), button -> reset())
+        addRenderableWidget(Button.builder(Component.literal(Язык.т("Сбросить")), button -> reset())
             .bounds(this.width / 2 - 154, buttons, 150, 20)
             .build());
-        addRenderableWidget(Button.builder(Component.literal("Готово"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal(Язык.т("Готово")), button -> onClose())
             .bounds(this.width / 2 + 4, buttons, 150, 20)
             .build());
     }
@@ -74,9 +75,9 @@ public final class GlowConfigScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFF);
         int left = this.width / 2 - 100;
-        graphics.drawString(this.font, "Подсветка при поиске  #" + GlowSettings.hex(glowColor()), left, 20, 0xFFFFFF);
+        graphics.drawString(this.font, Язык.т("Подсветка при поиске") + "  #" + GlowSettings.hex(glowColor()), left, 20, 0xFFFFFF);
         swatch(graphics, left + 188, 16, glowColor());
-        graphics.drawString(this.font, "Метка на локаторе  #" + GlowSettings.hex(markerColor()), left, 102, 0xFFFFFF);
+        graphics.drawString(this.font, Язык.т("Метка на локаторе") + "  #" + GlowSettings.hex(markerColor()), left, 102, 0xFFFFFF);
         swatch(graphics, left + 188, 98, markerColor());
     }
 
