@@ -6,6 +6,7 @@ import net.donila.friend.entity.ModEntities;
 import net.minecraft.entity.Entity;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 
@@ -45,10 +46,10 @@ public final class ОкноБориСервер {
     static void открыть(ServerPlayerEntity игрок) {
         BoryaEntity боря = чей(игрок);
         if (боря == null) {
-            игрок.sendMessage(new LiteralText("Бори в этом мире нет"), true);
+            игрок.sendMessage(new LiteralText(ЯзыкИгрока.т(игрок, "Бори в этом мире нет")), true);
             return;
         }
-        игрок.openHandledScreen(new SimpleNamedScreenHandlerFactory((id, твой, кто) -> new ОкноБори(id, твой, боря), new LiteralText("Боря")));
+        игрок.openHandledScreen(new SimpleNamedScreenHandlerFactory((id, твой, кто) -> new ОкноБори(id, твой, боря), new LiteralText(ЯзыкИгрока.т(игрок, "Боря"))));
         Platform.get().sendToPlayer(игрок, ОкноБориСостояние.из(боря));
         Platform.get().sendToPlayer(игрок, ОкноБориФигура.из(боря));
         Platform.get().sendToPlayer(игрок, ОкноБориСущества.из(боря));

@@ -10,6 +10,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.okno.ОкноБори;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
@@ -69,7 +70,7 @@ extends ScreenHandler {
     }
 
     public static void открыть(PlayerEntity игрок, BoryaEntity боря) {
-        игрок.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, твой, кто) -> new BoryaBag(id, твой, боря), (Text)new LiteralText((String)"Мешок Бори")));
+        игрок.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, твой, кто) -> new BoryaBag(id, твой, боря), (Text)new LiteralText(ЯзыкИгрока.т(игрок, "Мешок Бори"))));
     }
 
     public BoryaBag(int id, PlayerInventory твой) {

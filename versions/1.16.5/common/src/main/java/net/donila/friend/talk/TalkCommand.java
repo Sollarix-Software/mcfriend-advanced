@@ -12,6 +12,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
+import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Talk;
 import net.minecraft.entity.Entity;
@@ -34,7 +35,7 @@ public final class TalkCommand {
     private static int answer(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity player = ((ServerCommandSource)context.getSource()).getPlayer();
         Talk.Reply reply = Talk.answer(LongArgumentType.getLong(context, (String)"line"), IntegerArgumentType.getInteger(context, (String)"index"), player);
-        player.sendMessage((Text)new LiteralText((String)(reply.taken() ? "→ " + reply.text() : "(" + reply.text() + ")")).formatted(Formatting.GRAY), false);
+        player.sendMessage((Text)new LiteralText(reply.taken() ? "→ " + ЯзыкИгрока.т(player, reply.text()) : "(" + ЯзыкИгрока.т(player, reply.text()) + ")").formatted(Formatting.GRAY), false);
         return reply.taken() ? 1 : 0;
     }
 
@@ -49,12 +50,12 @@ public final class TalkCommand {
             who = one;
         }
         if (who == null) {
-            player.sendMessage((Text)new LiteralText((String)"(Бори рядом нет)").formatted(Formatting.GRAY), false);
+            player.sendMessage((Text)new LiteralText("(" + ЯзыкИгрока.т(player, "Бори рядом нет") + ")").formatted(Formatting.GRAY), false);
             return 0;
         }
         BoryaEntity speaker = who;
         Talk.Line line = Talk.begin(speaker, player, "проверка", "Проверка разговора. Выбери ответ или промолчи.", List.of("да", "нет", "не знаю"), true, 20, speaker.switched("говорить через ЛЛМ"), null);
-        line.then = answer -> player.sendMessage((Text)new LiteralText((String)("<" + speaker.getName().getString() + "> понял: «" + answer + "»")), false);
+        line.then = answer -> player.sendMessage((Text)new LiteralText(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "<%s> понял: «%s»"), speaker.getName().getString(), ЯзыкИгрока.т(player, answer))), false);
         return 1;
     }
 }

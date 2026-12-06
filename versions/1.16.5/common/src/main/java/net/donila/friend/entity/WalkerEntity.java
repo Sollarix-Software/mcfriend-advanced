@@ -43,6 +43,7 @@ import net.donila.friend.move.Moves;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Router;
 import net.donila.friend.move.Snapshot;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.move.Surface;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
@@ -445,7 +446,7 @@ extends PathAwareEntity {
         player.openHandledScreen(new NamedScreenHandlerFactory(){
 
             public Text getDisplayName() {
-                return new LiteralText((String)"Мешок Ходока");
+                return new LiteralText(ЯзыкИгрока.т(player, "Мешок Ходока"));
             }
 
             public ScreenHandler createMenu(int id, PlayerInventory theirs, PlayerEntity who) {
@@ -935,7 +936,9 @@ extends PathAwareEntity {
         if (!held.isEmpty()) {
             player.inventory.offerOrDrop(player.getEntityWorld(), held);
         }
-        player.sendMessage((Text)new LiteralText((String)("[Ходок взял: " + ((now = this.getMainHandStack()).isEmpty() ? "ничего" : now.getName().getString()) + "]")), true);
+        now = this.getMainHandStack();
+        String took = now.isEmpty() ? ЯзыкИгрока.т(player, "ничего") : now.getName().getString();
+        player.sendMessage((Text)new LiteralText(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "[Ходок взял: %s]"), took)), true);
         if (!now.isEmpty()) {
             this.given(player, now);
         }
@@ -1522,10 +1525,10 @@ extends PathAwareEntity {
             this.stop();
             return;
         }
-        this.tell(this.mode == Mode.DIRECTION ? "Иду в сторону " + this.goal.toShortString() : "Иду в " + this.goal.toShortString());
+        this.tell(this.mode == Mode.DIRECTION ? "Иду в сторону %s" : "Иду в %s", this.goal.toShortString());
     }
 
-    private void tell(String text) {
+    private void tell(String text, Object... args) {
         World world;
         if (this.orderedBy == null || !((world = this.getEntityWorld()) instanceof ServerWorld)) {
             return;
@@ -1533,7 +1536,7 @@ extends PathAwareEntity {
         ServerWorld server = (ServerWorld)world;
         PlayerEntity player = server.getPlayerByUuid(this.orderedBy);
         if (player != null) {
-            player.sendMessage((Text)new LiteralText((String)("[ходок] " + text)), true);
+            player.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(player, "[ходок] ") + String.format(Locale.ROOT, ЯзыкИгрока.т(player, text), args)), true);
         }
     }
 

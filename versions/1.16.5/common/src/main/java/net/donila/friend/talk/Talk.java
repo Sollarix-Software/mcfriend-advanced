@@ -63,29 +63,29 @@ public final class Talk {
         Line line = new Line(nextId++, to.getUuid(), who.getUuid(), own, wait && wantsGift, until);
         Talk.prompt(who, name, task, own, wait, line.wantsGift, line.id);
         if (llm) {
-            to.sendMessage((Text)new LiteralText((String)"[ЛЛМ ещё не подключена — говорю по-тестовому]").formatted(Formatting.DARK_GRAY), false);
+            to.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).formatted(Formatting.DARK_GRAY), false);
         }
         who.bubble().сказать(task, "спокойно", чья);
         if (!wait) {
             line.answer = "";
             return line;
         }
-        to.sendMessage(Talk.buttons(line), false);
+        to.sendMessage(Talk.buttons(line, to), false);
         open.put(line.id, line);
         return line;
     }
 
-    private static Text buttons(Line line) {
+    private static Text buttons(Line line, ServerPlayerEntity to) {
         MutableText row = new LiteralText((String)"  ");
         for (int i = 0; i < line.answers.size(); ++i) {
-            row.append(Talk.button("[" + line.answers.get(i) + "]", line.id, i, Formatting.YELLOW));
+            row.append(Talk.button("[" + ЯзыкИгрока.т(to, line.answers.get(i)) + "]", line.id, i, Formatting.YELLOW, to));
             row.append(" ");
         }
-        return row.append(Talk.button("[промолчать]", line.id, -1, Formatting.GRAY));
+        return row.append(Talk.button("[" + ЯзыкИгрока.т(to, "промолчать") + "]", line.id, -1, Formatting.GRAY, to));
     }
 
-    private static Text button(String text, long id, int index, Formatting colour) {
-        return new LiteralText((String)text).styled(style -> style.withColor(colour).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText((String)(index == -1 ? "ответить молчанием" : "ответить так")))));
+    private static Text button(String text, long id, int index, Formatting colour, ServerPlayerEntity to) {
+        return new LiteralText((String)text).styled(style -> style.withColor(colour).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(ЯзыкИгрока.т(to, index == -1 ? "ответить молчанием" : "ответить так")))));
     }
 
     static Reply answer(long id, int index, ServerPlayerEntity from) {
