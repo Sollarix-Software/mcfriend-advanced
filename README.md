@@ -143,6 +143,7 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 не трогается без необходимости.
 
 Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+Как выпускать релиз и сопровождать репозиторий — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Авторы и лицензия
 
