@@ -49,7 +49,7 @@ public final class BubbleHud {
         if (игра.player != null && игра.level != null && !игра.options.hideGui) {
             Entity говорящий = найти(игра.player);
             if (говорящий != null) {
-                String текст = ((Speaks)говорящий).bubble().текст();
+                String текст = ((Speaks)говорящий).bubble().текстДляКлиента();
                 Font шрифт = игра.font;
                 List<FormattedCharSequence> строки = шрифт.split(Component.literal(текст), 220);
                 if (!строки.isEmpty()) {
@@ -106,7 +106,7 @@ public final class BubbleHud {
         for (Entity рядом : игрок.level().getEntities(игрок, игрок.getBoundingBox().inflate(24.0))) {
             if (рядом instanceof Speaks говорит && рядом instanceof LivingEntity) {
                 Bubble облако = говорит.bubble();
-                String текст = облако.текст();
+                String текст = облако.текстДляКлиента();
                 if (текст != null && !текст.isEmpty() && (где != BubbleHud.Где.НАД_ГОЛОВОЙ || !смотрит(игрок, рядом))) {
                     double даль = игрок.distanceToSqr(рядом);
                     if (даль < ближе) {

@@ -84,5 +84,7 @@
   "mcfriend.follow.mine": "Borya is afraid of the dark and won't go into mines yet. He'll learn someday.",
   "mcfriend.follow.mine.wood": "Borya is afraid of the dark and won't go into mines yet. He'll give you the logs when you climb out.",
   "mcfriend.follow.tired": "Borya is tired and can't run fast. Don't go far, come back to him: %1$s %2$s %3$s",
-  "mcfriend.mine.learned": "Borya has learned to use a pickaxe"
+  "mcfriend.mine.learned": "Borya has learned to use a pickaxe",
+  "item.mcfriend.former_owner_pickaxe": "Former Owner's Pickaxe",
+  "item.mcfriend.former_owner_pickaxe.lore": "Borya got it from its former owner. Very old."
 }

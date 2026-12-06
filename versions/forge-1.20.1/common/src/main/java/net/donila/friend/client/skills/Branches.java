@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import java.util.ArrayList;
@@ -49,8 +50,8 @@ final class Branches {
                     List.of(new Branches.Веер(new ItemStack(и[1]), -38.0F), new Branches.Веер(new ItemStack(и[2]), 38.0F)),
                     true,
                     Branches.Знак.НИЧЕГО,
-                    МАТЕРИАЛ[i] + " инструменты",
-                    "Работает " + ЧЕМ[i] + " инструментами."
+                    Язык.т(МАТЕРИАЛ[i]) + Язык.т(" инструменты"),
+                    Язык.т("Работает ") + Язык.т(ЧЕМ[i]) + Язык.т(" инструментами.")
                 )
             );
         }
@@ -135,6 +136,9 @@ final class Branches {
 
     @ClientOnly
     record Ветка(String id, String название, ResourceLocation окно, List<Branches.Узел> узлы, List<String> ряды, Set<Integer> безСвязей) {
+        public String название() {
+            return Язык.т(this.название);
+        }
     }
 
     @ClientOnly
@@ -168,5 +172,12 @@ final class Branches {
         String имя,
         String что
     ) {
+        public String имя() {
+            return Язык.т(this.имя);
+        }
+
+        public String что() {
+            return Язык.т(this.что);
+        }
     }
 }

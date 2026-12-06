@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.Client;
 
 import net.donila.friend.platform.Platform;
@@ -160,15 +161,15 @@ public final class PathDebugRenderer {
 
     private static void labels(PoseStack stack, MultiBufferSource consumers, PathReport report) {
         if (report.target() != null) {
-            text(stack, consumers, "ЦЕЛЬ", report.target(), -13369515);
+            text(stack, consumers, Язык.т("ЦЕЛЬ"), report.target(), -13369515);
         }
 
         for (BlockPos pos : report.rejected()) {
-            text(stack, consumers, "НЕТ ПУТИ", pos, -48060);
+            text(stack, consumers, Язык.т("НЕТ ПУТИ"), pos, -48060);
         }
 
         for (BlockPos pos : report.queued()) {
-            text(stack, consumers, "в очереди", pos, -8909);
+            text(stack, consumers, Язык.т("в очереди"), pos, -8909);
         }
     }
 

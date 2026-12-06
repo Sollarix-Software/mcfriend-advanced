@@ -2,7 +2,8 @@ package net.donila.friend.client.skills;
 
 
 import net.donila.friend.client.Размытие;
-import net.donila.friend.client.Спрайты;import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.client.Спрайты;import net.donila.friend.talk.Язык;
+import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -547,7 +548,7 @@ public class MineScreen extends Screen {
     }
 
     public MineScreen(SkillsScreen родитель) {
-        super(Component.literal("Шахта"));
+        super(Component.literal(Язык.т("Шахта")));
         this.родитель = родитель;
         List<Integer> с = MineProgress.показСтенки();
         List<String> у = MineProgress.показУзлы();
@@ -1365,7 +1366,7 @@ public class MineScreen extends Screen {
         this.обвести(g, ур, ox - this.font.width(ур) / 2 + 1, oy - 9, -8323296, а);
         int очки = MineProgress.очки();
         if (очки > 0) {
-            String тк = "Очки: " + очки;
+            String тк = Язык.т("Очки: ") + очки;
             this.текст(g, тк, 356 - this.font.width(тк), oy - 2, сАльфой(-8323296, а), true);
         }
     }
@@ -2165,8 +2166,8 @@ public class MineScreen extends Screen {
                 стр.add(new FightScreen.Строка("Скоро", 9079434));
             } else if (в == MineScreen.Вид.МОЖНО) {
                 FightScreen.Строка s = new FightScreen.Строка("Можно взять — нужно очко", 16755200);
-                s.хвост = "твое";
-                s.хвост2 = ". Нагибайся";
+                s.хвост = Язык.т(FightScreen.ПАСХАЛКА);
+                s.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
                 стр.add(s);
             } else {
                 if (this.заСтенкой(n.ст())) {
@@ -2175,7 +2176,7 @@ public class MineScreen extends Screen {
 
                 MineScreen.Узел п = предыдущий(n);
                 if (п != null && !MineProgress.взят(п.id())) {
-                    стр.add(new FightScreen.Строка("Требуется навык: «" + п.имя() + "»", 9079434));
+                    стр.add(new FightScreen.Строка(Язык.т("Требуется навык: «") + п.имя() + Язык.т("»"), 9079434));
                 }
             }
         } else {
@@ -2355,6 +2356,18 @@ public class MineScreen extends Screen {
         String шутка,
         String даёт
     ) {
+        public String имя() {
+            return Язык.т(this.имя);
+        }
+
+        public String шутка() {
+            return Язык.т(this.шутка);
+        }
+
+        public String даёт() {
+            return Язык.т(this.даёт);
+        }
+
         float cx() {
             return 13 + this.ст * 70 - 35.0F;
         }

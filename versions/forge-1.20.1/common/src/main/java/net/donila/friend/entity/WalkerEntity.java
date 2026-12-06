@@ -21,7 +21,6 @@ import net.donila.friend.drop.Drops;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Breaking;
-import net.donila.friend.move.Campfires;
 import net.donila.friend.move.Danger;
 import net.donila.friend.move.Escape;
 import net.donila.friend.move.Flood;
@@ -36,6 +35,7 @@ import net.donila.friend.move.Surface;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Кирка;
 
 import net.minecraft.core.BlockPos;
@@ -62,6 +62,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -423,7 +424,7 @@ public class WalkerEntity extends PathfinderMob {
         if (player instanceof ServerPlayer) {
             player.openMenu(new MenuProvider() {
                 public Component getDisplayName() {
-                    return Component.literal("Мешок Ходока");
+                    return Component.literal(ЯзыкИгрока.т(player, "Мешок Ходока"));
                 }
 
                 public AbstractContainerMenu createMenu(int id, Inventory theirs, Player who) {
@@ -919,7 +920,8 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         ItemStack now = this.getMainHandItem();
-        player.displayClientMessage(Component.literal("[Ходок взял: " + (now.isEmpty() ? "ничего" : now.getHoverName().getString()) + "]"), true);
+        String took = now.isEmpty() ? ЯзыкИгрока.т(player, "ничего") : now.getHoverName().getString();
+        player.displayClientMessage(Component.literal(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "[Ходок взял: %s]"), took)), true);
         if (!now.isEmpty()) {
             this.given(player, now);
         }
@@ -1219,13 +1221,16 @@ public class WalkerEntity extends PathfinderMob {
 
             BlockPos best = null;
             double bestGap = Double.MAX_VALUE;
+            boolean bestSafe = false;
 
             for (BlockPos cell : BlockPos.betweenClosed(goal.offset(-2, -3, -2), goal.offset(2, 2, 2))) {
                 if (Terrain.standable(this.level(), cell, body.height()) && (!body.fearsWater() || !Terrain.wet(this.level(), cell))) {
+                    boolean safe = !Terrain.уКолючки(this.level(), cell);
                     double gap = cell.distSqr(goal);
-                    if (gap < bestGap || gap == bestGap && cell.getY() < best.getY()) {
+                    if (best == null || safe && !bestSafe || safe == bestSafe && (gap < bestGap || gap == bestGap && cell.getY() < best.getY())) {
                         best = cell.immutable();
                         bestGap = gap;
+                        bestSafe = safe;
                     }
                 }
             }
@@ -1588,7 +1593,7 @@ public class WalkerEntity extends PathfinderMob {
                         this.stop();
                     }
                 } else {
-                    this.tell(this.mode == WalkerEntity.Mode.DIRECTION ? "Иду в сторону " + this.goal.toShortString() : "Иду в " + this.goal.toShortString());
+                    this.tell(this.mode == WalkerEntity.Mode.DIRECTION ? "Иду в сторону %s" : "Иду в %s", this.goal.toShortString());
                 }
             } else {
                 if (this.объездИдёт) {
@@ -1611,11 +1616,11 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
-    private void tell(String text) {
+    private void tell(String text, Object... args) {
         if (this.orderedBy != null && this.level() instanceof ServerLevel server) {
             Player player = server.getPlayerByUUID(this.orderedBy);
             if (player != null) {
-                player.displayClientMessage(Component.literal("[ходок] " + text), true);
+                player.displayClientMessage(Component.literal(ЯзыкИгрока.т(player, "[ходок] ") + String.format(Locale.ROOT, ЯзыкИгрока.т(player, text), args)), true);
             }
         }
     }
@@ -2519,16 +2524,19 @@ public class WalkerEntity extends PathfinderMob {
         double рост = this.body().height();
         BlockPos лучшая = null;
         double ближе = Double.MAX_VALUE;
+        boolean чисто = false;
 
         for (int dy = 1; dy >= -1; dy--) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockPos клетка = ноги.offset(dx, dy, dz);
                     if ((dx != 0 || dz != 0 || dy == 1) && Terrain.standable(this.level(), клетка, рост) && !Terrain.wet(this.level(), клетка)) {
+                        boolean safe = !Terrain.уКолючки(this.level(), клетка);
                         double даль = Vec3.atBottomCenterOf(клетка).distanceToSqr(this.position());
-                        if (даль < ближе) {
+                        if (лучшая == null || safe && !чисто || safe == чисто && даль < ближе) {
                             ближе = даль;
                             лучшая = клетка;
+                            чисто = safe;
                         }
                     }
                 }
@@ -3743,8 +3751,8 @@ public class WalkerEntity extends PathfinderMob {
         boolean going = !this.route.isEmpty() || this.thinking != null;
         if (this.isInLava() || here == 0) {
             this.flee(this.isInLava() ? "в лаве" : "огонь в самой клетке");
-        } else if (this.наКостре()) {
-            this.flee(new Campfires(this.level()), 1, "стоит на костре");
+        } else if (this.наОпасном()) {
+            this.отступитьОтБлока("у опасного блока");
         } else if (!going && here < 3) {
             this.flee("огонь ближе трёх клеток");
         } else if (going || !this.water()) {
@@ -3772,13 +3780,32 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
-    private boolean наКостре() {
-        AABB тело = this.getBoundingBox().deflate(0.001);
+    private boolean наОпасном() {
+        AABB тело = this.getBoundingBox().deflate(1.0E-4);
 
         for (BlockPos клетка : BlockPos.betweenClosed(
-            BlockPos.containing(тело.minX, тело.minY, тело.minZ), BlockPos.containing(тело.maxX, Math.min(тело.maxY, тело.minY + 1.0), тело.maxZ)
+            BlockPos.containing(тело.minX, тело.minY, тело.minZ), BlockPos.containing(тело.maxX, тело.maxY, тело.maxZ)
         )) {
-            if (Terrain.litCampfire(this.level().getBlockState(клетка))) {
+            if (Terrain.больноВ(this.level(), клетка)) {
+                return true;
+            }
+        }
+
+        return this.onGround() && Terrain.больноПод(this.level(), this.getOnPos());
+    }
+
+    private boolean отступитьОтБлока(String why) {
+        Hazard опасность = Escape.опасность(this.level());
+        if (this.flee(Escape.find(this.level(), this.blockPosition(), this.body(), опасность, 2), why)) {
+            return true;
+        }
+
+        BlockPos здесь = this.blockPosition();
+        if (!Terrain.больноСтоять(this.level(), здесь) && Terrain.standable(this.level(), здесь, this.body().height())) {
+            Vec3 центр = Vec3.atBottomCenterOf(здесь);
+            if (Math.hypot(this.getX() - центр.x, this.getZ() - центр.z) > 0.08) {
+                this.getNavigation().stop();
+                this.getMoveControl().setWantedPosition(центр.x, центр.y, центр.z, 1.0);
                 return true;
             }
         }
@@ -3906,12 +3933,21 @@ public class WalkerEntity extends PathfinderMob {
 
     private BlockPos cooler(BlockPos destination) {
         Heat around = Heat.of(this.level());
-        if (around.body(destination) >= 3) {
-            return destination;
+        if (around.body(destination) < 3) {
+            Route aside = Escape.find(this.level(), destination, this.body(), around);
+            if (!aside.moves().isEmpty()) {
+                return aside.moves().get(aside.moves().size() - 1).to();
+            }
         }
 
-        Route aside = Escape.find(this.level(), destination, this.body(), around);
-        return aside.moves().isEmpty() ? destination : aside.moves().get(aside.moves().size() - 1).to();
+        if (Terrain.больноСтоять(this.level(), destination)) {
+            Route aside = Escape.find(this.level(), destination, this.body(), Escape.опасность(this.level()), 2);
+            if (!aside.moves().isEmpty()) {
+                return aside.moves().get(aside.moves().size() - 1).to();
+            }
+        }
+
+        return destination;
     }
 
     private void calm() {
@@ -4222,7 +4258,35 @@ public class WalkerEntity extends PathfinderMob {
                 );
         }
 
-        return super.hurt(source, amount);
+        boolean больно = super.hurt(source, amount);
+        if (больно && !this.level().isClientSide && this.isAlive() && !this.isSleeping() && !this.безСознания() && уронОтБлока(source)) {
+            boolean нужно = !this.fleeing || this.route.isEmpty();
+            if (!нужно && this.goal != null) {
+                Hazard опасность = Escape.опасность(this.level());
+                нужно = опасность.body(this.goal) < 2 && опасность.body(this.blockPosition()) < 2;
+            }
+
+            if (нужно && (!послеЭффекта(source) || this.наОпасном())) {
+                this.отступитьОтБлока("урон от блока «" + source.getMsgId() + "»");
+            }
+        }
+
+        return больно;
+    }
+
+    private static boolean уронОтБлока(DamageSource source) {
+        return source.is(DamageTypes.CACTUS)
+            || source.is(DamageTypes.SWEET_BERRY_BUSH)
+            || source.is(DamageTypes.HOT_FLOOR)
+            || source.is(DamageTypes.IN_FIRE)
+            || source.is(DamageTypes.LAVA)
+            || source.is(DamageTypes.STALAGMITE)
+            || source.is(DamageTypes.FREEZE)
+            || source.is(DamageTypes.WITHER) && source.getEntity() == null && source.getDirectEntity() == null;
+    }
+
+    private static boolean послеЭффекта(DamageSource source) {
+        return source.is(DamageTypes.WITHER) || source.is(DamageTypes.FREEZE);
     }
 
     protected boolean hasWaterDoor() {

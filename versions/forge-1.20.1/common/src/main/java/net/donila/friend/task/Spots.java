@@ -136,7 +136,12 @@ public final class Spots {
             return false;
         } else {
             BlockState state = level.getBlockState(cell);
-            if (Terrain.wet(state) || Terrain.climbable(state) || Terrain.openableGate(state) || Terrain.plate(state) || state.getBlock() instanceof DoorBlock) {
+            if (Terrain.wet(state)
+                || Terrain.climbable(state)
+                || Terrain.openableGate(state)
+                || Terrain.plate(state)
+                || state.getBlock() instanceof DoorBlock
+                || Terrain.уКолючки(level, cell)) {
                 return false;
             } else {
                 return !Terrain.standable(level, cell, height, state) ? false : Math.abs(Terrain.footHeight(level, cell, state) - floor) < 0.01;

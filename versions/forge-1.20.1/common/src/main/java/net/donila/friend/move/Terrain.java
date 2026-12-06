@@ -195,6 +195,9 @@ public final class Terrain {
         if (climbable(state) && !hanging(level, feet)) {
             return fits(level, feet, height, state);
         } else if (wet(state)) {
+            if (больноПод(level, feet.below())) {
+                return false;
+            }
             return !wet(level, feet.above())
                 ? fits(level, feet, height, state)
                 : Moves.ВОДА_ЧИНИТЬ && подСтруёй(level, feet, state) && fits(level, feet, height, state);
@@ -653,6 +656,9 @@ public final class Terrain {
             || state.is(Blocks.POWDER_SNOW)
             || state.is(Blocks.FIRE)
             || state.is(Blocks.SOUL_FIRE)
+            || state.is(Blocks.CACTUS)
+            || state.is(Blocks.WITHER_ROSE)
+            || litCampfire(state)
             || state.is(Blocks.END_PORTAL)
             || state.is(Blocks.NETHER_PORTAL)
             || state.is(Blocks.BUBBLE_COLUMN)
@@ -662,6 +668,57 @@ public final class Terrain {
     public static boolean ранит(BlockGetter level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
         return !state.isAir() && (hurts(state) || burning(level, cell));
+    }
+
+    public static boolean больноВ(BlockGetter level, BlockPos cell) {
+        if (burning(level, cell)) {
+            return true;
+        } else {
+            BlockState state = level.getBlockState(cell);
+            return state.is(Blocks.FIRE)
+                || state.is(Blocks.SOUL_FIRE)
+                || state.is(Blocks.CACTUS)
+                || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.WITHER_ROSE)
+                || state.is(Blocks.POWDER_SNOW)
+                || state.is(Blocks.POINTED_DRIPSTONE)
+                || litCampfire(state);
+        }
+    }
+
+    public static boolean больноПод(BlockGetter level, BlockPos under) {
+        if (burning(level, under)) {
+            return true;
+        } else {
+            BlockState state = level.getBlockState(under);
+            return state.is(Blocks.MAGMA_BLOCK)
+                || state.is(Blocks.CACTUS)
+                || state.is(Blocks.POINTED_DRIPSTONE)
+                || litCampfire(state);
+        }
+    }
+
+    public static boolean больноСтоять(BlockGetter level, BlockPos feet) {
+        return больноВ(level, feet) || больноВ(level, feet.above()) || больноПод(level, feet.below());
+    }
+
+    public static boolean уКолючки(BlockGetter level, BlockPos feet) {
+        if (больноСтоять(level, feet)) {
+            return true;
+        }
+
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx != 0 || dz != 0) {
+                    BlockPos near = feet.offset(dx, 0, dz);
+                    if (больноВ(level, near) || больноВ(level, near.above())) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     private static boolean burns(BlockState state) {

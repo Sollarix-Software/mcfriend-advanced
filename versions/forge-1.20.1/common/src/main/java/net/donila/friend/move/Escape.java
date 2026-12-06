@@ -34,31 +34,61 @@ public final class Escape {
         return find(level, start, body, heat, enough, радиус, клеток, Set.of());
     }
 
+    public static Hazard опасность(BlockGetter level) {
+        return new Hazard() {
+            @Override
+            public int body(BlockPos feet) {
+                if (Terrain.больноСтоять(level, feet)) {
+                    return 0;
+                }
+
+                return Terrain.уКолючки(level, feet) ? 1 : 2;
+            }
+
+            @Override
+            public double toll(BlockPos feet, double walkCost) {
+                int levelHere = this.body(feet);
+                if (levelHere == 0) {
+                    return 100.0 * walkCost;
+                } else {
+                    return levelHere == 1 ? 5.0 * walkCost : 0.0;
+                }
+            }
+        };
+    }
+
     public static Route find(BlockGetter level, BlockPos start, Moves.Body body, Hazard heat, int enough, int радиус, int клеток, Set<Router.Leap> нельзя) {
         Moves.Body light = new Moves.Body(
             body.walkCost(), body.stepHeight(), body.height(), false, body.width(), body.honest(), body.airKeep(), Moves.Digging.NO, Moves.Laying.NO, false
         );
-        Set<BlockPos> burning = new HashSet<>();
+        Set<BlockPos> carved = new HashSet<>();
+        boolean hot = false;
 
         for (BlockPos cell : List.of(start, start.above())) {
-            if (Terrain.burning(level, cell)
+            boolean burns = Terrain.burning(level, cell)
                 || level.getBlockState(cell).is(Blocks.FIRE)
                 || level.getBlockState(cell).is(Blocks.SOUL_FIRE)
-                || Terrain.litCampfire(level.getBlockState(cell))) {
-                burning.add(cell.immutable());
+                || Terrain.litCampfire(level.getBlockState(cell));
+            if (burns) {
+                hot = true;
+            }
+            if (burns || Terrain.ранит(level, cell)) {
+                carved.add(cell.immutable());
             }
         }
 
-        if (!burning.isEmpty()) {
+        if (hot) {
             for (BlockPos cell : BlockPos.betweenClosed(start.offset(-3, -1, -3), start.offset(3, 2, 3))) {
                 FluidState fluid = level.getFluidState(cell);
                 boolean flowing = fluid.is(FluidTags.LAVA) && !fluid.isSource();
                 if (flowing || level.getBlockState(cell).is(Blocks.FIRE) || level.getBlockState(cell).is(Blocks.SOUL_FIRE)) {
-                    burning.add(cell.immutable());
+                    carved.add(cell.immutable());
                 }
             }
+        }
 
-            level = new Carved(level, burning);
+        if (!carved.isEmpty()) {
+            level = new Carved(level, carved);
         }
 
         PriorityQueue<Escape.Node> open = new PriorityQueue<>(Comparator.comparingDouble(Escape.Node::cost));
