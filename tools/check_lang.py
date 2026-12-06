@@ -6,8 +6,9 @@
      каждый ключ, который код передаёт в Component.translatable(...) или KeyMapping(...), есть в en_us.json.
   2. ui_en.json: валидный JSON, значения не пустые, число плейсхолдеров (%s, %d, %.1f) совпадает с ключом,
      каждый ключ реально встречается в коде как строка-литерал (иначе перевод мёртвый).
-  3. lines_en/*.md: у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик
-     и метки в квадратных скобках у каждой реплики, а также служебные строки («взгляд …», «голос …»).
+  3. lines_en/*.md: у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик,
+     метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики,
+     а также служебные строки («взгляд …», «голос …»).
 
 Запуск из корня репозитория:  python3 tools/check_lang.py
 Код возврата 1, если есть ошибки; предупреждения (extra/untranslated) его не меняют.
@@ -67,6 +68,8 @@ for k, v in ui.items():
 
 # 3. lines_en
 ru_dir, en_dir = RES / "lines", RES / "lines_en"
+# Метки подстановки в русских репликах и их английские имена (см. Lines.АНГЛ_МЕТКИ).
+PLACEHOLDERS = {"где": "where", "вещь": "item", "руда": "ore", "кирка": "pickaxe"}
 tag = re.compile(r"\[[^\]]+\]")
 num = re.compile(r"^\d+\.")
 ru_files = {p.name for p in ru_dir.glob("*.md")}
@@ -86,6 +89,10 @@ for n in sorted(ru_files & en_files):
     for i, (x, y) in enumerate(zip(ra, rb), 1):
         if tag.findall(x) != tag.findall(y):
             errors.append(f"lines_en/{n}: у реплики {i} другие метки: {tag.findall(x)} / {tag.findall(y)}")
+        pa = [PLACEHOLDERS.get(x, x) for x in re.findall(r"\{([^}]*)\}", x)]
+        pb = re.findall(r"\{([^}]*)\}", y)
+        if pa != pb:
+            errors.append(f"lines_en/{n}: у реплики {i} другие метки подстановки: {pa} / {pb}")
     ha = [l for l in a[1:] if l.strip() and not num.match(l)]
     hb = [l for l in b[1:] if l.strip() and not num.match(l)]
     if ha != hb:
