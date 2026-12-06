@@ -27,6 +27,7 @@ import net.donila.friend.skills.ОкноШахты;
 import net.donila.friend.skills.СинхронНавыков;
 import net.donila.friend.skills.СнимокНавыков;
 import net.donila.friend.task.ВерстакПоказ;
+import net.donila.friend.talk.Язык;
 import net.donila.friend.wheel.WheelAsk;
 import net.donila.friend.wheel.WheelShow;
 
@@ -124,6 +125,7 @@ public class McFriendClient {
             client.options.keySprint.setDown(false);
             client.options.keyJump.setDown(false);
         });
+        Platform.get().client().tickEnd(ЯзыкКлиент::тик);
         Platform.get().client().tickEnd(Bubbles::слушать);
         Platform.get().client().tickEnd(МирЗагруженКлиент::тик);
         Platform.get().client().tickEnd(client -> {
@@ -181,7 +183,7 @@ public class McFriendClient {
                         boolean вкл = PlacedRenderer.toggleZones();
                         if (client.player != null) {
                             client.player.displayClientMessage(Component.literal(
-                                вкл ? "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)" : "[дом] зоны СКРЫТЫ"
+                                Язык.т(вкл ? "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)" : "[дом] зоны СКРЫТЫ")
                             ), true);
                         }
                     }
@@ -193,9 +195,9 @@ public class McFriendClient {
                         FaceLayer.lasers(mode != 0);
                         if (client.player != null) {
                             client.player.displayClientMessage(Component.literal(switch (mode) {
-                                case 1 -> "[маршрут] плитки";
-                                case 2 -> "[маршрут] плитки с номерами";
-                                default -> "[маршрут] выключено";
+                                case 1 -> Язык.т("[маршрут] плитки");
+                                case 2 -> Язык.т("[маршрут] плитки с номерами");
+                                default -> Язык.т("[маршрут] выключено");
                             }), true);
                         }
                     }
@@ -204,7 +206,7 @@ public class McFriendClient {
                         PathDebugRenderer.toggle();
                         if (client.player != null) {
                             client.player
-                                .displayClientMessage(Component.literal(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен"), true);
+                                .displayClientMessage(Component.literal(Язык.т(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен")), true);
                         }
                     }
 
@@ -213,7 +215,7 @@ public class McFriendClient {
                         if (client.player != null) {
                             client.player
                                 .displayClientMessage(
-                                    Component.literal(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен"), true
+                                    Component.literal(Язык.т(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен")), true
                                 );
                         }
                     }

@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import net.donila.friend.entity.BoryaBag;
@@ -58,10 +59,12 @@ public final class BoryaBagScreen extends AbstractContainerScreen<BoryaBag> {
 
     protected void renderLabels(GuiGraphics context, int mouseX, int mouseY) {
         super.renderLabels(context, mouseX, mouseY);
-        int ширина = this.font.width("в руке");
-        context.drawString(this.font, "в руке", -22 - ширина / 2, 7, -12566464, false);
-        ширина = this.font.width("броня");
-        context.drawString(this.font, "броня", -22 - ширина / 2, 38, -12566464, false);
+        String вРуке = Язык.т(ПОДПИСЬ);
+        String броня = Язык.т(БРОНЯ);
+        int ширина = this.font.width(вРуке);
+        context.drawString(this.font, вРуке, -22 - ширина / 2, 7, -12566464, false);
+        ширина = this.font.width(броня);
+        context.drawString(this.font, броня, -22 - ширина / 2, 38, -12566464, false);
     }
 
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {

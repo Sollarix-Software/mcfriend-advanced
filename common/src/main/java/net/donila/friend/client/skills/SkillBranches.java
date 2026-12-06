@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import java.util.List;
@@ -332,6 +333,9 @@ public final class SkillBranches {
 
     @ClientOnly
     public record Ветка(String id, String название, int цвет, int угол, int уровень, float опыт, int очки, List<SkillBranches.Ступень> ступени) {
+        public String название() {
+            return Язык.т(this.название);
+        }
     }
 
     @ClientOnly

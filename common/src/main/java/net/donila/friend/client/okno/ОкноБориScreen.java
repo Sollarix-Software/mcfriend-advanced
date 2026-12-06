@@ -1,5 +1,6 @@
 package net.donila.friend.client.okno;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -491,7 +492,11 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
     static String далью(double блоков) {
         long n = Math.round(блоков);
         if (блоков < 1.0) {
-            return "рядом с тобой";
+            return Язык.т("рядом с тобой");
+        }
+
+        if (Язык.английский()) {
+            return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
         }
 
         boolean одном = n % 10L == 1L && n % 100L != 11L;
@@ -583,12 +588,15 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
     private void справа(GuiGraphics g, ОкноБориСостояние с) {
         int x = 208;
         this.ящик(g, 203, 30, 353, 58);
-        g.drawString(this.font, "Где он:", x, 35, -4934476, true);
+        String где = Язык.т("Где он:");
+        String что = Язык.т("Что делает:");
+        String нужно = Язык.т("Ему нужно:");
+        g.drawString(this.font, где, x, 35, -4934476, true);
         this.ящик(g, 203, 62, 353, 104);
-        g.drawString(this.font, "Что делает:", x, 67, -4934476, true);
+        g.drawString(this.font, что, x, 67, -4934476, true);
         this.ящик(g, 203, 108, 353, 170);
         this.ящик(g, 203, 174, 353, 206);
-        g.drawString(this.font, "Ему нужно:", x, 179, -4934476, true);
+        g.drawString(this.font, нужно, x, 179, -4934476, true);
         if (с != null) {
             if (this.вКрае()) {
                 g.drawString(this.font, "X: ?   Y: ?   Z: ?", x, 47, -1, true);
@@ -597,13 +605,13 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
             }
 
             if (!this.вДругомМире()) {
-                this.даль(g, с, x + this.font.width("Где он: "), 35);
+                this.даль(g, с, x + this.font.width(где + " "), 35);
             }
 
             int ty = 80;
             int тx = x + 20;
             this.значокДела(g, с, x, ty);
-            List<FormattedCharSequence> строки = this.font.split(Component.literal(с.дело()), 348 - тx);
+            List<FormattedCharSequence> строки = this.font.split(Component.literal(Язык.т(с.дело())), 348 - тx);
             if (строки.size() == 1) {
                 g.drawString(this.font, строки.get(0), тx, ty + 4, -1, true);
             } else {
@@ -618,9 +626,9 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
             if (с.блоки() >= 0.0F) {
                 int ny = 188;
                 this.вещь(g, new ItemStack(Items.DIRT), x, ny, 1.0F);
-                g.drawString(this.font, "Блоки", x + 20, ny + 4, -1, true);
+                g.drawString(this.font, Язык.т("Блоки"), x + 20, ny + 4, -1, true);
                 int полных = с.блоки() <= 0.0F ? 0 : Math.max(1, Math.round(с.блоки() * 10.0F));
-                int px = x + 22 + this.font.width("Блоки") + 6;
+                int px = x + 22 + this.font.width(Язык.т("Блоки")) + 6;
                 int py = ny + 3;
                 int часть = Math.max(4, Math.min(12, (348 - px) / 10));
 
@@ -642,7 +650,7 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
                 boolean мелко = с.блоки() >= 0.0F;
                 float мас = мелко ? 0.75F : 1.0F;
                 int шаг = мелко ? 13 : 18;
-                int vx = мелко ? x + this.font.width("Ему нужно:") + 6 : x;
+                int vx = мелко ? x + this.font.width(нужно) + 6 : x;
                 int vy = мелко ? 176 : 188;
 
                 for (ДеревянныеВещи.Вещь в : ДеревянныеВещи.Вещь.values()) {
