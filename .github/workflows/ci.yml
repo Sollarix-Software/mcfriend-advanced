@@ -104,9 +104,22 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Версия сборки
+        id: ver
+        run: |
+          set -euo pipefail
+          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          if [ -z "$base" ]; then
+            echo "В version.properties нет mod_version" >&2
+            exit 1
+          fi
+          sha="$(git rev-parse --short HEAD)"
+          echo "version=${base}-dev+${sha}" >> "$GITHUB_OUTPUT"
+          echo "Сборка: ${base}-dev+${sha}"
+
       - name: build
         working-directory: ${{ matrix.dir }}
-        run: ./gradlew build --console=plain --no-daemon
+        run: ./gradlew build --console=plain --no-daemon -Pmod_version="${{ steps.ver.outputs.version }}"
 
       - name: jar
         uses: actions/upload-artifact@v4

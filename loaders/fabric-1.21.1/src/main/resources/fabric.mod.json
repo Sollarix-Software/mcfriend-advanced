@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "mcfriend",
-	"version": "1.0.0",
+	"version": "${version}",
 	"name": "Боря",
 	"description": "Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.",
 	"authors": [

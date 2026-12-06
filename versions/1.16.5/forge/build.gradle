@@ -2,7 +2,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[5.1,5.2)'
 }
 
-version = '1.0.0-1.16.5'
+apply from: '../../../gradle/mod-version.gradle'
 group = 'net.donila'
 archivesBaseName = 'mcfriend-forge'
 
@@ -52,6 +52,13 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '10000']
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
 }
 
 // The shared classes ship inside the mod jar.

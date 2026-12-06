@@ -4,6 +4,6 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "mcfriend"
-version = "1.0.0"
+version = "${version}"
 displayName = "McFriend"
 description = "Borya companion mod."
