@@ -21,6 +21,15 @@
 
 4. Дождитесь workflow `release`. Он соберёт пять целей, соберёт черновик (или переиспользует черновик Release Drafter с тем же тегом либо именем), приложит jar, допишет таблицу SHA-256 и только потом опубликует. В заметках будет строка, что сборка Forge 1.16.5 появится позже.
 5. Если в теге есть дефис (`v1.2.0-rc.1`), релиз помечается как prerelease и не становится Latest.
+6. После публикации GitHub-релиза тот же workflow выкладывает каждый jar на Modrinth
+   отдельной версией (`<версия>+<mc>-<лоадер>`), если в репозитории задан секрет
+   `MODRINTH_TOKEN`. Если секрета нет, шаг пишет предупреждение и не валит уже
+   вышедший GitHub-релиз. Повтор той же версии или того же файла (по sha)
+   пропускается. Как тег превращается в `version_type` — в [`RELEASES.md`](RELEASES.md).
+
+Если шаг Modrinth упал, его можно повторить без пересборки: Actions → release →
+Run workflow, в поле `tag` укажите тот же тег. Gradle не запускается, GitHub-релиз
+не создаётся и не меняется. Новые выпуски по-прежнему выходят только пушем тега.
 
 Теги `v*` может создавать только администратор. Перезаписывать и удалять их нельзя (ruleset `release-tags`).
 
@@ -70,8 +79,10 @@
 | Защита `main` (PR, ревью, squash) | Settings → Rules → ruleset `main_protect` |
 | Теги `v*`: создание только администратором, без перезаписи и удаления | Settings → Rules → ruleset `release-tags` |
 | Неизменяемость опубликованных релизов | Settings → General → Releases |
+| Токен публикации на Modrinth | Settings → Secrets and variables → Actions, секрет `MODRINTH_TOKEN` |
 | Приватные сообщения об уязвимостях | Settings → Code security, вкладка Security → Report a vulnerability; правила — [SECURITY.md](../.github/SECURITY.md) |
 | Первый запуск Actions у внешнего контрибьютора | Settings → Actions: требуется одобрение workflow из форка |
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
 
 Workflows: `.github/workflows/ci.yml`, `codeql.yml`, `release.yml`, `release-drafter.yml`.
+У `release.yml` ручной запуск есть только как повтор шага Modrinth для уже вышедшего тега.

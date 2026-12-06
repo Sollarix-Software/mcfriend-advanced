@@ -1,26 +1,42 @@
 name: release
 
-# Релиз ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.). Не срабатывает на PR и main.
-# workflow_dispatch нет: при включённой неизменяемости релизов ручной запуск
-# с опечаткой в теге может опубликовать пустой релиз, который уже не поправить.
+# Релиз на GitHub — ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.).
+# Не срабатывает на PR и main.
+#
+# workflow_dispatch есть только для повтора публикации на Modrinth, если
+# этот шаг упал после уже вышедшего GitHub-релиза: Gradle не запускается,
+# GitHub-релиз не создаётся и не меняется. Опечатка в теге не создаст
+# пустой immutable-релиз.
 #
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
 #   2. сборка пяти Gradle-целей с -Pmod_version=<версия тега>;
 #   3. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
 #   4. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
-#   5. только потом опубликовать.
+#   5. только потом опубликовать;
+#   6. выложить каждый jar на Modrinth отдельной версией. Если секрета
+#      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован.
 # Опубликованный релиз больше не меняем.
 #
 # Forge 1.16.5 в этот workflow не входит (конвейер пока Windows-only).
+#
+# На Modrinth не используем сторонний экшен (Kir-Antipov/mc-publish и т.п.):
+# нужен свой разбор version_type по суффиксу тега, пропуск дублей по номеру
+# и по sha файла, и гарантия, что ручной запуск не трогает GitHub-релиз.
 
 on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Существующий тег (например v1.2.0), если шаг Modrinth упал и его нужно повторить"
+        required: true
+        type: string
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event.inputs.tag || github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -29,6 +45,7 @@ permissions:
 jobs:
   verify-version:
     name: verify-version
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -71,6 +88,7 @@ jobs:
   build:
     name: ${{ matrix.target }}
     needs: verify-version
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -149,6 +167,7 @@ jobs:
   publish:
     name: publish
     needs: [verify-version, build]
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -310,3 +329,33 @@ jobs:
               gh release delete "$stale_rd" --yes
             fi
           fi
+
+  # После успешной публикации GitHub-релиза (или по ручному повтору, если
+  # этот шаг раньше упал). Ассеты берутся из уже вышедшего релиза.
+  publish-modrinth:
+    name: publish-modrinth
+    runs-on: ubuntu-latest
+    needs: [publish]
+    if: >-
+      always()
+      && (
+        (github.event_name == 'push' && needs.publish.result == 'success')
+        || github.event_name == 'workflow_dispatch'
+      )
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Публикация на Modrinth
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: xRYHBcAy
+          TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          export TAG
+          tools/publish-modrinth.sh
