@@ -1,7 +1,7 @@
 name: Идея
 description: Новая возможность или улучшение для Бори
 title: "[Идея] "
-labels: ["enhancement"]
+labels: ["enhancement", "needs-triage"]
 body:
   - type: markdown
     attributes:
