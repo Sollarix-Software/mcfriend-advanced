@@ -28,6 +28,26 @@ Java: 21 для 1.21.1 и Fabric 1.16.5, 17 для 1.20.1, 8 для Forge 1.16.5
 (`mcfriend-1.0.0-1.21.1-fabric.jar`) добавляется при публикации, это не часть
 `mod_version`.
 
+Поле `mod_version` в `version.properties` должно совпадать с тегом без буквы `v`.
+
+Как GitHub и Modrinth читают тег:
+
+| Тег | version.properties | GitHub | Modrinth `version_type` |
+|---|---|---|---|
+| `v1.1.0` | `1.1.0` | обычный релиз (Latest) | `release` |
+| `v1.1.0-beta.1` | `1.1.0-beta.1` | prerelease | `beta` |
+| `v1.1.0-rc.1` | `1.1.0-rc.1` | prerelease | `beta` |
+| `v1.1.0-alpha.1` | `1.1.0-alpha.1` | prerelease | `alpha` |
+
+На GitHub любой дефис в теге даёт prerelease. На Modrinth: если в суффиксе есть
+`alpha` — `alpha`; если есть `beta` или `rc` — `beta`; любой другой суффикс
+после дефиса — тоже `beta`; без дефиса — `release`.
+
+После публикации GitHub-релиза каждый jar уходит на Modrinth отдельной версией
+с номером `<версия>+<mc>-<лоадер>` (например `1.1.0+1.21.1-fabric`). Для сборок
+Fabric указывается обязательная зависимость Fabric API. Если файл или номер
+версии уже есть на Modrinth, повтор пропускается.
+
 Как поставить тег и что делать, если релиз сломан — [`docs/MAINTAINING.md`](MAINTAINING.md).
 
 Таблица выше — контрольные суммы последних записанных сборок `1.0.0`.
