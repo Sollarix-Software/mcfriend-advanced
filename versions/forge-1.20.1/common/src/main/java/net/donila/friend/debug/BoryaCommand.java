@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Burrow;
 import net.donila.friend.task.Spots;
 import net.minecraft.commands.CommandSourceStack;
@@ -96,7 +97,7 @@ public final class BoryaCommand {
         }
 
         int всего = сколько;
-        откуда.sendSuccess(() -> Component.literal(всего == 0 ? "Боря и так в сознании" : "Боря очнулся"), false);
+        откуда.sendSuccess(() -> Component.literal(т(откуда, всего == 0 ? "Боря и так в сознании" : "Боря очнулся")), false);
         return всего;
     }
 
@@ -115,12 +116,12 @@ public final class BoryaCommand {
         }
 
         if (боря == null) {
-            откуда.sendFailure(Component.literal("Бори в этом мире нет"));
+            откуда.sendFailure(Component.literal(т(откуда, "Бори в этом мире нет")));
             return 0;
         }
 
         if (где == BoryaCommand.Где.ДОМА && боря.дом().дом() == null) {
-            откуда.sendFailure(Component.literal("У Бори нет дома"));
+            откуда.sendFailure(Component.literal(т(откуда, "У Бори нет дома")));
             return 0;
         }
 
@@ -128,7 +129,7 @@ public final class BoryaCommand {
         RandomSource жребий = мир.getRandom();
         BlockPos ноги = где == BoryaCommand.Где.ДОМА ? вДоме(мир, боря, рост, жребий) : снаружи(откуда, боря, где, блоков, рост, жребий);
         if (ноги == null) {
-            откуда.sendFailure(Component.literal(где == BoryaCommand.Где.ДОМА ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе"));
+            откуда.sendFailure(Component.literal(т(откуда, где == BoryaCommand.Где.ДОМА ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе")));
             return 0;
         }
 
@@ -143,8 +144,8 @@ public final class BoryaCommand {
 
         Vec3 от = где.отТебя() ? я : боря.position();
         long вышло = Math.round(Math.hypot(моб.getX() - от.x, моб.getZ() - от.z));
-        String сказать = (где == BoryaCommand.Где.ДОМА ? ", " : ", " + вышло + " бл. ") + где.словами + (вШлеме ? ", в шлеме" : "");
-        откуда.sendSuccess(() -> Component.literal("Поставил: ").append(моб.getDisplayName()).append(сказать), false);
+        String сказать = (где == BoryaCommand.Где.ДОМА ? ", " : ", " + вышло + т(откуда, " бл. ")) + т(откуда, где.словами) + (вШлеме ? т(откуда, ", в шлеме") : "");
+        откуда.sendSuccess(() -> Component.literal(т(откуда, "Поставил: ")).append(моб.getDisplayName()).append(сказать), false);
         return 1;
     }
 
@@ -229,5 +230,9 @@ public final class BoryaCommand {
         boolean отТебя() {
             return this == ЗА_ТОБОЙ || this == У_ТЕБЯ;
         }
+    }
+
+    private static String т(CommandSourceStack откуда, String русский) {
+        return ЯзыкИгрока.т(откуда.getPlayer(), русский);
     }
 }

@@ -46,6 +46,7 @@ public final class Bubble {
     private final ArrayDeque<Bubble.Прозвучала> прозвучали = new ArrayDeque<>();
     static final int МУРЧАТЬ = 70;
     private String текст = "";
+    private String текстАнгл;
     private String какСейчас = "спокойно";
     private int номерСейчас;
 
@@ -55,7 +56,7 @@ public final class Bubble {
     }
 
     public static CompoundTag начало() {
-        return сложить("", "спокойно", 0);
+        return сложить("", null, "спокойно", 0);
     }
 
     public void сказать(Lines.Фраза фраза, Object чья) {
@@ -209,8 +210,14 @@ public final class Bubble {
         String как = настроение != null && !настроение.isBlank() ? настроение : "спокойно";
         List<Lines.Кусок> куски = new ArrayList<>();
 
-        for (String кусок : нарезать(фраза)) {
-            куски.add(new Lines.Кусок(кусок, 0, как));
+        List<String> русские = нарезать(фраза);
+        String перевод = Язык.англ(фраза);
+        List<String> английские = перевод != null && !перевод.equals(фраза) ? нарезать(перевод) : List.of();
+        // Английский берём только если в нём столько же предложений, сколько в русском: куски показываются по очереди.
+        boolean есть = английские.size() == русские.size();
+
+        for (int i = 0; i < русские.size(); i++) {
+            куски.add(new Lines.Кусок(русские.get(i), 0, как, 0, false, есть ? английские.get(i) : null));
         }
 
         this.сказать(new Lines.Фраза(куски, 0, как), чья);
@@ -417,7 +424,7 @@ public final class Bubble {
         } else {
             Lines.Кусок часть = this.очередь.poll();
             if (часть != null && часть.пауза() > 0) {
-                this.очередь.addFirst(new Lines.Кусок(часть.текст(), часть.взгляд(), часть.голос(), 0, часть.моргнуть()));
+                this.очередь.addFirst(new Lines.Кусок(часть.текст(), часть.взгляд(), часть.голос(), 0, часть.моргнуть(), часть.англ()));
                 this.осталось = часть.пауза();
             } else if (часть == null) {
                 this.чья = null;
@@ -434,7 +441,7 @@ public final class Bubble {
                 this.осталось = висеть(часть);
                 this.номер++;
                 this.кусок++;
-                this.положить(кусок);
+                this.положить(кусок, часть.англ());
                 if (this.лицоВедёт) {
                     this.лицоКуска(часть);
                 }
@@ -484,7 +491,11 @@ public final class Bubble {
     }
 
     private void положить(String текст) {
-        this.who.getEntityData().set(this.КЛЮЧ, сложить(текст, this.настроение, this.номер));
+        this.положить(текст, null);
+    }
+
+    private void положить(String текст, String англ) {
+        this.who.getEntityData().set(this.КЛЮЧ, сложить(текст, англ, this.настроение, this.номер));
     }
 
     static int висеть(String кусок) {
@@ -529,9 +540,13 @@ public final class Bubble {
         кусок.setLength(0);
     }
 
-    private static CompoundTag сложить(String текст, String настроение, int номер) {
+    private static CompoundTag сложить(String текст, String англ, String настроение, int номер) {
         CompoundTag свёрток = new CompoundTag();
         свёрток.putString("т", текст);
+        if (англ != null) {
+            свёрток.putString("те", англ);
+        }
+
         свёрток.putString("как", настроение);
         свёрток.putInt("н", номер);
         return свёрток;
@@ -555,12 +570,27 @@ public final class Bubble {
     private void разобрать() {
         CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.КЛЮЧ);
         this.текст = свёрток.getString("т");
+        this.текстАнгл = свёрток.contains("те") ? свёрток.getString("те") : null;
         this.какСейчас = свёрток.getString("как");
         this.номерСейчас = свёрток.getInt("н");
     }
 
+    /** Русский текст сейчас: по нему решает игровая логика на сервере, язык игрока тут не причём. */
     public String текст() {
         return this.текст;
+    }
+
+    /**
+     * Текст для показа на этом клиенте: английский для игрока с английским языком, если перевод есть,
+     * иначе русский. Вызывается только клиентским кодом.
+     */
+    public String текстДляКлиента() {
+        return выбрать(this.текст, this.текстАнгл, Язык.английский());
+    }
+
+    /** Выбор между русским текстом и его английским двойником (его может не быть). */
+    public static String выбрать(String русский, String английский, boolean покажиАнглийский) {
+        return покажиАнглийский && английский != null ? английский : русский;
     }
 
     public String настроение() {

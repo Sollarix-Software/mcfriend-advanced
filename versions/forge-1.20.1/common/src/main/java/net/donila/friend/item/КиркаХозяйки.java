@@ -19,10 +19,10 @@ public final class КиркаХозяйки {
 
     public static ItemStack новая() {
         ItemStack s = new ItemStack(Items.WOODEN_PICKAXE);
-        s.setHoverName(Component.literal("Кирка прежней хозяйки"));
+        s.setHoverName(Component.translatable("item.mcfriend.former_owner_pickaxe"));
         ListTag lore = new ListTag();
         lore.add(StringTag.valueOf(Component.Serializer.toJson(
-            Component.literal("Досталась Боре от прежней хозяйки. Совсем старая.")
+            Component.translatable("item.mcfriend.former_owner_pickaxe.lore")
                 .withStyle(стиль -> стиль.withColor(ChatFormatting.GRAY).withItalic(false))
         )));
         s.getOrCreateTagElement("display").put("Lore", lore);

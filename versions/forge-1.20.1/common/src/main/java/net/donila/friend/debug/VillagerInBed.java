@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Comparator;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -53,13 +54,13 @@ public final class VillagerInBed {
                 .min(Comparator.comparingDouble(ты::distanceToSqr))
                 .orElse(null);
             if (боря == null) {
-                откуда.sendFailure(Component.literal("Бори рядом нет (или посмотри на кровать)"));
+                откуда.sendFailure(Component.literal(т(откуда, "Бори рядом нет (или посмотри на кровать)")));
                 return 0;
             }
 
             кровать = боря.кровать().где();
             if (кровать == null) {
-                откуда.sendFailure(Component.literal("У Бори нет своей кровати — назначь колесом «Это твоя кровать» или посмотри на кровать"));
+                откуда.sendFailure(Component.literal(т(откуда, "У Бори нет своей кровати — назначь колесом «Это твоя кровать» или посмотри на кровать")));
                 return 0;
             }
         }
@@ -79,11 +80,11 @@ public final class VillagerInBed {
             житель.startSleeping(кровать);
             McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
             откуда.sendSuccess(
-                () -> Component.literal(смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его."), false
+                () -> Component.literal(т(откуда, смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
             );
             return 1;
         } else {
-            откуда.sendFailure(Component.literal(смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет"));
+            откуда.sendFailure(Component.literal(т(откуда, смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет")));
             return 0;
         }
     }
@@ -100,5 +101,9 @@ public final class VillagerInBed {
         } else {
             return null;
         }
+    }
+
+    private static String т(CommandSourceStack откуда, String русский) {
+        return ЯзыкИгрока.т(откуда.getPlayer(), русский);
     }
 }

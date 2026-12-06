@@ -47,6 +47,7 @@ import net.donila.friend.platform.Network;
 import net.donila.friend.skills.WorldSkills;
 import net.donila.friend.skills.ОкноШахты;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.talk.Sounds;
 import net.donila.friend.talk.Talk;
 import net.donila.friend.talk.TalkCommand;
@@ -91,6 +92,7 @@ public class McFriend {
         WeatherPanel.register();
         SkillsPanel.register();
         OwnLoading.register();
+        ЯзыкИгрока.register();
         PlayerTrace.register();
         ЛогБеты.подключить();
         Chops.register();

@@ -8,6 +8,7 @@ import net.donila.friend.platform.Network;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.МешокБори;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Вернуть;
 import net.donila.friend.task.ДругойМир;
@@ -60,9 +61,9 @@ public final class ОкноБориСервер {
     static void открыть(ServerPlayer игрок) {
         BoryaEntity боря = чей(игрок);
         if (боря == null) {
-            игрок.displayClientMessage(Component.literal("Бори в этом мире нет"), true);
+            игрок.displayClientMessage(Component.literal(ЯзыкИгрока.т(игрок, "Бори в этом мире нет")), true);
         } else {
-            игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new ОкноБори(id, твой, боря), Component.literal("Боря")));
+            игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new ОкноБори(id, твой, боря), Component.literal(ЯзыкИгрока.т(игрок, "Боря"))));
             Platform.get().sendToPlayer(игрок, ОкноБориСостояние.из(боря));
             Platform.get().sendToPlayer(игрок, ОкноБориФигура.из(боря));
             Platform.get().sendToPlayer(игрок, ОкноБориСущества.из(боря));

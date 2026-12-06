@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.Client;
 
 import net.donila.friend.platform.Platform;
@@ -37,7 +38,7 @@ public final class ChiselRenderer {
                 BlockState state = client.level.getBlockState(pos);
                 if (!state.isAir()) {
                     double ticks = Breaking.ticks(client.level, pos, state, client.player);
-                    String line = ticks >= 1000000.0 ? "не сломать" : String.format("%.1f тика · %.2f сек", ticks, ticks / 20.0);
+                    String line = ticks >= 1000000.0 ? Язык.т("не сломать") : String.format(Язык.т("%.1f тика · %.2f сек"), ticks, ticks / 20.0);
                     double top = state.getShape(client.level, pos).isEmpty() ? 1.0 : state.getShape(client.level, pos).max(Axis.Y);
                     DebugRenderer.renderFloatingText(
                         context.matrixStack(), context.consumers(), line, pos.getX() + 0.5, pos.getY() + top + 0.55, pos.getZ() + 0.5, -1, 0.012F

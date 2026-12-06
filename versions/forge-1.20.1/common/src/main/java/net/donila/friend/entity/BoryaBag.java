@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.platform.Platform;
 
 import com.mojang.datafixers.util.Pair;
@@ -64,7 +65,7 @@ public final class BoryaBag extends AbstractContainerMenu {
     }
 
     public static void открыть(Player игрок, BoryaEntity боря) {
-        игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new BoryaBag(id, твой, боря), Component.literal("Мешок Бори")));
+        игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new BoryaBag(id, твой, боря), Component.literal(ЯзыкИгрока.т(игрок, "Мешок Бори"))));
     }
 
     public BoryaBag(int id, Inventory твой) {
