@@ -14,6 +14,10 @@ public class Mind {
     }
 
     public boolean ask(String playerName, String memory, String situation) {
+        return this.ask(playerName, memory, situation, false);
+    }
+
+    public boolean ask(String playerName, String memory, String situation, boolean english) {
         Settings settings = Settings.get();
         if (!settings.enabled) {
             return false;
@@ -23,7 +27,7 @@ public class Mind {
             return false;
         }
 
-        String system = Prompt.system(playerName, memory);
+        String system = Prompt.system(playerName, memory, english);
         Transcript.rememberSystem(system);
         long started = System.currentTimeMillis();
         Llm.ask(settings.forRequest(), system, situation).whenComplete((answer, error) -> {
