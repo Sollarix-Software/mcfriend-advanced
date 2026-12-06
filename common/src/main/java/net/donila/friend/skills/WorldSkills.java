@@ -73,10 +73,14 @@ public final class WorldSkills extends SavedData {
     public static void register() {
         Platform.get().events().worldLoad((сервер, мир) -> {
             if (мир.dimension() == Level.OVERWORLD) {
+                хозяин = сервер;
                 открыт(мир);
             }
         });
-        Platform.get().events().serverStopped(сервер -> сейчас = new WorldSkills());
+        Platform.get().events().serverStopped(сервер -> {
+            сейчас = new WorldSkills();
+            хозяин = null;
+        });
         Platform.get().events().serverTickEnd(сервер -> BoryaProgress.тик(сервер.overworld()));
     }
 
@@ -86,9 +90,12 @@ public final class WorldSkills extends SavedData {
 
     void изменено() {
         this.setDirty();
+        if (клиентУдалённого() && this == сейчас) {
+            СинхронНавыков.клиентИзменил();
+        }
     }
 
-    private static WorldSkills load(CompoundTag тег, Provider реестры) {
+    static WorldSkills load(CompoundTag тег, Provider реестры) {
         WorldSkills п = new WorldSkills();
         п.открытые = строки(тег, "открытые");
         п.очкиБоя = тег.getInt("очкиБоя");
@@ -206,5 +213,21 @@ public final class WorldSkills extends SavedData {
         }
 
         return List.copyOf(с);
+    }
+
+    /** Сервер, на котором идёт игра в этой JVM; на клиенте выделенного сервера он всегда null. */
+    private static volatile net.minecraft.server.MinecraftServer хозяин;
+
+    /** True, если эта JVM — только клиент: настоящие очки хранит удалённый сервер. */
+    static boolean клиентУдалённого() {
+        return хозяин == null;
+    }
+
+    static void подменить(WorldSkills н) {
+        сейчас = н;
+    }
+
+    static void сбросКлиента() {
+        сейчас = new WorldSkills();
     }
 }
