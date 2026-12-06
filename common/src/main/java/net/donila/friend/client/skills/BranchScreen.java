@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.Window;
@@ -330,7 +331,7 @@ public class BranchScreen extends Screen {
 
         int очки = BoryaProgress.очки();
         if (очки > 0) {
-            String тк = "Очки: " + очки;
+            String тк = Язык.т("Очки: ") + очки;
             g.drawString(this.font, тк, 353 - this.font.width(тк), oy - 2, 8453920, true);
         }
 
@@ -352,7 +353,7 @@ public class BranchScreen extends Screen {
     private List<FightScreen.Строка> строки(Branches.Узел n) {
         if (n.вид() == Branches.Вид.ПУСТО) {
             return List.of(
-                new FightScreen.Строка(this.ветка.ряды().get(n.ряд()) + " — ступень " + n.ст(), 16777215),
+                new FightScreen.Строка(Язык.т(this.ветка.ряды().get(n.ряд())) + Язык.т(" — ступень ") + n.ст(), 16777215),
                 new FightScreen.Строка("Что здесь будет — решим.", 11184810)
             );
         }
@@ -361,11 +362,11 @@ public class BranchScreen extends Screen {
         if (this.вид(n) == Branches.Вид.ЕСТЬ) {
             как = new FightScreen.Строка("Взято", 5635925);
         } else if (!BoryaProgress.доступен(n.id())) {
-            как = new FightScreen.Строка("Сначала: " + this.предыдущий(n), 9079434);
+            как = new FightScreen.Строка(Язык.т("Сначала: ") + this.предыдущий(n), 9079434);
         } else {
             как = new FightScreen.Строка("Можно взять — нужно очко", 16755200);
-            как.хвост = "твое";
-            как.хвост2 = ". Нагибайся";
+            как.хвост = Язык.т(FightScreen.ПАСХАЛКА);
+            как.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
         }
 
         List<FightScreen.Строка> стр = new ArrayList<>(List.of(new FightScreen.Строка(n.имя(), 16777215), new FightScreen.Строка(n.что(), 11184810)));

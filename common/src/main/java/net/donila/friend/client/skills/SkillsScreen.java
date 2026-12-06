@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -606,7 +607,7 @@ public class SkillsScreen extends Screen {
 
         g.drawCenteredString(this.font, в.название(), м.x(), м.y() + 15 + 7, над ? 16777045 : (тёмный ? 9079434 : 16777215));
         if (заперта(в.id()) && Boolean.TRUE.equals(this.надЗапертой.get(в.id()))) {
-            g.drawCenteredString(this.font, "Откроется позже", м.x(), м.y() + 15 + 18, 11184810);
+            g.drawCenteredString(this.font, Язык.т("Откроется позже"), м.x(), м.y() + 15 + 18, 11184810);
         }
     }
 

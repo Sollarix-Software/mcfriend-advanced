@@ -1,5 +1,6 @@
 package net.donila.friend.client.wheel;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -108,7 +109,7 @@ public class WheelScreen extends Screen {
     }
 
     public WheelScreen(WheelShow колесо) {
-        super(Component.literal(колесо.вопрос()));
+        super(Component.literal(Язык.т(колесо.вопрос())));
         this.колесо = колесо;
         this.клавишаОтпущена = клавиша == null || !клавиша.isDown();
     }
@@ -190,8 +191,8 @@ public class WheelScreen extends Screen {
 
     private void разложить() {
         this.назадВидно = !this.папка.isEmpty();
-        this.строкиВопроса = this.перенести(this.назадВидно ? WheelShow.имяПапки(this.папка) : this.колесо.вопрос());
-        this.центрW = this.назадВидно ? this.font.width("‹ назад") * 0.8888889F : 0.0F;
+        this.строкиВопроса = this.перенести(this.назадВидно ? Язык.т(WheelShow.имяПапки(this.папка)) : Язык.т(this.колесо.вопрос()));
+        this.центрW = this.назадВидно ? this.font.width(Язык.т(НАЗАД_ТЕКСТ)) * 0.8888889F : 0.0F;
 
         for (String с : this.строкиВопроса) {
             this.центрW = Math.max(this.центрW, this.font.width(с) * 1.3333334F);
@@ -211,7 +212,7 @@ public class WheelScreen extends Screen {
 
         for (int i = 0; i < n; i++) {
             WheelScreen.Кнопка к = this.кнопки.get(i);
-            к.w = Math.min(200, Math.max(64, this.font.width(к.ответ.текст()) + 20));
+            к.w = Math.min(200, Math.max(64, this.font.width(Язык.т(к.ответ.текст())) + 20));
             w[i] = к.w;
         }
 
@@ -320,7 +321,7 @@ public class WheelScreen extends Screen {
         if (!this.уходит) {
             for (WheelScreen.Кнопка к : this.кнопки) {
                 if (!к.ответ.можно() && !к.ответ.почему().isEmpty() && this.под(к, mouseX, mouseY)) {
-                    context.renderTooltip(this.font, Component.literal(к.ответ.почему()), mouseX, mouseY);
+                    context.renderTooltip(this.font, Component.literal(Язык.т(к.ответ.почему())), mouseX, mouseY);
                 }
             }
         }
@@ -366,7 +367,7 @@ public class WheelScreen extends Screen {
             g.blitSprite(!можно ? КНОПКА_НЕЛЬЗЯ : (наведена ? КНОПКА_НАД : КНОПКА), -w / 2, -h / 2, w, h);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (o > 0.1F) {
-                String текст = к.ответ.текст();
+                String текст = Язык.т(к.ответ.текст());
                 int цвет = можно ? 16777215 : 10526880;
                 g.drawString(this.font, текст, -this.font.width(текст) / 2, -4, argbЦвет(o, цвет), true);
             }
@@ -426,7 +427,7 @@ public class WheelScreen extends Screen {
                 g.pose().pushPose();
                 g.pose().translate(this.cx, this.cy + низ + 5.0F * this.вопрос.m * this.доля, 0.0F);
                 g.pose().scale(sн, sн, 1.0F);
-                g.drawString(this.font, "‹ назад", -this.font.width("‹ назад") / 2, -4, argbЦвет(o, 10526880), true);
+                g.drawString(this.font, Язык.т(НАЗАД_ТЕКСТ), -this.font.width(Язык.т(НАЗАД_ТЕКСТ)) / 2, -4, argbЦвет(o, 10526880), true);
                 g.pose().popPose();
             }
         }
@@ -707,7 +708,7 @@ public class WheelScreen extends Screen {
         this.выбранВ = Util.getMillis();
         Platform.get().sendToServer(new WheelPick(к.ответ.id(), this.колесо.кровать()));
         if (this.minecraft.player != null) {
-            this.minecraft.player.displayClientMessage(Component.literal("Выбрано: " + к.ответ.текст()), true);
+            this.minecraft.player.displayClientMessage(Component.literal(Язык.т("Выбрано: ") + Язык.т(к.ответ.текст())), true);
         }
     }
 

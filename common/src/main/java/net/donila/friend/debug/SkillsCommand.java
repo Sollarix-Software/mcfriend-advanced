@@ -1,5 +1,6 @@
 package net.donila.friend.debug;
 
+import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.Platform;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -67,7 +68,7 @@ public final class SkillsCommand {
     }
 
     private static int сказать(CommandSourceStack откуда) {
-        откуда.sendSuccess(() -> Component.literal("Бой: уровень " + FightProgress.уровень() + ", очков " + FightProgress.очки()), false);
+        откуда.sendSuccess(() -> Component.literal(Язык.т("Бой: уровень ") + FightProgress.уровень() + Язык.т(", очков ") + FightProgress.очки()), false);
         return 1;
     }
 
@@ -82,13 +83,13 @@ public final class SkillsCommand {
     private static int сказатьШахта(CommandSourceStack откуда) {
         откуда.sendSuccess(
             () -> Component.literal(
-                "Шахта: уровень "
+                Язык.т("Шахта: уровень ")
                     + MineProgress.уровень()
-                    + ", очков "
+                    + Язык.т(", очков ")
                     + MineProgress.очки()
-                    + ", опыт "
+                    + Язык.т(", опыт ")
                     + MineProgress.опыт()
-                    + " из "
+                    + Язык.т(" из ")
                     + MineProgress.нужноОпыта()
             ),
             false
