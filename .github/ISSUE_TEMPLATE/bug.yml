@@ -1,7 +1,7 @@
 name: Баг
 description: Что-то работает не так или игра падает
 title: "[Баг] "
-labels: ["bug"]
+labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
