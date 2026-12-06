@@ -46,6 +46,7 @@ import net.donila.friend.place.Watch;
 import net.donila.friend.place.ЦелитсяВБорю;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.skills.WorldSkills;
+import net.donila.friend.skills.СинхронНавыков;
 import net.donila.friend.skills.ОкноШахты;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Sounds;
@@ -203,6 +204,7 @@ public class McFriend {
         ДругойМир.подключить();
         Кирка.подключить();
         Platform.get().network().s2c(ОкноШахты.TYPE, ОкноШахты.CODEC);
+        СинхронНавыков.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
