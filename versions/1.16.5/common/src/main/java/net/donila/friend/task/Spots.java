@@ -107,7 +107,7 @@ public final class Spots {
             return false;
         }
         BlockState state = level.getBlockState(cell);
-        if (Terrain.wet(state) || Terrain.climbable(state) || Terrain.openableGate(state) || Terrain.plate(state) || state.getBlock() instanceof DoorBlock) {
+        if (Terrain.wet(state) || Terrain.climbable(state) || Terrain.openableGate(state) || Terrain.plate(state) || state.getBlock() instanceof DoorBlock || Terrain.уКолючки(level, cell)) {
             return false;
         }
         if (!Terrain.standable(level, cell, height, state)) {

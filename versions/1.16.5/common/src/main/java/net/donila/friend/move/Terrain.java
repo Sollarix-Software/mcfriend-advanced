@@ -217,6 +217,9 @@ public final class Terrain {
             return Terrain.fits(level, feet, height, state);
         }
         if (Terrain.wet(state)) {
+            if (Terrain.больноПод(level, feet.down())) {
+                return false;
+            }
             if (!Terrain.wet(level, feet.up())) {
                 return Terrain.fits(level, feet, height, state);
             }
@@ -630,12 +633,49 @@ public final class Terrain {
     }
 
     private static boolean hurts(BlockState state) {
-        return state.isOf(Blocks.COBWEB) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.NETHER_PORTAL) || state.isOf(Blocks.BUBBLE_COLUMN);
+        return state.isOf(Blocks.COBWEB) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state) || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.NETHER_PORTAL) || state.isOf(Blocks.BUBBLE_COLUMN);
     }
 
     public static boolean ранит(BlockView level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
         return !state.isAir() && (Terrain.hurts(state) || Terrain.burning(level, cell));
+    }
+
+    public static boolean больноВ(BlockView level, BlockPos cell) {
+        if (Terrain.burning(level, cell)) {
+            return true;
+        }
+        BlockState state = level.getBlockState(cell);
+        return state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state);
+    }
+
+    public static boolean больноПод(BlockView level, BlockPos under) {
+        if (Terrain.burning(level, under)) {
+            return true;
+        }
+        BlockState state = level.getBlockState(under);
+        return state.isOf(Blocks.MAGMA_BLOCK) || state.isOf(Blocks.CACTUS) || Terrain.litCampfire(state);
+    }
+
+    public static boolean больноСтоять(BlockView level, BlockPos feet) {
+        return Terrain.больноВ(level, feet) || Terrain.больноВ(level, feet.up()) || Terrain.больноПод(level, feet.down());
+    }
+
+    public static boolean уКолючки(BlockView level, BlockPos feet) {
+        if (Terrain.больноСтоять(level, feet)) {
+            return true;
+        }
+        for (int dx = -1; dx <= 1; ++dx) {
+            for (int dz = -1; dz <= 1; ++dz) {
+                if (dx != 0 || dz != 0) {
+                    BlockPos near = feet.add(dx, 0, dz);
+                    if (Terrain.больноВ(level, near) || Terrain.больноВ(level, near.up())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean burns(BlockState state) {
