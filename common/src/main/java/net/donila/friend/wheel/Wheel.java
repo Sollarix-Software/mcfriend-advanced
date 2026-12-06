@@ -3,6 +3,7 @@ package net.donila.friend.wheel;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
@@ -24,6 +25,7 @@ import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
+import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
@@ -309,7 +311,7 @@ public final class Wheel {
         int очковНавыков = (BoryaProgress.естьНаЧтоПотратить() ? BoryaProgress.очки() : 0)
             + (FightProgress.естьНаЧтоПотратить() ? FightProgress.очки() : 0)
             + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0);
-        ответы.add(new WheelShow.Ответ("навыки", очковНавыков > 0 ? "Навыки (+" + очковНавыков + ")" : "Навыки", true, ""));
+        ответы.add(new WheelShow.Ответ("навыки", текстНавыков(игрок, очковНавыков), true, ""));
 
         String пойти = боря.дом().дом() != null ? "Провожу" : "Пошли";
         if (боря.шахта().ждётОтвета()) {
@@ -748,18 +750,23 @@ public final class Wheel {
         return true;
     }
 
+    /** Подпись пункта «Навыки» на языке игрока; если есть непотраченные очки, дописываются в скобках. */
+    private static String текстНавыков(ServerPlayer игрок, int очки) {
+        return очки > 0 ? String.format(Locale.ROOT, ЯзыкИгрока.т(игрок, "Навыки (+%d)"), очки) : ЯзыкИгрока.т(игрок, "Навыки");
+    }
+
     public static void открыть(ServerPlayer игрок, WheelAsk просьба) {
         BoryaEntity боря = ближний(игрок);
         if (боря == null) {
             BoryaEntity далеко = ОкноБориСервер.чей(игрок);
             if (далеко == null) {
-                игрок.displayClientMessage(Component.literal("Бори в этом мире нет"), true);
+                игрок.displayClientMessage(Component.literal(ЯзыкИгрока.т(игрок, "Бори в этом мире нет")), true);
             } else {
                 List<WheelShow.Ответ> ответы = new ArrayList<>();
                 int очковНавыков = (BoryaProgress.естьНаЧтоПотратить() ? BoryaProgress.очки() : 0)
                     + (FightProgress.естьНаЧтоПотратить() ? FightProgress.очки() : 0)
                     + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0);
-                ответы.add(new WheelShow.Ответ("навыки", очковНавыков > 0 ? "Навыки (+" + очковНавыков + ")" : "Навыки", true, ""));
+                ответы.add(new WheelShow.Ответ("навыки", текстНавыков(игрок, очковНавыков), true, ""));
                 Platform.get().sendToPlayer(игрок, new WheelShow(далеко.getName().getString(), ответы, Long.MIN_VALUE));
             }
         } else {
