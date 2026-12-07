@@ -30,23 +30,23 @@ Java: 21 для 1.21.1 и Fabric 1.16.5, 17 для 1.20.1, 8 для Forge 1.16.5
 
 Поле `mod_version` в `version.properties` должно совпадать с тегом без буквы `v`.
 
-Как GitHub и Modrinth читают тег:
+Как GitHub, Modrinth и CurseForge читают тег:
 
-| Тег | version.properties | GitHub | Modrinth `version_type` |
+| Тег | version.properties | GitHub | Modrinth `version_type` / CurseForge `releaseType` |
 |---|---|---|---|
 | `v1.1.0` | `1.1.0` | обычный релиз (Latest) | `release` |
 | `v1.1.0-beta.1` | `1.1.0-beta.1` | prerelease | `beta` |
 | `v1.1.0-rc.1` | `1.1.0-rc.1` | prerelease | `beta` |
 | `v1.1.0-alpha.1` | `1.1.0-alpha.1` | prerelease | `alpha` |
 
-На GitHub любой дефис в теге даёт prerelease. На Modrinth: если в суффиксе есть
+На GitHub любой дефис в теге даёт prerelease. На Modrinth и CurseForge: если в суффиксе есть
 `alpha` — `alpha`; если есть `beta` или `rc` — `beta`; любой другой суффикс
 после дефиса — тоже `beta`; без дефиса — `release`.
 
 После публикации GitHub-релиза каждый jar уходит на Modrinth отдельной версией
-с номером `<версия>+<mc>-<лоадер>` (например `1.1.0+1.21.1-fabric`). Для сборок
-Fabric указывается обязательная зависимость Fabric API. Если файл или номер
-версии уже есть на Modrinth, повтор пропускается.
+с номером `<версия>+<mc>-<лоадер>` (например `1.1.0+1.21.1-fabric`), а затем — на CurseForge с отображаемым именем `<версия>+<mc>-<лоадер>`. Для сборок
+Fabric указывается обязательная зависимость Fabric API (`fabric-api`). Если такой файл или версия
+уже загружены, повтор пропускается.
 
 Как поставить тег и что делать, если релиз сломан — [`docs/MAINTAINING.md`](MAINTAINING.md).
 

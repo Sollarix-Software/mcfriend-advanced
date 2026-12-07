@@ -23,11 +23,11 @@
 5. Если в теге есть дефис (`v1.2.0-rc.1`), релиз помечается как prerelease и не становится Latest.
 6. После публикации GitHub-релиза тот же workflow выкладывает каждый jar на Modrinth
    отдельной версией (`<версия>+<mc>-<лоадер>`), если в репозитории задан секрет
-   `MODRINTH_TOKEN`. Если секрета нет, шаг пишет предупреждение и не валит уже
-   вышедший GitHub-релиз. Повтор той же версии или того же файла (по sha)
-   пропускается. Как тег превращается в `version_type` — в [`RELEASES.md`](RELEASES.md).
+   `MODRINTH_TOKEN`, а затем на CurseForge (если заданы `CURSEFORGE_TOKEN` и `CURSEFORGE_PROJECT_ID`). Если секрета или ID нет, шаг пишет предупреждение и не валит уже
+   вышедший GitHub-релиз. Повтор той же версии или того же файла
+   пропускается. Как тег превращается в `version_type` / `releaseType` — в [`RELEASES.md`](RELEASES.md).
 
-Если шаг Modrinth упал, его можно повторить без пересборки: Actions → release →
+Если шаг Modrinth или CurseForge упал, его можно повторить без пересборки: Actions → release →
 Run workflow, в поле `tag` укажите тот же тег. Gradle не запускается, GitHub-релиз
 не создаётся и не меняется. Новые выпуски по-прежнему выходят только пушем тега.
 
@@ -80,9 +80,10 @@ Run workflow, в поле `tag` укажите тот же тег. Gradle не �
 | Теги `v*`: создание только администратором, без перезаписи и удаления | Settings → Rules → ruleset `release-tags` |
 | Неизменяемость опубликованных релизов | Settings → General → Releases |
 | Токен публикации на Modrinth | Settings → Secrets and variables → Actions, секрет `MODRINTH_TOKEN` |
+| Токен и ID проекта CurseForge | Settings → Secrets and variables → Actions: секрет `CURSEFORGE_TOKEN` и переменная (или секрет) `CURSEFORGE_PROJECT_ID` |
 | Приватные сообщения об уязвимостях | Settings → Code security, вкладка Security → Report a vulnerability; правила — [SECURITY.md](../.github/SECURITY.md) |
 | Первый запуск Actions у внешнего контрибьютора | Settings → Actions: требуется одобрение workflow из форка |
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
 
 Workflows: `.github/workflows/ci.yml`, `codeql.yml`, `release.yml`, `release-drafter.yml`.
-У `release.yml` ручной запуск есть только как повтор шага Modrinth для уже вышедшего тега.
+У `release.yml` ручной запуск есть только как повтор шагов Modrinth / CurseForge для уже вышедшего тега.

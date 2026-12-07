@@ -22,6 +22,10 @@ set -euo pipefail
 # Никогда не включаем xtrace: в env может быть MODRINTH_TOKEN.
 set +x
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=tools/publish-common.sh
+source "${SCRIPT_DIR}/publish-common.sh"
+
 API_BASE="${MODRINTH_API_BASE:-https://api.modrinth.com/v2}"
 PROJECT_ID="${MODRINTH_PROJECT_ID:-xRYHBcAy}"
 FABRIC_API_ID="${FABRIC_API_PROJECT_ID:-P7dR8mSH}"
@@ -30,43 +34,8 @@ DIST_DIR="${DIST_DIR:-dist}"
 REPO="${GH_REPO:-Sollarix-Software/mcfriend-advanced}"
 DRY_RUN="${DRY_RUN:-0}"
 
-TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
-
 modrinth_version_type() {
-  local tag="$1"
-  local ver="${tag#v}"
-  if [[ "$ver" != *-* ]]; then
-    printf '%s\n' release
-    return
-  fi
-  local suffix="${ver#*-}"
-  local s
-  s="$(printf '%s' "$suffix" | tr '[:upper:]' '[:lower:]')"
-  if [[ "$s" == *alpha* ]]; then
-    printf '%s\n' alpha
-  else
-    # beta, rc и любой другой суффикс после дефиса
-    printf '%s\n' beta
-  fi
-}
-
-# Печатает строки: <суффикс файла> <mc> <loader>
-modrinth_targets() {
-  cat <<'EOF'
-1.21.1-fabric 1.21.1 fabric
-1.21.1-forge 1.21.1 forge
-1.21.1-neoforge 1.21.1 neoforge
-1.20.1-forge 1.20.1 forge
-1.16.5-fabric 1.16.5 fabric
-EOF
-}
-
-validate_tag() {
-  local tag="$1"
-  if [[ ! "$tag" =~ $TAG_RE ]]; then
-    echo "Ожидался тег vX.Y.Z или vX.Y.Z-rc.1, пришёл: $tag" >&2
-    return 1
-  fi
+  release_channel "$1"
 }
 
 # HTTP-запрос к Modrinth.
@@ -88,16 +57,6 @@ modrinth_request() {
     return 1
   fi
   MR_HTTP_STATUS="$code"
-}
-
-json_has_error_duplicate() {
-  local file="$1"
-  # Типичные ответы Labrinth при повторной загрузке того же номера или файла.
-  jq -e -r '
-    [.. | strings?]
-    | map(ascii_downcase)
-    | any(test("already exists|duplicate|already been uploaded|file already"))
-  ' "$file" >/dev/null 2>&1
 }
 
 # Загружает список версий проекта в указанный файл (JSON-массив).
@@ -177,51 +136,6 @@ lookup_version_by_hash() {
       ;;
   esac
   rm -f "$MR_HTTP_BODY"
-}
-
-ensure_assets() {
-  local tag="$1"
-  local ver="$2"
-  mkdir -p "$DIST_DIR"
-
-  local missing=0
-  local suffix mc loader name
-  while read -r suffix mc loader; do
-    name="mcfriend-${ver}-${suffix}.jar"
-    if [ ! -f "${DIST_DIR}/${name}" ]; then
-      missing=1
-    fi
-  done < <(modrinth_targets)
-
-  if [ "$missing" -eq 0 ]; then
-    return 0
-  fi
-
-  echo "В $DIST_DIR не все jar, скачиваю ассеты релиза $tag"
-  if ! gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
-    echo "Релиза $tag в $REPO нет. Ничего не публикую и GitHub-релиз не создаю." >&2
-    return 1
-  fi
-  local draft
-  draft="$(gh release view "$tag" --repo "$REPO" --json isDraft --jq '.isDraft')"
-  if [ "$draft" = "true" ]; then
-    echo "Релиз $tag ещё черновик, на Modrinth не публикуем." >&2
-    return 1
-  fi
-  gh release download "$tag" --repo "$REPO" --dir "$DIST_DIR" --pattern 'mcfriend-*.jar'
-}
-
-load_changelog() {
-  local tag="$1"
-  if [ -n "${CHANGELOG_FILE:-}" ]; then
-    cat "$CHANGELOG_FILE"
-    return
-  fi
-  if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
-    gh release view "$tag" --repo "$REPO" --json body --jq '.body // ""'
-    return
-  fi
-  printf 'Сборка %s.\n' "$tag"
 }
 
 build_data_json() {
@@ -314,7 +228,9 @@ upload_version() {
   local data_file
   data_file="$(mktemp)"
   printf '%s' "$data_json" > "$data_file"
-  modrinth_request -X POST "${API_BASE}/version"     -F "data=@${data_file};type=application/json"     -F "${file_part}=@${jar_path};type=application/java-archive"
+  modrinth_request -X POST "${API_BASE}/version" \
+    -F "data=@${data_file};type=application/json" \
+    -F "${file_part}=@${jar_path};type=application/java-archive"
   rm -f "$data_file"
   case "$MR_HTTP_STATUS" in
     200)
@@ -426,24 +342,24 @@ publish_all() {
     return 0
   fi
 
-  ensure_assets "$tag" "$ver"
+  ensure_assets "$tag" "$ver" "$DIST_DIR" "$REPO" "Modrinth"
 
   local missing=0
-  local suffix mc loader name
-  while read -r suffix mc loader; do
+  local suffix mc loader java_ver name
+  while read -r suffix mc loader java_ver; do
     name="mcfriend-${ver}-${suffix}.jar"
     if [ ! -f "${DIST_DIR}/${name}" ]; then
       echo "НЕТ АССЕТА: $name" >&2
       missing=1
     fi
-  done < <(modrinth_targets)
+  done < <(publish_targets)
   if [ "$missing" -ne 0 ]; then
     echo "На Modrinth ничего не публикую: нет полного комплекта из пяти jar." >&2
     return 1
   fi
 
   local changelog
-  changelog="$(load_changelog "$tag")"
+  changelog="$(load_changelog "$tag" "$REPO")"
 
   local versions_file
   versions_file="$(mktemp)"
@@ -466,7 +382,7 @@ publish_all() {
   local skipped=0
   local failed=0
 
-  while read -r suffix mc loader; do
+  while read -r suffix mc loader java_ver; do
     name="mcfriend-${ver}-${suffix}.jar"
     local path="${DIST_DIR}/${name}"
     local number="${ver}+${suffix}"
@@ -508,7 +424,7 @@ publish_all() {
     else
       failed=$((failed + 1))
     fi
-  done < <(modrinth_targets)
+  done < <(publish_targets)
 
   rm -f "$versions_file"
   echo "Итого: загружено $uploaded, пропущено $skipped, ошибок $failed"
