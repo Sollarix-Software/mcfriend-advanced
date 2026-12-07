@@ -1,14 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.skills;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.donila.friend.skills.FightProgress;
-import net.donila.friend.skills.MineProgress;
-import net.donila.friend.skills.OpenSkills;
-import net.donila.friend.skills.WorldSkills;
 
 public final class SkillTiers {
     public static final String[] ВЕТКИ = new String[]{"borya", "mine", "herd", "garden", "fight", "friend"};
@@ -28,6 +21,9 @@ public final class SkillTiers {
         if ("borya".equals(ветка)) {
             return Math.max(1, OpenSkills.инструменты());
         }
+        if (BranchPoints.своя(ветка)) {
+            return Math.max(1, Math.min(5, OpenSkills.открытыхВВетке(ветка)));
+        }
         return СТУПЕНЬ.getOrDefault(ветка, 1);
     }
 
@@ -42,14 +38,26 @@ public final class SkillTiers {
             Integer п = WorldSkills.get().ступеньБориПоказана;
             return Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п);
         }
+        if (OpenSkills.САД.equals(ветка)) {
+            Integer п = WorldSkills.get().ступеньСадаПоказана;
+            return Math.max(1, Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п));
+        }
+        if (OpenSkills.СТАДО.equals(ветка)) {
+            Integer п = WorldSkills.get().ступеньСтадаПоказана;
+            return Math.max(1, Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п));
+        }
         return Math.min(SkillTiers.ступень(ветка), ПОКАЗАНО.getOrDefault(ветка, SkillTiers.ступень(ветка)));
     }
 
     private static boolean своя(String ветка) {
-        return "fight".equals(ветка) || "borya".equals(ветка) || "mine".equals(ветка);
+        return "fight".equals(ветка) || "borya".equals(ветка) || "mine".equals(ветка) || BranchPoints.своя(ветка);
     }
 
     public static void поставить(String ветка, int n) {
+        if (BranchPoints.своя(ветка)) {
+            BranchPoints.поставитьСтупень(ветка, n);
+            return;
+        }
         if (SkillTiers.своя(ветка)) {
             return;
         }
@@ -87,15 +95,27 @@ public final class SkillTiers {
             п.изменено();
             return;
         }
+        if (OpenSkills.САД.equals(ветка)) {
+            WorldSkills п = WorldSkills.get();
+            п.ступеньСадаПоказана = Integer.valueOf(ст);
+            п.изменено();
+            return;
+        }
+        if (OpenSkills.СТАДО.equals(ветка)) {
+            WorldSkills п = WorldSkills.get();
+            п.ступеньСтадаПоказана = Integer.valueOf(ст);
+            п.изменено();
+            return;
+        }
         ПОКАЗАНО.put(ветка, ст);
     }
 
     public static boolean есть(String ветка) {
         for (String в : ВЕТКИ) {
-            if (!в.equals(ветка)) continue;
-            return true;
+            if (в.equals(ветка)) {
+                return true;
+            }
         }
         return false;
     }
 }
-

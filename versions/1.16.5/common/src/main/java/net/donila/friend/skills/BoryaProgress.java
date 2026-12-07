@@ -10,7 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 public final class BoryaProgress {
     static final long ШАГ = 6000L;
     private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;
-    private static final String[] ЗА_ОЧКО = new String[]{"и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча"};
+    private static final String[] ЗА_ОЧКО = new String[]{"и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.ГРЯДКА, BoryaSkills.ЗВЕРИ};
 
     private BoryaProgress() {
     }

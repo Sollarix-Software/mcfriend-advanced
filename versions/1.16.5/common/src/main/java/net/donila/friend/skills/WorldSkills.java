@@ -53,6 +53,16 @@ extends PersistentState {
     volatile long окноШахтыОткрылосьМс;
     volatile boolean вернулсяВИгру;
     volatile long первоеКопаниеЖдётСМс;
+    volatile int заработаноСада;
+    volatile int заработаноСтада;
+    volatile Integer ступеньСадаПоказана;
+    volatile Integer ступеньСтадаПоказана;
+    volatile long очкоСадаПосле;
+    volatile long очкоСтадаПосле;
+    volatile boolean реакцияСадаОткрыт;
+    volatile boolean реакцияСтадаОткрыт;
+    volatile int реакцияСадаСтупень;
+    volatile int реакцияСтадаСтупень;
 
     private static WorldSkills новая() {
         WorldSkills п = new WorldSkills();
@@ -114,6 +124,16 @@ extends PersistentState {
         this.первыйЛазурит = тег.getBoolean("первыйЛазурит");
         this.первыеРуды = тег.contains("первыеРуды") ? WorldSkills.строки(тег, "первыеРуды") : List.of();
         this.первоеКопаниеЖдёт = тег.getBoolean("первоеКопаниеЖдёт");
+        this.заработаноСада = тег.getInt("заработаноСада");
+        this.заработаноСтада = тег.getInt("заработаноСтада");
+        this.ступеньСадаПоказана = тег.contains("ступеньСадаПоказана") ? Integer.valueOf(тег.getInt("ступеньСадаПоказана")) : null;
+        this.ступеньСтадаПоказана = тег.contains("ступеньСтадаПоказана") ? Integer.valueOf(тег.getInt("ступеньСтадаПоказана")) : null;
+        this.очкоСадаПосле = тег.getLong("очкоСадаПосле");
+        this.очкоСтадаПосле = тег.getLong("очкоСтадаПосле");
+        this.реакцияСадаОткрыт = тег.getBoolean("реакцияСадаОткрыт");
+        this.реакцияСтадаОткрыт = тег.getBoolean("реакцияСтадаОткрыт");
+        this.реакцияСадаСтупень = тег.getInt("реакцияСадаСтупень");
+        this.реакцияСтадаСтупень = тег.getInt("реакцияСтадаСтупень");
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
@@ -172,6 +192,20 @@ extends PersistentState {
         this.первыеРуды.forEach(s -> первые.add(NbtString.of((String)s)));
         nbt.put("первыеРуды", (NbtElement)первые);
         nbt.putBoolean("первоеКопаниеЖдёт", this.первоеКопаниеЖдёт);
+        nbt.putInt("заработаноСада", this.заработаноСада);
+        nbt.putInt("заработаноСтада", this.заработаноСтада);
+        if (this.ступеньСадаПоказана != null) {
+            nbt.putInt("ступеньСадаПоказана", this.ступеньСадаПоказана.intValue());
+        }
+        if (this.ступеньСтадаПоказана != null) {
+            nbt.putInt("ступеньСтадаПоказана", this.ступеньСтадаПоказана.intValue());
+        }
+        nbt.putLong("очкоСадаПосле", this.очкоСадаПосле);
+        nbt.putLong("очкоСтадаПосле", this.очкоСтадаПосле);
+        nbt.putBoolean("реакцияСадаОткрыт", this.реакцияСадаОткрыт);
+        nbt.putBoolean("реакцияСтадаОткрыт", this.реакцияСтадаОткрыт);
+        nbt.putInt("реакцияСадаСтупень", this.реакцияСадаСтупень);
+        nbt.putInt("реакцияСтадаСтупень", this.реакцияСтадаСтупень);
         return nbt;
     }
 

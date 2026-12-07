@@ -19,6 +19,7 @@ import net.donila.friend.client.skills.Branches;
 import net.donila.friend.client.skills.FightScreen;
 import net.donila.friend.client.skills.SkillSounds;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -81,8 +82,11 @@ extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.под != null && this.вид(this.под) == Branches.Вид.МОЖНО) {
-            if (BoryaProgress.взять(this.под.id())) {
+        if (button == 0 && this.под != null && this.вид(this.под) == Branches.Вид.МОЖНО && this.можно(this.под)) {
+            boolean взято = BranchPoints.своя(this.ветка.id())
+                ? BranchPoints.взять(this.ветка.id(), this.под.id(), this.предок(this.под))
+                : BoryaProgress.взять(this.под.id());
+            if (взято) {
                 this.client.getSoundManager().play((SoundInstance)PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
                 SkillSounds.звук(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
                 SkillSounds.звук(SoundEvents.BLOCK_NOTE_BLOCK_CHIME, 0.5, 1.0);
@@ -184,6 +188,7 @@ extends Screen {
         RenderSystem.enableTexture();
         this.client.getTextureManager().bindTexture(this.ветка.окно());
         DrawableHelper.drawTexture(context, -2, -7, 0.0f, 0.0f, 374, 253, 374, 253);
+        this.шапка(context);
         this.связи(context);
         for (Branches.Узел n : this.ветка.узлы()) {
             this.кружок(context, n, BranchScreen.рост(this.ход((Branches.Узел)n).v));
@@ -198,6 +203,24 @@ extends Screen {
             this.подсказка(context, this.под, now, ((float)this.width - x0) / k);
         }
         pose.pop();
+    }
+
+    private void шапка(MatrixStack g) {
+        int x1 = 137;
+        int x2 = 233;
+        int y1 = -5;
+        int y2 = 17;
+        fill(g, x1, y1, x2, y2, 0xFF1B1409);
+        fill(g, x1, y1, x2, y1 + 1, 0xFFC9A24A);
+        fill(g, x1, y2 - 1, x2, y2, 0xFFC9A24A);
+        fill(g, x1, y1, x1 + 1, y2, 0xFFC9A24A);
+        fill(g, x2 - 1, y1, x2, y2, 0xFFC9A24A);
+        fill(g, x1 + 1, y1 + 1, x2 - 1, y1 + 2, 0xFF5A4520);
+        fill(g, x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
+        fill(g, x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
+        fill(g, x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
+        String имя = this.ветка.название();
+        drawCenteredText(g, this.textRenderer, имя, (x1 + x2) / 2, (y1 + y2) / 2 - 4, 0xFFFFD966);
     }
 
     private void связи(MatrixStack g) {
@@ -309,7 +332,6 @@ extends Screen {
     }
 
     private void опыт(MatrixStack g) {
-        int очки;
         int ox = 185;
         int oy = 40;
         RenderSystem.enableBlend();
@@ -317,15 +339,19 @@ extends Screen {
         RenderSystem.enableTexture();
         this.client.getTextureManager().bindTexture(ОПЫТ_ФОН);
         this.drawTexture(g, ox - 91, oy, 0, 64, 182, 5);
-        int пw = (int)Math.floor(182.0f * BoryaProgress.доля());
+        boolean своя = BranchPoints.своя(this.ветка.id());
+        int заработано = своя ? BranchPoints.заработано(this.ветка.id()) : BoryaProgress.заработано();
+        float доля = своя ? (float)заработано / 5.0f : BoryaProgress.доля();
+        int пw = (int)Math.floor(182.0f * доля);
         if (пw > 0) {
             DrawableHelper.drawTexture(g, ox - 91, oy, 0, 0.0f, 69.0f, пw, 5, 256, 256);
         }
-        if ((очки = BoryaProgress.очки()) > 0) {
+        int очки = своя ? BranchPoints.очки(this.ветка.id()) : BoryaProgress.очки();
+        if (очки > 0) {
             String тк = Язык.т("Очки: ") + очки;
             drawStringWithShadow(g, this.textRenderer, тк, 353 - this.textRenderer.getWidth(тк), oy - 2, 8453920);
         }
-        String ур = String.valueOf(BoryaProgress.заработано());
+        String ур = String.valueOf(заработано);
         int ux = ox - this.textRenderer.getWidth(ур) / 2 + 1;
         int uy = oy - 9;
         this.textRenderer.draw(g,  ур, ux + 1, uy, 0);
@@ -340,6 +366,51 @@ extends Screen {
         return пред == null ? "" : пред.имя().toLowerCase(Locale.ROOT);
     }
 
+    private String предок(Branches.Узел n) {
+        if (this.ужеДальше(n)) {
+            return null;
+        }
+        Branches.Узел пред = this.узел(n.ряд(), n.ст() - 1);
+        return пред == null ? null : пред.id();
+    }
+
+    private boolean ужеДальше(Branches.Узел n) {
+        for (Branches.Узел m : this.ветка.узлы()) {
+            if (m.ряд() == n.ряд() && m.ст() > n.ст() && OpenSkills.открыт(this.ветка.id(), m.id())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean можно(Branches.Узел n) {
+        if (BranchPoints.своя(this.ветка.id())) {
+            return BranchPoints.доступен(this.ветка.id(), n.id(), this.предок(n));
+        }
+        return BoryaProgress.доступен(n.id());
+    }
+
+    private List<String> перенести(String текст, int максШ) {
+        ArrayList<String> итог = new ArrayList<String>();
+        if (текст == null || текст.isEmpty()) {
+            return итог;
+        }
+        StringBuilder строка = new StringBuilder();
+        for (String слово : текст.split(" ")) {
+            String проба = строка.length() == 0 ? слово : строка.toString() + " " + слово;
+            if (строка.length() > 0 && this.textRenderer.getWidth(проба) > максШ) {
+                итог.add(строка.toString());
+                строка = new StringBuilder(слово);
+            } else {
+                строка = new StringBuilder(проба);
+            }
+        }
+        if (строка.length() > 0) {
+            итог.add(строка.toString());
+        }
+        return итог;
+    }
+
     private List<FightScreen.Строка> строки(Branches.Узел n) {
         FightScreen.Строка как;
         if (n.вид() == Branches.Вид.ПУСТО) {
@@ -347,14 +418,31 @@ extends Screen {
         }
         if (this.вид(n) == Branches.Вид.ЕСТЬ) {
             как = new FightScreen.Строка("Взято", 0x55FF55);
-        } else if (!BoryaProgress.доступен(n.id())) {
+        } else if (!this.можно(n)) {
             как = new FightScreen.Строка(Язык.т("Сначала: ") + this.предыдущий(n), 0x8A8A8A);
         } else {
-            как = new FightScreen.Строка("Можно взять — нужно очко", 0xFFAA00);
-            как.хвост = Язык.т(FightScreen.ПАСХАЛКА);
-            как.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
+            int очки = BranchPoints.своя(this.ветка.id()) ? BranchPoints.очки(this.ветка.id()) : BoryaProgress.очки();
+            if (очки <= 0 && BranchPoints.своя(this.ветка.id())) {
+                String чем = OpenSkills.САД.equals(this.ветка.id())
+                    ? Язык.т("поработай на грядках")
+                    : (OpenSkills.СТАДО.equals(this.ветка.id()) ? Язык.т("покорми зверей") : Язык.т("заработай его делом ветки"));
+                как = new FightScreen.Строка(Язык.т("Нужно очко — ") + чем, 0xFFAA00);
+            } else {
+                как = new FightScreen.Строка("Можно взять — нужно очко", 0xFFAA00);
+                как.хвост = Язык.т(FightScreen.ПАСХАЛКА);
+                как.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
+            }
         }
-        ArrayList<FightScreen.Строка> стр = new ArrayList<FightScreen.Строка>(List.of(new FightScreen.Строка(n.имя(), 0xFFFFFF), new FightScreen.Строка(n.что(), 0xAAAAAA)));
+        ArrayList<FightScreen.Строка> стр = new ArrayList<FightScreen.Строка>();
+        стр.add(new FightScreen.Строка(n.имя(), 0xFFFFFF));
+        for (String кусок : this.перенести(n.что(), 220)) {
+            стр.add(new FightScreen.Строка(кусок, 0xAAAAAA));
+        }
+        if ("borya".equals(this.ветка.id())) {
+            for (String кусок : this.перенести(Язык.т("Ряды независимы — любой можно начинать первым."), 220)) {
+                стр.add(new FightScreen.Строка(кусок, 0x7A7A7A));
+            }
+        }
         if (Branches.ЗАБАГОВАНЫ.contains(n.id())) {
             стр.add(new FightScreen.Строка("Пока очень забаговано", 0xFF5555));
         }

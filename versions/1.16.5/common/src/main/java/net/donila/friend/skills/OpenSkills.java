@@ -11,6 +11,8 @@ public final class OpenSkills {
     public static final String БОРЯ = "borya";
     public static final String БОЙ = "fight";
     public static final String ШАХТА = "mine";
+    public static final String САД = "garden";
+    public static final String СТАДО = "herd";
 
     private OpenSkills() {
     }
@@ -65,6 +67,25 @@ public final class OpenSkills {
 
     public static boolean добыча() {
         return OpenSkills.открыт(БОРЯ, "добыча");
+    }
+
+    public static boolean садовничество() {
+        return OpenSkills.открыт(БОРЯ, BoryaSkills.ГРЯДКА);
+    }
+
+    public static boolean животноводство() {
+        return OpenSkills.открыт(БОРЯ, BoryaSkills.ЗВЕРИ);
+    }
+
+    public static int открытыхВВетке(String ветка) {
+        String префикс = ветка + ".";
+        int n = 0;
+        for (String к : OpenSkills.список()) {
+            if (к.startsWith(префикс)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     private static List<String> список() {
