@@ -98,6 +98,7 @@ public final class Lines {
     public static final ResourceLocation КРОВАТЬ = McFriend.id("lightning_bed");
     public static final ResourceLocation ФИТИЛЬ = McFriend.id("fuse");
     public static final ResourceLocation ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
+    public static final ResourceLocation ДИНАМИТ_ПОСТАВИЛ = McFriend.id("tnt_placed");
     public static final ResourceLocation ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
     public static final ResourceLocation ПЛЮХ = McFriend.id("water_in");
     public static final ResourceLocation ВЫЛЕЗ = McFriend.id("water_out");
@@ -784,6 +785,7 @@ public final class Lines {
         КРОВАТЬ,
         ФИТИЛЬ,
         ПОСЛЕ_ФИТИЛЯ,
+        ДИНАМИТ_ПОСТАВИЛ,
         ПЕРЕД_ВОДОЙ,
         ПЛЮХ,
         ВЫЛЕЗ,
@@ -1353,7 +1355,13 @@ public final class Lines {
     }
 
     public static boolean грохот(ResourceLocation вид) {
-        return ВЗРЫВ.equals(вид) || МОЛНИЯ.equals(вид) || СПРЯТАЛСЯ.equals(вид) || КРОВАТЬ.equals(вид) || ФИТИЛЬ.equals(вид) || ПОСЛЕ_ФИТИЛЯ.equals(вид);
+        return ВЗРЫВ.equals(вид)
+            || МОЛНИЯ.equals(вид)
+            || СПРЯТАЛСЯ.equals(вид)
+            || КРОВАТЬ.equals(вид)
+            || ФИТИЛЬ.equals(вид)
+            || ПОСЛЕ_ФИТИЛЯ.equals(вид)
+            || ДИНАМИТ_ПОСТАВИЛ.equals(вид);
     }
 
     public static boolean вода(ResourceLocation вид) {

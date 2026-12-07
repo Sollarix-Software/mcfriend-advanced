@@ -190,6 +190,8 @@ public final class Said {
                 return 6000L;
             } else if (Lines.вода(вид)) {
                 return 6000L;
+            } else if (Lines.ДИНАМИТ_ПОСТАВИЛ.equals(вид)) {
+                return 200L;
             } else if (Lines.грохот(вид)) {
                 return 1200L;
             } else {

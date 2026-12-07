@@ -23,27 +23,33 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Boom implements Task {
-    static final int RANK = 50;
+    static final int RANK = 51;
     static final double РЯДОМ = 6.0;
     static final int МОЛНИЯ_ЗАДЕРЖКА = 3;
     static final double ПРЫЖОК_ПРОЧЬ = 0.28;
     static final double ПРЫЖОК_ВВЕРХ = 0.32;
     static final double ПРЫЖОК_ДАЛЬ = 1.6;
-    static final double ФИТИЛЬ_ДАЛЬ = 8.0;
+    static final double ФИТИЛЬ_ДАЛЬ = 10.0;
+    static final double ПОСТАВИЛ_ДАЛЬ = 8.0;
+    static final double ПОСТАВИЛ_ОТОЙТИ = 4.5;
     static final double ПОДАЛЬШЕ = 15.0;
     static final double БЕЖАТЬ_ДО = 20.0;
     static final double ХОТЬ_ПОДАЛЬШЕ = 9.0;
     static final double ХОТЬ_ДО = 13.0;
     static final int ЗАМЕТИЛ = 2;
+    static final int СЛЫШИТ_ФИТИЛЬ = 8;
+    static final int СЛЫШИТ_ДИНАМИТ = 15;
     static final int ЩУРИТСЯ = 40;
     static final int ВЗДРОГНУТЬ = 12;
     static final int ПОВЕРНУТЬСЯ = 24;
@@ -74,7 +80,8 @@ public final class Boom implements Task {
     private int trip = -1;
     private BlockPos кровать;
     private BlockPos укрытие;
-    private PrimedTnt динамит;
+    private Entity динамит;
+    private BlockPos динамитБлок;
     private long заметилВ;
     private Player поджёг;
 
@@ -85,7 +92,7 @@ public final class Boom implements Task {
 
     @Override
     public int rank() {
-        return 50;
+        return RANK;
     }
 
     @Override
@@ -96,7 +103,8 @@ public final class Boom implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         long сейчас = who.level().getGameTime();
-        return who.уши().есть(сейчас, з -> грохнуло(з, сейчас) || нашФитиль(who, з) != null);
+        return who.уши().есть(сейчас, з -> грохнуло(з, сейчас) || нашФитиль(who, з) != null || (!who.isSleeping() && этоПоставленныйДинамит(who, з)))
+            || найтиФитиль(who) != null;
     }
 
     @Override
@@ -105,19 +113,34 @@ public final class Boom implements Task {
         long сейчас = who.level().getGameTime();
         Ears.Звук шипит = who.уши().взять(сейчас, з -> нашФитиль(who, з) != null);
         if (шипит != null) {
-            PrimedTnt динамит = нашФитиль(who, шипит);
+            Entity динамит = нашФитиль(who, шипит);
             if (динамит != null) {
-                this.фитиль(who, динамит, (Player)шипит.кто());
+                this.фитиль(who, динамит, владелец(динамит, шипит.кто()));
                 return;
             }
         }
 
-        Ears.Звук грохот = who.уши().взять(сейчас, з -> грохнуло(з, сейчас));
-        if (грохот == null) {
-            this.ход = Boom.Ход.ГОТОВО;
-        } else {
-            this.грохнуло(who, грохот.это(GameEvent.EXPLODE) ? Lines.ВЗРЫВ : Lines.МОЛНИЯ, грохот.где(), грохот.кто());
+        Entity горит = найтиФитиль(who);
+        if (горит != null) {
+            this.фитиль(who, горит, владелец(горит, null));
+            return;
         }
+
+        Ears.Звук грохот = who.уши().взять(сейчас, з -> грохнуло(з, сейчас));
+        if (грохот != null) {
+            this.грохнуло(who, грохот.это(GameEvent.EXPLODE) ? Lines.ВЗРЫВ : Lines.МОЛНИЯ, грохот.где(), грохот.кто());
+            return;
+        }
+
+        if (!who.isSleeping()) {
+            Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
+            if (поставил != null) {
+                this.динамитаИспугался(who, BlockPos.containing(поставил.где()), поставил.кто() instanceof Player игрок ? игрок : null);
+                return;
+            }
+        }
+
+        this.ход = Boom.Ход.ГОТОВО;
     }
 
     @Override
@@ -138,6 +161,9 @@ public final class Boom implements Task {
                 }
                 break;
             default:
+                if (this.перехватитьФитиль(who, сейчас)) {
+                    return;
+                }
                 this.ещёГрохнуло(who, сейчас);
         }
 
@@ -215,31 +241,51 @@ public final class Boom implements Task {
                 }
                 break;
             case ФИТИЛЬ_СЛЫШИТ:
-                if (who.eyes().наЦели() || --this.ждать <= 0) {
-                    if (this.видит(who)) {
-                        this.заметил(who);
-                    } else {
-                        this.ход = Boom.Ход.ФИТИЛЬ_ЗА_СТЕНОЙ;
-                    }
-                }
-                break;
-            case ФИТИЛЬ_ЗА_СТЕНОЙ:
-                who.eyes().смотреть(this.где, false);
-                if (who.tickCount % 40 == 0) {
-                    who.eyes().выходка(8, 2.5F);
+                if (this.динамит == null || this.динамит.isRemoved()) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 30;
+                    return;
                 }
 
-                if (this.видит(who)) {
+                if (срочноФитиль(who, this.динамит)) {
+                    this.увидел(who);
+                } else if (this.видит(who) || who.eyes().наЦели() || --this.ждать <= 0) {
                     this.заметил(who);
                 }
                 break;
+            case ФИТИЛЬ_ЗА_СТЕНОЙ:
+                if (this.динамит == null || this.динамит.isRemoved()) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 30;
+                    return;
+                }
+
+                this.увидел(who);
+                break;
             case ФИТИЛЬ_ЗАМЕТИЛ:
+                if (this.динамит == null || this.динамит.isRemoved()) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 30;
+                    return;
+                }
+
                 who.eyes().смотреть(this.где, false);
-                if (сейчас - this.заметилВ >= 2L) {
+                if (срочноФитиль(who, this.динамит) || сейчас - this.заметилВ >= 2L) {
                     this.увидел(who);
                 }
                 break;
             case ФИТИЛЬ_БЕЖИТ:
+                if (this.динамит == null || this.динамит.isRemoved()) {
+                    if (this.идёт(who)) {
+                        who.stop();
+                    }
+
+                    this.стать(who);
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 30;
+                    return;
+                }
+
                 if (!this.идёт(who) || --this.ждать <= 0) {
                     this.стать(who);
                     this.ход = Boom.Ход.ФИТИЛЬ_ЖДЁТ;
@@ -250,6 +296,64 @@ public final class Boom implements Task {
                 if (this.динамит == null || this.динамит.isRemoved()) {
                     this.ход = Boom.Ход.ДОСТОЯТЬ;
                     this.ждать = 30;
+                }
+                break;
+            case ДИНАМИТ_СЛЫШИТ:
+                if (!этоДинамит(who, this.динамитБлок)) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 15;
+                    return;
+                }
+
+                who.eyes().смотреть(this.где, false);
+                if (who.eyes().наЦели() || --this.ждать <= 0) {
+                    this.увиделДинамит(who);
+                }
+                break;
+            case ДИНАМИТ_ОТХОДИТ:
+                if (!этоДинамит(who, this.динамитБлок)) {
+                    if (this.идёт(who)) {
+                        who.stop();
+                    }
+
+                    this.стать(who);
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 15;
+                    return;
+                }
+
+                if (!this.идёт(who) || --this.ждать <= 0) {
+                    this.стать(who);
+                    if (this.поджёг != null && this.поджёг.isAlive()) {
+                        who.eyes().смотреть(this.поджёг);
+                    } else {
+                        who.eyes().смотреть(this.где, false);
+                    }
+
+                    this.ход = Boom.Ход.ДИНАМИТ_СМОТРИТ;
+                    this.ждать = 40;
+                }
+                break;
+            case ДИНАМИТ_СМОТРИТ:
+                if (!этоДинамит(who, this.динамитБлок)) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 15;
+                    return;
+                }
+
+                this.говорит++;
+                this.лицоПоКуску(who);
+                if (!this.наТебя && this.фраза != null && this.фраза.тебе() && this.говорит >= 12) {
+                    Player ктоПоставил = this.поджёг != null && this.поджёг.isAlive() ? this.поджёг : игрок(who);
+                    if (ктоПоставил != null) {
+                        who.eyes().смотреть(ктоПоставил);
+                    }
+                    this.наТебя = true;
+                }
+
+                if (!who.bubble().говорит() && --this.ждать <= 0) {
+                    this.ход = Boom.Ход.ДОСТОЯТЬ;
+                    this.ждать = 15;
                 }
                 break;
             case ПОСЛЕ_ВЗРЫВА:
@@ -273,6 +377,14 @@ public final class Boom implements Task {
                 }
                 break;
             case ДОСТОЯТЬ:
+                if (!who.isSleeping()) {
+                    Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
+                    if (поставил != null) {
+                        this.динамитаИспугался(who, BlockPos.containing(поставил.где()), поставил.кто() instanceof Player игрок ? игрок : null);
+                        return;
+                    }
+                }
+
                 if (--this.ждать <= 0) {
                     this.ход = Boom.Ход.ГОТОВО;
                 }
@@ -330,6 +442,7 @@ public final class Boom implements Task {
         this.кровать = null;
         this.укрытие = null;
         this.динамит = null;
+        this.динамитБлок = null;
         this.поджёг = null;
     }
 
@@ -685,37 +798,171 @@ public final class Boom implements Task {
         }
     }
 
-    private static PrimedTnt нашФитиль(BoryaEntity who, Ears.Звук з) {
-        if (з.это(GameEvent.PRIME_FUSE) && з.кто() instanceof Player игрок) {
-            for (PrimedTnt динамит : who.level()
-                .getEntitiesOfClass(
-                    PrimedTnt.class, new AABB(BlockPos.containing(з.где())).inflate(1.5), динамитx -> динамитx.isAlive() && динамитx.getOwner() == игрок
-                )) {
-                if (динамит.distanceTo(who) <= 8.0) {
-                    return динамит;
-                }
-            }
+    private static boolean активен(Entity кто) {
+        return кто.isAlive() && (кто instanceof PrimedTnt || (кто instanceof MinecartTNT вагонетка && вагонетка.isPrimed()));
+    }
 
+    private static int фитильТиков(Entity кто) {
+        if (кто instanceof PrimedTnt т) {
+            return т.getFuse();
+        }
+        return кто instanceof MinecartTNT м ? м.getFuse() : 80;
+    }
+
+    private static boolean срочноФитиль(BoryaEntity who, Entity динамит) {
+        return фитильТиков(динамит) <= 40 || динамит.distanceTo(who) <= 5.0;
+    }
+
+    private static Player владелец(Entity динамит, Entity изСобытия) {
+        if (изСобытия instanceof Player игрок) {
+            return игрок;
+        }
+        return динамит instanceof PrimedTnt т && т.getOwner() instanceof Player игрок ? игрок : null;
+    }
+
+    private static Entity нашФитиль(BoryaEntity who, Ears.Звук з) {
+        if (!з.это(GameEvent.PRIME_FUSE)) {
             return null;
+        }
+
+        Player кто = з.кто() instanceof Player игрок ? игрок : null;
+        Entity запасная = null;
+        double ближе = Double.MAX_VALUE;
+        for (Entity кандидат : who.level()
+            .getEntities(who, new AABB(BlockPos.containing(з.где())).inflate(2.0), e -> активен(e) && e.distanceTo(who) <= ФИТИЛЬ_ДАЛЬ)) {
+            if (кто != null && кандидат instanceof PrimedTnt т && т.getOwner() == кто) {
+                return кандидат;
+            }
+            double d = кандидат.distanceToSqr(who);
+            if (d < ближе) {
+                ближе = d;
+                запасная = кандидат;
+            }
+        }
+
+        return запасная;
+    }
+
+    private static Entity найтиФитиль(BoryaEntity who) {
+        Entity ближний = null;
+        double ближе = Double.MAX_VALUE;
+        for (Entity кандидат : who.level()
+            .getEntities(who, who.getBoundingBox().inflate(ФИТИЛЬ_ДАЛЬ), e -> активен(e) && e.distanceTo(who) <= ФИТИЛЬ_ДАЛЬ)) {
+            double d = кандидат.distanceToSqr(who);
+            if (d < ближе) {
+                ближе = d;
+                ближний = кандидат;
+            }
+        }
+
+        return ближний;
+    }
+
+    private static boolean этоДинамит(BoryaEntity who, BlockPos где) {
+        return где != null && who.level().getBlockState(где).is(Blocks.TNT);
+    }
+
+    private static boolean этоПоставленныйДинамит(BoryaEntity who, Ears.Звук з) {
+        if (!з.это(GameEvent.BLOCK_PLACE) || з.где().distanceTo(who.position()) > ПОСТАВИЛ_ДАЛЬ) {
+            return false;
+        }
+        return этоДинамит(who, BlockPos.containing(з.где()));
+    }
+
+    private boolean перехватитьФитиль(BoryaEntity who, long сейчас) {
+        Ears.Звук шипит = who.уши().взять(сейчас, з -> нашФитиль(who, з) != null);
+        Entity горит = шипит != null ? нашФитиль(who, шипит) : найтиФитиль(who);
+        if (горит == null) {
+            return false;
+        }
+
+        if (this.идёт(who)) {
+            who.stop();
+        }
+        this.стать(who);
+        this.динамитБлок = null;
+        this.фитиль(who, горит, владелец(горит, шипит != null ? шипит.кто() : null));
+        return true;
+    }
+
+    private void динамитаИспугался(BoryaEntity who, BlockPos куда, Player кто) {
+        this.динамитБлок = куда.immutable();
+        this.поджёг = кто;
+        this.где = Vec3.atCenterOf(this.динамитБлок);
+        this.вид = Lines.ДИНАМИТ_ПОСТАВИЛ;
+        who.eyes().смотреть(this.где, false);
+        who.eyes().выходка(8, 2.0F);
+        this.взгляд = 8;
+        if (Sights.видитТочку(who, this.где)) {
+            this.увиделДинамит(who);
         } else {
-            return null;
+            this.ход = Boom.Ход.ДИНАМИТ_СЛЫШИТ;
+            this.ждать = СЛЫШИТ_ДИНАМИТ;
+            McFriend.LOGGER.info("Боря: грохот — рядом поставили блок, оборачиваюсь");
         }
     }
 
-    private void фитиль(BoryaEntity who, PrimedTnt динамит, Player поджёг) {
+    private void увиделДинамит(BoryaEntity who) {
+        if (!этоДинамит(who, this.динамитБлок)) {
+            this.ход = Boom.Ход.ДОСТОЯТЬ;
+            this.ждать = 15;
+            return;
+        }
+
+        long сейчас = who.level().getGameTime();
+        this.почему = this.поджёг != null ? "игрок поставил динамит рядом со мной" : "рядом поставили динамит";
+        who.eyes().вздрогнуть(this.где, 8);
+        who.eyes().выходка(15, 3.0F);
+        this.взгляд = 15;
+        who.diary().write(сейчас, "заметил динамит", "рядом поставили динамит", "", 1, this.name(), this.почему);
+        if (who.said().можно(Lines.ДИНАМИТ_ПОСТАВИЛ, сейчас)) {
+            Lines.Фраза фраза = Lines.про(Lines.ДИНАМИТ_ПОСТАВИЛ, who, who.met(), who.getRandom());
+            if (!фраза.пусто()) {
+                who.said().сказал(Lines.ДИНАМИТ_ПОСТАВИЛ, сейчас);
+                who.met().встретил(Lines.ДИНАМИТ_ПОСТАВИЛ);
+                this.фраза = фраза;
+                this.кусок = -1;
+                this.говорит = 0;
+                this.наТебя = false;
+                who.bubble().сказать(фраза, this);
+                this.лицоНаВсю(who, фраза, 0);
+                who.diary().write(сейчас, фраза.тебе() ? "сказал игроку" : "сказал про грохот", "«" + фраза.текст() + "»", "", 1, this.name(), this.почему);
+                McFriend.LOGGER.info("Боря: грохот — поставили динамит! «{}»", фраза.текст());
+            }
+        } else {
+            Sounds.голосом(who, "ворчит");
+        }
+
+        if (who.position().distanceTo(this.где) <= ПОСТАВИЛ_ОТОЙТИ) {
+            BlockPos куда = this.прочь(who, 5.0, 8.0);
+            if (куда != null) {
+                who.удирает(true);
+                who.sendTo(куда);
+                this.trip = who.trip();
+                this.ход = Boom.Ход.ДИНАМИТ_ОТХОДИТ;
+                this.ждать = 60;
+                return;
+            }
+        }
+
+        this.ход = Boom.Ход.ДИНАМИТ_СМОТРИТ;
+        this.ждать = 50;
+    }
+
+    private void фитиль(BoryaEntity who, Entity динамит, Player поджёг) {
         this.динамит = динамит;
         this.поджёг = поджёг;
         this.где = динамит.position();
         this.вид = Lines.ФИТИЛЬ;
-        if (this.видит(who)) {
+        if (this.видит(who) || срочноФитиль(who, динамит)) {
             this.заметил(who);
         } else {
-            who.eyes().вздрогнуть(this.где, 24);
+            who.eyes().вздрогнуть(this.где, СЛЫШИТ_ФИТИЛЬ);
             who.eyes().смотреть(this.где, false);
             who.eyes().выходка(8, 2.5F);
             this.взгляд = 8;
             this.ход = Boom.Ход.ФИТИЛЬ_СЛЫШИТ;
-            this.ждать = 24;
+            this.ждать = СЛЫШИТ_ФИТИЛЬ;
             McFriend.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
         }
     }
@@ -732,12 +979,12 @@ public final class Boom implements Task {
 
     private void увидел(BoryaEntity who) {
         long сейчас = who.level().getGameTime();
-        this.почему = "игрок поджёг динамит рядом со мной";
+        this.почему = this.поджёг != null ? "игрок поджёг динамит рядом со мной" : "рядом зашипел динамит";
         Sounds.ай(who);
         who.eyes().вздрогнуть(this.где, 6);
         who.eyes().выходка(5, 2.0F);
         this.взгляд = 5;
-        who.diary().write(сейчас, "игрок поджёг динамит", "увидел горящий динамит и убежал", "", 1, this.name(), this.почему);
+        who.diary().write(сейчас, this.поджёг != null ? "игрок поджёг динамит" : "заметил динамит", "увидел горящий динамит и убежал", "", 1, this.name(), this.почему);
         if (who.said().можно(Lines.ФИТИЛЬ, сейчас)) {
             Lines.Фраза крик = Lines.про(Lines.ФИТИЛЬ, who, who.met(), who.getRandom());
             if (!крик.пусто()) {
@@ -767,7 +1014,11 @@ public final class Boom implements Task {
 
     private BlockPos прочь(BoryaEntity who) {
         BlockPos куда = this.прочь(who, 15.0, 20.0);
-        return куда != null ? куда : this.прочь(who, 9.0, 13.0);
+        if (куда != null) {
+            return куда;
+        }
+        куда = this.прочь(who, 9.0, 13.0);
+        return куда != null ? куда : this.прочь(who, 5.0, 8.5);
     }
 
     private BlockPos прочь(BoryaEntity who, double отДинамита, double доДинамита) {
@@ -803,7 +1054,7 @@ public final class Boom implements Task {
     }
 
     private boolean бах(BoryaEntity who, long сейчас) {
-        Ears.Звук бах = who.уши().взять(сейчас, з -> з.это(GameEvent.EXPLODE) && з.где().distanceTo(this.где) < 3.0);
+        Ears.Звук бах = who.уши().взять(сейчас, з -> з.это(GameEvent.EXPLODE) && (з.где().distanceTo(this.где) < 5.0 || з.кто() == this.динамит));
         if (бах == null) {
             return false;
         }
@@ -832,16 +1083,18 @@ public final class Boom implements Task {
     }
 
     private void после(BoryaEntity who, long сейчас) {
-        if (!who.said().можно(Lines.ПОСЛЕ_ФИТИЛЯ, сейчас)) {
+        ResourceLocation что = this.поджёг != null ? Lines.ПОСЛЕ_ФИТИЛЯ : Lines.ВЗРЫВ;
+        String зачем = this.поджёг != null ? "игрок поджёг динамит рядом со мной" : "рядом взорвался динамит";
+        if (!who.said().можно(что, сейчас)) {
             this.прищуриться(who);
         } else {
-            Lines.Фраза фраза = Lines.про(Lines.ПОСЛЕ_ФИТИЛЯ, who, who.met(), who.getRandom());
+            Lines.Фраза фраза = Lines.про(что, who, who.met(), who.getRandom(), this.поджёг != null ? Set.of() : this.обстановка(who, что, this.где));
             if (фраза.пусто()) {
                 this.прищуриться(who);
             } else {
-                who.said().сказал(Lines.ПОСЛЕ_ФИТИЛЯ, сейчас);
-                who.met().встретил(Lines.ПОСЛЕ_ФИТИЛЯ);
-                this.сказать(who, фраза, "игрок поджёг динамит рядом со мной");
+                who.said().сказал(что, сейчас);
+                who.met().встретил(что);
+                this.сказать(who, фраза, зачем);
             }
         }
     }
@@ -899,6 +1152,9 @@ public final class Boom implements Task {
         ФИТИЛЬ_ЗАМЕТИЛ("заметил динамит"),
         ФИТИЛЬ_БЕЖИТ("бежит от динамита"),
         ФИТИЛЬ_ЖДЁТ("ждёт взрыва"),
+        ДИНАМИТ_СЛЫШИТ("смотрит на динамит"),
+        ДИНАМИТ_ОТХОДИТ("отходит от динамита"),
+        ДИНАМИТ_СМОТРИТ("пялится на динамит"),
         ПОСЛЕ_ВЗРЫВА("смотрит на место взрыва"),
         ПОСЛЕ_К_ТЕБЕ("поворачивается к тебе"),
         КРИПЕР_РВАНУЛ("смотрит, где рванул крипер"),
