@@ -3,8 +3,8 @@ name: release
 # Релиз на GitHub — ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.).
 # Не срабатывает на PR и main.
 #
-# workflow_dispatch есть только для повтора публикации на Modrinth, если
-# этот шаг упал после уже вышедшего GitHub-релиза: Gradle не запускается,
+# workflow_dispatch есть только для повтора публикации на Modrinth и CurseForge, если
+# какой-то из этих шагов упал после уже вышедшего GitHub-релиза: Gradle не запускается,
 # GitHub-релиз не создаётся и не меняется. Опечатка в теге не создаст
 # пустой immutable-релиз.
 #
@@ -16,14 +16,16 @@ name: release
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
 #   6. только потом опубликовать;
 #   7. выложить каждый jar на Modrinth отдельной версией. Если секрета
-#      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован.
+#      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован;
+#   8. после Modrinth выложить те же jar на CurseForge. Если не задан секрет
+#      CURSEFORGE_TOKEN или CURSEFORGE_PROJECT_ID — warning и пропуск.
 # Опубликованный релиз больше не меняем.
 #
 # Forge 1.16.5 в этот workflow не входит (конвейер пока Windows-only).
 #
-# На Modrinth не используем сторонний экшен (Kir-Antipov/mc-publish и т.п.):
-# нужен свой разбор version_type по суффиксу тега, пропуск дублей по номеру
-# и по sha файла, и гарантия, что ручной запуск не трогает GitHub-релиз.
+# Для Modrinth и CurseForge не используем сторонний экшен (Kir-Antipov/mc-publish и т.п.):
+# нужен свой разбор version_type / releaseType по суффиксу тега, пропуск дублей
+# и гарантия, что ручной запуск не трогает GitHub-релиз.
 
 on:
   push:
@@ -32,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Существующий тег (например v1.2.0), если шаг Modrinth упал и его нужно повторить"
+        description: "Существующий тег (например v1.2.0), если шаг Modrinth или CurseForge упал и его нужно повторить"
         required: true
         type: string
 
@@ -369,3 +371,32 @@ jobs:
           TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
           export TAG
           tools/publish-modrinth.sh
+
+  # После публикации на Modrinth (или по ручному повтору). Ассеты берутся из уже вышедшего релиза.
+  publish-curseforge:
+    name: publish-curseforge
+    runs-on: ubuntu-latest
+    needs: [publish, publish-modrinth]
+    if: >-
+      always()
+      && (
+        (github.event_name == 'push' && needs.publish.result == 'success' && needs.publish-modrinth.result != 'cancelled')
+        || github.event_name == 'workflow_dispatch'
+      )
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Публикация на CurseForge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID || secrets.CURSEFORGE_PROJECT_ID }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          export TAG
+          tools/publish-curseforge.sh
