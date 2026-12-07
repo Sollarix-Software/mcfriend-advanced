@@ -16,8 +16,12 @@ public final class SkillTiers {
             return FightProgress.ступень();
         } else if ("mine".equals(ветка)) {
             return MineProgress.ступень();
+        } else if ("borya".equals(ветка)) {
+            return Math.max(1, OpenSkills.инструменты());
+        } else if (BranchPoints.своя(ветка)) {
+            return Math.max(1, Math.min(5, OpenSkills.открытыхВВетке(ветка)));
         } else {
-            return "borya".equals(ветка) ? Math.max(1, OpenSkills.инструменты()) : СТУПЕНЬ.getOrDefault(ветка, 1);
+            return СТУПЕНЬ.getOrDefault(ветка, 1);
         }
     }
 
@@ -29,17 +33,25 @@ public final class SkillTiers {
         } else if ("borya".equals(ветка)) {
             Integer п = WorldSkills.get().ступеньБориПоказана;
             return Math.min(ступень(ветка), п == null ? 1 : п);
+        } else if (OpenSkills.САД.equals(ветка)) {
+            Integer п = WorldSkills.get().ступеньСадаПоказана;
+            return Math.max(1, Math.min(ступень(ветка), п == null ? 1 : п));
+        } else if (OpenSkills.СТАДО.equals(ветка)) {
+            Integer п = WorldSkills.get().ступеньСтадаПоказана;
+            return Math.max(1, Math.min(ступень(ветка), п == null ? 1 : п));
         } else {
             return Math.min(ступень(ветка), ПОКАЗАНО.getOrDefault(ветка, ступень(ветка)));
         }
     }
 
     private static boolean своя(String ветка) {
-        return "fight".equals(ветка) || "borya".equals(ветка) || "mine".equals(ветка);
+        return "fight".equals(ветка) || "borya".equals(ветка) || "mine".equals(ветка) || BranchPoints.своя(ветка);
     }
 
     public static void поставить(String ветка, int n) {
-        if (!своя(ветка)) {
+        if (BranchPoints.своя(ветка)) {
+            BranchPoints.поставитьСтупень(ветка, n);
+        } else if (!своя(ветка)) {
             int ст = Math.max(1, Math.min(5, n));
             СТУПЕНЬ.put(ветка, ст);
             ПОКАЗАНО.put(ветка, ст);
@@ -70,6 +82,14 @@ public final class SkillTiers {
         } else if ("borya".equals(ветка)) {
             WorldSkills п = WorldSkills.get();
             п.ступеньБориПоказана = ст;
+            п.изменено();
+        } else if (OpenSkills.САД.equals(ветка)) {
+            WorldSkills п = WorldSkills.get();
+            п.ступеньСадаПоказана = ст;
+            п.изменено();
+        } else if (OpenSkills.СТАДО.equals(ветка)) {
+            WorldSkills п = WorldSkills.get();
+            п.ступеньСтадаПоказана = ст;
             п.изменено();
         } else {
             ПОКАЗАНО.put(ветка, ст);

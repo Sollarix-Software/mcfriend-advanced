@@ -86,5 +86,9 @@
   "mcfriend.follow.tired": "Боря устал, он не может бежать быстро. Не отходи далеко, вернись к нему: %1$s %2$s %3$s",
   "mcfriend.mine.learned": "У Бори открылся навык владения киркой",
   "item.mcfriend.former_owner_pickaxe": "Кирка прежней хозяйки",
-  "item.mcfriend.former_owner_pickaxe.lore": "Досталась Боре от прежней хозяйки. Совсем старая."
+  "item.mcfriend.former_owner_pickaxe.lore": "Досталась Боре от прежней хозяйки. Совсем старая.",
+  "mcfriend.garden.point": "Боря: новое очко садовничества",
+  "mcfriend.garden.point_chat": "Боря: новое очко садовничества. Открой окно навыков (%1$s).",
+  "mcfriend.herd.point": "Боря: новое очко животноводства",
+  "mcfriend.herd.point_chat": "Боря: новое очко животноводства. Открой окно навыков (%1$s)."
 }

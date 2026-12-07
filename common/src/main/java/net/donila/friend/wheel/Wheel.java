@@ -20,9 +20,11 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.okno.ОкноБориСервер;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillTiers;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.ЯзыкИгрока;
@@ -76,6 +78,8 @@ public final class Wheel {
     public static final String РАЗБУДИТЬ = "разбудить";
     public static final String ДЕРЕВО = "дерево";
     public static final String ЕДЫ = "еды";
+    public static final String ПОМОГИ_ГРЯДКИ = "грядки";
+    public static final String ПОМОГИ_ЗВЕРИ = "звери";
     public static final String ПРОВОЖУ = "провожу";
     public static final String НЕ_ПРОВОЖУ = "не_провожу";
     public static final String ШАХТА_ПОШЛИ = "шахта_пошли";
@@ -310,7 +314,9 @@ public final class Wheel {
 
         int очковНавыков = (BoryaProgress.естьНаЧтоПотратить() ? BoryaProgress.очки() : 0)
             + (FightProgress.естьНаЧтоПотратить() ? FightProgress.очки() : 0)
-            + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0);
+            + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0)
+            + (BranchPoints.естьНаЧтоПотратить(OpenSkills.САД) ? BranchPoints.очки(OpenSkills.САД) : 0)
+            + (BranchPoints.естьНаЧтоПотратить(OpenSkills.СТАДО) ? BranchPoints.очки(OpenSkills.СТАДО) : 0);
         ответы.add(new WheelShow.Ответ("навыки", текстНавыков(игрок, очковНавыков), true, ""));
 
         String пойти = боря.дом().дом() != null ? "Провожу" : "Пошли";
@@ -388,6 +394,7 @@ public final class Wheel {
             }
 
             вШахту(боря, ответы, проводы(боря), ждёшь);
+            хозяйство(боря, ответы, проводы(боря), ждёшь);
         } else {
             String отказ = боря.дроваОтказ();
             String проводы = проводы(боря);
@@ -434,12 +441,30 @@ public final class Wheel {
 
                 ответы.add(еды(боря, проводы, ждёшь));
                 вШахту(боря, ответы, проводы, ждёшь);
+                хозяйство(боря, ответы, проводы, ждёшь);
             } else {
                 ответы.add(new WheelShow.Ответ("дерево", "Добудь дерева", нельзя.isEmpty(), нельзя, "Поручения…"));
                 ответы.add(еды(боря, проводы, ждёшь));
                 вШахту(боря, ответы, проводы, ждёшь);
+                хозяйство(боря, ответы, проводы, ждёшь);
             }
         }
+    }
+
+    private static void хозяйство(BoryaEntity боря, List<WheelShow.Ответ> ответы, String проводы, String ждёшь) {
+        String занято = !проводы.isEmpty()
+            ? проводы
+            : (боря.замуровал() != null
+                ? "Боря замурован"
+                : (боря.вОбмороке()
+                    ? "Боря в обмороке"
+                    : (боря.isSleeping()
+                        ? "Боря спит"
+                        : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ждёшь))));
+        String нельзяГрядки = !OpenSkills.садовничество() ? "Открой навык «Грядки»" : занято;
+        String нельзяЗвери = !OpenSkills.животноводство() ? "Открой навык «Звери»" : занято;
+        ответы.add(new WheelShow.Ответ(ПОМОГИ_ГРЯДКИ, "Поработай на грядках", нельзяГрядки.isEmpty(), нельзяГрядки, ПОПРОСИТЬ));
+        ответы.add(new WheelShow.Ответ(ПОМОГИ_ЗВЕРИ, "Покорми зверей", нельзяЗвери.isEmpty(), нельзяЗвери, ПОПРОСИТЬ));
     }
 
     private static void вШахту(BoryaEntity боря, List<WheelShow.Ответ> ответы, String проводы, String ждёшь) {
@@ -765,7 +790,9 @@ public final class Wheel {
                 List<WheelShow.Ответ> ответы = new ArrayList<>();
                 int очковНавыков = (BoryaProgress.естьНаЧтоПотратить() ? BoryaProgress.очки() : 0)
                     + (FightProgress.естьНаЧтоПотратить() ? FightProgress.очки() : 0)
-                    + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0);
+                    + (MineProgress.естьНаЧтоПотратить() ? MineProgress.очки() : 0)
+                    + (BranchPoints.естьНаЧтоПотратить(OpenSkills.САД) ? BranchPoints.очки(OpenSkills.САД) : 0)
+                    + (BranchPoints.естьНаЧтоПотратить(OpenSkills.СТАДО) ? BranchPoints.очки(OpenSkills.СТАДО) : 0);
                 ответы.add(new WheelShow.Ответ("навыки", текстНавыков(игрок, очковНавыков), true, ""));
                 Platform.get().sendToPlayer(игрок, new WheelShow(далеко.getName().getString(), ответы, Long.MIN_VALUE));
             }
@@ -947,6 +974,14 @@ public final class Wheel {
                 case "отдай_руду":
                     РудуТебе.нажал(боря, игрок);
                     break;
+                case ПОМОГИ_ГРЯДКИ:
+                    боря.попроситьГрядки(1200);
+                    McFriend.LOGGER.info("Боря: колесо — «Поработай на грядках»");
+                    return true;
+                case ПОМОГИ_ЗВЕРИ:
+                    боря.попроситьЗверей(1200);
+                    McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
+                    return true;
                 case "в_шахту":
                 case "в_шахту:все":
                     return вШахтуНачать(игрок, боря, СвояШахта.Цель.ВСЁ);
