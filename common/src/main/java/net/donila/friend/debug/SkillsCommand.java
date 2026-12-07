@@ -5,8 +5,12 @@ import net.donila.friend.platform.Platform;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
+import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillTiers;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -55,8 +59,68 @@ public final class SkillsCommand {
                                     return сказатьШахта((CommandSourceStack)c.getSource());
                                 }))
                         )
+                        .then(веткаКоманда("садовничество", OpenSkills.САД, BoryaSkills.ГРЯДКА))
+                        .then(веткаКоманда("животноводство", OpenSkills.СТАДО, BoryaSkills.ЗВЕРИ))
                 )
             );
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> веткаКоманда(String имя, String ветка, String узелБори) {
+        return Commands.literal(имя)
+            .then(
+                Commands.literal("очко")
+                    .executes(c -> очкоВетки(c.getSource(), ветка, узелБори, 1))
+                    .then(
+                        Commands.argument("сколько", IntegerArgumentType.integer(1, 5))
+                            .executes(c -> очкоВетки(c.getSource(), ветка, узелБори, IntegerArgumentType.getInteger(c, "сколько")))
+                    )
+            )
+            .then(
+                Commands.literal("ступень")
+                    .then(
+                        Commands.argument("сколько", IntegerArgumentType.integer(0, 5))
+                            .executes(c -> ступеньВетки(c.getSource(), ветка, узелБори, IntegerArgumentType.getInteger(c, "сколько")))
+                    )
+            )
+            .then(Commands.literal("открыть").executes(c -> {
+                OpenSkills.открыть(OpenSkills.БОРЯ, узелБори);
+                return сказатьВетка(c.getSource(), ветка);
+            }))
+            .then(Commands.literal("сброс").executes(c -> {
+                BranchPoints.сброс(ветка);
+                return сказатьВетка(c.getSource(), ветка);
+            }));
+    }
+
+    private static int очкоВетки(CommandSourceStack откуда, String ветка, String узелБори, int сколько) {
+        OpenSkills.открыть(OpenSkills.БОРЯ, узелБори);
+        BranchPoints.плюсОчко(ветка, сколько);
+        return сказатьВетка(откуда, ветка);
+    }
+
+    private static int ступеньВетки(CommandSourceStack откуда, String ветка, String узелБори, int сколько) {
+        if (сколько > 0) {
+            OpenSkills.открыть(OpenSkills.БОРЯ, узелБори);
+        }
+        BranchPoints.поставитьСтупень(ветка, сколько);
+        return сказатьВетка(откуда, ветка);
+    }
+
+    private static int сказатьВетка(CommandSourceStack откуда, String ветка) {
+        String имя = OpenSkills.САД.equals(ветка) ? т(откуда, "Садовничество: ") : т(откуда, "Животноводство: ");
+        откуда.sendSuccess(
+            () -> Component.literal(
+                имя
+                    + т(откуда, "ступень ")
+                    + SkillTiers.ступень(ветка)
+                    + т(откуда, ", очков ")
+                    + BranchPoints.очки(ветка)
+                    + т(откуда, ", заработано ")
+                    + BranchPoints.заработано(ветка)
+            ),
+            false
+        );
+        return 1;
     }
 
     private static int уровни(CommandSourceStack откуда, int сколько) {
