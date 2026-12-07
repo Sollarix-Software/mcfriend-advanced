@@ -334,6 +334,14 @@ public final class Lines {
     public static final Set<ResourceLocation> БЛОКИ = Set.of(БЛОКИ_ИДУ, БЛОКИ_РЯДОМ, БЛОКИ_СПАСИБО, БЛОКИ_ПЕРЕЕХАЛ, БЛОКИ_УБЕЖАЛ, БЛОКИ_МНОГО, БЛОКИ_ДАЙ);
     public static final ResourceLocation САЖЕНЦЫ_ИДУ = McFriend.id("sapling_go");
     public static final ResourceLocation РОЩА_ИДУ = McFriend.id("grove_go");
+    public static final ResourceLocation ЗЕМЛЕДЕЛИЕ = McFriend.id("farm_help");
+    public static final ResourceLocation ЗЕМЛЕДЕЛИЕ_НЕТ = McFriend.id("farm_need");
+    public static final ResourceLocation ЖИВОТНОВОДСТВО = McFriend.id("breed_help");
+    public static final ResourceLocation ЖИВОТНОВОДСТВО_НЕТ = McFriend.id("breed_need");
+    public static final ResourceLocation САД_ОТКРЫТ = McFriend.id("garden_unlock");
+    public static final ResourceLocation СТАДО_ОТКРЫТ = McFriend.id("herd_unlock");
+    public static final ResourceLocation САД_СТУПЕНЬ = McFriend.id("garden_perk");
+    public static final ResourceLocation СТАДО_СТУПЕНЬ = McFriend.id("herd_perk");
     public static final ResourceLocation САЖЕНЦЫ_СПАСИБО = McFriend.id("gift_sapling");
     public static final ResourceLocation САЖЕНЦЫ_МНОГО = McFriend.id("gift_sapling_many");
     public static final ResourceLocation ИНСТР_САМ_ТОПОР = McFriend.id("tools_axe_myself");
@@ -989,6 +997,14 @@ public final class Lines {
         БЛОКИ_ДАЙ,
         САЖЕНЦЫ_ИДУ,
         РОЩА_ИДУ,
+        ЗЕМЛЕДЕЛИЕ,
+        ЗЕМЛЕДЕЛИЕ_НЕТ,
+        ЖИВОТНОВОДСТВО,
+        ЖИВОТНОВОДСТВО_НЕТ,
+        САД_ОТКРЫТ,
+        СТАДО_ОТКРЫТ,
+        САД_СТУПЕНЬ,
+        СТАДО_СТУПЕНЬ,
         САЖЕНЦЫ_СПАСИБО,
         САЖЕНЦЫ_МНОГО,
         ИНСТР_САМ_ТОПОР,

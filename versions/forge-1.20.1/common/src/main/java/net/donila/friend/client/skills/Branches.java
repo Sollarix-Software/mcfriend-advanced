@@ -2,6 +2,7 @@ package net.donila.friend.client.skills;
 
 import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.skills.BoryaSkills;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,7 +111,43 @@ final class Branches {
                 "Сам делает себе вещи."
             )
         );
-        int[][] пустые = new int[][]{{1, 5}, {2, 1}, {2, 3}, {2, 5}, {3, 2}, {3, 3}, {3, 5}};
+        узлы.add(
+            new Branches.Узел(
+                BoryaSkills.ГРЯДКА,
+                2,
+                1,
+                Branches.Вид.МОЖНО,
+                new ItemStack(Items.WOODEN_HOE),
+                -1.0F,
+                -2.0F,
+                -11.0F,
+                13.0F,
+                List.of(),
+                true,
+                Branches.Знак.НИЧЕГО,
+                "Грядки",
+                "Боря помогает на грядках. Открывает ветку садовничества."
+            )
+        );
+        узлы.add(
+            new Branches.Узел(
+                BoryaSkills.ЗВЕРИ,
+                2,
+                3,
+                Branches.Вид.МОЖНО,
+                new ItemStack(Items.WHEAT),
+                -1.0F,
+                -2.0F,
+                -11.0F,
+                13.0F,
+                List.of(),
+                true,
+                Branches.Знак.НИЧЕГО,
+                "Звери",
+                "Боря разводит и стрижёт зверей. Открывает ветку животноводства."
+            )
+        );
+        int[][] пустые = new int[][]{{1, 5}, {2, 5}, {3, 2}, {3, 3}, {3, 5}};
 
         for (int[] п : пустые) {
             узлы.add(

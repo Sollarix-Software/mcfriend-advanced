@@ -44,6 +44,7 @@ import net.donila.friend.note.Notes;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.perception.Weather;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Lines;
@@ -1937,6 +1938,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                         }
                     }
                 }
+                BranchPoints.тикРеакции(this);
             }
         }
     }
@@ -2312,6 +2314,33 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void помощьНеНадо(long серия) {
         this.помощьНеНадо = серия;
+    }
+
+    private long просьбаГрядкиДо;
+    private long просьбаЗверейДо;
+
+    public void попроситьГрядки(int тиков) {
+        this.просьбаГрядкиДо = this.level().getGameTime() + тиков;
+    }
+
+    public boolean просятГрядки() {
+        return this.level().getGameTime() < this.просьбаГрядкиДо;
+    }
+
+    public void сбросПросьбыГрядки() {
+        this.просьбаГрядкиДо = 0L;
+    }
+
+    public void попроситьЗверей(int тиков) {
+        this.просьбаЗверейДо = this.level().getGameTime() + тиков;
+    }
+
+    public boolean просятЗверей() {
+        return this.level().getGameTime() < this.просьбаЗверейДо;
+    }
+
+    public void сбросПросьбыЗверей() {
+        this.просьбаЗверейДо = 0L;
     }
 
     public boolean уДома() {
