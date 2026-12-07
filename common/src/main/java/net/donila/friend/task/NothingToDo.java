@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -864,13 +865,19 @@ public class NothingToDo implements Task {
     }
 
     private static boolean послышалось(BoryaEntity who, Ears.Звук з) {
-        return з.кто() != who && !(з.где().distanceTo(who.getEyePosition()) > 12.0)
-            ? з.это(GameEvent.BLOCK_DESTROY)
-                || з.это(GameEvent.BLOCK_PLACE)
-                || з.это(GameEvent.CONTAINER_OPEN)
-                || з.это(GameEvent.BLOCK_OPEN)
-                || з.это(GameEvent.EAT)
-            : false;
+        if (з.кто() == who || з.где().distanceTo(who.getEyePosition()) > 12.0) {
+            return false;
+        }
+
+        if (з.это(GameEvent.BLOCK_PLACE) && who.level().getBlockState(BlockPos.containing(з.где())).is(Blocks.TNT)) {
+            return false;
+        }
+
+        return з.это(GameEvent.BLOCK_DESTROY)
+            || з.это(GameEvent.BLOCK_PLACE)
+            || з.это(GameEvent.CONTAINER_OPEN)
+            || з.это(GameEvent.BLOCK_OPEN)
+            || з.это(GameEvent.EAT);
     }
 
     private void тудаЖе(BoryaEntity who, boolean наМеня) {

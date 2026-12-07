@@ -3700,6 +3700,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         Diary.класс("сказал про грохот", Diary.Класс.ОПАСНОСТЬ);
         Diary.класс("вздрогнул", Diary.Класс.ОПАСНОСТЬ);
         Diary.класс("игрок поджёг динамит", Diary.Класс.ТЫ_И_ОН);
+        Diary.класс("заметил динамит", Diary.Класс.ОПАСНОСТЬ);
         Diary.класс("без сознания", Diary.Класс.ОПАСНОСТЬ);
     }
 

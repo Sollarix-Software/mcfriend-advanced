@@ -4,7 +4,9 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Ears;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
@@ -152,7 +154,7 @@ final class Следит {
 
     private static boolean твойБлок(BoryaEntity who, Ears.Звук з) {
         return з.кто() instanceof Player
-            && (з.это(GameEvent.BLOCK_PLACE) || з.это(GameEvent.BLOCK_DESTROY))
+            && ((з.это(GameEvent.BLOCK_PLACE) && !who.level().getBlockState(BlockPos.containing(з.где())).is(Blocks.TNT)) || з.это(GameEvent.BLOCK_DESTROY))
             && з.где().distanceTo(who.getEyePosition()) <= 10.0;
     }
 }
