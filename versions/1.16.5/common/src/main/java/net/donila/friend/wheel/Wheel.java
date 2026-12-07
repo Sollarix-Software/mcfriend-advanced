@@ -58,6 +58,8 @@ public final class Wheel {
     public static final String РАЗБУДИТЬ = "разбудить";
     public static final String ДЕРЕВО = "дерево";
     public static final String ЕДЫ = "еды";
+    public static final String ПОМОГИ_ГРЯДКИ = "грядки";
+    public static final String ПОМОГИ_ЗВЕРИ = "звери";
     public static final String ПРОВОЖУ = "провожу";
     public static final String НЕ_ПРОВОЖУ = "не_провожу";
     public static final String ШАХТА_ПОШЛИ = "шахта_пошли";
@@ -208,6 +210,7 @@ public final class Wheel {
                 ответы.add(new WheelShow.Ответ(НЕЛЬЗЯ, "Не трогай", true, ""));
             }
             Wheel.вШахту(боря, ответы, Wheel.проводы(боря), ждёшь);
+            Wheel.хозяйство(боря, ответы, Wheel.проводы(боря), ждёшь);
             return;
         }
         if (р != null && "сундук".equals(р.вопрос)) {
@@ -239,11 +242,29 @@ public final class Wheel {
             }
             ответы.add(Wheel.еды(боря, проводы, ждёшь));
             Wheel.вШахту(боря, ответы, проводы, ждёшь);
+            Wheel.хозяйство(боря, ответы, проводы, ждёшь);
             return;
         }
         ответы.add(new WheelShow.Ответ(ДЕРЕВО, "Добудь дерева", нельзя.isEmpty(), нельзя, ПОПРОСИТЬ));
         ответы.add(Wheel.еды(боря, проводы, ждёшь));
         Wheel.вШахту(боря, ответы, проводы, ждёшь);
+        Wheel.хозяйство(боря, ответы, проводы, ждёшь);
+    }
+
+    private static void хозяйство(BoryaEntity боря, List<WheelShow.Ответ> ответы, String проводы, String ждёшь) {
+        String занято = !проводы.isEmpty()
+            ? проводы
+            : (боря.замуровал() != null
+                ? "Боря замурован"
+                : (боря.вОбмороке()
+                    ? "Боря в обмороке"
+                    : (боря.isSleeping()
+                        ? "Боря спит"
+                        : (боря.злится() && боря.злойОтказал() ? "Боря злится" : ждёшь))));
+        String нельзяГрядки = !OpenSkills.садовничество() ? "Открой навык «Грядки»" : занято;
+        String нельзяЗвери = !OpenSkills.животноводство() ? "Открой навык «Звери»" : занято;
+        ответы.add(new WheelShow.Ответ(ПОМОГИ_ГРЯДКИ, "Поработай на грядках", нельзяГрядки.isEmpty(), нельзяГрядки, ПОПРОСИТЬ));
+        ответы.add(new WheelShow.Ответ(ПОМОГИ_ЗВЕРИ, "Покорми зверей", нельзяЗвери.isEmpty(), нельзяЗвери, ПОПРОСИТЬ));
     }
 
     private static void вШахту(BoryaEntity боря, List<WheelShow.Ответ> ответы, String проводы, String ждёшь) {
@@ -535,6 +556,16 @@ public final class Wheel {
             case "отдай_руду": {
                 РудуТебе.нажал(боря, (PlayerEntity)игрок);
                 break;
+            }
+            case ПОМОГИ_ГРЯДКИ: {
+                боря.попроситьГрядки(1200);
+                McFriend.LOGGER.info("Боря: колесо — «Поработай на грядках»");
+                return true;
+            }
+            case ПОМОГИ_ЗВЕРИ: {
+                боря.попроситьЗверей(1200);
+                McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
+                return true;
             }
             case "в_шахту": {
                 return Wheel.вШахтуНачать(игрок, боря);

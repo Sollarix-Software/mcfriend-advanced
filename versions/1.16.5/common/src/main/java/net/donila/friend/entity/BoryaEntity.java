@@ -56,6 +56,7 @@ import net.donila.friend.note.Notes;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.perception.Weather;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Lines;
@@ -1849,6 +1850,7 @@ Speaks {
         if (this.age % 20 != 0 || мир.getPlayers().stream().noneMatch(игрок -> (double)игрок.distanceTo((Entity)this) <= 32.0)) {
             return;
         }
+        BranchPoints.тикРеакции(this);
         int очко = BoryaProgress.новоеОчко();
         if (очко <= 0) {
             return;
@@ -2215,6 +2217,33 @@ Speaks {
 
     public void помощьНеНадо(long серия) {
         this.помощьНеНадо = серия;
+    }
+
+    private long просьбаГрядкиДо;
+    private long просьбаЗверейДо;
+
+    public void попроситьГрядки(int тиков) {
+        this.просьбаГрядкиДо = this.getEntityWorld().getTime() + (long)тиков;
+    }
+
+    public boolean просятГрядки() {
+        return this.getEntityWorld().getTime() < this.просьбаГрядкиДо;
+    }
+
+    public void сбросПросьбыГрядки() {
+        this.просьбаГрядкиДо = 0L;
+    }
+
+    public void попроситьЗверей(int тиков) {
+        this.просьбаЗверейДо = this.getEntityWorld().getTime() + (long)тиков;
+    }
+
+    public boolean просятЗверей() {
+        return this.getEntityWorld().getTime() < this.просьбаЗверейДо;
+    }
+
+    public void сбросПросьбыЗверей() {
+        this.просьбаЗверейДо = 0L;
     }
 
     public boolean уДома() {

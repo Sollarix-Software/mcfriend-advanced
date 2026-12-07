@@ -5,6 +5,7 @@ package net.donila.friend.client.skills;
 
 import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.skills.BoryaSkills;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,9 @@ final class Branches {
         узлы.add(new Узел("бой", 1, 1, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.IRON_SWORD), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Бой", "Учится драться. Открывает ветку боя."));
         узлы.add(new Узел("шахта", 1, 2, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.LANTERN), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Шахта", "Ходит с тобой в шахту."));
         узлы.add(new Узел("добыча", 1, 4, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.CRAFTING_TABLE), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Добыча", "Сам делает себе вещи."));
-        for (int[] п : пустые = new int[][]{{1, 5}, {2, 1}, {2, 3}, {2, 5}, {3, 2}, {3, 3}, {3, 5}}) {
+        узлы.add(new Узел(BoryaSkills.ГРЯДКА, 2, 1, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.WOODEN_HOE), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Грядки", "Боря помогает на грядках. Открывает ветку садовничества."));
+        узлы.add(new Узел(BoryaSkills.ЗВЕРИ, 2, 3, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.WHEAT), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Звери", "Боря разводит и стрижёт зверей. Открывает ветку животноводства."));
+        for (int[] п : пустые = new int[][]{{1, 5}, {2, 5}, {3, 2}, {3, 3}, {3, 5}}) {
             узлы.add(new Узел("?" + п[0] + п[1], п[0], п[1], Вид.ПУСТО, ItemStack.EMPTY, 0.0f, 0.0f, 0.0f, 0.0f, List.of(), true, Знак.НИЧЕГО, "", ""));
         }
         БОРЯ = new Ветка("borya", "Боря", McFriend.id("textures/gui/skills/branch_borya.png"), List.copyOf(узлы), List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"), Set.of());

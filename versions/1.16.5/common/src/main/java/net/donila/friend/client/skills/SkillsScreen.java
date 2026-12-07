@@ -35,10 +35,18 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BranchPerks;
+import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.DrawableHelper;
@@ -468,6 +476,17 @@ extends Screen {
                     return true;
                 }
                 Branches.Ветка ветка = окно = Boolean.TRUE.equals(this.над.get("borya")) ? Branches.БОРЯ : null;
+                if (окно == null) {
+                    for (SkillBranches.Ветка в : SkillBranches.ВСЕ) {
+                        if (BranchPoints.своя(в.id())
+                            && Boolean.TRUE.equals(this.над.get(в.id()))
+                            && !SkillsScreen.заперта(в.id())
+                            && !this.тёмный(this.наведение.get(в.id()))) {
+                            окно = SkillsScreen.веткаДля(в);
+                            break;
+                        }
+                    }
+                }
                 if (окно != null) {
                     this.client.getSoundManager().play((SoundInstance)PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
                     this.client.openScreen((Screen)new BranchScreen(this, окно));
@@ -567,43 +586,105 @@ extends Screen {
     }
 
     static boolean заперта(String id) {
-        return switch (id) {
-            case "mine" -> {
-                if (!OpenSkills.шахта()) {
-                    yield true;
+        if ("mine".equals(id)) {
+            return !OpenSkills.шахта();
+        }
+        if ("garden".equals(id)) {
+            return !OpenSkills.садовничество();
+        }
+        if ("herd".equals(id)) {
+            return !OpenSkills.животноводство();
+        }
+        if ("friend".equals(id)) {
+            return true;
+        }
+        return false;
+    }
+
+    private static Branches.Ветка веткаДля(SkillBranches.Ветка в) {
+        List<Branches.Узел> узлы = new ArrayList<Branches.Узел>();
+        List<String> коды = BranchPerks.порядок(в.id());
+        int ст = 0;
+        for (SkillBranches.Ступень с : в.ступени()) {
+            ++ст;
+            String ид = ст <= коды.size() ? коды.get(ст - 1) : с.значок();
+            ItemStack значок = ItemStack.EMPTY;
+            if (!с.спрайт()) {
+                Identifier rl = Identifier.tryParse((String)с.значок());
+                if (rl != null && Registry.ITEM.containsId(rl)) {
+                    Item предмет = (Item)Registry.ITEM.get(rl);
+                    значок = new ItemStack((ItemConvertible)предмет);
                 }
-                yield false;
             }
-            case "herd", "garden", "friend" -> true;
-            default -> false;
-        };
+            if (значок.isEmpty()) {
+                значок = new ItemStack((ItemConvertible)Items.BOOK);
+            }
+            if (с.блеск()) {
+                значок.addEnchantment(Enchantments.UNBREAKING, 1);
+            }
+            узлы.add(new Branches.Узел(ид, 0, ст, Branches.Вид.МОЖНО, значок, 0.0f, 0.0f, -11.0f, 13.0f, List.of(), true, Branches.Знак.НИЧЕГО, SkillsScreen.имяШагаВетки(в.id(), ст), SkillsScreen.описШагаВетки(в.id(), ст)));
+        }
+        return new Branches.Ветка(в.id(), в.название(), McFriend.id("textures/gui/skills/branch_borya.png"), List.copyOf(узлы), List.of(в.название(), Язык.т("Ступень 1"), Язык.т("Ступень 2"), Язык.т("Ступень 3")), Set.of());
+    }
+
+    private static String имяШагаВетки(String ветка, int ст) {
+        if (OpenSkills.САД.equals(ветка)) {
+            if (ст == 1) return "Первые грядки";
+            if (ст == 2) return "Умелая мотыга";
+            if (ст == 3) return "Проворные руки";
+            if (ст == 4) return "Бережливый посев";
+            return "Мастер садоводства";
+        }
+        if (OpenSkills.СТАДО.equals(ветка)) {
+            if (ст == 1) return "Добрый пастух";
+            if (ст == 2) return "Заботливые ножницы";
+            if (ст == 3) return "Полный загон";
+            if (ст == 4) return "Щедрый приплод";
+            return "Повелитель стада";
+        }
+        return Язык.т("Ступень ") + ст;
+    }
+
+    private static String описШагаВетки(String ветка, int ст) {
+        if (OpenSkills.САД.equals(ветка)) {
+            if (ст == 1) return "Боря собирает спелый урожай, арбузы, тыквы и тростник, а также сажает семена на пашню. Радиус 6 блоков.";
+            if (ст == 2) return "Боря вскапывает увлажнённую землю мотыгой рядом с водой и грядками. Радиус 7 блоков, серия 5 действий.";
+            if (ст == 3) return "Боря быстрее работает на грядках и реже отдыхает. Радиус 8 блоков, серия 6 действий.";
+            if (ст == 4) return "С вероятностью 30 % Боря не тратит семя при посадке. Радиус 9 блоков, серия 7 действий.";
+            return "Экономия семян растёт до 50 %, а пауза между работами минимальна. Радиус 10 блоков, серия 8 действий.";
+        }
+        if (OpenSkills.СТАДО.equals(ветка)) {
+            if (ст == 1) return "Боря кормит животных подходящим кормом и сводит пары. Радиус 10 блоков.";
+            if (ст == 2) return "Боря стрижёт нестриженых овец ножницами и подбирает шерсть. Радиус 12 блоков.";
+            if (ст == 3) return "Боря кормит больше пар за раз и работает проворнее. Радиус 14 блоков.";
+            if (ст == 4) return "Ещё больше пар за заход и 35 % шанс сберечь корм. Радиус 16 блоков.";
+            return "Пауза между кормлениями на 20 % короче, максимальный радиус 18 блоков.";
+        }
+        return Язык.т("Прокачка Бори. Уровень ") + ст + ".";
     }
 
     private static int уровень(SkillBranches.Ветка в) {
-        return switch (в.id()) {
-            case "fight" -> FightProgress.уровень();
-            case "mine" -> MineProgress.уровень();
-            case "borya" -> BoryaProgress.заработано();
-            default -> 0;
-        };
+        if ("fight".equals(в.id())) return FightProgress.уровень();
+        if ("mine".equals(в.id())) return MineProgress.уровень();
+        if ("borya".equals(в.id())) return BoryaProgress.заработано();
+        if ("garden".equals(в.id()) || "herd".equals(в.id())) return BranchPoints.заработано(в.id());
+        return 0;
     }
 
     private static float опыт(SkillBranches.Ветка в) {
-        return switch (в.id()) {
-            case "fight" -> FightProgress.доля();
-            case "mine" -> MineProgress.доля();
-            case "borya" -> BoryaProgress.доля();
-            default -> 0.0f;
-        };
+        if ("fight".equals(в.id())) return FightProgress.доля();
+        if ("mine".equals(в.id())) return MineProgress.доля();
+        if ("borya".equals(в.id())) return BoryaProgress.доля();
+        if ("garden".equals(в.id()) || "herd".equals(в.id())) return (float)BranchPoints.заработано(в.id()) / 5.0f;
+        return 0.0f;
     }
 
     private static int очки(SkillBranches.Ветка в) {
-        return switch (в.id()) {
-            case "fight" -> FightProgress.очки();
-            case "mine" -> MineProgress.очки();
-            case "borya" -> BoryaProgress.очки();
-            default -> 0;
-        };
+        if ("fight".equals(в.id())) return FightProgress.очки();
+        if ("mine".equals(в.id())) return MineProgress.очки();
+        if ("borya".equals(в.id())) return BoryaProgress.очки();
+        if ("garden".equals(в.id()) || "herd".equals(в.id())) return BranchPoints.очки(в.id());
+        return 0;
     }
 
     private SkillArt.Картинка картинкаЗначка(SkillBranches.Ступень с, int ступень) {
