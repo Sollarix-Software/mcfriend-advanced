@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.donila.friend.McFriend;
-import net.donila.friend.task.Постройки;
+import net.donila.friend.task.Buildings;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.Registry;
@@ -19,94 +19,94 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 
 public final class Sounds {
-    private static final Map<String, List<SoundEvent>> ГОЛОСА = new LinkedHashMap<String, List<SoundEvent>>();
-    private static final Map<String, Integer> ПРОШЛЫЙ = new LinkedHashMap<String, Integer>();
-    private static final Map<String, String> ПОКА = Map.of("злой", "ворчит");
-    public static final String УРОН = "урон";
-    public static final String МУРЧИТ = "мурчит";
+    private static final Map<String, List<SoundEvent>> VOICE = new LinkedHashMap<String, List<SoundEvent>>();
+    private static final Map<String, Integer> PAST_TENSE = new LinkedHashMap<String, Integer>();
+    private static final Map<String, String> FOR_NOW = Map.of("злой", "ворчит");
+    public static final String DAMAGE = "урон";
+    public static final String PURR = "мурчит";
 
     private Sounds() {
     }
 
     public static void register() {
-        Sounds.завести("спокойно", "calm", 6);
-        Sounds.завести("радость", "joy", 0);
-        Sounds.завести("испуг", "fear", 0);
-        Sounds.завести("вопрос", "ask", 0);
-        Sounds.завести("ворчит", "mad", 5);
-        Sounds.завести("злой", "angry", 0);
+        Sounds.wound("спокойно", "calm", 6);
+        Sounds.wound("радость", "joy", 0);
+        Sounds.wound("испуг", "fear", 0);
+        Sounds.wound("вопрос", "ask", 0);
+        Sounds.wound("ворчит", "mad", 5);
+        Sounds.wound("злой", "angry", 0);
     }
 
-    private static String какое(String настроение) {
-        if (Sounds.есть(настроение)) {
-            return настроение;
+    private static String which(String mood) {
+        if (Sounds.exists(mood)) {
+            return mood;
         }
-        String замена = ПОКА.get(настроение);
-        return замена != null && Sounds.есть(замена) ? замена : "спокойно";
+        String replacement = FOR_NOW.get(mood);
+        return replacement != null && Sounds.exists(replacement) ? replacement : "спокойно";
     }
 
-    private static boolean есть(String настроение) {
-        return ГОЛОСА.containsKey(настроение) && !ГОЛОСА.get(настроение).isEmpty();
+    private static boolean exists(String mood) {
+        return VOICE.containsKey(mood) && !VOICE.get(mood).isEmpty();
     }
 
-    public static void ай(Entity who) {
-        who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_HURT, SoundCategory.NEUTRAL, Постройки.тише(who), 1.0f);
+    public static void ow(Entity who) {
+        who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_HURT, SoundCategory.NEUTRAL, Buildings.quiet(who), 1.0f);
     }
 
-    public static void голосом(Entity who, String настроение) {
-        if (УРОН.equals(настроение)) {
-            Sounds.ай(who);
+    public static void voice(Entity who, String mood) {
+        if (DAMAGE.equals(mood)) {
+            Sounds.ow(who);
             return;
         }
-        List<SoundEvent> голоса = ГОЛОСА.get(Sounds.какое(настроение));
-        if (голоса == null || голоса.isEmpty()) {
+        List<SoundEvent> VOICE = VOICE.get(Sounds.which(mood));
+        if (VOICE == null || VOICE.isEmpty()) {
             return;
         }
-        who.getEntityWorld().playSoundFromEntity(null, who, голоса.get(who.getEntityWorld().random.nextInt(голоса.size())), SoundCategory.NEUTRAL, Постройки.тише(who), 1.0f);
+        who.getEntityWorld().playSoundFromEntity(null, who, VOICE.get(who.getEntityWorld().random.nextInt(VOICE.size())), SoundCategory.NEUTRAL, Buildings.quiet(who), 1.0f);
     }
 
-    public static boolean знаю(String настроение) {
-        return УРОН.equals(настроение) || ГОЛОСА.containsKey(настроение);
+    public static boolean know(String mood) {
+        return DAMAGE.equals(mood) || VOICE.containsKey(mood);
     }
 
-    private static void завести(String настроение, String файл, int сколько) {
-        ArrayList<SoundEvent> голоса = new ArrayList<SoundEvent>();
-        for (int номер = 1; номер <= сколько; ++номер) {
-            Identifier имя = McFriend.id(файл + номер);
-            голоса.add((SoundEvent)Platform.get().registry().register((Registry)Registry.SOUND_EVENT, (Identifier)имя, new SoundEvent((Identifier)имя)));
+    private static void wound(String mood, String file, int howMany) {
+        ArrayList<SoundEvent> VOICE = new ArrayList<SoundEvent>();
+        for (int number = 1; number <= howMany; ++number) {
+            Identifier name = McFriend.id(file + number);
+            VOICE.add((SoundEvent)Platform.get().registry().register((Registry)Registry.SOUND_EVENT, (Identifier)name, new SoundEvent((Identifier)name)));
         }
-        ГОЛОСА.put(настроение, голоса);
+        VOICE.put(mood, VOICE);
     }
 
-    public static void мяу(Entity who, String настроение) {
-        float громкость = Постройки.тише(who);
-        if (УРОН.equals(настроение)) {
-            who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_HURT, SoundCategory.NEUTRAL, громкость, 1.0f);
+    public static void meow(Entity who, String mood) {
+        float thunder = Buildings.quiet(who);
+        if (DAMAGE.equals(mood)) {
+            who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_HURT, SoundCategory.NEUTRAL, thunder, 1.0f);
             return;
         }
-        if (МУРЧИТ.equals(настроение)) {
-            who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_PURR, SoundCategory.NEUTRAL, громкость, 1.0f);
+        if (PURR.equals(mood)) {
+            who.getEntityWorld().playSoundFromEntity(null, who, SoundEvents.ENTITY_CAT_PURR, SoundCategory.NEUTRAL, thunder, 1.0f);
             return;
         }
-        String какое = Sounds.какое(настроение);
-        List<SoundEvent> голоса = ГОЛОСА.get(какое);
-        if (голоса == null || голоса.isEmpty()) {
+        String which = Sounds.which(mood);
+        List<SoundEvent> VOICE = VOICE.get(which);
+        if (VOICE == null || VOICE.isEmpty()) {
             return;
         }
-        who.getEntityWorld().playSoundFromEntity(null, who, Sounds.выбрать(какое, голоса), SoundCategory.NEUTRAL, громкость, 1.0f);
+        who.getEntityWorld().playSoundFromEntity(null, who, Sounds.choice(which, VOICE), SoundCategory.NEUTRAL, thunder, 1.0f);
     }
 
-    private static SoundEvent выбрать(String настроение, List<SoundEvent> голоса) {
-        if (голоса.size() == 1) {
-            return голоса.get(0);
+    private static SoundEvent choice(String mood, List<SoundEvent> VOICE) {
+        if (VOICE.size() == 1) {
+            return VOICE.get(0);
         }
-        Integer прошлый = ПРОШЛЫЙ.get(настроение);
-        int взят = (int)(Math.random() * (double)(голоса.size() - (прошлый == null ? 0 : 1)));
-        if (прошлый != null && взят >= прошлый) {
-            ++взят;
+        Integer PAST_TENSE = PAST_TENSE.get(mood);
+        int take = (int)(Math.random() * (double)(VOICE.size() - (PAST_TENSE == null ? 0 : 1)));
+        if (PAST_TENSE != null && take >= PAST_TENSE) {
+            ++take;
         }
-        ПРОШЛЫЙ.put(настроение, взят);
-        return голоса.get(взят);
+        PAST_TENSE.put(mood, take);
+        return VOICE.get(take);
     }
 }
 

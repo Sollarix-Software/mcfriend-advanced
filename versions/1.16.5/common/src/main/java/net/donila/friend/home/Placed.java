@@ -24,108 +24,108 @@ import net.minecraft.world.PersistentState;
 
 public final class Placed
 extends PersistentState {
-    public Placed() { super(ИМЯ); }
-    private static final String ИМЯ = "mcfriend_placed";
-    private static final int ПРЕДЕЛ = 16384;
-    private final Long2ObjectOpenHashMap<LongOpenHashSet> куски = new Long2ObjectOpenHashMap();
-    private static int ставит;
-    private final LongOpenHashSet выросло = new LongOpenHashSet();
-    private long саженецУбран = Long.MIN_VALUE;
-    private long саженецКогда = -1L;
-    private final LongArrayList свежиеГде = new LongArrayList();
-    private final LongArrayList свежиеКогда = new LongArrayList();
-    public static final long ПОМНИТ_СВЕЖЕЕ = 6000L;
+    public Placed() { super(NAME); }
+    private static final String NAME = "mcfriend_placed";
+    private static final int BOUND = 16384;
+    private final Long2ObjectOpenHashMap<LongOpenHashSet> piece2 = new Long2ObjectOpenHashMap();
+    private static int places;
+    private final LongOpenHashSet grow = new LongOpenHashSet();
+    private long saplingCleared = Long.MIN_VALUE;
+    private long saplingWhen = -1L;
+    private final LongArrayList freshWhere = new LongArrayList();
+    private final LongArrayList freshWhen = new LongArrayList();
+    public static final long REMEMBERS_FRESH = 6000L;
 
-    public static void ставитНачал() {
-        ++ставит;
+    public static void placesBegan() {
+        ++places;
     }
 
-    public static void ставитКончил() {
-        if (ставит > 0) {
-            --ставит;
+    public static void placesEnded() {
+        if (places > 0) {
+            --places;
         }
     }
 
-    public static void сброс() {
-        ставит = 0;
+    public static void reset() {
+        places = 0;
     }
 
     public static Placed of(ServerWorld level) {
-        return (Placed)level.getPersistentStateManager().getOrCreate(Placed::new, ИМЯ);
+        return (Placed)level.getPersistentStateManager().getOrCreate(Placed::new, NAME);
     }
 
-    public static void сменился(ServerWorld level, BlockPos pos, BlockState было, BlockState стало) {
-        if (было.getBlock() == стало.getBlock()) {
+    public static void shiftN(ServerWorld level, BlockPos pos, BlockState was, BlockState became) {
+        if (was.getBlock() == became.getBlock()) {
             return;
         }
-        Placed отметки = Placed.of(level);
-        if (ставит > 0 && !стало.isAir() && !(стало.getBlock() instanceof FluidBlock)) {
-            отметки.отметить(pos);
-            отметки.запомнить(pos, level.getTime());
+        Placed mark = Placed.of(level);
+        if (places > 0 && !became.isAir() && !(became.getBlock() instanceof FluidBlock)) {
+            mark.noteDown(pos);
+            mark.remember(pos, level.getTime());
             return;
         }
-        if (стало.getBlock().isIn(BlockTags.LOGS) && отметки.саженецУбран == pos.asLong() && отметки.саженецКогда == level.getTime() && отметки.выросло.add(pos.asLong())) {
-            отметки.markDirty();
+        if (became.getBlock().isIn(BlockTags.LOGS) && mark.saplingCleared == pos.asLong() && mark.saplingWhen == level.getTime() && mark.grow.add(pos.asLong())) {
+            mark.markDirty();
         }
-        if (!отметки.выросло.isEmpty() && !стало.getBlock().isIn(BlockTags.LOGS) && отметки.выросло.remove(pos.asLong())) {
-            отметки.markDirty();
+        if (!mark.grow.isEmpty() && !became.getBlock().isIn(BlockTags.LOGS) && mark.grow.remove(pos.asLong())) {
+            mark.markDirty();
         }
-        if (!отметки.есть(pos)) {
+        if (!mark.exists(pos)) {
             return;
         }
-        if (было.getBlock().isIn(BlockTags.SAPLINGS) && стало.isAir()) {
-            отметки.саженецУбран = pos.asLong();
-            отметки.саженецКогда = level.getTime();
+        if (was.getBlock().isIn(BlockTags.SAPLINGS) && became.isAir()) {
+            mark.saplingCleared = pos.asLong();
+            mark.saplingWhen = level.getTime();
         }
-        if (было.getBlock().isIn(BlockTags.SAPLINGS) && стало.getBlock().isIn(BlockTags.LOGS) && отметки.выросло.add(pos.asLong())) {
-            отметки.markDirty();
+        if (was.getBlock().isIn(BlockTags.SAPLINGS) && became.getBlock().isIn(BlockTags.LOGS) && mark.grow.add(pos.asLong())) {
+            mark.markDirty();
         }
-        if (!(стало.isAir() || стало.getBlock() instanceof FluidBlock || было.getCollisionShape((BlockView)level, pos).isEmpty() || стало.getCollisionShape((BlockView)level, pos).isEmpty())) {
+        if (!(became.isAir() || became.getBlock() instanceof FluidBlock || was.getCollisionShape((BlockView)level, pos).isEmpty() || became.getCollisionShape((BlockView)level, pos).isEmpty())) {
             return;
         }
-        отметки.снять(pos);
+        mark.tookOff(pos);
     }
 
-    public boolean есть(BlockPos pos) {
-        LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4)));
-        return клетки != null && клетки.contains(pos.asLong());
+    public boolean exists(BlockPos pos) {
+        LongOpenHashSet cell2 = (LongOpenHashSet)this.piece2.get(ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4)));
+        return cell2 != null && cell2.contains(pos.asLong());
     }
 
-    public boolean выросло(BlockPos pos) {
-        return this.выросло.contains(pos.asLong());
+    public boolean grow(BlockPos pos) {
+        return this.grow.contains(pos.asLong());
     }
 
-    void запомнить(BlockPos pos, long когда) {
-        int старых;
-        this.свежиеГде.add(pos.asLong());
-        this.свежиеКогда.add(когда);
-        for (старых = 0; старых < this.свежиеКогда.size() && когда - this.свежиеКогда.getLong(старых) > 6000L; ++старых) {
+    void remember(BlockPos pos, long whenName) {
+        int old;
+        this.freshWhere.add(pos.asLong());
+        this.freshWhen.add(whenName);
+        for (old = 0; old < this.freshWhen.size() && whenName - this.freshWhen.getLong(old) > 6000L; ++old) {
         }
-        if (старых > 0) {
-            this.свежиеГде.removeElements(0, старых);
-            this.свежиеКогда.removeElements(0, старых);
+        if (old > 0) {
+            this.freshWhere.removeElements(0, old);
+            this.freshWhen.removeElements(0, old);
         }
     }
 
-    public List<BlockPos> свежие(BlockPos центр, int радиус, long сЧего) {
-        ArrayList<BlockPos> найдено = new ArrayList<BlockPos>();
-        for (int i = 0; i < this.свежиеГде.size(); ++i) {
+    public List<BlockPos> fresh(BlockPos center, int radius, long withOfWhat) {
+        ArrayList<BlockPos> found = new ArrayList<BlockPos>();
+        for (int i = 0; i < this.freshWhere.size(); ++i) {
             BlockPos p;
-            if (this.свежиеКогда.getLong(i) < сЧего || Math.abs((p = BlockPos.fromLong((long)this.свежиеГде.getLong(i))).getX() - центр.getX()) > радиус || Math.abs(p.getY() - центр.getY()) > радиус || Math.abs(p.getZ() - центр.getZ()) > радиус) continue;
-            найдено.add(p);
+            if (this.freshWhen.getLong(i) < withOfWhat || Math.abs((p = BlockPos.fromLong((long)this.freshWhere.getLong(i))).getX() - center.getX()) > radius || Math.abs(p.getY() - center.getY()) > radius || Math.abs(p.getZ() - center.getZ()) > radius) continue;
+            found.add(p);
         }
-        return найдено;
+        return found;
     }
 
-    public boolean естьРядом(BlockPos центр, int радиус) {
-        for (int dx = -радиус; dx <= радиус; ++dx) {
-            for (int dz = -радиус; dz <= радиус; ++dz) {
+    public boolean existsNearby(BlockPos center, int radius) {
+        for (int dx = -radius; dx <= radius; ++dx) {
+            for (int dz = -radius; dz <= radius; ++dz) {
                 int z;
-                int x = центр.getX() + dx;
-                LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.toLong((int)(x >> 4), (int)((z = центр.getZ() + dz) >> 4)));
-                if (клетки == null) continue;
-                for (int dy = -радиус; dy <= радиус; ++dy) {
-                    if (!клетки.contains(BlockPos.asLong((int)x, (int)(центр.getY() + dy), (int)z))) continue;
+                int x = center.getX() + dx;
+                LongOpenHashSet cell2 = (LongOpenHashSet)this.piece2.get(ChunkPos.toLong((int)(x >> 4), (int)((z = center.getZ() + dz) >> 4)));
+                if (cell2 == null) continue;
+                for (int dy = -radius; dy <= radius; ++dy) {
+                    if (!cell2.contains(BlockPos.asLong((int)x, (int)(center.getY() + dy), (int)z))) continue;
                     return true;
                 }
             }
@@ -133,69 +133,69 @@ extends PersistentState {
         return false;
     }
 
-    public void отметить(BlockPos pos) {
-        long кусок = ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4));
-        if (((LongOpenHashSet)this.куски.computeIfAbsent(кусок, к -> new LongOpenHashSet())).add(pos.asLong())) {
+    public void noteDown(BlockPos pos) {
+        long piece3 = ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4));
+        if (((LongOpenHashSet)this.piece2.computeIfAbsent(piece3, toward -> new LongOpenHashSet())).add(pos.asLong())) {
             this.markDirty();
         }
     }
 
-    public void снять(BlockPos pos) {
-        long кусок = ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4));
-        LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(кусок);
-        if (клетки != null && клетки.remove(pos.asLong())) {
-            if (клетки.isEmpty()) {
-                this.куски.remove(кусок);
+    public void tookOff(BlockPos pos) {
+        long piece3 = ChunkPos.toLong((int)(pos.getX() >> 4), (int)(pos.getZ() >> 4));
+        LongOpenHashSet cell2 = (LongOpenHashSet)this.piece2.get(piece3);
+        if (cell2 != null && cell2.remove(pos.asLong())) {
+            if (cell2.isEmpty()) {
+                this.piece2.remove(piece3);
             }
             this.markDirty();
         }
     }
 
-    public long[] рядом(BlockPos центр, int радиус) {
-        LongArrayList найдено = new LongArrayList();
-        int кx0 = центр.getX() - радиус >> 4;
-        int кx1 = центр.getX() + радиус >> 4;
-        int кz0 = центр.getZ() - радиус >> 4;
-        int кz1 = центр.getZ() + радиус >> 4;
-        for (int кx = кx0; кx <= кx1; ++кx) {
-            for (int кz = кz0; кz <= кz1; ++кz) {
-                LongOpenHashSet клетки = (LongOpenHashSet)this.куски.get(ChunkPos.toLong((int)кx, (int)кz));
-                if (клетки == null) continue;
-                LongIterator longIterator = клетки.iterator();
+    public long[] nearby(BlockPos center, int radius) {
+        LongArrayList found = new LongArrayList();
+        int towardX0 = center.getX() - radius >> 4;
+        int towardX1 = center.getX() + radius >> 4;
+        int towardZ0 = center.getZ() - radius >> 4;
+        int towardZ1 = center.getZ() + radius >> 4;
+        for (int kx = towardX0; kx <= towardX1; ++kx) {
+            for (int towardZ = towardZ0; towardZ <= towardZ1; ++towardZ) {
+                LongOpenHashSet cell2 = (LongOpenHashSet)this.piece2.get(ChunkPos.toLong((int)kx, (int)towardZ));
+                if (cell2 == null) continue;
+                LongIterator longIterator = cell2.iterator();
                 while (longIterator.hasNext()) {
-                    long к = (Long)longIterator.next();
-                    if (Math.abs(BlockPos.unpackLongX((long)к) - центр.getX()) > радиус || Math.abs(BlockPos.unpackLongY((long)к) - центр.getY()) > радиус || Math.abs(BlockPos.unpackLongZ((long)к) - центр.getZ()) > радиус) continue;
-                    найдено.add(к);
-                    if (найдено.size() < 16384) continue;
-                    return найдено.toLongArray();
+                    long toward = (Long)longIterator.next();
+                    if (Math.abs(BlockPos.unpackLongX((long)toward) - center.getX()) > radius || Math.abs(BlockPos.unpackLongY((long)toward) - center.getY()) > radius || Math.abs(BlockPos.unpackLongZ((long)toward) - center.getZ()) > radius) continue;
+                    found.add(toward);
+                    if (found.size() < 16384) continue;
+                    return found.toLongArray();
                 }
             }
         }
-        return найдено.toLongArray();
+        return found.toLongArray();
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtList список = new NbtList();
-        for (LongOpenHashSet клетки : this.куски.values()) {
-            список.add(new NbtLongArray(клетки.toLongArray()));
+        NbtList list2 = new NbtList();
+        for (LongOpenHashSet cell2 : this.piece2.values()) {
+            list2.add(new NbtLongArray(cell2.toLongArray()));
         }
-        nbt.put("cells", (NbtElement)список);
-        nbt.put("grown", (NbtElement)new NbtLongArray(this.выросло.toLongArray()));
+        nbt.put("cells", (NbtElement)list2);
+        nbt.put("grown", (NbtElement)new NbtLongArray(this.grow.toLongArray()));
         return nbt;
     }
 
     public void fromTag(NbtCompound tag) {
-                NbtList список = tag.getList("cells", 12);
-        for (int i = 0; i < список.size(); ++i) {
-            long[] lArray = ((NbtLongArray)список.get(i)).getLongArray();
+                NbtList list2 = tag.getList("cells", 12);
+        for (int i = 0; i < list2.size(); ++i) {
+            long[] lArray = ((NbtLongArray)list2.get(i)).getLongArray();
             int n = lArray.length;
             for (int j = 0; j < n; ++j) {
-                long к = lArray[j];
-                this.отметить(BlockPos.fromLong((long)к));
+                long toward = lArray[j];
+                this.noteDown(BlockPos.fromLong((long)toward));
             }
         }
-        for (long к : tag.getLongArray("grown")) {
-            this.выросло.add(к);
+        for (long toward : tag.getLongArray("grown")) {
+            this.grow.add(toward);
         }
         }
 }

@@ -217,29 +217,29 @@ public final class Terrain {
             return Terrain.fits(level, feet, height, state);
         }
         if (Terrain.wet(state)) {
-            if (Terrain.больноПод(level, feet.down())) {
+            if (Terrain.painUnder(level, feet.down())) {
                 return false;
             }
             if (!Terrain.wet(level, feet.up())) {
                 return Terrain.fits(level, feet, height, state);
             }
-            return Moves.ВОДА_ЧИНИТЬ && Terrain.подСтруёй(level, feet, state) && Terrain.fits(level, feet, height, state);
+            return Moves.WATER_REPAIRS && Terrain.underTrickle(level, feet, state) && Terrain.fits(level, feet, height, state);
         }
         return Terrain.fits(level, feet, height, state) && Terrain.supported(level, feet, state);
     }
 
-    public static boolean подСтруёй(BlockView level, BlockPos feet, BlockState state) {
-        FluidState тут = state.getFluidState();
-        if (!тут.isIn(FluidTags.WATER) || тут.isStill()) {
+    public static boolean underTrickle(BlockView level, BlockPos feet, BlockState state) {
+        FluidState there = state.getFluidState();
+        if (!there.isIn(FluidTags.WATER) || there.isStill()) {
             return false;
         }
-        FluidState над = level.getFluidState(feet.up());
-        if (!над.isIn(FluidTags.WATER) || над.isStill()) {
+        FluidState above = level.getFluidState(feet.up());
+        if (!above.isIn(FluidTags.WATER) || above.isStill()) {
             return false;
         }
-        BlockPos низ = feet.down();
-        BlockState пол = level.getBlockState(низ);
-        return !Terrain.wet(пол) && Terrain.holds(level, низ, пол) && Terrain.top(level, низ, пол) >= 0.99;
+        BlockPos lower = feet.down();
+        BlockState floor2 = level.getBlockState(lower);
+        return !Terrain.wet(floor2) && Terrain.holds(level, lower, floor2) && Terrain.top(level, lower, floor2) >= 0.99;
     }
 
     public static boolean wet(BlockView level, BlockPos pos) {
@@ -636,12 +636,12 @@ public final class Terrain {
         return state.isOf(Blocks.COBWEB) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state) || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.NETHER_PORTAL) || state.isOf(Blocks.BUBBLE_COLUMN);
     }
 
-    public static boolean ранит(BlockView level, BlockPos cell) {
+    public static boolean wounded(BlockView level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
         return !state.isAir() && (Terrain.hurts(state) || Terrain.burning(level, cell));
     }
 
-    public static boolean больноВ(BlockView level, BlockPos cell) {
+    public static boolean painIn(BlockView level, BlockPos cell) {
         if (Terrain.burning(level, cell)) {
             return true;
         }
@@ -649,7 +649,7 @@ public final class Terrain {
         return state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state);
     }
 
-    public static boolean больноПод(BlockView level, BlockPos under) {
+    public static boolean painUnder(BlockView level, BlockPos under) {
         if (Terrain.burning(level, under)) {
             return true;
         }
@@ -657,19 +657,19 @@ public final class Terrain {
         return state.isOf(Blocks.MAGMA_BLOCK) || state.isOf(Blocks.CACTUS) || Terrain.litCampfire(state);
     }
 
-    public static boolean больноСтоять(BlockView level, BlockPos feet) {
-        return Terrain.больноВ(level, feet) || Terrain.больноВ(level, feet.up()) || Terrain.больноПод(level, feet.down());
+    public static boolean painStands(BlockView level, BlockPos feet) {
+        return Terrain.painIn(level, feet) || Terrain.painIn(level, feet.up()) || Terrain.painUnder(level, feet.down());
     }
 
-    public static boolean уКолючки(BlockView level, BlockPos feet) {
-        if (Terrain.больноСтоять(level, feet)) {
+    public static boolean byThorns(BlockView level, BlockPos feet) {
+        if (Terrain.painStands(level, feet)) {
             return true;
         }
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {
                 if (dx != 0 || dz != 0) {
                     BlockPos near = feet.add(dx, 0, dz);
-                    if (Terrain.больноВ(level, near) || Terrain.больноВ(level, near.up())) {
+                    if (Terrain.painIn(level, near) || Terrain.painIn(level, near.up())) {
                         return true;
                     }
                 }

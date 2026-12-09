@@ -20,186 +20,186 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 final class Pillar {
-    static final int НАД_ЗОМБИ = 3;
-    static final int НЕ_ВЫШЕ = 5;
-    static final int ПОДСТАВИТЬ = 12;
-    static final int ПАУЗА = 4;
-    static final int НЕ_НА_ЗЕМЛЕ = 20;
-    static final double НА_СТОЛБЕ = 0.8;
-    final BlockPos низ;
-    final int высота;
-    final List<BlockPos> блоки = new ArrayList<BlockPos>();
-    boolean сказал;
-    private BlockPos прыгнулС;
-    private long прыгнулВ;
-    private long паузаДо;
-    private int неНаЗемле;
+    static final int ABOVE_ZOMBIE = 3;
+    static final int NOT_HIGHER = 5;
+    static final int PUT_UNDER = 12;
+    static final int PAUSE = 4;
+    static final int NOT_ON_PREP_GROUND = 20;
+    static final double ON_PREP_PILLAR = 0.8;
+    final BlockPos lower;
+    final int height;
+    final List<BlockPos> block2 = new ArrayList<BlockPos>();
+    boolean willSay;
+    private BlockPos jumpWith;
+    private long jumpIn;
+    private long pauseTo;
+    private int notOnPrepGround;
 
-    private Pillar(BlockPos низ, int высота) {
-        this.низ = низ.toImmutable();
-        this.высота = высота;
+    private Pillar(BlockPos lower, int height) {
+        this.lower = lower.toImmutable();
+        this.height = height;
     }
 
-    static Pillar под(BoryaEntity who, ServerWorld мир, MobEntity от) {
+    static Pillar under(BoryaEntity who, ServerWorld world3, MobEntity offFrom) {
         if (who.isTouchingWater() || who.isInLava()) {
             return null;
         }
-        BlockPos низ = who.getBlockPos();
-        for (int i = 0; i < 3 && мир.getBlockState(низ.down()).getCollisionShape((BlockView)мир, низ.down()).isEmpty(); ++i) {
-            низ = низ.down();
+        BlockPos lower = who.getBlockPos();
+        for (int i = 0; i < 3 && world3.getBlockState(lower.down()).getCollisionShape((BlockView)world3, lower.down()).isEmpty(); ++i) {
+            lower = lower.down();
         }
-        double злой = Math.max(от.getY(), Pillar.ступенька(мир, низ, от));
-        int высота = Math.max(3, MathHelper.ceil((double)(злой + 3.0 - (double)низ.getY() - 0.01)));
-        if (высота > 5 || Burrow.блоков(who) < высота) {
+        double angry = Math.max(offFrom.getY(), Pillar.stair(world3, lower, offFrom));
+        int height = Math.max(3, MathHelper.ceil((double)(angry + 3.0 - (double)lower.getY() - 0.01)));
+        if (height > 5 || Burrow.block(who) < height) {
             return null;
         }
-        BlockState вНогах = мир.getBlockState(низ);
-        if (!вНогах.isAir() && !вНогах.getMaterial().isReplaceable()) {
+        BlockState inFeet = world3.getBlockState(lower);
+        if (!inFeet.isAir() && !inFeet.getMaterial().isReplaceable()) {
             return null;
         }
-        int рост = MathHelper.ceil((float)who.getHeight());
-        for (int i = 1; i <= высота + рост; ++i) {
-            BlockPos над = низ.up(i);
-            if (мир.getBlockState(над).getCollisionShape((BlockView)мир, над).isEmpty()) continue;
+        int growth = MathHelper.ceil((float)who.getHeight());
+        for (int i = 1; i <= height + growth; ++i) {
+            BlockPos above = lower.up(i);
+            if (world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty()) continue;
             return null;
         }
-        return new Pillar(низ, высота);
+        return new Pillar(lower, height);
     }
 
-    static Pillar вверх(BoryaEntity who, ServerWorld мир, int высота) {
-        if (who.isTouchingWater() || who.isInLava() || высота <= 0 || Burrow.блоков(who) < высота) {
+    static Pillar up(BoryaEntity who, ServerWorld world3, int height) {
+        if (who.isTouchingWater() || who.isInLava() || height <= 0 || Burrow.block(who) < height) {
             return null;
         }
-        BlockPos низ = who.getBlockPos();
-        BlockState вНогах = мир.getBlockState(низ);
-        if (!вНогах.isAir() && !вНогах.getMaterial().isReplaceable()) {
+        BlockPos lower = who.getBlockPos();
+        BlockState inFeet = world3.getBlockState(lower);
+        if (!inFeet.isAir() && !inFeet.getMaterial().isReplaceable()) {
             return null;
         }
-        int рост = MathHelper.ceil((float)who.getHeight());
-        for (int i = 1; i <= высота + рост; ++i) {
-            BlockPos над = низ.up(i);
-            if (мир.getBlockState(над).getCollisionShape((BlockView)мир, над).isEmpty()) continue;
+        int growth = MathHelper.ceil((float)who.getHeight());
+        for (int i = 1; i <= height + growth; ++i) {
+            BlockPos above = lower.up(i);
+            if (world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty()) continue;
             return null;
         }
-        return new Pillar(низ, высота);
+        return new Pillar(lower, height);
     }
 
-    static double ступенька(ServerWorld мир, BlockPos низ, MobEntity от) {
-        int рост = Math.max(1, MathHelper.ceil((float)от.getHeight()));
-        double верх = Double.NEGATIVE_INFINITY;
+    static double stair(ServerWorld world3, BlockPos lower, MobEntity offFrom) {
+        int growth = Math.max(1, MathHelper.ceil((float)offFrom.getHeight()));
+        double top = Double.NEGATIVE_INFINITY;
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {
-                BlockPos блок;
-                VoxelShape форма;
-                if (dx == 0 && dz == 0 || (форма = мир.getBlockState(блок = низ.add(dx, 0, dz)).getCollisionShape((BlockView)мир, блок)).isEmpty() || форма.getMax(Direction.Axis.Y) > 1.0) continue;
-                boolean встанет = true;
-                for (int i = 1; i <= рост && встанет; ++i) {
-                    BlockPos над = блок.up(i);
-                    встанет = мир.getBlockState(над).getCollisionShape((BlockView)мир, над).isEmpty();
+                BlockPos block;
+                VoxelShape form;
+                if (dx == 0 && dz == 0 || (form = world3.getBlockState(block = lower.add(dx, 0, dz)).getCollisionShape((BlockView)world3, block)).isEmpty() || form.getMax(Direction.Axis.Y) > 1.0) continue;
+                boolean gettingUp = true;
+                for (int i = 1; i <= growth && gettingUp; ++i) {
+                    BlockPos above = block.up(i);
+                    gettingUp = world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty();
                 }
-                if (!встанет) continue;
-                верх = Math.max(верх, (double)блок.getY() + форма.getMax(Direction.Axis.Y));
+                if (!gettingUp) continue;
+                top = Math.max(top, (double)block.getY() + form.getMax(Direction.Axis.Y));
             }
         }
-        return верх;
+        return top;
     }
 
-    boolean готов() {
-        return this.блоки.size() >= this.высота && this.прыгнулС == null;
+    boolean ready() {
+        return this.block2.size() >= this.height && this.jumpWith == null;
     }
 
-    boolean наСтолбе(BoryaEntity who) {
-        double dx = who.getX() - ((double)this.низ.getX() + 0.5);
-        double dz = who.getZ() - ((double)this.низ.getZ() + 0.5);
-        double над = who.getY() - (double)this.низ.getY();
-        return dx * dx + dz * dz <= 0.6400000000000001 && над >= -0.1 && над <= (double)this.блоки.size() + 1.5;
+    boolean onPrepPillar2(BoryaEntity who) {
+        double dx = who.getX() - ((double)this.lower.getX() + 0.5);
+        double dz = who.getZ() - ((double)this.lower.getZ() + 0.5);
+        double above = who.getY() - (double)this.lower.getY();
+        return dx * dx + dz * dz <= 0.6400000000000001 && above >= -0.1 && above <= (double)this.block2.size() + 1.5;
     }
 
-    void держать(BoryaEntity who) {
+    void hold(BoryaEntity who) {
         Vec3d v = who.getVelocity();
         who.setVelocity(0.0, v.y, 0.0);
-        who.refreshPositionAndAngles((double)this.низ.getX() + 0.5, who.getY(), (double)this.низ.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
+        who.refreshPositionAndAngles((double)this.lower.getX() + 0.5, who.getY(), (double)this.lower.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
     }
 
-    boolean строить(BoryaEntity who, ServerWorld мир) {
-        long сейчас = мир.getTime();
-        if (this.прыгнулС != null) {
-            return this.прыжок(who, мир, сейчас);
+    boolean building3(BoryaEntity who, ServerWorld world3) {
+        long now2 = world3.getTime();
+        if (this.jumpWith != null) {
+            return this.jump(who, world3, now2);
         }
-        this.держать(who);
-        if (сейчас < this.паузаДо || !who.isOnGround() && this.неНаЗемле++ < 20) {
+        this.hold(who);
+        if (now2 < this.pauseTo || !who.isOnGround() && this.notOnPrepGround++ < 20) {
             return true;
         }
-        this.неНаЗемле = 0;
-        BlockPos ноги = who.getBlockPos();
-        int рост = MathHelper.ceil((float)who.getHeight());
-        for (int i = 1; i <= рост; ++i) {
-            BlockPos над = ноги.up(i);
-            if (мир.getBlockState(над).getCollisionShape((BlockView)мир, над).isEmpty()) continue;
-            McFriend.LOGGER.info("Боря: столб от зомби — над головой {}", мир.getBlockState(над).getBlock());
+        this.notOnPrepGround = 0;
+        BlockPos feet = who.getBlockPos();
+        int growth = MathHelper.ceil((float)who.getHeight());
+        for (int i = 1; i <= growth; ++i) {
+            BlockPos above = feet.up(i);
+            if (world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty()) continue;
+            McFriend.LOGGER.info("Боря: столб от зомби — над головой {}", world3.getBlockState(above).getBlock());
             return false;
         }
-        if (Burrow.блоков(who) == 0) {
-            McFriend.LOGGER.info("Боря: столб от зомби — блоки кончились на {}", this.блоки.size());
+        if (Burrow.block(who) == 0) {
+            McFriend.LOGGER.info("Боря: столб от зомби — блоки кончились на {}", this.block2.size());
             return false;
         }
         who.stop();
         who.getJumpControl().setActive();
-        this.прыгнулС = ноги.toImmutable();
-        this.прыгнулВ = сейчас;
+        this.jumpWith = feet.toImmutable();
+        this.jumpIn = now2;
         return true;
     }
 
-    private boolean прыжок(BoryaEntity who, ServerWorld мир, long сейчас) {
-        boolean выше;
-        BlockPos клетка = this.прыгнулС;
+    private boolean jump(BoryaEntity who, ServerWorld world3, long now2) {
+        boolean higher;
+        BlockPos cell = this.jumpWith;
         Vec3d v = who.getVelocity();
         who.setVelocity(0.0, v.y, 0.0);
-        who.refreshPositionAndAngles((double)клетка.getX() + 0.5, who.getY(), (double)клетка.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
-        boolean bl = выше = who.getY() >= (double)клетка.getY() + 1.0;
-        if (!выше && сейчас - this.прыгнулВ <= 12L) {
+        who.refreshPositionAndAngles((double)cell.getX() + 0.5, who.getY(), (double)cell.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
+        boolean bl = higher = who.getY() >= (double)cell.getY() + 1.0;
+        if (!higher && now2 - this.jumpIn <= 12L) {
             return true;
         }
-        this.прыгнулС = null;
-        BlockState вНогах = мир.getBlockState(клетка);
-        if (!вНогах.isAir() && вНогах.getMaterial().isReplaceable()) {
-            мир.breakBlock(клетка, false, (Entity)who);
+        this.jumpWith = null;
+        BlockState inFeet = world3.getBlockState(cell);
+        if (!inFeet.isAir() && inFeet.getMaterial().isReplaceable()) {
+            world3.breakBlock(cell, false, (Entity)who);
         }
-        if (!мир.getBlockState(клетка).isAir() || !Burrow.поставить(who, мир, клетка)) {
-            McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", клетка.toShortString(), мир.getBlockState(клетка).getBlock());
+        if (!world3.getBlockState(cell).isAir() || !Burrow.setDown2(who, world3, cell)) {
+            McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", cell.toShortString(), world3.getBlockState(cell).getBlock());
             return false;
         }
-        this.блоки.add(клетка.toImmutable());
-        McFriend.LOGGER.info("Боря: столб от зомби — блок {} из {} в {} ({})", new Object[]{this.блоки.size(), this.высота, клетка.toShortString(), выше ? "в прыжке" : "подставил"});
-        if (!выше) {
-            who.refreshPositionAndAngles((double)клетка.getX() + 0.5, (double)клетка.getY() + 1.0, (double)клетка.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
+        this.block2.add(cell.toImmutable());
+        McFriend.LOGGER.info("Боря: столб от зомби — блок {} из {} в {} ({})", new Object[]{this.block2.size(), this.height, cell.toShortString(), higher ? "в прыжке" : "подставил"});
+        if (!higher) {
+            who.refreshPositionAndAngles((double)cell.getX() + 0.5, (double)cell.getY() + 1.0, (double)cell.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
         }
-        this.паузаДо = сейчас + 4L;
+        this.pauseTo = now2 + 4L;
         return true;
     }
 
-    boolean разобрать(BoryaEntity who, ServerWorld мир) {
-        this.блоки.removeIf(б -> мир.getBlockState(б).isAir());
-        if (this.блоки.isEmpty()) {
+    boolean takesApart(BoryaEntity who, ServerWorld world3) {
+        this.block2.removeIf(b -> world3.getBlockState(b).isAir());
+        if (this.block2.isEmpty()) {
             return true;
         }
         if (!who.isOnGround()) {
             return false;
         }
-        BlockPos под = who.getBlockPos().down();
-        int i = this.блоки.indexOf(под);
+        BlockPos under = who.getBlockPos().down();
+        int i = this.block2.indexOf(under);
         if (i < 0) {
-            McFriend.LOGGER.info("Боря: столб от зомби — стою не на нём, {} блоков осталось", this.блоки.size());
-            this.блоки.clear();
+            McFriend.LOGGER.info("Боря: столб от зомби — стою не на нём, {} блоков осталось", this.block2.size());
+            this.block2.clear();
             return true;
         }
-        this.держать(who);
-        if (Burrow.выкопать(who, мир, под, this)) {
-            this.блоки.remove(i);
+        this.hold(who);
+        if (Burrow.diggingOut(who, world3, under, this)) {
+            this.block2.remove(i);
         }
-        double поворот = Math.toRadians(who.getHeadYaw());
-        who.eyes().ноги(new Vec3d((double)под.getX() + 0.5 - Math.sin(поворот) * 0.35, (double)под.getY() + 1.0, (double)под.getZ() + 0.5 + Math.cos(поворот) * 0.35), true);
-        return this.блоки.isEmpty();
+        double turns = Math.toRadians(who.getHeadYaw());
+        who.eyes().feet(new Vec3d((double)under.getX() + 0.5 - Math.sin(turns) * 0.35, (double)under.getY() + 1.0, (double)under.getZ() + 0.5 + Math.cos(turns) * 0.35), true);
+        return this.block2.isEmpty();
     }
 }
 

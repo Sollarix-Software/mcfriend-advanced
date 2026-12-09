@@ -26,40 +26,40 @@ public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boole
         return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, id);
     }
 
-    public Face withUpperLidsPlus(float ниже) {
-        return ниже <= 0.0f ? this : this.withUpperLids(Math.min(100.0f, this.leftUp + ниже), Math.min(100.0f, this.rightUp + ниже));
+    public Face withUpperLidsPlus(float lower) {
+        return lower <= 0.0f ? this : this.withUpperLids(Math.min(100.0f, this.leftUp + lower), Math.min(100.0f, this.rightUp + lower));
     }
 
-    public Face withUpperLids(float левое, float правое) {
-        if (this.leftUp == левое && this.rightUp == правое) {
+    public Face withUpperLids(float left, float right) {
+        if (this.leftUp == left && this.rightUp == right) {
             return this;
         }
-        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, левое, this.leftUpTilt, this.leftDown, this.leftDownTilt, правое, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, left, this.leftUpTilt, this.leftDown, this.leftDownTilt, right, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
     }
 
-    public Face withUpperLids(float сколько) {
-        if (this.leftUp == сколько && this.rightUp == сколько) {
+    public Face withUpperLids(float howMany) {
+        if (this.leftUp == howMany && this.rightUp == howMany) {
             return this;
         }
-        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, сколько, this.leftUpTilt, this.leftDown, this.leftDownTilt, сколько, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, howMany, this.leftUpTilt, this.leftDown, this.leftDownTilt, howMany, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
     }
 
-    public Face withTrick(int какая, int номер, float держит) {
-        if (какая == this.trick && номер == this.trickId && держит == this.trickHold) {
+    public Face withTrick(int which, int number, float hold2) {
+        if (which == this.trick && number == this.trickId && hold2 == this.trickHold) {
             return this;
         }
-        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, какая, номер, держит, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, which, number, hold2, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
     }
 
-    public Face withTrick(int какая, int номер) {
-        if (какая == this.trick && номер == this.trickId) {
+    public Face withTrick(int which, int number) {
+        if (which == this.trick && number == this.trickId) {
             return this;
         }
-        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, какая, номер, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, this.aiming, this.aimX, this.aimY, this.aimZ, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, this.alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, which, number, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
     }
 
-    public Face looking(Vec3d at, boolean живая) {
-        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, true, (float)at.x, (float)at.y, (float)at.z, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, живая, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
+    public Face looking(Vec3d at, boolean alive) {
+        return new Face(this.pupilX, this.pupilY, this.pupilW, this.pupilH, true, (float)at.x, (float)at.y, (float)at.z, this.leftUp, this.leftUpTilt, this.leftDown, this.leftDownTilt, this.rightUp, this.rightUpTilt, this.rightDown, this.rightDownTilt, this.eyeW, this.eyeH, this.gap, this.band, this.bump, this.flare, this.flareH, this.reach, this.lensPupil, this.lensPad, this.sweep, this.eyeSpeed, this.pupilTime, this.lidTime, this.glintFrom, this.glintSize, this.glintX, this.glintY, this.glintSecond, alive, this.sway, this.swayAlive, this.swayWait, this.swayPause, this.swaySpeed, this.swaySmooth, this.trick, this.trickId, this.trickHold, this.hurtBack, this.rimPupil, this.rimWhole, this.spread, this.lift, this.ahead, this.thick, this.blink);
     }
 
     public Clip.Rect eye(boolean left) {
@@ -67,14 +67,14 @@ public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boole
     }
 
     public double eyeSideX(boolean left) {
-        return (this.eye(left).midX() - 450.0) * this.вКлетку() / 16.0;
+        return (this.eye(left).midX() - 450.0) * this.inCell() / 16.0;
     }
 
     public double eyeSideY(boolean left) {
-        return -((this.eye(left).midY() - 210.0) * this.вКлетку() + -4.0 - (double)this.lift) / 16.0;
+        return -((this.eye(left).midY() - 210.0) * this.inCell() + -4.0 - (double)this.lift) / 16.0;
     }
 
-    private double вКлетку() {
+    private double inCell() {
         return (double)this.spread / 900.0;
     }
 
@@ -82,8 +82,8 @@ public record Face(float pupilX, float pupilY, float pupilW, float pupilH, boole
         if (this.sweep <= 0.0f) {
             return Float.MAX_VALUE;
         }
-        float вЧислах = Math.max(0.0f, (float)(this.eye(true).w() - (double)this.pupilW) / 2.0f);
-        return вЧислах / this.sweep;
+        float inNumbers = Math.max(0.0f, (float)(this.eye(true).w() - (double)this.pupilW) / 2.0f);
+        return inNumbers / this.sweep;
     }
 
     public NbtCompound save() {

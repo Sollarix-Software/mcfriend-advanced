@@ -14,130 +14,130 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.util.Identifier;
 
 public final class Met {
-    private final Map<Identifier, Integer> сколько = new LinkedHashMap<Identifier, Integer>();
-    private final Set<String> сказаноРаз = new HashSet<String>();
-    private final Map<Identifier, Set<String>> колода = new LinkedHashMap<Identifier, Set<String>>();
-    private final Map<Identifier, String> прошлая = new LinkedHashMap<Identifier, String>();
-    private boolean молчит;
+    private final Map<Identifier, Integer> howMany = new LinkedHashMap<Identifier, Integer>();
+    private final Set<String> saidTimeN = new HashSet<String>();
+    private final Map<Identifier, Set<String>> deck = new LinkedHashMap<Identifier, Set<String>>();
+    private final Map<Identifier, String> pastTense = new LinkedHashMap<Identifier, String>();
+    private boolean silent;
 
-    public Set<String> колода(Identifier вид) {
-        return this.колода.computeIfAbsent(вид, любой -> new HashSet());
+    public Set<String> deck(Identifier kind) {
+        return this.deck.computeIfAbsent(kind, any -> new HashSet());
     }
 
-    public String прошлая(Identifier вид) {
-        return this.прошлая.get(вид);
+    public String pastTense(Identifier kind) {
+        return this.pastTense.get(kind);
     }
 
-    public void молчит(boolean да) {
-        this.молчит = да;
+    public void silent(boolean yes) {
+        this.silent = yes;
     }
 
-    public void прошлая(Identifier вид, String текст) {
-        if (this.молчит) {
+    public void pastTense(Identifier kind, String text) {
+        if (this.silent) {
             return;
         }
-        this.прошлая.put(вид, текст);
+        this.pastTense.put(kind, text);
     }
 
-    public int встреч(Identifier вид) {
-        return this.сколько.getOrDefault(вид, 0);
+    public int met2(Identifier kind) {
+        return this.howMany.getOrDefault(kind, 0);
     }
 
-    public void встретил(Identifier вид) {
-        if (this.молчит) {
+    public void met(Identifier kind) {
+        if (this.silent) {
             return;
         }
-        this.сколько.merge(вид, 1, Integer::sum);
+        this.howMany.merge(kind, 1, Integer::sum);
     }
 
-    public boolean сказанаРаз(Identifier вид, String текст) {
-        return this.сказаноРаз.contains(Met.ключ(вид, текст));
+    public boolean willSayTimeN2(Identifier kind, String text) {
+        return this.saidTimeN.contains(Met.key(kind, text));
     }
 
-    public void сказалРаз(Identifier вид, String текст) {
-        if (this.молчит) {
+    public void willSayTimeN(Identifier kind, String text) {
+        if (this.silent) {
             return;
         }
-        this.сказаноРаз.add(Met.ключ(вид, текст));
+        this.saidTimeN.add(Met.key(kind, text));
     }
 
-    public void забыть(Identifier вид) {
-        this.сколько.remove(вид);
-        this.сказаноРаз.removeIf(к -> к.startsWith(String.valueOf(вид) + "|"));
-        this.колода.remove(вид);
-        this.прошлая.remove(вид);
+    public void forgets(Identifier kind) {
+        this.howMany.remove(kind);
+        this.saidTimeN.removeIf(toward -> toward.startsWith(String.valueOf(kind) + "|"));
+        this.deck.remove(kind);
+        this.pastTense.remove(kind);
     }
 
-    public Map<Identifier, Integer> снимок() {
-        return new LinkedHashMap<Identifier, Integer>(this.сколько);
+    public Map<Identifier, Integer> snapshot() {
+        return new LinkedHashMap<Identifier, Integer>(this.howMany);
     }
 
-    private static String ключ(Identifier вид, String текст) {
-        return String.valueOf(вид) + "|" + текст;
+    private static String key(Identifier kind, String text) {
+        return String.valueOf(kind) + "|" + text;
     }
 
     public void save(NbtCompound tag) {
-        NbtCompound встречи = new NbtCompound();
-        for (Map.Entry<Identifier, Integer> entry : this.сколько.entrySet()) {
-            встречи.putInt(entry.getKey().toString(), entry.getValue().intValue());
+        NbtCompound MET = new NbtCompound();
+        for (Map.Entry<Identifier, Integer> entry : this.howMany.entrySet()) {
+            MET.putInt(entry.getKey().toString(), entry.getValue().intValue());
         }
-        NbtList раз = new NbtList();
-        for (String string : this.сказаноРаз) {
-            раз.add(NbtString.of((String)string));
+        NbtList timeN = new NbtList();
+        for (String string : this.saidTimeN) {
+            timeN.add(NbtString.of((String)string));
         }
         NbtCompound nbtCompound = new NbtCompound();
-        for (Map.Entry<Identifier, Set<String>> entry : this.колода.entrySet()) {
+        for (Map.Entry<Identifier, Set<String>> entry : this.deck.entrySet()) {
             NbtList nbtList = new NbtList();
-            for (String текст : entry.getValue()) {
-                nbtList.add(NbtString.of((String)текст));
+            for (String text : entry.getValue()) {
+                nbtList.add(NbtString.of((String)text));
             }
             nbtCompound.put(entry.getKey().toString(), (NbtElement)nbtList);
         }
         NbtCompound nbtCompound2 = new NbtCompound();
-        for (Map.Entry<Identifier, String> entry : this.прошлая.entrySet()) {
+        for (Map.Entry<Identifier, String> entry : this.pastTense.entrySet()) {
             nbtCompound2.putString(entry.getKey().toString(), entry.getValue());
         }
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.put("сколько", (NbtElement)встречи);
-        nbtCompound3.put("один раз", (NbtElement)раз);
+        nbtCompound3.put("сколько", (NbtElement)MET);
+        nbtCompound3.put("один раз", (NbtElement)timeN);
         nbtCompound3.put("колода", (NbtElement)nbtCompound);
         nbtCompound3.put("прошлая", (NbtElement)nbtCompound2);
         tag.put("Встречи", (NbtElement)nbtCompound3);
     }
 
     public void load(NbtCompound tag) {
-        this.сколько.clear();
-        this.сказаноРаз.clear();
-        this.колода.clear();
-        this.прошлая.clear();
+        this.howMany.clear();
+        this.saidTimeN.clear();
+        this.deck.clear();
+        this.pastTense.clear();
         if (!tag.contains("Встречи")) {
             return;
         }
-        NbtCompound всё = tag.getCompound("Встречи");
-        NbtCompound встречи = всё.getCompound("сколько");
-        for (String вид : встречи.getKeys()) {
-            Identifier кто = Identifier.tryParse((String)вид);
-            if (кто == null) continue;
-            this.сколько.put(кто, встречи.getInt(вид));
+        NbtCompound all = tag.getCompound("Встречи");
+        NbtCompound MET = all.getCompound("сколько");
+        for (String kind : MET.getKeys()) {
+            Identifier who2 = Identifier.tryParse((String)kind);
+            if (who2 == null) continue;
+            this.howMany.put(who2, MET.getInt(kind));
         }
-        NbtList раз = всё.getList("один раз", 8);
-        for (int i = 0; i < раз.size(); ++i) {
-            this.сказаноРаз.add(раз.getString(i));
+        NbtList timeN = all.getList("один раз", 8);
+        for (int i = 0; i < timeN.size(); ++i) {
+            this.saidTimeN.add(timeN.getString(i));
         }
-        NbtCompound колоды = всё.getCompound("колода");
-        for (String вид : колоды.getKeys()) {
-            Identifier кто = Identifier.tryParse((String)вид);
-            if (кто == null) continue;
-            NbtList сказано = колоды.getList(вид, 8);
-            for (int i = 0; i < сказано.size(); ++i) {
-                this.колода(кто).add(сказано.getString(i));
+        NbtCompound decks = all.getCompound("колода");
+        for (String kind : decks.getKeys()) {
+            Identifier who2 = Identifier.tryParse((String)kind);
+            if (who2 == null) continue;
+            NbtList said = decks.getList(kind, 8);
+            for (int i = 0; i < said.size(); ++i) {
+                this.deck(who2).add(said.getString(i));
             }
         }
-        NbtCompound последние = всё.getCompound("прошлая");
-        for (String вид : последние.getKeys()) {
-            Identifier кто = Identifier.tryParse((String)вид);
-            if (кто == null) continue;
-            this.прошлая.put(кто, последние.getString(вид));
+        NbtCompound last = all.getCompound("прошлая");
+        for (String kind : last.getKeys()) {
+            Identifier who2 = Identifier.tryParse((String)kind);
+            if (who2 == null) continue;
+            this.pastTense.put(who2, last.getString(kind));
         }
     }
 }

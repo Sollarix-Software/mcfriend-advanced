@@ -18,19 +18,19 @@ public final class Poi {
     private Poi() {
     }
 
-    public static Stream<BlockPos> positions(ServerWorld мир, Predicate<PointOfInterestType> тип,
-                                             Predicate<BlockPos> где, BlockPos от, int радиус,
-                                             PointOfInterestStorage.OccupationStatus статус) {
-        return мир.getPointOfInterestStorage().getInSquare(тип, от, радиус, статус)
+    public static Stream<BlockPos> positions(ServerWorld world3, Predicate<PointOfInterestType> type,
+                                             Predicate<BlockPos> where, BlockPos offFrom, int radius,
+                                             PointOfInterestStorage.OccupationStatus status) {
+        return world3.getPointOfInterestStorage().getInSquare(type, offFrom, radius, status)
                 .map(PointOfInterest::getPos)
-                .filter(где);
+                .filter(where);
     }
 
-    public static BlockPos nearest(ServerWorld мир, Predicate<PointOfInterestType> тип,
-                                   Predicate<BlockPos> где, BlockPos от, int радиус,
-                                   PointOfInterestStorage.OccupationStatus статус) {
-        return positions(мир, тип, где, от, радиус, статус)
-                .min(Comparator.comparingDouble(p -> p.getSquaredDistance(от)))
+    public static BlockPos nearest(ServerWorld world3, Predicate<PointOfInterestType> type,
+                                   Predicate<BlockPos> where, BlockPos offFrom, int radius,
+                                   PointOfInterestStorage.OccupationStatus status) {
+        return positions(world3, type, where, offFrom, radius, status)
+                .min(Comparator.comparingDouble(p -> p.getSquaredDistance(offFrom)))
                 .orElse(null);
     }
 }

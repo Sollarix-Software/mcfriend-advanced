@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.donila.friend.net.PacketCodec;
 import net.donila.friend.net.CustomPayload;
 
-public record WheelPick(String id, long кровать) implements CustomPayload
+public record WheelPick(String id, long bed) implements CustomPayload
 {
     public static final CustomPayload.Id<WheelPick> TYPE = new CustomPayload.Id(McFriend.id("wheel_pick"));
     public static final PacketCodec<PacketByteBuf, WheelPick> CODEC = CustomPayload.codecOf(WheelPick::write, WheelPick::read);
@@ -19,7 +19,7 @@ public record WheelPick(String id, long кровать) implements CustomPayload
 
     private void write(PacketByteBuf buf) {
         buf.writeString(this.id);
-        buf.writeLong(this.кровать);
+        buf.writeLong(this.bed);
     }
 
     private static WheelPick read(PacketByteBuf buf) {

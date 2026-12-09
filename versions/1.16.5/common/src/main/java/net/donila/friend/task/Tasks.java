@@ -27,54 +27,54 @@ import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Tell;
 import net.donila.friend.task.Wood;
-import net.donila.friend.task.Блоки;
-import net.donila.friend.task.Вернуть;
-import net.donila.friend.task.ГрустьОКирке;
-import net.donila.friend.task.ДелаетВещи;
-import net.donila.friend.task.ДержитРыбу;
-import net.donila.friend.task.ДержитЦенное;
-import net.donila.friend.task.Добывает;
-import net.donila.friend.task.ДомойПешком;
-import net.donila.friend.task.ЗаПодарком;
-import net.donila.friend.task.ЗаСаженцами;
-import net.donila.friend.task.Замурован;
-import net.donila.friend.task.ИграетСКристаллами;
-import net.donila.friend.task.Инструмент;
-import net.donila.friend.task.КопаетКамень;
-import net.donila.friend.task.НоваяКирка;
-import net.donila.friend.task.ОтдаётРуду;
-import net.donila.friend.task.ПодбираетРуду;
-import net.donila.friend.task.Поесть;
-import net.donila.friend.task.ПоказываетРуду;
-import net.donila.friend.task.Получил;
-import net.donila.friend.task.ПослеСна;
-import net.donila.friend.task.Прислушивается;
-import net.donila.friend.task.ПроситКусочек;
-import net.donila.friend.task.ПроситсяВШахту;
-import net.donila.friend.task.ПроситсяДнём;
-import net.donila.friend.task.ПроситсяНочью;
-import net.donila.friend.task.Разглядывает;
-import net.donila.friend.task.Разгрузиться;
-import net.donila.friend.task.Разгрузка;
-import net.donila.friend.task.Разобрать;
-import net.donila.friend.task.РудаВСундук;
-import net.donila.friend.task.РудуТебе;
-import net.donila.friend.task.СажаетРощу;
-import net.donila.friend.task.СаженцыВСундук;
-import net.donila.friend.task.СамВШахту;
-import net.donila.friend.task.Тушится;
-import net.donila.friend.task.УВхода;
-import net.donila.friend.task.Уступает;
-import net.donila.friend.task.УчитсяКопать;
-import net.donila.friend.task.Цветок;
-import net.donila.friend.task.Ягоды;
+import net.donila.friend.task.Blocks;
+import net.donila.friend.task.BringBack;
+import net.donila.friend.task.PickaxeGrief;
+import net.donila.friend.task.MakesThings;
+import net.donila.friend.task.HoldsFish;
+import net.donila.friend.task.HoldsValuable;
+import net.donila.friend.task.Mines;
+import net.donila.friend.task.WalkHome;
+import net.donila.friend.task.ForGift;
+import net.donila.friend.task.ForSaplings;
+import net.donila.friend.task.WalledIn;
+import net.donila.friend.task.PlaysWithCrystals;
+import net.donila.friend.task.Tool;
+import net.donila.friend.task.DigsStone;
+import net.donila.friend.task.NewPickaxe;
+import net.donila.friend.task.GivesOre;
+import net.donila.friend.task.PicksUpOre;
+import net.donila.friend.task.Eat;
+import net.donila.friend.task.ShowsOre;
+import net.donila.friend.task.Received;
+import net.donila.friend.task.AfterSleep;
+import net.donila.friend.task.Listens;
+import net.donila.friend.task.AsksForPiece;
+import net.donila.friend.task.AsksIntoMine;
+import net.donila.friend.task.AsksByDay;
+import net.donila.friend.task.AsksByNight;
+import net.donila.friend.task.LooksOver;
+import net.donila.friend.task.Unload;
+import net.donila.friend.task.Unloading;
+import net.donila.friend.task.Dismantle;
+import net.donila.friend.task.OreIntoChest;
+import net.donila.friend.task.OreForYou;
+import net.donila.friend.task.PlantsGrove;
+import net.donila.friend.task.SaplingsIntoChest;
+import net.donila.friend.task.HimselfIntoMine;
+import net.donila.friend.task.GoesOut;
+import net.donila.friend.task.AtEntrance;
+import net.donila.friend.task.GivesWay;
+import net.donila.friend.task.LearnsToDig;
+import net.donila.friend.task.Flower;
+import net.donila.friend.task.Berries;
 
 public final class Tasks {
     // Раньше один сбой в задаче парализовал Борю на 30 секунд — выглядело как «застрял».
     private static final int BROKEN_TICKS = 40;
     private final List<Task> all;
     private Task current;
-    private Task вытесняет;
+    private Task pushesOut;
     private int broken;
 
     private Tasks(List<Task> tasks) {
@@ -86,23 +86,23 @@ public final class Tasks {
         return new Tasks(TaskRegistry.all());
     }
 
-    public boolean безДела() {
-        return this.current == null || this.current instanceof Follow || this.current instanceof NothingToDo || this.current instanceof HomeIdle || this.current instanceof УВхода || this.current instanceof Блоки;
+    public boolean withoutDoes() {
+        return this.current == null || this.current instanceof Follow || this.current instanceof NothingToDo || this.current instanceof HomeIdle || this.current instanceof AtEntrance || this.current instanceof Blocks;
     }
 
-    public boolean стоитЗаТобой(BoryaEntity who) {
-        Follow за;
+    public boolean standsBehindByYou(BoryaEntity who) {
+        Follow behind;
         Task task = this.current;
-        return task instanceof Follow && (за = (Follow)task).стоитРядом(who);
+        return task instanceof Follow && (behind = (Follow)task).standsNearby(who);
     }
 
-    public boolean ведётВТоннеле(BoryaEntity who) {
-        Follow за;
+    public boolean leadInTunnel(BoryaEntity who) {
+        Follow behind;
         Task task = this.current;
-        return task instanceof Follow && (за = (Follow)task).ведётВТоннеле(who);
+        return task instanceof Follow && (behind = (Follow)task).leadInTunnel(who);
     }
 
-    public boolean заТобой() {
+    public boolean behindByYou() {
         return this.current instanceof Follow;
     }
 
@@ -110,16 +110,16 @@ public final class Tasks {
         return this.current;
     }
 
-    public Task вытесняет() {
-        return this.вытесняет;
+    public Task pushesOut() {
+        return this.pushesOut;
     }
 
-    public String откуда() {
+    public String fromWhere() {
         if (this.current == null) {
             return null;
         }
-        String где = this.current.откуда();
-        return где != null ? где : this.current.getClass().getSimpleName() + ".claims";
+        String where = this.current.fromWhere();
+        return where != null ? where : this.current.getClass().getSimpleName() + ".claims";
     }
 
     public String now() {
@@ -155,7 +155,7 @@ public final class Tasks {
             this.drop(who, "жар — отходит", true);
             return;
         }
-        if (who.выбирается()) {
+        if (who.getsOut()) {
             this.drop(who, "застрял — выбирается", true);
             return;
         }
@@ -163,18 +163,18 @@ public final class Tasks {
         if (this.current != null && this.current.done(who)) {
             ended = this.current;
             this.drop(who, "кончилось само", false);
-            who.освободился();
+            who.freed();
         }
         for (Task task : this.all) {
             if (this.current != null && task.rank() <= this.current.rank()) break;
             if (task == ended || !task.claims(who)) continue;
-            if (this.current != null && this.current.держит(who) && task.rank() < 60) break;
-            this.вытесняет = task;
+            if (this.current != null && this.current.hold2(who) && task.rank() < 60) break;
+            this.pushesOut = task;
             try {
                 this.drop(who, "важнее «" + task.name() + "»", true);
             }
             finally {
-                this.вытесняет = null;
+                this.pushesOut = null;
             }
             this.current = task;
             McFriend.LOGGER.info("Боря: взялся за «{}»", task.name());
@@ -186,7 +186,7 @@ public final class Tasks {
         }
     }
 
-    public void прервать(BoryaEntity who, String why) {
+    public void interrupted(BoryaEntity who, String why) {
         try {
             this.drop(who, why, true);
         }
@@ -195,15 +195,15 @@ public final class Tasks {
         }
     }
 
-    private void drop(BoryaEntity who, String why, boolean прервали) {
+    private void drop(BoryaEntity who, String why, boolean interrupted) {
         if (this.current == null) {
             return;
         }
         Task was = this.current;
         this.current = null;
         McFriend.LOGGER.info("Боря: бросил «{}» — {}", was.name(), why);
-        if (!(!прервали || was instanceof Foe && this.вытесняет instanceof Fight)) {
-            who.bubble().оборвать(was);
+        if (!(!interrupted || was instanceof Foe && this.pushesOut instanceof Fight)) {
+            who.bubble().breakOff(was);
         }
         was.end(who);
     }
@@ -216,7 +216,7 @@ public final class Tasks {
         if (was == null) {
             return;
         }
-        who.bubble().оборвать(was);
+        who.bubble().breakOff(was);
         try {
             was.end(who);
         }

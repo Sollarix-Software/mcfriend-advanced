@@ -19,7 +19,7 @@ public final class Surface {
     public static final int NEAR = 48;
     private static final int FAR = 512;
     private static final int FAR_STEP = 16;
-    static final int НЕБО_РЯДОМ = 6;
+    static final int SKY_NEARBY = 6;
 
     private Surface() {
     }
@@ -30,9 +30,9 @@ public final class Surface {
     }
 
     public static Exit near(ServerWorld level, BlockPos from) {
-        Exit небо = Surface.небоРядом(level, from);
-        if (небо != null) {
-            return небо;
+        Exit sky = Surface.skyNearby(level, from);
+        if (sky != null) {
+            return sky;
         }
         if (Surface.open(level, from.getX(), from.getZ(), from.getY())) {
             return new Exit(Surface.top(level, from.getX(), from.getZ()), "свой столб");
@@ -51,7 +51,7 @@ public final class Surface {
         return null;
     }
 
-    private static Exit небоРядом(ServerWorld level, BlockPos from) {
+    private static Exit skyNearby(ServerWorld level, BlockPos from) {
         for (int d = 1; d <= 6; ++d) {
             for (int dx = -d; dx <= d; ++dx) {
                 for (int dz = -d; dz <= d; ++dz) {
@@ -60,9 +60,9 @@ public final class Surface {
                     int z = from.getZ() + dz;
                     if (!level.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
                     for (int dy : new int[]{0, 1, -1}) {
-                        BlockPos ноги = new BlockPos(x, from.getY() + dy, z);
-                        if (!Surface.outside(level, ноги) || !Terrain.standable((BlockView)level, ноги, 1.9)) continue;
-                        return new Exit(ноги, "небо рядом в " + d + " бл");
+                        BlockPos feet = new BlockPos(x, from.getY() + dy, z);
+                        if (!Surface.outside(level, feet) || !Terrain.standable((BlockView)level, feet, 1.9)) continue;
+                        return new Exit(feet, "небо рядом в " + d + " бл");
                     }
                 }
             }

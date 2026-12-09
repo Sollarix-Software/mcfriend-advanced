@@ -35,23 +35,23 @@ import org.lwjgl.opengl.GL30;
 @ClientOnly
 final class SkillArt
 implements AutoCloseable {
-    private final List<Integer> мои = new ArrayList<Integer>();
-    private final Map<String, Текстура> текстуры = new HashMap<String, Текстура>();
-    private final Map<String, Картинка> картинки = new HashMap<String, Картинка>();
-    private static final double КОС = Math.cos(0.17453292);
-    private static final double СИН = Math.sin(0.17453292);
+    private final List<Integer> my = new ArrayList<Integer>();
+    private final Map<String, Texture> texture3 = new HashMap<String, Texture>();
+    private final Map<String, Picture> picture3 = new HashMap<String, Picture>();
+    private static final double SCYTHE = Math.cos(0.17453292);
+    private static final double SYNC = Math.sin(0.17453292);
 
     SkillArt() {
     }
 
-    Картинка картинка(Identifier где) {
-        String ключ = где.toString();
-        if (this.картинки.containsKey(ключ)) {
-            return this.картинки.get(ключ);
+    Picture picture2(Identifier where) {
+        String key = where.toString();
+        if (this.picture3.containsKey(key)) {
+            return this.picture3.get(key);
         }
-        Картинка к = null;
+        Picture toward = null;
         try {
-            Resource r = MinecraftClient.getInstance().getResourceManager().getResource(где);
+            Resource r = MinecraftClient.getInstance().getResourceManager().getResource(where);
             if (r != null) {
                 try (InputStream in = r.getInputStream();
                      NativeImage im = NativeImage.read((InputStream)in);){
@@ -64,37 +64,37 @@ implements AutoCloseable {
                             p[y * w + x] = c & 0xFF00FF00 | (c & 0xFF) << 16 | c >>> 16 & 0xFF;
                         }
                     }
-                    к = new Картинка(w, h, p);
+                    toward = new Picture(w, h, p);
                 }
             }
         }
-        catch (IOException беда) {
-            к = null;
+        catch (IOException trouble) {
+            toward = null;
         }
-        this.картинки.put(ключ, к);
-        return к;
+        this.picture3.put(key, toward);
+        return toward;
     }
 
-    Текстура текстура(String ключ, Картинка к, int крупно, int поле, boolean гладко) {
-        Текстура т = this.текстуры.get(ключ);
-        if (т == null && к != null) {
-            т = this.новая(к, крупно, поле, гладко);
-            this.текстуры.put(ключ, т);
+    Texture texture2(String key, Picture toward, int large, int floor, boolean smooth) {
+        Texture tr = this.texture3.get(key);
+        if (tr == null && toward != null) {
+            tr = this.newName(toward, large, floor, smooth);
+            this.texture3.put(key, tr);
         }
-        return т;
+        return tr;
     }
 
-    Текстура новая(Картинка к, int крупно, int поле, boolean гладко) {
+    Texture newName(Picture toward, int large, int floor, boolean smooth) {
         int id = TextureUtil.generateId();
-        this.мои.add(id);
-        int w = к.w() * крупно + 2 * поле;
-        int h = к.h() * крупно + 2 * поле;
-        TextureUtil.allocate((int)id, (int)(гладко ? SkillArt.уровней(Math.min(w, h)) : 0), (int)w, (int)h);
-        this.залить(id, к, крупно, поле, гладко);
-        return new Текстура(id, (float)поле / (float)(к.w() * крупно));
+        this.my.add(id);
+        int w = toward.w() * large + 2 * floor;
+        int h = toward.h() * large + 2 * floor;
+        TextureUtil.allocate((int)id, (int)(smooth ? SkillArt.levelN(Math.min(w, h)) : 0), (int)w, (int)h);
+        this.flood(id, toward, large, floor, smooth);
+        return new Texture(id, (float)floor / (float)(toward.w() * large));
     }
 
-    private static int уровней(int n) {
+    private static int levelN(int n) {
         int k = 0;
         while (n >> k + 1 > 0) {
             ++k;
@@ -102,80 +102,80 @@ implements AutoCloseable {
         return k;
     }
 
-    void залить(Текстура т, Картинка к, int крупно, int поле, boolean гладко) {
-        GlStateManager.bindTexture((int)т.id());
-        this.залить(т.id(), к, крупно, поле, гладко);
+    void flood(Texture tr, Picture toward, int large, int floor, boolean smooth) {
+        GlStateManager.bindTexture((int)tr.id());
+        this.flood(tr.id(), toward, large, floor, smooth);
     }
 
-    private void залить(int id, Картинка к, int крупно, int поле, boolean гладко) {
-        int w = к.w() * крупно + 2 * поле;
-        int h = к.h() * крупно + 2 * поле;
+    private void flood(int id, Picture toward, int large, int floor, boolean smooth) {
+        int w = toward.w() * large + 2 * floor;
+        int h = toward.h() * large + 2 * floor;
         try (NativeImage im = new NativeImage(w, h, true);){
-            for (int y = 0; y < к.h(); ++y) {
-                for (int x = 0; x < к.w(); ++x) {
-                    int c = к.p()[y * к.w() + x];
+            for (int y = 0; y < toward.h(); ++y) {
+                for (int x = 0; x < toward.w(); ++x) {
+                    int c = toward.p()[y * toward.w() + x];
                     int a = c >>> 24;
                     if (a == 0) continue;
                     int r = (c >> 16 & 0xFF) * a / 255;
                     int g = (c >> 8 & 0xFF) * a / 255;
                     int b = (c & 0xFF) * a / 255;
                     int abgr = a << 24 | b << 16 | g << 8 | r;
-                    for (int j = 0; j < крупно; ++j) {
-                        for (int i = 0; i < крупно; ++i) {
-                            im.setPixelColor(поле + x * крупно + i, поле + y * крупно + j, abgr);
+                    for (int j = 0; j < large; ++j) {
+                        for (int i = 0; i < large; ++i) {
+                            im.setPixelColor(floor + x * large + i, floor + y * large + j, abgr);
                         }
                     }
                 }
             }
-            im.upload(0, 0, 0, 0, 0, w, h, гладко, true, гладко, false);
+            im.upload(0, 0, 0, 0, 0, w, h, smooth, true, smooth, false);
         }
-        if (гладко) {
+        if (smooth) {
             GL30.glGenerateMipmap((int)3553);
         }
     }
 
-    static void квад(Matrix4f м, Текстура т, float x0, float y0, float x1, float y1, float r, float g, float b, float a, boolean сложить) {
-        SkillArt.квад(м, т, x0, y0, x1, y1, r, g, b, a, сложить ? 1 : 0);
+    static void quad(Matrix4f m, Texture tr, float x0, float y0, float x1, float y1, float r, float g, float b, float a, boolean stackUp) {
+        SkillArt.quad(m, tr, x0, y0, x1, y1, r, g, b, a, stackUp ? 1 : 0);
     }
 
-    static void квадУмножить(Matrix4f м, Текстура т, float x0, float y0, float x1, float y1) {
-        SkillArt.квад(м, т, x0, y0, x1, y1, 1.0f, 1.0f, 1.0f, 1.0f, 2);
+    static void quadMultiply(Matrix4f m, Texture tr, float x0, float y0, float x1, float y1) {
+        SkillArt.quad(m, tr, x0, y0, x1, y1, 1.0f, 1.0f, 1.0f, 1.0f, 2);
     }
 
-    private static void квад(Matrix4f м, Текстура т, float x0, float y0, float x1, float y1, float r, float g, float b, float a, int смесь) {
-        float пx = (x1 - x0) * т.поле();
-        float пy = (y1 - y0) * т.поле();
-        x0 -= пx;
-        x1 += пx;
-        y0 -= пy;
-        y1 += пy;
+    private static void quad(Matrix4f m, Texture tr, float x0, float y0, float x1, float y1, float r, float g, float b, float a, int mix) {
+        float pX = (x1 - x0) * tr.floor();
+        float pY = (y1 - y0) * tr.floor();
+        x0 -= pX;
+        x1 += pX;
+        y0 -= pY;
+        y1 += pY;
         RenderSystem.enableTexture();
-        GlStateManager.bindTexture((int)т.id());
+        GlStateManager.bindTexture((int)tr.id());
         RenderSystem.enableBlend();
-        if (смесь == 1) {
+        if (mix == 1) {
             RenderSystem.blendFunc((GlStateManager.SrcFactor)GlStateManager.SrcFactor.ONE, (GlStateManager.DstFactor)GlStateManager.DstFactor.ONE);
-        } else if (смесь == 2) {
+        } else if (mix == 2) {
             RenderSystem.blendFuncSeparate((GlStateManager.SrcFactor)GlStateManager.SrcFactor.DST_COLOR, (GlStateManager.DstFactor)GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, (GlStateManager.SrcFactor)GlStateManager.SrcFactor.ZERO, (GlStateManager.DstFactor)GlStateManager.DstFactor.ONE);
         } else {
             RenderSystem.blendFunc((GlStateManager.SrcFactor)GlStateManager.SrcFactor.ONE, (GlStateManager.DstFactor)GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA);
         }
         BufferBuilder bb = Tessellator.getInstance().getBuffer();
         bb.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-        bb.vertex(м, x0, y0, 0.0f).texture(0.0f, 0.0f).color(r, g, b, a).next();
-        bb.vertex(м, x0, y1, 0.0f).texture(0.0f, 1.0f).color(r, g, b, a).next();
-        bb.vertex(м, x1, y1, 0.0f).texture(1.0f, 1.0f).color(r, g, b, a).next();
-        bb.vertex(м, x1, y0, 0.0f).texture(1.0f, 0.0f).color(r, g, b, a).next();
+        bb.vertex(m, x0, y0, 0.0f).texture(0.0f, 0.0f).color(r, g, b, a).next();
+        bb.vertex(m, x0, y1, 0.0f).texture(0.0f, 1.0f).color(r, g, b, a).next();
+        bb.vertex(m, x1, y1, 0.0f).texture(1.0f, 1.0f).color(r, g, b, a).next();
+        bb.vertex(m, x1, y0, 0.0f).texture(1.0f, 0.0f).color(r, g, b, a).next();
         bb.end();
         BufferRenderer.draw(bb);
         RenderSystem.defaultBlendFunc();
     }
 
-    static Identifier спрайтТекстура(Identifier sprite) {
+    static Identifier spriteTexture2(Identifier sprite) {
         return new Identifier(sprite.getNamespace(), "textures/gui/sprites/" + sprite.getPath() + ".png");
     }
 
-    static void спрайт(MatrixStack g, Identifier sprite, int x, int y, int w, int h) {
-        Identifier tex = SkillArt.спрайтТекстура(sprite);
+    static void sprite(MatrixStack g, Identifier sprite, int x, int y, int w, int h) {
+        Identifier tex = SkillArt.spriteTexture2(sprite);
         MinecraftClient mc = MinecraftClient.getInstance();
         AbstractTexture t = mc.getTextureManager().getTexture(tex);
         int tw = 256;
@@ -194,8 +194,8 @@ implements AutoCloseable {
         DrawableHelper.drawTexture(g, x, y, w, h, 0.0f, 0.0f, tw, th, tw, th);
     }
 
-    static void замок(MatrixStack g, Identifier sprite, int x, int y, int u, int v) {
-        Identifier tex = SkillArt.спрайтТекстура(sprite);
+    static void lock(MatrixStack g, Identifier sprite, int x, int y, int u, int v) {
+        Identifier tex = SkillArt.spriteTexture2(sprite);
         MinecraftClient mc = MinecraftClient.getInstance();
         RenderSystem.enableTexture();
         RenderSystem.enableBlend();
@@ -204,55 +204,55 @@ implements AutoCloseable {
         DrawableHelper.drawTexture(g, x, y, 0, (float)u, (float)v, 2, 2, 10, 14);
     }
 
-    private static ShaderEffect размытие;
+    private static ShaderEffect blur;
 
-    static void размыть(MinecraftClient mc, float delta) {
+    static void blur(MinecraftClient mc, float delta) {
         try {
-            if (размытие == null) {
-                размытие = new ShaderEffect(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), new Identifier("shaders/post/blur.json"));
+            if (blur == null) {
+                blur = new ShaderEffect(mc.getTextureManager(), mc.getResourceManager(), mc.getFramebuffer(), new Identifier("shaders/post/blur.json"));
             }
-            размытие.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
-            размытие.render(delta);
+            blur.setupDimensions(mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight());
+            blur.render(delta);
         }
-        catch (Exception беда) {
+        catch (Exception trouble) {
         }
     }
 
-    static Картинка тусклее(Картинка к, double k, double серость) {
-        int[] p = new int[к.p().length];
+    static Picture dimmer(Picture toward, double k, double grayness) {
+        int[] p = new int[toward.p().length];
         for (int i = 0; i < p.length; ++i) {
-            int c = к.p()[i];
+            int c = toward.p()[i];
             int r = c >> 16 & 0xFF;
             int g = c >> 8 & 0xFF;
             int b = c & 0xFF;
             double m = (double)(r + g + b) / 3.0;
-            p[i] = c & 0xFF000000 | (int)(((double)r + (m - (double)r) * серость) * k) << 16 | (int)(((double)g + (m - (double)g) * серость) * k) << 8 | (int)(((double)b + (m - (double)b) * серость) * k);
+            p[i] = c & 0xFF000000 | (int)(((double)r + (m - (double)r) * grayness) * k) << 16 | (int)(((double)g + (m - (double)g) * grayness) * k) << 8 | (int)(((double)b + (m - (double)b) * grayness) * k);
         }
-        return new Картинка(к.w(), к.h(), p);
+        return new Picture(toward.w(), toward.h(), p);
     }
 
-    static Картинка белая(Картинка к) {
-        int[] p = new int[к.p().length];
+    static Picture white2(Picture toward) {
+        int[] p = new int[toward.p().length];
         for (int i = 0; i < p.length; ++i) {
-            p[i] = к.p()[i] & 0xFF000000 | 0xFFFFFF;
+            p[i] = toward.p()[i] & 0xFF000000 | 0xFFFFFF;
         }
-        return new Картинка(к.w(), к.h(), p);
+        return new Picture(toward.w(), toward.h(), p);
     }
 
     @Override
     public void close() {
-        for (int id : this.мои) {
+        for (int id : this.my) {
             TextureUtil.deleteId((int)id);
         }
-        this.мои.clear();
-        this.текстуры.clear();
-        this.картинки.clear();
+        this.my.clear();
+        this.texture3.clear();
+        this.picture3.clear();
     }
 
-    static int[] подготовитьБлеск(Картинка т) {
-        int[] out = new int[т.w() * т.h()];
+    static int[] underReadyShine(Picture tr) {
+        int[] out = new int[tr.w() * tr.h()];
         for (int i = 0; i < out.length; ++i) {
-            int c = т.p()[i];
+            int c = tr.p()[i];
             int r = (int)(Math.pow((double)(c >> 16 & 0xFF) * 0.75, 2.0) / 255.0);
             int g = (int)(Math.pow((double)(c >> 8 & 0xFF) * 0.75, 2.0) / 255.0);
             int b = (int)(Math.pow((double)(c & 0xFF) * 0.75, 2.0) / 255.0);
@@ -261,7 +261,7 @@ implements AutoCloseable {
         return out;
     }
 
-    static void блеск(int[] текстура, int T, boolean[] маска, float[] цвет, long now, int[] out) {
+    static void shine(int[] texture2, int T, boolean[] mask, float[] color2, long now, int[] out) {
         long l = now * 4L;
         double ox = (double)(-T) * ((double)(l % 110000L) / 110000.0);
         double oy = (double)T * ((double)(l % 30000L) / 30000.0);
@@ -269,13 +269,13 @@ implements AutoCloseable {
         for (int j = 0; j < 32; ++j) {
             int k = 0;
             while (k < 32) {
-                if (!маска[i]) {
+                if (!mask[i]) {
                     out[i] = 0;
                 } else {
                     double px = ((double)k + 0.5) / 2.0;
                     double py = ((double)j + 0.5) / 2.0;
-                    double u = КОС * px - СИН * py + ox - 0.5;
-                    double v = СИН * px + КОС * py + oy - 0.5;
+                    double u = SCYTHE * px - SYNC * py + ox - 0.5;
+                    double v = SYNC * px + SCYTHE * py + oy - 0.5;
                     int u0 = (int)Math.floor(u);
                     int v0 = (int)Math.floor(v);
                     double fu = u - (double)u0;
@@ -284,25 +284,25 @@ implements AutoCloseable {
                     int y0 = Math.floorMod(v0, T);
                     int x1 = (x0 + 1) % T;
                     int y1 = (y0 + 1) % T;
-                    int[] к = new int[3];
+                    int[] toward = new int[3];
                     int c = 0;
-                    int сдв = 16;
+                    int shift = 16;
                     while (c < 3) {
-                        double a = текстура[y0 * T + x0] >> сдв & 0xFF;
-                        double b1 = текстура[y0 * T + x1] >> сдв & 0xFF;
-                        double c1 = текстура[y1 * T + x0] >> сдв & 0xFF;
-                        double d1 = текстура[y1 * T + x1] >> сдв & 0xFF;
-                        к[c] = SkillArt.байт((a * (1.0 - fu) + b1 * fu) * (1.0 - fv) + (c1 * (1.0 - fu) + d1 * fu) * fv);
+                        double a = texture2[y0 * T + x0] >> shift & 0xFF;
+                        double b1 = texture2[y0 * T + x1] >> shift & 0xFF;
+                        double c1 = texture2[y1 * T + x0] >> shift & 0xFF;
+                        double d1 = texture2[y1 * T + x1] >> shift & 0xFF;
+                        toward[c] = SkillArt.byteName((a * (1.0 - fu) + b1 * fu) * (1.0 - fv) + (c1 * (1.0 - fu) + d1 * fu) * fv);
                         ++c;
-                        сдв -= 8;
+                        shift -= 8;
                     }
-                    if (цвет != null) {
-                        double y = (double)(к[0] + к[1] + к[2]) / 3.0;
+                    if (color2 != null) {
+                        double y = (double)(toward[0] + toward[1] + toward[2]) / 3.0;
                         for (int c2 = 0; c2 < 3; ++c2) {
-                            к[c2] = SkillArt.байт(y * (double)цвет[c2]);
+                            toward[c2] = SkillArt.byteName(y * (double)color2[c2]);
                         }
                     }
-                    out[i] = 0xFF000000 | к[0] << 16 | к[1] << 8 | к[2];
+                    out[i] = 0xFF000000 | toward[0] << 16 | toward[1] << 8 | toward[2];
                 }
                 ++k;
                 ++i;
@@ -310,20 +310,20 @@ implements AutoCloseable {
         }
     }
 
-    private static int байт(double v) {
+    private static int byteName(double v) {
         return (int)Math.max(0.0, Math.min(255.0, Math.rint(v)));
     }
 
-    static Картинка трещины(Картинка значок, Картинка стадия) {
-        int w = значок.w();
-        int h = значок.h();
+    static Picture cracks(Picture icon, Picture stage) {
+        int w = icon.w();
+        int h = icon.h();
         int[] p = new int[w * h];
         for (int y = 0; y < h; ++y) {
             for (int x = 0; x < w; ++x) {
-                int c = значок.p()[y * w + x];
+                int c = icon.p()[y * w + x];
                 int a = c >>> 24;
                 if (a == 0) continue;
-                int t = стадия.p()[y * стадия.h() / h * стадия.w() + x * стадия.w() / w];
+                int t = stage.p()[y * stage.h() / h * stage.w() + x * stage.w() / w];
                 double ta = (double)(t >>> 24) / 255.0 * 0.9;
                 int r = (int)Math.round((double)(t >> 16 & 0xFF) * ta + (double)(c >> 16 & 0xFF) * (1.0 - ta));
                 int g = (int)Math.round((double)(t >> 8 & 0xFF) * ta + (double)(c >> 8 & 0xFF) * (1.0 - ta));
@@ -331,17 +331,17 @@ implements AutoCloseable {
                 p[y * w + x] = a << 24 | r << 16 | g << 8 | b;
             }
         }
-        return new Картинка(w, h, p);
+        return new Picture(w, h, p);
     }
 
-    static Картинка трещиныКруга(Картинка стадия, Картинка медальон) {
-        int w = медальон.w();
-        int h = медальон.h();
+    static Picture cracksCircle(Picture stage, Picture locket) {
+        int w = locket.w();
+        int h = locket.h();
         int[] p = new int[w * h];
         for (int y = 0; y < h; ++y) {
             for (int x = 0; x < w; ++x) {
-                int t = стадия.p()[y % стадия.h() * стадия.w() + x % стадия.w()];
-                int a = (t >>> 24) * (медальон.p()[y * w + x] >>> 24) / 255;
+                int t = stage.p()[y % stage.h() * stage.w() + x % stage.w()];
+                int a = (t >>> 24) * (locket.p()[y * w + x] >>> 24) / 255;
                 if (a == 0) continue;
                 int r = Math.min(255, 2 * (t >> 16 & 0xFF));
                 int g = Math.min(255, 2 * (t >> 8 & 0xFF));
@@ -349,10 +349,10 @@ implements AutoCloseable {
                 p[y * w + x] = a << 24 | r << 16 | g << 8 | b;
             }
         }
-        return new Картинка(w, h, p);
+        return new Picture(w, h, p);
     }
 
-    static Картинка круг(int n) {
+    static Picture circle(int n) {
         int[] p = new int[n * n];
         double r = (double)n / 2.0;
         for (int y = 0; y < n; ++y) {
@@ -362,25 +362,25 @@ implements AutoCloseable {
                 p[y * n + x] = (int)Math.round(a * 255.0) << 24 | 0xFFFFFF;
             }
         }
-        return new Картинка(n, n, p);
+        return new Picture(n, n, p);
     }
 
-    static boolean[] маска32(Картинка к) {
-        boolean[] м = new boolean[1024];
+    static boolean[] mask32(Picture toward) {
+        boolean[] m = new boolean[1024];
         for (int j = 0; j < 32; ++j) {
             for (int k = 0; k < 32; ++k) {
-                м[j * 32 + k] = к.p()[j * к.h() / 32 * к.w() + k * к.w() / 32] >>> 24 > 127;
+                m[j * 32 + k] = toward.p()[j * toward.h() / 32 * toward.w() + k * toward.w() / 32] >>> 24 > 127;
             }
         }
-        return м;
+        return m;
     }
 
     @ClientOnly
-    record Картинка(int w, int h, int[] p) {
+    record Picture(int w, int h, int[] p) {
     }
 
     @ClientOnly
-    record Текстура(int id, float поле) {
+    record Texture(int id, float floor) {
     }
 }
 

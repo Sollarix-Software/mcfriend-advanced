@@ -10,6 +10,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(value={DataTracker.class})
 public interface SynchedEntityDataAccess {
     @Accessor(value="entries")
-    public java.util.Map<Integer, DataTracker.Entry<?>> mcfriend$все();
+    public java.util.Map<Integer, DataTracker.Entry<?>> mcfriendAll();
 }
 

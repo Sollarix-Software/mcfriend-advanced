@@ -22,29 +22,29 @@ import net.minecraft.util.Hand;
 @ClientOnly
 final class BoryaModel
 extends PlayerEntityModel<WalkerEntity> {
-    private static final float РУКА_ВПЕРЁД = -0.8f;
+    private static final float HAND_AHEAD = -0.8f;
 
-    BoryaModel(float зазор) {
-        super(зазор, true);
+    BoryaModel(float gap) {
+        super(gap, true);
     }
 
     @Override
-    public void animateModel(WalkerEntity who, float шаг, float размах, float доля) {
+    public void animateModel(WalkerEntity who, float step2, float span, float share2) {
         this.rightArmPose = who.isUsingItem() && who.getActiveItem().getItem() == Items.BOW ? BipedEntityModel.ArmPose.BOW_AND_ARROW : BipedEntityModel.ArmPose.EMPTY;
         this.leftArmPose = who.isUsingItem() && who.getActiveHand() == Hand.OFF_HAND && who.getActiveItem().getItem() == Items.SHIELD ? BipedEntityModel.ArmPose.BLOCK : BipedEntityModel.ArmPose.EMPTY;
-        super.animateModel(who, шаг, размах, доля);
+        super.animateModel(who, step2, span, share2);
     }
 
     @Override
-    public void setAngles(WalkerEntity who, float шаг, float размах, float время, float голова, float наклон) {
-        BoryaEntity боря;
-        boolean показывает;
-        super.setAngles(who, шаг, размах, время, голова, наклон);
+    public void setAngles(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
+        BoryaEntity borya;
+        boolean show3;
+        super.setAngles(who, step2, span, time, head, tilt);
         if (who.getPose() == EntityPose.SLEEPING) {
-            for (ModelPart часть : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
-                часть.pitch = 0.0f;
-                часть.yaw = 0.0f;
-                часть.roll = 0.0f;
+            for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
+                parts2.pitch = 0.0f;
+                parts2.yaw = 0.0f;
+                parts2.roll = 0.0f;
             }
             this.rightSleeve.copyTransform(this.rightArm);
             this.leftSleeve.copyTransform(this.leftArm);
@@ -52,8 +52,8 @@ extends PlayerEntityModel<WalkerEntity> {
             this.leftPants.copyTransform(this.leftLeg);
             return;
         }
-        boolean bl = показывает = who instanceof BoryaEntity && (боря = (BoryaEntity)who).показывает();
-        if (показывает || who.getOffHandStack().getItem().isIn(ItemTags.FLOWERS) || who.getOffHandStack().getItem().isIn(ItemTags.FISHES) || who.getOffHandStack().getItem() instanceof SwordItem || who.getOffHandStack().getItem() instanceof AxeItem) {
+        boolean bl = show3 = who instanceof BoryaEntity && (borya = (BoryaEntity)who).show3();
+        if (show3 || who.getOffHandStack().getItem().isIn(ItemTags.FLOWERS) || who.getOffHandStack().getItem().isIn(ItemTags.FISHES) || who.getOffHandStack().getItem() instanceof SwordItem || who.getOffHandStack().getItem() instanceof AxeItem) {
             this.leftArm.pitch = -0.8f;
             this.leftArm.yaw = 0.0f;
             this.leftArm.roll = 0.0f;

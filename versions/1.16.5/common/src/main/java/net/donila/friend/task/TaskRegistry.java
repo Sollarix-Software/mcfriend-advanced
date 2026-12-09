@@ -10,31 +10,31 @@ import net.donila.friend.nodes.built.Built;
  * Планировщик {@link Tasks} больше не знает о конкретных задачах.
  */
 public final class TaskRegistry {
-    private static final Set<String> ВЫКЛЮЧЕНЫ = Set.of("Поесть");
+    private static final Set<String> OFF = Set.of("Поесть");
 
     private TaskRegistry() {
     }
 
     public static List<Task> all() {
         ArrayList<Task> tasks = new ArrayList<Task>(List.of(
-                new Fallen(), new Faint(), new Тушится(), new Fight(), new Foe(), new Замурован(),
-                new Разгрузиться(), new ДомойПешком(), new УчитсяКопать(), new ГрустьОКирке(),
-                new НоваяКирка(), new РудуТебе(), new ПослеСна(), new Уступает(), new Цветок(),
-                new ПоказываетРуду(), new ПодбираетРуду(), new Добывает(), new Прислушивается(),
-                new ОтдаётРуду(), new Разглядывает(), new ИграетСКристаллами(), new Ягоды(),
-                new ДержитРыбу(), new ЗаПодарком(), new Получил(), new Вернуть(), new Инструмент(),
-                new ДержитЦенное(), new Поесть(), new Земледелие(), new Животноводство(),
-                new ПроситКусочек(), new ПроситсяВШахту(), new ПроситсяДнём(), new ПроситсяНочью(),
+                new Fallen(), new Faint(), new GoesOut(), new Fight(), new Foe(), new WalledIn(),
+                new Unload(), new WalkHome(), new LearnsToDig(), new PickaxeGrief(),
+                new NewPickaxe(), new OreForYou(), new AfterSleep(), new GivesWay(), new Flower(),
+                new ShowsOre(), new PicksUpOre(), new Mines(), new Listens(),
+                new GivesOre(), new LooksOver(), new PlaysWithCrystals(), new Berries(),
+                new HoldsFish(), new ForGift(), new Received(), new BringBack(), new Tool(),
+                new HoldsValuable(), new Eat(), new Farming(), new Husbandry(),
+                new AsksForPiece(), new AsksIntoMine(), new AsksByDay(), new AsksByNight(),
                 new Follow(), new Boom(), new Ashore(), new Fear(), new Sleep(), new Pickup(),
-                new BedCarry(), new Grumble(), new Tell(), new Hide(), new Wood(), new СамВШахту(),
-                new Afar(), new Разобрать(), new Разгрузка(), new РудаВСундук(), new ЗаСаженцами(),
-                new СажаетРощу(), new СаженцыВСундук(), new КопаетКамень(), new Блоки(),
-                new ДелаетВещи(), new HomeIdle(), new УВхода(), new NothingToDo()));
-        for (Task нарисованное : Built.all()) {
-            if (ВЫКЛЮЧЕНЫ.contains(нарисованное.name())) {
+                new BedCarry(), new Grumble(), new Tell(), new Hide(), new Wood(), new HimselfIntoMine(),
+                new Afar(), new Dismantle(), new Unloading(), new OreIntoChest(), new ForSaplings(),
+                new PlantsGrove(), new SaplingsIntoChest(), new DigsStone(), new Blocks(),
+                new MakesThings(), new HomeIdle(), new AtEntrance(), new NothingToDo()));
+        for (Task drawn : Built.all()) {
+            if (OFF.contains(drawn.name())) {
                 continue;
             }
-            tasks.add(нарисованное);
+            tasks.add(drawn);
         }
         return tasks;
     }

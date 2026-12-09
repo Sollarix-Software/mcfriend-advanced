@@ -35,15 +35,15 @@ public final class Tools {
         return new Tools(List.copyOf(kit), efficiency);
     }
 
-    public static Tools of(ItemStack hand, Inventory bag, double efficiency, Predicate<ItemStack> можно) {
+    public static Tools of(ItemStack hand, Inventory bag, double efficiency, Predicate<ItemStack> may) {
         ArrayList<ItemStack> kit = new ArrayList<ItemStack>();
-        if (можно.test(hand)) {
+        if (may.test(hand)) {
             Tools.add(kit, hand);
         }
         if (bag != null) {
             for (int slot = 0; slot < bag.size(); ++slot) {
                 ItemStack stack = bag.getStack(slot);
-                if (!можно.test(stack)) continue;
+                if (!may.test(stack)) continue;
                 Tools.add(kit, stack);
             }
         }
@@ -79,14 +79,14 @@ public final class Tools {
         }
         ItemStack pick = ItemStack.EMPTY;
         double cheapest = Breaking.perHardness(state, ItemStack.EMPTY, this.efficiency, 1.0, true);
-        boolean добыча = Breaking.сДобычей(state, ItemStack.EMPTY);
+        boolean mines2 = Breaking.withMines(state, ItemStack.EMPTY);
         for (ItemStack stack : this.kit) {
             double price = Breaking.perHardness(state, stack, this.efficiency, 1.0, true);
-            boolean сДобычей = Breaking.сДобычей(state, stack);
-            if (!Breaking.лучшеДляДобычи(сДобычей, price, добыча, cheapest)) continue;
+            boolean withMines = Breaking.withMines(state, stack);
+            if (!Breaking.bestForMines(withMines, price, mines2, cheapest)) continue;
             cheapest = price;
             pick = stack;
-            добыча = сДобычей;
+            mines2 = withMines;
         }
         this.memory.put(state, pick);
         return pick;

@@ -36,471 +36,471 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public final class ActionLog {
-    private static final int ХРАНИТЬ = 10;
-    private static final int ПУЛЬС = 100;
-    private static final float ДРОЖЬ = 0.3f;
-    private static final double ШАГ = 0.02;
-    private static final int НА_ХОДУ = 10;
-    private static final boolean ПОДРОБНО = true;
-    private static final DateTimeFormatter ЧАСЫ = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private static final DateTimeFormatter ИМЯ = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    private static final boolean ВЫКЛЮЧЕН = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
-    private static BufferedWriter писатель;
-    private static boolean сломался;
-    private static final Map<Integer, Было> БЫЛО;
-    private static final int ДОЛГО_ИЩЕТ = 10;
-    private static BufferedWriter писательКлиента;
-    private static boolean сломалсяКлиент;
-    private static int строкКлиента;
-    private static final Map<Integer, float[]> БЫЛО_КЛИЕНТ;
-    private static final Map<Integer, Vec3d> ГДЕ_КЛИЕНТ;
-    private static final DateTimeFormatter ЧАСЫ_МС;
+    private static final int STORAGE = 10;
+    private static final int PULSE = 100;
+    private static final float SHIVER = 0.3f;
+    private static final double STEP2 = 0.02;
+    private static final int ON_PREP_MOVE = 10;
+    private static final boolean IN_DETAIL = true;
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+    private static final boolean OFF = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
+    private static BufferedWriter writer;
+    private static boolean broke;
+    private static final Map<Integer, WasBefore> WAS;
+    private static final int LONG_SEARCH = 10;
+    private static BufferedWriter writerClient;
+    private static boolean brokeClient;
+    private static int linesClient;
+    private static final Map<Integer, float[]> WAS_CLIENT;
+    private static final Map<Integer, Vec3d> WHERE_CLIENT;
+    private static final DateTimeFormatter CLOCK_MS;
 
     private ActionLog() {
     }
 
-    public static boolean пишет() {
-        return !ВЫКЛЮЧЕН && !сломался;
+    public static boolean writer3() {
+        return !OFF && !broke;
     }
 
-    private static String откуда(String где) {
-        return где == null || где.isEmpty() ? "" : "   ← " + где;
+    private static String fromWhere(String where) {
+        return where == null || where.isEmpty() ? "" : "   ← " + where;
     }
 
-    public static void тик(BoryaEntity who) {
-        boolean двигались;
-        boolean ищет;
-        Lines.Фраза фраза;
-        int лицо;
-        boolean голова;
-        Entity стережёт;
-        String почему;
-        String дело;
-        if (ВЫКЛЮЧЕН || сломался || who.getEntityWorld().isClient || who.getScoreboardTags().contains("mcfriend_povtor")) {
+    public static void tick(BoryaEntity who) {
+        boolean moved;
+        boolean search2;
+        Lines.Phrase phrase;
+        int faceSkin;
+        boolean head;
+        Entity guards;
+        String whySo;
+        String task2;
+        if (OFF || broke || who.getEntityWorld().isClient || who.getScoreboardTags().contains("mcfriend_povtor")) {
             return;
         }
-        Было было = БЫЛО.computeIfAbsent(who.getEntityId(), id -> new Было());
-        long сейчас = who.getEntityWorld().getTime();
-        if (было.тик0 < 0L) {
-            было.тик0 = сейчас;
-            было.где = who.getPos();
-            было.поворот = who.getHeadYaw();
-            было.тело = who.bodyYaw;
-            было.наклон = who.getPitch(0.0f);
-            было.пульс = сейчас;
-            ActionLog.писать(who, было, сейчас, "НАЧАЛО", "Боря в " + ActionLog.где(who));
+        WasBefore was = WAS.computeIfAbsent(who.getEntityId(), id -> new WasBefore());
+        long now2 = who.getEntityWorld().getTime();
+        if (was.tick0 < 0L) {
+            was.tick0 = now2;
+            was.where = who.getPos();
+            was.turns = who.getHeadYaw();
+            was.body = who.bodyYaw;
+            was.tilt = who.getPitch(0.0f);
+            was.pulse = now2;
+            ActionLog.writer2(who, was, now2, "НАЧАЛО", "Боря в " + ActionLog.where(who));
         }
-        if (!(дело = who.tasks().now()).equals(было.дело)) {
-            было.дело = дело;
-            ActionLog.писать(who, было, сейчас, "ДЕЛО", дело + ActionLog.откуда(who.tasks().откуда()));
+        if (!(task2 = who.tasks().now()).equals(was.task2)) {
+            was.task2 = task2;
+            ActionLog.writer2(who, was, now2, "ДЕЛО", task2 + ActionLog.fromWhere(who.tasks().fromWhere()));
         }
-        Object цель = who.eyes().кто() != null ? who.eyes().кто() : who.eyes().точка();
-        boolean глазами = who.eyes().глазами();
-        if (цель != было.цель || глазами != было.глазами) {
-            было.цель = цель;
-            было.глазами = глазами;
-            ActionLog.писать(who, было, сейчас, "ВЗГЛЯД", ActionLog.взгляд(who, цель, глазами) + ActionLog.откуда(who.eyes().откудаВзгляда()));
+        Object goals2 = who.eyes().who2() != null ? who.eyes().who2() : who.eyes().point();
+        boolean eye3 = who.eyes().eye3();
+        if (goals2 != was.goals2 || eye3 != was.eye3) {
+            was.goals2 = goals2;
+            was.eye3 = eye3;
+            ActionLog.writer2(who, was, now2, "ВЗГЛЯД", ActionLog.gaze(who, goals2, eye3) + ActionLog.fromWhere(who.eyes().fromWhereGaze()));
         }
-        String string = почему = (стережёт = who.eyes().стережёт()) != null ? "" : who.враги().почемуНеСтережёт(who);
-        if (стережёт != было.стережёт || !почему.equals(было.почему)) {
-            было.стережёт = стережёт;
-            было.почему = почему;
-            ActionLog.писать(who, было, сейчас, "СЛЕДИТ", (String)(стережёт != null ? ActionLog.следит(who, стережёт) : "никого" + (String)(почему.isEmpty() ? "" : " — " + почему)));
+        String string = whySo = (guards = who.eyes().guards()) != null ? "" : who.enemy().whySoNotGuards(who);
+        if (guards != was.guards || !whySo.equals(was.whySo)) {
+            was.guards = guards;
+            was.whySo = whySo;
+            ActionLog.writer2(who, was, now2, "СЛЕДИТ", (String)(guards != null ? ActionLog.track(who, guards) : "никого" + (String)(whySo.isEmpty() ? "" : " — " + whySo)));
         }
-        if ((голова = who.eyes().ведётГолову()) != было.голова) {
-            было.голова = голова;
-            ActionLog.писать(who, было, сейчас, "ГОЛОВА", голова ? "пошла" : "встала");
+        if ((head = who.eyes().leadHead2()) != was.head) {
+            was.head = head;
+            ActionLog.writer2(who, was, now2, "ГОЛОВА", head ? "пошла" : "встала");
         }
-        if ((лицо = Math.abs(who.eyes().face().trick())) != было.лицо) {
-            было.лицо = лицо;
-            ActionLog.писать(who, было, сейчас, "ЛИЦО", ActionLog.имяЛица(лицо) + (лицо == 0 ? "" : ActionLog.откуда(who.eyes().откудаЛица())));
+        if ((faceSkin = Math.abs(who.eyes().face().trick())) != was.faceSkin) {
+            was.faceSkin = faceSkin;
+            ActionLog.writer2(who, was, now2, "ЛИЦО", ActionLog.nameFaceSkin(faceSkin) + (faceSkin == 0 ? "" : ActionLog.fromWhere(who.eyes().fromWhereFaceSkin())));
         }
-        if ((фраза = who.bubble().фразаСейчас()) != null && фраза != было.фраза) {
-            ActionLog.писать(who, было, сейчас, "ГОВОРИТ", "«" + фраза.текст() + "»" + ActionLog.откуда(who.bubble().откуда()));
+        if ((phrase = who.bubble().phraseNow()) != null && phrase != was.phrase) {
+            ActionLog.writer2(who, was, now2, "ГОВОРИТ", "«" + phrase.text() + "»" + ActionLog.fromWhere(who.bubble().fromWhere()));
         }
-        было.фраза = фраза;
-        было.говорит = who.bubble().говорит();
-        Vec3d где = who.getPos();
-        boolean идёт = где.squaredDistanceTo(было.где) > 4.0E-4;
-        было.где = где;
-        if (идёт != было.идёт) {
-            было.идёт = идёт;
-            ActionLog.писать(who, было, сейчас, идёт ? "ИДЁТ" : "СТОИТ", "");
+        was.phrase = phrase;
+        was.say = who.bubble().say();
+        Vec3d where = who.getPos();
+        boolean go2 = where.squaredDistanceTo(was.where) > 4.0E-4;
+        was.where = where;
+        if (go2 != was.go2) {
+            was.go2 = go2;
+            ActionLog.writer2(who, was, now2, go2 ? "ИДЁТ" : "СТОИТ", "");
         }
-        boolean щит = who.щитПоднят();
-        boolean держит = who.isBlocking();
-        if (щит != было.щит) {
-            было.щит = щит;
-            if (щит) {
-                было.щитС = сейчас;
-                ActionLog.писать(who, было, сейчас, "ЩИТ", "поднял" + ActionLog.откуда(who.щитГде()));
+        boolean shield = who.shieldLifts();
+        boolean hold2 = who.isBlocking();
+        if (shield != was.shield) {
+            was.shield = shield;
+            if (shield) {
+                was.shieldWith = now2;
+                ActionLog.writer2(who, was, now2, "ЩИТ", "поднял" + ActionLog.fromWhere(who.shieldWhere()));
             } else {
-                было.щитОпущенВ = сейчас;
-                ActionLog.писать(who, было, сейчас, "ЩИТ", "опустил, был поднят " + (сейчас - было.щитС) + " тиков" + ActionLog.откуда(who.щитГде()));
+                was.shieldLowerItIn = now2;
+                ActionLog.writer2(who, was, now2, "ЩИТ", "опустил, был поднят " + (now2 - was.shieldWith) + " тиков" + ActionLog.fromWhere(who.shieldWhere()));
             }
         }
-        if (держит != было.держит) {
-            было.держит = держит;
-            if (держит) {
-                ActionLog.писать(who, было, сейчас, "ЩИТ", "держит: поднят " + (сейчас - было.щитС) + " тиков");
+        if (hold2 != was.hold2) {
+            was.hold2 = hold2;
+            if (hold2) {
+                ActionLog.writer2(who, was, now2, "ЩИТ", "держит: поднят " + (now2 - was.shieldWith) + " тиков");
             }
         }
-        if ((ищет = who.ищетДорогу()) && !было.ищет) {
-            было.ищет = true;
-            было.ищетС = сейчас;
-            было.долго = false;
-        } else if (ищет && !было.долго && сейчас - было.ищетС >= 10L) {
-            было.долго = true;
-            ActionLog.писать(who, было, сейчас, "ДОРОГА", "ищет уже " + (сейчас - было.ищетС) + " тиков, стоит" + ActionLog.до(who.цельХода()));
-        } else if (!ищет && было.ищет) {
-            было.ищет = false;
-            if (было.долго && !who.getRoute().isEmpty()) {
-                ActionLog.писать(who, было, сейчас, "ДОРОГА", "нашёл за " + (сейчас - было.ищетС) + " тиков" + ActionLog.до(who.цельХода()));
+        if ((search2 = who.searchRoad()) && !was.search2) {
+            was.search2 = true;
+            was.searchWith = now2;
+            was.longName = false;
+        } else if (search2 && !was.longName && now2 - was.searchWith >= 10L) {
+            was.longName = true;
+            ActionLog.writer2(who, was, now2, "ДОРОГА", "ищет уже " + (now2 - was.searchWith) + " тиков, стоит" + ActionLog.to(who.goalsMove()));
+        } else if (!search2 && was.search2) {
+            was.search2 = false;
+            if (was.longName && !who.getRoute().isEmpty()) {
+                ActionLog.writer2(who, was, now2, "ДОРОГА", "нашёл за " + (now2 - was.searchWith) + " тиков" + ActionLog.to(who.goalsMove()));
             }
         }
-        Weather.Сводка погода = who.погода().сейчас();
-        if (было.погода == null || !погода.тоЖе(было.погода)) {
-            было.погода = погода;
-            ActionLog.писать(who, было, сейчас, "ПОГОДА", погода.словами());
+        Weather.Summary weather = who.weather().now2();
+        if (was.weather == null || !weather.thatSame(was.weather)) {
+            was.weather = weather;
+            ActionLog.writer2(who, was, now2, "ПОГОДА", weather.word());
         }
-        float поворот = who.getHeadYaw();
-        float тело = who.bodyYaw;
-        float наклон = who.getPitch(0.0f);
-        float дПоворот = MathHelper.wrapDegrees((float)(поворот - было.поворот));
-        float дТело = MathHelper.wrapDegrees((float)(тело - было.тело));
-        float дНаклон = наклон - было.наклон;
-        boolean bl = двигались = Math.abs(дПоворот) > 0.3f || Math.abs(дТело) > 0.3f || Math.abs(дНаклон) > 0.3f;
-        if (двигались || идёт) {
-            ActionLog.писать(who, было, сейчас, "ТИК", ActionLog.тик(who, поворот, дПоворот, тело, дТело, наклон, дНаклон, где, было.гдеТик));
-        } else if (двигались && (!идёт || (сейчас - было.тик0) % 10L == 0L)) {
-            ActionLog.писать(who, было, сейчас, "ПОВОРОТ", String.format(Locale.ROOT, "голова %.1f (%+.1f) тело %.1f (%+.1f) наклон %.1f (%+.1f)", Float.valueOf(поворот), Float.valueOf(дПоворот), Float.valueOf(тело), Float.valueOf(дТело), Float.valueOf(наклон), Float.valueOf(дНаклон)));
+        float turns = who.getHeadYaw();
+        float body = who.bodyYaw;
+        float tilt = who.getPitch(0.0f);
+        float dTurns = MathHelper.wrapDegrees((float)(turns - was.turns));
+        float dBody = MathHelper.wrapDegrees((float)(body - was.body));
+        float dTilt = tilt - was.tilt;
+        boolean bl = moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
+        if (moved || go2) {
+            ActionLog.writer2(who, was, now2, "ТИК", ActionLog.tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
+        } else if (moved && (!go2 || (now2 - was.tick0) % 10L == 0L)) {
+            ActionLog.writer2(who, was, now2, "ПОВОРОТ", String.format(Locale.ROOT, "голова %.1f (%+.1f) тело %.1f (%+.1f) наклон %.1f (%+.1f)", Float.valueOf(turns), Float.valueOf(dTurns), Float.valueOf(body), Float.valueOf(dBody), Float.valueOf(tilt), Float.valueOf(dTilt)));
         }
-        было.гдеТик = где;
-        было.поворот = поворот;
-        было.тело = тело;
-        было.наклон = наклон;
-        if (сейчас - было.пульс >= 100L) {
-            было.пульс = сейчас;
-            ActionLog.писать(who, было, сейчас, "ПУЛЬС", String.format(Locale.ROOT, "голова %.1f тело %.1f наклон %.1f · %s", Float.valueOf(поворот), Float.valueOf(тело), Float.valueOf(наклон), ActionLog.где(who)));
+        was.whereTick = where;
+        was.turns = turns;
+        was.body = body;
+        was.tilt = tilt;
+        if (now2 - was.pulse >= 100L) {
+            was.pulse = now2;
+            ActionLog.writer2(who, was, now2, "ПУЛЬС", String.format(Locale.ROOT, "голова %.1f тело %.1f наклон %.1f · %s", Float.valueOf(turns), Float.valueOf(body), Float.valueOf(tilt), ActionLog.where(who)));
         }
-        if ((сейчас - было.тик0) % 20L == 0L) {
-            ActionLog.сбросить();
+        if ((now2 - was.tick0) % 20L == 0L) {
+            ActionLog.reset2();
         }
     }
 
-    private static String тик(BoryaEntity who, float голова, float дГолова, float тело, float дТело, float наклон, float дНаклон, Vec3d где, Vec3d был) {
-        StringBuilder с = new StringBuilder(String.format(Locale.ROOT, "голова %.1f (%+.1f) наклон %.1f (%+.1f) тело %.1f (%+.1f) ход %.1f", Float.valueOf(MathHelper.wrapDegrees((float)голова)), Float.valueOf(дГолова), Float.valueOf(наклон), Float.valueOf(дНаклон), Float.valueOf(MathHelper.wrapDegrees((float)тело)), Float.valueOf(дТело), Float.valueOf(MathHelper.wrapDegrees((float)who.getYaw(0.0f)))));
-        if (был != null) {
-            double dx = где.x - был.x;
-            double dz = где.z - был.z;
+    private static String tick(BoryaEntity who, float head, float dHead, float body, float dBody, float tilt, float dTilt, Vec3d where, Vec3d wasThere) {
+        StringBuilder with = new StringBuilder(String.format(Locale.ROOT, "голова %.1f (%+.1f) наклон %.1f (%+.1f) тело %.1f (%+.1f) ход %.1f", Float.valueOf(MathHelper.wrapDegrees((float)head)), Float.valueOf(dHead), Float.valueOf(tilt), Float.valueOf(dTilt), Float.valueOf(MathHelper.wrapDegrees((float)body)), Float.valueOf(dBody), Float.valueOf(MathHelper.wrapDegrees((float)who.getYaw(0.0f)))));
+        if (wasThere != null) {
+            double dx = where.x - wasThere.x;
+            double dz = where.z - wasThere.z;
             double d = Math.sqrt(dx * dx + dz * dz);
-            с.append(d > 0.005 ? String.format(Locale.ROOT, " | сдвиг %.0f° %.3f бл, вверх %+.2f", Float.valueOf(MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0)))), d, где.y - был.y) : " | на месте");
+            with.append(d > 0.005 ? String.format(Locale.ROOT, " | сдвиг %.0f° %.3f бл, вверх %+.2f", Float.valueOf(MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0)))), d, where.y - wasThere.y) : " | на месте");
         }
-        с.append(who.isOnGround() ? ", земля" : ", воздух");
-        Vec3d цель = who.eyes().итогЦель();
-        if (цель != null) {
-            Vec3d глаза = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-            double dx = цель.x - глаза.x;
-            double dy = цель.y - глаза.y;
-            double dz = цель.z - глаза.z;
-            double гор = Math.sqrt(dx * dx + dz * dz);
-            float вбок = MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0) - голова));
-            float вниз = (float)(-Math.toDegrees(Math.atan2(dy, гор))) - наклон;
-            String мимо = who.eyes().итогМимо();
-            с.append(String.format(Locale.ROOT, " | глаза: %s%s, %.1f бл, от головы вбок %+.0f°, %s %.0f°", who.eyes().итогЧей(), мимо.isEmpty() ? "" : " (" + мимо + ")", Math.sqrt(dx * dx + dy * dy + dz * dz), Float.valueOf(вбок), вниз >= 0.0f ? "вниз" : "вверх", Float.valueOf(Math.abs(вниз))));
+        with.append(who.isOnGround() ? ", земля" : ", воздух");
+        Vec3d goals2 = who.eyes().resultGoals();
+        if (goals2 != null) {
+            Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+            double dx = goals2.x - eye2.x;
+            double dy = goals2.y - eye2.y;
+            double dz = goals2.z - eye2.z;
+            double gor = Math.sqrt(dx * dx + dz * dz);
+            float aside = MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0) - head));
+            float down = (float)(-Math.toDegrees(Math.atan2(dy, gor))) - tilt;
+            String past = who.eyes().resultPast();
+            with.append(String.format(Locale.ROOT, " | глаза: %s%s, %.1f бл, от головы вбок %+.0f°, %s %.0f°", who.eyes().resultWhose(), past.isEmpty() ? "" : " (" + past + ")", Math.sqrt(dx * dx + dy * dy + dz * dz), Float.valueOf(aside), down >= 0.0f ? "вниз" : "вверх", Float.valueOf(Math.abs(down))));
         } else {
-            с.append(" | глаза: никуда");
+            with.append(" | глаза: никуда");
         }
-        Route маршрут = who.getRoute();
-        if (!маршрут.isEmpty()) {
-            int ход = who.ходМаршрута();
-            с.append(String.format(Locale.ROOT, " | маршрут %d/%d", ход, маршрут.size()));
-            if (ход >= 0 && ход < маршрут.size()) {
-                Move м = маршрут.move(ход);
-                с.append(' ').append(м.kind()).append(" → ").append(м.to().toShortString());
+        Route route = who.getRoute();
+        if (!route.isEmpty()) {
+            int move2 = who.moveRoute();
+            with.append(String.format(Locale.ROOT, " | маршрут %d/%d", move2, route.size()));
+            if (move2 >= 0 && move2 < route.size()) {
+                Move m = route.move(move2);
+                with.append(' ').append(m.kind()).append(" → ").append(m.to().toShortString());
             }
         }
-        if (who.вПрыжке()) {
-            с.append(" | прыжок, в воздухе ").append(who.тиковВВоздухе()).append(" т");
+        if (who.inJump()) {
+            with.append(" | прыжок, в воздухе ").append(who.tickAir()).append(" т");
         }
-        if (who.бегом()) {
-            с.append(" | бегом");
+        if (who.run()) {
+            with.append(" | бегом");
         }
-        return с.toString();
+        return with.toString();
     }
 
-    public static void поНему(BoryaEntity who, DamageSource откуда, float было, boolean щит, int щитТиков, boolean держит, boolean вЩит, double толчок) {
-        String удар;
-        Было б;
-        Было было2 = б = ВЫКЛЮЧЕН || сломался ? null : БЫЛО.get(who.getEntityId());
-        if (б == null) {
+    public static void alongHim(BoryaEntity who, DamageSource fromWhere, float was, boolean shield, int shieldTick2, boolean hold2, boolean inShield, double pushed) {
+        String hit;
+        WasBefore b;
+        WasBefore was2 = b = OFF || broke ? null : WAS.get(who.getEntityId());
+        if (b == null) {
             return;
         }
-        long сейчас = who.getEntityWorld().getTime();
-        Entity кто = откуда.getAttacker();
-        Entity чем = откуда.getSource();
-        String имя = чем != null && чем != кто ? чем.getName().getString() + (String)(кто != null ? " от " + кто.getName().getString() : "") : кто.getName().getString();
-        String string = удар = вЩит ? "в щит, урона нет" : String.format(Locale.ROOT, "урон %.1f, здоровье %.1f → %.1f", Float.valueOf(было - who.getHealth()), Float.valueOf(было), Float.valueOf(who.getHealth()));
-        Object щитом = щит ? "щит поднят " + щитТиков + " тиков, " + (держит ? "держит" : "ещё не держит") : (б.щитОпущенВ >= 0L && сейчас - б.щитОпущенВ <= 40L ? "щит опущен " + (сейчас - б.щитОпущенВ) + " тиков назад" + ActionLog.откуда(who.щитГде()) : (who.getOffHandStack().getItem() == Items.SHIELD ? "щит в руке, опущен" : "щита в руке нет"));
-        Vec3d точка = откуда.getPosition();
-        String сторона = "";
-        if (точка != null) {
-            float туда = (float)Math.toDegrees(Math.atan2(точка.z - who.getZ(), точка.x - who.getX())) - 90.0f;
-            float вбок = MathHelper.wrapDegrees((float)(туда - who.getHeadYaw()));
-            сторона = String.format(Locale.ROOT, " · %s, вбок %+.0f° от головы%s", Math.abs(вбок) < 90.0f ? "спереди" : (Math.abs(вбок) < 135.0f ? "сбоку" : "сзади"), Float.valueOf(вбок), кто != null ? String.format(Locale.ROOT, ", %s в %.1f бл", кто.getName().getString(), Float.valueOf(кто.distanceTo((Entity)who))) : "");
+        long now2 = who.getEntityWorld().getTime();
+        Entity who2 = fromWhere.getAttacker();
+        Entity than = fromWhere.getSource();
+        String name = than != null && than != who2 ? than.getName().getString() + (String)(who2 != null ? " от " + who2.getName().getString() : "") : who2.getName().getString();
+        String string = hit = inShield ? "в щит, урона нет" : String.format(Locale.ROOT, "урон %.1f, здоровье %.1f → %.1f", Float.valueOf(was - who.getHealth()), Float.valueOf(was), Float.valueOf(who.getHealth()));
+        Object shield2 = shield ? "щит поднят " + shieldTick2 + " тиков, " + (hold2 ? "держит" : "ещё не держит") : (b.shieldLowerItIn >= 0L && now2 - b.shieldLowerItIn <= 40L ? "щит опущен " + (now2 - b.shieldLowerItIn) + " тиков назад" + ActionLog.fromWhere(who.shieldWhere()) : (who.getOffHandStack().getItem() == Items.SHIELD ? "щит в руке, опущен" : "щита в руке нет"));
+        Vec3d point = fromWhere.getPosition();
+        String sides = "";
+        if (point != null) {
+            float thereTo = (float)Math.toDegrees(Math.atan2(point.z - who.getZ(), point.x - who.getX())) - 90.0f;
+            float aside = MathHelper.wrapDegrees((float)(thereTo - who.getHeadYaw()));
+            sides = String.format(Locale.ROOT, " · %s, вбок %+.0f° от головы%s", Math.abs(aside) < 90.0f ? "спереди" : (Math.abs(aside) < 135.0f ? "сбоку" : "сзади"), Float.valueOf(aside), who2 != null ? String.format(Locale.ROOT, ", %s в %.1f бл", who2.getName().getString(), Float.valueOf(who2.distanceTo((Entity)who))) : "");
         }
-        ActionLog.писать(who, б, сейчас, "ПО НЕМУ", имя + " · " + удар + String.format(Locale.ROOT, ", толчок %.2f", толчок) + " · " + (String)щитом + сторона);
+        ActionLog.writer2(who, b, now2, "ПО НЕМУ", name + " · " + hit + String.format(Locale.ROOT, ", толчок %.2f", pushed) + " · " + (String)shield2 + sides);
     }
 
-    public static void дорогиНет(BoryaEntity who, BlockPos куда) {
-        Было б;
-        Было было = б = ВЫКЛЮЧЕН || сломался ? null : БЫЛО.get(who.getEntityId());
-        if (б == null) {
+    public static void roadNo(BoryaEntity who, BlockPos whereTo) {
+        WasBefore b;
+        WasBefore was = b = OFF || broke ? null : WAS.get(who.getEntityId());
+        if (b == null) {
             return;
         }
-        long сейчас = who.getEntityWorld().getTime();
-        ActionLog.писать(who, б, сейчас, "ДОРОГА", "нет" + ActionLog.до(куда) + (String)(б.ищет ? ", искал " + (сейчас - б.ищетС) + " тиков" : ""));
+        long now2 = who.getEntityWorld().getTime();
+        ActionLog.writer2(who, b, now2, "ДОРОГА", "нет" + ActionLog.to(whereTo) + (String)(b.search2 ? ", искал " + (now2 - b.searchWith) + " тиков" : ""));
     }
 
-    public static void отскок(BoryaEntity who, Entity от, BlockPos куда) {
+    public static void bounce(BoryaEntity who, Entity offFrom, BlockPos whereTo) {
         String string;
-        Было б;
-        Было было = б = ВЫКЛЮЧЕН || сломался ? null : БЫЛО.get(who.getEntityId());
-        if (б == null) {
+        WasBefore b;
+        WasBefore was = b = OFF || broke ? null : WAS.get(who.getEntityId());
+        if (b == null) {
             return;
         }
-        if (от instanceof CreeperEntity) {
-            CreeperEntity крипер = (CreeperEntity)от;
-            string = String.format(Locale.ROOT, ", раздут %.2f%s", Float.valueOf(крипер.getClientFuseTime(1.0f)), крипер.getFuseSpeed() > 0 || крипер.isIgnited() ? ", шипит" : "");
+        if (offFrom instanceof CreeperEntity) {
+            CreeperEntity creeper = (CreeperEntity)offFrom;
+            string = String.format(Locale.ROOT, ", раздут %.2f%s", Float.valueOf(creeper.getClientFuseTime(1.0f)), creeper.getFuseSpeed() > 0 || creeper.isIgnited() ? ", шипит" : "");
         } else {
             string = "";
         }
-        String раздут = string;
-        ActionLog.писать(who, б, who.getEntityWorld().getTime(), "ОТСКОК", String.format(Locale.ROOT, "от %s в %.1f бл%s: бегом%s", от.getName().getString(), Float.valueOf(от.distanceTo((Entity)who)), раздут, ActionLog.до(куда)));
+        String swollen = string;
+        ActionLog.writer2(who, b, who.getEntityWorld().getTime(), "ОТСКОК", String.format(Locale.ROOT, "от %s в %.1f бл%s: бегом%s", offFrom.getName().getString(), Float.valueOf(offFrom.distanceTo((Entity)who)), swollen, ActionLog.to(whereTo)));
     }
 
-    public static void вбок(BoryaEntity who, Entity стрелок, int натягивал, String куда) {
-        Было б;
-        Было было = б = ВЫКЛЮЧЕН || сломался ? null : БЫЛО.get(who.getEntityId());
-        if (б == null) {
+    public static void aside(BoryaEntity who, Entity arrow2, int pulled, String whereTo) {
+        WasBefore b;
+        WasBefore was = b = OFF || broke ? null : WAS.get(who.getEntityId());
+        if (b == null) {
             return;
         }
-        ActionLog.писать(who, б, who.getEntityWorld().getTime(), "ВБОК", String.format(Locale.ROOT, "от %s в %.1f бл, натягивает %d тиков: %s", стрелок.getName().getString(), Float.valueOf(стрелок.distanceTo((Entity)who)), натягивал, куда));
+        ActionLog.writer2(who, b, who.getEntityWorld().getTime(), "ВБОК", String.format(Locale.ROOT, "от %s в %.1f бл, натягивает %d тиков: %s", arrow2.getName().getString(), Float.valueOf(arrow2.distanceTo((Entity)who)), pulled, whereTo));
     }
 
-    private static String до(BlockPos куда) {
-        return куда == null ? "" : " до " + куда.getX() + " " + куда.getY() + " " + куда.getZ();
+    private static String to(BlockPos whereTo) {
+        return whereTo == null ? "" : " до " + whereTo.getX() + " " + whereTo.getY() + " " + whereTo.getZ();
     }
 
-    public static void бьёт(BoryaEntity who, Entity кого, boolean попал, float было, float стало, boolean вПрыжке) {
-        Было б;
-        Было было2 = б = ВЫКЛЮЧЕН || сломался ? null : БЫЛО.get(who.getEntityId());
-        if (б == null) {
+    public static void beat2(BoryaEntity who, Entity whomGen, boolean landed, float was, float became, boolean inJump) {
+        WasBefore b;
+        WasBefore was2 = b = OFF || broke ? null : WAS.get(who.getEntityId());
+        if (b == null) {
             return;
         }
-        String чем = who.getMainHandStack().isEmpty() ? "кулаком" : who.getMainHandStack().getName().getString();
-        ActionLog.писать(who, б, who.getEntityWorld().getTime(), "БЬЁТ", кого.getName().getString() + " · " + чем + (вПрыжке ? " · в прыжке" : "") + " · " + (попал ? String.format(Locale.ROOT, "здоровье %.1f → %.1f", Float.valueOf(было), Float.valueOf(стало)) : "не прошёл"));
+        String than = who.getMainHandStack().isEmpty() ? "кулаком" : who.getMainHandStack().getName().getString();
+        ActionLog.writer2(who, b, who.getEntityWorld().getTime(), "БЬЁТ", whomGen.getName().getString() + " · " + than + (inJump ? " · в прыжке" : "") + " · " + (landed ? String.format(Locale.ROOT, "здоровье %.1f → %.1f", Float.valueOf(was), Float.valueOf(became)) : "не прошёл"));
     }
 
-    private static String взгляд(BoryaEntity who, Object цель, boolean глазами) {
+    private static String gaze(BoryaEntity who, Object goals2, boolean eye3) {
         String object;
         Vec3d vec3d;
-        if (цель == null) {
+        if (goals2 == null) {
             return "никуда — прямо перед собой";
         }
-        if (цель instanceof Entity) {
-            Entity кто = (Entity)цель;
-            vec3d = new Vec3d(кто.getX(), кто.getEyeY(), кто.getZ());
+        if (goals2 instanceof Entity) {
+            Entity who2 = (Entity)goals2;
+            vec3d = new Vec3d(who2.getX(), who2.getEyeY(), who2.getZ());
         } else {
-            vec3d = (Vec3d)цель;
+            vec3d = (Vec3d)goals2;
         }
-        Vec3d точка = vec3d;
-        Vec3d глаза = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        double dx = точка.x - глаза.x;
-        double dy = точка.y - глаза.y;
-        double dz = точка.z - глаза.z;
-        double вбокДаль = Math.sqrt(dx * dx + dz * dz);
-        float туда = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0f;
-        float вбок = MathHelper.wrapDegrees((float)(туда - who.getHeadYaw()));
-        float вверх = (float)Math.toDegrees(Math.atan2(dy, вбокДаль)) + who.getPitch(0.0f);
-        if (цель instanceof Entity) {
-            Entity кто = (Entity)цель;
-            object = "на " + кто.getName().getString();
+        Vec3d point = vec3d;
+        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+        double dx = point.x - eye2.x;
+        double dy = point.y - eye2.y;
+        double dz = point.z - eye2.z;
+        double asideFar = Math.sqrt(dx * dx + dz * dz);
+        float thereTo = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0f;
+        float aside = MathHelper.wrapDegrees((float)(thereTo - who.getHeadYaw()));
+        float up = (float)Math.toDegrees(Math.atan2(dy, asideFar)) + who.getPitch(0.0f);
+        if (goals2 instanceof Entity) {
+            Entity who2 = (Entity)goals2;
+            object = "на " + who2.getName().getString();
         } else {
-            object = String.format(Locale.ROOT, "в точку %.1f %.1f %.1f", точка.x, точка.y, точка.z);
+            object = String.format(Locale.ROOT, "в точку %.1f %.1f %.1f", point.x, point.y, point.z);
         }
-        String что = object;
-        return String.format(Locale.ROOT, "%s — вбок %+.0f°, %s %.0f°, %.1f бл · %s", что, Float.valueOf(вбок), вверх >= 0.0f ? "вверх" : "вниз", Float.valueOf(Math.abs(вверх)), Math.sqrt(вбокДаль * вбокДаль + dy * dy), глазами ? "одними глазами" : "с головой");
+        String what = object;
+        return String.format(Locale.ROOT, "%s — вбок %+.0f°, %s %.0f°, %.1f бл · %s", what, Float.valueOf(aside), up >= 0.0f ? "вверх" : "вниз", Float.valueOf(Math.abs(up)), Math.sqrt(asideFar * asideFar + dy * dy), eye3 ? "одними глазами" : "с головой");
     }
 
-    private static String следит(BoryaEntity who, Entity кого) {
-        String взгляд = ActionLog.взгляд(who, кого, false);
-        return взгляд.substring(0, взгляд.lastIndexOf(" · "));
+    private static String track(BoryaEntity who, Entity whomGen) {
+        String gaze = ActionLog.gaze(who, whomGen, false);
+        return gaze.substring(0, gaze.lastIndexOf(" · "));
     }
 
-    private static String имяЛица(int лицо) {
-        return Trick.имя(лицо);
+    private static String nameFaceSkin(int faceSkin) {
+        return Trick.name(faceSkin);
     }
 
-    private static String где(BoryaEntity who) {
+    private static String where(BoryaEntity who) {
         return String.format(Locale.ROOT, "%.1f %.1f %.1f", who.getX(), who.getY(), who.getZ());
     }
 
-    public static void тикКлиента(BoryaEntity who) {
-        if (ВЫКЛЮЧЕН || сломалсяКлиент || !who.getEntityWorld().isClient) {
+    public static void tickClient(BoryaEntity who) {
+        if (OFF || brokeClient || !who.getEntityWorld().isClient) {
             return;
         }
-        float голова = who.getHeadYaw();
-        float тело = who.bodyYaw;
-        float наклон = who.getPitch(0.0f);
-        float[] было = БЫЛО_КЛИЕНТ.put(who.getEntityId(), new float[]{голова, тело, наклон});
-        Vec3d где = who.getPos();
-        Vec3d был = ГДЕ_КЛИЕНТ.put(who.getEntityId(), где);
-        if (было == null || был == null) {
+        float head = who.getHeadYaw();
+        float body = who.bodyYaw;
+        float tilt = who.getPitch(0.0f);
+        float[] was = WAS_CLIENT.put(who.getEntityId(), new float[]{head, body, tilt});
+        Vec3d where = who.getPos();
+        Vec3d wasThere = WHERE_CLIENT.put(who.getEntityId(), where);
+        if (was == null || wasThere == null) {
             return;
         }
-        float дГ = MathHelper.wrapDegrees((float)(голова - было[0]));
-        float дТ = MathHelper.wrapDegrees((float)(тело - было[1]));
-        float дН = наклон - было[2];
-        double dx = где.x - был.x;
-        double dz = где.z - был.z;
+        float dB = MathHelper.wrapDegrees((float)(head - was[0]));
+        float dTr = MathHelper.wrapDegrees((float)(body - was[1]));
+        float dN = tilt - was[2];
+        double dx = where.x - wasThere.x;
+        double dz = where.z - wasThere.z;
         double d = Math.sqrt(dx * dx + dz * dz);
-        if (Math.abs(дГ) <= 0.3f && Math.abs(дТ) <= 0.3f && Math.abs(дН) <= 0.3f && d <= 0.02) {
+        if (Math.abs(dB) <= 0.3f && Math.abs(dTr) <= 0.3f && Math.abs(dN) <= 0.3f && d <= 0.02) {
             return;
         }
-        BufferedWriter куда = ActionLog.писательКлиента();
-        if (куда == null) {
+        BufferedWriter whereTo = ActionLog.writerClient();
+        if (whereTo == null) {
             return;
         }
-        Eyes глаза = who.eyes();
+        Eyes eye2 = who.eyes();
         try {
-            куда.write(String.format(Locale.ROOT, "%s т=%-7d КЛИЕНТ голова %.1f (%+.1f) наклон %.1f (%+.1f) тело %.1f (%+.1f) | %s | зрачки Л %+.2f %+.2f П %+.2f %+.2f%n", LocalTime.now().format(ЧАСЫ_МС), who.age, Float.valueOf(MathHelper.wrapDegrees((float)голова)), Float.valueOf(дГ), Float.valueOf(наклон), Float.valueOf(дН), Float.valueOf(MathHelper.wrapDegrees((float)тело)), Float.valueOf(дТ), d > 0.005 ? String.format(Locale.ROOT, "сдвиг %.0f° %.3f бл", Float.valueOf(MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0)))), d) : "на месте", Float.valueOf(глаза.зрачокХ(true)), Float.valueOf(глаза.зрачокУ(true)), Float.valueOf(глаза.зрачокХ(false)), Float.valueOf(глаза.зрачокУ(false))));
-            if (++строкКлиента % 20 == 0) {
-                куда.flush();
+            whereTo.write(String.format(Locale.ROOT, "%s т=%-7d КЛИЕНТ голова %.1f (%+.1f) наклон %.1f (%+.1f) тело %.1f (%+.1f) | %s | зрачки Л %+.2f %+.2f П %+.2f %+.2f%n", LocalTime.now().format(CLOCK_MS), who.age, Float.valueOf(MathHelper.wrapDegrees((float)head)), Float.valueOf(dB), Float.valueOf(tilt), Float.valueOf(dN), Float.valueOf(MathHelper.wrapDegrees((float)body)), Float.valueOf(dTr), d > 0.005 ? String.format(Locale.ROOT, "сдвиг %.0f° %.3f бл", Float.valueOf(MathHelper.wrapDegrees((float)((float)(Math.toDegrees(Math.atan2(dz, dx)) - 90.0)))), d) : "на месте", Float.valueOf(eye2.pupilH(true)), Float.valueOf(eye2.pupilBy(true)), Float.valueOf(eye2.pupilH(false)), Float.valueOf(eye2.pupilBy(false))));
+            if (++linesClient % 20 == 0) {
+                whereTo.flush();
             }
         }
-        catch (IOException беда) {
-            сломалсяКлиент = true;
-            McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
+        catch (IOException trouble) {
+            brokeClient = true;
+            McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", trouble.toString());
         }
     }
 
-    private static BufferedWriter писательКлиента() {
-        if (писательКлиента != null || сломалсяКлиент) {
-            return писательКлиента;
+    private static BufferedWriter writerClient() {
+        if (writerClient != null || brokeClient) {
+            return writerClient;
         }
         try {
-            Path папка = Platform.get().gameDir().resolve("mcfriend").resolve("действия").resolve("клиент");
-            Files.createDirectories(папка, new FileAttribute[0]);
-            try (Stream<Path> файлы = Files.list(папка);){
-                List<Path> старые = файлы.filter(ф -> ф.getFileName().toString().endsWith(".txt")).sorted().toList();
+            Path folder = Platform.get().gameDir().resolve("mcfriend").resolve("действия").resolve("клиент");
+            Files.createDirectories(folder, new FileAttribute[0]);
+            try (Stream<Path> file = Files.list(folder);){
+                List<Path> old = file.filter(f -> f.getFileName().toString().endsWith(".txt")).sorted().toList();
                 int i = 0;
-                while (i + 10 - 1 < старые.size()) {
-                    Files.deleteIfExists(старые.get(i));
+                while (i + 10 - 1 < old.size()) {
+                    Files.deleteIfExists(old.get(i));
                     ++i;
                 }
             }
-            Path файл = папка.resolve(LocalDateTime.now().format(ИМЯ) + ".txt");
-            писательКлиента = Files.newBufferedWriter(файл, StandardCharsets.UTF_8, new OpenOption[0]);
-            McFriend.LOGGER.info("Логи действий Бори, клиент: {}", файл);
+            Path file = folder.resolve(LocalDateTime.now().format(NAME) + ".txt");
+            writerClient = Files.newBufferedWriter(file, StandardCharsets.UTF_8, new OpenOption[0]);
+            McFriend.LOGGER.info("Логи действий Бори, клиент: {}", file);
         }
-        catch (IOException беда) {
-            сломалсяКлиент = true;
-            McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", беда.toString());
+        catch (IOException trouble) {
+            brokeClient = true;
+            McFriend.LOGGER.warn("Логи действий Бори (клиент) выключены: {}", trouble.toString());
         }
-        return писательКлиента;
+        return writerClient;
     }
 
-    private static void писать(BoryaEntity who, Было было, long сейчас, String что, String подробно) {
-        BufferedWriter куда = ActionLog.писатель();
-        if (куда == null) {
+    private static void writer2(BoryaEntity who, WasBefore was, long now2, String what, String IN_DETAIL) {
+        BufferedWriter whereTo = ActionLog.writer();
+        if (whereTo == null) {
             return;
         }
         try {
-            куда.write(String.format(Locale.ROOT, "%s т=%-7d %s%-8s %s%n", LocalTime.now().format(ЧАСЫ), сейчас - было.тик0, БЫЛО.size() > 1 ? "#" + who.getEntityId() + " " : "", что, подробно));
+            whereTo.write(String.format(Locale.ROOT, "%s т=%-7d %s%-8s %s%n", LocalTime.now().format(CLOCK), now2 - was.tick0, WAS.size() > 1 ? "#" + who.getEntityId() + " " : "", what, IN_DETAIL));
         }
-        catch (IOException беда) {
-            ActionLog.сломаться(беда);
+        catch (IOException trouble) {
+            ActionLog.broke2(trouble);
         }
     }
 
-    private static void сбросить() {
-        if (писатель == null) {
+    private static void reset2() {
+        if (writer == null) {
             return;
         }
         try {
-            писатель.flush();
+            writer.flush();
         }
-        catch (IOException беда) {
-            ActionLog.сломаться(беда);
+        catch (IOException trouble) {
+            ActionLog.broke2(trouble);
         }
     }
 
-    private static BufferedWriter писатель() {
-        if (писатель != null || сломался) {
-            return писатель;
+    private static BufferedWriter writer() {
+        if (writer != null || broke) {
+            return writer;
         }
         try {
-            Path папка = Platform.get().gameDir().resolve("mcfriend").resolve("действия");
-            Files.createDirectories(папка, new FileAttribute[0]);
-            try (Stream<Path> файлы = Files.list(папка);){
-                List<Path> старые = файлы.filter(ф -> ф.getFileName().toString().endsWith(".txt")).sorted().toList();
+            Path folder = Platform.get().gameDir().resolve("mcfriend").resolve("действия");
+            Files.createDirectories(folder, new FileAttribute[0]);
+            try (Stream<Path> file = Files.list(folder);){
+                List<Path> old = file.filter(f -> f.getFileName().toString().endsWith(".txt")).sorted().toList();
                 int i = 0;
-                while (i + 10 - 1 < старые.size()) {
-                    Files.deleteIfExists(старые.get(i));
+                while (i + 10 - 1 < old.size()) {
+                    Files.deleteIfExists(old.get(i));
                     ++i;
                 }
             }
-            Path файл = папка.resolve(LocalDateTime.now().format(ИМЯ) + ".txt");
-            писатель = Files.newBufferedWriter(файл, StandardCharsets.UTF_8, new OpenOption[0]);
-            McFriend.LOGGER.info("Логи действий Бори: {}", файл);
+            Path file = folder.resolve(LocalDateTime.now().format(NAME) + ".txt");
+            writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8, new OpenOption[0]);
+            McFriend.LOGGER.info("Логи действий Бори: {}", file);
         }
-        catch (IOException беда) {
-            ActionLog.сломаться(беда);
+        catch (IOException trouble) {
+            ActionLog.broke2(trouble);
         }
-        return писатель;
+        return writer;
     }
 
-    private static void сломаться(IOException беда) {
-        сломался = true;
-        McFriend.LOGGER.warn("Логи действий Бори выключены: {}", беда.toString());
+    private static void broke2(IOException trouble) {
+        broke = true;
+        McFriend.LOGGER.warn("Логи действий Бори выключены: {}", trouble.toString());
     }
 
     static {
-        БЫЛО = new HashMap<Integer, Было>();
-        БЫЛО_КЛИЕНТ = new HashMap<Integer, float[]>();
-        ГДЕ_КЛИЕНТ = new HashMap<Integer, Vec3d>();
-        ЧАСЫ_МС = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
+        WAS = new HashMap<Integer, WasBefore>();
+        WAS_CLIENT = new HashMap<Integer, float[]>();
+        WHERE_CLIENT = new HashMap<Integer, Vec3d>();
+        CLOCK_MS = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
     }
 
-    private static final class Было {
-        long тик0 = -1L;
-        String дело = "";
-        Object цель;
-        boolean глазами;
-        Entity стережёт;
-        String почему = "";
-        boolean голова;
-        int лицо;
-        boolean говорит;
-        Lines.Фраза фраза;
-        boolean идёт;
-        float поворот;
-        float тело;
-        float наклон;
-        Vec3d где;
-        long пульс;
-        Weather.Сводка погода;
-        boolean щит;
-        boolean держит;
-        long щитС = -1L;
-        long щитОпущенВ = -1L;
-        boolean ищет;
-        long ищетС;
-        boolean долго;
-        Vec3d гдеТик;
+    private static final class WasBefore {
+        long tick0 = -1L;
+        String task2 = "";
+        Object goals2;
+        boolean eye3;
+        Entity guards;
+        String whySo = "";
+        boolean head;
+        int faceSkin;
+        boolean say;
+        Lines.Phrase phrase;
+        boolean go2;
+        float turns;
+        float body;
+        float tilt;
+        Vec3d where;
+        long pulse;
+        Weather.Summary weather;
+        boolean shield;
+        boolean hold2;
+        long shieldWith = -1L;
+        long shieldLowerItIn = -1L;
+        boolean search2;
+        long searchWith;
+        boolean longName;
+        Vec3d whereTick;
 
-        private Было() {
+        private WasBefore() {
         }
     }
 }

@@ -21,119 +21,119 @@ import net.minecraft.resource.ResourceManager;
 @ClientOnly
 final class SkillClip {
     final int fps;
-    final int кадров;
-    final int удар;
-    final int замер;
-    final float[][] меч;
-    final float эx;
-    final float эy;
-    final float эw;
-    final float эh;
-    final boolean[] эффект;
-    final boolean под;
+    final int frame;
+    final int hit;
+    final int freeze;
+    final float[][] sword;
+    final float ex;
+    final float ey;
+    final float ew;
+    final float eh;
+    final boolean[] effect;
+    final boolean under;
 
-    private SkillClip(JsonObject д) {
+    private SkillClip(JsonObject d3) {
         int k;
-        this.fps = д.get("fps").getAsInt();
-        this.кадров = д.get("кадров").getAsInt();
-        JsonElement у = д.get("удар");
-        this.удар = у == null || у.isJsonNull() ? Integer.MAX_VALUE : у.getAsInt();
-        JsonArray м = д.getAsJsonArray("меч");
-        this.меч = new float[this.кадров][7];
-        for (int i = 0; i < this.кадров; ++i) {
-            JsonArray к = м.get(i).getAsJsonArray();
+        this.fps = d3.get("fps").getAsInt();
+        this.frame = d3.get("кадров").getAsInt();
+        JsonElement by = d3.get("удар");
+        this.hit = by == null || by.isJsonNull() ? Integer.MAX_VALUE : by.getAsInt();
+        JsonArray m = d3.getAsJsonArray("меч");
+        this.sword = new float[this.frame][7];
+        for (int i = 0; i < this.frame; ++i) {
+            JsonArray toward = m.get(i).getAsJsonArray();
             for (int j = 0; j < 7; ++j) {
-                this.меч[i][j] = к.get(j).getAsFloat();
+                this.sword[i][j] = toward.get(j).getAsFloat();
             }
         }
-        this.эффект = new boolean[this.кадров];
-        JsonElement э = д.get("эффекты");
-        if (э != null && э.isJsonObject()) {
-            JsonObject о = э.getAsJsonObject();
-            this.эx = о.get("x").getAsFloat();
-            this.эy = о.get("y").getAsFloat();
-            this.эw = о.get("w").getAsFloat();
-            this.эh = о.get("h").getAsFloat();
-            for (JsonElement k2 : о.getAsJsonArray("кадры")) {
+        this.effect = new boolean[this.frame];
+        JsonElement eh = d3.get("эффекты");
+        if (eh != null && eh.isJsonObject()) {
+            JsonObject o = eh.getAsJsonObject();
+            this.ex = o.get("x").getAsFloat();
+            this.ey = o.get("y").getAsFloat();
+            this.ew = o.get("w").getAsFloat();
+            this.eh = o.get("h").getAsFloat();
+            for (JsonElement k2 : o.getAsJsonArray("кадры")) {
                 int i = k2.getAsInt();
-                if (i < 0 || i >= this.кадров) continue;
-                this.эффект[i] = true;
+                if (i < 0 || i >= this.frame) continue;
+                this.effect[i] = true;
             }
-            this.под = о.get("под").getAsBoolean();
+            this.under = o.get("под").getAsBoolean();
         } else {
-            this.эh = 0.0f;
-            this.эw = 0.0f;
-            this.эy = 0.0f;
-            this.эx = 0.0f;
-            this.под = false;
+            this.eh = 0.0f;
+            this.ew = 0.0f;
+            this.ey = 0.0f;
+            this.ex = 0.0f;
+            this.under = false;
         }
-        int n = this.кадров;
-        for (k = n - 1; k > 0 && SkillClip.одинаковы(this.меч[k - 1], this.меч[n - 1]); --k) {
+        int n = this.frame;
+        for (k = n - 1; k > 0 && SkillClip.one(this.sword[k - 1], this.sword[n - 1]); --k) {
         }
         for (int i = n - 1; i >= 0; --i) {
-            if (!this.эффект[i]) continue;
+            if (!this.effect[i]) continue;
             k = Math.max(k, i + 1);
             break;
         }
-        this.замер = Math.min(k, n - 1);
+        this.freeze = Math.min(k, n - 1);
     }
 
-    private static boolean одинаковы(float[] а, float[] б) {
+    private static boolean one(float[] a, float[] b) {
         for (int j = 0; j < 7; ++j) {
-            if (!((double)Math.abs(а[j] - б[j]) >= 0.001)) continue;
+            if (!((double)Math.abs(a[j] - b[j]) >= 0.001)) continue;
             return false;
         }
         return true;
     }
 
-    static SkillClip загрузить(ResourceManager ресурсы) {
+    static SkillClip loaded(ResourceManager resources) {
         try {
-            Resource r = ресурсы.getResource(McFriend.id("skills/clip.json"));
+            Resource r = resources.getResource(McFriend.id("skills/clip.json"));
             if (r == null) {
                 return null;
             }
             try (InputStream in = r.getInputStream()) {
-                return SkillClip.прочитать(in);
+                return SkillClip.readIt(in);
             }
         }
-        catch (Exception беда) {
-            McFriend.LOGGER.warn("Навыки: удар меча не прочитался — {}", беда.toString());
+        catch (Exception trouble) {
+            McFriend.LOGGER.warn("Навыки: удар меча не прочитался — {}", trouble.toString());
             return null;
         }
     }
 
-    static SkillClip прочитать(InputStream in) {
+    static SkillClip readIt(InputStream in) {
         return new SkillClip(new JsonParser().parse((Reader)new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
     }
 
-    static Разбор разобрать(double[] т) {
-        double ux = т[2] - т[0];
-        double uy = т[3] - т[1];
-        double vx = т[4] - т[0];
-        double vy = т[5] - т[1];
-        double з = Math.signum(ux * vy - uy * vx);
-        return new Разбор(т[0] + (ux + vx) / 2.0, т[1] + (uy + vy) / 2.0, Math.atan2(uy, ux), Math.hypot(ux, uy), Math.hypot(vx, vy), з == 0.0 ? 1.0 : з);
+    static Breakdown takesApart(double[] tr) {
+        double ux = tr[2] - tr[0];
+        double uy = tr[3] - tr[1];
+        double vx = tr[4] - tr[0];
+        double vy = tr[5] - tr[1];
+        double z2 = Math.signum(ux * vy - uy * vx);
+        return new Breakdown(tr[0] + (ux + vx) / 2.0, tr[1] + (uy + vy) / 2.0, Math.atan2(uy, ux), Math.hypot(ux, uy), Math.hypot(vx, vy), z2 == 0.0 ? 1.0 : z2);
     }
 
-    static double[] собрать(Разбор р) {
-        double c = Math.cos(р.a());
-        double s = Math.sin(р.a());
-        double ux = c * р.su();
-        double uy = s * р.su();
-        double vx = -s * р.sv() * р.зерк();
-        double vy = c * р.sv() * р.зерк();
-        double x0 = р.x() - (ux + vx) / 2.0;
-        double y0 = р.y() - (uy + vy) / 2.0;
+    static double[] withTake(Breakdown r2) {
+        double c = Math.cos(r2.a());
+        double s = Math.sin(r2.a());
+        double ux = c * r2.su();
+        double uy = s * r2.su();
+        double vx = -s * r2.sv() * r2.mirror();
+        double vy = c * r2.sv() * r2.mirror();
+        double x0 = r2.x() - (ux + vx) / 2.0;
+        double y0 = r2.y() - (uy + vy) / 2.0;
         return new double[]{x0, y0, x0 + ux, y0 + uy, x0 + vx, y0 + vy};
     }
 
-    static Разбор смешать(Разбор а, Разбор б, double e) {
-        double да = ((б.a() - а.a() + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-        return new Разбор(а.x() + (б.x() - а.x()) * e, а.y() + (б.y() - а.y()) * e, а.a() + да * e, а.su() + (б.su() - а.su()) * e, а.sv() + (б.sv() - а.sv()) * e, e < 0.5 ? а.зерк() : б.зерк());
+    static Breakdown mix(Breakdown a, Breakdown b, double e) {
+        double yes = ((b.a() - a.a() + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+        return new Breakdown(a.x() + (b.x() - a.x()) * e, a.y() + (b.y() - a.y()) * e, a.a() + yes * e, a.su() + (b.su() - a.su()) * e, a.sv() + (b.sv() - a.sv()) * e, e < 0.5 ? a.mirror() : b.mirror());
     }
 
     @ClientOnly
-    record Разбор(double x, double y, double a, double su, double sv, double зерк) {
+    record Breakdown(double x, double y, double a, double su, double sv, double mirror) {
     }
 }
 

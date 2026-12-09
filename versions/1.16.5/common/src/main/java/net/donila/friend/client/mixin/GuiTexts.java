@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(value={InGameHud.class})
 public interface GuiTexts {
     @Accessor(value="heldItemTooltipFade")
-    public int mcfriend$таймерИмени();
+    public int mcfriendTimerName();
 
     @Accessor(value="currentStack")
-    public ItemStack mcfriend$предметИмени();
+    public ItemStack mcfriendObjectName();
 
     @Accessor(value="overlayRemaining")
-    public int mcfriend$таймерСтроки();
+    public int mcfriendTimerLines();
 }
 

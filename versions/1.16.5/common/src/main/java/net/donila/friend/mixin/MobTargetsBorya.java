@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value={FollowTargetGoal.class})
 public abstract class MobTargetsBorya
 extends TrackTargetGoal
-implements Enemies.Цель {
+implements Enemies.Goal {
     @Shadow
     @Final
     protected Class<?> targetClass;
@@ -42,30 +42,30 @@ implements Enemies.Цель {
     protected abstract Box getSearchBox(double var1);
 
     @Inject(method={"findClosestTarget"}, at={@At(value="TAIL")})
-    private void mcfriend$иБорю(CallbackInfo info) {
-        if (!this.mcfriend$наИгрока() || this.mob.getEntityWorld().isClient) {
+    private void mcfriendAndBorya(CallbackInfo info) {
+        if (!this.mcfriendOnPrepPlayer() || this.mob.getEntityWorld().isClient) {
             return;
         }
-        List бори = this.mob.getEntityWorld().getEntitiesByClass(BoryaEntity.class, this.getSearchBox(this.getFollowRange()), боря -> Foe.прячетсяЗа(боря) == null);
-        if (бори.isEmpty()) {
+        List BORYA = this.mob.getEntityWorld().getEntitiesByClass(BoryaEntity.class, this.getSearchBox(this.getFollowRange()), borya -> Foe.hidBehind(borya) == null);
+        if (BORYA.isEmpty()) {
             return;
         }
         double x = this.mob.getX();
         double y = this.mob.getEyeY();
         double z = this.mob.getZ();
-        BoryaEntity боря2 = (BoryaEntity)this.mob.getEntityWorld().getClosestEntity(бори, this.targetPredicate, (LivingEntity)(Object)this.mob, x, y, z);
-        if (боря2 != null && (this.targetEntity == null || боря2.squaredDistanceTo(x, y, z) < this.targetEntity.squaredDistanceTo(x, y, z))) {
-            this.targetEntity = боря2;
+        BoryaEntity borya2 = (BoryaEntity)this.mob.getEntityWorld().getClosestEntity(BORYA, this.targetPredicate, (LivingEntity)(Object)this.mob, x, y, z);
+        if (borya2 != null && (this.targetEntity == null || borya2.squaredDistanceTo(x, y, z) < this.targetEntity.squaredDistanceTo(x, y, z))) {
+            this.targetEntity = borya2;
         }
     }
 
     @Override
-    public boolean mcfriend$наИгрока() {
+    public boolean mcfriendOnPrepPlayer() {
         return this.targetClass == PlayerEntity.class || this.targetClass == ServerPlayerEntity.class;
     }
 
     @Override
-    public TargetPredicate mcfriend$условия() {
+    public TargetPredicate mcfriendCondition() {
         return this.targetPredicate;
     }
 }

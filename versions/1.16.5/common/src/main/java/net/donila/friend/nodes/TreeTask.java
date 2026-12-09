@@ -85,7 +85,7 @@ implements Task {
         }
         this.walk();
         if (this.finished == null && this.at != null && this.started && !this.at.action.gazes() && this.run.lookAt != null && this.run.lookAt.isAlive()) {
-            Gaze.глазами(who, this.run.lookAt);
+            Gaze.eye3(who, this.run.lookAt);
         }
     }
 
@@ -112,7 +112,7 @@ implements Task {
                 throw new IllegalStateException(this.at.where() + ": не убралось за действием", fault);
             }
         }
-        Gaze.отпустить(who, this.run.lookAt);
+        Gaze.release2(who, this.run.lookAt);
         this.at = null;
         this.started = false;
         this.finished = null;

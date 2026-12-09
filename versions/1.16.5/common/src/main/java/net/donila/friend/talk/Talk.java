@@ -36,8 +36,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 public final class Talk {
-    public static final String МОЛЧИТ = "молчит";
-    public static final String ДАЛ_ВЕЩЬ = "дал вещь";
+    public static final String SILENT = "молчит";
+    public static final String GAVE_THING = "дал вещь";
     public static final int LONGEST_WAIT = 600;
     static final String COMMAND = "mcfriend";
     static final int SILENCE = -1;
@@ -47,13 +47,13 @@ public final class Talk {
     private Talk() {
     }
 
-    public static Line begin(BoryaEntity who, ServerPlayerEntity to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object чья) {
+    public static Line begin(BoryaEntity who, ServerPlayerEntity to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object whose) {
         MinecraftServer server = to.server;
         ArrayList<String> own = new ArrayList<String>();
         boolean wantsGift = false;
         for (String answer : answers) {
-            if (МОЛЧИТ.equals(answer)) continue;
-            if (ДАЛ_ВЕЩЬ.equals(answer)) {
+            if (SILENT.equals(answer)) continue;
+            if (GAVE_THING.equals(answer)) {
                 wantsGift = true;
                 continue;
             }
@@ -63,9 +63,9 @@ public final class Talk {
         Line line = new Line(nextId++, to.getUuid(), who.getUuid(), own, wait && wantsGift, until);
         Talk.prompt(who, name, task, own, wait, line.wantsGift, line.id);
         if (llm) {
-            to.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).formatted(Formatting.DARK_GRAY), false);
+            to.sendMessage((Text)new LiteralText(PlayerLanguage.tr(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).formatted(Formatting.DARK_GRAY), false);
         }
-        who.bubble().сказать(task, "спокойно", чья);
+        who.bubble().say2(task, "спокойно", whose);
         if (!wait) {
             line.answer = "";
             return line;
@@ -78,14 +78,14 @@ public final class Talk {
     private static Text buttons(Line line, ServerPlayerEntity to) {
         MutableText row = new LiteralText((String)"  ");
         for (int i = 0; i < line.answers.size(); ++i) {
-            row.append(Talk.button("[" + ЯзыкИгрока.т(to, line.answers.get(i)) + "]", line.id, i, Formatting.YELLOW, to));
+            row.append(Talk.button("[" + PlayerLanguage.tr(to, line.answers.get(i)) + "]", line.id, i, Formatting.YELLOW, to));
             row.append(" ");
         }
-        return row.append(Talk.button("[" + ЯзыкИгрока.т(to, "промолчать") + "]", line.id, -1, Formatting.GRAY, to));
+        return row.append(Talk.button("[" + PlayerLanguage.tr(to, "промолчать") + "]", line.id, -1, Formatting.GRAY, to));
     }
 
     private static Text button(String text, long id, int index, Formatting colour, ServerPlayerEntity to) {
-        return new LiteralText((String)text).styled(style -> style.withColor(colour).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(ЯзыкИгрока.т(to, index == -1 ? "ответить молчанием" : "ответить так")))));
+        return new LiteralText((String)text).styled(style -> style.withColor(colour).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(PlayerLanguage.tr(to, index == -1 ? "ответить молчанием" : "ответить так")))));
     }
 
     static Reply answer(long id, int index, ServerPlayerEntity from) {
@@ -99,7 +99,7 @@ public final class Talk {
         if (index != -1 && (index < 0 || index >= line.answers.size())) {
             return new Reply(false, "такого ответа нет");
         }
-        String chosen = index == -1 ? МОЛЧИТ : line.answers.get(index);
+        String chosen = index == -1 ? SILENT : line.answers.get(index);
         Talk.finish(line, chosen);
         return new Reply(true, chosen);
     }
@@ -112,7 +112,7 @@ public final class Talk {
             if (!line.wantsGift || !line.player.equals(from.getUuid()) || !line.asked.equals(who.getUuid())) continue;
             line.given = what.copy();
             line.giver = from;
-            Talk.finish(line, ДАЛ_ВЕЩЬ);
+            Talk.finish(line, GAVE_THING);
             return;
         }
     }
@@ -139,7 +139,7 @@ public final class Talk {
             Line line = it.next();
             if (now <= line.until) continue;
             it.remove();
-            Talk.settle(line, МОЛЧИТ);
+            Talk.settle(line, SILENT);
         }
     }
 
@@ -172,9 +172,9 @@ public final class Talk {
                 text.append("- ").append(answer).append('\n');
             }
             if (gift) {
-                text.append("- ").append(ДАЛ_ВЕЩЬ).append("   (не ответил словами, а дал вещь в руки или бросил под ноги)\n");
+                text.append("- ").append(GAVE_THING).append("   (не ответил словами, а дал вещь в руки или бросил под ноги)\n");
             }
-            text.append("- ").append(МОЛЧИТ).append("   (не ответил вовремя)\n");
+            text.append("- ").append(SILENT).append("   (не ответил вовремя)\n");
         }
         long now = who.getEntityWorld().getTime();
         List<Diary.Entry> recent = who.diary().all(now);
@@ -184,8 +184,8 @@ public final class Talk {
         }
         for (int i = 0; i < recent.size() && i < 10; ++i) {
             Diary.Entry entry = recent.get(i);
-            String обстановка = String.join((CharSequence)"; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
-            text.append(String.format("%d мин назад%s: %s%s %s%s%s%n", (now - entry.when()) / 1200L, обстановка.isEmpty() ? "" : " (" + обстановка + ")", entry.what(), entry.whom().isEmpty() ? "" : " (" + entry.whom() + ")", entry.detail(), entry.count() > 1 ? " ×" + entry.count() : "", entry.why().isEmpty() ? "" : " — " + entry.why()));
+            String situation = String.join((CharSequence)"; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
+            text.append(String.format("%d мин назад%s: %s%s %s%s%s%n", (now - entry.when()) / 1200L, situation.isEmpty() ? "" : " (" + situation + ")", entry.what(), entry.whom().isEmpty() ? "" : " (" + entry.whom() + ")", entry.detail(), entry.count() > 1 ? " ×" + entry.count() : "", entry.why().isEmpty() ? "" : " — " + entry.why()));
         }
         try {
             Path folder = Platform.get().gameDir().resolve(COMMAND).resolve("разговор");

@@ -28,22 +28,22 @@ import net.donila.friend.McFriend;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
-import net.donila.friend.debug.Откуда;
+import net.donila.friend.debug.FromWhere;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.diary.When;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.OwnLoading;
 import net.donila.friend.entity.WalkerEntity;
-import net.donila.friend.entity.МешокБори;
-import net.donila.friend.entity.Появление;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.entity.Appearance;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.face.Faced;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
-import net.donila.friend.item.КиркаХозяйки;
+import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.meter.Meters;
 import net.donila.friend.meter.Tiredness;
@@ -88,35 +88,35 @@ import net.donila.friend.task.TiredTalk;
 import net.donila.friend.task.Watched;
 import net.donila.friend.task.Water;
 import net.donila.friend.task.Wood;
-import net.donila.friend.task.Броски;
-import net.donila.friend.task.Голод;
-import net.donila.friend.task.ДержитРыбу;
-import net.donila.friend.task.ДолгийБег;
-import net.donila.friend.task.ДругойМир;
-import net.donila.friend.task.Замурован;
-import net.donila.friend.task.ЗапасБлоков;
-import net.donila.friend.task.ЗапасДерева;
-import net.donila.friend.task.ЗапасЖелеза;
-import net.donila.friend.task.Инвентарь;
-import net.donila.friend.task.Кирка;
-import net.donila.friend.task.ПодЗемлёй;
-import net.donila.friend.task.Поесть;
-import net.donila.friend.task.ПоказываетРуду;
-import net.donila.friend.task.Получил;
-import net.donila.friend.task.Постройка;
-import net.donila.friend.task.Постройки;
-import net.donila.friend.task.Разглядывает;
-import net.donila.friend.task.Разлука;
-import net.donila.friend.task.Роща;
-import net.donila.friend.task.Рыба;
-import net.donila.friend.task.СвояШахта;
-import net.donila.friend.task.Снаряжение;
-import net.donila.friend.task.Теснота;
-import net.donila.friend.task.УВхода;
-import net.donila.friend.task.Цветок;
-import net.donila.friend.task.Цветы;
-import net.donila.friend.task.Ценности;
-import net.donila.friend.task.Шахта;
+import net.donila.friend.task.Throws;
+import net.donila.friend.task.Hunger;
+import net.donila.friend.task.HoldsFish;
+import net.donila.friend.task.LongRun;
+import net.donila.friend.task.OtherWorld;
+import net.donila.friend.task.WalledIn;
+import net.donila.friend.task.BlockStock;
+import net.donila.friend.task.WoodStock;
+import net.donila.friend.task.IronStock;
+import net.donila.friend.task.Inventory;
+import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.Underground;
+import net.donila.friend.task.Eat;
+import net.donila.friend.task.ShowsOre;
+import net.donila.friend.task.Received;
+import net.donila.friend.task.Building;
+import net.donila.friend.task.Buildings;
+import net.donila.friend.task.LooksOver;
+import net.donila.friend.task.Separation;
+import net.donila.friend.task.Grove;
+import net.donila.friend.task.Fish;
+import net.donila.friend.task.OwnMine;
+import net.donila.friend.task.Gear;
+import net.donila.friend.task.Cramped;
+import net.donila.friend.task.AtEntrance;
+import net.donila.friend.task.Flower;
+import net.donila.friend.task.Flowers;
+import net.donila.friend.task.Valuables;
+import net.donila.friend.task.Mine;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wood.Request;
 import net.minecraft.block.BlockState;
@@ -189,7 +189,7 @@ extends WalkerEntity
 implements Faced,
 Speaks {
     private static final TrackedData<NbtCompound> FACE = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.TAG_COMPOUND);
-    private final Eyes eyes = new Eyes((MobEntity)this, FACE).головаСвоя(false);
+    private final Eyes eyes = new Eyes((MobEntity)this, FACE).headOwn(false);
     private static final TrackedData<NbtCompound> SAYS = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.TAG_COMPOUND);
     private static final TrackedData<Integer> VEIN = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Float> VEIN_HOLD = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
@@ -197,270 +197,270 @@ Speaks {
     private static final TrackedData<Boolean> SHOWS = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> LOOKS = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> TIGHT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.BOOLEAN);
-    private int теснотаДо;
-    private int сбойТик = -1000;
-    private int осматриваетсяДо;
+    private int crampedTo;
+    private int faultTick = -1000;
+    private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
     private final Bubble bubble = new Bubble((MobEntity)this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
-    private Identifier велено;
-    private long веленоКогда;
-    private boolean присел;
-    private static final double СДВИНУЛИ = 0.5;
-    private Vec3d гдеПрисел;
-    private boolean крадётся;
-    ChunkPos билетГде;
-    int билетРадиус;
-    private boolean вЩитСейчас;
-    private static final double ПЫЛЬ_ОТ = 0.1;
-    private long щитНельзяДо;
-    private String щитГде;
-    private long отпустилВ = -4611686018427387904L;
-    private static final java.util.UUID ЩИТ_МЕДЛЕННО = java.util.UUID.fromString("6f9a2c10-3b4d-4e5f-8a9b-0c1d2e3f4a5b");
-    private final ArrayDeque<UUID> стрелыВНего = new ArrayDeque();
-    private long взрывомВ = -1000L;
-    public static final float ЗЕЛЬЯ_СЛАБЕЕ = 2.5f;
-    private long больноВ = -4611686018427387904L;
-    private boolean горел;
-    public static final int НЕ_ДО_РАЗГОВОРОВ = 60;
+    private Identifier ordered2;
+    private long orderedWhen;
+    private boolean crouch;
+    private static final double SHIFT = 0.5;
+    private Vec3d whereCrouch;
+    private boolean sneaks;
+    ChunkPos ticketWhere;
+    int ticketRadius;
+    private boolean inShieldNow;
+    private static final double DUST_OFF_FROM = 0.1;
+    private long shieldCannotTo;
+    private String shieldWhere;
+    private long releaseIn = -4611686018427387904L;
+    private static final java.util.UUID SHIELD_SLOW = java.util.UUID.fromString("6f9a2c10-3b4d-4e5f-8a9b-0c1d2e3f4a5b");
+    private final ArrayDeque<UUID> arrowInHim = new ArrayDeque();
+    private long blastIn = -1000L;
+    public static final float POTIONS_WEAKER = 2.5f;
+    private long painIn = -4611686018427387904L;
+    private boolean burns;
+    public static final int NOT_TO_TALK = 60;
     private final Meters meters = Meters.forBorya(Settings.get().satietyPerMinute(), Settings.get().attentionPerMinute(), Settings.get().energyPerMinute());
-    private final Tiredness усталость = new Tiredness();
-    private final TiredTalk обУсталости = new TiredTalk();
-    private boolean обморокСохранён;
-    private List<BlockPos> нораОткрыть = List.of();
-    private List<BlockPos> нораВход = List.of();
-    private boolean нораСтоя;
-    private BlockPos ждётНочиУ;
-    private long разбудилиВ = -1L;
-    private boolean разбудилиДоУтра;
-    private boolean разбудилиБезСил;
-    private final Object ворчание = new Object();
-    private PlayerEntity ворчитНа;
-    private static final double ВОРЧАТЬ_ДАЛЬ = 16.0;
-    private int ударовВоСне;
-    private long ударыВоСнеС = -1L;
-    private long обиделсяДо = -1L;
-    public static final long УДАРЫ_ОКНО = 2400L;
-    private UUID дуетсяНа;
-    private long дуетсяДо = -1L;
-    private long обидаЗаСтенуДо = -1L;
-    private long обидаЗаДобычуДо = -1L;
-    private long обидаЗаВодуДо = -1L;
-    private long обидаЗаПечкуДо = -1L;
-    private UUID толкнулКто;
-    private long толкнулВ = -4611686018427387904L;
-    private PlayerEntity сдачиКому;
-    private long сдачиВ = -1L;
-    private static final double СДАЧИ_ДОСТАТЬ = 3.5;
-    private static final int СДАЧИ_ВСТАТЬ = 6;
-    private static final int СДАЧИ_ЖДАТЬ = 160;
-    private static final double СДАЧИ_ДОГОНЯТЬ = 16.0;
-    private static final int СДАЧИ_ДОГОНЯТЬ_ТИКОВ = 200;
-    private long сдачиДогоняетС = -1L;
-    private Identifier подойдёшьВид;
-    private PlayerEntity подойдёшьКому;
-    private long подойдёшьДо = -1L;
-    public static final double ПОДОЙДЁШЬ_БЛИЖЕ = 5.0;
-    private static final long НЕ_ДОГНАЛ_ПОМНИТ = 2400L;
-    private Vec3d смотрюНа;
-    private Object смотрюЧья;
-    private long смотрюЖдатьДо;
-    private boolean смотрюНачал;
-    private Object ответ = new Object();
-    private PlayerEntity отвечаю;
-    private long отвечаюС = -1L;
-    private long отвечаюДоехал = -1L;
-    private long отвечаюВ = -1L;
-    static final int ОТВЕТ_ЖДЁТ = 200;
-    static final int ГЛЯНУТЬ_ОТВЕЧАЯ = 20;
-    static final int ГЛЯНУТЬ_НЕ_ДОЛЬШЕ = 40;
-    private static final double ПРЫЖОК_БЕЗ_ПОЛЁТА = 16.0;
-    private Lines.Фраза тебеФраза;
-    private PlayerEntity тебеКто;
-    private long тебеС = -1L;
-    private long тебеДоехал = -1L;
-    static final double ТЕБЕ_РЯДОМ = 12.0;
-    static final int ПОСЛЕ_ДРАКИ_ГЛЯДИТ = 30;
-    static final int ПОСЛЕ_ДРАКИ_НЕ_ДОЛЬШЕ = 60;
-    private PlayerEntity послеДракиКто;
-    private long послеДракиС;
-    private long послеДракиДоехал = -1L;
-    private boolean послеДракиСказать;
-    private boolean пронеслоСказать;
-    private final Броски броски = new Броски();
+    private final Tiredness tired = new Tiredness();
+    private final TiredTalk aboutTired = new TiredTalk();
+    private boolean faintSaved;
+    private List<BlockPos> burrowOpens = List.of();
+    private List<BlockPos> burrowEntrance = List.of();
+    private boolean burrowStands;
+    private BlockPos waitNightsBy;
+    private long wokeHimIn = -1L;
+    private boolean wokeHimToMorning;
+    private boolean wokeHimWithoutStrength;
+    private final Object grumbling = new Object();
+    private PlayerEntity grumblingOnPrep;
+    private static final double GRUMBLING_FAR = 16.0;
+    private int hitInSleep2;
+    private long hitInSleepWith = -1L;
+    private long hurtTo = -1L;
+    public static final long HIT_WINDOW = 2400L;
+    private UUID poutsOnPrep;
+    private long poutsTo = -1L;
+    private long hurtBehindWallTo = -1L;
+    private long hurtBehindMinesTo = -1L;
+    private long hurtBehindWaterTo = -1L;
+    private long hurtBehindFurnaceTo = -1L;
+    private UUID pushedWho;
+    private long pushedIn = -4611686018427387904L;
+    private PlayerEntity changeDueWhomDat;
+    private long changeDueIn = -1L;
+    private static final double CHANGE_DUE_TOOK_OUT = 3.5;
+    private static final int CHANGE_DUE_GETTING_UP = 6;
+    private static final int CHANGE_DUE_WAIT = 160;
+    private static final double CHANGE_DUE_CAUGHT_UP = 16.0;
+    private static final int CHANGE_DUE_CAUGHT_UP_TICK = 200;
+    private long changeDueCaughtUpWith = -1L;
+    private Identifier youWillComeKind;
+    private PlayerEntity youWillComeWhomDat;
+    private long youWillComeTo = -1L;
+    public static final double YOU_WILL_COME_NEAREST = 5.0;
+    private static final long NOT_CAUGHT_UP_REMEMBERS = 2400L;
+    private Vec3d lookOnPrep;
+    private Object lookWhose;
+    private long lookWaitTo;
+    private boolean lookBegan;
+    private Object answer = new Object();
+    private PlayerEntity answer4;
+    private long answerWith = -1L;
+    private long answerArrived = -1L;
+    private long answerIn = -1L;
+    static final int ANSWER_WAIT = 200;
+    static final int LOOK_ANSWER = 20;
+    static final int LOOK_NOT_LONG = 40;
+    private static final double JUMP_WITHOUT_FLIGHT = 16.0;
+    private Lines.Phrase youDatPhrase;
+    private PlayerEntity youDatWho;
+    private long youDatWith = -1L;
+    private long youDatArrived = -1L;
+    static final double YOU_DAT_NEARBY = 12.0;
+    static final int AFTER_BRAWL_LOOK = 30;
+    static final int AFTER_BRAWL_NOT_LONG = 60;
+    private PlayerEntity afterBrawlWho;
+    private long afterBrawlWith;
+    private long afterBrawlArrived = -1L;
+    private boolean afterBrawlSay;
+    private boolean blewPastSay;
+    private final Throws throwName2 = new Throws();
     // 1.16.5: кастомный тип урона не регистрируется — сдачиУдар() использует DamageSource.mobAttack.
-    private static final float СДАЧИ_УРОН = 1.0f;
-    private BlockPos замуровал;
-    private UUID замуровалКто;
-    private static final float ВЕНА_ПУЛЬС = 0.4f;
-    private static final float ВЕНА_ГАСНЕТ = 0.2f;
-    private static final int ВЕНА_ЗЛОЙ = 100;
-    private int венаЗнал = -1;
-    private long венаС;
-    private float венаДержит;
-    private static final double ЛЁЖА_ДЛИНА = 2.0;
-    private static final double ЛЁЖА_ВБОК = 0.35;
-    private static final double ЛЁЖА_УШИ = 0.1;
-    private boolean вКровать;
-    private long злойОтказалДо = -1L;
-    private boolean погиб;
-    private long пострадалВ = -4611686018427387904L;
-    static final int ЛЕЧИТСЯ_ПОСЛЕ = 200;
-    static final int ЛЕЧИТСЯ_КАЖДЫЕ = 80;
-    private Проводить проводить = Проводить.НЕТ;
-    private String ответПроводить = "";
-    private boolean отказалиПроводить;
-    private final Снаряжение снаряжение = new Снаряжение();
-    private final ПодЗемлёй подЗемлёй = new ПодЗемлёй();
-    private final Кирка кирка = new Кирка();
-    private final Постройки постройки = new Постройки();
-    private final ДругойМир другойМир = new ДругойМир();
-    private boolean изЗаписи;
-    private final Инвентарь инвентарь = new Инвентарь();
-    private final ЗапасБлоков запасБлоков = new ЗапасБлоков();
-    private final ЗапасДерева запасДерева = new ЗапасДерева();
-    private final ЗапасЖелеза запасЖелеза = new ЗапасЖелеза();
-    private final Роща роща = new Роща();
-    private boolean дерётся;
-    private boolean бросили;
-    private int уровеньПоказанДо;
+    private static final float CHANGE_DUE_DAMAGE = 1.0f;
+    private BlockPos walled;
+    private UUID walledWho;
+    private static final float VEIN_PULSE = 0.4f;
+    private static final float VEIN_GOES_OUT = 0.2f;
+    private static final int VEIN_ANGRY = 100;
+    private int veinKnow = -1;
+    private long veinWith;
+    private float veinHold;
+    private static final double LYING_LENGTH = 2.0;
+    private static final double LYING_ASIDE = 0.35;
+    private static final double LYING_EARS = 0.1;
+    private boolean inBed;
+    private long angryRefusalTo = -1L;
+    private boolean perished;
+    private long sufferedIn = -4611686018427387904L;
+    static final int HEALS_AFTER = 200;
+    static final int HEALS_EVERY = 80;
+    private SeeOff conduct = SeeOff.NO;
+    private String answerConduct = "";
+    private boolean refusalConduct;
+    private final Gear gear = new Gear();
+    private final Underground underGround = new Underground();
+    private final Pickaxe pickaxe = new Pickaxe();
+    private final Buildings building22 = new Buildings();
+    private final OtherWorld otherWorld = new OtherWorld();
+    private boolean fromWritten;
+    private final Inventory inventory = new Inventory();
+    private final BlockStock stockBlock = new BlockStock();
+    private final WoodStock stockTree = new WoodStock();
+    private final IronStock stockIron = new IronStock();
+    private final Grove grove = new Grove();
+    private boolean fightHim;
+    private boolean throwName;
+    private int levelNShowTo;
     private final Notes notes = new Notes();
-    public static final String ДАЛ = "игрок дал";
-    public static final String СКАЗАЛ = "сказал игроку";
-    public static final String СКАЗАЛ_ЗВЕРЮ_ИГРОКА = "сказал зверю игрока";
-    public static final String СКАЗАЛ_ЗВЕРЮ = "сказал зверю";
-    public static final String СКАЗАЛ_ПРО_НЕБО = "сказал про небо";
-    public static final String БРОСИЛ_РАЗГОВОР = "бросил разговор";
-    public static final String СКАЗАЛ_ПРО_ГРОХОТ = "сказал про грохот";
-    public static final String ВЗДРОГНУЛ = "вздрогнул";
-    public static final String ОБМОРОК = "обморок";
-    public static final String ПОГИБ = "без сознания";
-    public static final String ДИНАМИТ_ИГРОКА = "игрок поджёг динамит";
-    private final EntityGameEventHandler<Ears> уши = new EntityGameEventHandler((GameEventListener)new Ears((Entity)this));
-    private final Enemies враги = new Enemies();
+    public static final String GAVE = "игрок дал";
+    public static final String WILL_SAY = "сказал игроку";
+    public static final String WILL_SAY_BEAST_PLAYER = "сказал зверю игрока";
+    public static final String WILL_SAY_BEAST = "сказал зверю";
+    public static final String WILL_SAY_ABOUT_IT_SKY = "сказал про небо";
+    public static final String THROW_TALK = "бросил разговор";
+    public static final String WILL_SAY_ABOUT_IT_THUNDER = "сказал про грохот";
+    public static final String FLINCH = "вздрогнул";
+    public static final String FAINT = "обморок";
+    public static final String PERISHED = "без сознания";
+    public static final String TNT_PLAYER = "игрок поджёг динамит";
+    private final EntityGameEventHandler<Ears> ears = new EntityGameEventHandler((GameEventListener)new Ears((Entity)this));
+    private final Enemies enemy = new Enemies();
     private final Watched watched = new Watched();
-    private final HomeMemory дом = new HomeMemory();
-    private final BoryaBed кровать = new BoryaBed();
-    private final HomeEvents событияДома = new HomeEvents();
-    private final Water вода = new Water();
-    private final Weather погода = new Weather();
-    private final Шахта шахта = new Шахта();
-    private final Разлука разлука = new Разлука();
-    private final ДолгийБег долгийБег = new ДолгийБег();
-    private final Цветы цветы = new Цветы();
-    private final Ценности ценности = new Ценности();
-    private final Голод голод = new Голод();
-    private final Рыба рыба = new Рыба();
-    private final СвояШахта свояШахта = new СвояШахта();
-    private final ArrayDeque<Vec3d> тыБыл = new ArrayDeque();
-    private UUID тыБылКто;
-    private boolean заМнойДалеко;
-    public static final double ДАЛЕКО_ОТ_ДОМА = 100.0;
-    public static final double ДОМА_РЯДОМ = 32.0;
-    private final Shelter укрытие = new Shelter();
-    private final RainTalk оДожде = new RainTalk();
+    private final HomeMemory home = new HomeMemory();
+    private final BoryaBed bed = new BoryaBed();
+    private final HomeEvents eventHome = new HomeEvents();
+    private final Water water = new Water();
+    private final Weather weather = new Weather();
+    private final Mine mine = new Mine();
+    private final Separation parting = new Separation();
+    private final LongRun longRun = new LongRun();
+    private final Flowers flowers = new Flowers();
+    private final Valuables valuable = new Valuables();
+    private final Hunger hunger = new Hunger();
+    private final Fish fish = new Fish();
+    private final OwnMine ownMine = new OwnMine();
+    private final ArrayDeque<Vec3d> youWas = new ArrayDeque();
+    private UUID youWasWho;
+    private boolean behindMeFar;
+    public static final double FAR_OFF_FROM_HOME = 100.0;
+    public static final double HOME_NEARBY = 32.0;
+    private final Shelter sheltered2 = new Shelter();
+    private final RainTalk aboutRain = new RainTalk();
     private final Diary diary = new Diary();
     private static final int GATHER_EVERY = 10;
     private int sinceGathered;
-    private final Map<String, Хочет> хочет;
-    private Request дрова;
-    private UUID найдиЕды;
-    private long найдиЕдыС;
-    private boolean найдиЕдыЗаМной;
-    private boolean найдиЕдыПозвал;
-    private boolean уДома;
-    private boolean домойПоКнопке;
-    private boolean домойРазошлись;
-    private boolean поздороваться;
-    private boolean домДошёл;
-    private long помощьНеНадо;
-    private boolean былЗанят;
-    public static final double СЛЫШНО = 24.0;
-    public static volatile boolean УДАР_НЕ_СБИВАЕТ_ДОМОЙ;
-    static final double КОРОТКИЙ_ДАЛЬШЕ = 64.0;
-    static final double КОРОТКИЙ_ОТ_ДОМА = 32.0;
-    private String дроваОтказ;
-    public static final String ОТКАЗ_ДОЖДЬ = "дождь";
-    public static final String ОТКАЗ_УСТАЛ = "устал";
-    private String едаОтказ;
-    private static final double ДОМОЙ_ВЕРНУТЬСЯ_БЛИЖЕ = 20.0;
-    private boolean былРядом;
-    private boolean пешкомПослеСмерти;
-    private int твоихСмертей;
-    private Подобрал подобрал;
-    private final ArrayDeque<Подобрал> подобрано;
-    static final int ПОМНИТ_ПОДОБРАННОГО = 32;
+    private final Map<String, Wants> wants;
+    private Request firewood;
+    private UUID foundFood;
+    private long foundFoodWith;
+    private boolean foundFoodBehindMe;
+    private boolean foundFoodCalledOver;
+    private boolean byHome;
+    private boolean homeAlongButton;
+    private boolean homeParted;
+    private boolean greet;
+    private boolean homeSteppedTo;
+    private long helpNotMust;
+    private boolean wasOccupied;
+    public static final double LISTEN2 = 24.0;
+    public static volatile boolean HIT_NOT_KNOCKS_OFF_HOME;
+    static final double SHORT_FAR = 64.0;
+    static final double SHORT_OFF_FROM_HOME = 32.0;
+    private String firewoodRefusal;
+    public static final String REFUSAL_RAIN = "дождь";
+    public static final String REFUSAL_TIRED = "устал";
+    private String foodRefusal;
+    private static final double HOME_RETURN_NEAREST = 20.0;
+    private boolean wasNearby;
+    private boolean onFootAfterDeaths;
+    private int yourDeaths;
+    private PickedUp pickedUp;
+    private final ArrayDeque<PickedUp> picksUp;
+    static final int REMEMBERS_PICKS_UP = 32;
     private static final int EVERY = 5;
     private int sinceShown;
-    public static final String ЗА_МНОЙ = "ходить за мной";
-    public static final String ИЗ_СУНДУКОВ = "брать из моих сундуков";
-    public static final String ЛЛМ = "говорить через ЛЛМ";
+    public static final String BEHIND_ME = "ходить за мной";
+    public static final String FROM_CHEST = "брать из моих сундуков";
+    public static final String LLM = "говорить через ЛЛМ";
     private final Map<String, Boolean> switches;
-    private BlockPos заМнойМесто;
-    private long заМнойС;
+    private BlockPos behindMePlace;
+    private long behindMeWith;
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
     private boolean hurry;
-    private boolean догоняет;
-    private boolean удирает;
-    private boolean бежитОтЗлого;
-    private BlockPos целишьсяВ;
-    private long целишьсяКогда;
-    private BlockPos сломалГде;
-    private long сломалКогда;
-    private int стоитНаЗвукДо;
-    static final double ЗЛЫЕ_ДАЛЬ = 48.0;
-    private boolean вплавь;
-    private boolean строить;
-    private boolean строитьЕслиНет;
-    private boolean копатьЗаБлоками;
-    private final Постройка постройка;
-    private long вплавьДо;
+    private boolean caughtUp;
+    private boolean runsAway;
+    private boolean runOffFromAngry;
+    private BlockPos aimedIn;
+    private long aimedWhen;
+    private BlockPos brokeWhere;
+    private long brokeWhen;
+    private int standsOnPrepSoundTo;
+    static final double ANGRY_FAR = 48.0;
+    private boolean swimming;
+    private boolean building3;
+    private boolean buildingIfNo;
+    private boolean digBehindBlock;
+    private final Building building2;
+    private long swimmingTo;
     private boolean digging;
-    private boolean безЛопаты;
-    private boolean подСебя;
-    private boolean подЗемлёйКопает;
-    private boolean пешком;
-    private static final double ПОД_ЗЕМЛЁЙ_К_ТЕБЕ = 8.0;
-    private long наверхЖдуС;
-    private static final long НАВЕРХ_ЖДАТЬ = 600L;
-    private int круговБезТолку;
-    private long кругБлижеТик;
-    private static final int ПРОСТОР = 64;
+    private boolean withoutShovel;
+    private boolean underOneself;
+    private boolean underGroundDig;
+    private boolean onFoot;
+    private static final double UNDER_GROUND_TOWARD_YOU_DAT = 8.0;
+    private long upWaitWith;
+    private static final long UP_WAIT = 600L;
+    private int circleWithoutSense;
+    private long circleNearestTick;
+    private static final int SPACE = 64;
 
     public BoryaEntity(EntityType<? extends BoryaEntity> type, World level) {
         super(type, level);
-        this.diary.обстановка(() -> {
-            Diary.Обстановка обстановка;
+        this.diary.situation(() -> {
+            Diary.Situation situation;
             World patt0$temp = this.getEntityWorld();
             if (patt0$temp instanceof ServerWorld) {
-                ServerWorld мир = (ServerWorld)patt0$temp;
-                обстановка = new Diary.Обстановка(Where.словами(мир, this.getBlockPos()), When.словами((World)мир, this.getBlockPos()));
+                ServerWorld world3 = (ServerWorld)patt0$temp;
+                situation = new Diary.Situation(Where.word(world3, this.getBlockPos()), When.word((World)world3, this.getBlockPos()));
             } else {
-                обстановка = Diary.Обстановка.НЕ_ЗНАЕМ;
+                situation = Diary.Situation.NOT_KNOW;
             }
-            return обстановка;
+            return situation;
         });
-        this.хочет = new HashMap<String, Хочет>();
-        this.помощьНеНадо = -2L;
-        this.дроваОтказ = "";
-        this.едаОтказ = "";
-        this.твоихСмертей = -1;
-        this.подобрано = new ArrayDeque();
+        this.wants = new HashMap<String, Wants>();
+        this.helpNotMust = -2L;
+        this.firewoodRefusal = "";
+        this.foodRefusal = "";
+        this.yourDeaths = -1;
+        this.picksUp = new ArrayDeque();
         this.switches = new LinkedHashMap<String, Boolean>();
-        this.switches.put(ЗА_МНОЙ, false);
-        this.switches.put(ИЗ_СУНДУКОВ, false);
-        this.switches.put(ЛЛМ, false);
+        this.switches.put(BEHIND_ME, false);
+        this.switches.put(FROM_CHEST, false);
+        this.switches.put(LLM, false);
         this.tasks = Tasks.forBorya();
-        this.целишьсяКогда = -1L;
-        this.сломалКогда = -1L;
-        this.стоитНаЗвукДо = -1073741824;
-        this.постройка = new Постройка();
-        this.вплавьДо = Long.MIN_VALUE;
-        this.наверхЖдуС = -1L;
-        this.кругБлижеТик = Long.MIN_VALUE;
+        this.aimedWhen = -1L;
+        this.brokeWhen = -1L;
+        this.standsOnPrepSoundTo = -1073741824;
+        this.building2 = new Building();
+        this.swimmingTo = Long.MIN_VALUE;
+        this.upWaitWith = -1L;
+        this.circleNearestTick = Long.MIN_VALUE;
     }
 
     @Override
@@ -469,47 +469,47 @@ Speaks {
     }
 
     public int getMaxLookYawChange() {
-        return this.eyes != null && this.eyes.ставитГолову() ? this.eyes.getHeadRotSpeed() : super.getMaxLookYawChange();
+        return this.eyes != null && this.eyes.placesHead() ? this.eyes.getHeadRotSpeed() : super.getMaxLookYawChange();
     }
 
     @Override
-    protected boolean глядетьГлазами(Vec3d куда, boolean работа) {
-        this.eyes.ноги(куда, работа);
+    protected boolean lookEye(Vec3d whereTo, boolean work) {
+        this.eyes.feet(whereTo, work);
         return true;
     }
 
-    public boolean показывает() {
+    public boolean show3() {
         return (Boolean)this.dataTracker.get(SHOWS);
     }
 
-    public void показывать(boolean да) {
-        this.dataTracker.set(SHOWS, да);
+    public void show2(boolean yes) {
+        this.dataTracker.set(SHOWS, yes);
     }
 
-    public boolean тесно() {
+    public boolean cramped() {
         return (Boolean)this.dataTracker.get(TIGHT);
     }
 
     public boolean isPushable() {
-        return !this.тесно() && super.isPushable();
+        return !this.cramped() && super.isPushable();
     }
 
     public boolean canHit() {
-        return !this.тесно() && super.canHit();
+        return !this.cramped() && super.canHit();
     }
 
     protected void pushAway(Entity entity) {
-        if (!this.тесно()) {
+        if (!this.cramped()) {
             super.pushAway(entity);
         }
     }
 
-    public boolean осматривается() {
+    public boolean inspects() {
         return (Boolean)this.dataTracker.get(LOOKS);
     }
 
-    public void осматриваться() {
-        this.осматриваетсяДо = this.age + 2;
+    public void inspects2() {
+        this.inspectsTo = this.age + 2;
         if (!((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
             this.dataTracker.set(LOOKS, true);
         }
@@ -517,48 +517,48 @@ Speaks {
 
     protected BodyControl createBodyControl() {
         return new BodyControl((MobEntity)this){
-            private int головаСтоит;
-            private float головаГде;
+            private int headStands;
+            private float headWhere;
 
             public void tick() {
-                BoryaEntity я = BoryaEntity.this;
-                double dx = я.getX() - я.prevX;
-                double dz = я.getZ() - я.prevZ;
-                float предел = я.getMaxHeadRotation();
+                BoryaEntity ya = BoryaEntity.this;
+                double dx = ya.getX() - ya.prevX;
+                double dz = ya.getZ() - ya.prevZ;
+                float bound = ya.getMaxHeadRotation();
                 if (dx * dx + dz * dz > 2.500000277905201E-7) {
-                    я.bodyYaw = я.getYaw(0.0f);
-                    this.головаГде = я.headYaw = Angles.clampAngle((float)я.headYaw, (float)я.bodyYaw, (float)предел);
-                    this.головаСтоит = 0;
+                    ya.bodyYaw = ya.getYaw(0.0f);
+                    this.headWhere = ya.headYaw = Angles.clampAngle((float)ya.headYaw, (float)ya.bodyYaw, (float)bound);
+                    this.headStands = 0;
                     return;
                 }
-                if ((я.getPassengerList().isEmpty() ? null : я.getPassengerList().get(0)) instanceof MobEntity) {
+                if ((ya.getPassengerList().isEmpty() ? null : ya.getPassengerList().get(0)) instanceof MobEntity) {
                     return;
                 }
-                if (я.осматривается()) {
-                    я.bodyYaw = Angles.clampAngle((float)я.bodyYaw, (float)я.headYaw, (float)(предел - 10.0f));
-                    this.головаГде = я.headYaw;
-                    this.головаСтоит = 0;
+                if (ya.inspects()) {
+                    ya.bodyYaw = Angles.clampAngle((float)ya.bodyYaw, (float)ya.headYaw, (float)(bound - 10.0f));
+                    this.headWhere = ya.headYaw;
+                    this.headStands = 0;
                     return;
                 }
-                if (Math.abs(я.headYaw - this.головаГде) > 15.0f) {
-                    this.головаСтоит = 0;
-                    this.головаГде = я.headYaw;
-                    я.bodyYaw = Angles.clampAngle((float)я.bodyYaw, (float)я.headYaw, (float)предел);
-                } else if (++this.головаСтоит > 10) {
-                    float доля = MathHelper.clamp((float)((float)(this.головаСтоит - 10) / 10.0f), (float)0.0f, (float)1.0f);
-                    я.bodyYaw = Angles.clampAngle((float)я.bodyYaw, (float)я.headYaw, (float)(предел * (1.0f - доля)));
+                if (Math.abs(ya.headYaw - this.headWhere) > 15.0f) {
+                    this.headStands = 0;
+                    this.headWhere = ya.headYaw;
+                    ya.bodyYaw = Angles.clampAngle((float)ya.bodyYaw, (float)ya.headYaw, (float)bound);
+                } else if (++this.headStands > 10) {
+                    float share2 = MathHelper.clamp((float)((float)(this.headStands - 10) / 10.0f), (float)0.0f, (float)1.0f);
+                    ya.bodyYaw = Angles.clampAngle((float)ya.bodyYaw, (float)ya.headYaw, (float)(bound * (1.0f - share2)));
                 }
             }
         };
     }
 
-    public float охотаСила() {
+    public float huntStrength() {
         return ((Float)this.dataTracker.get(HUNT)).floatValue();
     }
 
-    public void охотаСила(float сила) {
-        if (Math.abs(((Float)this.dataTracker.get(HUNT)).floatValue() - сила) >= 0.02f) {
-            this.dataTracker.set(HUNT, Float.valueOf(сила));
+    public void huntStrength(float STRENGTH) {
+        if (Math.abs(((Float)this.dataTracker.get(HUNT)).floatValue() - STRENGTH) >= 0.02f) {
+            this.dataTracker.set(HUNT, Float.valueOf(STRENGTH));
         }
     }
 
@@ -575,46 +575,46 @@ Speaks {
         return this.met;
     }
 
-    public void присесть(boolean надо) {
-        if (надо && !this.присел) {
-            this.гдеПрисел = this.getPos();
+    public void crouch(boolean must) {
+        if (must && !this.crouch) {
+            this.whereCrouch = this.getPos();
         }
-        this.присел = надо;
+        this.crouch = must;
     }
 
-    public void крадётся(boolean надо) {
-        this.крадётся = надо;
+    public void sneaks(boolean must) {
+        this.sneaks = must;
     }
 
     @Override
-    protected boolean присесть() {
-        if (this.крадётся || this.постройки.присев()) {
+    protected boolean crouch() {
+        if (this.sneaks || this.building22.crouch()) {
             return true;
         }
-        if (this.присел && this.гдеПрисел != null && this.getPos().squaredDistanceTo(this.гдеПрисел) > 0.25) {
-            this.присел = false;
+        if (this.crouch && this.whereCrouch != null && this.getPos().squaredDistanceTo(this.whereCrouch) > 0.25) {
+            this.crouch = false;
         }
-        return this.присел;
+        return this.crouch;
     }
 
-    public void велеть(Identifier вид) {
-        this.велено = вид;
-        this.веленоКогда = this.getEntityWorld().getTime();
+    public void ordered2(Identifier kind) {
+        this.ordered2 = kind;
+        this.orderedWhen = this.getEntityWorld().getTime();
     }
 
-    public Identifier велено() {
-        Identifier вид = this.велено;
-        this.велено = null;
-        if (вид != null && this.getEntityWorld().getTime() - this.веленоКогда > 100L) {
+    public Identifier ordered2() {
+        Identifier kind = this.ordered2;
+        this.ordered2 = null;
+        if (kind != null && this.getEntityWorld().getTime() - this.orderedWhen > 100L) {
             return null;
         }
-        return вид;
+        return kind;
     }
 
     protected void initDataTracker() {
         super.initDataTracker();
-        this.dataTracker.startTracking(FACE, Eyes.начало());
-        this.dataTracker.startTracking(SAYS, Bubble.начало());
+        this.dataTracker.startTracking(FACE, Eyes.began());
+        this.dataTracker.startTracking(SAYS, Bubble.began());
         this.dataTracker.startTracking(VEIN, 0);
         this.dataTracker.startTracking(VEIN_HOLD, Float.valueOf(0.0f));
         this.dataTracker.startTracking(LIE, -1);
@@ -630,43 +630,43 @@ Speaks {
             this.tickSelf();
         }
         catch (RuntimeException fault) {
-            this.сбойВТике(fault);
+            this.faultInTick(fault);
         }
     }
 
     private void tickSelf() {
         super.tick();
-        if (this.неВСвоёмМире()) {
+        if (this.notInOwnWorld()) {
             return;
         }
-        if (!this.getEntityWorld().isClient && this.age > this.осматриваетсяДо && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
+        if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
             this.dataTracker.set(LOOKS, false);
         }
-        if (!this.getEntityWorld().isClient && this.age % 5 == 0 && Теснота.узко(this.getEntityWorld(), this.getBlockPos()) && Теснота.подЗемлёй(this.getEntityWorld(), this.getBlockPos()) && this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), 8.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто)) != null) {
-            this.теснотаДо = this.age + 40;
+        if (!this.getEntityWorld().isClient && this.age % 5 == 0 && Cramped.narrow(this.getEntityWorld(), this.getBlockPos()) && Cramped.underGround(this.getEntityWorld(), this.getBlockPos()) && this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), 8.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2)) != null) {
+            this.crampedTo = this.age + 40;
         }
         if (!this.getEntityWorld().isClient) {
-            boolean тесно = this.age < this.теснотаДо;
-            if (тесно != ((Boolean)this.dataTracker.get(TIGHT)).booleanValue()) {
+            boolean cramped = this.age < this.crampedTo;
+            if (cramped != ((Boolean)this.dataTracker.get(TIGHT)).booleanValue()) {
                 // TIGHT зарегистрирован как BOOLEAN: писать сюда 1/0 нельзя —
                 // это приводит к ClassCastException при чтении тесно().
-                this.dataTracker.set(TIGHT, Boolean.valueOf(тесно));
+                this.dataTracker.set(TIGHT, Boolean.valueOf(cramped));
             }
         }
         this.eyes.tick();
         this.bubble.tick();
-        if (!this.getEntityWorld().isClient && this.злится() && this.age % 100 == 0 && !this.bubble.говорит() && !this.isSleeping()) {
-            this.вена(1.2f);
+        if (!this.getEntityWorld().isClient && this.angry() && this.age % 100 == 0 && !this.bubble.say() && !this.isSleeping()) {
+            this.vein(1.2f);
         }
         if (!this.getEntityWorld().isClient) {
-            long сейчас = this.getEntityWorld().getTime();
-            boolean злится = сейчас < this.обиделсяДо && this.isAlive() && !this.isSleeping() && !this.вОбмороке();
-            Task дело = this.tasks.current();
-            boolean важное = this.bubble.говорит() || дело instanceof Boom || дело instanceof Fear;
-            this.eyes.злиться(злится ? (float)(this.обиделсяДо - сейчас) / 20.0f : 0.0f, важное);
+            long now2 = this.getEntityWorld().getTime();
+            boolean angry = now2 < this.hurtTo && this.isAlive() && !this.isSleeping() && !this.inFaint();
+            Task task2 = this.tasks.current();
+            boolean important = this.bubble.say() || task2 instanceof Boom || task2 instanceof Fear;
+            this.eyes.angry2(angry ? (float)(this.hurtTo - now2) / 20.0f : 0.0f, important);
         }
         if (!this.getEntityWorld().isClient && this.isAlive()) {
-            OwnLoading.держать(this);
+            OwnLoading.hold(this);
         }
         if (!this.getEntityWorld().isClient && this.isLeashed()) {
             this.detachLeash(true, true);
@@ -678,23 +678,23 @@ Speaks {
             this.prevPitch = 0.0f;
         }
         if (!this.getEntityWorld().isClient) {
-            boolean горит;
-            boolean bl = горит = this.isOnFire() && this.isAlive();
-            if (горит && !this.горел) {
-                this.загорелся();
+            boolean burns;
+            boolean bl = burns = this.isOnFire() && this.isAlive();
+            if (burns && !this.burns) {
+                this.caughtFire();
             }
-            this.горел = горит;
+            this.burns = burns;
         }
         if (!this.getEntityWorld().isClient) {
-            ActionLog.тик(this);
+            ActionLog.tick(this);
         } else {
-            ActionLog.тикКлиента(this);
+            ActionLog.tickClient(this);
         }
     }
 
-    private void сбойВТике(RuntimeException fault) {
-        if (this.age - this.сбойТик > 200) {
-            this.сбойТик = this.age;
+    private void faultInTick(RuntimeException fault) {
+        if (this.age - this.faultTick > 200) {
+            this.faultTick = this.age;
             McFriend.LOGGER.error("Боря: сбой в тике — пропустил тик, чтобы не уронить мир", (Throwable)fault);
         }
         if (!this.getEntityWorld().isClient) {
@@ -707,14 +707,14 @@ Speaks {
     }
 
     public void takeKnockback(double strength, double x, double z) {
-        if (this.вЩитСейчас) {
+        if (this.inShieldNow) {
             return;
         }
         super.takeKnockback((float)strength, x, z);
     }
 
     protected void playHurtSound(DamageSource damageSource) {
-        if (this.вЩитСейчас) {
+        if (this.inShieldNow) {
             return;
         }
         super.playHurtSound(damageSource);
@@ -728,16 +728,16 @@ Speaks {
         return false;
     }
 
-    public boolean щитМожно() {
-        return this.getEntityWorld().getTime() >= this.щитНельзяДо;
+    public boolean shieldMay() {
+        return this.getEntityWorld().getTime() >= this.shieldCannotTo;
     }
 
-    public boolean щитПоднят() {
+    public boolean shieldLifts() {
         return this.isUsingItem() && this.getActiveItem().getItem() == Items.SHIELD;
     }
 
-    public void поднятьЩит() {
-        if (this.щитПоднят() || !(this.getOffHandStack().getItem() == Items.SHIELD) || !this.щитМожно() || this.снаряжение.щитТолькоВзял(this)) {
+    public void liftsShield() {
+        if (this.shieldLifts() || !(this.getOffHandStack().getItem() == Items.SHIELD) || !this.shieldMay() || this.gear.shieldOnlyTake(this)) {
             return;
         }
         if (this.isUsingItem()) {
@@ -746,104 +746,104 @@ Speaks {
         this.setCurrentHand(Hand.OFF_HAND);
     }
 
-    public void опуститьЩит() {
-        if (this.щитПоднят()) {
+    public void lowerItShield() {
+        if (this.shieldLifts()) {
             this.clearActiveItem();
         }
     }
 
-    public String щитГде() {
-        return this.щитГде;
+    public String shieldWhere() {
+        return this.shieldWhere;
     }
 
     public void setCurrentHand(Hand hand) {
-        if (!this.getEntityWorld().isClient && this.getEntityWorld().getTime() == this.отпустилВ) {
+        if (!this.getEntityWorld().isClient && this.getEntityWorld().getTime() == this.releaseIn) {
             return;
         }
         super.setCurrentHand(hand);
-        if (!this.getEntityWorld().isClient && this.щитПоднят()) {
-            this.щитГде = Откуда.где(BoryaEntity.class);
+        if (!this.getEntityWorld().isClient && this.shieldLifts()) {
+            this.shieldWhere = FromWhere.where(BoryaEntity.class);
         }
     }
 
     public void clearActiveItem() {
         if (!this.getEntityWorld().isClient && this.isUsingItem()) {
-            this.отпустилВ = this.getEntityWorld().getTime();
+            this.releaseIn = this.getEntityWorld().getTime();
         }
-        if (!this.getEntityWorld().isClient && this.щитПоднят()) {
-            this.щитГде = Откуда.где(BoryaEntity.class);
+        if (!this.getEntityWorld().isClient && this.shieldLifts()) {
+            this.shieldWhere = FromWhere.where(BoryaEntity.class);
         }
         super.clearActiveItem();
     }
 
     @Override
-    protected void дорогиНет(BlockPos куда) {
-        ActionLog.дорогиНет(this, куда);
+    protected void roadNo(BlockPos whereTo) {
+        ActionLog.roadNo(this, whereTo);
     }
 
     public void damageShield(float amount) {
         if (!((this.activeItemStack.getItem() == Items.SHIELD)) || amount < 3.0f) {
             return;
         }
-        Hand рука = this.getActiveHand();
-        this.activeItemStack.damage(1 + MathHelper.floor((float)amount), this, e -> e.sendEquipmentBreakStatus((рука == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND)));
+        Hand hand = this.getActiveHand();
+        this.activeItemStack.damage(1 + MathHelper.floor((float)amount), this, e -> e.sendEquipmentBreakStatus((hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND)));
         if (this.activeItemStack.isEmpty()) {
-            this.щитГде = "щит сломался";
-            this.equipStack(рука == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            this.shieldWhere = "щит сломался";
+            this.equipStack(hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             this.activeItemStack = ItemStack.EMPTY;
             this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8f, 0.8f + this.getEntityWorld().random.nextFloat() * 0.4f);
-            Remark.сказать(this, Lines.БОЙ_СЛОМАЛОСЬ, null, Set.of("щит"));
+            Remark.say2(this, Lines.FIGHT_BROKE, null, Set.of("щит"));
         }
     }
 
     protected void takeShieldHit(LivingEntity attacker) {
         super.takeShieldHit(attacker);
         if ((attacker.getMainHandStack().getItem() instanceof net.minecraft.item.AxeItem)) {
-            this.щитНельзяДо = this.getEntityWorld().getTime() + 100L;
+            this.shieldCannotTo = this.getEntityWorld().getTime() + 100L;
             this.clearActiveItem();
             this.getEntityWorld().sendEntityStatus((Entity)this, (byte)30);
         }
     }
 
-    private void щитЗамедляет() {
-        EntityAttributeInstance скорость = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        if (скорость == null || this.щитПоднят() == (скорость.getModifier(ЩИТ_МЕДЛЕННО) != null)) {
+    private void shieldSlows() {
+        EntityAttributeInstance speed = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        if (speed == null || this.shieldLifts() == (speed.getModifier(SHIELD_SLOW) != null)) {
             return;
         }
-        if (this.щитПоднят()) {
-            скорость.addTemporaryModifier(new EntityAttributeModifier(ЩИТ_МЕДЛЕННО, "shield_slow", -0.8, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
+        if (this.shieldLifts()) {
+            speed.addTemporaryModifier(new EntityAttributeModifier(SHIELD_SLOW, "shield_slow", -0.8, EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
         } else {
-            скорость.removeModifier(ЩИТ_МЕДЛЕННО);
+            speed.removeModifier(SHIELD_SLOW);
         }
     }
 
-    public boolean стрелаПопала(UUID стрела) {
-        return this.стрелыВНего.contains(стрела);
+    public boolean arrowHitIt(UUID arrow) {
+        return this.arrowInHim.contains(arrow);
     }
 
-    public long взрывомВ() {
-        return this.взрывомВ;
+    public long blastIn() {
+        return this.blastIn;
     }
 
     public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
-        return super.addStatusEffect(BoryaEntity.слабее(effect));
+        return super.addStatusEffect(BoryaEntity.weaker(effect));
     }
 
-    private static StatusEffectInstance слабее(StatusEffectInstance эффект) {
-        StatusEffect что = эффект.getEffectType();
-        if (что.getType() != StatusEffectType.HARMFUL || что.isInstant() || эффект.isPermanent()) {
-            return эффект;
+    private static StatusEffectInstance weaker(StatusEffectInstance effect) {
+        StatusEffect what = effect.getEffectType();
+        if (what.getType() != StatusEffectType.HARMFUL || what.isInstant() || effect.isPermanent()) {
+            return effect;
         }
-        return new StatusEffectInstance(что, Math.max(1, Math.round((float)эффект.getDuration() / 2.5f)), эффект.getAmplifier(), эффект.isAmbient(), эффект.shouldShowParticles(), эффект.shouldShowIcon());
+        return new StatusEffectInstance(what, Math.max(1, Math.round((float)effect.getDuration() / 2.5f)), effect.getAmplifier(), effect.isAmbient(), effect.shouldShowParticles(), effect.shouldShowIcon());
     }
 
-    public boolean неДоРазговоров() {
-        return this.isOnFire() || this.getEntityWorld().getTime() - this.больноВ < 60L;
+    public boolean notToTalk() {
+        return this.isOnFire() || this.getEntityWorld().getTime() - this.painIn < 60L;
     }
 
-    private void загорелся() {
-        boolean сказал = !this.isSleeping() && !this.вОбмороке() && Remark.сказать(this, Lines.ГОРИТ, null);
-        McFriend.LOGGER.info("Боря: загорелся — {}", (сказал ? "фраза про огонь" : "молча"));
+    private void caughtFire() {
+        boolean willSay = !this.isSleeping() && !this.inFaint() && Remark.say2(this, Lines.BURNS, null);
+        McFriend.LOGGER.info("Боря: загорелся — {}", (willSay ? "фраза про огонь" : "молча"));
     }
 
     /** Реплика под вид урона; null, если на этот урон у Бори нет отдельных слов (#72). В 1.16.5 нет снежного порошка, поэтому нет и реплики про замерзание. */
@@ -871,7 +871,7 @@ Speaks {
 
     private void sayAboutDamage(DamageSource source) {
         Identifier kind = hurtLine(source);
-        if (kind != null && this.isAlive() && !this.isSleeping() && !this.вОбмороке() && Remark.сказать(this, kind, null)) {
+        if (kind != null && this.isAlive() && !this.isSleeping() && !this.inFaint() && Remark.say2(this, kind, null)) {
             McFriend.LOGGER.info("Боря: урон «{}» — фраза {}", source.getName(), kind.getPath());
         }
     }
@@ -881,67 +881,67 @@ Speaks {
      */
     @Override
     public boolean damage(DamageSource source, float amount) {
-        CreeperEntity крипер;
-        PlayerEntity игрок;
+        CreeperEntity creeper;
+        PlayerEntity player;
         Entity entity;
-        boolean больно;
-        boolean щит;
+        boolean painful;
+        boolean shield;
         Entity entity2;
         if (source == DamageSource.MAGIC && source.getAttacker() == null && amount > 1.0f || source.isMagic() && (source.getSource() instanceof PotionEntity || source.getSource() instanceof AreaEffectCloudEntity)) {
             amount /= 2.5f;
         }
         if (!this.getEntityWorld().isClient && (entity2 = source.getSource()) instanceof PersistentProjectileEntity) {
-            PersistentProjectileEntity стрела = (PersistentProjectileEntity)entity2;
-            this.стрелыВНего.addLast(стрела.getUuid());
-            while (this.стрелыВНего.size() > 8) {
-                this.стрелыВНего.removeFirst();
+            PersistentProjectileEntity arrow = (PersistentProjectileEntity)entity2;
+            this.arrowInHim.addLast(arrow.getUuid());
+            while (this.arrowInHim.size() > 8) {
+                this.arrowInHim.removeFirst();
             }
         }
-        int щитТиков = (щит = this.щитПоднят()) ? this.getItemUseTime() : -1;
-        boolean держит = this.isBlocking();
-        boolean вЩит = !this.getEntityWorld().isClient && (this.isBlocking() && !source.isUnblockable());
-        float было = this.getHealth();
-        Vec3d ходДо = this.getVelocity();
-        this.вЩитСейчас = вЩит && amount > 0.0f;
+        int shieldTick2 = (shield = this.shieldLifts()) ? this.getItemUseTime() : -1;
+        boolean hold2 = this.isBlocking();
+        boolean inShield = !this.getEntityWorld().isClient && (this.isBlocking() && !source.isUnblockable());
+        float was = this.getHealth();
+        Vec3d move2To = this.getVelocity();
+        this.inShieldNow = inShield && amount > 0.0f;
         try {
-            больно = super.damage(source, amount);
+            painful = super.damage(source, amount);
         }
         finally {
-            this.вЩитСейчас = false;
+            this.inShieldNow = false;
         }
-        if (!this.getEntityWorld().isClient && (entity = source.getAttacker()) instanceof PlayerEntity && !(игрок = (PlayerEntity)entity).isSpectator()) {
-            this.толкнули(игрок);
+        if (!this.getEntityWorld().isClient && (entity = source.getAttacker()) instanceof PlayerEntity && !(player = (PlayerEntity)entity).isSpectator()) {
+            this.pushed2(player);
         }
-        if (вЩит && amount > 0.0f) {
+        if (inShield && amount > 0.0f) {
             this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.0f, 0.8f + this.getEntityWorld().random.nextFloat() * 0.4f);
         }
-        if (больно && !this.getEntityWorld().isClient && source.isExplosive()) {
-            this.взрывомВ = this.getEntityWorld().getTime();
+        if (painful && !this.getEntityWorld().isClient && source.isExplosive()) {
+            this.blastIn = this.getEntityWorld().getTime();
         }
-        if (вЩит && source.getSource() instanceof PersistentProjectileEntity && this.getRandom().nextInt(3) == 0) {
-            Remark.сказать(this, Lines.БОЙ_В_ЩИТ, this.tasks.current());
+        if (inShield && source.getSource() instanceof PersistentProjectileEntity && this.getRandom().nextInt(3) == 0) {
+            Remark.say2(this, Lines.FIGHT_IN_SHIELD, this.tasks.current());
         }
-        if (!(this.getEntityWorld().isClient || !больно && !вЩит || source.getAttacker() == null && source.getSource() == null)) {
-            ActionLog.поНему(this, source, было, щит, щитТиков, держит, вЩит, this.getVelocity().subtract(ходДо).multiply(1.0, 0.0, 1.0).length());
+        if (!(this.getEntityWorld().isClient || !painful && !inShield || source.getAttacker() == null && source.getSource() == null)) {
+            ActionLog.alongHim(this, source, was, shield, shieldTick2, hold2, inShield, this.getVelocity().subtract(move2To).multiply(1.0, 0.0, 1.0).length());
         }
-        if (больно && !this.getEntityWorld().isClient) {
-            this.eyes.ударили(source);
-            this.больноВ = this.getEntityWorld().getTime();
-            this.присел = false;
+        if (painful && !this.getEntityWorld().isClient) {
+            this.eyes.hit(source);
+            this.painIn = this.getEntityWorld().getTime();
+            this.crouch = false;
             if (source.getAttacker() != null || source.getSource() != null) {
-                this.bubble.замолчать();
-                if (!Foe.ударНеСбивает(this) && !this.ударНеСбиваетДорогуДомой(source)) {
-                    this.tasks.прервать(this, "ударили");
+                this.bubble.fallSilent();
+                if (!Foe.hitNotKnocksOff(this) && !this.hitNotKnocksOffRoadHome(source)) {
+                    this.tasks.interrupted(this, "ударили");
                 }
             }
         }
-        if (больно && !this.getEntityWorld().isClient && source.isExplosive() && (entity = source.getAttacker()) instanceof CreeperEntity && Fight.ждалВзрыва((Entity)(крипер = (CreeperEntity)entity), this.getEntityWorld().getTime())) {
-            Fight.рванулЗадело(this);
+        if (painful && !this.getEntityWorld().isClient && source.isExplosive() && (entity = source.getAttacker()) instanceof CreeperEntity && Fight.waitBlast((Entity)(creeper = (CreeperEntity)entity), this.getEntityWorld().getTime())) {
+            Fight.dashedGrazes(this);
         }
-        if (больно && !this.getEntityWorld().isClient) {
+        if (painful && !this.getEntityWorld().isClient) {
             this.sayAboutDamage(source);
         }
-        return больно;
+        return painful;
     }
 
     public void onTrackedDataSet(TrackedData<?> data) {
@@ -949,285 +949,285 @@ Speaks {
         if (this.eyes == null) {
             return;
         }
-        this.eyes.число(data);
-        this.bubble.число(data);
+        this.eyes.numbers2(data);
+        this.bubble.numbers2(data);
     }
 
     public Meters meters() {
         return this.meters;
     }
 
-    public Tiredness усталость() {
-        return this.усталость;
+    public Tiredness tired() {
+        return this.tired;
     }
 
-    public TiredTalk обУсталости() {
-        return this.обУсталости;
+    public TiredTalk aboutTired() {
+        return this.aboutTired;
     }
 
-    public boolean вОбмороке() {
+    public boolean inFaint() {
         return this.tasks.current() instanceof Faint;
     }
 
-    public boolean обморокСохранён() {
-        return this.обморокСохранён;
+    public boolean faintSaved() {
+        return this.faintSaved;
     }
 
-    public void обморокСохранён(boolean было) {
-        this.обморокСохранён = было;
+    public void faintSaved(boolean was) {
+        this.faintSaved = was;
     }
 
-    public List<BlockPos> нораОткрыть() {
-        return this.нораОткрыть;
+    public List<BlockPos> burrowOpens() {
+        return this.burrowOpens;
     }
 
-    public void нораОткрыть(List<BlockPos> что) {
-        this.нораОткрыть = List.copyOf(что);
-        if (что.isEmpty()) {
-            this.нораСтоя = false;
-            this.нораВход = List.of();
+    public void burrowOpens(List<BlockPos> what) {
+        this.burrowOpens = List.copyOf(what);
+        if (what.isEmpty()) {
+            this.burrowStands = false;
+            this.burrowEntrance = List.of();
         }
     }
 
-    public List<BlockPos> нораВход() {
-        return this.нораВход;
+    public List<BlockPos> burrowEntrance() {
+        return this.burrowEntrance;
     }
 
-    public void нораВход(List<BlockPos> что) {
-        this.нораВход = List.copyOf(что);
+    public void burrowEntrance(List<BlockPos> what) {
+        this.burrowEntrance = List.copyOf(what);
     }
 
-    public boolean нораСтоя() {
-        return this.нораСтоя;
+    public boolean burrowStands() {
+        return this.burrowStands;
     }
 
-    public void нораСтоя(boolean стоя) {
-        this.нораСтоя = стоя;
+    public void burrowStands(boolean stands) {
+        this.burrowStands = stands;
     }
 
-    public BlockPos ждётНочиУ() {
-        return this.ждётНочиУ;
+    public BlockPos waitNightsBy() {
+        return this.waitNightsBy;
     }
 
-    public void ждётНочиУ(BlockPos кровать) {
-        this.ждётНочиУ = кровать;
+    public void waitNightsBy(BlockPos bed) {
+        this.waitNightsBy = bed;
     }
 
-    public long разбудилиВ() {
-        return this.разбудилиВ;
+    public long wokeHimIn() {
+        return this.wokeHimIn;
     }
 
-    public boolean разбудилиДоУтра() {
-        return this.разбудилиДоУтра;
+    public boolean wokeHimToMorning() {
+        return this.wokeHimToMorning;
     }
 
-    public boolean разбудилиБезСил() {
-        return this.разбудилиБезСил;
+    public boolean wokeHimWithoutStrength() {
+        return this.wokeHimWithoutStrength;
     }
 
-    public void разбудили(long когда, boolean доУтра, boolean безСил) {
-        this.разбудилиВ = когда;
-        this.разбудилиДоУтра = доУтра;
-        this.разбудилиБезСил = безСил;
+    public void wokeHim(long whenName, boolean toMorning, boolean withoutStrength) {
+        this.wokeHimIn = whenName;
+        this.wokeHimToMorning = toMorning;
+        this.wokeHimWithoutStrength = withoutStrength;
     }
 
-    public void разбудилиЗабыть() {
-        this.разбудилиВ = -1L;
-        this.разбудилиДоУтра = false;
-        this.разбудилиБезСил = false;
+    public void wokeHimForgets() {
+        this.wokeHimIn = -1L;
+        this.wokeHimToMorning = false;
+        this.wokeHimWithoutStrength = false;
     }
 
-    public boolean ворчать(Identifier вид, Set<String> есть, PlayerEntity кому) {
-        if (!Remark.сказать(this, вид, this.ворчание, есть)) {
+    public boolean grumbling2(Identifier kind, Set<String> exists, PlayerEntity whomDat) {
+        if (!Remark.say2(this, kind, this.grumbling, exists)) {
             return false;
         }
-        this.ворчитНа = кому;
+        this.grumblingOnPrep = whomDat;
         return true;
     }
 
-    public boolean ворчатьНеГлядя(Identifier вид) {
-        this.ворчитНа = null;
-        return Remark.сказать(this, вид, this.ворчание, Set.of());
+    public boolean grumblingNotLook(Identifier kind) {
+        this.grumblingOnPrep = null;
+        return Remark.say2(this, kind, this.grumbling, Set.of());
     }
 
-    public PlayerEntity ворчитНа() {
-        return this.ворчитНа;
+    public PlayerEntity grumblingOnPrep() {
+        return this.grumblingOnPrep;
     }
 
-    private void ворчит() {
-        if (!(this.ворчитНа == null || this.bubble.моя(this.ворчание) && this.ворчитНа.isAlive() && this.ворчитНа.getEntityWorld() == this.getEntityWorld() && !((double)this.ворчитНа.distanceTo((Entity)this) > 16.0))) {
-            this.ворчитНа = null;
+    private void grumbling3() {
+        if (!(this.grumblingOnPrep == null || this.bubble.my(this.grumbling) && this.grumblingOnPrep.isAlive() && this.grumblingOnPrep.getEntityWorld() == this.getEntityWorld() && !((double)this.grumblingOnPrep.distanceTo((Entity)this) > 16.0))) {
+            this.grumblingOnPrep = null;
         }
     }
 
-    public int ударВоСне(long сейчас) {
-        if (this.ударыВоСнеС < 0L || сейчас - this.ударыВоСнеС > 2400L) {
-            this.ударовВоСне = 0;
-            this.ударыВоСнеС = сейчас;
+    public int hitInSleep(long now2) {
+        if (this.hitInSleepWith < 0L || now2 - this.hitInSleepWith > 2400L) {
+            this.hitInSleep2 = 0;
+            this.hitInSleepWith = now2;
         }
-        return ++this.ударовВоСне;
+        return ++this.hitInSleep2;
     }
 
-    public void ударыВоСнеЗабыть() {
-        this.ударовВоСне = 0;
-        this.ударыВоСнеС = -1L;
+    public void hitInSleepForgets() {
+        this.hitInSleep2 = 0;
+        this.hitInSleepWith = -1L;
     }
 
-    public long обиделсяДо() {
-        return this.обиделсяДо;
+    public long hurtTo() {
+        return this.hurtTo;
     }
 
-    public void обиделсяДо(long когда) {
-        this.обиделсяДо = когда;
+    public void hurtTo(long whenName) {
+        this.hurtTo = whenName;
     }
 
-    public void дуться(PlayerEntity на, long до) {
-        this.дуетсяНа = на.getUuid();
-        this.дуетсяДо = до;
+    public void pouts(PlayerEntity onPrep, long to) {
+        this.poutsOnPrep = onPrep.getUuid();
+        this.poutsTo = to;
     }
 
-    public boolean дуетсяНа(Entity кто) {
-        return кто != null && this.дуетсяНа != null && this.дуетсяНа.equals(кто.getUuid()) && this.getEntityWorld().getTime() < this.дуетсяДо;
+    public boolean poutsOnPrep(Entity who2) {
+        return who2 != null && this.poutsOnPrep != null && this.poutsOnPrep.equals(who2.getUuid()) && this.getEntityWorld().getTime() < this.poutsTo;
     }
 
-    public PlayerEntity дуетсяНаКого() {
-        return this.дуетсяНа == null || this.getEntityWorld().getTime() >= this.дуетсяДо ? null : this.getEntityWorld().getPlayerByUuid(this.дуетсяНа);
+    public PlayerEntity poutsOnPrepWhomGen() {
+        return this.poutsOnPrep == null || this.getEntityWorld().getTime() >= this.poutsTo ? null : this.getEntityWorld().getPlayerByUuid(this.poutsOnPrep);
     }
 
-    public void обиделсяЗаСтену(long когда) {
-        this.обиделсяДо = когда;
-        this.обидаЗаСтенуДо = когда;
+    public void hurtBehindWall(long whenName) {
+        this.hurtTo = whenName;
+        this.hurtBehindWallTo = whenName;
     }
 
-    public boolean злитсяЗаСтену() {
-        return this.злится() && this.обиделсяДо == this.обидаЗаСтенуДо;
+    public boolean angryBehindWall() {
+        return this.angry() && this.hurtTo == this.hurtBehindWallTo;
     }
 
-    public void обиделсяЗаДобычу(long когда) {
-        this.обиделсяДо = когда;
-        this.обидаЗаДобычуДо = когда;
+    public void hurtBehindMines(long whenName) {
+        this.hurtTo = whenName;
+        this.hurtBehindMinesTo = whenName;
     }
 
-    public boolean злитсяЗаДобычу() {
-        return this.злится() && this.обиделсяДо == this.обидаЗаДобычуДо;
+    public boolean angryBehindMines() {
+        return this.angry() && this.hurtTo == this.hurtBehindMinesTo;
     }
 
-    public void обиделсяЗаВоду(long когда) {
-        this.обиделсяДо = когда;
-        this.обидаЗаВодуДо = когда;
+    public void hurtBehindWater(long whenName) {
+        this.hurtTo = whenName;
+        this.hurtBehindWaterTo = whenName;
     }
 
-    public boolean злитсяЗаВоду() {
-        return this.злится() && this.обиделсяДо == this.обидаЗаВодуДо;
+    public boolean angryBehindWater() {
+        return this.angry() && this.hurtTo == this.hurtBehindWaterTo;
     }
 
-    public void обиделсяЗаПечку(long когда) {
-        this.обиделсяДо = когда;
-        this.обидаЗаПечкуДо = когда;
+    public void hurtBehindFurnace(long whenName) {
+        this.hurtTo = whenName;
+        this.hurtBehindFurnaceTo = whenName;
     }
 
-    public boolean злитсяЗаПечку() {
-        return this.злится() && this.обиделсяДо == this.обидаЗаПечкуДо;
+    public boolean angryBehindFurnace() {
+        return this.angry() && this.hurtTo == this.hurtBehindFurnaceTo;
     }
 
-    public PlayerEntity толкнул(long тиков) {
-        if (this.толкнулКто == null || this.getEntityWorld().getTime() - this.толкнулВ > тиков) {
+    public PlayerEntity pushed(long tick2) {
+        if (this.pushedWho == null || this.getEntityWorld().getTime() - this.pushedIn > tick2) {
             return null;
         }
-        return this.getEntityWorld().getPlayerByUuid(this.толкнулКто);
+        return this.getEntityWorld().getPlayerByUuid(this.pushedWho);
     }
 
-    private void толкнули(PlayerEntity кто) {
-        this.толкнулКто = кто.getUuid();
-        this.толкнулВ = this.getEntityWorld().getTime();
+    private void pushed2(PlayerEntity who2) {
+        this.pushedWho = who2.getUuid();
+        this.pushedIn = this.getEntityWorld().getTime();
     }
 
     public void pushAwayFrom(Entity entity) {
-        PlayerEntity игрок;
-        if (!this.getEntityWorld().isClient && entity instanceof PlayerEntity && !(игрок = (PlayerEntity)entity).isSpectator()) {
-            this.толкнули(игрок);
+        PlayerEntity player;
+        if (!this.getEntityWorld().isClient && entity instanceof PlayerEntity && !(player = (PlayerEntity)entity).isSpectator()) {
+            this.pushed2(player);
         }
         super.pushAwayFrom(entity);
     }
 
-    public void скажуКогдаПодойдёшь(Identifier вид, PlayerEntity кому, long помнитТиков) {
-        this.подойдёшьВид = вид;
-        this.подойдёшьКому = кому;
-        this.подойдёшьДо = this.getEntityWorld().getTime() + помнитТиков;
+    public void willSayWhenYouWillCome(Identifier kind, PlayerEntity whomDat, long remembersTick2) {
+        this.youWillComeKind = kind;
+        this.youWillComeWhomDat = whomDat;
+        this.youWillComeTo = this.getEntityWorld().getTime() + remembersTick2;
     }
 
-    public Identifier скажуКогдаПодойдёшь() {
-        return this.подойдёшьВид;
+    public Identifier willSayWhenYouWillCome() {
+        return this.youWillComeKind;
     }
 
-    private void когдаПодойдёшь() {
-        if (this.подойдёшьВид == null) {
+    private void whenYouWillCome() {
+        if (this.youWillComeKind == null) {
             return;
         }
-        PlayerEntity ты = this.подойдёшьКому;
-        if (this.getEntityWorld().getTime() > this.подойдёшьДо || ты == null || !ты.isAlive() || ты.getEntityWorld() != this.getEntityWorld()) {
-            this.подойдёшьВид = null;
-            this.подойдёшьКому = null;
+        PlayerEntity you = this.youWillComeWhomDat;
+        if (this.getEntityWorld().getTime() > this.youWillComeTo || you == null || !you.isAlive() || you.getEntityWorld() != this.getEntityWorld()) {
+            this.youWillComeKind = null;
+            this.youWillComeWhomDat = null;
             return;
         }
-        if ((double)ты.distanceTo((Entity)this) > 5.0 || this.isSleeping() || this.вОбмороке() || this.bubble.говорит()) {
+        if ((double)you.distanceTo((Entity)this) > 5.0 || this.isSleeping() || this.inFaint() || this.bubble.say()) {
             return;
         }
-        Identifier вид = this.подойдёшьВид;
-        this.подойдёшьВид = null;
-        this.подойдёшьКому = null;
-        this.ворчать(вид, Set.of(), ты);
-        McFriend.LOGGER.info("Боря: ты подошёл — «{}»", вид.getPath());
+        Identifier kind = this.youWillComeKind;
+        this.youWillComeKind = null;
+        this.youWillComeWhomDat = null;
+        this.grumbling2(kind, Set.of(), you);
+        McFriend.LOGGER.info("Боря: ты подошёл — «{}»", kind.getPath());
     }
 
-    private void ворчаГлядит() {
-        if (this.ворчитНа != null && this.bubble.чья() == this.ворчание && !this.isSleeping() && !this.вОбмороке() && this.eyes().кто() != this.ворчитНа) {
-            this.eyes().оглянуться(new Vec3d(this.ворчитНа.getX(), this.ворчитНа.getEyeY(), this.ворчитНа.getZ()), 2);
+    private void grumblingLook() {
+        if (this.grumblingOnPrep != null && this.bubble.whose() == this.grumbling && !this.isSleeping() && !this.inFaint() && this.eyes().who2() != this.grumblingOnPrep) {
+            this.eyes().lookedAround2(new Vec3d(this.grumblingOnPrep.getX(), this.grumblingOnPrep.getEyeY(), this.grumblingOnPrep.getZ()), 2);
         }
     }
 
-    public void смотретьПокаГоворит(Vec3d куда, Object чья) {
-        this.смотрюНа = куда;
-        this.смотрюЧья = чья;
-        this.смотрюЖдатьДо = this.getEntityWorld().getTime() + 600L;
-        this.смотрюНачал = false;
+    public void lookForNowSay(Vec3d whereTo, Object whose) {
+        this.lookOnPrep = whereTo;
+        this.lookWhose = whose;
+        this.lookWaitTo = this.getEntityWorld().getTime() + 600L;
+        this.lookBegan = false;
     }
 
-    public Vec3d смотритПодРеплику() {
-        return this.смотрюНа != null && this.bubble.чья() == this.смотрюЧья ? this.смотрюНа : null;
+    public Vec3d lookUnderLineSpoken() {
+        return this.lookOnPrep != null && this.bubble.whose() == this.lookWhose ? this.lookOnPrep : null;
     }
 
-    private void смотритПокаГоворит() {
-        if (this.смотрюНа == null) {
+    private void lookForNowSay2() {
+        if (this.lookOnPrep == null) {
             return;
         }
-        if (this.bubble.чья() == this.смотрюЧья) {
-            this.смотрюНачал = true;
-            if (!this.isSleeping() && !this.вОбмороке()) {
-                this.eyes().оглянуться(this.смотрюНа, 2);
+        if (this.bubble.whose() == this.lookWhose) {
+            this.lookBegan = true;
+            if (!this.isSleeping() && !this.inFaint()) {
+                this.eyes().lookedAround2(this.lookOnPrep, 2);
             }
             return;
         }
-        if (this.смотрюНачал || !this.bubble.моя(this.смотрюЧья) || this.getEntityWorld().getTime() > this.смотрюЖдатьДо) {
-            this.смотрюНа = null;
-            this.смотрюЧья = null;
+        if (this.lookBegan || !this.bubble.my(this.lookWhose) || this.getEntityWorld().getTime() > this.lookWaitTo) {
+            this.lookOnPrep = null;
+            this.lookWhose = null;
         }
     }
 
-    public boolean ответить(Identifier вид, PlayerEntity кому) {
-        return this.ответить(вид, кому, Set.of());
+    public boolean answer2(Identifier kind, PlayerEntity whomDat) {
+        return this.answer2(kind, whomDat, Set.of());
     }
 
-    public boolean ответить(Identifier вид, PlayerEntity кому, Set<String> есть) {
-        Object знак = new Object();
-        if (!Remark.сказать(this, вид, знак, есть)) {
+    public boolean answer2(Identifier kind, PlayerEntity whomDat, Set<String> exists) {
+        Object sign = new Object();
+        if (!Remark.say2(this, kind, sign, exists)) {
             return false;
         }
-        this.ответ = знак;
-        this.отвечаю = кому;
-        this.отвечаюС = -1L;
-        this.отвечаюДоехал = -1L;
-        this.отвечаюВ = this.getEntityWorld().getTime();
+        this.answer = sign;
+        this.answer4 = whomDat;
+        this.answerWith = -1L;
+        this.answerArrived = -1L;
+        this.answerIn = this.getEntityWorld().getTime();
         return true;
     }
 
@@ -1241,325 +1241,325 @@ Speaks {
         super.updateTrackedPositionAndAngles(x, y, z, yaw, pitch, interpolationSteps, false);
     }
 
-    public boolean отвечает() {
-        return this.отвечаю != null || this.тебеФраза != null && !this.опасно();
+    public boolean answer3() {
+        return this.answer4 != null || this.youDatPhrase != null && !this.dangerous();
     }
 
-    private boolean безДела() {
-        Task дело = this.tasks.current();
-        return дело == null || дело instanceof NothingToDo || дело instanceof HomeIdle || дело instanceof УВхода || this.tasks.стоитЗаТобой(this);
+    private boolean withoutDoes() {
+        Task task2 = this.tasks.current();
+        return task2 == null || task2 instanceof NothingToDo || task2 instanceof HomeIdle || task2 instanceof AtEntrance || this.tasks.standsBehindByYou(this);
     }
 
-    public void тебеЗазвучала(Lines.Фраза фраза, Object чья) {
-        if (this.getEntityWorld().isClient() || фраза == null || this.isSleeping() || this.вОбмороке()) {
+    public void youDatSounded(Lines.Phrase phrase, Object whose) {
+        if (this.getEntityWorld().isClient() || phrase == null || this.isSleeping() || this.inFaint()) {
             return;
         }
-        if (this.свойВзгляд(чья)) {
+        if (this.ownGaze(whose)) {
             return;
         }
-        if (фраза.наВещи() || фраза.прячется() || фраза.храбрится() || фраза.подКровать() || фраза.пятится()) {
+        if (phrase.onPrepThing() || phrase.hid() || phrase.actsBrave() || phrase.underBed() || phrase.backsAway()) {
             return;
         }
-        PlayerEntity ты = this.getEntityWorld().getClosestPlayer((Entity)this, 12.0);
-        if (ты == null || ты.isSpectator()) {
+        PlayerEntity you = this.getEntityWorld().getClosestPlayer((Entity)this, 12.0);
+        if (you == null || you.isSpectator()) {
             return;
         }
-        this.тебеФраза = фраза;
-        this.тебеКто = ты;
-        this.тебеС = this.getEntityWorld().getTime();
-        this.тебеДоехал = -1L;
+        this.youDatPhrase = phrase;
+        this.youDatWho = you;
+        this.youDatWith = this.getEntityWorld().getTime();
+        this.youDatArrived = -1L;
     }
 
-    public boolean фразаТебе() {
-        Object чья = this.bubble.чья();
-        if (чья == null) {
+    public boolean phraseYouDat() {
+        Object whose = this.bubble.whose();
+        if (whose == null) {
             return false;
         }
-        if (чья == this.ответ || чья == this.ворчание) {
+        if (whose == this.answer || whose == this.grumbling) {
             return true;
         }
-        Lines.Фраза ф = this.bubble.фразаСейчас();
-        return ф != null && ф.тебе();
+        Lines.Phrase f = this.bubble.phraseNow();
+        return f != null && f.youDat();
     }
 
-    public boolean тебяНеВидит(Object чья) {
-        if (this.getEntityWorld().isClient() || this.isSleeping() || this.вОбмороке() || this.дерётся || this.опасно() || this.tasks.current() instanceof Foe || чья instanceof Foe || чья instanceof Fight) {
+    public boolean youDatNotSaw(Object whose) {
+        if (this.getEntityWorld().isClient() || this.isSleeping() || this.inFaint() || this.fightHim || this.dangerous() || this.tasks.current() instanceof Foe || whose instanceof Foe || whose instanceof Fight) {
             return false;
         }
-        if (this.tasks.current() instanceof Замурован) {
+        if (this.tasks.current() instanceof WalledIn) {
             return false;
         }
-        PlayerEntity ты = this.getEntityWorld().getClosestPlayer((Entity)this, 64.0);
-        return ты != null && !ты.isSpectator() && !Sights.видитТебя((Entity)this, (Entity)ты);
+        PlayerEntity you = this.getEntityWorld().getClosestPlayer((Entity)this, 64.0);
+        return you != null && !you.isSpectator() && !Sights.sawYouDat((Entity)this, (Entity)you);
     }
 
-    private void тебеГлядит() {
-        boolean хватит;
-        if (this.тебеФраза == null) {
+    private void youDatLook() {
+        boolean grip2;
+        if (this.youDatPhrase == null) {
             return;
         }
-        long сейчас = this.getEntityWorld().getTime();
-        PlayerEntity ты = this.тебеКто;
-        if (this.bubble.фразаСейчас() != this.тебеФраза || ты == null || !ты.isAlive() || ты.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.вОбмороке() || this.смотрюЧья != null && this.bubble.чья() == this.смотрюЧья) {
-            this.тебеФраза = null;
-            this.тебеКто = null;
+        long now2 = this.getEntityWorld().getTime();
+        PlayerEntity you = this.youDatWho;
+        if (this.bubble.phraseNow() != this.youDatPhrase || you == null || !you.isAlive() || you.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.inFaint() || this.lookWhose != null && this.bubble.whose() == this.lookWhose) {
+            this.youDatPhrase = null;
+            this.youDatWho = null;
             return;
         }
-        if (this.дерётся || Foe.смотритНаЗлого(this)) {
+        if (this.fightHim || Foe.lookOnPrepAngry(this)) {
             return;
         }
-        double вбок = Gaze.вбокДо((MobEntity)this, new Vec3d(ты.getX(), ты.getEyeY(), ты.getZ()));
-        if (this.тебеДоехал < 0L && вбок <= (double)this.eyes().ходЗрачков()) {
-            this.тебеДоехал = сейчас;
+        double aside = Gaze.asideTo((MobEntity)this, new Vec3d(you.getX(), you.getEyeY(), you.getZ()));
+        if (this.youDatArrived < 0L && aside <= (double)this.eyes().movePupil()) {
+            this.youDatArrived = now2;
         }
-        хватит = !this.безДела() && (this.тебеДоехал >= 0L ? сейчас - this.тебеДоехал >= 20L : сейчас - this.тебеС >= 40L);
-        if (хватит) {
-            this.тебеФраза = null;
-            this.тебеКто = null;
+        grip2 = !this.withoutDoes() && (this.youDatArrived >= 0L ? now2 - this.youDatArrived >= 20L : now2 - this.youDatWith >= 40L);
+        if (grip2) {
+            this.youDatPhrase = null;
+            this.youDatWho = null;
             return;
         }
-        if (this.опасно()) {
-            if (вбок <= (double)this.eyes().ходЗрачков()) {
-                this.eyes().оглянуться(new Vec3d(ты.getX(), ты.getEyeY(), ты.getZ()), 2);
+        if (this.dangerous()) {
+            if (aside <= (double)this.eyes().movePupil()) {
+                this.eyes().lookedAround2(new Vec3d(you.getX(), you.getEyeY(), you.getZ()), 2);
             }
             return;
         }
-        this.eyes().глядетьГоловой(new Vec3d(ты.getX(), ты.getEyeY(), ты.getZ()), 2);
+        this.eyes().lookHead(new Vec3d(you.getX(), you.getEyeY(), you.getZ()), 2);
     }
 
-    public void послеДраки(PlayerEntity ты) {
-        if (this.getEntityWorld().isClient() || ты == null || this.isSleeping() || this.вОбмороке()) {
+    public void afterBrawl(PlayerEntity you) {
+        if (this.getEntityWorld().isClient() || you == null || this.isSleeping() || this.inFaint()) {
             return;
         }
         McFriend.LOGGER.info("Боря: после драки — гляжу на тебя");
-        this.послеДракиКто = ты;
-        this.послеДракиС = this.getEntityWorld().getTime();
-        this.послеДракиДоехал = -1L;
-        this.послеДракиСказать = true;
+        this.afterBrawlWho = you;
+        this.afterBrawlWith = this.getEntityWorld().getTime();
+        this.afterBrawlArrived = -1L;
+        this.afterBrawlSay = true;
     }
 
-    public void пронесло() {
-        this.пронеслоСказать = true;
+    public void blewPast() {
+        this.blewPastSay = true;
     }
 
-    private void послеДракиГлядит() {
-        boolean хватит;
-        PlayerEntity ты;
-        if (this.пронеслоСказать && !Boom.смотритНаВзрыв(this)) {
-            this.пронеслоСказать = false;
-            if (!(this.isSleeping() || this.вОбмороке() || Remark.сказать(this, Lines.БОЙ_СПАССЯ, null))) {
-                this.eyes().выходка(9, 1.0f);
+    private void afterBrawlLook() {
+        boolean grip2;
+        PlayerEntity you;
+        if (this.blewPastSay && !Boom.lookOnPrepBlast(this)) {
+            this.blewPastSay = false;
+            if (!(this.isSleeping() || this.inFaint() || Remark.say2(this, Lines.FIGHT_ESCAPED, null))) {
+                this.eyes().antic(9, 1.0f);
             }
         }
-        if ((ты = this.послеДракиКто) == null) {
+        if ((you = this.afterBrawlWho) == null) {
             return;
         }
-        long сейчас = this.getEntityWorld().getTime();
-        if (Boom.смотритНаВзрыв(this)) {
-            this.послеДракиС = сейчас;
-            this.послеДракиДоехал = -1L;
+        long now2 = this.getEntityWorld().getTime();
+        if (Boom.lookOnPrepBlast(this)) {
+            this.afterBrawlWith = now2;
+            this.afterBrawlArrived = -1L;
             return;
         }
-        if (!ты.isAlive() || ты.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.вОбмороке() || (double)ты.distanceTo((Entity)this) > 24.0) {
-            McFriend.LOGGER.info("Боря: после драки глядеть не вышло — {}", (!ты.isAlive() ? "тебя нет" : (this.isSleeping() ? "спит" : (this.вОбмороке() ? "в обмороке" : "ты далеко"))));
-            this.послеДракиКто = null;
+        if (!you.isAlive() || you.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.inFaint() || (double)you.distanceTo((Entity)this) > 24.0) {
+            McFriend.LOGGER.info("Боря: после драки глядеть не вышло — {}", (!you.isAlive() ? "тебя нет" : (this.isSleeping() ? "спит" : (this.inFaint() ? "в обмороке" : "ты далеко"))));
+            this.afterBrawlWho = null;
             return;
         }
-        double вбок = Gaze.вбокДо((MobEntity)this, new Vec3d(ты.getX(), ты.getEyeY(), ты.getZ()));
-        if (this.послеДракиДоехал < 0L && вбок <= (double)this.eyes().ходЗрачков()) {
-            this.послеДракиДоехал = сейчас;
-            if (this.послеДракиСказать) {
-                this.послеДракиСказать = false;
-                Remark.сказать(this, Lines.БОЙ_СПАССЯ, null);
+        double aside = Gaze.asideTo((MobEntity)this, new Vec3d(you.getX(), you.getEyeY(), you.getZ()));
+        if (this.afterBrawlArrived < 0L && aside <= (double)this.eyes().movePupil()) {
+            this.afterBrawlArrived = now2;
+            if (this.afterBrawlSay) {
+                this.afterBrawlSay = false;
+                Remark.say2(this, Lines.FIGHT_ESCAPED, null);
             }
         }
-        хватит = this.послеДракиДоехал >= 0L ? сейчас - this.послеДракиДоехал >= 30L : сейчас - this.послеДракиС >= 60L;
-        if (хватит) {
-            this.послеДракиКто = null;
+        grip2 = this.afterBrawlArrived >= 0L ? now2 - this.afterBrawlArrived >= 30L : now2 - this.afterBrawlWith >= 60L;
+        if (grip2) {
+            this.afterBrawlWho = null;
             return;
         }
-        this.eyes().оглянуться(new Vec3d(ты.getX(), ты.getEyeY(), ты.getZ()), 2);
+        this.eyes().lookedAround2(new Vec3d(you.getX(), you.getEyeY(), you.getZ()), 2);
     }
 
-    private boolean свойВзгляд(Object чья) {
-        return чья != null && (чья == this.ответ || чья == this.ворчание || чья == this.смотрюЧья);
+    private boolean ownGaze(Object whose) {
+        return whose != null && (whose == this.answer || whose == this.grumbling || whose == this.lookWhose);
     }
 
-    public boolean стеречьМожно() {
-        return !(this.isSleeping() || this.вОбмороке() || this.опасно() || this.тебеФраза != null || this.отвечаю != null && this.отвечаюС >= 0L || this.смотрюЧья != null && this.bubble.чья() == this.смотрюЧья);
+    public boolean guardsMay() {
+        return !(this.isSleeping() || this.inFaint() || this.dangerous() || this.youDatPhrase != null || this.answer4 != null && this.answerWith >= 0L || this.lookWhose != null && this.bubble.whose() == this.lookWhose);
     }
 
-    public String почемуНеСтеречь() {
+    public String whySoNotGuards() {
         if (this.isSleeping()) {
             return "спит";
         }
-        if (this.вОбмороке()) {
+        if (this.inFaint()) {
             return "в обмороке";
         }
-        if (this.опасно()) {
-            return this.удирает ? "удирает" : "опасно";
+        if (this.dangerous()) {
+            return this.runsAway ? "удирает" : "опасно";
         }
-        if (this.тебеФраза != null) {
+        if (this.youDatPhrase != null) {
             return "фраза тебе";
         }
-        if (this.отвечаю != null && this.отвечаюС >= 0L) {
+        if (this.answer4 != null && this.answerWith >= 0L) {
             return "отвечает тебе";
         }
-        return this.смотрюЧья != null && this.bubble.чья() == this.смотрюЧья ? "смотрит, пока говорит" : "";
+        return this.lookWhose != null && this.bubble.whose() == this.lookWhose ? "смотрит, пока говорит" : "";
     }
 
-    private boolean опасно() {
-        Task дело = this.tasks.current();
-        return дело instanceof Fear || дело instanceof Ashore || дело instanceof Boom || дело instanceof Faint || this.удирает || this.isOnFire() || this.isInLava();
+    private boolean dangerous() {
+        Task task2 = this.tasks.current();
+        return task2 instanceof Fear || task2 instanceof Ashore || task2 instanceof Boom || task2 instanceof Faint || this.runsAway || this.isOnFire() || this.isInLava();
     }
 
-    private boolean стоитГлядя() {
-        if (this.tasks.ведётВТоннеле(this)) {
+    private boolean standsLook() {
+        if (this.tasks.leadInTunnel(this)) {
             return false;
         }
-        boolean глядит = this.тебеФраза != null || this.отвечаю != null && this.отвечаюС >= 0L || this.послеДракиКто != null;
-        return глядит && !this.дерётся && !this.опасно() && this.isOnGround() && !this.isTouchingWater() && !this.isClimbing();
+        boolean look = this.youDatPhrase != null || this.answer4 != null && this.answerWith >= 0L || this.afterBrawlWho != null;
+        return look && !this.fightHim && !this.dangerous() && this.isOnGround() && !this.isTouchingWater() && !this.isClimbing();
     }
 
-    private void отвечаетГлядя() {
-        boolean хватит;
-        boolean ждёт;
-        boolean звучит;
-        if (this.отвечаю == null) {
+    private void answerLook() {
+        boolean grip2;
+        boolean wait2;
+        boolean sounded;
+        if (this.answer4 == null) {
             return;
         }
-        long сейчас = this.getEntityWorld().getTime();
-        boolean bl = звучит = this.bubble.чья() == this.ответ;
-        if (звучит && this.отвечаюС < 0L) {
-            this.отвечаюС = сейчас;
+        long now2 = this.getEntityWorld().getTime();
+        boolean bl = sounded = this.bubble.whose() == this.answer;
+        if (sounded && this.answerWith < 0L) {
+            this.answerWith = now2;
         }
-        if (звучит && this.отвечаюДоехал < 0L && Gaze.вбокДо((MobEntity)this, new Vec3d(this.отвечаю.getX(), this.отвечаю.getEyeY(), this.отвечаю.getZ())) <= (double)this.eyes().ходЗрачков()) {
-            this.отвечаюДоехал = сейчас;
+        if (sounded && this.answerArrived < 0L && Gaze.asideTo((MobEntity)this, new Vec3d(this.answer4.getX(), this.answer4.getEyeY(), this.answer4.getZ())) <= (double)this.eyes().movePupil()) {
+            this.answerArrived = now2;
         }
-        boolean bl2 = ждёт = this.отвечаюС < 0L && this.bubble.моя(this.ответ) && сейчас - this.отвечаюВ <= 200L;
-        хватит = !this.безДела() && (this.отвечаюДоехал >= 0L ? сейчас - this.отвечаюДоехал >= 20L : сейчас - this.отвечаюС >= 40L);
-        if (!ждёт && (!звучит || хватит) || !this.отвечаю.isAlive() || this.отвечаю.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.вОбмороке()) {
-            this.отвечаю = null;
+        boolean bl2 = wait2 = this.answerWith < 0L && this.bubble.my(this.answer) && now2 - this.answerIn <= 200L;
+        grip2 = !this.withoutDoes() && (this.answerArrived >= 0L ? now2 - this.answerArrived >= 20L : now2 - this.answerWith >= 40L);
+        if (!wait2 && (!sounded || grip2) || !this.answer4.isAlive() || this.answer4.getEntityWorld() != this.getEntityWorld() || this.isSleeping() || this.inFaint()) {
+            this.answer4 = null;
             return;
         }
-        if (звучит && !this.дерётся && !Foe.смотритНаЗлого(this)) {
-            this.eyes().глядетьГоловой(new Vec3d(this.отвечаю.getX(), this.отвечаю.getEyeY(), this.отвечаю.getZ()), 2);
+        if (sounded && !this.fightHim && !Foe.lookOnPrepAngry(this)) {
+            this.eyes().lookHead(new Vec3d(this.answer4.getX(), this.answer4.getEyeY(), this.answer4.getZ()), 2);
         }
     }
 
-    public Броски броски() {
-        return this.броски;
+    public Throws throwName2() {
+        return this.throwName2;
     }
 
-    public boolean цветокМусор(ItemEntity e) {
-        return this.броски.мусор(e);
+    public boolean flowerTrash(ItemEntity e) {
+        return this.throwName2.trash(e);
     }
 
-    public Boolean судилПодарок(ItemEntity e) {
-        return this.броски.судил(e);
+    public Boolean judgmentGift(ItemEntity e) {
+        return this.throwName2.judgment(e);
     }
 
-    public ItemEntity брошеноМне() {
-        return this.броски.ближнийПодарок(this, s -> true);
+    public ItemEntity throwMe() {
+        return this.throwName2.nearestGift(this, s -> true);
     }
 
-    public ItemEntity брошеноМне(Predicate<ItemStack> какой) {
-        return this.броски.ближнийПодарок(this, какой);
+    public ItemEntity throwMe(Predicate<ItemStack> which2) {
+        return this.throwName2.nearestGift(this, which2);
     }
 
-    private void глядетьНаБросок() {
-        ItemEntity e = this.броски.глядеть(this.getEntityWorld().getTime());
-        if (!(e == null || this.isSleeping() || this.вОбмороке() || this.дерётся)) {
-            this.eyes().оглянуться(e.getPos().add(0.0, 0.2, 0.0), 2);
+    private void lookOnPrepThrow() {
+        ItemEntity e = this.throwName2.look(this.getEntityWorld().getTime());
+        if (!(e == null || this.isSleeping() || this.inFaint() || this.fightHim)) {
+            this.eyes().lookedAround2(e.getPos().add(0.0, 0.2, 0.0), 2);
         }
     }
 
-    public void датьСдачи(PlayerEntity кому) {
-        this.сдачиКому = кому;
-        this.сдачиВ = this.getEntityWorld().getTime();
+    public void giveChangeDue(PlayerEntity whomDat) {
+        this.changeDueWhomDat = whomDat;
+        this.changeDueIn = this.getEntityWorld().getTime();
     }
 
-    public boolean сдачиЖдут() {
-        return this.сдачиКому != null;
+    public boolean changeDueWait() {
+        return this.changeDueWhomDat != null;
     }
 
-    public PlayerEntity сдачиКому() {
-        return this.сдачиКому;
+    public PlayerEntity changeDueWhomDat() {
+        return this.changeDueWhomDat;
     }
 
-    public boolean сдачиДогоняет() {
-        return this.сдачиКому != null && this.сдачиДогоняетС >= 0L;
+    public boolean changeDueCaughtUp() {
+        return this.changeDueWhomDat != null && this.changeDueCaughtUpWith >= 0L;
     }
 
-    public boolean злится() {
-        return this.getEntityWorld().getTime() < this.обиделсяДо;
+    public boolean angry() {
+        return this.getEntityWorld().getTime() < this.hurtTo;
     }
 
-    public BlockPos замуровал() {
-        return this.замуровал;
+    public BlockPos walled() {
+        return this.walled;
     }
 
-    public UUID замуровалКто() {
-        return this.замуровалКто;
+    public UUID walledWho() {
+        return this.walledWho;
     }
 
-    public void замуровал(BlockPos блок, UUID кто) {
-        this.замуровал = блок;
-        this.замуровалКто = кто;
+    public void walled(BlockPos block, UUID who2) {
+        this.walled = block;
+        this.walledWho = who2;
     }
 
-    public boolean злитсяМолчит(Object чья) {
-        return this.злится() && чья != this.ворчание;
+    public boolean angrySilent(Object whose) {
+        return this.angry() && whose != this.grumbling;
     }
 
-    public void вена(float секунд) {
+    public void vein(float seconds) {
         if (this.getEntityWorld().isClient) {
             return;
         }
-        this.dataTracker.set(VEIN_HOLD, Float.valueOf(Math.max(1.2f, секунд)));
+        this.dataTracker.set(VEIN_HOLD, Float.valueOf(Math.max(1.2f, seconds)));
         this.dataTracker.set(VEIN, ((Integer)this.dataTracker.get(VEIN) + 1));
     }
 
-    public int венаНомер() {
+    public int veinNumber() {
         return (Integer)this.dataTracker.get(VEIN);
     }
 
-    public float венаМасштаб() {
-        int номер = (Integer)this.dataTracker.get(VEIN);
-        if (this.венаЗнал < 0) {
-            this.венаЗнал = номер;
+    public float veinScale() {
+        int number = (Integer)this.dataTracker.get(VEIN);
+        if (this.veinKnow < 0) {
+            this.veinKnow = number;
             return 0.0f;
         }
-        if (номер != this.венаЗнал) {
-            this.венаЗнал = номер;
-            this.венаС = System.nanoTime();
-            this.венаДержит = ((Float)this.dataTracker.get(VEIN_HOLD)).floatValue();
+        if (number != this.veinKnow) {
+            this.veinKnow = number;
+            this.veinWith = System.nanoTime();
+            this.veinHold = ((Float)this.dataTracker.get(VEIN_HOLD)).floatValue();
         }
-        if (this.венаС == 0L) {
+        if (this.veinWith == 0L) {
             return 0.0f;
         }
-        double прошло = (double)(System.nanoTime() - this.венаС) / 1.0E9;
-        if (прошло >= (double)(this.венаДержит + 0.2f)) {
+        double pastTense = (double)(System.nanoTime() - this.veinWith) / 1.0E9;
+        if (pastTense >= (double)(this.veinHold + 0.2f)) {
             return 0.0f;
         }
-        float масштаб = 1.0f;
-        if (прошло < (double)1.2f) {
-            double доля = прошло % (double)0.4f / (double)0.4f;
-            масштаб += 0.25f * (float)Math.sin(доля * Math.PI);
+        float scale = 1.0f;
+        if (pastTense < (double)1.2f) {
+            double share2 = pastTense % (double)0.4f / (double)0.4f;
+            scale += 0.25f * (float)Math.sin(share2 * Math.PI);
         }
-        if (прошло > (double)this.венаДержит) {
-            масштаб *= (float)(1.0 - (прошло - (double)this.венаДержит) / (double)0.2f);
+        if (pastTense > (double)this.veinHold) {
+            scale *= (float)(1.0 - (pastTense - (double)this.veinHold) / (double)0.2f);
         }
-        return масштаб;
+        return scale;
     }
 
     public void sleep(BlockPos pos) {
-        this.вКровать = true;
+        this.inBed = true;
         try {
             super.sleep(pos);
         }
         finally {
-            this.вКровать = false;
+            this.inBed = false;
         }
     }
 
@@ -1570,192 +1570,192 @@ Speaks {
         }
         if (pose != EntityPose.SLEEPING) {
             this.dataTracker.set(LIE, -1);
-        } else if (!this.вКровать && this.getSleepingPosition().isEmpty() && (Integer)this.dataTracker.get(LIE) < 0) {
-            this.dataTracker.set(LIE, this.лечьКуда().getHorizontal());
+        } else if (!this.inBed && this.getSleepingPosition().isEmpty() && (Integer)this.dataTracker.get(LIE) < 0) {
+            this.dataTracker.set(LIE, this.lieDownWhereTo().getHorizontal());
         }
     }
 
     public Direction getSleepingDirection() {
-        Direction кровать = super.getSleepingDirection();
-        if (кровать != null || this.getPose() != EntityPose.SLEEPING || this.getSleepingPosition().isPresent()) {
-            return кровать;
+        Direction bed = super.getSleepingDirection();
+        if (bed != null || this.getPose() != EntityPose.SLEEPING || this.getSleepingPosition().isPresent()) {
+            return bed;
         }
-        int куда = (Integer)this.dataTracker.get(LIE);
-        return куда >= 0 ? Direction.fromHorizontal((int)куда) : null;
+        int whereTo = (Integer)this.dataTracker.get(LIE);
+        return whereTo >= 0 ? Direction.fromHorizontal((int)whereTo) : null;
     }
 
-    private Direction лечьКуда() {
-        Direction лицом = Direction.fromRotation((double)this.bodyYaw);
-        Direction[] порядок = new Direction[]{лицом, лицом.getOpposite(), лицом.rotateYClockwise(), лицом.rotateYCounterclockwise()};
-        Vec3d тут = this.getPos();
-        Vec3d середина = new Vec3d(Math.floor(тут.x) + 0.5, тут.y, Math.floor(тут.z) + 0.5);
-        for (double уши : new double[]{0.0, 0.1}) {
-            for (Vec3d где : new Vec3d[]{тут, середина}) {
-                for (Direction куда : порядок) {
-                    if (!this.getEntityWorld().isSpaceEmpty((Entity)this, this.лёжаТело(где, куда, уши))) continue;
-                    if (где != тут) {
-                        this.setPosition(где.x, где.y, где.z);
+    private Direction lieDownWhereTo() {
+        Direction faceSkin = Direction.fromRotation((double)this.bodyYaw);
+        Direction[] orderly = new Direction[]{faceSkin, faceSkin.getOpposite(), faceSkin.rotateYClockwise(), faceSkin.rotateYCounterclockwise()};
+        Vec3d there = this.getPos();
+        Vec3d middle = new Vec3d(Math.floor(there.x) + 0.5, there.y, Math.floor(there.z) + 0.5);
+        for (double ears : new double[]{0.0, 0.1}) {
+            for (Vec3d where : new Vec3d[]{there, middle}) {
+                for (Direction whereTo : orderly) {
+                    if (!this.getEntityWorld().isSpaceEmpty((Entity)this, this.lyingBody(where, whereTo, ears))) continue;
+                    if (where != there) {
+                        this.setPosition(where.x, where.y, where.z);
                         McFriend.LOGGER.info("Боря: лёг — сдвинулся на середину клетки");
                     }
-                    return куда;
+                    return whereTo;
                 }
             }
         }
-        Direction лучше = лицом;
-        int меньше = Integer.MAX_VALUE;
-        for (Direction куда : порядок) {
-            int упёрся = 0;
-            for (VoxelShape форма : net.donila.friend.shim.Collisions.blockShapes(this.getEntityWorld(), this, this.лёжаТело(тут, куда, 0.1))) {
-                if (форма.isEmpty()) continue;
-                ++упёрся;
+        Direction better = faceSkin;
+        int less = Integer.MAX_VALUE;
+        for (Direction whereTo : orderly) {
+            int springy2 = 0;
+            for (VoxelShape form : net.donila.friend.shim.Collisions.blockShapes(this.getEntityWorld(), this, this.lyingBody(there, whereTo, 0.1))) {
+                if (form.isEmpty()) continue;
+                ++springy2;
             }
-            if (упёрся >= меньше) continue;
-            меньше = упёрся;
-            лучше = куда;
+            if (springy2 >= less) continue;
+            less = springy2;
+            better = whereTo;
         }
-        McFriend.LOGGER.info("Боря: лёг — тесно со всех сторон, головой на {} (упёрся в {})", лучше.getName(), меньше);
-        return лучше;
+        McFriend.LOGGER.info("Боря: лёг — тесно со всех сторон, головой на {} (упёрся в {})", better.getName(), less);
+        return better;
     }
 
-    private Box лёжаТело(Vec3d где, Direction куда, double уши) {
-        double назад = (double)this.getEyeHeight(EntityPose.STANDING) - 0.1;
-        double от = -назад + 0.05;
-        double до = 2.0 - назад - уши;
-        double x1 = где.x + (double)куда.getOffsetX() * от;
-        double x2 = где.x + (double)куда.getOffsetX() * до;
-        double z1 = где.z + (double)куда.getOffsetZ() * от;
-        double z2 = где.z + (double)куда.getOffsetZ() * до;
-        if (куда.getAxis() == Direction.Axis.X) {
-            z1 = где.z - 0.35;
-            z2 = где.z + 0.35;
+    private Box lyingBody(Vec3d where, Direction whereTo, double ears) {
+        double back = (double)this.getEyeHeight(EntityPose.STANDING) - 0.1;
+        double offFrom = -back + 0.05;
+        double to = 2.0 - back - ears;
+        double x1 = where.x + (double)whereTo.getOffsetX() * offFrom;
+        double x2 = where.x + (double)whereTo.getOffsetX() * to;
+        double z1 = where.z + (double)whereTo.getOffsetZ() * offFrom;
+        double z2 = where.z + (double)whereTo.getOffsetZ() * to;
+        if (whereTo.getAxis() == Direction.Axis.X) {
+            z1 = where.z - 0.35;
+            z2 = where.z + 0.35;
         } else {
-            x1 = где.x - 0.35;
-            x2 = где.x + 0.35;
+            x1 = where.x - 0.35;
+            x2 = where.x + 0.35;
         }
-        return new Box(Math.min(x1, x2), где.y + 0.1, Math.min(z1, z2), Math.max(x1, x2), где.y + 0.25, Math.max(z1, z2));
+        return new Box(Math.min(x1, x2), where.y + 0.1, Math.min(z1, z2), Math.max(x1, x2), where.y + 0.25, Math.max(z1, z2));
     }
 
-    public Object ворчание() {
-        return this.ворчание;
+    public Object grumbling() {
+        return this.grumbling;
     }
 
-    public boolean злойОтказал() {
-        return this.getEntityWorld().getTime() < this.злойОтказалДо;
+    public boolean angryRefusal() {
+        return this.getEntityWorld().getTime() < this.angryRefusalTo;
     }
 
-    public void злойОтказал(long до) {
-        this.злойОтказалДо = до;
+    public void angryRefusal(long to) {
+        this.angryRefusalTo = to;
     }
 
-    private void сдачи() {
-        boolean ранил;
-        if (this.сдачиКому == null) {
+    private void changeDue() {
+        boolean wounded;
+        if (this.changeDueWhomDat == null) {
             return;
         }
-        long прошло = this.getEntityWorld().getTime() - this.сдачиВ;
-        if (прошло < 6L || this.bubble.моя(this.ворчание) && прошло < 160L) {
+        long pastTense = this.getEntityWorld().getTime() - this.changeDueIn;
+        if (pastTense < 6L || this.bubble.my(this.grumbling) && pastTense < 160L) {
             return;
         }
-        Object чья = this.bubble.чья();
-        if (чья != null && чья != this.ворчание || this.вОбмороке() || this.isSleeping()) {
-            this.сдачиКому = null;
-            this.сдачиДогоняетС = -1L;
+        Object whose = this.bubble.whose();
+        if (whose != null && whose != this.grumbling || this.inFaint() || this.isSleeping()) {
+            this.changeDueWhomDat = null;
+            this.changeDueCaughtUpWith = -1L;
             McFriend.LOGGER.info("Боря: сдачи — не стал: «Ах так?!» оборвали или упал");
             return;
         }
-        PlayerEntity кому = this.сдачиКому;
-        if (!кому.isAlive() || кому.getEntityWorld() != this.getEntityWorld()) {
-            this.сдачиКому = null;
-            this.сдачиДогоняетС = -1L;
+        PlayerEntity whomDat = this.changeDueWhomDat;
+        if (!whomDat.isAlive() || whomDat.getEntityWorld() != this.getEntityWorld()) {
+            this.changeDueWhomDat = null;
+            this.changeDueCaughtUpWith = -1L;
             return;
         }
-        double даль = кому.distanceTo((Entity)this);
-        if (даль > 3.5) {
-            long сейчас = this.getEntityWorld().getTime();
-            if (this.сдачиДогоняетС < 0L) {
-                this.сдачиДогоняетС = сейчас;
+        double far = whomDat.distanceTo((Entity)this);
+        if (far > 3.5) {
+            long now2 = this.getEntityWorld().getTime();
+            if (this.changeDueCaughtUpWith < 0L) {
+                this.changeDueCaughtUpWith = now2;
             }
-            if (даль > 16.0 || сейчас - this.сдачиДогоняетС > 200L) {
-                this.сдачиКому = null;
-                this.сдачиДогоняетС = -1L;
-                this.скажуКогдаПодойдёшь(Lines.НЕ_ДОГНАЛ, кому, 2400L);
-                McFriend.LOGGER.info("Боря: сдачи — не догнал ({} бл)", String.format(Locale.ROOT, "%.1f", даль));
+            if (far > 16.0 || now2 - this.changeDueCaughtUpWith > 200L) {
+                this.changeDueWhomDat = null;
+                this.changeDueCaughtUpWith = -1L;
+                this.willSayWhenYouWillCome(Lines.NOT_CAUGHT_UP, whomDat, 2400L);
+                McFriend.LOGGER.info("Боря: сдачи — не догнал ({} бл)", String.format(Locale.ROOT, "%.1f", far));
             }
             return;
         }
-        this.сдачиКому = null;
-        this.сдачиДогоняетС = -1L;
-        Gaze.глазами(this, (Entity)кому);
+        this.changeDueWhomDat = null;
+        this.changeDueCaughtUpWith = -1L;
+        Gaze.eye3(this, (Entity)whomDat);
         this.swingHand(Hand.MAIN_HAND);
-        boolean bl = ранил = кому.getHealth() > 2.0f && кому.damage(this.сдачиУдар(), 1.0f);
-        if (!ранил) {
-            кому.takeKnockback(0.4f, this.getX() - кому.getX(), this.getZ() - кому.getZ());
-            кому.velocityModified = true;
+        boolean bl = wounded = whomDat.getHealth() > 2.0f && whomDat.damage(this.changeDueHit(), 1.0f);
+        if (!wounded) {
+            whomDat.takeKnockback(0.4f, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ());
+            whomDat.velocityModified = true;
         }
-        McFriend.LOGGER.info("Боря: третий удар во сне — дал сдачи{}", (ранил ? "" : " (толчком, без урона)"));
+        McFriend.LOGGER.info("Боря: третий удар во сне — дал сдачи{}", (wounded ? "" : " (толчком, без урона)"));
     }
 
-    private DamageSource сдачиУдар() {
+    private DamageSource changeDueHit() {
         return DamageSource.mob(this);
     }
 
     @Override
-    protected boolean безСознания() {
-        return Faint.лежит(this) || this.погиб || Foe.лежит(this);
+    protected boolean withoutConsciousness() {
+        return Faint.lying(this) || this.perished || Foe.lying(this);
     }
 
-    public boolean погиб() {
-        return this.погиб;
+    public boolean perished() {
+        return this.perished;
     }
 
-    public Проводить проводить() {
-        return this.проводить;
+    public SeeOff conduct() {
+        return this.conduct;
     }
 
-    public void проводить(Проводить как) {
-        this.проводить = как;
-        this.ответПроводить = "";
+    public void conduct(SeeOff how) {
+        this.conduct = how;
+        this.answerConduct = "";
     }
 
-    public String ответПроводить() {
-        return this.ответПроводить;
+    public String answerConduct() {
+        return this.answerConduct;
     }
 
-    public void ответПроводить(String ответ) {
-        this.ответПроводить = ответ;
+    public void answerConduct(String answer) {
+        this.answerConduct = answer;
     }
 
-    public boolean отказалиПроводить() {
-        return this.отказалиПроводить;
+    public boolean refusalConduct() {
+        return this.refusalConduct;
     }
 
-    public void отказалиПроводить(boolean было) {
-        this.отказалиПроводить = было;
+    public void refusalConduct(boolean was) {
+        this.refusalConduct = was;
     }
 
-    public Снаряжение снаряжение() {
-        return this.снаряжение;
+    public Gear gear() {
+        return this.gear;
     }
 
-    public ПодЗемлёй подЗемлёй() {
-        return this.подЗемлёй;
+    public Underground underGround() {
+        return this.underGround;
     }
 
-    public Кирка кирка() {
-        return this.кирка;
+    public Pickaxe pickaxe() {
+        return this.pickaxe;
     }
 
-    public Постройки постройки() {
-        return this.постройки;
+    public Buildings building22() {
+        return this.building22;
     }
 
-    public ДругойМир другойМир() {
-        return this.другойМир;
+    public OtherWorld otherWorld() {
+        return this.otherWorld;
     }
 
-    public void смотретьДальше(Vec3d куда, Object чья) {
-        if (this.смотрюЧья == чья && this.смотрюНа != null) {
-            this.смотрюНа = куда;
+    public void lookFar(Vec3d whereTo, Object whose) {
+        if (this.lookWhose == whose && this.lookOnPrep != null) {
+            this.lookOnPrep = whereTo;
         }
     }
 
@@ -1768,62 +1768,62 @@ Speaks {
     }
 
     public boolean canTeleportBetween(World from, World to) {
-        return ДругойМир.верхний(to);
+        return OtherWorld.top(to);
     }
 
     @Override
     protected TeleportTarget getTeleportTarget(ServerWorld destination) {
-        if (!ДругойМир.верхний((World)destination)) {
+        if (!OtherWorld.top((World)destination)) {
             McFriend.LOGGER.info("Боря: в {} меня не перенести — порталы и переносы в другой мир на меня не работают", destination.getRegistryKey().getValue().getPath());
             return null;
         }
         return super.getTeleportTarget(destination);
     }
 
-    private boolean неВСвоёмМире() {
-        ServerWorld мир;
+    private boolean notInOwnWorld() {
+        ServerWorld world3;
         World world = this.getEntityWorld();
-        if (!(world instanceof ServerWorld) || ДругойМир.верхний((World)(мир = (ServerWorld)world))) {
+        if (!(world instanceof ServerWorld) || OtherWorld.top((World)(world3 = (ServerWorld)world))) {
             return false;
         }
-        if (!this.изЗаписи) {
-            McFriend.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", мир.getRegistryKey().getValue().getPath());
+        if (!this.fromWritten) {
+            McFriend.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", world3.getRegistryKey().getValue().getPath());
             this.remove();
             return true;
         }
-        ServerWorld верх = мир.getServer().getOverworld();
-        HomeMemory.Дом дом = this.дом().дом();
-        BlockPos куда = дом != null ? new BlockPos((double)дом.x(), (double)дом.низ(), (double)дом.z()) : верх.getSpawnPos();
-        верх.getChunk(куда);
-        int y = верх.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, куда.getX(), куда.getZ());
-        McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", мир.getRegistryKey().getValue().getPath(), куда.toShortString());
-        this.teleport((double)куда.getX() + 0.5, дом != null ? (double)куда.getY() : (double)y, (double)куда.getZ() + 0.5);
+        ServerWorld top = world3.getServer().getOverworld();
+        HomeMemory.Home home = this.home().home();
+        BlockPos whereTo = home != null ? new BlockPos((double)home.x(), (double)home.lower(), (double)home.z()) : top.getSpawnPos();
+        top.getChunk(whereTo);
+        int y = top.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+        McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.getRegistryKey().getValue().getPath(), whereTo.toShortString());
+        this.teleport((double)whereTo.getX() + 0.5, home != null ? (double)whereTo.getY() : (double)y, (double)whereTo.getZ() + 0.5);
         return true;
     }
 
     @Override
-    protected boolean тихоИдёт() {
-        return this.постройки.тьма();
+    protected boolean quietGo() {
+        return this.building22.darkness();
     }
 
-    public Инвентарь инвентарь() {
-        return this.инвентарь;
+    public Inventory inventory() {
+        return this.inventory;
     }
 
-    public ЗапасБлоков запасБлоков() {
-        return this.запасБлоков;
+    public BlockStock stockBlock() {
+        return this.stockBlock;
     }
 
-    public ЗапасДерева запасДерева() {
-        return this.запасДерева;
+    public WoodStock stockTree() {
+        return this.stockTree;
     }
 
-    public ЗапасЖелеза запасЖелеза() {
-        return this.запасЖелеза;
+    public IronStock stockIron() {
+        return this.stockIron;
     }
 
-    public Роща роща() {
-        return this.роща;
+    public Grove grove() {
+        return this.grove;
     }
 
     public void damageArmor(DamageSource source, float amount) {
@@ -1834,89 +1834,89 @@ Speaks {
         super.sendEquipmentBreakStatus(slot);
         if (!this.getEntityWorld().isClient && slot.getType() == EquipmentSlot.Type.ARMOR) {
             McFriend.LOGGER.info("Боря: сломалась броня — {}", item);
-            Remark.сказать(this, Lines.БОЙ_СЛОМАЛОСЬ, null, Set.of("броня"));
-            Снаряжение.надеть(this);
+            Remark.say2(this, Lines.FIGHT_BROKE, null, Set.of("броня"));
+            Gear.wearIt(this);
         }
         if (!this.getEntityWorld().isClient && slot == EquipmentSlot.MAINHAND) {
-            this.кирка.сломалась(this, item);
+            this.pickaxe.broke(this, item);
         }
     }
 
-    public boolean дерётсяСейчас() {
-        return this.дерётся;
+    public boolean fightHimNow() {
+        return this.fightHim;
     }
 
-    public void дерётся(boolean да) {
-        this.дерётся = да;
+    public void fightHim(boolean yes) {
+        this.fightHim = yes;
     }
 
-    public boolean бросили() {
-        return this.бросили;
+    public boolean throwName() {
+        return this.throwName;
     }
 
-    public void бросили(boolean было) {
-        this.бросили = было;
+    public void throwName(boolean was) {
+        this.throwName = was;
     }
 
-    private void ждётОтвета() {
+    private void waitAnswer() {
         if (this.age % 40 != 0) {
             return;
         }
-        boolean ждёт = Wheel.ждётОтвета(this);
-        if (!(ждёт || (FightProgress.естьНаЧтоПотратить() || BoryaProgress.естьНаЧтоПотратить()) && this.age >= this.уровеньПоказанДо)) {
+        boolean wait2 = Wheel.waitAnswer(this);
+        if (!(wait2 || (FightProgress.existsOnPrepWhatSpend() || BoryaProgress.existsOnPrepWhatSpend()) && this.age >= this.levelNShowTo)) {
             return;
         }
-        PlayerEntity ты = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), 32.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        if (ты instanceof ServerPlayerEntity) {
-            ServerPlayerEntity игрок = (ServerPlayerEntity)ты;
-            игрок.sendMessage((Text)(ждёт ? new TranslatableText((String)"mcfriend.wheel.waiting", (Object[])new Object[]{new TranslatableText((String)"key.mcfriend.wheel")}) : new TranslatableText((String)"mcfriend.fight.points")), true);
+        PlayerEntity you = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), 32.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (you instanceof ServerPlayerEntity) {
+            ServerPlayerEntity player = (ServerPlayerEntity)you;
+            player.sendMessage((Text)(wait2 ? new TranslatableText((String)"mcfriend.wheel.waiting", (Object[])new Object[]{new TranslatableText((String)"key.mcfriend.wheel")}) : new TranslatableText((String)"mcfriend.fight.points")), true);
         }
     }
 
-    private void очкоБори() {
+    private void pointsBorya() {
         World world = this.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        BoryaProgress.боряЕсть(мир);
-        if (this.age % 20 != 0 || мир.getPlayers().stream().noneMatch(игрок -> (double)игрок.distanceTo((Entity)this) <= 32.0)) {
+        ServerWorld world3 = (ServerWorld)world;
+        BoryaProgress.boryaExists(world3);
+        if (this.age % 20 != 0 || world3.getPlayers().stream().noneMatch(player -> (double)player.distanceTo((Entity)this) <= 32.0)) {
             return;
         }
-        BranchPoints.тикРеакции(this);
-        int очко = BoryaProgress.новоеОчко();
-        if (очко <= 0) {
+        BranchPoints.tickReaction(this);
+        int point = BoryaProgress.newPoints();
+        if (point <= 0) {
             return;
         }
-        if (!BoryaProgress.естьНаЧтоПотратить()) {
-            McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {} — потратить не на что, молчу", очко, BoryaProgress.очки());
+        if (!BoryaProgress.existsOnPrepWhatSpend()) {
+            McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {} — потратить не на что, молчу", point, BoryaProgress.points());
             return;
         }
-        McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {}", очко, BoryaProgress.очки());
-        мир.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0, this.getZ(), 40, 0.5, 0.9, 0.5, 0.05);
-        this.показалУровень();
-        for (PlayerEntity игрок2 : мир.getPlayers()) {
-            if (!((double)игрок2.distanceTo((Entity)this) <= 32.0)) continue;
-            игрок2.sendMessage((Text)new TranslatableText((String)"mcfriend.borya.point"), true);
-            игрок2.playSound(SoundEvents.BLOCK_GLASS_STEP, SoundCategory.PLAYERS, 1.0f, 1.0f);
-            игрок2.playSound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            игрок2.sendMessage((Text)new TranslatableText((String)"mcfriend.borya.point_chat", (Object[])new Object[]{new TranslatableText((String)"key.mcfriend.skills")}).formatted(Formatting.GREEN), false);
+        McFriend.LOGGER.info("Боря: новое очко ветки Бори, заработано {}, неистрачено {}", point, BoryaProgress.points());
+        world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0, this.getZ(), 40, 0.5, 0.9, 0.5, 0.05);
+        this.showLevelN();
+        for (PlayerEntity player2 : world3.getPlayers()) {
+            if (!((double)player2.distanceTo((Entity)this) <= 32.0)) continue;
+            player2.sendMessage((Text)new TranslatableText((String)"mcfriend.borya.point"), true);
+            player2.playSound(SoundEvents.BLOCK_GLASS_STEP, SoundCategory.PLAYERS, 1.0f, 1.0f);
+            player2.playSound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.0f);
+            player2.sendMessage((Text)new TranslatableText((String)"mcfriend.borya.point_chat", (Object[])new Object[]{new TranslatableText((String)"key.mcfriend.skills")}).formatted(Formatting.GREEN), false);
         }
     }
 
-    public void показалУровень() {
-        this.уровеньПоказанДо = this.age + 60;
+    public void showLevelN() {
+        this.levelNShowTo = this.age + 60;
     }
 
-    public boolean ранен() {
+    public boolean wounded() {
         return this.getHealth() < this.getMaxHealth() / 2.0f;
     }
 
-    private void лечиться() {
-        if (this.погиб || !this.isAlive() || this.isSleeping() || this.вОбмороке() || this.getHealth() >= this.getMaxHealth() || this.meters.value("сытость") < 5.0) {
+    private void heals() {
+        if (this.perished || !this.isAlive() || this.isSleeping() || this.inFaint() || this.getHealth() >= this.getMaxHealth() || this.meters.value("сытость") < 5.0) {
             return;
         }
-        if (this.getEntityWorld().getTime() - this.пострадалВ >= 200L && this.age % 80 == 0) {
+        if (this.getEntityWorld().getTime() - this.sufferedIn >= 200L && this.age % 80 == 0) {
             this.heal(1.0f);
         }
     }
@@ -1925,10 +1925,10 @@ Speaks {
         if (source.getAttacker() instanceof PlayerEntity) {
             return;
         }
-        float было = this.getHealth();
+        float was = this.getHealth();
         super.applyDamage(source, amount);
-        if (this.getHealth() < было) {
-            this.пострадалВ = this.getEntityWorld().getTime();
+        if (this.getHealth() < was) {
+            this.sufferedIn = this.getEntityWorld().getTime();
         }
     }
 
@@ -1938,191 +1938,191 @@ Speaks {
             return;
         }
         this.setHealth(1.0f);
-        if (!this.погиб) {
-            this.погибнуть();
+        if (!this.perished) {
+            this.perished2();
         }
     }
 
-    private void погибнуть() {
-        this.погиб = true;
-        Text причина = this.getDamageTracker().getDeathMessage();
-        BlockPos где = this.getBlockPos();
-        this.bubble.замолчать();
-        this.tasks.прервать(this, "здоровье кончилось");
+    private void perished2() {
+        this.perished = true;
+        Text reason = this.getDamageTracker().getDeathMessage();
+        BlockPos where = this.getBlockPos();
+        this.bubble.fallSilent();
+        this.tasks.interrupted(this, "здоровье кончилось");
         this.stop();
-        this.diary.write(this.getEntityWorld().getTime(), ПОГИБ, "упал без сознания", "", 1, ПОГИБ, причина.getString());
+        this.diary.write(this.getEntityWorld().getTime(), PERISHED, "упал без сознания", "", 1, PERISHED, reason.getString());
         World world = this.getEntityWorld();
         if (world instanceof ServerWorld) {
-            ServerWorld мир = (ServerWorld)world;
-            мир.getServer().getPlayerManager().broadcastChatMessage((Text)new TranslatableText((String)"mcfriend.fell", (Object[])new Object[]{причина, где.getX(), где.getY(), где.getZ()}), MessageType.CHAT, Util.NIL_UUID);
+            ServerWorld world3 = (ServerWorld)world;
+            world3.getServer().getPlayerManager().broadcastChatMessage((Text)new TranslatableText((String)"mcfriend.fell", (Object[])new Object[]{reason, where.getX(), where.getY(), where.getZ()}), MessageType.CHAT, Util.NIL_UUID);
         }
-        McFriend.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", где.toShortString(), причина.getString());
+        McFriend.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", where.toShortString(), reason.getString());
     }
 
-    public void очнуться() {
-        if (!this.погиб) {
+    public void wakeUp() {
+        if (!this.perished) {
             return;
         }
-        this.погиб = false;
+        this.perished = false;
         this.setHealth(this.getMaxHealth());
-        this.пострадалВ = -4611686018427387904L;
+        this.sufferedIn = -4611686018427387904L;
         McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return this.погиб && !damageSource.isOutOfWorld() || super.isInvulnerableTo(damageSource);
+        return this.perished && !damageSource.isOutOfWorld() || super.isInvulnerableTo(damageSource);
     }
 
     public boolean canTakeDamage() {
-        return !this.погиб && super.isAlive();
+        return !this.perished && super.isAlive();
     }
 
     public Notes notes() {
         return this.notes;
     }
 
-    public Enemies враги() {
-        return this.враги;
+    public Enemies enemy() {
+        return this.enemy;
     }
 
-    public Ears уши() {
-        return (Ears)this.уши.getEventListener();
+    public Ears ears() {
+        return (Ears)this.ears.getEventListener();
     }
 
     public Watched watched() {
         return this.watched;
     }
 
-    public HomeMemory дом() {
-        return this.дом;
+    public HomeMemory home() {
+        return this.home;
     }
 
-    public BoryaBed кровать() {
-        return this.кровать;
+    public BoryaBed bed() {
+        return this.bed;
     }
 
-    public HomeEvents событияДома() {
-        return this.событияДома;
+    public HomeEvents eventHome() {
+        return this.eventHome;
     }
 
-    public Water вода() {
-        return this.вода;
+    public Water water() {
+        return this.water;
     }
 
-    public Разлука разлука() {
-        return this.разлука;
+    public Separation parting() {
+        return this.parting;
     }
 
-    public ДолгийБег долгийБег() {
-        return this.долгийБег;
+    public LongRun longRun() {
+        return this.longRun;
     }
 
-    public Ценности ценности() {
-        return this.ценности;
+    public Valuables valuable() {
+        return this.valuable;
     }
 
-    public Голод голод() {
-        return this.голод;
+    public Hunger hunger() {
+        return this.hunger;
     }
 
-    public Цветы цветы() {
-        return this.цветы;
+    public Flowers flowers() {
+        return this.flowers;
     }
 
-    public Рыба рыба() {
-        return this.рыба;
+    public Fish fish() {
+        return this.fish;
     }
 
     public boolean isLeftHanded() {
         return false;
     }
 
-    public Шахта шахта() {
-        return this.шахта;
+    public Mine mine() {
+        return this.mine;
     }
 
-    public СвояШахта свояШахта() {
-        return this.свояШахта;
+    public OwnMine ownMine() {
+        return this.ownMine;
     }
 
-    public boolean заМнойДалеко() {
-        return this.заМнойДалеко;
+    public boolean behindMeFar() {
+        return this.behindMeFar;
     }
 
-    public void заМнойДалекоСразу() {
-        this.заМнойДалекоПроверить();
+    public void behindMeFarAtOnceNow() {
+        this.behindMeFarCheck();
     }
 
-    private void тыБылЗаписать() {
-        PlayerEntity ты = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        if (ты == null) {
-            this.тыБыл.clear();
-            this.тыБылКто = null;
+    private void youWasWritten() {
+        PlayerEntity you = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (you == null) {
+            this.youWas.clear();
+            this.youWasWho = null;
             return;
         }
-        if (!ты.getUuid().equals(this.тыБылКто)) {
-            this.тыБыл.clear();
-            this.тыБылКто = ты.getUuid();
+        if (!you.getUuid().equals(this.youWasWho)) {
+            this.youWas.clear();
+            this.youWasWho = you.getUuid();
         }
-        this.тыБыл.addLast(ты.getPos());
-        while (this.тыБыл.size() > 6) {
-            this.тыБыл.removeFirst();
+        this.youWas.addLast(you.getPos());
+        while (this.youWas.size() > 6) {
+            this.youWas.removeFirst();
         }
     }
 
-    public boolean тыОстановился() {
-        if (this.тыБыл.size() < 6) {
+    public boolean youStopped() {
+        if (this.youWas.size() < 6) {
             return false;
         }
-        Vec3d было = this.тыБыл.peekFirst();
-        Vec3d стало = this.тыБыл.peekLast();
-        return Math.hypot(стало.x - было.x, стало.z - было.z) < 10.0;
+        Vec3d was = this.youWas.peekFirst();
+        Vec3d became = this.youWas.peekLast();
+        return Math.hypot(became.x - was.x, became.z - was.z) < 10.0;
     }
 
-    private void заМнойДалекоПроверить() {
+    private void behindMeFarCheck() {
         World world = this.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        HomeMemory.Дом дом = this.дом.дом();
-        boolean кнопка = this.switched(ЗА_МНОЙ) || this.дрова != null && this.дрова.заМной || this.найдиЕды != null && this.найдиЕдыЗаМной;
-        PlayerEntity ты = мир.getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        if (дом == null || !кнопка || ты == null) {
-            if (this.заМнойДалеко) {
-                this.заМнойДалеко = false;
-                McFriend.LOGGER.info("Боря: кнопка «Иди за мной» далеко от дома больше не заперта — {}", (дом == null ? "дома нет" : (!кнопка ? "кнопка выключена" : "тебя в этом мире нет")));
+        ServerWorld world3 = (ServerWorld)world;
+        HomeMemory.Home home = this.home.home();
+        boolean button = this.switched(BEHIND_ME) || this.firewood != null && this.firewood.behindMe || this.foundFood != null && this.foundFoodBehindMe;
+        PlayerEntity you = world3.getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (home == null || !button || you == null) {
+            if (this.behindMeFar) {
+                this.behindMeFar = false;
+                McFriend.LOGGER.info("Боря: кнопка «Иди за мной» далеко от дома больше не заперта — {}", (home == null ? "дома нет" : (!button ? "кнопка выключена" : "тебя в этом мире нет")));
             }
             return;
         }
-        double ты_ = Math.hypot(ты.getX() - дом.x(), ты.getZ() - дом.z());
-        double он = Math.hypot(this.getX() - дом.x(), this.getZ() - дом.z());
-        if (!this.заМнойДалеко && ты_ > 100.0 && он > 100.0) {
-            this.заМнойДалеко = true;
-            McFriend.LOGGER.info("Боря: мы с кнопкой далеко от дома (ты в {} бл, я в {} бл) — «Иди за мной» заперта, пока оба не вернёмся к дому", String.format(Locale.ROOT, "%.0f", ты_), String.format(Locale.ROOT, "%.0f", он));
-        } else if (this.заМнойДалеко && ты_ <= 32.0 && он <= 32.0) {
-            this.заМнойДалеко = false;
+        double you2 = Math.hypot(you.getX() - home.x(), you.getZ() - home.z());
+        double he = Math.hypot(this.getX() - home.x(), this.getZ() - home.z());
+        if (!this.behindMeFar && you2 > 100.0 && he > 100.0) {
+            this.behindMeFar = true;
+            McFriend.LOGGER.info("Боря: мы с кнопкой далеко от дома (ты в {} бл, я в {} бл) — «Иди за мной» заперта, пока оба не вернёмся к дому", String.format(Locale.ROOT, "%.0f", you2), String.format(Locale.ROOT, "%.0f", he));
+        } else if (this.behindMeFar && you2 <= 32.0 && he <= 32.0) {
+            this.behindMeFar = false;
             McFriend.LOGGER.info("Боря: мы оба у дома — «Иди за мной» снова можно выключить");
         }
     }
 
-    public Weather погода() {
-        return this.погода;
+    public Weather weather() {
+        return this.weather;
     }
 
-    public Shelter укрытие() {
-        return this.укрытие;
+    public Shelter sheltered2() {
+        return this.sheltered2;
     }
 
-    public RainTalk оДожде() {
-        return this.оДожде;
+    public RainTalk aboutRain() {
+        return this.aboutRain;
     }
 
     public void updateEventHandler(BiConsumer<EntityGameEventHandler<?>, ServerWorld> callback) {
         World world = this.getEntityWorld();
         if (world instanceof ServerWorld) {
-            ServerWorld мир = (ServerWorld)world;
-            callback.accept(this.уши, мир);
+            ServerWorld world3 = (ServerWorld)world;
+            callback.accept(this.ears, world3);
         }
     }
 
@@ -2150,331 +2150,331 @@ Speaks {
         }
         this.sinceGathered = 0;
         double reach = Settings.get().pickupReach();
-        Box коробка = this.getBoundingBox().expand(reach, 0.5, reach);
-        Predicate<ItemEntity> берёт = Drops.ОТЛЕЖАВШЕЕСЯ.and(лежит -> this.проситДело((ItemEntity)лежит) || Drops.notFrom((Entity)this).test((ItemEntity)лежит) && (BoryaEntity.брошеноТобой(лежит) && !this.цветокМусор((ItemEntity)лежит) && !this.броски.ждётСуда((ItemEntity)лежит) && !ПодЗемлёй.лишнийКамень(this, лежит) || this.хочетПоднять((ItemEntity)лежит)));
-        for (Drops.Taken taken : Drops.gather((LivingEntity)this, коробка, this::stow, берёт)) {
-            this.взял(taken);
+        Box box = this.getBoundingBox().expand(reach, 0.5, reach);
+        Predicate<ItemEntity> TAKE = Drops.AGED.and(lying -> this.askedTask((ItemEntity)lying) || Drops.notFrom((Entity)this).test((ItemEntity)lying) && (BoryaEntity.throwByYou(lying) && !this.flowerTrash((ItemEntity)lying) && !this.throwName2.waitJudgment((ItemEntity)lying) && !Underground.excessStone(this, lying) || this.wantsLifts((ItemEntity)lying)));
+        for (Drops.Taken taken : Drops.gather((LivingEntity)this, box, this::stow, TAKE)) {
+            this.take(taken);
         }
-        this.инвентарь.подбор(this, коробка, берёт);
+        this.inventory.picksUp(this, box, TAKE);
     }
 
-    private void взял(Drops.Taken taken) {
-        long когда = this.getEntityWorld().getTime();
+    private void take(Drops.Taken taken) {
+        long whenName = this.getEntityWorld().getTime();
         this.noteGift(taken.what(), taken.from());
-        this.подобрал = new Подобрал(taken.what().copy(), taken.from(), когда, когда - (long)taken.возраст());
-        this.подобрано.addLast(this.подобрал);
-        if (this.подобрано.size() > 32) {
-            this.подобрано.removeFirst();
+        this.pickedUp = new PickedUp(taken.what().copy(), taken.from(), whenName, whenName - (long)taken.age());
+        this.picksUp.addLast(this.pickedUp);
+        if (this.picksUp.size() > 32) {
+            this.picksUp.removeFirst();
         }
-        this.цветы.подобрал(this, taken);
-        this.подЗемлёй.подобрал(this, taken);
-        this.рыба.подобрал(this, taken);
-        this.снаряжение.инструменты().подобрал(this, taken);
-        this.ценности.подобрал(this, taken);
+        this.flowers.pickedUp(this, taken);
+        this.underGround.pickedUp(this, taken);
+        this.fish.pickedUp(this, taken);
+        this.gear.tool().pickedUp(this, taken);
+        this.valuable.pickedUp(this, taken);
     }
 
-    public boolean притянуть(ItemEntity лежит) {
-        boolean взял = false;
-        for (Drops.Taken taken : Drops.gather((LivingEntity)this, лежит.getBoundingBox(), this::stow, Drops.ОТЛЕЖАВШЕЕСЯ.and(e -> e == лежит))) {
-            this.взял(taken);
-            взял = true;
+    public boolean pull(ItemEntity lying) {
+        boolean take = false;
+        for (Drops.Taken taken : Drops.gather((LivingEntity)this, lying.getBoundingBox(), this::stow, Drops.AGED.and(e -> e == lying))) {
+            this.take(taken);
+            take = true;
         }
-        return взял;
+        return take;
     }
 
-    private boolean хочетПоднять(ItemEntity лежит) {
-        long сейчас = this.getEntityWorld().getTime();
-        this.хочет.values().removeIf(х -> х.до() < сейчас);
-        for (Хочет х2 : this.хочет.values()) {
-            if (!х2.что().test(лежит)) continue;
+    private boolean wantsLifts(ItemEntity lying) {
+        long now2 = this.getEntityWorld().getTime();
+        this.wants.values().removeIf(x -> x.to() < now2);
+        for (Wants x2 : this.wants.values()) {
+            if (!x2.what().test(lying)) continue;
             return true;
         }
         return false;
     }
 
-    private static boolean брошеноТобой(ItemEntity лежит) {
-        return ItemOwner.of(лежит) instanceof PlayerEntity;
+    private static boolean throwByYou(ItemEntity lying) {
+        return ItemOwner.of(lying) instanceof PlayerEntity;
     }
 
-    private boolean проситДело(ItemEntity лежит) {
-        return this.хочет.containsKey("обратно") && this.хочет.get("обратно").что().test(лежит) && this.хочет.get("обратно").до() >= this.getEntityWorld().getTime();
+    private boolean askedTask(ItemEntity lying) {
+        return this.wants.containsKey("обратно") && this.wants.get("обратно").what().test(lying) && this.wants.get("обратно").to() >= this.getEntityWorld().getTime();
     }
 
-    public void хочу(String зачем, Predicate<ItemEntity> что, long до) {
-        this.хочет.put(зачем, new Хочет(что, до));
+    public void wanted(String why, Predicate<ItemEntity> what, long to) {
+        this.wants.put(why, new Wants(what, to));
     }
 
-    public void неХочу(String зачем) {
-        this.хочет.remove(зачем);
+    public void notWanted(String why) {
+        this.wants.remove(why);
     }
 
-    public UUID найдиЕды() {
-        return this.найдиЕды;
+    public UUID foundFood() {
+        return this.foundFood;
     }
 
-    public long найдиЕдыС() {
-        return this.найдиЕдыС;
+    public long foundFoodWith() {
+        return this.foundFoodWith;
     }
 
-    public boolean найдиЕдыЗаМной() {
-        return this.найдиЕдыЗаМной;
+    public boolean foundFoodBehindMe() {
+        return this.foundFoodBehindMe;
     }
 
-    public void найдиЕды(UUID кому, long с, boolean заМной) {
-        this.найдиЕды = кому;
-        this.найдиЕдыС = с;
-        this.найдиЕдыЗаМной = заМной;
-        this.найдиЕдыПозвал = false;
+    public void foundFood(UUID whomDat, long with, boolean behindMe) {
+        this.foundFood = whomDat;
+        this.foundFoodWith = with;
+        this.foundFoodBehindMe = behindMe;
+        this.foundFoodCalledOver = false;
     }
 
-    public boolean найдиЕдыПозвал() {
-        return this.найдиЕдыПозвал;
+    public boolean foundFoodCalledOver() {
+        return this.foundFoodCalledOver;
     }
 
-    public void найдиЕдыПозвать() {
-        this.найдиЕдыПозвал = true;
-        this.найдиЕдыЗаМной = true;
+    public void foundFoodCalledOver2() {
+        this.foundFoodCalledOver = true;
+        this.foundFoodBehindMe = true;
     }
 
-    public Request дрова() {
-        return this.дрова;
+    public Request firewood() {
+        return this.firewood;
     }
 
-    public void дрова(Request просьба) {
-        this.дрова = просьба;
+    public void firewood(Request requestWord) {
+        this.firewood = requestWord;
     }
 
-    public long помощьНеНадо() {
-        return this.помощьНеНадо;
+    public long helpNotMust() {
+        return this.helpNotMust;
     }
 
-    public void помощьНеНадо(long серия) {
-        this.помощьНеНадо = серия;
+    public void helpNotMust(long series2) {
+        this.helpNotMust = series2;
     }
 
-    private long просьбаГрядкиДо;
-    private long просьбаЗверейДо;
+    private long requestWordBedTo;
+    private long requestWordBeastTo;
 
-    public void попроситьГрядки(int тиков) {
-        this.просьбаГрядкиДо = this.getEntityWorld().getTime() + (long)тиков;
+    public void askedBed(int tick2) {
+        this.requestWordBedTo = this.getEntityWorld().getTime() + (long)tick2;
     }
 
-    public boolean просятГрядки() {
-        return this.getEntityWorld().getTime() < this.просьбаГрядкиДо;
+    public boolean askedBed2() {
+        return this.getEntityWorld().getTime() < this.requestWordBedTo;
     }
 
-    public void сбросПросьбыГрядки() {
-        this.просьбаГрядкиДо = 0L;
+    public void resetRequestWordBed() {
+        this.requestWordBedTo = 0L;
     }
 
-    public void попроситьЗверей(int тиков) {
-        this.просьбаЗверейДо = this.getEntityWorld().getTime() + (long)тиков;
+    public void askedBeast(int tick2) {
+        this.requestWordBeastTo = this.getEntityWorld().getTime() + (long)tick2;
     }
 
-    public boolean просятЗверей() {
-        return this.getEntityWorld().getTime() < this.просьбаЗверейДо;
+    public boolean askedBeast2() {
+        return this.getEntityWorld().getTime() < this.requestWordBeastTo;
     }
 
-    public void сбросПросьбыЗверей() {
-        this.просьбаЗверейДо = 0L;
+    public void resetRequestWordBeast() {
+        this.requestWordBeastTo = 0L;
     }
 
-    public boolean уДома() {
-        return this.уДома;
+    public boolean byHome() {
+        return this.byHome;
     }
 
-    public boolean домойПоКнопке() {
-        return this.домойПоКнопке;
+    public boolean homeAlongButton() {
+        return this.homeAlongButton;
     }
 
-    public void домой() {
-        this.домойПоКнопке = true;
-        this.домойРазошлись = false;
-        this.домДошёл = false;
-        this.уДома = true;
+    public void home2() {
+        this.homeAlongButton = true;
+        this.homeParted = false;
+        this.homeSteppedTo = false;
+        this.byHome = true;
         McFriend.LOGGER.info("Боря: «Иди домой» — иду домой сам");
     }
 
-    public boolean молчитБезТебя() {
-        return this.уДома && this.getEntityWorld().getClosestPlayer((Entity)this, 24.0) == null;
+    public boolean silentWithoutYouDat() {
+        return this.byHome && this.getEntityWorld().getClosestPlayer((Entity)this, 24.0) == null;
     }
 
-    private boolean ударНеСбиваетДорогуДомой(DamageSource откуда) {
-        return УДАР_НЕ_СБИВАЕТ_ДОМОЙ && !(откуда.getAttacker() instanceof PlayerEntity) && this.tasks.current() instanceof HomeIdle && this.вПутиДомой();
+    private boolean hitNotKnocksOffRoadHome(DamageSource fromWhere) {
+        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getAttacker() instanceof PlayerEntity) && this.tasks.current() instanceof HomeIdle && this.inPathHome();
     }
 
-    public boolean вПутиДомой() {
-        HomeMemory.Дом д = this.дом.дом();
-        return this.уДома && д != null && (!this.домДошёл || Math.hypot(this.getX() - д.x(), this.getZ() - д.z()) > 32.0);
+    public boolean inPathHome() {
+        HomeMemory.Home d3 = this.home.home();
+        return this.byHome && d3 != null && (!this.homeSteppedTo || Math.hypot(this.getX() - d3.x(), this.getZ() - d3.z()) > 32.0);
     }
 
-    public void домДошёл(boolean да) {
-        this.домДошёл = да;
+    public void homeSteppedTo(boolean yes) {
+        this.homeSteppedTo = yes;
     }
 
-    public boolean поздороваться() {
-        return this.поздороваться;
+    public boolean greet() {
+        return this.greet;
     }
 
-    public void поздороваться(boolean да) {
-        this.поздороваться = да;
+    public void greet(boolean yes) {
+        this.greet = yes;
     }
 
     @Override
-    protected boolean короткийПервый(BlockPos from, BlockPos where) {
-        boolean приЗлых;
-        boolean bl = приЗлых = СПОСОБ_ЗЛЫЕ == 2 && this.вПутиДомой() && this.злыеРядом().есть();
-        if (!this.tasks().заТобой() && !приЗлых || from.getSquaredDistance((Vec3i)where) <= 4096.0 || BoryaEntity.подЗемлёй(this.getEntityWorld(), from)) {
+    protected boolean shortFirst(BlockPos from, BlockPos where) {
+        boolean atAngry;
+        boolean bl = atAngry = WAY_ANGRY == 2 && this.inPathHome() && this.angryNearby().exists();
+        if (!this.tasks().behindByYou() && !atAngry || from.getSquaredDistance((Vec3i)where) <= 4096.0 || BoryaEntity.underGround(this.getEntityWorld(), from)) {
             return false;
         }
-        HomeMemory.Дом дом = this.дом().дом();
-        return дом == null || Math.hypot((double)from.getX() + 0.5 - дом.x(), (double)from.getZ() + 0.5 - дом.z()) > 32.0;
+        HomeMemory.Home home = this.home().home();
+        return home == null || Math.hypot((double)from.getX() + 0.5 - home.x(), (double)from.getZ() + 0.5 - home.z()) > 32.0;
     }
 
-    public void освободился() {
-        this.уДомаПроверить();
+    public void freed() {
+        this.byHomeCheck();
     }
 
-    public String дроваОтказ() {
-        return this.дроваОтказ;
+    public String firewoodRefusal() {
+        return this.firewoodRefusal;
     }
 
-    public void дроваОтказ(String почему) {
-        this.дроваОтказ = почему;
+    public void firewoodRefusal(String whySo) {
+        this.firewoodRefusal = whySo;
     }
 
-    public String едаОтказ() {
-        return this.едаОтказ;
+    public String foodRefusal() {
+        return this.foodRefusal;
     }
 
-    public void едаОтказ(String почему) {
-        this.едаОтказ = почему;
+    public void foodRefusal(String whySo) {
+        this.foodRefusal = whySo;
     }
 
-    private void дроваОтказПроверить() {
-        boolean прошло;
+    private void firewoodRefusalCheck() {
+        boolean pastTense;
         World world;
         if (this.age % 20 != 0 || !((world = this.getEntityWorld()) instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        if (!this.едаОтказ.isEmpty() && (ОТКАЗ_УСТАЛ.equals(this.едаОтказ) ? !Tiredness.устал(this) : !Wood.дождь(мир, this))) {
-            this.едаОтказ = "";
+        ServerWorld world3 = (ServerWorld)world;
+        if (!this.foodRefusal.isEmpty() && (REFUSAL_TIRED.equals(this.foodRefusal) ? !Tiredness.tired(this) : !Wood.rain(world3, this))) {
+            this.foodRefusal = "";
         }
-        if (this.дроваОтказ.isEmpty()) {
+        if (this.firewoodRefusal.isEmpty()) {
             return;
         }
-        прошло = ОТКАЗ_ДОЖДЬ.equals(this.дроваОтказ) ? !Wood.дождь(мир, this) : !Tiredness.устал(this);
-        if (прошло) {
-            this.дроваОтказ = "";
+        pastTense = REFUSAL_RAIN.equals(this.firewoodRefusal) ? !Wood.rain(world3, this) : !Tiredness.tired(this);
+        if (pastTense) {
+            this.firewoodRefusal = "";
         }
     }
 
-    private void уДомаПроверить() {
-        Task сейчас = this.tasks.current();
-        boolean занят = сейчас != null && !(сейчас instanceof NothingToDo) && !"ходить за мной".equals(сейчас.name()) && !(сейчас instanceof HomeIdle) && !(сейчас instanceof УВхода);
-        PlayerEntity ты = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        boolean вШахте = this.шахта.нельзяЗаТобой();
-        boolean рядом = ты != null && (double)this.distanceTo((Entity)ты) <= 60.0 && !вШахте;
-        boolean домЕсть = this.дом.дом() != null;
-        boolean наблюдаешь = ты == null && this.getEntityWorld().getPlayers().stream().anyMatch(PlayerEntity::isSpectator);
-        boolean умер = ты == null && this.getEntityWorld().getPlayers().stream().anyMatch(п -> !п.isAlive() && !п.isSpectator());
-        if (this.домойПоКнопке) {
-            double до = ты == null ? Double.MAX_VALUE : (double)this.distanceTo((Entity)ты);
-            if (до > 60.0) {
-                this.домойРазошлись = true;
+    private void byHomeCheck() {
+        Task now2 = this.tasks.current();
+        boolean occupied = now2 != null && !(now2 instanceof NothingToDo) && !"ходить за мной".equals(now2.name()) && !(now2 instanceof HomeIdle) && !(now2 instanceof AtEntrance);
+        PlayerEntity you = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        boolean inMine = this.mine.cannotBehindByYou();
+        boolean nearby = you != null && (double)this.distanceTo((Entity)you) <= 60.0 && !inMine;
+        boolean homeExists = this.home.home() != null;
+        boolean watch = you == null && this.getEntityWorld().getPlayers().stream().anyMatch(PlayerEntity::isSpectator);
+        boolean died = you == null && this.getEntityWorld().getPlayers().stream().anyMatch(p -> !p.isAlive() && !p.isSpectator());
+        if (this.homeAlongButton) {
+            double to = you == null ? Double.MAX_VALUE : (double)this.distanceTo((Entity)you);
+            if (to > 60.0) {
+                this.homeParted = true;
             }
             // Два перехода CFR («ещё не разошлись» и «ещё далеко от дома») вели в один блок.
-            if (домЕсть && !this.switched("ходить за мной") && this.домойРазошлись && до <= (this.домДошёл ? 60.0 : 20.0)) {
-                this.уДома = true;
-                this.былЗанят = занят;
+            if (homeExists && !this.switched("ходить за мной") && this.homeParted && to <= (this.homeSteppedTo ? 60.0 : 20.0)) {
+                this.byHome = true;
+                this.wasOccupied = occupied;
                 return;
             }
-            this.домойПоКнопке = false;
-            this.домойРазошлись = false;
-            McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", (домЕсть == false ? "дома нет" : (this.switched("ходить за мной") != false ? "«Иди за мной»" : "ты пришёл")));
+            this.homeAlongButton = false;
+            this.homeParted = false;
+            McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", (homeExists == false ? "дома нет" : (this.switched("ходить за мной") != false ? "«Иди за мной»" : "ты пришёл")));
         }
-        if (!(!this.былЗанят && !наблюдаешь && !this.шахта.пораДомой(this) || занят || рядом || !домЕсть || this.switched("ходить за мной") || this.уДома || умер || this.пешкомПослеСмерти || this.свояШахта.вПоходе())) {
-            this.уДома = true;
+        if (!(!this.wasOccupied && !watch && !this.mine.timeToHome(this) || occupied || nearby || !homeExists || this.switched("ходить за мной") || this.byHome || died || this.onFootAfterDeaths || this.ownMine.inTrip())) {
+            this.byHome = true;
             McFriend.LOGGER.info("Боря: освободился без тебя — буду у дома");
         }
-        if (this.уДома && (рядом || this.switched("ходить за мной") || !домЕсть)) {
-            this.уДома = false;
-            McFriend.LOGGER.info("Боря: у дома — всё, {}", (рядом != false ? "ты пришёл" : (this.switched("ходить за мной") != false ? "«Иди за мной»" : "дома нет")));
+        if (this.byHome && (nearby || this.switched("ходить за мной") || !homeExists)) {
+            this.byHome = false;
+            McFriend.LOGGER.info("Боря: у дома — всё, {}", (nearby != false ? "ты пришёл" : (this.switched("ходить за мной") != false ? "«Иди за мной»" : "дома нет")));
         }
-        this.былЗанят = занят;
+        this.wasOccupied = occupied;
     }
 
-    public boolean былРядом() {
-        return this.былРядом;
+    public boolean wasNearby() {
+        return this.wasNearby;
     }
 
-    public void пешкомКТебе() {
-        this.пешкомПослеСмерти = true;
-        this.былРядом = false;
+    public void onFootTowardYou() {
+        this.onFootAfterDeaths = true;
+        this.wasNearby = false;
         if (!this.getEntityWorld().isClient) {
-            OwnLoading.держать(this);
+            OwnLoading.hold(this);
         }
     }
 
-    public boolean пешкомПослеСмерти() {
-        return this.пешкомПослеСмерти || this.другойМир.домойПешком();
+    public boolean onFootAfterDeaths() {
+        return this.onFootAfterDeaths || this.otherWorld.homeOnFoot();
     }
 
-    private void послеСмертиПроверить() {
+    private void afterDeathsCheck() {
         World world = this.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        PlayerEntity ты = мир.getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        if (!(ты instanceof ServerPlayerEntity)) {
+        ServerWorld world3 = (ServerWorld)world;
+        PlayerEntity you = world3.getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (!(you instanceof ServerPlayerEntity)) {
             return;
         }
-        ServerPlayerEntity игрок = (ServerPlayerEntity)ты;
-        int смертей = игрок.getStatHandler().getStat(Stats.CUSTOM.getOrCreateStat(Stats.DEATHS));
-        double даль = this.distanceTo((Entity)игрок);
-        if (this.твоихСмертей < 0 || смертей < this.твоихСмертей) {
-            this.твоихСмертей = смертей;
-        } else if (смертей > this.твоихСмертей) {
-            this.твоихСмертей = смертей;
-            if (даль > 60.0) {
-                this.пешкомПослеСмерти = true;
-                this.былРядом = false;
-                McFriend.LOGGER.info("Боря: ты умер — иду к тебе пешком, без телепорта, пока не подойду ближе {} (ты в {} бл)", String.format("%.0f", 60.0), String.format("%.0f", даль));
+        ServerPlayerEntity player = (ServerPlayerEntity)you;
+        int deaths = player.getStatHandler().getStat(Stats.CUSTOM.getOrCreateStat(Stats.DEATHS));
+        double far = this.distanceTo((Entity)player);
+        if (this.yourDeaths < 0 || deaths < this.yourDeaths) {
+            this.yourDeaths = deaths;
+        } else if (deaths > this.yourDeaths) {
+            this.yourDeaths = deaths;
+            if (far > 60.0) {
+                this.onFootAfterDeaths = true;
+                this.wasNearby = false;
+                McFriend.LOGGER.info("Боря: ты умер — иду к тебе пешком, без телепорта, пока не подойду ближе {} (ты в {} бл)", String.format("%.0f", 60.0), String.format("%.0f", far));
             }
         }
-        if (this.пешкомПослеСмерти && даль <= 60.0) {
-            this.пешкомПослеСмерти = false;
-            McFriend.LOGGER.info("Боря: дошёл до тебя после твоей смерти (в {} бл) — телепорт снова можно", String.format("%.0f", даль));
+        if (this.onFootAfterDeaths && far <= 60.0) {
+            this.onFootAfterDeaths = false;
+            McFriend.LOGGER.info("Боря: дошёл до тебя после твоей смерти (в {} бл) — телепорт снова можно", String.format("%.0f", far));
         }
     }
 
-    private void рядомПроверить() {
-        PlayerEntity ты;
-        boolean свободен;
-        Task сейчас = this.tasks.current();
-        boolean bl = свободен = !this.ordered() && (сейчас == null || сейчас instanceof NothingToDo || сейчас instanceof УВхода || ЗА_МНОЙ.equals(сейчас.name()));
-        if (!свободен) {
-            boolean поручениеСКнопкой;
-            boolean bl2 = поручениеСКнопкой = this.дрова != null && this.дрова.заМной || this.найдиЕды != null && this.найдиЕдыЗаМной;
-            if (!(!this.былРядом || this.switched(ЗА_МНОЙ) || поручениеСКнопкой || сейчас instanceof Поесть && this.switched(ЗА_МНОЙ) || сейчас instanceof Fight || сейчас instanceof Foe)) {
-                this.былРядом = false;
+    private void nearbyCheck() {
+        PlayerEntity you;
+        boolean free;
+        Task now2 = this.tasks.current();
+        boolean bl = free = !this.ordered() && (now2 == null || now2 instanceof NothingToDo || now2 instanceof AtEntrance || BEHIND_ME.equals(now2.name()));
+        if (!free) {
+            boolean errandWithButton;
+            boolean bl2 = errandWithButton = this.firewood != null && this.firewood.behindMe || this.foundFood != null && this.foundFoodBehindMe;
+            if (!(!this.wasNearby || this.switched(BEHIND_ME) || errandWithButton || now2 instanceof Eat && this.switched(BEHIND_ME) || now2 instanceof Fight || now2 instanceof Foe)) {
+                this.wasNearby = false;
             }
             return;
         }
-        if (!this.былРядом && (ты = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive())) != null && (double)this.distanceTo((Entity)ты) <= 60.0) {
-            this.былРядом = true;
+        if (!this.wasNearby && (you = this.getEntityWorld().getClosestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive())) != null && (double)this.distanceTo((Entity)you) <= 60.0) {
+            this.wasNearby = true;
             McFriend.LOGGER.info("Боря: рядом с тобой — отстану, догоню телепортом");
         }
     }
 
-    public Подобрал подобрал() {
-        return this.подобрал;
+    public PickedUp pickedUp() {
+        return this.pickedUp;
     }
 
-    public Collection<Подобрал> подобрано() {
-        return Collections.unmodifiableCollection(this.подобрано);
+    public Collection<PickedUp> picksUp() {
+        return Collections.unmodifiableCollection(this.picksUp);
     }
 
     private void noteGift(ItemStack what, PlayerEntity from) {
@@ -2482,7 +2482,7 @@ Speaks {
             return;
         }
         Task now = this.tasks.current();
-        this.diary.write(this.getEntityWorld().getTime(), ДАЛ, what.getName().getString(), Registry.ITEM.getId(what.getItem()).toString(), what.getCount(), now == null ? "" : now.name());
+        this.diary.write(this.getEntityWorld().getTime(), GAVE, what.getName().getString(), Registry.ITEM.getId(what.getItem()).toString(), what.getCount(), now == null ? "" : now.name());
         Talk.gift(this, from, what);
     }
 
@@ -2501,100 +2501,100 @@ Speaks {
         for (Panel.Forget forget : Panel.forgets(this.getEntityId())) {
             this.diary.drop(forget.entry());
         }
-        this.усталость.tick(this);
-        if (this.ordered && Tiredness.безСил(this)) {
+        this.tired.tick(this);
+        if (this.ordered && Tiredness.withoutStrength(this)) {
             McFriend.LOGGER.info("Боря: сил нет — приказ бросаю");
             this.stop();
-            Remark.сказать(this, Lines.БЕЗ_СИЛ, null);
+            Remark.say2(this, Lines.WITHOUT_STRENGTH, null);
         }
-        this.ворчит();
-        this.сдачи();
-        this.когдаПодойдёшь();
-        this.броски.тик(this);
-        this.глядетьНаБросок();
-        this.ворчаГлядит();
-        this.смотритПокаГоворит();
-        this.отвечаетГлядя();
-        this.тебеГлядит();
-        this.послеДракиГлядит();
-        if (Tiredness.шагом(this) && !this.удирает) {
-            this.наШаг(ОТКАЗ_УСТАЛ);
+        this.grumbling3();
+        this.changeDue();
+        this.whenYouWillCome();
+        this.throwName2.tick(this);
+        this.lookOnPrepThrow();
+        this.grumblingLook();
+        this.lookForNowSay2();
+        this.answerLook();
+        this.youDatLook();
+        this.afterBrawlLook();
+        if (Tiredness.step(this) && !this.runsAway) {
+            this.onPrepStep(REFUSAL_TIRED);
         }
         for (Meters.Change change : this.meters.tick()) {
             McFriend.LOGGER.info("Боря: {} {} — пояс {} из {}", new Object[]{change.meter().name(), change.down() ? "упало до" : "поднялось до", change.to(), change.meter().levels() - 1});
         }
-        this.уши().небо((Entity)this);
-        this.уши().взрывы((Entity)this);
+        this.ears().sky((Entity)this);
+        this.ears().blast((Entity)this);
         this.watched.tick(this);
-        this.погода.tick(this);
-        this.укрытие.tick(this);
-        WeatherPanel.боря(this);
-        if (this.дом.tick(this)) {
-            this.событияДома.проверить(this, this.дом.игрок(), this.дом.последние());
-            this.кровать.проверить(this);
+        this.weather.tick(this);
+        this.sheltered2.tick(this);
+        WeatherPanel.borya(this);
+        if (this.home.tick(this)) {
+            this.eventHome.check(this, this.home.player(), this.home.last());
+            this.bed.check(this);
         }
         if (this.age % 20 == 0) {
-            this.кровать.глядеть(this);
+            this.bed.look(this);
         }
         if (this.age % 20 == 0) {
-            this.кровать.сказатьПроНовую(this);
+            this.bed.sayAboutItNew(this);
         }
-        this.шахта.tick(this);
-        this.свояШахта.tick(this);
-        this.разлука.tick(this);
-        this.голод.tick(this);
-        this.послеСмертиПроверить();
-        this.уДомаПроверить();
-        boolean тихо = this.молчитБезТебя();
-        this.met.молчит(тихо);
-        this.said.молчит(тихо);
-        if (this.поздороваться && this.age % 5 == 0) {
-            Появление.поздороваться(this);
+        this.mine.tick(this);
+        this.ownMine.tick(this);
+        this.parting.tick(this);
+        this.hunger.tick(this);
+        this.afterDeathsCheck();
+        this.byHomeCheck();
+        boolean quiet = this.silentWithoutYouDat();
+        this.met.silent(quiet);
+        this.said.silent(quiet);
+        if (this.greet && this.age % 5 == 0) {
+            Appearance.greet(this);
         }
-        this.дроваОтказПроверить();
-        this.рядомПроверить();
+        this.firewoodRefusalCheck();
+        this.nearbyCheck();
         if (this.age % 20 == 0) {
-            this.заМнойДалекоПроверить();
-            this.тыБылЗаписать();
+            this.behindMeFarCheck();
+            this.youWasWritten();
         }
-        this.враги.tick(this);
-        this.лечиться();
-        if (this.отказалиПроводить && this.getEntityWorld().isDay()) {
-            this.отказалиПроводить = false;
+        this.enemy.tick(this);
+        this.heals();
+        if (this.refusalConduct && this.getEntityWorld().isDay()) {
+            this.refusalConduct = false;
         }
-        if (this.switched(ЗА_МНОЙ) && Появление.первыеДни(this.getEntityWorld())) {
-            this.flip(ЗА_МНОЙ, false);
+        if (this.switched(BEHIND_ME) && Appearance.firstBottom(this.getEntityWorld())) {
+            this.flip(BEHIND_ME, false);
         }
-        if (this.бросили && this.getEntityWorld().isDay()) {
-            this.бросили = false;
+        if (this.throwName && this.getEntityWorld().isDay()) {
+            this.throwName = false;
         }
-        this.очкоБори();
-        this.ждётОтвета();
+        this.pointsBorya();
+        this.waitAnswer();
         Teleport.tick(this);
-        this.долгийБег.tick(this);
+        this.longRun.tick(this);
         this.tasks.tick(this);
-        this.снаряжение.тик(this);
-        this.запасБлоков.тик(this);
-        this.запасДерева.тик(this);
-        this.запасЖелеза.тик(this);
-        this.роща.тик(this);
-        this.постройки.tick(this);
-        this.подЗемлёй.tick(this);
-        this.кирка.tick(this);
-        this.другойМир.tick(this);
-        this.щитЗамедляет();
+        this.gear.tick(this);
+        this.stockBlock.tick(this);
+        this.stockTree.tick(this);
+        this.stockIron.tick(this);
+        this.grove.tick(this);
+        this.building22.tick(this);
+        this.underGround.tick(this);
+        this.pickaxe.tick(this);
+        this.otherWorld.tick(this);
+        this.shieldSlows();
         if (this.isSleeping() && !(this.tasks.current() instanceof Sleep)) {
             this.wakeUp();
-            this.bubble.спит(false);
+            this.bubble.sleep(false);
         } else if (this.isSleeping()) {
-            this.getSleepingPosition().ifPresent(к -> {
-                this.setPosition((double)к.getX() + 0.5, (double)к.getY() + 0.6875, (double)к.getZ() + 0.5);
+            this.getSleepingPosition().ifPresent(toward -> {
+                this.setPosition((double)toward.getX() + 0.5, (double)toward.getY() + 0.6875, (double)toward.getZ() + 0.5);
                 this.setVelocity(Vec3d.ZERO);
             });
         }
-        this.вода.tick(this);
-        this.оДожде.tick(this);
-        this.обУсталости.tick(this);
+        this.water.tick(this);
+        this.aboutRain.tick(this);
+        this.aboutTired.tick(this);
         if (Panel.running() && ++this.sinceShown >= 5) {
             this.sinceShown = 0;
             Panel.publish(this.getEntityId(), this.snapshot());
@@ -2603,7 +2603,7 @@ Speaks {
 
     private String snapshot() {
         StringBuilder json = new StringBuilder();
-        json.append("{\"кто\":").append(this.getEntityId()).append(",\"имя\":").append(Panel.quote(this.getName().getString())).append(",\"где\":").append(Panel.quote(String.format("%d, %d, %d", this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ()))).append(",\"дело\":").append(Panel.quote(this.ordered ? "приказ человека" : this.tasks.now())).append(",\"здоровье\":").append(Panel.quote(String.format(Locale.ROOT, "%.1f из %.0f", Float.valueOf(this.getHealth()), Float.valueOf(this.getMaxHealth())))).append(",\"погода\":").append(Panel.quote(this.погода.сейчас().словами())).append(",\"мокрый\":").append(this.вода.мокрый() ? this.вода.уровень() : 0).append(",\"вВоде\":").append(this.вода.вВоде()).append(",\"укрытие\":").append(Panel.quote(this.укрытие.словами())).append(",\"показатели\":[");
+        json.append("{\"кто\":").append(this.getEntityId()).append(",\"имя\":").append(Panel.quote(this.getName().getString())).append(",\"где\":").append(Panel.quote(String.format("%d, %d, %d", this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ()))).append(",\"дело\":").append(Panel.quote(this.ordered ? "приказ человека" : this.tasks.now())).append(",\"здоровье\":").append(Panel.quote(String.format(Locale.ROOT, "%.1f из %.0f", Float.valueOf(this.getHealth()), Float.valueOf(this.getMaxHealth())))).append(",\"погода\":").append(Panel.quote(this.weather.now2().word())).append(",\"мокрый\":").append(this.water.wet3() ? this.water.levelN() : 0).append(",\"вВоде\":").append(this.water.inWater()).append(",\"укрытие\":").append(Panel.quote(this.sheltered2.word())).append(",\"показатели\":[");
         boolean first = true;
         for (Meter meter : this.meters.all()) {
             if (!first) {
@@ -2637,7 +2637,7 @@ Speaks {
                 json.append(',');
             }
             firstEntry = false;
-            json.append("{\"номер\":").append(entry.id()).append(",\"назад\":").append((l - entry.when()) / 20L).append(",\"что\":").append(Panel.quote(entry.what())).append(",\"с\":").append(Panel.quote(entry.detail())).append(",\"вещь\":").append(Panel.quote(entry.thing())).append(",\"сколько\":").append(entry.count()).append(",\"дело\":").append(Panel.quote(entry.chapter())).append(",\"почему\":").append(Panel.quote(entry.why())).append(",\"кому\":").append(Panel.quote(entry.whom())).append(",\"где\":").append(Panel.quote(entry.place())).append(",\"когда\":").append(Panel.quote(entry.daytime())).append(",\"класс\":").append(Panel.quote(Diary.классСобытия((String)entry.what()).имя)).append('}');
+            json.append("{\"номер\":").append(entry.id()).append(",\"назад\":").append((l - entry.when()) / 20L).append(",\"что\":").append(Panel.quote(entry.what())).append(",\"с\":").append(Panel.quote(entry.detail())).append(",\"вещь\":").append(Panel.quote(entry.thing())).append(",\"сколько\":").append(entry.count()).append(",\"дело\":").append(Panel.quote(entry.chapter())).append(",\"почему\":").append(Panel.quote(entry.why())).append(",\"кому\":").append(Panel.quote(entry.whom())).append(",\"где\":").append(Panel.quote(entry.place())).append(",\"когда\":").append(Panel.quote(entry.daytime())).append(",\"класс\":").append(Panel.quote(Diary.categoryEvent((String)entry.what()).name)).append('}');
         }
         return json.append("]}").toString();
     }
@@ -2650,22 +2650,22 @@ Speaks {
         if (this.switches.containsKey(name)) {
             this.switches.put(name, on);
         }
-        if (ЗА_МНОЙ.equals(name)) {
-            this.заМнойМесто = null;
+        if (BEHIND_ME.equals(name)) {
+            this.behindMePlace = null;
         }
     }
 
-    public BlockPos заМнойМесто() {
-        return this.заМнойМесто;
+    public BlockPos behindMePlace() {
+        return this.behindMePlace;
     }
 
-    public long заМнойС() {
-        return this.заМнойС;
+    public long behindMeWith() {
+        return this.behindMeWith;
     }
 
-    public void заМнойОтсюда(BlockPos место, long с) {
-        this.заМнойМесто = место;
-        this.заМнойС = с;
+    public void behindMeFromHere(BlockPos place3, long with) {
+        this.behindMePlace = place3;
+        this.behindMeWith = with;
     }
 
     private static String round(double raw) {
@@ -2694,44 +2694,44 @@ Speaks {
 
     @Override
     protected boolean runsNow() {
-        if (Tiredness.шагом(this) && !this.удирает) {
+        if (Tiredness.step(this) && !this.runsAway) {
             return false;
         }
         if (this.ordered) {
             return super.runsNow();
         }
-        if (this.удирает || this.догоняет) {
+        if (this.runsAway || this.caughtUp) {
             return true;
         }
         return this.hurry && super.runsNow();
     }
 
-    public void догоняет(boolean надо) {
-        this.догоняет = надо;
+    public void caughtUp(boolean must) {
+        this.caughtUp = must;
     }
 
-    public boolean удираетСейчас() {
-        return this.удирает;
+    public boolean runsAwayNow() {
+        return this.runsAway;
     }
 
-    public void удирает(boolean надо) {
-        this.удирает = надо;
+    public void runsAway(boolean must) {
+        this.runsAway = must;
     }
 
-    public boolean бежитОтЗлого() {
-        return this.бежитОтЗлого;
+    public boolean runOffFromAngry() {
+        return this.runOffFromAngry;
     }
 
-    public void бежитОтЗлого(boolean надо) {
-        if (надо && !this.бежитОтЗлого) {
-            this.eyes().наБегу();
+    public void runOffFromAngry(boolean must) {
+        if (must && !this.runOffFromAngry) {
+            this.eyes().onPrepRun();
         }
-        this.бежитОтЗлого = надо;
+        this.runOffFromAngry = must;
     }
 
     @Override
     protected boolean mayRunInstead() {
-        if (Tiredness.шагом(this) && !this.удирает) {
+        if (Tiredness.step(this) && !this.runsAway) {
             return false;
         }
         return this.ordered || this.hurry;
@@ -2739,21 +2739,21 @@ Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, PlayerEntity owner) {
-        if (owner != null && this.погиб) {
+        if (owner != null && this.perished) {
             return false;
         }
-        if (owner != null && (Tiredness.безСил(this) || this.вОбмороке())) {
+        if (owner != null && (Tiredness.withoutStrength(this) || this.inFaint())) {
             McFriend.LOGGER.info("Боря: приказ не беру — сил нет");
-            Remark.сказать(this, Lines.НЕ_ПОЙДУ, null);
+            Remark.say2(this, Lines.NOT_I_WILL_GO, null);
             return false;
         }
         this.ordered = owner != null;
         this.digging = false;
-        this.подСебя = false;
-        this.подЗемлёйКопает = false;
-        this.наверхЖдуС = -1L;
+        this.underOneself = false;
+        this.underGroundDig = false;
+        this.upWaitWith = -1L;
         ++this.trip;
-        this.присел = false;
+        this.crouch = false;
         return super.sendTo(destination, owner);
     }
 
@@ -2762,71 +2762,71 @@ Speaks {
         super.stop();
         this.ordered = false;
         this.digging = false;
-        this.подСебя = false;
-        this.подЗемлёйКопает = false;
-        this.наверхЖдуС = -1L;
+        this.underOneself = false;
+        this.underGroundDig = false;
+        this.upWaitWith = -1L;
         ++this.trip;
     }
 
     @Override
     protected void fled() {
         ++this.trip;
-        this.присел = false;
+        this.crouch = false;
     }
 
     public void requestTeleport(double destX, double destY, double destZ) {
         super.requestTeleport(destX, destY, destZ);
-        this.держатьПослеПереноса();
+        this.holdAfterTransfer();
     }
 
-    private void держатьПослеПереноса() {
+    private void holdAfterTransfer() {
         World world = this.getEntityWorld();
         if (world instanceof ServerWorld) {
-            ServerWorld мир = (ServerWorld)world;
+            ServerWorld world3 = (ServerWorld)world;
             if (this.isAlive() && !this.removed) {
-                мир.getChunk(new ChunkPos(this.getBlockPos()).x, new ChunkPos(this.getBlockPos()).z);
-                OwnLoading.держать(this);
+                world3.getChunk(new ChunkPos(this.getBlockPos()).x, new ChunkPos(this.getBlockPos()).z);
+                OwnLoading.hold(this);
             }
         }
     }
 
-    public void целишьсяВ(BlockPos клетка) {
-        this.целишьсяВ = клетка.toImmutable();
-        this.целишьсяКогда = this.getEntityWorld().getTime();
+    public void aimedIn(BlockPos cell) {
+        this.aimedIn = cell.toImmutable();
+        this.aimedWhen = this.getEntityWorld().getTime();
     }
 
-    public BlockPos целишьсяВ() {
-        return this.целишьсяВ;
+    public BlockPos aimedIn() {
+        return this.aimedIn;
     }
 
-    public long целишьсяКогда() {
-        return this.целишьсяКогда;
+    public long aimedWhen() {
+        return this.aimedWhen;
     }
 
-    public void сломалРядом(BlockPos блок) {
-        this.сломалГде = блок.toImmutable();
-        this.сломалКогда = this.getEntityWorld().getTime();
+    public void brokeNearby(BlockPos block) {
+        this.brokeWhere = block.toImmutable();
+        this.brokeWhen = this.getEntityWorld().getTime();
     }
 
-    public BlockPos сломалГде() {
-        return this.сломалГде;
+    public BlockPos brokeWhere() {
+        return this.brokeWhere;
     }
 
-    public long сломалКогда() {
-        return this.сломалКогда;
+    public long brokeWhen() {
+        return this.brokeWhen;
     }
 
     @Override
-    protected boolean постоять(Move move) {
-        return super.постоять(move) || this.вода.постоять(this, move) || this.стоитГлядя() || this.стоитНаЗвук();
+    protected boolean standAWhile(Move move) {
+        return super.standAWhile(move) || this.water.standAWhile(this, move) || this.standsLook() || this.standsOnPrepSound();
     }
 
-    public void стоятьНаЗвук(int тиков) {
-        this.стоитНаЗвукДо = this.age + тиков;
+    public void standsOnPrepSound2(int tick2) {
+        this.standsOnPrepSoundTo = this.age + tick2;
     }
 
-    private boolean стоитНаЗвук() {
-        return this.age < this.стоитНаЗвукДо && this.isOnGround() && !this.isTouchingWater() && !this.isClimbing();
+    private boolean standsOnPrepSound() {
+        return this.age < this.standsOnPrepSoundTo && this.isOnGround() && !this.isTouchingWater() && !this.isClimbing();
     }
 
     @Override
@@ -2835,218 +2835,218 @@ Speaks {
     }
 
     @Override
-    protected Danger злыеРядом() {
-        if (!this.вПутиДомой()) {
+    protected Danger angryNearby() {
+        if (!this.inPathHome()) {
             return Danger.NONE;
         }
-        ArrayList<Vec3d> где = new ArrayList<Vec3d>();
-        for (MobEntity м2 : this.getEntityWorld().getEntitiesByClass(MobEntity.class, this.getBoundingBox().expand(48.0), м -> м instanceof Monster && м.isAlive())) {
-            boolean ударил;
-            boolean bl = ударил = м2 == this.getAttacker() && this.age - this.getLastAttackedTime() <= 40;
-            if (!this.враги.знает(м2) && м2.getTarget() != this && !ударил) continue;
-            где.add(м2.getPos());
+        ArrayList<Vec3d> where = new ArrayList<Vec3d>();
+        for (MobEntity m2 : this.getEntityWorld().getEntitiesByClass(MobEntity.class, this.getBoundingBox().expand(48.0), m -> m instanceof Monster && m.isAlive())) {
+            boolean hit;
+            boolean bl = hit = m2 == this.getAttacker() && this.age - this.getLastAttackedTime() <= 40;
+            if (!this.enemy.know(m2) && m2.getTarget() != this && !hit) continue;
+            where.add(m2.getPos());
         }
-        return где.isEmpty() ? Danger.NONE : new Danger(List.copyOf(где));
+        return where.isEmpty() ? Danger.NONE : new Danger(List.copyOf(where));
     }
 
     @Override
-    protected boolean объезжатьЗлых() {
+    protected boolean detourAngry() {
         return this.tasks.current() instanceof HomeIdle;
     }
 
     @Override
     public Moves.Body body() {
-        Moves.Digging копать;
+        Moves.Digging dig2;
         Moves.Body body = super.body();
         body = body.digging(body.digging().withShaft());
-        if (this.подСебя) {
-            Moves.Digging копать2;
-            Moves.Digging digging = копать2 = this.ordered ? body.digging() : body.digging().only(Moves.Only.NATURE).own(this.постройка.блоки());
-            if (this.копатьЗаБлоками && !this.ordered) {
-                копать2 = копать2.чужое(this.твоёРядом());
+        if (this.underOneself) {
+            Moves.Digging dig22;
+            Moves.Digging digging = dig22 = this.ordered ? body.digging() : body.digging().only(Moves.Only.NATURE).own(this.building2.block2());
+            if (this.digBehindBlock && !this.ordered) {
+                dig22 = dig22.foreign(this.yourNearby());
             }
-            Moves.Body последняя = body.digging(копать2.lastResort()).laying(Moves.Laying.NO);
-            return this.ordered || this.вплавь ? последняя : последняя.afraidOfWater();
+            Moves.Body last2 = body.digging(dig22.lastResort()).laying(Moves.Laying.NO);
+            return this.ordered || this.swimming ? last2 : last2.afraidOfWater();
         }
         if (this.ordered) {
             return body;
         }
-        Moves.Laying стелет = this.строить || this.подЗемлёйКопает ? body.laying().cautious() : Moves.Laying.NO;
-        boolean вШахте = this.вШахтеКопает();
-        копать = this.подЗемлёйКопает || вШахте ? body.digging().only(this.естьКирка() ? Moves.Only.ANY : Moves.Only.МЯГКОЕ).own(this.постройка.блоки()).чужое(this.твоёРядом()) : body.digging().only(Moves.Only.NATURE).own(this.постройка.блоки());
-        if (this.копатьЗаБлоками) {
-            копать = копать.чужое(this.твоёРядом());
+        Moves.Laying spreads = this.building3 || this.underGroundDig ? body.laying().cautious() : Moves.Laying.NO;
+        boolean inMine = this.inMineDig();
+        dig2 = this.underGroundDig || inMine ? body.digging().only(this.existsPickaxe() ? Moves.Only.ANY : Moves.Only.SOFT).own(this.building2.block2()).foreign(this.yourNearby()) : body.digging().only(Moves.Only.NATURE).own(this.building2.block2());
+        if (this.digBehindBlock) {
+            dig2 = dig2.foreign(this.yourNearby());
         }
-        Moves.Body сам = body.digging(this.digging || вШахте || this.выбираетсяНаружу() ? копать : копать.underfootOnly()).laying(стелет);
-        Moves.Body итог = this.вплавь ? сам : сам.afraidOfWater();
-        return итог.danger(this.злыеРядом());
+        Moves.Body self = body.digging(this.digging || inMine || this.getsOutOutward() ? dig2 : dig2.underfootOnly()).laying(spreads);
+        Moves.Body result = this.swimming ? self : self.afraidOfWater();
+        return result.danger(this.angryNearby());
     }
 
-    public void вплавь(boolean можно) {
-        this.вплавь = можно;
+    public void swimming(boolean may) {
+        this.swimming = may;
     }
 
-    public void строить(boolean можно) {
-        this.строить = можно;
+    public void building3(boolean may) {
+        this.building3 = may;
     }
 
-    public void строитьЕслиНет(boolean можно) {
-        this.строитьЕслиНет = можно;
+    public void buildingIfNo(boolean may) {
+        this.buildingIfNo = may;
     }
 
-    public void копатьЗаБлоками(boolean можно) {
-        this.копатьЗаБлоками = можно;
+    public void digBehindBlock(boolean may) {
+        this.digBehindBlock = may;
     }
 
-    private Set<BlockPos> твоёРядом() {
+    private Set<BlockPos> yourNearby() {
         World world = this.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return Set.of();
         }
-        ServerWorld мир = (ServerWorld)world;
-        HashSet<BlockPos> твоё = new HashSet<BlockPos>();
-        for (long к : Placed.of(мир).рядом(this.getBlockPos(), 72)) {
-            твоё.add(BlockPos.fromLong((long)к));
+        ServerWorld world3 = (ServerWorld)world;
+        HashSet<BlockPos> your = new HashSet<BlockPos>();
+        for (long toward : Placed.of(world3).nearby(this.getBlockPos(), 72)) {
+            your.add(BlockPos.fromLong((long)toward));
         }
-        твоё.addAll(this.свояШахта().неКопать());
-        return твоё;
+        your.addAll(this.ownMine().notDig());
+        return your;
     }
 
-    public boolean естьЧемСтроить() {
+    public boolean existsThanBuilding() {
         return this.howMany(Items.COBBLESTONE) + this.howMany(Items.DIRT) > 0;
     }
 
     @Override
-    protected boolean стелитьВообще() {
-        return !this.ordered || super.стелитьВообще();
+    protected boolean spreadAtAll() {
+        return !this.ordered || super.spreadAtAll();
     }
 
     @Override
-    protected boolean кирпич(ItemStack stack) {
-        return super.кирпич(stack) && (this.ordered || stack.getItem() == Items.COBBLESTONE || stack.getItem() == Items.DIRT);
+    protected boolean brick(ItemStack stack) {
+        return super.brick(stack) && (this.ordered || stack.getItem() == Items.COBBLESTONE || stack.getItem() == Items.DIRT);
     }
 
     @Override
-    protected int кирпичей(ItemStack found) {
-        return this.ordered ? super.кирпичей(found) : this.howMany(Items.COBBLESTONE) + this.howMany(Items.DIRT);
+    protected int brick2(ItemStack found) {
+        return this.ordered ? super.brick2(found) : this.howMany(Items.COBBLESTONE) + this.howMany(Items.DIRT);
     }
 
     @Override
-    protected void положил(BlockPos cell) {
+    protected void placed(BlockPos cell) {
         if (!this.ordered) {
-            this.постройка.положил(cell);
+            this.building2.placed(cell);
         }
     }
 
-    public Постройка постройка() {
-        return this.постройка;
+    public Building building2() {
+        return this.building2;
     }
 
-    public void вплавьДо(long до) {
-        this.вплавьДо = до;
+    public void swimmingTo(long to) {
+        this.swimmingTo = to;
     }
 
     @Override
-    protected boolean плывётПоДелу() {
-        return this.getEntityWorld().getTime() < this.вплавьДо;
+    protected boolean swimAlongDoes() {
+        return this.getEntityWorld().getTime() < this.swimmingTo;
     }
 
-    public void безЛопаты(boolean нельзя) {
-        this.безЛопаты = нельзя;
+    public void withoutShovel(boolean cannot) {
+        this.withoutShovel = cannot;
     }
 
-    public boolean подЗемлёйКопает() {
-        return this.подЗемлёйКопает;
+    public boolean underGroundDig() {
+        return this.underGroundDig;
     }
 
-    private boolean вШахтеКопает() {
-        ServerWorld мир;
+    private boolean inMineDig() {
+        ServerWorld world3;
         World world;
-        return !this.пешком && (world = this.getEntityWorld()) instanceof ServerWorld && Where.подЗемлёй(мир = (ServerWorld)world, this.getBlockPos());
+        return !this.onFoot && (world = this.getEntityWorld()) instanceof ServerWorld && Where.underGround(world3 = (ServerWorld)world, this.getBlockPos());
     }
 
-    public void пешком(boolean только) {
-        this.пешком = только;
+    public void onFoot(boolean only) {
+        this.onFoot = only;
     }
 
-    private boolean подЗемлёйКопатьЕсть() {
-        if (this.выбираетсяНаружу()) {
+    private boolean underGroundDigExists() {
+        if (this.getsOutOutward()) {
             return true;
         }
-        Task дело = this.tasks().current();
-        if (дело == null || дело instanceof ПоказываетРуду || дело instanceof Разглядывает || дело instanceof NothingToDo) {
+        Task task2 = this.tasks().current();
+        if (task2 == null || task2 instanceof ShowsOre || task2 instanceof LooksOver || task2 instanceof NothingToDo) {
             return false;
         }
-        BlockPos цель = this.цельХода();
-        return цель != null && this.getEntityWorld().getClosestPlayer((double)цель.getX() + 0.5, (double)цель.getY(), (double)цель.getZ() + 0.5, 8.0, кто -> !кто.isSpectator() && кто.isAlive()) != null;
+        BlockPos goals2 = this.goalsMove();
+        return goals2 != null && this.getEntityWorld().getClosestPlayer((double)goals2.getX() + 0.5, (double)goals2.getY(), (double)goals2.getZ() + 0.5, 8.0, who2 -> !who2.isSpectator() && who2.isAlive()) != null;
     }
 
     @Override
-    protected boolean наверхБезКирки(BlockPos from) {
+    protected boolean upWithoutPickaxe(BlockPos from) {
         World world;
-        if (this.естьКирка() || !((world = this.getEntityWorld()) instanceof ServerWorld)) {
+        if (this.existsPickaxe() || !((world = this.getEntityWorld()) instanceof ServerWorld)) {
             return false;
         }
-        ServerWorld мир = (ServerWorld)world;
-        long сейчас = мир.getTime();
-        if (this.наверхЖдуС >= 0L && сейчас - this.наверхЖдуС > 600L) {
+        ServerWorld world3 = (ServerWorld)world;
+        long now2 = world3.getTime();
+        if (this.upWaitWith >= 0L && now2 - this.upWaitWith > 600L) {
             return false;
         }
         int x = from.getX();
         int z = from.getZ();
-        мир.getChunk(x >> 4, z >> 4);
-        BlockPos над = new BlockPos(x, мир.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-        if (Teleport.наверх(this, над)) {
-            this.наверхЖдуС = -1L;
+        world3.getChunk(x >> 4, z >> 4);
+        BlockPos above = new BlockPos(x, world3.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        if (Teleport.up(this, above)) {
+            this.upWaitWith = -1L;
             McFriend.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — камень рукой не ломаю: наверх над собой, в {}, дальше пешком", this.getBlockPos().toShortString());
             return true;
         }
-        if (this.наверхЖдуС < 0L) {
-            this.наверхЖдуС = сейчас;
+        if (this.upWaitWith < 0L) {
+            this.upWaitWith = now2;
             McFriend.LOGGER.info("Боря: выбираюсь наверх, а кирки нет — наверх перенестись не вышло (ты видишь или места нет): жду");
         }
         return true;
     }
 
-    public boolean естьКирка() {
-        if (BoryaEntity.кирка(this.getMainHandStack()) || BoryaEntity.кирка(this.getOffHandStack())) {
+    public boolean existsPickaxe() {
+        if (BoryaEntity.pickaxe(this.getMainHandStack()) || BoryaEntity.pickaxe(this.getOffHandStack())) {
             return true;
         }
         for (int i = 0; i < this.bag().size(); ++i) {
-            if (!BoryaEntity.кирка(this.bag().getStack(i))) continue;
+            if (!BoryaEntity.pickaxe(this.bag().getStack(i))) continue;
             return true;
         }
         return false;
     }
 
-    private static boolean кирка(ItemStack s) {
-        return s.getItem() instanceof PickaxeItem && !КиркаХозяйки.спрятана(s) && МешокБори.поСилам(s);
+    private static boolean pickaxe(ItemStack s) {
+        return s.getItem() instanceof PickaxeItem && !FormerOwnerPickaxe.hid(s) && BoryaSack.alongStrength(s);
     }
 
     @Override
     protected boolean mustReach() {
-        return this.подСебя;
+        return this.underOneself;
     }
 
     @Override
-    protected boolean послеПоследней() {
-        if (!this.подСебя) {
+    protected boolean afterLast() {
+        if (!this.underOneself) {
             return false;
         }
-        this.подСебя = false;
-        if (this.обычныйПусто() || this.давноНеБлиже()) {
+        this.underOneself = false;
+        if (this.usuallyEmpty() || this.longAgoNotNearest()) {
             return false;
         }
-        if (this.обычныйИсчерпан()) {
-            this.круговБезТолку = this.ближеТик() == this.кругБлижеТик ? this.круговБезТолку + 1 : 1;
-            this.кругБлижеТик = this.ближеТик();
-            if (this.круговБезТолку >= 2) {
-                this.круговБезТолку = 0;
+        if (this.usuallyExhausted()) {
+            this.circleWithoutSense = this.nearestTick() == this.circleNearestTick ? this.circleWithoutSense + 1 : 1;
+            this.circleNearestTick = this.nearestTick();
+            if (this.circleWithoutSense >= 2) {
+                this.circleWithoutSense = 0;
                 McFriend.LOGGER.info("Боря: поиск обшарил всё, дороги нет и с копанием, второй круг подряд — сдаюсь сразу");
                 return false;
             }
         } else {
-            this.круговБезТолку = 0;
+            this.circleWithoutSense = 0;
         }
         McFriend.LOGGER.info("Боря: последняя попытка пути до цели не дала — снова обычный поиск");
         return true;
@@ -3054,36 +3054,36 @@ Speaks {
 
     @Override
     protected boolean tryHarder(String why) {
-        ServerWorld мирПодЗемлёй;
+        ServerWorld worldUnderGround;
         World world;
-        if (this.пешком) {
+        if (this.onFoot) {
             return false;
         }
-        if (this.строитьЕслиНет && !this.строить && !this.подСебя) {
-            this.строить = true;
+        if (this.buildingIfNo && !this.building3 && !this.underOneself) {
+            this.building3 = true;
             McFriend.LOGGER.info("Боря: {} — пешком к тебе не пройти, строю дорогу", why);
             return true;
         }
-        if (!this.подЗемлёйКопает && !this.подСебя && (world = this.getEntityWorld()) instanceof ServerWorld && Where.подЗемлёй(мирПодЗемлёй = (ServerWorld)world, this.getBlockPos()) && this.подЗемлёйКопатьЕсть()) {
-            this.подЗемлёйКопает = true;
+        if (!this.underGroundDig && !this.underOneself && (world = this.getEntityWorld()) instanceof ServerWorld && Where.underGround(worldUnderGround = (ServerWorld)world, this.getBlockPos()) && this.underGroundDigExists()) {
+            this.underGroundDig = true;
             this.digging = true;
-            McFriend.LOGGER.info("Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю", why, (this.естьКирка() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)"));
+            McFriend.LOGGER.info("Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю", why, (this.existsPickaxe() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)"));
             return true;
         }
-        if (this.безЛопаты || this.подСебя) {
+        if (this.withoutShovel || this.underOneself) {
             return false;
         }
         if (this.ordered || this.digging) {
-            this.подСебя = true;
+            this.underOneself = true;
             McFriend.LOGGER.info("Боря: {} — последняя попытка: копать под себя, без стройки", why);
             return true;
         }
-        if (this.копатьЗаБлоками) {
+        if (this.digBehindBlock) {
             this.digging = true;
             McFriend.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю", why);
             return true;
         }
-        if (!this.застрял()) {
+        if (!this.stuck()) {
             McFriend.LOGGER.info("Боря: {} — но я не застрял, копать не стану", why);
             return false;
         }
@@ -3092,33 +3092,33 @@ Speaks {
         return true;
     }
 
-    private boolean застрял() {
-        World мир = this.getEntityWorld();
-        Spots.Columns колонны = Spots.of(мир);
-        double рост = this.getHeight();
-        ArrayDeque<BlockPos> очередь = new ArrayDeque<BlockPos>();
-        HashSet<BlockPos> были = new HashSet<BlockPos>();
-        очередь.add(this.getBlockPos());
-        были.add(this.getBlockPos());
-        int[][] стороны = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        int[] высоты = new int[]{0, 1, -1, -2, -3};
-        while (!очередь.isEmpty()) {
-            BlockPos здесь = (BlockPos)очередь.poll();
-            block1: for (int[] с : стороны) {
+    private boolean stuck() {
+        World world3 = this.getEntityWorld();
+        Spots.Columns columns = Spots.of(world3);
+        double growth = this.getHeight();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
+        HashSet<BlockPos> were = new HashSet<BlockPos>();
+        queue.add(this.getBlockPos());
+        were.add(this.getBlockPos());
+        int[][] sides = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int[] height = new int[]{0, 1, -1, -2, -3};
+        while (!queue.isEmpty()) {
+            BlockPos here = (BlockPos)queue.poll();
+            block1: for (int[] with : sides) {
                 int z;
-                int x = здесь.getX() + с[0];
-                if (!колонны.loaded(x, z = здесь.getZ() + с[1])) {
+                int x = here.getX() + with[0];
+                if (!columns.loaded(x, z = here.getZ() + with[1])) {
                     return false;
                 }
-                for (int dy : высоты) {
-                    BlockPos туда = new BlockPos(x, здесь.getY() + dy, z);
-                    BlockState там = мир.getBlockState(туда);
-                    if (Terrain.wet(там) || !Terrain.standable((BlockView)мир, туда, рост, там)) continue;
-                    if (!были.add(туда)) continue block1;
-                    if (были.size() >= 64) {
+                for (int dy : height) {
+                    BlockPos thereTo = new BlockPos(x, here.getY() + dy, z);
+                    BlockState there2 = world3.getBlockState(thereTo);
+                    if (Terrain.wet(there2) || !Terrain.standable((BlockView)world3, thereTo, growth, there2)) continue;
+                    if (!were.add(thereTo)) continue block1;
+                    if (were.size() >= 64) {
                         return false;
                     }
-                    очередь.add(туда);
+                    queue.add(thereTo);
                     continue block1;
                 }
             }
@@ -3133,9 +3133,9 @@ Speaks {
 
     public void removeWithReason(RemovalReason reason) {
         if (!this.getEntityWorld().isClient) {
-            OwnLoading.отпустить(this, reason);
+            OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {
-                this.другойМир.отпустить(this);
+                this.otherWorld.release2(this);
             }
         }
         super.remove();
@@ -3145,80 +3145,80 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.найдиЕды = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
-        this.найдиЕдыС = nbt.getLong("НайдиЕдыС");
-        this.найдиЕдыЗаМной = nbt.getBoolean("НайдиЕдыЗаМной");
-        Цветок.убратьИзРуки(this);
-        ДержитРыбу.убратьИзРуки(this);
-        Получил.убратьИзРуки(this);
-        this.цветы.load(nbt);
-        this.рыба.load(nbt);
+        this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
+        this.foundFoodWith = nbt.getLong("НайдиЕдыС");
+        this.foundFoodBehindMe = nbt.getBoolean("НайдиЕдыЗаМной");
+        Flower.byTakeFromHand(this);
+        HoldsFish.byTakeFromHand(this);
+        Received.byTakeFromHand(this);
+        this.flowers.load(nbt);
+        this.fish.load(nbt);
         this.meters.load(nbt);
-        this.усталость.load(nbt);
-        this.обморокСохранён = nbt.getBoolean("Обморок");
-        this.погиб = nbt.getBoolean("Погиб");
-        int проводы = nbt.getInt("Проводы");
-        this.проводить = проводы >= 0 && проводы < Проводить.values().length ? Проводить.values()[проводы] : Проводить.НЕТ;
-        this.отказалиПроводить = nbt.getBoolean("ПроводыОтказ");
-        this.бросили = nbt.getBoolean("ПроводыБросили");
-        this.замуровал = nbt.contains("Замуровал") ? BlockPos.fromLong((long)nbt.getLong("Замуровал")) : null;
-        this.замуровалКто = nbt.containsUuid("ЗамуровалКто") ? nbt.getUuid("ЗамуровалКто") : null;
-        this.снаряжение.прочитать(nbt);
-        this.запасБлоков.прочитать(nbt);
-        this.запасДерева.прочитать(nbt, this.getEntityWorld().getTime());
-        this.запасЖелеза.прочитать(nbt);
-        this.роща.прочитать(nbt, this.getEntityWorld().getTime());
-        this.заМнойМесто = nbt.contains("ЗаМнойМесто") ? BlockPos.fromLong((long)nbt.getLong("ЗаМнойМесто")) : null;
-        this.заМнойС = nbt.getLong("ЗаМнойС");
-        this.разбудилиВ = nbt.contains("РазбудилиВ") ? Math.min(nbt.getLong("РазбудилиВ"), this.getEntityWorld().getTime()) : -1L;
-        this.разбудилиДоУтра = nbt.getBoolean("РазбудилиДоУтра");
-        this.разбудилиБезСил = nbt.getBoolean("РазбудилиБезСил");
-        this.обиделсяДо = nbt.contains("ОбиделсяДо") ? Math.min(nbt.getLong("ОбиделсяДо"), this.getEntityWorld().getTime() + 1200L) : -1L;
-        this.обидаЗаСтенуДо = nbt.getBoolean("ОбидаЗаСтену") ? this.обиделсяДо : -1L;
-        this.ударовВоСне = nbt.getInt("УдаровВоСне");
-        this.ударыВоСнеС = nbt.contains("УдарыВоСнеС") ? Math.min(nbt.getLong("УдарыВоСнеС"), this.getEntityWorld().getTime()) : -1L;
-        ArrayList<BlockPos> нора = new ArrayList<BlockPos>();
-        for (long где : nbt.getLongArray("НораОткрыть")) {
-            нора.add(BlockPos.fromLong((long)где));
+        this.tired.load(nbt);
+        this.faintSaved = nbt.getBoolean("Обморок");
+        this.perished = nbt.getBoolean("Погиб");
+        int conduct = nbt.getInt("Проводы");
+        this.conduct = conduct >= 0 && conduct < SeeOff.values().length ? SeeOff.values()[conduct] : SeeOff.NO;
+        this.refusalConduct = nbt.getBoolean("ПроводыОтказ");
+        this.throwName = nbt.getBoolean("ПроводыБросили");
+        this.walled = nbt.contains("Замуровал") ? BlockPos.fromLong((long)nbt.getLong("Замуровал")) : null;
+        this.walledWho = nbt.containsUuid("ЗамуровалКто") ? nbt.getUuid("ЗамуровалКто") : null;
+        this.gear.readIt(nbt);
+        this.stockBlock.readIt(nbt);
+        this.stockTree.readIt(nbt, this.getEntityWorld().getTime());
+        this.stockIron.readIt(nbt);
+        this.grove.readIt(nbt, this.getEntityWorld().getTime());
+        this.behindMePlace = nbt.contains("ЗаМнойМесто") ? BlockPos.fromLong((long)nbt.getLong("ЗаМнойМесто")) : null;
+        this.behindMeWith = nbt.getLong("ЗаМнойС");
+        this.wokeHimIn = nbt.contains("РазбудилиВ") ? Math.min(nbt.getLong("РазбудилиВ"), this.getEntityWorld().getTime()) : -1L;
+        this.wokeHimToMorning = nbt.getBoolean("РазбудилиДоУтра");
+        this.wokeHimWithoutStrength = nbt.getBoolean("РазбудилиБезСил");
+        this.hurtTo = nbt.contains("ОбиделсяДо") ? Math.min(nbt.getLong("ОбиделсяДо"), this.getEntityWorld().getTime() + 1200L) : -1L;
+        this.hurtBehindWallTo = nbt.getBoolean("ОбидаЗаСтену") ? this.hurtTo : -1L;
+        this.hitInSleep2 = nbt.getInt("УдаровВоСне");
+        this.hitInSleepWith = nbt.contains("УдарыВоСнеС") ? Math.min(nbt.getLong("УдарыВоСнеС"), this.getEntityWorld().getTime()) : -1L;
+        ArrayList<BlockPos> burrow = new ArrayList<BlockPos>();
+        for (long where : nbt.getLongArray("НораОткрыть")) {
+            burrow.add(BlockPos.fromLong((long)where));
         }
-        this.нораОткрыть = List.copyOf(нора);
-        this.нораСтоя = nbt.getBoolean("НораСтоя") && !нора.isEmpty();
-        ArrayList<BlockPos> вход = new ArrayList<BlockPos>();
-        for (long где : nbt.getLongArray("НораВход")) {
-            вход.add(BlockPos.fromLong((long)где));
+        this.burrowOpens = List.copyOf(burrow);
+        this.burrowStands = nbt.getBoolean("НораСтоя") && !burrow.isEmpty();
+        ArrayList<BlockPos> entrance = new ArrayList<BlockPos>();
+        for (long where : nbt.getLongArray("НораВход")) {
+            entrance.add(BlockPos.fromLong((long)where));
         }
-        this.нораВход = нора.isEmpty() ? List.of() : List.copyOf(вход);
+        this.burrowEntrance = burrow.isEmpty() ? List.of() : List.copyOf(entrance);
         this.notes.load(nbt);
         this.diary.load(nbt);
-        this.дом.load(nbt);
-        this.кровать.load(nbt);
-        this.событияДома.load(nbt, this.getEntityWorld().getTime());
+        this.home.load(nbt);
+        this.bed.load(nbt);
+        this.eventHome.load(nbt, this.getEntityWorld().getTime());
         this.met.load(nbt);
         this.said.load(nbt, this.getEntityWorld().getTime());
-        this.дрова = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
-        this.инвентарь.load(nbt.getCompound("Инвентарь"));
-        this.уДома = nbt.getBoolean("УДома");
-        this.домойПоКнопке = nbt.getBoolean("ДомойПоКнопке");
-        this.домойРазошлись = nbt.getBoolean("ДомойРазошлись");
-        this.поздороваться = nbt.getBoolean("Поздороваться");
-        this.былРядом = nbt.getBoolean("БылРядом");
-        this.заМнойДалеко = nbt.getBoolean("ЗаМнойДалеко");
-        this.пешкомПослеСмерти = nbt.getBoolean("ПешкомПослеСмерти");
-        this.твоихСмертей = nbt.contains("ТвоихСмертей") ? nbt.getInt("ТвоихСмертей") : -1;
-        this.шахта.load(nbt);
-        this.свояШахта.load(nbt, this.getEntityWorld().getTime());
-        this.разлука.load(nbt);
-        this.долгийБег.load(nbt);
-        this.подЗемлёй.load(nbt);
-        this.кирка.load(nbt);
-        this.постройки.load(nbt);
-        this.другойМир.load(nbt);
-        this.изЗаписи = true;
-        this.голод.load(nbt, this.getEntityWorld().getTime());
-        this.постройка.load(nbt);
-        this.дуетсяНа = nbt.containsUuid("ДуетсяНа") ? nbt.getUuid("ДуетсяНа") : null;
-        this.дуетсяДо = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.getEntityWorld().getTime() + 1200L) : -1L;
-        this.дроваОтказ = nbt.getString("ДроваОтказ");
+        this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
+        this.inventory.load(nbt.getCompound("Инвентарь"));
+        this.byHome = nbt.getBoolean("УДома");
+        this.homeAlongButton = nbt.getBoolean("ДомойПоКнопке");
+        this.homeParted = nbt.getBoolean("ДомойРазошлись");
+        this.greet = nbt.getBoolean("Поздороваться");
+        this.wasNearby = nbt.getBoolean("БылРядом");
+        this.behindMeFar = nbt.getBoolean("ЗаМнойДалеко");
+        this.onFootAfterDeaths = nbt.getBoolean("ПешкомПослеСмерти");
+        this.yourDeaths = nbt.contains("ТвоихСмертей") ? nbt.getInt("ТвоихСмертей") : -1;
+        this.mine.load(nbt);
+        this.ownMine.load(nbt, this.getEntityWorld().getTime());
+        this.parting.load(nbt);
+        this.longRun.load(nbt);
+        this.underGround.load(nbt);
+        this.pickaxe.load(nbt);
+        this.building22.load(nbt);
+        this.otherWorld.load(nbt);
+        this.fromWritten = true;
+        this.hunger.load(nbt, this.getEntityWorld().getTime());
+        this.building2.load(nbt);
+        this.poutsOnPrep = nbt.containsUuid("ДуетсяНа") ? nbt.getUuid("ДуетсяНа") : null;
+        this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.getEntityWorld().getTime() + 1200L) : -1L;
+        this.firewoodRefusal = nbt.getString("ДроваОтказ");
         if (nbt.contains("Выключатели")) {
             NbtCompound mine = nbt.getCompound("Выключатели");
             for (String name : this.switches.keySet()) {
@@ -3231,79 +3231,79 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        this.цветы.save(nbt);
-        this.рыба.save(nbt);
+        this.flowers.save(nbt);
+        this.fish.save(nbt);
         this.meters.save(nbt);
-        this.усталость.save(nbt);
-        nbt.putBoolean("Обморок", this.вОбмороке() || this.обморокСохранён);
-        nbt.putBoolean("Погиб", this.погиб);
-        if (this.найдиЕды != null) {
-            nbt.putUuid("НайдиЕды", this.найдиЕды);
-            nbt.putLong("НайдиЕдыС", this.найдиЕдыС);
-            nbt.putBoolean("НайдиЕдыЗаМной", this.найдиЕдыЗаМной);
+        this.tired.save(nbt);
+        nbt.putBoolean("Обморок", this.inFaint() || this.faintSaved);
+        nbt.putBoolean("Погиб", this.perished);
+        if (this.foundFood != null) {
+            nbt.putUuid("НайдиЕды", this.foundFood);
+            nbt.putLong("НайдиЕдыС", this.foundFoodWith);
+            nbt.putBoolean("НайдиЕдыЗаМной", this.foundFoodBehindMe);
         }
-        nbt.putInt("Проводы", this.проводить.ordinal());
-        nbt.putBoolean("ПроводыОтказ", this.отказалиПроводить);
-        nbt.putBoolean("ПроводыБросили", this.бросили);
-        if (this.замуровал != null) {
-            nbt.putLong("Замуровал", this.замуровал.asLong());
+        nbt.putInt("Проводы", this.conduct.ordinal());
+        nbt.putBoolean("ПроводыОтказ", this.refusalConduct);
+        nbt.putBoolean("ПроводыБросили", this.throwName);
+        if (this.walled != null) {
+            nbt.putLong("Замуровал", this.walled.asLong());
         }
-        if (this.замуровалКто != null) {
-            nbt.putUuid("ЗамуровалКто", this.замуровалКто);
+        if (this.walledWho != null) {
+            nbt.putUuid("ЗамуровалКто", this.walledWho);
         }
-        this.снаряжение.сохранить(nbt);
-        this.запасБлоков.сохранить(nbt);
-        this.запасДерева.сохранить(nbt);
-        this.запасЖелеза.сохранить(nbt);
-        this.роща.сохранить(nbt);
-        if (this.заМнойМесто != null) {
-            nbt.putLong("ЗаМнойМесто", this.заМнойМесто.asLong());
+        this.gear.saved(nbt);
+        this.stockBlock.saved(nbt);
+        this.stockTree.saved(nbt);
+        this.stockIron.saved(nbt);
+        this.grove.saved(nbt);
+        if (this.behindMePlace != null) {
+            nbt.putLong("ЗаМнойМесто", this.behindMePlace.asLong());
         }
-        nbt.putLong("ЗаМнойС", this.заМнойС);
-        nbt.putLong("РазбудилиВ", this.разбудилиВ);
-        nbt.putBoolean("РазбудилиДоУтра", this.разбудилиДоУтра);
-        nbt.putBoolean("РазбудилиБезСил", this.разбудилиБезСил);
-        nbt.putLong("ОбиделсяДо", this.обиделсяДо);
-        nbt.putBoolean("ОбидаЗаСтену", this.обиделсяДо == this.обидаЗаСтенуДо);
-        nbt.putInt("УдаровВоСне", this.ударовВоСне);
-        nbt.putLong("УдарыВоСнеС", this.ударыВоСнеС);
-        nbt.putLongArray("НораОткрыть", this.нораОткрыть.stream().mapToLong(BlockPos::asLong).toArray());
-        nbt.putBoolean("НораСтоя", this.нораСтоя);
-        nbt.putLongArray("НораВход", this.нораВход.stream().mapToLong(BlockPos::asLong).toArray());
+        nbt.putLong("ЗаМнойС", this.behindMeWith);
+        nbt.putLong("РазбудилиВ", this.wokeHimIn);
+        nbt.putBoolean("РазбудилиДоУтра", this.wokeHimToMorning);
+        nbt.putBoolean("РазбудилиБезСил", this.wokeHimWithoutStrength);
+        nbt.putLong("ОбиделсяДо", this.hurtTo);
+        nbt.putBoolean("ОбидаЗаСтену", this.hurtTo == this.hurtBehindWallTo);
+        nbt.putInt("УдаровВоСне", this.hitInSleep2);
+        nbt.putLong("УдарыВоСнеС", this.hitInSleepWith);
+        nbt.putLongArray("НораОткрыть", this.burrowOpens.stream().mapToLong(BlockPos::asLong).toArray());
+        nbt.putBoolean("НораСтоя", this.burrowStands);
+        nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());
         this.notes.save(nbt);
         this.diary.save(nbt);
-        this.дом.save(nbt);
-        this.кровать.save(nbt);
-        this.событияДома.save(nbt);
+        this.home.save(nbt);
+        this.bed.save(nbt);
+        this.eventHome.save(nbt);
         this.met.save(nbt);
         this.said.save(nbt);
-        if (this.дрова != null) {
-            nbt.put("Дрова", (NbtElement)this.дрова.save());
+        if (this.firewood != null) {
+            nbt.put("Дрова", (NbtElement)this.firewood.save());
         }
-        nbt.put("Инвентарь", (NbtElement)this.инвентарь.save());
-        nbt.putBoolean("УДома", this.уДома);
-        nbt.putBoolean("ДомойПоКнопке", this.домойПоКнопке);
-        nbt.putBoolean("ДомойРазошлись", this.домойРазошлись);
-        nbt.putBoolean("Поздороваться", this.поздороваться);
-        nbt.putBoolean("БылРядом", this.былРядом);
-        nbt.putBoolean("ЗаМнойДалеко", this.заМнойДалеко);
-        nbt.putBoolean("ПешкомПослеСмерти", this.пешкомПослеСмерти);
-        nbt.putInt("ТвоихСмертей", this.твоихСмертей);
-        this.шахта.save(nbt);
-        this.свояШахта.save(nbt);
-        this.разлука.save(nbt);
-        this.долгийБег.save(nbt);
-        this.подЗемлёй.save(nbt);
-        this.кирка.save(nbt);
-        this.постройки.save(nbt);
-        this.другойМир.save(nbt);
-        this.голод.save(nbt);
-        this.постройка.save(nbt);
-        if (this.дуетсяНа != null) {
-            nbt.putUuid("ДуетсяНа", this.дуетсяНа);
-            nbt.putLong("ДуетсяДо", this.дуетсяДо);
+        nbt.put("Инвентарь", (NbtElement)this.inventory.save());
+        nbt.putBoolean("УДома", this.byHome);
+        nbt.putBoolean("ДомойПоКнопке", this.homeAlongButton);
+        nbt.putBoolean("ДомойРазошлись", this.homeParted);
+        nbt.putBoolean("Поздороваться", this.greet);
+        nbt.putBoolean("БылРядом", this.wasNearby);
+        nbt.putBoolean("ЗаМнойДалеко", this.behindMeFar);
+        nbt.putBoolean("ПешкомПослеСмерти", this.onFootAfterDeaths);
+        nbt.putInt("ТвоихСмертей", this.yourDeaths);
+        this.mine.save(nbt);
+        this.ownMine.save(nbt);
+        this.parting.save(nbt);
+        this.longRun.save(nbt);
+        this.underGround.save(nbt);
+        this.pickaxe.save(nbt);
+        this.building22.save(nbt);
+        this.otherWorld.save(nbt);
+        this.hunger.save(nbt);
+        this.building2.save(nbt);
+        if (this.poutsOnPrep != null) {
+            nbt.putUuid("ДуетсяНа", this.poutsOnPrep);
+            nbt.putLong("ДуетсяДо", this.poutsTo);
         }
-        nbt.putString("ДроваОтказ", this.дроваОтказ);
+        nbt.putString("ДроваОтказ", this.firewoodRefusal);
         NbtCompound mine = new NbtCompound();
         for (Map.Entry<String, Boolean> one : this.switches.entrySet()) {
             mine.putBoolean(one.getKey(), one.getValue().booleanValue());
@@ -3312,29 +3312,29 @@ Speaks {
     }
 
     static {
-        Diary.класс(СКАЗАЛ, Diary.Класс.ТЫ_И_ОН);
-        Diary.класс(СКАЗАЛ_ЗВЕРЮ_ИГРОКА, Diary.Класс.ТЫ_И_ОН);
-        Diary.класс(СКАЗАЛ_ЗВЕРЮ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(СКАЗАЛ_ПРО_НЕБО, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(БРОСИЛ_РАЗГОВОР, Diary.Класс.ОПАСНОСТЬ);
-        Diary.класс(СКАЗАЛ_ПРО_ГРОХОТ, Diary.Класс.ОПАСНОСТЬ);
-        Diary.класс(ВЗДРОГНУЛ, Diary.Класс.ОПАСНОСТЬ);
-        Diary.класс(ДИНАМИТ_ИГРОКА, Diary.Класс.ТЫ_И_ОН);
-        Diary.класс(ПОГИБ, Diary.Класс.ОПАСНОСТЬ);
-        УДАР_НЕ_СБИВАЕТ_ДОМОЙ = true;
+        Diary.category2(WILL_SAY, Diary.category.YOU_AND_HE);
+        Diary.category2(WILL_SAY_BEAST_PLAYER, Diary.category.YOU_AND_HE);
+        Diary.category2(WILL_SAY_BEAST, Diary.category.IMPRESSIONS);
+        Diary.category2(WILL_SAY_ABOUT_IT_SKY, Diary.category.IMPRESSIONS);
+        Diary.category2(THROW_TALK, Diary.category.DANGER);
+        Diary.category2(WILL_SAY_ABOUT_IT_THUNDER, Diary.category.DANGER);
+        Diary.category2(FLINCH, Diary.category.DANGER);
+        Diary.category2(TNT_PLAYER, Diary.category.YOU_AND_HE);
+        Diary.category2(PERISHED, Diary.category.DANGER);
+        HIT_NOT_KNOCKS_OFF_HOME = true;
     }
 
-    public static enum Проводить {
-        НЕТ,
-        ПРОСИТ,
-        ПРОВОЖАЮТ;
+    public static enum SeeOff {
+        NO,
+        ASKED,
+        CONDUCT;
 
     }
 
-    public record Подобрал(ItemStack что, PlayerEntity от, long когда, long брошено) {
+    public record PickedUp(ItemStack what, PlayerEntity offFrom, long whenName, long throwName3) {
     }
 
-    public record Хочет(Predicate<ItemEntity> что, long до) {
+    public record Wants(Predicate<ItemEntity> what, long to) {
     }
 }
 

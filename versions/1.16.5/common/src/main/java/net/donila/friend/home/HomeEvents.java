@@ -48,409 +48,409 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class HomeEvents {
-    public static final String ОБУСТРАИВАЕТ = "дом обустраивает";
-    public static final String ПОЧТИ_ДОМ = "дом почти";
-    public static final String СТАЛ_ДОМ = "дом стал";
-    public static final int ДАЛЬ_БОРИ = 32;
-    public static final long ОКНО = 2400L;
-    public static final int НУЖНО_БЛОКОВ = 20;
-    public static final double ПОРОГ_ВЕЩИ = 0.35;
-    public static final double ПОРОГ_ПОЧТИ = 0.65;
-    public static final long ПОСЛЕ_ПРЕДЫДУЩЕГО = 6000L;
-    public static final long ОТЛОЖИТЬ = 1200L;
-    public static final long ПЕРЕРЫВ = 12000L;
-    private static final double ТОТ_ЖЕ = 4.0;
-    public static final int У_ПОСТРОЙКИ = 3;
-    private final List<Место> места = new ArrayList<Место>();
-    private final List<double[]> выше = new ArrayList<double[]>();
-    private final List<double[]> домом = new ArrayList<double[]>();
-    private long последнее = -4611686018427387904L;
-    private Ждёт ждёт;
-    private Пункт пункт;
-    private Как было;
-    private Set<String> метки = Set.of();
-    private String последняя;
-    private Сказано звучит;
-    static final String СВОЙ_В_ДЕРЕВНЕ = "свой в деревне";
-    static final int У_ДЕРЕВНИ = 16;
+    public static final String SETTLES = "дом обустраивает";
+    public static final String ALMOST_HOME = "дом почти";
+    public static final String BECAME_HOME = "дом стал";
+    public static final int FAR_BORYA = 32;
+    public static final long WINDOW = 2400L;
+    public static final int NEED_BLOCK = 20;
+    public static final double THRESHOLD_THING = 0.35;
+    public static final double THRESHOLD_ALMOST = 0.65;
+    public static final long AFTER_PREVIOUS = 6000L;
+    public static final long DEFERRED = 1200L;
+    public static final long BREAK_TIME = 12000L;
+    private static final double THAT_ONE_SAME = 4.0;
+    public static final int BY_BUILDING = 3;
+    private final List<Place> place2 = new ArrayList<Place>();
+    private final List<double[]> higher = new ArrayList<double[]>();
+    private final List<double[]> home = new ArrayList<double[]>();
+    private long last = -4611686018427387904L;
+    private Awaits wait2;
+    private Entry entry;
+    private Manner was;
+    private Set<String> mark2 = Set.of();
+    private String last2;
+    private Said sounded;
+    static final String OWN_IN_VILLAGE = "свой в деревне";
+    static final int BY_VILLAGE = 16;
 
-    public Как было() {
-        return this.было;
+    public Manner was() {
+        return this.was;
     }
 
-    public Пункт пункт() {
-        return this.пункт;
+    public Entry entry() {
+        return this.entry;
     }
 
-    public Set<String> метки() {
-        return this.метки;
+    public Set<String> mark2() {
+        return this.mark2;
     }
 
-    public boolean ждёт() {
-        return this.ждёт != null;
+    public boolean wait2() {
+        return this.wait2 != null;
     }
 
-    public boolean тыУПостройки(PlayerEntity ты) {
-        return this.ждёт != null && ты != null && HomeEvents.у(this.ждёт.зона(), ты);
+    public boolean youAtBuilding(PlayerEntity you) {
+        return this.wait2 != null && you != null && HomeEvents.by(this.wait2.zones(), you);
     }
 
-    private static boolean у(Zones.Зона з, PlayerEntity ты) {
-        return ты.getY() >= (double)(з.низ() - 3) && ты.getY() <= (double)(з.верх() + 3) && HomeGuess.рядом(з, ты.getX(), ты.getZ(), 3);
+    private static boolean by(Zones.Zone z2, PlayerEntity you) {
+        return you.getY() >= (double)(z2.lower() - 3) && you.getY() <= (double)(z2.top() + 3) && HomeGuess.nearby(z2, you.getX(), you.getZ(), 3);
     }
 
-    public Zones.Зона зона() {
-        return this.ждёт == null ? null : this.ждёт.зона();
+    public Zones.Zone zones() {
+        return this.wait2 == null ? null : this.wait2.zones();
     }
 
-    public boolean тыВДоме(PlayerEntity ты) {
-        if (this.ждёт == null || ты == null) {
+    public boolean youInHome(PlayerEntity you) {
+        if (this.wait2 == null || you == null) {
             return false;
         }
-        Zones.Зона з = this.ждёт.зона();
-        return ты.getY() >= (double)(з.низ() - 1) && ты.getY() <= (double)(з.верх() + 1) && HomeGuess.внутри(з, ты.getX(), ты.getZ());
+        Zones.Zone z2 = this.wait2.zones();
+        return you.getY() >= (double)(z2.lower() - 1) && you.getY() <= (double)(z2.top() + 1) && HomeGuess.inside(z2, you.getX(), you.getZ());
     }
 
-    public boolean отложена(long сейчас) {
-        return this.ждёт != null && сейчас - this.ждёт.место().отложено < 1200L;
+    public boolean deferred(long now2) {
+        return this.wait2 != null && now2 - this.wait2.place3().deferred2 < 1200L;
     }
 
-    public void отложить(long сейчас) {
-        if (this.ждёт != null) {
-            this.ждёт.место().отложено = сейчас;
+    public void deferred3(long now2) {
+        if (this.wait2 != null) {
+            this.wait2.place3().deferred2 = now2;
         }
     }
 
-    public Сказано приготовить(BoryaEntity who) {
-        if (this.ждёт == null) {
+    public Said atReady(BoryaEntity who) {
+        if (this.wait2 == null) {
             return null;
         }
-        Ждёт ж = this.ждёт;
-        Lines.Фраза фраза = HomeEvents.фраза(who, ж);
-        List<Вещь> вещи = фраза.наВещи() ? HomeEvents.новыеВещи(who.getEntityWorld(), ж.зона(), ж.место(), new Vec3d(who.getX(), who.getEyeY(), who.getZ())) : List.of();
-        return new Сказано(фраза, вещи, ж.место(), ж.пункт());
+        Awaits emph = this.wait2;
+        Lines.Phrase phrase = HomeEvents.phrase(who, emph);
+        List<Thing> thing = phrase.onPrepThing() ? HomeEvents.newThing(who.getEntityWorld(), emph.zones(), emph.place3(), new Vec3d(who.getX(), who.getEyeY(), who.getZ())) : List.of();
+        return new Said(phrase, thing, emph.place3(), emph.entry());
     }
 
-    public String готовая() {
-        if (this.ждёт == null || this.ждёт.место().готова == null || this.ждёт.место().готовПункт != this.ждёт.пункт()) {
+    public String ready() {
+        if (this.wait2 == null || this.wait2.place3().ready == null || this.wait2.place3().readyEntry != this.wait2.entry()) {
             return null;
         }
-        return this.ждёт.место().готова.текст();
+        return this.wait2.place3().ready.text();
     }
 
-    public String сказаноПоследним() {
-        return this.последняя;
+    public String saidLast() {
+        return this.last2;
     }
 
-    public void говорит(Сказано сказано) {
-        this.звучит = сказано;
+    public void say(Said said) {
+        this.sounded = said;
     }
 
-    public void договорил() {
-        this.звучит = null;
+    public void finishedSaying() {
+        this.sounded = null;
     }
 
-    public int новыхВещей(World level) {
-        return this.ждёт == null ? -1 : HomeEvents.новыеВещи(level, this.ждёт.зона(), this.ждёт.место(), Vec3d.ZERO).size();
+    public int newThing2(World level) {
+        return this.wait2 == null ? -1 : HomeEvents.newThing(level, this.wait2.zones(), this.wait2.place3(), Vec3d.ZERO).size();
     }
 
-    private static Lines.Фраза фраза(BoryaEntity who, Ждёт ж) {
-        Место м = ж.место();
-        if (м.готова == null || м.готовПункт != ж.пункт()) {
-            м.готова = ж.пункт() == Пункт.НАЧАЛ && ж.метки().contains(СВОЙ_В_ДЕРЕВНЕ) ? Lines.про(ж.пункт().файл, (Entity)who, who.met(), who.getEntityWorld().random, ж.метки(), Set.of(СВОЙ_В_ДЕРЕВНЕ)) : Lines.про(ж.пункт().файл, (Entity)who, who.met(), who.getEntityWorld().random, ж.метки());
-            м.готовПункт = ж.пункт();
+    private static Lines.Phrase phrase(BoryaEntity who, Awaits emph) {
+        Place m = emph.place3();
+        if (m.ready == null || m.readyEntry != emph.entry()) {
+            m.ready = emph.entry() == Entry.BEGAN && emph.mark2().contains(OWN_IN_VILLAGE) ? Lines.aboutIt(emph.entry().file, (Entity)who, who.met(), who.getEntityWorld().random, emph.mark2(), Set.of(OWN_IN_VILLAGE)) : Lines.aboutIt(emph.entry().file, (Entity)who, who.met(), who.getEntityWorld().random, emph.mark2());
+            m.readyEntry = emph.entry();
         }
-        return м.готова;
+        return m.ready;
     }
 
-    public void сбросить() {
-        this.последнее = -4611686018427387904L;
-        this.места.clear();
-        this.выше.clear();
-        this.домом.clear();
-        this.ждёт = null;
-        this.пункт = null;
-        this.было = null;
-        this.метки = Set.of();
-        this.последняя = null;
-        this.звучит = null;
+    public void reset2() {
+        this.last = -4611686018427387904L;
+        this.place2.clear();
+        this.higher.clear();
+        this.home.clear();
+        this.wait2 = null;
+        this.entry = null;
+        this.was = null;
+        this.mark2 = Set.of();
+        this.last2 = null;
+        this.sounded = null;
     }
 
-    public void проверить(BoryaEntity who, ServerPlayerEntity игрок, List<HomeGuess.Оценка> рядом) {
-        ServerWorld мир = игрок.getServerWorld();
-        long сейчас = мир.getTime();
-        ArrayList<double[]> прошлые = new ArrayList<double[]>(this.выше);
-        ArrayList<double[]> былиДомом = new ArrayList<double[]>(this.домом);
-        this.выше.clear();
-        this.домом.clear();
-        for (HomeGuess.Оценка о : рядом) {
-            if (о.вероятность() >= 0.65) {
-                this.выше.add(HomeEvents.середина(о));
+    public void check(BoryaEntity who, ServerPlayerEntity player, List<HomeGuess.Score> nearby) {
+        ServerWorld world3 = player.getServerWorld();
+        long now2 = world3.getTime();
+        ArrayList<double[]> past = new ArrayList<double[]>(this.higher);
+        ArrayList<double[]> wereHome = new ArrayList<double[]>(this.home);
+        this.higher.clear();
+        this.home.clear();
+        for (HomeGuess.Score o : nearby) {
+            if (o.chance() >= 0.65) {
+                this.higher.add(HomeEvents.middle(o));
             }
-            if (this.ступень(о) != HomeGuess.Ступень.ДОМ) continue;
-            this.домом.add(HomeEvents.середина(о));
+            if (this.tier(o) != HomeGuess.Tier.HOME) continue;
+            this.home.add(HomeEvents.middle(o));
         }
-        if (!this.пунктПервый(who, мир, рядом, сейчас)) {
-            this.пунктВторой(who, мир, рядом, прошлые, сейчас);
-            this.пунктТретий(who, мир, рядом, былиДомом, сейчас);
+        if (!this.entryFirst(who, world3, nearby, now2)) {
+            this.entrySecond(who, world3, nearby, past, now2);
+            this.entryThird(who, world3, nearby, wereHome, now2);
         }
-        this.вОчередь(игрок, рядом, сейчас);
+        this.inQueue(player, nearby, now2);
     }
 
-    private boolean пунктПервый(BoryaEntity who, ServerWorld мир, List<HomeGuess.Оценка> рядом, long сейчас) {
-        if (сейчас - this.последнее < 12000L) {
+    private boolean entryFirst(BoryaEntity who, ServerWorld world3, List<HomeGuess.Score> nearby, long now2) {
+        if (now2 - this.last < 12000L) {
             return false;
         }
-        List<BlockPos> свежие = Placed.of(мир).свежие(who.getBlockPos(), 32, сейчас - 2400L);
-        if (свежие.isEmpty()) {
+        List<BlockPos> fresh = Placed.of(world3).fresh(who.getBlockPos(), 32, now2 - 2400L);
+        if (fresh.isEmpty()) {
             return false;
         }
-        for (BlockPos p : свежие) {
-            Как как;
-            HomeGuess.Оценка о;
-            BlockState state = мир.getBlockState(p);
-            if (!HomeEvents.вещь(state) || (о = HomeEvents.зона(рядом, p)) == null || !о.есть(HomeGuess.Улика.КОРОБКА) || о.вероятность() < 0.35 || о.признаки().природные() < 0.5f || this.место(о) != null || HomeEvents.другойДом(who, о)) continue;
-            float чужие = о.признаки().чужие();
-            float природа = о.признаки().природные() - чужие;
-            Structures.Постройка постройка = Structures.какая(мир, p);
-            LinkedHashSet<String> метки = new LinkedHashSet<String>();
-            if (постройка != null) {
-                как = Как.ЧУЖОЙ;
-                метки.addAll(постройка.метки());
-            } else if (природа >= 0.5f) {
-                как = Как.ПЕЩЕРА;
+        for (BlockPos p : fresh) {
+            Manner how;
+            HomeGuess.Score o;
+            BlockState state = world3.getBlockState(p);
+            if (!HomeEvents.thing2(state) || (o = HomeEvents.zones(nearby, p)) == null || !o.exists(HomeGuess.Clue.BOX) || o.chance() < 0.35 || o.features().nature() < 0.5f || this.place3(o) != null || HomeEvents.otherHome(who, o)) continue;
+            float foreign = o.features().foreign();
+            float nature = o.features().nature() - foreign;
+            Structures.Building building2 = Structures.which(world3, p);
+            LinkedHashSet<String> mark2 = new LinkedHashSet<String>();
+            if (building2 != null) {
+                how = Manner.FOREIGN;
+                mark2.addAll(building2.mark2());
+            } else if (nature >= 0.5f) {
+                how = Manner.CAVE;
             } else {
-                if (!(чужие >= 0.5f)) continue;
-                как = Как.ЧУЖОЙ;
-                метки.add("чужая постройка");
+                if (!(foreign >= 0.5f)) continue;
+                how = Manner.FOREIGN;
+                mark2.add("чужая постройка");
             }
-            this.событие(who, о, как, метки, сейчас, String.format(Locale.ROOT, "поставил %s%s; стены: природа %.0f%%, чужое %.0f%%", state.getBlock().getName().getString(), постройка == null || постройка.часть().isEmpty() ? "" : "; часть " + постройка.часть(), Float.valueOf(природа * 100.0f), Float.valueOf(чужие * 100.0f)));
+            this.event(who, o, how, mark2, now2, String.format(Locale.ROOT, "поставил %s%s; стены: природа %.0f%%, чужое %.0f%%", state.getBlock().getName().getString(), building2 == null || building2.parts2().isEmpty() ? "" : "; часть " + building2.parts2(), Float.valueOf(nature * 100.0f), Float.valueOf(foreign * 100.0f)));
             return true;
         }
-        for (HomeGuess.Оценка о : рядом) {
-            if (this.место(о) != null || HomeEvents.другойДом(who, о)) continue;
-            int свежих = 0;
-            for (BlockPos p : свежие) {
-                if (!HomeEvents.внутри(о, p)) continue;
-                ++свежих;
+        for (HomeGuess.Score o : nearby) {
+            if (this.place3(o) != null || HomeEvents.otherHome(who, o)) continue;
+            int fresh2 = 0;
+            for (BlockPos p : fresh) {
+                if (!HomeEvents.inside(o, p)) continue;
+                ++fresh2;
             }
-            if (свежих < 20 || свежих * 2 < о.зона().клеток()) continue;
-            this.событие(who, о, Как.СТРОИТ, HomeEvents.своё(мир, о), сейчас, String.format(Locale.ROOT, "%d свежих из %d", свежих, о.зона().клеток()));
-            return true;
-        }
-        return false;
-    }
-
-    private void пунктВторой(BoryaEntity who, ServerWorld мир, List<HomeGuess.Оценка> рядом, List<double[]> прошлые, long сейчас) {
-        for (HomeGuess.Оценка о : рядом) {
-            if (о.вероятность() < 0.65 || !HomeEvents.держалось(прошлые, о) || HomeEvents.другойДом(who, о)) continue;
-            Место м = this.место(о);
-            if (м == null) {
-                if (сейчас - this.последнее < 12000L) continue;
-                LinkedHashSet<String> постройка = new LinkedHashSet<String>();
-                Как как = HomeEvents.какУстроено(мир, о, постройка);
-                м = this.событие(who, о, как, постройка, сейчас, String.format(Locale.ROOT, "место уже %.0f%%, а пункт 1 про него не звучал", о.вероятность() * 100.0));
-            }
-            if (м.положен[Пункт.ПОЧТИ.ordinal()]) continue;
-            м.положен[Пункт.ПОЧТИ.ordinal()] = true;
-            LinkedHashSet<String> метки = new LinkedHashSet<String>(м.метки);
-            метки.add(о.ступень().слово);
-            this.метки = Collections.unmodifiableSet(метки);
-            who.diary().write(сейчас, ПОЧТИ_ДОМ, String.join((CharSequence)", ", метки), "", 1, "", String.format(Locale.ROOT, "%.0f%%, у %.0f %.0f", о.вероятность() * 100.0, м.x, м.z));
-            return;
-        }
-    }
-
-    private void пунктТретий(BoryaEntity who, ServerWorld мир, List<HomeGuess.Оценка> рядом, List<double[]> былиДомом, long сейчас) {
-        for (HomeGuess.Оценка о : рядом) {
-            if (!HomeEvents.держалось(this.домом, о) || !HomeEvents.держалось(былиДомом, о) || HomeEvents.другойДом(who, о)) continue;
-            Место м = this.место(о);
-            if (м == null) {
-                if (сейчас - this.последнее < 12000L) continue;
-                LinkedHashSet<String> постройка = new LinkedHashSet<String>();
-                Как как = HomeEvents.какУстроено(мир, о, постройка);
-                м = this.событие(who, о, как, постройка, сейчас, String.format(Locale.ROOT, "место уже дом, %.0f%%, а пункт 1 про него не звучал", о.вероятность() * 100.0));
-            }
-            if (м.положен[Пункт.ДОМ.ordinal()]) continue;
-            LinkedHashSet<String> метки = new LinkedHashSet<String>(м.метки);
-            метки.add(о.ступень().слово);
-            String где = String.format(Locale.ROOT, "%.0f%%, у %.0f %.0f", о.вероятность() * 100.0, м.x, м.z);
-            if (!м.положен[Пункт.ПОЧТИ.ordinal()]) {
-                м.положен[Пункт.ПОЧТИ.ordinal()] = true;
-                who.diary().write(сейчас, ПОЧТИ_ДОМ, String.join((CharSequence)", ", метки), "", 1, "", где + ", вместе с пунктом 3");
-            }
-            м.положен[Пункт.ДОМ.ordinal()] = true;
-            this.метки = Collections.unmodifiableSet(метки);
-            who.diary().write(сейчас, СТАЛ_ДОМ, String.join((CharSequence)", ", метки), "", 1, "", где);
-            return;
-        }
-    }
-
-    private HomeGuess.Ступень ступень(HomeGuess.Оценка о) {
-        Место м = this.место(о);
-        if (м == null) {
-            return о.ступень();
-        }
-        м.ступень = HomeGuess.ступень(о.вероятность(), м.ступень);
-        return м.ступень;
-    }
-
-    private static boolean держалось(List<double[]> прошлые, HomeGuess.Оценка о) {
-        double[] с = HomeEvents.середина(о);
-        for (double[] было : прошлые) {
-            if (!(Math.hypot(было[0] - с[0], было[1] - с[1]) <= 4.0) && !HomeGuess.внутри(о.зона(), было[0], было[1])) continue;
+            if (fresh2 < 20 || fresh2 * 2 < o.zones().cell2()) continue;
+            this.event(who, o, Manner.BUILDING, HomeEvents.own(world3, o), now2, String.format(Locale.ROOT, "%d свежих из %d", fresh2, o.zones().cell2()));
             return true;
         }
         return false;
     }
 
-    private static Set<String> своё(ServerWorld мир, HomeGuess.Оценка о) {
-        LinkedHashSet<String> метки = new LinkedHashSet<String>();
-        double[] с = HomeEvents.середина(о);
-        BlockPos где = new BlockPos((double)с[0], (double)о.зона().низ(), (double)с[1]);
-        Structures.Постройка игры = Structures.какая(мир, где);
-        if (игры != null && игры.метки().contains("деревня") || мир.isNearOccupiedPointOfInterest(где) || Structures.уДеревни(мир, где, 16)) {
-            метки.add(СВОЙ_В_ДЕРЕВНЕ);
-        }
-        return метки;
-    }
-
-    private static Как какУстроено(ServerWorld мир, HomeGuess.Оценка о, Set<String> постройка) {
-        double[] с = HomeEvents.середина(о);
-        Structures.Постройка игры = Structures.какая(мир, new BlockPos((double)с[0], (double)о.зона().низ(), (double)с[1]));
-        if (игры != null) {
-            if (о.признаки().природные() < 0.5f) {
-                постройка.addAll(HomeEvents.своё(мир, о));
-                return Как.СТРОИТ;
+    private void entrySecond(BoryaEntity who, ServerWorld world3, List<HomeGuess.Score> nearby, List<double[]> past, long now2) {
+        for (HomeGuess.Score o : nearby) {
+            if (o.chance() < 0.65 || !HomeEvents.hold(past, o) || HomeEvents.otherHome(who, o)) continue;
+            Place m = this.place3(o);
+            if (m == null) {
+                if (now2 - this.last < 12000L) continue;
+                LinkedHashSet<String> building2 = new LinkedHashSet<String>();
+                Manner how = HomeEvents.howArranged(world3, o, building2);
+                m = this.event(who, o, how, building2, now2, String.format(Locale.ROOT, "место уже %.0f%%, а пункт 1 про него не звучал", o.chance() * 100.0));
             }
-            постройка.addAll(игры.метки());
-            return Как.ЧУЖОЙ;
-        }
-        float чужие = о.признаки().чужие();
-        if (о.признаки().природные() - чужие >= 0.5f) {
-            return Как.ПЕЩЕРА;
-        }
-        if (чужие >= 0.5f) {
-            постройка.add("чужая постройка");
-            return Как.ЧУЖОЙ;
-        }
-        return Как.СТРОИТ;
-    }
-
-    private void вОчередь(ServerPlayerEntity игрок, List<HomeGuess.Оценка> рядом, long сейчас) {
-        HomeGuess.Оценка выбрал = null;
-        Место место = null;
-        Пункт какой = null;
-        boolean тамТы = false;
-        for (HomeGuess.Оценка о : рядом) {
-            Пункт п;
-            Место м = this.место(о);
-            Пункт пункт = п = м == null ? null : м.следующий(сейчас);
-            if (п == null) continue;
-            boolean ты = HomeEvents.у(о.зона(), (PlayerEntity)игрок);
-            if (выбрал != null && (!ты || тамТы)) continue;
-            выбрал = о;
-            место = м;
-            какой = п;
-            тамТы = ты;
-        }
-        if (выбрал == null) {
+            if (m.placed[Entry.ALMOST.ordinal()]) continue;
+            m.placed[Entry.ALMOST.ordinal()] = true;
+            LinkedHashSet<String> mark2 = new LinkedHashSet<String>(m.mark2);
+            mark2.add(o.tier().word2);
+            this.mark2 = Collections.unmodifiableSet(mark2);
+            who.diary().write(now2, ALMOST_HOME, String.join((CharSequence)", ", mark2), "", 1, "", String.format(Locale.ROOT, "%.0f%%, у %.0f %.0f", o.chance() * 100.0, m.x, m.z));
             return;
         }
-        if (this.ждёт != null && this.ждёт.место() != место && (!тамТы || this.тыУПостройки((PlayerEntity)игрок))) {
-            return;
-        }
-        LinkedHashSet<String> метки = new LinkedHashSet<String>(место.метки);
-        if (место.метки.contains(Как.ЧУЖОЙ.слово) && выбрал.признаки().природные() < 0.5f) {
-            метки = new LinkedHashSet();
-            метки.add(Как.СТРОИТ.слово);
-            метки.addAll(HomeEvents.своё(игрок.getServerWorld(), выбрал));
-        }
-        метки.add(выбрал.ступень().слово);
-        this.ждёт = new Ждёт(какой, Collections.unmodifiableSet(метки), выбрал.зона(), место);
-        this.пункт = какой;
     }
 
-    public Сказано сказатьТебе(BoryaEntity who, Object чья) {
-        if (this.ждёт == null) {
+    private void entryThird(BoryaEntity who, ServerWorld world3, List<HomeGuess.Score> nearby, List<double[]> wereHome, long now2) {
+        for (HomeGuess.Score o : nearby) {
+            if (!HomeEvents.hold(this.home, o) || !HomeEvents.hold(wereHome, o) || HomeEvents.otherHome(who, o)) continue;
+            Place m = this.place3(o);
+            if (m == null) {
+                if (now2 - this.last < 12000L) continue;
+                LinkedHashSet<String> building2 = new LinkedHashSet<String>();
+                Manner how = HomeEvents.howArranged(world3, o, building2);
+                m = this.event(who, o, how, building2, now2, String.format(Locale.ROOT, "место уже дом, %.0f%%, а пункт 1 про него не звучал", o.chance() * 100.0));
+            }
+            if (m.placed[Entry.HOME.ordinal()]) continue;
+            LinkedHashSet<String> mark2 = new LinkedHashSet<String>(m.mark2);
+            mark2.add(o.tier().word2);
+            String where = String.format(Locale.ROOT, "%.0f%%, у %.0f %.0f", o.chance() * 100.0, m.x, m.z);
+            if (!m.placed[Entry.ALMOST.ordinal()]) {
+                m.placed[Entry.ALMOST.ordinal()] = true;
+                who.diary().write(now2, ALMOST_HOME, String.join((CharSequence)", ", mark2), "", 1, "", where + ", вместе с пунктом 3");
+            }
+            m.placed[Entry.HOME.ordinal()] = true;
+            this.mark2 = Collections.unmodifiableSet(mark2);
+            who.diary().write(now2, BECAME_HOME, String.join((CharSequence)", ", mark2), "", 1, "", where);
+            return;
+        }
+    }
+
+    private HomeGuess.Tier tier(HomeGuess.Score o) {
+        Place m = this.place3(o);
+        if (m == null) {
+            return o.tier();
+        }
+        m.tier = HomeGuess.tier(o.chance(), m.tier);
+        return m.tier;
+    }
+
+    private static boolean hold(List<double[]> past, HomeGuess.Score o) {
+        double[] with = HomeEvents.middle(o);
+        for (double[] was : past) {
+            if (!(Math.hypot(was[0] - with[0], was[1] - with[1]) <= 4.0) && !HomeGuess.inside(o.zones(), was[0], was[1])) continue;
+            return true;
+        }
+        return false;
+    }
+
+    private static Set<String> own(ServerWorld world3, HomeGuess.Score o) {
+        LinkedHashSet<String> mark2 = new LinkedHashSet<String>();
+        double[] with = HomeEvents.middle(o);
+        BlockPos where = new BlockPos((double)with[0], (double)o.zones().lower(), (double)with[1]);
+        Structures.Building games = Structures.which(world3, where);
+        if (games != null && games.mark2().contains("деревня") || world3.isNearOccupiedPointOfInterest(where) || Structures.byVillage(world3, where, 16)) {
+            mark2.add(OWN_IN_VILLAGE);
+        }
+        return mark2;
+    }
+
+    private static Manner howArranged(ServerWorld world3, HomeGuess.Score o, Set<String> building2) {
+        double[] with = HomeEvents.middle(o);
+        Structures.Building games = Structures.which(world3, new BlockPos((double)with[0], (double)o.zones().lower(), (double)with[1]));
+        if (games != null) {
+            if (o.features().nature() < 0.5f) {
+                building2.addAll(HomeEvents.own(world3, o));
+                return Manner.BUILDING;
+            }
+            building2.addAll(games.mark2());
+            return Manner.FOREIGN;
+        }
+        float foreign = o.features().foreign();
+        if (o.features().nature() - foreign >= 0.5f) {
+            return Manner.CAVE;
+        }
+        if (foreign >= 0.5f) {
+            building2.add("чужая постройка");
+            return Manner.FOREIGN;
+        }
+        return Manner.BUILDING;
+    }
+
+    private void inQueue(ServerPlayerEntity player, List<HomeGuess.Score> nearby, long now2) {
+        HomeGuess.Score choice = null;
+        Place place3 = null;
+        Entry which2 = null;
+        boolean thereYou = false;
+        for (HomeGuess.Score o : nearby) {
+            Entry p;
+            Place m = this.place3(o);
+            Entry entry = p = m == null ? null : m.next(now2);
+            if (p == null) continue;
+            boolean you = HomeEvents.by(o.zones(), (PlayerEntity)player);
+            if (choice != null && (!you || thereYou)) continue;
+            choice = o;
+            place3 = m;
+            which2 = p;
+            thereYou = you;
+        }
+        if (choice == null) {
+            return;
+        }
+        if (this.wait2 != null && this.wait2.place3() != place3 && (!thereYou || this.youAtBuilding((PlayerEntity)player))) {
+            return;
+        }
+        LinkedHashSet<String> mark2 = new LinkedHashSet<String>(place3.mark2);
+        if (place3.mark2.contains(Manner.FOREIGN.word2) && choice.features().nature() < 0.5f) {
+            mark2 = new LinkedHashSet();
+            mark2.add(Manner.BUILDING.word2);
+            mark2.addAll(HomeEvents.own(player.getServerWorld(), choice));
+        }
+        mark2.add(choice.tier().word2);
+        this.wait2 = new Awaits(which2, Collections.unmodifiableSet(mark2), choice.zones(), place3);
+        this.entry = which2;
+    }
+
+    public Said sayYouDat(BoryaEntity who, Object whose) {
+        if (this.wait2 == null) {
             return null;
         }
-        Ждёт ж = this.ждёт;
-        this.ждёт = null;
-        ж.место().сказан[ж.пункт().ordinal()] = who.getEntityWorld().getTime();
-        Lines.Фраза фраза = HomeEvents.фраза(who, ж);
-        ж.место().готова = null;
-        ж.место().готовПункт = null;
-        List<Вещь> вещи = фраза.наВещи() ? HomeEvents.новыеВещи(who.getEntityWorld(), ж.зона(), ж.место(), new Vec3d(who.getX(), who.getEyeY(), who.getZ())) : List.of();
-        McFriend.LOGGER.info("Боря: дом — {}{} — {}{}", new Object[]{String.join((CharSequence)", ", ж.метки()), ж.пункт() == Пункт.ПОЧТИ ? " (почти дом)" : (ж.пункт() == Пункт.ДОМ ? " (стало домом)" : ""), фраза.куски().isEmpty() ? "реплики нет, молчит" : "«" + фраза.текст() + "»", фраза.наВещи() ? "; новых вещей " + вещи.size() : ""});
-        who.bubble().сказатьСЛицом(фраза, чья);
-        this.последняя = фраза.текст();
-        return new Сказано(фраза, вещи, ж.место(), ж.пункт());
+        Awaits emph = this.wait2;
+        this.wait2 = null;
+        emph.place3().willSay[emph.entry().ordinal()] = who.getEntityWorld().getTime();
+        Lines.Phrase phrase = HomeEvents.phrase(who, emph);
+        emph.place3().ready = null;
+        emph.place3().readyEntry = null;
+        List<Thing> thing = phrase.onPrepThing() ? HomeEvents.newThing(who.getEntityWorld(), emph.zones(), emph.place3(), new Vec3d(who.getX(), who.getEyeY(), who.getZ())) : List.of();
+        McFriend.LOGGER.info("Боря: дом — {}{} — {}{}", new Object[]{String.join((CharSequence)", ", emph.mark2()), emph.entry() == Entry.ALMOST ? " (почти дом)" : (emph.entry() == Entry.HOME ? " (стало домом)" : ""), phrase.piece2().isEmpty() ? "реплики нет, молчит" : "«" + phrase.text() + "»", phrase.onPrepThing() ? "; новых вещей " + thing.size() : ""});
+        who.bubble().sayWithFaceSkin(phrase, whose);
+        this.last2 = phrase.text();
+        return new Said(phrase, thing, emph.place3(), emph.entry());
     }
 
-    private Место событие(BoryaEntity who, HomeGuess.Оценка о, Как как, Set<String> постройка, long сейчас, String почему) {
-        LinkedHashSet<String> своё = new LinkedHashSet<String>();
-        своё.add(как.слово);
-        своё.addAll(постройка);
-        LinkedHashSet<String> метки = new LinkedHashSet<String>(своё);
-        метки.add(о.ступень().слово);
-        double[] середина = HomeEvents.середина(о);
-        Место м = new Место(середина[0], середина[1], Collections.unmodifiableSet(своё));
-        м.положен[Пункт.НАЧАЛ.ordinal()] = true;
-        м.ступень = о.ступень();
-        this.места.add(м);
-        this.последнее = сейчас;
-        this.было = как;
-        this.метки = Collections.unmodifiableSet(метки);
-        who.diary().write(сейчас, ОБУСТРАИВАЕТ, String.join((CharSequence)", ", метки), "", 1, "", String.format(Locale.ROOT, "%s, у %.0f %.0f", почему, середина[0], середина[1]));
-        return м;
+    private Place event(BoryaEntity who, HomeGuess.Score o, Manner how, Set<String> building2, long now2, String whySo) {
+        LinkedHashSet<String> own = new LinkedHashSet<String>();
+        own.add(how.word2);
+        own.addAll(building2);
+        LinkedHashSet<String> mark2 = new LinkedHashSet<String>(own);
+        mark2.add(o.tier().word2);
+        double[] middle = HomeEvents.middle(o);
+        Place m = new Place(middle[0], middle[1], Collections.unmodifiableSet(own));
+        m.placed[Entry.BEGAN.ordinal()] = true;
+        m.tier = o.tier();
+        this.place2.add(m);
+        this.last = now2;
+        this.was = how;
+        this.mark2 = Collections.unmodifiableSet(mark2);
+        who.diary().write(now2, SETTLES, String.join((CharSequence)", ", mark2), "", 1, "", String.format(Locale.ROOT, "%s, у %.0f %.0f", whySo, middle[0], middle[1]));
+        return m;
     }
 
-    private Место место(HomeGuess.Оценка о) {
-        double[] с = HomeEvents.середина(о);
-        for (Место м : this.места) {
-            if (!(Math.hypot(м.x - с[0], м.z - с[1]) <= 4.0) && !HomeGuess.внутри(о.зона(), м.x, м.z)) continue;
-            return м;
+    private Place place3(HomeGuess.Score o) {
+        double[] with = HomeEvents.middle(o);
+        for (Place m : this.place2) {
+            if (!(Math.hypot(m.x - with[0], m.z - with[1]) <= 4.0) && !HomeGuess.inside(o.zones(), m.x, m.z)) continue;
+            return m;
         }
         return null;
     }
 
-    private static boolean другойДом(BoryaEntity who, HomeGuess.Оценка о) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null) {
+    private static boolean otherHome(BoryaEntity who, HomeGuess.Score o) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null) {
             return false;
         }
-        double[] с = HomeEvents.середина(о);
-        return Math.hypot(дом.x() - с[0], дом.z() - с[1]) > 4.0 && !HomeGuess.внутри(о.зона(), дом.x(), дом.z());
+        double[] with = HomeEvents.middle(o);
+        return Math.hypot(home.x() - with[0], home.z() - with[1]) > 4.0 && !HomeGuess.inside(o.zones(), home.x(), home.z());
     }
 
-    private static List<Вещь> новыеВещи(World level, Zones.Зона з, Место место, Vec3d глаза) {
+    private static List<Thing> newThing(World level, Zones.Zone z2, Place place3, Vec3d eye2) {
         if (!(level instanceof ServerWorld)) {
             return List.of();
         }
-        ServerWorld мир = (ServerWorld)level;
-        Placed отметки = Placed.of(мир);
-        LinkedHashMap<Long, BlockState> клетки = new LinkedHashMap<Long, BlockState>();
+        ServerWorld world3 = (ServerWorld)level;
+        Placed mark = Placed.of(world3);
+        LinkedHashMap<Long, BlockState> cell2 = new LinkedHashMap<Long, BlockState>();
         double x0 = Double.MAX_VALUE;
         double x1 = -1.7976931348623157E308;
         double z0 = Double.MAX_VALUE;
         double z1 = -1.7976931348623157E308;
-        for (int i = 0; i < з.x().length; ++i) {
-            x0 = Math.min(x0, з.x()[i]);
-            x1 = Math.max(x1, з.x()[i]);
-            z0 = Math.min(z0, з.z()[i]);
-            z1 = Math.max(z1, з.z()[i]);
+        for (int i = 0; i < z2.x().length; ++i) {
+            x0 = Math.min(x0, z2.x()[i]);
+            x1 = Math.max(x1, z2.x()[i]);
+            z0 = Math.min(z0, z2.z()[i]);
+            z1 = Math.max(z1, z2.z()[i]);
         }
         BlockPos.Mutable p = new BlockPos.Mutable();
-        for (int y = з.низ(); y < з.верх(); ++y) {
+        for (int y = z2.lower(); y < z2.top(); ++y) {
             int x = (int)Math.floor(x0);
             while ((double)x < Math.ceil(x1)) {
                 int z = (int)Math.floor(z0);
                 while ((double)z < Math.ceil(z1)) {
-                    if (HomeGuess.внутри(з, (double)x + 0.5, (double)z + 0.5)) {
+                    if (HomeGuess.inside(z2, (double)x + 0.5, (double)z + 0.5)) {
                         BlockState s;
                         p.set(x, y, z);
-                        if (отметки.есть((BlockPos)p) && HomeEvents.дляОсмотра(s = мир.getBlockState((BlockPos)p))) {
-                            клетки.put(p.asLong(), s);
+                        if (mark.exists((BlockPos)p) && HomeEvents.forInspects(s = world3.getBlockState((BlockPos)p))) {
+                            cell2.put(p.asLong(), s);
                         }
                     }
                     ++z;
@@ -458,291 +458,291 @@ public final class HomeEvents {
                 ++x;
             }
         }
-        ArrayList<Вещь> вещи = new ArrayList<Вещь>();
-        HashSet<Long> взяты = new HashSet<Long>();
-        for (Map.Entry к : клетки.entrySet()) {
-            if (!взяты.add((Long)к.getKey())) continue;
-            Block блок = ((BlockState)к.getValue()).getBlock();
-            ArrayList<Long> своя = new ArrayList<Long>();
-            ArrayDeque<Long> очередь = new ArrayDeque<Long>();
-            своя.add((Long)к.getKey());
-            очередь.add((Long)к.getKey());
-            while (!очередь.isEmpty()) {
-                BlockPos тут = BlockPos.fromLong((long)((Long)очередь.poll()));
-                for (Direction сторона : Direction.values()) {
-                    long рядом = тут.offset(сторона).asLong();
-                    BlockState там = (BlockState)клетки.get(рядом);
-                    if (там == null || там.getBlock() != блок || !взяты.add(рядом)) continue;
-                    своя.add(рядом);
-                    очередь.add(рядом);
+        ArrayList<Thing> thing = new ArrayList<Thing>();
+        HashSet<Long> take = new HashSet<Long>();
+        for (Map.Entry toward : cell2.entrySet()) {
+            if (!take.add((Long)toward.getKey())) continue;
+            Block block = ((BlockState)toward.getValue()).getBlock();
+            ArrayList<Long> own2 = new ArrayList<Long>();
+            ArrayDeque<Long> queue = new ArrayDeque<Long>();
+            own2.add((Long)toward.getKey());
+            queue.add((Long)toward.getKey());
+            while (!queue.isEmpty()) {
+                BlockPos there = BlockPos.fromLong((long)((Long)queue.poll()));
+                for (Direction sides : Direction.values()) {
+                    long nearby = there.offset(sides).asLong();
+                    BlockState there2 = (BlockState)cell2.get(nearby);
+                    if (there2 == null || there2.getBlock() != block || !take.add(nearby)) continue;
+                    own2.add(nearby);
+                    queue.add(nearby);
                 }
             }
-            int знак = HomeEvents.знак(блок);
-            long[] где = new long[своя.size()];
+            int sign = HomeEvents.sign(block);
+            long[] where = new long[own2.size()];
             double sx = 0.0;
             double sy = 0.0;
             double sz = 0.0;
-            boolean новая = false;
-            for (int i = 0; i < где.length; ++i) {
-                где[i] = (Long)своя.get(i);
-                BlockPos клетка = BlockPos.fromLong((long)где[i]);
-                sx += (double)клетка.getX() + 0.5;
-                sy += (double)клетка.getY() + 0.5;
-                sz += (double)клетка.getZ() + 0.5;
-                Integer был = место.осмотрено.get(где[i]);
-                новая |= был == null || был != знак;
+            boolean newName = false;
+            for (int i = 0; i < where.length; ++i) {
+                where[i] = (Long)own2.get(i);
+                BlockPos cell = BlockPos.fromLong((long)where[i]);
+                sx += (double)cell.getX() + 0.5;
+                sy += (double)cell.getY() + 0.5;
+                sz += (double)cell.getZ() + 0.5;
+                Integer wasThere = place3.inspects.get(where[i]);
+                newName |= wasThere == null || wasThere != sign;
             }
-            if (!новая) continue;
-            вещи.add(new Вещь(new Vec3d(sx / (double)где.length, sy / (double)где.length, sz / (double)где.length), где, знак));
+            if (!newName) continue;
+            thing.add(new Thing(new Vec3d(sx / (double)where.length, sy / (double)where.length, sz / (double)where.length), where, sign));
         }
-        вещи.sort(Comparator.comparingDouble(в -> в.где().squaredDistanceTo(глаза)));
-        return вещи;
+        thing.sort(Comparator.comparingDouble(in -> in.where().squaredDistanceTo(eye2)));
+        return thing;
     }
 
-    private static boolean дляОсмотра(BlockState s) {
+    private static boolean forInspects(BlockState s) {
         if (s.getBlock().isIn(BlockTags.CARPETS)) {
             return false;
         }
-        return HomeGuess.мебель(s) || s.getBlock() instanceof DoorBlock || s.getLuminance() > 0;
+        return HomeGuess.furniture(s) || s.getBlock() instanceof DoorBlock || s.getLuminance() > 0;
     }
 
-    private static int знак(Block блок) {
-        return Registry.BLOCK.getId(блок).toString().hashCode();
+    private static int sign(Block block) {
+        return Registry.BLOCK.getId(block).toString().hashCode();
     }
 
     public void save(NbtCompound tag) {
-        NbtCompound с = new NbtCompound();
-        NbtList список = new NbtList();
-        for (Место м : this.места) {
-            NbtCompound точка = new NbtCompound();
-            точка.putDouble("x", м.x);
-            точка.putDouble("z", м.z);
-            NbtList метки = new NbtList();
-            for (String метка : м.метки) {
-                метки.add(NbtString.of((String)метка));
+        NbtCompound with = new NbtCompound();
+        NbtList list2 = new NbtList();
+        for (Place m : this.place2) {
+            NbtCompound point = new NbtCompound();
+            point.putDouble("x", m.x);
+            point.putDouble("z", m.z);
+            NbtList mark2 = new NbtList();
+            for (String mark : m.mark2) {
+                mark2.add(NbtString.of((String)mark));
             }
-            точка.put("метки", (NbtElement)метки);
-            byte[] положен = new byte[м.положен.length];
-            for (int i = 0; i < положен.length; ++i) {
-                положен[i] = (byte)(м.положен[i] ? 1 : 0);
+            point.put("метки", (NbtElement)mark2);
+            byte[] placed = new byte[m.placed.length];
+            for (int i = 0; i < placed.length; ++i) {
+                placed[i] = (byte)(m.placed[i] ? 1 : 0);
             }
-            точка.putByteArray("положен", положен);
-            long[] сказан = (long[])м.сказан.clone();
-            if (this.звучит != null && this.звучит.место == м) {
-                сказан[this.звучит.пункт.ordinal()] = -1L;
+            point.putByteArray("положен", placed);
+            long[] willSay = (long[])m.willSay.clone();
+            if (this.sounded != null && this.sounded.place3 == m) {
+                willSay[this.sounded.entry.ordinal()] = -1L;
             }
-            точка.putLongArray("сказан", сказан);
-            long[] клетки = new long[м.осмотрено.size()];
-            int[] знаки = new int[клетки.length];
+            point.putLongArray("сказан", willSay);
+            long[] cell2 = new long[m.inspects.size()];
+            int[] sign = new int[cell2.length];
             int k = 0;
-            for (Map.Entry<Long, Integer> о : м.осмотрено.entrySet()) {
-                клетки[k] = о.getKey();
-                знаки[k] = о.getValue();
+            for (Map.Entry<Long, Integer> o : m.inspects.entrySet()) {
+                cell2[k] = o.getKey();
+                sign[k] = o.getValue();
                 ++k;
             }
-            точка.putLongArray("осмотрено", клетки);
-            точка.putIntArray("знаки", знаки);
-            точка.putLong("отложено", м.отложено);
-            точка.putByte("ступень", (byte)(м.ступень == null ? -1 : м.ступень.ordinal()));
-            список.add(точка);
+            point.putLongArray("осмотрено", cell2);
+            point.putIntArray("знаки", sign);
+            point.putLong("отложено", m.deferred2);
+            point.putByte("ступень", (byte)(m.tier == null ? -1 : m.tier.ordinal()));
+            list2.add(point);
         }
-        с.put("места", (NbtElement)список);
-        с.putLong("последнее", this.последнее);
-        tag.put("СобытияДома", (NbtElement)с);
+        with.put("места", (NbtElement)list2);
+        with.putLong("последнее", this.last);
+        tag.put("СобытияДома", (NbtElement)with);
     }
 
-    public void load(NbtCompound tag, long сейчас) {
-        this.места.clear();
-        this.выше.clear();
-        this.домом.clear();
-        this.ждёт = null;
-        this.звучит = null;
-        this.последнее = -4611686018427387904L;
+    public void load(NbtCompound tag, long now2) {
+        this.place2.clear();
+        this.higher.clear();
+        this.home.clear();
+        this.wait2 = null;
+        this.sounded = null;
+        this.last = -4611686018427387904L;
         if (!tag.contains("СобытияДома")) {
             return;
         }
-        NbtCompound с = tag.getCompound("СобытияДома");
-        NbtList прежние = с.getList("объявлено", 10);
-        for (int i = 0; i < прежние.size(); ++i) {
-            NbtCompound точка = прежние.getCompound(i);
-            Место м = new Место(точка.getDouble("x"), точка.getDouble("z"), Set.of());
-            м.положен[Пункт.НАЧАЛ.ordinal()] = true;
-            м.сказан[Пункт.НАЧАЛ.ordinal()] = сейчас;
-            this.места.add(м);
+        NbtCompound with = tag.getCompound("СобытияДома");
+        NbtList previous = with.getList("объявлено", 10);
+        for (int i = 0; i < previous.size(); ++i) {
+            NbtCompound point = previous.getCompound(i);
+            Place m = new Place(point.getDouble("x"), point.getDouble("z"), Set.of());
+            m.placed[Entry.BEGAN.ordinal()] = true;
+            m.willSay[Entry.BEGAN.ordinal()] = now2;
+            this.place2.add(m);
         }
-        NbtList список = с.getList("места", 10);
-        for (int i = 0; i < список.size(); ++i) {
-            NbtCompound точка = список.getCompound(i);
-            NbtList метки = точка.getList("метки", 8);
-            LinkedHashSet<String> своё = new LinkedHashSet<String>();
-            for (int k = 0; k < метки.size(); ++k) {
-                своё.add(метки.getString(k));
+        NbtList list2 = with.getList("места", 10);
+        for (int i = 0; i < list2.size(); ++i) {
+            NbtCompound point = list2.getCompound(i);
+            NbtList mark2 = point.getList("метки", 8);
+            LinkedHashSet<String> own = new LinkedHashSet<String>();
+            for (int k = 0; k < mark2.size(); ++k) {
+                own.add(mark2.getString(k));
             }
-            Место м = new Место(точка.getDouble("x"), точка.getDouble("z"), Collections.unmodifiableSet(своё));
-            if (точка.contains("положен")) {
-                int ступень;
-                byte[] положен = точка.getByteArray("положен");
-                long[] сказан = точка.getLongArray("сказан");
-                for (int k = 0; k < м.положен.length; ++k) {
-                    м.положен[k] = k < положен.length && положен[k] != 0;
-                    м.сказан[k] = k < сказан.length && сказан[k] >= 0L ? Math.min(сказан[k], сейчас) : -1L;
+            Place m = new Place(point.getDouble("x"), point.getDouble("z"), Collections.unmodifiableSet(own));
+            if (point.contains("положен")) {
+                int tier;
+                byte[] placed = point.getByteArray("положен");
+                long[] willSay = point.getLongArray("сказан");
+                for (int k = 0; k < m.placed.length; ++k) {
+                    m.placed[k] = k < placed.length && placed[k] != 0;
+                    m.willSay[k] = k < willSay.length && willSay[k] >= 0L ? Math.min(willSay[k], now2) : -1L;
                 }
-                long[] клетки = точка.getLongArray("осмотрено");
-                int[] знаки = точка.getIntArray("знаки");
-                for (int k = 0; k < клетки.length && k < знаки.length; ++k) {
-                    м.осмотрено.put(клетки[k], знаки[k]);
+                long[] cell2 = point.getLongArray("осмотрено");
+                int[] sign = point.getIntArray("знаки");
+                for (int k = 0; k < cell2.length && k < sign.length; ++k) {
+                    m.inspects.put(cell2[k], sign[k]);
                 }
-                if (точка.contains("отложено")) {
-                    м.отложено = Math.min(точка.getLong("отложено"), сейчас);
+                if (point.contains("отложено")) {
+                    m.deferred2 = Math.min(point.getLong("отложено"), now2);
                 }
-                int n = ступень = точка.contains("ступень") ? (int)точка.getByte("ступень") : -1;
-                if (ступень >= 0 && ступень < HomeGuess.Ступень.values().length) {
-                    м.ступень = HomeGuess.Ступень.values()[ступень];
+                int n = tier = point.contains("ступень") ? (int)point.getByte("ступень") : -1;
+                if (tier >= 0 && tier < HomeGuess.Tier.values().length) {
+                    m.tier = HomeGuess.Tier.values()[tier];
                 }
             } else {
-                long когда = точка.getLong("первыйДосказан");
-                м.положен[Пункт.НАЧАЛ.ordinal()] = true;
-                long l = м.сказан[Пункт.НАЧАЛ.ordinal()] = когда < 0L ? -1L : Math.min(когда, сейчас);
-                if (точка.getBoolean("почти")) {
-                    м.положен[Пункт.ПОЧТИ.ordinal()] = true;
-                    м.сказан[Пункт.ПОЧТИ.ordinal()] = сейчас;
+                long whenName = point.getLong("первыйДосказан");
+                m.placed[Entry.BEGAN.ordinal()] = true;
+                long l = m.willSay[Entry.BEGAN.ordinal()] = whenName < 0L ? -1L : Math.min(whenName, now2);
+                if (point.getBoolean("почти")) {
+                    m.placed[Entry.ALMOST.ordinal()] = true;
+                    m.willSay[Entry.ALMOST.ordinal()] = now2;
                 }
             }
-            this.места.add(м);
+            this.place2.add(m);
         }
-        if (с.contains("последнее")) {
-            this.последнее = Math.min(с.getLong("последнее"), сейчас);
+        if (with.contains("последнее")) {
+            this.last = Math.min(with.getLong("последнее"), now2);
         }
     }
 
-    private static boolean вещь(BlockState state) {
+    private static boolean thing2(BlockState state) {
         return state.getBlock() instanceof BedBlock || state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock || state.getBlock() instanceof DoorBlock;
     }
 
-    private static HomeGuess.Оценка зона(List<HomeGuess.Оценка> рядом, BlockPos p) {
-        for (HomeGuess.Оценка о : рядом) {
-            if (!HomeEvents.внутри(о, p)) continue;
-            return о;
+    private static HomeGuess.Score zones(List<HomeGuess.Score> nearby, BlockPos p) {
+        for (HomeGuess.Score o : nearby) {
+            if (!HomeEvents.inside(o, p)) continue;
+            return o;
         }
         return null;
     }
 
-    private static boolean внутри(HomeGuess.Оценка о, BlockPos p) {
-        return p.getY() >= о.зона().низ() && p.getY() < о.зона().верх() && HomeGuess.внутри(о.зона(), (double)p.getX() + 0.5, (double)p.getZ() + 0.5);
+    private static boolean inside(HomeGuess.Score o, BlockPos p) {
+        return p.getY() >= o.zones().lower() && p.getY() < o.zones().top() && HomeGuess.inside(o.zones(), (double)p.getX() + 0.5, (double)p.getZ() + 0.5);
     }
 
-    private static double[] середина(HomeGuess.Оценка о) {
+    private static double[] middle(HomeGuess.Score o) {
         double cx = 0.0;
         double cz = 0.0;
-        int n = о.зона().x().length;
+        int n = o.zones().x().length;
         for (int i = 0; i < n; ++i) {
-            cx += о.зона().x()[i] / (double)n;
-            cz += о.зона().z()[i] / (double)n;
+            cx += o.zones().x()[i] / (double)n;
+            cz += o.zones().z()[i] / (double)n;
         }
         return new double[]{cx, cz};
     }
 
     static {
-        Diary.класс(ОБУСТРАИВАЕТ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(ПОЧТИ_ДОМ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(СТАЛ_ДОМ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
+        Diary.category2(SETTLES, Diary.category.IMPRESSIONS);
+        Diary.category2(ALMOST_HOME, Diary.category.IMPRESSIONS);
+        Diary.category2(BECAME_HOME, Diary.category.IMPRESSIONS);
     }
 
-    public static enum Как {
-        СТРОИТ("строит сам"),
-        ПЕЩЕРА("пещера"),
-        ЧУЖОЙ("чужой дом");
+    public static enum Manner {
+        BUILDING("строит сам"),
+        CAVE("пещера"),
+        FOREIGN("чужой дом");
 
-        public final String слово;
+        public final String word2;
 
-        private Как(String слово) {
-            this.слово = слово;
+        private Manner(String word2) {
+            this.word2 = word2;
         }
     }
 
-    public static enum Пункт {
-        НАЧАЛ(Lines.ДОМ_НАЧАЛ),
-        ПОЧТИ(Lines.ДОМ_ПОЧТИ),
-        ДОМ(Lines.ДОМ_СТАЛ);
+    public static enum Entry {
+        BEGAN(Lines.HOME_BEGAN),
+        ALMOST(Lines.HOME_ALMOST),
+        HOME(Lines.HOME_BECAME);
 
-        public final Identifier файл;
+        public final Identifier file;
 
-        private Пункт(Identifier файл) {
-            this.файл = файл;
+        private Entry(Identifier file) {
+            this.file = file;
         }
     }
 
-    private record Ждёт(Пункт пункт, Set<String> метки, Zones.Зона зона, Место место) {
+    private record Awaits(Entry entry, Set<String> mark2, Zones.Zone zones, Place place3) {
     }
 
-    private static final class Место {
+    private static final class Place {
         final double x;
         final double z;
-        final Set<String> метки;
-        final boolean[] положен = new boolean[Пункт.values().length];
-        final long[] сказан = new long[Пункт.values().length];
-        final Map<Long, Integer> осмотрено = new HashMap<Long, Integer>();
-        long отложено = -4611686018427387904L;
-        HomeGuess.Ступень ступень;
-        Lines.Фраза готова;
-        Пункт готовПункт;
+        final Set<String> mark2;
+        final boolean[] placed = new boolean[Entry.values().length];
+        final long[] willSay = new long[Entry.values().length];
+        final Map<Long, Integer> inspects = new HashMap<Long, Integer>();
+        long deferred2 = -4611686018427387904L;
+        HomeGuess.Tier tier;
+        Lines.Phrase ready;
+        Entry readyEntry;
 
-        Место(double x, double z, Set<String> метки) {
+        Place(double x, double z, Set<String> mark2) {
             this.x = x;
             this.z = z;
-            this.метки = метки;
-            Arrays.fill(this.сказан, -1L);
+            this.mark2 = mark2;
+            Arrays.fill(this.willSay, -1L);
         }
 
-        Пункт следующий(long сейчас) {
-            for (Пункт п : Пункт.values()) {
-                int i = п.ordinal();
-                if (!this.положен[i]) {
+        Entry next(long now2) {
+            for (Entry p : Entry.values()) {
+                int i = p.ordinal();
+                if (!this.placed[i]) {
                     return null;
                 }
-                if (this.сказан[i] >= 0L) continue;
-                return i > 0 && сейчас - this.сказан[i - 1] < 6000L ? null : п;
+                if (this.willSay[i] >= 0L) continue;
+                return i > 0 && now2 - this.willSay[i - 1] < 6000L ? null : p;
             }
             return null;
         }
     }
 
-    public static final class Сказано {
-        private final Lines.Фраза фраза;
-        private final List<Вещь> вещи;
-        private final Место место;
-        private final Пункт пункт;
+    public static final class Said {
+        private final Lines.Phrase phrase;
+        private final List<Thing> thing;
+        private final Place place3;
+        private final Entry entry;
 
-        private Сказано(Lines.Фраза фраза, List<Вещь> вещи, Место место, Пункт пункт) {
-            this.фраза = фраза;
-            this.вещи = вещи;
-            this.место = место;
-            this.пункт = пункт;
+        private Said(Lines.Phrase phrase, List<Thing> thing, Place place3, Entry entry) {
+            this.phrase = phrase;
+            this.thing = thing;
+            this.place3 = place3;
+            this.entry = entry;
         }
 
-        public void несказано(long сейчас) {
-            this.место.сказан[this.пункт.ordinal()] = -1L;
-            this.место.готова = this.фраза;
-            this.место.готовПункт = this.пункт;
-            this.место.отложено = сейчас;
+        public void unsaid(long now2) {
+            this.place3.willSay[this.entry.ordinal()] = -1L;
+            this.place3.ready = this.phrase;
+            this.place3.readyEntry = this.entry;
+            this.place3.deferred2 = now2;
         }
 
-        public Lines.Фраза фраза() {
-            return this.фраза;
+        public Lines.Phrase phrase() {
+            return this.phrase;
         }
 
-        public List<Вещь> вещи() {
-            return this.вещи;
+        public List<Thing> thing() {
+            return this.thing;
         }
 
-        public void осмотрел(Вещь вещь) {
-            for (long клетка : вещь.клетки()) {
-                this.место.осмотрено.put(клетка, вещь.знак());
+        public void inspects(Thing thing2) {
+            for (long cell : thing2.cell2()) {
+                this.place3.inspects.put(cell, thing2.sign());
             }
         }
     }
 
-    public record Вещь(Vec3d где, long[] клетки, int знак) {
+    public record Thing(Vec3d where, long[] cell2, int sign) {
     }
 }
 

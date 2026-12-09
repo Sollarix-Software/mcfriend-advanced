@@ -33,9 +33,9 @@ public final class Router {
     private static final int MAX_RADIUS = 512;
     private static final double[] GREED = new double[]{1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0};
     private static final double MIN_STEP = 5.0;
-    public static final int ДАЛЕКО = 200;
-    static final double ПО_ЗЕМЛЕ_ДАЛЬШЕ = 32.0;
-    public static final int БЛИЗКО = 30;
+    public static final int FAR = 200;
+    static final double ALONG_GROUND_FAR = 32.0;
+    public static final int NEAREST = 30;
 
     private Router() {
     }
@@ -80,12 +80,12 @@ public final class Router {
         return level.getFluidState(feet.up()).isIn(FluidTags.WATER);
     }
 
-    private static Boolean открыто(Snapshot снимок, BlockView here, BlockPos pos) {
-        int верх = снимок.top(pos.getX(), pos.getZ());
-        if (верх == Integer.MIN_VALUE) {
+    private static Boolean opens(Snapshot snapshot, BlockView here, BlockPos pos) {
+        int top = snapshot.top(pos.getX(), pos.getZ());
+        if (top == Integer.MIN_VALUE) {
             return null;
         }
-        return pos.getY() + (here.getFluidState(pos).isEmpty() ? 0 : 1) >= верх;
+        return pos.getY() + (here.getFluidState(pos).isEmpty() ? 0 : 1) >= top;
     }
 
     private static double heuristic(BlockPos from, BlockPos to, Moves.Body body) {
@@ -119,8 +119,8 @@ public final class Router {
         private final double[] aimAnyScore = new double[GREED.length];
         private BlockPos closestAny;
         private double closestAnyDistance = Double.MAX_VALUE;
-        private final boolean поЗемле;
-        private int радиусПоверху = -2;
+        private final boolean alongGround;
+        private int radiusAlongTop = -2;
         private int visited;
         private int clipped;
         private int nodes = 10000;
@@ -148,12 +148,12 @@ public final class Router {
                 double t = (double)i / (double)steps;
                 BlockPos cell = new BlockPos((double)((double)from.getX() + 0.5 + dx * t), (double)y, (double)((double)from.getZ() + 0.5 + dz * t));
                 if (cell.getX() == from.getX() && cell.getZ() == from.getZ() || cell.getX() == to.getX() && cell.getZ() == to.getZ()) continue;
-                boolean дно = false;
-                for (int d = 1; d <= 4 && !дно; ++d) {
-                    BlockPos под = cell.down(d);
-                    дно = !here.getBlockState(под).getCollisionShape(here, под).isEmpty() || Terrain.wet(here, под);
+                boolean bottom = false;
+                for (int d = 1; d <= 4 && !bottom; ++d) {
+                    BlockPos under = cell.down(d);
+                    bottom = !here.getBlockState(under).getCollisionShape(here, under).isEmpty() || Terrain.wet(here, under);
                 }
-                if (дно) continue;
+                if (bottom) continue;
                 return true;
             }
             return false;
@@ -189,7 +189,7 @@ public final class Router {
             this.watcher = watcher;
             this.closest = start;
             this.closestAny = start;
-            this.поЗемле = Math.hypot(goal.getX() - start.getX(), goal.getZ() - start.getZ()) > 32.0;
+            this.alongGround = Math.hypot(goal.getX() - start.getX(), goal.getZ() - start.getZ()) > 32.0;
             this.heat = Heat.of(level);
             if (start.equals(goal)) {
                 this.over = true;
@@ -298,19 +298,19 @@ public final class Router {
             Set<BlockPos> dry = this.drained.get(step.pos());
             BlockView here = this.view(gone, put, dry);
             if (!Terrain.climbable(this.level, step.pos()) && !Router.underwater(here, step.pos())) {
-                double ближе;
-                Double стоит;
-                Double d = стоит = this.поЗемле ? this.best.get(step.pos()) : null;
-                ближе = this.поЗемле ? Math.hypot(step.pos().getX() - this.goal.getX(), step.pos().getZ() - this.goal.getZ()) + 1.0E-6 * (стоит == null ? 0.0 : стоит) : distance;
-                if (this.поверху(here, step.pos())) {
-                    if (ближе < this.closestDistance) {
-                        this.closestDistance = ближе;
+                double nearest;
+                Double stands;
+                Double d = stands = this.alongGround ? this.best.get(step.pos()) : null;
+                nearest = this.alongGround ? Math.hypot(step.pos().getX() - this.goal.getX(), step.pos().getZ() - this.goal.getZ()) + 1.0E-6 * (stands == null ? 0.0 : stands) : distance;
+                if (this.alongTop(here, step.pos())) {
+                    if (nearest < this.closestDistance) {
+                        this.closestDistance = nearest;
                         this.closest = step.pos();
                     }
                     this.aimAt(step.pos(), distance, this.aim, this.aimScore);
                 }
-                if (ближе < this.closestAnyDistance) {
-                    this.closestAnyDistance = ближе;
+                if (nearest < this.closestAnyDistance) {
+                    this.closestAnyDistance = nearest;
                     this.closestAny = step.pos();
                 }
                 this.aimAt(step.pos(), distance, this.aimAny, this.aimAnyScore);
@@ -442,32 +442,32 @@ public final class Router {
             }
         }
 
-        private boolean поверху(BlockView here, BlockPos pos) {
+        private boolean alongTop(BlockView here, BlockPos pos) {
             long dz;
             long dx;
             BlockView blockView = this.level;
             if (!(blockView instanceof Snapshot)) {
                 return true;
             }
-            Snapshot снимок = (Snapshot)blockView;
-            if (this.радиусПоверху == -2) {
-                int n = this.радиусПоверху = Router.открыто(снимок, this.level, this.goal) == Boolean.FALSE ? 30 : 200;
+            Snapshot snapshot = (Snapshot)blockView;
+            if (this.radiusAlongTop == -2) {
+                int n = this.radiusAlongTop = Router.opens(snapshot, this.level, this.goal) == Boolean.FALSE ? 30 : 200;
             }
-            if ((dx = (long)(pos.getX() - this.goal.getX())) * dx + (dz = (long)(pos.getZ() - this.goal.getZ())) * dz <= (long)this.радиусПоверху * (long)this.радиусПоверху) {
+            if ((dx = (long)(pos.getX() - this.goal.getX())) * dx + (dz = (long)(pos.getZ() - this.goal.getZ())) * dz <= (long)this.radiusAlongTop * (long)this.radiusAlongTop) {
                 return true;
             }
-            Boolean открыто = Router.открыто(снимок, here, pos);
-            return открыто == null || открыто != false;
+            Boolean opens = Router.opens(snapshot, here, pos);
+            return opens == null || opens != false;
         }
 
         public Route aiming() {
             if (this.reached) {
                 return this.route();
             }
-            for (BlockPos[] концы : new BlockPos[][]{this.aim, this.aimAny}) {
+            for (BlockPos[] ends : new BlockPos[][]{this.aim, this.aimAny}) {
                 for (int i = 0; i < GREED.length; ++i) {
-                    if (концы[i] == null || Math.sqrt(концы[i].getSquaredDistance((Vec3i)this.start)) <= 5.0) continue;
-                    return Router.build(this.cameFrom, this.start, концы[i], false, this.visited, this.queue.isEmpty(), this.clipped);
+                    if (ends[i] == null || Math.sqrt(ends[i].getSquaredDistance((Vec3i)this.start)) <= 5.0) continue;
+                    return Router.build(this.cameFrom, this.start, ends[i], false, this.visited, this.queue.isEmpty(), this.clipped);
                 }
             }
             return new Route(List.of(), false, this.visited, this.queue.isEmpty(), this.clipped);

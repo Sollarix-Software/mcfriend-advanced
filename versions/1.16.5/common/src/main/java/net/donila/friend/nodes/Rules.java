@@ -14,24 +14,24 @@ import net.minecraft.item.ShearsItem;
 import net.minecraft.item.SwordItem;
 
 final class Rules {
-    static final String ЛИШНЕЕ = "лишнее";
-    static final String ЕДА = "еда";
-    static final String СЪЕДОБНАЯ_ЕДА = "съедобная еда";
-    static final String ОТРАВА = "отрава";
-    static final String ИНСТРУМЕНТ = "инструмент";
-    static final String ЧТО_НИБУДЬ = "что-нибудь";
+    static final String EXCESS = "лишнее";
+    static final String FOOD = "еда";
+    static final String ATE_FOOD = "съедобная еда";
+    static final String POISON = "отрава";
+    static final String TOOL = "инструмент";
+    static final String WHAT_SOME = "что-нибудь";
 
     private Rules() {
     }
 
     static Predicate<ItemStack> of(String name) {
         return switch (name) {
-            case ЛИШНЕЕ -> stack -> !mine(stack);
-            case ЕДА -> stack -> stack.getItem().isFood();
-            case СЪЕДОБНАЯ_ЕДА -> stack -> stack.getItem().isFood() && !poisons(stack);
-            case ОТРАВА -> Rules::poisons;
-            case ИНСТРУМЕНТ -> Rules::tool;
-            case ЧТО_НИБУДЬ -> stack -> !stack.isEmpty();
+            case EXCESS -> stack -> !mine(stack);
+            case FOOD -> stack -> stack.getItem().isFood();
+            case ATE_FOOD -> stack -> stack.getItem().isFood() && !poisons(stack);
+            case POISON -> Rules::poisons;
+            case TOOL -> Rules::tool;
+            case WHAT_SOME -> stack -> !stack.isEmpty();
             default -> throw new IllegalArgumentException("правила «" + name + "» мод не знает");
         };
     }

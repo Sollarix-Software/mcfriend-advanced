@@ -24,22 +24,22 @@ import net.minecraft.world.World;
 public final class BedCarry
 implements Task {
     static final int RANK = 15;
-    static final int ИДТИ = 1800;
-    static final int ПОПЫТОК = 3;
-    static final double ДОШЁЛ = 1.0;
-    static final double ДАЛЕКО = 100.0;
-    private final BedShelter навес = new BedShelter();
-    private final Set<BlockPos> плохие = new HashSet<BlockPos>();
-    private BedShelter.Место место;
-    private int ставит = -1;
-    private Vec3d взгляд;
-    static final int ПРИЦЕЛ = 6;
-    static final double ГЛЯДЯ = 15.0;
-    private boolean ищет;
-    private boolean кончил;
+    static final int GO = 1800;
+    static final int ATTEMPTS = 3;
+    static final double STEPPED_TO = 1.0;
+    static final double FAR = 100.0;
+    private final BedShelter canopy = new BedShelter();
+    private final Set<BlockPos> bad = new HashSet<BlockPos>();
+    private BedShelter.Place place3;
+    private int places = -1;
+    private Vec3d gaze;
+    static final int SIGHT = 6;
+    static final double LOOK = 15.0;
+    private boolean search2;
+    private boolean ended;
     private int trip = -1;
-    private int шёл;
-    private int попыток;
+    private int went;
+    private int attempts;
 
     @Override
     public String name() {
@@ -53,187 +53,187 @@ implements Task {
 
     @Override
     public String doing() {
-        return this.место == null ? "ищет навес" : "к " + this.место.голова().toShortString();
+        return this.place3 == null ? "ищет навес" : "к " + this.place3.head().toShortString();
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        return who.getEntityWorld() instanceof ServerWorld && who.кровать().несёт();
+        return who.getEntityWorld() instanceof ServerWorld && who.bed().carry2();
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        BlockPos встать;
-        this.кончил = false;
-        this.ищет = false;
-        this.место = null;
-        this.ставит = -1;
+        BlockPos gettingUp;
+        this.ended = false;
+        this.search2 = false;
+        this.place3 = null;
+        this.places = -1;
         this.trip = -1;
-        this.шёл = 0;
-        this.попыток = 0;
-        this.плохие.clear();
+        this.went = 0;
+        this.attempts = 0;
+        this.bad.clear();
         World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
-            this.кончил = true;
+            this.ended = true;
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        who.безЛопаты(true);
-        who.вплавь(true);
-        BoryaBed к = who.кровать();
-        if (к.несуВ() != null && к.несуСмотрит() != null && (встать = BedShelter.годится(мир, к.несуВ(), к.несуСмотрит(), who.getHeight())) != null) {
-            double даль = к.взялОтсюда() == null ? 0.0 : Math.sqrt(к.несуВ().getSquaredDistance((Vec3i)к.взялОтсюда()));
-            this.идти(who, мир, new BedShelter.Место(к.несуВ(), к.несуСмотрит(), встать, false, даль));
+        ServerWorld world3 = (ServerWorld)world;
+        who.withoutShovel(true);
+        who.swimming(true);
+        BoryaBed toward = who.bed();
+        if (toward.carryIn() != null && toward.carryLook() != null && (gettingUp = BedShelter.fit(world3, toward.carryIn(), toward.carryLook(), who.getHeight())) != null) {
+            double far = toward.takeFromHere() == null ? 0.0 : Math.sqrt(toward.carryIn().getSquaredDistance((Vec3i)toward.takeFromHere()));
+            this.go(who, world3, new BedShelter.Place(toward.carryIn(), toward.carryLook(), gettingUp, false, far));
             return;
         }
-        this.искать(who, мир);
+        this.search(who, world3);
     }
 
-    private void искать(BoryaEntity who, ServerWorld мир) {
-        BlockPos откуда = who.кровать().взялОтсюда();
-        if (откуда == null) {
-            откуда = who.getBlockPos();
+    private void search(BoryaEntity who, ServerWorld world3) {
+        BlockPos fromWhere = who.bed().takeFromHere();
+        if (fromWhere == null) {
+            fromWhere = who.getBlockPos();
         }
-        if (who.getPos().distanceTo(Vec3d.ofCenter((Vec3i)откуда)) > 100.0) {
-            this.положитьРядом(who, мир, "унесло далеко от старого места");
+        if (who.getPos().distanceTo(Vec3d.ofCenter((Vec3i)fromWhere)) > 100.0) {
+            this.placedNearby(who, world3, "унесло далеко от старого места");
             return;
         }
-        this.место = null;
-        this.ищет = true;
-        this.навес.искать(who, откуда, this.плохие);
+        this.place3 = null;
+        this.search2 = true;
+        this.canopy.search(who, fromWhere, this.bad);
     }
 
-    private void идти(BoryaEntity who, ServerWorld мир, BedShelter.Место куда) {
-        this.место = куда;
-        this.шёл = 0;
-        this.ставит = -1;
-        who.кровать().несуВ(куда.голова(), куда.смотрит());
-        if (!who.WalkTo(куда.встать())) {
-            this.неДошёл(who, мир, "ноги не взяли цель");
+    private void go(BoryaEntity who, ServerWorld world3, BedShelter.Place whereTo) {
+        this.place3 = whereTo;
+        this.went = 0;
+        this.places = -1;
+        who.bed().carryIn(whereTo.head(), whereTo.look3());
+        if (!who.WalkTo(whereTo.gettingUp())) {
+            this.notSteppedTo(who, world3, "ноги не взяли цель");
             return;
         }
         this.trip = who.trip();
-        McFriend.LOGGER.info("Боря: несу кровать — {}", куда.словами());
+        McFriend.LOGGER.info("Боря: несу кровать — {}", whereTo.word());
     }
 
     @Override
     public void tick(BoryaEntity who) {
         World world;
-        if (this.кончил || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
+        if (this.ended || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        if (!who.кровать().несёт()) {
-            this.кончил = true;
+        ServerWorld world3 = (ServerWorld)world;
+        if (!who.bed().carry2()) {
+            this.ended = true;
             return;
         }
-        if (this.ищет) {
-            this.навес.tick(who);
-            if (this.навес.место() != null) {
-                this.ищет = false;
-                this.идти(who, мир, this.навес.место());
-            } else if (this.навес.нет()) {
-                this.ищет = false;
-                this.положитьРядом(who, мир, "навеса нет: " + this.навес.итог());
+        if (this.search2) {
+            this.canopy.tick(who);
+            if (this.canopy.place3() != null) {
+                this.search2 = false;
+                this.go(who, world3, this.canopy.place3());
+            } else if (this.canopy.no()) {
+                this.search2 = false;
+                this.placedNearby(who, world3, "навеса нет: " + this.canopy.result());
             }
             return;
         }
-        if (this.место == null) {
+        if (this.place3 == null) {
             return;
         }
-        if (this.ставит >= 0 || this.дошёл(who)) {
-            if (this.идёт(who)) {
+        if (this.places >= 0 || this.steppedTo2(who)) {
+            if (this.go2(who)) {
                 who.stop();
             }
-            Vec3d цель = BoryaBed.середина(this.место.голова(), this.место.смотрит());
-            Gaze.глазами(who, цель);
-            this.взгляд = who.eyes().точка();
-            if (++this.ставит >= 6 && (Gaze.вбокДо((MobEntity)who, цель) <= 15.0 || this.ставит >= 30)) {
-                this.поставить(who, мир);
+            Vec3d goals2 = BoryaBed.middle(this.place3.head(), this.place3.look3());
+            Gaze.eye3(who, goals2);
+            this.gaze = who.eyes().point();
+            if (++this.places >= 6 && (Gaze.asideTo((MobEntity)who, goals2) <= 15.0 || this.places >= 30)) {
+                this.setDown2(who, world3);
             }
             return;
         }
-        if (!this.идёт(who)) {
-            this.неДошёл(who, мир, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", who.getPos().distanceTo(Vec3d.ofBottomCenter((Vec3i)this.место.встать()))));
+        if (!this.go2(who)) {
+            this.notSteppedTo(who, world3, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", who.getPos().distanceTo(Vec3d.ofBottomCenter((Vec3i)this.place3.gettingUp()))));
             return;
         }
-        if (++this.шёл > 1800) {
+        if (++this.went > 1800) {
             who.stop();
-            this.неДошёл(who, мир, "за 90 с не дошёл");
+            this.notSteppedTo(who, world3, "за 90 с не дошёл");
         }
     }
 
-    private boolean дошёл(BoryaEntity who) {
+    private boolean steppedTo2(BoryaEntity who) {
         double dz;
-        Vec3d к = Vec3d.ofBottomCenter((Vec3i)this.место.встать());
-        double dx = who.getX() - к.x;
-        return Math.sqrt(dx * dx + (dz = who.getZ() - к.z) * dz) <= 1.0 && Math.abs(who.getY() - к.y) <= 1.0;
+        Vec3d toward = Vec3d.ofBottomCenter((Vec3i)this.place3.gettingUp());
+        double dx = who.getX() - toward.x;
+        return Math.sqrt(dx * dx + (dz = who.getZ() - toward.z) * dz) <= 1.0 && Math.abs(who.getY() - toward.y) <= 1.0;
     }
 
-    private void поставить(BoryaEntity who, ServerWorld мир) {
-        BedShelter.Место м = this.место;
-        if (BedShelter.годится(мир, м.голова(), м.смотрит(), who.getHeight()) == null || !BoryaBed.никого(мир, who, м.голова(), м.ноги())) {
-            this.неДошёл(who, мир, "место заняли");
+    private void setDown2(BoryaEntity who, ServerWorld world3) {
+        BedShelter.Place m = this.place3;
+        if (BedShelter.fit(world3, m.head(), m.look3(), who.getHeight()) == null || !BoryaBed.nobody(world3, who, m.head(), m.feet())) {
+            this.notSteppedTo(who, world3, "место заняли");
             return;
         }
-        double мимо = Gaze.вбокДо((MobEntity)who, BoryaBed.середина(м.голова(), м.смотрит()));
-        who.кровать().мимоПоставил(мимо);
-        McFriend.LOGGER.info(String.format(Locale.ROOT, "Боря: ставлю кровать — взгляд мимо места на %.0f° (поворачивался %d тиков)", мимо, this.ставит));
-        Gaze.отпустить(who, this.взгляд);
-        this.взгляд = null;
+        double past = Gaze.asideTo((MobEntity)who, BoryaBed.middle(m.head(), m.look3()));
+        who.bed().pastSetDown(past);
+        McFriend.LOGGER.info(String.format(Locale.ROOT, "Боря: ставлю кровать — взгляд мимо места на %.0f° (поворачивался %d тиков)", past, this.places));
+        Gaze.release2(who, this.gaze);
+        this.gaze = null;
         who.swingHand(Hand.OFF_HAND);
-        BoryaBed.поставить(мир, who, who.кровать().несу(), м.голова(), м.смотрит());
-        who.кровать().поставил(who, м.голова(), "под навес");
-        if (who.getBoundingBox().intersects(new Box(м.голова()).union(new Box(м.ноги())))) {
-            who.setPosition((double)м.голова().getX() + 0.5, (double)м.голова().getY() + 0.5625, (double)м.голова().getZ() + 0.5);
+        BoryaBed.setDown2(world3, who, who.bed().carry(), m.head(), m.look3());
+        who.bed().setDown(who, m.head(), "под навес");
+        if (who.getBoundingBox().intersects(new Box(m.head()).union(new Box(m.feet())))) {
+            who.setPosition((double)m.head().getX() + 0.5, (double)m.head().getY() + 0.5625, (double)m.head().getZ() + 0.5);
         }
-        this.кончил = true;
+        this.ended = true;
     }
 
-    private void неДошёл(BoryaEntity who, ServerWorld мир, String почему) {
-        McFriend.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", (this.место == null ? "места" : this.место.голова().toShortString()), почему);
-        if (this.место != null) {
-            this.плохие.add(this.место.голова());
+    private void notSteppedTo(BoryaEntity who, ServerWorld world3, String whySo) {
+        McFriend.LOGGER.info("Боря: с кроватью до {} не дошёл — {}", (this.place3 == null ? "места" : this.place3.head().toShortString()), whySo);
+        if (this.place3 != null) {
+            this.bad.add(this.place3.head());
         }
-        this.место = null;
-        this.ставит = -1;
+        this.place3 = null;
+        this.places = -1;
         this.trip = -1;
-        Gaze.отпустить(who, this.взгляд);
-        this.взгляд = null;
-        if (++this.попыток >= 3) {
-            this.положитьРядом(who, мир, почему);
+        Gaze.release2(who, this.gaze);
+        this.gaze = null;
+        if (++this.attempts >= 3) {
+            this.placedNearby(who, world3, whySo);
             return;
         }
-        this.искать(who, мир);
+        this.search(who, world3);
     }
 
-    private void положитьРядом(BoryaEntity who, ServerWorld мир, String почему) {
-        who.кровать().положитьРядом(who, мир, почему);
-        this.кончил = true;
+    private void placedNearby(BoryaEntity who, ServerWorld world3, String whySo) {
+        who.bed().placedNearby(who, world3, whySo);
+        this.ended = true;
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (this.идёт(who)) {
+        if (this.go2(who)) {
             who.stop();
         }
-        this.навес.бросить();
-        who.безЛопаты(false);
-        who.вплавь(false);
-        this.ищет = false;
-        this.место = null;
-        this.ставит = -1;
+        this.canopy.throwName2();
+        who.withoutShovel(false);
+        who.swimming(false);
+        this.search2 = false;
+        this.place3 = null;
+        this.places = -1;
         this.trip = -1;
-        Gaze.отпустить(who, this.взгляд);
-        this.взгляд = null;
+        Gaze.release2(who, this.gaze);
+        this.gaze = null;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.кончил;
+        return this.ended;
     }
 
-    private boolean идёт(BoryaEntity who) {
+    private boolean go2(BoryaEntity who) {
         return this.trip >= 0 && who.trip() == this.trip;
     }
 }

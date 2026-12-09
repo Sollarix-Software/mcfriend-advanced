@@ -15,35 +15,35 @@ import java.util.Random;
 
 @ClientOnly
 final class SkillSounds {
-    static final Random СЛУЧАЙ = new Random();
-    static final SoundEvent МУРЧАНИЕ = new SoundEvent((Identifier)McFriend.id("skills.purr"));
-    static final SoundEvent АМЕТИСТ = new SoundEvent((Identifier)McFriend.id("skills.amethyst"));
-    static final SoundEvent РАЙЗЕР = new SoundEvent((Identifier)McFriend.id("skills.riser"));
-    static final SoundEvent СТУК = new SoundEvent((Identifier)McFriend.id("skills.stone_hit"));
-    static Слух слух;
+    static final Random CASE = new Random();
+    static final SoundEvent PURR = new SoundEvent((Identifier)McFriend.id("skills.purr"));
+    static final SoundEvent AMETHYST = new SoundEvent((Identifier)McFriend.id("skills.amethyst"));
+    static final SoundEvent RISER = new SoundEvent((Identifier)McFriend.id("skills.riser"));
+    static final SoundEvent KNOCK = new SoundEvent((Identifier)McFriend.id("skills.stone_hit"));
+    static Hearing hearing;
 
     private SkillSounds() {
     }
 
-    static float случ(double a, double b) {
-        return (float)(a + СЛУЧАЙ.nextDouble() * (b - a));
+    static float rand(double a, double b) {
+        return (float)(a + CASE.nextDouble() * (b - a));
     }
 
-    static float разброс() {
-        return СЛУЧАЙ.nextFloat() - СЛУЧАЙ.nextFloat();
+    static float scatter() {
+        return CASE.nextFloat() - CASE.nextFloat();
     }
 
-    static void звук(SoundEvent з, double громкость, double высота) {
-        if (слух != null) {
-            слух.звук(з.getId().toString(), громкость, высота);
+    static void sound(SoundEvent z2, double thunder, double height) {
+        if (hearing != null) {
+            hearing.sound(z2.getId().toString(), thunder, height);
             return;
         }
-        MinecraftClient.getInstance().getSoundManager().play((SoundInstance)PositionedSoundInstance.master((SoundEvent)з, (float)((float)высота), (float)((float)громкость)));
+        MinecraftClient.getInstance().getSoundManager().play((SoundInstance)PositionedSoundInstance.master((SoundEvent)z2, (float)((float)height), (float)((float)thunder)));
     }
 
     @ClientOnly
-    static interface Слух {
-        public void звук(String var1, double var2, double var4);
+    static interface Hearing {
+        public void sound(String var1, double var2, double var4);
     }
 }
 

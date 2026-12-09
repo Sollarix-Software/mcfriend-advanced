@@ -4,38 +4,38 @@ import java.util.List;
 
 /** Перки и порядок узлов веток «Садовничество» и «Животноводство». */
 public final class BranchPerks {
-    public static final String МОТЫГА_ДЕРЕВО = "wooden_hoe";
-    public static final String МОТЫГА_КАМЕНЬ = "stone_hoe";
-    public static final String МОТЫГА_ЖЕЛЕЗО = "iron_hoe";
-    public static final String МОТЫГА_АЛМАЗ = "diamond_hoe";
-    public static final String МОТЫГА_МАСТЕР = "diamond_hoe_glint";
+    public static final String HOE_TREE = "wooden_hoe";
+    public static final String HOE_STONE = "stone_hoe";
+    public static final String HOE_IRON = "iron_hoe";
+    public static final String HOE_DIAMOND = "diamond_hoe";
+    public static final String HOE_MASTER = "diamond_hoe_glint";
 
-    public static final String СЕМЕНА = "wheat_seeds";
-    public static final String ПШЕНИЦА = "wheat";
-    public static final String МОРКОВЬ = "carrot";
-    public static final String ЗОЛОТАЯ_МОРКОВЬ = "golden_carrot";
-    public static final String ЯБЛОКО = "enchanted_golden_apple";
+    public static final String SEEDS = "wheat_seeds";
+    public static final String WHEAT = "wheat";
+    public static final String CARROT = "carrot";
+    public static final String GOLD_CARROT = "golden_carrot";
+    public static final String APPLE = "enchanted_golden_apple";
 
-    public static final List<String> УЗЛЫ_САДА = List.of(
-        МОТЫГА_ДЕРЕВО, МОТЫГА_КАМЕНЬ, МОТЫГА_ЖЕЛЕЗО, МОТЫГА_АЛМАЗ, МОТЫГА_МАСТЕР
+    public static final List<String> NODE_GARDEN = List.of(
+        HOE_TREE, HOE_STONE, HOE_IRON, HOE_DIAMOND, HOE_MASTER
     );
-    public static final List<String> УЗЛЫ_СТАДА = List.of(
-        СЕМЕНА, ПШЕНИЦА, МОРКОВЬ, ЗОЛОТАЯ_МОРКОВЬ, ЯБЛОКО
+    public static final List<String> NODE_HERD = List.of(
+        SEEDS, WHEAT, CARROT, GOLD_CARROT, APPLE
     );
 
     private BranchPerks() {
     }
 
-    public static boolean есть(String ветка, String id) {
-        return OpenSkills.открыт(ветка, id);
+    public static boolean exists(String branch, String id) {
+        return OpenSkills.opens(branch, id);
     }
 
-    public static List<String> порядок(String ветка) {
-        if (OpenSkills.САД.equals(ветка)) {
-            return УЗЛЫ_САДА;
+    public static List<String> orderly(String branch) {
+        if (OpenSkills.GARDEN.equals(branch)) {
+            return NODE_GARDEN;
         }
-        if (OpenSkills.СТАДО.equals(ветка)) {
-            return УЗЛЫ_СТАДА;
+        if (OpenSkills.HERD.equals(branch)) {
+            return NODE_HERD;
         }
         return List.of();
     }
