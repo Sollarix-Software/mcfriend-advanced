@@ -846,6 +846,36 @@ Speaks {
         McFriend.LOGGER.info("Боря: загорелся — {}", (сказал ? "фраза про огонь" : "молча"));
     }
 
+    /** Реплика под вид урона; null, если на этот урон у Бори нет отдельных слов (#72). В 1.16.5 нет снежного порошка, поэтому нет и реплики про замерзание. */
+    private static Identifier hurtLine(DamageSource source) {
+        if (source == DamageSource.CACTUS) {
+            return Lines.HURT_CACTUS;
+        }
+        if (source == DamageSource.HOT_FLOOR) {
+            return Lines.HURT_MAGMA;
+        }
+        if (source == DamageSource.FALL) {
+            return Lines.HURT_FALL;
+        }
+        if (source == DamageSource.DROWN) {
+            return Lines.HURT_DROWN;
+        }
+        if (source == DamageSource.SWEET_BERRY_BUSH) {
+            return Lines.HURT_BERRY_BUSH;
+        }
+        if (source == DamageSource.IN_WALL) {
+            return Lines.HURT_SUFFOCATE;
+        }
+        return source == DamageSource.STARVE ? Lines.HURT_STARVE : null;
+    }
+
+    private void sayAboutDamage(DamageSource source) {
+        Identifier kind = hurtLine(source);
+        if (kind != null && this.isAlive() && !this.isSleeping() && !this.вОбмороке() && Remark.сказать(this, kind, null)) {
+            McFriend.LOGGER.info("Боря: урон «{}» — фраза {}", source.getName(), kind.getPath());
+        }
+    }
+
     /*
      * WARNING - Removed try catching itself - possible behaviour change.
      */
@@ -907,6 +937,9 @@ Speaks {
         }
         if (больно && !this.getEntityWorld().isClient && source.isExplosive() && (entity = source.getAttacker()) instanceof CreeperEntity && Fight.ждалВзрыва((Entity)(крипер = (CreeperEntity)entity), this.getEntityWorld().getTime())) {
             Fight.рванулЗадело(this);
+        }
+        if (больно && !this.getEntityWorld().isClient) {
+            this.sayAboutDamage(source);
         }
         return больно;
     }

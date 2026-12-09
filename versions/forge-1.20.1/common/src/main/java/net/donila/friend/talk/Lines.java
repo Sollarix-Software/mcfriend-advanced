@@ -468,6 +468,16 @@ public final class Lines {
     public static final ResourceLocation ШАХТА_ВЕРНУЛСЯ = McFriend.id("mine_nether_return");
     public static final ResourceLocation ШАХТА_ДРАКОН = McFriend.id("mine_end_dragon_won");
     public static final ResourceLocation ГОРИТ = McFriend.id("on_fire");
+    public static final ResourceLocation HURT_CACTUS = McFriend.id("hurt_cactus");
+    public static final ResourceLocation HURT_MAGMA = McFriend.id("hurt_magma");
+    public static final ResourceLocation HURT_FALL = McFriend.id("hurt_fall");
+    public static final ResourceLocation HURT_DROWN = McFriend.id("hurt_drown");
+    public static final ResourceLocation HURT_FREEZE = McFriend.id("hurt_freeze");
+    public static final ResourceLocation HURT_BERRY_BUSH = McFriend.id("hurt_berry_bush");
+    public static final ResourceLocation HURT_SUFFOCATE = McFriend.id("hurt_suffocate");
+    public static final ResourceLocation HURT_STARVE = McFriend.id("hurt_starve");
+    /** Реплики на разные виды урона: говорит Боря, когда урон действительно прошёл (#72). */
+    public static final Set<ResourceLocation> HURT = Set.of(HURT_CACTUS, HURT_MAGMA, HURT_FALL, HURT_DROWN, HURT_FREEZE, HURT_BERRY_BUSH, HURT_SUFFOCATE, HURT_STARVE);
     public static final ResourceLocation ШАХТА_НАУЧИЛСЯ = McFriend.id("mine_pickaxe_learned");
     public static final ResourceLocation ШАХТА_ПЕРВЫЙ_УГОЛЬ = McFriend.id("mine_first_coal");
     public static final ResourceLocation ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО = McFriend.id("mine_first_iron");
@@ -1087,6 +1097,14 @@ public final class Lines {
         ДОМОЙ_БЕЗ_СИЛ,
         ПЕРВАЯ_ФРАЗА,
         ГОРИТ,
+        HURT_CACTUS,
+        HURT_MAGMA,
+        HURT_FALL,
+        HURT_DROWN,
+        HURT_FREEZE,
+        HURT_BERRY_BUSH,
+        HURT_SUFFOCATE,
+        HURT_STARVE,
         ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО,
         ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ,
         ШАХТА_ПЕРВОЕ_ЗОЛОТО,
