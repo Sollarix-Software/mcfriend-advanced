@@ -101,5 +101,5 @@ load_changelog() {
     gh release view "$tag" --repo "$repo" --json body --jq '.body // ""'
     return
   fi
-  printf 'Сборка %s.\n' "$tag"
+  printf 'Build %s.\n' "$tag"
 }

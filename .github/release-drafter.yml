@@ -1,5 +1,7 @@
-# Черновик заметок следующего релиза. Заголовки на русском, лейблы — существующие
-# в репозитории. Ничего не публикует и git-теги не создаёт (см. workflow).
+# Черновик заметок следующего релиза. Заметки (changelog) пишутся на английском:
+# заголовки разделов задаются здесь, а строки берутся из заголовков PR, поэтому
+# заголовок PR тоже пишется на английском. Лейблы — существующие в репозитории.
+# Ничего не публикует и git-теги не создаёт (см. workflow).
 #
 # Чтобы поднять minor или major, повесьте на PR лейбл `minor` или `major`
 # (их можно завести в репозитории). Иначе резолвер даёт patch.
@@ -8,19 +10,19 @@ name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 
 categories:
-  - title: "Новое"
+  - title: "Features"
     labels:
       - enhancement
-  - title: "Исправления"
+  - title: "Fixes"
     labels:
       - bug
-  - title: "Порты"
+  - title: "Ports"
     labels:
       - port
-  - title: "Документация"
+  - title: "Documentation"
     labels:
       - documentation
-  - title: "CI и сборка"
+  - title: "CI and build"
     labels:
       - ci
 
@@ -46,6 +48,6 @@ version-resolver:
 
 change-template: "- $TITLE (#$NUMBER) @$AUTHOR"
 change-title-escapes: '\<*_&'
-no-changes-template: "Изменений с прошлого релиза в этих категориях нет."
+no-changes-template: "No changes in these categories since the last release."
 template: |
   $CHANGES
