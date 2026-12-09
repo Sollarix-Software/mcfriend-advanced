@@ -103,6 +103,7 @@ public class McFriendClient {
             client.options.keyJump.setDown(false);
         });
         Platform.get().client().tickEnd(ЯзыкКлиент::тик);
+        Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::слушать);
         Platform.get().client().tickEnd(МирЗагруженКлиент::тик);
         Platform.get().client().hud(BubbleHud::draw);

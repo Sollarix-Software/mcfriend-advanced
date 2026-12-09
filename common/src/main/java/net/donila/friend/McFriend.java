@@ -48,6 +48,7 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.skills.WorldSkills;
 import net.donila.friend.skills.СинхронНавыков;
 import net.donila.friend.skills.ОкноШахты;
+import net.donila.friend.tab.BoryaTab;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.ЯзыкИгрока;
 import net.donila.friend.talk.Sounds;
@@ -181,6 +182,7 @@ public class McFriend {
         WorldSkills.register();
         Появление.register();
         Уход.register();
+        BoryaTab.register();
         Replay.register();
         HomePlots.register();
         Platform.get().events().serverTickEnd(server -> {
