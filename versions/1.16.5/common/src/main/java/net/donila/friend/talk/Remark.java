@@ -68,7 +68,7 @@ public final class Remark {
         if (бой || драка || СРОЧНО.contains(вид) || Lines.БОЙ_ПОБЕДИЛ.equals(вид)) {
             who.said().сказалВБою(сейчас);
         }
-        if (СРОЧНО.contains(вид) || Lines.ГОРИТ.equals(вид)) {
+        if (СРОЧНО.contains(вид) || Lines.ГОРИТ.equals(вид) || Lines.HURT.contains(вид)) {
             who.bubble().замолчать();
         }
         who.bubble().сказатьСЛицом(фраза, чья, вид.getPath());

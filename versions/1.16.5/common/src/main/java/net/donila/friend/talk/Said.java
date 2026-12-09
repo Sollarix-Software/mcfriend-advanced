@@ -72,6 +72,12 @@ public final class Said {
         if (Lines.ШАХТА.contains(вид)) {
             return 20L;
         }
+        if (Lines.HURT_STARVE.equals(вид)) {
+            return 1200L;
+        }
+        if (Lines.HURT.contains(вид)) {
+            return 600L;
+        }
         if (Lines.ГОРИТ.equals(вид)) {
             return 200L;
         }
