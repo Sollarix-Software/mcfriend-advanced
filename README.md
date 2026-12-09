@@ -91,6 +91,10 @@
 `gradlew build` на JDK 21, Forge — конвейером `versions/1.16.5/build.ps1` (транспайл в Java 8,
 ремап yarn→MCP, `reobfJar`). Подробности — [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
 
+Реплики (`lines/`, `lines_en/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
+`common/src/main/resources`: сборки 1.20.1 и 1.16.5 подтягивают их сами. Если версии нужен свой
+вариант файла, он кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий.
+
 ### Структура
 
 ```

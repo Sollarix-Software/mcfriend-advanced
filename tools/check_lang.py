@@ -9,6 +9,8 @@
   3. lines_en/*.md: у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик,
      метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики,
      а также служебные строки («взгляд …», «голос …»).
+  4. versions/*/common: свои lines/, lines_en/, lang/ версии (перекрывают общие из common/, #70) —
+     валидный JSON, у lines_en есть русский двойник; точная копия общего файла — предупреждение.
 
 Запуск из корня репозитория:  python3 tools/check_lang.py
 Код возврата 1, если есть ошибки; предупреждения (extra/untranslated) его не меняют.
@@ -98,7 +100,25 @@ for n in sorted(ru_files & en_files):
     if ha != hb:
         errors.append(f"lines_en/{n}: служебные строки отличаются: {ha} / {hb}")
 
-print(f"en_us/ru_ru: {len(en)}/{len(ru)} ключей; ui_en: {len(ui)} строк; lines_en: {len(en_files)} из {len(ru_files)} файлов")
+# 4. Оверлеи версий (#70). forge-1.20.1 и 1.16.5 при сборке берут lines/, lines_en/ и lang/ из корневого
+# common/; в versions/*/common остаются только свои отличия, и они перекрывают общий файл.
+overlays = 0
+for ver in sorted((ROOT / "versions").glob("*/common/src/main/resources/assets/mcfriend")):
+    for d in ("lines", "lines_en", "lang"):
+        if not (ver / d).is_dir():
+            continue
+        for p in sorted(x for x in (ver / d).iterdir() if x.is_file()):
+            overlays += 1
+            rel = p.relative_to(ROOT)
+            shared = RES / d / p.name
+            if shared.is_file() and shared.read_bytes() == p.read_bytes():
+                warnings.append(f"{rel}: точная копия общего файла из common/, её можно удалить")
+            if p.suffix == ".json":
+                load(p)
+            if d == "lines_en" and not (ver / "lines" / p.name).is_file() and not (RES / "lines" / p.name).is_file():
+                errors.append(f"{rel}: нет русского двойника ни в версии, ни в common/")
+
+print(f"en_us/ru_ru: {len(en)}/{len(ru)} ключей; ui_en: {len(ui)} строк; lines_en: {len(en_files)} из {len(ru_files)} файлов; своих файлов у версий: {overlays}")
 for w in warnings:
     print("предупреждение:", w)
 for e in errors:

@@ -12,6 +12,8 @@
       3. tools/transpile_switch.py + tools/post_fixes.py — доводка копии;
       4. tools/mixin_srg.py — селекторы и @Shadow в SRG-имена (refmap на этом железе не работает);
       5. tools/build-forge.py — javac --release 8, ремап yarn→MCP, сборка common-mcp.jar;
+         ресурсы кладутся из common/ версии и общие реплики и переводы (lines/, lines_en/, lang/)
+         из корневого common/src/main/resources; свой файл версии перекрывает общий (#70);
       6. gradlew jar reobfJar — обвязка + MCP→SRG, готовый jar в forge/build/reobfJar/output.jar.
 
     Нужны: JDK 21 (Fabric), JDK 8 (Forge), Python 3.
