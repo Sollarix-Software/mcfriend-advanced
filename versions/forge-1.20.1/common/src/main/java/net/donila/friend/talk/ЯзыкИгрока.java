@@ -1,5 +1,6 @@
 package net.donila.friend.talk;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,7 +60,12 @@ public record ЯзыкИгрока(String язык) implements Network.Payload {
             return;
         }
 
-        String новый = язык.trim();
+        if (!Язык.validLocale(язык)) {
+            // Не похоже на локаль: прежний язык игрока остаётся, в память ничего не пишется.
+            return;
+        }
+
+        String новый = язык.trim().toLowerCase(Locale.ROOT);
         String был = ЯЗЫКИ.put(игрок, новый);
         if (!новый.equals(был)) {
             McFriend.LOGGER.info("Боря: язык игрока {} — {}", имя, новый);

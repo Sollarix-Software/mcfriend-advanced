@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 
 /**
@@ -33,10 +34,14 @@ public final class Язык {
     /** Запасной язык для всех переводов. */
     public static final String FALLBACK = "en";
     /**
-     * Языки, реплики которых сервер читает из {@code lines_<код>/} и кладёт в облачко. Строки интерфейса
-     * ({@code ui_<код>.json}) читаются для любого кода и без этого списка. Новый язык добавляется сюда.
+     * Языки, которые мод умеет показывать кроме русского: реплики сервер читает из {@code lines_<код>/}
+     * и кладёт в облачко, словарь интерфейса — {@code ui_<код>.json}. Любой другой код сразу считается
+     * английским. Новый язык добавляется сюда.
      */
     public static final List<String> LANGUAGES = List.of("en", "fr", "pt", "de", "zh", "ja");
+    /** Самая длинная локаль, которую мод запоминает: столько же пропускает пакет {@code player_language}. */
+    public static final int MAX_LOCALE_LENGTH = 32;
+    private static final Pattern LOCALE = Pattern.compile("[a-z0-9]+([_-][a-z0-9]+)*");
     private static final String DICTIONARY = "assets/mcfriend/lang/ui_%s.json";
     private static final Gson GSON = new Gson();
     private static volatile String код = "ru_ru";
@@ -62,8 +67,29 @@ public final class Язык {
         return код;
     }
 
-    /** Код языка мода по локали Minecraft: {@code pt_br} → {@code pt}; пустая локаль — русский. */
+    /**
+     * Годится ли строка в локаль Minecraft: не длиннее {@link #MAX_LOCALE_LENGTH}, только латинские буквы,
+     * цифры, «_» и «-» между ними ({@code pt_br}). Регистр не важен.
+     */
+    public static boolean validLocale(String locale) {
+        if (locale == null) {
+            return false;
+        }
+        String lower = locale.trim().toLowerCase(Locale.ROOT);
+        return !lower.isEmpty() && lower.length() <= MAX_LOCALE_LENGTH && LOCALE.matcher(lower).matches();
+    }
+
+    /**
+     * Код языка мода по локали Minecraft: {@code pt_br} → {@code pt}; пустая локаль — русский.
+     * Код не из {@link #LANGUAGES} и не русский заменяется на английский: словарь для него всё равно
+     * не читается, а так он не попадает в кеш словарей.
+     */
     public static String lang(String locale) {
+        String code = rawLang(locale);
+        return SOURCE.equals(code) || LANGUAGES.contains(code) ? code : FALLBACK;
+    }
+
+    private static String rawLang(String locale) {
         if (locale == null || locale.isBlank()) {
             return SOURCE;
         }
@@ -139,6 +165,10 @@ public final class Язык {
     }
 
     private static Map<String, String> dictionary(String lang) {
+        // Только коды из LANGUAGES: иначе каждый новый код от клиента навсегда оставлял бы в кеше пустую карту.
+        if (!LANGUAGES.contains(lang)) {
+            return Map.of();
+        }
         Map<String, String> ready = DICTIONARIES.get(lang);
         if (ready != null) {
             return ready;
