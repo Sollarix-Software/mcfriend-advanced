@@ -29,27 +29,27 @@ public final class Aim {
         double tz = away * Math.cos(a) * Math.cos(b);
         double ex = tx - sideX;
         double ey = ty - sideY;
-        float вбок = (float)Math.toDegrees(Math.atan2(ex, tz));
-        float ввысь = (float)Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + tz * tz)));
-        return new float[]{вбок * sweep, ввысь * sweep};
+        float aside = (float)Math.toDegrees(Math.atan2(ex, tz));
+        float upward = (float)Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + tz * tz)));
+        return new float[]{aside * sweep, upward * sweep};
     }
 
-    public static float ниже(double даль, double подъём) {
-        if (даль <= Math.abs(подъём)) {
+    public static float lower(double far, double lifts2) {
+        if (far <= Math.abs(lifts2)) {
             return 0.0f;
         }
-        return (float)Math.toDegrees(Math.asin(подъём / даль));
+        return (float)Math.toDegrees(Math.asin(lifts2 / far));
     }
 
     public static float between(double ax, double ay, double az, double bx, double by, double bz) {
-        double длинаA = Math.sqrt(ax * ax + ay * ay + az * az);
-        double длинаB = Math.sqrt(bx * bx + by * by + bz * bz);
-        if (длинаA < 1.0E-9 || длинаB < 1.0E-9) {
+        double lengthA = Math.sqrt(ax * ax + ay * ay + az * az);
+        double lengthB = Math.sqrt(bx * bx + by * by + bz * bz);
+        if (lengthA < 1.0E-9 || lengthB < 1.0E-9) {
             return 0.0f;
         }
-        double косинус = (ax * bx + ay * by + az * bz) / (длинаA * длинаB);
-        косинус = Math.max(-1.0, Math.min(1.0, косинус));
-        return (float)Math.toDegrees(Math.acos(косинус));
+        double cosine = (ax * bx + ay * by + az * bz) / (lengthA * lengthB);
+        cosine = Math.max(-1.0, Math.min(1.0, cosine));
+        return (float)Math.toDegrees(Math.acos(cosine));
     }
 
     static float wrap(float degrees) {

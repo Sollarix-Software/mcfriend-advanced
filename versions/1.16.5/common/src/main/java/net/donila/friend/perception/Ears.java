@@ -26,146 +26,146 @@ import net.minecraft.world.event.listener.GameEventListener;
 
 public final class Ears
 implements GameEventListener {
-    public static final int СЛЫШНО = 16;
-    private static final int ПОМНИТ = 100;
-    private static final int НЕ_БОЛЬШЕ = 32;
-    private final PositionSource где;
-    private final ArrayDeque<Звук> звуки = new ArrayDeque();
-    private static final List<RegistryEntry.Reference<GameEvent>> СЛУШАЕМ = List.of(GameEvent.EXPLODE, GameEvent.PRIME_FUSE, GameEvent.BLOCK_DESTROY, GameEvent.BLOCK_PLACE, GameEvent.CONTAINER_OPEN, GameEvent.BLOCK_OPEN, GameEvent.EAT);
-    public static final int МОЛНИЮ_СЛЫШНО = 48;
-    public static final int ВЗРЫВ_СЛЫШНО = 25;
-    private final List<Entity> вотВот = new ArrayList<Entity>();
-    private final LinkedHashSet<Integer> молнии = new LinkedHashSet();
+    public static final int LISTEN2 = 16;
+    private static final int REMEMBERS = 100;
+    private static final int NOT_MORE = 32;
+    private final PositionSource where;
+    private final ArrayDeque<Sound> sound = new ArrayDeque();
+    private static final List<RegistryEntry.Reference<GameEvent>> LISTEN = List.of(GameEvent.EXPLODE, GameEvent.PRIME_FUSE, GameEvent.BLOCK_DESTROY, GameEvent.BLOCK_PLACE, GameEvent.CONTAINER_OPEN, GameEvent.BLOCK_OPEN, GameEvent.EAT);
+    public static final int LIGHTNING_LISTEN = 48;
+    public static final int BLAST_LISTEN = 25;
+    private final List<Entity> hereHere = new ArrayList<Entity>();
+    private final LinkedHashSet<Integer> lightning = new LinkedHashSet();
 
     public Ears(Entity who) {
-        this.где = new EntityPositionSource(who, 1.0f);
+        this.where = new EntityPositionSource(who, 1.0f);
     }
 
     public PositionSource getPositionSource() {
-        return this.где;
+        return this.where;
     }
 
     public int getRange() {
         return 16;
     }
 
-    private static boolean слушаем(RegistryEntry<GameEvent> что) {
-        for (RegistryEntry.Reference<GameEvent> какой : СЛУШАЕМ) {
-            if (!что.matchesKey(какой.registryKey())) continue;
+    private static boolean listen(RegistryEntry<GameEvent> what) {
+        for (RegistryEntry.Reference<GameEvent> which2 : LISTEN) {
+            if (!what.matchesKey(which2.registryKey())) continue;
             return true;
         }
         return false;
     }
 
-    public void взрывы(Entity who) {
+    public void blast(Entity who) {
         World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        long сейчас = мир.getTime();
-        for (Entity был : this.вотВот) {
-            Vec3d где = был.getPos();
-            if (!был.removed || this.есть(сейчас, з -> з.это((RegistryEntry.Reference<GameEvent>)GameEvent.EXPLODE) && сейчас - з.когда() <= 2L && з.где().distanceTo(где) < 4.0)) continue;
-            this.запомнить(new Звук((RegistryEntry<GameEvent>)GameEvent.EXPLODE, где, был, сейчас));
+        ServerWorld world3 = (ServerWorld)world;
+        long now2 = world3.getTime();
+        for (Entity wasThere : this.hereHere) {
+            Vec3d where = wasThere.getPos();
+            if (!wasThere.removed || this.exists(now2, z2 -> z2.thisName((RegistryEntry.Reference<GameEvent>)GameEvent.EXPLODE) && now2 - z2.whenName() <= 2L && z2.where().distanceTo(where) < 4.0)) continue;
+            this.remember(new Sound((RegistryEntry<GameEvent>)GameEvent.EXPLODE, where, wasThere, now2));
         }
-        this.вотВот.clear();
-        this.вотВот.addAll(мир.getOtherEntities(who, who.getBoundingBox().expand(25.0), кто -> кто.distanceTo(who) <= 25.0f && Ears.рванёт(кто)));
+        this.hereHere.clear();
+        this.hereHere.addAll(world3.getOtherEntities(who, who.getBoundingBox().expand(25.0), who2 -> who2.distanceTo(who) <= 25.0f && Ears.dashed(who2)));
     }
 
-    private static boolean рванёт(Entity кто) {
-        TntMinecartEntity вагонетка;
-        if (!кто.isAlive()) {
+    private static boolean dashed(Entity who2) {
+        TntMinecartEntity minecart;
+        if (!who2.isAlive()) {
             return false;
         }
-        if (кто instanceof TntEntity) {
-            TntEntity динамит = (TntEntity)кто;
-            return динамит.getFuse() <= 2;
+        if (who2 instanceof TntEntity) {
+            TntEntity tnt = (TntEntity)who2;
+            return tnt.getFuse() <= 2;
         }
-        if (кто instanceof CreeperEntity) {
-            CreeperEntity крипер = (CreeperEntity)кто;
-            return крипер.getClientFuseTime(1.0f) >= 1.0f;
+        if (who2 instanceof CreeperEntity) {
+            CreeperEntity creeper = (CreeperEntity)who2;
+            return creeper.getClientFuseTime(1.0f) >= 1.0f;
         }
-        return кто instanceof TntMinecartEntity && (вагонетка = (TntMinecartEntity)кто).isPrimed() && вагонетка.getFuseTicks() <= 2;
+        return who2 instanceof TntMinecartEntity && (minecart = (TntMinecartEntity)who2).isPrimed() && minecart.getFuseTicks() <= 2;
     }
 
-    public void небо(Entity who) {
+    public void sky(Entity who) {
         World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        List<LightningEntity> удары = мир.getEntitiesByClass(LightningEntity.class, who.getBoundingBox().expand(48.0), удар -> удар.isAlive() && удар.distanceTo(who) <= 48.0f);
-        for (LightningEntity удар2 : удары) {
-            if (!this.молнии.add(удар2.getEntityId())) continue;
-            while (this.молнии.size() > 16) {
-                Iterator<Integer> и = this.молнии.iterator();
-                и.next();
-                и.remove();
+        ServerWorld world3 = (ServerWorld)world;
+        List<LightningEntity> hit2 = world3.getEntitiesByClass(LightningEntity.class, who.getBoundingBox().expand(48.0), hit -> hit.isAlive() && hit.distanceTo(who) <= 48.0f);
+        for (LightningEntity hit22 : hit2) {
+            if (!this.lightning.add(hit22.getEntityId())) continue;
+            while (this.lightning.size() > 16) {
+                Iterator<Integer> i2 = this.lightning.iterator();
+                i2.next();
+                i2.remove();
             }
-            this.запомнить(new Звук((RegistryEntry<GameEvent>)GameEvent.LIGHTNING_STRIKE, удар2.getPos(), (Entity)удар2, мир.getTime()));
+            this.remember(new Sound((RegistryEntry<GameEvent>)GameEvent.LIGHTNING_STRIKE, hit22.getPos(), (Entity)hit22, world3.getTime()));
         }
     }
 
     public boolean listen(ServerWorld world, RegistryEntry<GameEvent> event, GameEvent.Emitter emitter, Vec3d emitterPos) {
-        if (!Ears.слушаем(event)) {
+        if (!Ears.listen(event)) {
             return false;
         }
-        this.запомнить(new Звук(event, emitterPos, emitter.sourceEntity(), world.getTime()));
+        this.remember(new Sound(event, emitterPos, emitter.sourceEntity(), world.getTime()));
         return true;
     }
 
-    private void запомнить(Звук з) {
-        this.забыть(з.когда());
-        this.звуки.addLast(з);
-        while (this.звуки.size() > 32) {
-            this.звуки.removeFirst();
+    private void remember(Sound z2) {
+        this.forgets(z2.whenName());
+        this.sound.addLast(z2);
+        while (this.sound.size() > 32) {
+            this.sound.removeFirst();
         }
     }
 
-    public boolean есть(long сейчас, Predicate<Звук> какой) {
-        this.забыть(сейчас);
-        for (Звук з : this.звуки) {
-            if (!какой.test(з)) continue;
+    public boolean exists(long now2, Predicate<Sound> which2) {
+        this.forgets(now2);
+        for (Sound z2 : this.sound) {
+            if (!which2.test(z2)) continue;
             return true;
         }
         return false;
     }
 
-    public Звук найти(long сейчас, Predicate<Звук> какой) {
-        this.забыть(сейчас);
-        for (Звук з : this.звуки) {
-            if (!какой.test(з)) continue;
-            return з;
+    public Sound found(long now2, Predicate<Sound> which2) {
+        this.forgets(now2);
+        for (Sound z2 : this.sound) {
+            if (!which2.test(z2)) continue;
+            return z2;
         }
         return null;
     }
 
-    public Звук взять(long сейчас, Predicate<Звук> какой) {
-        this.забыть(сейчас);
-        Iterator<Звук> и = this.звуки.iterator();
-        while (и.hasNext()) {
-            Звук з = и.next();
-            if (!какой.test(з)) continue;
-            и.remove();
-            return з;
+    public Sound take2(long now2, Predicate<Sound> which2) {
+        this.forgets(now2);
+        Iterator<Sound> i2 = this.sound.iterator();
+        while (i2.hasNext()) {
+            Sound z2 = i2.next();
+            if (!which2.test(z2)) continue;
+            i2.remove();
+            return z2;
         }
         return null;
     }
 
-    private void забыть(long сейчас) {
-        while (!this.звуки.isEmpty() && сейчас - this.звуки.peekFirst().когда() > 100L) {
-            this.звуки.removeFirst();
+    private void forgets(long now2) {
+        while (!this.sound.isEmpty() && now2 - this.sound.peekFirst().whenName() > 100L) {
+            this.sound.removeFirst();
         }
     }
 
-    public static String словами(RegistryEntry<GameEvent> что) {
-        return что.getKey().map(RegistryKey::getValue).map(Object::toString).orElse("?");
+    public static String word(RegistryEntry<GameEvent> what) {
+        return what.getKey().map(RegistryKey::getValue).map(Object::toString).orElse("?");
     }
 
-    public record Звук(RegistryEntry<GameEvent> что, Vec3d где, Entity кто, long когда) {
-        public boolean это(RegistryEntry.Reference<GameEvent> какой) {
-            return this.что.matchesKey(какой.registryKey());
+    public record Sound(RegistryEntry<GameEvent> what, Vec3d where, Entity who2, long whenName) {
+        public boolean thisName(RegistryEntry.Reference<GameEvent> which2) {
+            return this.what.matchesKey(which2.registryKey());
         }
     }
 }

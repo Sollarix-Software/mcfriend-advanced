@@ -9,124 +9,124 @@ import net.donila.friend.task.Faint;
 import net.minecraft.nbt.NbtCompound;
 
 public final class Tiredness {
-    public static final double КОПАТЬ = 2.0;
-    public static final double СТРОИТЬ = 1.5;
-    public static final double ПЛЫТЬ = 1.5;
-    public static final double БЕЖАТЬ = 1.1;
-    public static final double ГОЛОДЕН = 1.2;
-    public static final double ОЧЕНЬ_ГОЛОДЕН = 2.0;
-    public static final double НОЧЬ_ТИКОВ = 10918.0;
-    public static final double ЗА_ТИК_СНА = 9.159186664224216E-4;
-    public static final double УСТАЛ = 3.0;
-    public static final double БЕЗ_СИЛ = 1.0;
-    public static final double ОТДОХНУЛ = 5.0;
-    private double отнялГолод;
-    private long былДень = -1L;
-    private boolean отдыхает;
-    private boolean отказалЗаМной;
+    public static final double DIG = 2.0;
+    public static final double BUILDING = 1.5;
+    public static final double SWIM = 1.5;
+    public static final double RUN = 1.1;
+    public static final double HUNGER = 1.2;
+    public static final double VERY_HUNGER = 2.0;
+    public static final double NIGHTS_TICK = 10918.0;
+    public static final double BEHIND_TICK_SLEEP = 9.159186664224216E-4;
+    public static final double TIRED2 = 3.0;
+    public static final double WITHOUT_STRENGTH = 1.0;
+    public static final double RESTED = 5.0;
+    private double tookFromHunger;
+    private long wasDay = -1L;
+    private boolean rested;
+    private boolean refusalBehindMe;
 
     public void tick(BoryaEntity who) {
-        double сытость;
-        Meter энергия = who.meters().get("энергия");
-        if (энергия == null) {
+        double satiety;
+        Meter ENERGY = who.meters().get("энергия");
+        if (ENERGY == null) {
             return;
         }
-        long день = who.getEntityWorld().getTimeOfDay();
-        long прошло = this.былДень < 0L ? 1L : день - this.былДень;
-        this.былДень = день;
-        if (энергия.value() <= 1.0) {
-            this.отдыхает = true;
-        } else if (энергия.value() >= 5.0) {
-            this.отдыхает = false;
-            this.отказалЗаМной = false;
+        long day = who.getEntityWorld().getTimeOfDay();
+        long pastTense = this.wasDay < 0L ? 1L : day - this.wasDay;
+        this.wasDay = day;
+        if (ENERGY.value() <= 1.0) {
+            this.rested = true;
+        } else if (ENERGY.value() >= 5.0) {
+            this.rested = false;
+            this.refusalBehindMe = false;
         }
-        if (Faint.лежит(who)) {
-            энергия.speed(0.0);
-            энергия.add(8.333333333333334E-4);
-            if (прошло > 400L && энергия.value() < 3.0) {
-                энергия.set(3.0);
+        if (Faint.lying(who)) {
+            ENERGY.speed(0.0);
+            ENERGY.add(8.333333333333334E-4);
+            if (pastTense > 400L && ENERGY.value() < 3.0) {
+                ENERGY.set(3.0);
             }
             return;
         }
-        if (who.вОбмороке()) {
-            энергия.speed(0.0);
+        if (who.inFaint()) {
+            ENERGY.speed(0.0);
             return;
         }
         if (who.isSleeping()) {
-            long спал = Math.max(1L, прошло);
-            энергия.speed(0.0);
-            энергия.add(9.159186664224216E-4 * (double)спал);
+            long sleep = Math.max(1L, pastTense);
+            ENERGY.speed(0.0);
+            ENERGY.add(9.159186664224216E-4 * (double)sleep);
             if (who.getHealth() < who.getMaxHealth()) {
-                who.heal((float)((double)(who.getMaxHealth() * (float)спал) / 10918.0));
+                who.heal((float)((double)(who.getMaxHealth() * (float)sleep) / 10918.0));
             }
             return;
         }
-        double работа = 1.0;
-        if (who.копаетСейчас() || who.дерётсяСейчас()) {
-            работа = Math.max(работа, 2.0);
+        double work = 1.0;
+        if (who.digNow() || who.fightHimNow()) {
+            work = Math.max(work, 2.0);
         }
-        if (who.кладётСейчас()) {
-            работа = Math.max(работа, 1.5);
+        if (who.putsNow()) {
+            work = Math.max(work, 1.5);
         }
         if (who.isTouchingWater() && who.getVelocity().multiply(1.0, 0.0, 1.0).lengthSquared() > 1.0E-4) {
-            работа = Math.max(работа, 1.5);
+            work = Math.max(work, 1.5);
         }
         if (who.isSprinting()) {
-            работа = Math.max(работа, 1.1);
+            work = Math.max(work, 1.1);
         }
-        double голод = (сытость = who.meters().value("сытость")) < 2.0 ? 2.0 : (сытость < 5.0 ? 1.2 : 1.0);
-        энергия.speed(работа * голод);
-        if (энергия.value() > энергия.min()) {
-            this.отнялГолод += энергия.perMinute() * работа * (голод - 1.0) / 1200.0;
+        double hunger = (satiety = who.meters().value("сытость")) < 2.0 ? 2.0 : (satiety < 5.0 ? 1.2 : 1.0);
+        ENERGY.speed(work * hunger);
+        if (ENERGY.value() > ENERGY.min()) {
+            this.tookFromHunger += ENERGY.perMinute() * work * (hunger - 1.0) / 1200.0;
         }
     }
 
-    public void поел(BoryaEntity who) {
-        Meter энергия = who.meters().get("энергия");
-        if (энергия != null && this.отнялГолод > 0.0) {
-            энергия.add(this.отнялГолод);
+    public void ate(BoryaEntity who) {
+        Meter ENERGY = who.meters().get("энергия");
+        if (ENERGY != null && this.tookFromHunger > 0.0) {
+            ENERGY.add(this.tookFromHunger);
         }
-        this.отнялГолод = 0.0;
+        this.tookFromHunger = 0.0;
     }
 
-    public double отнялГолод() {
-        return this.отнялГолод;
+    public double tookFromHunger() {
+        return this.tookFromHunger;
     }
 
-    public static boolean устал(BoryaEntity who) {
+    public static boolean tired(BoryaEntity who) {
         return who.meters().value("энергия") < 3.0;
     }
 
-    public static boolean безСил(BoryaEntity who) {
+    public static boolean withoutStrength(BoryaEntity who) {
         return who.meters().value("энергия") <= 1.0;
     }
 
-    public static boolean отдыхает(BoryaEntity who) {
-        return Tiredness.безСил(who) || who.усталость().отдыхает && who.meters().value("энергия") < 5.0;
+    public static boolean rested(BoryaEntity who) {
+        return Tiredness.withoutStrength(who) || who.tired().rested && who.meters().value("энергия") < 5.0;
     }
 
-    public static boolean шагом(BoryaEntity who) {
-        return Tiredness.устал(who) || Tiredness.отдыхает(who);
+    public static boolean step(BoryaEntity who) {
+        return Tiredness.tired(who) || Tiredness.rested(who);
     }
 
-    public boolean отказалЗаМной() {
-        return this.отказалЗаМной;
+    public boolean refusalBehindMe() {
+        return this.refusalBehindMe;
     }
 
-    public void отказалЗаМной(boolean отказал) {
-        this.отказалЗаМной = отказал;
+    public void refusalBehindMe(boolean refused) {
+        this.refusalBehindMe = refused;
     }
 
     public void save(NbtCompound tag) {
-        tag.putDouble("отнялГолод", this.отнялГолод);
-        tag.putBoolean("отдыхает", this.отдыхает);
-        tag.putBoolean("отказалЗаМной", this.отказалЗаМной);
+        tag.putDouble("отнялГолод", this.tookFromHunger);
+        tag.putBoolean("отдыхает", this.rested);
+        tag.putBoolean("отказалЗаМной", this.refusalBehindMe);
     }
 
     public void load(NbtCompound tag) {
-        this.отнялГолод = Math.max(0.0, tag.getDouble("отнялГолод"));
-        this.отдыхает = tag.getBoolean("отдыхает");
-        this.отказалЗаМной = tag.getBoolean("отказалЗаМной");
+        this.tookFromHunger = Math.max(0.0, tag.getDouble("отнялГолод"));
+        this.rested = tag.getBoolean("отдыхает");
+        this.refusalBehindMe = tag.getBoolean("отказалЗаМной");
     }
 }
 

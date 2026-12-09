@@ -17,14 +17,14 @@ import net.minecraft.util.math.Vec3i;
 public final class Pickup
 implements Task {
     static final int RANK = 3;
-    static final double ДАЛЬ = 8.0;
-    static final int ДОЛЬШЕ = 200;
-    static final int ПЕРЕПОСЛАТЬ = 20;
-    private ItemEntity что;
-    private int с;
-    private int послалВ;
-    private boolean дотянулся;
-    private BlockPos куда;
+    static final double FAR = 8.0;
+    static final int LONG = 200;
+    static final int RESEND = 20;
+    private ItemEntity what;
+    private int with;
+    private int sentOffIn;
+    private boolean willReachFor;
+    private BlockPos whereTo;
 
     @Override
     public String name() {
@@ -38,55 +38,55 @@ implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        ItemEntity e = who.брошеноМне();
-        return e != null && Pickup.лежит(e) && !Pickup.достаёт(who, e) && (double)e.distanceTo((Entity)who) <= 8.0 && !who.isSleeping() && !who.цветокМусор(e);
+        ItemEntity e = who.throwMe();
+        return e != null && Pickup.lying(e) && !Pickup.tookOut2(who, e) && (double)e.distanceTo((Entity)who) <= 8.0 && !who.isSleeping() && !who.flowerTrash(e);
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.что = who.брошеноМне();
-        this.с = who.age;
-        this.послалВ = -1073741824;
-        this.дотянулся = false;
-        this.куда = null;
+        this.what = who.throwMe();
+        this.with = who.age;
+        this.sentOffIn = -1073741824;
+        this.willReachFor = false;
+        this.whereTo = null;
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.что == null || !this.что.isAlive()) {
+        if (this.what == null || !this.what.isAlive()) {
             return;
         }
-        Gaze.глазами(who, (Entity)this.что);
-        if (Pickup.достаёт(who, this.что)) {
-            if (!this.дотянулся) {
-                this.дотянулся = true;
-                McFriend.LOGGER.info("Боря: дотянулся до {} — жду, когда можно поднять", this.что.getStack().getName().getString());
+        Gaze.eye3(who, (Entity)this.what);
+        if (Pickup.tookOut2(who, this.what)) {
+            if (!this.willReachFor) {
+                this.willReachFor = true;
+                McFriend.LOGGER.info("Боря: дотянулся до {} — жду, когда можно поднять", this.what.getStack().getName().getString());
             }
             who.stop();
             return;
         }
-        if (who.age - this.послалВ >= 20 && (who.цельХода() == null || this.куда == null || this.что.getBlockPos().getSquaredDistance((Vec3i)this.куда) > 2.25)) {
-            this.куда = this.что.getBlockPos();
-            boolean пошёл = who.WalkTo(this.куда);
-            this.послалВ = who.age;
-            McFriend.LOGGER.info("Боря: иду за {}, до неё {} бл{}", new Object[]{this.что.getStack().getName().getString(), String.format(Locale.ROOT, "%.1f", Float.valueOf(this.что.distanceTo((Entity)who))), пошёл ? "" : " — ноги не пошли"});
+        if (who.age - this.sentOffIn >= 20 && (who.goalsMove() == null || this.whereTo == null || this.what.getBlockPos().getSquaredDistance((Vec3i)this.whereTo) > 2.25)) {
+            this.whereTo = this.what.getBlockPos();
+            boolean iWillGo = who.WalkTo(this.whereTo);
+            this.sentOffIn = who.age;
+            McFriend.LOGGER.info("Боря: иду за {}, до неё {} бл{}", new Object[]{this.what.getStack().getName().getString(), String.format(Locale.ROOT, "%.1f", Float.valueOf(this.what.distanceTo((Entity)who))), iWillGo ? "" : " — ноги не пошли"});
         }
     }
 
     @Override
     public void end(BoryaEntity who) {
         who.stop();
-        Gaze.отпустить(who, this.что);
-        if (this.что != null && this.что.isAlive() && who.age - this.с > 200) {
-            McFriend.LOGGER.info("Боря: за {} не дошёл за 10 с (до неё {} бл{}), бросаю", new Object[]{this.что.getStack().getName().getString(), String.format(Locale.ROOT, "%.1f", Float.valueOf(this.что.distanceTo((Entity)who))), this.дотянулся ? ", дотягивался" : ""});
-            who.броски().недойти(this.что);
+        Gaze.release2(who, this.what);
+        if (this.what != null && this.what.isAlive() && who.age - this.with > 200) {
+            McFriend.LOGGER.info("Боря: за {} не дошёл за 10 с (до неё {} бл{}), бросаю", new Object[]{this.what.getStack().getName().getString(), String.format(Locale.ROOT, "%.1f", Float.valueOf(this.what.distanceTo((Entity)who))), this.willReachFor ? ", дотягивался" : ""});
+            who.throwName2().cannotReach(this.what);
         }
-        this.что = null;
+        this.what = null;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.что == null || !this.что.isAlive() || who.age - this.с > 200 || (double)this.что.distanceTo((Entity)who) > 12.0;
+        return this.what == null || !this.what.isAlive() || who.age - this.with > 200 || (double)this.what.distanceTo((Entity)who) > 12.0;
     }
 
     @Override
@@ -94,13 +94,13 @@ implements Task {
         return "идёт за вещью";
     }
 
-    static boolean лежит(ItemEntity e) {
+    static boolean lying(ItemEntity e) {
         return e.isOnGround() || e.getVelocity().lengthSquared() < 0.01;
     }
 
-    static boolean достаёт(BoryaEntity who, ItemEntity e) {
-        double рука = Settings.get().pickupReach();
-        return who.getBoundingBox().expand(рука, 0.5, рука).intersects(e.getBoundingBox());
+    static boolean tookOut2(BoryaEntity who, ItemEntity e) {
+        double hand = Settings.get().pickupReach();
+        return who.getBoundingBox().expand(hand, 0.5, hand).intersects(e.getBoundingBox());
     }
 }
 

@@ -44,7 +44,7 @@ implements Action {
     private int walked;
     private int nextLook;
     private final Set<ItemEntity> refused = new HashSet<ItemEntity>();
-    private Object взгляд;
+    private Object gaze;
 
     public TalkAction(String name, String task, List<String> answers, boolean wait, int seconds, boolean looking, int held) {
         this.name = name;
@@ -96,7 +96,7 @@ implements Action {
             return Step.RUNNING;
         }
         this.halt(who);
-        this.неГлядеть(who);
+        this.notLook(who);
         if ("дал вещь".equals(answer)) {
             run.gift(this.line.given(), this.line.giver());
         }
@@ -127,8 +127,8 @@ implements Action {
             McFriend.LOGGER.info("Боря: «{}» — за брошенным: {}", this.name, this.fetching.getStack().getName().getString());
         }
         if (this.looking) {
-            Gaze.глазами(who, (Entity)this.fetching);
-            this.взгляд = this.fetching;
+            Gaze.eye3(who, (Entity)this.fetching);
+            this.gaze = this.fetching;
         }
         Talk.hold(this.line);
         if (this.within(who, this.fetching)) {
@@ -196,14 +196,14 @@ implements Action {
 
     private void watch(BoryaEntity who) {
         if (this.looking && this.to != null && this.to.isAlive()) {
-            Gaze.глазами(who, (Entity)this.to);
-            this.взгляд = this.to;
+            Gaze.eye3(who, (Entity)this.to);
+            this.gaze = this.to;
         }
     }
 
-    private void неГлядеть(BoryaEntity who) {
-        Gaze.отпустить(who, this.взгляд);
-        this.взгляд = null;
+    private void notLook(BoryaEntity who) {
+        Gaze.release2(who, this.gaze);
+        this.gaze = null;
     }
 
     private boolean mine(BoryaEntity who) {
@@ -222,7 +222,7 @@ implements Action {
     @Override
     public void stop(Run run) {
         this.halt(run.who());
-        this.неГлядеть(run.who());
+        this.notLook(run.who());
         this.fetching = null;
         this.refused.clear();
         Talk.cancel(this.line);

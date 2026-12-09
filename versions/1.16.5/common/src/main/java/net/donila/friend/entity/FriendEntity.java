@@ -19,8 +19,8 @@ import net.donila.friend.entity.SearchGoal;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.perception.Descriptions;
 import net.donila.friend.perception.Eyes;
-import net.donila.friend.talk.Язык;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.Language;
+import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -117,12 +117,12 @@ extends PathAwareEntity {
                 if (!had.isEmpty()) {
                     this.dropStack(had);
                 }
-                player.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(player, "<Друг> Дай сюда. Я попробую этой штукой.")), false);
+                player.sendMessage((Text)new LiteralText(PlayerLanguage.tr(player, "<Друг> Дай сюда. Я попробую этой штукой.")), false);
                 return ActionResult.SUCCESS;
             }
             this.staying = !this.staying;
             this.getNavigation().stop();
-            player.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(player, this.staying ? "<Друг> Хорошо, стою здесь." : "<Друг> Ладно, пойду побродить.")), false);
+            player.sendMessage((Text)new LiteralText(PlayerLanguage.tr(player, this.staying ? "<Друг> Хорошо, стою здесь." : "<Друг> Ладно, пойду побродить.")), false);
         }
         return ActionResult.success((boolean)this.getEntityWorld().isClient());
     }
@@ -215,7 +215,7 @@ extends PathAwareEntity {
             return;
         }
         this.known.add(fresh.block());
-        boolean english = !Язык.isRussian(ЯзыкИгрока.код(nearby));
+        boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
         this.speak(
             nearby,
             english
@@ -363,7 +363,7 @@ extends PathAwareEntity {
     }
 
     private void speak(PlayerEntity listener, String line) {
-        listener.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(listener, "<Друг>") + " " + line), false);
+        listener.sendMessage((Text)new LiteralText(PlayerLanguage.tr(listener, "<Друг>") + " " + line), false);
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {

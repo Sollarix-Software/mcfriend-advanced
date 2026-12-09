@@ -44,580 +44,580 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public final class RainTalk {
-    static final int МЕЖДУ = 80;
-    static final double БЕЖАТЬ_ЕЩЁ = 5.0;
-    static final int ПЕРЕЖДАТЬ_ОТ = 2400;
-    static final int ПЕРЕЖДАТЬ_ДО = 3600;
-    static final int ЖДАТЬ_СКАЗАТЬ = 160;
-    static final int ЖДАТЬ_ВЫСОХ = 400;
-    static final int ЖДАТЬ_НАЧАЛО = 100;
-    static final int НОВЫЙ_ДОЖДЬ = 600;
-    static final int ГЛЯДЕТЬ = 20;
-    static final int ДОВЕСТИ = 20;
-    static final int ИСКАТЬ_УЛИЦУ = 8;
-    static final double ТЫ_РЯДОМ = 16.0;
-    public static final String ПРО_ПОГОДУ = "сказал про погоду";
-    private static final AtomicInteger СБРОС;
-    private int сброшено = СБРОС.get();
-    private boolean дождь;
-    private long дождьБыл = -1L;
-    private boolean началоГотово;
-    private long началоЖдётС = -1L;
-    private boolean бегСказан;
-    private boolean прятался;
-    private Shelter.Вид добежалДо;
-    private long добежалКогда = -1L;
-    private long пережидатьС = -1L;
-    private boolean негдеСказано;
-    private long негдеС = -1L;
-    private boolean высохСказано;
-    private long высохЖдётС = -1L;
-    private boolean мокВЭтотДождь;
-    private long конецЖдётС = -1L;
-    private long снегБыл = -1L;
-    private boolean снегЖдёт;
-    private Сценка сценка;
-    private Vec3d смотрелНаТочку;
-    private PlayerEntity смотрелНаТебя;
-    private long последняя = -1L;
-    private Lines.Фраза говорит;
-    private int кусок = -1;
-    private int взгляд = Integer.MIN_VALUE;
-    private final List<Identifier> история = new ArrayList<Identifier>();
-    private Lines.Фраза последняяФраза;
+    static final int BETWEEN = 80;
+    static final double RUN_STILL = 5.0;
+    static final int AGAIN_WAIT_OFF_FROM = 2400;
+    static final int AGAIN_WAIT_TO = 3600;
+    static final int WAIT_SAY = 160;
+    static final int WAIT_DRIED = 400;
+    static final int WAIT_BEGAN = 100;
+    static final int NEW_RAIN = 600;
+    static final int LOOK = 20;
+    static final int BRING_TO = 20;
+    static final int SEARCH_STREET = 8;
+    static final double YOU_NEARBY = 16.0;
+    public static final String ABOUT_IT_WEATHER = "сказал про погоду";
+    private static final AtomicInteger RESET;
+    private int withThrow = RESET.get();
+    private boolean rain;
+    private long rainWas = -1L;
+    private boolean beganReady;
+    private long beganWaitWith = -1L;
+    private boolean runWillSay;
+    private boolean hid;
+    private Shelter.Kind ranToTo;
+    private long ranToWhen = -1L;
+    private long waitsOutWith = -1L;
+    private boolean nowhereSaid;
+    private long nowhereWith = -1L;
+    private boolean driedSaid;
+    private long driedWaitWith = -1L;
+    private boolean wetIntoThisRain;
+    private long endWaitWith = -1L;
+    private long snowWas = -1L;
+    private boolean snowWait;
+    private Skit scene;
+    private Vec3d lookOnPrepPoint;
+    private PlayerEntity lookOnPrepYouDat;
+    private long last2 = -1L;
+    private Lines.Phrase say;
+    private int piece3 = -1;
+    private int gaze = Integer.MIN_VALUE;
+    private final List<Identifier> story = new ArrayList<Identifier>();
+    private Lines.Phrase lastPhrase;
 
-    public static void сброс() {
-        СБРОС.incrementAndGet();
+    public static void reset() {
+        RESET.incrementAndGet();
     }
 
     public void tick(BoryaEntity who) {
-        Weather погода;
-        boolean снаружи;
+        Weather weather;
+        boolean outside;
         World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        long сейчас = мир.getTime();
-        if (this.сброшено != СБРОС.get()) {
-            this.сброшено = СБРОС.get();
-            this.сбросить(who, сейчас);
+        ServerWorld world3 = (ServerWorld)world;
+        long now2 = world3.getTime();
+        if (this.withThrow != RESET.get()) {
+            this.withThrow = RESET.get();
+            this.reset2(who, now2);
         }
-        this.лицоПоКуску(who);
-        if (who.bubble().моя(this)) {
-            this.последняя = сейчас;
+        this.faceSkinAlongPiece(who);
+        if (who.bubble().my(this)) {
+            this.last2 = now2;
         }
-        boolean наНём = (снаружи = (погода = who.погода()).снаружиДождь()) && погода.сейчас().где() == Weather.Где.НА_НЁМ;
-        boolean прячется = who.tasks().current() instanceof Hide;
-        if (снаружи) {
-            if (!this.дождь || сейчас - this.дождьБыл > 600L) {
-                this.новыйДождь();
+        boolean onPrepHim = (outside = (weather = who.weather()).outsideRain()) && weather.now2().where() == Weather.Where.ON_PREP_HIM_LOC;
+        boolean hid = who.tasks().current() instanceof Hide;
+        if (outside) {
+            if (!this.rain || now2 - this.rainWas > 600L) {
+                this.newRain();
             }
-            this.дождь = true;
-            this.дождьБыл = сейчас;
-        } else if (this.дождь && !мир.isRaining()) {
-            this.дождь = false;
-            this.кончился(who, сейчас);
+            this.rain = true;
+            this.rainWas = now2;
+        } else if (this.rain && !world3.isRaining()) {
+            this.rain = false;
+            this.ended(who, now2);
         }
-        this.сценка(who, сейчас, прячется);
-        if (this.дождь) {
-            this.началоИБег(who, сейчас, наНём, прячется);
-            this.добежал(who, сейчас);
-            this.высох(who, сейчас, прячется);
-            this.пережидает(who, сейчас, прячется);
-            this.негде(who, сейчас, наНём, прячется);
+        this.scene(who, now2, hid);
+        if (this.rain) {
+            this.beganAndRun(who, now2, onPrepHim, hid);
+            this.ranTo(who, now2);
+            this.dried(who, now2, hid);
+            this.waitsOut(who, now2, hid);
+            this.nowhere(who, now2, onPrepHim, hid);
         } else {
-            this.конец(who, сейчас);
+            this.end(who, now2);
         }
-        this.снег(who, сейчас);
-        this.прятался = прячется;
+        this.snow(who, now2);
+        this.hid = hid;
     }
 
-    private void новыйДождь() {
-        this.началоГотово = false;
-        this.началоЖдётС = -1L;
-        this.пережидатьС = -1L;
-        this.негдеСказано = false;
-        this.негдеС = -1L;
-        this.высохСказано = false;
-        this.высохЖдётС = -1L;
-        this.мокВЭтотДождь = false;
-        this.конецЖдётС = -1L;
+    private void newRain() {
+        this.beganReady = false;
+        this.beganWaitWith = -1L;
+        this.waitsOutWith = -1L;
+        this.nowhereSaid = false;
+        this.nowhereWith = -1L;
+        this.driedSaid = false;
+        this.driedWaitWith = -1L;
+        this.wetIntoThisRain = false;
+        this.endWaitWith = -1L;
     }
 
-    private void началоИБег(BoryaEntity who, long сейчас, boolean наНём, boolean прячется) {
-        if (!this.началоГотово && наНём) {
-            if (this.началоЖдётС < 0L) {
-                this.началоЖдётС = сейчас;
+    private void beganAndRun(BoryaEntity who, long now2, boolean onPrepHim, boolean hid) {
+        if (!this.beganReady && onPrepHim) {
+            if (this.beganWaitWith < 0L) {
+                this.beganWaitWith = now2;
             }
-            if (!who.said().можно(Lines.ДОЖДЬ_НАЧАЛСЯ, сейчас) || сейчас - this.началоЖдётС > 100L) {
-                this.началоГотово = true;
-            } else if (this.можно(who, сейчас) && this.сразу(who, Lines.ДОЖДЬ_НАЧАЛСЯ, "первые капли", сейчас)) {
-                this.началоГотово = true;
+            if (!who.said().may(Lines.RAIN_BEGAN, now2) || now2 - this.beganWaitWith > 100L) {
+                this.beganReady = true;
+            } else if (this.may(who, now2) && this.atOnceNow(who, Lines.RAIN_BEGAN, "первые капли", now2)) {
+                this.beganReady = true;
             }
         }
-        if (прячется && !this.прятался) {
-            this.бегСказан = false;
+        if (hid && !this.hid) {
+            this.runWillSay = false;
         }
-        if (!прячется || this.бегСказан || !who.said().можно(Lines.ДОЖДЬ_БЕЖИТ, сейчас)) {
+        if (!hid || this.runWillSay || !who.said().may(Lines.RAIN_RUN, now2)) {
             return;
         }
-        Shelter.Место м = who.укрытие().место();
-        if (м != null && Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)м.где())) > 5.0 && this.можно(who, сейчас)) {
-            this.бегСказан = this.сразу(who, Lines.ДОЖДЬ_БЕЖИТ, "бежит в укрытие: " + м.словами(), сейчас);
+        Shelter.Place m = who.sheltered2().place3();
+        if (m != null && Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)m.where())) > 5.0 && this.may(who, now2)) {
+            this.runWillSay = this.atOnceNow(who, Lines.RAIN_RUN, "бежит в укрытие: " + m.word(), now2);
         }
     }
 
-    void спрятался(BoryaEntity who, Shelter.Вид вид) {
-        this.добежалДо = вид;
-        this.добежалКогда = who.getEntityWorld().getTime();
+    void hid2(BoryaEntity who, Shelter.Kind kind) {
+        this.ranToTo = kind;
+        this.ranToWhen = who.getEntityWorld().getTime();
     }
 
-    private void добежал(BoryaEntity who, long сейчас) {
-        Identifier вид;
-        if (this.добежалДо == null) {
+    private void ranTo(BoryaEntity who, long now2) {
+        Identifier kind;
+        if (this.ranToTo == null) {
             return;
         }
-        if (сейчас - this.добежалКогда > 160L) {
-            this.добежалДо = null;
+        if (now2 - this.ranToWhen > 160L) {
+            this.ranToTo = null;
             return;
         }
-        if (!this.можно(who, сейчас)) {
+        if (!this.may(who, now2)) {
             return;
         }
-        boolean дом = this.добежалДо == Shelter.Вид.ДОМ || this.добежалДо == Shelter.Вид.ДОМ_У_ПЕЧКИ;
-        Identifier identifier = вид = дом ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
-        if (who.said().можно(вид, сейчас)) {
-            this.глядя(who, вид, Set.of(), "спрятался: " + this.добежалДо.слово, false, сейчас);
+        boolean home = this.ranToTo == Shelter.Kind.HOME || this.ranToTo == Shelter.Kind.HOME_BY_FURNACE;
+        Identifier identifier = kind = home ? Lines.RAIN_HOME : Lines.RAIN_SHELTERED;
+        if (who.said().may(kind, now2)) {
+            this.look(who, kind, Set.of(), "спрятался: " + this.ranToTo.word2, false, now2);
         }
-        this.добежалДо = null;
-        this.пережидатьС = сейчас + (long)this.через(who);
+        this.ranToTo = null;
+        this.waitsOutWith = now2 + (long)this.acrossPrep(who);
     }
 
-    private void высох(BoryaEntity who, long сейчас, boolean прячется) {
-        int уровень = who.вода().уровень();
-        if (уровень > 0) {
-            this.мокВЭтотДождь = true;
+    private void dried(BoryaEntity who, long now2, boolean hid) {
+        int levelN = who.water().levelN();
+        if (levelN > 0) {
+            this.wetIntoThisRain = true;
         }
-        if (!this.высохСказано && this.высохЖдётС < 0L && this.мокВЭтотДождь && уровень == 0 && who.погода().вСухомУДождя() && !прячется) {
-            this.высохЖдётС = сейчас;
-            this.мокВЭтотДождь = false;
-            this.добежалДо = null;
+        if (!this.driedSaid && this.driedWaitWith < 0L && this.wetIntoThisRain && levelN == 0 && who.weather().inDryByRain() && !hid) {
+            this.driedWaitWith = now2;
+            this.wetIntoThisRain = false;
+            this.ranToTo = null;
         }
-        if (this.высохЖдётС < 0L) {
+        if (this.driedWaitWith < 0L) {
             return;
         }
-        if (сейчас - this.высохЖдётС > 400L || !who.погода().вСухомУДождя()) {
-            this.высохЖдётС = -1L;
+        if (now2 - this.driedWaitWith > 400L || !who.weather().inDryByRain()) {
+            this.driedWaitWith = -1L;
             return;
         }
-        if (this.можно(who, сейчас)) {
-            Identifier вид = Shelter.дома(who) ? Lines.ДОЖДЬ_ДОМА : Lines.ДОЖДЬ_УКРЫЛСЯ;
-            this.глядя(who, вид, Set.of("сухой"), "высох в укрытии", false, сейчас);
-            this.высохСказано = true;
-            this.высохЖдётС = -1L;
-        }
-    }
-
-    private void пережидает(BoryaEntity who, long сейчас, boolean прячется) {
-        if (!who.погода().вСухомУДождя() || прячется) {
-            return;
-        }
-        if (this.пережидатьС < 0L) {
-            this.пережидатьС = сейчас + (long)this.через(who);
-            return;
-        }
-        if (сейчас >= this.пережидатьС && this.можно(who, сейчас) && who.said().можно(Lines.ДОЖДЬ_ЖДЁТ, сейчас)) {
-            this.глядя(who, Lines.ДОЖДЬ_ЖДЁТ, Set.of(), "пережидает дождь", false, сейчас);
-            this.пережидатьС = сейчас + (long)this.через(who);
+        if (this.may(who, now2)) {
+            Identifier kind = Shelter.home2(who) ? Lines.RAIN_HOME : Lines.RAIN_SHELTERED;
+            this.look(who, kind, Set.of("сухой"), "высох в укрытии", false, now2);
+            this.driedSaid = true;
+            this.driedWaitWith = -1L;
         }
     }
 
-    private void негде(BoryaEntity who, long сейчас, boolean наНём, boolean прячется) {
-        boolean пора;
-        if (!наНём || прячется || !who.укрытие().нет()) {
+    private void waitsOut(BoryaEntity who, long now2, boolean hid) {
+        if (!who.weather().inDryByRain() || hid) {
             return;
         }
-        boolean bl = пора = !this.негдеСказано || сейчас >= this.негдеС;
-        if (пора && this.можно(who, сейчас) && who.said().можно(Lines.ДОЖДЬ_НЕГДЕ, сейчас)) {
-            this.сразу(who, Lines.ДОЖДЬ_НЕГДЕ, "укрытия нет", сейчас);
-            this.негдеСказано = true;
-            this.негдеС = сейчас + (long)this.через(who);
+        if (this.waitsOutWith < 0L) {
+            this.waitsOutWith = now2 + (long)this.acrossPrep(who);
+            return;
+        }
+        if (now2 >= this.waitsOutWith && this.may(who, now2) && who.said().may(Lines.RAIN_WAIT, now2)) {
+            this.look(who, Lines.RAIN_WAIT, Set.of(), "пережидает дождь", false, now2);
+            this.waitsOutWith = now2 + (long)this.acrossPrep(who);
         }
     }
 
-    private void кончился(BoryaEntity who, long сейчас) {
-        this.добежалДо = null;
-        this.высохЖдётС = -1L;
-        if (this.сценка != null && this.сценка.шаг != Шаг.ГОВОРИТ) {
-            this.бросить(who);
+    private void nowhere(BoryaEntity who, long now2, boolean onPrepHim, boolean hid) {
+        boolean timeTo;
+        if (!onPrepHim || hid || !who.sheltered2().no()) {
+            return;
         }
-        if (who.said().можно(Lines.ДОЖДЬ_КОНЧИЛСЯ, сейчас)) {
-            this.конецЖдётС = сейчас;
+        boolean bl = timeTo = !this.nowhereSaid || now2 >= this.nowhereWith;
+        if (timeTo && this.may(who, now2) && who.said().may(Lines.RAIN_NOWHERE, now2)) {
+            this.atOnceNow(who, Lines.RAIN_NOWHERE, "укрытия нет", now2);
+            this.nowhereSaid = true;
+            this.nowhereWith = now2 + (long)this.acrossPrep(who);
         }
     }
 
-    private void конец(BoryaEntity who, long сейчас) {
-        if (this.конецЖдётС < 0L) {
-            return;
+    private void ended(BoryaEntity who, long now2) {
+        this.ranToTo = null;
+        this.driedWaitWith = -1L;
+        if (this.scene != null && this.scene.step2 != Step.SAY) {
+            this.throwName2(who);
         }
-        if (сейчас - this.конецЖдётС > 160L) {
-            this.конецЖдётС = -1L;
-            return;
-        }
-        if (this.можно(who, сейчас)) {
-            this.конецЖдётС = -1L;
-            this.глядя(who, Lines.ДОЖДЬ_КОНЧИЛСЯ, Set.of(), "дождь кончился", true, сейчас);
+        if (who.said().may(Lines.RAIN_ENDED, now2)) {
+            this.endWaitWith = now2;
         }
     }
 
-    private void снег(BoryaEntity who, long сейчас) {
-        boolean наНём;
-        Weather.Сводка с = who.погода().сейчас();
-        boolean bl = наНём = с.что() == Weather.Осадки.СНЕГ && с.где() == Weather.Где.НА_НЁМ;
-        if (наНём) {
-            if (this.снегБыл < 0L || сейчас - this.снегБыл > 600L) {
-                this.снегЖдёт = true;
+    private void end(BoryaEntity who, long now2) {
+        if (this.endWaitWith < 0L) {
+            return;
+        }
+        if (now2 - this.endWaitWith > 160L) {
+            this.endWaitWith = -1L;
+            return;
+        }
+        if (this.may(who, now2)) {
+            this.endWaitWith = -1L;
+            this.look(who, Lines.RAIN_ENDED, Set.of(), "дождь кончился", true, now2);
+        }
+    }
+
+    private void snow(BoryaEntity who, long now2) {
+        boolean onPrepHim;
+        Weather.Summary with = who.weather().now2();
+        boolean bl = onPrepHim = with.what() == Weather.Precipitation.SNOW && with.where() == Weather.Where.ON_PREP_HIM_LOC;
+        if (onPrepHim) {
+            if (this.snowWas < 0L || now2 - this.snowWas > 600L) {
+                this.snowWait = true;
             }
-            this.снегБыл = сейчас;
+            this.snowWas = now2;
         }
-        if (!this.снегЖдёт) {
+        if (!this.snowWait) {
             return;
         }
-        if (!наНём || !who.said().можно(Lines.СНЕГ, сейчас)) {
-            this.снегЖдёт = false;
+        if (!onPrepHim || !who.said().may(Lines.SNOW, now2)) {
+            this.snowWait = false;
             return;
         }
-        if (this.можно(who, сейчас)) {
-            this.сразу(who, Lines.СНЕГ, "пошёл снег", сейчас);
-            this.снегЖдёт = false;
+        if (this.may(who, now2)) {
+            this.atOnceNow(who, Lines.SNOW, "пошёл снег", now2);
+            this.snowWait = false;
         }
     }
 
-    private boolean сразу(BoryaEntity who, Identifier вид, String почему, long сейчас) {
-        Lines.Фраза ф = Lines.про(вид, (Entity)who, who.met(), who.getEntityWorld().random, this.есть(who));
-        if (ф.пусто()) {
+    private boolean atOnceNow(BoryaEntity who, Identifier kind, String whySo, long now2) {
+        Lines.Phrase f = Lines.aboutIt(kind, (Entity)who, who.met(), who.getEntityWorld().random, this.exists(who));
+        if (f.empty()) {
             return false;
         }
-        Сценка с = new Сценка(вид, ф, почему);
-        с.ты = ф.тебе() ? this.ты(who) : null;
-        this.говорить(who, с, сейчас);
+        Skit with = new Skit(kind, f, whySo);
+        with.you = f.youDat() ? this.you(who) : null;
+        this.say2(who, with, now2);
         return true;
     }
 
-    private void глядя(BoryaEntity who, Identifier вид, Set<String> нужно, String почему, boolean поглядеть, long сейчас) {
-        Lines.Фраза ф = Lines.про(вид, (Entity)who, who.met(), who.getEntityWorld().random, this.есть(who), нужно);
-        if (ф.пусто()) {
+    private void look(BoryaEntity who, Identifier kind, Set<String> need, String whySo, boolean alongLook, long now2) {
+        Lines.Phrase f = Lines.aboutIt(kind, (Entity)who, who.met(), who.getEntityWorld().random, this.exists(who), need);
+        if (f.empty()) {
             return;
         }
-        Сценка с = new Сценка(вид, ф, почему);
-        PlayerEntity ты = this.ты(who);
-        Vec3d улица = RainTalk.улица(who);
-        if (поглядеть && улица != null) {
-            с.шаг = Шаг.УЛИЦА;
-            с.точка = улица;
-            с.ты = ф.тебе() ? ты : null;
+        Skit with = new Skit(kind, f, whySo);
+        PlayerEntity you = this.you(who);
+        Vec3d street = RainTalk.street(who);
+        if (alongLook && street != null) {
+            with.step2 = Step.STREET;
+            with.point = street;
+            with.you = f.youDat() ? you : null;
         } else {
-            с.шаг = Шаг.ПОВОРОТ;
-            if (ф.тебе() && ты != null) {
-                с.ты = ты;
-            } else if (улица != null) {
-                с.точка = улица;
+            with.step2 = Step.TURNS;
+            if (f.youDat() && you != null) {
+                with.you = you;
+            } else if (street != null) {
+                with.point = street;
             } else {
-                с.ты = ты;
+                with.you = you;
             }
         }
-        if (!с.естьКуда()) {
-            this.говорить(who, с, сейчас);
+        if (!with.existsWhereTo()) {
+            this.say2(who, with, now2);
             return;
         }
-        с.с = сейчас;
-        this.сценка = с;
-        this.смотреть(who, с);
+        with.with = now2;
+        this.scene = with;
+        this.look2(who, with);
     }
 
-    private void сценка(BoryaEntity who, long сейчас, boolean прячется) {
-        Сценка с = this.сценка;
-        if (с == null) {
+    private void scene(BoryaEntity who, long now2, boolean hid) {
+        Skit with = this.scene;
+        if (with == null) {
             return;
         }
-        Task дело = who.tasks().current();
-        if (дело instanceof Boom || дело instanceof Fear || дело instanceof Foe || дело instanceof Fallen || who.ordered() || прячется || RainTalk.занятКроватью(дело) || who.ворчитНа() != null) {
-            this.бросить(who);
+        Task task2 = who.tasks().current();
+        if (task2 instanceof Boom || task2 instanceof Fear || task2 instanceof Foe || task2 instanceof Fallen || who.ordered() || hid || RainTalk.occupiedBed(task2) || who.grumblingOnPrep() != null) {
+            this.throwName2(who);
             return;
         }
-        long прошло = сейчас - с.с;
-        switch (с.шаг.ordinal()) {
+        long pastTense = now2 - with.with;
+        switch (with.step2.ordinal()) {
             case 0: {
-                this.смотреть(who, с);
-                if (!(who.eyes().наЦели() && прошло >= 20L || прошло >= 40L)) {
+                this.look2(who, with);
+                if (!(who.eyes().onPrepGoals() && pastTense >= 20L || pastTense >= 40L)) {
                     return;
                 }
-                if (с.ты != null) {
-                    с.точка = null;
-                    с.шаг = Шаг.ПОВОРОТ;
-                    с.с = сейчас;
-                    this.смотреть(who, с);
+                if (with.you != null) {
+                    with.point = null;
+                    with.step2 = Step.TURNS;
+                    with.with = now2;
+                    this.look2(who, with);
                     return;
                 }
-                this.говоритьВСценке(who, с, сейчас);
+                this.sayInScene(who, with, now2);
                 break;
             }
             case 1: {
-                this.смотреть(who, с);
-                if (!who.eyes().наЦели() && прошло < 20L) break;
-                this.говоритьВСценке(who, с, сейчас);
+                this.look2(who, with);
+                if (!who.eyes().onPrepGoals() && pastTense < 20L) break;
+                this.sayInScene(who, with, now2);
                 break;
             }
             case 2: {
-                if (who.bubble().моя(this)) {
-                    this.смотреть(who, с);
+                if (who.bubble().my(this)) {
+                    this.look2(who, with);
                     return;
                 }
-                this.бросить(who);
+                this.throwName2(who);
             }
         }
     }
 
-    private void говоритьВСценке(BoryaEntity who, Сценка с, long сейчас) {
-        if (who.bubble().говорит()) {
-            if (сейчас - с.с > 160L) {
-                this.бросить(who);
+    private void sayInScene(BoryaEntity who, Skit with, long now2) {
+        if (who.bubble().say()) {
+            if (now2 - with.with > 160L) {
+                this.throwName2(who);
             }
             return;
         }
-        this.говорить(who, с, сейчас);
+        this.say2(who, with, now2);
     }
 
-    private void смотреть(BoryaEntity who, Сценка с) {
-        if (с.шаг == Шаг.УЛИЦА && с.точка != null) {
-            who.eyes().смотреть(с.точка, false);
-        } else if (с.ты != null) {
-            who.eyes().смотреть((Entity)с.ты);
-        } else if (с.точка != null) {
-            who.eyes().смотреть(с.точка, false);
+    private void look2(BoryaEntity who, Skit with) {
+        if (with.step2 == Step.STREET && with.point != null) {
+            who.eyes().look2(with.point, false);
+        } else if (with.you != null) {
+            who.eyes().look2((Entity)with.you);
+        } else if (with.point != null) {
+            who.eyes().look2(with.point, false);
         }
     }
 
-    private void бросить(BoryaEntity who) {
-        boolean наш;
-        Сценка с = this.сценка;
-        this.сценка = null;
-        if (с == null) {
+    private void throwName2(BoryaEntity who) {
+        boolean our;
+        Skit with = this.scene;
+        this.scene = null;
+        if (with == null) {
             return;
         }
-        boolean bl = наш = с.ты != null && who.eyes().кто() == с.ты || с.точка != null && who.eyes().точка() == с.точка;
-        if (наш) {
-            who.eyes().отпустить();
+        boolean bl = our = with.you != null && who.eyes().who2() == with.you || with.point != null && who.eyes().point() == with.point;
+        if (our) {
+            who.eyes().release2();
         }
     }
 
-    public boolean держитВзгляд() {
-        return this.сценка != null && this.сценка.естьКуда();
+    public boolean holdGaze() {
+        return this.scene != null && this.scene.existsWhereTo();
     }
 
-    private boolean можно(BoryaEntity who, long сейчас) {
-        if (this.сценка != null || who.bubble().говорит() || this.последняя >= 0L && сейчас - this.последняя < 80L) {
+    private boolean may(BoryaEntity who, long now2) {
+        if (this.scene != null || who.bubble().say() || this.last2 >= 0L && now2 - this.last2 < 80L) {
             return false;
         }
-        Water вода = who.вода();
-        if (вода.вВоде() || вода.мнётся() || !"НЕТ".equals(вода.наБерегу())) {
+        Water water = who.water();
+        if (water.inWater() || water.crumples() || !"НЕТ".equals(water.onPrepShore())) {
             return false;
         }
-        Task дело = who.tasks().current();
-        return !(дело instanceof Boom) && !(дело instanceof Fear) && !(дело instanceof Foe) && !(дело instanceof Fallen) && !(дело instanceof Tell) && !(дело instanceof Ashore) && !RainTalk.занятКроватью(дело) && who.ворчитНа() == null;
+        Task task2 = who.tasks().current();
+        return !(task2 instanceof Boom) && !(task2 instanceof Fear) && !(task2 instanceof Foe) && !(task2 instanceof Fallen) && !(task2 instanceof Tell) && !(task2 instanceof Ashore) && !RainTalk.occupiedBed(task2) && who.grumblingOnPrep() == null;
     }
 
-    private static boolean занятКроватью(Task дело) {
-        Sleep сон;
-        return дело instanceof BedCarry || дело instanceof Sleep && (сон = (Sleep)дело).занятКроватью();
+    private static boolean occupiedBed(Task task2) {
+        Sleep sleep;
+        return task2 instanceof BedCarry || task2 instanceof Sleep && (sleep = (Sleep)task2).occupiedBed();
     }
 
-    private void говорить(BoryaEntity who, Сценка с, long сейчас) {
-        Lines.Фраза ф = с.ф;
-        who.bubble().сказать(ф, this);
-        who.said().сказал(с.вид, сейчас);
-        who.met().встретил(с.вид);
-        this.говорит = ф;
-        this.кусок = -1;
-        this.взгляд = Integer.MIN_VALUE;
-        this.последняя = сейчас;
-        this.история.add(с.вид);
-        this.последняяФраза = ф;
-        this.смотрелНаТочку = с.ты == null ? с.точка : null;
-        this.смотрелНаТебя = с.ты;
-        if (с.естьКуда()) {
-            с.шаг = Шаг.ГОВОРИТ;
-            с.с = сейчас;
-            this.сценка = с;
-            this.смотреть(who, с);
+    private void say2(BoryaEntity who, Skit with, long now2) {
+        Lines.Phrase f = with.f;
+        who.bubble().say2(f, this);
+        who.said().willSay(with.kind, now2);
+        who.met().met(with.kind);
+        this.say = f;
+        this.piece3 = -1;
+        this.gaze = Integer.MIN_VALUE;
+        this.last2 = now2;
+        this.story.add(with.kind);
+        this.lastPhrase = f;
+        this.lookOnPrepPoint = with.you == null ? with.point : null;
+        this.lookOnPrepYouDat = with.you;
+        if (with.existsWhereTo()) {
+            with.step2 = Step.SAY;
+            with.with = now2;
+            this.scene = with;
+            this.look2(who, with);
         }
-        who.diary().write(сейчас, ф.тебе() ? "сказал игроку" : ПРО_ПОГОДУ, "«" + ф.текст() + "»", "", 1, who.ordered() ? "приказ человека" : who.tasks().now(), с.почему);
-        McFriend.LOGGER.info("Боря: погода — «{}» ({}, {}; глядя {})", new Object[]{ф.текст(), с.вид.getPath(), с.почему, с.ты != null ? "на тебя" : (с.точка != null ? "на улицу" : "как есть")});
+        who.diary().write(now2, f.youDat() ? "сказал игроку" : ABOUT_IT_WEATHER, "«" + f.text() + "»", "", 1, who.ordered() ? "приказ человека" : who.tasks().now(), with.whySo);
+        McFriend.LOGGER.info("Боря: погода — «{}» ({}, {}; глядя {})", new Object[]{f.text(), with.kind.getPath(), with.whySo, with.you != null ? "на тебя" : (with.point != null ? "на улицу" : "как есть")});
     }
 
-    private Set<String> есть(BoryaEntity who) {
-        Weather.Крыша чем;
-        BlockPos печка;
-        HashSet<String> есть = new HashSet<String>();
-        ServerWorld мир = (ServerWorld)who.getEntityWorld();
-        if (who.вода().уровень() == 0 && !who.вода().вВоде()) {
-            есть.add("сухой");
+    private Set<String> exists(BoryaEntity who) {
+        Weather.Roof than;
+        BlockPos furnace;
+        HashSet<String> exists = new HashSet<String>();
+        ServerWorld world3 = (ServerWorld)who.getEntityWorld();
+        if (who.water().levelN() == 0 && !who.water().inWater()) {
+            exists.add("сухой");
         } else {
-            есть.add("мокрый");
+            exists.add("мокрый");
         }
-        PlayerEntity ты = this.ты(who);
-        if (ты != null && (мир.hasRain(ты.getBlockPos()) || мир.hasRain(new BlockPos((double)ты.getX(), (double)ты.getBoundingBox().maxY, (double)ты.getZ())))) {
-            есть.add("ты под дождём");
+        PlayerEntity you = this.you(who);
+        if (you != null && (world3.hasRain(you.getBlockPos()) || world3.hasRain(new BlockPos((double)you.getX(), (double)you.getBoundingBox().maxY, (double)you.getZ())))) {
+            exists.add("ты под дождём");
         }
-        if (!Shelter.дома(who)) {
-            есть.add("не дома");
+        if (!Shelter.home2(who)) {
+            exists.add("не дома");
         }
-        if ((печка = Shelter.печкаДома(who)) != null) {
-            есть.add("есть печка");
-            BlockState блок = мир.getBlockState(печка);
-            if (блок.contains((Property)Properties.LIT) && ((Boolean)блок.get((Property)Properties.LIT)).booleanValue()) {
-                есть.add("печка горит");
+        if ((furnace = Shelter.furnaceHome(who)) != null) {
+            exists.add("есть печка");
+            BlockState block = world3.getBlockState(furnace);
+            if (block.contains((Property)Properties.LIT) && ((Boolean)block.get((Property)Properties.LIT)).booleanValue()) {
+                exists.add("печка горит");
             }
         }
-        if ((чем = who.погода().сейчас().чем()) == Weather.Крыша.ЛИСТВА) {
-            есть.add("под деревом");
-        } else if (чем == Weather.Крыша.КРЫША || чем == Weather.Крыша.ВОДА) {
-            есть.add("не под деревом");
+        if ((than = who.weather().now2().than()) == Weather.Roof.LEAF) {
+            exists.add("под деревом");
+        } else if (than == Weather.Roof.ROOF || than == Weather.Roof.WATER) {
+            exists.add("не под деревом");
         }
-        return есть;
+        return exists;
     }
 
-    private PlayerEntity ты(BoryaEntity who) {
-        return who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
+    private PlayerEntity you(BoryaEntity who) {
+        return who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
     }
 
-    private int через(BoryaEntity who) {
+    private int acrossPrep(BoryaEntity who) {
         return 2400 + who.getEntityWorld().random.nextInt(1201);
     }
 
-    static Vec3d улица(BoryaEntity who) {
-        ServerWorld мир = (ServerWorld)who.getEntityWorld();
-        Vec3d глаза = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        BlockPos ноги = who.getBlockPos();
-        if (!Shelter.подКрышей(мир, ноги)) {
-            return глаза.add(Vec3d.fromPolar((float)-45.0f, (float)who.getHeadYaw()).multiply(6.0));
+    static Vec3d street(BoryaEntity who) {
+        ServerWorld world3 = (ServerWorld)who.getEntityWorld();
+        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+        BlockPos feet = who.getBlockPos();
+        if (!Shelter.underRoof(world3, feet)) {
+            return eye2.add(Vec3d.fromPolar((float)-45.0f, (float)who.getHeadYaw()).multiply(6.0));
         }
-        ArrayList<BlockPos> открытые = new ArrayList<BlockPos>();
+        ArrayList<BlockPos> opens2 = new ArrayList<BlockPos>();
         for (int dx = -8; dx <= 8; ++dx) {
             for (int dz = -8; dz <= 8; ++dz) {
                 int z;
                 int x;
-                if (dx == 0 && dz == 0 || мир.getTopY(Heightmap.Type.MOTION_BLOCKING, x = ноги.getX() + dx, z = ноги.getZ() + dz) > ноги.getY() + 1) continue;
-                открытые.add(new BlockPos(x, ноги.getY(), z));
+                if (dx == 0 && dz == 0 || world3.getTopY(Heightmap.Type.MOTION_BLOCKING, x = feet.getX() + dx, z = feet.getZ() + dz) > feet.getY() + 1) continue;
+                opens2.add(new BlockPos(x, feet.getY(), z));
             }
         }
-        открытые.sort(Comparator.comparingDouble(к -> к.getSquaredDistance((Vec3i)ноги)));
-        for (BlockPos к2 : открытые) {
-            Vec3d цель = new Vec3d((double)к2.getX() + 0.5, глаза.y, (double)к2.getZ() + 0.5);
-            BlockHitResult удар = мир.raycast(new RaycastContext(глаза, цель, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, (Entity)who));
-            if (удар.getType() != HitResult.Type.MISS) continue;
-            return цель.add(цель.subtract(глаза).normalize().multiply(2.0));
+        opens2.sort(Comparator.comparingDouble(toward -> toward.getSquaredDistance((Vec3i)feet)));
+        for (BlockPos toward2 : opens2) {
+            Vec3d goals2 = new Vec3d((double)toward2.getX() + 0.5, eye2.y, (double)toward2.getZ() + 0.5);
+            BlockHitResult hit = world3.raycast(new RaycastContext(eye2, goals2, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, (Entity)who));
+            if (hit.getType() != HitResult.Type.MISS) continue;
+            return goals2.add(goals2.subtract(eye2).normalize().multiply(2.0));
         }
         return null;
     }
 
-    private void сбросить(BoryaEntity who, long сейчас) {
-        who.said().забыть();
-        this.последняя = -1L;
-        this.началоГотово = false;
-        this.началоЖдётС = -1L;
-        this.высохСказано = false;
-        this.негдеСказано = false;
-        this.снегЖдёт = this.снегБыл >= 0L;
-        this.пережидатьС = сейчас + 100L;
-        this.негдеС = сейчас + 100L;
+    private void reset2(BoryaEntity who, long now2) {
+        who.said().forgets();
+        this.last2 = -1L;
+        this.beganReady = false;
+        this.beganWaitWith = -1L;
+        this.driedSaid = false;
+        this.nowhereSaid = false;
+        this.snowWait = this.snowWas >= 0L;
+        this.waitsOutWith = now2 + 100L;
+        this.nowhereWith = now2 + 100L;
         McFriend.LOGGER.info("Боря: молчание сброшено — из окна");
     }
 
-    private void лицоПоКуску(BoryaEntity who) {
-        int лицо;
-        if (this.говорит == null) {
+    private void faceSkinAlongPiece(BoryaEntity who) {
+        int faceSkin;
+        if (this.say == null) {
             return;
         }
-        if (who.bubble().чья() != this) {
-            this.говорит = null;
+        if (who.bubble().whose() != this) {
+            this.say = null;
             return;
         }
-        int сейчас = who.bubble().кусок();
-        if (сейчас < 0 || сейчас == this.кусок) {
+        int now2 = who.bubble().piece3();
+        if (now2 < 0 || now2 == this.piece3) {
             return;
         }
-        this.кусок = сейчас;
-        if (сейчас < this.говорит.куски().size() && this.говорит.куски().get(сейчас).моргнуть()) {
-            who.eyes().моргнутьСейчас();
+        this.piece3 = now2;
+        if (now2 < this.say.piece2().size() && this.say.piece2().get(now2).blink2()) {
+            who.eyes().blinkNow();
         }
-        if ((лицо = this.говорит.взглядКуска(сейчас)) != this.взгляд) {
-            this.взгляд = лицо;
-            if (лицо != 0) {
-                float секунд = this.говорит.держать(сейчас);
-                if (who.eyes().выходкаСейчас() == лицо) {
-                    who.eyes().продлить(лицо, секунд);
+        if ((faceSkin = this.say.gazePiece(now2)) != this.gaze) {
+            this.gaze = faceSkin;
+            if (faceSkin != 0) {
+                float seconds = this.say.hold(now2);
+                if (who.eyes().anticNow() == faceSkin) {
+                    who.eyes().extend(faceSkin, seconds);
                 } else {
-                    who.eyes().выходка(лицо, секунд);
+                    who.eyes().antic(faceSkin, seconds);
                 }
             }
         }
     }
 
-    public List<Identifier> история() {
-        return this.история;
+    public List<Identifier> story() {
+        return this.story;
     }
 
-    public Vec3d улицаСейчас() {
-        Сценка с = this.сценка;
-        if (с == null) {
+    public Vec3d streetNow() {
+        Skit with = this.scene;
+        if (with == null) {
             return null;
         }
-        return с.шаг == Шаг.УЛИЦА || с.ты == null ? с.точка : null;
+        return with.step2 == Step.STREET || with.you == null ? with.point : null;
     }
 
-    public Lines.Фраза последняяФраза() {
-        return this.последняяФраза;
+    public Lines.Phrase lastPhrase() {
+        return this.lastPhrase;
     }
 
-    public Vec3d смотрелНаТочку() {
-        return this.смотрелНаТочку;
+    public Vec3d lookOnPrepPoint() {
+        return this.lookOnPrepPoint;
     }
 
-    public PlayerEntity смотрелНаТебя() {
-        return this.смотрелНаТебя;
+    public PlayerEntity lookOnPrepYouDat() {
+        return this.lookOnPrepYouDat;
     }
 
     static {
-        Diary.класс(ПРО_ПОГОДУ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        СБРОС = new AtomicInteger();
+        Diary.category2(ABOUT_IT_WEATHER, Diary.category.IMPRESSIONS);
+        RESET = new AtomicInteger();
     }
 
-    private static final class Сценка {
-        final Identifier вид;
-        final Lines.Фраза ф;
-        final String почему;
-        Шаг шаг;
-        long с;
-        Vec3d точка;
-        PlayerEntity ты;
+    private static final class Skit {
+        final Identifier kind;
+        final Lines.Phrase f;
+        final String whySo;
+        Step step2;
+        long with;
+        Vec3d point;
+        PlayerEntity you;
 
-        Сценка(Identifier вид, Lines.Фраза ф, String почему) {
-            this.вид = вид;
-            this.ф = ф;
-            this.почему = почему;
+        Skit(Identifier kind, Lines.Phrase f, String whySo) {
+            this.kind = kind;
+            this.f = f;
+            this.whySo = whySo;
         }
 
-        boolean естьКуда() {
-            return this.точка != null || this.ты != null;
+        boolean existsWhereTo() {
+            return this.point != null || this.you != null;
         }
     }
 
-    private static enum Шаг {
-        УЛИЦА,
-        ПОВОРОТ,
-        ГОВОРИТ;
+    private static enum Step {
+        STREET,
+        TURNS,
+        SAY;
 
     }
 }

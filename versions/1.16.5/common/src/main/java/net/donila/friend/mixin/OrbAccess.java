@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface OrbAccess {
     @Accessor(value="amount")
     @Mutable
-    public void mcfriend$опыт(int var1);
+    public void mcfriendExperience(int var1);
 }
 

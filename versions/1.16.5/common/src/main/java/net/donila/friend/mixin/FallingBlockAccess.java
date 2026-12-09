@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface FallingBlockAccess {
     @Accessor(value="block")
     @Mutable
-    public void mcfriend$блок(BlockState var1);
+    public void mcfriendBlock(BlockState var1);
 }
 

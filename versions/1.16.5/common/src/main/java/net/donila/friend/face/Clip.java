@@ -72,9 +72,9 @@ public final class Clip {
 
     public static Rect pupil(Rect eye, double px, double py, double pw, double ph, double outward, boolean left) {
         double limit = (eye.w() - pw) / 2.0;
-        double влево = left ? limit + Math.max(0.0, outward) : limit;
-        double вправо = left ? limit : limit + Math.max(0.0, outward);
-        double sx = Math.max(-влево, Math.min(вправо, px));
+        double LEFT = left ? limit + Math.max(0.0, outward) : limit;
+        double RIGHT = left ? limit : limit + Math.max(0.0, outward);
+        double sx = Math.max(-LEFT, Math.min(RIGHT, px));
         double sy = Math.max(-eye.h(), Math.min(eye.h(), -py));
         return new Rect(eye.midX() + sx - pw / 2.0, eye.midY() + sy - ph / 2.0, pw, ph);
     }
@@ -83,46 +83,46 @@ public final class Clip {
         double[] dArray;
         double dx = b.x() - a.x();
         double dy = b.y() - a.y();
-        double[] п = new double[]{-dx, dx, -dy, dy};
-        double[] к = new double[]{a.x() - r.x(), r.right() - a.x(), a.y() - r.y(), r.bottom() - a.y()};
-        double от = 0.0;
-        double до = 1.0;
+        double[] p = new double[]{-dx, dx, -dy, dy};
+        double[] toward = new double[]{a.x() - r.x(), r.right() - a.x(), a.y() - r.y(), r.bottom() - a.y()};
+        double offFrom = 0.0;
+        double to = 1.0;
         for (int i = 0; i < 4; ++i) {
-            if (Math.abs(п[i]) < 1.0E-9) {
-                if (!(к[i] < 0.0)) continue;
+            if (Math.abs(p[i]) < 1.0E-9) {
+                if (!(toward[i] < 0.0)) continue;
                 return null;
             }
-            double t = к[i] / п[i];
-            if (п[i] < 0.0) {
-                if (t > до) {
+            double t = toward[i] / p[i];
+            if (p[i] < 0.0) {
+                if (t > to) {
                     return null;
                 }
-                if (!(t > от)) continue;
-                от = t;
+                if (!(t > offFrom)) continue;
+                offFrom = t;
                 continue;
             }
-            if (t < от) {
+            if (t < offFrom) {
                 return null;
             }
-            if (!(t < до)) continue;
-            до = t;
+            if (!(t < to)) continue;
+            to = t;
         }
-        if (до - от > 1.0E-6) {
+        if (to - offFrom > 1.0E-6) {
             double[] dArray2 = new double[2];
-            dArray2[0] = от;
+            dArray2[0] = offFrom;
             dArray = dArray2;
-            dArray2[1] = до;
+            dArray2[1] = to;
         } else {
             dArray = null;
         }
         return dArray;
     }
 
-    public static double[] band(Point a, Point b, double верх, double низ) {
+    public static double[] band(Point a, Point b, double top, double lower) {
         double dy = b.y() - a.y();
         if (Math.abs(dy) < 1.0E-6) {
             double[] dArray;
-            if (a.y() > верх && a.y() < низ) {
+            if (a.y() > top && a.y() < lower) {
                 double[] dArray2 = new double[2];
                 dArray2[0] = 0.0;
                 dArray = dArray2;
@@ -135,18 +135,18 @@ public final class Clip {
             }
             return dArray;
         }
-        double д1 = (верх - a.y()) / dy;
-        double д2 = (низ - a.y()) / dy;
-        return new double[]{Math.max(0.0, Math.min(д1, д2)), Math.min(1.0, Math.max(д1, д2))};
+        double d1 = (top - a.y()) / dy;
+        double d22 = (lower - a.y()) / dy;
+        return new double[]{Math.max(0.0, Math.min(d1, d22)), Math.min(1.0, Math.max(d1, d22))};
     }
 
     public static boolean wholeOn(Point a, Point b, Rect r) {
-        double[] к = Clip.onSegment(a, b, r);
-        return к != null && к[0] <= 1.0E-6 && к[1] >= 0.999999;
+        double[] toward = Clip.onSegment(a, b, r);
+        return toward != null && toward[0] <= 1.0E-6 && toward[1] >= 0.999999;
     }
 
-    public static Point along(Point a, Point b, double доля) {
-        return new Point(a.x() + (b.x() - a.x()) * доля, a.y() + (b.y() - a.y()) * доля);
+    public static Point along(Point a, Point b, double share2) {
+        return new Point(a.x() + (b.x() - a.x()) * share2, a.y() + (b.y() - a.y()) * share2);
     }
 
     private static double[] lid(Rect eye, double share, double tiltDeg, boolean keepBelow) {

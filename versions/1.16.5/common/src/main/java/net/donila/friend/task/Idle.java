@@ -19,7 +19,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 final class Idle {
-    private final boolean голова;
+    private final boolean head;
     private static final double LOOK_DISTANCE = 8.0;
     private static final float TURN_MOST = 135.0f;
     private static final float PITCH_MOST = 35.0f;
@@ -44,8 +44,8 @@ final class Idle {
         this(true);
     }
 
-    Idle(boolean голова) {
-        this.голова = голова;
+    Idle(boolean head) {
+        this.head = head;
     }
 
     void reset(BoryaEntity who, Spots.Columns columns) {
@@ -65,7 +65,7 @@ final class Idle {
     }
 
     void tick(BoryaEntity who, boolean mayStep) {
-        if (who.eyes().оглядывается()) {
+        if (who.eyes().lookedAround()) {
             this.step = null;
             this.looking = false;
             return;
@@ -77,10 +77,10 @@ final class Idle {
         if (--this.nextTurn <= 0) {
             this.nextTurn = this.interval(who);
             if (mayStep && who.getEntityWorld().random.nextDouble() < Settings.get().idleStepAsideChance()) {
-                ServerWorld мир;
+                ServerWorld world3;
                 World world;
                 BlockPos spot = Spots.aside((BlockView)who.getEntityWorld(), this.columns, (Entity)who);
-                if (!(spot == null || !who.погода().вСухомУДождя() || (world = who.getEntityWorld()) instanceof ServerWorld && Shelter.сухо(мир = (ServerWorld)world, spot))) {
+                if (!(spot == null || !who.weather().inDryByRain() || (world = who.getEntityWorld()) instanceof ServerWorld && Shelter.dry(world3 = (ServerWorld)world, spot))) {
                     spot = null;
                 }
                 if (spot != null) {
@@ -92,7 +92,7 @@ final class Idle {
             }
             this.turn(who);
         }
-        if (!this.looking || !this.голова) {
+        if (!this.looking || !this.head) {
             return;
         }
         this.shownPitch += MathHelper.clamp((float)(this.pitch - this.shownPitch), (float)-4.0f, (float)4.0f);
@@ -122,7 +122,7 @@ final class Idle {
         }
         double speed = 0.8 * MathHelper.clamp((double)(gap / 0.8), (double)0.4, (double)1.0);
         who.getMoveControl().moveTo(centre.x, centre.y, centre.z, speed);
-        if (this.голова) {
+        if (this.head) {
             who.getLookControl().lookAt(centre.x, who.getEyeY(), centre.z);
         }
     }

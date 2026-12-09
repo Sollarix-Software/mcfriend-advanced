@@ -14,188 +14,188 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public final class Weather {
-    public static volatile Biome.Precipitation навязано;
-    public static final int ДАЛЬ = 32;
-    static final int ОСМОТР = 20;
-    private Сводка сейчас = Сводка.ЯСНО;
-    private Столб вокруг;
-    private int доОсмотра;
+    public static volatile Biome.Precipitation imposed;
+    public static final int FAR = 32;
+    static final int INSPECTS = 20;
+    private Summary now2 = Summary.CLEARLY;
+    private Pillar around;
+    private int toInspects;
 
     public void tick(BoryaEntity who) {
-        World мир = who.getEntityWorld();
-        BlockPos ноги = who.getBlockPos();
-        if (--this.доОсмотра <= 0) {
-            this.доОсмотра = 20;
-            this.вокруг = Weather.ближний(мир, ноги);
+        World world3 = who.getEntityWorld();
+        BlockPos feet = who.getBlockPos();
+        if (--this.toInspects <= 0) {
+            this.toInspects = 20;
+            this.around = Weather.nearest2(world3, feet);
         }
-        this.сейчас = Weather.оценить(мир, ноги, Weather.голова(who), this.вокруг);
+        this.now2 = Weather.rate(world3, feet, Weather.head(who), this.around);
     }
 
-    public Сводка сейчас() {
-        return this.сейчас;
+    public Summary now2() {
+        return this.now2;
     }
 
-    public boolean снаружиДождь() {
-        Осадки что = this.сейчас.что();
-        Где где = this.сейчас.где();
-        return !(что != Осадки.ДОЖДЬ && что != Осадки.ГРОЗА || где != Где.НА_НЁМ && где != Где.УКРЫТ);
+    public boolean outsideRain() {
+        Precipitation what = this.now2.what();
+        Where where = this.now2.where();
+        return !(what != Precipitation.RAIN && what != Precipitation.STORM || where != Where.ON_PREP_HIM_LOC && where != Where.SHELTERED);
     }
 
-    public boolean вУкрытии() {
-        return this.снаружиДождь() && this.сейчас.где() == Где.УКРЫТ;
+    public boolean inSheltered() {
+        return this.outsideRain() && this.now2.where() == Where.SHELTERED;
     }
 
-    public boolean вСухомУДождя() {
-        Осадки что = this.сейчас.что();
-        return this.вУкрытии() || (что == Осадки.ДОЖДЬ || что == Осадки.ГРОЗА) && this.сейчас.где() == Где.РЯДОМ;
+    public boolean inDryByRain() {
+        Precipitation what = this.now2.what();
+        return this.inSheltered() || (what == Precipitation.RAIN || what == Precipitation.STORM) && this.now2.where() == Where.NEARBY;
     }
 
-    public static BlockPos голова(BoryaEntity who) {
-        BlockPos ноги = who.getBlockPos();
-        return new BlockPos((double)ноги.getX(), (double)who.getBoundingBox().maxY, (double)ноги.getZ());
+    public static BlockPos head(BoryaEntity who) {
+        BlockPos feet = who.getBlockPos();
+        return new BlockPos((double)feet.getX(), (double)who.getBoundingBox().maxY, (double)feet.getZ());
     }
 
-    public static Сводка оценить(World мир, BlockPos ноги, BlockPos голова) {
-        return Weather.оценить(мир, ноги, голова, Weather.ближний(мир, ноги));
+    public static Summary rate(World world3, BlockPos feet, BlockPos head) {
+        return Weather.rate(world3, feet, head, Weather.nearest2(world3, feet));
     }
 
-    private static Сводка оценить(World мир, BlockPos ноги, BlockPos голова, Столб вокруг) {
-        if (!Weather.бываетПогода(мир) || !мир.isRaining()) {
-            return Сводка.ЯСНО;
+    private static Summary rate(World world3, BlockPos feet, BlockPos head, Pillar around) {
+        if (!Weather.happensWeather(world3) || !world3.isRaining()) {
+            return Summary.CLEARLY;
         }
-        Biome.Precipitation наНогах = Weather.падает(мир, ноги);
-        Biome.Precipitation наГолове = Weather.падает(мир, голова);
-        Biome.Precipitation наНём = наНогах == Biome.Precipitation.RAIN || наГолове == Biome.Precipitation.RAIN ? Biome.Precipitation.RAIN : (наНогах != Biome.Precipitation.NONE ? наНогах : наГолове);
-        if (наНём != Biome.Precipitation.NONE) {
-            return new Сводка(Weather.осадки(мир, наНём), Где.НА_НЁМ, Крыша.НЕТ, 0.0);
+        Biome.Precipitation onPrepFeet = Weather.falls(world3, feet);
+        Biome.Precipitation onPrepHead = Weather.falls(world3, head);
+        Biome.Precipitation onPrepHim = onPrepFeet == Biome.Precipitation.RAIN || onPrepHead == Biome.Precipitation.RAIN ? Biome.Precipitation.RAIN : (onPrepFeet != Biome.Precipitation.NONE ? onPrepFeet : onPrepHead);
+        if (onPrepHim != Biome.Precipitation.NONE) {
+            return new Summary(Weather.precipitation(world3, onPrepHim), Where.ON_PREP_HIM_LOC, Roof.NO, 0.0);
         }
-        BlockPos верх = мир.getTopPosition(Heightmap.Type.MOTION_BLOCKING, ноги);
-        Biome.Precipitation тут = верх.getY() > ноги.getY() ? ((Biome)мир.getBiome(верх)).getPrecipitation() : Biome.Precipitation.NONE;
-        double доВерха = верх.getY() - ноги.getY();
-        if (тут != Biome.Precipitation.NONE && (доВерха <= 32.0 || вокруг != null)) {
-            return new Сводка(Weather.осадки(мир, тут), Где.УКРЫТ, Weather.крыша(мир, ноги, голова, верх), доВерха);
+        BlockPos top = world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, feet);
+        Biome.Precipitation there = top.getY() > feet.getY() ? ((Biome)world3.getBiome(top)).getPrecipitation() : Biome.Precipitation.NONE;
+        double toTop = top.getY() - feet.getY();
+        if (there != Biome.Precipitation.NONE && (toTop <= 32.0 || around != null)) {
+            return new Summary(Weather.precipitation(world3, there), Where.SHELTERED, Weather.roof(world3, feet, head, top), toTop);
         }
-        if (тут == Biome.Precipitation.NONE && вокруг != null) {
-            return new Сводка(Weather.осадки(мир, вокруг.осадки()), Где.РЯДОМ, Крыша.НЕТ, вокруг.даль());
+        if (there == Biome.Precipitation.NONE && around != null) {
+            return new Summary(Weather.precipitation(world3, around.precipitation()), Where.NEARBY, Roof.NO, around.far());
         }
-        return Сводка.ЯСНО;
+        return Summary.CLEARLY;
     }
 
-    private static boolean бываетПогода(World мир) {
-        return мир.getDimension().hasSkyLight() && !мир.getDimension().hasCeiling();
+    private static boolean happensWeather(World world3) {
+        return world3.getDimension().hasSkyLight() && !world3.getDimension().hasCeiling();
     }
 
-    public static Biome.Precipitation падает(World мир, BlockPos где) {
-        if (!мир.isRaining() || !мир.isSkyVisible(где) || мир.getTopPosition(Heightmap.Type.MOTION_BLOCKING, где).getY() > где.getY()) {
+    public static Biome.Precipitation falls(World world3, BlockPos where) {
+        if (!world3.isRaining() || !world3.isSkyVisible(where) || world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, where).getY() > where.getY()) {
             return Biome.Precipitation.NONE;
         }
-        return ((Biome)мир.getBiome(где)).getPrecipitation();
+        return ((Biome)world3.getBiome(where)).getPrecipitation();
     }
 
-    private static Осадки осадки(World мир, Biome.Precipitation что) {
-        if (что == Biome.Precipitation.SNOW) {
-            return Осадки.СНЕГ;
+    private static Precipitation precipitation(World world3, Biome.Precipitation what) {
+        if (what == Biome.Precipitation.SNOW) {
+            return Precipitation.SNOW;
         }
-        return мир.isThundering() ? Осадки.ГРОЗА : Осадки.ДОЖДЬ;
+        return world3.isThundering() ? Precipitation.STORM : Precipitation.RAIN;
     }
 
-    private static Крыша крыша(World мир, BlockPos ноги, BlockPos голова, BlockPos верх) {
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        for (int y = Math.max(ноги.getY() + 1, голова.getY()); y < верх.getY(); ++y) {
-            BlockState блок = мир.getBlockState((BlockPos)где.set(ноги.getX(), y, ноги.getZ()));
-            if (блок.getBlock() instanceof LeavesBlock) {
-                return Крыша.ЛИСТВА;
+    private static Roof roof(World world3, BlockPos feet, BlockPos head, BlockPos top) {
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        for (int y = Math.max(feet.getY() + 1, head.getY()); y < top.getY(); ++y) {
+            BlockState block = world3.getBlockState((BlockPos)where.set(feet.getX(), y, feet.getZ()));
+            if (block.getBlock() instanceof LeavesBlock) {
+                return Roof.LEAF;
             }
-            if (!блок.getFluidState().isEmpty()) {
-                return Крыша.ВОДА;
+            if (!block.getFluidState().isEmpty()) {
+                return Roof.WATER;
             }
-            if (!блок.getMaterial().blocksMovement()) continue;
-            return Крыша.КРЫША;
+            if (!block.getMaterial().blocksMovement()) continue;
+            return Roof.ROOF;
         }
-        return Крыша.КРЫША;
+        return Roof.ROOF;
     }
 
-    static Столб ближний(World мир, BlockPos ноги) {
-        if (!Weather.бываетПогода(мир) || !мир.isRaining()) {
+    static Pillar nearest2(World world3, BlockPos feet) {
+        if (!Weather.happensWeather(world3) || !world3.isRaining()) {
             return null;
         }
-        Столб лучший = null;
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        HashMap<Long, Biome.Precipitation> кусочки = new HashMap<Long, Biome.Precipitation>();
+        Pillar best2 = null;
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        HashMap<Long, Biome.Precipitation> pieces = new HashMap<Long, Biome.Precipitation>();
         for (int dx = -32; dx <= 32; ++dx) {
             for (int dz = -32; dz <= 32; ++dz) {
                 int y;
                 int dy;
-                double даль;
+                double far;
                 int z;
                 int x;
-                if (dx * dx + dz * dz > 1024 || !мир.isChunkLoaded((x = ноги.getX() + dx) >> 4, (z = ноги.getZ() + dz) >> 4) || (даль = Math.sqrt(dx * dx + dz * dz + (dy = (y = мир.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)) - ноги.getY()) * dy)) > 32.0 || лучший != null && даль >= лучший.даль()) continue;
-                где.set(x, y, z);
-                Biome.Precipitation что = кусочки.computeIfAbsent(BlockPos.asLong((int)(x >> 2), (int)(y >> 2), (int)(z >> 2)), к -> ((Biome)мир.getBiomeForNoiseGen(x >> 2, y >> 2, z >> 2)).getPrecipitation());
-                if (что == Biome.Precipitation.NONE) continue;
-                лучший = new Столб(где.toImmutable(), что, даль);
+                if (dx * dx + dz * dz > 1024 || !world3.isChunkLoaded((x = feet.getX() + dx) >> 4, (z = feet.getZ() + dz) >> 4) || (far = Math.sqrt(dx * dx + dz * dz + (dy = (y = world3.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)) - feet.getY()) * dy)) > 32.0 || best2 != null && far >= best2.far()) continue;
+                where.set(x, y, z);
+                Biome.Precipitation what = pieces.computeIfAbsent(BlockPos.asLong((int)(x >> 2), (int)(y >> 2), (int)(z >> 2)), toward -> ((Biome)world3.getBiomeForNoiseGen(x >> 2, y >> 2, z >> 2)).getPrecipitation());
+                if (what == Biome.Precipitation.NONE) continue;
+                best2 = new Pillar(where.toImmutable(), what, far);
             }
         }
-        return лучший;
+        return best2;
     }
 
-    public record Сводка(Осадки что, Где где, Крыша чем, double даль) {
-        public static final Сводка ЯСНО = new Сводка(Осадки.ЯСНО, Где.НЕТ, Крыша.НЕТ, -1.0);
+    public record Summary(Precipitation what, Where where, Roof than, double far) {
+        public static final Summary CLEARLY = new Summary(Precipitation.CLEARLY, Where.NO, Roof.NO, -1.0);
 
-        public String словами() {
-            return switch (this.где.ordinal()) {
+        public String word() {
+            return switch (this.where.ordinal()) {
                 default -> throw new IllegalStateException(null, null);
-                case 0 -> this.что.слово;
-                case 1 -> this.что.слово + ", " + this.где.слово;
-                case 2 -> this.что.слово + ", " + this.где.слово + " " + this.чем.слово;
-                case 3 -> String.format(java.util.Locale.ROOT, "%s рядом, %.0f бл", this.что.слово, this.даль);
+                case 0 -> this.what.word2;
+                case 1 -> this.what.word2 + ", " + this.where.word2;
+                case 2 -> this.what.word2 + ", " + this.where.word2 + " " + this.than.word2;
+                case 3 -> String.format(java.util.Locale.ROOT, "%s рядом, %.0f бл", this.what.word2, this.far);
             };
         }
 
-        public boolean тоЖе(Сводка другая) {
-            return this.что == другая.что && this.где == другая.где && this.чем == другая.чем;
+        public boolean thatSame(Summary other) {
+            return this.what == other.what && this.where == other.where && this.than == other.than;
         }
     }
 
-    record Столб(BlockPos верх, Biome.Precipitation осадки, double даль) {
+    record Pillar(BlockPos top, Biome.Precipitation precipitation, double far) {
     }
 
-    public static enum Осадки {
-        ЯСНО("ясно"),
-        ДОЖДЬ("дождь"),
-        ГРОЗА("гроза"),
-        СНЕГ("снег");
+    public static enum Precipitation {
+        CLEARLY("ясно"),
+        RAIN("дождь"),
+        STORM("гроза"),
+        SNOW("снег");
 
-        public final String слово;
+        public final String word2;
 
-        private Осадки(String слово) {
-            this.слово = слово;
+        private Precipitation(String word2) {
+            this.word2 = word2;
         }
     }
 
-    public static enum Где {
-        НЕТ(""),
-        НА_НЁМ("льёт на меня"),
-        УКРЫТ("в укрытии"),
-        РЯДОМ("рядом");
+    public static enum Where {
+        NO(""),
+        ON_PREP_HIM_LOC("льёт на меня"),
+        SHELTERED("в укрытии"),
+        NEARBY("рядом");
 
-        public final String слово;
+        public final String word2;
 
-        private Где(String слово) {
-            this.слово = слово;
+        private Where(String word2) {
+            this.word2 = word2;
         }
     }
 
-    public static enum Крыша {
-        НЕТ(""),
-        КРЫША("крышей"),
-        ЛИСТВА("листвой"),
-        ВОДА("водой");
+    public static enum Roof {
+        NO(""),
+        ROOF("крышей"),
+        LEAF("листвой"),
+        WATER("водой");
 
-        public final String слово;
+        public final String word2;
 
-        private Крыша(String слово) {
-            this.слово = слово;
+        private Roof(String word2) {
+            this.word2 = word2;
         }
     }
 }

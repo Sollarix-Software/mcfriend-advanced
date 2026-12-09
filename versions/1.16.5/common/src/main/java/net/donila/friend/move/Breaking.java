@@ -3,7 +3,7 @@
  */
 package net.donila.friend.move;
 
-import net.donila.friend.item.Чары;
+import net.donila.friend.item.Enchantments;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.entity.LivingEntity;
@@ -30,7 +30,7 @@ public final class Breaking {
         return Breaking.ticks(level, pos, state, holder.getMainHandStack(), Breaking.mining(holder), Breaking.haste(holder), holder.isOnGround());
     }
 
-    public static double ticksКакНаЗемле(BlockView level, BlockPos pos, BlockState state, LivingEntity holder) {
+    public static double ticksHowOnPrepGround(BlockView level, BlockPos pos, BlockState state, LivingEntity holder) {
         return Breaking.ticks(level, pos, state, holder.getMainHandStack(), Breaking.mining(holder), Breaking.haste(holder), true);
     }
 
@@ -65,7 +65,7 @@ public final class Breaking {
         double speed;
         double d = speed = tool.isEmpty() ? 1.0 : (double)tool.getMiningSpeedMultiplier(state);
         if (speed > 1.0) {
-            speed += Чары.эффективность(tool);
+            speed += Enchantments.efficiency(tool);
         }
         speed *= haste;
         if (!onGround) {
@@ -84,12 +84,12 @@ public final class Breaking {
         return !tool.isEmpty() && tool.isSuitableFor(state) ? 30.0 : 100.0;
     }
 
-    public static boolean сДобычей(BlockState state, ItemStack tool) {
+    public static boolean withMines(BlockState state, ItemStack tool) {
         return !state.isToolRequired() || !tool.isEmpty() && tool.isSuitableFor(state);
     }
 
-    public static boolean лучшеДляДобычи(boolean сДобычейНовой, double ценаНовой, boolean сДобычейВыбранной, double цена) {
-        return сДобычейНовой != сДобычейВыбранной ? сДобычейНовой : ценаНовой < цена;
+    public static boolean bestForMines(boolean withMiningNew, double priceNew, boolean withMiningChosen, double price) {
+        return withMiningNew != withMiningChosen ? withMiningNew : priceNew < price;
     }
 
     public static boolean breakable(BlockView level, BlockPos pos, BlockState state) {

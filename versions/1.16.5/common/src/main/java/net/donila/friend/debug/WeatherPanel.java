@@ -8,6 +8,6 @@ public final class WeatherPanel {
     public static void register() {
     }
 
-    public static void боря(Object who) {
+    public static void borya(Object who) {
     }
 }

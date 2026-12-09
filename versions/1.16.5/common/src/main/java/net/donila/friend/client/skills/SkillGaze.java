@@ -12,392 +12,392 @@ import net.donila.friend.face.Eyes;
 
 @ClientOnly
 final class SkillGaze {
-    private static final double КОСО = 25.0;
-    private static final double ТЕРПЕНИЕ = 0.6;
-    private static final double СКОРОСТЬ_ГОЛОВЫ = 30.0;
-    private static final double ПРЕДЕЛ_ГОЛОВЫ = 75.0;
-    private static final double ПРЕДЕЛ_НАКЛОНА = 9.0;
-    static final double ХОД = 44.75;
-    static final double РАЗМАХ = 1.5;
-    private static final double СКОРОСТЬ_ГЛАЗ = 500.0;
-    private static final double ПРЯМО = 3.0;
-    private static final double РАЗГОН = 5.0;
-    private static final double ХВОСТ = 20.0;
-    private static final double ХВОСТ_ШАГОВ = 2.5;
-    private static final double ШАГ_ТЕЛА = 9.0;
-    private static final double ЗАПАС_ГОЛОВЫ = 10.0;
-    private static final double МОРГАТЬ_ОТ = 20.0;
-    private static final double ГЛАЗ_Ш = 320.5;
-    private static final double ЗРАЧОК_Ш = 231.0;
-    private static final double ЗРАЧОК_В = 248.0;
-    private static final double ВЕРХ = 6.0;
-    private static final double НИЗ = 4.0;
-    private static final double ГЛАЗА_ВБОК = 2.6266666666666665;
-    private static final double ГЛАЗА_ВЫШЕ = 3.05;
-    private static final double ГЛАЗА_ВПЕРЁД = 4.0;
-    private static final double БЛИК = 233.0;
-    private static final double ГЛУБИНА = 96.0;
-    private static final double ПЛАВ_РАЗМАХ = 5.0;
-    private static final double ПЛАВ_НА_ЖИВОМ = 0.35;
-    private static final double ПЛАВ_ЖДЁТ = 1.2;
-    private static final double ПЛАВ_ПАУЗА = 0.5;
-    private static final double ПЛАВ_СКОРОСТЬ = 40.0;
-    private static final long НЕТ = Long.MIN_VALUE;
-    private double тело;
-    private double голова;
-    private double наклон;
-    private double прошлТело;
-    private double прошлГолова;
-    private double прошлНаклон;
-    private boolean ведём;
-    private boolean былаЦель;
-    private int косо;
-    private int ведёмТиков;
-    private int стоит;
-    private double скВбок = 30.0;
-    private double скНакл = 30.0;
-    private double держит;
-    private double былоYaw;
-    private double былоPitch;
-    private long тикКогда = Long.MIN_VALUE;
-    private long было = Long.MIN_VALUE;
-    private double телоСейчас;
-    private double головаСейчас;
-    private double наклонСейчас;
-    private final double[][] зрачки = new double[2][2];
-    private final double[] плав = new double[2];
-    private final double[] плавЦель = new double[2];
-    private long ждётДо;
-    private long приехалиКогда;
-    private boolean былиДоехавшими;
-    private long моргнуть;
-    private boolean двойное;
-    double удив;
-    double прищ;
-    double рад;
-    double щёлк;
-    double медл;
-    private final double[] прошлыеЧувства = new double[]{Double.NaN, 0.0, 0.0, 0.0, 0.0};
-    private long былоЧувства = Long.MIN_VALUE;
+    private static final double ASKEW = 25.0;
+    private static final double PATIENCE = 0.6;
+    private static final double SPEED_HEAD = 30.0;
+    private static final double BOUND_HEAD = 75.0;
+    private static final double BOUND_TILT = 9.0;
+    static final double MOVE = 44.75;
+    static final double SPAN = 1.5;
+    private static final double SPEED_EYE = 500.0;
+    private static final double STRAIGHT = 3.0;
+    private static final double ACCELERATION = 5.0;
+    private static final double TAIL = 20.0;
+    private static final double TAIL_STEP = 2.5;
+    private static final double STEP_BODY = 9.0;
+    private static final double STOCK_HEAD = 10.0;
+    private static final double BLINK_OFF_FROM = 20.0;
+    private static final double EYE_SH = 320.5;
+    private static final double PUPIL_SH = 231.0;
+    private static final double PUPIL_IN = 248.0;
+    private static final double TOP = 6.0;
+    private static final double LOWER = 4.0;
+    private static final double EYE_ASIDE = 2.6266666666666665;
+    private static final double EYE_HIGHER = 3.05;
+    private static final double EYE_AHEAD = 4.0;
+    private static final double SHINE = 233.0;
+    private static final double DEEPER = 96.0;
+    private static final double SWIM_SPAN = 5.0;
+    private static final double SWIM_ON_PREP_ALIVE = 0.35;
+    private static final double SWIM_WAIT = 1.2;
+    private static final double SWIM_PAUSE = 0.5;
+    private static final double SWIM_SPEED = 40.0;
+    private static final long NO = Long.MIN_VALUE;
+    private double body;
+    private double head;
+    private double tilt;
+    private double pastTenseBody;
+    private double pastTenseHead;
+    private double pastTenseTilt;
+    private boolean lead;
+    private boolean wasGoals;
+    private int askew;
+    private int leadTick;
+    private int stands;
+    private double skAside = 30.0;
+    private double skTilt = 30.0;
+    private double hold2;
+    private double wasYaw;
+    private double wasPitch;
+    private long tickWhen = Long.MIN_VALUE;
+    private long was = Long.MIN_VALUE;
+    private double bodyNow;
+    private double headNow;
+    private double tiltNow;
+    private final double[][] pupil = new double[2][2];
+    private final double[] swim = new double[2];
+    private final double[] swimGoals = new double[2];
+    private long waitTo;
+    private long arrivalWhen;
+    private boolean wasArrived;
+    private long blink2;
+    private boolean doubleName;
+    double surprise;
+    double pinch;
+    double glad;
+    double click;
+    double slow;
+    private final double[] pastTenseFeelings = new double[]{Double.NaN, 0.0, 0.0, 0.0, 0.0};
+    private long wasFeelings = Long.MIN_VALUE;
 
     SkillGaze() {
     }
 
-    double тело() {
-        return this.телоСейчас;
+    double body() {
+        return this.bodyNow;
     }
 
-    double голова() {
-        return this.головаСейчас;
+    double head() {
+        return this.headNow;
     }
 
-    double наклон() {
-        return this.наклонСейчас;
+    double tilt() {
+        return this.tiltNow;
     }
 
     private static double wrap(double a) {
         return ((a + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
     }
 
-    private static double между(double x, double a, double b) {
+    private static double between(double x, double a, double b) {
         return Math.max(a, Math.min(b, x));
     }
 
-    private static double кЦели(double от, double к, double шаг) {
-        return Math.abs(к - от) <= шаг ? к : от + Math.signum(к - от) * шаг;
+    private static double towardGoals(double offFrom, double toward, double step2) {
+        return Math.abs(toward - offFrom) <= step2 ? toward : offFrom + Math.signum(toward - offFrom) * step2;
     }
 
-    private static double неДальше(double a, double b, double h) {
-        return b + SkillGaze.между(SkillGaze.wrap(a - b), -h, h);
+    private static double notFar(double a, double b, double h) {
+        return b + SkillGaze.between(SkillGaze.wrap(a - b), -h, h);
     }
 
-    private static int тиковГлазам(double угол) {
-        return (int)Math.max(2L, Math.round(Math.min(Math.abs(угол), 29.833333333333332) / 500.0 * 20.0) + 2L);
+    private static int tickEye(double corner2) {
+        return (int)Math.max(2L, Math.round(Math.min(Math.abs(corner2), 29.833333333333332) / 500.0 * 20.0) + 2L);
     }
 
-    private void тик(double цYaw, double цPitch, long now) {
-        double хватает;
-        double вбок = SkillGaze.wrap(цYaw - this.голова);
-        double цельНакл = SkillGaze.между(цPitch, -9.0, 9.0);
-        double остНакл = цельНакл - this.наклон;
-        double угол = Math.max(Math.abs(вбок), Math.abs(остНакл));
-        if (угол > (хватает = Math.min(25.0, 29.833333333333332))) {
-            ++this.косо;
-            if (this.косо >= SkillGaze.тиковГлазам(угол)) {
-                this.ведём = true;
+    private void tick(double tsYaw, double tsPitch, long now) {
+        double grip;
+        double aside = SkillGaze.wrap(tsYaw - this.head);
+        double goals2Tilt = SkillGaze.between(tsPitch, -9.0, 9.0);
+        double remTilt = goals2Tilt - this.tilt;
+        double corner2 = Math.max(Math.abs(aside), Math.abs(remTilt));
+        if (corner2 > (grip = Math.min(25.0, 29.833333333333332))) {
+            ++this.askew;
+            if (this.askew >= SkillGaze.tickEye(corner2)) {
+                this.lead = true;
             }
-        } else if (угол > 3.0) {
-            ++this.косо;
-            if ((long)this.косо >= Math.round(12.0)) {
-                this.ведём = true;
+        } else if (corner2 > 3.0) {
+            ++this.askew;
+            if ((long)this.askew >= Math.round(12.0)) {
+                this.lead = true;
             }
         } else {
-            this.косо = 0;
+            this.askew = 0;
         }
-        if (this.ведём && угол <= 3.0) {
-            this.ведём = false;
-            this.косо = 0;
+        if (this.lead && corner2 <= 3.0) {
+            this.lead = false;
+            this.askew = 0;
         }
-        if (!this.ведём) {
-            this.ведёмТиков = 0;
-            this.скНакл = 30.0;
-            this.скВбок = 30.0;
+        if (!this.lead) {
+            this.leadTick = 0;
+            this.skTilt = 30.0;
+            this.skAside = 30.0;
         } else {
-            ++this.ведёмТиков;
-            double дальше = Math.max(Math.abs(вбок), Math.abs(остНакл));
-            double общая = 30.0 * Math.min(1.0, (double)this.ведёмТиков / 5.0) * Math.min(1.0, дальше / Math.max(20.0, 75.0));
-            this.скВбок = дальше < 0.001 ? общая : Math.max(1.0, общая * Math.abs(вбок) / дальше);
-            this.скНакл = дальше < 0.001 ? общая : Math.max(1.0, общая * Math.abs(остНакл) / дальше);
+            ++this.leadTick;
+            double far2 = Math.max(Math.abs(aside), Math.abs(remTilt));
+            double common = 30.0 * Math.min(1.0, (double)this.leadTick / 5.0) * Math.min(1.0, far2 / Math.max(20.0, 75.0));
+            this.skAside = far2 < 0.001 ? common : Math.max(1.0, common * Math.abs(aside) / far2);
+            this.skTilt = far2 < 0.001 ? common : Math.max(1.0, common * Math.abs(remTilt) / far2);
         }
-        double хочу = this.ведём ? цYaw : this.голова;
-        double off = SkillGaze.wrap(хочу - this.тело);
-        double дотянется = 65.0;
-        if (Math.abs(off) > дотянется) {
-            this.тело += SkillGaze.между(off - Math.signum(off) * дотянется, -9.0, 9.0);
+        double wanted = this.lead ? tsYaw : this.head;
+        double off = SkillGaze.wrap(wanted - this.body);
+        double willReachFor = 65.0;
+        if (Math.abs(off) > willReachFor) {
+            this.body += SkillGaze.between(off - Math.signum(off) * willReachFor, -9.0, 9.0);
         }
-        if (this.ведём) {
-            this.голова = SkillGaze.кЦели(this.голова, this.голова + вбок, Math.max(1L, Math.round(this.скВбок)));
+        if (this.lead) {
+            this.head = SkillGaze.towardGoals(this.head, this.head + aside, Math.max(1L, Math.round(this.skAside)));
         }
-        this.голова = SkillGaze.неДальше(this.голова, this.тело, 75.0);
-        if (this.ведём) {
-            this.наклон = SkillGaze.кЦели(this.наклон, цельНакл, this.скНакл);
+        this.head = SkillGaze.notFar(this.head, this.body, 75.0);
+        if (this.lead) {
+            this.tilt = SkillGaze.towardGoals(this.tilt, goals2Tilt, this.skTilt);
         }
-        if (Math.abs(SkillGaze.wrap(this.голова - this.держит)) > 15.0) {
-            this.стоит = 0;
-            this.держит = this.голова;
-            this.тело = SkillGaze.неДальше(this.тело, this.голова, 75.0);
-        } else if (++this.стоит > 10) {
-            this.тело = SkillGaze.неДальше(this.тело, this.голова, 75.0 * (1.0 - SkillGaze.между((double)(this.стоит - 10) / 10.0, 0.0, 1.0)));
+        if (Math.abs(SkillGaze.wrap(this.head - this.hold2)) > 15.0) {
+            this.stands = 0;
+            this.hold2 = this.head;
+            this.body = SkillGaze.notFar(this.body, this.head, 75.0);
+        } else if (++this.stands > 10) {
+            this.body = SkillGaze.notFar(this.body, this.head, 75.0 * (1.0 - SkillGaze.between((double)(this.stands - 10) / 10.0, 0.0, 1.0)));
         }
-        if (this.былаЦель && Math.hypot(SkillGaze.wrap(цYaw - this.былоYaw), цPitch - this.былоPitch) > 20.0) {
-            this.моргнутьСейчас(now);
+        if (this.wasGoals && Math.hypot(SkillGaze.wrap(tsYaw - this.wasYaw), tsPitch - this.wasPitch) > 20.0) {
+            this.blinkNow(now);
         }
-        this.былаЦель = true;
-        this.былоYaw = цYaw;
-        this.былоPitch = цPitch;
+        this.wasGoals = true;
+        this.wasYaw = tsYaw;
+        this.wasPitch = tsPitch;
     }
 
-    private static double[] навести(double[] T, double голова, double наклон, double вбокГлаза, double вышеГлаза) {
-        double a = -Math.toRadians(голова);
-        double b = -Math.toRadians(наклон);
+    private static double[] pointAt(double[] T, double head, double tilt, double asideEye, double higherEye) {
+        double a = -Math.toRadians(head);
+        double b = -Math.toRadians(tilt);
         double x = T[0] * Math.cos(a) + T[2] * Math.sin(a);
         double z0 = -T[0] * Math.sin(a) + T[2] * Math.cos(a);
         double y = T[1] * Math.cos(b) + z0 * Math.sin(b);
         double z = -T[1] * Math.sin(b) + z0 * Math.cos(b);
-        double ex = x - вбокГлаза;
-        double ey = y - вышеГлаза;
+        double ex = x - asideEye;
+        double ey = y - higherEye;
         double ez = Math.max(0.3, z - 4.0);
         return new double[]{Math.toDegrees(Math.atan2(ex, ez)) * 1.5, Math.toDegrees(Math.atan2(ey, Math.hypot(ex, ez))) * 1.5};
     }
 
-    void кадр(long now, double мx, double мy, double cx, double footY, double K, Collection<SkillHover> ветки, Eyes.Кукла кукла) {
-        if (this.было == Long.MIN_VALUE) {
-            this.было = now;
-            this.тикКогда = now;
-            this.моргнуть = now + 1800L;
+    void frame(long now, double mX, double mY, double cx, double footY, double K, Collection<SkillHover> BRANCH, Eyes.Doll doll) {
+        if (this.was == Long.MIN_VALUE) {
+            this.was = now;
+            this.tickWhen = now;
+            this.blink2 = now + 1800L;
         }
-        double dt = Math.min(0.1, (double)(now - this.было) / 1000.0);
-        this.было = now;
-        double x = (мx - cx) / K;
-        double y = (footY - мy) / K;
+        double dt = Math.min(0.1, (double)(now - this.was) / 1000.0);
+        this.was = now;
+        double x = (mX - cx) / K;
+        double y = (footY - mY) / K;
         double[] T = new double[]{x, y - 24.0, 7.0 + 0.8 * Math.hypot(x, y - 24.0 - 3.05)};
-        double О0 = T[0];
-        double О1 = T[1] - 3.05;
-        double О2 = Math.max(0.3, T[2] - 4.0);
-        double цYaw = Math.toDegrees(Math.atan2(О0, О2));
-        double цPitch = Math.toDegrees(Math.atan2(О1, Math.hypot(О0, О2)));
-        if (now - this.тикКогда > 1000L) {
-            this.тикКогда = now;
+        double O0 = T[0];
+        double O1 = T[1] - 3.05;
+        double O2 = Math.max(0.3, T[2] - 4.0);
+        double tsYaw = Math.toDegrees(Math.atan2(O0, O2));
+        double tsPitch = Math.toDegrees(Math.atan2(O1, Math.hypot(O0, O2)));
+        if (now - this.tickWhen > 1000L) {
+            this.tickWhen = now;
         }
-        while (now - this.тикКогда >= 50L) {
-            this.прошлТело = this.тело;
-            this.прошлГолова = this.голова;
-            this.прошлНаклон = this.наклон;
-            this.тик(цYaw, цPitch, now);
-            this.тикКогда += 50L;
+        while (now - this.tickWhen >= 50L) {
+            this.pastTenseBody = this.body;
+            this.pastTenseHead = this.head;
+            this.pastTenseTilt = this.tilt;
+            this.tick(tsYaw, tsPitch, now);
+            this.tickWhen += 50L;
         }
-        double доля = (double)(now - this.тикКогда) / 50.0;
-        this.телоСейчас = this.прошлТело + (this.тело - this.прошлТело) * доля;
-        this.головаСейчас = this.прошлГолова + (this.голова - this.прошлГолова) * доля;
-        this.наклонСейчас = this.прошлНаклон + (this.наклон - this.прошлНаклон) * доля;
-        double шаг = 750.0 * dt;
-        boolean доехали = true;
+        double share2 = (double)(now - this.tickWhen) / 50.0;
+        this.bodyNow = this.pastTenseBody + (this.body - this.pastTenseBody) * share2;
+        this.headNow = this.pastTenseHead + (this.head - this.pastTenseHead) * share2;
+        this.tiltNow = this.pastTenseTilt + (this.tilt - this.pastTenseTilt) * share2;
+        double step2 = 750.0 * dt;
+        boolean arrived = true;
         for (int e = 0; e < 2; ++e) {
-            double[] ц = SkillGaze.навести(T, this.головаСейчас, this.наклонСейчас, (double)(e == 0 ? -1 : 1) * 2.6266666666666665, 3.05);
-            ц[0] = SkillGaze.между(ц[0], -44.75, 44.75);
+            double[] ts = SkillGaze.pointAt(T, this.headNow, this.tiltNow, (double)(e == 0 ? -1 : 1) * 2.6266666666666665, 3.05);
+            ts[0] = SkillGaze.between(ts[0], -44.75, 44.75);
             for (int i = 0; i < 2; ++i) {
-                this.зрачки[e][i] = SkillGaze.кЦели(this.зрачки[e][i], ц[i], шаг);
-                if (this.зрачки[e][i] == ц[i]) continue;
-                доехали = false;
+                this.pupil[e][i] = SkillGaze.towardGoals(this.pupil[e][i], ts[i], step2);
+                if (this.pupil[e][i] == ts[i]) continue;
+                arrived = false;
             }
         }
-        SkillHover наВетке = null;
-        SkillHover чувство = null;
-        for (SkillHover h : ветки) {
-            if (!h.былНад) continue;
-            наВетке = h;
-            if (h.мордочка) continue;
-            чувство = h;
+        SkillHover onPrepBranch = null;
+        SkillHover sense = null;
+        for (SkillHover h : BRANCH) {
+            if (!h.wasAbove) continue;
+            onPrepBranch = h;
+            if (h.muzzle) continue;
+            sense = h;
         }
-        this.плавание(now, dt, доехали, наВетке != null);
-        this.чувства(now, чувство);
-        double f1 = SkillGaze.сглад(this.удив);
-        double f2 = SkillGaze.сглад(this.прищ);
-        double f3 = SkillGaze.сглад(this.рад);
-        double убрать = 36.0 * f2;
-        double верх = 6.0 + -8.0 * f1 + убрать * 0.6 + -2.0 * f3;
-        double низ = 4.0 + -6.0 * f1 + убрать * 0.4 + 25.0 * f3;
-        double щель = Math.max(0.0, 100.0 - верх - низ);
-        double м = SkillGaze.сглад(this.медл);
-        верх += щель * 0.6 * м;
-        низ += щель * 0.4 * м;
-        double масштаб = 1.0 + 0.35 * f1 + 0.21212121212121215 * f3;
-        double выше = 6.0 * f3;
-        double ширина = 231.0 * масштаб * (1.0 - 0.65 * SkillGaze.сглад(this.щёлк));
-        double высота = 248.0 * масштаб;
-        double край = Math.max(0.0, (320.5 - ширина) / 2.0);
+        this.swim2(now, dt, arrived, onPrepBranch != null);
+        this.feelings(now, sense);
+        double f1 = SkillGaze.smoothOut(this.surprise);
+        double f2 = SkillGaze.smoothOut(this.pinch);
+        double f3 = SkillGaze.smoothOut(this.glad);
+        double byTake = 36.0 * f2;
+        double top = 6.0 + -8.0 * f1 + byTake * 0.6 + -2.0 * f3;
+        double lower = 4.0 + -6.0 * f1 + byTake * 0.4 + 25.0 * f3;
+        double GAP_N = Math.max(0.0, 100.0 - top - lower);
+        double m = SkillGaze.smoothOut(this.slow);
+        top += GAP_N * 0.6 * m;
+        lower += GAP_N * 0.4 * m;
+        double scale = 1.0 + 0.35 * f1 + 0.21212121212121215 * f3;
+        double higher = 6.0 * f3;
+        double width = 231.0 * scale * (1.0 - 0.65 * SkillGaze.smoothOut(this.click));
+        double height = 248.0 * scale;
+        double edge = Math.max(0.0, (320.5 - width) / 2.0);
         for (int e = 0; e < 2; ++e) {
-            double вбок = SkillGaze.между(this.зрачки[e][0] + this.плав[0] * 1.5, -44.75, 44.75);
-            кукла.зрачок[e][0] = (float)SkillGaze.между(вбок, -край, край);
-            кукла.зрачок[e][1] = (float)(this.зрачки[e][1] + this.плав[1] * 1.5 + выше);
+            double aside = SkillGaze.between(this.pupil[e][0] + this.swim[0] * 1.5, -44.75, 44.75);
+            doll.pupil[e][0] = (float)SkillGaze.between(aside, -edge, edge);
+            doll.pupil[e][1] = (float)(this.pupil[e][1] + this.swim[1] * 1.5 + higher);
         }
-        кукла.верх = (float)верх;
-        кукла.низ = (float)низ;
-        кукла.ширина = (float)ширина;
-        кукла.высота = (float)высота;
-        кукла.моргание = (float)this.моргание(now);
+        doll.top = (float)top;
+        doll.lower = (float)lower;
+        doll.width = (float)width;
+        doll.height = (float)height;
+        doll.blink = (float)this.blink(now);
     }
 
-    private static double сглад(double x) {
-        x = SkillGaze.между(x, 0.0, 1.0);
+    private static double smoothOut(double x) {
+        x = SkillGaze.between(x, 0.0, 1.0);
         return x * x * (3.0 - 2.0 * x);
     }
 
-    private static double промежуток(double среднее) {
-        double пол = Math.max(1.0, Math.floor(среднее * 20.0 * 0.25 + 0.5));
-        double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.nextDouble()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
-        return Math.max(пол, тиков) / 20.0;
+    private static double gap(double average) {
+        double floor2 = Math.max(1.0, Math.floor(average * 20.0 * 0.25 + 0.5));
+        double tick2 = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.CASE.nextDouble()) * average * 20.0, average * 20.0 * 5.0) + 0.5);
+        return Math.max(floor2, tick2) / 20.0;
     }
 
-    private void плавание(long now, double dt, boolean доехали, boolean наВетке) {
-        boolean можно;
-        if (доехали && !this.былиДоехавшими) {
-            this.приехалиКогда = now;
+    private void swim2(long now, double dt, boolean arrived, boolean onPrepBranch) {
+        boolean may;
+        if (arrived && !this.wasArrived) {
+            this.arrivalWhen = now;
         }
-        this.былиДоехавшими = доехали;
-        double размах = 5.0 * (наВетке ? 1.0 : 0.35);
-        double[] сейчас = new double[]{this.удив, this.прищ, this.рад, this.щёлк, this.медл};
-        boolean векиЕдут = false;
-        for (int i = 0; i < сейчас.length; ++i) {
-            if (Double.isNaN(this.прошлыеЧувства[0]) || !(Math.abs(сейчас[i] - this.прошлыеЧувства[i]) > 1.0E-5)) continue;
-            векиЕдут = true;
+        this.wasArrived = arrived;
+        double span = 5.0 * (onPrepBranch ? 1.0 : 0.35);
+        double[] now2 = new double[]{this.surprise, this.pinch, this.glad, this.click, this.slow};
+        boolean eyelidRides = false;
+        for (int i = 0; i < now2.length; ++i) {
+            if (Double.isNaN(this.pastTenseFeelings[0]) || !(Math.abs(now2[i] - this.pastTenseFeelings[i]) > 1.0E-5)) continue;
+            eyelidRides = true;
         }
-        System.arraycopy(сейчас, 0, this.прошлыеЧувства, 0, сейчас.length);
-        boolean bl = можно = размах > 0.0 && доехали && !векиЕдут && (double)(now - this.приехалиКогда) / 1000.0 >= 0.5;
-        if (!можно) {
-            this.плавЦель[1] = 0.0;
-            this.плавЦель[0] = 0.0;
-            this.ждётДо = 0L;
-        } else if (Math.abs(this.плав[0] - this.плавЦель[0]) < 0.01 && Math.abs(this.плав[1] - this.плавЦель[1]) < 0.01) {
-            if (this.ждётДо == 0L) {
-                this.ждётДо = now + (long)(SkillGaze.промежуток(1.2) * 1000.0);
+        System.arraycopy(now2, 0, this.pastTenseFeelings, 0, now2.length);
+        boolean bl = may = span > 0.0 && arrived && !eyelidRides && (double)(now - this.arrivalWhen) / 1000.0 >= 0.5;
+        if (!may) {
+            this.swimGoals[1] = 0.0;
+            this.swimGoals[0] = 0.0;
+            this.waitTo = 0L;
+        } else if (Math.abs(this.swim[0] - this.swimGoals[0]) < 0.01 && Math.abs(this.swim[1] - this.swimGoals[1]) < 0.01) {
+            if (this.waitTo == 0L) {
+                this.waitTo = now + (long)(SkillGaze.gap(1.2) * 1000.0);
             }
-            if (now >= this.ждётДо) {
-                double угол = SkillSounds.СЛУЧАЙ.nextDouble() * 2.0 * Math.PI;
-                double даль = Math.sqrt(SkillSounds.СЛУЧАЙ.nextDouble()) * размах;
-                this.плавЦель[0] = Math.cos(угол) * даль;
-                this.плавЦель[1] = Math.sin(угол) * даль * 0.6;
-                this.ждётДо = 0L;
+            if (now >= this.waitTo) {
+                double corner2 = SkillSounds.CASE.nextDouble() * 2.0 * Math.PI;
+                double far = Math.sqrt(SkillSounds.CASE.nextDouble()) * span;
+                this.swimGoals[0] = Math.cos(corner2) * far;
+                this.swimGoals[1] = Math.sin(corner2) * far * 0.6;
+                this.waitTo = 0L;
             }
         }
         for (int i = 0; i < 2; ++i) {
-            this.плав[i] = SkillGaze.кЦели(this.плав[i], this.плавЦель[i], 40.0 * dt);
+            this.swim[i] = SkillGaze.towardGoals(this.swim[i], this.swimGoals[i], 40.0 * dt);
         }
     }
 
-    private void моргнутьСейчас(long now) {
-        long t = now - this.моргнуть;
+    private void blinkNow(long now) {
+        long t = now - this.blink2;
         if (t >= 0L && (double)t <= 233.0) {
             return;
         }
-        this.моргнуть = now;
-        this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
+        this.blink2 = now;
+        this.doubleName = SkillSounds.CASE.nextDouble() < 0.2;
     }
 
-    private double моргание(long now) {
-        long t = now - this.моргнуть;
+    private double blink(long now) {
+        long t = now - this.blink2;
         if (t < 0L) {
             return 0.0;
         }
         if ((double)t > 233.0) {
-            if (this.двойное) {
-                this.двойное = false;
-                this.моргнуть = now + 120L;
+            if (this.doubleName) {
+                this.doubleName = false;
+                this.blink2 = now + 120L;
             } else {
-                this.двойное = SkillSounds.СЛУЧАЙ.nextDouble() < 0.2;
-                this.моргнуть = now + 2000L + (long)(SkillSounds.СЛУЧАЙ.nextDouble() * 4000.0);
+                this.doubleName = SkillSounds.CASE.nextDouble() < 0.2;
+                this.blink2 = now + 2000L + (long)(SkillSounds.CASE.nextDouble() * 4000.0);
             }
             return 0.0;
         }
         return 96.0 * Math.sin(Math.PI * (double)t / 233.0);
     }
 
-    private void чувства(long now, SkillHover b) {
-        double ф;
-        double dt = this.былоЧувства == Long.MIN_VALUE ? 0.0 : (double)Math.min(100L, now - this.былоЧувства) / 1000.0;
-        this.былоЧувства = now;
-        boolean летят = b != null && (b.конецВсплеска == 0L || now < b.конецВсплеска + 150L);
-        double цУдив = 0.0;
-        double цПрищ = 0.0;
-        double цРад = 0.0;
-        double цЩёлк = 0.0;
+    private void feelings(long now, SkillHover b) {
+        double f;
+        double dt = this.wasFeelings == Long.MIN_VALUE ? 0.0 : (double)Math.min(100L, now - this.wasFeelings) / 1000.0;
+        this.wasFeelings = now;
+        boolean fly = b != null && (b.endSplash == 0L || now < b.endSplash + 150L);
+        double tsSurprise = 0.0;
+        double tsPinch = 0.0;
+        double tsGlad = 0.0;
+        double tsClick = 0.0;
         if (b != null) {
-            switch (b.ветка.id()) {
+            switch (b.branch.id()) {
                 case "garden": {
-                    if (летят) {
-                        цУдив = 1.0;
+                    if (fly) {
+                        tsSurprise = 1.0;
                         break;
                     }
-                    цПрищ = 1.0;
+                    tsPinch = 1.0;
                     break;
                 }
                 case "mine": {
-                    if (!летят && b.естьАлмаз) {
-                        цРад = 1.0;
+                    if (!fly && b.existsDiamond) {
+                        tsGlad = 1.0;
                         break;
                     }
-                    цУдив = 1.0;
+                    tsSurprise = 1.0;
                     break;
                 }
                 case "herd": {
-                    if (!b.кормБыл || now < b.добычаС) break;
-                    if (b.естьКурица) {
-                        цПрищ = 1.0;
+                    if (!b.fodderWas || now < b.minesWith) break;
+                    if (b.existsChicken) {
+                        tsPinch = 1.0;
                         break;
                     }
-                    цРад = 1.0;
+                    tsGlad = 1.0;
                     break;
                 }
                 case "fight": {
-                    цЩёлк = 1.0;
-                    цПрищ = 0.5;
+                    tsClick = 1.0;
+                    tsPinch = 0.5;
                     break;
                 }
                 case "friend": {
-                    цПрищ = 0.25;
+                    tsPinch = 0.25;
                     break;
                 }
             }
         }
-        this.удив = SkillGaze.к(this.удив, цУдив, dt, 0.12, 0.45);
-        this.прищ = SkillGaze.к(this.прищ, цПрищ, dt, 0.12, 0.18);
-        this.рад = SkillGaze.к(this.рад, цРад, dt, 0.2, 0.45);
-        this.щёлк = SkillGaze.к(this.щёлк, цЩёлк, dt, 0.15, 0.35);
-        this.медл = b != null && b.дружба && b.моргНачало != Long.MIN_VALUE && now >= b.моргНачало ? ((ф = (double)(now - b.моргНачало) / 1000.0 % 3.2) < 0.55 ? SkillHover.плавно(ф / 0.55) : (ф < 0.85 ? 1.0 : (ф < 1.5 ? 1.0 - SkillHover.плавно((ф - 0.85) / 0.65) : 0.0))) : Math.max(0.0, this.медл - dt / 0.3);
+        this.surprise = SkillGaze.toward(this.surprise, tsSurprise, dt, 0.12, 0.45);
+        this.pinch = SkillGaze.toward(this.pinch, tsPinch, dt, 0.12, 0.18);
+        this.glad = SkillGaze.toward(this.glad, tsGlad, dt, 0.2, 0.45);
+        this.click = SkillGaze.toward(this.click, tsClick, dt, 0.15, 0.35);
+        this.slow = b != null && b.friendship && b.blinkBegan != Long.MIN_VALUE && now >= b.blinkBegan ? ((f = (double)(now - b.blinkBegan) / 1000.0 % 3.2) < 0.55 ? SkillHover.smooth(f / 0.55) : (f < 0.85 ? 1.0 : (f < 1.5 ? 1.0 - SkillHover.smooth((f - 0.85) / 0.65) : 0.0))) : Math.max(0.0, this.slow - dt / 0.3);
     }
 
-    private static double к(double сейчас, double цель, double dt, double выезд, double возврат) {
-        return сейчас < цель ? Math.min(цель, сейчас + dt / выезд) : Math.max(цель, сейчас - dt / возврат);
+    private static double toward(double now2, double goals2, double dt, double departure, double returnName) {
+        return now2 < goals2 ? Math.min(goals2, now2 + dt / departure) : Math.max(goals2, now2 - dt / returnName);
     }
 }
 

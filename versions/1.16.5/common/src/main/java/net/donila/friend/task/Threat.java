@@ -19,58 +19,58 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class Threat {
-    private static final double ТАРАН = 2.0;
+    private static final double RAM = 2.0;
 
     private Threat() {
     }
 
-    public static boolean угроза(Entity кто) {
-        Optional куда;
-        Angerable нейтральный;
-        MobEntity моб;
-        if (!(кто instanceof MobEntity) || !(моб = (MobEntity)кто).isAlive()) {
+    public static boolean threat(Entity who2) {
+        Optional whereTo;
+        Angerable neutral;
+        MobEntity mob;
+        if (!(who2 instanceof MobEntity) || !(mob = (MobEntity)who2).isAlive()) {
             return false;
         }
-        if (Threat.наНас((Entity)Threat.цель(моб))) {
+        if (Threat.onPrepUs((Entity)Threat.goals2(mob))) {
             return true;
         }
-        if (моб instanceof Angerable && (нейтральный = (Angerable)моб).hasAngerTime()) {
-            ServerWorld мир;
+        if (mob instanceof Angerable && (neutral = (Angerable)mob).hasAngerTime()) {
+            ServerWorld world3;
             World world;
-            if (нейтральный.isUniversallyAngry(моб.getEntityWorld())) {
+            if (neutral.isUniversallyAngry(mob.getEntityWorld())) {
                 return true;
             }
-            UUID на = нейтральный.getAngryAt();
-            if (на != null && (world = моб.getEntityWorld()) instanceof ServerWorld && Threat.наНас((мир = (ServerWorld)world).getEntity(на))) {
+            UUID onPrep = neutral.getAngryAt();
+            if (onPrep != null && (world = mob.getEntityWorld()) instanceof ServerWorld && Threat.onPrepUs((world3 = (ServerWorld)world).getEntity(onPrep))) {
                 return true;
             }
         }
         // 1.16.5: RAM_TARGET (козлы, 1.17+) нет — память тарана всегда пуста.
-        return (куда = Optional.<Vec3d>empty()).isPresent() && !моб.getEntityWorld().getOtherEntities((Entity)моб, new Box((Vec3d)куда.get(), (Vec3d)куда.get()).expand(2.0), Threat::наНас).isEmpty();
+        return (whereTo = Optional.<Vec3d>empty()).isPresent() && !mob.getEntityWorld().getOtherEntities((Entity)mob, new Box((Vec3d)whereTo.get(), (Vec3d)whereTo.get()).expand(2.0), Threat::onPrepUs).isEmpty();
     }
 
-    public static boolean занят(MobEntity кто) {
-        return Threat.цель(кто) != null || Optional.<Vec3d>empty().isPresent();
+    public static boolean occupied(MobEntity who2) {
+        return Threat.goals2(who2) != null || Optional.<Vec3d>empty().isPresent();
     }
 
-    public static LivingEntity наКого(MobEntity кто) {
-        return Threat.цель(кто);
+    public static LivingEntity onPrepWhomGen(MobEntity who2) {
+        return Threat.goals2(who2);
     }
 
-    private static LivingEntity цель(MobEntity кто) {
-        LivingEntity цель = кто.getTarget();
-        if (цель != null && цель.isAlive()) {
-            return цель;
+    private static LivingEntity goals2(MobEntity who2) {
+        LivingEntity goals2 = who2.getTarget();
+        if (goals2 != null && goals2.isAlive()) {
+            return goals2;
         }
-        return Threat.память(кто.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
+        return Threat.memory(who2.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
     }
 
-    private static <U> Optional<U> память(Brain<?> мозг, MemoryModuleType<U> какая) {
-        return мозг.hasMemoryModule(какая) ? мозг.getOptionalMemory(какая) : Optional.empty();
+    private static <U> Optional<U> memory(Brain<?> brain, MemoryModuleType<U> which) {
+        return brain.hasMemoryModule(which) ? brain.getOptionalMemory(which) : Optional.empty();
     }
 
-    private static boolean наНас(Entity кто) {
-        return кто instanceof PlayerEntity || кто instanceof BoryaEntity;
+    private static boolean onPrepUs(Entity who2) {
+        return who2 instanceof PlayerEntity || who2 instanceof BoryaEntity;
     }
 }
 

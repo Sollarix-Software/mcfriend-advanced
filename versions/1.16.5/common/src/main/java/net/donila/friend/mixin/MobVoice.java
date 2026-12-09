@@ -16,32 +16,32 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value={MobEntity.class})
 public abstract class MobVoice
-implements Enemies.Голос {
+implements Enemies.Voice {
     @Unique
-    private long mcfriend$звучал = Long.MIN_VALUE;
+    private long mcfriendSounded = Long.MIN_VALUE;
 
     @Shadow
     protected abstract SoundEvent getAmbientSound();
 
     @Inject(method={"playAmbientSound"}, at={@At(value="HEAD")})
-    private void mcfriend$подалГолос(CallbackInfo info) {
-        MobEntity сам = (MobEntity)(Object)this;
-        if (!сам.getEntityWorld().isClient && !сам.isSilent() && this.getAmbientSound() != null) {
-            this.mcfriend$звучал = сам.getEntityWorld().getTime();
+    private void mcfriendAlongGaveVoice(CallbackInfo info) {
+        MobEntity self = (MobEntity)(Object)this;
+        if (!self.getEntityWorld().isClient && !self.isSilent() && this.getAmbientSound() != null) {
+            this.mcfriendSounded = self.getEntityWorld().getTime();
         }
     }
 
     @Inject(method={"playHurtSound"}, at={@At(value="HEAD")})
-    private void mcfriend$крикнул(DamageSource откуда, CallbackInfo info) {
-        MobEntity сам = (MobEntity)(Object)this;
-        if (!сам.getEntityWorld().isClient && !сам.isSilent()) {
-            this.mcfriend$звучал = сам.getEntityWorld().getTime();
+    private void mcfriendShouted(DamageSource fromWhere, CallbackInfo info) {
+        MobEntity self = (MobEntity)(Object)this;
+        if (!self.getEntityWorld().isClient && !self.isSilent()) {
+            this.mcfriendSounded = self.getEntityWorld().getTime();
         }
     }
 
     @Override
-    public long mcfriend$звучал() {
-        return this.mcfriend$звучал;
+    public long mcfriendSounded() {
+        return this.mcfriendSounded;
     }
 }
 

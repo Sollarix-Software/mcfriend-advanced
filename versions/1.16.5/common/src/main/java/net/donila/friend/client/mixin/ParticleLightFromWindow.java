@@ -10,8 +10,8 @@ package net.donila.friend.client.mixin;
 
 import net.donila.friend.platform.ClientOnly;
 
-import net.donila.friend.client.okno.МирКопия;
-import net.donila.friend.client.okno.ОкноБориScreen;
+import net.donila.friend.client.okno.WorldCopy;
+import net.donila.friend.client.okno.BoryaWindowScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.render.WorldRenderer;
@@ -39,13 +39,13 @@ public abstract class ParticleLightFromWindow {
     protected ClientWorld world;
 
     @Inject(method={"getBrightness"}, at={@At(value="HEAD")}, cancellable=true)
-    private void mcfriend$светОкна(float доля, CallbackInfoReturnable<Integer> ответ) {
-        if (!(MinecraftClient.getInstance().currentScreen instanceof ОкноБориScreen)) {
+    private void mcfriendLightNWindow(float share2, CallbackInfoReturnable<Integer> answer) {
+        if (!(MinecraftClient.getInstance().currentScreen instanceof BoryaWindowScreen)) {
             return;
         }
-        BlockPos где = new BlockPos(this.x, this.y, this.z);
-        if (!this.world.isChunkLoaded(где.getX() >> 4, где.getZ() >> 4) && МирКопия.ОН.есть(где)) {
-            ответ.setReturnValue(WorldRenderer.getLightmapCoordinates((BlockRenderView)МирКопия.ОН, (BlockPos)где));
+        BlockPos where = new BlockPos(this.x, this.y, this.z);
+        if (!this.world.isChunkLoaded(where.getX() >> 4, where.getZ() >> 4) && WorldCopy.HE.exists(where)) {
+            answer.setReturnValue(WorldRenderer.getLightmapCoordinates((BlockRenderView)WorldCopy.HE, (BlockPos)where));
         }
     }
 }

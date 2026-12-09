@@ -29,102 +29,102 @@ import net.minecraft.util.math.Vec3d;
 
 @ClientOnly
 public final class Heads {
-    private static final float СТЕРЖЕНЬ = 1.501f;
+    private static final float ROD = 1.501f;
 
     private Heads() {
     }
 
-    public static Vec3d где(Entity кто, float доля) {
-        LivingEntity живой;
-        if (!(кто instanceof LivingEntity) || (живой = (LivingEntity)кто).isBaby()) {
+    public static Vec3d where(Entity who2, float share2) {
+        LivingEntity alive;
+        if (!(who2 instanceof LivingEntity) || (alive = (LivingEntity)who2).isBaby()) {
             return null;
         }
-        EntityRenderer рисует = MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(кто);
-        if (!(рисует instanceof LivingEntityRenderer)) {
+        EntityRenderer draws = MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(who2);
+        if (!(draws instanceof LivingEntityRenderer)) {
             return null;
         }
-        LivingEntityRenderer живойРисует = (LivingEntityRenderer)рисует;
-        EntityModel модель = живойРисует.getModel();
-        float тело = MathHelper.lerpAngleDegrees((float)доля, (float)живой.prevBodyYaw, (float)живой.bodyYaw);
-        float голова = MathHelper.lerpAngleDegrees((float)доля, (float)живой.prevHeadYaw, (float)живой.headYaw);
-        float наклон = MathHelper.lerp((float)доля, (float)живой.prevPitch, (float)живой.pitch);
-        Heads.поставить(модель, живой, доля, MathHelper.wrapDegrees((float)(голова - тело)), наклон);
-        MatrixStack стек = new MatrixStack();
-        стек.translate(MathHelper.lerp((double)доля, (double)живой.prevX, (double)живой.getX()), MathHelper.lerp((double)доля, (double)живой.prevY, (double)живой.getY()), MathHelper.lerp((double)доля, (double)живой.prevZ, (double)живой.getZ()));
-        стек.multiply(new Quaternion(Vec3f.POSITIVE_Y, 180.0f - тело, true));
-        стек.scale(-1.0f, -1.0f, 1.0f);
-        стек.scale(живой.getScaleFactor(), живой.getScaleFactor(), живой.getScaleFactor());
-        стек.translate(0.0f, -1.501f, 0.0f);
-        Лучший лучший = new Лучший();
-        if (модель instanceof ModelWithHead) {
-            ModelWithHead сГоловой = (ModelWithHead)модель;
-            Heads.обойти(сГоловой.getHead(), стек, лучший, false);
-        } else if (модель instanceof AnimalModel) {
-            AnimalModel список = (AnimalModel)модель;
-            Iterator<ModelPart> головы = ((ModelHeads)список).mcfriend$headParts().iterator();
-            while (головы.hasNext()) {
-                Heads.обойти(головы.next(), стек, лучший, false);
+        LivingEntityRenderer aliveDraws = (LivingEntityRenderer)draws;
+        EntityModel model = aliveDraws.getModel();
+        float body = MathHelper.lerpAngleDegrees((float)share2, (float)alive.prevBodyYaw, (float)alive.bodyYaw);
+        float head = MathHelper.lerpAngleDegrees((float)share2, (float)alive.prevHeadYaw, (float)alive.headYaw);
+        float tilt = MathHelper.lerp((float)share2, (float)alive.prevPitch, (float)alive.pitch);
+        Heads.setDown2(model, alive, share2, MathHelper.wrapDegrees((float)(head - body)), tilt);
+        MatrixStack stack = new MatrixStack();
+        stack.translate(MathHelper.lerp((double)share2, (double)alive.prevX, (double)alive.getX()), MathHelper.lerp((double)share2, (double)alive.prevY, (double)alive.getY()), MathHelper.lerp((double)share2, (double)alive.prevZ, (double)alive.getZ()));
+        stack.multiply(new Quaternion(Vec3f.POSITIVE_Y, 180.0f - body, true));
+        stack.scale(-1.0f, -1.0f, 1.0f);
+        stack.scale(alive.getScaleFactor(), alive.getScaleFactor(), alive.getScaleFactor());
+        stack.translate(0.0f, -1.501f, 0.0f);
+        Best best2 = new Best();
+        if (model instanceof ModelWithHead) {
+            ModelWithHead withHead = (ModelWithHead)model;
+            Heads.goAround(withHead.getHead(), stack, best2, false);
+        } else if (model instanceof AnimalModel) {
+            AnimalModel list2 = (AnimalModel)model;
+            Iterator<ModelPart> head2 = ((ModelHeads)list2).mcfriend$headParts().iterator();
+            while (head2.hasNext()) {
+                Heads.goAround(head2.next(), stack, best2, false);
             }
         }
-        if (лучший.объём < 0.0f) {
+        if (best2.volume < 0.0f) {
             return null;
         }
-        return new Vec3d((double)лучший.середина.getX(), (double)лучший.середина.getY(), (double)лучший.середина.getZ());
+        return new Vec3d((double)best2.middle.getX(), (double)best2.middle.getY(), (double)best2.middle.getZ());
     }
 
-    private static void обойти(ModelPart деталь, MatrixStack стек, Лучший лучший, boolean толькоГолова) {
-        Heads.обойтиЧасть(деталь, стек, лучший, толькоГолова, "root");
+    private static void goAround(ModelPart detail, MatrixStack stack, Best best2, boolean onlyHead) {
+        Heads.goAroundParts(detail, stack, best2, onlyHead, "root");
     }
 
-    private static void обойтиЧасть(ModelPart часть, MatrixStack стек, Лучший лучший, boolean толькоГолова, String путь) {
-        стек.push();
-        часть.rotate(стек);
-        MatrixStack.Entry поза = стек.peek();
-        ModelCuboids доступ = (ModelCuboids)часть;
-        ObjectList<ModelPart.Cuboid> кубики = доступ.mcfriend$cuboids();
-        for (int номер = 0; номер < кубики.size(); ++номер) {
-            ModelPart.Cuboid кубик = кубики.get(номер);
-            if (толькоГолова && !путь.contains("head")) {
+    private static void goAroundParts(ModelPart parts2, MatrixStack stack, Best best2, boolean onlyHead, String path) {
+        stack.push();
+        parts2.rotate(stack);
+        MatrixStack.Entry pose = stack.peek();
+        ModelCuboids access = (ModelCuboids)parts2;
+        ObjectList<ModelPart.Cuboid> cube2 = access.mcfriend$cuboids();
+        for (int number = 0; number < cube2.size(); ++number) {
+            ModelPart.Cuboid cube = cube2.get(number);
+            if (onlyHead && !path.contains("head")) {
                 continue;
             }
-            float объём = (кубик.maxX - кубик.minX) * (кубик.maxY - кубик.minY) * (кубик.maxZ - кубик.minZ);
-            if (объём <= лучший.объём) {
+            float volume = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
+            if (volume <= best2.volume) {
                 continue;
             }
-            лучший.объём = объём;
-            лучший.середина.set((кубик.minX + кубик.maxX) / 32.0f, (кубик.minY + кубик.maxY) / 32.0f, (кубик.minZ + кубик.maxZ) / 32.0f);
-            Heads.сдвинуть(поза.getModel(), лучший.середина);
+            best2.volume = volume;
+            best2.middle.set((cube.minX + cube.maxX) / 32.0f, (cube.minY + cube.maxY) / 32.0f, (cube.minZ + cube.maxZ) / 32.0f);
+            Heads.shift(pose.getModel(), best2.middle);
         }
-        ObjectList<ModelPart> дети = доступ.mcfriend$children();
-        for (int номер = 0; номер < дети.size(); ++номер) {
-            Heads.обойтиЧасть(дети.get(номер), стек, лучший, толькоГолова, путь + "/" + номер);
+        ObjectList<ModelPart> children = access.mcfriend$children();
+        for (int number = 0; number < children.size(); ++number) {
+            Heads.goAroundParts(children.get(number), stack, best2, onlyHead, path + "/" + number);
         }
-        стек.pop();
+        stack.pop();
     }
 
-    private static void сдвинуть(Matrix4f матрица, Vec3f точка) {
-        FloatBuffer буфер = FloatBuffer.allocate(16);
-        матрица.writeRowFirst(буфер);
-        float x = точка.getX();
-        float y = точка.getY();
-        float z = точка.getZ();
-        точка.set(буфер.get(0) * x + буфер.get(1) * y + буфер.get(2) * z + буфер.get(3), буфер.get(4) * x + буфер.get(5) * y + буфер.get(6) * z + буфер.get(7), буфер.get(8) * x + буфер.get(9) * y + буфер.get(10) * z + буфер.get(11));
+    private static void shift(Matrix4f matrix, Vec3f point) {
+        FloatBuffer buffer = FloatBuffer.allocate(16);
+        matrix.writeRowFirst(buffer);
+        float x = point.getX();
+        float y = point.getY();
+        float z = point.getZ();
+        point.set(buffer.get(0) * x + buffer.get(1) * y + buffer.get(2) * z + buffer.get(3), buffer.get(4) * x + buffer.get(5) * y + buffer.get(6) * z + buffer.get(7), buffer.get(8) * x + buffer.get(9) * y + buffer.get(10) * z + buffer.get(11));
     }
 
-    private static void поставить(EntityModel модель, LivingEntity живой, float доля, float головаВбок, float наклон) {
-        float шаг = живой.limbAngle - живой.limbDistance * (1.0f - доля);
-        float размах = Math.min(1.0f, MathHelper.lerp(доля, живой.lastLimbDistance, живой.limbDistance));
-        float возраст = (float)живой.age + доля;
-        модель.animateModel((Entity)живой, шаг, размах, доля);
-        модель.setAngles((Entity)живой, шаг, размах, возраст, головаВбок, наклон);
+    private static void setDown2(EntityModel model, LivingEntity alive, float share2, float headAside, float tilt) {
+        float step2 = alive.limbAngle - alive.limbDistance * (1.0f - share2);
+        float span = Math.min(1.0f, MathHelper.lerp(share2, alive.lastLimbDistance, alive.limbDistance));
+        float age = (float)alive.age + share2;
+        model.animateModel((Entity)alive, step2, span, share2);
+        model.setAngles((Entity)alive, step2, span, age, headAside, tilt);
     }
 
     @ClientOnly
-    private static final class Лучший {
-        float объём = -1.0f;
-        final Vec3f середина = new Vec3f();
+    private static final class Best {
+        float volume = -1.0f;
+        final Vec3f middle = new Vec3f();
 
-        private Лучший() {
+        private Best() {
         }
     }
 }

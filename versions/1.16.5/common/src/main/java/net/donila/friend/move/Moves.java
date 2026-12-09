@@ -43,16 +43,16 @@ public final class Moves {
     private static final int SHAFT_DEPTH = 4;
     public static final double PLACE_COST = 20.0;
     public static final double STEP_OUT_COST = 3.0;
-    public static volatile boolean ТЕЧЕНИЕ_ВДОЛЬ_ХОДА = true;
-    public static volatile double ДОЛЯ_ТЕЧЕНИЯ = 0.3333333333333333;
-    public static volatile boolean ВОДА_ЧИНИТЬ = true;
+    public static volatile boolean FLOW_ALONG_MOVE = true;
+    public static volatile double SHARE_FLOW = 0.3333333333333333;
+    public static volatile boolean WATER_REPAIRS = true;
     private static final double SWEEP_SPEED = 0.07;
     private static final double HALF_CELL = 0.5;
     private static final double CLIMB_UP = 8.5034;
     private static final double CLIMB_DOWN = 6.6667;
     private static final double CLIMB_STEP = 6.0;
-    private static final int СТОЛБ_ВВЕРХ = 32;
-    private static final int СТОЛБ_ВНИЗ = 48;
+    private static final int PILLAR_UP = 32;
+    private static final int PILLAR_DOWN = 48;
     private static final int MAX_JUMP = 4;
     private static final double LONGEST_JUMP = 4.8;
     public static final double AIR_WALK = 0.818;
@@ -81,7 +81,7 @@ public final class Moves {
     private static final double ALONG_ENOUGH = 0.5;
     private static final double FEAR = 40.0;
     public static final double DETOUR = 30.0;
-    public static final double ПОД_СЕБЯ_БЫСТРО = 30.0;
+    public static final double UNDER_ONESELF_FAST = 30.0;
     private static volatile double fear = 40.0;
     private static volatile boolean fearOnEntry = true;
     private static volatile double detour = 30.0;
@@ -90,7 +90,7 @@ public final class Moves {
     private static final double BANK_COST = 5.0;
     private static final double BANK_LIP = 0.2;
     private static final double BANK_TOP = 1.2;
-    private static final double ПОД_СТРУЁЙ = 10.0;
+    private static final double UNDER_TRICKLE = 10.0;
     private static final double WILD_TAX = 2.0;
     private static final double MADE_TAX = 30.0;
 
@@ -114,28 +114,28 @@ public final class Moves {
         Moves.underfoot(level, at, body, out);
         Moves.dryShaft(level, at, body, out);
         Moves.swept(level, at, out, was);
-        Moves.подСтруёйБезРаботы(level, at, body, out, was);
+        Moves.underTrickleWithoutWork(level, at, body, out, was);
         if (body.fearsWater()) {
             Moves.dry(level, at, out, was);
         }
     }
 
-    private static void подСтруёйБезРаботы(BlockView level, BlockPos at, Body body, List<Move> out, int was) {
-        if (!(ВОДА_ЧИНИТЬ && out.size() != was && Terrain.wet(level, at) && Terrain.wet(level, at.up()) && Terrain.подСтруёй(level, at, level.getBlockState(at)))) {
+    private static void underTrickleWithoutWork(BlockView level, BlockPos at, Body body, List<Move> out, int was) {
+        if (!(WATER_REPAIRS && out.size() != was && Terrain.wet(level, at) && Terrain.wet(level, at.up()) && Terrain.underTrickle(level, at, level.getBlockState(at)))) {
             return;
         }
-        ArrayList<BlockPos> ломает = new ArrayList<BlockPos>();
+        ArrayList<BlockPos> breaks = new ArrayList<BlockPos>();
         for (int i = out.size() - 1; i >= was; --i) {
-            boolean работа;
+            boolean work;
             Move move = out.get(i);
-            Move.Kind вид = move.kind();
-            boolean bl = работа = вид == Move.Kind.DIG || вид == Move.Kind.DRY_SHAFT || Moves.placed(move) != null || !move.breaks().isEmpty();
-            if (!работа && вид != Move.Kind.JUMP && вид != Move.Kind.DROP) {
-                ломает.clear();
-                Moves.broken(level, move.from(), move.to(), body.height(), body.width(), вид, ломает);
-                boolean bl2 = работа = !ломает.isEmpty();
+            Move.Kind kind = move.kind();
+            boolean bl = work = kind == Move.Kind.DIG || kind == Move.Kind.DRY_SHAFT || Moves.placed(move) != null || !move.breaks().isEmpty();
+            if (!work && kind != Move.Kind.JUMP && kind != Move.Kind.DROP) {
+                breaks.clear();
+                Moves.broken(level, move.from(), move.to(), body.height(), body.width(), kind, breaks);
+                boolean bl2 = work = !breaks.isEmpty();
             }
-            if (!работа) continue;
+            if (!work) continue;
             out.remove(i);
         }
     }
@@ -151,23 +151,23 @@ public final class Moves {
         }
         Set<BlockPos> walls = Set.copyOf(Moves.shaftWalls(level, at));
         BlockState dirt = Blocks.DIRT.getDefaultState();
-        Set<BlockPos> осушено = Set.of(at.toImmutable(), at.up().toImmutable());
-        ArrayList<BlockPos> вскопано = new ArrayList<BlockPos>(4);
+        Set<BlockPos> drained = Set.of(at.toImmutable(), at.up().toImmutable());
+        ArrayList<BlockPos> tilled = new ArrayList<BlockPos>(4);
         double cost = (double)walls.size() * 20.0 + 40.0;
         for (int depth = 1; depth <= 4; ++depth) {
             BlockPos cell = at.down(depth).toImmutable();
-            double dig = Moves.price(new Carved(level, Set.copyOf(вскопано), walls, dirt, осушено), cell, digs);
+            double dig = Moves.price(new Carved(level, Set.copyOf(tilled), walls, dirt, drained), cell, digs);
             if (dig >= 1000000.0) {
                 return;
             }
-            вскопано.add(cell);
-            Carved dug = new Carved(level, Set.copyOf(вскопано), walls, dirt, осушено);
+            tilled.add(cell);
+            Carved dug = new Carved(level, Set.copyOf(tilled), walls, dirt, drained);
             if (!Terrain.standable(dug, cell, body.height()) || Moves.wet(dug, cell) || Moves.lavaBelow(level, cell)) {
                 return;
             }
             cost += dig + (depth > 1 ? body.walkCost() : 0.0);
             if (!Moves.onward(dug, cell, body)) continue;
-            out.add(new Move(at, cell, cost, Move.Kind.DRY_SHAFT).breaking(List.copyOf(вскопано)));
+            out.add(new Move(at, cell, cost, Move.Kind.DRY_SHAFT).breaking(List.copyOf(tilled)));
             return;
         }
     }
@@ -332,12 +332,12 @@ public final class Moves {
         };
     }
 
-    private static double слабее(double множитель) {
-        return ДОЛЯ_ТЕЧЕНИЯ >= 1.0 ? множитель : 1.0 + (множитель - 1.0) * ДОЛЯ_ТЕЧЕНИЯ;
+    private static double weaker(double multiplier) {
+        return SHARE_FLOW >= 1.0 ? multiplier : 1.0 + (multiplier - 1.0) * SHARE_FLOW;
     }
 
     private static void swept(BlockView level, BlockPos at, List<Move> out, int was) {
-        if (ТЕЧЕНИЕ_ВДОЛЬ_ХОДА) {
+        if (FLOW_ALONG_MOVE) {
             return;
         }
         Vec3d flow = Terrain.sweep(level, at);
@@ -353,7 +353,7 @@ public final class Moves {
             if (move.kind() == Move.Kind.SWIM || (way = Math.sqrt((dx = (double)(move.to().getX() - move.from().getX())) * dx + (dz = (double)(move.to().getZ() - move.from().getZ())) * dz)) < 1.0E-6) continue;
             double across = Math.abs(dx * flow.z - dz * flow.x) / (way * length);
             double ticks = Moves.swimCost(level, at, move.to()) * way;
-            double aside = 0.07 * Math.min(1.0, ДОЛЯ_ТЕЧЕНИЯ) * ticks * across;
+            double aside = 0.07 * Math.min(1.0, SHARE_FLOW) * ticks * across;
             if (!(aside > 0.5)) continue;
             out.remove(i);
         }
@@ -372,22 +372,22 @@ public final class Moves {
         }
         BlockPos up = at.up();
         double d = scared = fearOnEntry ? 0.0 : fear;
-        if (Terrain.wet(level, up) && Terrain.fits(level, up, body.height()) && !Moves.высоко(level, at, 1, 32)) {
+        if (Terrain.wet(level, up) && Terrain.fits(level, up, body.height()) && !Moves.height(level, at, 1, 32)) {
             out.add(new Move(at, up, 8.43 + scared, Move.Kind.SWIM));
         }
-        if (Terrain.wet(level, down = at.down()) && Terrain.fits(level, down, body.height()) && !Moves.высоко(level, at, -1, 48)) {
+        if (Terrain.wet(level, down = at.down()) && Terrain.fits(level, down, body.height()) && !Moves.height(level, at, -1, 48)) {
             out.add(new Move(at, down, 5.5 + scared, Move.Kind.SWIM));
         }
     }
 
-    private static boolean высоко(BlockView level, BlockPos at, int шаг, int предел) {
-        if (!ВОДА_ЧИНИТЬ || level.getFluidState(at).isStill()) {
+    private static boolean height(BlockView level, BlockPos at, int step2, int bound) {
+        if (!WATER_REPAIRS || level.getFluidState(at).isStill()) {
             return false;
         }
-        BlockPos.Mutable к = at.mutableCopy();
-        for (int i = 0; i <= предел; ++i) {
-            к.move(0, шаг, 0);
-            if (Terrain.wet(level, (BlockPos)к)) continue;
+        BlockPos.Mutable toward = at.mutableCopy();
+        for (int i = 0; i <= bound; ++i) {
+            toward.move(0, step2, 0);
+            if (Terrain.wet(level, (BlockPos)toward)) continue;
             return false;
         }
         return true;
@@ -538,8 +538,8 @@ public final class Moves {
         if (!body.canJump()) {
             return;
         }
-        boolean открыто = Moves.openAllAround(level, at, body);
-        if (открыто && !body.hops()) {
+        boolean opens = Moves.openAllAround(level, at, body);
+        if (opens && !body.hops()) {
             return;
         }
         if (Terrain.climbable(level, at)) {
@@ -557,12 +557,12 @@ public final class Moves {
             for (int dz = -4; dz <= 4; ++dz) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) < 2 || Math.sqrt(dx * dx + dz * dz) > 4.8) continue;
                 BlockPos column = at.add(dx, 0, dz);
-                int было = out.size();
+                int was = out.size();
                 Moves.land(level, at, column, takeoff, body, blocked, out);
-                if (!открыто) continue;
-                for (int i = out.size() - 1; i >= было; --i) {
-                    Move скачок = out.get(i);
-                    if (скачок.kind() == Move.Kind.JUMP && !(Math.abs(Terrain.footHeight(level, скачок.to()) - takeoff) > 0.001)) continue;
+                if (!opens) continue;
+                for (int i = out.size() - 1; i >= was; --i) {
+                    Move jump = out.get(i);
+                    if (jump.kind() == Move.Kind.JUMP && !(Math.abs(Terrain.footHeight(level, jump.to()) - takeoff) > 0.001)) continue;
                     out.remove(i);
                 }
             }
@@ -666,7 +666,7 @@ public final class Moves {
             int z = (int)(seen[k] & 0xFFFFFFFFL);
             for (int y = (int)Math.floor(arcs[k]); y < (int)Math.floor(lows[k]); ++y) {
                 probe.set(x, y, z);
-                if (!Terrain.ранит(level, (BlockPos)probe) || !(Terrain.top(level, (BlockPos)probe) <= 0.0) && !((double)y + Terrain.top(level, (BlockPos)probe) > arcs[k] + 0.01)) continue;
+                if (!Terrain.wounded(level, (BlockPos)probe) || !(Terrain.top(level, (BlockPos)probe) <= 0.0) && !((double)y + Terrain.top(level, (BlockPos)probe) > arcs[k] + 0.01)) continue;
                 out.add(probe.toImmutable());
             }
         }
@@ -1030,19 +1030,19 @@ public final class Moves {
 
     private static double swimCost(BlockView level, BlockPos from, BlockPos to) {
         double dz;
-        if (ТЕЧЕНИЕ_ВДОЛЬ_ХОДА) {
-            boolean глубоко = Terrain.wet(level, to.down());
-            double своя = глубоко ? 5.0 : 8.77;
-            Vec3d ток = Terrain.sweep(level, from).add(Terrain.sweep(level, to));
+        if (FLOW_ALONG_MOVE) {
+            boolean deeper = Terrain.wet(level, to.down());
+            double own2 = deeper ? 5.0 : 8.77;
+            Vec3d current = Terrain.sweep(level, from).add(Terrain.sweep(level, to));
             double ddx = to.getX() - from.getX();
             double ddz = to.getZ() - from.getZ();
-            double путь = Math.sqrt(ddx * ddx + ddz * ddz);
-            if (ток.lengthSquared() < 1.0E-6 || путь < 1.0E-6) {
-                return своя;
+            double path = Math.sqrt(ddx * ddx + ddz * ddz);
+            if (current.lengthSquared() < 1.0E-6 || path < 1.0E-6) {
+                return own2;
             }
-            double вдоль = (ddx * ток.x + ddz * ток.z) / (путь * ток.length());
-            double k = ДОЛЯ_ТЕЧЕНИЯ * 0.014 / (глубоко ? 0.02 : 0.0114);
-            return своя / Math.max(0.2, 1.0 + k * вдоль);
+            double along = (ddx * current.x + ddz * current.z) / (path * current.length());
+            double k = SHARE_FLOW * 0.014 / (deeper ? 0.02 : 0.0114);
+            return own2 / Math.max(0.2, 1.0 + k * along);
         }
         Vec3d flow = Terrain.sweep(level, to);
         if (flow.lengthSquared() < 1.0E-6) {
@@ -1051,10 +1051,10 @@ public final class Moves {
         double dx = to.getX() - from.getX();
         double way = Math.sqrt(dx * dx + (dz = (double)(to.getZ() - from.getZ())) * dz);
         if (way < 1.0E-6) {
-            return 5.0 * Moves.слабее(2.23);
+            return 5.0 * Moves.weaker(2.23);
         }
         double cos = (dx * flow.x + dz * flow.z) / (way * flow.length());
-        return 5.0 * Moves.слабее(Math.abs(cos) >= 0.5 ? 2.23 : 2.94);
+        return 5.0 * Moves.weaker(Math.abs(cos) >= 0.5 ? 2.23 : 2.94);
     }
 
     private static double wetExtra(BlockView level, BlockPos from, BlockPos to, Body body) {
@@ -1068,20 +1068,20 @@ public final class Moves {
             if (honest >= 1000000.0) {
                 return 1000000.0;
             }
-            return (here && there ? honest : honest / 2.0) + Moves.подСтрую(level, to);
+            return (here && there ? honest : honest / 2.0) + Moves.underTrickle(level, to);
         }
         double dearer = Moves.swimCost(level, from, to) + fear - body.walkCost();
         if (dearer >= 1000000.0) {
             return 1000000.0;
         }
         if (here && there) {
-            return dearer + Moves.подСтрую(level, to);
+            return dearer + Moves.underTrickle(level, to);
         }
-        return dearer / 2.0 + Moves.подСтрую(level, to);
+        return dearer / 2.0 + Moves.underTrickle(level, to);
     }
 
-    private static double подСтрую(BlockView level, BlockPos to) {
-        return ВОДА_ЧИНИТЬ && Terrain.wet(level, to) && Terrain.wet(level, to.up()) && !Terrain.wet(level, to.down()) ? 10.0 : 0.0;
+    private static double underTrickle(BlockView level, BlockPos to) {
+        return WATER_REPAIRS && Terrain.wet(level, to) && Terrain.wet(level, to.up()) && !Terrain.wet(level, to.down()) ? 10.0 : 0.0;
     }
 
     private static double bankToll(BlockView level, BlockPos from, BlockPos to) {
@@ -1397,7 +1397,7 @@ public final class Moves {
         if (!digs.allowed() && ticks > 30.0 && !digs.own().contains(floor)) {
             return;
         }
-        if (!(digs.allowed() || digs.own().contains(floor) || Moves.простор(level, floor))) {
+        if (!(digs.allowed() || digs.own().contains(floor) || Moves.space(level, floor))) {
             return;
         }
         if (!Terrain.standable(new Carved(level, Set.of(floor)), floor, body.height())) {
@@ -1406,10 +1406,10 @@ public final class Moves {
         out.add(new Move(at, floor, body.walkCost() + ticks + 30.0 * body.walkCost(), Move.Kind.DIG).breaking(List.of(floor)));
     }
 
-    private static boolean простор(BlockView level, BlockPos cell) {
+    private static boolean space(BlockView level, BlockPos cell) {
         for (Direction side : Direction.Type.HORIZONTAL) {
-            BlockPos рядом = cell.offset(side);
-            if (!Terrain.passable(level, рядом) && !level.getBlockState(рядом).isIn(BlockTags.LEAVES)) continue;
+            BlockPos nearby = cell.offset(side);
+            if (!Terrain.passable(level, nearby) && !level.getBlockState(nearby).isIn(BlockTags.LEAVES)) continue;
             return true;
         }
         return false;
@@ -1564,7 +1564,7 @@ public final class Moves {
         }
     }
 
-    public record Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Only only, boolean underfoot, boolean shaft, Set<BlockPos> own, Set<BlockPos> чужое) {
+    public record Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Only only, boolean underfoot, boolean shaft, Set<BlockPos> own, Set<BlockPos> foreign) {
         public static final Digging NO = new Digging(false, ItemStack.EMPTY, 0.0, 1.0);
 
         public Digging(boolean allowed, ItemStack tool, double mining, double haste, Tools kit, Only only, boolean underfoot, boolean shaft, Set<BlockPos> own) {
@@ -1592,31 +1592,31 @@ public final class Moves {
         }
 
         public Digging withShaft() {
-            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, true, this.own, this.чужое);
+            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, true, this.own, this.foreign);
         }
 
         public Digging underfootOnly() {
-            return new Digging(false, this.tool, this.mining, this.haste, this.kit, this.only, true, this.shaft, this.own, this.чужое);
+            return new Digging(false, this.tool, this.mining, this.haste, this.kit, this.only, true, this.shaft, this.own, this.foreign);
         }
 
         public Digging lastResort() {
-            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, true, this.shaft, this.own, this.чужое);
+            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, true, this.shaft, this.own, this.foreign);
         }
 
         public Digging only(Only what) {
-            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, what, this.underfoot, this.shaft, this.own, this.чужое);
+            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, what, this.underfoot, this.shaft, this.own, this.foreign);
         }
 
         public Digging own(Collection<BlockPos> cells) {
-            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, this.shaft, Set.copyOf(cells), this.чужое);
+            return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, this.shaft, Set.copyOf(cells), this.foreign);
         }
 
-        public Digging чужое(Collection<BlockPos> cells) {
+        public Digging foreign(Collection<BlockPos> cells) {
             return new Digging(this.allowed, this.tool, this.mining, this.haste, this.kit, this.only, this.underfoot, this.shaft, this.own, Set.copyOf(cells));
         }
 
         public boolean lets(BlockPos cell, BlockState state) {
-            return !this.чужое.contains(cell) && (this.only.lets(state) || this.own.contains(cell));
+            return !this.foreign.contains(cell) && (this.only.lets(state) || this.own.contains(cell));
         }
     }
 
@@ -1639,7 +1639,7 @@ public final class Moves {
     public static enum Only {
         ANY,
         NATURE,
-        МЯГКОЕ;
+        SOFT;
 
 
         public boolean lets(BlockState state) {

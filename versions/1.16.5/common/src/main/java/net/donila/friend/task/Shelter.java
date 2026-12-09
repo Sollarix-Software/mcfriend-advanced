@@ -37,305 +37,305 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public final class Shelter {
-    public static final double ДОМ = 24.0;
-    public static final int ДАЛЬ = 100;
-    static final int ЗА_ТИК = 400;
-    static final int ВНИЗ = 12;
-    static final int ПО_ВЫСОТЕ = 24;
-    static final int ПУТЕЙ = 8;
-    static final int ВЫХОД = 24;
-    static final int ВЫХОД_КЛЕТОК = 1500;
-    static final int РЯДОМ_С_НЕУДАЧЕЙ = 3;
-    static final double ОТОШЁЛ = 8.0;
-    static final int ЗАНОВО = 200;
-    static final List<Block> ПЕЧКИ = List.of(Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
-    private Шаг шаг = Шаг.НЕ_ИЩЕТ;
-    private BlockPos откуда;
-    private long начат;
-    private int кольцо;
-    private int вКольце;
-    private final List<Место> кандидаты = new ArrayList<Место>();
-    private final List<BlockPos> неудачи = new ArrayList<BlockPos>();
-    private final Set<BlockPos> безВыхода = new HashSet<BlockPos>();
-    private final Map<BlockPos, Long> плохие = new HashMap<BlockPos, Long>();
-    static final int ПЛОХОЕ = 1200;
-    private BlockPos спрятался;
-    private Thinker дорога;
-    private Место пробуем;
-    private Место вДоме;
-    private Место нашёл;
-    private int путей;
-    private int столбов;
-    private String итог = "";
-    static final int ВГЛУБЬ = 2;
+    public static final double HOME = 24.0;
+    public static final int FAR = 100;
+    static final int BEHIND_TICK = 400;
+    static final int DOWN = 12;
+    static final int ALONG_HEIGHT = 24;
+    static final int PATH = 8;
+    static final int EXIT = 24;
+    static final int EXIT_CELL = 1500;
+    static final int NEARBY_WITH_FAILURE = 3;
+    static final double STEP_AWAY = 8.0;
+    static final int ANEW = 200;
+    static final List<Block> FURNACE = List.of(Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
+    private Step step2 = Step.NOT_SEARCH;
+    private BlockPos fromWhere;
+    private long began;
+    private int ringShape2;
+    private int inRingShape;
+    private final List<Place> candidate = new ArrayList<Place>();
+    private final List<BlockPos> failure2 = new ArrayList<BlockPos>();
+    private final Set<BlockPos> withoutExit = new HashSet<BlockPos>();
+    private final Map<BlockPos, Long> bad = new HashMap<BlockPos, Long>();
+    static final int BAD = 1200;
+    private BlockPos hid2;
+    private Thinker road;
+    private Place tryName2;
+    private Place inHome;
+    private Place found2;
+    private int path;
+    private int pillar;
+    private String result = "";
+    static final int IN_DEEPER = 2;
 
-    public BlockPos спрятался() {
-        return this.спрятался;
+    public BlockPos hid2() {
+        return this.hid2;
     }
 
-    void спрятался(BlockPos где) {
-        this.спрятался = где;
+    void hid2(BlockPos where) {
+        this.hid2 = where;
     }
 
-    public Место место() {
-        return this.шаг == Шаг.НАШЁЛ ? this.нашёл : null;
+    public Place place3() {
+        return this.step2 == Step.FOUND ? this.found2 : null;
     }
 
-    public boolean нет() {
-        return this.шаг == Шаг.НЕТ;
+    public boolean no() {
+        return this.step2 == Step.NO;
     }
 
-    public boolean ищет() {
-        return this.шаг == Шаг.ДОМ || this.шаг == Шаг.КОЛЬЦА || this.шаг == Шаг.ПУТЬ;
+    public boolean search2() {
+        return this.step2 == Step.HOME || this.step2 == Step.RING_SHAPE || this.step2 == Step.PATH;
     }
 
-    public String словами() {
-        return switch (this.шаг.ordinal()) {
+    public String word() {
+        return switch (this.step2.ordinal()) {
             case 0 -> "не ищет";
-            case 4 -> словами();
-            case 5 -> "укрытия нет — " + итог;
-            default -> String.format(Locale.ROOT, "ищет: кольцо %d, путей %d", this.кольцо, this.путей);
+            case 4 -> word();
+            case 5 -> "укрытия нет — " + result;
+            default -> String.format(Locale.ROOT, "ищет: кольцо %d, путей %d", this.ringShape2, this.path);
         };
     }
 
-    public int путей() {
-        return this.путей;
+    public int path() {
+        return this.path;
     }
 
-    public int столбов() {
-        return this.столбов;
+    public int pillar() {
+        return this.pillar;
     }
 
-    public void искать(BoryaEntity who) {
-        this.бросить();
-        this.откуда = who.getBlockPos();
-        this.начат = who.getEntityWorld().getTime();
-        this.кольцо = 0;
-        this.вКольце = 0;
-        this.путей = 0;
-        this.столбов = 0;
-        this.кандидаты.clear();
-        this.неудачи.clear();
-        this.безВыхода.clear();
-        this.нашёл = null;
-        this.вДоме = null;
-        long сейчас = who.getEntityWorld().getTime();
-        this.плохие.values().removeIf(до -> до <= сейчас);
-        this.неудачи.addAll(this.плохие.keySet());
-        this.вДоме = Shelter.вДоме(who);
-        if (this.вДоме != null && this.уНеудачи(this.вДоме.где())) {
-            this.вДоме = null;
+    public void search(BoryaEntity who) {
+        this.throwName2();
+        this.fromWhere = who.getBlockPos();
+        this.began = who.getEntityWorld().getTime();
+        this.ringShape2 = 0;
+        this.inRingShape = 0;
+        this.path = 0;
+        this.pillar = 0;
+        this.candidate.clear();
+        this.failure2.clear();
+        this.withoutExit.clear();
+        this.found2 = null;
+        this.inHome = null;
+        long now2 = who.getEntityWorld().getTime();
+        this.bad.values().removeIf(to -> to <= now2);
+        this.failure2.addAll(this.bad.keySet());
+        this.inHome = Shelter.inHome(who);
+        if (this.inHome != null && this.byFailure(this.inHome.where())) {
+            this.inHome = null;
         }
-        if (this.вДоме != null) {
-            this.пробовать(who, this.вДоме);
-            this.шаг = Шаг.ДОМ;
+        if (this.inHome != null) {
+            this.tryName(who, this.inHome);
+            this.step2 = Step.HOME;
             return;
         }
-        if (Shelter.сухоТут(who)) {
-            this.нашёл(who, new Место(who.getBlockPos(), Вид.ТУТ, 0.0, 0));
+        if (Shelter.dryThere(who)) {
+            this.found2(who, new Place(who.getBlockPos(), Kind.THERE, 0.0, 0));
             return;
         }
-        this.шаг = Шаг.КОЛЬЦА;
+        this.step2 = Step.RING_SHAPE;
     }
 
-    public void неудача(BoryaEntity who, BlockPos где) {
-        this.плохие.put(где, who.getEntityWorld().getTime() + 1200L);
-        this.искать(who);
+    public void failure(BoryaEntity who, BlockPos where) {
+        this.bad.put(where, who.getEntityWorld().getTime() + 1200L);
+        this.search(who);
     }
 
-    public void бросить() {
-        if (this.дорога != null) {
-            this.дорога.drop();
-            this.дорога = null;
+    public void throwName2() {
+        if (this.road != null) {
+            this.road.drop();
+            this.road = null;
         }
-        this.шаг = Шаг.НЕ_ИЩЕТ;
+        this.step2 = Step.NOT_SEARCH;
     }
 
     public void tick(BoryaEntity who) {
-        boolean устарел;
-        boolean нужно;
+        boolean obsolete;
+        boolean need;
         World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        Weather.Сводка погода = who.погода().сейчас();
-        boolean дождь = погода.что() == Weather.Осадки.ДОЖДЬ || погода.что() == Weather.Осадки.ГРОЗА;
-        boolean bl = нужно = дождь && (погода.где() == Weather.Где.НА_НЁМ || погода.где() == Weather.Где.УКРЫТ);
-        if (!нужно) {
-            if (this.шаг != Шаг.НЕ_ИЩЕТ) {
-                this.бросить();
+        ServerWorld world3 = (ServerWorld)world;
+        Weather.Summary weather = who.weather().now2();
+        boolean rain = weather.what() == Weather.Precipitation.RAIN || weather.what() == Weather.Precipitation.STORM;
+        boolean bl = need = rain && (weather.where() == Weather.Where.ON_PREP_HIM_LOC || weather.where() == Weather.Where.SHELTERED);
+        if (!need) {
+            if (this.step2 != Step.NOT_SEARCH) {
+                this.throwName2();
             }
-            this.спрятался = null;
+            this.hid2 = null;
             return;
         }
-        if (this.спрятался == null && who.погода().вУкрытии()) {
-            this.спрятался = who.getBlockPos();
+        if (this.hid2 == null && who.weather().inSheltered()) {
+            this.hid2 = who.getBlockPos();
         }
         if (who.tasks().current() instanceof Hide) {
             return;
         }
-        long сейчас = мир.getTime();
-        boolean вытолкнули = this.шаг == Шаг.НАШЁЛ && this.нашёл.вид() == Вид.ТУТ && погода.где() == Weather.Где.НА_НЁМ;
-        boolean bl2 = устарел = this.шаг == Шаг.НЕ_ИЩЕТ || вытолкнули || (this.шаг == Шаг.НАШЁЛ || this.шаг == Шаг.НЕТ) && (сейчас - this.начат >= 200L || Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)this.откуда)) > 8.0);
-        if (устарел) {
-            this.искать(who);
+        long now2 = world3.getTime();
+        boolean pushedOut = this.step2 == Step.FOUND && this.found2.kind() == Kind.THERE && weather.where() == Weather.Where.ON_PREP_HIM_LOC;
+        boolean bl2 = obsolete = this.step2 == Step.NOT_SEARCH || pushedOut || (this.step2 == Step.FOUND || this.step2 == Step.NO) && (now2 - this.began >= 200L || Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)this.fromWhere)) > 8.0);
+        if (obsolete) {
+            this.search(who);
         }
-        switch (this.шаг.ordinal()) {
+        switch (this.step2.ordinal()) {
             case 1: 
             case 3: {
-                this.ждатьДорогу(who);
+                this.waitRoad(who);
                 break;
             }
             case 2: {
-                this.кольца(who, мир);
+                this.ringShape(who, world3);
                 break;
             }
         }
     }
 
-    static Место вДоме(BoryaEntity who) {
-        BlockPos куда;
+    static Place inHome(BoryaEntity who) {
+        BlockPos whereTo;
         World world;
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
             return null;
         }
-        ServerWorld мир = (ServerWorld)world;
-        double даль = Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ());
-        if (даль > 24.0) {
+        ServerWorld world3 = (ServerWorld)world;
+        double far = Math.hypot(home.x() - who.getX(), home.z() - who.getZ());
+        if (far > 24.0) {
             return null;
         }
-        Zones.Зона зона = new Zones.Зона(Shelter.вДвойные(дом.углыX()), Shelter.вДвойные(дом.углыZ()), дом.низ(), дом.верх(), 0);
-        ArrayList<BlockPos> места = new ArrayList<BlockPos>();
-        for (BlockPos м2 : HomeGuess.места(мир, зона, who.getHeight())) {
-            if (!Shelter.сухо(мир, м2)) continue;
-            места.add(м2);
+        Zones.Zone zones = new Zones.Zone(Shelter.inDouble(home.cornerX()), Shelter.inDouble(home.cornerZ()), home.lower(), home.top(), 0);
+        ArrayList<BlockPos> place2 = new ArrayList<BlockPos>();
+        for (BlockPos m2 : HomeGuess.place2(world3, zones, who.getHeight())) {
+            if (!Shelter.dry(world3, m2)) continue;
+            place2.add(m2);
         }
-        if (места.isEmpty()) {
+        if (place2.isEmpty()) {
             return null;
         }
-        BlockPos печка = Shelter.печка(мир, дом);
-        if (печка != null) {
-            куда = места.stream().min(Comparator.comparingDouble(м -> м.getSquaredDistance((Vec3i)печка))).orElseThrow();
+        BlockPos furnace = Shelter.furnace(world3, home);
+        if (furnace != null) {
+            whereTo = place2.stream().min(Comparator.comparingDouble(m -> m.getSquaredDistance((Vec3i)furnace))).orElseThrow();
         } else {
-            double x = места.stream().mapToDouble(Vec3i::getX).average().orElse(0.0);
-            double y = места.stream().mapToDouble(Vec3i::getY).average().orElse(0.0);
-            double z = места.stream().mapToDouble(Vec3i::getZ).average().orElse(0.0);
-            куда = места.stream().min(Comparator.comparingDouble(м -> м.getSquaredDistance(x, y, z, false))).orElseThrow();
+            double x = place2.stream().mapToDouble(Vec3i::getX).average().orElse(0.0);
+            double y = place2.stream().mapToDouble(Vec3i::getY).average().orElse(0.0);
+            double z = place2.stream().mapToDouble(Vec3i::getZ).average().orElse(0.0);
+            whereTo = place2.stream().min(Comparator.comparingDouble(m -> m.getSquaredDistance(x, y, z, false))).orElseThrow();
         }
-        return new Место(куда, печка != null ? Вид.ДОМ_У_ПЕЧКИ : Вид.ДОМ, Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)куда)), 0);
+        return new Place(whereTo, furnace != null ? Kind.HOME_BY_FURNACE : Kind.HOME, Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)whereTo)), 0);
     }
 
-    private static double[] вДвойные(float[] из) {
-        double[] в = new double[из.length];
-        for (int i = 0; i < из.length; ++i) {
-            в[i] = из[i];
+    private static double[] inDouble(float[] from) {
+        double[] in = new double[from.length];
+        for (int i = 0; i < from.length; ++i) {
+            in[i] = from[i];
         }
-        return в;
+        return in;
     }
 
-    public static boolean дома(BoryaEntity who) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || who.getY() < (double)(дом.низ() - 1) || who.getY() > (double)(дом.верх() + 1)) {
+    public static boolean home2(BoryaEntity who) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || who.getY() < (double)(home.lower() - 1) || who.getY() > (double)(home.top() + 1)) {
             return false;
         }
-        Zones.Зона зона = new Zones.Зона(Shelter.вДвойные(дом.углыX()), Shelter.вДвойные(дом.углыZ()), дом.низ(), дом.верх(), 0);
-        return HomeGuess.внутри(зона, who.getX(), who.getZ());
+        Zones.Zone zones = new Zones.Zone(Shelter.inDouble(home.cornerX()), Shelter.inDouble(home.cornerZ()), home.lower(), home.top(), 0);
+        return HomeGuess.inside(zones, who.getX(), who.getZ());
     }
 
-    public static BlockPos печкаДома(BoryaEntity who) {
+    public static BlockPos furnaceHome(BoryaEntity who) {
         BlockPos blockPos;
         World world;
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
             blockPos = null;
         } else {
-            ServerWorld мир = (ServerWorld)world;
-            blockPos = Shelter.печка(мир, дом);
+            ServerWorld world3 = (ServerWorld)world;
+            blockPos = Shelter.furnace(world3, home);
         }
         return blockPos;
     }
 
-    private static BlockPos печка(ServerWorld мир, HomeMemory.Дом дом) {
-        double минX = Double.MAX_VALUE;
-        double максX = -1.7976931348623157E308;
-        double минZ = Double.MAX_VALUE;
-        double максZ = -1.7976931348623157E308;
-        for (int i = 0; i < дом.углыX().length; ++i) {
-            минX = Math.min(минX, (double)дом.углыX()[i]);
-            максX = Math.max(максX, (double)дом.углыX()[i]);
-            минZ = Math.min(минZ, (double)дом.углыZ()[i]);
-            максZ = Math.max(максZ, (double)дом.углыZ()[i]);
+    private static BlockPos furnace(ServerWorld world3, HomeMemory.Home home) {
+        double minX = Double.MAX_VALUE;
+        double maxX = -1.7976931348623157E308;
+        double minZ = Double.MAX_VALUE;
+        double maxZ = -1.7976931348623157E308;
+        for (int i = 0; i < home.cornerX().length; ++i) {
+            minX = Math.min(minX, (double)home.cornerX()[i]);
+            maxX = Math.max(maxX, (double)home.cornerX()[i]);
+            minZ = Math.min(minZ, (double)home.cornerZ()[i]);
+            maxZ = Math.max(maxZ, (double)home.cornerZ()[i]);
         }
-        BlockPos лучшая = null;
-        double лучше = Double.MAX_VALUE;
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        for (int x = (int)Math.floor(минX); x <= (int)Math.ceil(максX); ++x) {
-            for (int z = (int)Math.floor(минZ); z <= (int)Math.ceil(максZ); ++z) {
-                for (int y = дом.низ(); y <= дом.верх(); ++y) {
-                    double д;
-                    BlockState блок = мир.getBlockState((BlockPos)где.set(x, y, z));
-                    if (!ПЕЧКИ.contains(блок.getBlock()) || !((д = Math.hypot((double)x + 0.5 - дом.x(), (double)z + 0.5 - дом.z())) < лучше)) continue;
-                    лучше = д;
-                    лучшая = где.toImmutable();
+        BlockPos best = null;
+        double better = Double.MAX_VALUE;
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        for (int x = (int)Math.floor(minX); x <= (int)Math.ceil(maxX); ++x) {
+            for (int z = (int)Math.floor(minZ); z <= (int)Math.ceil(maxZ); ++z) {
+                for (int y = home.lower(); y <= home.top(); ++y) {
+                    double d3;
+                    BlockState block = world3.getBlockState((BlockPos)where.set(x, y, z));
+                    if (!FURNACE.contains(block.getBlock()) || !((d3 = Math.hypot((double)x + 0.5 - home.x(), (double)z + 0.5 - home.z())) < better)) continue;
+                    better = d3;
+                    best = where.toImmutable();
                 }
             }
         }
-        return лучшая;
+        return best;
     }
 
-    private void кольца(BoryaEntity who, ServerWorld мир) {
-        int осталось = 400;
-        while (осталось > 0) {
-            int длина;
-            if (this.кольцо > 100) {
-                if (!this.кандидаты.isEmpty()) {
-                    this.следующий(who);
+    private void ringShape(BoryaEntity who, ServerWorld world3) {
+        int remained = 400;
+        while (remained > 0) {
+            int length;
+            if (this.ringShape2 > 100) {
+                if (!this.candidate.isEmpty()) {
+                    this.next(who);
                 } else {
-                    this.кончить(who, String.format(Locale.ROOT, "искал до %d бл, столбов %d, путей %d", 100, this.столбов, this.путей));
+                    this.ended(who, String.format(Locale.ROOT, "искал до %d бл, столбов %d, путей %d", 100, this.pillar, this.path));
                 }
                 return;
             }
-            int r = this.кольцо;
-            int n = длина = r == 0 ? 1 : 8 * r;
-            while (this.вКольце < длина && осталось > 0) {
-                int[] dxz = Shelter.наКольце(r, this.вКольце);
+            int r = this.ringShape2;
+            int n = length = r == 0 ? 1 : 8 * r;
+            while (this.inRingShape < length && remained > 0) {
+                int[] dxz = Shelter.onPrepRingShape(r, this.inRingShape);
                 if (dxz[0] * dxz[0] + dxz[1] * dxz[1] <= 10000) {
-                    ++this.столбов;
-                    BlockPos сухая = Shelter.вСтолбе(мир, this.откуда, this.откуда.getX() + dxz[0], this.откуда.getZ() + dxz[1], who.getHeight());
-                    if (сухая != null && !this.уНеудачи(сухая)) {
-                        BlockPos глубже = Shelter.вглубь(мир, сухая, who.getHeight());
-                        Вид вид = !Shelter.подКрышей(мир, глубже) ? Вид.СУХО : (Shelter.подЛиствой(мир, глубже) ? Вид.ЛИСТВА : Вид.КРЫША);
-                        this.кандидаты.add(new Место(глубже, вид, Math.sqrt(this.откуда.getSquaredDistance((Vec3i)сухая)), 0));
+                    ++this.pillar;
+                    BlockPos dry = Shelter.inPillar(world3, this.fromWhere, this.fromWhere.getX() + dxz[0], this.fromWhere.getZ() + dxz[1], who.getHeight());
+                    if (dry != null && !this.byFailure(dry)) {
+                        BlockPos DEEPER = Shelter.inDeeper(world3, dry, who.getHeight());
+                        Kind kind = !Shelter.underRoof(world3, DEEPER) ? Kind.DRY : (Shelter.underLeaf(world3, DEEPER) ? Kind.LEAF : Kind.ROOF);
+                        this.candidate.add(new Place(DEEPER, kind, Math.sqrt(this.fromWhere.getSquaredDistance((Vec3i)dry)), 0));
                     }
                 }
-                ++this.вКольце;
-                --осталось;
+                ++this.inRingShape;
+                --remained;
             }
-            if (this.вКольце < длина) {
+            if (this.inRingShape < length) {
                 return;
             }
-            ++this.кольцо;
-            this.вКольце = 0;
-            if (!this.кандидаты.stream().anyMatch(м -> м.даль() <= (double)this.кольцо)) continue;
-            this.следующий(who);
+            ++this.ringShape2;
+            this.inRingShape = 0;
+            if (!this.candidate.stream().anyMatch(m -> m.far() <= (double)this.ringShape2)) continue;
+            this.next(who);
             return;
         }
     }
 
-    private static int[] наКольце(int r, int i) {
+    private static int[] onPrepRingShape(int r, int i) {
         int[] nArray;
         if (r == 0) {
             return new int[]{0, 0};
         }
-        int сторона = 2 * r;
-        int грань = i / сторона;
-        int шаг = i % сторона;
-        switch (грань) {
+        int sides = 2 * r;
+        int facet = i / sides;
+        int step2 = i % sides;
+        switch (facet) {
             case 0: {
                 int[] nArray2 = new int[2];
-                nArray2[0] = -r + шаг;
+                nArray2[0] = -r + step2;
                 nArray = nArray2;
                 nArray2[1] = -r;
                 break;
@@ -344,12 +344,12 @@ public final class Shelter {
                 int[] nArray3 = new int[2];
                 nArray3[0] = r;
                 nArray = nArray3;
-                nArray3[1] = -r + шаг;
+                nArray3[1] = -r + step2;
                 break;
             }
             case 2: {
                 int[] nArray4 = new int[2];
-                nArray4[0] = r - шаг;
+                nArray4[0] = r - step2;
                 nArray = nArray4;
                 nArray4[1] = r;
                 break;
@@ -358,278 +358,278 @@ public final class Shelter {
                 int[] nArray5 = new int[2];
                 nArray5[0] = -r;
                 nArray = nArray5;
-                nArray5[1] = r - шаг;
+                nArray5[1] = r - step2;
             }
         }
         return nArray;
     }
 
-    static BlockPos вСтолбе(ServerWorld мир, BlockPos откуда, int x, int z, double рост) {
-        if (!мир.isChunkLoaded(x >> 4, z >> 4)) {
+    static BlockPos inPillar(ServerWorld world3, BlockPos fromWhere, int x, int z, double growth) {
+        if (!world3.isChunkLoaded(x >> 4, z >> 4)) {
             return null;
         }
-        int верх = мир.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-        int низ = Math.max(верх - 12, откуда.getY() - 24);
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        for (int y = Math.min(верх, откуда.getY() + 24); y >= низ; --y) {
-            где.set(x, y, z);
-            if (!мир.getFluidState((BlockPos)где).isEmpty() || !Terrain.standable((BlockView)мир, (BlockPos)где, рост) || !Shelter.сухо(мир, (BlockPos)где)) continue;
-            return где.toImmutable();
+        int top = world3.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int lower = Math.max(top - 12, fromWhere.getY() - 24);
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        for (int y = Math.min(top, fromWhere.getY() + 24); y >= lower; --y) {
+            where.set(x, y, z);
+            if (!world3.getFluidState((BlockPos)where).isEmpty() || !Terrain.standable((BlockView)world3, (BlockPos)where, growth) || !Shelter.dry(world3, (BlockPos)where)) continue;
+            return where.toImmutable();
         }
         return null;
     }
 
-    static BlockPos вглубь(ServerWorld мир, BlockPos клетка, double рост) {
-        BlockPos лучшая = клетка;
-        int больше = Shelter.сухихВокруг(мир, клетка, рост);
-        double ближе = 0.0;
+    static BlockPos inDeeper(ServerWorld world3, BlockPos cell, double growth) {
+        BlockPos best = cell;
+        int more = Shelter.dryAround(world3, cell, growth);
+        double nearest = 0.0;
         for (int dx = -2; dx <= 2; ++dx) {
             for (int dz = -2; dz <= 2; ++dz) {
                 for (int dy = -1; dy <= 1; ++dy) {
-                    BlockPos та = клетка.add(dx, dy, dz);
-                    if (та.equals(клетка) || !мир.getFluidState(та).isEmpty() || !Terrain.standable((BlockView)мир, та, рост) || !Shelter.сухо(мир, та)) continue;
-                    int сухих = Shelter.сухихВокруг(мир, та, рост);
-                    double даль = Math.sqrt(та.getSquaredDistance((Vec3i)клетка));
-                    if (сухих <= больше && (сухих != больше || !(даль < ближе))) continue;
-                    лучшая = та;
-                    больше = сухих;
-                    ближе = даль;
+                    BlockPos that = cell.add(dx, dy, dz);
+                    if (that.equals(cell) || !world3.getFluidState(that).isEmpty() || !Terrain.standable((BlockView)world3, that, growth) || !Shelter.dry(world3, that)) continue;
+                    int dry = Shelter.dryAround(world3, that, growth);
+                    double far = Math.sqrt(that.getSquaredDistance((Vec3i)cell));
+                    if (dry <= more && (dry != more || !(far < nearest))) continue;
+                    best = that;
+                    more = dry;
+                    nearest = far;
                 }
             }
         }
-        return лучшая;
+        return best;
     }
 
-    private static int сухихВокруг(ServerWorld мир, BlockPos клетка, double рост) {
-        int сухих = 0;
+    private static int dryAround(ServerWorld world3, BlockPos cell, double growth) {
+        int dry = 0;
         for (int dx = -1; dx <= 1; ++dx) {
             for (int dz = -1; dz <= 1; ++dz) {
-                BlockPos сосед = клетка.add(dx, 0, dz);
-                if (dx == 0 && dz == 0 || !Terrain.standable((BlockView)мир, сосед, рост) || !Shelter.сухо(мир, сосед)) continue;
-                ++сухих;
+                BlockPos neighbor = cell.add(dx, 0, dz);
+                if (dx == 0 && dz == 0 || !Terrain.standable((BlockView)world3, neighbor, growth) || !Shelter.dry(world3, neighbor)) continue;
+                ++dry;
             }
         }
-        return сухих;
+        return dry;
     }
 
-    static boolean сухо(ServerWorld мир, BlockPos ноги) {
-        return Weather.падает((World)мир, ноги) == Biome.Precipitation.NONE && Weather.падает((World)мир, ноги.up()) == Biome.Precipitation.NONE && (Shelter.подКрышей(мир, ноги) || мир.isRaining());
+    static boolean dry(ServerWorld world3, BlockPos feet) {
+        return Weather.falls((World)world3, feet) == Biome.Precipitation.NONE && Weather.falls((World)world3, feet.up()) == Biome.Precipitation.NONE && (Shelter.underRoof(world3, feet) || world3.isRaining());
     }
 
-    static boolean подКрышей(ServerWorld мир, BlockPos ноги) {
-        return мир.getTopPosition(Heightmap.Type.MOTION_BLOCKING, ноги).getY() > ноги.getY() + 1;
+    static boolean underRoof(ServerWorld world3, BlockPos feet) {
+        return world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, feet).getY() > feet.getY() + 1;
     }
 
-    private static boolean сухоТут(BoryaEntity who) {
-        ServerWorld мир;
+    private static boolean dryThere(BoryaEntity who) {
+        ServerWorld world3;
         World world = who.getEntityWorld();
-        return world instanceof ServerWorld && Shelter.сухо(мир = (ServerWorld)world, who.getBlockPos());
+        return world instanceof ServerWorld && Shelter.dry(world3 = (ServerWorld)world, who.getBlockPos());
     }
 
-    private static boolean подЛиствой(ServerWorld мир, BlockPos ноги) {
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        int верх = мир.getTopPosition(Heightmap.Type.MOTION_BLOCKING, ноги).getY();
-        for (int y = ноги.getY() + 2; y < верх; ++y) {
-            BlockState блок = мир.getBlockState((BlockPos)где.set(ноги.getX(), y, ноги.getZ()));
-            if (блок.getBlock() instanceof LeavesBlock) {
+    private static boolean underLeaf(ServerWorld world3, BlockPos feet) {
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        int top = world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, feet).getY();
+        for (int y = feet.getY() + 2; y < top; ++y) {
+            BlockState block = world3.getBlockState((BlockPos)where.set(feet.getX(), y, feet.getZ()));
+            if (block.getBlock() instanceof LeavesBlock) {
                 return true;
             }
-            if (!блок.getMaterial().blocksMovement() && блок.getFluidState().isEmpty()) continue;
+            if (!block.getMaterial().blocksMovement() && block.getFluidState().isEmpty()) continue;
             return false;
         }
         return false;
     }
 
-    private boolean уНеудачи(BlockPos где) {
-        for (BlockPos н : this.неудачи) {
-            if (н.getManhattanDistance((Vec3i)где) > 3) continue;
+    private boolean byFailure(BlockPos where) {
+        for (BlockPos n2 : this.failure2) {
+            if (n2.getManhattanDistance((Vec3i)where) > 3) continue;
             return true;
         }
         return false;
     }
 
-    private void следующий(BoryaEntity who) {
+    private void next(BoryaEntity who) {
         while (true) {
-            ServerWorld мир;
-            boolean кольцаЕщё;
-            this.кандидаты.removeIf(м -> this.уНеудачи(м.где()));
-            this.кандидаты.sort(Comparator.comparingDouble(Место::даль));
-            boolean bl = кольцаЕщё = this.кольцо <= 100;
-            if (this.кандидаты.isEmpty() || кольцаЕщё && this.кандидаты.get(0).даль() > (double)this.кольцо) {
-                if (кольцаЕщё) {
-                    this.шаг = Шаг.КОЛЬЦА;
+            ServerWorld world3;
+            boolean ringShapeMore;
+            this.candidate.removeIf(m -> this.byFailure(m.where()));
+            this.candidate.sort(Comparator.comparingDouble(place::far));
+            boolean bl = ringShapeMore = this.ringShape2 <= 100;
+            if (this.candidate.isEmpty() || ringShapeMore && this.candidate.get(0).far() > (double)this.ringShape2) {
+                if (ringShapeMore) {
+                    this.step2 = Step.RING_SHAPE;
                 } else {
-                    this.кончить(who, String.format(Locale.ROOT, "искал до %d бл, столбов %d, путей %d", 100, this.столбов, this.путей));
+                    this.ended(who, String.format(Locale.ROOT, "искал до %d бл, столбов %d, путей %d", 100, this.pillar, this.path));
                 }
                 return;
             }
-            Место м2 = this.кандидаты.get(0);
-            boolean знаю = this.безВыхода.contains(м2.где());
+            Place m2 = this.candidate.get(0);
+            boolean know = this.withoutExit.contains(m2.where());
             World world = who.getEntityWorld();
-            if (!(world instanceof ServerWorld) || this.выход(мир = (ServerWorld)world, м2.где(), who.getHeight())) break;
-            this.кандидаты.remove(0);
-            if (знаю) continue;
-            McFriend.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", м2.вид().слово, м2.где().toShortString());
+            if (!(world instanceof ServerWorld) || this.exit(world3 = (ServerWorld)world, m2.where(), who.getHeight())) break;
+            this.candidate.remove(0);
+            if (know) continue;
+            McFriend.LOGGER.info("Боря: укрытие {} в {} — выхода на улицу нет", m2.kind().word2, m2.where().toShortString());
         }
-        if (this.путей >= 8) {
-            this.кончить(who, String.format(Locale.ROOT, "до %d ближних не дойти, столбов %d", this.путей, this.столбов));
+        if (this.path >= 8) {
+            this.ended(who, String.format(Locale.ROOT, "до %d ближних не дойти, столбов %d", this.path, this.pillar));
             return;
         }
-        this.пробовать(who, this.кандидаты.remove(0));
-        this.шаг = Шаг.ПУТЬ;
+        this.tryName(who, this.candidate.remove(0));
+        this.step2 = Step.PATH;
     }
 
-    private boolean выход(ServerWorld мир, BlockPos откуда, double рост) {
-        if (this.безВыхода.contains(откуда)) {
+    private boolean exit(ServerWorld world3, BlockPos fromWhere, double growth) {
+        if (this.withoutExit.contains(fromWhere)) {
             return false;
         }
-        if (!Shelter.подКрышей(мир, откуда)) {
+        if (!Shelter.underRoof(world3, fromWhere)) {
             return true;
         }
-        HashMap<BlockPos, Integer> шагов = new HashMap<BlockPos, Integer>();
-        ArrayDeque<BlockPos> очередь = new ArrayDeque<BlockPos>();
-        шагов.put(откуда, 0);
-        очередь.add(откуда);
-        boolean упёрся = false;
-        ArrayList<BlockPos> куда = new ArrayList<BlockPos>(6);
-        while (!очередь.isEmpty()) {
-            BlockPos тут = (BlockPos)очередь.poll();
-            int ш = (Integer)шагов.get(тут);
-            if (ш >= 24) {
-                упёрся = true;
+        HashMap<BlockPos, Integer> step2 = new HashMap<BlockPos, Integer>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
+        step2.put(fromWhere, 0);
+        queue.add(fromWhere);
+        boolean springy2 = false;
+        ArrayList<BlockPos> whereTo = new ArrayList<BlockPos>(6);
+        while (!queue.isEmpty()) {
+            BlockPos there = (BlockPos)queue.poll();
+            int sh = (Integer)step2.get(there);
+            if (sh >= 24) {
+                springy2 = true;
                 continue;
             }
-            куда.clear();
-            for (Direction к : Direction.Type.HORIZONTAL) {
+            whereTo.clear();
+            for (Direction toward : Direction.Type.HORIZONTAL) {
                 for (int dy = 1; dy >= -3; --dy) {
-                    куда.add(тут.add(к.getOffsetX(), dy, к.getOffsetZ()));
+                    whereTo.add(there.add(toward.getOffsetX(), dy, toward.getOffsetZ()));
                 }
             }
-            куда.add(тут.up());
-            куда.add(тут.down());
-            for (BlockPos та : куда) {
-                if (шагов.containsKey(та)) continue;
-                if (!мир.isChunkLoaded(та.getX() >> 4, та.getZ() >> 4)) {
-                    упёрся = true;
+            whereTo.add(there.up());
+            whereTo.add(there.down());
+            for (BlockPos that : whereTo) {
+                if (step2.containsKey(that)) continue;
+                if (!world3.isChunkLoaded(that.getX() >> 4, that.getZ() >> 4)) {
+                    springy2 = true;
                     continue;
                 }
-                if (!Shelter.шагнуть(мир, тут, та, рост)) continue;
-                if (!Shelter.подКрышей(мир, та)) {
+                if (!Shelter.step2(world3, there, that, growth)) continue;
+                if (!Shelter.underRoof(world3, that)) {
                     return true;
                 }
-                if (шагов.size() >= 1500) {
-                    this.безВыхода.add(откуда);
+                if (step2.size() >= 1500) {
+                    this.withoutExit.add(fromWhere);
                     return false;
                 }
-                шагов.put(та, ш + 1);
-                очередь.add(та);
+                step2.put(that, sh + 1);
+                queue.add(that);
             }
         }
-        if (упёрся) {
-            this.безВыхода.add(откуда);
+        if (springy2) {
+            this.withoutExit.add(fromWhere);
         } else {
-            this.безВыхода.addAll(шагов.keySet());
+            this.withoutExit.addAll(step2.keySet());
         }
         return false;
     }
 
-    private static boolean шагнуть(ServerWorld мир, BlockPos тут, BlockPos та, double рост) {
-        if (!Terrain.standable((BlockView)мир, та, рост)) {
+    private static boolean step2(ServerWorld world3, BlockPos there, BlockPos that, double growth) {
+        if (!Terrain.standable((BlockView)world3, that, growth)) {
             return false;
         }
-        int клеток = Math.max(1, (int)Math.ceil(рост));
-        int dy = та.getY() - тут.getY();
-        if (та.getX() == тут.getX() && та.getZ() == тут.getZ()) {
-            return Shelter.лазалка(мир, та) || dy > 0 && Shelter.лазалка(мир, тут);
+        int cell2 = Math.max(1, (int)Math.ceil(growth));
+        int dy = that.getY() - there.getY();
+        if (that.getX() == there.getX() && that.getZ() == there.getZ()) {
+            return Shelter.climber(world3, that) || dy > 0 && Shelter.climber(world3, there);
         }
         if (dy > 0) {
-            for (int k = 1; k <= клеток; ++k) {
-                if (Terrain.passable((BlockView)мир, тут.up(k))) continue;
+            for (int k = 1; k <= cell2; ++k) {
+                if (Terrain.passable((BlockView)world3, there.up(k))) continue;
                 return false;
             }
             return true;
         }
-        for (int y = та.getY() + клеток; y <= тут.getY() + клеток - 1; ++y) {
-            if (Terrain.passable((BlockView)мир, new BlockPos(та.getX(), y, та.getZ()))) continue;
+        for (int y = that.getY() + cell2; y <= there.getY() + cell2 - 1; ++y) {
+            if (Terrain.passable((BlockView)world3, new BlockPos(that.getX(), y, that.getZ()))) continue;
             return false;
         }
         return true;
     }
 
-    private static boolean лазалка(ServerWorld мир, BlockPos где) {
-        return мир.getBlockState(где).isIn(BlockTags.CLIMBABLE);
+    private static boolean climber(ServerWorld world3, BlockPos where) {
+        return world3.getBlockState(where).isIn(BlockTags.CLIMBABLE);
     }
 
-    private void пробовать(BoryaEntity who, Место место) {
-        this.пробуем = место;
-        ++this.путей;
-        this.дорога = Thinker.start(who.getEntityWorld(), who.getBlockPos(), место.где(), who.body(), 0.0, false);
+    private void tryName(BoryaEntity who, Place place3) {
+        this.tryName2 = place3;
+        ++this.path;
+        this.road = Thinker.start(who.getEntityWorld(), who.getBlockPos(), place3.where(), who.body(), 0.0, false);
     }
 
-    private void ждатьДорогу(BoryaEntity who) {
-        if (this.дорога == null || !this.дорога.ready()) {
+    private void waitRoad(BoryaEntity who) {
+        if (this.road == null || !this.road.ready()) {
             return;
         }
-        Route ответ = this.дорога.answer();
-        this.дорога = null;
-        if (ответ.reached()) {
-            this.нашёл(who, new Место(this.пробуем.где(), this.пробуем.вид(), this.пробуем.даль(), ответ.size()));
+        Route answer = this.road.answer();
+        this.road = null;
+        if (answer.reached()) {
+            this.found2(who, new Place(this.tryName2.where(), this.tryName2.kind(), this.tryName2.far(), answer.size()));
             return;
         }
-        McFriend.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.пробуем.вид().слово, this.пробуем.где().toShortString(), ответ.why()});
-        this.неудачи.add(this.пробуем.где());
-        if (this.шаг == Шаг.ДОМ) {
-            if (Shelter.сухоТут(who)) {
-                this.нашёл(who, new Место(who.getBlockPos(), Вид.ТУТ, 0.0, 0));
+        McFriend.LOGGER.info("Боря: укрытие {} в {} — не дойти: {}", new Object[]{this.tryName2.kind().word2, this.tryName2.where().toShortString(), answer.why()});
+        this.failure2.add(this.tryName2.where());
+        if (this.step2 == Step.HOME) {
+            if (Shelter.dryThere(who)) {
+                this.found2(who, new Place(who.getBlockPos(), Kind.THERE, 0.0, 0));
             } else {
-                this.шаг = Шаг.КОЛЬЦА;
+                this.step2 = Step.RING_SHAPE;
             }
             return;
         }
-        this.следующий(who);
+        this.next(who);
     }
 
-    private void нашёл(BoryaEntity who, Место место) {
-        this.нашёл = место;
-        this.шаг = Шаг.НАШЁЛ;
-        this.итог = "";
-        McFriend.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{место.словами(), место.где().toShortString(), this.столбов, this.путей});
+    private void found2(BoryaEntity who, Place place3) {
+        this.found2 = place3;
+        this.step2 = Step.FOUND;
+        this.result = "";
+        McFriend.LOGGER.info("Боря: укрытие — {} ({}; столбов {}, путей {})", new Object[]{place3.word(), place3.where().toShortString(), this.pillar, this.path});
     }
 
-    private void кончить(BoryaEntity who, String почему) {
-        this.шаг = Шаг.НЕТ;
-        this.итог = почему;
-        McFriend.LOGGER.info("Боря: укрытия нет — {}", почему);
+    private void ended(BoryaEntity who, String whySo) {
+        this.step2 = Step.NO;
+        this.result = whySo;
+        McFriend.LOGGER.info("Боря: укрытия нет — {}", whySo);
     }
 
-    private static enum Шаг {
-        НЕ_ИЩЕТ,
-        ДОМ,
-        КОЛЬЦА,
-        ПУТЬ,
-        НАШЁЛ,
-        НЕТ;
+    private static enum Step {
+        NOT_SEARCH,
+        HOME,
+        RING_SHAPE,
+        PATH,
+        FOUND,
+        NO;
 
     }
 
-    public record Место(BlockPos где, Вид вид, double даль, int ходов) {
-        public String словами() {
-            return this.вид == Вид.ТУТ ? this.вид.слово : String.format(Locale.ROOT, "%s, %.0f бл, ходов %d", this.вид.слово, this.даль, this.ходов);
+    public record Place(BlockPos where, Kind kind, double far, int move) {
+        public String word() {
+            return this.kind == Kind.THERE ? this.kind.word2 : String.format(Locale.ROOT, "%s, %.0f бл, ходов %d", this.kind.word2, this.far, this.move);
         }
     }
 
-    public static enum Вид {
-        ТУТ("уже в укрытии"),
-        ДОМ("дом"),
-        ДОМ_У_ПЕЧКИ("дом, у печки"),
-        КРЫША("под крышей"),
-        ЛИСТВА("под листвой"),
-        СУХО("на сухом, где дождя нет");
+    public static enum Kind {
+        THERE("уже в укрытии"),
+        HOME("дом"),
+        HOME_BY_FURNACE("дом, у печки"),
+        ROOF("под крышей"),
+        LEAF("под листвой"),
+        DRY("на сухом, где дождя нет");
 
-        public final String слово;
+        public final String word2;
 
-        private Вид(String слово) {
-            this.слово = слово;
+        private Kind(String word2) {
+            this.word2 = word2;
         }
     }
 }

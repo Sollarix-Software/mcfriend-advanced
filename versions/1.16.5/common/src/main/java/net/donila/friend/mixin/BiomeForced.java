@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value={Biome.class})
 public abstract class BiomeForced {
     @Inject(method={"getPrecipitation"}, at={@At(value="HEAD")}, cancellable=true)
-    private void mcfriend$какиеОсадки(CallbackInfoReturnable<Biome.Precipitation> cir) {
-        Biome.Precipitation навязано = Weather.навязано;
-        if (навязано != null) {
-            cir.setReturnValue(навязано);
+    private void mcfriendWhichPrecipitation(CallbackInfoReturnable<Biome.Precipitation> cir) {
+        Biome.Precipitation imposed = Weather.imposed;
+        if (imposed != null) {
+            cir.setReturnValue(imposed);
         }
     }
 }

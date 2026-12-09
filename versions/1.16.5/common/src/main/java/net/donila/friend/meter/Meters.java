@@ -14,10 +14,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 
 public final class Meters {
-    public static final String СЫТОСТЬ = "сытость";
-    public static final String ОТНОШЕНИЯ = "отношения";
-    public static final String ВНИМАНИЕ = "желание внимания";
-    public static final String ЭНЕРГИЯ = "энергия";
+    public static final String SATIETY = "сытость";
+    public static final String RELATIONS = "отношения";
+    public static final String ATTENTION = "желание внимания";
+    public static final String ENERGY = "энергия";
     private final Map<String, Meter> all = new LinkedHashMap<String, Meter>();
     private final Map<String, Integer> wasLevel = new LinkedHashMap<String, Integer>();
 
@@ -30,10 +30,10 @@ public final class Meters {
 
     public static Meters forBorya(double satietyPerMinute, double attentionPerMinute, double energyPerMinute) {
         Meters meters = new Meters();
-        meters.add(new Meter(СЫТОСТЬ, 0.0, 10.0, 10.0, satietyPerMinute, Belts.of(СЫТОСТЬ)));
-        meters.add(new Meter(ОТНОШЕНИЯ, 0.0, 10.0, 5.0, 0.0, Belts.of(ОТНОШЕНИЯ)));
-        meters.add(new Meter(ВНИМАНИЕ, 0.0, 10.0, 0.0, -attentionPerMinute, Belts.of(ВНИМАНИЕ)));
-        meters.add(new Meter(ЭНЕРГИЯ, 0.0, 10.0, 10.0, energyPerMinute, 1.0, 3.0, 5.0));
+        meters.add(new Meter(SATIETY, 0.0, 10.0, 10.0, satietyPerMinute, Belts.of(SATIETY)));
+        meters.add(new Meter(RELATIONS, 0.0, 10.0, 5.0, 0.0, Belts.of(RELATIONS)));
+        meters.add(new Meter(ATTENTION, 0.0, 10.0, 0.0, -attentionPerMinute, Belts.of(ATTENTION)));
+        meters.add(new Meter(ENERGY, 0.0, 10.0, 10.0, energyPerMinute, 1.0, 3.0, 5.0));
         return meters;
     }
 

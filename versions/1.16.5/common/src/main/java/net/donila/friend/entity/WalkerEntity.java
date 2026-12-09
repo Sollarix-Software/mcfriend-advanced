@@ -29,8 +29,8 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Hop;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.Steering;
-import net.donila.friend.entity.МешокБори;
-import net.donila.friend.item.КиркаХозяйки;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Danger;
@@ -43,12 +43,12 @@ import net.donila.friend.move.Moves;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Router;
 import net.donila.friend.move.Snapshot;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.move.Surface;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
-import net.donila.friend.task.Кирка;
+import net.donila.friend.task.Pickaxe;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -140,18 +140,18 @@ extends PathAwareEntity {
     private static final int MAX_FRUITLESS = 3;
     private static final int MAX_FRUITLESS_AIMED = 12;
     private BlockPos goal;
-    private BlockPos выходНаверх;
-    private boolean выходИщу;
-    private boolean наверхПоход;
-    private boolean наверхЗаказ;
-    private boolean выходаНет;
+    private BlockPos exitUp;
+    private boolean exitSearch;
+    private boolean upTrip;
+    private boolean upOrder;
+    private boolean exitNo;
     private Route route = Route.NONE;
     private int step;
     private int stuck;
-    private int сбойТик = -1000;
+    private int faultTick = -1000;
     private BlockPos opened;
-    private boolean закрыватьЗаСобой;
-    private boolean дверьДела;
+    private boolean closesBehindSelf;
+    private boolean doorDoes;
     private BlockPos toPress;
     private int turning;
     private static final int TURN_TICKS = 6;
@@ -168,35 +168,35 @@ extends PathAwareEntity {
     private final List<BlockPos> breaking = new ArrayList<BlockPos>(4);
     private int sinceReport;
     public static final double STEP_HEIGHT = 0.6;
-    private final SimpleInventory bag = this instanceof BoryaEntity ? new МешокБори() : new SimpleInventory(27);
+    private final SimpleInventory bag = this instanceof BoryaEntity ? new BoryaSack() : new SimpleInventory(27);
     private static final int BAG_SLOTS = 27;
     private boolean held;
     private Mode mode = Mode.FULL;
-    private boolean кЦелиЗаказ;
-    private boolean наверхКЦели;
-    private boolean точно;
-    private int ногиВелиТик = Integer.MIN_VALUE;
-    private final Счёт счёт = new Счёт();
-    private int копалДеломВ = -100;
+    private boolean towardGoalsOrder;
+    private boolean upTowardGoal;
+    private boolean exactly;
+    private int feetOrderedTick = Integer.MIN_VALUE;
+    private final Tally tally = new Tally();
+    private int digDoesIn = -100;
     private static final double RUN_FROM = 10.0;
     private static final double DETOUR_LIMIT = 2.0;
-    private long ближеТик;
-    private boolean обычныйПусто;
-    protected static final long ДОЛГО_НЕ_БЛИЖЕ = 3600L;
-    private boolean обычныйИсчерпан;
-    private boolean стартОтНог;
-    private boolean наверхПотом;
-    public static volatile boolean ПОСЛЕ_ПЕРЕНОСА_ИДЁТ;
+    private long nearestTick;
+    private boolean usuallyEmpty;
+    protected static final long LONG_NOT_NEAREST = 3600L;
+    private boolean usuallyExhausted;
+    private boolean startNOffFromFeet;
+    private boolean upThen;
+    public static volatile boolean AFTER_TRANSFER_GO;
     private BlockPos standInSaid;
-    private int задержкаПоиска;
-    private int ответНеРаньше;
+    private int delaySearching;
+    private int answerNotEarly;
     private int rejoinAt = -1;
     private Move missed;
     private final Map<Router.Leap, Tally> failures = new HashMap<Router.Leap, Tally>();
     private static final int FAILS_TO_BAN = 3;
     private static final long BAN_TICKS = 1200L;
     private static final double REJOIN_REACH = 8.0;
-    private static final int СДВИНУЛО_ХОДОВ = 8;
+    private static final int SHIFT_MOVE = 8;
     private Thinker thinking;
     private boolean thinkingRun;
     private String thinkingWhy = "";
@@ -215,39 +215,39 @@ extends PathAwareEntity {
     private int searchCells;
     private int searchesTotal;
     private double searchMillisTotal;
-    private int ждуЗапасС = -1;
-    private static final int ЖДУ_ЗАПАС = 10;
-    private int грёбТик = -1000;
+    private int waitStockWith = -1;
+    private static final int WAIT_STOCK = 10;
+    private int rowsTick = -1000;
     private static final int SWIM_DEPTH = 2;
     private boolean wasAfloat;
     private float swimPitch;
-    private BlockPos закрытьИз;
-    private int отходитТиков;
-    private Vec3d отходитКуда;
-    private static final int ОТХОДИТЬ = 20;
-    private static final double ОТОШЁЛ = 1.3;
-    private static final double ДВЕРЬ_ЗАБЫТЬ = 8.0;
-    private String ярлык = "";
-    private int выбираюсь;
-    private int полегку;
-    private BlockPos выход;
-    private long некудаКогда = -1000L;
-    private int пережидаю = -1;
-    private static final int ПЕРЕЖДАТЬ = 40;
-    private static final int ПОЛЕГКУ = 30;
-    private static final int ПОЛЕГКУ_ВЯЗКО = 100;
+    private BlockPos closesFrom;
+    private int leavingTick;
+    private Vec3d leavingWhereTo;
+    private static final int LEAVING = 20;
+    private static final double STEP_AWAY = 1.3;
+    private static final double DOOR_FORGETS = 8.0;
+    private String label = "";
+    private int getsOut2;
+    private int gently;
+    private BlockPos exit;
+    private long nowhereWhen = -1000L;
+    private int waitsOut = -1;
+    private static final int AGAIN_WAIT = 40;
+    private static final int GENTLY = 30;
+    private static final int GENTLY_STICKY = 100;
     private static final int SWING_TICKS = 6;
     private static final double REACH = 3.2;
     private boolean laying;
     private int layRest;
-    private static final double ТОНКО = 0.3;
-    private static final double СНЕСЛО = 1.3;
-    private static final double МЕЛКО_ГАЗ = 0.57;
+    private static final double THIN = 0.3;
+    private static final double SNOW = 1.3;
+    private static final double SMALL_GAS = 0.57;
     private static final double DUCK_ROOM = 0.05;
     private static final double DUCK_SPEED = 0.08;
-    public static final Map<UUID, Predicate<Move>> постоятьНаСтенде;
-    private boolean стоитСейчас;
-    private int стоялТиков;
+    public static final Map<UUID, Predicate<Move>> standAWhileOnPrepWall;
+    private boolean standsNow;
+    private int standsTick;
     private static final double SLIPPERY = 0.61;
     private static final int GLIDE_LOOK = 8;
     private static final double GLIDE_REACH = 5.0;
@@ -267,43 +267,43 @@ extends PathAwareEntity {
     private BlockPos heatReplanCell;
     private boolean heatSameSaid;
     private static final int HEAT_SAME = 200;
-    public static int обходовОгня;
+    public static int goAroundFire;
     private long nowhereAt = -1000000L;
     private Flood flood = Flood.NONE;
     private int floodAge = 4;
-    private static final int БЕРЕГ_БЛОКОВ = 40;
-    private static final int БЕРЕГ_КЛЕТОК = 6000;
-    private long берегИскатьВ;
-    private static final double ИЗ_ВОДЫ_ОТ_ЗЛЫХ = 8.0;
-    public static volatile int СПОСОБ_ЗЛЫЕ;
-    private static final double ТРЕВОГА = 10.0;
-    private static final double ОТБЕГ_БЛИЖЕ = 10.0;
-    private static final double ВПЛОТНУЮ_6 = 6.0;
-    private static final int ЗАПАС_ХОДОВ = 3;
-    private static final double РЕЗАТЬ_НЕ_БЛИЖЕ = 14.0;
-    private double злойДо = Double.MAX_VALUE;
-    private int злойДоТик = -1000000;
-    private static final int УГРОЗА_КАЖДЫЕ = 5;
-    private static final double КРУГ_ВЫХОД = 20.0;
-    private static final double ВПЛОТНУЮ = 8.0;
-    private static final int ОТБЕГ_ДО = 22;
-    private static final int ОТБЕГ_БЛОКОВ = 26;
-    private static final int ОТБЕГ_КЛЕТОК = 2500;
-    private static final int ОБЪЕЗД_НЕ_ЧАЩЕ = 10;
-    private static final int ОБЪЕЗД_У_ЦЕЛИ_НЕ_ЧАЩЕ = 60;
-    private static final int ОТБЕГ_НЕ_ЧАЩЕ = 20;
-    private boolean объездИдёт;
-    private boolean объездДоСвоей;
-    private List<Move> объездХвост = List.of();
-    private boolean объездДошёлБы;
-    private long объездВ = -1000000L;
-    private long отбегВ = -1000000L;
-    private boolean сменаНаХоду;
-    private List<Move> своя = List.of();
-    private boolean свояДошла;
-    private boolean ждуСвою;
-    public int объездов;
-    public int отбегов;
+    private static final int SHORE_BLOCK = 40;
+    private static final int SHORE_CELL = 6000;
+    private long shoreSearchIn;
+    private static final double FROM_WATER_OFF_FROM_ANGRY = 8.0;
+    public static volatile int WAY_ANGRY;
+    private static final double ALARM_N = 10.0;
+    private static final double FROM_RUNS_NEAREST = 10.0;
+    private static final double CLOSE_6 = 6.0;
+    private static final int STOCK_MOVE = 3;
+    private static final double CUT_NOT_NEAREST = 14.0;
+    private double angryTo = Double.MAX_VALUE;
+    private int angryToTick = -1000000;
+    private static final int THREAT_EVERY = 5;
+    private static final double CIRCLE_EXIT = 20.0;
+    private static final double CLOSE = 8.0;
+    private static final int FROM_RUNS_TO = 22;
+    private static final int FROM_RUNS_BLOCK = 26;
+    private static final int FROM_RUNS_CELL = 2500;
+    private static final int DETOUR_NOT_OFTEN = 10;
+    private static final int DETOUR_BY_GOALS_NOT_OFTEN = 60;
+    private static final int FROM_RUNS_NOT_OFTEN = 20;
+    private boolean detourGo;
+    private boolean detourToOwn;
+    private List<Move> detourTail = List.of();
+    private boolean detourSteppedToWould;
+    private long detourIn = -1000000L;
+    private long fromRunsIn = -1000000L;
+    private boolean shiftNOnPrepMove;
+    private List<Move> own2 = List.of();
+    private boolean ownSteppedTo;
+    private boolean waitOwn;
+    public int detour2;
+    public int fromRuns2;
     private static final double JUMP_VELOCITY = 0.42;
     private static final double STRAIGHT_ON = 0.7;
     private static final double MIN_LEAP = 0.15;
@@ -321,37 +321,37 @@ extends PathAwareEntity {
     private boolean braking;
     private double leapX;
     private double leapZ;
-    private BlockPos пузырь;
-    private static final int ВОЗДУХ_ДОЛЯ = 3;
-    private static final double ВНИЗ_ЗА_ТИК = 0.19;
-    private static final double ВВЕРХ_ЗА_ТИК = 0.15;
-    private static final int МАРШРУТ_ВПЕРЁД = 40;
-    private static final int ХОД_ТИКОВ = 10;
-    private static final int ВОЗДУХ_ЗАПАС = 30;
-    private static final int ВОЗДУХ_ПОЛОСА = 20;
-    private static final int ВОДА_ДАЛЬ = 64;
-    private static final int НЕ_ДОПЛЫТЬ = 1000000;
-    private static final int УПЁРСЯ_ТИКОВ = 20;
-    private static final int УПЁРСЯ_ЖДАТЬ = 200;
-    private boolean ныряю;
-    private static final double ГЛАЗА_ПОД_ДВЕРЬЮ = 1.9;
-    private int пузырьМокро;
-    private static final int ПУЗЫРЬ_МОКРО = 20;
-    private boolean доПолного;
-    private double всплылY;
-    private int всплылТиков;
-    private long вверхЗакрыто;
-    private final ArrayDeque<BlockPos> своиДвери = new ArrayDeque();
-    private BlockPos шахтаГде;
-    private int шахтаШаг;
-    private int шахтаПауза;
+    private BlockPos bubble;
+    private static final int AIR_SHARE = 3;
+    private static final double DOWN_BEHIND_TICK = 0.19;
+    private static final double UP_BEHIND_TICK = 0.15;
+    private static final int ROUTE_AHEAD = 40;
+    private static final int MOVE_TICK = 10;
+    private static final int AIR_STOCK = 30;
+    private static final int AIR_STRIPE = 20;
+    private static final int WATER_FAR = 64;
+    private static final int NOT_SWIM_TO = 1000000;
+    private static final int SPRINGY_TICK = 20;
+    private static final int SPRINGY_WAIT = 200;
+    private boolean dive;
+    private static final double EYE_UNDER_DOOR = 1.9;
+    private int bubbleWet;
+    private static final int BUBBLE_WET = 20;
+    private boolean toFull;
+    private double surfacedY;
+    private int surfacedTick;
+    private long upCloses;
+    private final ArrayDeque<BlockPos> ownDoor = new ArrayDeque();
+    private BlockPos mineWhere;
+    private int mineStep;
+    private int minePause;
 
     public static double ticksPerBlock(double attribute) {
         return attribute < 1.0E-6 ? Double.MAX_VALUE : 1.0 / (2.158 * attribute * attribute);
     }
 
-    public void закрыватьЗаСобой(boolean надо) {
-        this.закрыватьЗаСобой = надо;
+    public void closesBehindSelf(boolean must) {
+        this.closesBehindSelf = must;
     }
 
     public WalkerEntity(EntityType<? extends WalkerEntity> type, World level) {
@@ -446,7 +446,7 @@ extends PathAwareEntity {
         player.openHandledScreen(new NamedScreenHandlerFactory(){
 
             public Text getDisplayName() {
-                return new LiteralText(ЯзыкИгрока.т(player, "Мешок Ходока"));
+                return new LiteralText(PlayerLanguage.tr(player, "Мешок Ходока"));
             }
 
             public ScreenHandler createMenu(int id, PlayerInventory theirs, PlayerEntity who) {
@@ -455,7 +455,7 @@ extends PathAwareEntity {
                     public void close(PlayerEntity player) {
                         super.close(player);
                         if (WalkerEntity.this.goal != null) {
-                            McFriend.LOGGER.info(WalkerEntity.this.ярлык() + "Ходок: в мешке что-то поменяли — пересчитываю");
+                            McFriend.LOGGER.info(WalkerEntity.this.label() + "Ходок: в мешке что-то поменяли — пересчитываю");
                             WalkerEntity.this.replan();
                         }
                     }
@@ -464,7 +464,7 @@ extends PathAwareEntity {
         });
     }
 
-    protected boolean тихоИдёт() {
+    protected boolean quietGo() {
         return false;
     }
 
@@ -474,7 +474,7 @@ extends PathAwareEntity {
 
     private void applySpeed(boolean loud) {
         double effective;
-        boolean run = this.running && !this.held && !this.тихоИдёт();
+        boolean run = this.running && !this.held && !this.quietGo();
         this.setSprinting(run);
         double base = run ? 0.27738461538461534 : 0.3163;
         EntityAttributeInstance attribute = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
@@ -486,7 +486,7 @@ extends PathAwareEntity {
         }
         double d = effective = run ? 0.3606 : 0.3163;
         if (loud) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: {} — база {}, действует {}, {} бл/тик, {} тиков на блок", new Object[]{run ? "БЕГОМ" : "ШАГОМ", String.format("%.4f", base), String.format("%.4f", effective), String.format("%.4f", 1.0 / WalkerEntity.ticksPerBlock(effective)), String.format("%.2f", WalkerEntity.ticksPerBlock(effective))});
+            McFriend.LOGGER.info(this.label() + "Ходок: {} — база {}, действует {}, {} бл/тик, {} тиков на блок", new Object[]{run ? "БЕГОМ" : "ШАГОМ", String.format("%.4f", base), String.format("%.4f", effective), String.format("%.4f", 1.0 / WalkerEntity.ticksPerBlock(effective)), String.format("%.2f", WalkerEntity.ticksPerBlock(effective))});
         }
         attribute.setBaseValue(base);
     }
@@ -549,21 +549,21 @@ extends PathAwareEntity {
     }
 
     public boolean sendTo(BlockPos destination, PlayerEntity owner) {
-        if (!this.getEntityWorld().isClient && !this.точно) {
+        if (!this.getEntityWorld().isClient && !this.exactly) {
             destination = Terrain.footing((BlockView)this.getEntityWorld(), destination, this.body().height());
         }
         if (owner == null && !this.getEntityWorld().isClient) {
             destination = this.cooler(destination);
         }
         this.goal = destination;
-        this.выходНаверх = null;
-        this.выходаНет = false;
-        this.наверхПоход = this.наверхЗаказ;
-        this.наверхКЦели = this.кЦелиЗаказ;
+        this.exitUp = null;
+        this.exitNo = false;
+        this.upTrip = this.upOrder;
+        this.upTowardGoal = this.towardGoalsOrder;
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        this.ближеТик = this.getEntityWorld().getTime();
-        this.обычныйПусто = false;
+        this.nearestTick = this.getEntityWorld().getTime();
+        this.usuallyEmpty = false;
         this.sinceSearch = 10;
         this.orderedBy = owner == null ? null : owner.getUuid();
         return this.replan();
@@ -573,26 +573,26 @@ extends PathAwareEntity {
      * Надёжный «иди туда»: проверяет цель и состояние перед тем, как считать путь.
      * Возвращает false вместо вылета, если идти сейчас нельзя.
      */
-    public boolean WalkTo(BlockPos где) {
-        return this.WalkTo(где, null);
+    public boolean WalkTo(BlockPos where) {
+        return this.WalkTo(where, null);
     }
 
-    public boolean WalkTo(BlockPos где, PlayerEntity кто) {
+    public boolean WalkTo(BlockPos where, PlayerEntity who2) {
         try {
-            World мир = this.getEntityWorld();
-            if (где == null || мир == null || мир.isClient || !this.isAlive() || this.безСознания()) {
+            World world3 = this.getEntityWorld();
+            if (where == null || world3 == null || world3.isClient || !this.isAlive() || this.withoutConsciousness()) {
                 return false;
             }
             // Цель в незагруженном чанке — частый источник NPE в поиске пути.
-            if (!мир.isChunkLoaded(где.getX() >> 4, где.getZ() >> 4)) {
+            if (!world3.isChunkLoaded(where.getX() >> 4, where.getZ() >> 4)) {
                 return false;
             }
-            return this.sendTo(где, кто);
+            return this.sendTo(where, who2);
         }
         catch (RuntimeException fault) {
-            if (this.age - this.сбойТик > 200) {
-                this.сбойТик = this.age;
-                McFriend.LOGGER.error("Ходок: WalkTo в {} не удался — сбросил дорогу", где, (Throwable)fault);
+            if (this.age - this.faultTick > 200) {
+                this.faultTick = this.age;
+                McFriend.LOGGER.error("Ходок: WalkTo в {} не удался — сбросил дорогу", where, (Throwable)fault);
             }
             this.stop();
             return false;
@@ -602,110 +602,110 @@ extends PathAwareEntity {
     /*
      * WARNING - Removed try catching itself - possible behaviour change.
      */
-    public boolean выбратьсяНаверх() {
-        BlockPos тут = this.getBlockPos();
+    public boolean choiceUp() {
+        BlockPos there = this.getBlockPos();
         World level = this.getEntityWorld();
-        BlockPos верх = new BlockPos(тут.getX(), level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, тут.getX(), тут.getZ()), тут.getZ());
-        this.наверхЗаказ = true;
+        BlockPos top = new BlockPos(there.getX(), level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, there.getX(), there.getZ()), there.getZ());
+        this.upOrder = true;
         try {
-            if (!WalkerEntity.подЗемлёй(level, тут) && !WalkerEntity.выбрался(level, тут)) {
-                int край = Integer.MAX_VALUE;
+            if (!WalkerEntity.underGround(level, there) && !WalkerEntity.choice(level, there)) {
+                int edge = Integer.MAX_VALUE;
                 for (Direction d : Direction.Type.HORIZONTAL) {
-                    BlockPos к = тут.offset(d);
-                    край = Math.min(край, level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ()));
+                    BlockPos toward = there.offset(d);
+                    edge = Math.min(edge, level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, toward.getX(), toward.getZ()));
                 }
-                boolean bl = this.sendToExact(new BlockPos(тут.getX(), край, тут.getZ()));
+                boolean bl = this.sendToExact(new BlockPos(there.getX(), edge, there.getZ()));
                 return bl;
             }
-            boolean bl = this.sendTo(верх);
+            boolean bl = this.sendTo(top);
             return bl;
         }
         finally {
-            this.наверхЗаказ = false;
+            this.upOrder = false;
         }
     }
 
-    public boolean выбратьсяНаверх(BlockPos край) {
-        this.наверхЗаказ = true;
-        this.кЦелиЗаказ = true;
+    public boolean choiceUp(BlockPos edge) {
+        this.upOrder = true;
+        this.towardGoalsOrder = true;
         try {
-            boolean bl = this.sendTo(край);
+            boolean bl = this.sendTo(edge);
             return bl;
         }
         finally {
-            this.наверхЗаказ = false;
-            this.кЦелиЗаказ = false;
+            this.upOrder = false;
+            this.towardGoalsOrder = false;
         }
     }
 
-    public boolean перецелиться(BlockPos destination, boolean точно) {
-        if (this.getEntityWorld().isClient || this.goal == null || this.выбираюсь > 0 || this.fleeing || this.наверхПоход) {
+    public boolean reaim(BlockPos destination, boolean exactly) {
+        if (this.getEntityWorld().isClient || this.goal == null || this.getsOut2 > 0 || this.fleeing || this.upTrip) {
             return false;
         }
-        BlockPos куда = точно ? destination : Terrain.footing((BlockView)this.getEntityWorld(), destination, this.body().height());
-        куда = this.cooler(куда);
-        BlockPos тут = this.getBlockPos();
-        long dx = тут.getX() - куда.getX();
-        long dz = тут.getZ() - куда.getZ();
-        if (this.выходНаверх != null && dx * dx + dz * dz > 40000L && this.подЗемлёй(тут)) {
-            this.goal = куда;
+        BlockPos whereTo = exactly ? destination : Terrain.footing((BlockView)this.getEntityWorld(), destination, this.body().height());
+        whereTo = this.cooler(whereTo);
+        BlockPos there = this.getBlockPos();
+        long dx = there.getX() - whereTo.getX();
+        long dz = there.getZ() - whereTo.getZ();
+        if (this.exitUp != null && dx * dx + dz * dz > 40000L && this.underGround(there)) {
+            this.goal = whereTo;
             return true;
         }
         if (this.thinking != null && (this.route.isEmpty() || this.step >= this.route.size())) {
-            this.goal = куда;
+            this.goal = whereTo;
             this.closest = Double.MAX_VALUE;
             this.fruitless = 0;
-            this.ближеТик = this.getEntityWorld().getTime();
+            this.nearestTick = this.getEntityWorld().getTime();
             return true;
         }
         if (this.route.isEmpty() || this.step >= this.route.size()) {
             return false;
         }
         if (!this.route.reached() && !this.route.exhausted()) {
-            this.goal = куда;
+            this.goal = whereTo;
             this.closest = Double.MAX_VALUE;
             this.fruitless = 0;
-            this.ближеТик = this.getEntityWorld().getTime();
+            this.nearestTick = this.getEntityWorld().getTime();
             return true;
         }
-        this.goal = куда;
-        this.выходНаверх = null;
-        this.выходаНет = false;
+        this.goal = whereTo;
+        this.exitUp = null;
+        this.exitNo = false;
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        this.ближеТик = this.getEntityWorld().getTime();
+        this.nearestTick = this.getEntityWorld().getTime();
         this.next = Route.NONE;
-        int по = this.step + 1;
-        this.route = new Route(List.copyOf(this.route.moves().subList(0, Math.min(по, this.route.size()))), false, this.route.visited(), false, this.route.clipped());
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: перецелился на ходу — {}, доделываю ход {} из {}, новую дорогу считаю от {}", new Object[]{куда.toShortString(), this.step + 1, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
+        int along = this.step + 1;
+        this.route = new Route(List.copyOf(this.route.moves().subList(0, Math.min(along, this.route.size()))), false, this.route.visited(), false, this.route.clipped());
+        McFriend.LOGGER.info(this.label() + "Ходок: перецелился на ходу — {}, доделываю ход {} из {}, новую дорогу считаю от {}", new Object[]{whereTo.toShortString(), this.step + 1, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
         this.begin(this.runsNow(), "перецелился", false, true);
         return true;
     }
 
     public boolean sendToExact(BlockPos destination) {
-        this.точно = true;
+        this.exactly = true;
         try {
             boolean bl = this.sendTo(destination, null);
             return bl;
         }
         finally {
-            this.точно = false;
+            this.exactly = false;
         }
     }
 
-    public void ходом(float вперёд, float вбок, double скорость) {
+    public void move(float AHEAD, float aside, double speed) {
         MoveControl moveControl = this.moveControl;
         if (moveControl instanceof Steering) {
-            Steering руль = (Steering)moveControl;
-            руль.ходом(вперёд, вбок, скорость);
+            Steering rudder = (Steering)moveControl;
+            rudder.move(AHEAD, aside, speed);
         }
     }
 
     public void stop() {
         this.goal = null;
-        this.выходНаверх = null;
-        this.наверхПоход = false;
-        this.наверхКЦели = false;
+        this.exitUp = null;
+        this.upTrip = false;
+        this.upTowardGoal = false;
         this.leaping = false;
         this.stopDigging();
         if (this.thinking != null) {
@@ -713,9 +713,9 @@ extends PathAwareEntity {
             this.thinking = null;
         }
         this.rejoinAt = -1;
-        this.сменуДорогиСбросить();
+        this.shiftNRoadReset();
         this.next = Route.NONE;
-        this.ждуЗапасС = -1;
+        this.waitStockWith = -1;
         this.route = Route.NONE;
         this.step = 0;
         this.getNavigation().stop();
@@ -727,50 +727,50 @@ extends PathAwareEntity {
         return this.route;
     }
 
-    public boolean ищетДорогу() {
+    public boolean searchRoad() {
         return this.thinking != null;
     }
 
-    public BlockPos цельХода() {
+    public BlockPos goalsMove() {
         return this.goal;
     }
 
-    public boolean вПрыжке() {
+    public boolean inJump() {
         return this.leaping;
     }
 
-    public int тиковВВоздухе() {
+    public int tickAir() {
         return this.airTicks;
     }
 
-    public int ходМаршрута() {
+    public int moveRoute() {
         return this.step;
     }
 
-    public boolean бегом() {
+    public boolean run() {
         return this.running;
     }
 
-    public boolean ногиВедутТело() {
-        return this.ногиВелиТик >= this.age - 1;
+    public boolean feetInRidesBody() {
+        return this.feetOrderedTick >= this.age - 1;
     }
 
-    protected void дорогиНет(BlockPos куда) {
+    protected void roadNo(BlockPos whereTo) {
     }
 
-    public Счёт счёт() {
-        return this.счёт;
+    public Tally tally() {
+        return this.tally;
     }
 
-    public boolean копаетСейчас() {
-        return !this.breaking.isEmpty() || this.age - this.копалДеломВ <= 1;
+    public boolean digNow() {
+        return !this.breaking.isEmpty() || this.age - this.digDoesIn <= 1;
     }
 
-    public void копаетДелом() {
-        this.копалДеломВ = this.age;
+    public void digDoes() {
+        this.digDoesIn = this.age;
     }
 
-    public boolean кладётСейчас() {
+    public boolean putsNow() {
         return this.laying;
     }
 
@@ -785,8 +785,8 @@ extends PathAwareEntity {
     public static Moves.Body defaultBody(boolean run) {
         double attribute = run ? 0.3606 : 0.3163;
         EntityDimensions size = ModEntities.WALKER.getDimensions();
-        Moves.Body тело = new Moves.Body(WalkerEntity.ticksPerBlock(attribute), 0.6, size.height, false, size.width, run ? 1.1385 : 0.818).honestly();
-        return run ? тело.hopping() : тело;
+        Moves.Body body = new Moves.Body(WalkerEntity.ticksPerBlock(attribute), 0.6, size.height, false, size.width, run ? 1.1385 : 0.818).honestly();
+        return run ? body.hopping() : body;
     }
 
     public Moves.Body body(boolean run) {
@@ -794,57 +794,57 @@ extends PathAwareEntity {
     }
 
     private Moves.Body body(double attribute, boolean run) {
-        Moves.Body тело = new Moves.Body(WalkerEntity.ticksPerBlock(attribute), this.stepHeight, this.getHeight(), true, this.getWidth(), run ? 1.1385 : 0.818).honestly().digging(this.digs()).laying(this.bricks());
-        return run ? тело.hopping() : тело;
+        Moves.Body body = new Moves.Body(WalkerEntity.ticksPerBlock(attribute), this.stepHeight, this.getHeight(), true, this.getWidth(), run ? 1.1385 : 0.818).honestly().digging(this.digs()).laying(this.bricks());
+        return run ? body.hopping() : body;
     }
 
     private Moves.Laying bricks() {
-        if (!this.стелитьВообще()) {
+        if (!this.spreadAtAll()) {
             return Moves.Laying.NO;
         }
         ItemStack found = this.brick();
         if (found.isEmpty()) {
             return Moves.Laying.NO;
         }
-        return new Moves.Laying(true, found, ((BlockItem)found.getItem()).getBlock().getDefaultState(), this.кирпичей(found));
+        return new Moves.Laying(true, found, ((BlockItem)found.getItem()).getBlock().getDefaultState(), this.brick2(found));
     }
 
-    protected boolean стелитьВообще() {
+    protected boolean spreadAtAll() {
         return Settings.get().lay;
     }
 
-    protected boolean кирпич(ItemStack stack) {
+    protected boolean brick(ItemStack stack) {
         return Moves.canLayWith(stack);
     }
 
-    protected int кирпичей(ItemStack found) {
+    protected int brick2(ItemStack found) {
         return this.howMany(found.getItem());
     }
 
-    protected void положил(BlockPos cell) {
+    protected void placed(BlockPos cell) {
     }
 
-    public void инструментДля(BlockState state) {
+    public void toolFor(BlockState state) {
         this.takeBestFor(state);
     }
 
-    public void подобрать(BlockPos cell) {
+    public void underBack(BlockPos cell) {
         this.pickUp(cell);
     }
 
     private ItemStack brick() {
-        if (this.кирпич(this.getMainHandStack())) {
+        if (this.brick(this.getMainHandStack())) {
             return this.getMainHandStack();
         }
         SimpleInventory object = this.bag;
-        if (object instanceof МешокБори) {
-            BoryaEntity боря;
-            МешокБори мешок = (МешокБори)object;
+        if (object instanceof BoryaSack) {
+            BoryaEntity borya;
+            BoryaSack sack = (BoryaSack)object;
             WalkerEntity walkerEntity = this;
-            if (!(walkerEntity instanceof BoryaEntity) || !(боря = (BoryaEntity)walkerEntity).ordered()) {
-                мешок.дополнитьБлоки();
-                for (int slot : МешокБори.БЛОКИ) {
-                    if (!this.кирпич(this.bag.getStack(slot))) continue;
+            if (!(walkerEntity instanceof BoryaEntity) || !(borya = (BoryaEntity)walkerEntity).ordered()) {
+                sack.completeBlock();
+                for (int slot : BoryaSack.BLOCK) {
+                    if (!this.brick(this.bag.getStack(slot))) continue;
                     return this.bag.getStack(slot);
                 }
                 return ItemStack.EMPTY;
@@ -852,7 +852,7 @@ extends PathAwareEntity {
         }
         for (int slot = 0; slot < this.bag.size(); ++slot) {
             ItemStack stack = this.bag.getStack(slot);
-            if (!this.кирпич(stack)) continue;
+            if (!this.brick(stack)) continue;
             return stack;
         }
         return ItemStack.EMPTY;
@@ -861,34 +861,34 @@ extends PathAwareEntity {
     private Moves.Digging digs() {
         double efficiency = Breaking.mining((LivingEntity)this);
         ItemStack hand = this.getMainHandStack();
-        return new Moves.Digging(true, hand, efficiency, Breaking.haste((LivingEntity)this), Tools.of(hand, (Inventory)this.bag, efficiency, s -> !this.неПоСилам((ItemStack)s)));
+        return new Moves.Digging(true, hand, efficiency, Breaking.haste((LivingEntity)this), Tools.of(hand, (Inventory)this.bag, efficiency, s -> !this.notAlongStrength((ItemStack)s)));
     }
 
-    private boolean неПоСилам(ItemStack s) {
+    private boolean notAlongStrength(ItemStack s) {
         WalkerEntity walkerEntity = this;
         if (!(walkerEntity instanceof BoryaEntity)) {
             return false;
         }
-        BoryaEntity боря = (BoryaEntity)walkerEntity;
-        return МешокБори.лопатаНеПоСилам(s) || КиркаХозяйки.спрятана(s) || s.getItem() instanceof PickaxeItem && (!МешокБори.поСилам(s) || !КиркаХозяйки.она(s) && Кирка.хозяйкинаВДеле(боря));
+        BoryaEntity borya = (BoryaEntity)walkerEntity;
+        return BoryaSack.shovelNotAlongStrength(s) || FormerOwnerPickaxe.hid(s) || s.getItem() instanceof PickaxeItem && (!BoryaSack.alongStrength(s) || !FormerOwnerPickaxe.she(s) && Pickaxe.masterNInDoes(borya));
     }
 
     private void takeBestFor(BlockState state) {
         double efficiency = Breaking.mining((LivingEntity)this);
         ItemStack held = this.getMainHandStack();
-        boolean heldBanned = this.неПоСилам(held);
+        boolean heldBanned = this.notAlongStrength(held);
         double cheapest = Breaking.perHardness(state, heldBanned ? ItemStack.EMPTY : held, efficiency, 1.0, true);
-        boolean добыча = Breaking.сДобычей(state, heldBanned ? ItemStack.EMPTY : held);
+        boolean mines2 = Breaking.withMines(state, heldBanned ? ItemStack.EMPTY : held);
         int take = -1;
         for (int slot = 0; slot < this.bag.size(); ++slot) {
             ItemStack stack = this.bag.getStack(slot);
-            if (stack.isEmpty() || this.неПоСилам(stack)) continue;
+            if (stack.isEmpty() || this.notAlongStrength(stack)) continue;
             double price = Breaking.perHardness(state, stack, efficiency, 1.0, true);
-            boolean сДобычей = Breaking.сДобычей(state, stack);
-            if (!Breaking.лучшеДляДобычи(сДобычей, price, добыча, cheapest)) continue;
+            boolean withMines = Breaking.withMines(state, stack);
+            if (!Breaking.bestForMines(withMines, price, mines2, cheapest)) continue;
             cheapest = price;
             take = slot;
-            добыча = сДобычей;
+            mines2 = withMines;
         }
         if (take < 0) {
             if (heldBanned) {
@@ -900,7 +900,7 @@ extends PathAwareEntity {
         this.bag.setStack(take, held);
         this.setStackInHand(Hand.MAIN_HAND, tool);
         this.setEquipmentDropChance(EquipmentSlot.MAINHAND, 2.0f);
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: беру {} под {}", tool.getName().getString(), state.getBlock().getName().getString());
+        McFriend.LOGGER.info(this.label() + "Ходок: беру {} под {}", tool.getName().getString(), state.getBlock().getName().getString());
     }
 
     protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean causedByPlayer) {
@@ -914,7 +914,7 @@ extends PathAwareEntity {
     }
 
     private void pickUp(BlockPos cell) {
-        Drops.gather((LivingEntity)this, new Box(cell).expand(0.5), this::stow, лежит -> !(ItemOwner.of(лежит) instanceof PlayerEntity));
+        Drops.gather((LivingEntity)this, new Box(cell).expand(0.5), this::stow, lying -> !(ItemOwner.of(lying) instanceof PlayerEntity));
     }
 
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
@@ -937,8 +937,8 @@ extends PathAwareEntity {
             player.inventory.offerOrDrop(player.getEntityWorld(), held);
         }
         now = this.getMainHandStack();
-        String took = now.isEmpty() ? ЯзыкИгрока.т(player, "ничего") : now.getName().getString();
-        player.sendMessage((Text)new LiteralText(String.format(Locale.ROOT, ЯзыкИгрока.т(player, "[Ходок взял: %s]"), took)), true);
+        String took = now.isEmpty() ? PlayerLanguage.tr(player, "ничего") : now.getName().getString();
+        player.sendMessage((Text)new LiteralText(String.format(Locale.ROOT, PlayerLanguage.tr(player, "[Ходок взял: %s]"), took)), true);
         if (!now.isEmpty()) {
             this.given(player, now);
         }
@@ -967,35 +967,35 @@ extends PathAwareEntity {
         return false;
     }
 
-    protected boolean послеПоследней() {
+    protected boolean afterLast() {
         return false;
     }
 
-    protected boolean давноНеБлиже() {
-        return this.getEntityWorld().getTime() - this.ближеТик > 3600L;
+    protected boolean longAgoNotNearest() {
+        return this.getEntityWorld().getTime() - this.nearestTick > 3600L;
     }
 
-    protected boolean обычныйПусто() {
-        return this.обычныйПусто;
+    protected boolean usuallyEmpty() {
+        return this.usuallyEmpty;
     }
 
-    protected boolean обычныйИсчерпан() {
-        return this.обычныйИсчерпан;
+    protected boolean usuallyExhausted() {
+        return this.usuallyExhausted;
     }
 
-    protected long ближеТик() {
-        return this.ближеТик;
+    protected long nearestTick() {
+        return this.nearestTick;
     }
 
     protected boolean mayRunInstead() {
         return true;
     }
 
-    protected final void наШаг(String why) {
+    protected final void onPrepStep(String why) {
         if (!this.running || this.goal == null || this.fleeing || this.leaping || this.laying || !this.breaking.isEmpty() || !this.isOnGround() || this.rejoinAt >= 0) {
             return;
         }
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: НА ШАГ — {}", why);
+        McFriend.LOGGER.info(this.label() + "Ходок: НА ШАГ — {}", why);
         this.begin(false, why, false);
     }
 
@@ -1029,44 +1029,44 @@ extends PathAwareEntity {
         this.begin(run, why, trial, keep, from);
     }
 
-    private BlockPos клеткаОпоры() {
-        Box коробка = this.getBoundingBox();
-        double рост = this.body().height();
+    private BlockPos cellSupport() {
+        Box box = this.getBoundingBox();
+        double growth = this.body().height();
         int y = MathHelper.floor((double)(this.getY() + 0.01));
-        BlockPos лучшая = null;
-        double ближе = Double.MAX_VALUE;
-        for (int x = MathHelper.floor((double)(коробка.minX + 0.001)); x <= MathHelper.floor((double)(коробка.maxX - 0.001)); ++x) {
-            for (int z = MathHelper.floor((double)(коробка.minZ + 0.001)); z <= MathHelper.floor((double)(коробка.maxZ - 0.001)); ++z) {
+        BlockPos best = null;
+        double nearest = Double.MAX_VALUE;
+        for (int x = MathHelper.floor((double)(box.minX + 0.001)); x <= MathHelper.floor((double)(box.maxX - 0.001)); ++x) {
+            for (int z = MathHelper.floor((double)(box.minZ + 0.001)); z <= MathHelper.floor((double)(box.maxZ - 0.001)); ++z) {
                 for (int dy = 0; dy >= -1; --dy) {
                     double dz;
                     double dx;
-                    BlockPos клетка = new BlockPos(x, y + dy, z);
-                    if (!Terrain.standable((BlockView)this.getEntityWorld(), клетка, рост) || Math.abs(Terrain.footHeight((BlockView)this.getEntityWorld(), клетка) - this.getY()) > 0.05 || !((dx = (double)x + 0.5 - this.getX()) * dx + (dz = (double)z + 0.5 - this.getZ()) * dz < ближе)) continue;
-                    ближе = dx * dx + dz * dz;
-                    лучшая = клетка;
+                    BlockPos cell = new BlockPos(x, y + dy, z);
+                    if (!Terrain.standable((BlockView)this.getEntityWorld(), cell, growth) || Math.abs(Terrain.footHeight((BlockView)this.getEntityWorld(), cell) - this.getY()) > 0.05 || !((dx = (double)x + 0.5 - this.getX()) * dx + (dz = (double)z + 0.5 - this.getZ()) * dz < nearest)) continue;
+                    nearest = dx * dx + dz * dz;
+                    best = cell;
                 }
             }
         }
-        return лучшая;
+        return best;
     }
 
     private BlockPos standingCell() {
-        if (this.стартОтНог) {
-            this.стартОтНог = false;
+        if (this.startNOffFromFeet) {
+            this.startNOffFromFeet = false;
             return this.getBlockPos();
         }
-        return this.гдеСтоит();
+        return this.whereStands();
     }
 
-    public BlockPos гдеСтоит() {
-        BlockPos опора;
+    public BlockPos whereStands() {
+        BlockPos support;
         BlockPos feet = this.getBlockPos();
         double height = this.body().height();
         if (!Terrain.standable((BlockView)this.getEntityWorld(), feet, height) && Terrain.standable((BlockView)this.getEntityWorld(), feet.up(), height)) {
             return feet.up();
         }
-        if (this.isOnGround() && !this.isTouchingWater() && !Terrain.standable((BlockView)this.getEntityWorld(), feet, height) && (опора = this.клеткаОпоры()) != null) {
-            return опора;
+        if (this.isOnGround() && !this.isTouchingWater() && !Terrain.standable((BlockView)this.getEntityWorld(), feet, height) && (support = this.cellSupport()) != null) {
+            return support;
         }
         return feet;
     }
@@ -1074,17 +1074,17 @@ extends PathAwareEntity {
     private void begin(boolean run, String why, boolean trial, boolean keep, BlockPos from) {
         BlockPos target = this.standIn(this.goal);
         if (!keep && target != this.goal && from.equals(target)) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать, стою у края в {} — дошёл", this.goal.toShortString(), target.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: в клетке цели {} не встать, стою у края в {} — дошёл", this.goal.toShortString(), target.toShortString());
             this.stop();
             return;
         }
-        if (!this.сначалаНаружу(from)) {
+        if (!this.withBeganOutward(from)) {
             return;
         }
-        this.begin(run, why, trial, keep, from, this.выходНаверх != null ? this.выходНаверх : target);
+        this.begin(run, why, trial, keep, from, this.exitUp != null ? this.exitUp : target);
     }
 
-    private boolean сначалаНаружу(BlockPos from) {
+    private boolean withBeganOutward(BlockPos from) {
         long dz;
         ServerWorld server;
         block12: {
@@ -1096,106 +1096,106 @@ extends PathAwareEntity {
             }
             return true;
         }
-        if (this.выходНаверх != null && !this.подЗемлёй(from)) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: уже наверху ({}) — к цели {}", from.toShortString(), this.goal.toShortString());
-            this.выходНаверх = null;
+        if (this.exitUp != null && !this.underGround(from)) {
+            McFriend.LOGGER.info(this.label() + "Ходок: уже наверху ({}) — к цели {}", from.toShortString(), this.goal.toShortString());
+            this.exitUp = null;
             this.closest = Double.MAX_VALUE;
             this.fruitless = 0;
         }
-        if (this.выходНаверх != null || this.выходаНет) {
+        if (this.exitUp != null || this.exitNo) {
             return true;
         }
-        if (this.наверхКЦели) {
+        if (this.upTowardGoal) {
             return true;
         }
         long dx = from.getX() - this.goal.getX();
-        if (dx * dx + (dz = (long)(from.getZ() - this.goal.getZ())) * dz <= 40000L && !this.наверхПоход || !this.подЗемлёй(from)) {
+        if (dx * dx + (dz = (long)(from.getZ() - this.goal.getZ())) * dz <= 40000L && !this.upTrip || !this.underGround(from)) {
             return true;
         }
-        BlockPos кудаШёл = this.goal;
-        if (this.наверхБезКирки(from)) {
-            if (ПОСЛЕ_ПЕРЕНОСА_ИДЁТ && this.goal == null) {
-                this.goal = кудаШёл;
+        BlockPos whereToWent = this.goal;
+        if (this.upWithoutPickaxe(from)) {
+            if (AFTER_TRANSFER_GO && this.goal == null) {
+                this.goal = whereToWent;
             }
-            this.наверхПотом = true;
+            this.upThen = true;
             return false;
         }
-        if (this.выходИщу) {
+        if (this.exitSearch) {
             return false;
         }
-        Surface.Exit близкий = Surface.near(server, from);
-        if (близкий != null) {
-            this.наВыход(близкий, from);
+        Surface.Exit close = Surface.near(server, from);
+        if (close != null) {
+            this.onPrepExit(close, from);
             return true;
         }
-        this.выходИщу = true;
-        BlockPos цель = this.goal;
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: под землёй, цель далеко — ищу выход наверх по карте мира");
-        Surface.farLater(server, from).thenAcceptAsync(дальний -> {
-            this.выходИщу = false;
-            if (this.goal == null || !this.goal.equals(цель)) {
+        this.exitSearch = true;
+        BlockPos goals2 = this.goal;
+        McFriend.LOGGER.info(this.label() + "Ходок: под землёй, цель далеко — ищу выход наверх по карте мира");
+        Surface.farLater(server, from).thenAcceptAsync(far -> {
+            this.exitSearch = false;
+            if (this.goal == null || !this.goal.equals(goals2)) {
                 return;
             }
-            if (дальний == null) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: выхода наверх нет и по карте — иду к цели как есть");
-                this.выходаНет = true;
+            if (far == null) {
+                McFriend.LOGGER.info(this.label() + "Ходок: выхода наверх нет и по карте — иду к цели как есть");
+                this.exitNo = true;
             } else {
-                this.наВыход((Surface.Exit)дальний, this.getBlockPos());
+                this.onPrepExit((Surface.Exit)far, this.getBlockPos());
             }
             this.replan();
         }, (Executor)server.getServer());
         return false;
     }
 
-    protected boolean наверхБезКирки(BlockPos from) {
+    protected boolean upWithoutPickaxe(BlockPos from) {
         return false;
     }
 
-    protected boolean выбираетсяНаружу() {
-        return this.выходНаверх != null || this.наверхПоход;
+    protected boolean getsOutOutward() {
+        return this.exitUp != null || this.upTrip;
     }
 
-    private void наВыход(Surface.Exit выход, BlockPos from) {
-        this.выходНаверх = выход.feet();
+    private void onPrepExit(Surface.Exit exit, BlockPos from) {
+        this.exitUp = exit.feet();
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}", new Object[]{from.toShortString(), this.goal.toShortString(), выход.how(), выход.feet().toShortString()});
+        McFriend.LOGGER.info(this.label() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}", new Object[]{from.toShortString(), this.goal.toShortString(), exit.how(), exit.feet().toShortString()});
     }
 
-    private boolean подЗемлёй(BlockPos feet) {
-        return WalkerEntity.подЗемлёй(this.getEntityWorld(), feet);
+    private boolean underGround(BlockPos feet) {
+        return WalkerEntity.underGround(this.getEntityWorld(), feet);
     }
 
-    public static boolean выбрался(World level, BlockPos feet) {
-        return !WalkerEntity.подЗемлёй(level, feet) && !WalkerEntity.вКолодце(level, feet);
+    public static boolean choice(World level, BlockPos feet) {
+        return !WalkerEntity.underGround(level, feet) && !WalkerEntity.inWell(level, feet);
     }
 
-    static boolean вКолодце(World level, BlockPos feet) {
+    static boolean inWell(World level, BlockPos feet) {
         if (level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ()) > feet.getY() + 2) {
             return false;
         }
         for (Direction d : Direction.Type.HORIZONTAL) {
-            boolean выше;
-            BlockPos к = feet.offset(d);
-            boolean bl = выше = WalkerEntity.пусто(level, к.up()) && WalkerEntity.пусто(level, к.up(2));
-            if ((!WalkerEntity.пусто(level, к) || !WalkerEntity.пусто(level, к.up()) || WalkerEntity.подЗемлёй(level, к)) && (!выше || WalkerEntity.подЗемлёй(level, к.up()))) continue;
+            boolean higher;
+            BlockPos toward = feet.offset(d);
+            boolean bl = higher = WalkerEntity.empty(level, toward.up()) && WalkerEntity.empty(level, toward.up(2));
+            if ((!WalkerEntity.empty(level, toward) || !WalkerEntity.empty(level, toward.up()) || WalkerEntity.underGround(level, toward)) && (!higher || WalkerEntity.underGround(level, toward.up()))) continue;
             return false;
         }
         return true;
     }
 
-    private static boolean пусто(World level, BlockPos клетка) {
-        BlockState блок = level.getBlockState(клетка);
-        return блок.getBlock().isIn(BlockTags.LEAVES) || !блок.getMaterial().blocksMovement() && блок.getFluidState().isEmpty();
+    private static boolean empty(World level, BlockPos cell) {
+        BlockState block = level.getBlockState(cell);
+        return block.getBlock().isIn(BlockTags.LEAVES) || !block.getMaterial().blocksMovement() && block.getFluidState().isEmpty();
     }
 
-    public static boolean подЗемлёй(World level, BlockPos feet) {
-        int верх = level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
-        for (int y = feet.getY() + 2; y < верх; ++y) {
-            ServerWorld мир;
-            BlockState над = level.getBlockState(new BlockPos(feet.getX(), y, feet.getZ()));
-            if (!Terrain.natural(над) || над.getBlock().isIn(BlockTags.LEAVES)) continue;
-            return !(level instanceof ServerWorld) || y < Where.рельеф(мир = (ServerWorld)level, feet.getX(), feet.getZ(), Heightmap.Type.OCEAN_FLOOR_WG);
+    public static boolean underGround(World level, BlockPos feet) {
+        int top = level.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
+        for (int y = feet.getY() + 2; y < top; ++y) {
+            ServerWorld world3;
+            BlockState above = level.getBlockState(new BlockPos(feet.getX(), y, feet.getZ()));
+            if (!Terrain.natural(above) || above.getBlock().isIn(BlockTags.LEAVES)) continue;
+            return !(level instanceof ServerWorld) || y < Where.terrain(world3 = (ServerWorld)level, feet.getX(), feet.getZ(), Heightmap.Type.OCEAN_FLOOR_WG);
         }
         return false;
     }
@@ -1218,7 +1218,7 @@ extends PathAwareEntity {
         boolean bestSafe = false;
         for (BlockPos cell : BlockPos.iterate((BlockPos)goal.add(-2, -3, -2), (BlockPos)goal.add(2, 2, 2))) {
             if (!Terrain.standable((BlockView)this.getEntityWorld(), cell, body.height()) || body.fearsWater() && Terrain.wet((BlockView)this.getEntityWorld(), cell)) continue;
-            boolean safe = !Terrain.уКолючки((BlockView)this.getEntityWorld(), cell);
+            boolean safe = !Terrain.byThorns((BlockView)this.getEntityWorld(), cell);
             double gap = cell.getSquaredDistance((Vec3i)goal);
             if (best != null && (!safe || bestSafe) && (safe != bestSafe || !(gap < bestGap) && (gap != bestGap || cell.getY() >= best.getY()))) continue;
             best = cell.toImmutable();
@@ -1230,7 +1230,7 @@ extends PathAwareEntity {
         }
         if (!best.equals(this.standInSaid)) {
             this.standInSaid = best;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: в клетке цели {} не встать — иду к ближайшей рядом, {}", goal.toShortString(), best.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: в клетке цели {} не встать — иду к ближайшей рядом, {}", goal.toShortString(), best.toShortString());
         }
         return best;
     }
@@ -1255,11 +1255,11 @@ extends PathAwareEntity {
         if (this.thinking != null) {
             this.thinking.drop();
         }
-        boolean короткий = !trial && !keep && this.mode == Mode.FULL && where != null && this.короткийПервый(from, where);
-        boolean bl = aiming = (this.mode == Mode.DIRECTION || короткий) && !trial;
+        boolean shortName = !trial && !keep && this.mode == Mode.FULL && where != null && this.shortFirst(from, where);
+        boolean bl = aiming = (this.mode == Mode.DIRECTION || shortName) && !trial;
         cap = aiming ? (keep ? 2000.0 : 300.0) : 0.0;
-        if (короткий) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: цель далеко ({} бл), не у дома — первый кусок коротко, остальное на бегу", String.format("%.0f", Math.sqrt(from.getSquaredDistance((Vec3i)where))));
+        if (shortName) {
+            McFriend.LOGGER.info(this.label() + "Ходок: цель далеко ({} бл), не у дома — первый кусок коротко, остальное на бегу", String.format("%.0f", Math.sqrt(from.getSquaredDistance((Vec3i)where))));
         }
         long snapped = System.nanoTime();
         HashSet<BlockPos> gone = new HashSet<BlockPos>();
@@ -1269,10 +1269,10 @@ extends PathAwareEntity {
             this.unfinished(gone, put, dry);
         }
         this.thinking = Thinker.start(this.getEntityWorld(), from, where, this.body(), cap, aiming, this.stickyCells(), this.banned(), gone, put, dry);
-        this.ответНеРаньше = this.age + this.задержкаПоиска;
+        this.answerNotEarly = this.age + this.delaySearching;
         TickMeter.searched((double)(System.nanoTime() - snapped) / 1000000.0);
         this.thinkingRun = run;
-        this.thinkingWhy = короткий ? why + ", первый кусок коротко" : why;
+        this.thinkingWhy = shortName ? why + ", первый кусок коротко" : why;
         this.thinkingTrial = trial;
         this.thinkingKeep = keep;
         this.thinkingFrom = from;
@@ -1282,23 +1282,23 @@ extends PathAwareEntity {
         }
         this.route = Route.NONE;
         this.next = Route.NONE;
-        this.ждуЗапасС = -1;
+        this.waitStockWith = -1;
         this.step = 0;
         this.stuck = 0;
         this.sinceSearch = 0;
-        this.сменуДорогиСбросить();
+        this.shiftNRoadReset();
         this.traced = 0;
     }
 
     private void ponder() {
-        if (this.thinking == null || !this.thinking.ready() || this.age < this.ответНеРаньше) {
+        if (this.thinking == null || !this.thinking.ready() || this.age < this.answerNotEarly) {
             return;
         }
         this.take();
     }
 
-    public void задержкаПоиска(int тиков) {
-        this.задержкаПоиска = Math.max(0, тиков);
+    public void delaySearching(int tick2) {
+        this.delaySearching = Math.max(0, tick2);
     }
 
     private boolean rejoin() {
@@ -1327,18 +1327,18 @@ extends PathAwareEntity {
         if (closest < 0.5) {
             int resume = best + 1;
             if (resume < this.route.size() && this.missed != null && this.route.move(resume).from().equals(this.missed.from()) && this.route.move(resume).to().equals(this.missed.to())) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: этот ход уже не вышел — не повторяю, считаю заново");
+                McFriend.LOGGER.info(this.label() + "Ходок: этот ход уже не вышел — не повторяю, считаю заново");
                 return false;
             }
             this.step = resume;
             this.stuck = 0;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался, но стою на своём маршруте — иду с хода {}", this.step);
+            McFriend.LOGGER.info(this.label() + "Ходок: сорвался, но стою на своём маршруте — иду с хода {}", this.step);
             if (this.step >= this.route.size()) {
                 this.arrived();
             }
             return true;
         }
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался — возвращаюсь на маршрут, до хода {} из {} ({} бл)", new Object[]{best, this.route.size(), String.format("%.1f", closest)});
+        McFriend.LOGGER.info(this.label() + "Ходок: сорвался — возвращаюсь на маршрут, до хода {} из {} ({} бл)", new Object[]{best, this.route.size(), String.format("%.1f", closest)});
         this.rejoinAt = best;
         this.begin(this.running, "возврат на маршрут", false, true, here, this.route.target(best));
         return true;
@@ -1358,7 +1358,7 @@ extends PathAwareEntity {
             return;
         }
         this.failures.put(leap, new Tally(times, now + 1200L));
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), why, times});
+        McFriend.LOGGER.info(this.label() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), why, times});
     }
 
     private Set<Router.Leap> banned() {
@@ -1391,34 +1391,34 @@ extends PathAwareEntity {
         return cells;
     }
 
-    private int сКлеткиПодНогами(Route дорога) {
-        Move ход;
-        BlockPos ноги = this.getBlockPos();
-        if (ноги.equals(this.thinkingFrom)) {
+    private int withCellUnderFeet(Route road) {
+        Move move2;
+        BlockPos feet = this.getBlockPos();
+        if (feet.equals(this.thinkingFrom)) {
             return 0;
         }
-        int отсюда = 0;
-        for (int i = 0; i < Math.min(дорога.size(), 8) && ((ход = дорога.move(i)).kind() == Move.Kind.WALK || ход.kind() == Move.Kind.DIAGONAL) && ход.breaks().isEmpty(); ++i) {
-            BlockPos клетка = дорога.target(i);
-            if (клетка.getY() != ноги.getY() || Math.abs(клетка.getX() - ноги.getX()) + Math.abs(клетка.getZ() - ноги.getZ()) > 1) continue;
-            отсюда = i;
+        int fromHere = 0;
+        for (int i = 0; i < Math.min(road.size(), 8) && ((move2 = road.move(i)).kind() == Move.Kind.WALK || move2.kind() == Move.Kind.DIAGONAL) && move2.breaks().isEmpty(); ++i) {
+            BlockPos cell = road.target(i);
+            if (cell.getY() != feet.getY() || Math.abs(cell.getX() - feet.getX()) + Math.abs(cell.getZ() - feet.getZ()) > 1) continue;
+            fromHere = i;
         }
-        if (отсюда > 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сдвинуло, пока думал — иду с хода {} из {}, а не с начала", отсюда, дорога.size());
+        if (fromHere > 0) {
+            McFriend.LOGGER.info(this.label() + "Ходок: сдвинуло, пока думал — иду с хода {} из {}, а не с начала", fromHere, road.size());
         }
-        return отсюда;
+        return fromHere;
     }
 
-    private static Route безПодСебя(Route found) {
+    private static Route withoutUnderOneself(Route found) {
         for (int i = 0; i < found.size(); ++i) {
-            Move ход = found.move(i);
-            if (ход.kind() != Move.Kind.DIG || !ход.to().equals(ход.from().down())) continue;
+            Move move2 = found.move(i);
+            if (move2.kind() != Move.Kind.DIG || !move2.to().equals(move2.from().down())) continue;
             return new Route(List.copyOf(found.moves().subList(0, i)), false, found.visited(), true, found.clipped());
         }
         return found;
     }
 
-    private static Route безСтройки(Route found) {
+    private static Route withoutBuilding(Route found) {
         for (int i = 0; i < found.size(); ++i) {
             if (Moves.placed(found.move(i)) == null) continue;
             return new Route(List.copyOf(found.moves().subList(0, i)), false, found.visited(), true, found.clipped());
@@ -1438,12 +1438,12 @@ extends PathAwareEntity {
         this.searchCells = found.visited();
         ++this.searchesTotal;
         this.searchMillisTotal += spent;
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: {} {} ({}) — кусок {}, {} ходов, до цели {} бл, {} | клеток {}, {} мс В СТОРОНЕ, кусков мира {}{}", new Object[]{this.mode == Mode.DIRECTION ? "[направление]" : "[полный]", this.thinkingRun ? "БЕГОМ" : "ШАГОМ", this.thinkingWhy, found.isEmpty() ? "нет" : "до " + found.target(found.size() - 1).toShortString(), found.size(), String.format("%.0f", this.away()), found.why(), found.visited(), String.format("%.0f", spent), chunks, (keep ? " (в запас)" : "") + (edged ? " · упёрся в край мира" : "")});
+        McFriend.LOGGER.info(this.label() + "Ходок: {} {} ({}) — кусок {}, {} ходов, до цели {} бл, {} | клеток {}, {} мс В СТОРОНЕ, кусков мира {}{}", new Object[]{this.mode == Mode.DIRECTION ? "[направление]" : "[полный]", this.thinkingRun ? "БЕГОМ" : "ШАГОМ", this.thinkingWhy, found.isEmpty() ? "нет" : "до " + found.target(found.size() - 1).toShortString(), found.size(), String.format("%.0f", this.away()), found.why(), found.visited(), String.format("%.0f", spent), chunks, (keep ? " (в запас)" : "") + (edged ? " · упёрся в край мира" : "")});
         if (this.rejoinAt >= 0) {
             int back = this.rejoinAt;
             this.rejoinAt = -1;
             if (found.isEmpty()) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: вернуться на маршрут не вышло — считаю заново");
+                McFriend.LOGGER.info(this.label() + "Ходок: вернуться на маршрут не вышло — считаю заново");
                 this.carryOn("возврат на маршрут не нашёлся");
                 return;
             }
@@ -1451,34 +1451,34 @@ extends PathAwareEntity {
             this.step = 0;
             this.stuck = 0;
             this.traced = 0;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: вернулся на маршрут — {} ходов дорожки, всего {}", found.size(), this.route.size());
+            McFriend.LOGGER.info(this.label() + "Ходок: вернулся на маршрут — {} ходов дорожки, всего {}", found.size(), this.route.size());
             return;
         }
         if (!keep && !this.mustReach()) {
-            this.обычныйПусто = found.isEmpty();
-            boolean bl = this.обычныйИсчерпан = !found.reached() && found.exhausted();
+            this.usuallyEmpty = found.isEmpty();
+            boolean bl = this.usuallyExhausted = !found.reached() && found.exhausted();
         }
         if (!found.isEmpty() && !found.reached() && this.mustReach()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок в {} ходов до цели не доводит — в последней попытке такой не беру", found.size());
+            McFriend.LOGGER.info(this.label() + "Ходок: кусок в {} ходов до цели не доводит — в последней попытке такой не беру", found.size());
             found = Route.NONE;
         }
         if (!found.reached() && found.exhausted() && this.body().laying().careful()) {
-            found = WalkerEntity.безСтройки(found);
+            found = WalkerEntity.withoutBuilding(found);
         }
         if (!found.reached() && found.exhausted()) {
-            found = WalkerEntity.безПодСебя(found);
+            found = WalkerEntity.withoutUnderOneself(found);
         }
-        if (found.reached() && this.goal != null && this.thinkingGoal != null && !this.thinkingGoal.equals(this.goal) && this.выходНаверх == null) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: досчитал к прежней цели {}, а цель уже {} — дойду и пойду дальше", this.thinkingGoal.toShortString(), this.goal.toShortString());
+        if (found.reached() && this.goal != null && this.thinkingGoal != null && !this.thinkingGoal.equals(this.goal) && this.exitUp == null) {
+            McFriend.LOGGER.info(this.label() + "Ходок: досчитал к прежней цели {}, а цель уже {} — дойду и пойду дальше", this.thinkingGoal.toShortString(), this.goal.toShortString());
             found = new Route(found.moves(), false, found.visited(), found.exhausted(), found.clipped());
         }
-        if (this.ждуСвою) {
-            this.ждуСвою = false;
+        if (this.waitOwn) {
+            this.waitOwn = false;
             if (!found.isEmpty() && this.goal != null) {
-                this.своя = found.moves();
-                this.свояДошла = found.reached();
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: дорога к цели досчитана, пока отбегал ({} ходов), — возвращаюсь на неё", found.size());
-                if (this.вернуться()) {
+                this.own2 = found.moves();
+                this.ownSteppedTo = found.reached();
+                McFriend.LOGGER.info(this.label() + "Ходок: дорога к цели досчитана, пока отбегал ({} ходов), — возвращаюсь на неё", found.size());
+                if (this.returnName()) {
                     return;
                 }
                 this.begin(true, "от злого", false, true);
@@ -1486,24 +1486,24 @@ extends PathAwareEntity {
             }
         }
         if (keep) {
-            if (this.объездИдёт) {
-                this.объездИдёт = false;
-                if (this.объездДоСвоей && found.reached() && !found.isEmpty()) {
-                    ArrayList<Move> вместе = new ArrayList<Move>(found.moves());
-                    вместе.addAll(this.объездХвост);
-                    found = new Route(List.copyOf(вместе), this.объездДошёлБы, found.visited(), false, found.clipped());
-                } else if (this.объездДоСвоей && found.reached()) {
-                    found = new Route(this.объездХвост, this.объездДошёлБы, found.visited(), false, found.clipped());
-                } else if (this.объездДоСвоей) {
+            if (this.detourGo) {
+                this.detourGo = false;
+                if (this.detourToOwn && found.reached() && !found.isEmpty()) {
+                    ArrayList<Move> inPlace = new ArrayList<Move>(found.moves());
+                    inPlace.addAll(this.detourTail);
+                    found = new Route(List.copyOf(inPlace), this.detourSteppedToWould, found.visited(), false, found.clipped());
+                } else if (this.detourToOwn && found.reached()) {
+                    found = new Route(this.detourTail, this.detourSteppedToWould, found.visited(), false, found.clipped());
+                } else if (this.detourToOwn) {
                     found = new Route(found.moves(), false, found.visited(), found.exhausted(), found.clipped());
                 }
-                this.объездХвост = List.of();
+                this.detourTail = List.of();
             }
             this.next = found;
             return;
         }
         this.route = found;
-        this.step = this.сКлеткиПодНогами(found);
+        this.step = this.withCellUnderFeet(found);
         this.stuck = 0;
         this.traced = 0;
         if (trial && this.mayRunInstead() && !WalkerEntity.walkFits(this.route, this.away(), this.body())) {
@@ -1515,13 +1515,13 @@ extends PathAwareEntity {
                 this.begin(this.thinkingRun, "вторая попытка", false);
                 return;
             }
-            if (this.послеПоследней()) {
+            if (this.afterLast()) {
                 this.replan();
                 return;
             }
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
+            McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою");
             this.tell("Отсюда туда дороги нет");
-            this.дорогиНет(this.goal);
+            this.roadNo(this.goal);
             this.stop();
             return;
         }
@@ -1536,11 +1536,11 @@ extends PathAwareEntity {
         ServerWorld server = (ServerWorld)world;
         PlayerEntity player = server.getPlayerByUuid(this.orderedBy);
         if (player != null) {
-            player.sendMessage((Text)new LiteralText(ЯзыкИгрока.т(player, "[ходок] ") + String.format(Locale.ROOT, ЯзыкИгрока.т(player, text), args)), true);
+            player.sendMessage((Text)new LiteralText(PlayerLanguage.tr(player, "[ходок] ") + String.format(Locale.ROOT, PlayerLanguage.tr(player, text), args)), true);
         }
     }
 
-    protected boolean короткийПервый(BlockPos from, BlockPos where) {
+    protected boolean shortFirst(BlockPos from, BlockPos where) {
         return false;
     }
 
@@ -1565,74 +1565,74 @@ extends PathAwareEntity {
     }
 
     private double away() {
-        BlockPos куда = this.выходНаверх != null ? this.выходНаверх : this.goal;
-        return куда == null ? 0.0 : Math.sqrt(this.getBlockPos().getSquaredDistance((Vec3i)куда));
+        BlockPos whereTo = this.exitUp != null ? this.exitUp : this.goal;
+        return whereTo == null ? 0.0 : Math.sqrt(this.getBlockPos().getSquaredDistance((Vec3i)whereTo));
     }
 
-    private String ктоРядом() {
-        List<MobEntity> мобы = this.getEntityWorld().getEntitiesByClass(MobEntity.class, this.getBoundingBox().expand(3.0), м -> м != this && м.isAlive());
-        if (мобы.isEmpty()) {
+    private String whoNearby() {
+        List<MobEntity> mobs = this.getEntityWorld().getEntitiesByClass(MobEntity.class, this.getBoundingBox().expand(3.0), m -> m != this && m.isAlive());
+        if (mobs.isEmpty()) {
             return "никого";
         }
-        StringBuilder с = new StringBuilder();
-        for (MobEntity м2 : мобы) {
-            LivingEntity на = м2.getTarget();
-            с.append(с.length() == 0 ? "" : "; ").append(м2.getType().getName().getString()).append(String.format(Locale.ROOT, " %.1f %.1f %.1f (%.1f бл)", м2.getX(), м2.getY(), м2.getZ(), Float.valueOf(м2.distanceTo((Entity)this)))).append((String)(на == null ? ", ни на кого" : ", идёт на " + на.getName().getString()));
+        StringBuilder with = new StringBuilder();
+        for (MobEntity m2 : mobs) {
+            LivingEntity onPrep = m2.getTarget();
+            with.append(with.length() == 0 ? "" : "; ").append(m2.getType().getName().getString()).append(String.format(Locale.ROOT, " %.1f %.1f %.1f (%.1f бл)", m2.getX(), m2.getY(), m2.getZ(), Float.valueOf(m2.distanceTo((Entity)this)))).append((String)(onPrep == null ? ", ни на кого" : ", идёт на " + onPrep.getName().getString()));
         }
-        return с.toString();
+        return with.toString();
     }
 
     private void carryOn(String why) {
         int patience;
-        this.счёт.пересчётов.merge(why, 1, Integer::sum);
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: БРОСАЮ МАРШРУТ — {} | пройдено {} из {}, до цели {} бл", new Object[]{why, this.step, this.route.size(), String.format("%.0f", this.away())});
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: рядом — {}", this.ктоРядом());
+        this.tally.recount.merge(why, 1, Integer::sum);
+        McFriend.LOGGER.info(this.label() + "Ходок: БРОСАЮ МАРШРУТ — {} | пройдено {} из {}, до цели {} бл", new Object[]{why, this.step, this.route.size(), String.format("%.0f", this.away())});
+        McFriend.LOGGER.info(this.label() + "Ходок: рядом — {}", this.whoNearby());
         double now = this.away();
         if (this.next.isEmpty() && this.thinking != null) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, продолжение ЕЩЁ СЧИТАЕТСЯ — стою");
+            McFriend.LOGGER.info(this.label() + "Ходок: кусок кончился, продолжение ЕЩЁ СЧИТАЕТСЯ — стою");
         }
         int n = patience = this.mode == Mode.DIRECTION ? 12 : 3;
         if (now < this.closest - 0.5) {
             this.closest = now;
             this.fruitless = 0;
-            this.ближеТик = this.getEntityWorld().getTime();
+            this.nearestTick = this.getEntityWorld().getTime();
         } else if (++this.fruitless > patience) {
             if (this.tryHarder("ближе не подобраться")) {
                 this.fruitless = 0;
                 this.begin(false, "вторая попытка", false);
                 return;
             }
-            if (this.послеПоследней()) {
+            if (this.afterLast()) {
                 this.fruitless = 0;
                 this.replan();
                 return;
             }
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
+            McFriend.LOGGER.info(this.label() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
             this.stop();
             return;
         }
-        this.запасИлиПоиск(true);
+        this.stockOrSearching(true);
     }
 
-    private boolean ещёСкользит() {
+    private boolean stillSlides() {
         return !this.isOnGround() || this.getVelocity().multiply(1.0, 0.0, 1.0).length() > 0.05;
     }
 
-    private void запасИлиПоиск(boolean можноЖдать) {
-        if (this.next.isEmpty() && this.thinking != null && (this.thinkingKeep || this.ждуСвою) && СПОСОБ_ЗЛЫЕ >= 3 && this.сменаНаХоду) {
-            this.ждуЗапасС = this.age;
+    private void stockOrSearching(boolean mayWait2) {
+        if (this.next.isEmpty() && this.thinking != null && (this.thinkingKeep || this.waitOwn) && WAY_ANGRY >= 3 && this.shiftNOnPrepMove) {
+            this.waitStockWith = this.age;
             return;
         }
         if (!this.next.isEmpty()) {
             Route ready = this.next;
             boolean fits = ready.moves().get(0).from().equals(this.getBlockPos());
-            if (!fits && можноЖдать && this.ещёСкользит()) {
-                this.ждуЗапасС = this.age;
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, запас от {}, стою в {} — ещё скольжу, жду, пока встану", ready.moves().get(0).from().toShortString(), this.getBlockPos().toShortString());
+            if (!fits && mayWait2 && this.stillSlides()) {
+                this.waitStockWith = this.age;
+                McFriend.LOGGER.info(this.label() + "Ходок: кусок кончился, запас от {}, стою в {} — ещё скольжу, жду, пока встану", ready.moves().get(0).from().toShortString(), this.getBlockPos().toShortString());
                 return;
             }
             this.next = Route.NONE;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончился, запас {} (запас от {}, стою в {})", new Object[]{fits ? "ГОДЕН — иду дальше" : "не годится, считаю заново", ready.moves().get(0).from().toShortString(), this.getBlockPos().toShortString()});
+            McFriend.LOGGER.info(this.label() + "Ходок: кусок кончился, запас {} (запас от {}, стою в {})", new Object[]{fits ? "ГОДЕН — иду дальше" : "не годится, считаю заново", ready.moves().get(0).from().toShortString(), this.getBlockPos().toShortString()});
             if (fits) {
                 this.route = ready;
                 this.step = 0;
@@ -1640,23 +1640,23 @@ extends PathAwareEntity {
                 this.traced = 0;
                 return;
             }
-            if (СПОСОБ_ЗЛЫЕ >= 5 && this.сменаНаХоду) {
-                this.своя = ready.moves();
-                this.свояДошла = ready.reached();
-                if (this.вернуться()) {
+            if (WAY_ANGRY >= 5 && this.shiftNOnPrepMove) {
+                this.own2 = ready.moves();
+                this.ownSteppedTo = ready.reached();
+                if (this.returnName()) {
                     return;
                 }
             }
         }
         if (!this.replan()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжения нет, стою");
+            McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою");
             this.stop();
         }
     }
 
     public void tick() {
-        if (this.наверхПотом && !this.getEntityWorld().isClient()) {
-            this.наверхПотом = false;
+        if (this.upThen && !this.getEntityWorld().isClient()) {
+            this.upThen = false;
             this.replan();
         }
         super.tick();
@@ -1673,32 +1673,32 @@ extends PathAwareEntity {
         this.handSwingProgress = (float)this.handSwingTicks / 6.0f;
     }
 
-    protected boolean присесть() {
+    protected boolean crouch() {
         return false;
     }
 
     private void swimLook() {
         EntityPose want;
         boolean afloat;
-        if (this.getEntityWorld().isClient || this.isSleeping() || this.безСознания()) {
+        if (this.getEntityWorld().isClient || this.isSleeping() || this.withoutConsciousness()) {
             return;
         }
-        boolean bl = afloat = this.deepWater() && this.гребёт();
+        boolean bl = afloat = this.deepWater() && this.rows();
         if (afloat != this.isSwimming()) {
             this.setSwimming(afloat);
         }
-        want = afloat ? EntityPose.SWIMMING : (this.присесть() ? EntityPose.CROUCHING : EntityPose.STANDING);
+        want = afloat ? EntityPose.SWIMMING : (this.crouch() ? EntityPose.CROUCHING : EntityPose.STANDING);
         if (this.getPose() != want) {
             this.setPose(want);
         }
         this.swimTilt(afloat);
     }
 
-    private boolean гребёт() {
+    private boolean rows() {
         if (!this.route.isEmpty() && this.step < this.route.size() || this.thinking != null || this.getVelocity().multiply(1.0, 0.0, 1.0).lengthSquared() > 9.0E-4) {
-            this.грёбТик = this.age;
+            this.rowsTick = this.age;
         }
-        return this.age - this.грёбТик <= 20;
+        return this.age - this.rowsTick <= 20;
     }
 
     private boolean deepWater() {
@@ -1751,85 +1751,85 @@ extends PathAwareEntity {
             this.mobTickSafe();
         }
         catch (RuntimeException fault) {
-            this.сбойВДвижении(fault);
+            this.faultInMotion(fault);
         }
     }
 
     private void mobTickSafe() {
         super.mobTick();
-        if (this.безСознания()) {
+        if (this.withoutConsciousness()) {
             this.getNavigation().stop();
             Vec3d v = this.getVelocity();
             this.setVelocity(0.0, v.y, 0.0);
             return;
         }
         ++this.sinceSearch;
-        if (this.выбраться()) {
+        if (this.choice2()) {
             this.report();
             return;
         }
-        if (this.отдышаться()) {
+        if (this.rested()) {
             this.report();
             return;
         }
         this.instinct();
-        this.угроза();
+        this.threat();
         this.ponder();
         this.walk();
         this.report();
     }
 
-    private void сбойВДвижении(RuntimeException fault) {
-        if (this.age - this.сбойТик > 200) {
-            this.сбойТик = this.age;
+    private void faultInMotion(RuntimeException fault) {
+        if (this.age - this.faultTick > 200) {
+            this.faultTick = this.age;
             McFriend.LOGGER.error("Ходок: сбой в движении — сбросил дорогу, чтобы не уронить мир", (Throwable)fault);
         }
         this.stop();
     }
 
     private void walk() {
-        this.стоитСейчас = false;
-        this.забытьДальнююДверь();
+        this.standsNow = false;
+        this.forgetsFarDoor();
         if (this.rejoinAt >= 0) {
-            this.наПлаву();
+            this.onPrepSmelter();
             return;
         }
-        if (this.pressUp() || this.отходит() || this.closeUp() || this.порогЗакрыть()) {
+        if (this.pressUp() || this.leaving() || this.closeUp() || this.thresholdCloses()) {
             return;
         }
         if (this.route.isEmpty() || this.step >= this.route.size()) {
             this.hold(false);
-            this.наПлаву();
-            if (!(this.ждуЗапасС < 0 || this.ещёСкользит() && this.age - this.ждуЗапасС < 10)) {
-                this.ждуЗапасС = -1;
-                this.запасИлиПоиск(false);
+            this.onPrepSmelter();
+            if (!(this.waitStockWith < 0 || this.stillSlides() && this.age - this.waitStockWith < 10)) {
+                this.waitStockWith = -1;
+                this.stockOrSearching(false);
             }
             return;
         }
         Move move = this.route.move(this.step);
         if (!this.leaping && this.isOnGround() && !this.isTouchingWater() && this.getY() < Terrain.footHeight((BlockView)this.getEntityWorld(), move.from()) - 0.5 && this.getY() < Terrain.footHeight((BlockView)this.getEntityWorld(), move.to()) - 0.5) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), String.format(Locale.ROOT, "%.2f", this.getY())});
-            this.стартОтНог = true;
+            McFriend.LOGGER.info(this.label() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), String.format(Locale.ROOT, "%.2f", this.getY())});
+            this.startNOffFromFeet = true;
             this.carryOn("план не там, где тело");
             return;
         }
-        if (Moves.ВОДА_ЧИНИТЬ && !this.leaping && this.isTouchingWater() && (move.kind() == Move.Kind.WALK || move.kind() == Move.Kind.DIAGONAL || move.kind() == Move.Kind.ASCEND || move.kind() == Move.Kind.DESCEND) && this.мимоХода(move) > 1.3) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: в воде снесло с хода {} {} -> {} на {} бл — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), String.format(Locale.ROOT, "%.1f", this.мимоХода(move))});
+        if (Moves.WATER_REPAIRS && !this.leaping && this.isTouchingWater() && (move.kind() == Move.Kind.WALK || move.kind() == Move.Kind.DIAGONAL || move.kind() == Move.Kind.ASCEND || move.kind() == Move.Kind.DESCEND) && this.pastMove(move) > 1.3) {
+            McFriend.LOGGER.info(this.label() + "Ходок: в воде снесло с хода {} {} -> {} на {} бл — пересчитываю от себя", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), String.format(Locale.ROOT, "%.1f", this.pastMove(move))});
             this.carryOn("снесло с хода в воде");
             return;
         }
         this.hold(move);
-        this.створкуСДороги(move);
-        if (!this.leaping && !this.fleeing && !this.злойБлизко() && this.постоять(move)) {
-            if (this.стоялТиков++ == 0) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: СТОЮ перед ходом {} {} -> {}", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString()});
+        this.shutterWithRoad(move);
+        if (!this.leaping && !this.fleeing && !this.angryNearest() && this.standAWhile(move)) {
+            if (this.standsTick++ == 0) {
+                McFriend.LOGGER.info(this.label() + "Ходок: СТОЮ перед ходом {} {} -> {}", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString()});
             }
-            this.стоять(move);
+            this.stands2(move);
             return;
         }
-        if (this.стоялТиков > 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: постоял {} тиков, иду дальше", this.стоялТиков);
-            this.стоялТиков = 0;
+        if (this.standsTick > 0) {
+            McFriend.LOGGER.info(this.label() + "Ходок: постоял {} тиков, иду дальше", this.standsTick);
+            this.standsTick = 0;
         }
         if (move.kind() == Move.Kind.DRY_SHAFT && this.dryShaft(move)) {
             return;
@@ -1844,18 +1844,18 @@ extends PathAwareEntity {
             this.leap(move);
             return;
         }
-        if (this.reached(this.route.target(this.step)) && this.rungDone(move) && (!WalkerEntity.спускПешком(move) || this.isOnGround() || this.isTouchingWater() || this.isClimbing() || !this.спускТормозит())) {
+        if (this.reached(this.route.target(this.step)) && this.rungDone(move) && (!WalkerEntity.descentOnFoot(move) || this.isOnGround() || this.isTouchingWater() || this.isClimbing() || !this.descentBraking())) {
             ++this.step;
             this.stuck = 0;
             if (this.opened != null && this.route.move(this.step - 1).from().equals(this.opened)) {
-                this.закрытьИз = this.route.move(this.step - 1).to().toImmutable();
+                this.closesFrom = this.route.move(this.step - 1).to().toImmutable();
             }
-            if (this.порогЗакрыть()) {
+            if (this.thresholdCloses()) {
                 return;
             }
             if (this.step >= this.route.size()) {
-                if (this.opened != null && this.закрытьИз != null) {
-                    this.отойтиОтДвери();
+                if (this.opened != null && this.closesFrom != null) {
+                    this.stepAwayOffFromDoor();
                     return;
                 }
                 this.arrived();
@@ -1911,7 +1911,7 @@ extends PathAwareEntity {
             this.opened = at.toImmutable();
             return;
         }
-        if (this.закрыватьЗаСобой && this.opened == null && Terrain.openableDoor(state) && !Terrain.shut(state)) {
+        if (this.closesBehindSelf && this.opened == null && Terrain.openableDoor(state) && !Terrain.shut(state)) {
             this.opened = at.toImmutable();
             return;
         }
@@ -1939,13 +1939,13 @@ extends PathAwareEntity {
         if (block instanceof AbstractButtonBlock) {
             AbstractButtonBlock button = (AbstractButtonBlock)block;
             button.powerOn(state, this.getEntityWorld(), this.toPress);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: нажал кнопку {}", this.toPress.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: нажал кнопку {}", this.toPress.toShortString());
         } else {
             block = state.getBlock();
             if (block instanceof LeverBlock) {
                 LeverBlock lever = (LeverBlock)block;
                 this.getEntityWorld().setBlockState(this.toPress, (BlockState)state.cycle(LeverBlock.POWERED), 3);
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: дёрнул рычаг {}", this.toPress.toShortString());
+                McFriend.LOGGER.info(this.label() + "Ходок: дёрнул рычаг {}", this.toPress.toShortString());
             }
         }
         this.toPress = null;
@@ -1956,91 +1956,91 @@ extends PathAwareEntity {
         this.setVelocity(0.0, this.getVelocity().y, 0.0);
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
         this.stuck = 0;
-        Vec3d точка = Vec3d.ofCenter((Vec3i)cell);
-        double dx = точка.x - this.getX();
-        double dz = точка.z - this.getZ();
+        Vec3d point = Vec3d.ofCenter((Vec3i)cell);
+        double dx = point.x - this.getX();
+        double dz = point.z - this.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         float target = (float)(MathHelper.atan2((double)dz, (double)dx) * 57.29577951308232) - 90.0f;
         float yaw = this.getYaw(0.0f) + MathHelper.wrapDegrees((float)(target - this.getYaw(0.0f))) / (float)this.turning;
         this.yaw = yaw;
         this.setBodyYaw(yaw);
-        if (!this.глядетьГлазами(точка, true)) {
+        if (!this.lookEye(point, true)) {
             this.headYaw = yaw;
         }
-        double lift = точка.y + 0.5 - this.getEyeY();
+        double lift = point.y + 0.5 - this.getEyeY();
         this.pitch = (float)(-(MathHelper.atan2((double)lift, (double)flat) * 57.29577951308232));
         --this.turning;
         return this.turning > 0;
     }
 
-    private boolean порогЗакрыть() {
-        if (this.opened == null || this.закрытьИз == null || this.leaping || this.step <= 0 || this.step > this.route.size() || !this.route.move(this.step - 1).from().equals(this.закрытьИз)) {
+    private boolean thresholdCloses() {
+        if (this.opened == null || this.closesFrom == null || this.leaping || this.step <= 0 || this.step > this.route.size() || !this.route.move(this.step - 1).from().equals(this.closesFrom)) {
             return false;
         }
         if (this.getBlockPos().equals(this.opened)) {
-            this.закрытьИз = null;
+            this.closesFrom = null;
             return false;
         }
-        this.закрытьИз = null;
+        this.closesFrom = null;
         this.turning = 6;
         return true;
     }
 
-    private void забытьДальнююДверь() {
+    private void forgetsFarDoor() {
         if (this.opened != null && this.getPos().squaredDistanceTo(Vec3d.ofCenter((Vec3i)this.opened)) > 64.0) {
-            this.неЗакрывать(this.opened);
+            this.notCloses(this.opened);
         }
     }
 
-    private void отойтиОтДвери() {
-        Vec3d дверь = Vec3d.ofBottomCenter((Vec3i)this.opened);
-        Vec3d рядом = Vec3d.ofBottomCenter((Vec3i)this.закрытьИз);
-        this.отходитКуда = рядом.add(рядом.subtract(дверь));
-        this.отходитТиков = 20;
-        this.закрытьИз = null;
+    private void stepAwayOffFromDoor() {
+        Vec3d door = Vec3d.ofBottomCenter((Vec3i)this.opened);
+        Vec3d nearby = Vec3d.ofBottomCenter((Vec3i)this.closesFrom);
+        this.leavingWhereTo = nearby.add(nearby.subtract(door));
+        this.leavingTick = 20;
+        this.closesFrom = null;
     }
 
-    public void закрытьДверь(BlockPos дверь, BlockPos рядом) {
-        this.opened = дверь.toImmutable();
-        this.закрытьИз = рядом.toImmutable();
-        this.дверьДела = true;
-        this.отойтиОтДвери();
+    public void closesDoor2(BlockPos door, BlockPos nearby) {
+        this.opened = door.toImmutable();
+        this.closesFrom = nearby.toImmutable();
+        this.doorDoes = true;
+        this.stepAwayOffFromDoor();
     }
 
-    public boolean закроетЗаСобой() {
+    public boolean willCloseBehindSelf() {
         return this.opened != null;
     }
 
-    public boolean закрываетДверь() {
-        return this.opened != null && (this.отходитТиков > 0 || this.turning > 0 && this.toPress == null);
+    public boolean closesDoor() {
+        return this.opened != null && (this.leavingTick > 0 || this.turning > 0 && this.toPress == null);
     }
 
-    public void неЗакрывать(BlockPos дверь) {
-        if (дверь == null || !дверь.equals(this.opened)) {
+    public void notCloses(BlockPos door) {
+        if (door == null || !door.equals(this.opened)) {
             return;
         }
         this.opened = null;
-        this.закрытьИз = null;
-        this.отходитТиков = 0;
-        this.отходитКуда = null;
-        this.дверьДела = false;
+        this.closesFrom = null;
+        this.leavingTick = 0;
+        this.leavingWhereTo = null;
+        this.doorDoes = false;
         if (this.toPress == null) {
             this.turning = 0;
         }
     }
 
-    private boolean отходит() {
-        boolean отошёл;
-        if (this.отходитТиков <= 0) {
+    private boolean leaving() {
+        boolean stepAway;
+        if (this.leavingTick <= 0) {
             return false;
         }
-        boolean bl = отошёл = this.opened == null || this.getPos().subtract(Vec3d.ofBottomCenter((Vec3i)this.opened)).multiply(1.0, 0.0, 1.0).length() >= 1.3;
-        if (!отошёл && --this.отходитТиков > 0) {
-            this.getMoveControl().moveTo(this.отходитКуда.x, this.отходитКуда.y, this.отходитКуда.z, 1.0);
+        boolean bl = stepAway = this.opened == null || this.getPos().subtract(Vec3d.ofBottomCenter((Vec3i)this.opened)).multiply(1.0, 0.0, 1.0).length() >= 1.3;
+        if (!stepAway && --this.leavingTick > 0) {
+            this.getMoveControl().moveTo(this.leavingWhereTo.x, this.leavingWhereTo.y, this.leavingWhereTo.z, 1.0);
             return true;
         }
-        this.отходитТиков = 0;
-        this.отходитКуда = null;
+        this.leavingTick = 0;
+        this.leavingWhereTo = null;
         if (this.opened != null) {
             this.turning = 6;
         } else if (!this.route.isEmpty() && this.step >= this.route.size()) {
@@ -2059,14 +2059,14 @@ extends PathAwareEntity {
         }
         BlockState state = this.getEntityWorld().getBlockState(this.opened);
         if (Terrain.openableDoor(state) && !Terrain.shut(state)) {
-            BlockPos вторая;
+            BlockPos second;
             this.swingHand(Hand.MAIN_HAND);
             ((DoorBlock)state.getBlock()).setOpen(this.getEntityWorld(), state, this.opened, false);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой дверь {}", this.opened.toShortString());
-            BlockPos blockPos = вторая = this.закрыватьЗаСобой || this.дверьДела ? WalkerEntity.вторая(this.getEntityWorld(), this.opened, state) : null;
-            if (вторая != null) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: двойная — закрываю и вторую створку {}", вторая.toShortString());
-                this.opened = вторая;
+            McFriend.LOGGER.info(this.label() + "Ходок: закрыл за собой дверь {}", this.opened.toShortString());
+            BlockPos blockPos = second = this.closesBehindSelf || this.doorDoes ? WalkerEntity.second(this.getEntityWorld(), this.opened, state) : null;
+            if (second != null) {
+                McFriend.LOGGER.info(this.label() + "Ходок: двойная — закрываю и вторую створку {}", second.toShortString());
+                this.opened = second;
                 this.turning = 6;
                 return true;
             }
@@ -2074,28 +2074,28 @@ extends PathAwareEntity {
             this.swingHand(Hand.MAIN_HAND);
             this.getEntityWorld().setBlockState(this.opened, (BlockState)state.with((Property)FenceGateBlock.OPEN, (Comparable)Boolean.valueOf(false)), 10);
             this.getEntityWorld().playSound(null, this.opened, SoundEvents.BLOCK_FENCE_GATE_CLOSE, SoundCategory.BLOCKS, 1.0f, 1.0f);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: закрыл за собой калитку {}", this.opened.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: закрыл за собой калитку {}", this.opened.toShortString());
         }
         this.opened = null;
-        this.дверьДела = false;
+        this.doorDoes = false;
         if (!this.route.isEmpty() && this.step >= this.route.size()) {
             this.arrived();
         }
         return true;
     }
 
-    private static BlockPos вторая(World мир, BlockPos дверь, BlockState эта) {
-        if (!(эта.getBlock() instanceof DoorBlock)) {
+    private static BlockPos second(World world3, BlockPos door, BlockState thisName) {
+        if (!(thisName.getBlock() instanceof DoorBlock)) {
             return null;
         }
-        Direction лицо = (Direction)эта.get((Property)DoorBlock.FACING);
-        BlockPos низ = эта.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER ? дверь.down() : дверь;
-        for (Direction вбок : new Direction[]{лицо.rotateYClockwise(), лицо.rotateYCounterclockwise()}) {
-            Box проём;
-            BlockPos там = низ.offset(вбок);
-            BlockState та = мир.getBlockState(там);
-            if (!Terrain.openableDoor(та) || Terrain.shut(та) || та.get((Property)DoorBlock.FACING) != лицо || та.get((Property)DoorBlock.HALF) != DoubleBlockHalf.LOWER || !мир.getEntitiesByClass(MobEntity.class, проём = new Box(там).stretch(0.0, 1.0, 0.0), м -> м.isAlive() && м instanceof Monster).isEmpty()) continue;
-            return там.toImmutable();
+        Direction faceSkin = (Direction)thisName.get((Property)DoorBlock.FACING);
+        BlockPos lower = thisName.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER ? door.down() : door;
+        for (Direction aside : new Direction[]{faceSkin.rotateYClockwise(), faceSkin.rotateYCounterclockwise()}) {
+            Box OPENING;
+            BlockPos there2 = lower.offset(aside);
+            BlockState that = world3.getBlockState(there2);
+            if (!Terrain.openableDoor(that) || Terrain.shut(that) || that.get((Property)DoorBlock.FACING) != faceSkin || that.get((Property)DoorBlock.HALF) != DoubleBlockHalf.LOWER || !world3.getEntitiesByClass(MobEntity.class, OPENING = new Box(there2).stretch(0.0, 1.0, 0.0), m -> m.isAlive() && m instanceof Monster).isEmpty()) continue;
+            return there2.toImmutable();
         }
         return null;
     }
@@ -2128,7 +2128,7 @@ extends PathAwareEntity {
             this.getJumpControl().setActive();
         }
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
-        if (!this.глядетьГлазами(new Vec3d(axis.x, this.getY() + (double)this.getStandingEyeHeight(), axis.z), true)) {
+        if (!this.lookEye(new Vec3d(axis.x, this.getY() + (double)this.getStandingEyeHeight(), axis.z), true)) {
             this.getLookControl().lookAt(axis.x, this.getY() + (double)this.getStandingEyeHeight(), axis.z);
         }
         Vec3d speed = this.getVelocity();
@@ -2147,44 +2147,44 @@ extends PathAwareEntity {
         return dx * dx + (dz = this.getZ() - centre.z) * dz < 0.2025 && Math.abs(this.getY() - centre.y) < 1.0;
     }
 
-    public void ярлык(String какой) {
-        this.ярлык = какой == null || какой.isEmpty() ? "" : "[" + какой + "] ";
+    public void label(String which2) {
+        this.label = which2 == null || which2.isEmpty() ? "" : "[" + which2 + "] ";
     }
 
-    private String ярлык() {
-        return this.ярлык;
+    private String label() {
+        return this.label;
     }
 
-    private boolean выбраться() {
-        int полегкуДо;
-        BlockPos наНельзя;
-        List<BlockPos> мешают = this.вБлоках();
-        boolean вязнет = this.movementMultiplier.lengthSquared() > 1.0E-7;
-        BlockPos blockPos = наНельзя = мешают.isEmpty() && !вязнет ? this.стоитНаНельзя() : null;
-        if (мешают.isEmpty() && !вязнет && наНельзя == null) {
-            if (this.выбираюсь > 0) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: выбрался за {} тиков, стою в {}", this.выбираюсь, this.getBlockPos().toShortString());
-                this.выбираюсь = 0;
-                this.полегку = 0;
-                this.выход = null;
+    private boolean choice2() {
+        int gentlyTo;
+        BlockPos onPrepCannot;
+        List<BlockPos> hinder = this.inBlock();
+        boolean sticks = this.movementMultiplier.lengthSquared() > 1.0E-7;
+        BlockPos blockPos = onPrepCannot = hinder.isEmpty() && !sticks ? this.standsOnPrepCannot() : null;
+        if (hinder.isEmpty() && !sticks && onPrepCannot == null) {
+            if (this.getsOut2 > 0) {
+                McFriend.LOGGER.info(this.label() + "Ходок: выбрался за {} тиков, стою в {}", this.getsOut2, this.getBlockPos().toShortString());
+                this.getsOut2 = 0;
+                this.gently = 0;
+                this.exit = null;
                 this.stopDigging();
-                int n = this.пережидаю = this.goal != null && !this.fleeing ? 0 : -1;
+                int n = this.waitsOut = this.goal != null && !this.fleeing ? 0 : -1;
             }
-            if (this.пережидаю >= 0) {
+            if (this.waitsOut >= 0) {
                 if (this.goal == null || this.fleeing || !this.route.isEmpty() || this.thinking != null) {
-                    this.пережидаю = -1;
-                } else if (this.пережидаю < 40 && this.неУлеглось()) {
-                    ++this.пережидаю;
+                    this.waitsOut = -1;
+                } else if (this.waitsOut < 40 && this.notSettled()) {
+                    ++this.waitsOut;
                 } else {
-                    McFriend.LOGGER.info(this.ярлык() + "Ходок: вокруг улеглось за {} тиков — считаю путь", this.пережидаю);
-                    this.пережидаю = -1;
+                    McFriend.LOGGER.info(this.label() + "Ходок: вокруг улеглось за {} тиков — считаю путь", this.waitsOut);
+                    this.waitsOut = -1;
                     this.replan();
                 }
             }
             return false;
         }
-        if (this.выбираюсь++ == 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — {}", this.getBlockPos().toShortString(), наНельзя != null ? "стою на " + this.getEntityWorld().getBlockState(наНельзя).getBlock().getName().getString() + ", поиску тут стоять нельзя — схожу" : (мешают.isEmpty() ? "вязну" : "в блоке " + this.getEntityWorld().getBlockState(мешают.get(0)).getBlock().getName().getString() + (String)(мешают.size() > 1 ? " и ещё " + (мешают.size() - 1) : "")));
+        if (this.getsOut2++ == 0) {
+            McFriend.LOGGER.info(this.label() + "Ходок: ЗАСТРЯЛ в {} — {}", this.getBlockPos().toShortString(), onPrepCannot != null ? "стою на " + this.getEntityWorld().getBlockState(onPrepCannot).getBlock().getName().getString() + ", поиску тут стоять нельзя — схожу" : (hinder.isEmpty() ? "вязну" : "в блоке " + this.getEntityWorld().getBlockState(hinder.get(0)).getBlock().getName().getString() + (String)(hinder.size() > 1 ? " и ещё " + (hinder.size() - 1) : "")));
             if (this.thinking != null) {
                 this.thinking.drop();
                 this.thinking = null;
@@ -2195,158 +2195,158 @@ extends PathAwareEntity {
             this.stuck = 0;
             this.leaping = false;
         }
-        boolean толькоВязнет = мешают.isEmpty() && наНельзя == null;
-        int n = полегкуДо = толькоВязнет && !this.быстроЛомается(this.вязкие()) ? 100 : 30;
-        if (this.полегку < полегкуДо) {
-            ++this.полегку;
-            if (this.выход == null) {
-                this.выход = this.кудаВыйти();
+        boolean onlySticks = hinder.isEmpty() && onPrepCannot == null;
+        int n = gentlyTo = onlySticks && !this.fastBreaks(this.sticky()) ? 100 : 30;
+        if (this.gently < gentlyTo) {
+            ++this.gently;
+            if (this.exit == null) {
+                this.exit = this.whereToExit();
             }
-            if (this.выход != null) {
-                Vec3d куда = Vec3d.ofBottomCenter((Vec3i)this.выход);
+            if (this.exit != null) {
+                Vec3d whereTo = Vec3d.ofBottomCenter((Vec3i)this.exit);
                 this.getNavigation().stop();
-                this.getMoveControl().moveTo(куда.x, куда.y, куда.z, 1.0);
-                if (!this.глядетьГлазами(куда.add(0.0, (double)this.getStandingEyeHeight(), 0.0), false)) {
-                    this.getLookControl().lookAt(куда.x, куда.y + (double)this.getStandingEyeHeight(), куда.z);
+                this.getMoveControl().moveTo(whereTo.x, whereTo.y, whereTo.z, 1.0);
+                if (!this.lookEye(whereTo.add(0.0, (double)this.getStandingEyeHeight(), 0.0), false)) {
+                    this.getLookControl().lookAt(whereTo.x, whereTo.y + (double)this.getStandingEyeHeight(), whereTo.z);
                 }
-                if (this.выход.getY() > MathHelper.floor((double)(this.getY() + 0.01)) && this.isOnGround()) {
+                if (this.exit.getY() > MathHelper.floor((double)(this.getY() + 0.01)) && this.isOnGround()) {
                     this.getJumpControl().setActive();
                 }
                 return true;
             }
         }
-        ArrayList<BlockPos> ломать = new ArrayList<BlockPos>(мешают);
-        ломать.addAll(this.вязкие());
-        if (наНельзя != null) {
-            ломать.add(наНельзя);
+        ArrayList<BlockPos> breaks2 = new ArrayList<BlockPos>(hinder);
+        breaks2.addAll(this.sticky());
+        if (onPrepCannot != null) {
+            breaks2.add(onPrepCannot);
         }
-        ломать.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
-        for (BlockPos клетка : ломать) {
-            BlockState state = this.getEntityWorld().getBlockState(клетка);
-            double ticks = Breaking.ticks((BlockView)this.getEntityWorld(), клетка, state, (LivingEntity)this);
+        breaks2.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
+        for (BlockPos cell : breaks2) {
+            BlockState state = this.getEntityWorld().getBlockState(cell);
+            double ticks = Breaking.ticks((BlockView)this.getEntityWorld(), cell, state, (LivingEntity)this);
             if (ticks >= 1000000.0) continue;
-            this.выкапывать(клетка, state);
+            this.diggingOut(cell, state);
             return true;
         }
-        if (this.getEntityWorld().getTime() - this.некудаКогда >= 100L) {
-            this.некудаКогда = this.getEntityWorld().getTime();
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ в {} — и выбраться некуда: кругом неломаемое", this.getBlockPos().toShortString());
+        if (this.getEntityWorld().getTime() - this.nowhereWhen >= 100L) {
+            this.nowhereWhen = this.getEntityWorld().getTime();
+            McFriend.LOGGER.info(this.label() + "Ходок: ЗАСТРЯЛ в {} — и выбраться некуда: кругом неломаемое", this.getBlockPos().toShortString());
         }
         this.getNavigation().stop();
         return true;
     }
 
-    private BlockPos стоитНаНельзя() {
+    private BlockPos standsOnPrepCannot() {
         if (!this.isOnGround() || this.isTouchingWater() || this.isInLava()) {
             return null;
         }
-        BlockPos ноги = this.getBlockPos();
-        double рост = this.body().height();
-        if (Terrain.standable((BlockView)this.getEntityWorld(), ноги, рост) || Terrain.standable((BlockView)this.getEntityWorld(), ноги.up(), рост)) {
+        BlockPos feet = this.getBlockPos();
+        double growth = this.body().height();
+        if (Terrain.standable((BlockView)this.getEntityWorld(), feet, growth) || Terrain.standable((BlockView)this.getEntityWorld(), feet.up(), growth)) {
             return null;
         }
-        BlockPos ниже = ноги.down();
-        if (!this.getEntityWorld().getBlockState(ниже).getCollisionShape((BlockView)this.getEntityWorld(), ниже).isEmpty() && this.getEntityWorld().getBlockState(ниже).getCollisionShape((BlockView)this.getEntityWorld(), ниже).getMax(Direction.Axis.Y) < 1.0 && Terrain.standable((BlockView)this.getEntityWorld(), ниже, рост)) {
+        BlockPos lower = feet.down();
+        if (!this.getEntityWorld().getBlockState(lower).getCollisionShape((BlockView)this.getEntityWorld(), lower).isEmpty() && this.getEntityWorld().getBlockState(lower).getCollisionShape((BlockView)this.getEntityWorld(), lower).getMax(Direction.Axis.Y) < 1.0 && Terrain.standable((BlockView)this.getEntityWorld(), lower, growth)) {
             return null;
         }
-        if (this.клеткаОпоры() != null) {
+        if (this.cellSupport() != null) {
             return null;
         }
-        BlockPos под = this.getEntityWorld().getBlockState(ноги).getCollisionShape((BlockView)this.getEntityWorld(), ноги).isEmpty() ? ноги.down() : ноги;
-        return this.getEntityWorld().getBlockState(под).getCollisionShape((BlockView)this.getEntityWorld(), под).isEmpty() ? null : под;
+        BlockPos under = this.getEntityWorld().getBlockState(feet).getCollisionShape((BlockView)this.getEntityWorld(), feet).isEmpty() ? feet.down() : feet;
+        return this.getEntityWorld().getBlockState(under).getCollisionShape((BlockView)this.getEntityWorld(), under).isEmpty() ? null : under;
     }
 
-    private void выкапывать(BlockPos клетка, BlockState state) {
-        if (!клетка.equals(this.digging)) {
+    private void diggingOut(BlockPos cell, BlockState state) {
+        if (!cell.equals(this.digging)) {
             this.stopDigging();
-            this.digging = клетка;
+            this.digging = cell;
             this.takeBestFor(state);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: выкапываюсь — ломаю {} в {}", state.getBlock().getName().getString(), клетка.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: выкапываюсь — ломаю {} в {}", state.getBlock().getName().getString(), cell.toShortString());
         }
-        Vec3d centre = Vec3d.ofCenter((Vec3i)клетка);
+        Vec3d centre = Vec3d.ofCenter((Vec3i)cell);
         this.getNavigation().stop();
         this.setVelocity(this.getVelocity().multiply(0.6, 1.0, 0.6));
-        if (!this.глядетьГлазами(centre, true)) {
+        if (!this.lookEye(centre, true)) {
             this.getLookControl().lookAt(centre.x, centre.y, centre.z);
         }
-        double ticks = Breaking.ticks((BlockView)this.getEntityWorld(), клетка, state, (LivingEntity)this);
+        double ticks = Breaking.ticks((BlockView)this.getEntityWorld(), cell, state, (LivingEntity)this);
         if (++this.sinceSwing >= 6) {
             this.sinceSwing = 0;
             this.swingHand(Hand.MAIN_HAND);
             BlockSoundGroup sound = state.getSoundGroup();
-            this.getEntityWorld().playSound(null, клетка, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0f) / 8.0f, sound.getPitch() * 0.5f);
-            this.chips(клетка, state);
+            this.getEntityWorld().playSound(null, cell, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0f) / 8.0f, sound.getPitch() * 0.5f);
+            this.chips(cell, state);
         }
         this.digProgress += 1.0 / Math.max(ticks, 1.0);
-        this.getEntityWorld().setBlockBreakingInfo(this.getEntityId(), клетка, Math.min(9, (int)(this.digProgress * 10.0)));
+        this.getEntityWorld().setBlockBreakingInfo(this.getEntityId(), cell, Math.min(9, (int)(this.digProgress * 10.0)));
         if (this.digProgress >= 1.0) {
-            if (state.getHardness((BlockView)this.getEntityWorld(), клетка) > 0.0f) {
+            if (state.getHardness((BlockView)this.getEntityWorld(), cell) > 0.0f) {
                 this.getMainHandStack().damage(1, this.getRandom(), null);
             }
-            this.getEntityWorld().breakBlock(клетка, true, (Entity)this);
-            this.pickUp(клетка);
+            this.getEntityWorld().breakBlock(cell, true, (Entity)this);
+            this.pickUp(cell);
             this.stopDigging();
-            this.полегку = 0;
-            this.выход = null;
+            this.gently = 0;
+            this.exit = null;
         }
     }
 
-    private List<BlockPos> вБлоках() {
-        Box тело = this.getBoundingBox().contract(0.01);
-        ArrayList<BlockPos> мешают = new ArrayList<BlockPos>(2);
-        ShapeContext кто = ShapeContext.of(this);
-        block0: for (BlockPos клетка : BlockPos.iterate((int)MathHelper.floor((double)тело.minX), (int)MathHelper.floor((double)тело.minY), (int)MathHelper.floor((double)тело.minZ), (int)MathHelper.floor((double)тело.maxX), (int)MathHelper.floor((double)тело.maxY), (int)MathHelper.floor((double)тело.maxZ))) {
-            BlockState state = this.getEntityWorld().getBlockState(клетка);
-            VoxelShape форма = state.getCollisionShape((BlockView)this.getEntityWorld(), клетка, кто);
-            if (форма.isEmpty()) continue;
-            for (Box часть : форма.getBoundingBoxes()) {
-                if (!часть.offset(клетка).intersects(тело)) continue;
-                мешают.add(клетка.toImmutable());
+    private List<BlockPos> inBlock() {
+        Box body = this.getBoundingBox().contract(0.01);
+        ArrayList<BlockPos> hinder = new ArrayList<BlockPos>(2);
+        ShapeContext who2 = ShapeContext.of(this);
+        block0: for (BlockPos cell : BlockPos.iterate((int)MathHelper.floor((double)body.minX), (int)MathHelper.floor((double)body.minY), (int)MathHelper.floor((double)body.minZ), (int)MathHelper.floor((double)body.maxX), (int)MathHelper.floor((double)body.maxY), (int)MathHelper.floor((double)body.maxZ))) {
+            BlockState state = this.getEntityWorld().getBlockState(cell);
+            VoxelShape form = state.getCollisionShape((BlockView)this.getEntityWorld(), cell, who2);
+            if (form.isEmpty()) continue;
+            for (Box parts2 : form.getBoundingBoxes()) {
+                if (!parts2.offset(cell).intersects(body)) continue;
+                hinder.add(cell.toImmutable());
                 continue block0;
             }
         }
-        return мешают;
+        return hinder;
     }
 
-    private List<BlockPos> вязкие() {
-        Box тело = this.getBoundingBox();
-        ArrayList<BlockPos> все = new ArrayList<BlockPos>(2);
-        for (BlockPos клетка : BlockPos.iterate((int)MathHelper.floor((double)тело.minX), (int)MathHelper.floor((double)тело.minY), (int)MathHelper.floor((double)тело.minZ), (int)MathHelper.floor((double)тело.maxX), (int)MathHelper.floor((double)тело.maxY), (int)MathHelper.floor((double)тело.maxZ))) {
-            Block блок = this.getEntityWorld().getBlockState(клетка).getBlock();
-            if (!(блок instanceof CobwebBlock) && !(блок instanceof SweetBerryBushBlock)) continue;
-            все.add(клетка.toImmutable());
+    private List<BlockPos> sticky() {
+        Box body = this.getBoundingBox();
+        ArrayList<BlockPos> all = new ArrayList<BlockPos>(2);
+        for (BlockPos cell : BlockPos.iterate((int)MathHelper.floor((double)body.minX), (int)MathHelper.floor((double)body.minY), (int)MathHelper.floor((double)body.minZ), (int)MathHelper.floor((double)body.maxX), (int)MathHelper.floor((double)body.maxY), (int)MathHelper.floor((double)body.maxZ))) {
+            Block block = this.getEntityWorld().getBlockState(cell).getBlock();
+            if (!(block instanceof CobwebBlock) && !(block instanceof SweetBerryBushBlock)) continue;
+            all.add(cell.toImmutable());
         }
-        return все;
+        return all;
     }
 
-    private BlockPos кудаВыйти() {
-        BlockPos ноги = this.getBlockPos();
-        double рост = this.body().height();
-        BlockPos лучшая = null;
-        double ближе = Double.MAX_VALUE;
-        boolean чисто = false;
+    private BlockPos whereToExit() {
+        BlockPos feet = this.getBlockPos();
+        double growth = this.body().height();
+        BlockPos best = null;
+        double nearest = Double.MAX_VALUE;
+        boolean clean = false;
         for (int dy = 1; dy >= -1; --dy) {
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dz = -1; dz <= 1; ++dz) {
-                    BlockPos клетка = ноги.add(dx, dy, dz);
-                    if (dx == 0 && dz == 0 && dy != 1 || !Terrain.standable((BlockView)this.getEntityWorld(), клетка, рост) || Terrain.wet((BlockView)this.getEntityWorld(), клетка)) continue;
-                    boolean safe = !Terrain.уКолючки((BlockView)this.getEntityWorld(), клетка);
-                    double даль = Vec3d.ofBottomCenter((Vec3i)клетка).squaredDistanceTo(this.getPos());
-                    if (лучшая != null && (!safe || чисто) && (safe != чисто || !(даль < ближе))) continue;
-                    ближе = даль;
-                    лучшая = клетка;
-                    чисто = safe;
+                    BlockPos cell = feet.add(dx, dy, dz);
+                    if (dx == 0 && dz == 0 && dy != 1 || !Terrain.standable((BlockView)this.getEntityWorld(), cell, growth) || Terrain.wet((BlockView)this.getEntityWorld(), cell)) continue;
+                    boolean safe = !Terrain.byThorns((BlockView)this.getEntityWorld(), cell);
+                    double far = Vec3d.ofBottomCenter((Vec3i)cell).squaredDistanceTo(this.getPos());
+                    if (best != null && (!safe || clean) && (safe != clean || !(far < nearest))) continue;
+                    nearest = far;
+                    best = cell;
+                    clean = safe;
                 }
             }
         }
-        return лучшая;
+        return best;
     }
 
-    public boolean выбирается() {
-        return this.выбираюсь > 0;
+    public boolean getsOut() {
+        return this.getsOut2 > 0;
     }
 
-    private boolean неУлеглось() {
+    private boolean notSettled() {
         World world = this.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return false;
@@ -2356,30 +2356,30 @@ extends PathAwareEntity {
             return true;
         }
         BlockPos feet = this.getBlockPos();
-        for (BlockPos клетка : BlockPos.iterate((BlockPos)feet.add(-2, -1, -2), (BlockPos)feet.add(2, 3, 2))) {
-            BlockState state = server.getBlockState(клетка);
+        for (BlockPos cell : BlockPos.iterate((BlockPos)feet.add(-2, -1, -2), (BlockPos)feet.add(2, 3, 2))) {
+            BlockState state = server.getBlockState(cell);
             FluidState fluid = state.getFluidState();
-            if (!fluid.isEmpty() && server.getFluidTickScheduler().isScheduled(клетка, fluid.getFluid())) {
+            if (!fluid.isEmpty() && server.getFluidTickScheduler().isScheduled(cell, fluid.getFluid())) {
                 return true;
             }
-            if (state.isAir() || !server.getBlockTickScheduler().isScheduled(клетка, state.getBlock())) continue;
+            if (state.isAir() || !server.getBlockTickScheduler().isScheduled(cell, state.getBlock())) continue;
             return true;
         }
         return false;
     }
 
-    private boolean быстроЛомается(List<BlockPos> клетки) {
-        if (клетки.isEmpty()) {
+    private boolean fastBreaks(List<BlockPos> cell2) {
+        if (cell2.isEmpty()) {
             return false;
         }
-        for (BlockPos клетка : клетки) {
-            BlockState state = this.getEntityWorld().getBlockState(клетка);
-            if (state.getHardness((BlockView)this.getEntityWorld(), клетка) <= 0.0f) continue;
-            boolean есть = this.getMainHandStack().getMiningSpeedMultiplier(state) > 1.0f;
-            for (int слот = 0; !есть && слот < this.bag.size(); ++слот) {
-                есть = this.bag.getStack(слот).getMiningSpeedMultiplier(state) > 1.0f;
+        for (BlockPos cell : cell2) {
+            BlockState state = this.getEntityWorld().getBlockState(cell);
+            if (state.getHardness((BlockView)this.getEntityWorld(), cell) <= 0.0f) continue;
+            boolean exists = this.getMainHandStack().getMiningSpeedMultiplier(state) > 1.0f;
+            for (int slot = 0; !exists && slot < this.bag.size(); ++slot) {
+                exists = this.bag.getStack(slot).getMiningSpeedMultiplier(state) > 1.0f;
             }
-            if (есть) continue;
+            if (exists) continue;
             return false;
         }
         return true;
@@ -2407,7 +2407,7 @@ extends PathAwareEntity {
             this.lookUnderFeet(cell);
         }
         if ((brick = this.brick()).isEmpty()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: стелить нечем, пересчитываю");
+            McFriend.LOGGER.info(this.label() + "Ходок: стелить нечем, пересчитываю");
             this.laying = false;
             this.carryOn("блоки кончились");
             return true;
@@ -2488,19 +2488,19 @@ extends PathAwareEntity {
         this.getNavigation().stop();
         if (move.kind() == Move.Kind.PILLAR) {
             this.lookUnderFeet(cell);
-        } else if (!this.глядетьГлазами(centre, true)) {
+        } else if (!this.lookEye(centre, true)) {
             this.getLookControl().lookAt(centre.x, centre.y, centre.z);
         }
         this.takeBrick(brick);
         if (!this.place(this.getMainHandStack(), against, side)) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: не дал положить блок в {} — пересчитываю", cell.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: не дал положить блок в {} — пересчитываю", cell.toShortString());
             this.laying = false;
             this.carryOn("блок не лёг");
             return true;
         }
         this.swingHand(Hand.MAIN_HAND);
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: положил блок в {} ({})", cell.toShortString(), (move.kind() == Move.Kind.PILLAR ? "столб" : (move.kind() == Move.Kind.STEP_OUT ? "из воды" : "мост")));
-        this.положил(cell.toImmutable());
+        McFriend.LOGGER.info(this.label() + "Ходок: положил блок в {} ({})", cell.toShortString(), (move.kind() == Move.Kind.PILLAR ? "столб" : (move.kind() == Move.Kind.STEP_OUT ? "из воды" : "мост")));
+        this.placed(cell.toImmutable());
         this.laying = false;
         this.applySpeed(false);
         this.layRest = Settings.get().layPause();
@@ -2546,8 +2546,8 @@ extends PathAwareEntity {
         BlockItem block = (BlockItem)item;
         Vec3d spot = new Vec3d((double)against.getX() + 0.5 + (double)side.getOffsetX() * 0.5, (double)against.getY() + 0.5 + (double)side.getOffsetY() * 0.5, (double)against.getZ() + 0.5 + (double)side.getOffsetZ() * 0.5);
         BlockHitResult hit = new BlockHitResult(spot, side, against, false);
-        PlayerEntity игрок = this.getEntityWorld().getClosestPlayer((Entity)this, 8.0);
-        ItemPlacementContext use = new ItemPlacementContext(this.getEntityWorld(), игрок, Hand.MAIN_HAND, stack, hit){};
+        PlayerEntity player = this.getEntityWorld().getClosestPlayer((Entity)this, 8.0);
+        ItemPlacementContext use = new ItemPlacementContext(this.getEntityWorld(), player, Hand.MAIN_HAND, stack, hit){};
         return block.place(use).isAccepted();
     }
 
@@ -2581,17 +2581,17 @@ extends PathAwareEntity {
             this.stopDigging();
             this.digging = cell;
             if (move.to().equals(move.from().down())) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: копаю ПОД СЕБЯ — {} в {}", state.getBlock().getName().getString(), cell.toShortString());
+                McFriend.LOGGER.info(this.label() + "Ходок: копаю ПОД СЕБЯ — {} в {}", state.getBlock().getName().getString(), cell.toShortString());
             }
             this.takeBestFor(state);
         }
         this.getNavigation().stop();
         this.setVelocity(this.getVelocity().multiply(0.6, 1.0, 0.6));
-        if (!this.глядетьГлазами(centre, true)) {
+        if (!this.lookEye(centre, true)) {
             this.getLookControl().lookAt(centre.x, centre.y, centre.z);
         }
         if ((ticks = Breaking.ticks((BlockView)this.getEntityWorld(), cell, state, (LivingEntity)this)) >= 1000000.0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: {} не ломается — пересчитываю", cell.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: {} не ломается — пересчитываю", cell.toShortString());
             this.stopDigging();
             this.carryOn("блок не ломается");
             return true;
@@ -2615,9 +2615,9 @@ extends PathAwareEntity {
             this.pickUp(cell);
             this.stopDigging();
             if (armed && this.getMainHandStack().isEmpty()) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: инструмент сломался — пересчитываю");
+                McFriend.LOGGER.info(this.label() + "Ходок: инструмент сломался — пересчитываю");
                 if (!this.replan()) {
-                    McFriend.LOGGER.info(this.ярлык() + "Ходок: без инструмента дороги нет, стою");
+                    McFriend.LOGGER.info(this.label() + "Ходок: без инструмента дороги нет, стою");
                     this.stop();
                 }
             }
@@ -2655,109 +2655,109 @@ extends PathAwareEntity {
     }
 
     public boolean updateMovementInFluid(Tag<Fluid> tag, double speed) {
-        boolean вВоде;
-        boolean тонко;
+        boolean inWater;
+        boolean THIN;
         if (tag != FluidTags.WATER) {
             return super.updateMovementInFluid(tag, speed);
         }
-        boolean bl = тонко = Moves.ВОДА_ЧИНИТЬ && this.водаУНог() < 0.3;
-        if (тонко) {
-            вВоде = super.updateMovementInFluid(tag, 0.0);
-        } else if (Moves.ТЕЧЕНИЕ_ВДОЛЬ_ХОДА) {
-            Vec3d вдоль;
-            Vec3d толчок = this.толчокТечения();
-            вВоде = super.updateMovementInFluid(tag, 0.0);
-            Vec3d vec3d = вдоль = вВоде && толчок.lengthSquared() > 1.0E-10 ? this.вдольХода() : null;
-            if (вдоль != null) {
-                this.setVelocity(this.getVelocity().add(вдоль.multiply(толчок.dotProduct(вдоль) * Moves.ДОЛЯ_ТЕЧЕНИЯ)));
+        boolean bl = THIN = Moves.WATER_REPAIRS && this.waterAtFeet() < 0.3;
+        if (THIN) {
+            inWater = super.updateMovementInFluid(tag, 0.0);
+        } else if (Moves.FLOW_ALONG_MOVE) {
+            Vec3d along;
+            Vec3d pushed = this.pushedFlow();
+            inWater = super.updateMovementInFluid(tag, 0.0);
+            Vec3d vec3d = along = inWater && pushed.lengthSquared() > 1.0E-10 ? this.alongMove() : null;
+            if (along != null) {
+                this.setVelocity(this.getVelocity().add(along.multiply(pushed.dotProduct(along) * Moves.SHARE_FLOW)));
             }
         } else {
-            вВоде = super.updateMovementInFluid(tag, speed * Math.min(1.0, Moves.ДОЛЯ_ТЕЧЕНИЯ));
+            inWater = super.updateMovementInFluid(tag, speed * Math.min(1.0, Moves.SHARE_FLOW));
         }
-        if (вВоде && тонко) {
+        if (inWater && THIN) {
             this.fluidHeight.put(FluidTags.WATER, 0.0);
             this.fallDistance = 0.0f;
             this.extinguish();
             return false;
         }
-        return вВоде;
+        return inWater;
     }
 
-    double водаУНог() {
-        int низ;
+    double waterAtFeet() {
+        int lower;
         int y;
-        Box тело = this.getBoundingBox();
+        Box body = this.getBoundingBox();
         int x = MathHelper.floor((double)this.getX());
         int z = MathHelper.floor((double)this.getZ());
-        BlockPos.Mutable к = new BlockPos.Mutable();
-        double верх = Double.NEGATIVE_INFINITY;
-        for (y = низ = MathHelper.floor((double)тело.minY); y <= MathHelper.floor((double)тело.maxY); ++y) {
-            к.set(x, y, z);
-            FluidState вода = this.getEntityWorld().getFluidState((BlockPos)к);
-            if (!вода.isIn(FluidTags.WATER)) continue;
-            верх = Math.max(верх, (double)((float)y + вода.getHeight((BlockView)this.getEntityWorld(), (BlockPos)к)));
+        BlockPos.Mutable toward = new BlockPos.Mutable();
+        double top = Double.NEGATIVE_INFINITY;
+        for (y = lower = MathHelper.floor((double)body.minY); y <= MathHelper.floor((double)body.maxY); ++y) {
+            toward.set(x, y, z);
+            FluidState water = this.getEntityWorld().getFluidState((BlockPos)toward);
+            if (!water.isIn(FluidTags.WATER)) continue;
+            top = Math.max(top, (double)((float)y + water.getHeight((BlockView)this.getEntityWorld(), (BlockPos)toward)));
         }
-        if (верх == Double.NEGATIVE_INFINITY) {
+        if (top == Double.NEGATIVE_INFINITY) {
             return 0.0;
         }
-        for (y = низ; y >= низ - 2; --y) {
-            к.set(x, y, z);
-            if (this.getEntityWorld().getFluidState((BlockPos)к).isIn(FluidTags.WATER)) continue;
-            return y == низ ? Math.max(0.0, верх - ((double)низ + 1.0)) : верх - ((double)y + 1.0);
+        for (y = lower; y >= lower - 2; --y) {
+            toward.set(x, y, z);
+            if (this.getEntityWorld().getFluidState((BlockPos)toward).isIn(FluidTags.WATER)) continue;
+            return y == lower ? Math.max(0.0, top - ((double)lower + 1.0)) : top - ((double)y + 1.0);
         }
         return 2.0;
     }
 
-    Vec3d толчокТечения() {
-        Box тело = this.getBoundingBox().contract(0.001);
-        Vec3d сумма = Vec3d.ZERO;
-        int клеток = 0;
-        double глубина = 0.0;
-        BlockPos.Mutable к = new BlockPos.Mutable();
-        for (int x = MathHelper.floor((double)тело.minX); x < MathHelper.ceil((double)тело.maxX); ++x) {
-            for (int y = MathHelper.floor((double)тело.minY); y < MathHelper.ceil((double)тело.maxY); ++y) {
-                for (int z = MathHelper.floor((double)тело.minZ); z < MathHelper.ceil((double)тело.maxZ); ++z) {
-                    double верх;
-                    к.set(x, y, z);
-                    FluidState вода = this.getEntityWorld().getFluidState((BlockPos)к);
-                    if (!вода.isIn(FluidTags.WATER) || (верх = (double)((float)y + вода.getHeight((BlockView)this.getEntityWorld(), (BlockPos)к))) < тело.minY) continue;
-                    глубина = Math.max(верх - тело.minY, глубина);
-                    Vec3d течёт = вода.getVelocity((BlockView)this.getEntityWorld(), (BlockPos)к);
-                    сумма = сумма.add(глубина < 0.4 ? течёт.multiply(глубина) : течёт);
-                    ++клеток;
+    Vec3d pushedFlow() {
+        Box body = this.getBoundingBox().contract(0.001);
+        Vec3d sum = Vec3d.ZERO;
+        int cell2 = 0;
+        double DEEPER = 0.0;
+        BlockPos.Mutable toward = new BlockPos.Mutable();
+        for (int x = MathHelper.floor((double)body.minX); x < MathHelper.ceil((double)body.maxX); ++x) {
+            for (int y = MathHelper.floor((double)body.minY); y < MathHelper.ceil((double)body.maxY); ++y) {
+                for (int z = MathHelper.floor((double)body.minZ); z < MathHelper.ceil((double)body.maxZ); ++z) {
+                    double top;
+                    toward.set(x, y, z);
+                    FluidState water = this.getEntityWorld().getFluidState((BlockPos)toward);
+                    if (!water.isIn(FluidTags.WATER) || (top = (double)((float)y + water.getHeight((BlockView)this.getEntityWorld(), (BlockPos)toward))) < body.minY) continue;
+                    DEEPER = Math.max(top - body.minY, DEEPER);
+                    Vec3d flows = water.getVelocity((BlockView)this.getEntityWorld(), (BlockPos)toward);
+                    sum = sum.add(DEEPER < 0.4 ? flows.multiply(DEEPER) : flows);
+                    ++cell2;
                 }
             }
         }
-        if (клеток == 0 || сумма.length() <= 0.0) {
+        if (cell2 == 0 || sum.length() <= 0.0) {
             return Vec3d.ZERO;
         }
-        return сумма.multiply(1.0 / (double)клеток).normalize().multiply(0.014);
+        return sum.multiply(1.0 / (double)cell2).normalize().multiply(0.014);
     }
 
-    private Vec3d вдольХода() {
+    private Vec3d alongMove() {
         double z;
         if (this.route.isEmpty() || this.step >= this.route.size()) {
             return null;
         }
-        Move ход = this.route.move(this.step);
-        double x = ход.to().getX() - ход.from().getX();
-        double по = Math.sqrt(x * x + (z = (double)(ход.to().getZ() - ход.from().getZ())) * z);
-        if (по < 1.0E-6) {
-            int y = ход.to().getY() - ход.from().getY();
+        Move move2 = this.route.move(this.step);
+        double x = move2.to().getX() - move2.from().getX();
+        double along = Math.sqrt(x * x + (z = (double)(move2.to().getZ() - move2.from().getZ())) * z);
+        if (along < 1.0E-6) {
+            int y = move2.to().getY() - move2.from().getY();
             return y == 0 ? null : new Vec3d(0.0, (double)Math.signum(y), 0.0);
         }
-        return new Vec3d(x / по, 0.0, z / по);
+        return new Vec3d(x / along, 0.0, z / along);
     }
 
-    private double мимоХода(Move ход) {
+    private double pastMove(Move move2) {
         double bz;
         double dz;
-        double ax = (double)ход.from().getX() + 0.5;
-        double az = (double)ход.from().getZ() + 0.5;
-        double bx = (double)ход.to().getX() + 0.5;
+        double ax = (double)move2.from().getX() + 0.5;
+        double az = (double)move2.from().getZ() + 0.5;
+        double bx = (double)move2.to().getX() + 0.5;
         double dx = bx - ax;
-        double длина = dx * dx + (dz = (bz = (double)ход.to().getZ() + 0.5) - az) * dz;
-        double t = длина < 1.0E-9 ? 0.0 : MathHelper.clamp((double)(((this.getX() - ax) * dx + (this.getZ() - az) * dz) / длина), (double)0.0, (double)1.0);
+        double length = dx * dx + (dz = (bz = (double)move2.to().getZ() + 0.5) - az) * dz;
+        double t = length < 1.0E-9 ? 0.0 : MathHelper.clamp((double)(((this.getX() - ax) * dx + (this.getZ() - az) * dz) / length), (double)0.0, (double)1.0);
         return Math.hypot(this.getX() - (ax + dx * t), this.getZ() - (az + dz * t));
     }
 
@@ -2787,32 +2787,32 @@ extends PathAwareEntity {
     }
 
     private double ceiling(BlockPos column, int floor) {
-        double пол = (double)this.getWidth() / 2.0;
+        double floor2 = (double)this.getWidth() / 2.0;
         for (int up = 1; up <= 3; ++up) {
             BlockPos cell = new BlockPos(column.getX(), floor + up, column.getZ());
             VoxelShape shape = this.getEntityWorld().getBlockState(cell).getCollisionShape((BlockView)this.getEntityWorld(), cell);
-            double низ = Double.MAX_VALUE;
-            for (Box кусок : shape.getBoundingBoxes()) {
-                if (!(кусок.maxX > 0.5 - пол) || !(кусок.minX < 0.5 + пол) || !(кусок.maxZ > 0.5 - пол) || !(кусок.minZ < 0.5 + пол)) continue;
-                низ = Math.min(низ, кусок.minY);
+            double lower = Double.MAX_VALUE;
+            for (Box piece3 : shape.getBoundingBoxes()) {
+                if (!(piece3.maxX > 0.5 - floor2) || !(piece3.minX < 0.5 + floor2) || !(piece3.maxZ > 0.5 - floor2) || !(piece3.minZ < 0.5 + floor2)) continue;
+                lower = Math.min(lower, piece3.minY);
             }
-            if (!(низ < Double.MAX_VALUE)) continue;
-            return (double)cell.getY() + низ;
+            if (!(lower < Double.MAX_VALUE)) continue;
+            return (double)cell.getY() + lower;
         }
         return Double.MAX_VALUE;
     }
 
-    protected boolean постоять(Move move) {
-        Predicate<Move> проба = постоятьНаСтенде.get(this.getUuid());
-        return проба != null && проба.test(move);
+    protected boolean standAWhile(Move move) {
+        Predicate<Move> trial = standAWhileOnPrepWall.get(this.getUuid());
+        return trial != null && trial.test(move);
     }
 
-    public boolean стоит() {
-        return this.стоитСейчас;
+    public boolean stands() {
+        return this.standsNow;
     }
 
-    private void стоять(Move move) {
-        this.стоитСейчас = true;
+    private void stands2(Move move) {
+        this.standsNow = true;
         this.getNavigation().stop();
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
         Vec3d axis = Vec3d.ofBottomCenter((Vec3i)move.from());
@@ -2826,74 +2826,74 @@ extends PathAwareEntity {
         this.setVelocity(vx, this.getVelocity().y, vz);
     }
 
-    protected boolean глядетьГлазами(Vec3d куда, boolean работа) {
+    protected boolean lookEye(Vec3d whereTo, boolean work) {
         return false;
     }
 
-    protected boolean безСознания() {
+    protected boolean withoutConsciousness() {
         return false;
     }
 
     private void lookUnderFeet(BlockPos cell) {
         double yaw = Math.toRadians(this.bodyYaw);
         Vec3d at = Vec3d.ofCenter((Vec3i)cell).add(-Math.sin(yaw) * 0.3, 0.0, Math.cos(yaw) * 0.3);
-        if (!this.глядетьГлазами(at, true)) {
+        if (!this.lookEye(at, true)) {
             this.getLookControl().lookAt(at.x, at.y, at.z, (float)this.getMaxLookYawChange(), 90.0f);
         }
     }
 
-    private boolean спускСадится(Move move) {
-        int тиков;
-        if (this.isOnGround() || this.isTouchingWater() || this.isInLava() || this.isClimbing() || !this.спускТормозит()) {
+    private boolean descentSits(Move move) {
+        int tick2;
+        if (this.isOnGround() || this.isTouchingWater() || this.isInLava() || this.isClimbing() || !this.descentBraking()) {
             return false;
         }
-        Vec3d цель = Vec3d.ofBottomCenter((Vec3i)move.to());
-        double пол = Terrain.footHeight((BlockView)this.getEntityWorld(), move.to());
-        double высота = this.getY() - пол;
-        if (высота <= 0.02 || this.getY() > Terrain.footHeight((BlockView)this.getEntityWorld(), move.from()) + 0.01) {
+        Vec3d goals2 = Vec3d.ofBottomCenter((Vec3i)move.to());
+        double floor2 = Terrain.footHeight((BlockView)this.getEntityWorld(), move.to());
+        double height = this.getY() - floor2;
+        if (height <= 0.02 || this.getY() > Terrain.footHeight((BlockView)this.getEntityWorld(), move.from()) + 0.01) {
             return false;
         }
-        Vec3d скорость = this.getVelocity();
-        double y = высота;
-        double vy = скорость.y;
-        for (тиков = 0; y > 0.0 && тиков < 60; y += vy, ++тиков) {
+        Vec3d speed = this.getVelocity();
+        double y = height;
+        double vy = speed.y;
+        for (tick2 = 0; y > 0.0 && tick2 < 60; y += vy, ++tick2) {
             vy = (vy - 0.08) * 0.98;
         }
-        double dx = цель.x - this.getX();
-        double dz = цель.z - this.getZ();
-        double даль = Math.sqrt(dx * dx + dz * dz);
-        double ход = скорость.multiply(1.0, 0.0, 1.0).length();
-        double нужно = Math.min(Math.max(ход, 0.05), даль / (double)Math.max(1, тиков));
+        double dx = goals2.x - this.getX();
+        double dz = goals2.z - this.getZ();
+        double far = Math.sqrt(dx * dx + dz * dz);
+        double move2 = speed.multiply(1.0, 0.0, 1.0).length();
+        double need = Math.min(Math.max(move2, 0.05), far / (double)Math.max(1, tick2));
         this.getNavigation().stop();
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
-        this.setVelocity(даль < 1.0E-4 ? 0.0 : dx / даль * нужно, скорость.y, даль < 1.0E-4 ? 0.0 : dz / даль * нужно);
-        this.trace("СПУСК держу", даль);
+        this.setVelocity(far < 1.0E-4 ? 0.0 : dx / far * need, speed.y, far < 1.0E-4 ? 0.0 : dz / far * need);
+        this.trace("СПУСК держу", far);
         return true;
     }
 
-    private static boolean спускПешком(Move move) {
+    private static boolean descentOnFoot(Move move) {
         return (move.kind() == Move.Kind.DESCEND || move.kind() == Move.Kind.DIG) && move.to().getY() < move.from().getY();
     }
 
-    private boolean спускТормозит() {
+    private boolean descentBraking() {
         if (this.step + 1 >= this.route.size()) {
             return true;
         }
-        Move этот = this.route.move(this.step);
-        Move дальше = this.route.move(this.step + 1);
-        if (дальше.kind() != Move.Kind.WALK && дальше.kind() != Move.Kind.DESCEND) {
+        Move thisName = this.route.move(this.step);
+        Move far2 = this.route.move(this.step + 1);
+        if (far2.kind() != Move.Kind.WALK && far2.kind() != Move.Kind.DESCEND) {
             return true;
         }
-        int ax = Integer.signum(этот.to().getX() - этот.from().getX());
-        int az = Integer.signum(этот.to().getZ() - этот.from().getZ());
-        int bx = дальше.to().getX() - дальше.from().getX();
-        int bz = дальше.to().getZ() - дальше.from().getZ();
+        int ax = Integer.signum(thisName.to().getX() - thisName.from().getX());
+        int az = Integer.signum(thisName.to().getZ() - thisName.from().getZ());
+        int bx = far2.to().getX() - far2.from().getX();
+        int bz = far2.to().getZ() - far2.from().getZ();
         return ax != bx || az != bz;
     }
 
     private void drive(Move move) {
         boolean ducking;
-        this.ногиВелиТик = this.age;
+        this.feetOrderedTick = this.age;
         boolean bl = ducking = this.isTouchingWater() && this.duck(move);
         if (!ducking && this.isTouchingWater() && (this.getY() < (double)move.to().getY() - 0.3 || this.ledgeAhead(move))) {
             this.getJumpControl().setActive();
@@ -2922,7 +2922,7 @@ extends PathAwareEntity {
                 return;
             }
         }
-        if (WalkerEntity.спускПешком(move) && this.спускСадится(move)) {
+        if (WalkerEntity.descentOnFoot(move) && this.descentSits(move)) {
             return;
         }
         Vec3d centre = Vec3d.ofBottomCenter((Vec3i)this.route.target(this.step));
@@ -2933,23 +2933,23 @@ extends PathAwareEntity {
         if (move.kind() == Move.Kind.PILLAR) {
             this.lookUnderFeet(Moves.placed(move));
         } else {
-            BlockPos впереди = this.route.target(Math.min(this.step + 2, this.route.size() - 1));
-            Vec3d дорога = Vec3d.ofBottomCenter((Vec3i)впереди).add(0.0, (double)this.getStandingEyeHeight(), 0.0);
-            Vec3d глаза = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
-            double неБлиже = 3.0;
-            if (дорога.distanceTo(глаза) < неБлиже) {
-                double вбокX = дорога.x - глаза.x;
-                double вбокZ = дорога.z - глаза.z;
-                double вбок = Math.sqrt(вбокX * вбокX + вбокZ * вбокZ);
-                if (вбок < 0.3) {
-                    Vec3d ход = Vec3d.fromPolar((float)0.0f, (float)this.getYaw(0.0f));
-                    вбокX = ход.x;
-                    вбокZ = ход.z;
-                    вбок = Math.max(1.0E-6, Math.sqrt(вбокX * вбокX + вбокZ * вбокZ));
+            BlockPos ahead = this.route.target(Math.min(this.step + 2, this.route.size() - 1));
+            Vec3d road = Vec3d.ofBottomCenter((Vec3i)ahead).add(0.0, (double)this.getStandingEyeHeight(), 0.0);
+            Vec3d eye2 = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
+            double notNearest = 3.0;
+            if (road.distanceTo(eye2) < notNearest) {
+                double asideX = road.x - eye2.x;
+                double asideZ = road.z - eye2.z;
+                double aside = Math.sqrt(asideX * asideX + asideZ * asideZ);
+                if (aside < 0.3) {
+                    Vec3d move2 = Vec3d.fromPolar((float)0.0f, (float)this.getYaw(0.0f));
+                    asideX = move2.x;
+                    asideZ = move2.z;
+                    aside = Math.max(1.0E-6, Math.sqrt(asideX * asideX + asideZ * asideZ));
                 }
-                дорога = new Vec3d(глаза.x + вбокX / вбок * неБлиже, дорога.y, глаза.z + вбокZ / вбок * неБлиже);
+                road = new Vec3d(eye2.x + asideX / aside * notNearest, road.y, eye2.z + asideZ / aside * notNearest);
             }
-            if (!this.глядетьГлазами(дорога, false)) {
+            if (!this.lookEye(road, false)) {
                 this.getLookControl().lookAt(centre.x, centre.y + (double)this.getStandingEyeHeight(), centre.z);
             }
         }
@@ -2977,7 +2977,7 @@ extends PathAwareEntity {
         double speed = this.getVelocity().multiply(1.0, 0.0, 1.0).length();
         boolean bl = here = where.getX() == move.from().getX() && where.getZ() == move.from().getZ();
         Object why = !here ? "он не в клетке, из которой ход планировался — стоит в " + where.toShortString() : (rise > 1.25 ? String.format("подъём %.2f, а прыжок берёт %.2f — не допрыгнуть", rise, 1.25) : (this.horizontalCollision ? "упёрся в стену и продолжает толкаться" : (speed < 0.01 ? "стоит на месте, но ни во что не упёрся — его держит что-то ещё" : "идёт, но не приближается — цель хода недостижима с этого места")));
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: ЗАСТРЯЛ на ходу {} из {} | {} {} -> {}", new Object[]{this.step, this.route.size(), move.kind(), move.from().toShortString(), move.to().toShortString()});
+        McFriend.LOGGER.info(this.label() + "Ходок: ЗАСТРЯЛ на ходу {} из {} | {} {} -> {}", new Object[]{this.step, this.route.size(), move.kind(), move.from().toShortString(), move.to().toShortString()});
         McFriend.LOGGER.info("   где он:     {} = клетка {}", String.format("%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()), where.toShortString());
         McFriend.LOGGER.info("   полы:       под ним {} | у начала хода {} | у цели {}", new Object[]{String.format("%.2f", floor), String.format("%.2f", from), String.format("%.2f", to)});
         McFriend.LOGGER.info("   подъём:     {} | переступает {} | прыжок берёт {}", new Object[]{String.format("%+.2f", rise), String.format("%.2f", this.stepHeight), String.format("%.2f", 1.25)});
@@ -3080,7 +3080,7 @@ extends PathAwareEntity {
         if (this.thinking != null || !this.next.isEmpty()) {
             return;
         }
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: кусок кончается ({} из {}) — считаю продолжение от {}", new Object[]{this.step, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
+        McFriend.LOGGER.info(this.label() + "Ходок: кусок кончается ({} из {}) — считаю продолжение от {}", new Object[]{this.step, this.route.size(), this.route.target(this.route.size() - 1).toShortString()});
         this.begin(this.running, "продолжение", false, true);
     }
 
@@ -3110,27 +3110,27 @@ extends PathAwareEntity {
 
     private void arrived() {
         if (this.fleeing) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: отошёл от опасности в {}", this.getBlockPos().toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: отошёл от опасности в {}", this.getBlockPos().toShortString());
             this.calm();
             return;
         }
         if (this.route.reached()) {
-            if (this.выходНаверх != null && !this.наверхПоход) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: выбрался наверх в {} — теперь к цели {}", this.выходНаверх.toShortString(), (this.goal == null ? this.getBlockPos() : this.goal).toShortString());
-                this.выходНаверх = null;
+            if (this.exitUp != null && !this.upTrip) {
+                McFriend.LOGGER.info(this.label() + "Ходок: выбрался наверх в {} — теперь к цели {}", this.exitUp.toShortString(), (this.goal == null ? this.getBlockPos() : this.goal).toShortString());
+                this.exitUp = null;
                 this.closest = Double.MAX_VALUE;
                 this.fruitless = 0;
                 this.replan();
                 return;
             }
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: дошёл до {}", (this.goal == null ? this.getBlockPos() : this.goal).toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: дошёл до {}", (this.goal == null ? this.getBlockPos() : this.goal).toShortString());
             this.stop();
             return;
         }
         this.carryOn("маршрут кончился, до цели не дошёл");
     }
 
-    protected boolean плывётПоДелу() {
+    protected boolean swimAlongDoes() {
         return false;
     }
 
@@ -3138,42 +3138,42 @@ extends PathAwareEntity {
         return this.fleeing;
     }
 
-    protected Danger злыеРядом() {
+    protected Danger angryNearby() {
         return Danger.NONE;
     }
 
-    private boolean злойБлизко() {
-        return СПОСОБ_ЗЛЫЕ >= 6 && this.age - this.злойДоТик <= 10 && this.злойДо < 16.0;
+    private boolean angryNearest() {
+        return WAY_ANGRY >= 6 && this.age - this.angryToTick <= 10 && this.angryTo < 16.0;
     }
 
-    private void угроза() {
-        int вход;
-        long сейчас;
-        Danger злые;
+    private void threat() {
+        int entrance;
+        long now2;
+        Danger angry2;
         block15: {
-            double доМеня;
-            boolean сЗемли;
+            double toMe;
+            boolean withGround;
             block14: {
-                if (СПОСОБ_ЗЛЫЕ < 3 || this.fleeing || this.goal == null || this.выбираюсь > 0 || this.getEntityWorld().isClient || this.age % 5 != 0) {
+                if (WAY_ANGRY < 3 || this.fleeing || this.goal == null || this.getsOut2 > 0 || this.getEntityWorld().isClient || this.age % 5 != 0) {
                     return;
                 }
-                сЗемли = !this.leaping && (this.isOnGround() || this.isTouchingWater());
-                Danger danger = злые = this.объезжатьЗлых() ? this.злыеРядом() : Danger.NONE;
-                if (!злые.есть()) {
-                    this.сменаНаХоду = false;
+                withGround = !this.leaping && (this.isOnGround() || this.isTouchingWater());
+                Danger danger = angry2 = this.detourAngry() ? this.angryNearby() : Danger.NONE;
+                if (!angry2.exists()) {
+                    this.shiftNOnPrepMove = false;
                     return;
                 }
-                сейчас = this.getEntityWorld().getTime();
-                BlockPos тут = this.getBlockPos();
-                доМеня = злые.дальность(тут);
-                boolean идёт = !this.route.isEmpty() && this.step < this.route.size();
-                this.злойДо = доМеня;
-                this.злойДоТик = this.age;
-                if (!идёт) {
-                    if (this.rejoinAt < 0 && сЗемли) {
-                        double d = СПОСОБ_ЗЛЫЕ >= 6 ? 10.0 : 16.0;
-                        if (доМеня < d && сейчас - this.отбегВ >= 20L) {
-                            this.отбег(злые, доМеня);
+                now2 = this.getEntityWorld().getTime();
+                BlockPos there = this.getBlockPos();
+                toMe = angry2.far(there);
+                boolean go2 = !this.route.isEmpty() && this.step < this.route.size();
+                this.angryTo = toMe;
+                this.angryToTick = this.age;
+                if (!go2) {
+                    if (this.rejoinAt < 0 && withGround) {
+                        double d = WAY_ANGRY >= 6 ? 10.0 : 16.0;
+                        if (toMe < d && now2 - this.fromRunsIn >= 20L) {
+                            this.fromRuns(angry2, toMe);
                         }
                     }
                     return;
@@ -3181,179 +3181,179 @@ extends PathAwareEntity {
                 if (this.rejoinAt >= 0) {
                     return;
                 }
-                вход = -1;
-                double тревога = СПОСОБ_ЗЛЫЕ >= 6 ? 10.0 : 16.0;
+                entrance = -1;
+                double ALARM_N = WAY_ANGRY >= 6 ? 10.0 : 16.0;
                 for (int i = this.step; i < this.route.size(); ++i) {
-                    double д = злые.дальность(this.route.target(i));
-                    if (!(д < тревога) || !(д < доМеня - 1.0)) continue;
-                    вход = i;
+                    double d3 = angry2.far(this.route.target(i));
+                    if (!(d3 < ALARM_N) || !(d3 < toMe - 1.0)) continue;
+                    entrance = i;
                     break;
                 }
-                if (вход < 0 || this.объездИдёт) {
+                if (entrance < 0 || this.detourGo) {
                     return;
                 }
-                if (СПОСОБ_ЗЛЫЕ == 3) break block14;
-                if (вход != this.step) break block15;
-                double d = злые.дальность(this.route.target(this.step));
-                double d2 = СПОСОБ_ЗЛЫЕ >= 6 ? 6.0 : 8.0;
+                if (WAY_ANGRY == 3) break block14;
+                if (entrance != this.step) break block15;
+                double d = angry2.far(this.route.target(this.step));
+                double d2 = WAY_ANGRY >= 6 ? 6.0 : 8.0;
                 if (!(d < d2)) break block15;
             }
-            if (сЗемли && сейчас - this.отбегВ >= 20L) {
-                this.отбег(злые, доМеня);
+            if (withGround && now2 - this.fromRunsIn >= 20L) {
+                this.fromRuns(angry2, toMe);
             }
             return;
         }
-        int выход = -1;
-        for (int i = вход + 1; i < this.route.size(); ++i) {
-            if (!(злые.дальность(this.route.target(i)) >= 20.0)) continue;
-            выход = i;
+        int exit = -1;
+        for (int i = entrance + 1; i < this.route.size(); ++i) {
+            if (!(angry2.far(this.route.target(i)) >= 20.0)) continue;
+            exit = i;
             break;
         }
-        if (сейчас - this.объездВ < (long)(выход < 0 ? 60 : 10)) {
+        if (now2 - this.detourIn < (long)(exit < 0 ? 60 : 10)) {
             return;
         }
-        this.объезд(вход, выход, сейчас);
+        this.detour(entrance, exit, now2);
     }
 
-    protected boolean объезжатьЗлых() {
+    protected boolean detourAngry() {
         return true;
     }
 
-    private void сменуДорогиСбросить() {
-        this.объездИдёт = false;
-        this.объездХвост = List.of();
-        this.своя = List.of();
-        this.ждуСвою = false;
+    private void shiftNRoadReset() {
+        this.detourGo = false;
+        this.detourTail = List.of();
+        this.own2 = List.of();
+        this.waitOwn = false;
     }
 
-    private void объезд(int вход, int выход, long сейчас) {
-        int резать;
-        int n = резать = СПОСОБ_ЗЛЫЕ >= 6 ? Math.max(this.step, Math.min(вход - 1, this.step + 3)) : this.step;
-        if (СПОСОБ_ЗЛЫЕ >= 6) {
-            Danger злые = this.злыеРядом();
-            while (резать > this.step && злые.дальность(this.route.target(резать)) < 14.0) {
-                --резать;
+    private void detour(int entrance, int exit, long now2) {
+        int cut;
+        int n = cut = WAY_ANGRY >= 6 ? Math.max(this.step, Math.min(entrance - 1, this.step + 3)) : this.step;
+        if (WAY_ANGRY >= 6) {
+            Danger angry2 = this.angryNearby();
+            while (cut > this.step && angry2.far(this.route.target(cut)) < 14.0) {
+                --cut;
             }
         }
-        BlockPos от = this.route.target(резать);
-        BlockPos куда = выход < 0 ? null : this.route.target(выход);
-        this.объездХвост = выход < 0 ? List.of() : List.copyOf(this.route.moves().subList(выход + 1, this.route.size()));
-        this.объездДошёлБы = выход >= 0 && this.route.reached();
-        this.объездДоСвоей = выход >= 0;
-        this.объездИдёт = true;
-        this.объездВ = сейчас;
-        this.сменаНаХоду = true;
-        ++this.объездов;
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: злой у дороги (ход {} из {}) — объезд на ходу от {} {}", new Object[]{вход + 1, this.route.size(), от.toShortString(), куда == null ? "до цели: за злым своей дороги нет" : "до своей дороги в " + куда.toShortString()});
+        BlockPos offFrom = this.route.target(cut);
+        BlockPos whereTo = exit < 0 ? null : this.route.target(exit);
+        this.detourTail = exit < 0 ? List.of() : List.copyOf(this.route.moves().subList(exit + 1, this.route.size()));
+        this.detourSteppedToWould = exit >= 0 && this.route.reached();
+        this.detourToOwn = exit >= 0;
+        this.detourGo = true;
+        this.detourIn = now2;
+        this.shiftNOnPrepMove = true;
+        ++this.detour2;
+        McFriend.LOGGER.info(this.label() + "Ходок: злой у дороги (ход {} из {}) — объезд на ходу от {} {}", new Object[]{entrance + 1, this.route.size(), offFrom.toShortString(), whereTo == null ? "до цели: за злым своей дороги нет" : "до своей дороги в " + whereTo.toShortString()});
         this.next = Route.NONE;
-        this.route = new Route(List.copyOf(this.route.moves().subList(0, резать + 1)), false, this.route.visited(), false, this.route.clipped());
+        this.route = new Route(List.copyOf(this.route.moves().subList(0, cut + 1)), false, this.route.visited(), false, this.route.clipped());
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        this.ближеТик = сейчас;
-        if (куда != null) {
-            this.begin(this.running, "объезд", false, true, от, куда);
+        this.nearestTick = now2;
+        if (whereTo != null) {
+            this.begin(this.running, "объезд", false, true, offFrom, whereTo);
         } else {
             this.begin(this.running, "объезд до цели", false, true);
         }
     }
 
-    private void отбег(Danger злые, double доМеня) {
-        boolean считается;
-        long сейчас;
-        this.отбегВ = сейчас = this.getEntityWorld().getTime();
-        long начал = System.nanoTime();
-        Route прочь = Escape.find((BlockView)this.getEntityWorld(), this.getBlockPos(), this.body(), злые, СПОСОБ_ЗЛЫЕ >= 6 ? 16 : 22, 26, 2500);
-        double мс = (double)(System.nanoTime() - начал) / 1000000.0;
-        TickMeter.searched(мс);
-        if (прочь.moves().isEmpty()) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл, а отбежать некуда", String.format(Locale.ROOT, "%.0f", доМеня));
+    private void fromRuns(Danger angry2, double toMe) {
+        boolean counts;
+        long now2;
+        this.fromRunsIn = now2 = this.getEntityWorld().getTime();
+        long began = System.nanoTime();
+        Route away = Escape.find((BlockView)this.getEntityWorld(), this.getBlockPos(), this.body(), angry2, WAY_ANGRY >= 6 ? 16 : 22, 26, 2500);
+        double ms = (double)(System.nanoTime() - began) / 1000000.0;
+        TickMeter.searched(ms);
+        if (away.moves().isEmpty()) {
+            McFriend.LOGGER.info(this.label() + "Ходок: злой в {} бл, а отбежать некуда", String.format(Locale.ROOT, "%.0f", toMe));
             return;
         }
-        boolean идёт = !this.route.isEmpty() && this.step < this.route.size();
-        boolean bl = считается = СПОСОБ_ЗЛЫЕ >= 5 && !идёт && this.thinking != null && this.rejoinAt < 0 && !this.объездИдёт;
-        if (СПОСОБ_ЗЛЫЕ >= 5 && !считается) {
-            if (this.объездИдёт) {
-                this.своя = this.объездХвост;
-                this.свояДошла = this.объездДошёлБы;
-            } else if (идёт) {
-                ArrayList<Move> остаток = new ArrayList<Move>(this.route.moves().subList(Math.min(this.step + 1, this.route.size()), this.route.size()));
-                boolean дошла = this.route.reached();
+        boolean go2 = !this.route.isEmpty() && this.step < this.route.size();
+        boolean bl = counts = WAY_ANGRY >= 5 && !go2 && this.thinking != null && this.rejoinAt < 0 && !this.detourGo;
+        if (WAY_ANGRY >= 5 && !counts) {
+            if (this.detourGo) {
+                this.own2 = this.detourTail;
+                this.ownSteppedTo = this.detourSteppedToWould;
+            } else if (go2) {
+                ArrayList<Move> remainder = new ArrayList<Move>(this.route.moves().subList(Math.min(this.step + 1, this.route.size()), this.route.size()));
+                boolean reached = this.route.reached();
                 if (!this.next.isEmpty()) {
-                    остаток.addAll(this.next.moves());
-                    дошла = this.next.reached();
+                    remainder.addAll(this.next.moves());
+                    reached = this.next.reached();
                 }
-                this.своя = List.copyOf(остаток);
-                this.свояДошла = дошла;
+                this.own2 = List.copyOf(remainder);
+                this.ownSteppedTo = reached;
             }
-        } else if (СПОСОБ_ЗЛЫЕ < 5) {
-            this.своя = List.of();
+        } else if (WAY_ANGRY < 5) {
+            this.own2 = List.of();
         }
-        if (!считается && this.thinking != null) {
+        if (!counts && this.thinking != null) {
             this.thinking.drop();
             this.thinking = null;
         }
-        this.ждуСвою = считается;
+        this.waitOwn = counts;
         this.rejoinAt = -1;
         this.stopDigging();
-        this.объездИдёт = false;
-        this.объездХвост = List.of();
-        this.сменаНаХоду = true;
-        ++this.отбегов;
-        this.route = new Route(прочь.moves(), false, прочь.visited(), false, 0);
+        this.detourGo = false;
+        this.detourTail = List.of();
+        this.shiftNOnPrepMove = true;
+        ++this.fromRuns2;
+        this.route = new Route(away.moves(), false, away.visited(), false, 0);
         this.next = Route.NONE;
-        this.ждуЗапасС = -1;
+        this.waitStockWith = -1;
         this.step = 0;
         this.stuck = 0;
         this.traced = 0;
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        this.ближеТик = сейчас;
+        this.nearestTick = now2;
         this.running = true;
         this.applyDefaultSpeed();
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: злой в {} бл — отбегаю в {} ({} ходов; отбег сосчитан за {} мс в тике, клеток {}), {}", new Object[]{String.format(Locale.ROOT, "%.0f", доМеня), (this.route.isEmpty() ? this.getBlockPos() : this.route.target(this.route.size() - 1)).toShortString(), this.route.size(), String.format(Locale.ROOT, "%.1f", мс), прочь.visited(), считается ? "дорога к цели считается дальше — вернусь на неё" : (!this.своя.isEmpty() ? "потом на свою дорогу" : "дорогу к цели считаю оттуда")});
-        if (считается) {
+        McFriend.LOGGER.info(this.label() + "Ходок: злой в {} бл — отбегаю в {} ({} ходов; отбег сосчитан за {} мс в тике, клеток {}), {}", new Object[]{String.format(Locale.ROOT, "%.0f", toMe), (this.route.isEmpty() ? this.getBlockPos() : this.route.target(this.route.size() - 1)).toShortString(), this.route.size(), String.format(Locale.ROOT, "%.1f", ms), away.visited(), counts ? "дорога к цели считается дальше — вернусь на неё" : (!this.own2.isEmpty() ? "потом на свою дорогу" : "дорогу к цели считаю оттуда")});
+        if (counts) {
             return;
         }
-        if (!this.своя.isEmpty() && this.вернуться()) {
+        if (!this.own2.isEmpty() && this.returnName()) {
             return;
         }
         this.begin(true, "от злого", false, true);
     }
 
-    private boolean вернуться() {
-        if (this.своя.isEmpty() || this.goal == null) {
+    private boolean returnName() {
+        if (this.own2.isEmpty() || this.goal == null) {
             return false;
         }
-        Danger злые = this.злыеРядом();
-        boolean идёт = !this.route.isEmpty() && this.step < this.route.size();
-        BlockPos от = идёт ? this.route.target(this.route.size() - 1) : this.standingCell();
-        int куда = -1;
-        double лучше = Double.MAX_VALUE;
-        for (int i = 0; i < this.своя.size(); ++i) {
-            double д;
-            BlockPos клетка = this.своя.get(i).to();
-            if (злые.есть() && злые.дальность(клетка) < 20.0 || !((д = Math.sqrt(клетка.getSquaredDistance((Vec3i)от))) <= лучше)) continue;
-            лучше = д;
-            куда = i;
+        Danger angry2 = this.angryNearby();
+        boolean go2 = !this.route.isEmpty() && this.step < this.route.size();
+        BlockPos offFrom = go2 ? this.route.target(this.route.size() - 1) : this.standingCell();
+        int whereTo = -1;
+        double better = Double.MAX_VALUE;
+        for (int i = 0; i < this.own2.size(); ++i) {
+            double d3;
+            BlockPos cell = this.own2.get(i).to();
+            if (angry2.exists() && angry2.far(cell) < 20.0 || !((d3 = Math.sqrt(cell.getSquaredDistance((Vec3i)offFrom))) <= better)) continue;
+            better = d3;
+            whereTo = i;
         }
-        if (куда < 0) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: вся своя дорога у злых ({} ходов) — считаю новую", this.своя.size());
-            this.своя = List.of();
+        if (whereTo < 0) {
+            McFriend.LOGGER.info(this.label() + "Ходок: вся своя дорога у злых ({} ходов) — считаю новую", this.own2.size());
+            this.own2 = List.of();
             return false;
         }
-        BlockPos клетка = this.своя.get(куда).to();
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: на свою дорогу — от {} до её хода {} из {} в {} ({} бл)", new Object[]{от.toShortString(), куда + 1, this.своя.size(), клетка.toShortString(), String.format(Locale.ROOT, "%.0f", лучше)});
-        this.объездХвост = List.copyOf(this.своя.subList(куда + 1, this.своя.size()));
-        this.объездДошёлБы = this.свояДошла;
-        this.объездДоСвоей = true;
-        this.объездИдёт = true;
-        this.объездВ = this.getEntityWorld().getTime();
-        this.сменаНаХоду = true;
+        BlockPos cell = this.own2.get(whereTo).to();
+        McFriend.LOGGER.info(this.label() + "Ходок: на свою дорогу — от {} до её хода {} из {} в {} ({} бл)", new Object[]{offFrom.toShortString(), whereTo + 1, this.own2.size(), cell.toShortString(), String.format(Locale.ROOT, "%.0f", better)});
+        this.detourTail = List.copyOf(this.own2.subList(whereTo + 1, this.own2.size()));
+        this.detourSteppedToWould = this.ownSteppedTo;
+        this.detourToOwn = true;
+        this.detourGo = true;
+        this.detourIn = this.getEntityWorld().getTime();
+        this.shiftNOnPrepMove = true;
         this.next = Route.NONE;
-        if (!идёт) {
-            this.ждуЗапасС = this.age;
+        if (!go2) {
+            this.waitStockWith = this.age;
         }
-        this.begin(true, "на свою дорогу", false, true, от, клетка);
+        this.begin(true, "на свою дорогу", false, true, offFrom, cell);
         return true;
     }
 
@@ -3382,8 +3382,8 @@ extends PathAwareEntity {
             this.flee(this.isInLava() ? "в лаве" : "огонь в самой клетке");
             return;
         }
-        if (this.наОпасном()) {
-            this.отступитьОтБлока("у опасного блока");
+        if (this.onPrepDanger()) {
+            this.retreatOffFromBlock("у опасного блока");
             return;
         }
         if (!going && here < 3) {
@@ -3401,39 +3401,39 @@ extends PathAwareEntity {
             if (hot != null && this.heatReplanCell != null && hot.getSquaredDistance((Vec3i)this.heatReplanCell) <= 4.0 && this.getEntityWorld().getTime() - this.heatReplanAt < 200L) {
                 if (!this.heatSameSaid) {
                     this.heatSameSaid = true;
-                    McFriend.LOGGER.info(this.ярлык() + "Ходок: у огня {} обхода нет — иду той же дорогой", hot.toShortString());
+                    McFriend.LOGGER.info(this.label() + "Ходок: у огня {} обхода нет — иду той же дорогой", hot.toShortString());
                 }
             } else if (hot != null) {
                 this.heatReplanAt = this.getEntityWorld().getTime();
                 this.heatReplanCell = hot.toImmutable();
                 this.heatSameSaid = false;
-                ++обходовОгня;
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: на пути огонь у {} — ищу дорогу в обход", hot.toShortString());
+                ++goAroundFire;
+                McFriend.LOGGER.info(this.label() + "Ходок: на пути огонь у {} — ищу дорогу в обход", hot.toShortString());
                 this.replan();
             }
         }
     }
 
-    private boolean наОпасном() {
-        Box тело = this.getBoundingBox().contract(1.0E-4);
-        for (BlockPos клетка : BlockPos.iterate(new BlockPos(тело.minX, тело.minY, тело.minZ), new BlockPos(тело.maxX, тело.maxY, тело.maxZ))) {
-            if (!Terrain.больноВ((BlockView)this.getEntityWorld(), клетка)) continue;
+    private boolean onPrepDanger() {
+        Box body = this.getBoundingBox().contract(1.0E-4);
+        for (BlockPos cell : BlockPos.iterate(new BlockPos(body.minX, body.minY, body.minZ), new BlockPos(body.maxX, body.maxY, body.maxZ))) {
+            if (!Terrain.painIn((BlockView)this.getEntityWorld(), cell)) continue;
             return true;
         }
-        return this.isOnGround() && Terrain.больноПод((BlockView)this.getEntityWorld(), new BlockPos(this.getX(), this.getBoundingBox().minY - 0.2, this.getZ()));
+        return this.isOnGround() && Terrain.painUnder((BlockView)this.getEntityWorld(), new BlockPos(this.getX(), this.getBoundingBox().minY - 0.2, this.getZ()));
     }
 
-    private boolean отступитьОтБлока(String why) {
-        Hazard опасность = Escape.опасность((BlockView)this.getEntityWorld());
-        if (this.flee(Escape.find((BlockView)this.getEntityWorld(), this.getBlockPos(), this.body(), опасность, 2), why)) {
+    private boolean retreatOffFromBlock(String why) {
+        Hazard danger = Escape.danger((BlockView)this.getEntityWorld());
+        if (this.flee(Escape.find((BlockView)this.getEntityWorld(), this.getBlockPos(), this.body(), danger, 2), why)) {
             return true;
         }
-        BlockPos здесь = this.getBlockPos();
-        if (!Terrain.больноСтоять((BlockView)this.getEntityWorld(), здесь) && Terrain.standable((BlockView)this.getEntityWorld(), здесь, this.body().height())) {
-            Vec3d центр = Vec3d.ofBottomCenter((Vec3i)здесь);
-            if (Math.hypot(this.getX() - центр.x, this.getZ() - центр.z) > 0.08) {
+        BlockPos here = this.getBlockPos();
+        if (!Terrain.painStands((BlockView)this.getEntityWorld(), here) && Terrain.standable((BlockView)this.getEntityWorld(), here, this.body().height())) {
+            Vec3d center = Vec3d.ofBottomCenter((Vec3i)here);
+            if (Math.hypot(this.getX() - center.x, this.getZ() - center.z) > 0.08) {
                 this.getNavigation().stop();
-                this.getMoveControl().moveTo(центр.x, центр.y, центр.z, 1.0);
+                this.getMoveControl().moveTo(center.x, center.y, center.z, 1.0);
                 return true;
             }
         }
@@ -3452,42 +3452,42 @@ extends PathAwareEntity {
 
     private boolean water() {
         if (this.isTouchingWater()) {
-            boolean отошёл;
-            if (this.плывётПоДелу()) {
+            boolean stepAway;
+            if (this.swimAlongDoes()) {
                 return false;
             }
-            long сейчас = this.getEntityWorld().getTime();
-            if (сейчас < this.берегИскатьВ) {
+            long now2 = this.getEntityWorld().getTime();
+            if (now2 < this.shoreSearchIn) {
                 return false;
             }
             Hazard wet = Flood.wet((BlockView)this.getEntityWorld());
-            final Danger злые = this.злыеРядом();
-            Hazard простоВода = wet;
-            if (злые.есть()) {
-                final Hazard вода = wet;
+            final Danger angry2 = this.angryNearby();
+            Hazard simplyWater = wet;
+            if (angry2.exists()) {
+                final Hazard water = wet;
                 wet = new Hazard(){
 
                     @Override
                     public int body(BlockPos feet) {
-                        return вода.body(feet) >= 1 && злые.дальность(feet) >= 8.0 ? 1 : 0;
+                        return water.body(feet) >= 1 && angry2.far(feet) >= 8.0 ? 1 : 0;
                     }
 
                     @Override
                     public double toll(BlockPos feet, double walkCost) {
-                        return вода.toll(feet, walkCost) + злые.toll(feet, walkCost);
+                        return water.toll(feet, walkCost) + angry2.toll(feet, walkCost);
                     }
                 };
             }
-            Snapshot снимок = Snapshot.around(this.getEntityWorld(), this.getBlockPos(), 42);
-            Set<Router.Leap> нельзя = Moves.ВОДА_ЧИНИТЬ ? this.banned() : Set.of();
-            Route берег = Escape.find(снимок, this.getBlockPos(), this.body(), wet, 1, 40, 6000, нельзя);
-            if (берег.moves().isEmpty() && злые.есть()) {
-                берег = Escape.find(снимок, this.getBlockPos(), this.body(), простоВода, 1, 40, 6000, нельзя);
+            Snapshot snapshot = Snapshot.around(this.getEntityWorld(), this.getBlockPos(), 42);
+            Set<Router.Leap> cannot = Moves.WATER_REPAIRS ? this.banned() : Set.of();
+            Route shore = Escape.find(snapshot, this.getBlockPos(), this.body(), wet, 1, 40, 6000, cannot);
+            if (shore.moves().isEmpty() && angry2.exists()) {
+                shore = Escape.find(snapshot, this.getBlockPos(), this.body(), simplyWater, 1, 40, 6000, cannot);
             }
-            if (!(отошёл = this.flee(берег, "в воде — выбираюсь на сушу"))) {
-                this.берегИскатьВ = сейчас + 20L;
+            if (!(stepAway = this.flee(shore, "в воде — выбираюсь на сушу"))) {
+                this.shoreSearchIn = now2 + 20L;
             }
-            return отошёл;
+            return stepAway;
         }
         this.refreshFlood();
         if (this.flood.flowing() && this.flood.body(this.getBlockPos()) <= 1) {
@@ -3522,7 +3522,7 @@ extends PathAwareEntity {
         if (escape.moves().isEmpty()) {
             if (this.getEntityWorld().getTime() - this.nowhereAt >= 40L) {
                 this.nowhereAt = this.getEntityWorld().getTime();
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, а отойти некуда", why);
+                McFriend.LOGGER.info(this.label() + "Ходок: ОПАСНО — {}, а отойти некуда", why);
             }
             return false;
         }
@@ -3546,7 +3546,7 @@ extends PathAwareEntity {
         this.running = true;
         this.applyDefaultSpeed();
         this.fled();
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: ОПАСНО — {}, отхожу в {} ({} ходов)", new Object[]{why, this.goal.toShortString(), escape.moves().size()});
+        McFriend.LOGGER.info(this.label() + "Ходок: ОПАСНО — {}, отхожу в {} ({} ходов)", new Object[]{why, this.goal.toShortString(), escape.moves().size()});
         return true;
     }
 
@@ -3558,8 +3558,8 @@ extends PathAwareEntity {
                 return aside.moves().get(aside.moves().size() - 1).to();
             }
         }
-        if (Terrain.больноСтоять((BlockView)this.getEntityWorld(), destination)) {
-            Route aside = Escape.find((BlockView)this.getEntityWorld(), destination, this.body(), Escape.опасность((BlockView)this.getEntityWorld()), 2);
+        if (Terrain.painStands((BlockView)this.getEntityWorld(), destination)) {
+            Route aside = Escape.find((BlockView)this.getEntityWorld(), destination, this.body(), Escape.danger((BlockView)this.getEntityWorld()), 2);
             if (!aside.moves().isEmpty()) {
                 return aside.moves().get(aside.moves().size() - 1).to();
             }
@@ -3576,7 +3576,7 @@ extends PathAwareEntity {
         this.stop();
         if (goal != null) {
             PlayerEntity who = owner == null ? null : this.getEntityWorld().getPlayerByUuid(owner);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: продолжаю путь к {}", goal.toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: продолжаю путь к {}", goal.toShortString());
             this.sendTo(goal, who);
         }
     }
@@ -3602,7 +3602,7 @@ extends PathAwareEntity {
 
     private void crash(Move move) {
         double planned;
-        ++this.счёт.врезался;
+        ++this.tally.crashed;
         Box box = this.getBoundingBox().expand(0.02, 0.0, 0.02);
         ArrayList<BlockPos> touched = new ArrayList<BlockPos>(2);
         block0: for (BlockPos cell : BlockPos.iterate((BlockPos)new BlockPos((double)box.minX, (double)box.minY, (double)box.minZ), (BlockPos)new BlockPos((double)box.maxX, (double)box.maxY, (double)box.maxZ))) {
@@ -3639,7 +3639,7 @@ extends PathAwareEntity {
         double air = move.kind() == Move.Kind.DROP ? Moves.fallTicks(takeoff - landing) : Moves.jumpTicks(landing - takeoff);
         double d = planned = air <= 0.0 ? 0.0 : flat / air;
         String why = guilty == null ? "коробка ни во что не упирается — упёрся кто-то другой, не блок" : (known ? "план ЗНАЛ про эту клетку и заплатил за снос, а руки её не сломали" : (this.getY() < takeoff - 0.01 ? String.format("дуга ушла ниже пола отрыва на %.2f — коридор туда не смотрит", takeoff - this.getY()) : (Math.abs(side) > (double)this.getWidth() / 2.0 ? String.format("снесло вбок на %.2f, а коридор щупал полосу шириной %.2f", Math.abs(side), Float.valueOf(this.getWidth())) : "ни одна из известных причин не подходит")));
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: УДАР на тике {} | ход {} {} -> {}", new Object[]{this.airTicks, move.kind(), move.from().toShortString(), move.to().toShortString()});
+        McFriend.LOGGER.info(this.label() + "Ходок: УДАР на тике {} | ход {} {} -> {}", new Object[]{this.airTicks, move.kind(), move.from().toShortString(), move.to().toShortString()});
         McFriend.LOGGER.info("   задел:      {}", (touched.isEmpty() ? "ничего" : (touched).toString()));
         if (guilty != null) {
             McFriend.LOGGER.info("   это:        {} | в коридоре: {}", this.getEntityWorld().getBlockState(guilty).getBlock().getName().getString(), (known ? "ДА" : "нет"));
@@ -3660,7 +3660,7 @@ extends PathAwareEntity {
             return;
         }
         if (this.getY() < Terrain.footHeight((BlockView)this.getEntityWorld(), move.from()) - 0.5) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
             this.blame(move, "сорвался в воду перед прыжком");
             this.carryOn("сорвался в воду перед прыжком");
             return;
@@ -3670,14 +3670,14 @@ extends PathAwareEntity {
             return;
         }
         if (++this.stuck > 40) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: из воды не прыгнуть на {}, пересчитываю", move.to().toShortString());
+            McFriend.LOGGER.info(this.label() + "Ходок: из воды не прыгнуть на {}, пересчитываю", move.to().toShortString());
             this.blame(move, "прыжок из воды");
             this.carryOn("прыжок из воды");
         }
     }
 
     private void leap(Move move) {
-        this.ногиВелиТик = this.age;
+        this.feetOrderedTick = this.age;
         Vec3d landing = Vec3d.ofBottomCenter((Vec3i)move.to());
         double dx = landing.x - this.getX();
         double dz = landing.z - this.getZ();
@@ -3700,7 +3700,7 @@ extends PathAwareEntity {
             }
             Vec3d from = Vec3d.ofBottomCenter((Vec3i)move.from());
             if (this.getY() < Terrain.footHeight((BlockView)this.getEntityWorld(), move.from()) - 0.5) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
+                McFriend.LOGGER.info(this.label() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
                 this.blame(move, "сорвался с кромки перед прыжком");
                 this.carryOn("сорвался с кромки перед прыжком");
                 return;
@@ -3726,13 +3726,13 @@ extends PathAwareEntity {
                 double aimX = from.x + ux * edge;
                 double aimZ = from.z + uz * edge;
                 this.getMoveControl().moveTo(aimX, from.y, aimZ, 1.0);
-                Vec3d кромка = new Vec3d(aimX, from.y + (double)this.getStandingEyeHeight(), aimZ);
-                Vec3d глазаСейчас = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
-                if (кромка.distanceTo(глазаСейчас) < 3.0) {
-                    кромка = new Vec3d(глазаСейчас.x + ux * 3.0, кромка.y, глазаСейчас.z + uz * 3.0);
+                Vec3d edgeTrim = new Vec3d(aimX, from.y + (double)this.getStandingEyeHeight(), aimZ);
+                Vec3d eyeNow = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
+                if (edgeTrim.distanceTo(eyeNow) < 3.0) {
+                    edgeTrim = new Vec3d(eyeNow.x + ux * 3.0, edgeTrim.y, eyeNow.z + uz * 3.0);
                 }
-                if (!this.глядетьГлазами(кромка, false)) {
-                    this.getLookControl().lookAt(кромка.x, кромка.y, кромка.z);
+                if (!this.lookEye(edgeTrim, false)) {
+                    this.getLookControl().lookAt(edgeTrim.x, edgeTrim.y, edgeTrim.z);
                 }
                 this.trace("К КРОМКЕ до неё " + String.format("%.2f", edge - along), flat);
                 return;
@@ -3745,7 +3745,7 @@ extends PathAwareEntity {
             float yaw = (float)(MathHelper.atan2((double)dz, (double)dx) * 57.29577951308232) - 90.0f;
             this.yaw = yaw;
             this.setBodyYaw(yaw);
-            if (!this.глядетьГлазами(new Vec3d(this.getX(), this.getEyeY(), this.getZ()).add(Vec3d.fromPolar((float)0.0f, (float)yaw).multiply(4.0)), false)) {
+            if (!this.lookEye(new Vec3d(this.getX(), this.getEyeY(), this.getZ()).add(Vec3d.fromPolar((float)0.0f, (float)yaw).multiply(4.0)), false)) {
                 this.headYaw = yaw;
             }
             this.setVelocity(flat < 1.0E-4 ? 0.0 : dx / flat * speed, sliding ? this.getVelocity().y : 0.42, flat < 1.0E-4 ? 0.0 : dz / flat * speed);
@@ -3756,9 +3756,9 @@ extends PathAwareEntity {
             this.crashed = false;
             this.launchSpeed = speed;
             if (sliding) {
-                ++this.счёт.сходов;
+                ++this.tally.descents;
             } else {
-                ++this.счёт.прыжков;
+                ++this.tally.jump;
             }
             this.braking = this.mustBrake(ux, uz);
             this.leapX = flat < 1.0E-4 ? 0.0 : dx / flat;
@@ -3782,8 +3782,8 @@ extends PathAwareEntity {
                     this.arrived();
                 }
             } else {
-                ++this.счёт.промахов;
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: промахнулся мимо {}, не долетел {} бл", move.to().toShortString(), String.format("%.1f", flat));
+                ++this.tally.miss;
+                McFriend.LOGGER.info(this.label() + "Ходок: промахнулся мимо {}, не долетел {} бл", move.to().toShortString(), String.format("%.1f", flat));
                 this.missed = move;
                 this.blame(move, "промахнулся мимо посадки");
                 if (!this.rejoin()) {
@@ -3793,9 +3793,9 @@ extends PathAwareEntity {
             return;
         }
         if (this.airTicks > 40) {
-            ++this.счёт.завис;
+            ++this.tally.stuck;
             this.leaping = false;
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: завис в воздухе, пересчитываю");
+            McFriend.LOGGER.info(this.label() + "Ходок: завис в воздухе, пересчитываю");
             this.carryOn("завис в воздухе");
             return;
         }
@@ -3817,23 +3817,23 @@ extends PathAwareEntity {
 
     public boolean damage(DamageSource source, float amount) {
         if (!this.getEntityWorld().isClient) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}", new Object[]{String.format("%.1f", Float.valueOf(amount)), source.getName(), String.format("%.1f", Float.valueOf(this.getHealth())), String.format("%.1f", Float.valueOf(Math.max(0.0f, this.getHealth() - amount))), this.getBlockPos().toShortString(), this.step, this.route.size(), this.leaping});
+            McFriend.LOGGER.info(this.label() + "Ходок: УРОН {} от «{}» | здоровье {} -> {} | стоял {} | ход {} из {} | в прыжке={}", new Object[]{String.format("%.1f", Float.valueOf(amount)), source.getName(), String.format("%.1f", Float.valueOf(this.getHealth())), String.format("%.1f", Float.valueOf(Math.max(0.0f, this.getHealth() - amount))), this.getBlockPos().toShortString(), this.step, this.route.size(), this.leaping});
         }
-        boolean больно = super.damage(source, amount);
-        if (больно && !this.getEntityWorld().isClient && this.isAlive() && !this.isSleeping() && !this.безСознания() && WalkerEntity.уронОтБлока(source)) {
-            boolean нужно = !this.fleeing || this.route.isEmpty();
-            if (!нужно && this.goal != null) {
-                Hazard опасность = Escape.опасность((BlockView)this.getEntityWorld());
-                нужно = опасность.body(this.goal) < 2 && опасность.body(this.getBlockPos()) < 2;
+        boolean painful = super.damage(source, amount);
+        if (painful && !this.getEntityWorld().isClient && this.isAlive() && !this.isSleeping() && !this.withoutConsciousness() && WalkerEntity.damageOffFromBlock(source)) {
+            boolean need = !this.fleeing || this.route.isEmpty();
+            if (!need && this.goal != null) {
+                Hazard danger = Escape.danger((BlockView)this.getEntityWorld());
+                need = danger.body(this.goal) < 2 && danger.body(this.getBlockPos()) < 2;
             }
-            if (нужно && (source != DamageSource.WITHER || this.наОпасном())) {
-                this.отступитьОтБлока("урон от блока «" + source.getName() + "»");
+            if (need && (source != DamageSource.WITHER || this.onPrepDanger())) {
+                this.retreatOffFromBlock("урон от блока «" + source.getName() + "»");
             }
         }
-        return больно;
+        return painful;
     }
 
-    private static boolean уронОтБлока(DamageSource source) {
+    private static boolean damageOffFromBlock(DamageSource source) {
         return source == DamageSource.CACTUS
             || source == DamageSource.SWEET_BERRY_BUSH
             || source == DamageSource.HOT_FLOOR
@@ -3846,123 +3846,123 @@ extends PathAwareEntity {
         return false;
     }
 
-    private boolean отдышаться() {
-        boolean пора;
-        boolean можноВверх;
-        int вверх;
-        boolean мало;
+    private boolean rested() {
+        boolean timeTo;
+        boolean mayUp;
+        int up;
+        boolean FEW;
         World level = this.getEntityWorld();
-        if (this.пузырь != null) {
-            boolean цела = level.getBlockState(this.пузырь).getBlock() instanceof DoorBlock;
-            if (!цела || this.getAir() >= this.getMaxAir()) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: {} в {} — иду дальше", (цела ? "отдышался" : "пузыря нет"), this.пузырь.toShortString());
-                this.пузырь = null;
-                this.пузырьМокро = 0;
+        if (this.bubble != null) {
+            boolean whole = level.getBlockState(this.bubble).getBlock() instanceof DoorBlock;
+            if (!whole || this.getAir() >= this.getMaxAir()) {
+                McFriend.LOGGER.info(this.label() + "Ходок: {} в {} — иду дальше", (whole ? "отдышался" : "пузыря нет"), this.bubble.toShortString());
+                this.bubble = null;
+                this.bubbleWet = 0;
                 this.carryOn("отдышался");
                 return false;
             }
             if (this.isSubmergedIn(FluidTags.WATER)) {
-                if (++this.пузырьМокро > 20) {
-                    McFriend.LOGGER.info(this.ярлык() + "Ходок: в пузыре {} голова в воде (воздуха {}) — пузырь не вышел, решаю заново", this.пузырь.toShortString(), this.getAir());
-                    this.пузырь = null;
-                    this.пузырьМокро = 0;
+                if (++this.bubbleWet > 20) {
+                    McFriend.LOGGER.info(this.label() + "Ходок: в пузыре {} голова в воде (воздуха {}) — пузырь не вышел, решаю заново", this.bubble.toShortString(), this.getAir());
+                    this.bubble = null;
+                    this.bubbleWet = 0;
                     return false;
                 }
             } else {
-                this.пузырьМокро = 0;
+                this.bubbleWet = 0;
             }
-            this.держаться();
+            this.hold();
             return true;
         }
         if (!this.hasWaterDoor()) {
             return false;
         }
-        if (this.доПолного) {
+        if (this.toFull) {
             if (this.getAir() >= this.getMaxAir() || this.isOnGround() && !this.isTouchingWater()) {
-                this.доПолного = false;
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: отдышался наверху ({} из {}) — снова в путь", this.getAir(), this.getMaxAir());
+                this.toFull = false;
+                McFriend.LOGGER.info(this.label() + "Ходок: отдышался наверху ({} из {}) — снова в путь", this.getAir(), this.getMaxAir());
                 if (this.goal != null) {
                     this.carryOn("отдышался наверху");
                 }
                 return false;
             }
-            if (!this.упёрсяВверх()) {
-                this.наверх();
+            if (!this.springyUp()) {
+                this.up();
                 return true;
             }
         }
         if (!this.isSubmergedIn(FluidTags.WATER)) {
-            this.ныряю = false;
+            this.dive = false;
             return false;
         }
-        int воздух = this.getAir();
+        int air = this.getAir();
         BlockPos at = this.getBlockPos();
-        int дно = this.доДна(at);
-        boolean bl = мало = воздух < this.getMaxAir() / 3;
-        if (!this.ныряю) {
-            int поПути;
-            int ходов = this.ходовДоПередышки();
-            int n = поПути = ходов < 0 ? 1000000 : ходов * 10 + 30;
-            if (дно == 0) {
-                boolean впереди;
-                boolean bl2 = впереди = this.step < this.route.size();
-                if (мало || впереди && поПути > воздух && воздух < this.getMaxAir() - 20) {
-                    return this.пузырьТут(at, воздух);
+        int bottom = this.toBottom(at);
+        boolean bl = FEW = air < this.getMaxAir() / 3;
+        if (!this.dive) {
+            int alongPath;
+            int move = this.moveToBreather();
+            int n = alongPath = move < 0 ? 1000000 : move * 10 + 30;
+            if (bottom == 0) {
+                boolean ahead;
+                boolean bl2 = ahead = this.step < this.route.size();
+                if (FEW || ahead && alongPath > air && air < this.getMaxAir() - 20) {
+                    return this.bubbleThere(at, air);
                 }
                 return false;
             }
-            if (поПути <= воздух) {
+            if (alongPath <= air) {
                 return false;
             }
         }
-        int поверхность = level.getTime() < this.вверхЗакрыто ? -1 : this.доПоверхности(at);
-        int вниз = дно < 0 ? 1000000 : this.воздухаНа(дно, 0.19);
-        int n = вверх = поверхность < 0 ? 1000000 : this.воздухаНа(поверхность, 0.15);
-        boolean можноВниз = вниз < 1000000 && вниз <= воздух + (this.ныряю ? 30 : 0);
-        boolean bl3 = можноВверх = вверх <= воздух;
-        boolean кДну = this.маршрутГлубже(at) ? можноВниз || !можноВверх && вниз < 1000000 && вниз <= вверх : вниз < вверх && (можноВниз || !можноВверх);
-        int надо = кДну ? вниз : вверх;
-        boolean bl4 = пора = this.ныряю || мало || надо < 1000000 && воздух <= надо + 20;
-        if (!пора) {
+        int surface = level.getTime() < this.upCloses ? -1 : this.toSurface(at);
+        int down = bottom < 0 ? 1000000 : this.airOnPrep(bottom, 0.19);
+        int n = up = surface < 0 ? 1000000 : this.airOnPrep(surface, 0.15);
+        boolean mayDown = down < 1000000 && down <= air + (this.dive ? 30 : 0);
+        boolean bl3 = mayUp = up <= air;
+        boolean towardBottom = this.routeDeeper(at) ? mayDown || !mayUp && down < 1000000 && down <= up : down < up && (mayDown || !mayUp);
+        int must = towardBottom ? down : up;
+        boolean bl4 = timeTo = this.dive || FEW || must < 1000000 && air <= must + 20;
+        if (!timeTo) {
             return false;
         }
-        if (дно == 0) {
-            return this.пузырьТут(at, воздух);
+        if (bottom == 0) {
+            return this.bubbleThere(at, air);
         }
-        if (кДну) {
-            if (!this.ныряю) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {}, до дна {} бл — {}, иду ко дну за пузырём", new Object[]{воздух, this.getMaxAir(), дно, можноВниз ? "успею" : "не успеть никуда, ко дну ближе"});
-                this.ныряю = true;
+        if (towardBottom) {
+            if (!this.dive) {
+                McFriend.LOGGER.info(this.label() + "Ходок: воздуха {} из {}, до дна {} бл — {}, иду ко дну за пузырём", new Object[]{air, this.getMaxAir(), bottom, mayDown ? "успею" : "не успеть никуда, ко дну ближе"});
+                this.dive = true;
             }
-            this.кСередине();
+            this.towardMiddle();
             Vec3d v = this.getVelocity();
             this.setVelocity(v.x, Math.min(v.y, 0.0), v.z);
             this.knockDownwards();
             return true;
         }
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {}, до дна {}, до поверхности {} — {}, наверх и дышать до полного", new Object[]{воздух, this.getMaxAir(), дно < 0 ? "не найти" : дно + " бл", поверхность < 0 ? "не выплыть" : поверхность + " бл", можноВверх ? "ко дну не успею" : "не успеть никуда, наверх ближе"});
-        this.ныряю = false;
-        this.доПолного = true;
-        this.всплылY = this.getY();
-        this.всплылТиков = 0;
-        this.наверх();
+        McFriend.LOGGER.info(this.label() + "Ходок: воздуха {} из {}, до дна {}, до поверхности {} — {}, наверх и дышать до полного", new Object[]{air, this.getMaxAir(), bottom < 0 ? "не найти" : bottom + " бл", surface < 0 ? "не выплыть" : surface + " бл", mayUp ? "ко дну не успею" : "не успеть никуда, наверх ближе"});
+        this.dive = false;
+        this.toFull = true;
+        this.surfacedY = this.getY();
+        this.surfacedTick = 0;
+        this.up();
         return true;
     }
 
-    private int воздухаНа(int блоков, double заТик) {
-        return (int)Math.ceil((double)блоков / заТик) + 30;
+    private int airOnPrep(int block, double behindTick) {
+        return (int)Math.ceil((double)block / behindTick) + 30;
     }
 
-    private int ходовДоПередышки() {
+    private int moveToBreather() {
         int last = Math.min(this.route.size(), this.step + 40);
         for (int i = this.step; i < last; ++i) {
-            if (!this.передышка(this.route.move(i))) continue;
+            if (!this.breather(this.route.move(i))) continue;
             return i - this.step + 1;
         }
         return -1;
     }
 
-    private boolean маршрутГлубже(BlockPos at) {
+    private boolean routeDeeper(BlockPos at) {
         if (this.route.isEmpty() || this.step >= this.route.size()) {
             return this.goal != null && this.goal.getY() < at.getY();
         }
@@ -3972,62 +3972,62 @@ extends PathAwareEntity {
             if (move.to().getY() < at.getY()) {
                 return true;
             }
-            if (!this.передышка(move)) continue;
+            if (!this.breather(move)) continue;
             return false;
         }
         return false;
     }
 
-    private boolean передышка(Move move) {
+    private boolean breather(Move move) {
         World level = this.getEntityWorld();
         BlockPos head = move.to().up();
-        boolean работа = switch (move.kind()) {
+        boolean work = switch (move.kind()) {
             case DIG, BRIDGE, PILLAR, DRY_SHAFT, DOOR -> true;
             default -> false;
         };
-        return работа || this.дверьСтанет(move.to()) || level.getFluidState(head).isEmpty() && level.getBlockState(head).getCollisionShape((BlockView)level, head).isEmpty();
+        return work || this.doorBecame(move.to()) || level.getFluidState(head).isEmpty() && level.getBlockState(head).getCollisionShape((BlockView)level, head).isEmpty();
     }
 
-    private boolean пузырьТут(BlockPos at, int воздух) {
+    private boolean bubbleThere(BlockPos at, int air) {
         if (this.getEyeY() > (double)at.getY() + 1.9) {
-            this.кСередине();
+            this.towardMiddle();
             Vec3d v = this.getVelocity();
             this.setVelocity(v.x, Math.min(v.y, 0.0), v.z);
             this.knockDownwards();
             return true;
         }
-        if (this.дверь(at)) {
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: воздуха {} из {} — дверь-пузырь в {}", new Object[]{воздух, this.getMaxAir(), at.toShortString()});
-            this.ныряю = false;
-            this.пузырь = at;
-            this.держаться();
+        if (this.door(at)) {
+            McFriend.LOGGER.info(this.label() + "Ходок: воздуха {} из {} — дверь-пузырь в {}", new Object[]{air, this.getMaxAir(), at.toShortString()});
+            this.dive = false;
+            this.bubble = at;
+            this.hold();
             return true;
         }
-        this.кСередине();
+        this.towardMiddle();
         return true;
     }
 
-    private boolean упёрсяВверх() {
-        if (!this.isSubmergedIn(FluidTags.WATER) || this.getY() > this.всплылY + 0.3) {
-            this.всплылY = this.getY();
-            this.всплылТиков = 0;
+    private boolean springyUp() {
+        if (!this.isSubmergedIn(FluidTags.WATER) || this.getY() > this.surfacedY + 0.3) {
+            this.surfacedY = this.getY();
+            this.surfacedTick = 0;
             return false;
         }
-        if (++this.всплылТиков <= 20) {
+        if (++this.surfacedTick <= 20) {
             return false;
         }
-        McFriend.LOGGER.info(this.ярлык() + "Ходок: всплываю, а выше не поднимаюсь ({}, воздуха {}) — наверх тут не выплыть, ищу дно", this.getBlockPos().toShortString(), this.getAir());
-        this.вверхЗакрыто = this.getEntityWorld().getTime() + 200L;
-        this.доПолного = false;
-        this.всплылТиков = 0;
+        McFriend.LOGGER.info(this.label() + "Ходок: всплываю, а выше не поднимаюсь ({}, воздуха {}) — наверх тут не выплыть, ищу дно", this.getBlockPos().toShortString(), this.getAir());
+        this.upCloses = this.getEntityWorld().getTime() + 200L;
+        this.toFull = false;
+        this.surfacedTick = 0;
         return true;
     }
 
-    private int доДна(BlockPos at) {
+    private int toBottom(BlockPos at) {
         World level = this.getEntityWorld();
         for (int d = 0; d <= 64; ++d) {
             BlockPos cell = at.down(d);
-            if (this.дверьСтанет(cell)) {
+            if (this.doorBecame(cell)) {
                 return d;
             }
             if (!level.getFluidState(cell).isEmpty() || level.getBlockState(cell).getMaterial().isReplaceable()) continue;
@@ -4036,7 +4036,7 @@ extends PathAwareEntity {
         return -1;
     }
 
-    private int доПоверхности(BlockPos at) {
+    private int toSurface(BlockPos at) {
         World level = this.getEntityWorld();
         for (int n = 0; n < 64; ++n) {
             BlockPos cell = at.up(1 + n);
@@ -4046,7 +4046,7 @@ extends PathAwareEntity {
         return -1;
     }
 
-    private void кСередине() {
+    private void towardMiddle() {
         BlockPos at = this.getBlockPos();
         this.getNavigation().stop();
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
@@ -4054,52 +4054,52 @@ extends PathAwareEntity {
         this.setVelocity(MathHelper.clamp((double)(((double)at.getX() + 0.5 - this.getX()) * 0.5), (double)-0.1, (double)0.1), v.y, MathHelper.clamp((double)(((double)at.getZ() + 0.5 - this.getZ()) * 0.5), (double)-0.1, (double)0.1));
     }
 
-    private void наверх() {
-        this.кСередине();
+    private void up() {
+        this.towardMiddle();
         this.getJumpControl().setActive();
     }
 
-    private void наПлаву() {
+    private void onPrepSmelter() {
         if (this.isTouchingWater() && this.getFluidHeight(FluidTags.WATER) > 0.4) {
             this.getJumpControl().setActive();
         }
     }
 
-    private void держаться() {
+    private void hold() {
         this.getNavigation().stop();
         this.getMoveControl().moveTo(this.getX(), this.getY(), this.getZ(), 1.0);
         Vec3d v = this.getVelocity();
         this.setVelocity(0.0, Math.min(v.y, 0.0), 0.0);
     }
 
-    private boolean дверьСтанет(BlockPos at) {
+    private boolean doorBecame(BlockPos at) {
         BlockPos below;
         World level = this.getEntityWorld();
         return !(!level.getBlockState(below = at.down()).isSideSolidFullSquare((BlockView)level, below, Direction.UP) || !level.getBlockState(at).getMaterial().isReplaceable() && level.getFluidState(at).isEmpty() || !level.getBlockState(at.up()).getMaterial().isReplaceable() && level.getFluidState(at.up()).isEmpty());
     }
 
-    private boolean дверь(BlockPos at) {
+    private boolean door(BlockPos at) {
         World level = this.getEntityWorld();
-        List<Box> выход = this.выходИзКлетки(at);
-        for (int строго = 1; строго >= 0; --строго) {
+        List<Box> exit = this.exitFromCell(at);
+        for (int strictly = 1; strictly >= 0; --strictly) {
             for (Direction side : Direction.Type.HORIZONTAL) {
-                BlockState низ = (BlockState)((BlockState)((BlockState)Blocks.OAK_DOOR.getDefaultState().with((Property)DoorBlock.FACING, (Comparable)side)).with((Property)DoorBlock.OPEN, (Comparable)Boolean.valueOf(true))).with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.LOWER);
-                if (this.створкаЗадевает(низ, at, List.of(this.getBoundingBox().contract(0.01))) || строго == 1 && this.створкаЗадевает(низ, at, выход)) continue;
-                level.setBlockState(at, низ, 3);
-                level.setBlockState(at.up(), (BlockState)низ.with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 3);
-                this.своиДвери.addLast(at.toImmutable());
-                while (this.своиДвери.size() > 16) {
-                    this.своиДвери.removeFirst();
+                BlockState lower = (BlockState)((BlockState)((BlockState)Blocks.OAK_DOOR.getDefaultState().with((Property)DoorBlock.FACING, (Comparable)side)).with((Property)DoorBlock.OPEN, (Comparable)Boolean.valueOf(true))).with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.LOWER);
+                if (this.shutterGrazes(lower, at, List.of(this.getBoundingBox().contract(0.01))) || strictly == 1 && this.shutterGrazes(lower, at, exit)) continue;
+                level.setBlockState(at, lower, 3);
+                level.setBlockState(at.up(), (BlockState)lower.with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 3);
+                this.ownDoor.addLast(at.toImmutable());
+                while (this.ownDoor.size() > 16) {
+                    this.ownDoor.removeFirst();
                 }
                 this.swingHand(Hand.MAIN_HAND);
-                level.playSound(null, at, низ.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 1.0f);
+                level.playSound(null, at, lower.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 1.0f);
                 return true;
             }
         }
         return false;
     }
 
-    private List<Box> выходИзКлетки(BlockPos at) {
+    private List<Box> exitFromCell(BlockPos at) {
         int dx = 0;
         int dz = 0;
         for (int i = this.step; i < Math.min(this.route.size(), this.step + 4) && dx == 0 && dz == 0; ++i) {
@@ -4111,45 +4111,45 @@ extends PathAwareEntity {
             dx = Integer.signum(this.goal.getX() - at.getX());
             dz = Integer.signum(this.goal.getZ() - at.getZ());
         }
-        return this.полосыВыхода(at, dx, dz);
+        return this.stripeExit(at, dx, dz);
     }
 
-    private List<Box> полосыВыхода(BlockPos at, int dx, int dz) {
-        ArrayList<Box> зоны = new ArrayList<Box>();
+    private List<Box> stripeExit(BlockPos at, int dx, int dz) {
+        ArrayList<Box> zones2 = new ArrayList<Box>();
         double x = at.getX();
         double y = at.getY();
         double z = at.getZ();
-        double пол = (double)this.getWidth() / 2.0;
+        double floor2 = (double)this.getWidth() / 2.0;
         if (dx != 0) {
-            зоны.add(new Box(dx < 0 ? x : x + 1.0 - пол, y, z + 0.5 - пол, dx < 0 ? x + пол : x + 1.0, y + 2.0, z + 0.5 + пол));
+            zones2.add(new Box(dx < 0 ? x : x + 1.0 - floor2, y, z + 0.5 - floor2, dx < 0 ? x + floor2 : x + 1.0, y + 2.0, z + 0.5 + floor2));
         }
         if (dz != 0) {
-            зоны.add(new Box(x + 0.5 - пол, y, dz < 0 ? z : z + 1.0 - пол, x + 0.5 + пол, y + 2.0, dz < 0 ? z + пол : z + 1.0));
+            zones2.add(new Box(x + 0.5 - floor2, y, dz < 0 ? z : z + 1.0 - floor2, x + 0.5 + floor2, y + 2.0, dz < 0 ? z + floor2 : z + 1.0));
         }
-        return зоны;
+        return zones2;
     }
 
-    private boolean створкаЗадевает(BlockState низ, BlockPos at, List<Box> коробки) {
-        for (Box створка : низ.getCollisionShape((BlockView)this.getEntityWorld(), at).offset((double)at.getX(), (double)at.getY(), (double)at.getZ()).getBoundingBoxes()) {
-            Box верх = створка.offset(0.0, 1.0, 0.0);
-            for (Box к : коробки) {
-                if (!створка.intersects(к) && !верх.intersects(к)) continue;
+    private boolean shutterGrazes(BlockState lower, BlockPos at, List<Box> boxes) {
+        for (Box shutter : lower.getCollisionShape((BlockView)this.getEntityWorld(), at).offset((double)at.getX(), (double)at.getY(), (double)at.getZ()).getBoundingBoxes()) {
+            Box top = shutter.offset(0.0, 1.0, 0.0);
+            for (Box toward : boxes) {
+                if (!shutter.intersects(toward) && !top.intersects(toward)) continue;
                 return true;
             }
         }
         return false;
     }
 
-    private void створкуСДороги(Move move) {
+    private void shutterWithRoad(Move move) {
         BlockPos at;
         World level = this.getEntityWorld();
-        BlockState тут = level.getBlockState(at = this.getBlockPos());
-        if (!тут.isOf(Blocks.OAK_DOOR)) {
+        BlockState there = level.getBlockState(at = this.getBlockPos());
+        if (!there.isOf(Blocks.OAK_DOOR)) {
             return;
         }
-        BlockPos низГде = тут.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER ? at.down() : at;
-        BlockState низ = level.getBlockState(низГде);
-        if (!низ.isOf(Blocks.OAK_DOOR) || !this.своиДвери.contains(низГде)) {
+        BlockPos lowerWhere = there.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER ? at.down() : at;
+        BlockState lower = level.getBlockState(lowerWhere);
+        if (!lower.isOf(Blocks.OAK_DOOR) || !this.ownDoor.contains(lowerWhere)) {
             return;
         }
         int dx = Integer.signum(move.to().getX() - at.getX());
@@ -4157,17 +4157,17 @@ extends PathAwareEntity {
         if (dx == 0 && dz == 0) {
             return;
         }
-        List<Box> выход = this.полосыВыхода(низГде, dx, dz);
-        if (!this.створкаЗадевает(низ, низГде, выход)) {
+        List<Box> exit = this.stripeExit(lowerWhere, dx, dz);
+        if (!this.shutterGrazes(lower, lowerWhere, exit)) {
             return;
         }
-        List<Box> тело = List.of(this.getBoundingBox().contract(0.01));
+        List<Box> body = List.of(this.getBoundingBox().contract(0.01));
         for (Direction side : Direction.Type.HORIZONTAL) {
-            BlockState другой = (BlockState)низ.with((Property)DoorBlock.FACING, (Comparable)side);
-            if (this.створкаЗадевает(другой, низГде, выход) || this.створкаЗадевает(другой, низГде, тело)) continue;
-            level.setBlockState(низГде, другой, 3);
-            level.setBlockState(низГде.up(), (BlockState)другой.with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 3);
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: створка двери в {} на дороге ({} {}) — повернул дверь", new Object[]{низГде.toShortString(), move.kind(), move.to().toShortString()});
+            BlockState other = (BlockState)lower.with((Property)DoorBlock.FACING, (Comparable)side);
+            if (this.shutterGrazes(other, lowerWhere, exit) || this.shutterGrazes(other, lowerWhere, body)) continue;
+            level.setBlockState(lowerWhere, other, 3);
+            level.setBlockState(lowerWhere.up(), (BlockState)other.with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 3);
+            McFriend.LOGGER.info(this.label() + "Ходок: створка двери в {} на дороге ({} {}) — повернул дверь", new Object[]{lowerWhere.toShortString(), move.kind(), move.to().toShortString()});
             return;
         }
     }
@@ -4175,47 +4175,47 @@ extends PathAwareEntity {
     private boolean dryShaft(Move move) {
         BlockPos at = move.from();
         World level = this.getEntityWorld();
-        if (!at.equals(this.шахтаГде)) {
-            this.шахтаГде = at;
-            this.шахтаШаг = 0;
-            this.шахтаПауза = 0;
+        if (!at.equals(this.mineWhere)) {
+            this.mineWhere = at;
+            this.mineStep = 0;
+            this.minePause = 0;
         }
-        if (this.шахтаШаг == 0) {
+        if (this.mineStep == 0) {
             if (level.getBlockState(at).isAir() && level.getBlockState(at.up()).isAir()) {
-                this.шахтаШаг = 3;
+                this.mineStep = 3;
                 return false;
             }
-            Vec3d середина = Vec3d.ofBottomCenter((Vec3i)at);
-            if (!this.дверьСтанет(at)) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
+            Vec3d middle = Vec3d.ofBottomCenter((Vec3i)at);
+            if (!this.doorBecame(at)) {
+                McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
                 this.carryOn("сухая шахта: двери не на что встать");
                 return true;
             }
-            if (!this.дверь(at)) {
-                this.getMoveControl().moveTo(середина.x, this.getY(), середина.z, 0.5);
+            if (!this.door(at)) {
+                this.getMoveControl().moveTo(middle.x, this.getY(), middle.z, 0.5);
                 return true;
             }
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — дверь-пузырь, обкладываю землёй", at.toShortString());
-            this.шахтаШаг = 1;
-            this.шахтаПауза = 0;
-            this.держаться();
+            McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — дверь-пузырь, обкладываю землёй", at.toShortString());
+            this.mineStep = 1;
+            this.minePause = 0;
+            this.hold();
             return true;
         }
-        if (this.шахтаШаг == 1) {
-            this.держаться();
-            if (++this.шахтаПауза < Settings.get().layPause()) {
+        if (this.mineStep == 1) {
+            this.hold();
+            if (++this.minePause < Settings.get().layPause()) {
                 return true;
             }
-            this.шахтаПауза = 0;
-            List<BlockPos> стенки = Moves.shaftWalls((BlockView)level, at);
-            if (!стенки.isEmpty()) {
-                BlockPos стенка = стенки.get(0);
-                BlockState земля = Blocks.DIRT.getDefaultState();
-                level.setBlockState(стенка, земля, 3);
+            this.minePause = 0;
+            List<BlockPos> wall2 = Moves.shaftWalls((BlockView)level, at);
+            if (!wall2.isEmpty()) {
+                BlockPos wall = wall2.get(0);
+                BlockState ground = Blocks.DIRT.getDefaultState();
+                level.setBlockState(wall, ground, 3);
                 this.swingHand(Hand.MAIN_HAND);
-                level.playSound(null, стенка, земля.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
-                if (!this.глядетьГлазами(Vec3d.ofCenter((Vec3i)стенка), true)) {
-                    this.getLookControl().lookAt(Vec3d.ofCenter((Vec3i)стенка));
+                level.playSound(null, wall, ground.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
+                if (!this.lookEye(Vec3d.ofCenter((Vec3i)wall), true)) {
+                    this.getLookControl().lookAt(Vec3d.ofCenter((Vec3i)wall));
                 }
                 return true;
             }
@@ -4223,17 +4223,17 @@ extends PathAwareEntity {
             if (level.getBlockState(at.up()).getBlock() instanceof DoorBlock) {
                 level.removeBlock(at.up(), false);
             }
-            this.шахтаШаг = 2;
+            this.mineStep = 2;
             return true;
         }
-        if (this.шахтаШаг == 2) {
+        if (this.mineStep == 2) {
             if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.up()).isEmpty()) {
-                McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — натекло, ещё раз", at.toShortString());
-                this.шахтаШаг = 0;
+                McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — натекло, ещё раз", at.toShortString());
+                this.mineStep = 0;
                 return true;
             }
-            McFriend.LOGGER.info(this.ярлык() + "Ходок: сухая шахта в {} — сухо, копаю дно", at.toShortString());
-            this.шахтаШаг = 3;
+            McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — сухо, копаю дно", at.toShortString());
+            this.mineStep = 3;
         }
         return false;
     }
@@ -4261,9 +4261,9 @@ extends PathAwareEntity {
     }
 
     static {
-        ПОСЛЕ_ПЕРЕНОСА_ИДЁТ = true;
-        постоятьНаСтенде = new ConcurrentHashMap<UUID, Predicate<Move>>();
-        СПОСОБ_ЗЛЫЕ = 6;
+        AFTER_TRANSFER_GO = true;
+        standAWhileOnPrepWall = new ConcurrentHashMap<UUID, Predicate<Move>>();
+        WAY_ANGRY = 6;
     }
 
     public static enum Mode {
@@ -4281,13 +4281,13 @@ extends PathAwareEntity {
         }
     }
 
-    public static final class Счёт {
-        public int прыжков;
-        public int сходов;
-        public int промахов;
-        public int врезался;
-        public int завис;
-        public final Map<String, Integer> пересчётов = new TreeMap<String, Integer>();
+    public static final class Tally {
+        public int jump;
+        public int descents;
+        public int miss;
+        public int crashed;
+        public int stuck;
+        public final Map<String, Integer> recount = new TreeMap<String, Integer>();
     }
 
     private record Tally(int times, long until) {

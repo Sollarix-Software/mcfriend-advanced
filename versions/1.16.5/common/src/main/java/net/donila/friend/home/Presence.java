@@ -24,144 +24,144 @@ import net.minecraft.world.PersistentState;
 
 public final class Presence
 extends PersistentState {
-    public Presence() { super(ИМЯ); }
-    private static final String ИМЯ = "mcfriend_presence";
-    public static final long ПОЛУРАСПАД = 120000L;
-    private static final int РЯДОМ = 6;
-    private static final int КЛЕТКА = 2;
-    private static final double ЗАБЫТО = 1.0;
-    private final Map<UUID, Long2ObjectOpenHashMap<Копилка>> игроки = new HashMap<UUID, Long2ObjectOpenHashMap<Копилка>>();
+    public Presence() { super(NAME); }
+    private static final String NAME = "mcfriend_presence";
+    public static final long SEMI = 120000L;
+    private static final int NEARBY = 6;
+    private static final int CELL = 2;
+    private static final double FORGETS = 1.0;
+    private final Map<UUID, Long2ObjectOpenHashMap<PiggyBank>> player2 = new HashMap<UUID, Long2ObjectOpenHashMap<PiggyBank>>();
 
     public static Presence of(ServerWorld level) {
-        return (Presence)level.getPersistentStateManager().getOrCreate(Presence::new, ИМЯ);
+        return (Presence)level.getPersistentStateManager().getOrCreate(Presence::new, NAME);
     }
 
-    public static void тик(MinecraftServer server) {
+    public static void tick(MinecraftServer server) {
         if (server.getTicks() % 20 != 0) {
             return;
         }
-        for (ServerPlayerEntity игрок : server.getPlayerManager().getPlayerList()) {
-            if (игрок.isSpectator()) continue;
-            ServerWorld level = игрок.getServerWorld();
-            BlockPos где = игрок.getBlockPos();
-            if (!Placed.of(level).естьРядом(где, 6)) continue;
-            Presence.of(level).побыть(игрок.getUuid(), где, level.isNight() ? 2.0 : 1.0, level.getTime());
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (player.isSpectator()) continue;
+            ServerWorld level = player.getServerWorld();
+            BlockPos where = player.getBlockPos();
+            if (!Placed.of(level).existsNearby(where, 6)) continue;
+            Presence.of(level).stayABit(player.getUuid(), where, level.isNight() ? 2.0 : 1.0, level.getTime());
         }
         if (server.getTicks() % 1200 == 0) {
             for (ServerWorld level : server.getWorlds()) {
-                Presence.of(level).подмести(level.getTime());
+                Presence.of(level).underPlace(level.getTime());
             }
         }
     }
 
-    private static long клетка(BlockPos где) {
-        return BlockPos.asLong((int)(где.getX() >> 2), (int)(где.getY() >> 2), (int)(где.getZ() >> 2));
+    private static long cell(BlockPos where) {
+        return BlockPos.asLong((int)(where.getX() >> 2), (int)(where.getY() >> 2), (int)(where.getZ() >> 2));
     }
 
-    private static double тает(double секунд, long было, long сейчас) {
-        return секунд * Math.pow(0.5, (double)Math.max(0L, сейчас - было) / 120000.0);
+    private static double melts(double seconds, long was, long now2) {
+        return seconds * Math.pow(0.5, (double)Math.max(0L, now2 - was) / 120000.0);
     }
 
-    public void побыть(UUID кто, BlockPos где, double секунд, long сейчас) {
-        Копилка к = (Копилка)this.игроки.computeIfAbsent(кто, u -> new Long2ObjectOpenHashMap()).computeIfAbsent(Presence.клетка(где), ключ -> new Копилка());
-        к.секунд = Presence.тает(к.секунд, к.тик, сейчас) + секунд;
-        к.тик = сейчас;
+    public void stayABit(UUID who2, BlockPos where, double seconds, long now2) {
+        PiggyBank toward = (PiggyBank)this.player2.computeIfAbsent(who2, u -> new Long2ObjectOpenHashMap()).computeIfAbsent(Presence.cell(where), key -> new PiggyBank());
+        toward.seconds = Presence.melts(toward.seconds, toward.tick, now2) + seconds;
+        toward.tick = now2;
         this.markDirty();
     }
 
-    public double сколько(UUID кто, Zones.Зона зона, int запас, long сейчас) {
-        double сумма = 0.0;
-        for (Map.Entry<UUID, Long2ObjectOpenHashMap<Копилка>> игрок : this.игроки.entrySet()) {
-            if (кто != null && !кто.equals(игрок.getKey())) continue;
-            for (Long2ObjectMap.Entry е : игрок.getValue().long2ObjectEntrySet()) {
-                long ключ = е.getLongKey();
-                double cx = (double)(BlockPos.unpackLongX((long)ключ) << 2) + 2.0;
-                double cy = (double)(BlockPos.unpackLongY((long)ключ) << 2) + 2.0;
-                double cz = (double)(BlockPos.unpackLongZ((long)ключ) << 2) + 2.0;
-                if (cy < (double)(зона.низ() - запас) || cy > (double)(зона.верх() + запас) || !HomeGuess.рядом(зона, cx, cz, запас)) continue;
-                сумма += Presence.тает(((Копилка)е.getValue()).секунд, ((Копилка)е.getValue()).тик, сейчас);
+    public double howMany(UUID who2, Zones.Zone zones, int stock, long now2) {
+        double sum = 0.0;
+        for (Map.Entry<UUID, Long2ObjectOpenHashMap<PiggyBank>> player : this.player2.entrySet()) {
+            if (who2 != null && !who2.equals(player.getKey())) continue;
+            for (Long2ObjectMap.Entry e : player.getValue().long2ObjectEntrySet()) {
+                long key = e.getLongKey();
+                double cx = (double)(BlockPos.unpackLongX((long)key) << 2) + 2.0;
+                double cy = (double)(BlockPos.unpackLongY((long)key) << 2) + 2.0;
+                double cz = (double)(BlockPos.unpackLongZ((long)key) << 2) + 2.0;
+                if (cy < (double)(zones.lower() - stock) || cy > (double)(zones.top() + stock) || !HomeGuess.nearby(zones, cx, cz, stock)) continue;
+                sum += Presence.melts(((PiggyBank)e.getValue()).seconds, ((PiggyBank)e.getValue()).tick, now2);
             }
         }
-        return сумма;
+        return sum;
     }
 
-    public long последний(UUID кто, double x, double z, int низ, int верх, double радиус) {
-        Long2ObjectOpenHashMap<Копилка> клетки = this.игроки.get(кто);
-        long когда = Long.MIN_VALUE;
-        if (клетки == null) {
-            return когда;
+    public long last(UUID who2, double x, double z, int lower, int top, double radius) {
+        Long2ObjectOpenHashMap<PiggyBank> cell2 = this.player2.get(who2);
+        long whenName = Long.MIN_VALUE;
+        if (cell2 == null) {
+            return whenName;
         }
-        for (Long2ObjectMap.Entry е : клетки.long2ObjectEntrySet()) {
-            long ключ = е.getLongKey();
-            double cx = (double)(BlockPos.unpackLongX((long)ключ) << 2) + 2.0;
-            double cy = (double)(BlockPos.unpackLongY((long)ключ) << 2) + 2.0;
-            double cz = (double)(BlockPos.unpackLongZ((long)ключ) << 2) + 2.0;
-            if (!(cy >= (double)низ - радиус) || !(cy <= (double)верх + радиус) || !(Math.hypot(cx - x, cz - z) <= радиус)) continue;
-            когда = Math.max(когда, ((Копилка)е.getValue()).тик);
+        for (Long2ObjectMap.Entry e : cell2.long2ObjectEntrySet()) {
+            long key = e.getLongKey();
+            double cx = (double)(BlockPos.unpackLongX((long)key) << 2) + 2.0;
+            double cy = (double)(BlockPos.unpackLongY((long)key) << 2) + 2.0;
+            double cz = (double)(BlockPos.unpackLongZ((long)key) << 2) + 2.0;
+            if (!(cy >= (double)lower - radius) || !(cy <= (double)top + radius) || !(Math.hypot(cx - x, cz - z) <= radius)) continue;
+            whenName = Math.max(whenName, ((PiggyBank)e.getValue()).tick);
         }
-        return когда;
+        return whenName;
     }
 
-    public void подмести(long сейчас) {
-        boolean было = false;
-        for (Long2ObjectOpenHashMap<Копилка> клетки : this.игроки.values()) {
-            было |= клетки.values().removeIf(к -> Presence.тает(к.секунд, к.тик, сейчас) < 1.0);
+    public void underPlace(long now2) {
+        boolean was = false;
+        for (Long2ObjectOpenHashMap<PiggyBank> cell2 : this.player2.values()) {
+            was |= cell2.values().removeIf(toward -> Presence.melts(toward.seconds, toward.tick, now2) < 1.0);
         }
-        this.игроки.values().removeIf(Map::isEmpty);
-        if (было) {
+        this.player2.values().removeIf(Map::isEmpty);
+        if (was) {
             this.markDirty();
         }
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtList список = new NbtList();
-        for (Map.Entry<UUID, Long2ObjectOpenHashMap<Копилка>> игрок : this.игроки.entrySet()) {
-            int n = игрок.getValue().size();
-            long[] ключи = new long[n];
-            int[] секунды = new int[n];
-            long[] тики = new long[n];
+        NbtList list2 = new NbtList();
+        for (Map.Entry<UUID, Long2ObjectOpenHashMap<PiggyBank>> player : this.player2.entrySet()) {
+            int n = player.getValue().size();
+            long[] key = new long[n];
+            int[] seconds = new int[n];
+            long[] tick2 = new long[n];
             int i = 0;
-            for (Long2ObjectMap.Entry е : игрок.getValue().long2ObjectEntrySet()) {
-                ключи[i] = е.getLongKey();
-                секунды[i] = Float.floatToIntBits((float)((Копилка)е.getValue()).секунд);
-                тики[i] = ((Копилка)е.getValue()).тик;
+            for (Long2ObjectMap.Entry e : player.getValue().long2ObjectEntrySet()) {
+                key[i] = e.getLongKey();
+                seconds[i] = Float.floatToIntBits((float)((PiggyBank)e.getValue()).seconds);
+                tick2[i] = ((PiggyBank)e.getValue()).tick;
                 ++i;
             }
-            NbtCompound один = new NbtCompound();
-            один.putUuid("player", игрок.getKey());
-            один.put("cells", (NbtElement)new NbtLongArray(ключи));
-            один.put("seconds", (NbtElement)new NbtIntArray(секунды));
-            один.put("ticks", (NbtElement)new NbtLongArray(тики));
-            список.add(один);
+            NbtCompound one = new NbtCompound();
+            one.putUuid("player", player.getKey());
+            one.put("cells", (NbtElement)new NbtLongArray(key));
+            one.put("seconds", (NbtElement)new NbtIntArray(seconds));
+            one.put("ticks", (NbtElement)new NbtLongArray(tick2));
+            list2.add(one);
         }
-        nbt.put("players", (NbtElement)список);
+        nbt.put("players", (NbtElement)list2);
         return nbt;
     }
 
     public void fromTag(NbtCompound tag) {
-                NbtList список = tag.getList("players", 10);
-        for (int i = 0; i < список.size(); ++i) {
-            NbtCompound один = список.getCompound(i);
-            long[] ключи = один.getLongArray("cells");
-            int[] секунды = один.getIntArray("seconds");
-            long[] тики = один.getLongArray("ticks");
-            Long2ObjectOpenHashMap клетки = new Long2ObjectOpenHashMap();
-            for (int j = 0; j < Math.min(ключи.length, Math.min(секунды.length, тики.length)); ++j) {
-                Копилка к = new Копилка();
-                к.секунд = Float.intBitsToFloat(секунды[j]);
-                к.тик = тики[j];
-                клетки.put(ключи[j], к);
+                NbtList list2 = tag.getList("players", 10);
+        for (int i = 0; i < list2.size(); ++i) {
+            NbtCompound one = list2.getCompound(i);
+            long[] key = one.getLongArray("cells");
+            int[] seconds = one.getIntArray("seconds");
+            long[] tick2 = one.getLongArray("ticks");
+            Long2ObjectOpenHashMap cell2 = new Long2ObjectOpenHashMap();
+            for (int j = 0; j < Math.min(key.length, Math.min(seconds.length, tick2.length)); ++j) {
+                PiggyBank toward = new PiggyBank();
+                toward.seconds = Float.intBitsToFloat(seconds[j]);
+                toward.tick = tick2[j];
+                cell2.put(key[j], toward);
             }
-            if (клетки.isEmpty()) continue;
-            this.игроки.put(один.getUuid("player"), (Long2ObjectOpenHashMap<Копилка>)клетки);
+            if (cell2.isEmpty()) continue;
+            this.player2.put(one.getUuid("player"), (Long2ObjectOpenHashMap<PiggyBank>)cell2);
         }
         }
 
-    private static final class Копилка {
-        double секунд;
-        long тик;
+    private static final class PiggyBank {
+        double seconds;
+        long tick;
 
-        private Копилка() {
+        private PiggyBank() {
         }
     }
 }

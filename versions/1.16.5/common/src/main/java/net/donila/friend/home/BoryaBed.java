@@ -52,315 +52,315 @@ import net.minecraft.world.poi.PointOfInterestType;
 import net.donila.friend.shim.Poi;
 
 public final class BoryaBed {
-    public static final String МОЯ = "моя кровать";
-    public static final String ЗАНЯЛ = "ты лёг в мою кровать";
-    public static final String СЛОМАЛИ = "сломали мою кровать";
-    private static final Object ГДЕ_БЫЛА = new Object();
-    private static final Object НОВАЯ = new Object();
-    public static final String ПЕРЕНЁС = "перенёс кровать";
-    public static final String МОКНУ = "сплю под дождём";
-    public static final int ПЕРЕНОСОВ = 2;
-    private static final int РЯДОМ = 4;
-    private static final int ИСКАТЬ = 48;
-    private BlockPos где;
-    private boolean назначена;
-    private BlockPos недоступна;
-    private long ночьНедоступна = -1L;
-    private Block несу;
-    private BlockPos взялОтсюда;
-    private BlockPos несуВ;
-    private Direction несуСмотрит;
-    private double мимоСнял = -1.0;
-    private double мимоПоставил = -1.0;
-    private BlockPos уступил;
-    private long уступилДо = -1L;
-    private double мимоВорча = -1.0;
-    private int трещины = -1;
-    private int переносов;
-    private long ночьПереносов = -1L;
-    static final double ВИДИТ_МЕСТО = 16.0;
-    private long целаВидел = -1L;
-    static final int НА_ГЛАЗАХ = 40;
-    static final double ВПЛОТНУЮ = 2.5;
-    private boolean новуюСказать;
-    private long новуюС;
-    private static final long НОВУЮ_ПОМНИТ = 6000L;
-    private static final double НОВУЮ_БЛИЖЕ = 6.0;
-    private static final double НОВУЮ_ТЫ_БЛИЖЕ = 16.0;
-    private BlockPos замена;
-    private long ночьЗамены = -1L;
-    private long ночьВорчал = -1L;
+    public static final String MY = "моя кровать";
+    public static final String OCCUPIED = "ты лёг в мою кровать";
+    public static final String BROKE = "сломали мою кровать";
+    private static final Object WHERE_WAS = new Object();
+    private static final Object NEW = new Object();
+    public static final String TRANSFER = "перенёс кровать";
+    public static final String WET = "сплю под дождём";
+    public static final int TRANSFER2 = 2;
+    private static final int NEARBY = 4;
+    private static final int SEARCH = 48;
+    private BlockPos where;
+    private boolean assigned;
+    private BlockPos unreachable;
+    private long nightsUnreachable = -1L;
+    private Block carry;
+    private BlockPos takeFromHere;
+    private BlockPos carryIn;
+    private Direction carryLook;
+    private double pastTookOff = -1.0;
+    private double pastSetDown = -1.0;
+    private BlockPos yields2;
+    private long yieldsTo = -1L;
+    private double pastGrumbling = -1.0;
+    private int cracks = -1;
+    private int transfer;
+    private long nightsTransfer = -1L;
+    static final double SAW_PLACE = 16.0;
+    private long wholeSaw = -1L;
+    static final int ON_PREP_EYE = 40;
+    static final double CLOSE = 2.5;
+    private boolean newSay;
+    private long newWith;
+    private static final long NEW_REMEMBERS = 6000L;
+    private static final double NEW_NEAREST = 6.0;
+    private static final double NEW_YOU_NEAREST = 16.0;
+    private BlockPos replacement;
+    private long nightsReplacement = -1L;
+    private long nightsGrumbling = -1L;
 
-    public BlockPos где() {
-        return this.где;
+    public BlockPos where() {
+        return this.where;
     }
 
-    public void уступил(BlockPos где, long до) {
-        this.уступил = где == null ? null : где.toImmutable();
-        this.уступилДо = до;
+    public void yields2(BlockPos where, long to) {
+        this.yields2 = where == null ? null : where.toImmutable();
+        this.yieldsTo = to;
     }
 
-    public boolean уступлена(BlockPos где, long сейчас) {
-        return this.уступил != null && this.уступил.equals(где) && сейчас < this.уступилДо;
+    public boolean yields22(BlockPos where, long now2) {
+        return this.yields2 != null && this.yields2.equals(where) && now2 < this.yieldsTo;
     }
 
-    public double мимоСнял() {
-        return this.мимоСнял;
+    public double pastTookOff() {
+        return this.pastTookOff;
     }
 
-    public double мимоПоставил() {
-        return this.мимоПоставил;
+    public double pastSetDown() {
+        return this.pastSetDown;
     }
 
-    public void мимоСнял(double градусов) {
-        this.мимоСнял = градусов;
+    public void pastTookOff(double degrees) {
+        this.pastTookOff = degrees;
     }
 
-    public void мимоПоставил(double градусов) {
-        this.мимоПоставил = градусов;
+    public void pastSetDown(double degrees) {
+        this.pastSetDown = degrees;
     }
 
-    public double мимоВорча() {
-        return this.мимоВорча;
+    public double pastGrumbling() {
+        return this.pastGrumbling;
     }
 
-    public void мимоВорча(double градусов) {
-        this.мимоВорча = градусов;
+    public void pastGrumbling(double degrees) {
+        this.pastGrumbling = degrees;
     }
 
-    public int трещины() {
-        return this.трещины;
+    public int cracks() {
+        return this.cracks;
     }
 
-    public void трещины(int стадия) {
-        this.трещины = стадия;
+    public void cracks(int stage) {
+        this.cracks = stage;
     }
 
-    public void недоступна(BlockPos кровать, ServerWorld мир) {
-        this.недоступна = кровать.toImmutable();
-        this.ночьНедоступна = мир.getTimeOfDay() / 24000L;
+    public void unreachable(BlockPos bed, ServerWorld world3) {
+        this.unreachable = bed.toImmutable();
+        this.nightsUnreachable = world3.getTimeOfDay() / 24000L;
     }
 
-    public boolean доступна(BlockPos кровать, ServerWorld мир) {
-        return !кровать.equals(this.недоступна) || мир.getTimeOfDay() / 24000L != this.ночьНедоступна;
+    public boolean reachable(BlockPos bed, ServerWorld world3) {
+        return !bed.equals(this.unreachable) || world3.getTimeOfDay() / 24000L != this.nightsUnreachable;
     }
 
-    public boolean назначена() {
-        return this.назначена;
+    public boolean assigned() {
+        return this.assigned;
     }
 
-    public void назначить(BoryaEntity who, BlockPos изголовье) {
-        this.где = изголовье.toImmutable();
-        this.назначена = true;
-        this.новуюСказать = false;
-        McFriend.LOGGER.info("Боря: моя кровать — {} (назначили)", this.где.toShortString());
-        BoryaBed.записать(who, МОЯ, "назначили");
+    public void assigned2(BoryaEntity who, BlockPos headboard) {
+        this.where = headboard.toImmutable();
+        this.assigned = true;
+        this.newSay = false;
+        McFriend.LOGGER.info("Боря: моя кровать — {} (назначили)", this.where.toShortString());
+        BoryaBed.written2(who, MY, "назначили");
     }
 
-    public void проверить(BoryaEntity who) {
-        BlockPos новая;
-        ServerWorld мир;
+    public void check(BoryaEntity who) {
+        BlockPos newName;
+        ServerWorld world3;
         block13: {
             block12: {
                 World world = who.getEntityWorld();
                 if (!(world instanceof ServerWorld)) break block12;
-                мир = (ServerWorld)world;
-                if (this.несу == null) break block13;
+                world3 = (ServerWorld)world;
+                if (this.carry == null) break block13;
             }
             return;
         }
-        Set<BlockPos> игроков = BoryaBed.кроватиИгроков(мир);
-        HomeMemory.Дом дом = who.дом().дом();
-        if (this.где != null) {
-            if (!BoryaBed.изголовье(мир, this.где)) {
-                if (BoryaBed.заметилПропажу(who, this.где, this.целаВидел)) {
-                    this.потерял(who, СЛОМАЛИ, "сломали");
+        Set<BlockPos> player = BoryaBed.bedPlayer(world3);
+        HomeMemory.Home home = who.home().home();
+        if (this.where != null) {
+            if (!BoryaBed.headboard(world3, this.where)) {
+                if (BoryaBed.noticedWillVanish(who, this.where, this.wholeSaw)) {
+                    this.lost(who, BROKE, "сломали");
                 }
-            } else if (!(this.назначена || дом != null && BoryaBed.вДоме(дом, this.где))) {
-                this.потерял(who, null, "она не в главном доме");
-            } else if (!this.назначена && BoryaBed.кроватейВДоме(мир, дом) < 2) {
-                this.потерял(who, null, "кровать в доме одна — твоя");
+            } else if (!(this.assigned || home != null && BoryaBed.inHome(home, this.where))) {
+                this.lost(who, null, "она не в главном доме");
+            } else if (!this.assigned && BoryaBed.bedInHome(world3, home) < 2) {
+                this.lost(who, null, "кровать в доме одна — твоя");
             }
         }
-        if (this.где == null && дом != null && (новая = BoryaBed.выбрать(мир, дом, игроков)) != null) {
-            this.где = новая;
-            this.назначена = false;
-            this.новуюСказать = true;
-            this.новуюС = мир.getTime();
-            McFriend.LOGGER.info("Боря: моя кровать — {} (твоя вторая в доме)", новая.toShortString());
-            BoryaBed.записать(who, МОЯ, "вторая в доме");
+        if (this.where == null && home != null && (newName = BoryaBed.choice(world3, home, player)) != null) {
+            this.where = newName;
+            this.assigned = false;
+            this.newSay = true;
+            this.newWith = world3.getTime();
+            McFriend.LOGGER.info("Боря: моя кровать — {} (твоя вторая в доме)", newName.toShortString());
+            BoryaBed.written2(who, MY, "вторая в доме");
         }
     }
 
-    public static boolean заметилПропажу(BoryaEntity who, BlockPos где, long целаВидел) {
-        double даль = new Vec3d(who.getX(), who.getEyeY(), who.getZ()).distanceTo(Vec3d.ofCenter((Vec3i)где));
-        if (даль <= 2.5) {
+    public static boolean noticedWillVanish(BoryaEntity who, BlockPos where, long wholeSaw) {
+        double far = new Vec3d(who.getX(), who.getEyeY(), who.getZ()).distanceTo(Vec3d.ofCenter((Vec3i)where));
+        if (far <= 2.5) {
             return true;
         }
-        return целаВидел >= 0L && who.getEntityWorld().getTime() - целаВидел <= 40L && BoryaBed.видитМесто(who, где);
+        return wholeSaw >= 0L && who.getEntityWorld().getTime() - wholeSaw <= 40L && BoryaBed.sawPlace(who, where);
     }
 
-    public void глядеть(BoryaEntity who) {
-        ServerWorld мир;
+    public void look(BoryaEntity who) {
+        ServerWorld world3;
         block7: {
             block6: {
                 World world = who.getEntityWorld();
                 if (!(world instanceof ServerWorld)) break block6;
-                мир = (ServerWorld)world;
-                if (this.где != null && this.несу == null) break block7;
+                world3 = (ServerWorld)world;
+                if (this.where != null && this.carry == null) break block7;
             }
             return;
         }
-        if (BoryaBed.изголовье(мир, this.где)) {
-            if (BoryaBed.видитМесто(who, this.где)) {
-                this.целаВидел = мир.getTime();
+        if (BoryaBed.headboard(world3, this.where)) {
+            if (BoryaBed.sawPlace(who, this.where)) {
+                this.wholeSaw = world3.getTime();
             }
             return;
         }
-        if (BoryaBed.заметилПропажу(who, this.где, this.целаВидел)) {
-            this.потерял(who, СЛОМАЛИ, "сломали");
+        if (BoryaBed.noticedWillVanish(who, this.where, this.wholeSaw)) {
+            this.lost(who, BROKE, "сломали");
         }
     }
 
-    public static boolean видитМесто(BoryaEntity who, BlockPos где) {
-        Vec3d середина = Vec3d.ofCenter((Vec3i)где);
-        double даль = new Vec3d(who.getX(), who.getEyeY(), who.getZ()).distanceTo(середина);
-        if (даль <= 2.5) {
+    public static boolean sawPlace(BoryaEntity who, BlockPos where) {
+        Vec3d middle = Vec3d.ofCenter((Vec3i)where);
+        double far = new Vec3d(who.getX(), who.getEyeY(), who.getZ()).distanceTo(middle);
+        if (far <= 2.5) {
             return true;
         }
-        return даль <= 16.0 && Sights.передГлазами((Entity)who, середина) && Sights.видноВКлетке((Entity)who, где);
+        return far <= 16.0 && Sights.beforeEye((Entity)who, middle) && Sights.sawInCell((Entity)who, where);
     }
 
-    public void нетНаМесте(BoryaEntity who) {
-        ServerWorld мир;
+    public void noOnPrepPlace(BoryaEntity who) {
+        ServerWorld world3;
         World world;
-        if (this.где != null && (world = who.getEntityWorld()) instanceof ServerWorld && !BoryaBed.изголовье(мир = (ServerWorld)world, this.где)) {
-            this.потерял(who, СЛОМАЛИ, "сломали — пришёл, а её нет");
+        if (this.where != null && (world = who.getEntityWorld()) instanceof ServerWorld && !BoryaBed.headboard(world3 = (ServerWorld)world, this.where)) {
+            this.lost(who, BROKE, "сломали — пришёл, а её нет");
         }
     }
 
-    private void потерял(BoryaEntity who, String событие, String почему) {
-        McFriend.LOGGER.info("Боря: кровать {} больше не моя — {}", this.где.toShortString(), почему);
-        if (событие != null) {
-            BoryaBed.записать(who, событие, почему);
+    private void lost(BoryaEntity who, String event, String whySo) {
+        McFriend.LOGGER.info("Боря: кровать {} больше не моя — {}", this.where.toShortString(), whySo);
+        if (event != null) {
+            BoryaBed.written2(who, event, whySo);
         }
-        if (СЛОМАЛИ.equals(событие) && !who.isSleeping() && Remark.сказать(who, Lines.КРОВАТЬ_СЛОМАЛИ, ГДЕ_БЫЛА)) {
-            who.смотретьПокаГоворит(new Vec3d((double)this.где.getX() + 0.5, (double)this.где.getY() + 0.3, (double)this.где.getZ() + 0.5), ГДЕ_БЫЛА);
+        if (BROKE.equals(event) && !who.isSleeping() && Remark.say2(who, Lines.BED_BROKE, WHERE_WAS)) {
+            who.lookForNowSay(new Vec3d((double)this.where.getX() + 0.5, (double)this.where.getY() + 0.3, (double)this.where.getZ() + 0.5), WHERE_WAS);
         }
-        this.где = null;
-        this.назначена = false;
-        this.новуюСказать = false;
+        this.where = null;
+        this.assigned = false;
+        this.newSay = false;
     }
 
-    public void сказатьПроНовую(BoryaEntity who) {
-        if (!this.новуюСказать || this.где == null) {
+    public void sayAboutItNew(BoryaEntity who) {
+        if (!this.newSay || this.where == null) {
             return;
         }
-        if (this.где.equals(who.getSleepingPosition().orElse(null)) || who.getEntityWorld().getTime() - this.новуюС > 6000L) {
-            this.новуюСказать = false;
+        if (this.where.equals(who.getSleepingPosition().orElse(null)) || who.getEntityWorld().getTime() - this.newWith > 6000L) {
+            this.newSay = false;
             return;
         }
-        if (who.isSleeping() || who.вОбмороке() || who.bubble().говорит()) {
+        if (who.isSleeping() || who.inFaint() || who.bubble().say()) {
             return;
         }
-        Task дело = who.tasks().current();
-        if (who.злится() || who.fleeing() || дело != null && !(дело instanceof NothingToDo) && !(дело instanceof Sleep) && !"ходить за мной".equals(дело.name())) {
+        Task task2 = who.tasks().current();
+        if (who.angry() || who.fleeing() || task2 != null && !(task2 instanceof NothingToDo) && !(task2 instanceof Sleep) && !"ходить за мной".equals(task2.name())) {
             return;
         }
-        if (this.где.getSquaredDistance(who.getBlockPos()) > 36.0 || who.getEntityWorld().getClosestPlayer((Entity)who, 16.0) == null) {
+        if (this.where.getSquaredDistance(who.getBlockPos()) > 36.0 || who.getEntityWorld().getClosestPlayer((Entity)who, 16.0) == null) {
             return;
         }
-        if (Remark.сказать(who, Lines.НОВАЯ_КРОВАТЬ, НОВАЯ, Set.of("сам"))) {
-            this.новуюСказать = false;
-            who.смотретьПокаГоворит(new Vec3d((double)this.где.getX() + 0.5, (double)this.где.getY() + 0.3, (double)this.где.getZ() + 0.5), НОВАЯ);
+        if (Remark.say2(who, Lines.NEW_BED, NEW, Set.of("сам"))) {
+            this.newSay = false;
+            who.lookForNowSay(new Vec3d((double)this.where.getX() + 0.5, (double)this.where.getY() + 0.3, (double)this.where.getZ() + 0.5), NEW);
         }
     }
 
-    private static void записать(BoryaEntity who, String событие, String как) {
-        who.diary().write(who.getEntityWorld().getTime(), событие, как, "кровать", 1, "кровать");
+    private static void written2(BoryaEntity who, String event, String how) {
+        who.diary().write(who.getEntityWorld().getTime(), event, how, "кровать", 1, "кровать");
     }
 
-    static int кроватейВДоме(ServerWorld мир, HomeMemory.Дом дом) {
-        Placed поставил = Placed.of(мир);
-        return (int)Poi.positions(мир, тип -> тип == PointOfInterestType.HOME, где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где), new BlockPos((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).count();
+    static int bedInHome(ServerWorld world3, HomeMemory.Home home) {
+        Placed setDown = Placed.of(world3);
+        return (int)Poi.positions(world3, type -> type == PointOfInterestType.HOME, where -> setDown.exists((BlockPos)where) && BoryaBed.headboard(world3, where) && BoryaBed.inHome(home, where), new BlockPos((double)home.x(), (double)home.lower(), (double)home.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).count();
     }
 
-    public static Set<BlockPos> кроватиТвои(ServerWorld мир, BoryaEntity who) {
-        HashSet<BlockPos> твои = new HashSet<BlockPos>(BoryaBed.кроватиИгроков(мир));
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null) {
-            return твои;
+    public static Set<BlockPos> bedYour(ServerWorld world3, BoryaEntity who) {
+        HashSet<BlockPos> your = new HashSet<BlockPos>(BoryaBed.bedPlayer(world3));
+        HomeMemory.Home home = who.home().home();
+        if (home == null) {
+            return your;
         }
-        BlockPos своя = who.кровать().где();
-        Placed поставил = Placed.of(мир);
-        Poi.positions(мир, тип -> тип == PointOfInterestType.HOME, где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где) && !где.equals(своя), new BlockPos((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).forEach(твои::add);
-        return твои;
+        BlockPos own2 = who.bed().where();
+        Placed setDown = Placed.of(world3);
+        Poi.positions(world3, type -> type == PointOfInterestType.HOME, where -> setDown.exists((BlockPos)where) && BoryaBed.headboard(world3, where) && BoryaBed.inHome(home, where) && !where.equals(own2), new BlockPos((double)home.x(), (double)home.lower(), (double)home.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).forEach(your::add);
+        return your;
     }
 
-    static BlockPos выбрать(ServerWorld мир, HomeMemory.Дом дом, Set<BlockPos> игроков) {
-        if (BoryaBed.кроватейВДоме(мир, дом) < 2) {
+    static BlockPos choice(ServerWorld world3, HomeMemory.Home home, Set<BlockPos> player) {
+        if (BoryaBed.bedInHome(world3, home) < 2) {
             return null;
         }
-        BlockPos от = null;
-        for (BlockPos к : игроков) {
-            if (!BoryaBed.вДоме(дом, к)) continue;
-            от = к;
+        BlockPos offFrom = null;
+        for (BlockPos toward : player) {
+            if (!BoryaBed.inHome(home, toward)) continue;
+            offFrom = toward;
             break;
         }
-        if (от == null) {
-            от = new BlockPos((double)дом.x(), (double)дом.низ(), (double)дом.z());
+        if (offFrom == null) {
+            offFrom = new BlockPos((double)home.x(), (double)home.lower(), (double)home.z());
         }
-        Placed поставил = Placed.of(мир);
-        return Poi.positions(мир, тип -> тип == PointOfInterestType.HOME, где -> !игроков.contains(где) && поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где), от, 48, PointOfInterestStorage.OccupationStatus.ANY).findFirst().orElse(null);
+        Placed setDown = Placed.of(world3);
+        return Poi.positions(world3, type -> type == PointOfInterestType.HOME, where -> !player.contains(where) && setDown.exists((BlockPos)where) && BoryaBed.headboard(world3, where) && BoryaBed.inHome(home, where), offFrom, 48, PointOfInterestStorage.OccupationStatus.ANY).findFirst().orElse(null);
     }
 
-    public BlockPos замена(ServerWorld мир) {
-        return мир.getTimeOfDay() / 24000L == this.ночьЗамены ? this.замена : null;
+    public BlockPos replacement(ServerWorld world3) {
+        return world3.getTimeOfDay() / 24000L == this.nightsReplacement ? this.replacement : null;
     }
 
-    public void замена(ServerWorld мир, BlockPos где) {
-        this.замена = где.toImmutable();
-        this.ночьЗамены = мир.getTimeOfDay() / 24000L;
+    public void replacement(ServerWorld world3, BlockPos where) {
+        this.replacement = where.toImmutable();
+        this.nightsReplacement = world3.getTimeOfDay() / 24000L;
     }
 
-    public void ворчит(BoryaEntity who, ServerWorld мир, String кто) {
-        long ночь = мир.getTimeOfDay() / 24000L;
-        if (ночь == this.ночьВорчал) {
+    public void grumbling3(BoryaEntity who, ServerWorld world3, String who2) {
+        long nights = world3.getTimeOfDay() / 24000L;
+        if (nights == this.nightsGrumbling) {
             return;
         }
-        this.ночьВорчал = ночь;
-        McFriend.LOGGER.info("Боря: в моей кровати {} — ворчу, лягу в другую", кто);
-        BoryaBed.записать(who, ЗАНЯЛ, кто);
+        this.nightsGrumbling = nights;
+        McFriend.LOGGER.info("Боря: в моей кровати {} — ворчу, лягу в другую", who2);
+        BoryaBed.written2(who, OCCUPIED, who2);
     }
 
-    public static String ктоВней(ServerWorld мир, BlockPos где) {
-        for (ServerPlayerEntity игрок : мир.getPlayers()) {
-            if (!игрок.isSleeping() || !где.equals(игрок.getSleepingPosition().orElse(null))) continue;
+    public static String whoHer(ServerWorld world3, BlockPos where) {
+        for (ServerPlayerEntity player : world3.getPlayers()) {
+            if (!player.isSleeping() || !where.equals(player.getSleepingPosition().orElse(null))) continue;
             return "ты";
         }
-        return мир.getEntitiesByClass(LivingEntity.class, new Box(где).expand(1.0), е -> е.isSleeping() && где.equals(е.getSleepingPosition().orElse(null))).stream().map(е -> е.getName().getString()).findFirst().orElse(null);
+        return world3.getEntitiesByClass(LivingEntity.class, new Box(where).expand(1.0), e -> e.isSleeping() && where.equals(e.getSleepingPosition().orElse(null))).stream().map(e -> e.getName().getString()).findFirst().orElse(null);
     }
 
-    public static Set<BlockPos> кроватиИгроков(ServerWorld мир) {
-        HashSet<BlockPos> все = new HashSet<BlockPos>();
-        for (ServerPlayerEntity игрок : мир.getServer().getPlayerManager().getPlayerList()) {
-            if (игрок.getSpawnPointPosition() == null || игрок.getSpawnPointDimension() != мир.getRegistryKey()) continue;
-            все.add(игрок.getSpawnPointPosition());
+    public static Set<BlockPos> bedPlayer(ServerWorld world3) {
+        HashSet<BlockPos> all = new HashSet<BlockPos>();
+        for (ServerPlayerEntity player : world3.getServer().getPlayerManager().getPlayerList()) {
+            if (player.getSpawnPointPosition() == null || player.getSpawnPointDimension() != world3.getRegistryKey()) continue;
+            all.add(player.getSpawnPointPosition());
         }
-        return все;
+        return all;
     }
 
-    public static boolean изголовье(ServerWorld мир, BlockPos где) {
-        BlockState s = мир.getBlockState(где);
+    public static boolean headboard(ServerWorld world3, BlockPos where) {
+        BlockState s = world3.getBlockState(where);
         return s.getBlock() instanceof BedBlock && s.get((Property)BedBlock.PART) == BedPart.HEAD;
     }
 
-    public static boolean вДоме(HomeMemory.Дом дом, BlockPos p) {
-        if (p.getY() < дом.низ() - 1 || p.getY() > дом.верх()) {
+    public static boolean inHome(HomeMemory.Home home, BlockPos p) {
+        if (p.getY() < home.lower() - 1 || p.getY() > home.top()) {
             return false;
         }
-        float[] x = дом.углыX();
-        float[] z = дом.углыZ();
+        float[] x = home.cornerX();
+        float[] z = home.cornerZ();
         int n = x.length;
         double px = (double)p.getX() + 0.5;
         double pz = (double)p.getZ() + 0.5;
@@ -375,256 +375,256 @@ public final class BoryaBed {
         return true;
     }
 
-    public static boolean подДождём(ServerWorld мир, BlockPos голова) {
-        BlockState s = мир.getBlockState(голова);
+    public static boolean underRain(ServerWorld world3, BlockPos head) {
+        BlockState s = world3.getBlockState(head);
         if (!(s.getBlock() instanceof BedBlock)) {
             return false;
         }
-        BlockPos ноги = голова.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
-        return Weather.падает((World)мир, голова.up()) == Biome.Precipitation.RAIN || Weather.падает((World)мир, ноги.up()) == Biome.Precipitation.RAIN;
+        BlockPos feet = head.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
+        return Weather.falls((World)world3, head.up()) == Biome.Precipitation.RAIN || Weather.falls((World)world3, feet.up()) == Biome.Precipitation.RAIN;
     }
 
-    public boolean несёт() {
-        return this.несу != null;
+    public boolean carry2() {
+        return this.carry != null;
     }
 
-    public Block несу() {
-        return this.несу;
+    public Block carry() {
+        return this.carry;
     }
 
-    public BlockPos взялОтсюда() {
-        return this.взялОтсюда;
+    public BlockPos takeFromHere() {
+        return this.takeFromHere;
     }
 
-    public BlockPos несуВ() {
-        return this.несуВ;
+    public BlockPos carryIn() {
+        return this.carryIn;
     }
 
-    public Direction несуСмотрит() {
-        return this.несуСмотрит;
+    public Direction carryLook() {
+        return this.carryLook;
     }
 
-    public void несуВ(BlockPos голова, Direction смотрит) {
-        this.несуВ = голова.toImmutable();
-        this.несуСмотрит = смотрит;
+    public void carryIn(BlockPos head, Direction look3) {
+        this.carryIn = head.toImmutable();
+        this.carryLook = look3;
     }
 
-    public boolean можноПеренести(ServerWorld мир) {
-        return мир.getTimeOfDay() / 24000L != this.ночьПереносов || this.переносов < 2;
+    public boolean mayAgainCarry(ServerWorld world3) {
+        return world3.getTimeOfDay() / 24000L != this.nightsTransfer || this.transfer < 2;
     }
 
-    public void взял(BoryaEntity who, ServerWorld мир, BlockPos куда, Direction смотрит) {
-        if (this.где == null || !BoryaBed.изголовье(мир, this.где)) {
+    public void take(BoryaEntity who, ServerWorld world3, BlockPos whereTo, Direction look3) {
+        if (this.where == null || !BoryaBed.headboard(world3, this.where)) {
             return;
         }
-        BlockPos голова = this.где;
-        BlockState s = мир.getBlockState(голова);
-        BlockPos ноги = голова.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
-        BlockState н = мир.getBlockState(ноги);
-        long ночь = мир.getTimeOfDay() / 24000L;
-        if (ночь != this.ночьПереносов) {
-            this.ночьПереносов = ночь;
-            this.переносов = 0;
+        BlockPos head = this.where;
+        BlockState s = world3.getBlockState(head);
+        BlockPos feet = head.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
+        BlockState n2 = world3.getBlockState(feet);
+        long nights = world3.getTimeOfDay() / 24000L;
+        if (nights != this.nightsTransfer) {
+            this.nightsTransfer = nights;
+            this.transfer = 0;
         }
-        ++this.переносов;
-        this.несу = s.getBlock();
-        this.взялОтсюда = голова.toImmutable();
-        this.несуВ(куда, смотрит);
-        this.где = null;
-        this.назначена = false;
-        who.equipStack(EquipmentSlot.OFFHAND, new ItemStack((ItemConvertible)this.несу));
+        ++this.transfer;
+        this.carry = s.getBlock();
+        this.takeFromHere = head.toImmutable();
+        this.carryIn(whereTo, look3);
+        this.where = null;
+        this.assigned = false;
+        who.equipStack(EquipmentSlot.OFFHAND, new ItemStack((ItemConvertible)this.carry));
         who.setEquipmentDropChance(EquipmentSlot.OFFHAND, 2.0f);
         who.swingHand(Hand.MAIN_HAND);
-        мир.breakBlock(голова, false, (Entity)who);
-        if (н.getBlock() instanceof BedBlock) {
-            мир.syncWorldEvent(2001, ноги, Block.getRawIdFromState((BlockState)н));
-            if (мир.getBlockState(ноги).getBlock() instanceof BedBlock) {
-                мир.removeBlock(ноги, false);
+        world3.breakBlock(head, false, (Entity)who);
+        if (n2.getBlock() instanceof BedBlock) {
+            world3.syncWorldEvent(2001, feet, Block.getRawIdFromState((BlockState)n2));
+            if (world3.getBlockState(feet).getBlock() instanceof BedBlock) {
+                world3.removeBlock(feet, false);
             }
         }
-        McFriend.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", голова.toShortString(), куда.toShortString());
+        McFriend.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", head.toShortString(), whereTo.toShortString());
     }
 
-    public void поставил(BoryaEntity who, BlockPos голова, String как) {
-        this.где = голова.toImmutable();
-        this.назначена = true;
-        this.несу = null;
-        this.взялОтсюда = null;
-        this.несуВ = null;
-        this.несуСмотрит = null;
-        BoryaBed.изРук(who);
-        McFriend.LOGGER.info("Боря: поставил кровать {} — {}", голова.toShortString(), как);
-        BoryaBed.записать(who, ПЕРЕНЁС, как);
+    public void setDown(BoryaEntity who, BlockPos head, String how) {
+        this.where = head.toImmutable();
+        this.assigned = true;
+        this.carry = null;
+        this.takeFromHere = null;
+        this.carryIn = null;
+        this.carryLook = null;
+        BoryaBed.fromHand(who);
+        McFriend.LOGGER.info("Боря: поставил кровать {} — {}", head.toShortString(), how);
+        BoryaBed.written2(who, TRANSFER, how);
     }
 
-    public void мокну(BoryaEntity who, String почему) {
-        McFriend.LOGGER.info("Боря: сплю под дождём — {}", почему);
-        BoryaBed.записать(who, МОКНУ, почему);
+    public void wet(BoryaEntity who, String whySo) {
+        McFriend.LOGGER.info("Боря: сплю под дождём — {}", whySo);
+        BoryaBed.written2(who, WET, whySo);
     }
 
-    public static void поставить(ServerWorld мир, BoryaEntity who, Block кровать, BlockPos голова, Direction смотрит) {
-        BlockState s = (BlockState)кровать.getDefaultState().with((Property)BedBlock.FACING, (Comparable)смотрит);
-        BlockPos ноги = голова.offset(смотрит.getOpposite());
-        мир.setBlockState(ноги, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.FOOT), 3);
-        мир.setBlockState(голова, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.HEAD), 3);
-        BlockSoundGroup звук = s.getSoundGroup();
-        мир.playSound(null, голова, звук.getPlaceSound(), SoundCategory.BLOCKS, (звук.getVolume() + 1.0f) / 2.0f, звук.getPitch() * 0.8f);
+    public static void setDown2(ServerWorld world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
+        BlockState s = (BlockState)bed.getDefaultState().with((Property)BedBlock.FACING, (Comparable)look3);
+        BlockPos feet = head.offset(look3.getOpposite());
+        world3.setBlockState(feet, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.FOOT), 3);
+        world3.setBlockState(head, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.HEAD), 3);
+        BlockSoundGroup sound = s.getSoundGroup();
+        world3.playSound(null, head, sound.getPlaceSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0f) / 2.0f, sound.getPitch() * 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
     }
 
-    public static Vec3d середина(BlockPos голова, Direction смотрит) {
-        return Vec3d.of((Vec3i)голова).add(0.5 - (double)смотрит.getOffsetX() * 0.5, 0.5625, 0.5 - (double)смотрит.getOffsetZ() * 0.5);
+    public static Vec3d middle(BlockPos head, Direction look3) {
+        return Vec3d.of((Vec3i)head).add(0.5 - (double)look3.getOffsetX() * 0.5, 0.5625, 0.5 - (double)look3.getOffsetZ() * 0.5);
     }
 
-    public static boolean никого(ServerWorld мир, BoryaEntity who, BlockPos голова, BlockPos ноги) {
-        Box где = new Box(голова).union(new Box(ноги));
-        return мир.getEntitiesByClass(LivingEntity.class, где, е -> е != who).isEmpty();
+    public static boolean nobody(ServerWorld world3, BoryaEntity who, BlockPos head, BlockPos feet) {
+        Box where = new Box(head).union(new Box(feet));
+        return world3.getEntitiesByClass(LivingEntity.class, where, e -> e != who).isEmpty();
     }
 
-    public void положитьРядом(BoryaEntity who, ServerWorld мир, String почему) {
-        if (this.несу == null) {
+    public void placedNearby(BoryaEntity who, ServerWorld world3, String whySo) {
+        if (this.carry == null) {
             return;
         }
-        Место место = BoryaBed.местоРядом(who, мир);
-        if (место != null) {
+        Place place3 = BoryaBed.placeNearby(who, world3);
+        if (place3 != null) {
             who.swingHand(Hand.OFF_HAND);
-            BoryaBed.поставить(мир, who, this.несу, место.голова(), место.смотрит());
-            this.поставил(who, место.голова(), "рядом с собой — " + почему);
+            BoryaBed.setDown2(world3, who, this.carry, place3.head(), place3.look3());
+            this.setDown(who, place3.head(), "рядом с собой — " + whySo);
             return;
         }
-        BoryaBed.изРук(who);
-        ItemStack осталось = who.stow(new ItemStack((ItemConvertible)this.несу));
-        if (осталось.isEmpty()) {
-            McFriend.LOGGER.info("Боря: кровать поставить негде — убрал в мешок, поставлю, как найду место ({})", почему);
+        BoryaBed.fromHand(who);
+        ItemStack remained = who.stow(new ItemStack((ItemConvertible)this.carry));
+        if (remained.isEmpty()) {
+            McFriend.LOGGER.info("Боря: кровать поставить негде — убрал в мешок, поставлю, как найду место ({})", whySo);
         } else {
-            who.dropStack(осталось);
-            McFriend.LOGGER.info("Боря: кровать поставить негде, мешок полон — бросил под ноги ({})", почему);
+            who.dropStack(remained);
+            McFriend.LOGGER.info("Боря: кровать поставить негде, мешок полон — бросил под ноги ({})", whySo);
         }
-        this.несу = null;
-        this.взялОтсюда = null;
-        this.несуВ = null;
-        this.несуСмотрит = null;
+        this.carry = null;
+        this.takeFromHere = null;
+        this.carryIn = null;
+        this.carryLook = null;
     }
 
-    public boolean изМешка(BoryaEntity who, ServerWorld мир) {
-        if (this.где != null || this.несу != null || мир.isDay()) {
+    public boolean fromSack(BoryaEntity who, ServerWorld world3) {
+        if (this.where != null || this.carry != null || world3.isDay()) {
             return false;
         }
-        int слот = -1;
+        int slot = -1;
         for (int i = 0; i < who.bag().size(); ++i) {
             if (!(who.bag().getStack(i).getItem() instanceof BedItem)) continue;
-            слот = i;
+            slot = i;
             break;
         }
-        if (слот < 0) {
+        if (slot < 0) {
             return false;
         }
-        Место место = BoryaBed.местоРядом(who, мир);
-        if (место == null) {
+        Place place3 = BoryaBed.placeNearby(who, world3);
+        if (place3 == null) {
             return false;
         }
-        ItemStack кровать = who.bag().getStack(слот);
-        Block какая = ((BedItem)кровать.getItem()).getBlock();
+        ItemStack bed = who.bag().getStack(slot);
+        Block which = ((BedItem)bed.getItem()).getBlock();
         who.swingHand(Hand.MAIN_HAND);
-        BoryaBed.поставить(мир, who, какая, место.голова(), место.смотрит());
-        кровать.decrement(1);
-        who.bag().setStack(слот, кровать.isEmpty() ? ItemStack.EMPTY : кровать);
-        this.поставил(who, место.голова(), "из мешка");
+        BoryaBed.setDown2(world3, who, which, place3.head(), place3.look3());
+        bed.decrement(1);
+        who.bag().setStack(slot, bed.isEmpty() ? ItemStack.EMPTY : bed);
+        this.setDown(who, place3.head(), "из мешка");
         return true;
     }
 
-    private static Место местоРядом(BoryaEntity who, ServerWorld мир) {
-        BlockPos у = who.getBlockPos();
-        BlockPos лучшая = null;
-        Direction лучшаяСмотрит = null;
-        double лучше = Double.MAX_VALUE;
+    private static Place placeNearby(BoryaEntity who, ServerWorld world3) {
+        BlockPos by = who.getBlockPos();
+        BlockPos best = null;
+        Direction bestLook3 = null;
+        double better = Double.MAX_VALUE;
         for (int dy = -1; dy <= 1; ++dy) {
             for (int dx = -4; dx <= 4; ++dx) {
                 for (int dz = -4; dz <= 4; ++dz) {
-                    BlockPos голова = у.add(dx, dy, dz);
-                    for (Direction смотрит : Direction.Type.HORIZONTAL) {
-                        BlockPos ноги = голова.offset(смотрит.getOpposite());
-                        if (!BoryaBed.влезет(мир, голова) || !BoryaBed.влезет(мир, ноги) || !BoryaBed.никого(мир, who, голова, ноги)) continue;
-                        boolean сухо = !BoryaBed.подДождёмКлетка(мир, голова) && !BoryaBed.подДождёмКлетка(мир, ноги);
-                        double d = голова.getSquaredDistance((Vec3i)у);
-                        double d2 = сухо ? 10000.0 : 0.0;
-                        double даль = d - d2;
-                        if (!(даль < лучше)) continue;
-                        лучше = даль;
-                        лучшая = голова;
-                        лучшаяСмотрит = смотрит;
+                    BlockPos head = by.add(dx, dy, dz);
+                    for (Direction look3 : Direction.Type.HORIZONTAL) {
+                        BlockPos feet = head.offset(look3.getOpposite());
+                        if (!BoryaBed.fits(world3, head) || !BoryaBed.fits(world3, feet) || !BoryaBed.nobody(world3, who, head, feet)) continue;
+                        boolean dry = !BoryaBed.underRainCell(world3, head) && !BoryaBed.underRainCell(world3, feet);
+                        double d = head.getSquaredDistance((Vec3i)by);
+                        double d2 = dry ? 10000.0 : 0.0;
+                        double far = d - d2;
+                        if (!(far < better)) continue;
+                        better = far;
+                        best = head;
+                        bestLook3 = look3;
                     }
                 }
             }
         }
-        return лучшая == null ? null : new Место(лучшая.toImmutable(), лучшаяСмотрит);
+        return best == null ? null : new Place(best.toImmutable(), bestLook3);
     }
 
-    private static void изРук(BoryaEntity who) {
+    private static void fromHand(BoryaEntity who) {
         if (who.getOffHandStack().getItem() instanceof BedItem) {
             who.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         }
     }
 
-    private static boolean влезет(ServerWorld мир, BlockPos к) {
-        BlockState s = мир.getBlockState(к);
-        BlockPos под = к.down();
-        return s.getFluidState().isEmpty() && (s.isAir() || s.getMaterial().isReplaceable()) && мир.getBlockState(под).isSideSolidFullSquare((BlockView)мир, под, Direction.UP);
+    private static boolean fits(ServerWorld world3, BlockPos toward) {
+        BlockState s = world3.getBlockState(toward);
+        BlockPos under = toward.down();
+        return s.getFluidState().isEmpty() && (s.isAir() || s.getMaterial().isReplaceable()) && world3.getBlockState(under).isSideSolidFullSquare((BlockView)world3, under, Direction.UP);
     }
 
-    private static boolean подДождёмКлетка(ServerWorld мир, BlockPos к) {
-        return Weather.падает((World)мир, к) == Biome.Precipitation.RAIN;
+    private static boolean underRainCell(ServerWorld world3, BlockPos toward) {
+        return Weather.falls((World)world3, toward) == Biome.Precipitation.RAIN;
     }
 
     public void save(NbtCompound tag) {
-        if (this.где == null && this.несу == null) {
+        if (this.where == null && this.carry == null) {
             return;
         }
-        NbtCompound к = new NbtCompound();
-        if (this.где != null) {
-            к.putLong("где", this.где.asLong());
-            к.putBoolean("назначена", this.назначена);
+        NbtCompound toward = new NbtCompound();
+        if (this.where != null) {
+            toward.putLong("где", this.where.asLong());
+            toward.putBoolean("назначена", this.assigned);
         }
-        if (this.несу != null) {
-            к.putString("несу", Registry.BLOCK.getId(this.несу).toString());
-            if (this.взялОтсюда != null) {
-                к.putLong("откуда", this.взялОтсюда.asLong());
+        if (this.carry != null) {
+            toward.putString("несу", Registry.BLOCK.getId(this.carry).toString());
+            if (this.takeFromHere != null) {
+                toward.putLong("откуда", this.takeFromHere.asLong());
             }
-            if (this.несуВ != null && this.несуСмотрит != null) {
-                к.putLong("куда", this.несуВ.asLong());
-                к.putInt("смотрит", this.несуСмотрит.getHorizontal());
+            if (this.carryIn != null && this.carryLook != null) {
+                toward.putLong("куда", this.carryIn.asLong());
+                toward.putInt("смотрит", this.carryLook.getHorizontal());
             }
         }
-        tag.put("Кровать", (NbtElement)к);
+        tag.put("Кровать", (NbtElement)toward);
     }
 
     public void load(NbtCompound tag) {
         if (!tag.contains("Кровать")) {
             return;
         }
-        NbtCompound к = tag.getCompound("Кровать");
-        this.где = к.contains("где") ? BlockPos.fromLong((long)к.getLong("где")) : null;
-        this.назначена = к.getBoolean("назначена");
-        if (к.contains("несу")) {
-            Block какая = (Block)Registry.BLOCK.get(new Identifier((String)к.getString("несу")));
-            this.несу = какая instanceof BedBlock ? какая : Blocks.RED_BED;
-            BlockPos blockPos = this.взялОтсюда = к.contains("откуда") ? BlockPos.fromLong((long)к.getLong("откуда")) : null;
-            if (к.contains("куда")) {
-                this.несуВ = BlockPos.fromLong((long)к.getLong("куда"));
-                this.несуСмотрит = Direction.fromHorizontal((int)к.getInt("смотрит"));
+        NbtCompound toward = tag.getCompound("Кровать");
+        this.where = toward.contains("где") ? BlockPos.fromLong((long)toward.getLong("где")) : null;
+        this.assigned = toward.getBoolean("назначена");
+        if (toward.contains("несу")) {
+            Block which = (Block)Registry.BLOCK.get(new Identifier((String)toward.getString("несу")));
+            this.carry = which instanceof BedBlock ? which : Blocks.RED_BED;
+            BlockPos blockPos = this.takeFromHere = toward.contains("откуда") ? BlockPos.fromLong((long)toward.getLong("откуда")) : null;
+            if (toward.contains("куда")) {
+                this.carryIn = BlockPos.fromLong((long)toward.getLong("куда"));
+                this.carryLook = Direction.fromHorizontal((int)toward.getInt("смотрит"));
             }
         }
     }
 
     static {
-        Diary.класс(МОЯ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(ЗАНЯЛ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(СЛОМАЛИ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(ПЕРЕНЁС, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(МОКНУ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
+        Diary.category2(MY, Diary.category.IMPRESSIONS);
+        Diary.category2(OCCUPIED, Diary.category.IMPRESSIONS);
+        Diary.category2(BROKE, Diary.category.IMPRESSIONS);
+        Diary.category2(TRANSFER, Diary.category.IMPRESSIONS);
+        Diary.category2(WET, Diary.category.IMPRESSIONS);
     }
 
-    private record Место(BlockPos голова, Direction смотрит) {
+    private record Place(BlockPos head, Direction look3) {
     }
 }
 

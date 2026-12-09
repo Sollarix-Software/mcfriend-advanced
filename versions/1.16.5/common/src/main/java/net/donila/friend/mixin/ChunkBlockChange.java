@@ -17,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value={WorldChunk.class})
 public abstract class ChunkBlockChange {
     @Inject(method={"setBlockState"}, at={@At(value="RETURN")})
-    private void mcfriend$сменился(BlockPos pos, BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir) {
+    private void mcfriendShiftN(BlockPos pos, BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir) {
         World world;
-        BlockState было = (BlockState)cir.getReturnValue();
-        if (было != null && было.getBlock() != state.getBlock() && (world = ((WorldChunk)(Object)this).getWorld()) instanceof ServerWorld) {
+        BlockState was = (BlockState)cir.getReturnValue();
+        if (was != null && was.getBlock() != state.getBlock() && (world = ((WorldChunk)(Object)this).getWorld()) instanceof ServerWorld) {
             ServerWorld server = (ServerWorld)world;
-            Placed.сменился(server, pos, было, state);
+            Placed.shiftN(server, pos, was, state);
         }
     }
 }

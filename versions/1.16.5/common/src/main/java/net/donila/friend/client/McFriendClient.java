@@ -2,8 +2,8 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
-import net.donila.friend.talk.Язык;
-import net.donila.friend.client.okno.ОкноБориКлиент;
+import net.donila.friend.talk.Language;
+import net.donila.friend.client.okno.BoryaWindowClient;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.debug.BoxReport;
@@ -19,8 +19,8 @@ import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedMarks;
 import net.donila.friend.skills.MineProgress;
-import net.donila.friend.skills.ОкноШахты;
-import net.donila.friend.task.ВерстакПоказ;
+import net.donila.friend.skills.MineWindow;
+import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.wheel.WheelAsk;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.client.MinecraftClient;
@@ -48,7 +48,7 @@ public class McFriendClient {
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.BORYA, BoryaRenderer::new);
-        Platform.get().client().registerMenuScreen(BoryaBag.ТИП, BoryaBagScreen::new);
+        Platform.get().client().registerMenuScreen(BoryaBag.TYPE, BoryaBagScreen::new);
         Platform.get().client().registerEntityRenderer(Peepers.PEEPER, PeeperRenderer::new);
         if (Platform.get().isDevelopment()) {
             toggleEyes = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.toggle_eyes", InputUtil.Type.KEYSYM, 295, "category.mcfriend"));
@@ -58,13 +58,13 @@ public class McFriendClient {
         }
 
         openSkills = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.skills", InputUtil.Type.KEYSYM, 75, "category.mcfriend"));
-        SkillsScreen.клавиша = openSkills;
+        SkillsScreen.key = openSkills;
         openWheel = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.wheel", InputUtil.Type.KEYSYM, 82, "category.mcfriend"));
-        WheelScreen.клавиша = openWheel;
-        ПроверкаКлиент.register();
+        WheelScreen.key = openWheel;
+        ClientCheck.register();
         openMark = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.mark", InputUtil.Type.KEYSYM, 66, "category.mcfriend"));
-        ОкноБориКлиент.register();
-        Platform.get().network().onClient(ОкноШахты.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.шахтуСразу = true));
+        BoryaWindowClient.register();
+        Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().currentScreen == null) {
                 context.client().openScreen(new WheelScreen(payload));
@@ -77,7 +77,7 @@ public class McFriendClient {
         Platform.get().network().onClient(BoxReport.TYPE, (payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
         Platform.get().network().onClient(PlacedMarks.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(BoryaBeds.TYPE, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
-        Platform.get().network().onClient(ВерстакПоказ.TYPE, (payload, context) -> context.client().execute(() -> ВерстакПризрак.показ(payload.on(), payload.печка())));
+        Platform.get().network().onClient(CraftingTableShow.TYPE, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace())));
         Platform.get().network().onClient(HomeZones.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(HoldKeys.TYPE, (payload, context) -> context.client().execute(() -> {
             MinecraftClient client = context.client();
@@ -94,53 +94,53 @@ public class McFriendClient {
             BoxRenderer.forget();
             PlacedRenderer.forget();
             BedPawRenderer.forget();
-            ВерстакПризрак.forget();
+            CraftingTableGhost.forget();
             client.options.keyForward.setPressed(false);
             client.options.keySprint.setPressed(false);
             client.options.keyJump.setPressed(false);
         });
-        Platform.get().client().tickEnd(ЯзыкКлиент::тик);
-        Platform.get().client().tickEnd(Bubbles::слушать);
-        Platform.get().client().tickEnd(МирЗагруженКлиент::тик);
-        Platform.get().client().hud((холст, доля) -> BubbleHud.draw(new net.minecraft.client.util.math.MatrixStack()));
+        Platform.get().client().tickEnd(ClientLanguage::tick);
+        Platform.get().client().tickEnd(Bubbles::listen);
+        Platform.get().client().tickEnd(ClientWorldLoaded::tick);
+        Platform.get().client().hud((canvas, share2) -> BubbleHud.draw(new net.minecraft.client.util.math.MatrixStack()));
         Platform.get().client().tickEnd(client -> {
             WalkerWatch.tick(client);
             Tracer.tick(client);
-            boolean можно = SkillsScreen.можноОткрыть(client);
+            boolean may = SkillsScreen.mayOpens(client);
             while (openSkills.wasPressed()) {
-                if (можно && client.currentScreen == null) {
+                if (may && client.currentScreen == null) {
                     client.openScreen(new SkillsScreen());
                 }
             }
             if (client.currentScreen == null && client.player != null) {
-                MineProgress.вИгре();
+                MineProgress.inGame();
             }
-            if (SkillsScreen.шахтуСразу && client.player != null) {
+            if (SkillsScreen.mineAtOnceNow && client.player != null) {
                 if (client.currentScreen == null) {
                     client.openScreen(new SkillsScreen());
                 } else if (client.currentScreen instanceof SkillsScreen) {
-                    ((SkillsScreen) client.currentScreen).шахтуЕслиМожно();
+                    ((SkillsScreen) client.currentScreen).mineIfMay();
                 }
             }
             while (openMark.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) {
-                    MarkScreen.открыть(client);
+                    MarkScreen.opens2(client);
                 }
             }
-            boolean колесоМожно = WheelScreen.можноОткрыть(client);
+            boolean wheelMay = WheelScreen.mayOpens(client);
             while (openWheel.wasPressed()) {
-                if (колесоМожно && client.currentScreen == null && client.player != null) {
-                    long смотрю = client.crosshairTarget instanceof BlockHitResult
+                if (wheelMay && client.currentScreen == null && client.player != null) {
+                    long look = client.crosshairTarget instanceof BlockHitResult
                             && ((BlockHitResult) client.crosshairTarget).getType() == HitResult.Type.BLOCK
                             ? ((BlockHitResult) client.crosshairTarget).getBlockPos().asLong()
                             : Long.MIN_VALUE;
-                    Platform.get().sendToServer(new WheelAsk(смотрю));
+                    Platform.get().sendToServer(new WheelAsk(look));
                 }
             }
             while (togglePlaced != null && togglePlaced.wasPressed()) {
-                int режим = PlacedRenderer.toggle();
+                int mode2 = PlacedRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Язык.т(режим == 1 ? "[дом] поставленное игроком" : режим == 2 ? "[дом] примерная зона" : "[дом] скрыто")), true);
+                    client.player.sendMessage(new LiteralText(Language.tr(mode2 == 1 ? "[дом] поставленное игроком" : mode2 == 2 ? "[дом] примерная зона" : "[дом] скрыто")), true);
                 }
             }
             PlacedRenderer.tick(client);
@@ -148,19 +148,19 @@ public class McFriendClient {
                 int mode = RouteDebugRenderer.cycle();
                 FaceLayer.lasers(mode != 0);
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Язык.т(mode == 1 ? "[маршрут] плитки" : mode == 2 ? "[маршрут] плитки с номерами" : "[маршрут] выключено")), true);
+                    client.player.sendMessage(new LiteralText(Language.tr(mode == 1 ? "[маршрут] плитки" : mode == 2 ? "[маршрут] плитки с номерами" : "[маршрут] выключено")), true);
                 }
             }
             while (togglePaths != null && togglePaths.wasPressed()) {
                 PathDebugRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Язык.т(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен")), true);
+                    client.player.sendMessage(new LiteralText(Language.tr(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен")), true);
                 }
             }
             while (toggleEyes != null && toggleEyes.wasPressed()) {
                 EyesDebugRenderer.toggle();
                 if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Язык.т(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен")), true);
+                    client.player.sendMessage(new LiteralText(Language.tr(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен")), true);
                 }
             }
         });
@@ -172,6 +172,6 @@ public class McFriendClient {
         Platform.get().client().afterEntities(RouteDebugRenderer::render);
         Platform.get().client().afterEntities(PlacedRenderer::render);
         Platform.get().client().afterEntities(BedPawRenderer::render);
-        Platform.get().client().afterEntities(ВерстакПризрак::render);
+        Platform.get().client().afterEntities(CraftingTableGhost::render);
     }
 }

@@ -8,9 +8,9 @@ import net.minecraft.text.LiteralText;
 import com.mojang.datafixers.util.Pair;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.entity.МешокБори;
-import net.donila.friend.okno.ОкноБори;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.okno.BoryaWindow;
+import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,86 +33,86 @@ import net.minecraft.util.Identifier;
 
 public final class BoryaBag
 extends ScreenHandler {
-    public static final ScreenHandlerType<BoryaBag> ТИП = net.donila.friend.platform.Platform.get().registry().screenHandler(McFriend.id("borya_bag"), BoryaBag::new);
-    static final int МЕШОК = 27;
-    public static final int РУКА = 27;
-    public static final int БРОНЯ = 28;
-    public static final int ЯЧЕЙКИ = 32;
-    public static final int БОРИНЫХ = 42 + МешокБори.ЗАПАСНЫЕ.length;
-    public static final int РУКА_X = -30;
-    public static final int РУКА_Y = 18;
-    public static final int БРОНЯ_Y = 48;
-    public static final int РЯДОВ = 5;
-    private final Inventory мешок;
-    private final BoryaEntity чей;
-    private static final Identifier[] СИЛУЭТ_БРОНИ = new Identifier[]{PlayerScreenHandler.EMPTY_HELMET_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_CHESTPLATE_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_LEGGINGS_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_BOOTS_SLOT_TEXTURE};
+    public static final ScreenHandlerType<BoryaBag> TYPE = net.donila.friend.platform.Platform.get().registry().screenHandler(McFriend.id("borya_bag"), BoryaBag::new);
+    static final int SACK = 27;
+    public static final int HAND = 27;
+    public static final int ARMOR = 28;
+    public static final int CELL_N = 32;
+    public static final int BORYA = 42 + BoryaSack.STOCK.length;
+    public static final int HAND_X = -30;
+    public static final int HAND_Y = 18;
+    public static final int ARMOR_Y = 48;
+    public static final int ROW = 5;
+    private final Inventory sack;
+    private final BoryaEntity whose;
+    private static final Identifier[] STRENGTH_ARMOR = new Identifier[]{PlayerScreenHandler.EMPTY_HELMET_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_CHESTPLATE_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_LEGGINGS_SLOT_TEXTURE, PlayerScreenHandler.EMPTY_BOOTS_SLOT_TEXTURE};
 
     public static void register() {
-        Platform.get().events().attackEntity((игрок, мир, рука, кто, попал) -> {
-            BoryaEntity боря;
+        Platform.get().events().attackEntity((player, world3, hand, who2, landed) -> {
+            BoryaEntity borya;
             block5: {
                 block4: {
-                    if (!(кто instanceof BoryaEntity)) break block4;
-                    боря = (BoryaEntity)кто;
-                    if (BoryaBag.можно(игрок)) break block5;
+                    if (!(who2 instanceof BoryaEntity)) break block4;
+                    borya = (BoryaEntity)who2;
+                    if (BoryaBag.may(player)) break block5;
                 }
                 return ActionResult.PASS;
             }
-            if (!мир.isClient) {
-                BoryaBag.открыть(игрок, боря);
+            if (!world3.isClient) {
+                BoryaBag.opens2(player, borya);
             }
             return ActionResult.SUCCESS;
         });
     }
 
-    public static boolean можно(PlayerEntity игрок) {
-        return игрок.isSneaking() && игрок.abilities.creativeMode && !игрок.isSpectator();
+    public static boolean may(PlayerEntity player) {
+        return player.isSneaking() && player.abilities.creativeMode && !player.isSpectator();
     }
 
-    public static void открыть(PlayerEntity игрок, BoryaEntity боря) {
-        игрок.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, твой, кто) -> new BoryaBag(id, твой, боря), (Text)new LiteralText(ЯзыкИгрока.т(игрок, "Мешок Бори"))));
+    public static void opens2(PlayerEntity player, BoryaEntity borya) {
+        player.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, your, who2) -> new BoryaBag(id, your, borya), (Text)new LiteralText(PlayerLanguage.tr(player, "Мешок Бори"))));
     }
 
-    public BoryaBag(int id, PlayerInventory твой) {
-        this(id, твой, (Inventory)new МешокБори(), (Inventory)new SimpleInventory(1), new ОкноБори.Броня(null), null);
+    public BoryaBag(int id, PlayerInventory your) {
+        this(id, your, (Inventory)new BoryaSack(), (Inventory)new SimpleInventory(1), new BoryaWindow.Armor(null), null);
     }
 
-    public BoryaBag(int id, PlayerInventory твой, BoryaEntity боря) {
-        this(id, твой, боря.bag(), new Рука(боря), new ОкноБори.Броня(боря), боря);
+    public BoryaBag(int id, PlayerInventory your, BoryaEntity borya) {
+        this(id, your, borya.bag(), new Hand(borya), new BoryaWindow.Armor(borya), borya);
     }
 
-    private BoryaBag(int id, PlayerInventory твой, Inventory мешок, Inventory рука, Inventory броня, BoryaEntity боря) {
-        super(ТИП, id);
+    private BoryaBag(int id, PlayerInventory your, Inventory sack, Inventory hand, Inventory armor, BoryaEntity borya) {
+        super(TYPE, id);
         int i;
         int i2;
-        this.мешок = мешок;
-        this.чей = боря;
-        мешок.onOpen(твой.player);
-        for (int ряд = 0; ряд < 3; ++ряд) {
+        this.sack = sack;
+        this.whose = borya;
+        sack.onOpen(your.player);
+        for (int row = 0; row < 3; ++row) {
             for (i2 = 0; i2 < 9; ++i2) {
-                this.addSlot(new Slot(мешок, i2 + ряд * 9, 8 + i2 * 18, 18 + ряд * 18));
+                this.addSlot(new Slot(sack, i2 + row * 9, 8 + i2 * 18, 18 + row * 18));
             }
         }
-        this.addSlot(new Slot(рука, 0, -30, 18));
+        this.addSlot(new Slot(hand, 0, -30, 18));
         for (i = 0; i < 4; ++i) {
-            this.addSlot(new Своё(броня, i, -30, 48 + i * 18, СИЛУЭТ_БРОНИ[i]));
+            this.addSlot(new OwnThing(armor, i, -30, 48 + i * 18, STRENGTH_ARMOR[i]));
         }
-        for (i = 0; i < МешокБори.В_ОКНЕ.length; ++i) {
-            this.addSlot(new Своё(мешок, МешокБори.В_ОКНЕ[i], 8 + i * 18, 72, МешокБори.контур(МешокБори.В_ОКНЕ[i])));
+        for (i = 0; i < BoryaSack.IN_WINDOW.length; ++i) {
+            this.addSlot(new OwnThing(sack, BoryaSack.IN_WINDOW[i], 8 + i * 18, 72, BoryaSack.outline(BoryaSack.IN_WINDOW[i])));
         }
-        this.addSlot(new Своё(мешок, 35, 8, 90, МешокБори.контур(35)));
-        this.addSlot(new Своё(мешок, 36, 26, 90, МешокБори.контур(36)));
-        for (i = 0; i < МешокБори.ЗАПАСНЫЕ.length; ++i) {
-            this.addSlot(new Своё(мешок, МешокБори.ЗАПАСНЫЕ[i], 8 + (2 + i) * 18, 90, МешокБори.контур(МешокБори.ЗАПАСНЫЕ[i])));
+        this.addSlot(new OwnThing(sack, 35, 8, 90, BoryaSack.outline(35)));
+        this.addSlot(new OwnThing(sack, 36, 26, 90, BoryaSack.outline(36)));
+        for (i = 0; i < BoryaSack.STOCK.length; ++i) {
+            this.addSlot(new OwnThing(sack, BoryaSack.STOCK[i], 8 + (2 + i) * 18, 90, BoryaSack.outline(BoryaSack.STOCK[i])));
         }
-        int вниз = 18;
-        for (int ряд = 0; ряд < 3; ++ряд) {
+        int down = 18;
+        for (int row = 0; row < 3; ++row) {
             for (int i3 = 0; i3 < 9; ++i3) {
-                this.addSlot(new Slot((Inventory)твой, i3 + ряд * 9 + 9, 8 + i3 * 18, 103 + вниз + ряд * 18));
+                this.addSlot(new Slot((Inventory)your, i3 + row * 9 + 9, 8 + i3 * 18, 103 + down + row * 18));
             }
         }
         for (i2 = 0; i2 < 9; ++i2) {
-            this.addSlot(new Slot((Inventory)твой, i2, 8 + i2 * 18, 161 + вниз));
+            this.addSlot(new Slot((Inventory)your, i2, 8 + i2 * 18, 161 + down));
         }
     }
 
@@ -122,8 +122,8 @@ extends ScreenHandler {
             return ItemStack.EMPTY;
         }
         ItemStack s = slot2.getStack();
-        ItemStack было = s.copy();
-        if (slot < БОРИНЫХ ? !this.insertItem(s, БОРИНЫХ, this.slots.size(), true) : !this.insertItem(s, 0, 27, false)) {
+        ItemStack was = s.copy();
+        if (slot < BORYA ? !this.insertItem(s, BORYA, this.slots.size(), true) : !this.insertItem(s, 0, 27, false)) {
             return ItemStack.EMPTY;
         }
         if (s.isEmpty()) {
@@ -131,24 +131,24 @@ extends ScreenHandler {
         } else {
             slot2.markDirty();
         }
-        return было;
+        return was;
     }
 
     public boolean canUse(PlayerEntity player) {
-        return this.чей == null || this.чей.isAlive() && player.squaredDistanceTo((Entity)this.чей) <= 64.0 && player.abilities.creativeMode;
+        return this.whose == null || this.whose.isAlive() && player.squaredDistanceTo((Entity)this.whose) <= 64.0 && player.abilities.creativeMode;
     }
 
     public void close(PlayerEntity player) {
         super.close(player);
-        this.мешок.onClose(player);
+        this.sack.onClose(player);
     }
 
-    private static final class Рука
+    private static final class Hand
     implements Inventory {
-        private final BoryaEntity боря;
+        private final BoryaEntity borya;
 
-        Рука(BoryaEntity боря) {
-            this.боря = боря;
+        Hand(BoryaEntity borya) {
+            this.borya = borya;
         }
 
         public int size() {
@@ -156,34 +156,34 @@ extends ScreenHandler {
         }
 
         public boolean isEmpty() {
-            return this.боря.getMainHandStack().isEmpty();
+            return this.borya.getMainHandStack().isEmpty();
         }
 
         public ItemStack getStack(int slot) {
-            return this.боря.getMainHandStack();
+            return this.borya.getMainHandStack();
         }
 
         public ItemStack removeStack(int slot, int amount) {
-            ItemStack вРуке = this.боря.getMainHandStack();
-            if (вРуке.isEmpty() || amount <= 0) {
+            ItemStack inHand = this.borya.getMainHandStack();
+            if (inHand.isEmpty() || amount <= 0) {
                 return ItemStack.EMPTY;
             }
-            ItemStack взял = вРуке.split(amount);
-            if (вРуке.isEmpty()) {
-                this.боря.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            ItemStack take = inHand.split(amount);
+            if (inHand.isEmpty()) {
+                this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             }
-            return взял;
+            return take;
         }
 
         public ItemStack removeStack(int slot) {
-            ItemStack вРуке = this.боря.getMainHandStack();
-            this.боря.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-            return вРуке;
+            ItemStack inHand = this.borya.getMainHandStack();
+            this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            return inHand;
         }
 
         public void setStack(int slot, ItemStack stack) {
-            this.боря.setStackInHand(Hand.MAIN_HAND, stack);
-            this.боря.setEquipmentDropChance(EquipmentSlot.MAINHAND, 2.0f);
+            this.borya.setStackInHand(Hand.MAIN_HAND, stack);
+            this.borya.setEquipmentDropChance(EquipmentSlot.MAINHAND, 2.0f);
         }
 
         public void markDirty() {
@@ -194,17 +194,17 @@ extends ScreenHandler {
         }
 
         public void clear() {
-            this.боря.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
         }
     }
 
-    private static final class Своё
+    private static final class OwnThing
     extends Slot {
-        private final Identifier контур;
+        private final Identifier outline;
 
-        Своё(Inventory ящик, int место, int x, int y, Identifier контур) {
-            super(ящик, место, x, y);
-            this.контур = контур;
+        OwnThing(Inventory boxN, int place3, int x, int y, Identifier outline) {
+            super(boxN, place3, x, y);
+            this.outline = outline;
         }
 
         public boolean canInsert(ItemStack stack) {
@@ -212,7 +212,7 @@ extends ScreenHandler {
         }
 
         public Pair<Identifier, Identifier> getBackgroundSprite() {
-            return this.контур == null ? null : Pair.of(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, this.контур);
+            return this.outline == null ? null : Pair.of(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, this.outline);
         }
     }
 }

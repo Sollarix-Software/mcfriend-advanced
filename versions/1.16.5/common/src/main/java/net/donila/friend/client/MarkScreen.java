@@ -9,7 +9,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.text.LiteralText;
 import java.util.List;
 import net.donila.friend.McFriend;
-import net.donila.friend.debug.Отметка;
+import net.donila.friend.debug.Mark;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -24,41 +24,41 @@ import net.minecraft.text.Text;
 @ClientOnly
 public final class MarkScreen
 extends Screen {
-    private static final int ШИРИНА = 360;
-    private static final int ВЫСОТА = 80;
-    private final int номер;
-    private TextFieldWidget поле;
-    private String набрано = "";
+    private static final int WIDTH = 360;
+    private static final int HEIGHT = 80;
+    private final int number;
+    private TextFieldWidget floor;
+    private String gathered = "";
 
-    private MarkScreen(int номер) {
+    private MarkScreen(int number) {
         super((Text)new TranslatableText((String)"mcfriend.mark.title"));
-        this.номер = номер;
+        this.number = number;
     }
 
-    public static void открыть(MinecraftClient игра) {
-        int номер = Отметка.следующая();
-        McFriend.LOGGER.info("ОТМЕТКА {} | ==== нажал клавишу, {} ====", номер, игра.fpsDebugString);
-        IntegratedServer сервер = игра.getServer();
-        if (сервер != null) {
-            сервер.execute(() -> Отметка.снимок((MinecraftServer)сервер, номер));
+    public static void opens2(MinecraftClient game) {
+        int number = Mark.next();
+        McFriend.LOGGER.info("ОТМЕТКА {} | ==== нажал клавишу, {} ====", number, game.fpsDebugString);
+        IntegratedServer server = game.getServer();
+        if (server != null) {
+            server.execute(() -> Mark.snapshot((MinecraftServer)server, number));
         }
-        игра.openScreen((Screen)new MarkScreen(номер));
+        game.openScreen((Screen)new MarkScreen(number));
     }
 
     protected void init() {
-        if (this.поле != null) {
-            this.набрано = this.поле.getText();
+        if (this.floor != null) {
+            this.gathered = this.floor.getText();
         }
-        int ширина = Math.min(360, this.width - 40);
-        int слева = (this.width - ширина) / 2;
-        int сверху = this.height / 2 - 40;
-        this.поле = new TextFieldWidget(this.textRenderer, слева, сверху, ширина, 80, (Text)new LiteralText(""));
-        this.поле.setMaxLength(2000);
-        this.поле.setText(this.набрано);
-        this.addButton(this.поле);
-        this.setFocused(this.поле);
-        this.поле.setTextFieldFocused(true);
-        this.addButton(new ButtonWidget(this.width / 2 - 60, сверху + 80 + 8, 120, 20, (Text)new TranslatableText((String)"mcfriend.mark.save"), кнопка -> this.onClose()));
+        int width = Math.min(360, this.width - 40);
+        int left = (this.width - width) / 2;
+        int withTop = this.height / 2 - 40;
+        this.floor = new TextFieldWidget(this.textRenderer, left, withTop, width, 80, (Text)new LiteralText(""));
+        this.floor.setMaxLength(2000);
+        this.floor.setText(this.gathered);
+        this.addButton(this.floor);
+        this.setFocused(this.floor);
+        this.floor.setTextFieldFocused(true);
+        this.addButton(new ButtonWidget(this.width / 2 - 60, withTop + 80 + 8, 120, 20, (Text)new TranslatableText((String)"mcfriend.mark.save"), button -> this.onClose()));
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
@@ -70,24 +70,24 @@ extends Screen {
     }
 
     public void onClose() {
-        Отметка.текст(this.номер, this.поле.getText());
+        Mark.text(this.number, this.floor.getText());
         if (this.client != null && this.client.player != null) {
-            this.client.player.sendMessage((Text)new TranslatableText((String)"mcfriend.mark.saved", (Object[])new Object[]{this.номер}), false);
+            this.client.player.sendMessage((Text)new TranslatableText((String)"mcfriend.mark.saved", (Object[])new Object[]{this.number}), false);
         }
         super.onClose();
     }
 
     public void render(MatrixStack g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
-        int сверху = this.поле.y;
-        List<OrderedText> строки = this.textRenderer.wrapLines((StringVisitable)new TranslatableText((String)"mcfriend.mark.hint"), Math.min(360, this.width - 40));
-        int n = строки.size();
-        int где = сверху - 8 - n * (9 + 1);
+        int withTop = this.floor.y;
+        List<OrderedText> lines2 = this.textRenderer.wrapLines((StringVisitable)new TranslatableText((String)"mcfriend.mark.hint"), Math.min(360, this.width - 40));
+        int n = lines2.size();
+        int where = withTop - 8 - n * (9 + 1);
         int n2 = this.width / 2;
-        MarkScreen.drawCenteredText(g, this.textRenderer, this.title, n2, где - 9 - 6, 0xFFFFFF);
-        for (OrderedText строка : строки) {
-            this.textRenderer.drawWithShadow(g, строка, (float)(this.width / 2 - this.textRenderer.getWidth(строка) / 2), (float)где, 0xC0C0C0);
-            где += 9 + 1;
+        MarkScreen.drawCenteredText(g, this.textRenderer, this.title, n2, where - 9 - 6, 0xFFFFFF);
+        for (OrderedText lines : lines2) {
+            this.textRenderer.drawWithShadow(g, lines, (float)(this.width / 2 - this.textRenderer.getWidth(lines) / 2), (float)where, 0xC0C0C0);
+            where += 9 + 1;
         }
     }
 }

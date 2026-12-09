@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.entity.МешокБори;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Zones;
@@ -45,362 +45,362 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
 
 public final class Burrow {
-    static final double ДОМ_БЛИЖЕ = 16.0;
-    static final int СТЕНА_БЛИЖЕ = 4;
-    static final int ВНИЗ_БЛИЖЕ = 2;
-    static final double КОПАТЬ_ДОЛЬШЕ = 60.0;
-    static final int ИДТИ_ДОЛЬШЕ = 400;
-    static final int СТАВИТЬ = 5;
-    static final int ВЗМАХ = 6;
-    final Вид вид;
-    final BlockPos стоять;
-    final List<BlockPos> копать;
-    final BlockPos лечь;
-    final Direction вдоль;
-    final List<BlockPos> закрыть;
-    final List<BlockPos> открыть;
-    Шаг шаг = Шаг.ИДЁТ;
+    static final double HOME_NEAREST = 16.0;
+    static final int WALL_NEAREST = 4;
+    static final int DOWN_NEAREST = 2;
+    static final double DIG_LONG = 60.0;
+    static final int GO_LONG = 400;
+    static final int PLACES = 5;
+    static final int SWING = 6;
+    final Kind kind;
+    final BlockPos stands2;
+    final List<BlockPos> dig2;
+    final BlockPos lieDown;
+    final Direction along;
+    final List<BlockPos> closes2;
+    final List<BlockPos> opens2;
+    Step step2 = Step.GO;
     private int trip = -1;
-    private int шёл;
-    private int номер;
-    private int пауза;
-    static final double ЗЛОЙ_РЯДОМ = 5.0;
-    private int толкнул;
-    private long толкнутьВ;
-    boolean лёг;
-    private static final double ДОМ_НЕ_КОПАТЬ = 48.0;
-    private static final Map<Object, Ход> ХОДЫ = new WeakHashMap<Object, Ход>();
+    private int went;
+    private int number;
+    private int pause;
+    static final double ANGRY_NEARBY = 5.0;
+    private int pushed;
+    private long pushedIn;
+    boolean layDown;
+    private static final double HOME_NOT_DIG = 48.0;
+    private static final Map<Object, Move> MOVE = new WeakHashMap<Object, Move>();
 
-    private Burrow(Вид вид, BlockPos стоять, List<BlockPos> копать, BlockPos лечь, Direction вдоль, List<BlockPos> закрыть, List<BlockPos> открыть) {
-        this.вид = вид;
-        this.стоять = стоять;
-        this.копать = копать;
-        this.лечь = лечь;
-        this.вдоль = вдоль;
-        this.закрыть = закрыть;
-        this.открыть = открыть;
+    private Burrow(Kind kind, BlockPos stands2, List<BlockPos> dig2, BlockPos lieDown, Direction along, List<BlockPos> closes2, List<BlockPos> opens2) {
+        this.kind = kind;
+        this.stands2 = stands2;
+        this.dig2 = dig2;
+        this.lieDown = lieDown;
+        this.along = along;
+        this.closes2 = closes2;
+        this.opens2 = opens2;
     }
 
     public String toString() {
-        return switch (this.вид.ordinal()) {
+        return switch (this.kind.ordinal()) {
             default -> throw new IllegalStateException(null, null);
-            case 0 -> "в дом, " + this.стоять.toShortString();
-            case 1 -> "ниша в стене у " + this.стоять.toShortString();
-            case 2 -> "канава у " + this.стоять.toShortString();
+            case 0 -> "в дом, " + this.stands2.toShortString();
+            case 1 -> "ниша в стене у " + this.stands2.toShortString();
+            case 2 -> "канава у " + this.stands2.toShortString();
         };
     }
 
-    static Burrow найти(BoryaEntity who, ServerWorld мир) {
-        Burrow дом = Burrow.вДом(who, мир);
-        if (дом != null) {
-            return дом;
+    static Burrow found(BoryaEntity who, ServerWorld world3) {
+        Burrow home = Burrow.inHome(who, world3);
+        if (home != null) {
+            return home;
         }
-        return Burrow.найтиБезДома(who, мир);
+        return Burrow.foundWithoutHome(who, world3);
     }
 
-    static Burrow найтиБезДома(BoryaEntity who, ServerWorld мир) {
-        Burrow стена = Burrow.вСтену(who, мир);
-        Burrow нора = стена != null ? стена : Burrow.вниз(who, мир);
-        return нора != null && нора.копаетДом(Burrow.местаДома(who, мир, 48.0)) ? null : нора;
+    static Burrow foundWithoutHome(BoryaEntity who, ServerWorld world3) {
+        Burrow wall = Burrow.inWall(who, world3);
+        Burrow burrow = wall != null ? wall : Burrow.down(who, world3);
+        return burrow != null && burrow.digHome(Burrow.placeHome(who, world3, 48.0)) ? null : burrow;
     }
 
-    private boolean копаетДом(Set<BlockPos> дом) {
-        if (дом.isEmpty()) {
+    private boolean digHome(Set<BlockPos> home) {
+        if (home.isEmpty()) {
             return false;
         }
-        if (дом.contains(this.стоять)) {
+        if (home.contains(this.stands2)) {
             return true;
         }
-        for (BlockPos к : this.копать) {
-            if (дом.contains(к)) {
+        for (BlockPos toward : this.dig2) {
+            if (home.contains(toward)) {
                 return true;
             }
-            for (Direction сторона : Direction.values()) {
-                if (!дом.contains(к.offset(сторона))) continue;
+            for (Direction sides : Direction.values()) {
+                if (!home.contains(toward.offset(sides))) continue;
                 return true;
             }
         }
         return false;
     }
 
-    public static Set<BlockPos> местаДома(BoryaEntity who, ServerWorld мир, double радиус) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || дом.углыX().length < 3 || Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > радиус) {
+    public static Set<BlockPos> placeHome(BoryaEntity who, ServerWorld world3, double radius) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || home.cornerX().length < 3 || Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > radius) {
             return Set.of();
         }
-        double[] x = new double[дом.углыX().length];
-        double[] z = new double[дом.углыZ().length];
+        double[] x = new double[home.cornerX().length];
+        double[] z = new double[home.cornerZ().length];
         for (int i = 0; i < x.length; ++i) {
-            x[i] = дом.углыX()[i];
-            z[i] = дом.углыZ()[i];
+            x[i] = home.cornerX()[i];
+            z[i] = home.cornerZ()[i];
         }
-        LinkedHashSet<BlockPos> места = new LinkedHashSet<BlockPos>();
-        for (BlockPos p : HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.getHeight())) {
-            if (мир.getBlockState(p).getBlock() instanceof DoorBlock || мир.getBlockState(p.up()).getBlock() instanceof DoorBlock) continue;
-            места.add(p.toImmutable());
+        LinkedHashSet<BlockPos> place2 = new LinkedHashSet<BlockPos>();
+        for (BlockPos p : HomeGuess.place2(world3, new Zones.Zone(x, z, home.lower(), home.top(), 0), who.getHeight())) {
+            if (world3.getBlockState(p).getBlock() instanceof DoorBlock || world3.getBlockState(p.up()).getBlock() instanceof DoorBlock) continue;
+            place2.add(p.toImmutable());
         }
-        return места;
+        return place2;
     }
 
-    static BlockPos серединаДома(Set<BlockPos> места) {
-        if (места.isEmpty()) {
+    static BlockPos middleHome(Set<BlockPos> place2) {
+        if (place2.isEmpty()) {
             return null;
         }
-        double сx = 0.0;
-        double сz = 0.0;
-        for (BlockPos p : места) {
-            сx += (double)p.getX() + 0.5;
-            сz += (double)p.getZ() + 0.5;
+        double withX = 0.0;
+        double withZ = 0.0;
+        for (BlockPos p : place2) {
+            withX += (double)p.getX() + 0.5;
+            withZ += (double)p.getZ() + 0.5;
         }
-        сx /= (double)места.size();
-        сz /= (double)места.size();
-        BlockPos лучше = null;
-        double ближе = Double.MAX_VALUE;
-        for (BlockPos p : места) {
-            double даль = Math.pow((double)p.getX() + 0.5 - сx, 2.0) + Math.pow((double)p.getZ() + 0.5 - сz, 2.0);
-            if (!(даль < ближе)) continue;
-            ближе = даль;
-            лучше = p;
+        withX /= (double)place2.size();
+        withZ /= (double)place2.size();
+        BlockPos better = null;
+        double nearest = Double.MAX_VALUE;
+        for (BlockPos p : place2) {
+            double far = Math.pow((double)p.getX() + 0.5 - withX, 2.0) + Math.pow((double)p.getZ() + 0.5 - withZ, 2.0);
+            if (!(far < nearest)) continue;
+            nearest = far;
+            better = p;
         }
-        return лучше;
+        return better;
     }
 
-    private static Burrow вДом(BoryaEntity who, ServerWorld мир) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || дом.углыX().length < 3 || Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z()) > 32.0) {
+    private static Burrow inHome(BoryaEntity who, ServerWorld world3) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || home.cornerX().length < 3 || Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > 32.0) {
             return null;
         }
-        double[] x = new double[дом.углыX().length];
-        double[] z = new double[дом.углыZ().length];
+        double[] x = new double[home.cornerX().length];
+        double[] z = new double[home.cornerZ().length];
         for (int i = 0; i < x.length; ++i) {
-            x[i] = дом.углыX()[i];
-            z[i] = дом.углыZ()[i];
+            x[i] = home.cornerX()[i];
+            z[i] = home.cornerZ()[i];
         }
-        List<BlockPos> места = HomeGuess.места(мир, new Zones.Зона(x, z, дом.низ(), дом.верх(), 0), who.getHeight());
-        BlockPos лучше = null;
-        double ближе = 256.0;
-        for (BlockPos p : места) {
-            double даль = p.getSquaredDistance(who.getBlockPos());
-            if (!(даль < ближе)) continue;
-            ближе = даль;
-            лучше = p;
+        List<BlockPos> place2 = HomeGuess.place2(world3, new Zones.Zone(x, z, home.lower(), home.top(), 0), who.getHeight());
+        BlockPos better = null;
+        double nearest = 256.0;
+        for (BlockPos p : place2) {
+            double far = p.getSquaredDistance(who.getBlockPos());
+            if (!(far < nearest)) continue;
+            nearest = far;
+            better = p;
         }
-        if (лучше == null) {
+        if (better == null) {
             return null;
         }
-        Direction вдоль = Direction.NORTH;
+        Direction along = Direction.NORTH;
         for (Direction d : Direction.Type.HORIZONTAL) {
-            if (!места.contains(лучше.offset(d))) continue;
-            вдоль = d;
+            if (!place2.contains(better.offset(d))) continue;
+            along = d;
             break;
         }
-        return new Burrow(Вид.ДОМ, лучше.toImmutable(), List.of(), лучше.toImmutable(), вдоль, List.of(), List.of());
+        return new Burrow(Kind.HOME, better.toImmutable(), List.of(), better.toImmutable(), along, List.of(), List.of());
     }
 
-    private static Burrow вСтену(BoryaEntity who, ServerWorld мир) {
-        BlockPos у = who.getBlockPos();
-        Burrow лучше = null;
-        double дешевле = Double.MAX_VALUE;
-        int есть = Burrow.блоков(who);
+    private static Burrow inWall(BoryaEntity who, ServerWorld world3) {
+        BlockPos by = who.getBlockPos();
+        Burrow better = null;
+        double cheaper = Double.MAX_VALUE;
+        int exists = Burrow.block(who);
         for (int dx = -4; dx <= 4; ++dx) {
             for (int dz = -4; dz <= 4; ++dz) {
                 for (int dy = -1; dy <= 1; ++dy) {
-                    BlockPos ф1 = у.add(dx, dy, dz);
-                    if (!Burrow.стоятьМожно(мир, ф1)) continue;
-                    for (Direction вглубь : Direction.Type.HORIZONTAL) {
-                        double цена;
-                        List<BlockPos> вокруг;
-                        List<BlockPos> копать;
-                        double время;
-                        Direction вбок = вглубь.rotateYClockwise();
-                        BlockPos ф2 = ф1.offset(вбок);
-                        BlockPos н1 = ф1.offset(вглубь);
-                        BlockPos н2 = н1.offset(вбок);
-                        if (!Burrow.стоятьМожно(мир, ф2) || !Burrow.никого(мир, who, List.of(ф1, ф2, ф1.up(), ф2.up())) || (время = Burrow.время(who, мир, копать = List.of(н1.up(), н1, н2.up(), н2))) < 0.0 || !Burrow.твёрдое(мир, вокруг = List.of(н1.offset(вглубь), н1.up().offset(вглубь), н2.offset(вглубь), н2.up().offset(вглубь), н1.offset(вбок.getOpposite()), н1.up().offset(вбок.getOpposite()), н2.offset(вбок), н2.up().offset(вбок), н1.up(2), н2.up(2), н1.down(), н2.down())) || !Burrow.сухо(мир, копать) || есть + Burrow.выпадет(who, мир, копать) < 4 || !((цена = время + Math.sqrt(ф1.getSquaredDistance((Vec3i)у)) * 5.0) < дешевле)) continue;
-                        дешевле = цена;
-                        лучше = new Burrow(Вид.СТЕНА, ф1.toImmutable(), копать, н1.toImmutable(), вбок, List.of(ф1, ф2, ф1.up(), ф2.up()), List.of(ф1.up(), ф1));
+                    BlockPos f1 = by.add(dx, dy, dz);
+                    if (!Burrow.standsMay(world3, f1)) continue;
+                    for (Direction inDeeper : Direction.Type.HORIZONTAL) {
+                        double price;
+                        List<BlockPos> around;
+                        List<BlockPos> dig2;
+                        double time;
+                        Direction aside = inDeeper.rotateYClockwise();
+                        BlockPos f2 = f1.offset(aside);
+                        BlockPos n1 = f1.offset(inDeeper);
+                        BlockPos n2 = n1.offset(aside);
+                        if (!Burrow.standsMay(world3, f2) || !Burrow.nobody(world3, who, List.of(f1, f2, f1.up(), f2.up())) || (time = Burrow.time(who, world3, dig2 = List.of(n1.up(), n1, n2.up(), n2))) < 0.0 || !Burrow.hard(world3, around = List.of(n1.offset(inDeeper), n1.up().offset(inDeeper), n2.offset(inDeeper), n2.up().offset(inDeeper), n1.offset(aside.getOpposite()), n1.up().offset(aside.getOpposite()), n2.offset(aside), n2.up().offset(aside), n1.up(2), n2.up(2), n1.down(), n2.down())) || !Burrow.dry(world3, dig2) || exists + Burrow.willDrop(who, world3, dig2) < 4 || !((price = time + Math.sqrt(f1.getSquaredDistance((Vec3i)by)) * 5.0) < cheaper)) continue;
+                        cheaper = price;
+                        better = new Burrow(Kind.WALL, f1.toImmutable(), dig2, n1.toImmutable(), aside, List.of(f1, f2, f1.up(), f2.up()), List.of(f1.up(), f1));
                     }
                 }
             }
         }
-        return лучше;
+        return better;
     }
 
-    private static Burrow вниз(BoryaEntity who, ServerWorld мир) {
-        BlockPos у = who.getBlockPos();
-        Burrow лучше = null;
-        double дешевле = Double.MAX_VALUE;
-        int есть = Burrow.блоков(who);
+    private static Burrow down(BoryaEntity who, ServerWorld world3) {
+        BlockPos by = who.getBlockPos();
+        Burrow better = null;
+        double cheaper = Double.MAX_VALUE;
+        int exists = Burrow.block(who);
         for (int dx = -2; dx <= 2; ++dx) {
             for (int dz = -2; dz <= 2; ++dz) {
                 for (int dy = -1; dy <= 1; ++dy) {
-                    BlockPos р1 = у.add(dx, dy, dz);
-                    if (!Burrow.стоятьМожно(мир, р1)) continue;
-                    for (Direction вдоль : Direction.Type.HORIZONTAL) {
-                        double цена;
-                        List<BlockPos> вокруг;
-                        List<BlockPos> копать;
-                        double время;
-                        Direction вбок = вдоль.rotateYClockwise();
-                        BlockPos р2 = р1.offset(вдоль);
-                        BlockPos т1 = р1.down();
-                        BlockPos т2 = р2.down();
-                        if (!Burrow.пусто(мир, р2) || !Burrow.пусто(мир, р2.up()) || !Burrow.никого(мир, who, List.of(р1, р2)) || (время = Burrow.время(who, мир, копать = List.of(т1, т2))) < 0.0 || !Burrow.твёрдое(мир, вокруг = List.of(т1.offset(вдоль.getOpposite()), т2.offset(вдоль), т1.offset(вбок), т1.offset(вбок.getOpposite()), т2.offset(вбок), т2.offset(вбок.getOpposite()), т1.down(), т2.down())) || !Burrow.сухо(мир, копать) || есть + Burrow.выпадет(who, мир, копать) < 2 || !((цена = время + Math.sqrt(р1.getSquaredDistance((Vec3i)у)) * 5.0) < дешевле)) continue;
-                        дешевле = цена;
-                        лучше = new Burrow(Вид.ВНИЗ, р1.toImmutable(), копать, т1.toImmutable(), вдоль, List.of(р1, р2), List.of(р1, р2));
+                    BlockPos r1 = by.add(dx, dy, dz);
+                    if (!Burrow.standsMay(world3, r1)) continue;
+                    for (Direction along : Direction.Type.HORIZONTAL) {
+                        double price;
+                        List<BlockPos> around;
+                        List<BlockPos> dig2;
+                        double time;
+                        Direction aside = along.rotateYClockwise();
+                        BlockPos r22 = r1.offset(along);
+                        BlockPos tr1 = r1.down();
+                        BlockPos tr2 = r22.down();
+                        if (!Burrow.empty(world3, r22) || !Burrow.empty(world3, r22.up()) || !Burrow.nobody(world3, who, List.of(r1, r22)) || (time = Burrow.time(who, world3, dig2 = List.of(tr1, tr2))) < 0.0 || !Burrow.hard(world3, around = List.of(tr1.offset(along.getOpposite()), tr2.offset(along), tr1.offset(aside), tr1.offset(aside.getOpposite()), tr2.offset(aside), tr2.offset(aside.getOpposite()), tr1.down(), tr2.down())) || !Burrow.dry(world3, dig2) || exists + Burrow.willDrop(who, world3, dig2) < 2 || !((price = time + Math.sqrt(r1.getSquaredDistance((Vec3i)by)) * 5.0) < cheaper)) continue;
+                        cheaper = price;
+                        better = new Burrow(Kind.DOWN, r1.toImmutable(), dig2, tr1.toImmutable(), along, List.of(r1, r22), List.of(r1, r22));
                     }
                 }
             }
         }
-        return лучше;
+        return better;
     }
 
-    boolean ниша() {
-        return this.вид == Вид.СТЕНА;
+    boolean niche() {
+        return this.kind == Kind.WALL;
     }
 
-    static boolean вРост(BoryaEntity who) {
-        BlockPos ноги = who.getBlockPos();
-        return who.getEntityWorld().getBlockState(ноги).getCollisionShape((BlockView)who.getEntityWorld(), ноги).isEmpty() && who.getEntityWorld().getBlockState(ноги.up()).getCollisionShape((BlockView)who.getEntityWorld(), ноги.up()).isEmpty();
+    static boolean inGrowth(BoryaEntity who) {
+        BlockPos feet = who.getBlockPos();
+        return who.getEntityWorld().getBlockState(feet).getCollisionShape((BlockView)who.getEntityWorld(), feet).isEmpty() && who.getEntityWorld().getBlockState(feet.up()).getCollisionShape((BlockView)who.getEntityWorld(), feet.up()).isEmpty();
     }
 
-    void лицомКВыходу(BoryaEntity who) {
-        for (Direction к : Direction.Type.HORIZONTAL) {
-            if (!this.лечь.offset(к).equals(this.стоять)) continue;
-            Burrow.уложить(who, this.лечь, к);
+    void faceSkinTowardExit(BoryaEntity who) {
+        for (Direction toward : Direction.Type.HORIZONTAL) {
+            if (!this.lieDown.offset(toward).equals(this.stands2)) continue;
+            Burrow.layHim(who, this.lieDown, toward);
             return;
         }
     }
 
-    private static boolean стоятьМожно(ServerWorld мир, BlockPos p) {
-        return Burrow.пусто(мир, p) && Burrow.пусто(мир, p.up()) && мир.getBlockState(p.down()).isSideSolidFullSquare((BlockView)мир, p.down(), Direction.UP);
+    private static boolean standsMay(ServerWorld world3, BlockPos p) {
+        return Burrow.empty(world3, p) && Burrow.empty(world3, p.up()) && world3.getBlockState(p.down()).isSideSolidFullSquare((BlockView)world3, p.down(), Direction.UP);
     }
 
-    private static boolean никого(ServerWorld мир, BoryaEntity who, List<BlockPos> где) {
-        for (BlockPos p : где) {
-            if (мир.getEntitiesByClass(LivingEntity.class, new Box(p), е -> е != who).isEmpty()) continue;
+    private static boolean nobody(ServerWorld world3, BoryaEntity who, List<BlockPos> where) {
+        for (BlockPos p : where) {
+            if (world3.getEntitiesByClass(LivingEntity.class, new Box(p), e -> e != who).isEmpty()) continue;
             return false;
         }
         return true;
     }
 
-    private static MobEntity злойВ(ServerWorld мир, BlockPos где) {
-        List злые = мир.getEntitiesByClass(MobEntity.class, new Box(где), кто -> кто.isAlive() && Enemies.злой(кто));
-        return злые.isEmpty() ? null : (MobEntity)злые.get(0);
+    private static MobEntity angryIn(ServerWorld world3, BlockPos where) {
+        List angry2 = world3.getEntitiesByClass(MobEntity.class, new Box(where), who2 -> who2.isAlive() && Enemies.angry(who2));
+        return angry2.isEmpty() ? null : (MobEntity)angry2.get(0);
     }
 
-    private static boolean пусто(ServerWorld мир, BlockPos p) {
-        BlockState s = мир.getBlockState(p);
+    private static boolean empty(ServerWorld world3, BlockPos p) {
+        BlockState s = world3.getBlockState(p);
         return s.getFluidState().isEmpty() && (s.isAir() || s.getMaterial().isReplaceable());
     }
 
-    private static boolean твёрдое(ServerWorld мир, List<BlockPos> где) {
-        for (BlockPos p : где) {
-            BlockState s = мир.getBlockState(p);
-            if (s.getFluidState().isEmpty() && s.isFullCube((BlockView)мир, p)) continue;
+    private static boolean hard(ServerWorld world3, List<BlockPos> where) {
+        for (BlockPos p : where) {
+            BlockState s = world3.getBlockState(p);
+            if (s.getFluidState().isEmpty() && s.isFullCube((BlockView)world3, p)) continue;
             return false;
         }
         return true;
     }
 
-    private static boolean сухо(ServerWorld мир, List<BlockPos> где) {
-        for (BlockPos p : где) {
+    private static boolean dry(ServerWorld world3, List<BlockPos> where) {
+        for (BlockPos p : where) {
             for (Direction d : Direction.values()) {
-                if (мир.getFluidState(p.offset(d)).isEmpty()) continue;
+                if (world3.getFluidState(p.offset(d)).isEmpty()) continue;
                 return false;
             }
         }
         return true;
     }
 
-    private static double время(BoryaEntity who, ServerWorld мир, List<BlockPos> где) {
-        double всего = 0.0;
-        for (BlockPos p : где) {
-            BlockState s = мир.getBlockState(p);
-            if (s.isAir() || мир.getBlockEntity(p) != null || !s.isFullCube((BlockView)мир, p)) {
+    private static double time(BoryaEntity who, ServerWorld world3, List<BlockPos> where) {
+        double all2 = 0.0;
+        for (BlockPos p : where) {
+            BlockState s = world3.getBlockState(p);
+            if (s.isAir() || world3.getBlockEntity(p) != null || !s.isFullCube((BlockView)world3, p)) {
                 return -1.0;
             }
-            double тиков = Breaking.ticks((BlockView)мир, p, s, Burrow.лучшийДля(who, s));
-            if (тиков > 60.0) {
+            double tick2 = Breaking.ticks((BlockView)world3, p, s, Burrow.bestFor(who, s));
+            if (tick2 > 60.0) {
                 return -1.0;
             }
-            всего += тиков;
+            all2 += tick2;
         }
-        return всего;
+        return all2;
     }
 
-    static ItemStack лучшийДля(BoryaEntity who, BlockState s) {
-        ItemStack лучше = who.getMainHandStack();
-        double дешевле = Breaking.perHardness(s, лучше, 0.0, 1.0, true);
-        boolean добыча = Breaking.сДобычей(s, лучше);
+    static ItemStack bestFor(BoryaEntity who, BlockState s) {
+        ItemStack better = who.getMainHandStack();
+        double cheaper = Breaking.perHardness(s, better, 0.0, 1.0, true);
+        boolean mines2 = Breaking.withMines(s, better);
         for (int i = 0; i < who.bag().size(); ++i) {
-            ItemStack с = who.bag().getStack(i);
-            double цена = Breaking.perHardness(s, с, 0.0, 1.0, true);
-            boolean сДобычей = Breaking.сДобычей(s, с);
-            if (!Breaking.лучшеДляДобычи(сДобычей, цена, добыча, дешевле)) continue;
-            дешевле = цена;
-            лучше = с;
-            добыча = сДобычей;
+            ItemStack with = who.bag().getStack(i);
+            double price = Breaking.perHardness(s, with, 0.0, 1.0, true);
+            boolean withMines = Breaking.withMines(s, with);
+            if (!Breaking.bestForMines(withMines, price, mines2, cheaper)) continue;
+            cheaper = price;
+            better = with;
+            mines2 = withMines;
         }
-        return лучше;
+        return better;
     }
 
-    private static int выпадет(BoryaEntity who, ServerWorld мир, List<BlockPos> где) {
-        int всего = 0;
-        for (BlockPos p : где) {
-            BlockState s = мир.getBlockState(p);
-            ItemStack чем = Burrow.лучшийДля(who, s);
-            if (s.isToolRequired() && !чем.isSuitableFor(s) || !Moves.canLayWith(new ItemStack((ItemConvertible)s.getBlock().asItem()))) continue;
-            ++всего;
+    private static int willDrop(BoryaEntity who, ServerWorld world3, List<BlockPos> where) {
+        int all2 = 0;
+        for (BlockPos p : where) {
+            BlockState s = world3.getBlockState(p);
+            ItemStack than = Burrow.bestFor(who, s);
+            if (s.isToolRequired() && !than.isSuitableFor(s) || !Moves.canLayWith(new ItemStack((ItemConvertible)s.getBlock().asItem()))) continue;
+            ++all2;
         }
-        return всего;
+        return all2;
     }
 
-    static int блоков(BoryaEntity who) {
-        int всего = Moves.canLayWith(who.getMainHandStack()) ? who.getMainHandStack().getCount() : 0;
+    static int block(BoryaEntity who) {
+        int all2 = Moves.canLayWith(who.getMainHandStack()) ? who.getMainHandStack().getCount() : 0;
         for (int i = 0; i < who.bag().size(); ++i) {
-            ItemStack с = who.bag().getStack(i);
-            if (!Moves.canLayWith(с)) continue;
-            всего += с.getCount();
+            ItemStack with = who.bag().getStack(i);
+            if (!Moves.canLayWith(with)) continue;
+            all2 += with.getCount();
         }
-        return всего;
+        return all2;
     }
 
-    boolean tick(BoryaEntity who, ServerWorld мир) {
-        switch (this.шаг.ordinal()) {
+    boolean tick(BoryaEntity who, ServerWorld world3) {
+        switch (this.step2.ordinal()) {
             case 0: {
-                return this.идёт(who);
+                return this.go2(who);
             }
             case 1: {
-                return this.копает(who, мир);
+                return this.dig(who, world3);
             }
             case 2: {
-                return this.заходит(who);
+                return this.call(who);
             }
             case 3: {
-                return this.закрывает(who, мир);
+                return this.closes(who, world3);
             }
         }
         return true;
     }
 
-    private boolean идёт(BoryaEntity who) {
-        if (Burrow.дошёл(who, this.стоять)) {
+    private boolean go2(BoryaEntity who) {
+        if (Burrow.steppedTo2(who, this.stands2)) {
             if (this.trip >= 0 && who.trip() == this.trip) {
                 who.stop();
             }
-            this.шаг = this.вид == Вид.ДОМ ? Шаг.ЗАХОДИТ : Шаг.КОПАЕТ;
-            this.номер = 0;
+            this.step2 = this.kind == Kind.HOME ? Step.CALL : Step.DIG;
+            this.number = 0;
             return true;
         }
         if (this.trip < 0 || who.trip() != this.trip) {
-            if (this.trip >= 0 || !who.WalkTo(this.стоять)) {
+            if (this.trip >= 0 || !who.WalkTo(this.stands2)) {
                 McFriend.LOGGER.info("Боря: прячусь — до {} не дойти", this);
                 return false;
             }
             this.trip = who.trip();
         }
-        if (++this.шёл > 400) {
+        if (++this.went > 400) {
             who.stop();
             McFriend.LOGGER.info("Боря: прячусь — до {} не дошёл за {} с", this, 20);
             return false;
@@ -408,236 +408,236 @@ public final class Burrow {
         return true;
     }
 
-    private boolean копает(BoryaEntity who, ServerWorld мир) {
-        while (this.номер < this.копать.size() && мир.getBlockState(this.копать.get(this.номер)).isAir()) {
-            ++this.номер;
+    private boolean dig(BoryaEntity who, ServerWorld world3) {
+        while (this.number < this.dig2.size() && world3.getBlockState(this.dig2.get(this.number)).isAir()) {
+            ++this.number;
         }
-        if (this.номер >= this.копать.size()) {
-            this.шаг = this.вид == Вид.ВНИЗ ? Шаг.ЗАКРЫВАЕТ : Шаг.ЗАХОДИТ;
-            this.номер = 0;
+        if (this.number >= this.dig2.size()) {
+            this.step2 = this.kind == Kind.DOWN ? Step.CLOSES : Step.CALL;
+            this.number = 0;
             this.trip = -1;
-            this.шёл = 0;
-            if (this.вид == Вид.ВНИЗ) {
-                Burrow.уложить(who, this.лечь, this.вдоль);
-                this.лёг = true;
+            this.went = 0;
+            if (this.kind == Kind.DOWN) {
+                Burrow.layHim(who, this.lieDown, this.along);
+                this.layDown = true;
             }
             return true;
         }
-        BlockPos где = this.копать.get(this.номер);
-        if (Burrow.выкопать(who, мир, где, this)) {
-            ++this.номер;
+        BlockPos where = this.dig2.get(this.number);
+        if (Burrow.diggingOut(who, world3, where, this)) {
+            ++this.number;
         }
         return true;
     }
 
-    private boolean заходит(BoryaEntity who) {
-        if (Burrow.дошёл(who, this.лечь)) {
+    private boolean call(BoryaEntity who) {
+        if (Burrow.steppedTo2(who, this.lieDown)) {
             if (this.trip >= 0 && who.trip() == this.trip) {
                 who.stop();
             }
-            who.refreshPositionAndAngles((double)this.лечь.getX() + 0.5, this.лечь.getY(), (double)this.лечь.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
+            who.refreshPositionAndAngles((double)this.lieDown.getX() + 0.5, this.lieDown.getY(), (double)this.lieDown.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
             who.setVelocity(Vec3d.ZERO);
-            if (this.вид == Вид.ДОМ) {
-                Burrow.уложить(who, this.лечь, this.вдоль);
-                this.лёг = true;
-                this.шаг = Шаг.ЛЕЖИТ;
+            if (this.kind == Kind.HOME) {
+                Burrow.layHim(who, this.lieDown, this.along);
+                this.layDown = true;
+                this.step2 = Step.LYING;
             } else {
-                this.шаг = Шаг.ЗАКРЫВАЕТ;
-                this.номер = 0;
+                this.step2 = Step.CLOSES;
+                this.number = 0;
             }
             return true;
         }
         if (this.trip < 0 || who.trip() != this.trip) {
-            if (this.trip >= 0 || !who.WalkTo(this.лечь)) {
+            if (this.trip >= 0 || !who.WalkTo(this.lieDown)) {
                 McFriend.LOGGER.info("Боря: прячусь — в {} не зайти", this);
                 return false;
             }
             this.trip = who.trip();
         }
-        if (++this.шёл > 400) {
+        if (++this.went > 400) {
             who.stop();
             return false;
         }
         return true;
     }
 
-    private boolean закрывает(BoryaEntity who, ServerWorld мир) {
-        if (this.пауза > 0) {
-            --this.пауза;
+    private boolean closes(BoryaEntity who, ServerWorld world3) {
+        if (this.pause > 0) {
+            --this.pause;
             return true;
         }
-        while (this.номер < this.закрыть.size() && !Burrow.пусто(мир, this.закрыть.get(this.номер))) {
-            ++this.номер;
+        while (this.number < this.closes2.size() && !Burrow.empty(world3, this.closes2.get(this.number))) {
+            ++this.number;
         }
-        if (this.номер >= this.закрыть.size()) {
-            who.нораОткрыть(this.открыть);
-            who.нораВход(this.закрыть);
-            if (!this.лёг) {
-                Burrow.уложить(who, this.лечь, this.вдоль);
-                this.лёг = true;
+        if (this.number >= this.closes2.size()) {
+            who.burrowOpens(this.opens2);
+            who.burrowEntrance(this.closes2);
+            if (!this.layDown) {
+                Burrow.layHim(who, this.lieDown, this.along);
+                this.layDown = true;
             }
-            this.шаг = Шаг.ЛЕЖИТ;
+            this.step2 = Step.LYING;
             McFriend.LOGGER.info("Боря: спрятался — {}", this);
             return true;
         }
-        BlockPos куда = null;
-        for (int i = this.номер; i < this.закрыть.size() && куда == null; ++i) {
-            BlockPos где = this.закрыть.get(i);
-            if (!Burrow.пусто(мир, где) || Burrow.злойВ(мир, где) != null) continue;
-            куда = где;
+        BlockPos whereTo = null;
+        for (int i = this.number; i < this.closes2.size() && whereTo == null; ++i) {
+            BlockPos where = this.closes2.get(i);
+            if (!Burrow.empty(world3, where) || Burrow.angryIn(world3, where) != null) continue;
+            whereTo = where;
         }
-        if (куда == null) {
-            long сейчас = мир.getTime();
-            if (this.толкнул < 2 && сейчас >= this.толкнутьВ) {
-                for (int i = this.номер; i < this.закрыть.size(); ++i) {
-                    MobEntity злой = Burrow.злойВ(мир, this.закрыть.get(i));
-                    if (злой == null) continue;
-                    ++this.толкнул;
-                    this.толкнутьВ = сейчас + 12L;
-                    Bunker.оттолкнуть(who, злой);
+        if (whereTo == null) {
+            long now2 = world3.getTime();
+            if (this.pushed < 2 && now2 >= this.pushedIn) {
+                for (int i = this.number; i < this.closes2.size(); ++i) {
+                    MobEntity angry = Burrow.angryIn(world3, this.closes2.get(i));
+                    if (angry == null) continue;
+                    ++this.pushed;
+                    this.pushedIn = now2 + 12L;
+                    Bunker.pushOff(who, angry);
                     break;
                 }
             }
             return true;
         }
-        if (who.getBoundingBox().intersects(new Box(куда))) {
-            BlockPos своя = who.getBlockPos();
-            who.refreshPositionAndAngles((double)своя.getX() + 0.5, who.getY(), (double)своя.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
-            if (who.getBoundingBox().intersects(new Box(куда))) {
+        if (who.getBoundingBox().intersects(new Box(whereTo))) {
+            BlockPos own2 = who.getBlockPos();
+            who.refreshPositionAndAngles((double)own2.getX() + 0.5, who.getY(), (double)own2.getZ() + 0.5, who.getYaw(0.0f), who.getPitch(0.0f));
+            if (who.getBoundingBox().intersects(new Box(whereTo))) {
                 McFriend.LOGGER.info("Боря: прячусь — блок встал бы в меня, {}", this);
                 return false;
             }
         }
-        if (!Burrow.поставить(who, мир, куда)) {
+        if (!Burrow.setDown2(who, world3, whereTo)) {
             McFriend.LOGGER.info("Боря: закрыться нечем — лежу как есть, {}", this);
-            who.нораОткрыть(this.открыть);
-            who.нораВход(this.закрыть);
-            this.шаг = Шаг.ЛЕЖИТ;
+            who.burrowOpens(this.opens2);
+            who.burrowEntrance(this.closes2);
+            this.step2 = Step.LYING;
             return true;
         }
-        this.пауза = who.hurtTime > 0 || who.враги().рядом(who, 5.0) ? 0 : 5;
+        this.pause = who.hurtTime > 0 || who.enemy().nearby(who, 5.0) ? 0 : 5;
         return true;
     }
 
-    static boolean выкопать(BoryaEntity who, ServerWorld мир, BlockPos где, Object чей) {
-        BlockState s = мир.getBlockState(где);
-        if (s.isAir() || s.getHardness((BlockView)мир, где) < 0.0f) {
-            мир.setBlockBreakingInfo(who.getEntityId(), где, -1);
+    static boolean diggingOut(BoryaEntity who, ServerWorld world3, BlockPos where, Object whose) {
+        BlockState s = world3.getBlockState(where);
+        if (s.isAir() || s.getHardness((BlockView)world3, where) < 0.0f) {
+            world3.setBlockBreakingInfo(who.getEntityId(), where, -1);
             return true;
         }
-        Ход ход = Burrow.ходы(чей);
-        if (!где.equals(ход.где)) {
-            ход.где = где;
-            ход.сделано = 0.0;
-            ход.взмах = 0;
-            who.инструментДля(s);
+        Move move2 = Burrow.move22(whose);
+        if (!where.equals(move2.where)) {
+            move2.where = where;
+            move2.made = 0.0;
+            move2.swing = 0;
+            who.toolFor(s);
         }
-        Vec3d середина = Vec3d.ofCenter((Vec3i)где);
-        Gaze.глазами(who, середина);
-        if (ход.взмах++ % 6 == 0) {
+        Vec3d middle = Vec3d.ofCenter((Vec3i)where);
+        Gaze.eye3(who, middle);
+        if (move2.swing++ % 6 == 0) {
             who.swingHand(Hand.MAIN_HAND);
-            BlockSoundGroup звук = s.getSoundGroup();
-            мир.playSound(null, где, звук.getHitSound(), SoundCategory.BLOCKS, (звук.getVolume() + 1.0f) / 8.0f, звук.getPitch() * 0.5f);
-            мир.spawnParticles((ParticleEffect)new BlockStateParticleEffect(ParticleTypes.BLOCK, s), середина.x, середина.y, середина.z, 6, 0.3, 0.3, 0.3, 0.02);
+            BlockSoundGroup sound = s.getSoundGroup();
+            world3.playSound(null, where, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0f) / 8.0f, sound.getPitch() * 0.5f);
+            world3.spawnParticles((ParticleEffect)new BlockStateParticleEffect(ParticleTypes.BLOCK, s), middle.x, middle.y, middle.z, 6, 0.3, 0.3, 0.3, 0.02);
         }
-        double тиков = Math.max(1.0, Breaking.ticksКакНаЗемле((BlockView)мир, где, s, (LivingEntity)who));
-        ход.сделано += 1.0 / тиков;
-        мир.setBlockBreakingInfo(who.getEntityId(), где, Math.min(9, (int)(ход.сделано * 10.0)));
-        if (ход.сделано < 1.0) {
+        double tick2 = Math.max(1.0, Breaking.ticksHowOnPrepGround((BlockView)world3, where, s, (LivingEntity)who));
+        move2.made += 1.0 / tick2;
+        world3.setBlockBreakingInfo(who.getEntityId(), where, Math.min(9, (int)(move2.made * 10.0)));
+        if (move2.made < 1.0) {
             return false;
         }
-        мир.setBlockBreakingInfo(who.getEntityId(), где, -1);
-        мир.breakBlock(где, true, (Entity)who);
-        who.подобрать(где);
-        ход.где = null;
+        world3.setBlockBreakingInfo(who.getEntityId(), where, -1);
+        world3.breakBlock(where, true, (Entity)who);
+        who.underBack(where);
+        move2.where = null;
         return true;
     }
 
-    private static Ход ходы(Object чей) {
-        return ХОДЫ.computeIfAbsent(чей, к -> new Ход());
+    private static Move move22(Object whose) {
+        return MOVE.computeIfAbsent(whose, toward -> new Move());
     }
 
-    static boolean поставить(BoryaEntity who, ServerWorld мир, BlockPos где) {
+    static boolean setDown2(BoryaEntity who, ServerWorld world3, BlockPos where) {
         Inventory object;
-        ItemStack чем;
-        ItemStack itemStack = чем = Moves.canLayWith(who.getMainHandStack()) ? who.getMainHandStack() : ItemStack.EMPTY;
-        if (чем.isEmpty() && (object = who.bag()) instanceof МешокБори) {
-            МешокБори мешок = (МешокБори)object;
-            мешок.дополнитьБлоки();
-            for (int i : МешокБори.БЛОКИ) {
-                if (!чем.isEmpty() || !Moves.canLayWith(мешок.getStack(i))) continue;
-                чем = мешок.getStack(i);
+        ItemStack than;
+        ItemStack itemStack = than = Moves.canLayWith(who.getMainHandStack()) ? who.getMainHandStack() : ItemStack.EMPTY;
+        if (than.isEmpty() && (object = who.bag()) instanceof BoryaSack) {
+            BoryaSack sack = (BoryaSack)object;
+            sack.completeBlock();
+            for (int i : BoryaSack.BLOCK) {
+                if (!than.isEmpty() || !Moves.canLayWith(sack.getStack(i))) continue;
+                than = sack.getStack(i);
             }
         }
-        for (int i = 0; чем.isEmpty() && i < who.bag().size(); ++i) {
+        for (int i = 0; than.isEmpty() && i < who.bag().size(); ++i) {
             if (!Moves.canLayWith(who.bag().getStack(i))) continue;
-            чем = who.bag().getStack(i);
+            than = who.bag().getStack(i);
         }
-        if (чем.isEmpty()) {
+        if (than.isEmpty()) {
             return false;
         }
-        BlockState s = ((BlockItem)чем.getItem()).getBlock().getDefaultState();
-        мир.setBlockState(где, s, 3);
-        мир.playSound(null, где, s.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
+        BlockState s = ((BlockItem)than.getItem()).getBlock().getDefaultState();
+        world3.setBlockState(where, s, 3);
+        world3.playSound(null, where, s.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
         who.swingHand(Hand.MAIN_HAND);
-        Gaze.глазами(who, Vec3d.ofCenter((Vec3i)где));
-        чем.decrement(1);
+        Gaze.eye3(who, Vec3d.ofCenter((Vec3i)where));
+        than.decrement(1);
         return true;
     }
 
-    static void уложить(BoryaEntity who, BlockPos где, Direction вдоль) {
+    static void layHim(BoryaEntity who, BlockPos where, Direction along) {
         who.stop();
         who.setVelocity(Vec3d.ZERO);
-        who.refreshPositionAndAngles((double)где.getX() + 0.5, где.getY(), (double)где.getZ() + 0.5, вдоль.asRotation(), 0.0f);
-        who.setBodyYaw(вдоль.asRotation());
-        who.setHeadYaw(вдоль.asRotation());
+        who.refreshPositionAndAngles((double)where.getX() + 0.5, where.getY(), (double)where.getZ() + 0.5, along.asRotation(), 0.0f);
+        who.setBodyYaw(along.asRotation());
+        who.setHeadYaw(along.asRotation());
     }
 
-    private static boolean дошёл(BoryaEntity who, BlockPos где) {
+    private static boolean steppedTo2(BoryaEntity who, BlockPos where) {
         double dz;
-        double dx = who.getX() - ((double)где.getX() + 0.5);
-        return dx * dx + (dz = who.getZ() - ((double)где.getZ() + 0.5)) * dz <= 0.2025 && Math.abs(who.getY() - (double)где.getY()) < 1.0;
+        double dx = who.getX() - ((double)where.getX() + 0.5);
+        return dx * dx + (dz = who.getZ() - ((double)where.getZ() + 0.5)) * dz <= 0.2025 && Math.abs(who.getY() - (double)where.getY()) < 1.0;
     }
 
-    static boolean открыть(BoryaEntity who, ServerWorld мир, Object чей) {
-        ArrayList<BlockPos> что = new ArrayList<BlockPos>(who.нораОткрыть());
-        while (!что.isEmpty() && мир.getBlockState((BlockPos)что.get(0)).isAir()) {
-            что.remove(0);
+    static boolean opens2(BoryaEntity who, ServerWorld world3, Object whose) {
+        ArrayList<BlockPos> what = new ArrayList<BlockPos>(who.burrowOpens());
+        while (!what.isEmpty() && world3.getBlockState((BlockPos)what.get(0)).isAir()) {
+            what.remove(0);
         }
-        who.нораОткрыть(что);
-        if (что.isEmpty()) {
+        who.burrowOpens(what);
+        if (what.isEmpty()) {
             return true;
         }
-        if (Burrow.выкопать(who, мир, (BlockPos)что.get(0), чей)) {
-            что.remove(0);
-            who.нораОткрыть(что);
+        if (Burrow.diggingOut(who, world3, (BlockPos)what.get(0), whose)) {
+            what.remove(0);
+            who.burrowOpens(what);
         }
-        return что.isEmpty();
+        return what.isEmpty();
     }
 
-    static enum Шаг {
-        ИДЁТ,
-        КОПАЕТ,
-        ЗАХОДИТ,
-        ЗАКРЫВАЕТ,
-        ЛЕЖИТ;
-
-    }
-
-    static enum Вид {
-        ДОМ,
-        СТЕНА,
-        ВНИЗ;
+    static enum Step {
+        GO,
+        DIG,
+        CALL,
+        CLOSES,
+        LYING;
 
     }
 
-    private static final class Ход {
-        BlockPos где;
-        double сделано;
-        int взмах;
+    static enum Kind {
+        HOME,
+        WALL,
+        DOWN;
 
-        private Ход() {
+    }
+
+    private static final class Move {
+        BlockPos where;
+        double made;
+        int swing;
+
+        private Move() {
         }
     }
 }

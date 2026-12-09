@@ -21,34 +21,34 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 public final class BoryaBedSync {
-    private static final int КАЖДЫЕ = 20;
-    private static final Map<UUID, long[]> ПОСЛАНО = new HashMap<UUID, long[]>();
+    private static final int EVERY = 20;
+    private static final Map<UUID, long[]> SENT_OFF = new HashMap<UUID, long[]>();
 
     private BoryaBedSync() {
     }
 
-    public static void тик(MinecraftServer server) {
+    public static void tick(MinecraftServer server) {
         if (server.getTicks() % 20 != 0) {
             return;
         }
-        for (ServerWorld мир : server.getWorlds()) {
-            List<ServerPlayerEntity> игроки = мир.getPlayers();
-            if (игроки.isEmpty()) continue;
-            long[] кровати = BoryaBedSync.кровати(мир);
-            for (ServerPlayerEntity игрок : игроки) {
-                if (Arrays.equals(ПОСЛАНО.get(игрок.getUuid()), кровати) || !Platform.get().canSend((ServerPlayerEntity)игрок, BoryaBeds.TYPE)) continue;
-                Platform.get().sendToPlayer((ServerPlayerEntity)игрок, (CustomPayload)new BoryaBeds(кровати));
-                ПОСЛАНО.put(игрок.getUuid(), кровати);
+        for (ServerWorld world3 : server.getWorlds()) {
+            List<ServerPlayerEntity> player2 = world3.getPlayers();
+            if (player2.isEmpty()) continue;
+            long[] bed = BoryaBedSync.bed(world3);
+            for (ServerPlayerEntity player : player2) {
+                if (Arrays.equals(SENT_OFF.get(player.getUuid()), bed) || !Platform.get().canSend((ServerPlayerEntity)player, BoryaBeds.TYPE)) continue;
+                Platform.get().sendToPlayer((ServerPlayerEntity)player, (CustomPayload)new BoryaBeds(bed));
+                SENT_OFF.put(player.getUuid(), bed);
             }
         }
     }
 
-    public static void забыть(ServerPlayerEntity игрок) {
-        ПОСЛАНО.remove(игрок.getUuid());
+    public static void forgets(ServerPlayerEntity player) {
+        SENT_OFF.remove(player.getUuid());
     }
 
-    public static long[] кровати(ServerWorld мир) {
-        return мир.getEntitiesByType(ModEntities.BORYA, net.minecraft.entity.Entity::isAlive).stream().map(боря -> ((BoryaEntity)боря).кровать().где()).filter(где -> где != null && мир.canSetBlock(где) && BoryaBed.изголовье(мир, где)).mapToLong(BlockPos::asLong).sorted().distinct().toArray();
+    public static long[] bed(ServerWorld world3) {
+        return world3.getEntitiesByType(ModEntities.BORYA, net.minecraft.entity.Entity::isAlive).stream().map(borya -> ((BoryaEntity)borya).bed().where()).filter(where -> where != null && world3.canSetBlock(where) && BoryaBed.headboard(world3, where)).mapToLong(BlockPos::asLong).sorted().distinct().toArray();
     }
 }
 
