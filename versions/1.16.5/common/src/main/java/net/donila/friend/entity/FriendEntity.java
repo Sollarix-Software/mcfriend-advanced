@@ -19,6 +19,7 @@ import net.donila.friend.entity.SearchGoal;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.perception.Descriptions;
 import net.donila.friend.perception.Eyes;
+import net.donila.friend.talk.Язык;
 import net.donila.friend.talk.ЯзыкИгрока;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
@@ -214,7 +215,7 @@ extends PathAwareEntity {
             return;
         }
         this.known.add(fresh.block());
-        boolean english = ЯзыкИгрока.английский(nearby);
+        boolean english = !Язык.isRussian(ЯзыкИгрока.код(nearby));
         this.speak(
             nearby,
             english

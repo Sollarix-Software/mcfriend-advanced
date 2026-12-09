@@ -7,6 +7,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,7 +56,7 @@ public final class Bubble {
     private final ArrayDeque<Прозвучала> прозвучали = new ArrayDeque();
     static final int МУРЧАТЬ = 70;
     private String текст = "";
-    private String текстАнгл;
+    private Map<String, String> translations = Map.of();
     private String какСейчас = "спокойно";
     private int номерСейчас;
 
@@ -64,7 +66,7 @@ public final class Bubble {
     }
 
     public static NbtCompound начало() {
-        return Bubble.сложить("", null, "спокойно", 0);
+        return Bubble.сложить("", Map.of(), "спокойно", 0);
     }
 
     public void сказать(Lines.Фраза фраза, Object чья) {
@@ -213,12 +215,21 @@ public final class Bubble {
         String как = настроение == null || настроение.isBlank() ? "спокойно" : настроение;
         ArrayList<Lines.Кусок> куски = new ArrayList<Lines.Кусок>();
         List<String> русские = Bubble.нарезать(фраза);
-        String перевод = Язык.англ(фраза);
-        List<String> английские = перевод != null && !перевод.equals(фраза) ? Bubble.нарезать(перевод) : List.of();
-        // Английский берём только если в нём столько же предложений, сколько в русском: куски показываются по очереди.
-        boolean есть = английские.size() == русские.size();
+        // Перевод берём только если в нём столько же предложений, сколько в русском: куски показываются по очереди.
+        Map<String, List<String>> translated = new LinkedHashMap<>();
+        for (String lang : Язык.LANGUAGES) {
+            String found = Язык.lookup(lang, фраза);
+            List<String> sentences = found == null || found.equals(фраза) ? List.of() : Bubble.нарезать(found);
+            if (!sentences.isEmpty() && sentences.size() == русские.size()) {
+                translated.put(lang, sentences);
+            }
+        }
         for (int i = 0; i < русские.size(); i++) {
-            куски.add(new Lines.Кусок(русские.get(i), 0, как, 0, false, есть ? английские.get(i) : null));
+            Map<String, String> chunk = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> translation : translated.entrySet()) {
+                chunk.put(translation.getKey(), translation.getValue().get(i));
+            }
+            куски.add(new Lines.Кусок(русские.get(i), 0, как, 0, false, chunk));
         }
         this.сказать(new Lines.Фраза(куски, 0, как), чья);
     }
@@ -423,7 +434,7 @@ public final class Bubble {
         }
         Lines.Кусок часть = this.очередь.poll();
         if (часть != null && часть.пауза() > 0) {
-            this.очередь.addFirst(new Lines.Кусок(часть.текст(), часть.взгляд(), часть.голос(), 0, часть.моргнуть(), часть.англ()));
+            this.очередь.addFirst(new Lines.Кусок(часть.текст(), часть.взгляд(), часть.голос(), 0, часть.моргнуть(), часть.translations()));
             this.осталось = часть.пауза();
             return;
         }
@@ -443,7 +454,7 @@ public final class Bubble {
         this.осталось = Bubble.висеть(часть);
         ++this.номер;
         ++this.кусок;
-        this.положить(кусок, часть.англ());
+        this.положить(кусок, часть.translations());
         if (this.лицоВедёт) {
             this.лицоКуска(часть);
         }
@@ -497,11 +508,11 @@ public final class Bubble {
     }
 
     private void положить(String текст) {
-        this.положить(текст, null);
+        this.положить(текст, Map.of());
     }
 
-    private void положить(String текст, String англ) {
-        this.who.getDataTracker().set(this.КЛЮЧ, Bubble.сложить(текст, англ, this.настроение, this.номер));
+    private void положить(String текст, Map<String, String> textTranslations) {
+        this.who.getDataTracker().set(this.КЛЮЧ, Bubble.сложить(текст, textTranslations, this.настроение, this.номер));
     }
 
     static int висеть(String кусок) {
@@ -513,6 +524,9 @@ public final class Bubble {
         return кусок.мурчит() ? 70 : Bubble.висеть(кусок.текст());
     }
 
+    /** Концы предложений: русские и европейские знаки, многоточие и полноширинные «。！？» китайского и японского. */
+    private static final String SENTENCE_ENDS = ".!?…。！？";
+
     static List<String> нарезать(String фраза) {
         ArrayList<String> куски = new ArrayList<String>();
         if (фраза == null) {
@@ -522,8 +536,8 @@ public final class Bubble {
         for (int i = 0; i < фраза.length(); ++i) {
             char з = фраза.charAt(i);
             кусок.append(з);
-            if (з != '.' && з != '!' && з != '?' && з != '…') continue;
-            while (i + 1 < фраза.length() && ".!?…".indexOf(фраза.charAt(i + 1)) >= 0) {
+            if (SENTENCE_ENDS.indexOf(з) < 0) continue;
+            while (i + 1 < фраза.length() && SENTENCE_ENDS.indexOf(фраза.charAt(i + 1)) >= 0) {
                 кусок.append(фраза.charAt(++i));
             }
             Bubble.добавить(куски, кусок);
@@ -540,11 +554,23 @@ public final class Bubble {
         кусок.setLength(0);
     }
 
-    private static NbtCompound сложить(String текст, String англ, String настроение, int номер) {
+    /**
+     * Данные облачка для клиентов: «т» — русский текст, «те» — английский (как и раньше), «tr» — остальные
+     * переводы (код языка → текст). Клиент без поддержки других языков просто не читает «tr».
+     */
+    private static NbtCompound сложить(String текст, Map<String, String> textTranslations, String настроение, int номер) {
         NbtCompound свёрток = new NbtCompound();
         свёрток.putString("т", текст);
-        if (англ != null) {
-            свёрток.putString("те", англ);
+        NbtCompound other = new NbtCompound();
+        for (Map.Entry<String, String> translation : textTranslations.entrySet()) {
+            if (Язык.FALLBACK.equals(translation.getKey())) {
+                свёрток.putString("те", translation.getValue());
+            } else {
+                other.putString(translation.getKey(), translation.getValue());
+            }
+        }
+        if (!other.isEmpty()) {
+            свёрток.put("tr", other);
         }
         свёрток.putString("как", настроение);
         свёрток.putInt("н", номер);
@@ -560,7 +586,15 @@ public final class Bubble {
     private void разобрать() {
         NbtCompound свёрток = (NbtCompound)this.who.getDataTracker().get(this.КЛЮЧ);
         this.текст = свёрток.getString("т");
-        this.текстАнгл = свёрток.contains("те") ? свёрток.getString("те") : null;
+        Map<String, String> read = new HashMap<>();
+        if (свёрток.contains("те")) {
+            read.put(Язык.FALLBACK, свёрток.getString("те"));
+        }
+        NbtCompound other = свёрток.getCompound("tr");
+        for (String lang : other.getKeys()) {
+            read.put(lang, other.getString(lang));
+        }
+        this.translations = read;
         this.какСейчас = свёрток.getString("как");
         this.номерСейчас = свёрток.getInt("н");
     }
@@ -571,16 +605,24 @@ public final class Bubble {
     }
 
     /**
-     * Текст для показа на этом клиенте: английский для игрока с английским языком, если перевод есть,
+     * Текст для показа на этом клиенте: на языке клиента, если перевод есть, иначе английский,
      * иначе русский. Вызывается только клиентским кодом.
      */
     public String текстДляКлиента() {
-        return Bubble.выбрать(this.текст, this.текстАнгл, Язык.английский());
+        return Bubble.pick(this.текст, this.translations, Язык.код());
     }
 
-    /** Выбор между русским текстом и его английским двойником (его может не быть). */
-    public static String выбрать(String русский, String английский, boolean покажиАнглийский) {
-        return покажиАнглийский && английский != null ? английский : русский;
+    /** Текст для локали {@code locale} по цепочке: свой перевод → английский → русский. */
+    public static String pick(String русский, Map<String, String> translations, String locale) {
+        String lang = Язык.lang(locale);
+        if (Язык.SOURCE.equals(lang) || translations == null) {
+            return русский;
+        }
+        String found = translations.get(lang);
+        if (found == null) {
+            found = translations.get(Язык.FALLBACK);
+        }
+        return found == null ? русский : found;
     }
 
     public String настроение() {

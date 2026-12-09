@@ -494,7 +494,8 @@ public final class Lines {
     private static final Map<Identifier, String> ЗОВУТ = new LinkedHashMap<Identifier, String>();
     private static int отложено;
     private static final String ПАПКА = "assets/mcfriend/lines/";
-    private static final String ПАПКА_АНГЛ = "assets/mcfriend/lines_en/";
+    /** Папка переводов реплик: {@code lines_<код>/}, код — из {@link Язык#LANGUAGES}. */
+    private static final String TRANSLATED_FOLDER = "assets/mcfriend/lines_%s/";
     private static final Map<String, String> АНГЛ_МЕТКИ = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe");
     private static final Pattern С_НОМЕРОМ;
     private static final Pattern ПРИОРИТЕТ_СТРОКА;
@@ -620,8 +621,16 @@ public final class Lines {
         return Lines.прочитатьИз(ПАПКА, имя);
     }
 
-    private static List<String> прочитатьАнгл(String имя) {
-        return Lines.прочитатьИз(ПАПКА_АНГЛ, имя);
+    /** Переводы файла реплик: язык → строки файла {@code lines_<код>/<имя>.md}. Нет файла — языка нет в карте. */
+    private static Map<String, List<String>> readTranslations(String имя) {
+        Map<String, List<String>> found = new LinkedHashMap<>();
+        for (String lang : Язык.LANGUAGES) {
+            List<String> read = Lines.прочитатьИз(String.format(Locale.ROOT, TRANSLATED_FOLDER, lang), имя);
+            if (read != null) {
+                found.put(lang, read);
+            }
+        }
+        return found;
     }
 
     private static List<String> прочитатьИз(String папка, String имя) {
@@ -671,7 +680,7 @@ public final class Lines {
                 ГРУППА.put(вид, McFriend.id(группа));
                 continue;
             }
-            Lines.разобрать(вид, строки, Lines.прочитатьАнгл(файл));
+            Lines.разобрать(вид, строки, Lines.readTranslations(файл));
         }
         for (Identifier группа : new LinkedHashSet<Identifier>(ГРУППА.values())) {
             строки = Lines.прочитать(группа.getPath());
@@ -679,27 +688,27 @@ public final class Lines {
                 McFriend.LOGGER.warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), ПАПКА, группа.getPath()});
                 continue;
             }
-            Lines.разобрать(группа, строки, Lines.прочитатьАнгл(группа.getPath()));
+            Lines.разобрать(группа, строки, Lines.readTranslations(группа.getPath()));
         }
         for (Identifier что : НЕ_ЗВЕРИ) {
             строки = Lines.прочитать(что.getPath());
             if (строки == null) continue;
-            Lines.разобрать(что, строки, Lines.прочитатьАнгл(что.getPath()));
+            Lines.разобрать(что, строки, Lines.readTranslations(что.getPath()));
         }
         for (Identifier что : ЦВЕТЫ) {
             строки = Lines.прочитать(что.getPath());
             if (строки == null) continue;
-            Lines.разобрать(что, строки, Lines.прочитатьАнгл(что.getPath()));
+            Lines.разобрать(что, строки, Lines.readTranslations(что.getPath()));
         }
         for (Identifier что : ЕДА) {
             строки = Lines.прочитать(что.getPath());
             if (строки == null) continue;
-            Lines.разобрать(что, строки, Lines.прочитатьАнгл(что.getPath()));
+            Lines.разобрать(что, строки, Lines.readTranslations(что.getPath()));
         }
         for (Identifier что : ПОДАРКИ) {
             строки = Lines.прочитать(что.getPath());
             if (строки != null) {
-                Lines.разобрать(что, строки, Lines.прочитатьАнгл(что.getPath()));
+                Lines.разобрать(что, строки, Lines.readTranslations(что.getPath()));
                 continue;
             }
             McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", ПАПКА, что.getPath());
@@ -712,14 +721,18 @@ public final class Lines {
      * Разобрать файл реплик.
      *
      * <p>Русский файл главный: он задаёт условия, метки и порядок, по нему Боря выбирает реплику и ведёт
-     * учёт сказанного (русский текст остаётся ключом в сохранении). Английский файл только даёт текст
-     * той же реплики: он берётся по номеру строки и не влияет на выбор, поэтому один и тот же жребий
-     * годится для игроков с любым языком. Нет английской строки — игрок получит русскую.
+     * учёт сказанного (русский текст остаётся ключом в сохранении). Файл перевода ({@code lines_<код>/})
+     * только даёт текст той же реплики: он берётся по номеру строки и не влияет на выбор, поэтому один
+     * и тот же жребий годится для игроков с любым языком. Нет строки перевода — клиент покажет
+     * английскую, нет и её — русскую.
      */
-    private static void разобрать(Identifier вид, List<String> строки, List<String> англСтроки) {
+    private static void разобрать(Identifier вид, List<String> строки, Map<String, List<String>> translations) {
         ЗОВУТ.put(вид, вид.getPath());
         ПРИОРИТЕТ.put(вид, 1);
-        List<String> англ = англСтроки == null ? List.of() : Lines.номерные(англСтроки);
+        Map<String, List<String>> numbered = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> translation : translations.entrySet()) {
+            numbered.put(translation.getKey(), Lines.номерные(translation.getValue()));
+        }
         int порядок = 0;
         for (String сырая : строки) {
             String строка = сырая.trim();
@@ -787,7 +800,7 @@ public final class Lines {
                 continue;
             }
             if (реплика.текст().isEmpty()) continue;
-            ПРО.computeIfAbsent(вид, любой -> new ArrayList()).add(Lines.сАнглийской(реплика, англ, этот));
+            ПРО.computeIfAbsent(вид, любой -> new ArrayList()).add(Lines.withTranslations(реплика, numbered, этот));
         }
     }
 
@@ -801,12 +814,18 @@ public final class Lines {
         return номерные;
     }
 
-    private static Реплика сАнглийской(Реплика русская, List<String> англ, int номер) {
-        if (номер >= англ.size()) {
-            return русская;
+    /** Русская реплика с переводами той же строки (по номеру) из каждого языка, где строка есть. */
+    private static Реплика withTranslations(Реплика русская, Map<String, List<String>> numbered, int номер) {
+        Map<String, Реплика> found = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> translation : numbered.entrySet()) {
+            if (номер < translation.getValue().size()) {
+                Реплика translated = Lines.реплика(translation.getValue().get(номер));
+                if (translated != null && !translated.текст().isEmpty()) {
+                    found.put(translation.getKey(), translated);
+                }
+            }
         }
-        Реплика английская = Lines.реплика(англ.get(номер));
-        return английская == null || английская.текст().isEmpty() ? русская : new Реплика(русская.текст(), русская.условия(), русская.части(), английская);
+        return found.isEmpty() ? русская : new Реплика(русская.текст(), русская.условия(), русская.части(), found);
     }
 
     private static Реплика реплика(String строка) {
@@ -887,7 +906,7 @@ public final class Lines {
         for (Часть ч : части) {
             текст.append(текст.isEmpty() ? "" : " ").append(ч.текст().isEmpty() && МУРЧИТ.equals(ч.голос()) ? МУРЧИТ_СЛОВО : ч.текст());
         }
-        return new Реплика(текст.toString(), List.copyOf(условия), List.copyOf(части), null);
+        return new Реплика(текст.toString(), List.copyOf(условия), List.copyOf(части), Map.of());
     }
 
     private static Что разобрать(String сырая, String строка) {
@@ -1025,10 +1044,13 @@ public final class Lines {
         String голосЗверя = Lines.голос(вид);
         String голосСначала = ГОЛОС_СНАЧАЛА.get(вид);
         ArrayList<Кусок> куски = new ArrayList<Кусок>();
-        List<String> англ = Lines.английскиеТексты(выбрана);
+        Map<String, List<String>> translated = new LinkedHashMap<>();
+        for (Map.Entry<String, Реплика> translation : выбрана.translations().entrySet()) {
+            translated.put(translation.getKey(), Lines.английскиеТексты(выбрана, translation.getValue()));
+        }
         for (Часть ч : выбрана.части()) {
             String голосКуска = ч.голос() != null ? ч.голос() : (куски.isEmpty() && голосСначала != null ? голосСначала : голосЗверя);
-            куски.add(new Кусок(ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядЗверя, голосКуска, ч.пауза(), ч.моргнуть(), англ == null ? null : англ.get(куски.size())));
+            куски.add(new Кусок(ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядЗверя, голосКуска, ч.пауза(), ч.моргнуть(), Lines.chunkTranslations(translated, куски.size())));
         }
         HashSet<String> повадки = new HashSet<String>(выбрана.условия());
         повадки.retainAll(ПОВАДКИ);
@@ -1038,19 +1060,25 @@ public final class Lines {
         return new Фраза(List.copyOf(куски), взглядЗверя, голосЗверя, Set.copyOf(повадки));
     }
 
-    /**
-     * Английский текст для каждого куска русской реплики или {@code null}, если перевода нет.
-     *
-     * <p>Время, лицо и голос ведут русские куски, а английский лишь подменяет текст. Предложений
-     * по-английски обычно столько же, сколько по-русски. Если больше, лишние идут в последний кусок,
-     * если меньше, у хвоста русской реплики английского текста нет и он остаётся пустым.
-     */
-    private static List<String> английскиеТексты(Реплика русская) {
-        if (русская.англ() == null) {
-            return null;
+    /** Тексты одного куска на всех языках, где у реплики есть перевод. */
+    private static Map<String, String> chunkTranslations(Map<String, List<String>> translated, int index) {
+        Map<String, String> chunk = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> translation : translated.entrySet()) {
+            chunk.put(translation.getKey(), translation.getValue().get(index));
         }
+        return chunk;
+    }
+
+    /**
+     * Текст перевода для каждого куска русской реплики.
+     *
+     * <p>Время, лицо и голос ведут русские куски, а перевод лишь подменяет текст. Предложений
+     * в переводе обычно столько же, сколько по-русски. Если больше, лишние идут в последний кусок,
+     * если меньше, у хвоста русской реплики текста перевода нет и он остаётся пустым.
+     */
+    private static List<String> английскиеТексты(Реплика русская, Реплика translation) {
         ArrayList<String> английские = new ArrayList<String>();
-        for (Часть ч : русская.англ().части()) {
+        for (Часть ч : translation.части()) {
             if (ч.текст().isEmpty()) continue;
             английские.add(ч.текст());
         }
@@ -1304,7 +1332,7 @@ public final class Lines {
         ВЫСОКО = Math.sin(Math.toRadians(60.0));
     }
 
-    private record Реплика(String текст, List<String> условия, List<Часть> части, Реплика англ) {
+    private record Реплика(String текст, List<String> условия, List<Часть> части, Map<String, Реплика> translations) {
     }
 
     private record Что(Integer взгляд, String голос, String условие) {
@@ -1362,7 +1390,7 @@ public final class Lines {
             Integer лицо = взгляд == null ? null : Lines.взгляд(взгляд);
             ArrayList<Кусок> вышло = new ArrayList<Кусок>();
             for (Кусок к : this.куски) {
-                вышло.add(new Кусок(к.текст(), лицо != null ? лицо.intValue() : к.взгляд(), голос != null ? голос : к.голос(), к.пауза(), к.моргнуть(), к.англ()));
+                вышло.add(new Кусок(к.текст(), лицо != null ? лицо.intValue() : к.взгляд(), голос != null ? голос : к.голос(), к.пауза(), к.моргнуть(), к.translations()));
             }
             return new Фраза(List.copyOf(вышло), лицо != null ? лицо : this.взгляд, голос != null ? голос : this.голос, this.повадки);
         }
@@ -1370,7 +1398,7 @@ public final class Lines {
         public Фраза безИспуга() {
             ArrayList<Кусок> тише = new ArrayList<Кусок>();
             for (Кусок к : this.куски) {
-                тише.add(new Кусок(к.текст(), к.взгляд() == 5 ? 15 : к.взгляд(), "урон".equals(к.голос()) ? "ворчит" : к.голос(), к.пауза(), к.моргнуть(), к.англ()));
+                тише.add(new Кусок(к.текст(), к.взгляд() == 5 ? 15 : к.взгляд(), "урон".equals(к.голос()) ? "ворчит" : к.голос(), к.пауза(), к.моргнуть(), к.translations()));
             }
             return new Фраза(List.copyOf(тише), this.взгляд == 5 ? 15 : this.взгляд, "урон".equals(this.голос) ? "ворчит" : this.голос, this.повадки);
         }
@@ -1381,31 +1409,36 @@ public final class Lines {
             }
             ArrayList<Кусок> вышло = new ArrayList<Кусок>();
             for (Кусок к : this.куски) {
-                String англ = к.англ() == null ? null : Фраза.вставить(к.англ(), слова, true);
-                вышло.add(к.сТекстом(Фраза.вставить(к.текст(), слова, false), англ));
+                Map<String, String> translated = new LinkedHashMap<>();
+                for (Map.Entry<String, String> translation : к.translations().entrySet()) {
+                    translated.put(translation.getKey(), Фраза.вставить(translation.getValue(), слова, translation.getKey()));
+                }
+                вышло.add(к.сТекстом(Фраза.вставить(к.текст(), слова, null), translated));
             }
             return new Фраза(List.copyOf(вышло), this.взгляд, this.голос, this.повадки);
         }
 
         /**
-         * Подставить слова в метки {@code {где}}. В английском тексте метки названы по-английски
-         * ({@code {where}}), а сами слова берутся из словаря {@code ui_en.json}: русское слово из кода
-         * остаётся ключом, как и у остальных строк интерфейса.
+         * Подставить слова в метки {@code {где}}. В переводах ({@code lang} — код языка, {@code null} —
+         * русский текст) метки названы по-английски ({@code {where}}), а сами слова берутся из словаря
+         * {@code ui_<код>.json} с запасным английским: русское слово из кода остаётся ключом, как и
+         * у остальных строк интерфейса. Артикль a/an правится только в английском.
          */
-        private static String вставить(String текст, Map<String, String> слова, boolean англ) {
+        private static String вставить(String текст, Map<String, String> слова, String lang) {
+            boolean translated = lang != null;
             String т = текст;
             for (Map.Entry<String, String> с : слова.entrySet()) {
-                String метка = "{" + (англ ? АНГЛ_МЕТКИ.getOrDefault(с.getKey(), с.getKey()) : с.getKey()) + "}";
+                String метка = "{" + (translated ? АНГЛ_МЕТКИ.getOrDefault(с.getKey(), с.getKey()) : с.getKey()) + "}";
                 int i;
                 while ((i = т.indexOf(метка)) >= 0) {
                     String до = т.substring(0, i).stripTrailing();
                     boolean сБольшой = до.isEmpty() || до.endsWith(".") || до.endsWith("!") || до.endsWith("?");
-                    String слово = англ ? Язык.англ(с.getValue()) : с.getValue();
+                    String слово = translated ? Язык.translate(lang, с.getValue()) : с.getValue();
                     if (сБольшой && !слово.isEmpty()) {
                         слово = Character.toUpperCase(слово.charAt(0)) + слово.substring(1);
                     }
                     String перед = т.substring(0, i);
-                    if (англ && !слово.isEmpty() && "aeiouAEIOU".indexOf(слово.charAt(0)) >= 0) {
+                    if (Язык.FALLBACK.equals(lang) && !слово.isEmpty() && "aeiouAEIOU".indexOf(слово.charAt(0)) >= 0) {
                         перед = перед.replaceFirst("(^|[^A-Za-z])([Aa]) $", "$1$2n ");
                     }
                     т = перед + слово + т.substring(i + метка.length());
@@ -1464,31 +1497,36 @@ public final class Lines {
     }
 
     /**
-     * Кусок реплики. {@code англ} — тот же кусок по-английски; {@code null}, если перевода нет
-     * (динамический текст, нет английского файла). Сервер всегда работает с {@code текст} (русским),
-     * а какой из двух показать, решает клиент по языку своего игрока.
+     * Кусок реплики. {@code translations} — тот же кусок на других языках (код языка мода → текст);
+     * пусто, если перевода нет (динамический текст, нет файла перевода). Сервер всегда работает
+     * с {@code текст} (русским), а какой показать, решает клиент по языку своего игрока.
      */
-    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть, String англ) {
+    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть, Map<String, String> translations) {
         public Кусок(String текст, int взгляд, String голос) {
-            this(текст, взгляд, голос, 0, false, null);
+            this(текст, взгляд, голос, 0, false, Map.of());
         }
 
         public Кусок(String текст, int взгляд, String голос, int пауза) {
-            this(текст, взгляд, голос, пауза, false, null);
+            this(текст, взгляд, голос, пауза, false, Map.of());
         }
 
         public Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть) {
-            this(текст, взгляд, голос, пауза, моргнуть, null);
+            this(текст, взгляд, голос, пауза, моргнуть, Map.of());
         }
 
-        /** Тот же кусок с другим текстом и английским двойником. */
-        Кусок сТекстом(String новый, String новыйАнгл) {
-            return new Кусок(новый, this.взгляд, this.голос, this.пауза, this.моргнуть, новыйАнгл);
+        /** Тот же кусок по-английски или {@code null}, если английского перевода нет. */
+        public String англ() {
+            return this.translations.get(Язык.FALLBACK);
         }
 
-        /** Что увидит игрок: английский текст, если игрок на английском и перевод есть, иначе русский. */
-        public String текстДля(boolean английский) {
-            return Bubble.выбрать(this.текст, this.англ, английский);
+        /** Тот же кусок с другим текстом и его переводами. */
+        Кусок сТекстом(String новый, Map<String, String> newTranslations) {
+            return new Кусок(новый, this.взгляд, this.голос, this.пауза, this.моргнуть, newTranslations);
+        }
+
+        /** Что увидит игрок с локалью {@code locale}: свой перевод, иначе английский, иначе русский. */
+        public String текстДля(String locale) {
+            return Bubble.pick(this.текст, this.translations, locale);
         }
 
         public boolean мурчит() {

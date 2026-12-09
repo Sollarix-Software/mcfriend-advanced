@@ -16,6 +16,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.МешокБори;
@@ -495,7 +496,12 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
             return Язык.т("рядом с тобой");
         }
 
-        if (Язык.английский()) {
+        if (!Язык.isRussian()) {
+            // Свой формат расстояния у языка из ui_<код>.json; у английского и без перевода — английский с «block/blocks».
+            String format = Язык.английский() ? null : Язык.lookup(Язык.lang(), "в %d блоках от тебя");
+            if (format != null) {
+                return String.format(Locale.ROOT, format, n);
+            }
             return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
         }
 
