@@ -88,4 +88,7 @@ Run workflow, в поле `tag` укажите тот же тег. Gradle не �
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
 
 Workflows: `.github/workflows/ci.yml`, `codeql.yml`, `release.yml`, `release-drafter.yml`.
+В `ci.yml` у job `checkCommonPurity` есть шаг «Нет кириллицы в идентификаторах».
+Он выключен (`if: false`) до слияния #25, #26 и #27; после них `if` меняют на `true`
+(словарь — [`NAMING.md`](NAMING.md)).
 У `release.yml` ручной запуск есть только как повтор шагов Modrinth / CurseForge для уже вышедшего тега.
