@@ -50,7 +50,7 @@ Fabric это позволяет, Forge — нет: к моменту общег
 - `pack.mcmeta` (pack_format 6) добавлен: без него Forge не подхватывает ресурсы мода.
 - `sounds.json`: `minecraft:block/amethyst_cluster/break*` появились только в 1.17, при упаковке
   Forge-сборки заменяются на `minecraft:block/glass/break*`. В `common/` данные не меняются.
-- Реплики (`lines/`, `lines_en/`) и переводы (`lang/`) общие с 1.21.1: при сборке они берутся из
+- Реплики (`lines/`, `lines_<код>/`) и переводы (`lang/`) общие с 1.21.1: при сборке они берутся из
   корневого `common/src/main/resources` (Fabric — `processResources` в `fabric/build.gradle`,
   Forge — `tools/build-forge.py`). Своей копии здесь нет (#70). Файл с тем же путём в
   `versions/1.16.5/common/src/main/resources` перекрывает общий; сейчас так лежит только

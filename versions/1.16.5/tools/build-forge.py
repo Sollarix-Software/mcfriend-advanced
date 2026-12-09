@@ -26,7 +26,16 @@ JAVA = os.path.join(JDK, "java.exe")
 
 # #70: реплики и переводы общие с 1.21.1 и лежат в корневом common/src/main/resources.
 SHARED_RESOURCES = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "common", "src", "main", "resources")
-SHARED_DIRS = ("assets/mcfriend/lines", "assets/mcfriend/lines_en", "assets/mcfriend/lang")
+SHARED_DIRS = ("assets/mcfriend/lines", "assets/mcfriend/lang")
+
+
+def shared_dirs():
+    """lines/, lang/ и все переводы реплик lines_<код>/ (en, fr, pt…), какие есть в корневом common."""
+    base = os.path.join(SHARED_RESOURCES, "assets", "mcfriend")
+    translated = sorted(
+        "assets/mcfriend/" + name for name in os.listdir(base)
+        if name.startswith("lines_") and os.path.isdir(os.path.join(base, name)))
+    return list(SHARED_DIRS) + translated
 
 
 def stage_shared_resources(own):
@@ -36,7 +45,7 @@ def stage_shared_resources(own):
     if os.path.isdir(stage):
         shutil.rmtree(stage)
     copied = skipped = 0
-    for rel_dir in SHARED_DIRS:
+    for rel_dir in shared_dirs():
         src_dir = os.path.join(SHARED_RESOURCES, *rel_dir.split("/"))
         if not os.path.isdir(src_dir):
             sys.exit("no shared resources: " + src_dir)
