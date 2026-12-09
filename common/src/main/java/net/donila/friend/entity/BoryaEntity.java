@@ -839,6 +839,46 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         McFriend.LOGGER.info("Боря: загорелся — {}", сказал ? "фраза про огонь" : "молча");
     }
 
+    /** Реплика под вид урона; null, если на этот урон у Бори нет отдельных слов (#72). */
+    private static ResourceLocation hurtLine(DamageSource source) {
+        if (source.is(DamageTypes.CACTUS)) {
+            return Lines.HURT_CACTUS;
+        }
+
+        if (source.is(DamageTypes.HOT_FLOOR)) {
+            return Lines.HURT_MAGMA;
+        }
+
+        if (source.is(DamageTypes.FALL)) {
+            return Lines.HURT_FALL;
+        }
+
+        if (source.is(DamageTypes.DROWN)) {
+            return Lines.HURT_DROWN;
+        }
+
+        if (source.is(DamageTypes.FREEZE)) {
+            return Lines.HURT_FREEZE;
+        }
+
+        if (source.is(DamageTypes.SWEET_BERRY_BUSH)) {
+            return Lines.HURT_BERRY_BUSH;
+        }
+
+        if (source.is(DamageTypes.IN_WALL)) {
+            return Lines.HURT_SUFFOCATE;
+        }
+
+        return source.is(DamageTypes.STARVE) ? Lines.HURT_STARVE : null;
+    }
+
+    private void sayAboutDamage(DamageSource source) {
+        ResourceLocation kind = hurtLine(source);
+        if (kind != null && this.isAlive() && !this.isSleeping() && !this.вОбмороке() && Remark.сказать(this, kind, null)) {
+            McFriend.LOGGER.info("Боря: урон «{}» — фраза {}", source.getMsgId(), kind.getPath());
+        }
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypes.MAGIC) && source.getEntity() == null && amount > 1.0F
@@ -907,6 +947,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             && source.getEntity() instanceof Creeper крипер
             && Fight.ждалВзрыва(крипер, this.level().getGameTime())) {
             Fight.рванулЗадело(this);
+        }
+
+        if (больно && !this.level().isClientSide) {
+            this.sayAboutDamage(source);
         }
 
         return больно;

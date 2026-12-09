@@ -99,7 +99,7 @@ public final class Remark {
                     who.said().сказалВБою(сейчас);
                 }
 
-                if (СРОЧНО.contains(вид) || Lines.ГОРИТ.equals(вид)) {
+                if (СРОЧНО.contains(вид) || Lines.ГОРИТ.equals(вид) || Lines.HURT.contains(вид)) {
                     who.bubble().замолчать();
                 }
 
