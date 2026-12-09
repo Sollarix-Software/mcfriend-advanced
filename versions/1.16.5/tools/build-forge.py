@@ -24,6 +24,37 @@ JAVAC = os.path.join(JDK, "javac.exe")
 JAVA = os.path.join(JDK, "java.exe")
 
 
+# #70: реплики и переводы общие с 1.21.1 и лежат в корневом common/src/main/resources.
+SHARED_RESOURCES = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "common", "src", "main", "resources")
+SHARED_DIRS = ("assets/mcfriend/lines", "assets/mcfriend/lines_en", "assets/mcfriend/lang")
+
+
+def stage_shared_resources(own):
+    """Копирует общие ресурсы в build/shared-resources, кроме файлов, что есть в own: свой файл версии
+    перекрывает общий и уже лежит в jar, а повтор пути jar uf не примет."""
+    stage = os.path.join(BUILD, "shared-resources")
+    if os.path.isdir(stage):
+        shutil.rmtree(stage)
+    copied = skipped = 0
+    for rel_dir in SHARED_DIRS:
+        src_dir = os.path.join(SHARED_RESOURCES, *rel_dir.split("/"))
+        if not os.path.isdir(src_dir):
+            sys.exit("no shared resources: " + src_dir)
+        for dirpath, _dirs, files in os.walk(src_dir):
+            for entry in files:
+                src = os.path.join(dirpath, entry)
+                rel = os.path.relpath(src, SHARED_RESOURCES)
+                if os.path.exists(os.path.join(own, rel)):
+                    skipped += 1
+                    continue
+                dst = os.path.join(stage, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+                copied += 1
+    print("shared resources: %d copied, %d overridden by 1.16.5" % (copied, skipped))
+    return stage
+
+
 def lib_jars():
     base = r"D:\need\projects\mods\_tools\mc\libraries"
     out = []
@@ -189,6 +220,14 @@ def main():
         sys.exit("jar failed")
     resources = os.path.join(ROOT, "common", "src", "main", "resources")
     code, out = run([os.path.join(JDK, "jar.exe"), "uf", COMMON_JAR, "-C", resources, "."])
+    if code != 0:
+        print(out)
+        sys.exit("jar resources failed")
+    shared = stage_shared_resources(resources)
+    code, out = run([os.path.join(JDK, "jar.exe"), "uf", COMMON_JAR, "-C", shared, "."])
+    if code != 0:
+        print(out)
+        sys.exit("jar shared resources failed")
     print("common-mcp.jar: %.2f MB" % (os.path.getsize(COMMON_JAR) / 1048576.0))
 
 

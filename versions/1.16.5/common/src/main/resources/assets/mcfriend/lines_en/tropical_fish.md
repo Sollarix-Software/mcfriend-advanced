@@ -1,2 +1,0 @@
-# Tropical Fish
-группа fish
