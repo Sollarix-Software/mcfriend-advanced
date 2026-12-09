@@ -5,7 +5,8 @@
 versions/forge-1.20.1 и versions/1.16.5. Строковые литералы, символы
 и комментарии пропускаются: русский текст там остаётся.
 
-Код возврата 0, если кириллических идентификаторов нет, иначе 1.
+Код возврата 0, если не осталось ни кириллических идентификаторов, ни кириллических
+имён файлов и каталогов. Иначе 1.
 Так последующие PR переименования (#25, #26, #27) проверяют, что ничего
 не осталось. В CI шаг подключён, но выключен, пока эти PR не влиты
 (см. .github/workflows/ci.yml и docs/NAMING.md).
@@ -709,8 +710,12 @@ def java_files(root: Path) -> list[Path]:
     return found
 
 
-def cyrillic_file_names() -> list[str]:
-    names: set[str] = set()
+def cyrillic_path_names() -> tuple[list[str], list[str]]:
+    """Имена файлов и каталогов с кириллицей. Содержимое .java тут ни при чём:
+    файл может называться по-русски и при этом не содержать идентификаторов.
+    """
+    files: set[str] = set()
+    dirs: set[str] = set()
     for _target, roots in TARGETS:
         for root in roots:
             if not root.exists():
@@ -718,9 +723,22 @@ def cyrillic_file_names() -> list[str]:
             for path in root.rglob("*"):
                 if any(part in SKIP_DIRS for part in path.parts):
                     continue
-                if path.is_file() and has_cyrillic(path.name):
-                    names.add(path.name)
-    return sorted(names)
+                if not has_cyrillic(path.name):
+                    continue
+                if path.is_dir():
+                    dirs.add(path.name)
+                elif path.is_file():
+                    files.add(path.name)
+    return sorted(files), sorted(dirs)
+
+
+def cyrillic_file_names() -> list[str]:
+    files, _dirs = cyrillic_path_names()
+    return files
+
+
+def has_leftovers(data: dict) -> bool:
+    return bool(data["occurrences"] or data["file_names"] or data.get("dir_names"))
 
 
 def analyze() -> dict:
@@ -771,6 +789,7 @@ def analyze() -> dict:
     for target, _roots in TARGETS:
         spellings = sum(1 for counts in occurrence_count.values() if target in counts)
         per_target[target]["unique_spellings"] = spellings
+    files, dirs = cyrillic_path_names()
     return {
         "files_scanned": files_scanned,
         "targets": per_target,
@@ -779,7 +798,8 @@ def analyze() -> dict:
         "declared": {name: sorted(kinds) for name, kinds in declared.items()},
         "declared_at": {name: sorted(targets) for name, targets in declared_at.items()},
         "packages": {name: sorted(pkgs) for name, pkgs in packages.items()},
-        "file_names": cyrillic_file_names(),
+        "file_names": files,
+        "dir_names": dirs,
         "errors": errors,
     }
 
@@ -966,6 +986,12 @@ def summary_text(data: dict) -> str:
     lines.append(f"вхождений всего: {total}")
     lines.append(f"разных имён всего: {len(data['occurrences'])}")
     lines.append(f"кириллических имён файлов: {len(data['file_names'])}")
+    for name in data["file_names"]:
+        lines.append(f"  файл {name}")
+    dirs = data.get("dir_names") or []
+    lines.append(f"кириллических имён каталогов: {len(dirs)}")
+    for name in dirs:
+        lines.append(f"  каталог {name}")
     packages = [name for name, kinds in data["declared"].items() if "package" in kinds]
     lines.append(f"кириллических сегментов пакетов: {len(packages)}")
     types = [name for name, kinds in data["declared"].items() if "type" in kinds]
@@ -1067,6 +1093,17 @@ def self_test() -> int:
             if "ЯзыкИгрока" in idents or "Боря" in idents:
                 print(f"FAIL comment leaked string/comment: {idents}")
                 failed += 1
+    if not has_leftovers({"occurrences": {}, "file_names": ["Язык.java"]}):
+        print("FAIL filename-only leftover was ignored")
+        failed += 1
+    elif has_leftovers({"occurrences": {}, "file_names": [], "dir_names": []}):
+        print("FAIL empty tree reported leftovers")
+        failed += 1
+    elif not has_leftovers({"occurrences": {}, "file_names": [], "dir_names": ["разговор"]}):
+        print("FAIL cyrillic directory was ignored")
+        failed += 1
+    else:
+        print("ok filename-only")
     return failed
 
 
@@ -1097,7 +1134,7 @@ def main(argv: list[str]) -> int:
         print(summary_text(data))
     if data["errors"] and args.json:
         return 2
-    return 1 if data["occurrences"] else 0
+    return 1 if has_leftovers(data) else 0
 
 
 if __name__ == "__main__":
