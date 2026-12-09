@@ -1,3 +1,5 @@
+**English** | [Русский](README.ru.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+
 # mcfriend-advanced
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Sollarix-Software/mcfriend-advanced/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Sollarix-Software/mcfriend-advanced/actions/workflows/ci.yml)
@@ -6,77 +8,76 @@
 [![Issues](https://img.shields.io/github/issues/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/Sollarix-Software/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/Sollarix-Software/mcfriend-advanced/stargazers)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#цели-сборки)
-[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#цели-сборки)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
+[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![Telegram](https://img.shields.io/badge/Telegram-%40mcfriend__borya-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/mcfriend_borya)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 [![Modrinth](https://img.shields.io/modrinth/dt/xRYHBcAy?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth)](https://modrinth.com/project/xRYHBcAy)
 [![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
+**mcfriend-advanced** is a continuation of the **“Borya”** (mcfriend) mod for Minecraft by the
+[Sollarix Software](https://github.com/Sollarix-Software) team. One shared mod codebase with thin wrappers
+for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
 
-**mcfriend-advanced** — развитие мода **«Боря»** (mcfriend) для Minecraft от команды
-[Sollarix Software](https://github.com/Sollarix-Software). Один общий код мода и обёртки
-под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.
+The project is non-commercial: by the author's condition, the mod is not monetized.
 
-Проект некоммерческий: по условию автора мод не монетизируется.
+## Where the project comes from
 
-## Откуда проект
+- The original “Borya” mod was created by **DoNila** (the mod's channel is [t.me/mcfriend_borya](https://t.me/mcfriend_borya)).
+- The port to a shared codebase and multiple loaders is [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend).
+- QoL, base and interface improvements are in [Kenshelent/mcfriend](https://github.com/Kenshelent/mcfriend).
+- mcfriend-advanced continues this line: history, authorship and all credits are preserved.
 
-- Оригинальный мод «Боря» создал **DoNila** (канал мода — [t.me/mcfriend_borya](https://t.me/mcfriend_borya)).
-- Порт на общий код и лоадеры — [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend).
-- Улучшения QoL, баз и интерфейса — [Kenshelent/mcfriend](https://github.com/Kenshelent/mcfriend).
-- mcfriend-advanced продолжает эту линию: история, авторство и все кредиты сохранены.
+## What it has on top of norwenkenji's port
 
-## Что уже есть сверх порта norwenkenji
+These changes came from the Kenshelent fork:
 
-Эти изменения пришли из форка Kenshelent:
+- **Built-in `borya-glow`:** a passive locator pointer, an active search that highlights Borya,
+  and a settings screen right in the mod, no separate addon needed.
+- **Smart base system (Home / Temporary place / Old homes):**
+  - Borya recognizes an open **temporary place** on his own (crafting table + chest/barrel/bed), closes it
+    when it is torn down, and tells a camp from a move.
+  - An archive of **old homes**: the auto-detector does not drag Borya back to an abandoned base, and when
+    a new home with walls is settled in, Borya asks about moving on his own.
+  - You can assign a base by hand: `R` → **Home… → “This is our home”** (at least a crafting table is
+    required; without walls he grumbles but accepts). The zone adapts to chests, barrels and beds.
+  - Support for **barrels** for storing loot.
+  - **`F9`** — 3D display of the zones: green is home, orange is a temporary place, red is an old home.
+- **A single radial menu on `R`:** a 3D model of Borya in the center (a click opens the `H` window),
+  a **“Skills”** button with a `(+N)` counter, items grouped into folders **“Actions…”**
+  (with **“Tracking…”** inside), **“Tasks…”**, **“Home…”**. The hanging question
+  *“Give it / Let it lie”* about firewood is gone.
+- **Reviving Borya in survival:** right-click the fallen Borya or `R` → **“Revive”** —
+  takes 1 heart from the player and raises Borya with 2 hearts and 20% saturation.
+- **Less skill spam:** instead of a permanent label, Borya himself mentions a new point
+  and rarely (once every 6–10 minutes) reminds you if it is unspent.
+- **`H` preview fix:** no shaking of the model and head (including with `EntityCulling`),
+  the blue channel of the sky color is fixed.
 
-- **Встроенный `borya-glow`:** пассивный локатор-указатель, активный поиск с подсветкой Бори
-  и экран настроек прямо в моде, отдельный аддон не нужен.
-- **Умная система баз (Дом / Времянка / Старые дома):**
-  - Боря сам распознаёт открытую **времянку** (верстак + сундук/бочка/кровать), закрывает её
-    при сносе и отличает походный лагерь от переезда.
-  - Архив **старых домов**: автодетектор не тянет Борю в заброшенную базу, а при обживании
-    нового дома со стенами Боря сам спрашивает о переезде.
-  - Базу можно назначить вручную: `R` → **Дом… → «Это наш дом»** (нужен хотя бы верстак;
-    без стен ворчит, но принимает). Зона подстраивается под сундуки, бочки и кровати.
-  - Поддержка **бочек** для складывания лута.
-  - **`F9`** — 3D-показ зон: зелёный — дом, оранжевый — времянка, красный — старый дом.
-- **Единое круговое меню на `R`:** 3D-моделька Бори в центре (клик открывает окно `H`),
-  кнопка **«Навыки»** со счётчиком `(+N)`, пункты по папкам **«Действие…»**
-  (внутри **«Отслеживание…»**), **«Поручения…»**, **«Дом…»**. Убран зависавший вопрос
-  *«Отдай / Пусть лежит»* про дрова.
-- **Оживление Бори в выживании:** ПКМ по лежащему Боре или `R` → **«Воскресить»** —
-  снимает у игрока 1 сердце и поднимает Борю с 2 сердцами и 20% сытости.
-- **Меньше спама о навыках:** вместо постоянной надписи Боря сам говорит о новом очке
-  и редко (раз в 6–10 минут) напоминает, если оно не потрачено.
-- **Фикс превью `H`:** нет тряски модели и головы (в том числе с `EntityCulling`),
-  исправлен синий канал цвета неба.
+## Languages
 
-## Языки
+The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English
+(`en_us`, `en_gb` and other `en_*`) gets English. The code is ready for other languages: a translation is looked up by the language code
+(`fr_fr` → `fr`, `pt_br` → `pt`…), and whatever it lacks is shown in English, then in Russian.
+On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
+Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
+The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
+English is available on all builds: 1.21.1, 1.20.1 and 1.16.5.
 
-Интерфейс и реплики Бори выбираются по языку игрока: русский (`ru_*`) получает русский, английский
-(`en_us`, `en_gb` и другие `en_*`) — английский. Под другие языки код готов: перевод ищется по коду языка
-(`fr_fr` → `fr`, `pt_br` → `pt`…), а чего в нём нет, показывается по-английски, затем по-русски.
-На сервере и в игре по сети язык у каждого игрока свой: один и тот же Боря говорит каждому игроку на его языке. Подробности и как добавлять тексты —
-в [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод). Английский перевод
-сделал **Serj-Kir** в [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-Сейчас переведено 1.21.1 (Fabric, Forge, NeoForge); `versions/` пока на русском.
+## How the repository is organized
 
-## Как устроен репозиторий
+**One shared mod codebase, many loader wrappers.** Borya's logic (mind, memory, skills,
+building, window, camera) lives in `common/` and does not know which loader it was launched on.
+Only a thin layer in `loaders/` knows the loader; it implements six platform interfaces.
 
-**Один общий код мода, много обёрток под лоадеры.** Логика Бори (сознание, память, навыки,
-стройка, окно, камера) живёт в `common/` и не знает, на каком лоадере её запустили.
-Лоадер знает только тонкий слой в `loaders/`, который реализует шесть интерфейсов платформы.
+The one-line rule: **`common/` contains no `net.fabricmc`, no `net.minecraftforge`
+and no `net.neoforged`**. This is checked by the `checkCommonPurity` task in every build:
+a violation fails the build.
 
-Правило одной строки: **в `common/` нет ни `net.fabricmc`, ни `net.minecraftforge`,
-ни `net.neoforged`**. Это проверяет задача `checkCommonPurity` в каждой сборке:
-нарушение валит сборку.
+### Build targets
 
-### Цели сборки
-
-| Цель | MC | Лоадер | Папка | Java |
+| Target | MC | Loader | Folder | Java |
 |---|---|---|---|---|
-| `common` | 1.21.1 | — (нейтральный код) | `common/` | 21 |
+| `common` | 1.21.1 | — (neutral code) | `common/` | 21 |
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
@@ -84,45 +85,45 @@
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
 | Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
 
-У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
-расходятся слишком сильно для одной папки. Расхождение описано
-в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
+1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
+differ too much for one folder. The differences are described
+in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
-У 1.16.5 тоже своя копия (`versions/1.16.5/common/`) на два лоадера: Fabric собирается
-`gradlew build` на JDK 21, Forge — конвейером `versions/1.16.5/build.ps1` (транспайл в Java 8,
-ремап yarn→MCP, `reobfJar`). Подробности — [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
+1.16.5 also has its own copy (`versions/1.16.5/common/`) for two loaders: Fabric is built with
+`gradlew build` on JDK 21, Forge with the `versions/1.16.5/build.ps1` pipeline (transpile to Java 8,
+yarn→MCP remap, `reobfJar`). Details are in [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
 
-Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
-`common/src/main/resources`: сборки 1.20.1 и 1.16.5 подтягивают их сами. Если версии нужен свой
-вариант файла, он кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий.
+The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
+`common/src/main/resources`: the 1.20.1 and 1.16.5 builds pick them up on their own. If a version needs its own
+variant of a file, it is placed at the same path in `versions/*/common/src/main/resources` and overrides the shared one.
 
-### Структура
+### Structure
 
 ```
-common/                        общий код мода для 1.21.1
+common/                        shared mod code for 1.21.1
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...
-    client/                    окно, камера, спрайты, миксины клиента
-  src/main/resources/          ассеты, mcfriend.mixins.json, mcfriend.client.mixins.json
+    client/                    window, camera, sprites, client mixins
+  src/main/resources/          assets, mcfriend.mixins.json, mcfriend.client.mixins.json
 
 loaders/
-  fabric-1.21.1/               вход, твики, сеть, события, реестр
-  forge-1.21.1/                официальные имена Mojang, без reobf
-  neoforge-1.21.1/             миксины объявляются в neoforge.mods.toml
+  fabric-1.21.1/               entry point, tweaks, network, events, registry
+  forge-1.21.1/                official Mojang names, no reobf
+  neoforge-1.21.1/             mixins are declared in neoforge.mods.toml
 
 versions/
-  forge-1.20.1/                common/ + forge/ + probe/ (поиск несовместимостей с API 1.20.1)
+  forge-1.20.1/                common/ + forge/ + probe/ (looking for incompatibilities with the 1.20.1 API)
   1.16.5/                      common/ + fabric/ + forge/
 
-docs/                          архитектура, вклад, ревью, разрешение автора
+docs/                          architecture, contributing, review, the author's permission
 tools/                         build-all.ps1, review.ps1
-.github/                       CODEOWNERS, шаблон PR, CI
+.github/                       CODEOWNERS, PR template, CI
 ```
 
-## Сборка
+## Building
 
-Нужен JDK 21 (для 1.20.1 Gradle сам подтянет 17 через toolchain).
+You need JDK 21 (for 1.20.1 Gradle fetches 17 itself via a toolchain).
 
 Linux / macOS:
 
@@ -134,14 +135,14 @@ cd loaders/fabric-1.21.1
 Windows (PowerShell):
 
 ```powershell
-$env:JAVA_HOME = '<путь>\jdk-21'
+$env:JAVA_HOME = '<path>\jdk-21'
 cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Собрать всё сразу и получить таблицу с jar-ами и SHA-256: `.\tools\build-all.ps1`.
+To build everything at once and get a table of jars and SHA-256 sums: `.\tools\build-all.ps1`.
 
-Запуск в игре (dev):
+Running in game (dev):
 
 ```powershell
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
@@ -150,39 +151,39 @@ cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
 cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 ```
 
-Не собирайте проект, пока открыт `runClient`: `build` чистит `build/classes`, и живой
-клиент падает с `NoClassDefFoundError`. Это самая частая ложная «поломка» здесь.
+Do not build the project while `runClient` is open: `build` cleans `build/classes`, and the running
+client crashes with `NoClassDefFoundError`. This is the most common false “breakage” here.
 
-Готовые файлы, контрольные суммы и матрица проверок — [`docs/RELEASES.md`](docs/RELEASES.md).
+Ready-made files, checksums and the test matrix are in [`docs/RELEASES.md`](docs/RELEASES.md).
 
-## Как участвовать
+## Contributing
 
-`main` защищена. Порядок один для всех:
+`main` is protected. The process is the same for everyone:
 
-1. Ветка от `main`: `feature/<что>`, `port/<loader>-<mc>`, `fix/<что>`.
-2. Атомарные коммиты: одна причина — один коммит.
-3. Pull request по шаблону, CI собирает цели.
-4. Ревью мейнтейнеров Sollarix Software, без явного «одобрено» слияния нет.
-5. Слияние squash-ом, ветка удаляется.
+1. A branch from `main`: `feature/<what>`, `port/<loader>-<mc>`, `fix/<what>`.
+2. Atomic commits: one reason, one commit.
+3. A pull request from the template; CI builds the targets.
+4. Review by Sollarix Software maintainers; without an explicit “approved” there is no merge.
+5. Squash merge, the branch is deleted.
 
-Подробно — [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) и [`docs/REVIEW.md`](docs/REVIEW.md).
-Порт на новый лоадер или версию живёт в `loaders/` или `versions/`, общий код при этом
-не трогается без необходимости.
+Details are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) and [`docs/REVIEW.md`](docs/REVIEW.md).
+A port to a new loader or version lives in `loaders/` or `versions/`, and the shared code
+is not touched without need.
 
-Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
-Как выпускать релиз и сопровождать репозиторий — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
+Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
-## Авторы и лицензия
+## Authors and license
 
-Автор мода — **DoNila** (`net.donila.friend`); `LICENSE` в корне фиксирует его права.
+The author of the mod is **DoNila** (`net.donila.friend`); `LICENSE` in the root records his rights.
 
-Публичным заявлением автор **разрешил сообществу дописывать и портировать мод** —
-«делайте что хотите с борей» — с единственным условием: **не монетизировать**.
-Основание, цитаты и границы — [`docs/AUTHOR_PERMISSION.md`](docs/AUTHOR_PERMISSION.md),
-скриншот — [`docs/author-permission.png`](docs/author-permission.png).
+In a public statement the author **allowed the community to extend and port the mod** —
+“do whatever you want with Borya” — on the single condition: **do not monetize it**.
+The basis, quotes and limits are in [`docs/AUTHOR_PERMISSION.md`](docs/AUTHOR_PERMISSION.md),
+the screenshot is [`docs/author-permission.png`](docs/author-permission.png).
 
-Поэтому здесь не будет платного доступа к сборкам, продажи мода и рекламы внутри сборок.
+That is why there will be no paid access to builds, no selling of the mod and no ads inside the builds.
 
-Порт и общий код — norwenkenji и участники; улучшения QoL — Kenshelent;
-дальнейшее развитие — [Sollarix Software](https://github.com/Sollarix-Software).
-Вклад каждого участника сохраняется в истории git.
+The port and shared code are by norwenkenji and contributors; QoL improvements by Kenshelent;
+further development by [Sollarix Software](https://github.com/Sollarix-Software).
+Every contributor's work is preserved in the git history.
