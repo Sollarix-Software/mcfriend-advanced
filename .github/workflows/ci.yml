@@ -60,6 +60,16 @@ jobs:
           done
           exit "$fail"
 
+      # Кириллица в идентификаторах. Шаг выключен, пока не влиты
+      # #25 (common и loaders), #26 (Forge 1.20.1) и #27 (1.16.5).
+      # После них сменить `if` на `true`: скрипт должен завершаться с кодом 0.
+      # До этого новые кириллические идентификаторы всё равно не добавляют
+      # (docs/NAMING.md, docs/CONTRIBUTING.md).
+      - name: Нет кириллицы в идентификаторах
+        if: false
+        shell: bash
+        run: python3 tools/find_cyrillic_identifiers.py
+
   build:
     name: ${{ matrix.target }}
     runs-on: ubuntu-latest
