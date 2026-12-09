@@ -257,7 +257,7 @@ jobs:
               gh release view "$rd_tag" --json body --jq '.body' > "$notes"
             else
               echo "Черновика Release Drafter нет, пишем запасные заметки"
-              printf 'Сборка %s.\n' "$TAG" > "$notes"
+              printf 'Build %s.\n' "$TAG" > "$notes"
             fi
           fi
 
@@ -265,18 +265,18 @@ jobs:
           {
             cat "$notes"
             echo
-            echo "## Сборки"
+            echo "## Builds"
             echo
-            echo "| Файл | SHA-256 | Размер |"
+            echo "| File | SHA-256 | Size |"
             echo "|---|---|---|"
             for name in "${expected[@]}"; do
               sha="$(sha256sum "dist/$name" | awk '{print toupper($1)}')"
               bytes="$(wc -c < "dist/$name" | tr -d ' ')"
-              size="$(awk -v b="$bytes" 'BEGIN { printf "%.2f МБ", b/1024/1024 }')"
+              size="$(awk -v b="$bytes" 'BEGIN { printf "%.2f MB", b/1024/1024 }')"
               printf '| `%s` | `%s` | %s |\n' "$name" "$sha" "$size"
             done
             echo
-            echo "Forge 1.16.5 — сборка будет добавлена позже."
+            echo "The Forge 1.16.5 build will be added later."
           } > "$body"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
