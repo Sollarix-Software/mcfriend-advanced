@@ -39,7 +39,7 @@ final class Branches {
         ArrayList<Узел> узлы = new ArrayList<Узел>();
         for (int i = 0; i < 5; ++i) {
             Item[] и = ИНСТРУМЕНТЫ[i];
-            узлы.add(new Узел("и" + (i + 1), 0, i + 1, Вид.МОЖНО, new ItemStack((ItemConvertible)и[0]), -1.0f, -2.0f, -11.0f, 13.0f, List.of(new Веер(new ItemStack((ItemConvertible)и[1]), -38.0f), new Веер(new ItemStack((ItemConvertible)и[2]), 38.0f)), true, Знак.НИЧЕГО, Язык.т(МАТЕРИАЛ[i]) + Язык.т(" инструменты"), Язык.т("Работает ") + Язык.т(ЧЕМ[i]) + Язык.т(" инструментами.")));
+            узлы.add(new Узел("и" + (i + 1), 0, i + 1, Вид.МОЖНО, new ItemStack((ItemConvertible)и[0]), -1.0f, -2.0f, -11.0f, 13.0f, List.of(new Веер(new ItemStack((ItemConvertible)и[1]), -38.0f), new Веер(new ItemStack((ItemConvertible)и[2]), 38.0f)), true, Знак.НИЧЕГО, МАТЕРИАЛ[i] + " инструменты", "Работает " + ЧЕМ[i] + " инструментами."));
         }
         узлы.add(new Узел("бой", 1, 1, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.IRON_SWORD), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Бой", "Учится драться. Открывает ветку боя."));
         узлы.add(new Узел("шахта", 1, 2, Вид.МОЖНО, new ItemStack((ItemConvertible)Items.LANTERN), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Знак.НИЧЕГО, "Шахта", "Ходит с тобой в шахту."));
