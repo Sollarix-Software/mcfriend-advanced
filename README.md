@@ -14,6 +14,7 @@
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 [![Modrinth](https://img.shields.io/modrinth/dt/xRYHBcAy?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth)](https://modrinth.com/project/xRYHBcAy)
 [![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
+
 **mcfriend-advanced** is a continuation of the **“Borya”** (mcfriend) mod for Minecraft by the
 [Sollarix Software](https://github.com/Sollarix-Software) team. One shared mod codebase with thin wrappers
 for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
