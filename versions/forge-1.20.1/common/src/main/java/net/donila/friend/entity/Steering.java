@@ -5,18 +5,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 
 final class Steering extends MoveControl {
-    private boolean свойХод;
+    private boolean ownMove;
 
     Steering(Mob mob) {
         super(mob);
     }
 
-    void ходом(float вперёд, float вбок, double скорость) {
-        this.strafeForwards = вперёд;
-        this.strafeRight = вбок;
-        this.speedModifier = скорость;
+    void move(float AHEAD, float aside, double speed) {
+        this.strafeForwards = AHEAD;
+        this.strafeRight = aside;
+        this.speedModifier = speed;
         this.operation = MoveControl.Operation.STRAFE;
-        this.свойХод = true;
+        this.ownMove = true;
     }
 
     public void setWantedPosition(double x, double y, double z, double speed) {
@@ -34,8 +34,8 @@ final class Steering extends MoveControl {
         Hop hop = this.mob.getJumpControl() instanceof Hop own ? own : null;
         boolean ours = hop != null && hop.pressed();
         boolean moving = this.operation == MoveControl.Operation.MOVE_TO;
-        boolean вбок = this.operation == MoveControl.Operation.STRAFE;
-        if (вбок && this.свойХод) {
+        boolean aside = this.operation == MoveControl.Operation.STRAFE;
+        if (aside && this.ownMove) {
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
             this.mob.setZza(this.strafeForwards);
             this.mob.setXxa(this.strafeRight);
@@ -44,8 +44,8 @@ final class Steering extends MoveControl {
             super.tick();
         }
 
-        this.свойХод = false;
-        if (!вбок) {
+        this.ownMove = false;
+        if (!aside) {
             this.mob.setXxa(0.0F);
         }
 

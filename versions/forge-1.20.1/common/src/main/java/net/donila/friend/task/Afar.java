@@ -10,13 +10,13 @@ import net.minecraft.world.entity.Mob;
 
 public final class Afar implements Task {
     static final int RANK = 1;
-    static final double ДАЛЬ = 32.0;
-    static final int ПРОВЕРЯТЬ = 4;
-    static final int ВСЛЕД = 20;
-    private Entity кто;
-    private boolean сказал;
-    private int вслед;
-    private boolean кончилось = true;
+    static final double FAR = 32.0;
+    static final int CHECK = 4;
+    static final int AFTER_THAT = 20;
+    private Entity who2;
+    private boolean willSay;
+    private int afterThat;
+    private boolean ended = true;
 
     @Override
     public String name() {
@@ -30,7 +30,7 @@ public final class Afar implements Task {
 
     @Override
     public String doing() {
-        return this.кто == null ? "" : "смотрит на " + this.кто.getType().getDescription().getString();
+        return this.who2 == null ? "" : "смотрит на " + this.who2.getType().getDescription().getString();
     }
 
     @Override
@@ -39,97 +39,97 @@ public final class Afar implements Task {
             return false;
         }
 
-        if (who.неДоРазговоров()) {
+        if (who.notToTalk()) {
             return false;
         }
 
-        if (who.вода().занят(who)) {
+        if (who.water().occupied(who)) {
             return false;
         }
 
-        if (who.погода().вСухомУДождя()) {
+        if (who.weather().inDryByRain()) {
             return false;
         }
 
-        Task сейчас = who.tasks().current();
-        return сейчас != null && !(сейчас instanceof NothingToDo) ? false : кого(who) != null;
+        Task now2 = who.tasks().current();
+        return now2 != null && !(now2 instanceof NothingToDo) ? false : whomGen(who) != null;
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.кто = кого(who);
-        this.сказал = false;
-        this.вслед = 20;
-        this.кончилось = this.кто == null;
-        if (!this.кончилось) {
-            ResourceLocation вид = Lines.имя(this.кто);
-            long сейчас = who.level().getGameTime();
-            Lines.Фраза фраза = Lines.про(this.кто, who.met(), who.getRandom());
-            if (фраза.пусто()) {
-                this.кончилось = true;
+        this.who2 = whomGen(who);
+        this.willSay = false;
+        this.afterThat = 20;
+        this.ended = this.who2 == null;
+        if (!this.ended) {
+            ResourceLocation kind = Lines.name(this.who2);
+            long now2 = who.level().getGameTime();
+            Lines.Phrase phrase = Lines.aboutIt(this.who2, who.met(), who.getRandom());
+            if (phrase.empty()) {
+                this.ended = true;
             } else {
-                who.said().сказал(вид, сейчас);
-                who.met().встретил(вид);
-                who.bubble().сказать(фраза, this);
-                who.eyes().смотреть(this.кто);
-                who.eyes().выходка(фраза.взглядНачала(), фраза.прогон(0));
-                this.сказал = true;
-                McFriend.LOGGER.info("Боря: заметил издалека {} — «{}»", вид, фраза.текст());
+                who.said().willSay(kind, now2);
+                who.met().met(kind);
+                who.bubble().say2(phrase, this);
+                who.eyes().look2(this.who2);
+                who.eyes().antic(phrase.gazeBegan(), phrase.runThrough(0));
+                this.willSay = true;
+                McFriend.LOGGER.info("Боря: заметил издалека {} — «{}»", kind, phrase.text());
             }
         }
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (!this.кончилось) {
-            if (this.кто != null && this.кто.isAlive() && !this.кто.isRemoved()) {
-                who.eyes().смотреть(this.кто);
-                if (!who.bubble().говорит()) {
-                    if (--this.вслед <= 0) {
-                        this.кончилось = true;
+        if (!this.ended) {
+            if (this.who2 != null && this.who2.isAlive() && !this.who2.isRemoved()) {
+                who.eyes().look2(this.who2);
+                if (!who.bubble().say()) {
+                    if (--this.afterThat <= 0) {
+                        this.ended = true;
                     }
                 }
             } else {
-                this.кончилось = true;
+                this.ended = true;
             }
         }
     }
 
     @Override
     public void end(BoryaEntity who) {
-        who.eyes().отпустить();
-        this.кто = null;
-        this.кончилось = true;
+        who.eyes().release2();
+        this.who2 = null;
+        this.ended = true;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.кончилось;
+        return this.ended;
     }
 
-    static Entity кого(BoryaEntity who) {
-        long сейчас = who.level().getGameTime();
-        List<Mob> рядом = who.level()
+    static Entity whomGen(BoryaEntity who) {
+        long now2 = who.level().getGameTime();
+        List<Mob> nearby = who.level()
             .getEntitiesOfClass(
                 Mob.class,
                 who.getBoundingBox().inflate(32.0),
                 ктоx -> ктоx.isAlive()
-                    && Lines.издалека(ктоx)
-                    && !Threat.угроза(ктоx)
-                    && ктоx.distanceTo(who) <= Lines.издалекаДаль(ктоx)
-                    && who.said().можно(Lines.имя(ктоx), сейчас)
+                    && Lines.fromAfar(ктоx)
+                    && !Threat.threat(ктоx)
+                    && ктоx.distanceTo(who) <= Lines.fromAfarFar(ктоx)
+                    && who.said().may(Lines.name(ктоx), now2)
             );
-        Entity ближний = null;
-        double ближе = 1024.0;
+        Entity nearest2 = null;
+        double nearest = 1024.0;
 
-        for (Mob кто : рядом) {
-            double даль = кто.distanceToSqr(who);
-            if (даль <= ближе && Sights.видно(who, кто)) {
-                ближе = даль;
-                ближний = кто;
+        for (Mob who2 : nearby) {
+            double far = who2.distanceToSqr(who);
+            if (far <= nearest && Sights.saw22(who, who2)) {
+                nearest = far;
+                nearest2 = who2;
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 }

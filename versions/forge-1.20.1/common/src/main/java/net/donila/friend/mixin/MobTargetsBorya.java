@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(NearestAttackableTargetGoal.class)
-public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Цель {
+public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Goal {
     @Shadow
     @Final
     protected Class<?> targetType;
@@ -37,30 +37,30 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Це
     protected abstract AABB getTargetSearchArea(double var1);
 
     @Inject(method = "findTarget", at = @At("TAIL"))
-    private void mcfriend$иБорю(CallbackInfo info) {
-        if (this.mcfriend$наИгрока() && !this.mob.level().isClientSide) {
-            List<BoryaEntity> бори = this.mob
+    private void mcfriend$andBorya(CallbackInfo info) {
+        if (this.mcfriend$onPrepPlayer() && !this.mob.level().isClientSide) {
+            List<BoryaEntity> BORYA = this.mob
                 .level()
-                .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), боряx -> Foe.прячетсяЗа(боряx) == null);
-            if (!бори.isEmpty()) {
+                .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), боряx -> Foe.hidBehind(боряx) == null);
+            if (!BORYA.isEmpty()) {
                 double x = this.mob.getX();
                 double y = this.mob.getEyeY();
                 double z = this.mob.getZ();
-                BoryaEntity боря = (BoryaEntity)this.mob.level().getNearestEntity(бори, this.targetConditions, this.mob, x, y, z);
-                if (боря != null && (this.target == null || боря.distanceToSqr(x, y, z) < this.target.distanceToSqr(x, y, z))) {
-                    this.target = боря;
+                BoryaEntity borya = (BoryaEntity)this.mob.level().getNearestEntity(BORYA, this.targetConditions, this.mob, x, y, z);
+                if (borya != null && (this.target == null || borya.distanceToSqr(x, y, z) < this.target.distanceToSqr(x, y, z))) {
+                    this.target = borya;
                 }
             }
         }
     }
 
     @Override
-    public boolean mcfriend$наИгрока() {
+    public boolean mcfriend$onPrepPlayer() {
         return this.targetType == Player.class || this.targetType == ServerPlayer.class;
     }
 
     @Override
-    public TargetingConditions mcfriend$условия() {
+    public TargetingConditions mcfriend$condition() {
         return this.targetConditions;
     }
 }

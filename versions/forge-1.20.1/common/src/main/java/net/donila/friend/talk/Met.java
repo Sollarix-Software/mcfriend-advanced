@@ -11,145 +11,145 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Map.Entry;
 
 public final class Met {
-    private final Map<ResourceLocation, Integer> сколько = new LinkedHashMap<>();
-    private final Set<String> сказаноРаз = new HashSet<>();
-    private final Map<ResourceLocation, Set<String>> колода = new LinkedHashMap<>();
-    private final Map<ResourceLocation, String> прошлая = new LinkedHashMap<>();
-    private boolean молчит;
+    private final Map<ResourceLocation, Integer> howMany = new LinkedHashMap<>();
+    private final Set<String> saidTimeN = new HashSet<>();
+    private final Map<ResourceLocation, Set<String>> deck = new LinkedHashMap<>();
+    private final Map<ResourceLocation, String> pastTense = new LinkedHashMap<>();
+    private boolean silent;
 
-    public Set<String> колода(ResourceLocation вид) {
-        return this.колода.computeIfAbsent(вид, любой -> new HashSet<>());
+    public Set<String> deck(ResourceLocation kind) {
+        return this.deck.computeIfAbsent(kind, any -> new HashSet<>());
     }
 
-    public String прошлая(ResourceLocation вид) {
-        return this.прошлая.get(вид);
+    public String pastTense(ResourceLocation kind) {
+        return this.pastTense.get(kind);
     }
 
-    public void молчит(boolean да) {
-        this.молчит = да;
+    public void silent(boolean yes) {
+        this.silent = yes;
     }
 
-    public void прошлая(ResourceLocation вид, String текст) {
-        if (!this.молчит) {
-            this.прошлая.put(вид, текст);
+    public void pastTense(ResourceLocation kind, String text) {
+        if (!this.silent) {
+            this.pastTense.put(kind, text);
         }
     }
 
-    public int встреч(ResourceLocation вид) {
-        return this.сколько.getOrDefault(вид, 0);
+    public int met2(ResourceLocation kind) {
+        return this.howMany.getOrDefault(kind, 0);
     }
 
-    public void встретил(ResourceLocation вид) {
-        if (!this.молчит) {
-            this.сколько.merge(вид, 1, Integer::sum);
+    public void met(ResourceLocation kind) {
+        if (!this.silent) {
+            this.howMany.merge(kind, 1, Integer::sum);
         }
     }
 
-    public boolean сказанаРаз(ResourceLocation вид, String текст) {
-        return this.сказаноРаз.contains(ключ(вид, текст));
+    public boolean willSayTimeN2(ResourceLocation kind, String text) {
+        return this.saidTimeN.contains(key(kind, text));
     }
 
-    public void сказалРаз(ResourceLocation вид, String текст) {
-        if (!this.молчит) {
-            this.сказаноРаз.add(ключ(вид, текст));
+    public void willSayTimeN(ResourceLocation kind, String text) {
+        if (!this.silent) {
+            this.saidTimeN.add(key(kind, text));
         }
     }
 
-    public void забыть(ResourceLocation вид) {
-        this.сколько.remove(вид);
-        this.сказаноРаз.removeIf(к -> к.startsWith(вид + "|"));
-        this.колода.remove(вид);
-        this.прошлая.remove(вид);
+    public void forgets(ResourceLocation kind) {
+        this.howMany.remove(kind);
+        this.saidTimeN.removeIf(toward -> toward.startsWith(kind + "|"));
+        this.deck.remove(kind);
+        this.pastTense.remove(kind);
     }
 
-    public Map<ResourceLocation, Integer> снимок() {
-        return new LinkedHashMap<>(this.сколько);
+    public Map<ResourceLocation, Integer> snapshot() {
+        return new LinkedHashMap<>(this.howMany);
     }
 
-    private static String ключ(ResourceLocation вид, String текст) {
-        return вид + "|" + текст;
+    private static String key(ResourceLocation kind, String text) {
+        return kind + "|" + text;
     }
 
     public void save(CompoundTag tag) {
-        CompoundTag встречи = new CompoundTag();
+        CompoundTag MET = new CompoundTag();
 
-        for (Entry<ResourceLocation, Integer> одна : this.сколько.entrySet()) {
-            встречи.putInt(одна.getKey().toString(), одна.getValue());
+        for (Entry<ResourceLocation, Integer> one : this.howMany.entrySet()) {
+            MET.putInt(one.getKey().toString(), one.getValue());
         }
 
-        ListTag раз = new ListTag();
+        ListTag timeN = new ListTag();
 
-        for (String к : this.сказаноРаз) {
-            раз.add(StringTag.valueOf(к));
+        for (String toward : this.saidTimeN) {
+            timeN.add(StringTag.valueOf(toward));
         }
 
-        CompoundTag колоды = new CompoundTag();
+        CompoundTag decks = new CompoundTag();
 
-        for (Entry<ResourceLocation, Set<String>> одна : this.колода.entrySet()) {
-            ListTag сказано = new ListTag();
+        for (Entry<ResourceLocation, Set<String>> one : this.deck.entrySet()) {
+            ListTag said = new ListTag();
 
-            for (String текст : одна.getValue()) {
-                сказано.add(StringTag.valueOf(текст));
+            for (String text : one.getValue()) {
+                said.add(StringTag.valueOf(text));
             }
 
-            колоды.put(одна.getKey().toString(), сказано);
+            decks.put(one.getKey().toString(), said);
         }
 
-        CompoundTag последние = new CompoundTag();
+        CompoundTag last = new CompoundTag();
 
-        for (Entry<ResourceLocation, String> одна : this.прошлая.entrySet()) {
-            последние.putString(одна.getKey().toString(), одна.getValue());
+        for (Entry<ResourceLocation, String> one : this.pastTense.entrySet()) {
+            last.putString(one.getKey().toString(), one.getValue());
         }
 
-        CompoundTag всё = new CompoundTag();
-        всё.put("сколько", встречи);
-        всё.put("один раз", раз);
-        всё.put("колода", колоды);
-        всё.put("прошлая", последние);
-        tag.put("Встречи", всё);
+        CompoundTag all = new CompoundTag();
+        all.put("сколько", MET);
+        all.put("один раз", timeN);
+        all.put("колода", decks);
+        all.put("прошлая", last);
+        tag.put("Встречи", all);
     }
 
     public void load(CompoundTag tag) {
-        this.сколько.clear();
-        this.сказаноРаз.clear();
-        this.колода.clear();
-        this.прошлая.clear();
+        this.howMany.clear();
+        this.saidTimeN.clear();
+        this.deck.clear();
+        this.pastTense.clear();
         if (tag.contains("Встречи")) {
-            CompoundTag всё = tag.getCompound("Встречи");
-            CompoundTag встречи = всё.getCompound("сколько");
+            CompoundTag all = tag.getCompound("Встречи");
+            CompoundTag MET = all.getCompound("сколько");
 
-            for (String вид : встречи.getAllKeys()) {
-                ResourceLocation кто = ResourceLocation.tryParse(вид);
-                if (кто != null) {
-                    this.сколько.put(кто, встречи.getInt(вид));
+            for (String kind : MET.getAllKeys()) {
+                ResourceLocation who2 = ResourceLocation.tryParse(kind);
+                if (who2 != null) {
+                    this.howMany.put(who2, MET.getInt(kind));
                 }
             }
 
-            ListTag раз = всё.getList("один раз", 8);
+            ListTag timeN = all.getList("один раз", 8);
 
-            for (int i = 0; i < раз.size(); i++) {
-                this.сказаноРаз.add(раз.getString(i));
+            for (int i = 0; i < timeN.size(); i++) {
+                this.saidTimeN.add(timeN.getString(i));
             }
 
-            CompoundTag колоды = всё.getCompound("колода");
+            CompoundTag decks = all.getCompound("колода");
 
-            for (String вид : колоды.getAllKeys()) {
-                ResourceLocation кто = ResourceLocation.tryParse(вид);
-                if (кто != null) {
-                    ListTag сказано = колоды.getList(вид, 8);
+            for (String kind : decks.getAllKeys()) {
+                ResourceLocation who2 = ResourceLocation.tryParse(kind);
+                if (who2 != null) {
+                    ListTag said = decks.getList(kind, 8);
 
-                    for (int i = 0; i < сказано.size(); i++) {
-                        this.колода(кто).add(сказано.getString(i));
+                    for (int i = 0; i < said.size(); i++) {
+                        this.deck(who2).add(said.getString(i));
                     }
                 }
             }
 
-            CompoundTag последние = всё.getCompound("прошлая");
+            CompoundTag last = all.getCompound("прошлая");
 
-            for (String вид : последние.getAllKeys()) {
-                ResourceLocation кто = ResourceLocation.tryParse(вид);
-                if (кто != null) {
-                    this.прошлая.put(кто, последние.getString(вид));
+            for (String kind : last.getAllKeys()) {
+                ResourceLocation who2 = ResourceLocation.tryParse(kind);
+                if (who2 != null) {
+                    this.pastTense.put(who2, last.getString(kind));
                 }
             }
         }

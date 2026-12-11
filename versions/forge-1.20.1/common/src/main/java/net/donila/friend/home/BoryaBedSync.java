@@ -15,23 +15,23 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class BoryaBedSync {
-    private static final int КАЖДЫЕ = 20;
-    private static final Map<UUID, long[]> ПОСЛАНО = new HashMap<>();
+    private static final int EVERY = 20;
+    private static final Map<UUID, long[]> SENT_OFF = new HashMap<>();
 
     private BoryaBedSync() {
     }
 
-    public static void тик(MinecraftServer server) {
+    public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 == 0) {
-            for (ServerLevel мир : server.getAllLevels()) {
-                List<ServerPlayer> игроки = мир.players();
-                if (!игроки.isEmpty()) {
-                    long[] кровати = кровати(мир);
+            for (ServerLevel world3 : server.getAllLevels()) {
+                List<ServerPlayer> player2 = world3.players();
+                if (!player2.isEmpty()) {
+                    long[] bed = bed(world3);
 
-                    for (ServerPlayer игрок : игроки) {
-                        if (!Arrays.equals(ПОСЛАНО.get(игрок.getUUID()), кровати) && Platform.get().canSend(игрок, BoryaBeds.ID)) {
-                            Platform.get().sendToPlayer(игрок, new BoryaBeds(кровати));
-                            ПОСЛАНО.put(игрок.getUUID(), кровати);
+                    for (ServerPlayer player : player2) {
+                        if (!Arrays.equals(SENT_OFF.get(player.getUUID()), bed) && Platform.get().canSend(player, BoryaBeds.ID)) {
+                            Platform.get().sendToPlayer(player, new BoryaBeds(bed));
+                            SENT_OFF.put(player.getUUID(), bed);
                         }
                     }
                 }
@@ -39,15 +39,15 @@ public final class BoryaBedSync {
         }
     }
 
-    public static void забыть(ServerPlayer игрок) {
-        ПОСЛАНО.remove(игрок.getUUID());
+    public static void forgets(ServerPlayer player) {
+        SENT_OFF.remove(player.getUUID());
     }
 
-    public static long[] кровати(ServerLevel мир) {
-        return мир.getEntities(ModEntities.BORYA, LivingEntity::isAlive)
+    public static long[] bed(ServerLevel world3) {
+        return world3.getEntities(ModEntities.BORYA, LivingEntity::isAlive)
             .stream()
-            .map(боря -> боря.кровать().где())
-            .filter(где -> где != null && мир.isLoaded(где) && BoryaBed.изголовье(мир, где))
+            .map(borya -> borya.bed().where())
+            .filter(where -> where != null && world3.isLoaded(where) && BoryaBed.headboard(world3, where))
             .mapToLong(BlockPos::asLong)
             .sorted()
             .distinct()

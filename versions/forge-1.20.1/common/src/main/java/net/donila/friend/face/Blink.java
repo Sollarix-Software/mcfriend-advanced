@@ -4,14 +4,14 @@ public final class Blink {
     private Blink() {
     }
 
-    public static int gap(double ровное, float среднее, int пол) {
-        if (среднее <= 0.0F) {
-            return пол;
+    public static int gap(double even, float average, int floor2) {
+        if (average <= 0.0F) {
+            return floor2;
         }
 
-        double доля = -Math.log(1.0 - ровное);
-        double потолок = среднее * 20.0 * 5.0;
-        long тиков = Math.round(Math.min(доля * среднее * 20.0, потолок));
-        return (int)Math.max(пол, Math.min(2147483647L, тиков));
+        double share2 = -Math.log(1.0 - even);
+        double CEILING = average * 20.0 * 5.0;
+        long tick2 = Math.round(Math.min(share2 * average * 20.0, CEILING));
+        return (int)Math.max(floor2, Math.min(2147483647L, tick2));
     }
 }

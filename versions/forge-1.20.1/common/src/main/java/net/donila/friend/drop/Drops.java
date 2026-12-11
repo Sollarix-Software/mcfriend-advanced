@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 public final class Drops {
-    public static final Predicate<ItemEntity> ЛЮБОЕ = dropped -> true;
-    public static final Predicate<ItemEntity> ОТЛЕЖАВШЕЕСЯ = dropped -> !dropped.hasPickUpDelay();
+    public static final Predicate<ItemEntity> ANY = dropped -> true;
+    public static final Predicate<ItemEntity> AGED = dropped -> !dropped.hasPickUpDelay();
 
     private Drops() {
     }
@@ -57,6 +57,6 @@ public final class Drops {
         return dropped -> dropped.getOwner() != who;
     }
 
-    public record Taken(ItemStack what, Player from, int возраст) {
+    public record Taken(ItemStack what, Player from, int age) {
     }
 }

@@ -33,12 +33,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public final class Words {
-    static final String ДА = "да";
-    static final String НЕТ = "нет";
+    static final String YES = "да";
+    static final String NO = "нет";
     static final int COSTLY_EVERY = 20;
     private static final Set<String> METERS = Set.of("сытость", "отношения", "желание внимания");
     static final double FAR = 64.0;
-    static final int ГЛЯНУТЬ_ОТДАВАЯ = 30;
+    static final int LOOK_GIVING = 30;
     private static final Set<String> EVENTS = Set.of("игрок дал");
     private static final int FULL = 20;
 
@@ -166,7 +166,7 @@ public final class Words {
 
             @Override
             public Step start(Run run) {
-                this.цель(run);
+                this.goals2(run);
                 this.left = to > from ? from + run.who.getRandom().nextInt(to - from + 1) : from;
                 return this.left <= 0 ? Step.DONE : Step.RUNNING;
             }
@@ -177,7 +177,7 @@ public final class Words {
                     return Step.RUNNING;
                 }
 
-                run.who.eyes().отпустить();
+                run.who.eyes().release2();
                 run.lookAt = null;
                 return Step.DONE;
             }
@@ -185,7 +185,7 @@ public final class Words {
             @Override
             public void stop(Run run) {
                 if (this.left > 0) {
-                    run.who.eyes().отпустить();
+                    run.who.eyes().release2();
                     run.lookAt = null;
                 }
             }
@@ -200,9 +200,9 @@ public final class Words {
                 return "смотрит";
             }
 
-            private void цель(Run run) {
+            private void goals2(Run run) {
                 if ("вперёд себя".equals(what)) {
-                    run.who.eyes().отпустить();
+                    run.who.eyes().release2();
                     run.lookAt = null;
                 } else {
                     if (!"игрока".equals(what)) {
@@ -214,7 +214,7 @@ public final class Words {
                     }
 
                     if (run.player != null) {
-                        run.who.eyes().смотреть(run.player);
+                        run.who.eyes().look2(run.player);
                     }
 
                     run.lookAt = run.player;
@@ -431,7 +431,7 @@ public final class Words {
                 } else {
                     Player to = run.giver() != null ? run.giver() : run.player;
                     if (to != null) {
-                        run.who.eyes().оглянуться(to.getEyePosition(), 30);
+                        run.who.eyes().lookedAround2(to.getEyePosition(), 30);
                     }
 
                     Toss.toss(run.who, back, to == null ? null : to.position().add(0.0, 0.5, 0.0));
@@ -473,7 +473,7 @@ public final class Words {
                     if (out.isEmpty()) {
                         McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
                     } else {
-                        run.who.eyes().оглянуться(to.getEyePosition(), 30);
+                        run.who.eyes().lookedAround2(to.getEyePosition(), 30);
                         Toss.toss(run.who, out, to.position().add(0.0, 0.5, 0.0));
                         McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
                     }
@@ -608,7 +608,7 @@ public final class Words {
                         satiety.add(gives);
                     }
 
-                    run.who.усталость().поел(run.who);
+                    run.who.tired().ate(run.who);
                     run.who
                         .level()
                         .playSound(null, run.who.getX(), run.who.getY(), run.who.getZ(), SoundEvents.PLAYER_BURP, SoundSource.NEUTRAL, 0.4F, 1.0F);
@@ -713,14 +713,14 @@ public final class Words {
         public Step tick(Run run) {
             BoryaEntity who = run.who;
             if (!this.player.isRemoved() && this.player.isAlive()) {
-                Gaze.глазами(who, this.player);
+                Gaze.eye3(who, this.player);
                 if (this.close(run)) {
                     this.stop(run);
                     return Step.done("дошёл");
                 }
 
                 if (!this.mine(who)) {
-                    Gaze.отпустить(who, this.player);
+                    Gaze.release2(who, this.player);
                     return Step.done(who.distanceTo(this.player) <= this.outer + 1.0 ? "дошёл" : "не дошёл");
                 }
 
@@ -749,7 +749,7 @@ public final class Words {
                 run.who.stop();
             }
 
-            Gaze.отпустить(run.who, this.player);
+            Gaze.release2(run.who, this.player);
         }
 
         @Override

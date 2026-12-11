@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(ItemEntity.class)
 public interface ItemAgeAccess {
     @Accessor("age")
-    void mcfriend$возраст(int var1);
+    void mcfriend$age(int var1);
 }

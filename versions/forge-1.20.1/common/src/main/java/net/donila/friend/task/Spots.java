@@ -23,7 +23,7 @@ public final class Spots {
     }
 
     static BlockPos wander(BlockGetter level, Spots.Columns columns, Entity who, Vec3 player, double least, double most, double room, int tries, int span) {
-        RandomSource random = Случайное.у(who);
+        RandomSource random = RandomEvent.by(who);
 
         for (int attempt = 0; attempt < tries; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
@@ -56,7 +56,7 @@ public final class Spots {
         int up,
         BlockPos from,
         double height,
-        Predicate<BlockPos> годится
+        Predicate<BlockPos> fit
     ) {
         BlockPos best = null;
         double closest = Double.MAX_VALUE;
@@ -71,7 +71,7 @@ public final class Spots {
                         BlockPos spot = ground(level, x, z, centre.getY(), down, up, height);
                         if (spot != null) {
                             double away = spot.distSqr(from);
-                            if (!(away >= closest) && годится.test(spot) && away < closest) {
+                            if (!(away >= closest) && fit.test(spot) && away < closest) {
                                 closest = away;
                                 best = spot;
                             }
@@ -90,7 +90,7 @@ public final class Spots {
         if (!Terrain.wet(under) && !Terrain.climbable(under)) {
             double floor = Terrain.footHeight(level, here, under);
             double height = who.getBbHeight();
-            RandomSource random = Случайное.у(who);
+            RandomSource random = RandomEvent.by(who);
             int[] order = new int[ASIDE.length];
             int i = 0;
 
@@ -141,7 +141,7 @@ public final class Spots {
                 || Terrain.openableGate(state)
                 || Terrain.plate(state)
                 || state.getBlock() instanceof DoorBlock
-                || Terrain.уКолючки(level, cell)) {
+                || Terrain.byThorns(level, cell)) {
                 return false;
             } else {
                 return !Terrain.standable(level, cell, height, state) ? false : Math.abs(Terrain.footHeight(level, cell, state) - floor) < 0.01;

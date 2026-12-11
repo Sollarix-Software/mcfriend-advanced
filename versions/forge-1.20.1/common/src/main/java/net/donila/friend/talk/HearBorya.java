@@ -7,21 +7,21 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 public final class HearBorya extends Goal {
-    private final Mob зверь;
-    private BoryaEntity боря;
+    private final Mob beast;
+    private BoryaEntity borya;
 
-    public HearBorya(Mob зверь) {
-        this.зверь = зверь;
+    public HearBorya(Mob beast) {
+        this.beast = beast;
         this.setFlags(EnumSet.of(Flag.LOOK));
     }
 
     public boolean canUse() {
-        if (Threat.занят(this.зверь)) {
-            this.боря = null;
+        if (Threat.occupied(this.beast)) {
+            this.borya = null;
             return false;
         } else {
-            this.боря = ((Hears)this.зверь).mcfriend$кого();
-            return this.боря != null;
+            this.borya = ((Hears)this.beast).mcfriend$whomGen();
+            return this.borya != null;
         }
     }
 
@@ -30,11 +30,11 @@ public final class HearBorya extends Goal {
     }
 
     public void start() {
-        this.зверь.getNavigation().stop();
+        this.beast.getNavigation().stop();
     }
 
     public void stop() {
-        this.боря = null;
+        this.borya = null;
     }
 
     public boolean requiresUpdateEveryTick() {
@@ -42,8 +42,8 @@ public final class HearBorya extends Goal {
     }
 
     public void tick() {
-        if (this.боря != null) {
-            this.зверь.getLookControl().setLookAt(this.боря.getX(), this.боря.getEyeY(), this.боря.getZ());
+        if (this.borya != null) {
+            this.beast.getLookControl().setLookAt(this.borya.getX(), this.borya.getEyeY(), this.borya.getZ());
         }
     }
 }

@@ -8,14 +8,14 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(LookAtPlayerGoal.class)
 public interface LookAtPlayerGoalAccess {
     @Accessor("lookAtType")
-    Class<? extends LivingEntity> mcfriend$наКого();
+    Class<? extends LivingEntity> mcfriend$onPrepWhomGen();
 
     @Accessor("lookDistance")
-    float mcfriend$докуда();
+    float mcfriend$howFar();
 
     @Accessor("probability")
-    float mcfriend$часто();
+    float mcfriend$often();
 
     @Accessor("onlyHorizontal")
-    boolean mcfriend$толькоВбок();
+    boolean mcfriend$onlyAside();
 }

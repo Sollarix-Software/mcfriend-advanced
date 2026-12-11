@@ -31,15 +31,15 @@ public class BoryaRenderer extends WalkerRenderer {
         );
     }
 
-    public Vec3 getRenderOffset(WalkerEntity who, float доляКадра) {
-        return who.isCrouching() ? new Vec3(0.0, -0.125, 0.0) : super.getRenderOffset(who, доляКадра);
+    public Vec3 getRenderOffset(WalkerEntity who, float share2Frame) {
+        return who.isCrouching() ? new Vec3(0.0, -0.125, 0.0) : super.getRenderOffset(who, share2Frame);
     }
 
-    public void render(WalkerEntity who, float поворот, float доляКадра, PoseStack поза, MultiBufferSource буферы, int свет) {
+    public void render(WalkerEntity who, float turns, float share2Frame, PoseStack pose, MultiBufferSource buffers, int lightN) {
         ((PlayerModel)this.getModel()).crouching = who.isCrouching();
-        super.render(who, поворот, доляКадра, поза, буферы, свет);
-        if (BubbleHud.надГоловой()) {
-            Bubbles.draw(who, поза, буферы, свет);
+        super.render(who, turns, share2Frame, pose, buffers, lightN);
+        if (BubbleHud.aboveHead()) {
+            Bubbles.draw(who, pose, buffers, lightN);
         }
     }
 }

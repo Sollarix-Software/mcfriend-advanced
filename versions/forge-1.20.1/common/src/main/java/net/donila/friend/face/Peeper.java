@@ -36,7 +36,7 @@ public class Peeper extends PathfinderMob implements Faced {
 
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(FACE, Eyes.начало());
+        this.entityData.define(FACE, Eyes.began());
     }
 
     protected void registerGoals() {
@@ -49,12 +49,12 @@ public class Peeper extends PathfinderMob implements Faced {
     }
 
     public boolean hurt(DamageSource source, float amount) {
-        boolean больно = super.hurt(source, amount);
-        if (больно && !this.level().isClientSide) {
-            this.eyes.ударили(source);
+        boolean painful = super.hurt(source, amount);
+        if (painful && !this.level().isClientSide) {
+            this.eyes.hit(source);
         }
 
-        return больно;
+        return painful;
     }
 
     public int getHeadRotSpeed() {
@@ -68,14 +68,14 @@ public class Peeper extends PathfinderMob implements Faced {
     public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
         super.onSyncedDataUpdated(data);
         if (this.eyes != null) {
-            this.eyes.число(data);
+            this.eyes.numbers2(data);
         }
     }
 
     public void onSyncedDataUpdated(List<DataValue<?>> entries) {
         super.onSyncedDataUpdated(entries);
         if (this.eyes != null) {
-            this.eyes.числа(entries);
+            this.eyes.numbers(entries);
         }
     }
 

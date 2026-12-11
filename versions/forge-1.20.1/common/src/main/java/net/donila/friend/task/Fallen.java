@@ -24,14 +24,14 @@ public final class Fallen implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        return who.погиб();
+        return who.perished();
     }
 
     @Override
     public void begin(BoryaEntity who) {
         who.stop();
-        who.bubble().спит(true);
-        who.eyes().отпустить();
+        who.bubble().sleep(true);
+        who.eyes().release2();
         who.setPose(Pose.SLEEPING);
     }
 
@@ -49,14 +49,14 @@ public final class Fallen implements Task {
 
     @Override
     public void end(BoryaEntity who) {
-        if (!who.погиб()) {
+        if (!who.perished()) {
             who.setPose(Pose.STANDING);
-            who.bubble().спит(false);
+            who.bubble().sleep(false);
         }
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return !who.погиб();
+        return !who.perished();
     }
 }

@@ -126,13 +126,13 @@ final class ChestWords {
             ServerLevel level = run.level;
             switch (this.phase) {
                 case OPEN:
-                    Gaze.глазами(who, ChestWords.centre(this.chest));
+                    Gaze.eye3(who, ChestWords.centre(this.chest));
                     if (++this.waited >= 12) {
                         this.phase = ChestWords.Put.Phase.PUT;
                     }
                     break;
                 case PUT:
-                    Gaze.глазами(who, ChestWords.centre(this.chest));
+                    Gaze.eye3(who, ChestWords.centre(this.chest));
                     Container box = Box.at(level, this.chest);
                     if (box == null) {
                         this.shut(level);
@@ -156,7 +156,7 @@ final class ChestWords {
                     }
                     break;
                 case CLOSE:
-                    Gaze.глазами(who, ChestWords.centre(this.chest));
+                    Gaze.eye3(who, ChestWords.centre(this.chest));
                     if (++this.waited >= 8) {
                         this.shut(level);
                         this.finish(run);
@@ -173,7 +173,7 @@ final class ChestWords {
             }
 
             if (this.chest != null) {
-                Gaze.отпустить(run.who, ChestWords.centre(this.chest));
+                Gaze.release2(run.who, ChestWords.centre(this.chest));
             }
         }
 
@@ -189,7 +189,7 @@ final class ChestWords {
 
         private void finish(Run run) {
             if (this.chest != null) {
-                Gaze.отпустить(run.who, ChestWords.centre(this.chest));
+                Gaze.release2(run.who, ChestWords.centre(this.chest));
             }
 
             run.chest = null;
@@ -220,7 +220,7 @@ final class ChestWords {
         private int trip = -1;
         private int walked;
         private boolean failed;
-        private Vec3 взгляд;
+        private Vec3 gaze;
 
         @Override
         public Step start(Run run) {
@@ -241,7 +241,7 @@ final class ChestWords {
                 run.who.stop();
             }
 
-            Gaze.отпустить(run.who, this.взгляд);
+            Gaze.release2(run.who, this.gaze);
         }
 
         @Override
@@ -261,7 +261,7 @@ final class ChestWords {
         private Step go(Run run) {
             if (this.failed) {
                 this.failed = false;
-                Gaze.отпустить(run.who, this.взгляд);
+                Gaze.release2(run.who, this.gaze);
                 return Step.done("не дошёл");
             }
 
@@ -269,12 +269,12 @@ final class ChestWords {
             BoryaEntity who = run.who;
             ServerLevel level = run.level;
             if (chest == null) {
-                Gaze.отпустить(who, this.взгляд);
+                Gaze.release2(who, this.gaze);
                 return Step.done("не дошёл");
             }
 
-            Gaze.глазами(who, ChestWords.centre(chest));
-            this.взгляд = who.eyes().точка();
+            Gaze.eye3(who, ChestWords.centre(chest));
+            this.gaze = who.eyes().point();
             boolean close = who.distanceToSqr(ChestWords.centre(chest)) <= 12.25;
             if (close && Box.visible(level, who.getEyePosition(), chest)) {
                 if (this.mine(who)) {

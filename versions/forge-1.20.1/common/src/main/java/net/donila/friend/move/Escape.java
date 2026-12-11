@@ -30,19 +30,19 @@ public final class Escape {
         return find(level, start, body, heat, enough, 10, 800);
     }
 
-    public static Route find(BlockGetter level, BlockPos start, Moves.Body body, Hazard heat, int enough, int радиус, int клеток) {
-        return find(level, start, body, heat, enough, радиус, клеток, Set.of());
+    public static Route find(BlockGetter level, BlockPos start, Moves.Body body, Hazard heat, int enough, int radius, int cell2) {
+        return find(level, start, body, heat, enough, radius, cell2, Set.of());
     }
 
-    public static Hazard опасность(BlockGetter level) {
+    public static Hazard danger(BlockGetter level) {
         return new Hazard() {
             @Override
             public int body(BlockPos feet) {
-                if (Terrain.больноСтоять(level, feet)) {
+                if (Terrain.painStands(level, feet)) {
                     return 0;
                 }
 
-                return Terrain.уКолючки(level, feet) ? 1 : 2;
+                return Terrain.byThorns(level, feet) ? 1 : 2;
             }
 
             @Override
@@ -57,7 +57,7 @@ public final class Escape {
         };
     }
 
-    public static Route find(BlockGetter level, BlockPos start, Moves.Body body, Hazard heat, int enough, int радиус, int клеток, Set<Router.Leap> нельзя) {
+    public static Route find(BlockGetter level, BlockPos start, Moves.Body body, Hazard heat, int enough, int radius, int cell2, Set<Router.Leap> cannot) {
         Moves.Body light = new Moves.Body(
             body.walkCost(), body.stepHeight(), body.height(), false, body.width(), body.honest(), body.airKeep(), Moves.Digging.NO, Moves.Laying.NO, false
         );
@@ -72,7 +72,7 @@ public final class Escape {
             if (burns) {
                 hot = true;
             }
-            if (burns || Terrain.ранит(level, cell)) {
+            if (burns || Terrain.wounded(level, cell)) {
                 carved.add(cell.immutable());
             }
         }
@@ -102,7 +102,7 @@ public final class Escape {
         int warmerHeat = startHeat;
         int visited = 0;
 
-        while (!open.isEmpty() && visited < клеток) {
+        while (!open.isEmpty() && visited < cell2) {
             Escape.Node node = open.poll();
             if (!(node.cost() > best.get(node.pos()))) {
                 visited++;
@@ -122,8 +122,8 @@ public final class Escape {
                 for (Move move : moves) {
                     if (move.kind() != Move.Kind.JUMP
                         && move.kind() != Move.Kind.DROP
-                        && (нельзя.isEmpty() || !нельзя.contains(new Router.Leap(move.from(), move.to())))
-                        && start.closerThan(move.to(), радиус)) {
+                        && (cannot.isEmpty() || !cannot.contains(new Router.Leap(move.from(), move.to())))
+                        && start.closerThan(move.to(), radius)) {
                         double cost = node.cost() + move.cost() + heat.toll(move.to(), light.walkCost());
                         Double known = best.get(move.to());
                         if (known == null || !(known <= cost)) {

@@ -1,6 +1,6 @@
 package net.donila.friend.client.skills;
 
-import net.donila.friend.talk.Язык;
+import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.skills.BoryaSkills;
 
@@ -15,54 +15,54 @@ import net.minecraft.world.item.Items;
 
 @ClientOnly
 final class Branches {
-    static final Set<String> ЗАБАГОВАНЫ = Set.of("шахта", "добыча");
-    static final String ЗАБАГОВАНО = "Пока очень забаговано";
-    static final int ЗАБАГОВАНО_ЦВЕТ = 16733525;
-    private static final String[] МАТЕРИАЛ = new String[]{"Деревянные", "Каменные и золотые", "Железные", "Алмазные", "Незеритовые"};
-    private static final String[] ЧЕМ = new String[]{"деревянными", "каменными и золотыми", "железными", "алмазными", "незеритовыми"};
-    private static final Item[][] ИНСТРУМЕНТЫ = new Item[][]{
+    static final Set<String> BUGGED2 = Set.of("шахта", "добыча");
+    static final String BUGGED = "Пока очень забаговано";
+    static final int BUGGED_COLOR = 16733525;
+    private static final String[] MATERIAL = new String[]{"Деревянные", "Каменные и золотые", "Железные", "Алмазные", "Незеритовые"};
+    private static final String[] THAN = new String[]{"деревянными", "каменными и золотыми", "железными", "алмазными", "незеритовыми"};
+    private static final Item[][] TOOL = new Item[][]{
         {Items.WOODEN_AXE, Items.WOODEN_SHOVEL, Items.WOODEN_HOE},
         {Items.STONE_AXE, Items.STONE_SHOVEL, Items.STONE_HOE},
         {Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE},
         {Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE},
         {Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE}
     };
-    static final Branches.Ветка БОРЯ;
+    static final Branches.Branch BORYA;
 
     private Branches() {
     }
 
     static {
-        List<Branches.Узел> узлы = new ArrayList<>();
+        List<Branches.Node> node = new ArrayList<>();
 
         for (int i = 0; i < 5; i++) {
-            Item[] и = ИНСТРУМЕНТЫ[i];
-            узлы.add(
-                new Branches.Узел(
+            Item[] i2 = TOOL[i];
+            node.add(
+                new Branches.Node(
                     "и" + (i + 1),
                     0,
                     i + 1,
-                    Branches.Вид.МОЖНО,
-                    new ItemStack(и[0]),
+                    Branches.Kind.MAY,
+                    new ItemStack(i2[0]),
                     -1.0F,
                     -2.0F,
                     -11.0F,
                     13.0F,
-                    List.of(new Branches.Веер(new ItemStack(и[1]), -38.0F), new Branches.Веер(new ItemStack(и[2]), 38.0F)),
+                    List.of(new Branches.Fan(new ItemStack(i2[1]), -38.0F), new Branches.Fan(new ItemStack(i2[2]), 38.0F)),
                     true,
-                    Branches.Знак.НИЧЕГО,
-                    МАТЕРИАЛ[i] + " инструменты",
-                    "Работает " + ЧЕМ[i] + " инструментами."
+                    Branches.Sign.NOTHING,
+                    MATERIAL[i] + " инструменты",
+                    "Работает " + THAN[i] + " инструментами."
                 )
             );
         }
 
-        узлы.add(
-            new Branches.Узел(
+        node.add(
+            new Branches.Node(
                 "бой",
                 1,
                 1,
-                Branches.Вид.МОЖНО,
+                Branches.Kind.MAY,
                 new ItemStack(Items.IRON_SWORD),
                 -1.0F,
                 -2.0F,
@@ -70,17 +70,17 @@ final class Branches {
                 13.0F,
                 List.of(),
                 true,
-                Branches.Знак.НИЧЕГО,
+                Branches.Sign.NOTHING,
                 "Бой",
                 "Учится драться. Открывает ветку боя."
             )
         );
-        узлы.add(
-            new Branches.Узел(
+        node.add(
+            new Branches.Node(
                 "шахта",
                 1,
                 2,
-                Branches.Вид.МОЖНО,
+                Branches.Kind.MAY,
                 new ItemStack(Items.LANTERN),
                 -1.0F,
                 -2.0F,
@@ -88,17 +88,17 @@ final class Branches {
                 13.0F,
                 List.of(),
                 true,
-                Branches.Знак.НИЧЕГО,
+                Branches.Sign.NOTHING,
                 "Шахта",
                 "Ходит с тобой в шахту."
             )
         );
-        узлы.add(
-            new Branches.Узел(
+        node.add(
+            new Branches.Node(
                 "добыча",
                 1,
                 4,
-                Branches.Вид.МОЖНО,
+                Branches.Kind.MAY,
                 new ItemStack(Items.CRAFTING_TABLE),
                 -1.0F,
                 -2.0F,
@@ -106,17 +106,17 @@ final class Branches {
                 13.0F,
                 List.of(),
                 true,
-                Branches.Знак.НИЧЕГО,
+                Branches.Sign.NOTHING,
                 "Добыча",
                 "Сам делает себе вещи."
             )
         );
-        узлы.add(
-            new Branches.Узел(
-                BoryaSkills.ГРЯДКА,
+        node.add(
+            new Branches.Node(
+                BoryaSkills.BED,
                 2,
                 1,
-                Branches.Вид.МОЖНО,
+                Branches.Kind.MAY,
                 new ItemStack(Items.WOODEN_HOE),
                 -1.0F,
                 -2.0F,
@@ -124,17 +124,17 @@ final class Branches {
                 13.0F,
                 List.of(),
                 true,
-                Branches.Знак.НИЧЕГО,
+                Branches.Sign.NOTHING,
                 "Грядки",
                 "Боря помогает на грядках. Открывает ветку садовничества."
             )
         );
-        узлы.add(
-            new Branches.Узел(
-                BoryaSkills.ЗВЕРИ,
+        node.add(
+            new Branches.Node(
+                BoryaSkills.BEAST,
                 2,
                 3,
-                Branches.Вид.МОЖНО,
+                Branches.Kind.MAY,
                 new ItemStack(Items.WHEAT),
                 -1.0F,
                 -2.0F,
@@ -142,79 +142,79 @@ final class Branches {
                 13.0F,
                 List.of(),
                 true,
-                Branches.Знак.НИЧЕГО,
+                Branches.Sign.NOTHING,
                 "Звери",
                 "Боря разводит и стрижёт зверей. Открывает ветку животноводства."
             )
         );
-        int[][] пустые = new int[][]{{1, 5}, {2, 5}, {3, 2}, {3, 3}, {3, 5}};
+        int[][] empty = new int[][]{{1, 5}, {2, 5}, {3, 2}, {3, 3}, {3, 5}};
 
-        for (int[] п : пустые) {
-            узлы.add(
-                new Branches.Узел(
-                    "?" + п[0] + п[1], п[0], п[1], Branches.Вид.ПУСТО, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Знак.НИЧЕГО, "", ""
+        for (int[] p : empty) {
+            node.add(
+                new Branches.Node(
+                    "?" + p[0] + p[1], p[0], p[1], Branches.Kind.EMPTY, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Sign.NOTHING, "", ""
                 )
             );
         }
 
-        БОРЯ = new Branches.Ветка(
+        BORYA = new Branches.Branch(
             "borya",
             "Боря",
             McFriend.id("textures/gui/skills/branch_borya.png"),
-            List.copyOf(узлы),
+            List.copyOf(node),
             List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"),
             Set.of()
         );
     }
 
     @ClientOnly
-    record Веер(ItemStack что, float угол) {
+    record Fan(ItemStack what, float corner2) {
     }
 
     @ClientOnly
-    record Ветка(String id, String название, ResourceLocation окно, List<Branches.Узел> узлы, List<String> ряды, Set<Integer> безСвязей) {
-        public String название() {
-            return Язык.т(this.название);
+    record Branch(String id, String name, ResourceLocation window, List<Branches.Node> node, List<String> row, Set<Integer> withoutLinkN) {
+        public String name() {
+            return Language.tr(this.name);
         }
     }
 
     @ClientOnly
-    enum Вид {
-        ЕСТЬ,
-        МОЖНО,
-        ПУСТО;
+    enum Kind {
+        EXISTS,
+        MAY,
+        EMPTY;
     }
 
     @ClientOnly
-    enum Знак {
-        НИЧЕГО,
-        КРИТ,
-        ВЗМАХ;
+    enum Sign {
+        NOTHING,
+        CRIT,
+        SWING;
     }
 
     @ClientOnly
-    record Узел(
+    record Node(
         String id,
-        int ряд,
-        int ст,
-        Branches.Вид вид,
-        ItemStack значок,
+        int row,
+        int st,
+        Branches.Kind kind,
+        ItemStack icon,
         float sx,
         float sy,
-        float рукX,
-        float рукY,
-        List<Branches.Веер> веер,
-        boolean место,
-        Branches.Знак знак,
-        String имя,
-        String что
+        float handX,
+        float handY,
+        List<Branches.Fan> fan,
+        boolean place3,
+        Branches.Sign sign,
+        String name,
+        String what
     ) {
-        public String имя() {
-            return Язык.т(this.имя);
+        public String name() {
+            return Language.tr(this.name);
         }
 
-        public String что() {
-            return Язык.т(this.что);
+        public String what() {
+            return Language.tr(this.what);
         }
     }
 }

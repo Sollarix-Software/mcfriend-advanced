@@ -12,16 +12,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BlockItem.class)
 public abstract class BlockItemPlacing {
     @Inject(method = "place", at = @At("HEAD"))
-    private void mcfriend$начал(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
+    private void mcfriend$began(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
         if (context.getPlayer() != null && !context.getLevel().isClientSide()) {
-            Placed.ставитНачал();
+            Placed.placesBegan();
         }
     }
 
     @Inject(method = "place", at = @At("RETURN"))
-    private void mcfriend$кончил(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
+    private void mcfriend$ended(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
         if (context.getPlayer() != null && !context.getLevel().isClientSide()) {
-            Placed.ставитКончил();
+            Placed.placesEnded();
         }
     }
 }

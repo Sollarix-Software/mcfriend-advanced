@@ -7,7 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Comparator;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -28,8 +28,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 
 public final class VillagerInBed {
-    private static final double БОРЯ_БЛИЖЕ = 64.0;
-    private static final double ПРИЦЕЛ = 6.0;
+    private static final double BORYA_NEAREST = 64.0;
+    private static final double SIGHT = 6.0;
 
     private VillagerInBed() {
     }
@@ -37,73 +37,73 @@ public final class VillagerInBed {
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
-                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("житель").requires(кто -> кто.hasPermission(2)))
-                        .executes(c -> положить((CommandSourceStack)c.getSource()))
+                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("житель").requires(who2 -> who2.hasPermission(2)))
+                        .executes(c -> placed2((CommandSourceStack)c.getSource()))
                 )
             );
     }
 
-    private static int положить(CommandSourceStack откуда) throws CommandSyntaxException {
-        ServerPlayer ты = откуда.getPlayerOrException();
-        ServerLevel мир = ты.serverLevel();
-        BlockPos кровать = подПрицелом(мир, ты);
-        boolean смотришь = кровать != null;
-        if (кровать == null) {
-            BoryaEntity боря = мир.getEntitiesOfClass(BoryaEntity.class, ты.getBoundingBox().inflate(64.0), LivingEntity::isAlive)
+    private static int placed2(CommandSourceStack fromWhere) throws CommandSyntaxException {
+        ServerPlayer you = fromWhere.getPlayerOrException();
+        ServerLevel world3 = you.serverLevel();
+        BlockPos bed = underSight(world3, you);
+        boolean смотришь = bed != null;
+        if (bed == null) {
+            BoryaEntity borya = world3.getEntitiesOfClass(BoryaEntity.class, you.getBoundingBox().inflate(64.0), LivingEntity::isAlive)
                 .stream()
-                .min(Comparator.comparingDouble(ты::distanceToSqr))
+                .min(Comparator.comparingDouble(you::distanceToSqr))
                 .orElse(null);
-            if (боря == null) {
-                откуда.sendFailure(Component.literal(т(откуда, "Бори рядом нет (или посмотри на кровать)")));
+            if (borya == null) {
+                fromWhere.sendFailure(Component.literal(tr(fromWhere, "Бори рядом нет (или посмотри на кровать)")));
                 return 0;
             }
 
-            кровать = боря.кровать().где();
-            if (кровать == null) {
-                откуда.sendFailure(Component.literal(т(откуда, "У Бори нет своей кровати — назначь колесом «Это твоя кровать» или посмотри на кровать")));
+            bed = borya.bed().where();
+            if (bed == null) {
+                fromWhere.sendFailure(Component.literal(tr(fromWhere, "У Бори нет своей кровати — назначь колесом «Это твоя кровать» или посмотри на кровать")));
                 return 0;
             }
         }
 
-        BlockState s = мир.getBlockState(кровать);
+        BlockState s = world3.getBlockState(bed);
         if (s.getBlock() instanceof BedBlock && !(Boolean)s.getValue(BedBlock.OCCUPIED)) {
-            Villager житель = (Villager)EntityType.VILLAGER.create(мир);
-            if (житель == null) {
+            Villager villager = (Villager)EntityType.VILLAGER.create(world3);
+            if (villager == null) {
                 return 0;
             }
 
-            житель.moveTo(кровать.getX() + 0.5, кровать.getY(), кровать.getZ() + 0.5, 0.0F, 0.0F);
-            мир.addFreshEntity(житель);
-            BlockPos место = кровать;
-            мир.getPoiManager().take(тип -> тип.is(PoiTypes.HOME), (тип, где) -> где.equals(место), место, 1);
-            житель.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(мир.dimension(), кровать));
-            житель.startSleeping(кровать);
-            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", кровать.toShortString());
-            откуда.sendSuccess(
-                () -> Component.literal(т(откуда, смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
+            villager.moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 0.0F, 0.0F);
+            world3.addFreshEntity(villager);
+            BlockPos place3 = bed;
+            world3.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, where) -> where.equals(place3), place3, 1);
+            villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(world3.dimension(), bed));
+            villager.startSleeping(bed);
+            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", bed.toShortString());
+            fromWhere.sendSuccess(
+                () -> Component.literal(tr(fromWhere, смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
             );
             return 1;
         } else {
-            откуда.sendFailure(Component.literal(т(откуда, смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет")));
+            fromWhere.sendFailure(Component.literal(tr(fromWhere, смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет")));
             return 0;
         }
     }
 
-    private static BlockPos подПрицелом(ServerLevel мир, ServerPlayer ты) {
-        if (ты.pick(6.0, 1.0F, false) instanceof BlockHitResult попал && попал.getType() == Type.BLOCK) {
-            BlockPos где = попал.getBlockPos();
-            BlockState s = мир.getBlockState(где);
+    private static BlockPos underSight(ServerLevel world3, ServerPlayer you) {
+        if (you.pick(6.0, 1.0F, false) instanceof BlockHitResult landed && landed.getType() == Type.BLOCK) {
+            BlockPos where = landed.getBlockPos();
+            BlockState s = world3.getBlockState(where);
             if (!(s.getBlock() instanceof BedBlock)) {
                 return null;
             } else {
-                return s.getValue(BedBlock.PART) == BedPart.HEAD ? где : где.relative((Direction)s.getValue(BedBlock.FACING));
+                return s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
             }
         } else {
             return null;
         }
     }
 
-    private static String т(CommandSourceStack откуда, String русский) {
-        return ЯзыкИгрока.т(откуда.getPlayer(), русский);
+    private static String tr(CommandSourceStack fromWhere, String russian) {
+        return PlayerLanguage.tr(fromWhere.getPlayer(), russian);
     }
 }

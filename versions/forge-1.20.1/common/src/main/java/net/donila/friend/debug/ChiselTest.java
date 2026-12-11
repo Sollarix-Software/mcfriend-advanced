@@ -1,7 +1,7 @@
 package net.donila.friend.debug;
 
 
-import net.donila.friend.item.Чары;import java.util.HashMap;
+import net.donila.friend.item.Enchantments;import java.util.HashMap;
 import java.util.Map;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
@@ -80,7 +80,7 @@ public final class ChiselTest {
             double predicted = Breaking.ticks(level, pos, state, player);
             long actual = began == null ? -1L : level.getGameTime() - began;
             tell(player, String.format("=== %s · %s ===", state.getBlock().getName().getString(), tool.isEmpty() ? "рукой" : tool.getHoverName().getString()));
-            double bonus = Чары.эффективность(player.getMainHandItem());
+            double bonus = Enchantments.efficiency(player.getMainHandItem());
             tell(
                 player,
                 String.format(

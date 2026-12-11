@@ -15,277 +15,277 @@ import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class CavePlots {
-    public static final int РЯД = 6;
+    public static final int ROW = 6;
     private static final int X0 = 4;
     private static final int X1 = 16;
     private static final int Z0 = 1;
-    private static final int СКЛОН = 11;
-    private static final int ВЫСОТА = 6;
-    private static final int ВХОД = 10;
-    private static final CavePlots.Вид[] ЯКОРЯ = new CavePlots.Вид[]{
-        CavePlots.Вид.НОРА_ДВЕРЬ, CavePlots.Вид.НОРА_ПРОЁМ, CavePlots.Вид.ОТКРЫТАЯ, CavePlots.Вид.ШАХТА, CavePlots.Вид.ЗАМУРОВАНА, CavePlots.Вид.ПОЛУ_ВРЫТЫЙ
+    private static final int SLOPE = 11;
+    private static final int HEIGHT = 6;
+    private static final int ENTRANCE = 10;
+    private static final CavePlots.Kind[] ANCHOR = new CavePlots.Kind[]{
+        CavePlots.Kind.BURROW_DOOR, CavePlots.Kind.BURROW_OPENING, CavePlots.Kind.OPENS, CavePlots.Kind.MINE, CavePlots.Kind.WALLED, CavePlots.Kind.SEMI_BURIED
     };
-    private static final Object[][] ОСТАЛЬНЫЕ = new Object[][]{
-        {CavePlots.Вид.НОРА_ДВЕРЬ, 7},
-        {CavePlots.Вид.НОРА_ПРОЁМ, 5},
-        {CavePlots.Вид.НОРА_СТЕНА, 4},
-        {CavePlots.Вид.ПОЛУ_ВРЫТЫЙ, 3},
-        {CavePlots.Вид.ОТКРЫТАЯ, 3},
-        {CavePlots.Вид.ШАХТА, 2},
-        {CavePlots.Вид.КАРМАН, 3},
-        {CavePlots.Вид.ЗАМУРОВАНА, 1},
-        {CavePlots.Вид.ЛЮК, 2}
+    private static final Object[][] OTHERS = new Object[][]{
+        {CavePlots.Kind.BURROW_DOOR, 7},
+        {CavePlots.Kind.BURROW_OPENING, 5},
+        {CavePlots.Kind.BURROW_WALL, 4},
+        {CavePlots.Kind.SEMI_BURIED, 3},
+        {CavePlots.Kind.OPENS, 3},
+        {CavePlots.Kind.MINE, 2},
+        {CavePlots.Kind.POCKET, 3},
+        {CavePlots.Kind.WALLED, 1},
+        {CavePlots.Kind.HATCH, 2}
     };
 
     private CavePlots() {
     }
 
-    public static CavePlots.Вид вид(long зерно, int номер) {
-        if (номер <= ЯКОРЯ.length) {
-            return ЯКОРЯ[номер - 1];
+    public static CavePlots.Kind kind(long GRAIN, int number) {
+        if (number <= ANCHOR.length) {
+            return ANCHOR[number - 1];
         }
 
-        List<CavePlots.Вид> все = new ArrayList<>();
+        List<CavePlots.Kind> all = new ArrayList<>();
 
-        for (Object[] сколько : ОСТАЛЬНЫЕ) {
-            for (int i = 0; i < (Integer)сколько[1]; i++) {
-                все.add((CavePlots.Вид)сколько[0]);
+        for (Object[] howMany : OTHERS) {
+            for (int i = 0; i < (Integer)howMany[1]; i++) {
+                all.add((CavePlots.Kind)howMany[0]);
             }
         }
 
-        Collections.shuffle(все, new Random(зерно * 7919L + 17L));
-        return все.get((номер - ЯКОРЯ.length - 1) % все.size());
+        Collections.shuffle(all, new Random(GRAIN * 7919L + 17L));
+        return all.get((number - ANCHOR.length - 1) % all.size());
     }
 
-    public static HomePlots.Участок построить(ServerLevel мир, BlockPos угол, int номер, long зерно) {
-        Random r = new Random(зерно * 1000033L + номер * 31L);
-        CavePlots.Вид вид = вид(зерно, номер);
-        HomePlots.Стройка с = new HomePlots.Стройка(мир, угол);
-        HomePlots.Проект п = обстановка(r, номер);
-        boolean земля = r.nextDouble() < 0.25;
-        холм(мир, угол, земля ? Blocks.DIRT : Blocks.STONE);
-        String порода = земля ? "в земле" : "в камне";
+    public static HomePlots.Plot building(ServerLevel world3, BlockPos corner2, int number, long GRAIN) {
+        Random r = new Random(GRAIN * 1000033L + number * 31L);
+        CavePlots.Kind kind = kind(GRAIN, number);
+        HomePlots.Construction with = new HomePlots.Construction(world3, corner2);
+        HomePlots.Project p = situation(r, number);
+        boolean ground = r.nextDouble() < 0.25;
+        hill(world3, corner2, ground ? Blocks.DIRT : Blocks.STONE);
+        String species = ground ? "в земле" : "в камне";
 
-        String что = switch (вид) {
-            case НОРА_ДВЕРЬ, НОРА_ПРОЁМ, НОРА_СТЕНА, ЗАМУРОВАНА, ЛЮК, КАРМАН -> нора(мир, с, п, r, вид, порода);
-            case ОТКРЫТАЯ -> открытая(мир, с, п, порода);
-            case ШАХТА -> шахта(мир, с, п, порода);
-            case ПОЛУ_ВРЫТЫЙ -> полуврытый(мир, с, п, r, порода);
+        String what = switch (kind) {
+            case BURROW_DOOR, BURROW_OPENING, BURROW_WALL, WALLED, HATCH, POCKET -> burrow(world3, with, p, r, kind, species);
+            case OPENS -> opens(world3, with, p, species);
+            case MINE -> mine(world3, with, p, species);
+            case SEMI_BURIED -> semi(world3, with, p, r, species);
         };
-        HomePlots.сомкнуть(мир, с.свои);
+        HomePlots.closeUp(world3, with.own);
 
-        for (BlockPos p : с.свои) {
-            if (мир.getBlockState(p).isAir()) {
-                с.неВстало++;
+        for (BlockPos p : with.own) {
+            if (world3.getBlockState(p).isAir()) {
+                with.notGettingUp++;
             }
         }
 
-        String обстановка = String.join(", ", с.обстановка);
-        return new HomePlots.Участок(номер, с.свои.size(), с.неВстало, что + (обстановка.isEmpty() ? "" : "; " + обстановка));
+        String situation = String.join(", ", with.situation);
+        return new HomePlots.Plot(number, with.own.size(), with.notGettingUp, what + (situation.isEmpty() ? "" : "; " + situation));
     }
 
-    private static HomePlots.Проект обстановка(Random r, int номер) {
-        HomePlots.Проект п = new HomePlots.Проект();
-        п.цвет = r.nextInt(6);
-        п.фонарь = r.nextBoolean();
-        switch (номер) {
+    private static HomePlots.Project situation(Random r, int number) {
+        HomePlots.Project p = new HomePlots.Project();
+        p.color2 = r.nextInt(6);
+        p.lantern = r.nextBoolean();
+        switch (number) {
             case 1:
-                п.кровать = true;
-                п.сундук = 1;
-                п.свет = true;
+                p.bed = true;
+                p.chest = 1;
+                p.lightN = true;
                 break;
             case 2:
             case 5:
-                п.кровать = true;
+                p.bed = true;
                 break;
             case 3:
-                п.кровать = true;
-                п.сундук = 1;
+                p.bed = true;
+                p.chest = 1;
                 break;
             case 4:
-                п.сундук = 1;
+                p.chest = 1;
                 break;
             case 6:
-                п.кровать = true;
-                п.сундук = 1;
-                п.верстак = true;
+                p.bed = true;
+                p.chest = 1;
+                p.craftingTable = true;
                 break;
             default:
-                п.кровать = r.nextDouble() < 0.6;
+                p.bed = r.nextDouble() < 0.6;
                 double сн = r.nextDouble();
-                п.сундук = сн < 0.35 ? -1 : (сн < 0.55 ? 0 : 1);
-                п.верстак = r.nextDouble() < 0.35;
-                п.печь = r.nextDouble() < 0.3;
-                п.свет = r.nextDouble() < 0.65;
-                п.ковры = r.nextDouble() < 0.25;
-                п.горшки = r.nextDouble() < 0.15;
-                п.полки = r.nextDouble() < 0.1;
-                п.свечи = r.nextDouble() < 0.1;
-                п.пол = r.nextDouble() < 0.2 ? Blocks.OAK_PLANKS : null;
+                p.chest = сн < 0.35 ? -1 : (сн < 0.55 ? 0 : 1);
+                p.craftingTable = r.nextDouble() < 0.35;
+                p.furnace2 = r.nextDouble() < 0.3;
+                p.lightN = r.nextDouble() < 0.65;
+                p.carpets = r.nextDouble() < 0.25;
+                p.pots = r.nextDouble() < 0.15;
+                p.shelf = r.nextDouble() < 0.1;
+                p.candles = r.nextDouble() < 0.1;
+                p.floor2 = r.nextDouble() < 0.2 ? Blocks.OAK_PLANKS : null;
         }
 
-        return п;
+        return p;
     }
 
-    private static void холм(ServerLevel мир, BlockPos угол, Block порода) {
+    private static void hill(ServerLevel world3, BlockPos corner2, Block species) {
         for (int x = 4; x <= 16; x++) {
             for (int z = 1; z <= 11; z++) {
                 for (int y = 0; y < 6; y++) {
-                    природа(мир, угол, x, y, z, y == 5 ? Blocks.GRASS_BLOCK : порода);
+                    nature(world3, corner2, x, y, z, y == 5 ? Blocks.GRASS_BLOCK : species);
                 }
             }
         }
     }
 
-    private static String нора(ServerLevel мир, HomePlots.Стройка с, HomePlots.Проект п, Random r, CavePlots.Вид вид, String порода) {
-        int ш = вид == CavePlots.Вид.КАРМАН ? 2 : (вид != CavePlots.Вид.НОРА_СТЕНА && !r.nextBoolean() ? 3 : 5);
-        int г = вид == CavePlots.Вид.КАРМАН ? 2 : (r.nextBoolean() ? 3 : 2);
-        int в = вид == CavePlots.Вид.КАРМАН ? 2 : (r.nextBoolean() ? 3 : 2);
-        int x0 = 10 - ш / 2;
-        int x1 = x0 + ш - 1;
+    private static String burrow(ServerLevel world3, HomePlots.Construction with, HomePlots.Project p, Random r, CavePlots.Kind kind, String species) {
+        int sh = kind == CavePlots.Kind.POCKET ? 2 : (kind != CavePlots.Kind.BURROW_WALL && !r.nextBoolean() ? 3 : 5);
+        int b = kind == CavePlots.Kind.POCKET ? 2 : (r.nextBoolean() ? 3 : 2);
+        int in = kind == CavePlots.Kind.POCKET ? 2 : (r.nextBoolean() ? 3 : 2);
+        int x0 = 10 - sh / 2;
+        int x1 = x0 + sh - 1;
         int z1 = 10;
-        int z0 = z1 - г + 1;
-        вырыть(мир, с.угол, x0, x1, 0, в - 1, z0, z1);
-        if (п.пол != null) {
+        int z0 = z1 - b + 1;
+        digOut(world3, with.corner2, x0, x1, 0, in - 1, z0, z1);
+        if (p.floor2 != null) {
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
-                    с.блок(x, -1, z, п.пол.defaultBlockState());
+                    with.block(x, -1, z, p.floor2.defaultBlockState());
                 }
             }
         }
-        String var15 = switch (вид) {
-            case НОРА_ДВЕРЬ -> {
-                вырыть(мир, с.угол, 10, 10, 0, 1, 11, 11);
-                HomePlots.дверь(с, 10, 11, Blocks.OAK_DOOR);
+        String var15 = switch (kind) {
+            case BURROW_DOOR -> {
+                digOut(world3, with.corner2, 10, 10, 0, 1, 11, 11);
+                HomePlots.door(with, 10, 11, Blocks.OAK_DOOR);
                 yield "дверь";
             }
             default -> {
-                вырыть(мир, с.угол, 10, 10, 0, 1, 11, 11);
+                digOut(world3, with.corner2, 10, 10, 0, 1, 11, 11);
                 yield "проём";
             }
-            case НОРА_СТЕНА -> {
-                вырыть(мир, с.угол, 9, 11, 0, 1, 11, 11);
+            case BURROW_WALL -> {
+                digOut(world3, with.corner2, 9, 11, 0, 1, 11, 11);
 
                 for (int y = 0; y <= 1; y++) {
-                    с.блок(9, y, 11, Blocks.OAK_PLANKS.defaultBlockState());
-                    с.блок(11, y, 11, Blocks.OAK_PLANKS.defaultBlockState());
+                    with.block(9, y, 11, Blocks.OAK_PLANKS.defaultBlockState());
+                    with.block(11, y, 11, Blocks.OAK_PLANKS.defaultBlockState());
                 }
 
-                HomePlots.дверь(с, 10, 11, Blocks.OAK_DOOR);
+                HomePlots.door(with, 10, 11, Blocks.OAK_DOOR);
                 yield "стена из досок с дверью";
             }
-            case ЗАМУРОВАНА -> {
-                вырыть(мир, с.угол, 10, 10, 0, 1, 11, 11);
-                с.блок(10, 0, 11, Blocks.COBBLESTONE.defaultBlockState());
-                с.блок(10, 1, 11, Blocks.COBBLESTONE.defaultBlockState());
+            case WALLED -> {
+                digOut(world3, with.corner2, 10, 10, 0, 1, 11, 11);
+                with.block(10, 0, 11, Blocks.COBBLESTONE.defaultBlockState());
+                with.block(10, 1, 11, Blocks.COBBLESTONE.defaultBlockState());
                 yield "заложен булыжником";
             }
-            case ЛЮК -> {
-                вырыть(мир, с.угол, x0, x0, в, 4, z0, z0);
+            case HATCH -> {
+                digOut(world3, with.corner2, x0, x0, in, 4, z0, z0);
 
                 for (int y = 0; y <= 4; y++) {
-                    с.блок(x0, y, z0, (BlockState)Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
+                    with.block(x0, y, z0, (BlockState)Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
                 }
 
-                с.блок(x0, 5, z0, Blocks.OAK_TRAPDOOR.defaultBlockState());
-                с.занять(x0, z0);
+                with.block(x0, 5, z0, Blocks.OAK_TRAPDOOR.defaultBlockState());
+                with.occupied2(x0, z0);
                 yield "люк сверху";
             }
         };
-        if (вид != CavePlots.Вид.ЗАМУРОВАНА && вид != CavePlots.Вид.ЛЮК) {
-            с.проход(10, z1);
+        if (kind != CavePlots.Kind.WALLED && kind != CavePlots.Kind.HATCH) {
+            with.passageWay(10, z1);
         }
 
-        HomePlots.обставить(с, п, x0, z0, x1, z1);
+        HomePlots.furnish(with, p, x0, z0, x1, z1);
         return String.format(
             Locale.ROOT,
             "%s %s %d×%d×%d; вход: %s%s",
-            вид == CavePlots.Вид.КАРМАН ? "карман" : "нора",
-            порода,
-            ш,
-            г,
-            в,
+            kind == CavePlots.Kind.POCKET ? "карман" : "нора",
+            species,
+            sh,
+            b,
+            in,
             var15,
-            п.пол == null ? "" : "; пол " + HomePlots.имя(п.пол)
+            p.floor2 == null ? "" : "; пол " + HomePlots.name(p.floor2)
         );
     }
 
-    private static String открытая(ServerLevel мир, HomePlots.Стройка с, HomePlots.Проект п, String порода) {
-        вырыть(мир, с.угол, 5, 15, 0, 2, 4, 10);
-        вырыть(мир, с.угол, 5, 15, 0, 2, 11, 11);
-        HomePlots.обставить(с, п, 9, 6, 11, 8);
-        return "большая пещера " + порода + " 11×7×3, открыта на юг во всю ширину";
+    private static String opens(ServerLevel world3, HomePlots.Construction with, HomePlots.Project p, String species) {
+        digOut(world3, with.corner2, 5, 15, 0, 2, 4, 10);
+        digOut(world3, with.corner2, 5, 15, 0, 2, 11, 11);
+        HomePlots.furnish(with, p, 9, 6, 11, 8);
+        return "большая пещера " + species + " 11×7×3, открыта на юг во всю ширину";
     }
 
-    private static String шахта(ServerLevel мир, HomePlots.Стройка с, HomePlots.Проект п, String порода) {
-        вырыть(мир, с.угол, 10, 10, 0, 1, 2, 11);
+    private static String mine(ServerLevel world3, HomePlots.Construction with, HomePlots.Project p, String species) {
+        digOut(world3, with.corner2, 10, 10, 0, 1, 2, 11);
 
         for (int z = 3; z <= 9; z += 3) {
-            с.блок(10, 1, z, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.EAST));
+            with.block(10, 1, z, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.EAST));
         }
 
-        if (п.сундук >= 0) {
-            HomePlots.сундук(с, 10, 2, п.сундук > 0);
+        if (p.chest >= 0) {
+            HomePlots.chest(with, 10, 2, p.chest > 0);
         }
 
-        return "шахта " + порода + ": ход 1×2 длиной 10, факелы на стене";
+        return "шахта " + species + ": ход 1×2 длиной 10, факелы на стене";
     }
 
-    private static String полуврытый(ServerLevel мир, HomePlots.Стройка с, HomePlots.Проект п, Random r, String порода) {
+    private static String semi(ServerLevel world3, HomePlots.Construction with, HomePlots.Project p, Random r, String species) {
         int x0 = 7;
         int x1 = 13;
-        вырыть(мир, с.угол, x0, x1, 0, 2, 9, 11);
+        digOut(world3, with.corner2, x0, x1, 0, 2, 9, 11);
 
         for (int y = 0; y <= 2; y++) {
             for (int z = 11; z <= 14; z++) {
-                с.блок(x0 - 1, y, z, Blocks.OAK_PLANKS.defaultBlockState());
-                с.блок(x1 + 1, y, z, Blocks.OAK_PLANKS.defaultBlockState());
+                with.block(x0 - 1, y, z, Blocks.OAK_PLANKS.defaultBlockState());
+                with.block(x1 + 1, y, z, Blocks.OAK_PLANKS.defaultBlockState());
             }
 
             for (int x = x0; x <= x1; x++) {
                 if (x != 10 || y > 1) {
-                    с.блок(x, y, 14, Blocks.OAK_PLANKS.defaultBlockState());
+                    with.block(x, y, 14, Blocks.OAK_PLANKS.defaultBlockState());
                 }
             }
         }
 
-        HomePlots.дверь(с, 10, 14, Blocks.OAK_DOOR);
+        HomePlots.door(with, 10, 14, Blocks.OAK_DOOR);
 
         for (int x = x0 - 1; x <= x1 + 1; x++) {
             for (int z = 11; z <= 14; z++) {
-                с.блок(x, 3, z, Blocks.OAK_PLANKS.defaultBlockState());
+                with.block(x, 3, z, Blocks.OAK_PLANKS.defaultBlockState());
             }
         }
 
-        с.проход(10, 13);
-        HomePlots.обставить(с, п, x0, 9, x1, 13);
-        return "дом наполовину " + порода + ": сзади вырыто, спереди доски, дверь";
+        with.passageWay(10, 13);
+        HomePlots.furnish(with, p, x0, 9, x1, 13);
+        return "дом наполовину " + species + ": сзади вырыто, спереди доски, дверь";
     }
 
-    private static void природа(ServerLevel мир, BlockPos угол, int x, int y, int z, Block б) {
-        BlockState state = б.defaultBlockState();
-        мир.setBlock(угол.offset(x, y, z), state, 18);
+    private static void nature(ServerLevel world3, BlockPos corner2, int x, int y, int z, Block b) {
+        BlockState state = b.defaultBlockState();
+        world3.setBlock(corner2.offset(x, y, z), state, 18);
     }
 
-    private static void вырыть(ServerLevel мир, BlockPos угол, int x0, int x1, int y0, int y1, int z0, int z1) {
+    private static void digOut(ServerLevel world3, BlockPos corner2, int x0, int x1, int y0, int y1, int z0, int z1) {
         for (int x = x0; x <= x1; x++) {
             for (int y = y0; y <= y1; y++) {
                 for (int z = z0; z <= z1; z++) {
-                    мир.setBlock(угол.offset(x, y, z), Blocks.AIR.defaultBlockState(), 18);
+                    world3.setBlock(corner2.offset(x, y, z), Blocks.AIR.defaultBlockState(), 18);
                 }
             }
         }
     }
 
-    public enum Вид {
-        НОРА_ДВЕРЬ,
-        НОРА_ПРОЁМ,
-        НОРА_СТЕНА,
-        ЗАМУРОВАНА,
-        ЛЮК,
-        КАРМАН,
-        ОТКРЫТАЯ,
-        ШАХТА,
-        ПОЛУ_ВРЫТЫЙ;
+    public enum Kind {
+        BURROW_DOOR,
+        BURROW_OPENING,
+        BURROW_WALL,
+        WALLED,
+        HATCH,
+        POCKET,
+        OPENS,
+        MINE,
+        SEMI_BURIED;
     }
 }

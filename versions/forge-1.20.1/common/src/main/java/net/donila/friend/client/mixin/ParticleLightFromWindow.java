@@ -2,8 +2,8 @@ package net.donila.friend.client.mixin;
 
 import net.donila.friend.platform.ClientOnly;
 
-import net.donila.friend.client.okno.МирКопия;
-import net.donila.friend.client.okno.ОкноБориScreen;
+import net.donila.friend.client.okno.WorldCopy;
+import net.donila.friend.client.okno.BoryaWindowScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -30,11 +30,11 @@ public abstract class ParticleLightFromWindow {
     protected ClientLevel level;
 
     @Inject(method = "getLightColor", at = @At("HEAD"), cancellable = true)
-    private void mcfriend$светОкна(float доля, CallbackInfoReturnable<Integer> ответ) {
-        if (Minecraft.getInstance().screen instanceof ОкноБориScreen) {
-            BlockPos где = BlockPos.containing(this.x, this.y, this.z);
-            if (!this.level.hasChunkAt(где) && МирКопия.ОН.есть(где)) {
-                ответ.setReturnValue(LevelRenderer.getLightColor(МирКопия.ОН, где));
+    private void mcfriend$lightNWindow(float share2, CallbackInfoReturnable<Integer> answer) {
+        if (Minecraft.getInstance().screen instanceof BoryaWindowScreen) {
+            BlockPos where = BlockPos.containing(this.x, this.y, this.z);
+            if (!this.level.hasChunkAt(where) && WorldCopy.HE.exists(where)) {
+                answer.setReturnValue(LevelRenderer.getLightColor(WorldCopy.HE, where));
             }
         }
     }

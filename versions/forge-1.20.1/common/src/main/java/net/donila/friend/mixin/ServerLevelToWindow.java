@@ -1,6 +1,6 @@
 package net.donila.friend.mixin;
 
-import net.donila.friend.okno.ЧастицыОкну;
+import net.donila.friend.okno.WindowParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -15,14 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelToWindow {
     @Inject(method = "sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I", at = @At("HEAD"))
-    private void mcfriend$частицыОкну(
-        ParticleOptions что, double x, double y, double z, int сколько, double dx, double dy, double dz, double скорость, CallbackInfoReturnable<Integer> ответ
+    private void mcfriend$particleWindow(
+        ParticleOptions what, double x, double y, double z, int howMany, double dx, double dy, double dz, double speed, CallbackInfoReturnable<Integer> answer
     ) {
-        ЧастицыОкну.частицы((ServerLevel)(Object)this, что, x, y, z, сколько, dx, dy, dz, скорость);
+        WindowParticles.particle((ServerLevel)(Object)this, what, x, y, z, howMany, dx, dy, dz, speed);
     }
 
     @Inject(method = "levelEvent", at = @At("HEAD"))
-    private void mcfriend$событиеОкну(@Nullable Player кто, int вид, BlockPos где, int данные, CallbackInfo ответ) {
-        ЧастицыОкну.событие((ServerLevel)(Object)this, вид, где, данные);
+    private void mcfriend$eventWindow(@Nullable Player who2, int kind, BlockPos where, int data, CallbackInfo answer) {
+        WindowParticles.event((ServerLevel)(Object)this, kind, where, data);
     }
 }

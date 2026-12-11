@@ -37,22 +37,22 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.level.biome.Biome;
 
 public final class Lines {
-    private static final String МУРЧИТ = "мурчит";
-    private static final String МУРЧИТ_СЛОВО = "(мурчит)";
-    private static final Pattern ПАУЗА = Pattern.compile("^пауза\\s+(\\d+(?:[.,]\\d+)?)$");
-    private static final String ТЕБЕ = "тебе";
-    private static final String ХРАБРИТСЯ = "храбрится";
-    private static final String ПРЯЧЕТСЯ = "прячется";
-    private static final String ПОД_КРОВАТЬ = "под кровать";
-    private static final String НА_ВЕЩИ = "смотрит на вещи";
-    private static final String ВЕНА = "вена";
-    private static final String НА_РЕЛЬСЫ = "на рельсы";
-    private static final Set<String> ПОВАДКИ = Set.of(
+    private static final String PURR = "мурчит";
+    private static final String PURR_WORD = "(мурчит)";
+    private static final Pattern PAUSE = Pattern.compile("^пауза\\s+(\\d+(?:[.,]\\d+)?)$");
+    private static final String YOU_DAT = "тебе";
+    private static final String ACTS_BRAVE = "храбрится";
+    private static final String HID = "прячется";
+    private static final String UNDER_BED = "под кровать";
+    private static final String ON_PREP_THING = "смотрит на вещи";
+    private static final String VEIN = "вена";
+    private static final String ON_PREP_RAILS = "на рельсы";
+    private static final Set<String> HABITS = Set.of(
         "пятится", "не моргает", "тебе", "храбрится", "прячется", "под кровать", "смотрит на вещи", "вена", "на рельсы"
     );
-    private static final Set<String> ОБСТАНОВКА = обстановка();
-    private static final String МОРГНУТЬ = "моргнуть";
-    private static final Set<String> УСЛОВИЯ = Set.of(
+    private static final Set<String> SITUATION = situation();
+    private static final String BLINK = "моргнуть";
+    private static final Set<String> CONDITION = Set.of(
         "нет других",
         "впервые",
         "уже видел",
@@ -86,388 +86,388 @@ public final class Lines {
         "нарочно",
         "случайно"
     );
-    private static final ResourceLocation ТОРГОВЕЦ = new ResourceLocation("minecraft", "wandering_trader");
-    public static final ResourceLocation СОЛНЦЕ = McFriend.id("sun");
-    public static final ResourceLocation ЛУНА = McFriend.id("moon");
-    public static final ResourceLocation МЫСЛЬ = McFriend.id("thought");
-    public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
-    public static final ResourceLocation РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
-    public static final ResourceLocation ВЗРЫВ = McFriend.id("boom");
-    public static final ResourceLocation МОЛНИЯ = McFriend.id("lightning");
-    public static final ResourceLocation СПРЯТАЛСЯ = McFriend.id("lightning_hid");
-    public static final ResourceLocation КРОВАТЬ = McFriend.id("lightning_bed");
-    public static final ResourceLocation ФИТИЛЬ = McFriend.id("fuse");
-    public static final ResourceLocation ПОСЛЕ_ФИТИЛЯ = McFriend.id("fuse_after");
-    public static final ResourceLocation ПЕРЕД_ВОДОЙ = McFriend.id("water_before");
-    public static final ResourceLocation ПЛЮХ = McFriend.id("water_in");
-    public static final ResourceLocation ВЫЛЕЗ = McFriend.id("water_out");
-    public static final ResourceLocation ДОМ_НАЧАЛ = McFriend.id("home_start");
-    public static final ResourceLocation ДОМОЙ_ИДУ = McFriend.id("go_home");
-    public static final ResourceLocation ДОМОЙ_ЗЛОЙ = McFriend.id("go_home_angry");
-    public static final ResourceLocation ДОМОЙ_БЕЗ_СИЛ = McFriend.id("go_home_tired");
-    public static final ResourceLocation ПЕРВАЯ_ФРАЗА = McFriend.id("first_meet");
-    public static final ResourceLocation ДОМ_ПОЧТИ = McFriend.id("home_almost");
-    public static final ResourceLocation ДОМ_СТАЛ = McFriend.id("home_done");
-    public static final ResourceLocation ДОЖДЬ_НАЧАЛСЯ = McFriend.id("rain_start");
-    public static final ResourceLocation ДОЖДЬ_БЕЖИТ = McFriend.id("rain_run");
-    public static final ResourceLocation ДОЖДЬ_УКРЫЛСЯ = McFriend.id("rain_hid");
-    public static final ResourceLocation ДОЖДЬ_ДОМА = McFriend.id("rain_home");
-    public static final ResourceLocation ДОЖДЬ_НЕГДЕ = McFriend.id("rain_none");
-    public static final ResourceLocation ДОЖДЬ_ЖДЁТ = McFriend.id("rain_wait");
-    public static final ResourceLocation ДОЖДЬ_КОНЧИЛСЯ = McFriend.id("rain_end");
-    public static final ResourceLocation СНЕГ = McFriend.id("snow");
-    public static final ResourceLocation СПОКОЙНОЙ_НОЧИ = McFriend.id("goodnight");
-    public static final ResourceLocation ЖИТЕЛЬ_В_КРОВАТИ = McFriend.id("bed_villager");
-    public static final ResourceLocation ЖИТЕЛЬ_В_ЧУЖОЙ = McFriend.id("bed_villager_other");
-    public static final ResourceLocation ВСТАЛ_ЗА_ТОБОЙ = McFriend.id("bed_follow_up");
-    public static final ResourceLocation УСТАЛ = McFriend.id("tired");
-    public static final ResourceLocation ЖДУ_НОЧИ = McFriend.id("tired_wait");
-    public static final ResourceLocation БЕЗ_СИЛ = McFriend.id("no_strength");
-    public static final ResourceLocation НЕ_ПОЙДУ = McFriend.id("refuse_order");
-    public static final ResourceLocation ОЧНУЛСЯ = McFriend.id("woke_faint");
-    public static final ResourceLocation РАЗБУДИЛ = McFriend.id("woke_by_you");
-    public static final ResourceLocation СПЛЮ_ДНЁМ = McFriend.id("sleep_day");
-    public static final ResourceLocation НЕТ_КРОВАТИ = McFriend.id("no_bed");
-    public static final ResourceLocation НЕТ_ДОМА = McFriend.id("no_home");
-    public static final ResourceLocation СПАТЬ_ПОД_ДОЖДЁМ = McFriend.id("sleep_rain");
-    public static final ResourceLocation УДАРИЛИ_СОННОГО = McFriend.id("woke_hit");
-    public static final ResourceLocation В_ВОДЕ_БЕЗ_СИЛ = McFriend.id("water_weak");
-    public static final ResourceLocation КРОВАТЬ_СЛОМАЛИ = McFriend.id("bed_broken");
-    public static final ResourceLocation МОКНУ = McFriend.id("bed_wet");
-    public static final ResourceLocation МОКНУ_БЕЗ_СИЛ = McFriend.id("bed_wet_tired");
-    public static final ResourceLocation КРОВАТЬ_ЗАНЯЛ = McFriend.id("bed_taken");
-    public static final ResourceLocation УСТУПИЛ = McFriend.id("bed_yield");
-    public static final ResourceLocation ИДУ_ЗА_ТОБОЙ = McFriend.id("follow_me");
-    public static final ResourceLocation ЗА_МНОЙ_ХВАТИТ = McFriend.id("follow_release");
-    public static final ResourceLocation ДАЛ_СДАЧИ = McFriend.id("hit_back");
-    public static final ResourceLocation ЗЛЮСЬ = McFriend.id("angry_refuse");
-    public static final ResourceLocation ШАХТА_НЕ_ПОЛЕЗУ = McFriend.id("follow_mine_stop");
-    public static final ResourceLocation ШАХТА_ДОМОЙ = McFriend.id("follow_mine_home");
-    public static final ResourceLocation ШАХТА_ВЫШЕЛ = McFriend.id("follow_mine_out");
-    public static final ResourceLocation НЕ_ДОГНАЛ = McFriend.id("hit_back_missed");
-    public static final ResourceLocation ОТСТАЛ = McFriend.id("left_behind");
-    public static final ResourceLocation НОВАЯ_КРОВАТЬ = McFriend.id("bed_new");
-    public static final String КОЛЕСОМ = "колесом";
-    public static final String САМ = "сам";
-    public static final ResourceLocation КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ = McFriend.id("bed_changed_way");
-    public static final ResourceLocation КРОВАТЬ_УЖЕ_НЕ_МОЯ = McFriend.id("bed_changed_here");
-    public static final ResourceLocation КРОВАТЬ_НЕ_ПРОЙТИ = McFriend.id("bed_unreachable");
-    public static final ResourceLocation ИДУ_СПАТЬ = McFriend.id("bed_go");
-    public static final ResourceLocation УТРО = McFriend.id("morning");
-    public static final ResourceLocation НЕ_ВЫСПАЛСЯ = McFriend.id("woke_tired");
-    public static final ResourceLocation ПРОМОК_ВО_СНЕ = McFriend.id("woke_wet");
-    public static final ResourceLocation ДВОЙНАЯ = McFriend.id("bed_double");
-    public static final ResourceLocation НЕСУ_КРОВАТЬ = McFriend.id("bed_carry");
-    public static final ResourceLocation НЕСУ_А_ТЫ_ЗОВЁШЬ = McFriend.id("bed_carry_follow");
-    public static final ResourceLocation ДРОВА_ИДУ = McFriend.id("wood_start");
-    public static final ResourceLocation ДРОВА_НЕТ_ТОПОРА = McFriend.id("wood_no_axe");
-    public static final ResourceLocation ДРОВА_ВЗЯЛ_ТОПОР = McFriend.id("wood_axe_got");
-    public static final ResourceLocation ДРОВА_СПАСИБО_А_ТОПОР = McFriend.id("wood_thanks_more");
-    public static final ResourceLocation ДРОВА_РУКАМИ = McFriend.id("wood_by_hand");
-    public static final ResourceLocation ДРОВА_ДРУГАЯ_ПОРОДА = McFriend.id("wood_other_kind");
-    public static final ResourceLocation ДРОВА_МОЖНО_ТВОЁ = McFriend.id("wood_ask_yours");
-    public static final ResourceLocation ДРОВА_МОЖНО = McFriend.id("wood_ask_yes");
-    public static final ResourceLocation ДРОВА_НЕЛЬЗЯ = McFriend.id("wood_ask_no");
-    public static final ResourceLocation ДРОВА_ДЕРЖИ = McFriend.id("wood_give");
-    public static final ResourceLocation ДРОВА_ЯБЛОКО = McFriend.id("wood_apple");
-    public static final ResourceLocation ДРОВА_В_СУНДУКЕ = McFriend.id("wood_in_chest");
-    public static final ResourceLocation ДРОВА_ИЗ_СУНДУКА = McFriend.id("wood_from_chest");
-    public static final ResourceLocation ДРОВА_ПРИ_ВСТРЕЧЕ = McFriend.id("wood_met_give");
-    public static final ResourceLocation ДРОВА_ИЩУ_ДАЛЬШЕ = McFriend.id("wood_search_far");
-    public static final ResourceLocation ДРОВА_НЕ_НАШЁЛ = McFriend.id("wood_none");
-    public static final ResourceLocation ДРОВА_ТОПОР_СЛОМАЛСЯ = McFriend.id("wood_axe_broke");
-    public static final ResourceLocation ДРОВА_БЕЗ_СИЛ = McFriend.id("wood_tired_refuse");
-    public static final ResourceLocation ДРОВА_УСТАЛ = McFriend.id("wood_tired_stop");
-    public static final ResourceLocation ДРОВА_ВЫСПАЛСЯ = McFriend.id("wood_rested_give");
-    public static final ResourceLocation ДРОВА_ДОЖДЬ = McFriend.id("wood_rain_refuse");
-    public static final ResourceLocation ДРОВА_ДОЖДЬ_ПОШЁЛ = McFriend.id("wood_rain_stop");
-    public static final ResourceLocation ДРОВА_ПРЯЧУСЬ = McFriend.id("wood_rain_hide");
-    public static final ResourceLocation ДРОВА_УКРЫТИЕ_ДЕРЖИ = McFriend.id("wood_rain_shelter_give");
-    public static final ResourceLocation ДРОВА_ДОЖДЬ_ДЕРЖИ = McFriend.id("wood_rain_near_give");
-    public static final ResourceLocation ДРОВА_НОЧЬЮ = McFriend.id("wood_night");
-    public static final ResourceLocation ДРОВА_ПОМОГУ = McFriend.id("wood_help_offer");
-    public static final ResourceLocation ДРОВА_БЕРУСЬ_РЯДОМ = McFriend.id("wood_help_start");
-    public static final ResourceLocation ДРОВА_ПОМОГ_ДЕРЖИ = McFriend.id("wood_help_give");
-    public static final ResourceLocation ДРОВА_ЗЛЮСЬ = McFriend.id("wood_angry");
-    public static final ResourceLocation ДРОВА_НЕ_ПОДНЯЛ = McFriend.id("wood_bag_full");
-    public static final ResourceLocation ДРОВА_УЖЕ = McFriend.id("wood_already");
-    public static final ResourceLocation ДРОВА_УЖЕ_ПОМОГАЮ = McFriend.id("wood_help_already");
-    public static final ResourceLocation ДРОВА_ОТДАМ_СНОВА = McFriend.id("wood_give_again");
-    public static final ResourceLocation ДРОВА_БРОСАЮ_СНИЗУ = McFriend.id("wood_toss_from");
-    public static final ResourceLocation ДРОВА_БРОСАЮ_ОТСЮДА = McFriend.id("wood_toss_level");
-    public static final ResourceLocation ДРОВА_СПУСКАЙСЯ = McFriend.id("wood_come_down");
-    public static final ResourceLocation ДРОВА_МЕСТО_ЕСТЬ = McFriend.id("wood_bag_free");
-    public static final ResourceLocation ДРОВА_ЕЩЁ_А_В_СУНДУКЕ = McFriend.id("wood_more_chest");
-    public static final ResourceLocation ДРОВА_БОЛЬШЕ_НЕТ = McFriend.id("wood_ran_out");
-    public static final ResourceLocation ДРОВА_НЕ_УМЕЮ = McFriend.id("wood_axe_too_good");
-    public static final ResourceLocation ДРОВА_ПОДОЖДУ = McFriend.id("wood_help_wait");
-    public static final ResourceLocation ДРОВА_ДЕРЕВЬЕВ_НЕТ = McFriend.id("wood_help_no_trees");
-    public static final ResourceLocation ДРОВА_ДАЛЕКО = McFriend.id("wood_help_far");
-    public static final ResourceLocation ДРОВА_ТЫ_УБЕЖАЛ = McFriend.id("wood_help_ran_off");
-    public static final ResourceLocation ДРОВА_ТЫ_УШЁЛ = McFriend.id("wood_help_follow_give");
-    public static final ResourceLocation ДРОВА_ТЫ_ЗАБРАЛ = McFriend.id("wood_chest_taken");
-    public static final ResourceLocation ЗАМУРОВАН_ЗАЧЕМ = McFriend.id("walled_why");
-    public static final ResourceLocation ЗАМУРОВАН_ЛОМАЮ = McFriend.id("walled_break");
-    public static final ResourceLocation ЗАМУРОВАН_ЗЛЮСЬ = McFriend.id("walled_refuse");
-    public static final ResourceLocation ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ = McFriend.id("walled_wood_refuse");
-    public static final ResourceLocation ЗАМУРОВАН_УКРЫТИЕ = McFriend.id("walled_shelter");
-    public static final ResourceLocation ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ = McFriend.id("walled_warn");
-    public static final ResourceLocation ЗАМУРОВАН_УХОЖУ = McFriend.id("walled_leave");
-    public static final ResourceLocation ВОДА_СТОЛКНУЛ = McFriend.id("push_water");
-    public static final ResourceLocation ВОДА_ЗЛЮСЬ = McFriend.id("push_refuse");
-    public static final ResourceLocation ВОДА_ДРОВА_ЗЛЮСЬ = McFriend.id("push_wood_refuse");
-    public static final ResourceLocation ЦЕННОЕ = McFriend.id("gift_valuable");
-    public static final ResourceLocation ДРОВА_НЕ_УСПЕЛ = McFriend.id("wood_help_follow_empty");
-    public static final ResourceLocation ДРОВА_ДОРУБЛЮ = McFriend.id("wood_resume");
-    public static final ResourceLocation ДРОВА_ХВАТИТ = McFriend.id("wood_enough");
-    public static final Set<ResourceLocation> ДРОВА = Set.of(
-        ДРОВА_ИДУ,
-        ДРОВА_НЕТ_ТОПОРА,
-        ДРОВА_ВЗЯЛ_ТОПОР,
-        ДРОВА_СПАСИБО_А_ТОПОР,
-        ДРОВА_РУКАМИ,
-        ДРОВА_ДРУГАЯ_ПОРОДА,
-        ДРОВА_МОЖНО_ТВОЁ,
-        ДРОВА_МОЖНО,
-        ДРОВА_НЕЛЬЗЯ,
-        ДРОВА_ДЕРЖИ,
-        ДРОВА_ЯБЛОКО,
-        ДРОВА_В_СУНДУКЕ,
-        ДРОВА_ИЗ_СУНДУКА,
-        ДРОВА_ПРИ_ВСТРЕЧЕ,
-        ДРОВА_ИЩУ_ДАЛЬШЕ,
-        ДРОВА_НЕ_НАШЁЛ,
-        ДРОВА_ТОПОР_СЛОМАЛСЯ,
-        ДРОВА_БЕЗ_СИЛ,
-        ДРОВА_УСТАЛ,
-        ДРОВА_ВЫСПАЛСЯ,
-        ДРОВА_ДОЖДЬ,
-        ДРОВА_ДОЖДЬ_ПОШЁЛ,
-        ДРОВА_ПРЯЧУСЬ,
-        ДРОВА_УКРЫТИЕ_ДЕРЖИ,
-        ДРОВА_ДОЖДЬ_ДЕРЖИ,
-        ДРОВА_НОЧЬЮ,
-        ДРОВА_ПОМОГУ,
-        ДРОВА_БЕРУСЬ_РЯДОМ,
-        ДРОВА_ПОМОГ_ДЕРЖИ,
-        ДРОВА_ЗЛЮСЬ,
-        ДРОВА_НЕ_ПОДНЯЛ,
-        ДРОВА_УЖЕ,
-        ДРОВА_ДОРУБЛЮ,
-        ДРОВА_ХВАТИТ,
-        ДРОВА_УЖЕ_ПОМОГАЮ,
-        ДРОВА_ОТДАМ_СНОВА,
-        ДРОВА_БРОСАЮ_СНИЗУ,
-        ДРОВА_БРОСАЮ_ОТСЮДА,
-        ДРОВА_СПУСКАЙСЯ,
-        ДРОВА_МЕСТО_ЕСТЬ,
-        ДРОВА_ЕЩЁ_А_В_СУНДУКЕ,
-        ДРОВА_БОЛЬШЕ_НЕТ,
-        ДРОВА_НЕ_УМЕЮ,
-        ДРОВА_ПОДОЖДУ,
-        ДРОВА_ДЕРЕВЬЕВ_НЕТ,
-        ДРОВА_ДАЛЕКО,
-        ДРОВА_ТЫ_УБЕЖАЛ,
-        ДРОВА_ТЫ_УШЁЛ,
-        ДРОВА_НЕ_УСПЕЛ,
-        ДРОВА_ТЫ_ЗАБРАЛ
+    private static final ResourceLocation TRADER = new ResourceLocation("minecraft", "wandering_trader");
+    public static final ResourceLocation SUN = McFriend.id("sun");
+    public static final ResourceLocation MOON = McFriend.id("moon");
+    public static final ResourceLocation THOUGHT = McFriend.id("thought");
+    public static final ResourceLocation STARED = McFriend.id("stare");
+    public static final ResourceLocation FISH_IN_DOES = McFriend.id("fish_in");
+    public static final ResourceLocation BLAST = McFriend.id("boom");
+    public static final ResourceLocation LIGHTNING = McFriend.id("lightning");
+    public static final ResourceLocation HID2 = McFriend.id("lightning_hid");
+    public static final ResourceLocation BED = McFriend.id("lightning_bed");
+    public static final ResourceLocation FUSE = McFriend.id("fuse");
+    public static final ResourceLocation AFTER_FUSE = McFriend.id("fuse_after");
+    public static final ResourceLocation BEFORE_WATER = McFriend.id("water_before");
+    public static final ResourceLocation SPLASH_IN = McFriend.id("water_in");
+    public static final ResourceLocation CLIMBED_OUT = McFriend.id("water_out");
+    public static final ResourceLocation HOME_BEGAN = McFriend.id("home_start");
+    public static final ResourceLocation HOME_GO = McFriend.id("go_home");
+    public static final ResourceLocation HOME_ANGRY = McFriend.id("go_home_angry");
+    public static final ResourceLocation HOME_WITHOUT_STRENGTH = McFriend.id("go_home_tired");
+    public static final ResourceLocation FIRST_PHRASE = McFriend.id("first_meet");
+    public static final ResourceLocation HOME_ALMOST = McFriend.id("home_almost");
+    public static final ResourceLocation HOME_BECAME = McFriend.id("home_done");
+    public static final ResourceLocation RAIN_BEGAN = McFriend.id("rain_start");
+    public static final ResourceLocation RAIN_RUN = McFriend.id("rain_run");
+    public static final ResourceLocation RAIN_SHELTERED = McFriend.id("rain_hid");
+    public static final ResourceLocation RAIN_HOME = McFriend.id("rain_home");
+    public static final ResourceLocation RAIN_NOWHERE = McFriend.id("rain_none");
+    public static final ResourceLocation RAIN_WAIT = McFriend.id("rain_wait");
+    public static final ResourceLocation RAIN_ENDED = McFriend.id("rain_end");
+    public static final ResourceLocation SNOW = McFriend.id("snow");
+    public static final ResourceLocation CALM_NIGHTS = McFriend.id("goodnight");
+    public static final ResourceLocation VILLAGER_IN_BED = McFriend.id("bed_villager");
+    public static final ResourceLocation VILLAGER_IN_FOREIGN = McFriend.id("bed_villager_other");
+    public static final ResourceLocation GETTING_UP_BEHIND_BY_YOU = McFriend.id("bed_follow_up");
+    public static final ResourceLocation TIRED2 = McFriend.id("tired");
+    public static final ResourceLocation WAIT_NIGHTS = McFriend.id("tired_wait");
+    public static final ResourceLocation WITHOUT_STRENGTH = McFriend.id("no_strength");
+    public static final ResourceLocation NOT_I_WILL_GO = McFriend.id("refuse_order");
+    public static final ResourceLocation WAKE_UP = McFriend.id("woke_faint");
+    public static final ResourceLocation WOKE_HIM = McFriend.id("woke_by_you");
+    public static final ResourceLocation SLEEP_DAY = McFriend.id("sleep_day");
+    public static final ResourceLocation NO_BED = McFriend.id("no_bed");
+    public static final ResourceLocation NO_HOME = McFriend.id("no_home");
+    public static final ResourceLocation SLEEP_UNDER_RAIN = McFriend.id("sleep_rain");
+    public static final ResourceLocation HIT_DREAM = McFriend.id("woke_hit");
+    public static final ResourceLocation IN_WATER_WITHOUT_STRENGTH = McFriend.id("water_weak");
+    public static final ResourceLocation BED_BROKE = McFriend.id("bed_broken");
+    public static final ResourceLocation WET = McFriend.id("bed_wet");
+    public static final ResourceLocation WET_WITHOUT_STRENGTH = McFriend.id("bed_wet_tired");
+    public static final ResourceLocation BED_OCCUPIED = McFriend.id("bed_taken");
+    public static final ResourceLocation YIELDS = McFriend.id("bed_yield");
+    public static final ResourceLocation GO_BEHIND_BY_YOU = McFriend.id("follow_me");
+    public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
+    public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
+    public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
+    public static final ResourceLocation MINE_NOT_USEFUL = McFriend.id("follow_mine_stop");
+    public static final ResourceLocation MINE_HOME = McFriend.id("follow_mine_home");
+    public static final ResourceLocation MINE_LEFT_PLACE = McFriend.id("follow_mine_out");
+    public static final ResourceLocation NOT_CAUGHT_UP = McFriend.id("hit_back_missed");
+    public static final ResourceLocation LAGGED = McFriend.id("left_behind");
+    public static final ResourceLocation NEW_BED = McFriend.id("bed_new");
+    public static final String WHEEL = "колесом";
+    public static final String SELF = "сам";
+    public static final ResourceLocation BED_SHIFT_N_IN_PATH = McFriend.id("bed_changed_way");
+    public static final ResourceLocation BED_ALREADY_NOT_MY = McFriend.id("bed_changed_here");
+    public static final ResourceLocation BED_NOT_PASSED = McFriend.id("bed_unreachable");
+    public static final ResourceLocation GO_SLEEP = McFriend.id("bed_go");
+    public static final ResourceLocation MORNING = McFriend.id("morning");
+    public static final ResourceLocation NOT_SLEPT_WELL = McFriend.id("woke_tired");
+    public static final ResourceLocation ABOUT_WET_IN_SLEEP = McFriend.id("woke_wet");
+    public static final ResourceLocation DOUBLE = McFriend.id("bed_double");
+    public static final ResourceLocation CARRY_BED = McFriend.id("bed_carry");
+    public static final ResourceLocation CARRY_A_YOU_CALLED = McFriend.id("bed_carry_follow");
+    public static final ResourceLocation FIREWOOD_GO = McFriend.id("wood_start");
+    public static final ResourceLocation FIREWOOD_NO_AXE = McFriend.id("wood_no_axe");
+    public static final ResourceLocation FIREWOOD_TAKE_AXE = McFriend.id("wood_axe_got");
+    public static final ResourceLocation FIREWOOD_THANKS_A_AXE = McFriend.id("wood_thanks_more");
+    public static final ResourceLocation FIREWOOD_HAND = McFriend.id("wood_by_hand");
+    public static final ResourceLocation FIREWOOD_OTHER_SPECIES = McFriend.id("wood_other_kind");
+    public static final ResourceLocation FIREWOOD_MAY_YOUR = McFriend.id("wood_ask_yours");
+    public static final ResourceLocation FIREWOOD_MAY = McFriend.id("wood_ask_yes");
+    public static final ResourceLocation FIREWOOD_CANNOT = McFriend.id("wood_ask_no");
+    public static final ResourceLocation FIREWOOD_HOLD = McFriend.id("wood_give");
+    public static final ResourceLocation FIREWOOD_APPLE = McFriend.id("wood_apple");
+    public static final ResourceLocation FIREWOOD_IN_CHEST = McFriend.id("wood_in_chest");
+    public static final ResourceLocation FIREWOOD_FROM_CHEST = McFriend.id("wood_from_chest");
+    public static final ResourceLocation FIREWOOD_AT_MET = McFriend.id("wood_met_give");
+    public static final ResourceLocation FIREWOOD_SEARCH_FAR = McFriend.id("wood_search_far");
+    public static final ResourceLocation FIREWOOD_NOT_FOUND = McFriend.id("wood_none");
+    public static final ResourceLocation FIREWOOD_AXE_BROKE = McFriend.id("wood_axe_broke");
+    public static final ResourceLocation FIREWOOD_WITHOUT_STRENGTH = McFriend.id("wood_tired_refuse");
+    public static final ResourceLocation FIREWOOD_TIRED = McFriend.id("wood_tired_stop");
+    public static final ResourceLocation FIREWOOD_SLEPT_WELL = McFriend.id("wood_rested_give");
+    public static final ResourceLocation FIREWOOD_RAIN = McFriend.id("wood_rain_refuse");
+    public static final ResourceLocation FIREWOOD_RAIN_I_WILL_GO = McFriend.id("wood_rain_stop");
+    public static final ResourceLocation FIREWOOD_HID = McFriend.id("wood_rain_hide");
+    public static final ResourceLocation FIREWOOD_SHELTERED_HOLD = McFriend.id("wood_rain_shelter_give");
+    public static final ResourceLocation FIREWOOD_RAIN_HOLD = McFriend.id("wood_rain_near_give");
+    public static final ResourceLocation FIREWOOD_NIGHTS = McFriend.id("wood_night");
+    public static final ResourceLocation FIREWOOD_HELP = McFriend.id("wood_help_offer");
+    public static final ResourceLocation FIREWOOD_TAKE_NEARBY = McFriend.id("wood_help_start");
+    public static final ResourceLocation FIREWOOD_HELP_HOLD = McFriend.id("wood_help_give");
+    public static final ResourceLocation FIREWOOD_ANGRY = McFriend.id("wood_angry");
+    public static final ResourceLocation FIREWOOD_NOT_LIFTS = McFriend.id("wood_bag_full");
+    public static final ResourceLocation FIREWOOD_ALREADY = McFriend.id("wood_already");
+    public static final ResourceLocation FIREWOOD_ALREADY_HELP = McFriend.id("wood_help_already");
+    public static final ResourceLocation FIREWOOD_GIVING_AGAIN = McFriend.id("wood_give_again");
+    public static final ResourceLocation FIREWOOD_THROW_FROM_BELOW = McFriend.id("wood_toss_from");
+    public static final ResourceLocation FIREWOOD_THROW_FROM_HERE = McFriend.id("wood_toss_level");
+    public static final ResourceLocation FIREWOOD_DESCENT = McFriend.id("wood_come_down");
+    public static final ResourceLocation FIREWOOD_PLACE_EXISTS = McFriend.id("wood_bag_free");
+    public static final ResourceLocation FIREWOOD_STILL_A_IN_CHEST = McFriend.id("wood_more_chest");
+    public static final ResourceLocation FIREWOOD_MORE_NO = McFriend.id("wood_ran_out");
+    public static final ResourceLocation FIREWOOD_NOT_CAN = McFriend.id("wood_axe_too_good");
+    public static final ResourceLocation FIREWOOD_WAIT_A_BIT = McFriend.id("wood_help_wait");
+    public static final ResourceLocation FIREWOOD_TREE_NO = McFriend.id("wood_help_no_trees");
+    public static final ResourceLocation FIREWOOD_FAR = McFriend.id("wood_help_far");
+    public static final ResourceLocation FIREWOOD_YOU_BY_RUN = McFriend.id("wood_help_ran_off");
+    public static final ResourceLocation FIREWOOD_YOU_LEAVE = McFriend.id("wood_help_follow_give");
+    public static final ResourceLocation FIREWOOD_YOU_TOOK_AWAY = McFriend.id("wood_chest_taken");
+    public static final ResourceLocation WALLED_WHY = McFriend.id("walled_why");
+    public static final ResourceLocation WALLED_BREAKS = McFriend.id("walled_break");
+    public static final ResourceLocation WALLED_ANGRY = McFriend.id("walled_refuse");
+    public static final ResourceLocation WALLED_FIREWOOD_ANGRY = McFriend.id("walled_wood_refuse");
+    public static final ResourceLocation WALLED_SHELTERED = McFriend.id("walled_shelter");
+    public static final ResourceLocation WALLED_WARNED = McFriend.id("walled_warn");
+    public static final ResourceLocation WALLED_LEAVE = McFriend.id("walled_leave");
+    public static final ResourceLocation WATER_PUSHED = McFriend.id("push_water");
+    public static final ResourceLocation WATER_ANGRY = McFriend.id("push_refuse");
+    public static final ResourceLocation WATER_FIREWOOD_ANGRY = McFriend.id("push_wood_refuse");
+    public static final ResourceLocation VALUABLE = McFriend.id("gift_valuable");
+    public static final ResourceLocation FIREWOOD_NOT_WILL_MANAGE = McFriend.id("wood_help_follow_empty");
+    public static final ResourceLocation FIREWOOD_WILL_CHOP = McFriend.id("wood_resume");
+    public static final ResourceLocation FIREWOOD_GRIP = McFriend.id("wood_enough");
+    public static final Set<ResourceLocation> FIREWOOD = Set.of(
+        FIREWOOD_GO,
+        FIREWOOD_NO_AXE,
+        FIREWOOD_TAKE_AXE,
+        FIREWOOD_THANKS_A_AXE,
+        FIREWOOD_HAND,
+        FIREWOOD_OTHER_SPECIES,
+        FIREWOOD_MAY_YOUR,
+        FIREWOOD_MAY,
+        FIREWOOD_CANNOT,
+        FIREWOOD_HOLD,
+        FIREWOOD_APPLE,
+        FIREWOOD_IN_CHEST,
+        FIREWOOD_FROM_CHEST,
+        FIREWOOD_AT_MET,
+        FIREWOOD_SEARCH_FAR,
+        FIREWOOD_NOT_FOUND,
+        FIREWOOD_AXE_BROKE,
+        FIREWOOD_WITHOUT_STRENGTH,
+        FIREWOOD_TIRED,
+        FIREWOOD_SLEPT_WELL,
+        FIREWOOD_RAIN,
+        FIREWOOD_RAIN_I_WILL_GO,
+        FIREWOOD_HID,
+        FIREWOOD_SHELTERED_HOLD,
+        FIREWOOD_RAIN_HOLD,
+        FIREWOOD_NIGHTS,
+        FIREWOOD_HELP,
+        FIREWOOD_TAKE_NEARBY,
+        FIREWOOD_HELP_HOLD,
+        FIREWOOD_ANGRY,
+        FIREWOOD_NOT_LIFTS,
+        FIREWOOD_ALREADY,
+        FIREWOOD_WILL_CHOP,
+        FIREWOOD_GRIP,
+        FIREWOOD_ALREADY_HELP,
+        FIREWOOD_GIVING_AGAIN,
+        FIREWOOD_THROW_FROM_BELOW,
+        FIREWOOD_THROW_FROM_HERE,
+        FIREWOOD_DESCENT,
+        FIREWOOD_PLACE_EXISTS,
+        FIREWOOD_STILL_A_IN_CHEST,
+        FIREWOOD_MORE_NO,
+        FIREWOOD_NOT_CAN,
+        FIREWOOD_WAIT_A_BIT,
+        FIREWOOD_TREE_NO,
+        FIREWOOD_FAR,
+        FIREWOOD_YOU_BY_RUN,
+        FIREWOOD_YOU_LEAVE,
+        FIREWOOD_NOT_WILL_MANAGE,
+        FIREWOOD_YOU_TOOK_AWAY
     );
-    public static final ResourceLocation УСТАЛ_ЗА_ТОБОЙ = McFriend.id("tired_follow");
-    public static final String БОДРЫЙ = "бодрый";
-    public static final String УСТАВШИЙ = "уставший";
-    public static final String БЕЗ_СИЛ_МЕТКА = "без сил";
-    public static final String ЛЁГ_С_ТОБОЙ = "лёг с тобой";
-    public static final String В_ОБМОРОКЕ = "в обмороке";
-    public static final String ДОМ_ДАЛЕКО = "дом далеко";
-    public static final String КРОВАТИ_НЕТ = "кровати нет";
-    public static final String СВОЯ = "своя";
-    public static final String ТВОЯ = "твоя";
-    public static final String НИЧЬЯ = "ничья";
-    public static final ResourceLocation ПАДАЮ = McFriend.id("faint_fall");
-    public static final ResourceLocation ГРОЗА_ДНЁМ = McFriend.id("sleep_storm");
-    public static final List<String> ЭНЕРГИЯ_МЕТКИ = List.of("энергия 0-3", "энергия 3-5", "энергия 5-7", "энергия 7-9", "энергия 9-10");
-    public static final ResourceLocation БОЙ_ЗАМЕТИЛ = McFriend.id("foe_seen");
-    public static final ResourceLocation БОЙ_К_ТЕБЕ = McFriend.id("foe_to_you");
-    public static final ResourceLocation БОЙ_ЗА_СПИНОЙ = McFriend.id("foe_behind");
-    public static final ResourceLocation БОЙ_ДОМОЙ = McFriend.id("foe_home");
-    public static final ResourceLocation БОЙ_СПАССЯ = McFriend.id("foe_safe");
-    public static final ResourceLocation БОЙ_СЗАДИ = McFriend.id("foe_warn");
-    public static final ResourceLocation БОЙ_ДЕРЖИСЬ = McFriend.id("foe_cheer");
-    public static final ResourceLocation БОЙ_РАНЕН = McFriend.id("foe_hurt");
-    public static final ResourceLocation БОЙ_НА_СТОЛБЕ = McFriend.id("foe_pillar");
-    public static final ResourceLocation БОЙ_В_ДОМЕ = McFriend.id("foe_in_house");
-    public static final ResourceLocation БОЙ_НОРА = McFriend.id("foe_burrow");
-    public static final ResourceLocation БОЙ_КРИПЕР = McFriend.id("foe_creeper");
-    public static final ResourceLocation БОЙ_НЕ_ЛЕЧЬ = McFriend.id("foe_no_sleep");
-    public static final ResourceLocation БОЙ_ОПАСНО = McFriend.id("foe_refuse");
-    public static final ResourceLocation БОЙ_ПРОВОДИ = McFriend.id("foe_escort");
-    public static final ResourceLocation БОЙ_НЕ_ПРОВОДИЛ = McFriend.id("foe_escort_no");
-    public static final ResourceLocation БОЙ_ПОШЛИ = McFriend.id("foe_escort_yes");
-    public static final ResourceLocation БОЙ_ДОШЛИ = McFriend.id("foe_escort_home");
-    public static final ResourceLocation БОЙ_СТРЕЛЯЕТ = McFriend.id("foe_arrows");
-    public static final ResourceLocation БОЙ_НЕ_ТУДА = McFriend.id("foe_escort_wrong");
-    public static final ResourceLocation БОЙ_ПО_ДОРОГЕ = McFriend.id("foe_escort_talk");
-    public static final ResourceLocation БОЙ_УТРО = McFriend.id("foe_escort_morning");
-    public static final ResourceLocation БОЙ_С_ТОБОЙ = McFriend.id("foe_with_you");
-    public static final ResourceLocation БОЙ_ПРОВОДИ_СНОВА = McFriend.id("foe_escort_again");
-    public static final ResourceLocation БОЙ_ДЕРУСЬ = McFriend.id("fight_start");
-    public static final ResourceLocation БОЙ_ПОМОГАЮ = McFriend.id("fight_help");
-    public static final ResourceLocation БОЙ_ПОБЕДИЛ = McFriend.id("fight_won");
-    public static final ResourceLocation БОЙ_БРОСАЮ = McFriend.id("fight_quit");
-    public static final ResourceLocation БОЙ_ИЗВИНИ = McFriend.id("fight_sorry");
-    public static final ResourceLocation БОЙ_ВЗЯЛ = McFriend.id("fight_gear_got");
-    public static final ResourceLocation БОЙ_НЕ_УМЕЮ = McFriend.id("fight_gear_too_good");
-    public static final ResourceLocation ЛОПАТА_НЕ_УМЕЮ = McFriend.id("shovel_too_good");
-    public static final ResourceLocation ПОДАРОК_УДОЧКА = McFriend.id("gift_rod");
-    public static final ResourceLocation ПОДАРОК_ЗАНЯТ = McFriend.id("gift_busy");
-    public static final ResourceLocation ПОДАРОК_ПОЧТИ = McFriend.id("gift_worn");
-    public static final ResourceLocation ПОДАРОК_НЕКУДА = McFriend.id("gift_full");
-    public static final ResourceLocation ПОДАРОК_МНОГО = McFriend.id("gift_many");
-    public static final Set<ResourceLocation> ПОДАРКИ = подарки();
-    public static final ResourceLocation БЛОКИ_ИДУ = McFriend.id("blocks_go");
-    public static final ResourceLocation БЛОКИ_РЯДОМ = McFriend.id("blocks_dig_near");
-    public static final ResourceLocation БЛОКИ_СПАСИБО = McFriend.id("blocks_thanks");
-    public static final ResourceLocation БЛОКИ_ПЕРЕЕХАЛ = McFriend.id("blocks_spot_moved");
-    public static final ResourceLocation БЛОКИ_УБЕЖАЛ = McFriend.id("blocks_ran_off");
-    public static final ResourceLocation БЛОКИ_МНОГО = McFriend.id("blocks_too_many");
-    public static final ResourceLocation БЛОКИ_ДАЙ = McFriend.id("blocks_ask");
-    public static final Set<ResourceLocation> БЛОКИ = Set.of(БЛОКИ_ИДУ, БЛОКИ_РЯДОМ, БЛОКИ_СПАСИБО, БЛОКИ_ПЕРЕЕХАЛ, БЛОКИ_УБЕЖАЛ, БЛОКИ_МНОГО, БЛОКИ_ДАЙ);
-    public static final ResourceLocation САЖЕНЦЫ_ИДУ = McFriend.id("sapling_go");
-    public static final ResourceLocation РОЩА_ИДУ = McFriend.id("grove_go");
-    public static final ResourceLocation ЗЕМЛЕДЕЛИЕ = McFriend.id("farm_help");
-    public static final ResourceLocation ЗЕМЛЕДЕЛИЕ_НЕТ = McFriend.id("farm_need");
-    public static final ResourceLocation ЖИВОТНОВОДСТВО = McFriend.id("breed_help");
-    public static final ResourceLocation ЖИВОТНОВОДСТВО_НЕТ = McFriend.id("breed_need");
-    public static final ResourceLocation САД_ОТКРЫТ = McFriend.id("garden_unlock");
-    public static final ResourceLocation СТАДО_ОТКРЫТ = McFriend.id("herd_unlock");
-    public static final ResourceLocation САД_СТУПЕНЬ = McFriend.id("garden_perk");
-    public static final ResourceLocation СТАДО_СТУПЕНЬ = McFriend.id("herd_perk");
-    public static final ResourceLocation САЖЕНЦЫ_СПАСИБО = McFriend.id("gift_sapling");
-    public static final ResourceLocation САЖЕНЦЫ_МНОГО = McFriend.id("gift_sapling_many");
-    public static final ResourceLocation ИНСТР_САМ_ТОПОР = McFriend.id("tools_axe_myself");
-    public static final ResourceLocation ИНСТР_ТОПОР_В_ЛЕСУ = McFriend.id("tools_axe_forest");
-    public static final ResourceLocation ИНСТР_СПАСИБО = McFriend.id("tools_thanks");
-    public static final ResourceLocation ИНСТР_ДЕРЕВА_НЕТ = McFriend.id("tools_no_trees");
-    public static final ResourceLocation ИНСТР_СДЕЛАЛ = McFriend.id("tools_made");
-    public static final ResourceLocation ИНСТР_ИДУ = McFriend.id("tools_go");
-    public static final ResourceLocation ВЕРСТАК_ГДЕ = McFriend.id("table_where");
-    public static final ResourceLocation ВЕРСТАК_ПОКАЖУ = McFriend.id("table_show");
-    public static final ResourceLocation ВЕРСТАК_ГДЕ_ХОЧЕШЬ = McFriend.id("table_anywhere");
-    public static final ResourceLocation ВЕРСТАК_ПОСТАВИЛ = McFriend.id("table_placed");
-    public static final Set<ResourceLocation> ИНСТРУМЕНТЫ_САМ = Set.of(
-        ИНСТР_САМ_ТОПОР, ИНСТР_ТОПОР_В_ЛЕСУ, ИНСТР_СПАСИБО, ИНСТР_ДЕРЕВА_НЕТ, ИНСТР_ИДУ, ВЕРСТАК_ГДЕ, ВЕРСТАК_ПОКАЖУ, ВЕРСТАК_ГДЕ_ХОЧЕШЬ, ВЕРСТАК_ПОСТАВИЛ
+    public static final ResourceLocation TIRED_BEHIND_BY_YOU = McFriend.id("tired_follow");
+    public static final String BRISK = "бодрый";
+    public static final String TIRED = "уставший";
+    public static final String WITHOUT_STRENGTH_MARK = "без сил";
+    public static final String LAY_DOWN_WITH_BY_YOU = "лёг с тобой";
+    public static final String IN_FAINT = "в обмороке";
+    public static final String HOME_FAR = "дом далеко";
+    public static final String BED_NO = "кровати нет";
+    public static final String OWN = "своя";
+    public static final String YOUR = "твоя";
+    public static final String TIE = "ничья";
+    public static final ResourceLocation FALLS = McFriend.id("faint_fall");
+    public static final ResourceLocation STORM_DAY = McFriend.id("sleep_storm");
+    public static final List<String> ENERGY_MARK = List.of("энергия 0-3", "энергия 3-5", "энергия 5-7", "энергия 7-9", "энергия 9-10");
+    public static final ResourceLocation FIGHT_NOTICED = McFriend.id("foe_seen");
+    public static final ResourceLocation FIGHT_TOWARD_YOU_DAT = McFriend.id("foe_to_you");
+    public static final ResourceLocation FIGHT_BEHIND_BACK_N = McFriend.id("foe_behind");
+    public static final ResourceLocation FIGHT_HOME = McFriend.id("foe_home");
+    public static final ResourceLocation FIGHT_ESCAPED = McFriend.id("foe_safe");
+    public static final ResourceLocation FIGHT_BEHIND_US = McFriend.id("foe_warn");
+    public static final ResourceLocation FIGHT_HOLD = McFriend.id("foe_cheer");
+    public static final ResourceLocation FIGHT_WOUNDED = McFriend.id("foe_hurt");
+    public static final ResourceLocation FIGHT_ON_PREP_PILLAR = McFriend.id("foe_pillar");
+    public static final ResourceLocation FIGHT_IN_HOME = McFriend.id("foe_in_house");
+    public static final ResourceLocation FIGHT_BURROW = McFriend.id("foe_burrow");
+    public static final ResourceLocation FIGHT_CREEPER = McFriend.id("foe_creeper");
+    public static final ResourceLocation FIGHT_NOT_LIE_DOWN = McFriend.id("foe_no_sleep");
+    public static final ResourceLocation FIGHT_DANGEROUS = McFriend.id("foe_refuse");
+    public static final ResourceLocation FIGHT_CONDUCT = McFriend.id("foe_escort");
+    public static final ResourceLocation FIGHT_NOT_CONDUCT = McFriend.id("foe_escort_no");
+    public static final ResourceLocation FIGHT_I_WILL_GO = McFriend.id("foe_escort_yes");
+    public static final ResourceLocation FIGHT_STEPPED_TO = McFriend.id("foe_escort_home");
+    public static final ResourceLocation FIGHT_ARROW = McFriend.id("foe_arrows");
+    public static final ResourceLocation FIGHT_NOT_THERE_TO = McFriend.id("foe_escort_wrong");
+    public static final ResourceLocation FIGHT_ALONG_ROAD = McFriend.id("foe_escort_talk");
+    public static final ResourceLocation FIGHT_MORNING = McFriend.id("foe_escort_morning");
+    public static final ResourceLocation FIGHT_WITH_BY_YOU = McFriend.id("foe_with_you");
+    public static final ResourceLocation FIGHT_CONDUCT_AGAIN = McFriend.id("foe_escort_again");
+    public static final ResourceLocation FIGHT_FIGHT_HIM = McFriend.id("fight_start");
+    public static final ResourceLocation FIGHT_HELP = McFriend.id("fight_help");
+    public static final ResourceLocation FIGHT_VICTORY = McFriend.id("fight_won");
+    public static final ResourceLocation FIGHT_THROW = McFriend.id("fight_quit");
+    public static final ResourceLocation FIGHT_SORRY = McFriend.id("fight_sorry");
+    public static final ResourceLocation FIGHT_TAKE = McFriend.id("fight_gear_got");
+    public static final ResourceLocation FIGHT_NOT_CAN = McFriend.id("fight_gear_too_good");
+    public static final ResourceLocation SHOVEL_NOT_CAN = McFriend.id("shovel_too_good");
+    public static final ResourceLocation GIFT_ROD_N = McFriend.id("gift_rod");
+    public static final ResourceLocation GIFT_OCCUPIED = McFriend.id("gift_busy");
+    public static final ResourceLocation GIFT_ALMOST = McFriend.id("gift_worn");
+    public static final ResourceLocation GIFT_NOWHERE = McFriend.id("gift_full");
+    public static final ResourceLocation GIFT_MANY = McFriend.id("gift_many");
+    public static final Set<ResourceLocation> GIFT = gift();
+    public static final ResourceLocation BLOCK_GO = McFriend.id("blocks_go");
+    public static final ResourceLocation BLOCK_NEARBY = McFriend.id("blocks_dig_near");
+    public static final ResourceLocation BLOCK_THANKS = McFriend.id("blocks_thanks");
+    public static final ResourceLocation BLOCK_MOVE_HOUSE = McFriend.id("blocks_spot_moved");
+    public static final ResourceLocation BLOCK_BY_RUN = McFriend.id("blocks_ran_off");
+    public static final ResourceLocation BLOCK_MANY = McFriend.id("blocks_too_many");
+    public static final ResourceLocation BLOCK_GIVE = McFriend.id("blocks_ask");
+    public static final Set<ResourceLocation> BLOCK = Set.of(BLOCK_GO, BLOCK_NEARBY, BLOCK_THANKS, BLOCK_MOVE_HOUSE, BLOCK_BY_RUN, BLOCK_MANY, BLOCK_GIVE);
+    public static final ResourceLocation SAPLING_GO = McFriend.id("sapling_go");
+    public static final ResourceLocation GROVE_GO = McFriend.id("grove_go");
+    public static final ResourceLocation FARMING = McFriend.id("farm_help");
+    public static final ResourceLocation FARMING_NO = McFriend.id("farm_need");
+    public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
+    public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
+    public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
+    public static final ResourceLocation HERD_OPENS = McFriend.id("herd_unlock");
+    public static final ResourceLocation GARDEN_TIER = McFriend.id("garden_perk");
+    public static final ResourceLocation HERD_TIER = McFriend.id("herd_perk");
+    public static final ResourceLocation SAPLING_THANKS = McFriend.id("gift_sapling");
+    public static final ResourceLocation SAPLING_MANY = McFriend.id("gift_sapling_many");
+    public static final ResourceLocation TOOL_SHORT_SELF_AXE = McFriend.id("tools_axe_myself");
+    public static final ResourceLocation TOOL_SHORT_AXE_IN_FOREST = McFriend.id("tools_axe_forest");
+    public static final ResourceLocation TOOL_SHORT_THANKS = McFriend.id("tools_thanks");
+    public static final ResourceLocation TOOL_SHORT_TREE_NO = McFriend.id("tools_no_trees");
+    public static final ResourceLocation TOOL_SHORT_MADE = McFriend.id("tools_made");
+    public static final ResourceLocation TOOL_SHORT_GO = McFriend.id("tools_go");
+    public static final ResourceLocation CRAFTING_TABLE_WHERE = McFriend.id("table_where");
+    public static final ResourceLocation CRAFTING_TABLE_SHOW = McFriend.id("table_show");
+    public static final ResourceLocation CRAFTING_TABLE_WHERE_WANTED = McFriend.id("table_anywhere");
+    public static final ResourceLocation CRAFTING_TABLE_SET_DOWN = McFriend.id("table_placed");
+    public static final Set<ResourceLocation> TOOL_SELF = Set.of(
+        TOOL_SHORT_SELF_AXE, TOOL_SHORT_AXE_IN_FOREST, TOOL_SHORT_THANKS, TOOL_SHORT_TREE_NO, TOOL_SHORT_GO, CRAFTING_TABLE_WHERE, CRAFTING_TABLE_SHOW, CRAFTING_TABLE_WHERE_WANTED, CRAFTING_TABLE_SET_DOWN
     );
-    public static final ResourceLocation КАМЕНЬ_ИДУ = McFriend.id("stone_go");
-    public static final ResourceLocation КАМЕНЬ_РЯДОМ = McFriend.id("stone_dig_near");
-    public static final ResourceLocation КАМЕНЬ_УБЕЖАЛ = McFriend.id("stone_ran_off");
-    public static final ResourceLocation КАМЕНЬ_ДАЙ = McFriend.id("stone_ask");
-    public static final ResourceLocation КАМЕНЬ_СПАСИБО = McFriend.id("stone_thanks");
-    public static final ResourceLocation КАМЕНЬ_КИРКА_ТУТ = McFriend.id("stone_pickaxe_here");
-    public static final ResourceLocation КАМЕНЬ_СДЕЛАЛ = McFriend.id("stone_made");
-    public static final Set<ResourceLocation> КАМЕНЬ_САМ = Set.of(КАМЕНЬ_ИДУ, КАМЕНЬ_РЯДОМ, КАМЕНЬ_УБЕЖАЛ, КАМЕНЬ_ДАЙ, КАМЕНЬ_СПАСИБО, КАМЕНЬ_КИРКА_ТУТ);
-    public static final ResourceLocation ЖЕЛЕЗО_ДАЙ = McFriend.id("iron_ask");
-    public static final String ЖЕЛЕЗА_НЕТ = "железа нет";
-    public static final ResourceLocation ЖЕЛЕЗО_СПАСИБО = McFriend.id("iron_thanks");
-    public static final ResourceLocation ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ = McFriend.id("iron_thanks_unasked");
-    public static final ResourceLocation ПЕЧКА_ГДЕ = McFriend.id("furnace_where");
-    public static final ResourceLocation ПЕЧКА_ПОКАЖУ = McFriend.id("furnace_show");
-    public static final ResourceLocation ПЕЧКА_ГДЕ_ХОЧЕШЬ = McFriend.id("furnace_anywhere");
-    public static final ResourceLocation ПЕЧКА_ПОСТАВИЛ = McFriend.id("furnace_placed");
-    public static final ResourceLocation ПЕЧКА_КАМЕНЬ_ДАЙ = McFriend.id("furnace_stone_ask");
-    public static final ResourceLocation ПЕЧКА_КАМЕНЬ_СПАСИБО = McFriend.id("furnace_stone_thanks");
-    public static final ResourceLocation ПЕЧКА_КАМЕНЬ_МАЛО = McFriend.id("furnace_stone_few");
-    public static final ResourceLocation ПЕЧКА_ЖДЁТ = McFriend.id("furnace_wait");
-    public static final ResourceLocation ПЕЧКА_ВЕРНИ_СЛИТКИ = McFriend.id("furnace_give_ingots");
-    public static final ResourceLocation ПЕЧКА_ВЕРНИ_РУДУ = McFriend.id("furnace_give_ore");
-    public static final ResourceLocation ПЕЧКА_ВЕРНИ_ТОПЛИВО = McFriend.id("furnace_give_fuel");
-    public static final ResourceLocation ПЕЧКА_ТОПЛИВО = McFriend.id("furnace_fuel_taken");
-    public static final ResourceLocation ПЕЧКА_ВЕРНУЛ = McFriend.id("furnace_returned");
-    public static final ResourceLocation ПЕЧКА_ЗЛЮСЬ = McFriend.id("furnace_refuse");
-    public static final ResourceLocation ПЕЧКА_ДРОВА_ЗЛЮСЬ = McFriend.id("furnace_wood_refuse");
-    public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ПЕЧКА = McFriend.id("hunger_fetch_refuse_furnace");
-    public static final ResourceLocation ПЕЧКА_СЛОМАЛ = McFriend.id("furnace_broken");
-    public static final ResourceLocation ШАХТА_ОСТАВИЛ_СЕБЕ = McFriend.id("mine_ore_keep");
-    public static final ResourceLocation ЖЕЛЕЗО_СДЕЛАЛ = McFriend.id("iron_made");
-    public static final Set<ResourceLocation> ЖЕЛЕЗО_САМ = Set.of(
-        ЖЕЛЕЗО_ДАЙ,
-        ЖЕЛЕЗО_СПАСИБО,
-        ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ,
-        ПЕЧКА_ГДЕ,
-        ПЕЧКА_ПОКАЖУ,
-        ПЕЧКА_ГДЕ_ХОЧЕШЬ,
-        ПЕЧКА_ПОСТАВИЛ,
-        ПЕЧКА_КАМЕНЬ_ДАЙ,
-        ПЕЧКА_КАМЕНЬ_СПАСИБО,
-        ПЕЧКА_КАМЕНЬ_МАЛО,
-        ПЕЧКА_ЖДЁТ,
-        ПЕЧКА_ВЕРНИ_СЛИТКИ,
-        ПЕЧКА_ВЕРНИ_РУДУ,
-        ПЕЧКА_ВЕРНИ_ТОПЛИВО,
-        ПЕЧКА_ТОПЛИВО,
-        ПЕЧКА_ВЕРНУЛ,
-        ПЕЧКА_СЛОМАЛ,
-        ШАХТА_ОСТАВИЛ_СЕБЕ
+    public static final ResourceLocation STONE_GO = McFriend.id("stone_go");
+    public static final ResourceLocation STONE_NEARBY = McFriend.id("stone_dig_near");
+    public static final ResourceLocation STONE_BY_RUN = McFriend.id("stone_ran_off");
+    public static final ResourceLocation STONE_GIVE = McFriend.id("stone_ask");
+    public static final ResourceLocation STONE_THANKS = McFriend.id("stone_thanks");
+    public static final ResourceLocation STONE_PICKAXE_THERE = McFriend.id("stone_pickaxe_here");
+    public static final ResourceLocation STONE_MADE = McFriend.id("stone_made");
+    public static final Set<ResourceLocation> STONE_SELF = Set.of(STONE_GO, STONE_NEARBY, STONE_BY_RUN, STONE_GIVE, STONE_THANKS, STONE_PICKAXE_THERE);
+    public static final ResourceLocation IRON_GIVE = McFriend.id("iron_ask");
+    public static final String IRON_NO = "железа нет";
+    public static final ResourceLocation IRON_THANKS = McFriend.id("iron_thanks");
+    public static final ResourceLocation IRON_WITHOUT_REQUEST_WORD = McFriend.id("iron_thanks_unasked");
+    public static final ResourceLocation FURNACE_WHERE = McFriend.id("furnace_where");
+    public static final ResourceLocation FURNACE_SHOW = McFriend.id("furnace_show");
+    public static final ResourceLocation FURNACE_WHERE_WANTED = McFriend.id("furnace_anywhere");
+    public static final ResourceLocation FURNACE_SET_DOWN = McFriend.id("furnace_placed");
+    public static final ResourceLocation FURNACE_STONE_GIVE = McFriend.id("furnace_stone_ask");
+    public static final ResourceLocation FURNACE_STONE_THANKS = McFriend.id("furnace_stone_thanks");
+    public static final ResourceLocation FURNACE_STONE_FEW = McFriend.id("furnace_stone_few");
+    public static final ResourceLocation FURNACE_WAIT = McFriend.id("furnace_wait");
+    public static final ResourceLocation FURNACE_RETURN_INGOT = McFriend.id("furnace_give_ingots");
+    public static final ResourceLocation FURNACE_RETURN_ORE = McFriend.id("furnace_give_ore");
+    public static final ResourceLocation FURNACE_RETURN_FUEL = McFriend.id("furnace_give_fuel");
+    public static final ResourceLocation FURNACE_FUEL = McFriend.id("furnace_fuel_taken");
+    public static final ResourceLocation FURNACE_RETURN = McFriend.id("furnace_returned");
+    public static final ResourceLocation FURNACE_ANGRY = McFriend.id("furnace_refuse");
+    public static final ResourceLocation FURNACE_FIREWOOD_ANGRY = McFriend.id("furnace_wood_refuse");
+    public static final ResourceLocation FOUND_ANGRY_FURNACE = McFriend.id("hunger_fetch_refuse_furnace");
+    public static final ResourceLocation FURNACE_BROKE = McFriend.id("furnace_broken");
+    public static final ResourceLocation MINE_LEFT_BEHIND_ONESELF = McFriend.id("mine_ore_keep");
+    public static final ResourceLocation IRON_MADE = McFriend.id("iron_made");
+    public static final Set<ResourceLocation> IRON_SELF = Set.of(
+        IRON_GIVE,
+        IRON_THANKS,
+        IRON_WITHOUT_REQUEST_WORD,
+        FURNACE_WHERE,
+        FURNACE_SHOW,
+        FURNACE_WHERE_WANTED,
+        FURNACE_SET_DOWN,
+        FURNACE_STONE_GIVE,
+        FURNACE_STONE_THANKS,
+        FURNACE_STONE_FEW,
+        FURNACE_WAIT,
+        FURNACE_RETURN_INGOT,
+        FURNACE_RETURN_ORE,
+        FURNACE_RETURN_FUEL,
+        FURNACE_FUEL,
+        FURNACE_RETURN,
+        FURNACE_BROKE,
+        MINE_LEFT_BEHIND_ONESELF
     );
-    public static final ResourceLocation ИНВ_ДОМОЙ = McFriend.id("inv_go_unload");
-    public static final ResourceLocation ИНВ_ЗАБИТ = McFriend.id("inv_follow_full");
-    public static final ResourceLocation ИНВ_ВЫКИНУЛ = McFriend.id("inv_drop");
-    public static final ResourceLocation ИНВ_ДОГОНЮ = McFriend.id("inv_follow_unload");
-    public static final Set<ResourceLocation> ИНВЕНТАРЬ = Set.of(ИНВ_ДОМОЙ, ИНВ_ЗАБИТ, ИНВ_ВЫКИНУЛ, ИНВ_ДОГОНЮ);
-    public static final ResourceLocation ШАХТА_ВСКРЫЛ = McFriend.id("mine_ore_opened");
-    public static final ResourceLocation ШАХТА_ЗАМЕТИЛ = McFriend.id("mine_ore_seen");
-    public static final ResourceLocation ШАХТА_СЛЫШУ_БОЮСЬ = McFriend.id("mine_heard_scared");
-    public static final ResourceLocation ШАХТА_СЛЫШУ_НЕ_БОЮСЬ = McFriend.id("mine_heard_brave");
-    public static final ResourceLocation ШАХТА_ОТДАЮ = McFriend.id("mine_ore_return");
-    public static final ResourceLocation ШАХТА_ПРИМЕТА = McFriend.id("mine_danger_signs");
-    public static final ResourceLocation ШАХТА_ПЫШНАЯ = McFriend.id("mine_lush_first");
-    public static final ResourceLocation ШАХТА_ЯГОДЫ_ЧТО = McFriend.id("mine_berries_ask");
-    public static final ResourceLocation ШАХТА_ЯГОДЫ_СЪЕЛ = McFriend.id("mine_berries_ate");
-    public static final ResourceLocation ШАХТА_КАРСТОВАЯ = McFriend.id("mine_dripstone_first");
-    public static final ResourceLocation ШАХТА_ВСПОМНИЛ = McFriend.id("mine_first_meet_recall");
-    public static final ResourceLocation ШАХТА_ПРОСИТСЯ = McFriend.id("mine_ask_along");
-    public static final ResourceLocation ШАХТА_ПОШЛИ = McFriend.id("mine_ask_yes");
-    public static final ResourceLocation ШАХТА_НЕ_ВЗЯЛ = McFriend.id("mine_ask_no");
-    public static final ResourceLocation ШАХТА_ДНЁМ_ПРОСИТСЯ = McFriend.id("ask_mine_day");
-    public static final ResourceLocation ШАХТА_ДНЁМ_ПОШЛИ = McFriend.id("ask_mine_day_yes");
-    public static final ResourceLocation ШАХТА_ДНЁМ_НЕТ = McFriend.id("ask_mine_day_no");
-    public static final ResourceLocation БОЙ_ПРОСИТСЯ_НОЧЬЮ = McFriend.id("ask_fight_night");
-    public static final ResourceLocation БОЙ_ХОТЕЛ_ДРАТЬСЯ = McFriend.id("ask_bed_wanted");
-    public static final ResourceLocation ДОЛГИЙ_ПУТЬ = McFriend.id("follow_long_way");
-    public static final ResourceLocation ДОЛГИЙ_БЕГ = McFriend.id("follow_run_long");
-    public static final ResourceLocation ШАХТА_ЗАБРОШЕННАЯ = McFriend.id("mine_mineshaft_first");
-    public static final ResourceLocation ШАХТА_ТЕЛЕЖКА = McFriend.id("mine_cart_chest");
-    public static final ResourceLocation ШАХТА_ПАУТИНА = McFriend.id("mine_web_stuck");
-    public static final ResourceLocation ШАХТА_РЕЛЬСЫ = McFriend.id("mine_rails");
-    public static final ResourceLocation ШАХТА_СПАВНЕР_ПАУКОВ = McFriend.id("mine_spawner_spiders");
-    public static final ResourceLocation ШАХТА_ТЕМНИЦА = McFriend.id("mine_dungeon_after");
-    public static final ResourceLocation ШАХТА_СПАВНЕР = McFriend.id("mine_dungeon_spawner");
-    public static final ResourceLocation ШАХТА_СПАВНЕР_СЛОМАН = McFriend.id("mine_spawner_broken");
-    public static final ResourceLocation ШАХТА_ФАКЕЛ = McFriend.id("mine_spawner_torch");
-    public static final ResourceLocation ШАХТА_КРЕПОСТЬ = McFriend.id("mine_stronghold_first");
-    public static final ResourceLocation ШАХТА_БИБЛИОТЕКА = McFriend.id("mine_library");
-    public static final ResourceLocation ШАХТА_РАМКА = McFriend.id("mine_end_portal_room");
-    public static final ResourceLocation ШАХТА_ЧЕШУЙНИЦА = McFriend.id("mine_silverfish");
-    public static final ResourceLocation ШАХТА_ПОРТАЛ_КРАЙ = McFriend.id("mine_end_portal_open");
-    public static final ResourceLocation ШАХТА_ГОРОД = McFriend.id("mine_ancient_city_first");
-    public static final ResourceLocation ШАХТА_КРИКУН = McFriend.id("mine_shrieker");
-    public static final ResourceLocation ШАХТА_ВАРДЕН = McFriend.id("mine_warden");
-    public static final ResourceLocation ШАХТА_ЗАЛЫ = McFriend.id("mine_trial_first");
-    public static final ResourceLocation ШАХТА_ИСПЫТАНИЕ = McFriend.id("mine_trial_start");
-    public static final ResourceLocation ШАХТА_БРИЗ = McFriend.id("mine_breeze_first");
-    public static final ResourceLocation ШАХТА_ХРАНИЛИЩЕ = McFriend.id("mine_vault_open");
-    public static final ResourceLocation ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ = McFriend.id("mine_ruined_portal");
-    public static final ResourceLocation ШАХТА_ПОРТАЛ_АД = McFriend.id("mine_nether_portal_lit");
-    public static final ResourceLocation ШАХТА_ТЬМА = McFriend.id("mine_deep_dark_first");
-    public static final ResourceLocation ШАХТА_ЖЕОДА = McFriend.id("mine_geode_first");
-    public static final ResourceLocation ШАХТА_ЖЕОДА_ИГРАЕТ = McFriend.id("mine_geode_play");
-    public static final ResourceLocation ШАХТА_КОСТИ = McFriend.id("mine_fossil_first");
-    public static final ResourceLocation ШАХТА_КАНЬОН = McFriend.id("mine_canyon_first");
-    public static final ResourceLocation ШАХТА_КАНЬОН_ЛАВА = McFriend.id("mine_canyon_lava");
-    public static final ResourceLocation ШАХТА_ОГРОМНАЯ = McFriend.id("mine_huge_cave_first");
-    public static final ResourceLocation ШАХТА_СЛИЗЕНЬ = McFriend.id("mine_slime_first");
-    public static final ResourceLocation ШАХТА_ВЕРНУЛСЯ = McFriend.id("mine_nether_return");
-    public static final ResourceLocation ШАХТА_ДРАКОН = McFriend.id("mine_end_dragon_won");
-    public static final ResourceLocation ГОРИТ = McFriend.id("on_fire");
+    public static final ResourceLocation INV_HOME = McFriend.id("inv_go_unload");
+    public static final ResourceLocation INV_PACKED = McFriend.id("inv_follow_full");
+    public static final ResourceLocation INV_TOSSED = McFriend.id("inv_drop");
+    public static final ResourceLocation INV_CAUGHT_UP = McFriend.id("inv_follow_unload");
+    public static final Set<ResourceLocation> INVENTORY = Set.of(INV_HOME, INV_PACKED, INV_TOSSED, INV_CAUGHT_UP);
+    public static final ResourceLocation MINE_OPENED = McFriend.id("mine_ore_opened");
+    public static final ResourceLocation MINE_NOTICED = McFriend.id("mine_ore_seen");
+    public static final ResourceLocation MINE_LISTEN_AFRAID = McFriend.id("mine_heard_scared");
+    public static final ResourceLocation MINE_LISTEN_NOT_AFRAID = McFriend.id("mine_heard_brave");
+    public static final ResourceLocation MINE_GIVING = McFriend.id("mine_ore_return");
+    public static final ResourceLocation MINE_LANDMARK = McFriend.id("mine_danger_signs");
+    public static final ResourceLocation MINE_LUSH = McFriend.id("mine_lush_first");
+    public static final ResourceLocation MINE_BERRY_WHAT = McFriend.id("mine_berries_ask");
+    public static final ResourceLocation MINE_BERRY_ATE = McFriend.id("mine_berries_ate");
+    public static final ResourceLocation MINE_KARST = McFriend.id("mine_dripstone_first");
+    public static final ResourceLocation MINE_RECALL = McFriend.id("mine_first_meet_recall");
+    public static final ResourceLocation MINE_ASKED = McFriend.id("mine_ask_along");
+    public static final ResourceLocation MINE_I_WILL_GO = McFriend.id("mine_ask_yes");
+    public static final ResourceLocation MINE_NOT_TAKE = McFriend.id("mine_ask_no");
+    public static final ResourceLocation MINE_DAY_ASKED = McFriend.id("ask_mine_day");
+    public static final ResourceLocation MINE_DAY_I_WILL_GO = McFriend.id("ask_mine_day_yes");
+    public static final ResourceLocation MINE_DAY_NO = McFriend.id("ask_mine_day_no");
+    public static final ResourceLocation FIGHT_ASKED_NIGHTS = McFriend.id("ask_fight_night");
+    public static final ResourceLocation FIGHT_WANTED_BRAWL = McFriend.id("ask_bed_wanted");
+    public static final ResourceLocation LONG_PATH = McFriend.id("follow_long_way");
+    public static final ResourceLocation LONG_RUN = McFriend.id("follow_run_long");
+    public static final ResourceLocation MINE_ABANDONED = McFriend.id("mine_mineshaft_first");
+    public static final ResourceLocation MINE_MINECART = McFriend.id("mine_cart_chest");
+    public static final ResourceLocation MINE_SPIDER = McFriend.id("mine_web_stuck");
+    public static final ResourceLocation MINE_RAILS = McFriend.id("mine_rails");
+    public static final ResourceLocation MINE_SPAWNER_SPIDER = McFriend.id("mine_spawner_spiders");
+    public static final ResourceLocation MINE_DUNGEON = McFriend.id("mine_dungeon_after");
+    public static final ResourceLocation MINE_SPAWNER = McFriend.id("mine_dungeon_spawner");
+    public static final ResourceLocation MINE_SPAWNER_BROKE = McFriend.id("mine_spawner_broken");
+    public static final ResourceLocation MINE_TORCH = McFriend.id("mine_spawner_torch");
+    public static final ResourceLocation MINE_STRONG = McFriend.id("mine_stronghold_first");
+    public static final ResourceLocation MINE_LIBRARY = McFriend.id("mine_library");
+    public static final ResourceLocation MINE_FRAME_BOX = McFriend.id("mine_end_portal_room");
+    public static final ResourceLocation MINE_SILVERFISH = McFriend.id("mine_silverfish");
+    public static final ResourceLocation MINE_PORTAL_EDGE = McFriend.id("mine_end_portal_open");
+    public static final ResourceLocation MINE_CITY = McFriend.id("mine_ancient_city_first");
+    public static final ResourceLocation MINE_SCREAMER = McFriend.id("mine_shrieker");
+    public static final ResourceLocation MINE_WARDEN = McFriend.id("mine_warden");
+    public static final ResourceLocation MINE_HALL = McFriend.id("mine_trial_first");
+    public static final ResourceLocation MINE_TRIAL = McFriend.id("mine_trial_start");
+    public static final ResourceLocation MINE_BREEZE = McFriend.id("mine_breeze_first");
+    public static final ResourceLocation MINE_STORAGE = McFriend.id("mine_vault_open");
+    public static final ResourceLocation MINE_RUINED_PORTAL = McFriend.id("mine_ruined_portal");
+    public static final ResourceLocation MINE_PORTAL_HELL = McFriend.id("mine_nether_portal_lit");
+    public static final ResourceLocation MINE_DARKNESS = McFriend.id("mine_deep_dark_first");
+    public static final ResourceLocation MINE_GEODE = McFriend.id("mine_geode_first");
+    public static final ResourceLocation MINE_GEODE_PLAYS = McFriend.id("mine_geode_play");
+    public static final ResourceLocation MINE_BONES = McFriend.id("mine_fossil_first");
+    public static final ResourceLocation MINE_CANYON = McFriend.id("mine_canyon_first");
+    public static final ResourceLocation MINE_CANYON_LAVA = McFriend.id("mine_canyon_lava");
+    public static final ResourceLocation MINE_HUGE = McFriend.id("mine_huge_cave_first");
+    public static final ResourceLocation MINE_SLIME = McFriend.id("mine_slime_first");
+    public static final ResourceLocation MINE_RETURN = McFriend.id("mine_nether_return");
+    public static final ResourceLocation MINE_DRAGON = McFriend.id("mine_end_dragon_won");
+    public static final ResourceLocation BURNS = McFriend.id("on_fire");
     public static final ResourceLocation HURT_CACTUS = McFriend.id("hurt_cactus");
     public static final ResourceLocation HURT_MAGMA = McFriend.id("hurt_magma");
     public static final ResourceLocation HURT_FALL = McFriend.id("hurt_fall");
@@ -478,189 +478,189 @@ public final class Lines {
     public static final ResourceLocation HURT_STARVE = McFriend.id("hurt_starve");
     /** Реплики на разные виды урона: говорит Боря, когда урон действительно прошёл (#72). */
     public static final Set<ResourceLocation> HURT = Set.of(HURT_CACTUS, HURT_MAGMA, HURT_FALL, HURT_DROWN, HURT_FREEZE, HURT_BERRY_BUSH, HURT_SUFFOCATE, HURT_STARVE);
-    public static final ResourceLocation ШАХТА_НАУЧИЛСЯ = McFriend.id("mine_pickaxe_learned");
-    public static final ResourceLocation ШАХТА_ПЕРВЫЙ_УГОЛЬ = McFriend.id("mine_first_coal");
-    public static final ResourceLocation ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО = McFriend.id("mine_first_iron");
-    public static final ResourceLocation ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ = McFriend.id("mine_first_lapis");
-    public static final ResourceLocation ШАХТА_ПЕРВОЕ_ЗОЛОТО = McFriend.id("mine_first_gold");
-    public static final ResourceLocation ШАХТА_ПЕРВАЯ_КРАСНАЯ = McFriend.id("mine_first_redstone");
-    public static final ResourceLocation ШАХТА_ПЕРВЫЙ_АЛМАЗ = McFriend.id("mine_first_diamond");
-    public static final ResourceLocation ШАХТА_ПЕРВЫЙ_ИЗУМРУД = McFriend.id("mine_first_emerald");
-    public static final ResourceLocation ШАХТА_ОТДАЛ_РУДУ = McFriend.id("mine_ore_give");
-    public static final ResourceLocation САМ_В_ШАХТУ_ИДУ = McFriend.id("mine_solo_go");
-    public static final ResourceLocation САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ = McFriend.id("mine_solo_rain");
-    public static final ResourceLocation САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ = McFriend.id("mine_solo_guest");
-    public static final ResourceLocation САМ_В_ШАХТУ_Я_С_ТОБОЙ = McFriend.id("mine_solo_with_you");
-    public static final ResourceLocation ШАХТА_КИРКА_ТРЕЩИТ = McFriend.id("mine_old_pickaxe_worn");
-    public static final ResourceLocation ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ = McFriend.id("mine_old_pickaxe_broke");
-    public static final ResourceLocation ШАХТА_ДАЙ_КИРКУ = McFriend.id("mine_pickaxe_ask");
-    public static final ResourceLocation ШАХТА_КИРКА_ВСЁ = McFriend.id("mine_pickaxe_broke");
-    public static final ResourceLocation ШАХТА_НЕ_ВЗЯТЬ = McFriend.id("mine_ore_cant_pickaxe");
-    public static final ResourceLocation ШАХТА_ЛАВА_ЗА = McFriend.id("mine_ore_lava_behind");
-    public static final ResourceLocation ШАХТА_ЛАВА_У = McFriend.id("mine_ore_lava_near");
-    public static final ResourceLocation ШАХТА_УСТАЛ = McFriend.id("mine_tired_stop");
-    public static final ResourceLocation ШАХТА_БЕЗ_СИЛ = McFriend.id("mine_exhausted_home");
-    public static final ResourceLocation СОН_НЕТ_ВТОРОЙ = McFriend.id("sleep_no_bed_near_you");
-    public static final ResourceLocation СОН_ТЫ_ПОСТАВИЛ = McFriend.id("sleep_bed_you_placed");
-    public static final ResourceLocation СОН_ОДИН_ДАЛЕКО = McFriend.id("sleep_woke_alone_far");
-    public static final ResourceLocation СОН_ТЫ_НЕДАЛЕКО = McFriend.id("sleep_woke_you_near");
-    public static final ResourceLocation СОН_ТЫ_ТУТ = McFriend.id("sleep_woke_you_here");
-    public static final Set<ResourceLocation> ШАХТА_МЕСТА = Set.of(
-        ШАХТА_ЗАБРОШЕННАЯ,
-        ШАХТА_ТЕЛЕЖКА,
-        ШАХТА_ПАУТИНА,
-        ШАХТА_РЕЛЬСЫ,
-        ШАХТА_СПАВНЕР_ПАУКОВ,
-        ШАХТА_ТЕМНИЦА,
-        ШАХТА_СПАВНЕР,
-        ШАХТА_СПАВНЕР_СЛОМАН,
-        ШАХТА_ФАКЕЛ,
-        ШАХТА_КРЕПОСТЬ,
-        ШАХТА_БИБЛИОТЕКА,
-        ШАХТА_РАМКА,
-        ШАХТА_ЧЕШУЙНИЦА,
-        ШАХТА_ПОРТАЛ_КРАЙ,
-        ШАХТА_ГОРОД,
-        ШАХТА_КРИКУН,
-        ШАХТА_ВАРДЕН,
-        ШАХТА_ЗАЛЫ,
-        ШАХТА_ИСПЫТАНИЕ,
-        ШАХТА_БРИЗ,
-        ШАХТА_ХРАНИЛИЩЕ,
-        ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ,
-        ШАХТА_ПОРТАЛ_АД,
-        ШАХТА_ТЬМА,
-        ШАХТА_ЖЕОДА,
-        ШАХТА_ЖЕОДА_ИГРАЕТ,
-        ШАХТА_КОСТИ,
-        ШАХТА_КАНЬОН,
-        ШАХТА_КАНЬОН_ЛАВА,
-        ШАХТА_ОГРОМНАЯ,
-        ШАХТА_СЛИЗЕНЬ,
-        ШАХТА_ВЕРНУЛСЯ,
-        ШАХТА_ДРАКОН
+    public static final ResourceLocation MINE_LEARNED = McFriend.id("mine_pickaxe_learned");
+    public static final ResourceLocation MINE_FIRST_COAL = McFriend.id("mine_first_coal");
+    public static final ResourceLocation MINE_FIRST_IRON = McFriend.id("mine_first_iron");
+    public static final ResourceLocation MINE_FIRST_LAPIS = McFriend.id("mine_first_lapis");
+    public static final ResourceLocation MINE_FIRST_GOLD = McFriend.id("mine_first_gold");
+    public static final ResourceLocation MINE_FIRST_RED = McFriend.id("mine_first_redstone");
+    public static final ResourceLocation MINE_FIRST_DIAMOND = McFriend.id("mine_first_diamond");
+    public static final ResourceLocation MINE_FIRST_EMERALD = McFriend.id("mine_first_emerald");
+    public static final ResourceLocation MINE_FROM_GAVE_ORE = McFriend.id("mine_ore_give");
+    public static final ResourceLocation SELF_IN_MINE_GO = McFriend.id("mine_solo_go");
+    public static final ResourceLocation SELF_IN_MINE_AFTER_RAIN = McFriend.id("mine_solo_rain");
+    public static final ResourceLocation SELF_IN_MINE_YOU_ARRIVED_HE = McFriend.id("mine_solo_guest");
+    public static final ResourceLocation SELF_IN_MINE_I_WITH_BY_YOU = McFriend.id("mine_solo_with_you");
+    public static final ResourceLocation MINE_PICKAXE_CRACKLE = McFriend.id("mine_old_pickaxe_worn");
+    public static final ResourceLocation MINE_PICKAXE_OWNER_ALL = McFriend.id("mine_old_pickaxe_broke");
+    public static final ResourceLocation MINE_GIVE_PICKAXE = McFriend.id("mine_pickaxe_ask");
+    public static final ResourceLocation MINE_PICKAXE_ALL = McFriend.id("mine_pickaxe_broke");
+    public static final ResourceLocation MINE_NOT_TAKE2 = McFriend.id("mine_ore_cant_pickaxe");
+    public static final ResourceLocation MINE_LAVA_BEHIND = McFriend.id("mine_ore_lava_behind");
+    public static final ResourceLocation MINE_LAVA_BY = McFriend.id("mine_ore_lava_near");
+    public static final ResourceLocation MINE_TIRED = McFriend.id("mine_tired_stop");
+    public static final ResourceLocation MINE_WITHOUT_STRENGTH = McFriend.id("mine_exhausted_home");
+    public static final ResourceLocation DREAM_NO_SECOND = McFriend.id("sleep_no_bed_near_you");
+    public static final ResourceLocation DREAM_YOU_SET_DOWN = McFriend.id("sleep_bed_you_placed");
+    public static final ResourceLocation DREAM_ONE_FAR = McFriend.id("sleep_woke_alone_far");
+    public static final ResourceLocation DREAM_YOU_NOT_FAR = McFriend.id("sleep_woke_you_near");
+    public static final ResourceLocation DREAM_YOU_THERE = McFriend.id("sleep_woke_you_here");
+    public static final Set<ResourceLocation> MINE_PLACE = Set.of(
+        MINE_ABANDONED,
+        MINE_MINECART,
+        MINE_SPIDER,
+        MINE_RAILS,
+        MINE_SPAWNER_SPIDER,
+        MINE_DUNGEON,
+        MINE_SPAWNER,
+        MINE_SPAWNER_BROKE,
+        MINE_TORCH,
+        MINE_STRONG,
+        MINE_LIBRARY,
+        MINE_FRAME_BOX,
+        MINE_SILVERFISH,
+        MINE_PORTAL_EDGE,
+        MINE_CITY,
+        MINE_SCREAMER,
+        MINE_WARDEN,
+        MINE_HALL,
+        MINE_TRIAL,
+        MINE_BREEZE,
+        MINE_STORAGE,
+        MINE_RUINED_PORTAL,
+        MINE_PORTAL_HELL,
+        MINE_DARKNESS,
+        MINE_GEODE,
+        MINE_GEODE_PLAYS,
+        MINE_BONES,
+        MINE_CANYON,
+        MINE_CANYON_LAVA,
+        MINE_HUGE,
+        MINE_SLIME,
+        MINE_RETURN,
+        MINE_DRAGON
     );
-    public static final Set<ResourceLocation> ШАХТА = вместе(
-        ШАХТА_МЕСТА,
-        ШАХТА_ВСКРЫЛ,
-        ШАХТА_ЗАМЕТИЛ,
-        ШАХТА_СЛЫШУ_БОЮСЬ,
-        ШАХТА_СЛЫШУ_НЕ_БОЮСЬ,
-        ШАХТА_ОТДАЮ,
-        ШАХТА_ПРИМЕТА,
-        ШАХТА_ПЫШНАЯ,
-        ШАХТА_ЯГОДЫ_ЧТО,
-        ШАХТА_ЯГОДЫ_СЪЕЛ,
-        ШАХТА_КАРСТОВАЯ,
-        ШАХТА_ВСПОМНИЛ,
-        ШАХТА_ПРОСИТСЯ,
-        ШАХТА_ПОШЛИ,
-        ШАХТА_НЕ_ВЗЯЛ,
-        ШАХТА_ДНЁМ_ПРОСИТСЯ,
-        ШАХТА_ДНЁМ_ПОШЛИ,
-        ШАХТА_ДНЁМ_НЕТ,
-        ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО,
-        ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ,
-        ШАХТА_ПЕРВОЕ_ЗОЛОТО,
-        ШАХТА_ПЕРВАЯ_КРАСНАЯ,
-        ШАХТА_ПЕРВЫЙ_АЛМАЗ,
-        ШАХТА_ПЕРВЫЙ_ИЗУМРУД,
-        ШАХТА_НАУЧИЛСЯ,
-        ШАХТА_ПЕРВЫЙ_УГОЛЬ,
-        ШАХТА_ОТДАЛ_РУДУ,
-        САМ_В_ШАХТУ_ИДУ,
-        САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ,
-        САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ,
-        САМ_В_ШАХТУ_Я_С_ТОБОЙ,
-        ШАХТА_КИРКА_ТРЕЩИТ,
-        ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ,
-        ШАХТА_ДАЙ_КИРКУ,
-        ШАХТА_КИРКА_ВСЁ,
-        ШАХТА_НЕ_ВЗЯТЬ,
-        ШАХТА_ЛАВА_ЗА,
-        ШАХТА_ЛАВА_У,
-        ШАХТА_УСТАЛ,
-        ШАХТА_БЕЗ_СИЛ,
-        СОН_НЕТ_ВТОРОЙ,
-        СОН_ТЫ_ПОСТАВИЛ,
-        СОН_ОДИН_ДАЛЕКО,
-        СОН_ТЫ_НЕДАЛЕКО,
-        СОН_ТЫ_ТУТ
+    public static final Set<ResourceLocation> MINE = inPlace(
+        MINE_PLACE,
+        MINE_OPENED,
+        MINE_NOTICED,
+        MINE_LISTEN_AFRAID,
+        MINE_LISTEN_NOT_AFRAID,
+        MINE_GIVING,
+        MINE_LANDMARK,
+        MINE_LUSH,
+        MINE_BERRY_WHAT,
+        MINE_BERRY_ATE,
+        MINE_KARST,
+        MINE_RECALL,
+        MINE_ASKED,
+        MINE_I_WILL_GO,
+        MINE_NOT_TAKE,
+        MINE_DAY_ASKED,
+        MINE_DAY_I_WILL_GO,
+        MINE_DAY_NO,
+        MINE_FIRST_IRON,
+        MINE_FIRST_LAPIS,
+        MINE_FIRST_GOLD,
+        MINE_FIRST_RED,
+        MINE_FIRST_DIAMOND,
+        MINE_FIRST_EMERALD,
+        MINE_LEARNED,
+        MINE_FIRST_COAL,
+        MINE_FROM_GAVE_ORE,
+        SELF_IN_MINE_GO,
+        SELF_IN_MINE_AFTER_RAIN,
+        SELF_IN_MINE_YOU_ARRIVED_HE,
+        SELF_IN_MINE_I_WITH_BY_YOU,
+        MINE_PICKAXE_CRACKLE,
+        MINE_PICKAXE_OWNER_ALL,
+        MINE_GIVE_PICKAXE,
+        MINE_PICKAXE_ALL,
+        MINE_NOT_TAKE2,
+        MINE_LAVA_BEHIND,
+        MINE_LAVA_BY,
+        MINE_TIRED,
+        MINE_WITHOUT_STRENGTH,
+        DREAM_NO_SECOND,
+        DREAM_YOU_SET_DOWN,
+        DREAM_ONE_FAR,
+        DREAM_YOU_NOT_FAR,
+        DREAM_YOU_THERE
     );
-    public static final ResourceLocation БОЙ_ДАЙ = McFriend.id("fight_gear_ask");
-    public static final ResourceLocation БОЙ_КУЛАКАМИ = McFriend.id("fight_gear_fists");
-    public static final ResourceLocation БОЙ_СЛОМАЛОСЬ = McFriend.id("fight_gear_broke");
-    public static final ResourceLocation БОЙ_СТРЕЛ_НЕТ = McFriend.id("fight_arrows_out");
-    public static final ResourceLocation БОЙ_МИМО = McFriend.id("fight_dodge");
-    public static final ResourceLocation БОЙ_В_ЩИТ = McFriend.id("fight_shield_arrow");
-    public static final ResourceLocation БОЙ_КРИПЕР_ОТСКОК = McFriend.id("fight_creeper_hop");
-    public static final ResourceLocation БОЙ_КРИПЕР_ЦЕЛ = McFriend.id("fight_creeper_safe");
-    public static final ResourceLocation БОЙ_КРИПЕР_ЗАДЕЛО = McFriend.id("fight_creeper_hurt");
-    public static final ResourceLocation БОЙ_КРИПЕР_ЩИТ = McFriend.id("fight_creeper_pit");
-    public static final ResourceLocation БОЙ_БРОСИЛ = McFriend.id("foe_escort_left");
-    public static final ResourceLocation БОЙ_С_ТОБОЙ_СНОВА = McFriend.id("foe_with_you_again");
-    public static final ResourceLocation БОЙ_ДАЛЬШЕ_САМ = McFriend.id("foe_escort_self");
-    public static final ResourceLocation БОЙ_ИЗ_НОРЫ_ДОМОЙ = McFriend.id("foe_burrow_self");
-    public static final ResourceLocation БОЙ_Я_ТУТ = McFriend.id("foe_burrow_here");
-    public static final ResourceLocation БОЙ_ОН_ТУТ = McFriend.id("foe_burrow_still");
-    public static final ResourceLocation БОЙ_НЕ_УХОДИ = McFriend.id("foe_burrow_dontgo");
-    public static final ResourceLocation БОЙ_ВЫЛЕЗ = McFriend.id("foe_burrow_out");
-    public static final ResourceLocation БОЙ_КОРОБКА = McFriend.id("foe_box");
-    public static final ResourceLocation БОЙ_ДРУГОЕ = McFriend.id("fight_gear_more");
-    public static final Set<ResourceLocation> БОЙ = Set.of(
-        БОЙ_ЗАМЕТИЛ,
-        БОЙ_К_ТЕБЕ,
-        БОЙ_ЗА_СПИНОЙ,
-        БОЙ_ДОМОЙ,
-        БОЙ_СПАССЯ,
-        БОЙ_СЗАДИ,
-        БОЙ_ДЕРЖИСЬ,
-        БОЙ_РАНЕН,
-        БОЙ_НА_СТОЛБЕ,
-        БОЙ_В_ДОМЕ,
-        БОЙ_НОРА,
-        БОЙ_КРИПЕР,
-        БОЙ_НЕ_ЛЕЧЬ,
-        БОЙ_ОПАСНО,
-        БОЙ_ПРОВОДИ,
-        БОЙ_НЕ_ПРОВОДИЛ,
-        БОЙ_ПОШЛИ,
-        БОЙ_ДОШЛИ,
-        БОЙ_СТРЕЛЯЕТ,
-        БОЙ_НЕ_ТУДА,
-        БОЙ_ПО_ДОРОГЕ,
-        БОЙ_УТРО,
-        БОЙ_С_ТОБОЙ,
-        БОЙ_ПРОВОДИ_СНОВА,
-        БОЙ_БРОСИЛ,
-        БОЙ_ДЕРУСЬ,
-        БОЙ_ПОМОГАЮ,
-        БОЙ_ПОБЕДИЛ,
-        БОЙ_БРОСАЮ,
-        БОЙ_ИЗВИНИ,
-        БОЙ_ВЗЯЛ,
-        БОЙ_НЕ_УМЕЮ,
-        БОЙ_ДАЙ,
-        БОЙ_КУЛАКАМИ,
-        БОЙ_СЛОМАЛОСЬ,
-        БОЙ_С_ТОБОЙ_СНОВА,
-        БОЙ_ДАЛЬШЕ_САМ,
-        БОЙ_ИЗ_НОРЫ_ДОМОЙ,
-        БОЙ_Я_ТУТ,
-        БОЙ_ОН_ТУТ,
-        БОЙ_НЕ_УХОДИ,
-        БОЙ_ВЫЛЕЗ,
-        БОЙ_КОРОБКА,
-        БОЙ_ДРУГОЕ,
-        БОЙ_СТРЕЛ_НЕТ,
-        БОЙ_МИМО,
-        БОЙ_В_ЩИТ,
-        БОЙ_КРИПЕР_ОТСКОК,
-        БОЙ_КРИПЕР_ЦЕЛ,
-        БОЙ_КРИПЕР_ЗАДЕЛО,
-        БОЙ_КРИПЕР_ЩИТ
+    public static final ResourceLocation FIGHT_GIVE = McFriend.id("fight_gear_ask");
+    public static final ResourceLocation FIGHT_FIST = McFriend.id("fight_gear_fists");
+    public static final ResourceLocation FIGHT_BROKE = McFriend.id("fight_gear_broke");
+    public static final ResourceLocation FIGHT_ARROW_NO = McFriend.id("fight_arrows_out");
+    public static final ResourceLocation FIGHT_PAST = McFriend.id("fight_dodge");
+    public static final ResourceLocation FIGHT_IN_SHIELD = McFriend.id("fight_shield_arrow");
+    public static final ResourceLocation FIGHT_CREEPER_BOUNCE = McFriend.id("fight_creeper_hop");
+    public static final ResourceLocation FIGHT_CREEPER_WHOLE = McFriend.id("fight_creeper_safe");
+    public static final ResourceLocation FIGHT_CREEPER_GRAZES = McFriend.id("fight_creeper_hurt");
+    public static final ResourceLocation FIGHT_CREEPER_SHIELD = McFriend.id("fight_creeper_pit");
+    public static final ResourceLocation FIGHT_THROW2 = McFriend.id("foe_escort_left");
+    public static final ResourceLocation FIGHT_WITH_BY_YOU_AGAIN = McFriend.id("foe_with_you_again");
+    public static final ResourceLocation FIGHT_FAR_SELF = McFriend.id("foe_escort_self");
+    public static final ResourceLocation FIGHT_FROM_BURROW_HOME = McFriend.id("foe_burrow_self");
+    public static final ResourceLocation FIGHT_I_THERE = McFriend.id("foe_burrow_here");
+    public static final ResourceLocation FIGHT_HE_THERE = McFriend.id("foe_burrow_still");
+    public static final ResourceLocation FIGHT_NOT_LEAVE = McFriend.id("foe_burrow_dontgo");
+    public static final ResourceLocation FIGHT_CLIMBED_OUT = McFriend.id("foe_burrow_out");
+    public static final ResourceLocation FIGHT_BOX = McFriend.id("foe_box");
+    public static final ResourceLocation FIGHT_OTHER = McFriend.id("fight_gear_more");
+    public static final Set<ResourceLocation> FIGHT = Set.of(
+        FIGHT_NOTICED,
+        FIGHT_TOWARD_YOU_DAT,
+        FIGHT_BEHIND_BACK_N,
+        FIGHT_HOME,
+        FIGHT_ESCAPED,
+        FIGHT_BEHIND_US,
+        FIGHT_HOLD,
+        FIGHT_WOUNDED,
+        FIGHT_ON_PREP_PILLAR,
+        FIGHT_IN_HOME,
+        FIGHT_BURROW,
+        FIGHT_CREEPER,
+        FIGHT_NOT_LIE_DOWN,
+        FIGHT_DANGEROUS,
+        FIGHT_CONDUCT,
+        FIGHT_NOT_CONDUCT,
+        FIGHT_I_WILL_GO,
+        FIGHT_STEPPED_TO,
+        FIGHT_ARROW,
+        FIGHT_NOT_THERE_TO,
+        FIGHT_ALONG_ROAD,
+        FIGHT_MORNING,
+        FIGHT_WITH_BY_YOU,
+        FIGHT_CONDUCT_AGAIN,
+        FIGHT_THROW2,
+        FIGHT_FIGHT_HIM,
+        FIGHT_HELP,
+        FIGHT_VICTORY,
+        FIGHT_THROW,
+        FIGHT_SORRY,
+        FIGHT_TAKE,
+        FIGHT_NOT_CAN,
+        FIGHT_GIVE,
+        FIGHT_FIST,
+        FIGHT_BROKE,
+        FIGHT_WITH_BY_YOU_AGAIN,
+        FIGHT_FAR_SELF,
+        FIGHT_FROM_BURROW_HOME,
+        FIGHT_I_THERE,
+        FIGHT_HE_THERE,
+        FIGHT_NOT_LEAVE,
+        FIGHT_CLIMBED_OUT,
+        FIGHT_BOX,
+        FIGHT_OTHER,
+        FIGHT_ARROW_NO,
+        FIGHT_PAST,
+        FIGHT_IN_SHIELD,
+        FIGHT_CREEPER_BOUNCE,
+        FIGHT_CREEPER_WHOLE,
+        FIGHT_CREEPER_GRAZES,
+        FIGHT_CREEPER_SHIELD
     );
-    public static final List<String> ЦВЕТЫ_ОБЫЧНЫЕ = List.of(
+    public static final List<String> FLOWERS_USUALLY = List.of(
         "dandelion",
         "poppy",
         "blue_orchid",
@@ -678,425 +678,425 @@ public final class Lines {
         "peony",
         "rose_bush"
     );
-    public static final List<String> ЦВЕТЫ_ОСОБЫЕ = List.of("wither_rose", "torchflower", "pitcher_plant");
-    public static final ResourceLocation ЦВЕТЫ_РАЗНЫЕ = McFriend.id("flower_many");
-    public static final Set<ResourceLocation> ЦВЕТЫ = цветы();
-    public static final ResourceLocation ЕДА_ПРОСИТ = McFriend.id("hunger_ask");
-    public static final ResourceLocation ЕДА_НАПОМНИТЬ = McFriend.id("hunger_remind");
-    public static final ResourceLocation ЕДА_СПАСИБО = McFriend.id("hunger_thanks");
-    public static final ResourceLocation ЕДА_НЕ_ЕДА = McFriend.id("hunger_not_food");
-    public static final ResourceLocation ЕДА_НУ_ЛАДНО = McFriend.id("hunger_never_mind");
-    public static final ResourceLocation ЕДА_СХОЖУ = McFriend.id("hunger_go");
-    public static final ResourceLocation ЕДА_ПОЕЛ = McFriend.id("hunger_back");
-    public static final ResourceLocation ЕДА_МОЁ = McFriend.id("hunger_mine");
-    public static final ResourceLocation ЕДА_МОЁ_СПАСИБО = McFriend.id("hunger_mine_thanks");
-    public static final ResourceLocation ЕДА_МОЁ_НЕТ = McFriend.id("hunger_mine_no");
-    public static final ResourceLocation ДОБЫЧА_ЗЛЮСЬ = McFriend.id("hunger_mine_refuse");
-    public static final ResourceLocation ДОБЫЧА_ДРОВА_ЗЛЮСЬ = McFriend.id("hunger_mine_wood_refuse");
-    public static final ResourceLocation ЕДА_ОТДАЁТ_СВОЮ = McFriend.id("hunger_give_own");
-    public static final ResourceLocation ЕДА_ОХОТА = McFriend.id("hunger_hunt");
-    public static final ResourceLocation ЕДА_ДОБЫЛ = McFriend.id("hunger_got");
-    public static final ResourceLocation ЕДА_СЫРОЕ = McFriend.id("hunger_raw");
-    public static final ResourceLocation ЕДА_ЛЕНЬ = McFriend.id("hunger_lazy_ask");
-    public static final ResourceLocation ЕДА_ОХОТА_НЕ_ВЫШЛА = McFriend.id("hunger_hunt_fail");
-    public static final ResourceLocation ЕДА_ЗВЕРЬ_В_ВОДЕ = McFriend.id("hunger_animal_water");
-    public static final ResourceLocation ЕДА_МЯСО_В_ВОДЕ = McFriend.id("hunger_meat_water");
-    public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_КОРОВУ = McFriend.id("hunger_cant_reach_cow");
-    public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ = McFriend.id("hunger_cant_reach_pig");
-    public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_ОВЦУ = McFriend.id("hunger_cant_reach_sheep");
-    public static final ResourceLocation ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ = McFriend.id("hunger_cant_reach_chicken");
-    public static final ResourceLocation ЕДА_ЗАМЕТИЛ = McFriend.id("hunger_spotted");
-    public static final ResourceLocation ЕДА_ОБОШЁЛ = McFriend.id("hunger_around_empty");
-    public static final ResourceLocation ЕДА_ДОМОЙ = McFriend.id("hunger_go_home");
-    public static final ResourceLocation ЕДА_ПРИШЁЛ = McFriend.id("hunger_came_to_you");
-    public static final ResourceLocation ЕДА_УБЕЖАЛ = McFriend.id("hunger_escaped");
-    public static final ResourceLocation НАЙДИ_ИДУ = McFriend.id("hunger_fetch_ok");
-    public static final ResourceLocation НАЙДИ_ДОЖДЬ = McFriend.id("hunger_fetch_rain");
-    public static final ResourceLocation НАЙДИ_УСТАЛ = McFriend.id("hunger_fetch_tired");
-    public static final ResourceLocation НАЙДИ_ПОД_ЗЕМЛЁЙ = McFriend.id("hunger_fetch_underground");
-    public static final ResourceLocation НАЙДИ_ДЕРЖИ = McFriend.id("hunger_fetch_give");
-    public static final ResourceLocation НАЙДИ_НИЧЕГО = McFriend.id("hunger_fetch_none");
-    public static final ResourceLocation НАЙДИ_СЪЕЛ = McFriend.id("hunger_fetch_eat_own");
-    public static final ResourceLocation НАЙДИ_НАШЁЛ_ТЕБЯ = McFriend.id("hunger_fetch_found_you");
-    public static final ResourceLocation НАЙДИ_ПОЛНЫЙ = McFriend.id("hunger_fetch_full");
-    public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_УДАРЫ = McFriend.id("hunger_fetch_refuse_hit");
-    public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_СТЕНА = McFriend.id("hunger_fetch_refuse_wall");
-    public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ДОБЫЧА = McFriend.id("hunger_fetch_refuse_loot");
-    public static final ResourceLocation НАЙДИ_ЗЛЮСЬ_ВОДА = McFriend.id("hunger_fetch_refuse_push");
-    public static final ResourceLocation НАЙДИ_ЗА_МНОЙ_ДЕРЖИ = McFriend.id("hunger_fetch_follow_give");
-    public static final ResourceLocation НАЙДИ_ЗА_МНОЙ_ПУСТО = McFriend.id("hunger_fetch_follow_empty");
-    public static final ResourceLocation ЕДА_БУРЧИТ = McFriend.id("hunger_follow_grumble");
-    public static final ResourceLocation ЕДА_ТЫ_ЕШЬ = McFriend.id("hunger_you_eat");
-    public static final ResourceLocation ЕДА_ЖДАЛ = McFriend.id("hunger_long_waited");
-    public static final ResourceLocation ЕДА_ЖИТЕЛЬ = McFriend.id("hunger_village_house");
-    public static final ResourceLocation ЕДА_ЗОЛОТО = McFriend.id("hunger_golden_given");
-    public static final ResourceLocation ЕДА_ЗОЛОТО_СЪЕЛ = McFriend.id("hunger_golden_eaten");
-    public static final ResourceLocation ЕДА_БЕЗ_ПРОСЬБЫ = McFriend.id("hunger_unasked_thanks");
-    public static final ResourceLocation ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО = McFriend.id("hunger_unasked_plenty");
-    public static final ResourceLocation ЕДА_ЗОЛОТО_ВМЕСТО = McFriend.id("hunger_golden_instead");
-    public static final Set<ResourceLocation> НАЙДИ = Set.of(
-        НАЙДИ_ИДУ,
-        НАЙДИ_ДОЖДЬ,
-        НАЙДИ_УСТАЛ,
-        НАЙДИ_ПОД_ЗЕМЛЁЙ,
-        НАЙДИ_ЗЛЮСЬ_УДАРЫ,
-        НАЙДИ_ЗЛЮСЬ_СТЕНА,
-        НАЙДИ_ЗЛЮСЬ_ДОБЫЧА,
-        НАЙДИ_ЗЛЮСЬ_ВОДА,
-        НАЙДИ_ЗЛЮСЬ_ПЕЧКА,
-        НАЙДИ_ЗА_МНОЙ_ДЕРЖИ,
-        НАЙДИ_ЗА_МНОЙ_ПУСТО
+    public static final List<String> FLOWERS_SPECIAL = List.of("wither_rose", "torchflower", "pitcher_plant");
+    public static final ResourceLocation FLOWERS_VARIOUS = McFriend.id("flower_many");
+    public static final Set<ResourceLocation> FLOWERS = flowers();
+    public static final ResourceLocation FOOD_ASKED = McFriend.id("hunger_ask");
+    public static final ResourceLocation FOOD_REMINDED = McFriend.id("hunger_remind");
+    public static final ResourceLocation FOOD_THANKS = McFriend.id("hunger_thanks");
+    public static final ResourceLocation FOOD_NOT_FOOD = McFriend.id("hunger_not_food");
+    public static final ResourceLocation FOOD_WELL_THEN_ALRIGHT = McFriend.id("hunger_never_mind");
+    public static final ResourceLocation FOOD_DESCENTS = McFriend.id("hunger_go");
+    public static final ResourceLocation FOOD_ATE = McFriend.id("hunger_back");
+    public static final ResourceLocation FOOD_MY = McFriend.id("hunger_mine");
+    public static final ResourceLocation FOOD_MY_THANKS = McFriend.id("hunger_mine_thanks");
+    public static final ResourceLocation FOOD_MY_NO = McFriend.id("hunger_mine_no");
+    public static final ResourceLocation MINES_ANGRY = McFriend.id("hunger_mine_refuse");
+    public static final ResourceLocation MINES_FIREWOOD_ANGRY = McFriend.id("hunger_mine_wood_refuse");
+    public static final ResourceLocation FOOD_GIVES_OWN = McFriend.id("hunger_give_own");
+    public static final ResourceLocation FOOD_HUNT = McFriend.id("hunger_hunt");
+    public static final ResourceLocation FOOD_MINES = McFriend.id("hunger_got");
+    public static final ResourceLocation FOOD_RAW = McFriend.id("hunger_raw");
+    public static final ResourceLocation FOOD_LAZY = McFriend.id("hunger_lazy_ask");
+    public static final ResourceLocation FOOD_HUNT_NOT_LEFT_PLACE = McFriend.id("hunger_hunt_fail");
+    public static final ResourceLocation FOOD_BEAST_IN_WATER = McFriend.id("hunger_animal_water");
+    public static final ResourceLocation FOOD_MEAT_IN_WATER = McFriend.id("hunger_meat_water");
+    public static final ResourceLocation FOOD_NOT_TOOK_OUT_COW = McFriend.id("hunger_cant_reach_cow");
+    public static final ResourceLocation FOOD_NOT_TOOK_OUT_PIG = McFriend.id("hunger_cant_reach_pig");
+    public static final ResourceLocation FOOD_NOT_TOOK_OUT_SHEEP = McFriend.id("hunger_cant_reach_sheep");
+    public static final ResourceLocation FOOD_NOT_TOOK_OUT_CHICKEN = McFriend.id("hunger_cant_reach_chicken");
+    public static final ResourceLocation FOOD_NOTICED = McFriend.id("hunger_spotted");
+    public static final ResourceLocation FOOD_GO_AROUND = McFriend.id("hunger_around_empty");
+    public static final ResourceLocation FOOD_HOME = McFriend.id("hunger_go_home");
+    public static final ResourceLocation FOOD_ARRIVED_HE = McFriend.id("hunger_came_to_you");
+    public static final ResourceLocation FOOD_BY_RUN = McFriend.id("hunger_escaped");
+    public static final ResourceLocation FOUND_GO = McFriend.id("hunger_fetch_ok");
+    public static final ResourceLocation FOUND_RAIN = McFriend.id("hunger_fetch_rain");
+    public static final ResourceLocation FOUND_TIRED = McFriend.id("hunger_fetch_tired");
+    public static final ResourceLocation FOUND_UNDER_GROUND = McFriend.id("hunger_fetch_underground");
+    public static final ResourceLocation FOUND_HOLD = McFriend.id("hunger_fetch_give");
+    public static final ResourceLocation FOUND_NOTHING = McFriend.id("hunger_fetch_none");
+    public static final ResourceLocation FOUND_ATE = McFriend.id("hunger_fetch_eat_own");
+    public static final ResourceLocation FOUND_FOUND_YOU_DAT = McFriend.id("hunger_fetch_found_you");
+    public static final ResourceLocation FOUND_FULL = McFriend.id("hunger_fetch_full");
+    public static final ResourceLocation FOUND_ANGRY_HIT = McFriend.id("hunger_fetch_refuse_hit");
+    public static final ResourceLocation FOUND_ANGRY_WALL = McFriend.id("hunger_fetch_refuse_wall");
+    public static final ResourceLocation FOUND_ANGRY_MINES = McFriend.id("hunger_fetch_refuse_loot");
+    public static final ResourceLocation FOUND_ANGRY_WATER = McFriend.id("hunger_fetch_refuse_push");
+    public static final ResourceLocation FOUND_BEHIND_ME_HOLD = McFriend.id("hunger_fetch_follow_give");
+    public static final ResourceLocation FOUND_BEHIND_ME_EMPTY = McFriend.id("hunger_fetch_follow_empty");
+    public static final ResourceLocation FOOD_GRUMBLE = McFriend.id("hunger_follow_grumble");
+    public static final ResourceLocation FOOD_YOU_FOOD = McFriend.id("hunger_you_eat");
+    public static final ResourceLocation FOOD_WAIT = McFriend.id("hunger_long_waited");
+    public static final ResourceLocation FOOD_VILLAGER = McFriend.id("hunger_village_house");
+    public static final ResourceLocation FOOD_GOLD = McFriend.id("hunger_golden_given");
+    public static final ResourceLocation FOOD_GOLD_ATE = McFriend.id("hunger_golden_eaten");
+    public static final ResourceLocation FOOD_WITHOUT_REQUEST_WORD = McFriend.id("hunger_unasked_thanks");
+    public static final ResourceLocation FOOD_WITHOUT_REQUEST_WORD_MANY = McFriend.id("hunger_unasked_plenty");
+    public static final ResourceLocation FOOD_GOLD_IN_PLACE = McFriend.id("hunger_golden_instead");
+    public static final Set<ResourceLocation> FOUND = Set.of(
+        FOUND_GO,
+        FOUND_RAIN,
+        FOUND_TIRED,
+        FOUND_UNDER_GROUND,
+        FOUND_ANGRY_HIT,
+        FOUND_ANGRY_WALL,
+        FOUND_ANGRY_MINES,
+        FOUND_ANGRY_WATER,
+        FOUND_ANGRY_FURNACE,
+        FOUND_BEHIND_ME_HOLD,
+        FOUND_BEHIND_ME_EMPTY
     );
-    public static final Set<ResourceLocation> ЕДА = Set.of(
-        ЕДА_ПРОСИТ, ЕДА_НАПОМНИТЬ, ЕДА_СПАСИБО, ЕДА_НЕ_ЕДА, ЕДА_НУ_ЛАДНО, ЕДА_СХОЖУ, ЕДА_ПОЕЛ, ЕДА_МОЁ, ЕДА_МОЁ_СПАСИБО, ЕДА_МОЁ_НЕТ
+    public static final Set<ResourceLocation> FOOD = Set.of(
+        FOOD_ASKED, FOOD_REMINDED, FOOD_THANKS, FOOD_NOT_FOOD, FOOD_WELL_THEN_ALRIGHT, FOOD_DESCENTS, FOOD_ATE, FOOD_MY, FOOD_MY_THANKS, FOOD_MY_NO
     );
-    private static final List<ResourceLocation> НЕ_ЗВЕРИ = List.of(
-        МЫСЛЬ,
-        ЖЕЛЕЗО_ДАЙ,
-        ЖЕЛЕЗО_СПАСИБО,
-        ЖЕЛЕЗО_БЕЗ_ПРОСЬБЫ,
-        ПЕЧКА_ГДЕ,
-        ПЕЧКА_ПОКАЖУ,
-        ПЕЧКА_ГДЕ_ХОЧЕШЬ,
-        ПЕЧКА_ПОСТАВИЛ,
-        ПЕЧКА_КАМЕНЬ_ДАЙ,
-        ПЕЧКА_КАМЕНЬ_СПАСИБО,
-        ПЕЧКА_КАМЕНЬ_МАЛО,
-        ПЕЧКА_ЖДЁТ,
-        ПЕЧКА_ВЕРНИ_СЛИТКИ,
-        ПЕЧКА_ВЕРНИ_РУДУ,
-        ПЕЧКА_ВЕРНИ_ТОПЛИВО,
-        ПЕЧКА_ТОПЛИВО,
-        ПЕЧКА_ВЕРНУЛ,
-        ПЕЧКА_ЗЛЮСЬ,
-        ПЕЧКА_ДРОВА_ЗЛЮСЬ,
-        НАЙДИ_ЗЛЮСЬ_ПЕЧКА,
-        ПЕЧКА_СЛОМАЛ,
-        ШАХТА_ОСТАВИЛ_СЕБЕ,
-        ЖЕЛЕЗО_СДЕЛАЛ,
-        ДРОВА_ТЫ_ЗАБРАЛ,
-        ЗАМУРОВАН_УКРЫТИЕ,
-        ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ,
-        ЗАМУРОВАН_УХОЖУ,
-        ВОДА_СТОЛКНУЛ,
-        ВОДА_ЗЛЮСЬ,
-        ВОДА_ДРОВА_ЗЛЮСЬ,
-        ЦЕННОЕ,
-        НАЙДИ_ЗЛЮСЬ_ВОДА,
-        НАЙДИ_ЗА_МНОЙ_ДЕРЖИ,
-        НАЙДИ_ЗА_МНОЙ_ПУСТО,
-        СОЛНЦЕ,
-        ЛУНА,
-        УСТАВИЛСЯ,
-        ВЗРЫВ,
-        МОЛНИЯ,
-        СПРЯТАЛСЯ,
-        КРОВАТЬ,
-        ФИТИЛЬ,
-        ПОСЛЕ_ФИТИЛЯ,
-        ПЕРЕД_ВОДОЙ,
-        ПЛЮХ,
-        ВЫЛЕЗ,
-        ДОМ_НАЧАЛ,
-        ДОМ_ПОЧТИ,
-        ДОМ_СТАЛ,
-        ДОЖДЬ_НАЧАЛСЯ,
-        ДОЖДЬ_БЕЖИТ,
-        ДОЖДЬ_УКРЫЛСЯ,
-        ДОЖДЬ_ДОМА,
-        ДОЖДЬ_НЕГДЕ,
-        ДОЖДЬ_ЖДЁТ,
-        ДОЖДЬ_КОНЧИЛСЯ,
-        СНЕГ,
-        СПОКОЙНОЙ_НОЧИ,
-        ЖИТЕЛЬ_В_КРОВАТИ,
-        ЖИТЕЛЬ_В_ЧУЖОЙ,
-        ВСТАЛ_ЗА_ТОБОЙ,
-        УСТАЛ,
-        ЖДУ_НОЧИ,
-        БЕЗ_СИЛ,
-        НЕ_ПОЙДУ,
-        ОЧНУЛСЯ,
-        РАЗБУДИЛ,
-        СПЛЮ_ДНЁМ,
-        НЕТ_КРОВАТИ,
-        НЕТ_ДОМА,
-        СПАТЬ_ПОД_ДОЖДЁМ,
-        УДАРИЛИ_СОННОГО,
-        В_ВОДЕ_БЕЗ_СИЛ,
-        КРОВАТЬ_СЛОМАЛИ,
-        МОКНУ,
-        МОКНУ_БЕЗ_СИЛ,
-        ГРОЗА_ДНЁМ,
-        ПАДАЮ,
-        КРОВАТЬ_ЗАНЯЛ,
-        УСТУПИЛ,
-        ИДУ_ЗА_ТОБОЙ,
-        ЗА_МНОЙ_ХВАТИТ,
-        ШАХТА_НЕ_ПОЛЕЗУ,
-        ШАХТА_ДОМОЙ,
-        ШАХТА_ВЫШЕЛ,
-        УСТАЛ_ЗА_ТОБОЙ,
-        ДАЛ_СДАЧИ,
-        ЗЛЮСЬ,
-        ЗАМУРОВАН_ЗЛЮСЬ,
-        ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ,
-        ДОБЫЧА_ЗЛЮСЬ,
-        ДОБЫЧА_ДРОВА_ЗЛЮСЬ,
-        ЕДА_ОТДАЁТ_СВОЮ,
-        ЕДА_ОХОТА,
-        ЕДА_ДОБЫЛ,
-        ЕДА_СЫРОЕ,
-        ЕДА_ЛЕНЬ,
-        ЕДА_ОХОТА_НЕ_ВЫШЛА,
-        ЕДА_ЗВЕРЬ_В_ВОДЕ,
-        ЕДА_МЯСО_В_ВОДЕ,
-        ЕДА_НЕ_ДОСТАТЬ_КОРОВУ,
-        ЕДА_НЕ_ДОСТАТЬ_СВИНЬЮ,
-        ЕДА_НЕ_ДОСТАТЬ_ОВЦУ,
-        ЕДА_НЕ_ДОСТАТЬ_КУРИЦУ,
-        ЕДА_ЗАМЕТИЛ,
-        ЕДА_ОБОШЁЛ,
-        ЕДА_ДОМОЙ,
-        ЕДА_ПРИШЁЛ,
-        ЕДА_УБЕЖАЛ,
-        НАЙДИ_ИДУ,
-        НАЙДИ_ДОЖДЬ,
-        НАЙДИ_УСТАЛ,
-        НАЙДИ_ПОД_ЗЕМЛЁЙ,
-        НАЙДИ_ДЕРЖИ,
-        НАЙДИ_НИЧЕГО,
-        НАЙДИ_СЪЕЛ,
-        НАЙДИ_НАШЁЛ_ТЕБЯ,
-        НАЙДИ_ПОЛНЫЙ,
-        НАЙДИ_ЗЛЮСЬ_УДАРЫ,
-        НАЙДИ_ЗЛЮСЬ_СТЕНА,
-        НАЙДИ_ЗЛЮСЬ_ДОБЫЧА,
-        ЕДА_БУРЧИТ,
-        ЕДА_ТЫ_ЕШЬ,
-        ЕДА_ЖДАЛ,
-        ЕДА_ЖИТЕЛЬ,
-        ЕДА_ЗОЛОТО,
-        ЕДА_ЗОЛОТО_СЪЕЛ,
-        ЕДА_БЕЗ_ПРОСЬБЫ,
-        ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО,
-        ЕДА_ЗОЛОТО_ВМЕСТО,
-        НЕ_ДОГНАЛ,
-        ОТСТАЛ,
-        НОВАЯ_КРОВАТЬ,
-        КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ,
-        КРОВАТЬ_УЖЕ_НЕ_МОЯ,
-        КРОВАТЬ_НЕ_ПРОЙТИ,
-        ИДУ_СПАТЬ,
-        УТРО,
-        НЕ_ВЫСПАЛСЯ,
-        ПРОМОК_ВО_СНЕ,
-        ДВОЙНАЯ,
-        НЕСУ_КРОВАТЬ,
-        НЕСУ_А_ТЫ_ЗОВЁШЬ,
-        ДРОВА_ИДУ,
-        ДРОВА_НЕТ_ТОПОРА,
-        ДРОВА_ВЗЯЛ_ТОПОР,
-        ДРОВА_СПАСИБО_А_ТОПОР,
-        ДРОВА_РУКАМИ,
-        ДРОВА_ДРУГАЯ_ПОРОДА,
-        ДРОВА_МОЖНО_ТВОЁ,
-        ДРОВА_МОЖНО,
-        ДРОВА_НЕЛЬЗЯ,
-        ДРОВА_ДЕРЖИ,
-        ДРОВА_ЯБЛОКО,
-        ДРОВА_В_СУНДУКЕ,
-        ДРОВА_ИЗ_СУНДУКА,
-        ДРОВА_ПРИ_ВСТРЕЧЕ,
-        ДРОВА_ИЩУ_ДАЛЬШЕ,
-        ДРОВА_НЕ_НАШЁЛ,
-        ДРОВА_ТОПОР_СЛОМАЛСЯ,
-        ДРОВА_БЕЗ_СИЛ,
-        ДРОВА_УСТАЛ,
-        ДРОВА_ВЫСПАЛСЯ,
-        ДРОВА_ДОЖДЬ,
-        ДРОВА_ДОЖДЬ_ПОШЁЛ,
-        ДРОВА_ПРЯЧУСЬ,
-        ДРОВА_УКРЫТИЕ_ДЕРЖИ,
-        ДРОВА_ДОЖДЬ_ДЕРЖИ,
-        ДРОВА_НОЧЬЮ,
-        ДРОВА_ПОМОГУ,
-        ДРОВА_БЕРУСЬ_РЯДОМ,
-        ДРОВА_ПОМОГ_ДЕРЖИ,
-        ДРОВА_ЗЛЮСЬ,
-        ДРОВА_НЕ_ПОДНЯЛ,
-        ДРОВА_УЖЕ,
-        ДРОВА_ДОРУБЛЮ,
-        ДРОВА_ХВАТИТ,
-        ДРОВА_УЖЕ_ПОМОГАЮ,
-        ДРОВА_ОТДАМ_СНОВА,
-        ДРОВА_БРОСАЮ_СНИЗУ,
-        ДРОВА_БРОСАЮ_ОТСЮДА,
-        ДРОВА_СПУСКАЙСЯ,
-        ДРОВА_МЕСТО_ЕСТЬ,
-        ДРОВА_ЕЩЁ_А_В_СУНДУКЕ,
-        ДРОВА_БОЛЬШЕ_НЕТ,
-        ДРОВА_НЕ_УМЕЮ,
-        ДРОВА_ПОДОЖДУ,
-        ДРОВА_ДЕРЕВЬЕВ_НЕТ,
-        ДРОВА_ДАЛЕКО,
-        ДРОВА_ТЫ_УБЕЖАЛ,
-        ДРОВА_ТЫ_УШЁЛ,
-        ДРОВА_НЕ_УСПЕЛ,
-        ЗАМУРОВАН_ЗАЧЕМ,
-        ЗАМУРОВАН_ЛОМАЮ,
-        БОЙ_ЗАМЕТИЛ,
-        БОЙ_К_ТЕБЕ,
-        БОЙ_ЗА_СПИНОЙ,
-        БОЙ_ДОМОЙ,
-        БОЙ_СПАССЯ,
-        БОЙ_СЗАДИ,
-        БОЙ_ДЕРЖИСЬ,
-        БОЙ_РАНЕН,
-        БОЙ_НА_СТОЛБЕ,
-        БОЙ_В_ДОМЕ,
-        БОЙ_НОРА,
-        БОЙ_КРИПЕР,
-        БОЙ_НЕ_ЛЕЧЬ,
-        БОЙ_ОПАСНО,
-        БОЙ_ПРОВОДИ,
-        БОЙ_НЕ_ПРОВОДИЛ,
-        БОЙ_ПОШЛИ,
-        БОЙ_ДОШЛИ,
-        БОЙ_СТРЕЛЯЕТ,
-        БОЙ_НЕ_ТУДА,
-        БОЙ_ПО_ДОРОГЕ,
-        БОЙ_УТРО,
-        БОЙ_С_ТОБОЙ,
-        БОЙ_ПРОВОДИ_СНОВА,
-        БОЙ_БРОСИЛ,
-        БОЙ_ДЕРУСЬ,
-        БОЙ_ПОМОГАЮ,
-        БОЙ_ПОБЕДИЛ,
-        БОЙ_БРОСАЮ,
-        БОЙ_ИЗВИНИ,
-        БОЙ_ВЗЯЛ,
-        БОЙ_НЕ_УМЕЮ,
-        БОЙ_ДАЙ,
-        БОЙ_КУЛАКАМИ,
-        БОЙ_СЛОМАЛОСЬ,
-        БОЙ_С_ТОБОЙ_СНОВА,
-        БОЙ_ДАЛЬШЕ_САМ,
-        БОЙ_ИЗ_НОРЫ_ДОМОЙ,
-        БОЙ_Я_ТУТ,
-        БОЙ_ОН_ТУТ,
-        БОЙ_НЕ_УХОДИ,
-        БОЙ_ВЫЛЕЗ,
-        БОЙ_КОРОБКА,
-        БОЙ_ДРУГОЕ,
-        БОЙ_СТРЕЛ_НЕТ,
-        БОЙ_МИМО,
-        БОЙ_В_ЩИТ,
-        БОЙ_КРИПЕР_ОТСКОК,
-        БОЙ_КРИПЕР_ЦЕЛ,
-        БОЙ_КРИПЕР_ЗАДЕЛО,
-        БОЙ_КРИПЕР_ЩИТ,
-        ЛОПАТА_НЕ_УМЕЮ,
-        РЫБА_В_ДЕЛЕ,
-        БЛОКИ_ИДУ,
-        БЛОКИ_РЯДОМ,
-        БЛОКИ_СПАСИБО,
-        БЛОКИ_ПЕРЕЕХАЛ,
-        БЛОКИ_УБЕЖАЛ,
-        БЛОКИ_МНОГО,
-        БЛОКИ_ДАЙ,
-        САЖЕНЦЫ_ИДУ,
-        РОЩА_ИДУ,
-        ЗЕМЛЕДЕЛИЕ,
-        ЗЕМЛЕДЕЛИЕ_НЕТ,
-        ЖИВОТНОВОДСТВО,
-        ЖИВОТНОВОДСТВО_НЕТ,
-        САД_ОТКРЫТ,
-        СТАДО_ОТКРЫТ,
-        САД_СТУПЕНЬ,
-        СТАДО_СТУПЕНЬ,
-        САЖЕНЦЫ_СПАСИБО,
-        САЖЕНЦЫ_МНОГО,
-        ИНСТР_САМ_ТОПОР,
-        ИНСТР_ТОПОР_В_ЛЕСУ,
-        ИНСТР_СПАСИБО,
-        ИНСТР_ДЕРЕВА_НЕТ,
-        ИНСТР_СДЕЛАЛ,
-        ИНСТР_ИДУ,
-        ВЕРСТАК_ГДЕ,
-        ВЕРСТАК_ПОКАЖУ,
-        ВЕРСТАК_ГДЕ_ХОЧЕШЬ,
-        ВЕРСТАК_ПОСТАВИЛ,
-        КАМЕНЬ_ИДУ,
-        КАМЕНЬ_РЯДОМ,
-        КАМЕНЬ_УБЕЖАЛ,
-        КАМЕНЬ_ДАЙ,
-        КАМЕНЬ_СПАСИБО,
-        КАМЕНЬ_КИРКА_ТУТ,
-        КАМЕНЬ_СДЕЛАЛ,
-        ШАХТА_ВСКРЫЛ,
-        ШАХТА_ЗАМЕТИЛ,
-        ШАХТА_СЛЫШУ_БОЮСЬ,
-        ШАХТА_СЛЫШУ_НЕ_БОЮСЬ,
-        ШАХТА_ОТДАЮ,
-        ШАХТА_ПРИМЕТА,
-        ШАХТА_ПЫШНАЯ,
-        ШАХТА_ЯГОДЫ_ЧТО,
-        ШАХТА_ЯГОДЫ_СЪЕЛ,
-        ШАХТА_КАРСТОВАЯ,
-        ШАХТА_ВСПОМНИЛ,
-        ШАХТА_ПРОСИТСЯ,
-        ШАХТА_ПОШЛИ,
-        ШАХТА_НЕ_ВЗЯЛ,
-        ШАХТА_ДНЁМ_ПРОСИТСЯ,
-        ШАХТА_ДНЁМ_ПОШЛИ,
-        ШАХТА_ДНЁМ_НЕТ,
-        БОЙ_ПРОСИТСЯ_НОЧЬЮ,
-        БОЙ_ХОТЕЛ_ДРАТЬСЯ,
-        ДОЛГИЙ_ПУТЬ,
-        ДОЛГИЙ_БЕГ,
-        ШАХТА_ЗАБРОШЕННАЯ,
-        ШАХТА_ТЕЛЕЖКА,
-        ШАХТА_ПАУТИНА,
-        ШАХТА_РЕЛЬСЫ,
-        ШАХТА_СПАВНЕР_ПАУКОВ,
-        ШАХТА_ТЕМНИЦА,
-        ШАХТА_СПАВНЕР,
-        ШАХТА_СПАВНЕР_СЛОМАН,
-        ШАХТА_ФАКЕЛ,
-        ШАХТА_КРЕПОСТЬ,
-        ШАХТА_БИБЛИОТЕКА,
-        ШАХТА_РАМКА,
-        ШАХТА_ЧЕШУЙНИЦА,
-        ШАХТА_ПОРТАЛ_КРАЙ,
-        ШАХТА_ГОРОД,
-        ШАХТА_КРИКУН,
-        ШАХТА_ВАРДЕН,
-        ШАХТА_ЗАЛЫ,
-        ШАХТА_ИСПЫТАНИЕ,
-        ШАХТА_БРИЗ,
-        ШАХТА_ХРАНИЛИЩЕ,
-        ШАХТА_РАЗРУШЕННЫЙ_ПОРТАЛ,
-        ШАХТА_ПОРТАЛ_АД,
-        ШАХТА_ТЬМА,
-        ШАХТА_ЖЕОДА,
-        ШАХТА_ЖЕОДА_ИГРАЕТ,
-        ШАХТА_КОСТИ,
-        ШАХТА_КАНЬОН,
-        ШАХТА_КАНЬОН_ЛАВА,
-        ШАХТА_ОГРОМНАЯ,
-        ШАХТА_СЛИЗЕНЬ,
-        ШАХТА_ВЕРНУЛСЯ,
-        ШАХТА_ДРАКОН,
-        ИНВ_ДОМОЙ,
-        ИНВ_ЗАБИТ,
-        ИНВ_ВЫКИНУЛ,
-        ИНВ_ДОГОНЮ,
-        ДОМОЙ_ИДУ,
-        ДОМОЙ_ЗЛОЙ,
-        ДОМОЙ_БЕЗ_СИЛ,
-        ПЕРВАЯ_ФРАЗА,
-        ГОРИТ,
+    private static final List<ResourceLocation> NOT_BEAST = List.of(
+        THOUGHT,
+        IRON_GIVE,
+        IRON_THANKS,
+        IRON_WITHOUT_REQUEST_WORD,
+        FURNACE_WHERE,
+        FURNACE_SHOW,
+        FURNACE_WHERE_WANTED,
+        FURNACE_SET_DOWN,
+        FURNACE_STONE_GIVE,
+        FURNACE_STONE_THANKS,
+        FURNACE_STONE_FEW,
+        FURNACE_WAIT,
+        FURNACE_RETURN_INGOT,
+        FURNACE_RETURN_ORE,
+        FURNACE_RETURN_FUEL,
+        FURNACE_FUEL,
+        FURNACE_RETURN,
+        FURNACE_ANGRY,
+        FURNACE_FIREWOOD_ANGRY,
+        FOUND_ANGRY_FURNACE,
+        FURNACE_BROKE,
+        MINE_LEFT_BEHIND_ONESELF,
+        IRON_MADE,
+        FIREWOOD_YOU_TOOK_AWAY,
+        WALLED_SHELTERED,
+        WALLED_WARNED,
+        WALLED_LEAVE,
+        WATER_PUSHED,
+        WATER_ANGRY,
+        WATER_FIREWOOD_ANGRY,
+        VALUABLE,
+        FOUND_ANGRY_WATER,
+        FOUND_BEHIND_ME_HOLD,
+        FOUND_BEHIND_ME_EMPTY,
+        SUN,
+        MOON,
+        STARED,
+        BLAST,
+        LIGHTNING,
+        HID2,
+        BED,
+        FUSE,
+        AFTER_FUSE,
+        BEFORE_WATER,
+        SPLASH_IN,
+        CLIMBED_OUT,
+        HOME_BEGAN,
+        HOME_ALMOST,
+        HOME_BECAME,
+        RAIN_BEGAN,
+        RAIN_RUN,
+        RAIN_SHELTERED,
+        RAIN_HOME,
+        RAIN_NOWHERE,
+        RAIN_WAIT,
+        RAIN_ENDED,
+        SNOW,
+        CALM_NIGHTS,
+        VILLAGER_IN_BED,
+        VILLAGER_IN_FOREIGN,
+        GETTING_UP_BEHIND_BY_YOU,
+        TIRED2,
+        WAIT_NIGHTS,
+        WITHOUT_STRENGTH,
+        NOT_I_WILL_GO,
+        WAKE_UP,
+        WOKE_HIM,
+        SLEEP_DAY,
+        NO_BED,
+        NO_HOME,
+        SLEEP_UNDER_RAIN,
+        HIT_DREAM,
+        IN_WATER_WITHOUT_STRENGTH,
+        BED_BROKE,
+        WET,
+        WET_WITHOUT_STRENGTH,
+        STORM_DAY,
+        FALLS,
+        BED_OCCUPIED,
+        YIELDS,
+        GO_BEHIND_BY_YOU,
+        BEHIND_ME_GRIP,
+        MINE_NOT_USEFUL,
+        MINE_HOME,
+        MINE_LEFT_PLACE,
+        TIRED_BEHIND_BY_YOU,
+        GAVE_CHANGE_DUE,
+        ANGRY,
+        WALLED_ANGRY,
+        WALLED_FIREWOOD_ANGRY,
+        MINES_ANGRY,
+        MINES_FIREWOOD_ANGRY,
+        FOOD_GIVES_OWN,
+        FOOD_HUNT,
+        FOOD_MINES,
+        FOOD_RAW,
+        FOOD_LAZY,
+        FOOD_HUNT_NOT_LEFT_PLACE,
+        FOOD_BEAST_IN_WATER,
+        FOOD_MEAT_IN_WATER,
+        FOOD_NOT_TOOK_OUT_COW,
+        FOOD_NOT_TOOK_OUT_PIG,
+        FOOD_NOT_TOOK_OUT_SHEEP,
+        FOOD_NOT_TOOK_OUT_CHICKEN,
+        FOOD_NOTICED,
+        FOOD_GO_AROUND,
+        FOOD_HOME,
+        FOOD_ARRIVED_HE,
+        FOOD_BY_RUN,
+        FOUND_GO,
+        FOUND_RAIN,
+        FOUND_TIRED,
+        FOUND_UNDER_GROUND,
+        FOUND_HOLD,
+        FOUND_NOTHING,
+        FOUND_ATE,
+        FOUND_FOUND_YOU_DAT,
+        FOUND_FULL,
+        FOUND_ANGRY_HIT,
+        FOUND_ANGRY_WALL,
+        FOUND_ANGRY_MINES,
+        FOOD_GRUMBLE,
+        FOOD_YOU_FOOD,
+        FOOD_WAIT,
+        FOOD_VILLAGER,
+        FOOD_GOLD,
+        FOOD_GOLD_ATE,
+        FOOD_WITHOUT_REQUEST_WORD,
+        FOOD_WITHOUT_REQUEST_WORD_MANY,
+        FOOD_GOLD_IN_PLACE,
+        NOT_CAUGHT_UP,
+        LAGGED,
+        NEW_BED,
+        BED_SHIFT_N_IN_PATH,
+        BED_ALREADY_NOT_MY,
+        BED_NOT_PASSED,
+        GO_SLEEP,
+        MORNING,
+        NOT_SLEPT_WELL,
+        ABOUT_WET_IN_SLEEP,
+        DOUBLE,
+        CARRY_BED,
+        CARRY_A_YOU_CALLED,
+        FIREWOOD_GO,
+        FIREWOOD_NO_AXE,
+        FIREWOOD_TAKE_AXE,
+        FIREWOOD_THANKS_A_AXE,
+        FIREWOOD_HAND,
+        FIREWOOD_OTHER_SPECIES,
+        FIREWOOD_MAY_YOUR,
+        FIREWOOD_MAY,
+        FIREWOOD_CANNOT,
+        FIREWOOD_HOLD,
+        FIREWOOD_APPLE,
+        FIREWOOD_IN_CHEST,
+        FIREWOOD_FROM_CHEST,
+        FIREWOOD_AT_MET,
+        FIREWOOD_SEARCH_FAR,
+        FIREWOOD_NOT_FOUND,
+        FIREWOOD_AXE_BROKE,
+        FIREWOOD_WITHOUT_STRENGTH,
+        FIREWOOD_TIRED,
+        FIREWOOD_SLEPT_WELL,
+        FIREWOOD_RAIN,
+        FIREWOOD_RAIN_I_WILL_GO,
+        FIREWOOD_HID,
+        FIREWOOD_SHELTERED_HOLD,
+        FIREWOOD_RAIN_HOLD,
+        FIREWOOD_NIGHTS,
+        FIREWOOD_HELP,
+        FIREWOOD_TAKE_NEARBY,
+        FIREWOOD_HELP_HOLD,
+        FIREWOOD_ANGRY,
+        FIREWOOD_NOT_LIFTS,
+        FIREWOOD_ALREADY,
+        FIREWOOD_WILL_CHOP,
+        FIREWOOD_GRIP,
+        FIREWOOD_ALREADY_HELP,
+        FIREWOOD_GIVING_AGAIN,
+        FIREWOOD_THROW_FROM_BELOW,
+        FIREWOOD_THROW_FROM_HERE,
+        FIREWOOD_DESCENT,
+        FIREWOOD_PLACE_EXISTS,
+        FIREWOOD_STILL_A_IN_CHEST,
+        FIREWOOD_MORE_NO,
+        FIREWOOD_NOT_CAN,
+        FIREWOOD_WAIT_A_BIT,
+        FIREWOOD_TREE_NO,
+        FIREWOOD_FAR,
+        FIREWOOD_YOU_BY_RUN,
+        FIREWOOD_YOU_LEAVE,
+        FIREWOOD_NOT_WILL_MANAGE,
+        WALLED_WHY,
+        WALLED_BREAKS,
+        FIGHT_NOTICED,
+        FIGHT_TOWARD_YOU_DAT,
+        FIGHT_BEHIND_BACK_N,
+        FIGHT_HOME,
+        FIGHT_ESCAPED,
+        FIGHT_BEHIND_US,
+        FIGHT_HOLD,
+        FIGHT_WOUNDED,
+        FIGHT_ON_PREP_PILLAR,
+        FIGHT_IN_HOME,
+        FIGHT_BURROW,
+        FIGHT_CREEPER,
+        FIGHT_NOT_LIE_DOWN,
+        FIGHT_DANGEROUS,
+        FIGHT_CONDUCT,
+        FIGHT_NOT_CONDUCT,
+        FIGHT_I_WILL_GO,
+        FIGHT_STEPPED_TO,
+        FIGHT_ARROW,
+        FIGHT_NOT_THERE_TO,
+        FIGHT_ALONG_ROAD,
+        FIGHT_MORNING,
+        FIGHT_WITH_BY_YOU,
+        FIGHT_CONDUCT_AGAIN,
+        FIGHT_THROW2,
+        FIGHT_FIGHT_HIM,
+        FIGHT_HELP,
+        FIGHT_VICTORY,
+        FIGHT_THROW,
+        FIGHT_SORRY,
+        FIGHT_TAKE,
+        FIGHT_NOT_CAN,
+        FIGHT_GIVE,
+        FIGHT_FIST,
+        FIGHT_BROKE,
+        FIGHT_WITH_BY_YOU_AGAIN,
+        FIGHT_FAR_SELF,
+        FIGHT_FROM_BURROW_HOME,
+        FIGHT_I_THERE,
+        FIGHT_HE_THERE,
+        FIGHT_NOT_LEAVE,
+        FIGHT_CLIMBED_OUT,
+        FIGHT_BOX,
+        FIGHT_OTHER,
+        FIGHT_ARROW_NO,
+        FIGHT_PAST,
+        FIGHT_IN_SHIELD,
+        FIGHT_CREEPER_BOUNCE,
+        FIGHT_CREEPER_WHOLE,
+        FIGHT_CREEPER_GRAZES,
+        FIGHT_CREEPER_SHIELD,
+        SHOVEL_NOT_CAN,
+        FISH_IN_DOES,
+        BLOCK_GO,
+        BLOCK_NEARBY,
+        BLOCK_THANKS,
+        BLOCK_MOVE_HOUSE,
+        BLOCK_BY_RUN,
+        BLOCK_MANY,
+        BLOCK_GIVE,
+        SAPLING_GO,
+        GROVE_GO,
+        FARMING,
+        FARMING_NO,
+        HUSBANDRY,
+        HUSBANDRY_NO,
+        GARDEN_OPENS,
+        HERD_OPENS,
+        GARDEN_TIER,
+        HERD_TIER,
+        SAPLING_THANKS,
+        SAPLING_MANY,
+        TOOL_SHORT_SELF_AXE,
+        TOOL_SHORT_AXE_IN_FOREST,
+        TOOL_SHORT_THANKS,
+        TOOL_SHORT_TREE_NO,
+        TOOL_SHORT_MADE,
+        TOOL_SHORT_GO,
+        CRAFTING_TABLE_WHERE,
+        CRAFTING_TABLE_SHOW,
+        CRAFTING_TABLE_WHERE_WANTED,
+        CRAFTING_TABLE_SET_DOWN,
+        STONE_GO,
+        STONE_NEARBY,
+        STONE_BY_RUN,
+        STONE_GIVE,
+        STONE_THANKS,
+        STONE_PICKAXE_THERE,
+        STONE_MADE,
+        MINE_OPENED,
+        MINE_NOTICED,
+        MINE_LISTEN_AFRAID,
+        MINE_LISTEN_NOT_AFRAID,
+        MINE_GIVING,
+        MINE_LANDMARK,
+        MINE_LUSH,
+        MINE_BERRY_WHAT,
+        MINE_BERRY_ATE,
+        MINE_KARST,
+        MINE_RECALL,
+        MINE_ASKED,
+        MINE_I_WILL_GO,
+        MINE_NOT_TAKE,
+        MINE_DAY_ASKED,
+        MINE_DAY_I_WILL_GO,
+        MINE_DAY_NO,
+        FIGHT_ASKED_NIGHTS,
+        FIGHT_WANTED_BRAWL,
+        LONG_PATH,
+        LONG_RUN,
+        MINE_ABANDONED,
+        MINE_MINECART,
+        MINE_SPIDER,
+        MINE_RAILS,
+        MINE_SPAWNER_SPIDER,
+        MINE_DUNGEON,
+        MINE_SPAWNER,
+        MINE_SPAWNER_BROKE,
+        MINE_TORCH,
+        MINE_STRONG,
+        MINE_LIBRARY,
+        MINE_FRAME_BOX,
+        MINE_SILVERFISH,
+        MINE_PORTAL_EDGE,
+        MINE_CITY,
+        MINE_SCREAMER,
+        MINE_WARDEN,
+        MINE_HALL,
+        MINE_TRIAL,
+        MINE_BREEZE,
+        MINE_STORAGE,
+        MINE_RUINED_PORTAL,
+        MINE_PORTAL_HELL,
+        MINE_DARKNESS,
+        MINE_GEODE,
+        MINE_GEODE_PLAYS,
+        MINE_BONES,
+        MINE_CANYON,
+        MINE_CANYON_LAVA,
+        MINE_HUGE,
+        MINE_SLIME,
+        MINE_RETURN,
+        MINE_DRAGON,
+        INV_HOME,
+        INV_PACKED,
+        INV_TOSSED,
+        INV_CAUGHT_UP,
+        HOME_GO,
+        HOME_ANGRY,
+        HOME_WITHOUT_STRENGTH,
+        FIRST_PHRASE,
+        BURNS,
         HURT_CACTUS,
         HURT_MAGMA,
         HURT_FALL,
@@ -1105,51 +1105,51 @@ public final class Lines {
         HURT_BERRY_BUSH,
         HURT_SUFFOCATE,
         HURT_STARVE,
-        ШАХТА_ПЕРВОЕ_ЖЕЛЕЗО,
-        ШАХТА_ПЕРВЫЙ_ЛАЗУРИТ,
-        ШАХТА_ПЕРВОЕ_ЗОЛОТО,
-        ШАХТА_ПЕРВАЯ_КРАСНАЯ,
-        ШАХТА_ПЕРВЫЙ_АЛМАЗ,
-        ШАХТА_ПЕРВЫЙ_ИЗУМРУД,
-        ШАХТА_НАУЧИЛСЯ,
-        ШАХТА_ПЕРВЫЙ_УГОЛЬ,
-        ШАХТА_ОТДАЛ_РУДУ,
-        САМ_В_ШАХТУ_ИДУ,
-        САМ_В_ШАХТУ_ПОСЛЕ_ДОЖДЯ,
-        САМ_В_ШАХТУ_ТЫ_ПРИШЁЛ,
-        САМ_В_ШАХТУ_Я_С_ТОБОЙ,
-        ШАХТА_КИРКА_ТРЕЩИТ,
-        ШАХТА_КИРКА_ХОЗЯЙКИ_ВСЁ,
-        ШАХТА_ДАЙ_КИРКУ,
-        ШАХТА_КИРКА_ВСЁ,
-        ШАХТА_НЕ_ВЗЯТЬ,
-        ШАХТА_ЛАВА_ЗА,
-        ШАХТА_ЛАВА_У,
-        ШАХТА_УСТАЛ,
-        ШАХТА_БЕЗ_СИЛ,
-        СОН_НЕТ_ВТОРОЙ,
-        СОН_ТЫ_ПОСТАВИЛ,
-        СОН_ОДИН_ДАЛЕКО,
-        СОН_ТЫ_НЕДАЛЕКО,
-        СОН_ТЫ_ТУТ
+        MINE_FIRST_IRON,
+        MINE_FIRST_LAPIS,
+        MINE_FIRST_GOLD,
+        MINE_FIRST_RED,
+        MINE_FIRST_DIAMOND,
+        MINE_FIRST_EMERALD,
+        MINE_LEARNED,
+        MINE_FIRST_COAL,
+        MINE_FROM_GAVE_ORE,
+        SELF_IN_MINE_GO,
+        SELF_IN_MINE_AFTER_RAIN,
+        SELF_IN_MINE_YOU_ARRIVED_HE,
+        SELF_IN_MINE_I_WITH_BY_YOU,
+        MINE_PICKAXE_CRACKLE,
+        MINE_PICKAXE_OWNER_ALL,
+        MINE_GIVE_PICKAXE,
+        MINE_PICKAXE_ALL,
+        MINE_NOT_TAKE2,
+        MINE_LAVA_BEHIND,
+        MINE_LAVA_BY,
+        MINE_TIRED,
+        MINE_WITHOUT_STRENGTH,
+        DREAM_NO_SECOND,
+        DREAM_YOU_SET_DOWN,
+        DREAM_ONE_FAR,
+        DREAM_YOU_NOT_FAR,
+        DREAM_YOU_THERE
     );
-    private static final Map<ResourceLocation, Integer> ПРИОРИТЕТ = new LinkedHashMap<>();
-    private static final double РЯДОМ = 16.0;
-    private static final Pattern МЕТКА = Pattern.compile("\\[([^\\]]+)\\]");
-    private static final Pattern ХВОСТ = Pattern.compile("\\s*\\[([^\\]]+)\\]\\s*$");
-    private static final Map<ResourceLocation, List<Lines.Реплика>> ПРО = new LinkedHashMap<>();
-    private static final Map<ResourceLocation, String> ЗОВУТ = new LinkedHashMap<>();
-    private static int отложено;
-    private static final String ПАПКА = "assets/mcfriend/lines/";
+    private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
+    private static final double NEARBY = 16.0;
+    private static final Pattern MARK = Pattern.compile("\\[([^\\]]+)\\]");
+    private static final Pattern TAIL = Pattern.compile("\\s*\\[([^\\]]+)\\]\\s*$");
+    private static final Map<ResourceLocation, List<Lines.SpokenLine>> ABOUT_IT = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, String> CALLED = new LinkedHashMap<>();
+    private static int deferred2;
+    private static final String FOLDER = "assets/mcfriend/lines/";
     /** Папка переводов реплик: {@code lines_<код>/}, код — из {@link Язык#LANGUAGES}. */
     private static final String TRANSLATED_FOLDER = "assets/mcfriend/lines_%s/";
-    private static final Map<String, String> АНГЛ_МЕТКИ = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe");
-    private static final Pattern С_НОМЕРОМ = Pattern.compile("^\\d+\\.\\s*(.*)$");
-    private static final Pattern ПРИОРИТЕТ_СТРОКА = Pattern.compile("^приоритет\\s+(-?\\d+)$");
-    private static final Pattern ВЗГЛЯД_СТРОКА = Pattern.compile("^взгляд\\s+(.+)$");
-    private static final Pattern ГОЛОС_СТРОКА = Pattern.compile("^голос\\s+(.+)$");
-    private static final String ПОТОМ = ", потом ";
-    private static final Map<String, Integer> ВЗГЛЯДЫ = Map.ofEntries(
+    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe");
+    private static final Pattern WITH_NUMBER = Pattern.compile("^\\d+\\.\\s*(.*)$");
+    private static final Pattern PRIORITY_LINES = Pattern.compile("^приоритет\\s+(-?\\d+)$");
+    private static final Pattern GAZE_LINES = Pattern.compile("^взгляд\\s+(.+)$");
+    private static final Pattern VOICE_LINES = Pattern.compile("^голос\\s+(.+)$");
+    private static final String THEN = ", потом ";
+    private static final Map<String, Integer> GAZE2 = Map.ofEntries(
         Map.entry("удивление", 6),
         Map.entry("прищур", 3),
         Map.entry("испуг", 5),
@@ -1165,24 +1165,24 @@ public final class Lines {
         Map.entry("настороженный", 15),
         Map.entry("страх", 16)
     );
-    static final double ТЕБЕ_СЛЫШНО = 16.0;
-    private static final Map<ResourceLocation, Integer> ВЗГЛЯД = new LinkedHashMap<>();
-    private static final Map<ResourceLocation, String> ГОЛОС = new LinkedHashMap<>();
-    private static final Map<ResourceLocation, String> ГОЛОС_СНАЧАЛА = new LinkedHashMap<>();
-    private static final Map<ResourceLocation, ResourceLocation> ГРУППА = new LinkedHashMap<>();
-    private static final Pattern ГРУППА_СТРОКА = Pattern.compile("^группа\\s+([a-z0-9_]+)$");
-    private static final Set<ResourceLocation> БОИТСЯ = new HashSet<>();
-    private static final Set<ResourceLocation> ВЕНОЙ = new HashSet<>();
-    private static final Map<ResourceLocation, Double> ИЗДАЛЕКА = new LinkedHashMap<>();
-    private static final Pattern ИЗДАЛЕКА_СТРОКА = Pattern.compile("^издалека(?:\\s+(\\d+))?$");
-    private static final double ИЗДАЛЕКА_ОБЫЧНО = 16.0;
-    private static final double ВЫСОКО = Math.sin(Math.toRadians(60.0));
+    static final double YOU_DAT_LISTEN = 16.0;
+    private static final Map<ResourceLocation, Integer> GAZE = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, String> VOICE = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, String> VOICE_WITH_BEGAN = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, ResourceLocation> GROUP = new LinkedHashMap<>();
+    private static final Pattern GROUP_LINES = Pattern.compile("^группа\\s+([a-z0-9_]+)$");
+    private static final Set<ResourceLocation> AFRAID = new HashSet<>();
+    private static final Set<ResourceLocation> VEIN2 = new HashSet<>();
+    private static final Map<ResourceLocation, Double> FROM_AFAR = new LinkedHashMap<>();
+    private static final Pattern FROM_AFAR_LINES = Pattern.compile("^издалека(?:\\s+(\\d+))?$");
+    private static final double FROM_AFAR_USUALLY = 16.0;
+    private static final double HEIGHT = Math.sin(Math.toRadians(60.0));
 
     private Lines() {
     }
 
-    private static Set<String> обстановка() {
-        Set<String> все = new LinkedHashSet<>(
+    private static Set<String> situation() {
+        Set<String> all = new LinkedHashSet<>(
             List.of(
                 "близко",
                 "рядом",
@@ -1222,11 +1222,11 @@ public final class Lines {
                 "кровати нет"
             )
         );
-        все.addAll(Enemies.ГРУППЫ);
-        все.addAll(Enemies.ПРИМЕТЫ);
-        все.addAll(List.of("ясно", "у дома", "на меня"));
-        все.addAll(List.of("один злой", "много злых"));
-        все.addAll(
+        all.addAll(Enemies.GROUP);
+        all.addAll(Enemies.LANDMARK);
+        all.addAll(List.of("ясно", "у дома", "на меня"));
+        all.addAll(List.of("один злой", "много злых"));
+        all.addAll(
             List.of(
                 "неуверенный",
                 "нейтральный",
@@ -1260,12 +1260,12 @@ public final class Lines {
                 "в деревне"
             )
         );
-        все.addAll(List.of("деревянная", "каменная"));
-        все.add("ты пришёл");
-        все.add("под");
-        все.addAll(List.of("первый такой", "раз 1", "раз 2", "раз 3"));
-        все.addAll(List.of("охота", "выше", "ниже", "за преградой", "сырое", "ел сам"));
-        все.addAll(
+        all.addAll(List.of("деревянная", "каменная"));
+        all.add("ты пришёл");
+        all.add("под");
+        all.addAll(List.of("первый такой", "раз 1", "раз 2", "раз 3"));
+        all.addAll(List.of("охота", "выше", "ниже", "за преградой", "сырое", "ел сам"));
+        all.addAll(
             List.of(
                 "уголь",
                 "железо",
@@ -1291,112 +1291,112 @@ public final class Lines {
                 "засвечусь"
             )
         );
-        все.add("туда");
-        все.addAll(List.of("зачарованное яблоко", "незерит", "тотем", "элитры", "свой в деревне"));
-        все.addAll(List.of("дом", "первый взгляд", "зазвенел"));
-        все.addAll(List.of("роща есть", "рощи нет"));
-        все.add("железа нет");
-        все.addAll(Structures.метки());
+        all.add("туда");
+        all.addAll(List.of("зачарованное яблоко", "незерит", "тотем", "элитры", "свой в деревне"));
+        all.addAll(List.of("дом", "первый взгляд", "зазвенел"));
+        all.addAll(List.of("роща есть", "рощи нет"));
+        all.add("железа нет");
+        all.addAll(Structures.mark2());
 
-        for (HomeGuess.Ступень с : HomeGuess.Ступень.values()) {
-            все.add(с.слово);
+        for (HomeGuess.Tier with : HomeGuess.Tier.values()) {
+            all.add(with.word2);
         }
 
-        for (HomeEvents.Как к : HomeEvents.Как.values()) {
-            все.add(к.слово);
+        for (HomeEvents.Manner toward : HomeEvents.Manner.values()) {
+            all.add(toward.word2);
         }
 
-        return Collections.unmodifiableSet(все);
+        return Collections.unmodifiableSet(all);
     }
 
-    public static String меткаЭнергии(double сил) {
-        return сил < 3.0
-            ? ЭНЕРГИЯ_МЕТКИ.get(0)
-            : (сил < 5.0 ? ЭНЕРГИЯ_МЕТКИ.get(1) : (сил < 7.0 ? ЭНЕРГИЯ_МЕТКИ.get(2) : (сил < 9.0 ? ЭНЕРГИЯ_МЕТКИ.get(3) : ЭНЕРГИЯ_МЕТКИ.get(4))));
+    public static String markEnergy(double strength) {
+        return strength < 3.0
+            ? ENERGY_MARK.get(0)
+            : (strength < 5.0 ? ENERGY_MARK.get(1) : (strength < 7.0 ? ENERGY_MARK.get(2) : (strength < 9.0 ? ENERGY_MARK.get(3) : ENERGY_MARK.get(4))));
     }
 
-    public static ResourceLocation подарок(String род, String место) {
-        return McFriend.id("gift_" + род + "_" + место);
+    public static ResourceLocation gift2(String genus, String place3) {
+        return McFriend.id("gift_" + genus + "_" + place3);
     }
 
-    private static Set<ResourceLocation> подарки() {
-        Set<ResourceLocation> все = new LinkedHashSet<>();
+    private static Set<ResourceLocation> gift() {
+        Set<ResourceLocation> all = new LinkedHashSet<>();
 
-        for (String род : List.of("pickaxe", "axe", "shovel", "hoe")) {
-            for (String место : List.of("thanks", "spare", "third", "better_spare", "better_main")) {
-                все.add(подарок(род, место));
+        for (String genus : List.of("pickaxe", "axe", "shovel", "hoe")) {
+            for (String place3 : List.of("thanks", "spare", "third", "better_spare", "better_main")) {
+                all.add(gift2(genus, place3));
             }
         }
 
-        все.add(подарок("axe", "too_good"));
-        все.add(подарок("hoe", "too_good"));
-        все.add(подарок("pickaxe", "too_good"));
-        все.addAll(List.of(ПОДАРОК_УДОЧКА, ПОДАРОК_ЗАНЯТ, ПОДАРОК_ПОЧТИ, ПОДАРОК_НЕКУДА, ПОДАРОК_МНОГО));
-        return Collections.unmodifiableSet(все);
+        all.add(gift2("axe", "too_good"));
+        all.add(gift2("hoe", "too_good"));
+        all.add(gift2("pickaxe", "too_good"));
+        all.addAll(List.of(GIFT_ROD_N, GIFT_OCCUPIED, GIFT_ALMOST, GIFT_NOWHERE, GIFT_MANY));
+        return Collections.unmodifiableSet(all);
     }
 
-    private static Set<ResourceLocation> вместе(Set<ResourceLocation> было, ResourceLocation... ещё) {
-        Set<ResourceLocation> все = new HashSet<>(было);
-        Collections.addAll(все, ещё);
-        return Set.copyOf(все);
+    private static Set<ResourceLocation> inPlace(Set<ResourceLocation> was, ResourceLocation... more) {
+        Set<ResourceLocation> all = new HashSet<>(was);
+        Collections.addAll(all, more);
+        return Set.copyOf(all);
     }
 
-    public static ResourceLocation цветок(String имя) {
-        return McFriend.id("flower_" + имя);
+    public static ResourceLocation flower(String name) {
+        return McFriend.id("flower_" + name);
     }
 
-    private static Set<ResourceLocation> цветы() {
-        Set<ResourceLocation> все = new LinkedHashSet<>();
+    private static Set<ResourceLocation> flowers() {
+        Set<ResourceLocation> all = new LinkedHashSet<>();
 
-        for (String имя : ЦВЕТЫ_ОБЫЧНЫЕ) {
-            все.add(цветок(имя));
+        for (String name : FLOWERS_USUALLY) {
+            all.add(flower(name));
         }
 
-        for (String имя : ЦВЕТЫ_ОСОБЫЕ) {
-            все.add(цветок(имя));
+        for (String name : FLOWERS_SPECIAL) {
+            all.add(flower(name));
         }
 
-        все.add(ЦВЕТЫ_РАЗНЫЕ);
-        return Collections.unmodifiableSet(все);
+        all.add(FLOWERS_VARIOUS);
+        return Collections.unmodifiableSet(all);
     }
 
-    public static boolean дождь(ResourceLocation вид) {
-        return ДОЖДЬ_НАЧАЛСЯ.equals(вид)
-            || ДОЖДЬ_БЕЖИТ.equals(вид)
-            || ДОЖДЬ_УКРЫЛСЯ.equals(вид)
-            || ДОЖДЬ_ДОМА.equals(вид)
-            || ДОЖДЬ_НЕГДЕ.equals(вид)
-            || ДОЖДЬ_ЖДЁТ.equals(вид)
-            || ДОЖДЬ_КОНЧИЛСЯ.equals(вид)
-            || СНЕГ.equals(вид);
+    public static boolean rain(ResourceLocation kind) {
+        return RAIN_BEGAN.equals(kind)
+            || RAIN_RUN.equals(kind)
+            || RAIN_SHELTERED.equals(kind)
+            || RAIN_HOME.equals(kind)
+            || RAIN_NOWHERE.equals(kind)
+            || RAIN_WAIT.equals(kind)
+            || RAIN_ENDED.equals(kind)
+            || SNOW.equals(kind);
     }
 
-    public static boolean грохот(ResourceLocation вид) {
-        return ВЗРЫВ.equals(вид) || МОЛНИЯ.equals(вид) || СПРЯТАЛСЯ.equals(вид) || КРОВАТЬ.equals(вид) || ФИТИЛЬ.equals(вид) || ПОСЛЕ_ФИТИЛЯ.equals(вид);
+    public static boolean thunder(ResourceLocation kind) {
+        return BLAST.equals(kind) || LIGHTNING.equals(kind) || HID2.equals(kind) || BED.equals(kind) || FUSE.equals(kind) || AFTER_FUSE.equals(kind);
     }
 
-    public static boolean вода(ResourceLocation вид) {
-        return ПЕРЕД_ВОДОЙ.equals(вид) || ПЛЮХ.equals(вид) || ВЫЛЕЗ.equals(вид);
+    public static boolean water(ResourceLocation kind) {
+        return BEFORE_WATER.equals(kind) || SPLASH_IN.equals(kind) || CLIMBED_OUT.equals(kind);
     }
 
-    private static Integer взгляд(String слово) {
-        Integer встроенное = ВЗГЛЯДЫ.get(слово);
-        return встроенное != null ? встроенное : Trick.свой(слово);
+    private static Integer gaze(String word2) {
+        Integer builtIn = GAZE2.get(word2);
+        return builtIn != null ? builtIn : Trick.own(word2);
     }
 
-    private static boolean тыРядом(Entity кто) {
-        return кто.level().getNearestPlayer(кто.getX(), кто.getY(), кто.getZ(), 16.0, ты -> !ты.isSpectator() && ты.isAlive()) != null;
+    private static boolean youNearby(Entity who2) {
+        return who2.level().getNearestPlayer(who2.getX(), who2.getY(), who2.getZ(), 16.0, you -> !you.isSpectator() && you.isAlive()) != null;
     }
 
-    private static List<String> прочитать(String имя) {
-        return прочитатьИз(ПАПКА, имя);
+    private static List<String> readIt(String name) {
+        return readItFrom(FOLDER, name);
     }
 
     /** Переводы файла реплик: язык → строки файла {@code lines_<код>/<имя>.md}. Нет файла — языка нет в карте. */
-    private static Map<String, List<String>> readTranslations(String имя) {
+    private static Map<String, List<String>> readTranslations(String name) {
         Map<String, List<String>> found = new LinkedHashMap<>();
-        for (String lang : Язык.LANGUAGES) {
-            List<String> read = прочитатьИз(String.format(Locale.ROOT, TRANSLATED_FOLDER, lang), имя);
+        for (String lang : Language.LANGUAGES) {
+            List<String> read = readItFrom(String.format(Locale.ROOT, TRANSLATED_FOLDER, lang), name);
             if (read != null) {
                 found.put(lang, read);
             }
@@ -1405,22 +1405,22 @@ public final class Lines {
         return found;
     }
 
-    private static List<String> прочитатьИз(String папка, String имя) {
-        String файл = папка + имя + ".md";
+    private static List<String> readItFrom(String folder, String name) {
+        String file = folder + name + ".md";
 
-        try (InputStream in = Lines.class.getClassLoader().getResourceAsStream(файл)) {
+        try (InputStream in = Lines.class.getClassLoader().getResourceAsStream(file)) {
             return in == null ? null : new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList();
-        } catch (Exception беда) {
-            McFriend.LOGGER.warn("Реплики: {} не прочитался — {}", файл, беда.toString());
+        } catch (Exception trouble) {
+            McFriend.LOGGER.warn("Реплики: {} не прочитался — {}", file, trouble.toString());
             return null;
         }
     }
 
-    private static String группа(List<String> строки) {
-        for (String строка : строки) {
-            Matcher м = ГРУППА_СТРОКА.matcher(строка.trim().toLowerCase(Locale.ROOT));
-            if (м.matches()) {
-                return м.group(1);
+    private static String group(List<String> lines2) {
+        for (String lines : lines2) {
+            Matcher m = GROUP_LINES.matcher(lines.trim().toLowerCase(Locale.ROOT));
+            if (m.matches()) {
+                return m.group(1);
             }
         }
 
@@ -1428,73 +1428,73 @@ public final class Lines {
     }
 
     public static void load() {
-        ПРО.clear();
-        ЗОВУТ.clear();
-        ПРИОРИТЕТ.clear();
-        ВЗГЛЯД.clear();
-        ГОЛОС.clear();
-        ГОЛОС_СНАЧАЛА.clear();
-        БОИТСЯ.clear();
-        ВЕНОЙ.clear();
-        ИЗДАЛЕКА.clear();
-        отложено = 0;
-        ГРУППА.clear();
+        ABOUT_IT.clear();
+        CALLED.clear();
+        PRIORITY.clear();
+        GAZE.clear();
+        VOICE.clear();
+        VOICE_WITH_BEGAN.clear();
+        AFRAID.clear();
+        VEIN2.clear();
+        FROM_AFAR.clear();
+        deferred2 = 0;
+        GROUP.clear();
 
-        for (ResourceLocation вид : BuiltInRegistries.ENTITY_TYPE.keySet()) {
-            String файл = "minecraft".equals(вид.getNamespace()) ? вид.getPath() : вид.getNamespace() + "_" + вид.getPath();
-            List<String> строки = прочитать(файл);
-            if (строки != null) {
-                String группа = группа(строки);
-                if (группа != null) {
-                    ГРУППА.put(вид, McFriend.id(группа));
+        for (ResourceLocation kind : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            String file = "minecraft".equals(kind.getNamespace()) ? kind.getPath() : kind.getNamespace() + "_" + kind.getPath();
+            List<String> lines2 = readIt(file);
+            if (lines2 != null) {
+                String group = group(lines2);
+                if (group != null) {
+                    GROUP.put(kind, McFriend.id(group));
                 } else {
-                    разобрать(вид, строки, readTranslations(файл));
+                    takesApart(kind, lines2, readTranslations(file));
                 }
             }
         }
 
-        for (ResourceLocation группа : new LinkedHashSet<>(ГРУППА.values())) {
-            List<String> строки = прочитать(группа.getPath());
-            if (строки == null) {
+        for (ResourceLocation group : new LinkedHashSet<>(GROUP.values())) {
+            List<String> lines2 = readIt(group.getPath());
+            if (lines2 == null) {
                 McFriend.LOGGER
-                    .warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{группа.getPath(), "assets/mcfriend/lines/", группа.getPath()});
+                    .warn("Реплики: группы «{}» нет — файла {}{}.md не нашлось", new Object[]{group.getPath(), "assets/mcfriend/lines/", group.getPath()});
             } else {
-                разобрать(группа, строки, readTranslations(группа.getPath()));
+                takesApart(group, lines2, readTranslations(group.getPath()));
             }
         }
 
-        for (ResourceLocation что : НЕ_ЗВЕРИ) {
-            List<String> строки = прочитать(что.getPath());
-            if (строки != null) {
-                разобрать(что, строки, readTranslations(что.getPath()));
+        for (ResourceLocation what : NOT_BEAST) {
+            List<String> lines2 = readIt(what.getPath());
+            if (lines2 != null) {
+                takesApart(what, lines2, readTranslations(what.getPath()));
             }
         }
 
-        for (ResourceLocation что : ЦВЕТЫ) {
-            List<String> строки = прочитать(что.getPath());
-            if (строки != null) {
-                разобрать(что, строки, readTranslations(что.getPath()));
+        for (ResourceLocation what : FLOWERS) {
+            List<String> lines2 = readIt(what.getPath());
+            if (lines2 != null) {
+                takesApart(what, lines2, readTranslations(what.getPath()));
             }
         }
 
-        for (ResourceLocation что : ЕДА) {
-            List<String> строки = прочитать(что.getPath());
-            if (строки != null) {
-                разобрать(что, строки, readTranslations(что.getPath()));
+        for (ResourceLocation what : FOOD) {
+            List<String> lines2 = readIt(what.getPath());
+            if (lines2 != null) {
+                takesApart(what, lines2, readTranslations(what.getPath()));
             }
         }
 
-        for (ResourceLocation что : ПОДАРКИ) {
-            List<String> строки = прочитать(что.getPath());
-            if (строки != null) {
-                разобрать(что, строки, readTranslations(что.getPath()));
+        for (ResourceLocation what : GIFT) {
+            List<String> lines2 = readIt(what.getPath());
+            if (lines2 != null) {
+                takesApart(what, lines2, readTranslations(what.getPath()));
             } else {
-                McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", что.getPath());
+                McFriend.LOGGER.warn("Реплики: нет файла {}{}.md (инструменты, список беты п. 22)", "assets/mcfriend/lines/", what.getPath());
             }
         }
 
-        int всего = ПРО.values().stream().mapToInt(List::size).sum();
-        McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ПРО.size(), всего, отложено});
+        int all2 = ABOUT_IT.values().stream().mapToInt(List::size).sum();
+        McFriend.LOGGER.info("Реплики: {} зверей, {} фраз; ещё {} ждут условий и пока молчат", new Object[]{ABOUT_IT.size(), all2, deferred2});
     }
 
     /**
@@ -1506,73 +1506,73 @@ public final class Lines {
      * и тот же жребий годится для игроков с любым языком. Нет строки перевода — клиент покажет
      * английскую, нет и её — русскую.
      */
-    private static void разобрать(ResourceLocation вид, List<String> строки, Map<String, List<String>> translations) {
-        ЗОВУТ.put(вид, вид.getPath());
-        ПРИОРИТЕТ.put(вид, 1);
+    private static void takesApart(ResourceLocation kind, List<String> lines2, Map<String, List<String>> translations) {
+        CALLED.put(kind, kind.getPath());
+        PRIORITY.put(kind, 1);
         Map<String, List<String>> numbered = new LinkedHashMap<>();
         for (Entry<String, List<String>> translation : translations.entrySet()) {
-            numbered.put(translation.getKey(), номерные(translation.getValue()));
+            numbered.put(translation.getKey(), number2(translation.getValue()));
         }
-        int порядок = 0;
+        int orderly = 0;
 
-        for (String сырая : строки) {
-            String строка = сырая.trim();
-            if (строка.startsWith("# ")) {
-                ЗОВУТ.put(вид, строка.substring(2).trim());
-            } else if ("боится".equals(строка.toLowerCase(Locale.ROOT))) {
-                БОИТСЯ.add(вид);
-            } else if ("значок вена".equals(строка.toLowerCase(Locale.ROOT))) {
-                ВЕНОЙ.add(вид);
+        for (String raw2 : lines2) {
+            String lines = raw2.trim();
+            if (lines.startsWith("# ")) {
+                CALLED.put(kind, lines.substring(2).trim());
+            } else if ("боится".equals(lines.toLowerCase(Locale.ROOT))) {
+                AFRAID.add(kind);
+            } else if ("значок вена".equals(lines.toLowerCase(Locale.ROOT))) {
+                VEIN2.add(kind);
             } else {
-                Matcher издалека = ИЗДАЛЕКА_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
-                if (издалека.matches()) {
-                    ИЗДАЛЕКА.put(вид, издалека.group(1) == null ? 16.0 : Double.parseDouble(издалека.group(1)));
+                Matcher fromAfar = FROM_AFAR_LINES.matcher(lines.toLowerCase(Locale.ROOT));
+                if (fromAfar.matches()) {
+                    FROM_AFAR.put(kind, fromAfar.group(1) == null ? 16.0 : Double.parseDouble(fromAfar.group(1)));
                 } else {
-                    Matcher приоритет = ПРИОРИТЕТ_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
-                    if (приоритет.matches()) {
-                        ПРИОРИТЕТ.put(вид, Integer.parseInt(приоритет.group(1)));
+                    Matcher priority = PRIORITY_LINES.matcher(lines.toLowerCase(Locale.ROOT));
+                    if (priority.matches()) {
+                        PRIORITY.put(kind, Integer.parseInt(priority.group(1)));
                     } else {
-                        Matcher взгляд = ВЗГЛЯД_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
-                        if (взгляд.matches()) {
-                            Integer какой = взгляд(взгляд.group(1).trim());
-                            if (какой != null) {
-                                ВЗГЛЯД.put(вид, какой);
+                        Matcher gaze = GAZE_LINES.matcher(lines.toLowerCase(Locale.ROOT));
+                        if (gaze.matches()) {
+                            Integer which2 = gaze(gaze.group(1).trim());
+                            if (which2 != null) {
+                                GAZE.put(kind, which2);
                             } else {
                                 McFriend.LOGGER
-                                    .warn("Реплики: у «{}» взгляд «{}» мод не знает — знает {}", new Object[]{вид, взгляд.group(1).trim(), ВЗГЛЯДЫ.keySet()});
+                                    .warn("Реплики: у «{}» взгляд «{}» мод не знает — знает {}", new Object[]{kind, gaze.group(1).trim(), GAZE2.keySet()});
                             }
                         } else {
-                            Matcher голос = ГОЛОС_СТРОКА.matcher(строка.toLowerCase(Locale.ROOT));
-                            if (голос.matches()) {
-                                String какой = голос.group(1).trim();
-                                String сначала = null;
-                                int потом = какой.indexOf(", потом ");
-                                if (потом >= 0) {
-                                    сначала = какой.substring(0, потом).trim();
-                                    какой = какой.substring(потом + ", потом ".length()).trim();
+                            Matcher voice = VOICE_LINES.matcher(lines.toLowerCase(Locale.ROOT));
+                            if (voice.matches()) {
+                                String which2 = voice.group(1).trim();
+                                String withBegan = null;
+                                int then = which2.indexOf(", потом ");
+                                if (then >= 0) {
+                                    withBegan = which2.substring(0, then).trim();
+                                    which2 = which2.substring(then + ", потом ".length()).trim();
                                 }
 
-                                if (Sounds.знаю(какой) && (сначала == null || Sounds.знаю(сначала))) {
-                                    ГОЛОС.put(вид, какой);
-                                    if (сначала != null) {
-                                        ГОЛОС_СНАЧАЛА.put(вид, сначала);
+                                if (Sounds.know(which2) && (withBegan == null || Sounds.know(withBegan))) {
+                                    VOICE.put(kind, which2);
+                                    if (withBegan != null) {
+                                        VOICE_WITH_BEGAN.put(kind, withBegan);
                                     }
                                 } else {
-                                    McFriend.LOGGER.warn("Реплики: у «{}» голос «{}» мод не знает", вид, голос.group(1).trim());
+                                    McFriend.LOGGER.warn("Реплики: у «{}» голос «{}» мод не знает", kind, voice.group(1).trim());
                                 }
                             } else {
-                                Matcher номер = С_НОМЕРОМ.matcher(строка);
-                                if (номер.matches()) {
-                                    String текст = номер.group(1).trim();
-                                    int этот = порядок++;
-                                    if (текст.contains("(")) {
-                                        отложено++;
+                                Matcher number = WITH_NUMBER.matcher(lines);
+                                if (number.matches()) {
+                                    String text = number.group(1).trim();
+                                    int thisName = orderly++;
+                                    if (text.contains("(")) {
+                                        deferred2++;
                                     } else {
-                                        Lines.Реплика реплика = реплика(текст);
-                                        if (реплика == null) {
-                                            отложено++;
-                                        } else if (!реплика.текст().isEmpty()) {
-                                            ПРО.computeIfAbsent(вид, любой -> new ArrayList<>()).add(withTranslations(реплика, numbered, этот));
+                                        Lines.SpokenLine line = line(text);
+                                        if (line == null) {
+                                            deferred2++;
+                                        } else if (!line.text().isEmpty()) {
+                                            ABOUT_IT.computeIfAbsent(kind, any -> new ArrayList<>()).add(withTranslations(line, numbered, thisName));
                                         }
                                     }
                                 }
@@ -1584,171 +1584,171 @@ public final class Lines {
         }
     }
 
-    private static List<String> номерные(List<String> строки) {
-        List<String> номерные = new ArrayList<>();
+    private static List<String> number2(List<String> lines2) {
+        List<String> number2 = new ArrayList<>();
 
-        for (String сырая : строки) {
-            Matcher номер = С_НОМЕРОМ.matcher(сырая.trim());
-            if (номер.matches()) {
-                номерные.add(номер.group(1).trim());
+        for (String raw2 : lines2) {
+            Matcher number = WITH_NUMBER.matcher(raw2.trim());
+            if (number.matches()) {
+                number2.add(number.group(1).trim());
             }
         }
 
-        return номерные;
+        return number2;
     }
 
     /** Русская реплика с переводами той же строки (по номеру) из каждого языка, где строка есть. */
-    private static Lines.Реплика withTranslations(Lines.Реплика русская, Map<String, List<String>> numbered, int номер) {
-        Map<String, Lines.Реплика> found = new LinkedHashMap<>();
+    private static Lines.SpokenLine withTranslations(Lines.SpokenLine russian, Map<String, List<String>> numbered, int number) {
+        Map<String, Lines.SpokenLine> found = new LinkedHashMap<>();
         for (Entry<String, List<String>> translation : numbered.entrySet()) {
-            if (номер < translation.getValue().size()) {
-                Lines.Реплика translated = реплика(translation.getValue().get(номер));
-                if (translated != null && !translated.текст().isEmpty()) {
+            if (number < translation.getValue().size()) {
+                Lines.SpokenLine translated = line(translation.getValue().get(number));
+                if (translated != null && !translated.text().isEmpty()) {
                     found.put(translation.getKey(), translated);
                 }
             }
         }
 
-        return found.isEmpty() ? русская : new Lines.Реплика(русская.текст(), русская.условия(), русская.части(), found);
+        return found.isEmpty() ? russian : new Lines.SpokenLine(russian.text(), russian.condition(), russian.parts(), found);
     }
 
-    private static Lines.Реплика реплика(String строка) {
-        List<String> условия = new ArrayList<>();
-        List<Lines.Часть> части = new ArrayList<>();
-        Integer взгляд = null;
-        String голос = null;
-        int пауза = 0;
-        boolean моргнуть = false;
-        Integer взглядВсей = null;
-        String голосВсей = null;
-        String тело = строка.trim();
-        List<String> хвост = new ArrayList<>();
+    private static Lines.SpokenLine line(String lines) {
+        List<String> condition = new ArrayList<>();
+        List<Lines.Part> parts = new ArrayList<>();
+        Integer gaze = null;
+        String voice = null;
+        int pause = 0;
+        boolean blink2 = false;
+        Integer gazeWhole = null;
+        String voiceWhole = null;
+        String body = lines.trim();
+        List<String> tail = new ArrayList<>();
 
-        for (Matcher конец = ХВОСТ.matcher(тело); конец.find(); конец = ХВОСТ.matcher(тело)) {
-            хвост.add(0, конец.group(1));
-            тело = тело.substring(0, конец.start()).trim();
+        for (Matcher end = TAIL.matcher(body); end.find(); end = TAIL.matcher(body)) {
+            tail.add(0, end.group(1));
+            body = body.substring(0, end.start()).trim();
         }
 
-        boolean мурчитВКонце = false;
+        boolean purrInEnd = false;
 
-        for (String сырая : хвост) {
-            if ("мурчит".equals(сырая.trim().toLowerCase(Locale.ROOT))) {
-                мурчитВКонце = true;
+        for (String raw2 : tail) {
+            if ("мурчит".equals(raw2.trim().toLowerCase(Locale.ROOT))) {
+                purrInEnd = true;
             } else {
-                Lines.Что что = разобрать(сырая, строка);
-                if (что == null) {
+                Lines.What what = takesApart(raw2, lines);
+                if (what == null) {
                     return null;
                 }
 
-                взглядВсей = что.взгляд() != null ? что.взгляд() : взглядВсей;
-                голосВсей = что.голос() != null ? что.голос() : голосВсей;
-                if (что.условие() != null) {
-                    условия.add(что.условие());
+                gazeWhole = what.gaze() != null ? what.gaze() : gazeWhole;
+                voiceWhole = what.voice() != null ? what.voice() : voiceWhole;
+                if (what.condition() != null) {
+                    condition.add(what.condition());
                 }
             }
         }
 
-        for (String сырой : Bubble.нарезать(тело)) {
-            Matcher м = МЕТКА.matcher(сырой);
+        for (String raw : Bubble.slice(body)) {
+            Matcher m = MARK.matcher(raw);
 
-            while (м.find()) {
-                Matcher какПауза = ПАУЗА.matcher(м.group(1).trim().toLowerCase(Locale.ROOT));
-                if (какПауза.matches()) {
-                    пауза = Math.round(Float.parseFloat(какПауза.group(1).replace(',', '.')) * 20.0F);
-                } else if ("моргнуть".equals(м.group(1).trim().toLowerCase(Locale.ROOT))) {
-                    моргнуть = true;
-                } else if ("мурчит".equals(м.group(1).trim().toLowerCase(Locale.ROOT))) {
-                    части.add(new Lines.Часть("", взгляд, "мурчит", пауза, моргнуть));
-                    пауза = 0;
-                    моргнуть = false;
+            while (m.find()) {
+                Matcher howPause = PAUSE.matcher(m.group(1).trim().toLowerCase(Locale.ROOT));
+                if (howPause.matches()) {
+                    pause = Math.round(Float.parseFloat(howPause.group(1).replace(',', '.')) * 20.0F);
+                } else if ("моргнуть".equals(m.group(1).trim().toLowerCase(Locale.ROOT))) {
+                    blink2 = true;
+                } else if ("мурчит".equals(m.group(1).trim().toLowerCase(Locale.ROOT))) {
+                    parts.add(new Lines.Part("", gaze, "мурчит", pause, blink2));
+                    pause = 0;
+                    blink2 = false;
                 } else {
-                    Lines.Что что = разобрать(м.group(1), строка);
-                    if (что == null) {
+                    Lines.What what = takesApart(m.group(1), lines);
+                    if (what == null) {
                         return null;
                     }
 
-                    взгляд = что.взгляд() != null ? что.взгляд() : взгляд;
-                    голос = что.голос() != null ? что.голос() : голос;
-                    if (что.условие() != null) {
-                        условия.add(что.условие());
+                    gaze = what.gaze() != null ? what.gaze() : gaze;
+                    voice = what.voice() != null ? what.voice() : voice;
+                    if (what.condition() != null) {
+                        condition.add(what.condition());
                     }
                 }
             }
 
-            String текст = МЕТКА.matcher(сырой).replaceAll("").trim();
-            if (!текст.isEmpty()) {
-                части.add(new Lines.Часть(текст, взгляд, голос, пауза, моргнуть));
-                пауза = 0;
-                моргнуть = false;
+            String text = MARK.matcher(raw).replaceAll("").trim();
+            if (!text.isEmpty()) {
+                parts.add(new Lines.Part(text, gaze, voice, pause, blink2));
+                pause = 0;
+                blink2 = false;
             }
         }
 
-        if (мурчитВКонце) {
-            части.add(new Lines.Часть("", взгляд, "мурчит", пауза, моргнуть));
+        if (purrInEnd) {
+            parts.add(new Lines.Part("", gaze, "мурчит", pause, blink2));
         }
 
-        if (взглядВсей != null || голосВсей != null) {
-            for (int i = 0; i < части.size(); i++) {
-                Lines.Часть ч = части.get(i);
-                части.set(
+        if (gazeWhole != null || voiceWhole != null) {
+            for (int i = 0; i < parts.size(); i++) {
+                Lines.Part ch = parts.get(i);
+                parts.set(
                     i,
-                    new Lines.Часть(ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядВсей, ч.голос() != null ? ч.голос() : голосВсей, ч.пауза(), ч.моргнуть())
+                    new Lines.Part(ch.text(), ch.gaze() != null ? ch.gaze() : gazeWhole, ch.voice() != null ? ch.voice() : voiceWhole, ch.pause(), ch.blink2())
                 );
             }
         }
 
-        StringBuilder текст = new StringBuilder();
+        StringBuilder text = new StringBuilder();
 
-        for (Lines.Часть ч : части) {
-            текст.append(текст.isEmpty() ? "" : " ").append(ч.текст().isEmpty() && "мурчит".equals(ч.голос()) ? "(мурчит)" : ч.текст());
+        for (Lines.Part ch : parts) {
+            text.append(text.isEmpty() ? "" : " ").append(ch.text().isEmpty() && "мурчит".equals(ch.voice()) ? "(мурчит)" : ch.text());
         }
 
-        return new Lines.Реплика(текст.toString(), List.copyOf(условия), List.copyOf(части), Map.of());
+        return new Lines.SpokenLine(text.toString(), List.copyOf(condition), List.copyOf(parts), Map.of());
     }
 
-    private static Lines.Что разобрать(String сырая, String строка) {
-        String метка = сырая.trim().toLowerCase(Locale.ROOT);
-        Matcher какВзгляд = ВЗГЛЯД_СТРОКА.matcher(метка);
-        if (какВзгляд.matches()) {
-            Integer взгляд = взгляд(какВзгляд.group(1).trim());
-            if (взгляд == null) {
-                McFriend.LOGGER.warn("Реплики: [{}] — такого взгляда мод не знает, знает {}; «{}» пока молчит", new Object[]{метка, ВЗГЛЯДЫ.keySet(), строка});
+    private static Lines.What takesApart(String raw2, String lines) {
+        String mark = raw2.trim().toLowerCase(Locale.ROOT);
+        Matcher howGaze = GAZE_LINES.matcher(mark);
+        if (howGaze.matches()) {
+            Integer gaze = gaze(howGaze.group(1).trim());
+            if (gaze == null) {
+                McFriend.LOGGER.warn("Реплики: [{}] — такого взгляда мод не знает, знает {}; «{}» пока молчит", new Object[]{mark, GAZE2.keySet(), lines});
                 return null;
             } else {
-                return new Lines.Что(взгляд, null, null);
+                return new Lines.What(gaze, null, null);
             }
         } else {
-            Matcher какГолос = ГОЛОС_СТРОКА.matcher(метка);
-            if (какГолос.matches()) {
-                String голос = какГолос.group(1).trim();
-                if (!Sounds.знаю(голос)) {
-                    McFriend.LOGGER.warn("Реплики: [{}] — такого голоса мод не знает; «{}» пока молчит", метка, строка);
+            Matcher howVoice = VOICE_LINES.matcher(mark);
+            if (howVoice.matches()) {
+                String voice = howVoice.group(1).trim();
+                if (!Sounds.know(voice)) {
+                    McFriend.LOGGER.warn("Реплики: [{}] — такого голоса мод не знает; «{}» пока молчит", mark, lines);
                     return null;
                 } else {
-                    return new Lines.Что(null, голос, null);
+                    return new Lines.What(null, voice, null);
                 }
-            } else if (ПОВАДКИ.contains(метка)) {
-                return new Lines.Что(null, null, метка);
-            } else if (!УСЛОВИЯ.contains(метка) && !ОБСТАНОВКА.contains(метка)) {
-                McFriend.LOGGER.warn("Реплики: метку [{}] мод не знает — «{}» пока молчит", метка, строка);
+            } else if (HABITS.contains(mark)) {
+                return new Lines.What(null, null, mark);
+            } else if (!CONDITION.contains(mark) && !SITUATION.contains(mark)) {
+                McFriend.LOGGER.warn("Реплики: метку [{}] мод не знает — «{}» пока молчит", mark, lines);
                 return null;
             } else {
-                return new Lines.Что(null, null, метка);
+                return new Lines.What(null, null, mark);
             }
         }
     }
 
-    public static boolean знаем(Entity кто) {
-        return знаем(имя(кто));
+    public static boolean know(Entity who2) {
+        return know(name(who2));
     }
 
-    public static boolean знаем(ResourceLocation вид) {
-        return !ПРО.getOrDefault(вид, List.of()).isEmpty();
+    public static boolean know(ResourceLocation kind) {
+        return !ABOUT_IT.getOrDefault(kind, List.of()).isEmpty();
     }
 
-    public static boolean сМетками(ResourceLocation вид, Set<String> метки) {
-        for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
-            if (р.условия().containsAll(метки)) {
+    public static boolean withMark(ResourceLocation kind, Set<String> mark2) {
+        for (Lines.SpokenLine r2 : ABOUT_IT.getOrDefault(kind, List.of())) {
+            if (r2.condition().containsAll(mark2)) {
                 return true;
             }
         }
@@ -1756,9 +1756,9 @@ public final class Lines {
         return false;
     }
 
-    public static boolean сМеткой(ResourceLocation вид, String метка) {
-        for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
-            if (р.условия().contains(метка)) {
+    public static boolean withMark2(ResourceLocation kind, String mark) {
+        for (Lines.SpokenLine r2 : ABOUT_IT.getOrDefault(kind, List.of())) {
+            if (r2.condition().contains(mark)) {
                 return true;
             }
         }
@@ -1766,131 +1766,131 @@ public final class Lines {
         return false;
     }
 
-    public static Lines.Фраза про(Entity кто, Met встречи, RandomSource жребий) {
-        return про(имя(кто), кто, встречи, жребий);
+    public static Lines.Phrase aboutIt(Entity who2, Met MET, RandomSource lot) {
+        return aboutIt(name(who2), who2, MET, lot);
     }
 
-    public static Lines.Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий) {
-        return про(вид, кто, встречи, жребий, Set.of());
+    public static Lines.Phrase aboutIt(ResourceLocation kind, Entity who2, Met MET, RandomSource lot) {
+        return aboutIt(kind, who2, MET, lot, Set.of());
     }
 
-    public static Lines.Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть) {
-        return про(вид, кто, встречи, жребий, есть, Set.of());
+    public static Lines.Phrase aboutIt(ResourceLocation kind, Entity who2, Met MET, RandomSource lot, Set<String> exists) {
+        return aboutIt(kind, who2, MET, lot, exists, Set.of());
     }
 
-    public static Lines.Фраза про(ResourceLocation вид, Entity кто, Met встречи, RandomSource жребий, Set<String> есть, Set<String> нужно) {
-        List<Lines.Реплика> можно = new ArrayList<>();
+    public static Lines.Phrase aboutIt(ResourceLocation kind, Entity who2, Met MET, RandomSource lot, Set<String> exists, Set<String> need) {
+        List<Lines.SpokenLine> may = new ArrayList<>();
 
-        for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
-            if (р.условия().containsAll(нужно) && выполнено(р, вид, кто, встречи, есть)) {
-                можно.add(р);
+        for (Lines.SpokenLine r2 : ABOUT_IT.getOrDefault(kind, List.of())) {
+            if (r2.condition().containsAll(need) && done(r2, kind, who2, MET, exists)) {
+                may.add(r2);
             }
         }
 
-        if (можно.isEmpty()) {
-            return new Lines.Фраза(List.of(), взгляд(вид), голос(вид));
+        if (may.isEmpty()) {
+            return new Lines.Phrase(List.of(), gaze(kind), voice(kind));
         }
 
-        if (кто != null
-            && можно.stream().anyMatch(рx -> рx.условия().contains("тебе"))
-            && (!тыРядом(кто) || кто instanceof BoryaEntity боря && боря.тебяНеВидит(null))) {
-            List<Lines.Реплика> безТебя = new ArrayList<>();
+        if (who2 != null
+            && may.stream().anyMatch(рx -> рx.condition().contains("тебе"))
+            && (!youNearby(who2) || who2 instanceof BoryaEntity borya && borya.youDatNotSaw(null))) {
+            List<Lines.SpokenLine> withoutYouDat = new ArrayList<>();
 
-            for (Lines.Реплика р : можно) {
-                if (!р.условия().contains("тебе")) {
-                    безТебя.add(р);
+            for (Lines.SpokenLine r2 : may) {
+                if (!r2.condition().contains("тебе")) {
+                    withoutYouDat.add(r2);
                 }
             }
 
-            if (!безТебя.isEmpty()) {
-                можно = безТебя;
+            if (!withoutYouDat.isEmpty()) {
+                may = withoutYouDat;
             }
         }
 
-        List<Lines.Реплика> впервые = new ArrayList<>();
-        boolean перваяВстреча = встречи.встреч(вид) == 0;
+        List<Lines.SpokenLine> firstTime = new ArrayList<>();
+        boolean firstMet = MET.met2(kind) == 0;
 
-        for (Lines.Реплика р : можно) {
-            if (р.условия().contains("впервые") || перваяВстреча && р.условия().contains("первой")) {
-                впервые.add(р);
+        for (Lines.SpokenLine r2 : may) {
+            if (r2.condition().contains("впервые") || firstMet && r2.condition().contains("первой")) {
+                firstTime.add(r2);
             }
         }
 
-        if (!впервые.isEmpty()) {
-            можно = впервые;
+        if (!firstTime.isEmpty()) {
+            may = firstTime;
         }
 
-        Set<String> было = встречи.колода(вид);
-        List<Lines.Реплика> свежие = new ArrayList<>();
+        Set<String> was = MET.deck(kind);
+        List<Lines.SpokenLine> fresh = new ArrayList<>();
 
-        for (Lines.Реплика р : можно) {
-            if (!было.contains(р.текст())) {
-                свежие.add(р);
+        for (Lines.SpokenLine r2 : may) {
+            if (!was.contains(r2.text())) {
+                fresh.add(r2);
             }
         }
 
-        if (свежие.isEmpty()) {
-            было.clear();
-            String прошлая = встречи.прошлая(вид);
+        if (fresh.isEmpty()) {
+            was.clear();
+            String pastTense = MET.pastTense(kind);
 
-            for (Lines.Реплика р : можно) {
-                if (!р.текст().equals(прошлая)) {
-                    свежие.add(р);
+            for (Lines.SpokenLine r2 : may) {
+                if (!r2.text().equals(pastTense)) {
+                    fresh.add(r2);
                 }
             }
 
-            if (свежие.isEmpty()) {
-                свежие.addAll(можно);
+            if (fresh.isEmpty()) {
+                fresh.addAll(may);
             }
         }
 
-        Lines.Реплика выбрана = свежие.get(жребий.nextInt(свежие.size()));
-        String взята = выбрана.текст();
-        было.add(взята);
-        встречи.прошлая(вид, взята);
-        if (выбрана.условия().contains("один раз")) {
-            встречи.сказалРаз(вид, взята);
+        Lines.SpokenLine chosen = fresh.get(lot.nextInt(fresh.size()));
+        String взята = chosen.text();
+        was.add(взята);
+        MET.pastTense(kind, взята);
+        if (chosen.condition().contains("один раз")) {
+            MET.willSayTimeN(kind, взята);
         }
 
-        return собрать(выбрана, вид);
+        return withTake(chosen, kind);
     }
 
-    public static List<Lines.Фраза> все(ResourceLocation вид) {
-        List<Lines.Фраза> все = new ArrayList<>();
+    public static List<Lines.Phrase> all(ResourceLocation kind) {
+        List<Lines.Phrase> all = new ArrayList<>();
 
-        for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
-            все.add(собрать(р, вид));
+        for (Lines.SpokenLine r2 : ABOUT_IT.getOrDefault(kind, List.of())) {
+            all.add(withTake(r2, kind));
         }
 
-        return все;
+        return all;
     }
 
-    private static Lines.Фраза собрать(Lines.Реплика выбрана, ResourceLocation вид) {
-        int взглядЗверя = взгляд(вид);
-        String голосЗверя = голос(вид);
-        String голосСначала = ГОЛОС_СНАЧАЛА.get(вид);
-        List<Lines.Кусок> куски = new ArrayList<>();
+    private static Lines.Phrase withTake(Lines.SpokenLine chosen, ResourceLocation kind) {
+        int gazeBeast = gaze(kind);
+        String voiceBeast = voice(kind);
+        String voiceWithBegan = VOICE_WITH_BEGAN.get(kind);
+        List<Lines.Piece> piece2 = new ArrayList<>();
         Map<String, List<String>> translated = new LinkedHashMap<>();
-        for (Entry<String, Lines.Реплика> translation : выбрана.translations().entrySet()) {
-            translated.put(translation.getKey(), английскиеТексты(выбрана, translation.getValue()));
+        for (Entry<String, Lines.SpokenLine> translation : chosen.translations().entrySet()) {
+            translated.put(translation.getKey(), englishText(chosen, translation.getValue()));
         }
 
-        for (Lines.Часть ч : выбрана.части()) {
-            String голосКуска = ч.голос() != null ? ч.голос() : (куски.isEmpty() && голосСначала != null ? голосСначала : голосЗверя);
-            куски.add(
-                new Lines.Кусок(
-                    ч.текст(), ч.взгляд() != null ? ч.взгляд() : взглядЗверя, голосКуска, ч.пауза(), ч.моргнуть(), chunkTranslations(translated, куски.size())
+        for (Lines.Part ch : chosen.parts()) {
+            String voicePiece = ch.voice() != null ? ch.voice() : (piece2.isEmpty() && voiceWithBegan != null ? voiceWithBegan : voiceBeast);
+            piece2.add(
+                new Lines.Piece(
+                    ch.text(), ch.gaze() != null ? ch.gaze() : gazeBeast, voicePiece, ch.pause(), ch.blink2(), chunkTranslations(translated, piece2.size())
                 )
             );
         }
 
-        Set<String> повадки = new HashSet<>(выбрана.условия());
-        повадки.retainAll(ПОВАДКИ);
-        if (ВЕНОЙ.contains(вид)) {
-            повадки.add("вена");
+        Set<String> habits = new HashSet<>(chosen.condition());
+        habits.retainAll(HABITS);
+        if (VEIN2.contains(kind)) {
+            habits.add("вена");
         }
 
-        return new Lines.Фраза(List.copyOf(куски), взглядЗверя, голосЗверя, Set.copyOf(повадки));
+        return new Lines.Phrase(List.copyOf(piece2), gazeBeast, voiceBeast, Set.copyOf(habits));
     }
 
     /** Тексты одного куска на всех языках, где у реплики есть перевод. */
@@ -1910,99 +1910,99 @@ public final class Lines {
      * в переводе обычно столько же, сколько по-русски. Если больше, лишние идут в последний кусок,
      * если меньше, у хвоста русской реплики текста перевода нет и он остаётся пустым.
      */
-    private static List<String> английскиеТексты(Lines.Реплика русская, Lines.Реплика translation) {
-        List<String> английские = new ArrayList<>();
+    private static List<String> englishText(Lines.SpokenLine russian, Lines.SpokenLine translation) {
+        List<String> english = new ArrayList<>();
 
-        for (Lines.Часть ч : translation.части()) {
-            if (!ч.текст().isEmpty()) {
-                английские.add(ч.текст());
+        for (Lines.Part ch : translation.parts()) {
+            if (!ch.text().isEmpty()) {
+                english.add(ch.text());
             }
         }
 
-        List<String> вышло = new ArrayList<>();
-        int слот = 0;
-        int слотов = (int)русская.части().stream().filter(ч -> !ч.текст().isEmpty()).count();
+        List<String> cameOut = new ArrayList<>();
+        int slot = 0;
+        int slots = (int)russian.parts().stream().filter(ch -> !ch.text().isEmpty()).count();
 
-        for (Lines.Часть ч : русская.части()) {
-            if (ч.текст().isEmpty()) {
-                вышло.add("");
+        for (Lines.Part ch : russian.parts()) {
+            if (ch.text().isEmpty()) {
+                cameOut.add("");
             } else {
-                String текст = "";
-                if (слот < английские.size()) {
-                    текст = слот == слотов - 1 ? String.join(" ", английские.subList(слот, английские.size())) : английские.get(слот);
+                String text = "";
+                if (slot < english.size()) {
+                    text = slot == slots - 1 ? String.join(" ", english.subList(slot, english.size())) : english.get(slot);
                 }
 
-                вышло.add(текст);
-                слот++;
+                cameOut.add(text);
+                slot++;
             }
         }
 
-        return вышло;
+        return cameOut;
     }
 
-    public static Set<String> тексты(ResourceLocation вид, String условие) {
-        Set<String> все = new HashSet<>();
+    public static Set<String> text(ResourceLocation kind, String condition) {
+        Set<String> all = new HashSet<>();
 
-        for (Lines.Реплика р : ПРО.getOrDefault(вид, List.of())) {
-            if (р.условия().contains(условие)) {
-                все.add(р.текст());
+        for (Lines.SpokenLine r2 : ABOUT_IT.getOrDefault(kind, List.of())) {
+            if (r2.condition().contains(condition)) {
+                all.add(r2.text());
             }
         }
 
-        return все;
+        return all;
     }
 
-    private static boolean выполнено(Lines.Реплика р, ResourceLocation вид, Entity кто, Met встречи, Set<String> есть) {
-        int встреч = встречи.встреч(вид);
+    private static boolean done(Lines.SpokenLine r2, ResourceLocation kind, Entity who2, Met MET, Set<String> exists) {
+        int met2 = MET.met2(kind);
 
-        for (String условие : р.условия()) {
-            boolean да = switch (условие) {
-                case "нет других" -> !естьТакиеЖе(кто);
-                case "впервые" -> встреч == 0;
-                case "уже видел" -> встреч > 0;
-                case "один раз" -> !встречи.сказанаРаз(вид, р.текст());
+        for (String condition : r2.condition()) {
+            boolean yes = switch (condition) {
+                case "нет других" -> !existsSuchSame(who2);
+                case "впервые" -> met2 == 0;
+                case "уже видел" -> met2 > 0;
+                case "один раз" -> !MET.willSayTimeN2(kind, r2.text());
                 case "есть шерсть" -> {
-                    if (кто instanceof Sheep овца && !овца.isSheared()) {
+                    if (who2 instanceof Sheep sheep && !sheep.isSheared()) {
                         yield true;
                     }
 
                     yield false;
                 }
                 case "стриженая" -> {
-                    if (кто instanceof Sheep овца && овца.isSheared()) {
+                    if (who2 instanceof Sheep sheep && sheep.isSheared()) {
                         yield true;
                     }
 
                     yield false;
                 }
-                case "ручной" -> ручной(кто);
-                case "дикий" -> !ручной(кто);
-                case "сидит" -> сидит(кто);
-                case "не сидит" -> !сидит(кто);
-                case "с торговцем" -> сТорговцем(кто);
-                case "без торговца" -> !сТорговцем(кто);
-                case "встречал торговца" -> встречи.встреч(ТОРГОВЕЦ) > 0;
-                case "не встречал торговца" -> встречи.встреч(ТОРГОВЕЦ) == 0;
+                case "ручной" -> manual(who2);
+                case "дикий" -> !manual(who2);
+                case "сидит" -> sid(who2);
+                case "не сидит" -> !sid(who2);
+                case "с торговцем" -> withTrader(who2);
+                case "без торговца" -> !withTrader(who2);
+                case "встречал торговца" -> MET.met2(TRADER) > 0;
+                case "не встречал торговца" -> MET.met2(TRADER) == 0;
                 case "пятится", "не моргает", "тебе", "храбрится", "прячется", "под кровать", "смотрит на вещи", "вена", "на рельсы" -> true;
-                case "близко", "рядом", "видел", "у реки", "есть кровать", "нет кровати", "есть укрытие", "под крышей", "не под крышей", "нарочно", "случайно" -> есть.contains(
-                    условие
+                case "близко", "рядом", "видел", "у реки", "есть кровать", "нет кровати", "есть укрытие", "под крышей", "не под крышей", "нарочно", "случайно" -> exists.contains(
+                    condition
                 );
                 case "первой" -> true;
-                case "летает" -> летает(кто);
+                case "летает" -> flies(who2);
                 case "висит" -> {
-                    if (кто instanceof Bat мышь && мышь.isResting()) {
+                    if (who2 instanceof Bat mouse && mouse.isResting()) {
                         yield true;
                     }
 
                     yield false;
                 }
-                case "в снегу" -> вСнегу(кто);
-                case "не в снегу" -> !вСнегу(кто);
-                case "высоко" -> солнцеВысоко(кто);
-                case "полнолуние" -> кто.level().getMoonPhase() == 0;
-                default -> ОБСТАНОВКА.contains(условие) && есть.contains(условие);
+                case "в снегу" -> inSnow(who2);
+                case "не в снегу" -> !inSnow(who2);
+                case "высоко" -> sunHeight(who2);
+                case "полнолуние" -> who2.level().getMoonPhase() == 0;
+                default -> SITUATION.contains(condition) && exists.contains(condition);
             };
-            if (!да) {
+            if (!yes) {
                 return false;
             }
         }
@@ -2010,87 +2010,87 @@ public final class Lines {
         return true;
     }
 
-    public static boolean ручной(Entity кто) {
-        return кто instanceof TamableAnimal зверь ? зверь.isTame() : кто instanceof AbstractHorse лошадь && лошадь.isTamed();
+    public static boolean manual(Entity who2) {
+        return who2 instanceof TamableAnimal beast ? beast.isTame() : who2 instanceof AbstractHorse horse && horse.isTamed();
     }
 
-    private static boolean сидит(Entity кто) {
-        return кто instanceof TamableAnimal зверь && зверь.isInSittingPose();
+    private static boolean sid(Entity who2) {
+        return who2 instanceof TamableAnimal beast && beast.isInSittingPose();
     }
 
-    public static boolean боится(Entity кто) {
-        return БОИТСЯ.contains(имя(кто));
+    public static boolean afraid(Entity who2) {
+        return AFRAID.contains(name(who2));
     }
 
-    public static boolean боится(ResourceLocation вид) {
-        return БОИТСЯ.contains(вид);
+    public static boolean afraid(ResourceLocation kind) {
+        return AFRAID.contains(kind);
     }
 
-    public static boolean издалека(Entity кто) {
-        return ИЗДАЛЕКА.containsKey(имя(кто));
+    public static boolean fromAfar(Entity who2) {
+        return FROM_AFAR.containsKey(name(who2));
     }
 
-    public static double издалекаДаль(Entity кто) {
-        return ИЗДАЛЕКА.getOrDefault(имя(кто), 0.0);
+    public static double fromAfarFar(Entity who2) {
+        return FROM_AFAR.getOrDefault(name(who2), 0.0);
     }
 
-    private static boolean летает(Entity кто) {
-        return кто instanceof Bat мышь && !мышь.isResting();
+    private static boolean flies(Entity who2) {
+        return who2 instanceof Bat mouse && !mouse.isResting();
     }
 
-    private static boolean сТорговцем(Entity кто) {
-        return !кто.level().getEntitiesOfClass(WanderingTrader.class, кто.getBoundingBox().inflate(16.0), Entity::isAlive).isEmpty();
+    private static boolean withTrader(Entity who2) {
+        return !who2.level().getEntitiesOfClass(WanderingTrader.class, who2.getBoundingBox().inflate(16.0), Entity::isAlive).isEmpty();
     }
 
-    public static int приоритет(Entity кто) {
-        return ПРИОРИТЕТ.getOrDefault(имя(кто), 1);
+    public static int priority(Entity who2) {
+        return PRIORITY.getOrDefault(name(who2), 1);
     }
 
-    public static int взгляд(ResourceLocation вид) {
-        return ВЗГЛЯД.getOrDefault(вид, 6);
+    public static int gaze(ResourceLocation kind) {
+        return GAZE.getOrDefault(kind, 6);
     }
 
-    private static String голос(ResourceLocation вид) {
-        return ГОЛОС.getOrDefault(вид, "спокойно");
+    private static String voice(ResourceLocation kind) {
+        return VOICE.getOrDefault(kind, "спокойно");
     }
 
-    private static boolean вСнегу(Entity кто) {
-        BlockPos где = кто.blockPosition();
-        return ((Biome)кто.level().getBiome(где).value()).coldEnoughToSnow(где);
+    private static boolean inSnow(Entity who2) {
+        BlockPos where = who2.blockPosition();
+        return ((Biome)who2.level().getBiome(where).value()).coldEnoughToSnow(where);
     }
 
-    private static boolean солнцеВысоко(Entity кто) {
-        return Math.cos(кто.level().getSunAngle(1.0F)) >= ВЫСОКО;
+    private static boolean sunHeight(Entity who2) {
+        return Math.cos(who2.level().getSunAngle(1.0F)) >= HEIGHT;
     }
 
-    private static boolean естьТакиеЖе(Entity кто) {
-        EntityType<?> вид = кто.getType();
-        return !кто.level().getEntities(кто, кто.getBoundingBox().inflate(16.0), рядом -> рядом.getType() == вид && рядом.isAlive()).isEmpty();
+    private static boolean existsSuchSame(Entity who2) {
+        EntityType<?> kind = who2.getType();
+        return !who2.level().getEntities(who2, who2.getBoundingBox().inflate(16.0), nearby -> nearby.getType() == kind && nearby.isAlive()).isEmpty();
     }
 
-    public static ResourceLocation имя(Entity кто) {
-        ResourceLocation вид = BuiltInRegistries.ENTITY_TYPE.getKey(кто.getType());
-        return ГРУППА.getOrDefault(вид, вид);
+    public static ResourceLocation name(Entity who2) {
+        ResourceLocation kind = BuiltInRegistries.ENTITY_TYPE.getKey(who2.getType());
+        return GROUP.getOrDefault(kind, kind);
     }
 
-    public static String зовут(ResourceLocation вид) {
-        return ЗОВУТ.getOrDefault(вид, вид.getPath());
+    public static String called(ResourceLocation kind) {
+        return CALLED.getOrDefault(kind, kind.getPath());
     }
 
-    public static Map<ResourceLocation, String> звери() {
-        return Collections.unmodifiableMap(ЗОВУТ);
+    public static Map<ResourceLocation, String> beast() {
+        return Collections.unmodifiableMap(CALLED);
     }
 
-    public static boolean незверь(ResourceLocation вид) {
-        return НЕ_ЗВЕРИ.contains(вид) || ПОДАРКИ.contains(вид);
+    public static boolean notBeast(ResourceLocation kind) {
+        return NOT_BEAST.contains(kind) || GIFT.contains(kind);
     }
 
-    public static int сколько(ResourceLocation вид) {
-        return ПРО.getOrDefault(вид, List.of()).size();
+    public static int howMany(ResourceLocation kind) {
+        return ABOUT_IT.getOrDefault(kind, List.of()).size();
     }
 
-    public static EntityType<?> вид(ResourceLocation имя) {
-        return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getOptional(имя).orElse(null);
+    public static EntityType<?> kind(ResourceLocation name) {
+        return (EntityType<?>)BuiltInRegistries.ENTITY_TYPE.getOptional(name).orElse(null);
     }
 
     /**
@@ -2098,130 +2098,130 @@ public final class Lines {
      * пусто, если перевода нет (динамический текст, нет файла перевода). Сервер всегда работает
      * с {@code текст} (русским), а какой показать, решает клиент по языку своего игрока.
      */
-    public record Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть, Map<String, String> translations) {
-        public Кусок(String текст, int взгляд, String голос) {
-            this(текст, взгляд, голос, 0, false, Map.of());
+    public record Piece(String text, int gaze, String voice, int pause, boolean blink2, Map<String, String> translations) {
+        public Piece(String text, int gaze, String voice) {
+            this(text, gaze, voice, 0, false, Map.of());
         }
 
-        public Кусок(String текст, int взгляд, String голос, int пауза) {
-            this(текст, взгляд, голос, пауза, false, Map.of());
+        public Piece(String text, int gaze, String voice, int pause) {
+            this(text, gaze, voice, pause, false, Map.of());
         }
 
-        public Кусок(String текст, int взгляд, String голос, int пауза, boolean моргнуть) {
-            this(текст, взгляд, голос, пауза, моргнуть, Map.of());
+        public Piece(String text, int gaze, String voice, int pause, boolean blink2) {
+            this(text, gaze, voice, pause, blink2, Map.of());
         }
 
         /** Тот же кусок по-английски или {@code null}, если английского перевода нет. */
-        public String англ() {
-            return this.translations.get(Язык.FALLBACK);
+        public String english() {
+            return this.translations.get(Language.FALLBACK);
         }
 
         /** Тот же кусок с другим текстом и его переводами. */
-        Кусок сТекстом(String новый, Map<String, String> newTranslations) {
-            return new Кусок(новый, this.взгляд, this.голос, this.пауза, this.моргнуть, newTranslations);
+        Piece withText(String newName, Map<String, String> newTranslations) {
+            return new Piece(newName, this.gaze, this.voice, this.pause, this.blink2, newTranslations);
         }
 
         /** Что увидит игрок с локалью {@code locale}: свой перевод, иначе английский, иначе русский. */
-        public String текстДля(String locale) {
-            return Bubble.pick(this.текст, this.translations, locale);
+        public String textFor(String locale) {
+            return Bubble.pick(this.text, this.translations, locale);
         }
 
-        public boolean мурчит() {
-            return this.текст.isEmpty() && "мурчит".equals(this.голос);
+        public boolean purr() {
+            return this.text.isEmpty() && "мурчит".equals(this.voice);
         }
 
-        String слово() {
-            return this.мурчит() ? "(мурчит)" : this.текст;
+        String word2() {
+            return this.purr() ? "(мурчит)" : this.text;
         }
     }
 
-    private record Реплика(String текст, List<String> условия, List<Lines.Часть> части, Map<String, Lines.Реплика> translations) {
+    private record SpokenLine(String text, List<String> condition, List<Lines.Part> parts, Map<String, Lines.SpokenLine> translations) {
     }
 
-    public record Фраза(List<Lines.Кусок> куски, int взгляд, String голос, Set<String> повадки) {
-        public Фраза(List<Lines.Кусок> куски, int взгляд, String голос) {
-            this(куски, взгляд, голос, Set.of());
+    public record Phrase(List<Lines.Piece> piece2, int gaze, String voice, Set<String> habits) {
+        public Phrase(List<Lines.Piece> piece2, int gaze, String voice) {
+            this(piece2, gaze, voice, Set.of());
         }
 
-        public boolean пусто() {
-            return this.куски.isEmpty();
+        public boolean empty() {
+            return this.piece2.isEmpty();
         }
 
-        public boolean пятится() {
-            return this.повадки.contains("пятится");
+        public boolean backsAway() {
+            return this.habits.contains("пятится");
         }
 
-        public boolean неМоргает() {
-            return this.повадки.contains("не моргает");
+        public boolean notBlink() {
+            return this.habits.contains("не моргает");
         }
 
-        public boolean вена() {
-            return this.повадки.contains("вена");
+        public boolean vein() {
+            return this.habits.contains("вена");
         }
 
-        public boolean тебе() {
-            return this.повадки.contains("тебе");
+        public boolean youDat() {
+            return this.habits.contains("тебе");
         }
 
-        public boolean храбрится() {
-            return this.повадки.contains("храбрится");
+        public boolean actsBrave() {
+            return this.habits.contains("храбрится");
         }
 
-        public boolean прячется() {
-            return this.повадки.contains("прячется");
+        public boolean hid() {
+            return this.habits.contains("прячется");
         }
 
-        public boolean подКровать() {
-            return this.повадки.contains("под кровать");
+        public boolean underBed() {
+            return this.habits.contains("под кровать");
         }
 
-        public boolean наРельсы() {
-            return this.повадки.contains("на рельсы");
+        public boolean onPrepRails() {
+            return this.habits.contains("на рельсы");
         }
 
-        public boolean наВещи() {
-            return this.повадки.contains("смотрит на вещи");
+        public boolean onPrepThing() {
+            return this.habits.contains("смотрит на вещи");
         }
 
-        public Lines.Фраза тон(String взгляд, String голос) {
-            Integer лицо = взгляд == null ? null : Lines.взгляд(взгляд);
-            List<Lines.Кусок> вышло = new ArrayList<>();
+        public Lines.Phrase tone(String gaze, String voice) {
+            Integer faceSkin = gaze == null ? null : Lines.gaze(gaze);
+            List<Lines.Piece> cameOut = new ArrayList<>();
 
-            for (Lines.Кусок к : this.куски) {
-                вышло.add(new Lines.Кусок(к.текст(), лицо != null ? лицо : к.взгляд(), голос != null ? голос : к.голос(), к.пауза(), к.моргнуть(), к.translations()));
+            for (Lines.Piece toward : this.piece2) {
+                cameOut.add(new Lines.Piece(toward.text(), faceSkin != null ? faceSkin : toward.gaze(), voice != null ? voice : toward.voice(), toward.pause(), toward.blink2(), toward.translations()));
             }
 
-            return new Lines.Фраза(List.copyOf(вышло), лицо != null ? лицо : this.взгляд, голос != null ? голос : this.голос, this.повадки);
+            return new Lines.Phrase(List.copyOf(cameOut), faceSkin != null ? faceSkin : this.gaze, voice != null ? voice : this.voice, this.habits);
         }
 
-        public Lines.Фраза безИспуга() {
-            List<Lines.Кусок> тише = new ArrayList<>();
+        public Lines.Phrase withoutFright() {
+            List<Lines.Piece> quiet = new ArrayList<>();
 
-            for (Lines.Кусок к : this.куски) {
-                тише.add(
-                    new Lines.Кусок(к.текст(), к.взгляд() == 5 ? 15 : к.взгляд(), "урон".equals(к.голос()) ? "ворчит" : к.голос(), к.пауза(), к.моргнуть(), к.translations())
+            for (Lines.Piece toward : this.piece2) {
+                quiet.add(
+                    new Lines.Piece(toward.text(), toward.gaze() == 5 ? 15 : toward.gaze(), "урон".equals(toward.voice()) ? "ворчит" : toward.voice(), toward.pause(), toward.blink2(), toward.translations())
                 );
             }
 
-            return new Lines.Фраза(List.copyOf(тише), this.взгляд == 5 ? 15 : this.взгляд, "урон".equals(this.голос) ? "ворчит" : this.голос, this.повадки);
+            return new Lines.Phrase(List.copyOf(quiet), this.gaze == 5 ? 15 : this.gaze, "урон".equals(this.voice) ? "ворчит" : this.voice, this.habits);
         }
 
-        public Lines.Фраза подставить(Map<String, String> слова) {
-            if (слова.isEmpty()) {
+        public Lines.Phrase putUnder(Map<String, String> word) {
+            if (word.isEmpty()) {
                 return this;
             }
 
-            List<Lines.Кусок> вышло = new ArrayList<>();
+            List<Lines.Piece> cameOut = new ArrayList<>();
 
-            for (Lines.Кусок к : this.куски) {
+            for (Lines.Piece toward : this.piece2) {
                 Map<String, String> translated = new LinkedHashMap<>();
-                for (Entry<String, String> translation : к.translations().entrySet()) {
-                    translated.put(translation.getKey(), вставить(translation.getValue(), слова, translation.getKey()));
+                for (Entry<String, String> translation : toward.translations().entrySet()) {
+                    translated.put(translation.getKey(), insert(translation.getValue(), word, translation.getKey()));
                 }
-                вышло.add(к.сТекстом(вставить(к.текст(), слова, null), translated));
+                cameOut.add(toward.withText(insert(toward.text(), word, null), translated));
             }
 
-            return new Lines.Фраза(List.copyOf(вышло), this.взгляд, this.голос, this.повадки);
+            return new Lines.Phrase(List.copyOf(cameOut), this.gaze, this.voice, this.habits);
         }
 
         /**
@@ -2230,96 +2230,96 @@ public final class Lines {
          * {@code ui_<код>.json} с запасным английским: русское слово из кода остаётся ключом, как и
          * у остальных строк интерфейса. Артикль a/an правится только в английском.
          */
-        private static String вставить(String текст, Map<String, String> слова, String lang) {
+        private static String insert(String text, Map<String, String> word, String lang) {
             boolean translated = lang != null;
-            String т = текст;
+            String tr = text;
 
-            for (Entry<String, String> с : слова.entrySet()) {
-                String метка = "{" + (translated ? АНГЛ_МЕТКИ.getOrDefault(с.getKey(), с.getKey()) : с.getKey()) + "}";
+            for (Entry<String, String> with : word.entrySet()) {
+                String mark = "{" + (translated ? ENGLISH_MARK.getOrDefault(with.getKey(), with.getKey()) : with.getKey()) + "}";
 
                 int i;
-                while ((i = т.indexOf(метка)) >= 0) {
-                    String до = т.substring(0, i).stripTrailing();
-                    boolean сБольшой = до.isEmpty() || до.endsWith(".") || до.endsWith("!") || до.endsWith("?");
-                    String слово = translated ? Язык.translate(lang, с.getValue()) : с.getValue();
-                    if (сБольшой && !слово.isEmpty()) {
-                        слово = Character.toUpperCase(слово.charAt(0)) + слово.substring(1);
+                while ((i = tr.indexOf(mark)) >= 0) {
+                    String to = tr.substring(0, i).stripTrailing();
+                    boolean withBIG = to.isEmpty() || to.endsWith(".") || to.endsWith("!") || to.endsWith("?");
+                    String word2 = translated ? Language.translate(lang, with.getValue()) : with.getValue();
+                    if (withBIG && !word2.isEmpty()) {
+                        word2 = Character.toUpperCase(word2.charAt(0)) + word2.substring(1);
                     }
 
-                    String перед = т.substring(0, i);
-                    if (Язык.FALLBACK.equals(lang) && !слово.isEmpty() && "aeiouAEIOU".indexOf(слово.charAt(0)) >= 0) {
-                        перед = перед.replaceFirst("(^|[^A-Za-z])([Aa]) $", "$1$2n ");
+                    String BEFORE = tr.substring(0, i);
+                    if (Language.FALLBACK.equals(lang) && !word2.isEmpty() && "aeiouAEIOU".indexOf(word2.charAt(0)) >= 0) {
+                        BEFORE = BEFORE.replaceFirst("(^|[^A-Za-z])([Aa]) $", "$1$2n ");
                     }
 
-                    т = перед + слово + т.substring(i + метка.length());
+                    tr = BEFORE + word2 + tr.substring(i + mark.length());
                 }
             }
 
-            return т;
+            return tr;
         }
 
-        public String текст() {
-            StringBuilder всё = new StringBuilder();
+        public String text() {
+            StringBuilder all = new StringBuilder();
 
-            for (Lines.Кусок к : this.куски) {
-                всё.append(всё.isEmpty() ? "" : " ").append(к.слово());
+            for (Lines.Piece toward : this.piece2) {
+                all.append(all.isEmpty() ? "" : " ").append(toward.word2());
             }
 
-            return всё.toString();
+            return all.toString();
         }
 
-        public int взглядНачала() {
-            return this.куски.isEmpty() ? this.взгляд : this.куски.get(0).взгляд();
+        public int gazeBegan() {
+            return this.piece2.isEmpty() ? this.gaze : this.piece2.get(0).gaze();
         }
 
-        public int взглядКуска(int с) {
-            return с >= 0 && с < this.куски.size() ? this.куски.get(с).взгляд() : this.взгляд;
+        public int gazePiece(int with) {
+            return with >= 0 && with < this.piece2.size() ? this.piece2.get(with).gaze() : this.gaze;
         }
 
-        public float прогон(int с) {
-            if (с >= 0 && с < this.куски.size()) {
-                int лицо = this.куски.get(с).взгляд();
-                int тиков = 0;
+        public float runThrough(int with) {
+            if (with >= 0 && with < this.piece2.size()) {
+                int faceSkin = this.piece2.get(with).gaze();
+                int tick2 = 0;
 
-                for (int i = с; i < this.куски.size() && this.куски.get(i).взгляд() == лицо; i++) {
-                    тиков += Bubble.висеть(this.куски.get(i));
+                for (int i = with; i < this.piece2.size() && this.piece2.get(i).gaze() == faceSkin; i++) {
+                    tick2 += Bubble.hang(this.piece2.get(i));
                 }
 
-                return тиков / 20.0F;
+                return tick2 / 20.0F;
             } else {
                 return 0.0F;
             }
         }
 
-        public float держать(int с) {
-            if (с >= 0 && с < this.куски.size()) {
-                int лицо = this.куски.get(с).взгляд();
-                int тиков = 0;
+        public float hold(int with) {
+            if (with >= 0 && with < this.piece2.size()) {
+                int faceSkin = this.piece2.get(with).gaze();
+                int tick2 = 0;
 
-                for (int i = с; i < this.куски.size() && this.куски.get(i).взгляд() == лицо; i++) {
-                    тиков += Bubble.висеть(this.куски.get(i)) + this.куски.get(i).пауза();
+                for (int i = with; i < this.piece2.size() && this.piece2.get(i).gaze() == faceSkin; i++) {
+                    tick2 += Bubble.hang(this.piece2.get(i)) + this.piece2.get(i).pause();
                 }
 
-                return тиков / 20.0F;
+                return tick2 / 20.0F;
             } else {
                 return 0.0F;
             }
         }
 
-        public float длится() {
-            int тиков = 0;
+        public float lasts() {
+            int tick2 = 0;
 
-            for (Lines.Кусок к : this.куски) {
-                тиков += Bubble.висеть(к) + к.пауза();
+            for (Lines.Piece toward : this.piece2) {
+                tick2 += Bubble.hang(toward) + toward.pause();
             }
 
-            return тиков / 20.0F;
+            return tick2 / 20.0F;
         }
     }
 
-    private record Часть(String текст, Integer взгляд, String голос, int пауза, boolean моргнуть) {
+    private record Part(String text, Integer gaze, String voice, int pause, boolean blink2) {
     }
 
-    private record Что(Integer взгляд, String голос, String условие) {
+    private record What(Integer gaze, String voice, String condition) {
     }
 }

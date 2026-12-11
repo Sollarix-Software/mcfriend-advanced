@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(SynchedEntityData.class)
 public interface SynchedEntityDataAccess {
     @Accessor("itemsById")
-    Int2ObjectMap<DataItem<?>> mcfriend$все();
+    Int2ObjectMap<DataItem<?>> mcfriend$all();
 }

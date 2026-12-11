@@ -9,62 +9,62 @@ import java.util.Set;
 import java.util.Map.Entry;
 
 public final class Trifles {
-    public static final String СОБЫТИЕ = "мелочи";
-    public static final long ПОТОЛОК = 6000L;
-    public static final long НЕ_КОРОЧЕ = 600L;
-    static final int НЕ_МЕНЬШЕ = 20;
-    private final Map<String, Trifles.Кусок> куски = new LinkedHashMap<>();
-    private long начало = -1L;
-    private long тиков;
-    private String глава = "";
+    public static final String EVENT = "мелочи";
+    public static final long CEILING = 6000L;
+    public static final long NOT_SHORT = 600L;
+    static final int NOT_FEW = 20;
+    private final Map<String, Trifles.Piece> piece2 = new LinkedHashMap<>();
+    private long began = -1L;
+    private long tick2;
+    private String chapter = "";
 
-    public long начало() {
-        return this.начало;
+    public long began() {
+        return this.began;
     }
 
-    public String глава() {
-        return this.глава;
+    public String chapter() {
+        return this.chapter;
     }
 
-    void тик(long сейчас, String что, String про, String глава) {
-        if (this.начало < 0L) {
-            this.начало = сейчас;
+    void tick(long now2, String what, String aboutIt, String chapter) {
+        if (this.began < 0L) {
+            this.began = now2;
         }
 
-        Trifles.Кусок кусок = this.куски.computeIfAbsent(что, новый -> new Trifles.Кусок());
-        кусок.тиков++;
-        if (про != null && !про.isEmpty()) {
-            кусок.про.add(про);
+        Trifles.Piece piece3 = this.piece2.computeIfAbsent(what, newName -> new Trifles.Piece());
+        piece3.tick2++;
+        if (aboutIt != null && !aboutIt.isEmpty()) {
+            piece3.aboutIt.add(aboutIt);
         }
 
-        this.тиков++;
-        this.глава = глава == null ? "" : глава;
+        this.tick2++;
+        this.chapter = chapter == null ? "" : chapter;
     }
 
-    String сжать() {
-        List<String> части = new ArrayList<>();
+    String squeeze() {
+        List<String> parts = new ArrayList<>();
 
-        for (Entry<String, Trifles.Кусок> одна : this.куски.entrySet()) {
-            if (одна.getValue().тиков >= 20) {
-                Set<String> про = одна.getValue().про;
-                части.add(про.isEmpty() ? одна.getKey() : одна.getKey() + ": " + String.join(", ", про));
+        for (Entry<String, Trifles.Piece> one : this.piece2.entrySet()) {
+            if (one.getValue().tick2 >= 20) {
+                Set<String> aboutIt = one.getValue().aboutIt;
+                parts.add(aboutIt.isEmpty() ? one.getKey() : one.getKey() + ": " + String.join(", ", aboutIt));
             }
         }
 
-        long было = this.тиков;
-        this.куски.clear();
-        this.начало = -1L;
-        this.тиков = 0L;
-        return было >= 600L && !части.isEmpty() ? сколько(было) + " — " + String.join("; ", части) : null;
+        long was = this.tick2;
+        this.piece2.clear();
+        this.began = -1L;
+        this.tick2 = 0L;
+        return was >= 600L && !parts.isEmpty() ? howMany(was) + " — " + String.join("; ", parts) : null;
     }
 
-    private static String сколько(long тиков) {
-        long минут = Math.round(тиков / 1200.0);
-        return минут < 1L ? тиков / 20L + " с" : минут + " мин";
+    private static String howMany(long tick2) {
+        long minutes = Math.round(tick2 / 1200.0);
+        return minutes < 1L ? tick2 / 20L + " с" : minutes + " мин";
     }
 
-    private static final class Кусок {
-        int тиков;
-        final Set<String> про = new LinkedHashSet<>();
+    private static final class Piece {
+        int tick2;
+        final Set<String> aboutIt = new LinkedHashSet<>();
     }
 }

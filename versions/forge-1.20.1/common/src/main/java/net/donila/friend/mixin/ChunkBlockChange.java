@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 public abstract class ChunkBlockChange {
     @Inject(method = "setBlockState", at = @At("RETURN"))
-    private void mcfriend$сменился(BlockPos pos, BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir) {
-        BlockState было = (BlockState)cir.getReturnValue();
-        if (было != null && было.getBlock() != state.getBlock() && ((LevelChunk)(Object)this).getLevel() instanceof ServerLevel server) {
-            Placed.сменился(server, pos, было, state);
+    private void mcfriend$shiftN(BlockPos pos, BlockState state, boolean moved, CallbackInfoReturnable<BlockState> cir) {
+        BlockState was = (BlockState)cir.getReturnValue();
+        if (was != null && was.getBlock() != state.getBlock() && ((LevelChunk)(Object)this).getLevel() instanceof ServerLevel server) {
+            Placed.shiftN(server, pos, was, state);
         }
     }
 }

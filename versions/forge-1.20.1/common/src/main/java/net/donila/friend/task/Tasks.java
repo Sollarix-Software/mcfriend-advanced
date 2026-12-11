@@ -10,10 +10,10 @@ import net.donila.friend.nodes.built.Built;
 
 public final class Tasks {
     private static final int BROKEN_TICKS = 600;
-    static final Set<String> ВЫКЛЮЧЕНЫ = Set.of("Поесть");
+    static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
     private Task current;
-    private Task вытесняет;
+    private Task pushesOut;
     private int broken;
 
     private Tasks(List<Task> tasks) {
@@ -26,38 +26,38 @@ public final class Tasks {
             List.of(
                 new Fallen(),
                 new Faint(),
-                new Тушится(),
+                new GoesOut(),
                 new Fight(),
                 new Foe(),
-                new Замурован(),
-                new Разгрузиться(),
-                new ДомойПешком(),
-                new УчитсяКопать(),
-                new ГрустьОКирке(),
-                new НоваяКирка(),
-                new РудуТебе(),
-                new ПослеСна(),
-                new Уступает(),
-                new Цветок(),
-                new ПоказываетРуду(),
-                new ПодбираетРуду(),
-                new Добывает(),
-                new Прислушивается(),
-                new ОтдаётРуду(),
-                new Разглядывает(),
-                new ИграетСКристаллами(),
-                new Ягоды(),
-                new ДержитРыбу(),
-                new ЗаПодарком(),
-                new Получил(),
-                new Вернуть(),
-                new Инструмент(),
-                new ДержитЦенное(),
-                new Поесть(),
-                new ПроситКусочек(),
-                new ПроситсяВШахту(),
-                new ПроситсяДнём(),
-                new ПроситсяНочью(),
+                new WalledIn(),
+                new Unload(),
+                new WalkHome(),
+                new LearnsToDig(),
+                new PickaxeGrief(),
+                new NewPickaxe(),
+                new OreForYou(),
+                new AfterSleep(),
+                new GivesWay(),
+                new Flower(),
+                new ShowsOre(),
+                new PicksUpOre(),
+                new Mines(),
+                new Listens(),
+                new GivesOre(),
+                new LooksOver(),
+                new PlaysWithCrystals(),
+                new Berries(),
+                new HoldsFish(),
+                new ForGift(),
+                new Received(),
+                new BringBack(),
+                new Tool(),
+                new HoldsValuable(),
+                new Eat(),
+                new AsksForPiece(),
+                new AsksIntoMine(),
+                new AsksByDay(),
+                new AsksByNight(),
                 new Follow(),
                 new Boom(),
                 new Ashore(),
@@ -69,52 +69,52 @@ public final class Tasks {
                 new Tell(),
                 new Hide(),
                 new Wood(),
-                new СамВШахту(),
+                new HimselfIntoMine(),
                 new Afar(),
-                new Разобрать(),
-                new Разгрузка(),
-                new РудаВСундук(),
-                new ЗаСаженцами(),
-                new СажаетРощу(),
-                new СаженцыВСундук(),
-                new Земледелие(),
-                new Животноводство(),
-                new КопаетКамень(),
-                new Блоки(),
-                new ДелаетВещи(),
+                new Dismantle(),
+                new Unloading(),
+                new OreIntoChest(),
+                new ForSaplings(),
+                new PlantsGrove(),
+                new SaplingsIntoChest(),
+                new Farming(),
+                new Husbandry(),
+                new DigsStone(),
+                new Blocks(),
+                new MakesThings(),
                 new HomeIdle(),
-                new УВхода(),
+                new AtEntrance(),
                 new NothingToDo()
             )
         );
 
-        for (Task нарисованное : Built.all()) {
-            if (!ВЫКЛЮЧЕНЫ.contains(нарисованное.name())) {
-                tasks.add(нарисованное);
+        for (Task drawn : Built.all()) {
+            if (!OFF.contains(drawn.name())) {
+                tasks.add(drawn);
             }
         }
 
         return new Tasks(tasks);
     }
 
-    public boolean безДела() {
+    public boolean withoutDoes() {
         return this.current == null
             || this.current instanceof Follow
             || this.current instanceof NothingToDo
             || this.current instanceof HomeIdle
-            || this.current instanceof УВхода
-            || this.current instanceof Блоки;
+            || this.current instanceof AtEntrance
+            || this.current instanceof Blocks;
     }
 
-    public boolean стоитЗаТобой(BoryaEntity who) {
-        return this.current instanceof Follow за && за.стоитРядом(who);
+    public boolean standsBehindByYou(BoryaEntity who) {
+        return this.current instanceof Follow behind && behind.standsNearby(who);
     }
 
-    public boolean ведётВТоннеле(BoryaEntity who) {
-        return this.current instanceof Follow за && за.ведётВТоннеле(who);
+    public boolean leadInTunnel(BoryaEntity who) {
+        return this.current instanceof Follow behind && behind.leadInTunnel(who);
     }
 
-    public boolean заТобой() {
+    public boolean behindByYou() {
         return this.current instanceof Follow;
     }
 
@@ -122,17 +122,17 @@ public final class Tasks {
         return this.current;
     }
 
-    public Task вытесняет() {
-        return this.вытесняет;
+    public Task pushesOut() {
+        return this.pushesOut;
     }
 
-    public String откуда() {
+    public String fromWhere() {
         if (this.current == null) {
             return null;
         }
 
-        String где = this.current.откуда();
-        return где != null ? где : this.current.getClass().getSimpleName() + ".claims";
+        String where = this.current.fromWhere();
+        return where != null ? where : this.current.getClass().getSimpleName() + ".claims";
     }
 
     public String now() {
@@ -161,14 +161,14 @@ public final class Tasks {
             this.drop(who, "приказ человека", true);
         } else if (who.fleeing()) {
             this.drop(who, "жар — отходит", true);
-        } else if (who.выбирается()) {
+        } else if (who.getsOut()) {
             this.drop(who, "застрял — выбирается", true);
         } else {
             Task ended = null;
             if (this.current != null && this.current.done(who)) {
                 ended = this.current;
                 this.drop(who, "кончилось само", false);
-                who.освободился();
+                who.freed();
             }
 
             for (Task task : this.all) {
@@ -177,16 +177,16 @@ public final class Tasks {
                 }
 
                 if (task != ended && task.claims(who)) {
-                    if (this.current != null && this.current.держит(who) && task.rank() < 60) {
+                    if (this.current != null && this.current.hold2(who) && task.rank() < 60) {
                         break;
                     }
 
-                    this.вытесняет = task;
+                    this.pushesOut = task;
 
                     try {
                         this.drop(who, "важнее «" + task.name() + "»", true);
                     } finally {
-                        this.вытесняет = null;
+                        this.pushesOut = null;
                     }
 
                     this.current = task;
@@ -202,7 +202,7 @@ public final class Tasks {
         }
     }
 
-    public void прервать(BoryaEntity who, String why) {
+    public void interrupted(BoryaEntity who, String why) {
         try {
             this.drop(who, why, true);
         } catch (RuntimeException fault) {
@@ -210,13 +210,13 @@ public final class Tasks {
         }
     }
 
-    private void drop(BoryaEntity who, String why, boolean прервали) {
+    private void drop(BoryaEntity who, String why, boolean interrupted) {
         if (this.current != null) {
             Task was = this.current;
             this.current = null;
             McFriend.LOGGER.info("Боря: бросил «{}» — {}", was.name(), why);
-            if (прервали && (!(was instanceof Foe) || !(this.вытесняет instanceof Fight))) {
-                who.bubble().оборвать(was);
+            if (interrupted && (!(was instanceof Foe) || !(this.pushesOut instanceof Fight))) {
+                who.bubble().breakOff(was);
             }
 
             was.end(who);
@@ -229,7 +229,7 @@ public final class Tasks {
         this.broken = 600;
         McFriend.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", 30, fault});
         if (was != null) {
-            who.bubble().оборвать(was);
+            who.bubble().breakOff(was);
 
             try {
                 was.end(who);

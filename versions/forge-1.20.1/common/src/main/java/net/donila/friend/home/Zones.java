@@ -9,159 +9,159 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 
 public final class Zones {
-    public static final double ПОЛЕ = 1.0;
-    private static final double ЩЕЛЬ = 1.0E-9;
+    public static final double FLOOR = 1.0;
+    private static final double GAP_N = 1.0E-9;
 
     private Zones() {
     }
 
-    public static List<Zones.Зона> зоны(LongOpenHashSet клетки) {
-        List<Zones.Зона> все = new ArrayList<>();
+    public static List<Zones.Zone> zones2(LongOpenHashSet cell2) {
+        List<Zones.Zone> all = new ArrayList<>();
 
-        for (LongArrayList постройка : постройки(клетки)) {
-            все.add(зона(постройка));
+        for (LongArrayList building2 : building22(cell2)) {
+            all.add(zones(building2));
         }
 
-        boolean слили = true;
+        boolean merged = true;
 
         label36:
-        while (слили) {
-            слили = false;
+        while (merged) {
+            merged = false;
 
-            for (int i = 0; i < все.size(); i++) {
-                for (int j = i + 1; j < все.size(); j++) {
-                    if (пересекаются(все.get(i), все.get(j))) {
-                        все.set(i, слить(все.get(i), все.get(j)));
-                        все.remove(j);
-                        слили = true;
+            for (int i = 0; i < all.size(); i++) {
+                for (int j = i + 1; j < all.size(); j++) {
+                    if (intersect(all.get(i), all.get(j))) {
+                        all.set(i, merge(all.get(i), all.get(j)));
+                        all.remove(j);
+                        merged = true;
                         continue label36;
                     }
                 }
             }
         }
 
-        return все;
+        return all;
     }
 
-    private static List<LongArrayList> постройки(LongOpenHashSet клетки) {
-        LongOpenHashSet осталось = new LongOpenHashSet(клетки);
-        List<LongArrayList> все = new ArrayList<>();
+    private static List<LongArrayList> building22(LongOpenHashSet cell2) {
+        LongOpenHashSet remained = new LongOpenHashSet(cell2);
+        List<LongArrayList> all = new ArrayList<>();
 
-        while (!осталось.isEmpty()) {
-            long начало = осталось.iterator().nextLong();
-            осталось.remove(начало);
-            LongArrayList группа = new LongArrayList();
-            группа.add(начало);
+        while (!remained.isEmpty()) {
+            long began = remained.iterator().nextLong();
+            remained.remove(began);
+            LongArrayList group = new LongArrayList();
+            group.add(began);
 
-            for (int i = 0; i < группа.size(); i++) {
-                long к = группа.getLong(i);
-                int x = BlockPos.getX(к);
-                int y = BlockPos.getY(к);
-                int z = BlockPos.getZ(к);
+            for (int i = 0; i < group.size(); i++) {
+                long toward = group.getLong(i);
+                int x = BlockPos.getX(toward);
+                int y = BlockPos.getY(toward);
+                int z = BlockPos.getZ(toward);
 
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         for (int dz = -1; dz <= 1; dz++) {
-                            long сосед = BlockPos.asLong(x + dx, y + dy, z + dz);
-                            if (осталось.remove(сосед)) {
-                                группа.add(сосед);
+                            long neighbor = BlockPos.asLong(x + dx, y + dy, z + dz);
+                            if (remained.remove(neighbor)) {
+                                group.add(neighbor);
                             }
                         }
                     }
                 }
             }
 
-            все.add(группа);
+            all.add(group);
         }
 
-        return все;
+        return all;
     }
 
-    private static Zones.Зона зона(LongArrayList группа) {
-        int низ = Integer.MAX_VALUE;
-        int верх = Integer.MIN_VALUE;
-        LongOpenHashSet колонки = new LongOpenHashSet();
+    private static Zones.Zone zones(LongArrayList group) {
+        int lower = Integer.MAX_VALUE;
+        int top = Integer.MIN_VALUE;
+        LongOpenHashSet column2 = new LongOpenHashSet();
 
-        for (int i = 0; i < группа.size(); i++) {
-            long к = группа.getLong(i);
-            низ = Math.min(низ, BlockPos.getY(к));
-            верх = Math.max(верх, BlockPos.getY(к) + 1);
-            колонки.add(BlockPos.asLong(BlockPos.getX(к), 0, BlockPos.getZ(к)));
+        for (int i = 0; i < group.size(); i++) {
+            long toward = group.getLong(i);
+            lower = Math.min(lower, BlockPos.getY(toward));
+            top = Math.max(top, BlockPos.getY(toward) + 1);
+            column2.add(BlockPos.asLong(BlockPos.getX(toward), 0, BlockPos.getZ(toward)));
         }
 
-        double[][] точки = new double[колонки.size() * 4][];
+        double[][] point2 = new double[column2.size() * 4][];
         int n = 0;
-        LongIterator var6 = колонки.iterator();
+        LongIterator var6 = column2.iterator();
 
         while (var6.hasNext()) {
-            long к = (Long)var6.next();
-            double x = BlockPos.getX(к);
-            double z = BlockPos.getZ(к);
-            точки[n++] = new double[]{x - 1.0, z - 1.0};
-            точки[n++] = new double[]{x + 1.0 + 1.0, z - 1.0};
-            точки[n++] = new double[]{x + 1.0 + 1.0, z + 1.0 + 1.0};
-            точки[n++] = new double[]{x - 1.0, z + 1.0 + 1.0};
+            long toward = (Long)var6.next();
+            double x = BlockPos.getX(toward);
+            double z = BlockPos.getZ(toward);
+            point2[n++] = new double[]{x - 1.0, z - 1.0};
+            point2[n++] = new double[]{x + 1.0 + 1.0, z - 1.0};
+            point2[n++] = new double[]{x + 1.0 + 1.0, z + 1.0 + 1.0};
+            point2[n++] = new double[]{x - 1.0, z + 1.0 + 1.0};
         }
 
-        return изТочек(оболочка(точки), низ, верх, группа.size());
+        return fromPoint(shell(point2), lower, top, group.size());
     }
 
-    private static Zones.Зона слить(Zones.Зона а, Zones.Зона б) {
-        double[][] точки = new double[а.x().length + б.x().length][];
+    private static Zones.Zone merge(Zones.Zone a, Zones.Zone b) {
+        double[][] point2 = new double[a.x().length + b.x().length][];
         int n = 0;
 
-        for (int i = 0; i < а.x().length; i++) {
-            точки[n++] = new double[]{а.x()[i], а.z()[i]};
+        for (int i = 0; i < a.x().length; i++) {
+            point2[n++] = new double[]{a.x()[i], a.z()[i]};
         }
 
-        for (int i = 0; i < б.x().length; i++) {
-            точки[n++] = new double[]{б.x()[i], б.z()[i]};
+        for (int i = 0; i < b.x().length; i++) {
+            point2[n++] = new double[]{b.x()[i], b.z()[i]};
         }
 
-        return изТочек(оболочка(точки), Math.min(а.низ(), б.низ()), Math.max(а.верх(), б.верх()), а.клеток() + б.клеток());
+        return fromPoint(shell(point2), Math.min(a.lower(), b.lower()), Math.max(a.top(), b.top()), a.cell2() + b.cell2());
     }
 
-    private static Zones.Зона изТочек(double[][] оболочка, int низ, int верх, int клеток) {
-        double[] xs = new double[оболочка.length];
-        double[] zs = new double[оболочка.length];
+    private static Zones.Zone fromPoint(double[][] shell, int lower, int top, int cell2) {
+        double[] xs = new double[shell.length];
+        double[] zs = new double[shell.length];
 
-        for (int i = 0; i < оболочка.length; i++) {
-            xs[i] = оболочка[i][0];
-            zs[i] = оболочка[i][1];
+        for (int i = 0; i < shell.length; i++) {
+            xs[i] = shell[i][0];
+            zs[i] = shell[i][1];
         }
 
-        return new Zones.Зона(xs, zs, низ, верх, клеток);
+        return new Zones.Zone(xs, zs, lower, top, cell2);
     }
 
-    static boolean пересекаются(Zones.Зона а, Zones.Зона б) {
-        return а.низ() <= б.верх() && б.низ() <= а.верх() ? !разделены(а, б) && !разделены(б, а) : false;
+    static boolean intersect(Zones.Zone a, Zones.Zone b) {
+        return a.lower() <= b.top() && b.lower() <= a.top() ? !divided(a, b) && !divided(b, a) : false;
     }
 
-    private static boolean разделены(Zones.Зона а, Zones.Зона б) {
-        int n = а.x().length;
+    private static boolean divided(Zones.Zone a, Zones.Zone b) {
+        int n = a.x().length;
 
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
-            double nx = а.z()[j] - а.z()[i];
-            double nz = а.x()[i] - а.x()[j];
-            double аМин = Double.MAX_VALUE;
-            double аМакс = -Double.MAX_VALUE;
-            double бМин = Double.MAX_VALUE;
-            double бМакс = -Double.MAX_VALUE;
+            double nx = a.z()[j] - a.z()[i];
+            double nz = a.x()[i] - a.x()[j];
+            double aMin = Double.MAX_VALUE;
+            double aMax = -Double.MAX_VALUE;
+            double bMin = Double.MAX_VALUE;
+            double bMax = -Double.MAX_VALUE;
 
             for (int k = 0; k < n; k++) {
-                double p = а.x()[k] * nx + а.z()[k] * nz;
-                аМин = Math.min(аМин, p);
-                аМакс = Math.max(аМакс, p);
+                double p = a.x()[k] * nx + a.z()[k] * nz;
+                aMin = Math.min(aMin, p);
+                aMax = Math.max(aMax, p);
             }
 
-            for (int k = 0; k < б.x().length; k++) {
-                double p = б.x()[k] * nx + б.z()[k] * nz;
-                бМин = Math.min(бМин, p);
-                бМакс = Math.max(бМакс, p);
+            for (int k = 0; k < b.x().length; k++) {
+                double p = b.x()[k] * nx + b.z()[k] * nz;
+                bMin = Math.min(bMin, p);
+                bMax = Math.max(bMax, p);
             }
 
-            if (аМакс < бМин - 1.0E-9 || бМакс < аМин - 1.0E-9) {
+            if (aMax < bMin - 1.0E-9 || bMax < aMin - 1.0E-9) {
                 return true;
             }
         }
@@ -169,14 +169,14 @@ public final class Zones {
         return false;
     }
 
-    static double[][] оболочка(double[][] точки) {
-        double[][] p = (double[][])точки.clone();
+    static double[][] shell(double[][] point2) {
+        double[][] p = (double[][])point2.clone();
         Arrays.sort(p, (a, b) -> a[0] != b[0] ? Double.compare(a[0], b[0]) : Double.compare(a[1], b[1]));
         double[][] out = new double[p.length * 2][];
         int k = 0;
 
         for (double[] q : p) {
-            while (k >= 2 && поворот(out[k - 2], out[k - 1], q) <= 0.0) {
+            while (k >= 2 && turns(out[k - 2], out[k - 1], q) <= 0.0) {
                 k--;
             }
 
@@ -184,12 +184,12 @@ public final class Zones {
         }
 
         int i = p.length - 2;
-        int низ = k + 1;
+        int lower = k + 1;
 
         while (i >= 0) {
             double[] q = p[i];
 
-            while (k >= низ && поворот(out[k - 2], out[k - 1], q) <= 0.0) {
+            while (k >= lower && turns(out[k - 2], out[k - 1], q) <= 0.0) {
                 k--;
             }
 
@@ -200,10 +200,10 @@ public final class Zones {
         return Arrays.copyOf(out, Math.max(0, k - 1));
     }
 
-    private static double поворот(double[] a, double[] b, double[] c) {
+    private static double turns(double[] a, double[] b, double[] c) {
         return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     }
 
-    public record Зона(double[] x, double[] z, int низ, int верх, int клеток) {
+    public record Zone(double[] x, double[] z, int lower, int top, int cell2) {
     }
 }
