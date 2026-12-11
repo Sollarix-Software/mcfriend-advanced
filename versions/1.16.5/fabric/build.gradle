@@ -93,3 +93,28 @@ tasks.register('checkCommonPurity') {
 tasks.named('build') {
     dependsOn 'checkCommonPurity'
 }
+configurations {
+    forgeMappingTool
+}
+
+dependencies {
+    forgeMappingTool 'org.ow2.asm:asm-commons:9.9.1'
+}
+
+// Loom resolves the named Minecraft artifact and its compile-time libraries.
+tasks.register('exportForgeInputs') {
+    doLast {
+        def output = file('../forge/build')
+        output.mkdirs()
+        def commonClasspath = sourceSets.main.compileClasspath.files
+        def namedMinecraft = commonClasspath.findAll { jar ->
+            jar.isFile() && jar.name.startsWith('minecraft-') && jar.name.contains('yarn')
+        }
+        if (namedMinecraft.size() != 1) {
+            throw new GradleException("Expected one named Minecraft JAR, found: ${namedMinecraft}")
+        }
+        new File(output, 'named-minecraft.txt').setText(namedMinecraft[0].absolutePath, 'UTF-8')
+        new File(output, 'common-classpath.txt').setText(commonClasspath*.absolutePath.join('\n'), 'UTF-8')
+        new File(output, 'mapping-classpath.txt').setText(configurations.forgeMappingTool.files*.absolutePath.join('\n'), 'UTF-8')
+    }
+}

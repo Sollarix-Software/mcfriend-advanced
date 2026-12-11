@@ -5,7 +5,6 @@ name: ci
 # Имена job-ов — это имена обязательных статус-чеков в ruleset на main:
 #   checkCommonPurity, fabric-1.21.1, forge-1.21.1, neoforge-1.21.1,
 #   forge-1.20.1, fabric-1.16.5
-#   (+ forge-1.16.5 — отдельным PR, когда конвейер перестанет быть Windows-only).
 #
 # Релизы здесь НЕ публикуются: только артефакты на 14 дней.
 # checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
@@ -94,9 +93,10 @@ jobs:
           - target: fabric-1.16.5
             dir: versions/1.16.5/fabric
             java: "21"
-          # forge-1.16.5 сознательно нет: tools/build-forge.py и build.ps1
-          # зашиты под Windows (javac.exe, D:\need\..., classpath через «;»).
-          # Добавить job после PR с переносом конвейера на Linux.
+          - target: neoforge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            loader: neoforge
 
     steps:
       - uses: actions/checkout@v4
@@ -129,7 +129,46 @@ jobs:
 
       - name: build
         working-directory: ${{ matrix.dir }}
-        run: ./gradlew build --console=plain --no-daemon -Pmod_version="${{ steps.ver.outputs.version }}"
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          LOADER: ${{ matrix.loader || 'forge' }}
+        run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
+
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'neoforge-1.20.1'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Verify packaged NeoForge 1.20.1 mod
+        if: matrix.target == 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          mod_jar="$(realpath ${{ matrix.dir }}/build/libs/mcfriend-neoforge-1.20.1-*.jar)"
+          jar tf "$mod_jar" > "$RUNNER_TEMP/neo-jar-entries.txt"
+          for entry in META-INF/mods.toml mcfriend.mixins.json mcfriend.client.mixins.json mcfriend.refmap.json net/donila/friend/forge/McFriendForge.class; do
+            grep -Fx "$entry" "$RUNNER_TEMP/neo-jar-entries.txt"
+          done
+          grep -q '^assets/mcfriend/' "$RUNNER_TEMP/neo-jar-entries.txt"
+          mkdir -p "$RUNNER_TEMP/neo-server/mods"
+          cd "$RUNNER_TEMP/neo-server"
+          curl --fail --retry 3 -sSLO https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar
+          java -jar forge-1.20.1-47.1.106-installer.jar --installServer
+          cp "$mod_jar" mods/
+          printf 'eula=true\n' > eula.txt
+          printf 'online-mode=false\nserver-ip=127.0.0.1\n' > server.properties
+          mkfifo commands
+          exec 3<>commands
+          timeout 240 bash run.sh nogui <commands >server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat server.log' EXIT
+          until grep -Fq 'For help, type "help"' server.log; do
+            kill -0 "$server_pid"
+            sleep 2
+          done
+          grep -E 'mcfriend .* ready on Forge .*DEDICATED_SERVER' server.log
+          printf 'stop\n' >&3
+          wait "$server_pid"
 
       - name: jar
         uses: actions/upload-artifact@v4
@@ -141,5 +180,55 @@ jobs:
             !${{ matrix.dir }}/build/libs/*-javadoc.jar
             !${{ matrix.dir }}/build/libs/*-dev.jar
             !${{ matrix.dir }}/build/libs/*-slim.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  forge-legacy:
+    name: forge-1.16.5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Forge 1.16.5
+        run: |
+          set -euo pipefail
+          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          test -n "$base"
+          python3 versions/1.16.5/tools/forge_pipeline.py \
+            --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$base-dev+$(git rev-parse --short HEAD)"
+      - name: Verify Forge 1.16.5 JAR
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+
+          with ZipFile('versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar') as jar:
+              entries = set(jar.namelist())
+              required = {
+                  'META-INF/mods.toml',
+                  'mcfriend.mixins.json',
+                  'mcfriend-client.mixins.json',
+                  'net/donila/friend/entity/WalkerEntity.class',
+              }
+              missing = required - entries
+              if missing:
+                  raise SystemExit(f'Missing entries: {sorted(missing)}')
+              if not any(name.startswith('assets/mcfriend/lines/') and name.endswith('.md') for name in entries):
+                  raise SystemExit('Missing dialogue resources')
+              for name in entries:
+                  if name.startswith('net/donila/friend/') and name.endswith('.class'):
+                      with jar.open(name) as bytecode:
+                          if int.from_bytes(bytecode.read(8)[6:8], 'big') != 52:
+                              raise SystemExit(f'Expected Java 8 bytecode: {name}')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.16.5
+          path: versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
           if-no-files-found: error
           retention-days: 14

@@ -38,13 +38,9 @@ SHADOW_RE = re.compile(
 
 
 def find_mc_jar(root):
-    base = os.path.join(root, "fabric", ".gradle", "loom-cache", "minecraftMaven")
-    best = None
-    for dirpath, _dirs, files in os.walk(base):
-        for entry in files:
-            if entry.endswith(".jar") and "yarn" in entry:
-                best = os.path.join(dirpath, entry)
-    return best
+    path = os.path.join(root, "forge", "build", "named-minecraft.txt")
+    with io.open(path, encoding="utf-8") as file:
+        return file.read().strip()
 
 
 def load_tsrg(path):

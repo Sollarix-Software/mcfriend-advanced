@@ -23,60 +23,60 @@ ROOT = Path(__file__).resolve().parent.parent / "forge" / "build" / "src8"
 
 SITES = [
     (
-        "net/donila/friend/okno/ЧастицыОкну.java",
-        """        if (!(игрок.currentScreenHandler instanceof ОкноБори окно)) {
+        "net/donila/friend/okno/WindowParticles.java",
+        """        if (!(player.currentScreenHandler instanceof BoryaWindow window)) {
             return false;
         }
 """,
-        """        if (!(игрок.currentScreenHandler instanceof ОкноБори)) {
+        """        if (!(player.currentScreenHandler instanceof BoryaWindow)) {
             return false;
         }
-        ОкноБори окно = (ОкноБори) игрок.currentScreenHandler;
+        BoryaWindow window = (BoryaWindow) player.currentScreenHandler;
 """,
     ),
     (
-        "net/donila/friend/okno/КуклаБори.java",
-        "        return было instanceof ItemStack а && пришло instanceof ItemStack б ? ItemStack.areEqual(а, б) : Objects.equals(было, пришло);",
-        "        return было instanceof ItemStack && пришло instanceof ItemStack ? ItemStack.areEqual((ItemStack) было, (ItemStack) пришло) : Objects.equals(было, пришло);",
+        "net/donila/friend/okno/BoryaDoll.java",
+        '        return was instanceof ItemStack a && arrived instanceof ItemStack b ? ItemStack.areEqual(a, b) : Objects.equals(was, arrived);',
+        '        return was instanceof ItemStack && arrived instanceof ItemStack ? ItemStack.areEqual((ItemStack) was, (ItemStack) arrived) : Objects.equals(was, arrived);',
     ),
     (
-        "net/donila/friend/okno/МирВокругБори.java",
-        """        if (!(боря.getEntityWorld() instanceof ServerWorld мир)) {
+        "net/donila/friend/okno/WorldAroundBorya.java",
+        """        if (!(borya.getEntityWorld() instanceof ServerWorld world3)) {
             return null;
         } else {
 """,
-        """        if (!(боря.getEntityWorld() instanceof ServerWorld)) {
+        """        if (!(borya.getEntityWorld() instanceof ServerWorld)) {
             return null;
         } else {
-            ServerWorld мир = (ServerWorld) боря.getEntityWorld();
+            ServerWorld world3 = (ServerWorld) borya.getEntityWorld();
 """,
     ),
     (
-        "net/donila/friend/okno/ОкноБориСущества.java",
-        """        if (e instanceof LivingEntity живое) {
-            return снятьЖивое(живое);
+        "net/donila/friend/okno/BoryaWindowBeings.java",
+        """        if (e instanceof LivingEntity alive) {
+            return tookOffAlive(alive);
 """,
         """        if (e instanceof LivingEntity) {
-            LivingEntity живое = (LivingEntity) e;
-            return снятьЖивое(живое);
+            LivingEntity alive = (LivingEntity) e;
+            return tookOffAlive(alive);
 """,
     ),
     (
-        "net/donila/friend/okno/ОкноБориСущества.java",
-        """        if (e instanceof FallingBlockEntity падает) {
-            return Block.getRawIdFromState(падает.getBlockState());
-        } else if (e instanceof AbstractDecorationEntity висит) {
-            return висит.getHorizontalFacing().getId();
+        "net/donila/friend/okno/BoryaWindowBeings.java",
+        """        if (e instanceof FallingBlockEntity falls) {
+            return Block.getRawIdFromState(falls.getBlockState());
+        } else if (e instanceof AbstractDecorationEntity hangs) {
+            return hangs.getHorizontalFacing().getId();
         } else {
-            return e instanceof ExperienceOrbEntity шарик ? шарик.getExperienceAmount() : 0;
+            return e instanceof ExperienceOrbEntity bead ? bead.getExperienceAmount() : 0;
         }
 """,
         """        if (e instanceof FallingBlockEntity) {
-            FallingBlockEntity падает = (FallingBlockEntity) e;
-            return Block.getRawIdFromState(падает.getBlockState());
+            FallingBlockEntity falls = (FallingBlockEntity) e;
+            return Block.getRawIdFromState(falls.getBlockState());
         } else if (e instanceof AbstractDecorationEntity) {
-            AbstractDecorationEntity висит = (AbstractDecorationEntity) e;
-            return висит.getHorizontalFacing().getId();
+            AbstractDecorationEntity hangs = (AbstractDecorationEntity) e;
+            return hangs.getHorizontalFacing().getId();
         } else {
             return e instanceof ExperienceOrbEntity ? ((ExperienceOrbEntity) e).getExperienceAmount() : 0;
         }
@@ -84,16 +84,16 @@ SITES = [
     ),
     (
         "net/donila/friend/client/skills/SkillHover.java",
-        """        SkillSounds.звук(switch (с.звукМеча() == null ? "weak" : с.звукМеча()) {
+        """        SkillSounds.sound(switch (with.soundSword() == null ? "weak" : with.soundSword()) {
             case "strong" -> SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
             case "sweep" -> SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP;
             default -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
-        }, this.н.громкостьЗначка(), 1.0);
+        }, this.n2.thunderIcon(), 1.0);
 """,
-        """        String видЗвука = с.звукМеча() == null ? "weak" : с.звукМеча();
-        SkillSounds.звук("strong".equals(видЗвука) ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
-                : "sweep".equals(видЗвука) ? SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
-                : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, this.н.громкостьЗначка(), 1.0);
+        """        String soundKind = with.soundSword() == null ? "weak" : with.soundSword();
+        SkillSounds.sound("strong".equals(soundKind) ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
+                : "sweep".equals(soundKind) ? SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
+                : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, this.n2.thunderIcon(), 1.0);
 """,
     ),
     (
@@ -105,100 +105,54 @@ SITES = [
             case 2 -> "чей — не знаю";
         });
 """,
-        """        String чей;
+        """        String ownership;
         switch (note.whose.ordinal()) {
             case 0:
-                чей = "твой";
+                ownership = "твой";
                 break;
             case 1:
-                чей = "чужой";
+                ownership = "чужой";
                 break;
             case 2:
-                чей = "чей — не знаю";
+                ownership = "чей — не знаю";
                 break;
             default:
                 throw new IllegalStateException(null, null);
         }
-        out.append(чей);
+        out.append(ownership);
 """,
     ),
     (
-        "net/donila/friend/okno/ДелоСтрокой.java",
-        "        ItemStack что = б.tasks().current() instanceof Мастерит м ? м.мастерит() : ItemStack.EMPTY;",
-        "        ItemStack что = б.tasks().current() instanceof Мастерит ? ((Мастерит) б.tasks().current()).мастерит() : ItemStack.EMPTY;",
+        "net/donila/friend/okno/TaskLine.java",
+        '        ItemStack what = b.tasks().current() instanceof Crafts m ? m.master() : ItemStack.EMPTY;',
+        '        ItemStack what = b.tasks().current() instanceof Crafts ? ((Crafts) b.tasks().current()).master() : ItemStack.EMPTY;',
     ),
     (
-        "net/donila/friend/okno/ОкноБориСущества.java",
-        "e instanceof PlayerEntity игрок ? игрок.getGameProfile() : null,",
-        "e instanceof PlayerEntity ? ((PlayerEntity) e).getGameProfile() : null,",
-    ),
-    (
-        "net/donila/friend/task/Земледелие.java",
-        """        String имя = switch (путь) {
-            case "wheat_seeds" -> "wheat";
-            case "carrot" -> "carrots";
-            case "potato" -> "potatoes";
-            case "beetroot_seeds" -> "beetroots";
-            case "melon_seeds" -> "melon_stem";
-            case "pumpkin_seeds" -> "pumpkin_stem";
-            case "torchflower_seeds" -> "torchflower_crop";
-            case "pitcher_pod" -> "pitcher_crop";
-            default -> null;
-        };
-""",
-        """        String имя;
-        switch (путь) {
-            case "wheat_seeds":
-                имя = "wheat";
-                break;
-            case "carrot":
-                имя = "carrots";
-                break;
-            case "potato":
-                имя = "potatoes";
-                break;
-            case "beetroot_seeds":
-                имя = "beetroots";
-                break;
-            case "melon_seeds":
-                имя = "melon_stem";
-                break;
-            case "pumpkin_seeds":
-                имя = "pumpkin_stem";
-                break;
-            case "torchflower_seeds":
-                имя = "torchflower_crop";
-                break;
-            case "pitcher_pod":
-                имя = "pitcher_crop";
-                break;
-            default:
-                имя = null;
-                break;
-        }
-""",
+        "net/donila/friend/okno/BoryaWindowBeings.java",
+        'e instanceof PlayerEntity player ? player.getGameProfile() : null,',
+        'e instanceof PlayerEntity ? ((PlayerEntity) e).getGameProfile() : null,',
     ),
     (
         "net/donila/friend/face/FacePanel.java",
-        "exchange.getRequestBody().readNBytes(0x100001)",
-        "net.donila.friend.J8.readNBytes(exchange.getRequestBody(), 0x100001)",
+        'exchange.getRequestBody().readNBytes(0x100001)',
+        'net.donila.friend.J8.readNBytes(exchange.getRequestBody(), 0x100001)',
     ),
     (
         "net/donila/friend/talk/Lines.java",
-        'текст.append(текст.isEmpty() ? "" : " ")',
-        'текст.append(текст.length() == 0 ? "" : " ")',
+        'text.append(text.isEmpty() ? "" : " ")',
+        'text.append(text.length() == 0 ? "" : " ")',
     ),
     (
         "net/donila/friend/entity/BoryaEntity.java",
-        "this.getSleepingPosition().isEmpty()",
-        "!this.getSleepingPosition().isPresent()",
+        'this.getSleepingPosition().isEmpty()',
+        '!this.getSleepingPosition().isPresent()',
     ),
 ]
 
 # The one switch expression that lives inside a parenthesised assignment in an
-# `if` condition: `if (да = (switch (условие = iterator.next()) { ... })) {`.
+# `if` condition: `if (yes = (switch (condition = iterator.next()) { ... })) {`.
 LINES_FILE = "net/donila/friend/talk/Lines.java"
-LINES_PREFIX = "if (да = (switch (условие = iterator.next()) {"
+LINES_PREFIX = "if (yes = (switch (condition = iterator.next()) {"
 
 
 def apply_sites():
@@ -244,33 +198,33 @@ def fix_lines():
             out.append(seg.rstrip())
             continue
         lab = T.labels(seg[:ai])
-        out.append(T.emit_case(lab, seg[ai + 2:], lambda e: "да = " + e + "; break;", "            "))
+        out.append(T.emit_case(lab, seg[ai + 2:], lambda e: "yes = " + e + "; break;", "            "))
 
     selector = text[sw + len("switch ("):par]
     indent = "            "
     classic = ("switch (" + selector + ") {\n" + "\n".join(out) + "\n" + indent + "}")
     head = text[:idx]
-    new = head + classic + "\n" + indent + "if (да) " + rest
+    new = head + classic + "\n" + indent + "if (yes) " + rest
     path.write_text(new, encoding="utf-8")
     return 1
 
 
 def fix_stackwalker():
-    """`Откуда` uses StackWalker (Java 9); Java 8 has Throwable#getStackTrace."""
-    path = ROOT / "net/donila/friend/debug/Откуда.java"
+    """`FromWhere` uses StackWalker (Java 9); Java 8 has Throwable#getStackTrace."""
+    path = ROOT / "net/donila/friend/debug/FromWhere.java"
     text = path.read_text(encoding="utf-8")
-    field = "    private static final StackWalker ХОДОК = StackWalker.getInstance();\n"
+    field = "    private static final StackWalker MOVE = StackWalker.getInstance();\n"
     if field not in text:
         return 0
     text = text.replace(field, "", 1)
-    m = re.search(r"return ХОДОК\.walk\((.*?)\);\n", text, re.DOTALL)
+    m = re.search(r"return MOVE\.walk\((.*?)\);\n", text, re.DOTALL)
     if not m:
         return 0
     body = m.group(1)
     open_idx = body.index("->") + 2
     chain = body[open_idx:].strip()
-    # The lambda parameter (`кадры.`) must go: we stream a StackTraceElement[].
-    chain = re.sub(r'^[A-Za-zА-Яа-я_]\w*\.', '', chain, count=1)
+    # The lambda parameter (`frames.`) must go: we stream a StackTraceElement[].
+    chain = re.sub(r'^[A-Za-z_]\w*\.', '', chain, count=1)
     replacement = ("return java.util.Arrays.stream(new Throwable().getStackTrace())\n"
                    "                ." + chain + ";\n")
     text = text[:m.start()] + replacement + text[m.end():]
