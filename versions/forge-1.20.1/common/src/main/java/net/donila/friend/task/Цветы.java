@@ -176,7 +176,7 @@ public final class Цветы {
                 return new Цветы.Выбор(
                     вид,
                     Set.of("раз " + (this.особые.getOrDefault(вид, 0) + 1)),
-                    new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(имя(вид))))
+                    new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", имя(вид))))
                 );
             }
         }

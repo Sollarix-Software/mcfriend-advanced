@@ -34,7 +34,7 @@ public final class ForgeNetwork implements Network {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
-    private static final ResourceLocation CHANNEL_ID = ResourceLocation.fromNamespaceAndPath(McFriendForge.MOD_ID, "main");
+    private static final ResourceLocation CHANNEL_ID = new ResourceLocation(McFriendForge.MOD_ID, "main");
     private static final String PROTOCOL_VERSION = "1";
 
     /**

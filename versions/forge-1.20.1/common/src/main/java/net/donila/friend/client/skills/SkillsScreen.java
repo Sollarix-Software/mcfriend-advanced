@@ -70,9 +70,9 @@ public class SkillsScreen extends Screen {
     private static final int C = 24;
     private static final int РОСТ = 33;
     private static final int СГЛАЖ = 3;
-    private static final ResourceLocation КНОПКА = ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation КНОПКА_НАД = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-    private static final ResourceLocation КНОПКА_НЕЛЬЗЯ = ResourceLocation.withDefaultNamespace("widget/button_disabled");
+    private static final ResourceLocation КНОПКА = new ResourceLocation("minecraft", "widget/button");
+    private static final ResourceLocation КНОПКА_НАД = new ResourceLocation("minecraft", "widget/button_highlighted");
+    private static final ResourceLocation КНОПКА_НЕЛЬЗЯ = new ResourceLocation("minecraft", "widget/button_disabled");
     private static final float РОСТ_ЗНАЧКА = 0.3F;
     private static final float ВИГЛ_СДВИГ = 1.2F;
     private static final double ВИГЛ_ПОВОРОТ = Math.toRadians(6.0);
@@ -115,7 +115,7 @@ public class SkillsScreen extends Screen {
     private final Map<String, SkillArt.Текстура> блески = new HashMap<>();
     private final int[] пикселиБлеска = new int[1024];
     private int размерБлеска = 128;
-    private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
+    private static final ResourceLocation ЗАМОК = new ResourceLocation("minecraft", "container/cartography_table/locked");
     private static final long ЛОМКА_МС = 900L;
     private final Map<String, SkillArt.Картинка> тусклые = new HashMap<>();
     private static final List<double[]> ОСКОЛКИ_ЗАМКА = new ArrayList<>();
@@ -258,7 +258,7 @@ public class SkillsScreen extends Screen {
     }
 
     private SkillArt.Текстура предмет(String имя) {
-        return this.арт.текстура("пр_" + имя, this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/item/" + имя + ".png")), 1, 0, false);
+        return this.арт.текстура("пр_" + имя, this.арт.картинка(new ResourceLocation("minecraft", "textures/item/" + имя + ".png")), 1, 0, false);
     }
 
     private SkillArt.Текстура кубик(String имя) {
@@ -270,7 +270,7 @@ public class SkillsScreen extends Screen {
     }
 
     private SkillArt.Картинка стадия(int i) {
-        return this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/block/destroy_stage_" + i + ".png"));
+        return this.арт.картинка(new ResourceLocation("minecraft", "textures/block/destroy_stage_" + i + ".png"));
     }
 
     private SkillArt.Текстура белая() {
@@ -286,7 +286,7 @@ public class SkillsScreen extends Screen {
     }
 
     private SkillArt.Текстура частицаИгры(String имя) {
-        return this.арт.текстура("ч_" + имя, this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/particle/" + имя + ".png")), 1, 0, false);
+        return this.арт.текстура("ч_" + имя, this.арт.картинка(new ResourceLocation("minecraft", "textures/particle/" + имя + ".png")), 1, 0, false);
     }
 
     private void масштаб() {
@@ -797,7 +797,7 @@ public class SkillsScreen extends Screen {
 
     private SkillArt.Картинка картинкаЗначка(SkillBranches.Ступень с, int ступень) {
         if (!с.спрайт()) {
-            return this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/item/" + с.текстура() + ".png"));
+            return this.арт.картинка(new ResourceLocation("minecraft", "textures/item/" + с.текстура() + ".png"));
         } else {
             return с.значок().startsWith("face_")
                 ? this.мордочка(ступень, false)
@@ -1135,7 +1135,7 @@ public class SkillsScreen extends Screen {
 
     private void блеск(Matrix4f м, SkillHover h, SkillBranches.Ступень с, int ступень, float x0, float y0, float x1, float y1, long now) {
         if (this.текстураБлеска == null) {
-            SkillArt.Картинка т = this.арт.картинка(ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_item.png"));
+            SkillArt.Картинка т = this.арт.картинка(new ResourceLocation("minecraft", "textures/misc/enchanted_glint_item.png"));
             if (т == null || т.w() != т.h()) {
                 return;
             }

@@ -19,7 +19,7 @@ public final class Peepers {
         BuiltInRegistries.ENTITY_TYPE, McFriend.id("lupoglazych"), Builder.of(Peeper::new, MobCategory.CREATURE).sized(0.6F, 1.8F).build("lupoglazych")
     );
     public static final Item GAZE = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("gaze"), new EyeWand(new Properties().stacksTo(1)));
-    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
+    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("minecraft", "tools_and_utilities"));
 
     private Peepers() {
     }

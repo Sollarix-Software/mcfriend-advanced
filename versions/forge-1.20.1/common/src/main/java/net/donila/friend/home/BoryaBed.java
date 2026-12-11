@@ -629,7 +629,7 @@ public final class BoryaBed {
             this.где = к.contains("где") ? BlockPos.of(к.getLong("где")) : null;
             this.назначена = к.getBoolean("назначена");
             if (к.contains("несу")) {
-                Block какая = (Block)BuiltInRegistries.BLOCK.get(ResourceLocation.parse(к.getString("несу")));
+                Block какая = (Block)BuiltInRegistries.BLOCK.get(new ResourceLocation(к.getString("несу")));
                 this.несу = какая instanceof BedBlock ? какая : Blocks.RED_BED;
                 this.взялОтсюда = к.contains("откуда") ? BlockPos.of(к.getLong("откуда")) : null;
                 if (к.contains("куда")) {

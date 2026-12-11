@@ -49,9 +49,9 @@ public class WheelScreen extends Screen {
     private static final String НАЗАД_ТЕКСТ = "‹ назад";
     private static final int СМЕНА_УХОД = 140;
     private static final int СМЕНА_ВЫХОД = 120;
-    private static final ResourceLocation КНОПКА = ResourceLocation.withDefaultNamespace("widget/button");
-    private static final ResourceLocation КНОПКА_НАД = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
-    private static final ResourceLocation КНОПКА_НЕЛЬЗЯ = ResourceLocation.withDefaultNamespace("widget/button_disabled");
+    private static final ResourceLocation КНОПКА = new ResourceLocation("minecraft", "widget/button");
+    private static final ResourceLocation КНОПКА_НАД = new ResourceLocation("minecraft", "widget/button_highlighted");
+    private static final ResourceLocation КНОПКА_НЕЛЬЗЯ = new ResourceLocation("minecraft", "widget/button_disabled");
     public static KeyMapping клавиша;
     private static boolean ждётОтпускания;
     private boolean клавишаОтпущена;

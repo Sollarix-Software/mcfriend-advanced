@@ -45,7 +45,7 @@ public final class ForgeClient implements Client {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
-    private static final ResourceLocation HUD_LAYER = ResourceLocation.fromNamespaceAndPath(McFriendForge.MOD_ID, "hud");
+    private static final ResourceLocation HUD_LAYER = new ResourceLocation(McFriendForge.MOD_ID, "hud");
 
     private static final List<Consumer<WorldRender>> AFTER_ENTITIES = new CopyOnWriteArrayList<>();
     private static final List<Consumer<Minecraft>> TICK_END = new CopyOnWriteArrayList<>();

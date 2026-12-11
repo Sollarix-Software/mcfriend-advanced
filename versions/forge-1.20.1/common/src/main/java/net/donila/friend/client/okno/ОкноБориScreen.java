@@ -91,8 +91,8 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
     private double закрОт;
     private boolean звукТаблички;
     private TextureTarget резкий;
-    private static final ResourceLocation СЕРДЦЕ = ResourceLocation.withDefaultNamespace("hud/heart/full");
-    private static final ResourceLocation ЕДА = ResourceLocation.withDefaultNamespace("hud/food_full");
+    private static final ResourceLocation СЕРДЦЕ = new ResourceLocation("minecraft", "hud/heart/full");
+    private static final ResourceLocation ЕДА = new ResourceLocation("minecraft", "hud/food_full");
     private static final ResourceLocation МОЛНИЯ = McFriend.id("okno/energy");
     private static final int БРОНЯ_X = 17;
     private static final int БРОНЯ_Y = 30;

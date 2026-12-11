@@ -76,10 +76,10 @@ public class FightScreen extends Screen {
     static final ResourceLocation ЗАТЕМНЕНИЕ = т("backdrop");
     static final ResourceLocation ЗАМОК_НОЛЬ = т("lock_wall_0");
     private static final ResourceLocation[] УГОЛКИ = new ResourceLocation[]{т("corner_tl"), т("corner_tr"), т("corner_bl"), т("corner_br")};
-    private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
+    private static final ResourceLocation ЗАМОК = new ResourceLocation("minecraft", "container/cartography_table/locked");
     private static final ResourceLocation ТЕНЬ_КРУЖКА = McFriend.id("skills/branch_shadow");
-    private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
-    private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+    private static final ResourceLocation ОПЫТ_ФОН = new ResourceLocation("minecraft", "hud/experience_bar_background");
+    private static final ResourceLocation ОПЫТ = new ResourceLocation("minecraft", "hud/experience_bar_progress");
     static final List<FightScreen.Узел> УЗЛЫ = List.of(
         меч(
             "м1",

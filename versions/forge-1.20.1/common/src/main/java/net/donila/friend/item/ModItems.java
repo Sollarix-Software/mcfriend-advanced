@@ -41,7 +41,7 @@ import net.minecraft.world.phys.AABB;
 
 public class ModItems {
     public static final Item WAND = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("wand"), new ModItems.Wand(new Properties().stacksTo(1)));
-    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
+    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("minecraft", "tools_and_utilities"));
     public static final Item MARKER = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("marker"), new Marker(new Properties().stacksTo(1)));
     public static final Item GAUGE = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("gauge"), new Gauge(new Properties().stacksTo(1)));
     public static final Item CHISEL = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("chisel"), new Chisel(new Properties().stacksTo(1)));

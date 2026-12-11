@@ -151,7 +151,7 @@ public final class HomePlots {
     private static int постройка(CommandSourceStack кто, String имя) throws CommandSyntaxException {
         ServerPlayer игрок = кто.getPlayerOrException();
         BlockPos где = игрок.blockPosition().offset(8, 0, 8);
-        StructureStart начало = Structures.поставить(игрок.serverLevel(), ResourceLocation.withDefaultNamespace(имя), где);
+        StructureStart начало = Structures.поставить(игрок.serverLevel(), new ResourceLocation("minecraft", имя), где);
         if (начало == null) {
             кто.sendFailure(Component.literal("[калибровка] не встала: " + имя));
             return 0;
