@@ -1404,7 +1404,7 @@ public final class Поесть implements Task {
     }
 
     static boolean сОхоты(ItemStack s) {
-        return s.getItem().getFoodProperties() != null || s.is(Items.LEATHER) || s.is(Items.FEATHER) || s.is(ItemTags.WOOL);
+        return Food.edible(s) || s.is(Items.LEATHER) || s.is(Items.FEATHER) || s.is(ItemTags.WOOL);
     }
 
     private void подбирать(BoryaEntity who, ServerLevel мир, long сейчас) {
@@ -1899,6 +1899,9 @@ public final class Поесть implements Task {
     }
 
     private void дали(BoryaEntity who, ServerPlayer ты, ItemStack дали, long сейчас) {
+        if (Food.brew(дали)) {
+            return;
+        }
         McFriend.LOGGER.info("Боря: голоден — ты дал {}", дали.getHoverName().getString());
         if (можноИзРук(дали)) {
             ItemStack вМешке = вМешке(who, дали);
@@ -1996,7 +1999,7 @@ public final class Поесть implements Task {
                 if (ты.getFoodData().getFoodLevel() <= 6 && сейчас >= this.отдалСвоюВ && !who.злится()) {
                     for (int i = 0; i < who.bag().getContainerSize(); i++) {
                         ItemStack s = who.bag().getItem(i);
-                        if (s.getItem().getFoodProperties() != null && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                        if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                             this.отдалСвоюВ = сейчас + 6000L;
                             Remark.сказать(who, Lines.ЕДА_ОТДАЁТ_СВОЮ, null);
                             this.отложить(1, ты, сейчас);
@@ -2014,7 +2017,7 @@ public final class Поесть implements Task {
     }
 
     static boolean тыЕшь(Player ты) {
-        return ты.isUsingItem() && ты.getUseItem().getItem().getFoodProperties() != null;
+        return ты.isUsingItem() && Food.edible(ты.getUseItem());
     }
 
     static boolean просилБыКусочек(BoryaEntity who, double сыт) {
@@ -2035,7 +2038,7 @@ public final class Поесть implements Task {
             if (сейчас - this.отложеноС >= 5L && (слово || !who.bubble().говорит() || сейчас - this.отложеноС >= 100L)) {
                 for (int i = 0; i < who.bag().getContainerSize() && this.отложено != 0; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (s.getItem().getFoodProperties() != null && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                    if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                         int сколько = this.отложено < 0 ? s.getCount() : Math.min(this.отложено, s.getCount());
                         Toss.подНоги(who, s.split(сколько), this.отложеноКому.position());
                         if (this.отложено > 0) {
@@ -2155,7 +2158,7 @@ public final class Поесть implements Task {
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (s.getItem().getFoodProperties() != null && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+            if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                 всего += s.getCount();
             }
         }
