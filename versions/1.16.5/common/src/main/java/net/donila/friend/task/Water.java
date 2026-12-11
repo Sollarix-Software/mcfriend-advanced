@@ -647,11 +647,11 @@ public final class Water {
     }
 
     static {
-        Diary.category2(CRUMPLES, Diary.category.IMPRESSIONS);
-        Diary.category2(USEFUL, Diary.category.IMPRESSIONS);
-        Diary.category2(FALLEN, Diary.category.DANGER);
-        Diary.category2(ESCAPED, Diary.category.DANGER);
-        Diary.category2(CLIMBED_OUT_FROM_WATER, Diary.category.IMPRESSIONS);
+        Diary.category2(CRUMPLES, Diary.Category.IMPRESSIONS);
+        Diary.category2(USEFUL, Diary.Category.IMPRESSIONS);
+        Diary.category2(FALLEN, Diary.Category.DANGER);
+        Diary.category2(ESCAPED, Diary.Category.DANGER);
+        Diary.category2(CLIMBED_OUT_FROM_WATER, Diary.Category.IMPRESSIONS);
     }
 
     private static enum Shore {

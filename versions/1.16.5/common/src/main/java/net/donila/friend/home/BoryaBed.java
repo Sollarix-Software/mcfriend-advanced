@@ -617,11 +617,11 @@ public final class BoryaBed {
     }
 
     static {
-        Diary.category2(MY, Diary.category.IMPRESSIONS);
-        Diary.category2(OCCUPIED, Diary.category.IMPRESSIONS);
-        Diary.category2(BROKE, Diary.category.IMPRESSIONS);
-        Diary.category2(TRANSFER, Diary.category.IMPRESSIONS);
-        Diary.category2(WET, Diary.category.IMPRESSIONS);
+        Diary.category2(MY, Diary.Category.IMPRESSIONS);
+        Diary.category2(OCCUPIED, Diary.Category.IMPRESSIONS);
+        Diary.category2(BROKE, Diary.Category.IMPRESSIONS);
+        Diary.category2(TRANSFER, Diary.Category.IMPRESSIONS);
+        Diary.category2(WET, Diary.Category.IMPRESSIONS);
     }
 
     private record Place(BlockPos head, Direction look3) {

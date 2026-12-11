@@ -453,7 +453,7 @@ public final class Shelter {
             ServerWorld world3;
             boolean ringShapeMore;
             this.candidate.removeIf(m -> this.byFailure(m.where()));
-            this.candidate.sort(Comparator.comparingDouble(place::far));
+            this.candidate.sort(Comparator.comparingDouble(Place::far));
             boolean bl = ringShapeMore = this.ringShape2 <= 100;
             if (this.candidate.isEmpty() || ringShapeMore && this.candidate.get(0).far() > (double)this.ringShape2) {
                 if (ringShapeMore) {

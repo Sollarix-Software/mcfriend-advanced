@@ -661,7 +661,7 @@ implements Task {
     }
 
     private void towardYouDat(BoryaEntity who) {
-        Gaze.eye3(who, (Entity)this.player);
+        net.donila.friend.task.Gaze.eye3(who, (Entity)this.player);
         this.eye2 = true;
         if (this.rest > 0) {
             --this.rest;

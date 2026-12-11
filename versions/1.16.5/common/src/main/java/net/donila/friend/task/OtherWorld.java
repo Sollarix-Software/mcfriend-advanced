@@ -25,7 +25,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
 
 public final class OtherWorld {
     static final double CAUGHT_UP = 10.0;
@@ -46,26 +45,26 @@ public final class OtherWorld {
         return this.whereTo;
     }
 
-    public static boolean top(World world3) {
+    public static boolean top(net.minecraft.world.World world3) {
         return World.which2(world3) == World.TOP;
     }
 
     public static void underKey() {
         Platform.get().events().playerChangedWorld((you, fromWhere, whereTo) -> {
             for (ServerWorld world3 : you.server.getWorlds()) {
-                if (!OtherWorld.top((World)world3)) continue;
+                if (!OtherWorld.top((net.minecraft.world.World)world3)) continue;
                 for (net.minecraft.entity.Entity boryaE : world3.getEntitiesByType(ModEntities.BORYA, b -> b.isAlive())) {
                 BoryaEntity borya = (BoryaEntity) boryaE;
-                    borya.otherWorld().youCrossed(borya, World.which2((World)fromWhere), World.which2((World)whereTo));
+                    borya.otherWorld().youCrossed(borya, World.which2((net.minecraft.world.World)fromWhere), World.which2((net.minecraft.world.World)whereTo));
                 }
             }
         });
         Platform.get().events().entityUnload((who2, edge) -> {
-            if (!(who2 instanceof EnderDragonEntity) || who2.isAlive() || World.which2((World)edge) != World.EDGE || edge.getPlayers().isEmpty()) {
+            if (!(who2 instanceof EnderDragonEntity) || who2.isAlive() || World.which2((net.minecraft.world.World)edge) != World.EDGE || edge.getPlayers().isEmpty()) {
                 return;
             }
             for (ServerWorld world3 : edge.getServer().getWorlds()) {
-                if (!OtherWorld.top((World)world3)) continue;
+                if (!OtherWorld.top((net.minecraft.world.World)world3)) continue;
                 for (net.minecraft.entity.Entity boryaE : world3.getEntitiesByType(ModEntities.BORYA, b -> b.isAlive())) {
                 BoryaEntity borya = (BoryaEntity) boryaE;
                     if (borya.met().met2(Lines.MINE_DRAGON) != 0) continue;
@@ -117,7 +116,7 @@ public final class OtherWorld {
     }
 
     private void holdAtOnceNow(BoryaEntity who) {
-        World world = who.getEntityWorld();
+        net.minecraft.world.World world = who.getEntityWorld();
         if (world instanceof ServerWorld) {
             ServerWorld world3 = (ServerWorld)world;
             this.hold(world3, who);
@@ -133,7 +132,7 @@ public final class OtherWorld {
     }
 
     public void tick(BoryaEntity who) {
-        World world = who.getEntityWorld();
+        net.minecraft.world.World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
@@ -209,7 +208,7 @@ public final class OtherWorld {
             must = true;
         }
         HashSet<Long> piece2 = new HashSet<Long>();
-        if (must && OtherWorld.top((World)world3)) {
+        if (must && OtherWorld.top((net.minecraft.world.World)world3)) {
             ChunkPos ts = new ChunkPos(who.getBlockPos());
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dz = -1; dz <= 1; ++dz) {
@@ -234,7 +233,7 @@ public final class OtherWorld {
     }
 
     public void release2(BoryaEntity who) {
-        World world = who.getEntityWorld();
+        net.minecraft.world.World world = who.getEntityWorld();
         if (!(world instanceof ServerWorld)) {
             return;
         }
@@ -284,8 +283,8 @@ public final class OtherWorld {
         EDGE;
 
 
-        public static World which2(World world3) {
-            return world3.getRegistryKey() == World.NETHER ? HELL : (world3.getRegistryKey() == World.END ? EDGE : TOP);
+        public static World which2(net.minecraft.world.World world3) {
+            return world3.getRegistryKey() == net.minecraft.world.World.NETHER ? HELL : (world3.getRegistryKey() == net.minecraft.world.World.END ? EDGE : TOP);
         }
     }
 }

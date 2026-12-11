@@ -590,7 +590,7 @@ public final class RainTalk {
     }
 
     static {
-        Diary.category2(ABOUT_IT_WEATHER, Diary.category.IMPRESSIONS);
+        Diary.category2(ABOUT_IT_WEATHER, Diary.Category.IMPRESSIONS);
         RESET = new AtomicInteger();
     }
 

@@ -815,7 +815,7 @@ public final class WoodenThings {
         }
 
         @Override
-        public String name() {
+        public String displayName() {
             return this.thing2.name(this.tier);
         }
 
@@ -852,7 +852,7 @@ public final class WoodenThings {
 
         @Override
         public String toString() {
-            return this.name();
+            return this.displayName();
         }
     }
 
@@ -869,7 +869,7 @@ public final class WoodenThings {
     public static interface Product {
         public Item object();
 
-        public String name();
+        public String displayName();
 
         public String task2();
 

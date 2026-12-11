@@ -28,7 +28,6 @@ import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
 public final class BoryaBag
@@ -170,19 +169,19 @@ extends ScreenHandler {
             }
             ItemStack take = inHand.split(amount);
             if (inHand.isEmpty()) {
-                this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+                this.borya.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
             }
             return take;
         }
 
         public ItemStack removeStack(int slot) {
             ItemStack inHand = this.borya.getMainHandStack();
-            this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            this.borya.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
             return inHand;
         }
 
         public void setStack(int slot, ItemStack stack) {
-            this.borya.setStackInHand(Hand.MAIN_HAND, stack);
+            this.borya.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, stack);
             this.borya.setEquipmentDropChance(EquipmentSlot.MAINHAND, 2.0f);
         }
 
@@ -194,7 +193,7 @@ extends ScreenHandler {
         }
 
         public void clear() {
-            this.borya.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            this.borya.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY);
         }
     }
 

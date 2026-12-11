@@ -11,7 +11,6 @@ package net.donila.friend.okno;
 import java.util.Map;
 import java.util.function.Function;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.task.Task;
 import net.donila.friend.task.Crafts;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
@@ -151,7 +150,7 @@ public final class TaskLine {
     }
 
     public static TaskLine.Task from(BoryaEntity b) {
-        Task task2 = b.tasks().current();
+        net.donila.friend.task.Task task2 = b.tasks().current();
         TaskLine.Manner how = b.ordered() ? COMMAND_ORDER : (task2 == null ? NOTHING : DOES.get(task2.name()));
         if (how == null) {
             String name = task2.name();

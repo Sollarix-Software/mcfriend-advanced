@@ -3312,15 +3312,15 @@ Speaks {
     }
 
     static {
-        Diary.category2(WILL_SAY, Diary.category.YOU_AND_HE);
-        Diary.category2(WILL_SAY_BEAST_PLAYER, Diary.category.YOU_AND_HE);
-        Diary.category2(WILL_SAY_BEAST, Diary.category.IMPRESSIONS);
-        Diary.category2(WILL_SAY_ABOUT_IT_SKY, Diary.category.IMPRESSIONS);
-        Diary.category2(THROW_TALK, Diary.category.DANGER);
-        Diary.category2(WILL_SAY_ABOUT_IT_THUNDER, Diary.category.DANGER);
-        Diary.category2(FLINCH, Diary.category.DANGER);
-        Diary.category2(TNT_PLAYER, Diary.category.YOU_AND_HE);
-        Diary.category2(PERISHED, Diary.category.DANGER);
+        Diary.category2(WILL_SAY, Diary.Category.YOU_AND_HE);
+        Diary.category2(WILL_SAY_BEAST_PLAYER, Diary.Category.YOU_AND_HE);
+        Diary.category2(WILL_SAY_BEAST, Diary.Category.IMPRESSIONS);
+        Diary.category2(WILL_SAY_ABOUT_IT_SKY, Diary.Category.IMPRESSIONS);
+        Diary.category2(THROW_TALK, Diary.Category.DANGER);
+        Diary.category2(WILL_SAY_ABOUT_IT_THUNDER, Diary.Category.DANGER);
+        Diary.category2(FLINCH, Diary.Category.DANGER);
+        Diary.category2(TNT_PLAYER, Diary.Category.YOU_AND_HE);
+        Diary.category2(PERISHED, Diary.Category.DANGER);
         HIT_NOT_KNOCKS_OFF_HOME = true;
     }
 

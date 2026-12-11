@@ -31,7 +31,7 @@ public final class Diary {
     }
 
     public static Category categoryEvent(String what) {
-        return CATEGORY.getOrDefault(what, category.OTHER_STUFF);
+        return CATEGORY.getOrDefault(what, Category.OTHER_STUFF);
     }
 
     public static long life(String what) {
@@ -208,7 +208,7 @@ public final class Diary {
     }
 
     static {
-        CATEGORY.put("мелочи", category.IMPRESSIONS);
+        CATEGORY.put("мелочи", Category.IMPRESSIONS);
     }
 
     public record Situation(String where, String whenName) {

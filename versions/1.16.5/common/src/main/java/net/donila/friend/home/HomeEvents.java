@@ -643,9 +643,9 @@ public final class HomeEvents {
     }
 
     static {
-        Diary.category2(SETTLES, Diary.category.IMPRESSIONS);
-        Diary.category2(ALMOST_HOME, Diary.category.IMPRESSIONS);
-        Diary.category2(BECAME_HOME, Diary.category.IMPRESSIONS);
+        Diary.category2(SETTLES, Diary.Category.IMPRESSIONS);
+        Diary.category2(ALMOST_HOME, Diary.Category.IMPRESSIONS);
+        Diary.category2(BECAME_HOME, Diary.Category.IMPRESSIONS);
     }
 
     public static enum Manner {

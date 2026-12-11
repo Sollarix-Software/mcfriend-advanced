@@ -87,11 +87,11 @@ implements Task {
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dz = -1; dz <= 1; ++dz) {
                     BlockPos nearby;
-                    boolean DIAGONALLY;
+                    boolean diagonal;
                     if (dx == 0 && dz == 0) continue;
-                    boolean bl = DIAGONALLY = dx != 0 && dz != 0;
-                    if (DIAGONALLY && (!GoesOut.free(world3, where.add(dx, 0, 0)) || !GoesOut.free(world3, where.add(0, 0, dz)))) continue;
-                    double block = p.block() + (DIAGONALLY ? DIAGONALLY : 1.0);
+                    boolean bl = diagonal = dx != 0 && dz != 0;
+                    if (diagonal && (!GoesOut.free(world3, where.add(dx, 0, 0)) || !GoesOut.free(world3, where.add(0, 0, dz)))) continue;
+                    double block = p.block() + (diagonal ? DIAGONALLY : 1.0);
                     BlockPos blockPos = nearby = block <= 8.0 ? GoesOut.next(world3, where.add(dx, 0, dz), growth) : null;
                     if (nearby == null || !(block < better.getOrDefault(nearby, (Double)Double.MAX_VALUE))) continue;
                     better.put(nearby, block);

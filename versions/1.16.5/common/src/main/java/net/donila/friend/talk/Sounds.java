@@ -58,7 +58,7 @@ public final class Sounds {
             Sounds.ow(who);
             return;
         }
-        List<SoundEvent> VOICE = VOICE.get(Sounds.which(mood));
+        List<SoundEvent> VOICE = Sounds.VOICE.get(Sounds.which(mood));
         if (VOICE == null || VOICE.isEmpty()) {
             return;
         }
@@ -75,7 +75,7 @@ public final class Sounds {
             Identifier name = McFriend.id(file + number);
             VOICE.add((SoundEvent)Platform.get().registry().register((Registry)Registry.SOUND_EVENT, (Identifier)name, new SoundEvent((Identifier)name)));
         }
-        VOICE.put(mood, VOICE);
+        Sounds.VOICE.put(mood, VOICE);
     }
 
     public static void meow(Entity who, String mood) {
@@ -89,7 +89,7 @@ public final class Sounds {
             return;
         }
         String which = Sounds.which(mood);
-        List<SoundEvent> VOICE = VOICE.get(which);
+        List<SoundEvent> VOICE = Sounds.VOICE.get(which);
         if (VOICE == null || VOICE.isEmpty()) {
             return;
         }
@@ -100,12 +100,12 @@ public final class Sounds {
         if (VOICE.size() == 1) {
             return VOICE.get(0);
         }
-        Integer PAST_TENSE = PAST_TENSE.get(mood);
+        Integer PAST_TENSE = Sounds.PAST_TENSE.get(mood);
         int take = (int)(Math.random() * (double)(VOICE.size() - (PAST_TENSE == null ? 0 : 1)));
         if (PAST_TENSE != null && take >= PAST_TENSE) {
             ++take;
         }
-        PAST_TENSE.put(mood, take);
+        Sounds.PAST_TENSE.put(mood, take);
         return VOICE.get(take);
     }
 }

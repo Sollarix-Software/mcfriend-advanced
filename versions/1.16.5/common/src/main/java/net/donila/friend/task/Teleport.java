@@ -245,7 +245,7 @@ public final class Teleport {
             }
             return false;
         });
-        place2.sort(Comparator.comparingDouble(place::price).reversed());
+        place2.sort(Comparator.comparingDouble(Place::price).reversed());
         for (Place place3 : place2) {
             BlockPos where = place3.where();
             if (Teleport.saw(you, new Vec3d((double)where.getX() + 0.5, Terrain.footHeight((BlockView)world3, where), (double)where.getZ() + 0.5), growth)) continue;
@@ -546,7 +546,7 @@ public final class Teleport {
             }
             return false;
         });
-        place2.sort(Comparator.comparingDouble(place::price).reversed());
+        place2.sort(Comparator.comparingDouble(Place::price).reversed());
         for (Place place3 : place2) {
             BlockPos where = place3.where();
             if (Teleport.saw(you, new Vec3d((double)where.getX() + 0.5, Terrain.footHeight((BlockView)world3, where), (double)where.getZ() + 0.5), growth)) continue;

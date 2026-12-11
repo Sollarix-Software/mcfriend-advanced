@@ -286,7 +286,7 @@ public final class IronThings {
         }
 
         @Override
-        public String name() {
+        public String displayName() {
             return this.name;
         }
 

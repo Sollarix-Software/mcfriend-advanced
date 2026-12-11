@@ -137,7 +137,7 @@ final class Workshop {
                     thing2 = IronThings.withDoes(who, world3, (IronThings.ArmorPiece)in);
                 }
                 if (thing2.isEmpty()) {
-                    return this.notLeftPlace(who, (in.tier() == WoodenThings.Tier.IRON ? "не хватило слитков, палок или досок на " : (in.tier() == WoodenThings.Tier.STONE ? "не хватило камня или палок на " : "не хватило дерева на ")) + in.name());
+                    return this.notLeftPlace(who, (in.tier() == WoodenThings.Tier.IRON ? "не хватило слитков, палок или досок на " : (in.tier() == WoodenThings.Tier.STONE ? "не хватило камня или палок на " : "не хватило дерева на ")) + in.displayName());
                 }
                 who.stockIron().recount();
                 this.show2(who, thing2);
@@ -147,7 +147,7 @@ final class Workshop {
                     who.dropStack(remainder);
                 }
                 world3.playSound(null, who.getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.3f, 1.5f);
-                McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", in.name(), this.craftingTable.toShortString());
+                McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", in.displayName(), this.craftingTable.toShortString());
                 this.phrase = null;
                 this.phraseWait = 0;
                 if (!this.withoutPhrase && WoodenThings.youNearby(who) != null) {
@@ -156,7 +156,7 @@ final class Workshop {
                     Identifier kind = in.tier() == WoodenThings.Tier.IRON ? Lines.IRON_MADE : (in.tier() == WoodenThings.Tier.STONE ? Lines.STONE_MADE : Lines.TOOL_SHORT_MADE);
                     long t = world3.getTime();
                     boolean may = all.stream().allMatch(d3 -> d3.equals(kind) || who.said().may((Identifier)d3, t));
-                    if (may && Remark.say2(who, kind, sign, Set.of(), Set.of(), Map.of("вещь", in.name()))) {
+                    if (may && Remark.say2(who, kind, sign, Set.of(), Set.of(), Map.of("вещь", in.displayName()))) {
                         this.phrase = sign;
                         for (Identifier d22 : all) {
                             if (d22.equals(kind)) continue;
@@ -175,7 +175,7 @@ final class Workshop {
                 ++this.tick2;
                 boolean bl = say = this.phrase != null && who.bubble().my(this.phrase);
                 if (say && who.bubble().whose() != this.phrase && ++this.phraseWait >= 200) {
-                    McFriend.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", this.queue.peek().name(), 10);
+                    McFriend.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", this.queue.peek().displayName(), 10);
                     this.phraseAway(who);
                     say = false;
                 }

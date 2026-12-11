@@ -72,7 +72,7 @@ implements Task {
     static final int RUN_TICK = 120;
     static final int HOLD_OUT = 30;
     private static final int ATTEMPTS = 24;
-    private Move move2 = move.READY;
+    private Move move2 = Move.READY;
     private Identifier kind;
     private Vec3d where;
     private Lines.Phrase phrase;
@@ -122,7 +122,7 @@ implements Task {
         }
         Ears.Sound thunder = who.ears().take2(now2, z2 -> Boom.thunder(z2, now2));
         if (thunder == null) {
-            this.move2 = move.READY;
+            this.move2 = Move.READY;
             return;
         }
         this.thunder(who, thunder.thisName((RegistryEntry.Reference<GameEvent>)GameEvent.EXPLODE) ? Lines.BLAST : Lines.LIGHTNING, thunder.where(), thunder.who2());
@@ -158,7 +158,7 @@ implements Task {
                 if (you != null) {
                     who.eyes().look2((Entity)you);
                 }
-                this.move2 = move.ACTS_BRAVE_TOWARD_YOU_DAT;
+                this.move2 = Move.ACTS_BRAVE_TOWARD_YOU_DAT;
                 this.wait2 = 50;
                 break;
             }
@@ -176,7 +176,7 @@ implements Task {
                 if (this.go2(who) && --this.wait2 > 0) break;
                 this.became(who);
                 who.sneaks(true);
-                this.move2 = move.HID_SID;
+                this.move2 = Move.HID_SID;
                 this.wait2 = 600;
                 break;
             }
@@ -184,13 +184,13 @@ implements Task {
                 PlayerEntity you = Boom.player(who);
                 if (you != null && (double)you.distanceTo((Entity)who) <= 3.5) {
                     who.eyes().look2((Entity)you);
-                    this.move2 = move.HID_FOUND;
+                    this.move2 = Move.HID_FOUND;
                     this.wait2 = 45;
                     return;
                 }
                 if (--this.wait2 > 0) break;
                 who.sneaks(false);
-                this.move2 = move.READY;
+                this.move2 = Move.READY;
                 break;
             }
             case 5: {
@@ -208,7 +208,7 @@ implements Task {
                 who.eyes().look2(Vec3d.ofCenter((Vec3i)this.bed), false);
                 who.eyes().antic(3, 3.0f);
                 this.gaze = 3;
-                this.move2 = move.BY_BED;
+                this.move2 = Move.BY_BED;
                 this.wait2 = 30;
                 break;
             }
@@ -223,7 +223,7 @@ implements Task {
                     this.noticed(who);
                     break;
                 }
-                this.move2 = move.FUSE_BEHIND_WALL;
+                this.move2 = Move.FUSE_BEHIND_WALL;
                 break;
             }
             case 9: {
@@ -244,13 +244,13 @@ implements Task {
             case 11: {
                 if (this.go2(who) && --this.wait2 > 0) break;
                 this.became(who);
-                this.move2 = move.FUSE_WAIT;
+                this.move2 = Move.FUSE_WAIT;
                 break;
             }
             case 12: {
                 who.eyes().look2(this.where, false);
                 if (this.tnt != null && !this.tnt.removed) break;
-                this.move2 = move.HOLD_OUT;
+                this.move2 = Move.HOLD_OUT;
                 this.wait2 = 30;
                 break;
             }
@@ -259,7 +259,7 @@ implements Task {
                 if (this.setFire != null && this.setFire.isAlive()) {
                     who.eyes().look2((Entity)this.setFire);
                 }
-                this.move2 = move.AFTER_TOWARD_YOU_DAT;
+                this.move2 = Move.AFTER_TOWARD_YOU_DAT;
                 this.wait2 = 30;
                 break;
             }
@@ -270,12 +270,12 @@ implements Task {
             }
             case 16: {
                 if (--this.wait2 > 0) break;
-                this.move2 = move.READY;
+                this.move2 = Move.READY;
                 break;
             }
             case 15: {
                 if (--this.wait2 > 0 && !Boom.dangerousNearby(who)) break;
-                this.move2 = move.READY;
+                this.move2 = Move.READY;
                 break;
             }
         }
@@ -291,7 +291,7 @@ implements Task {
         Task task = who.tasks().current();
         if (task instanceof Boom) {
             Boom task2 = (Boom)task;
-            if (task2.move2 == move.CREEPER_DASHED) {
+            if (task2.move2 == Move.CREEPER_DASHED) {
                 return true;
             }
         }
@@ -315,11 +315,11 @@ implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.move2 == move.READY;
+        return this.move2 == Move.READY;
     }
 
     private void reset() {
-        this.move2 = move.READY;
+        this.move2 = Move.READY;
         this.kind = null;
         this.where = null;
         this.phrase = null;
@@ -358,7 +358,7 @@ implements Task {
         if (phrase == null) {
             who.diary().write(now2, "вздрогнул", Lines.BLAST.equals(kind) ? "от взрыва" : "от молнии", "", 1, this.name(), this.whySo);
             who.eyes().look2(where, false);
-            this.move2 = wait ? move.CREEPER_DASHED : move.HOLD_OUT;
+            this.move2 = wait ? Move.CREEPER_DASHED : Move.HOLD_OUT;
             this.wait2 = wait ? 60 : 30;
             McFriend.LOGGER.info("Боря: грохот — {} — вздрогнул молча{}", kind.getPath(), (wait ? ", смотрю, где рванул крипер" : ""));
             return;
@@ -370,7 +370,7 @@ implements Task {
             this.phrase = phrase;
             who.eyes().antic(5, 3.0f);
             this.gaze = 5;
-            this.move2 = move.ACTS_BRAVE_LOOK;
+            this.move2 = Move.ACTS_BRAVE_LOOK;
             this.wait2 = 60;
             return;
         }
@@ -512,7 +512,7 @@ implements Task {
         this.piece3 = -1;
         this.say = 0;
         this.onPrepYouDat = false;
-        this.move2 = move.SAY;
+        this.move2 = Move.SAY;
         who.bubble().say2(phrase, this);
         this.faceSkinOnPrepAll(who, phrase, 0);
         who.diary().write(now2, phrase.youDat() ? "сказал игроку" : "сказал про грохот", "«" + phrase.text() + "»", "", 1, this.name(), whySo);
@@ -523,7 +523,7 @@ implements Task {
         long now2 = who.getEntityWorld().getTime();
         Lines.Phrase phrase = Lines.aboutIt(what, (Entity)who, who.met(), who.getEntityWorld().random);
         if (phrase.empty()) {
-            this.move2 = move.HOLD_OUT;
+            this.move2 = Move.HOLD_OUT;
             this.wait2 = 30;
             return;
         }
@@ -551,7 +551,7 @@ implements Task {
         } else if (this.phrase.underBed() && this.bed != null) {
             this.towardBed(who);
         } else {
-            this.move2 = move.HOLD_OUT;
+            this.move2 = Move.HOLD_OUT;
             this.wait2 = 30;
         }
     }
@@ -591,7 +591,7 @@ implements Task {
         if (whereTo == null) {
             whereTo = this.sheltered2;
         }
-        this.move2 = move.HID_RUN;
+        this.move2 = Move.HID_RUN;
         this.wait2 = 120;
         if (whereTo == null) {
             this.trip = -1;
@@ -630,7 +630,7 @@ implements Task {
     }
 
     private void towardBed(BoryaEntity who) {
-        this.move2 = move.TOWARD_BED;
+        this.move2 = Move.TOWARD_BED;
         this.wait2 = 120;
         BlockPos nearby = null;
         for (Direction sides : Direction.Type.HORIZONTAL) {
@@ -675,7 +675,7 @@ implements Task {
         who.eyes().look2(this.where, false);
         who.eyes().antic(8, 2.5f);
         this.gaze = 8;
-        this.move2 = move.FUSE_LISTEN;
+        this.move2 = Move.FUSE_LISTEN;
         this.wait2 = 24;
         McFriend.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
     }
@@ -686,7 +686,7 @@ implements Task {
 
     private void noticed(BoryaEntity who) {
         who.eyes().look2(this.where, false);
-        this.move2 = move.FUSE_NOTICED;
+        this.move2 = Move.FUSE_NOTICED;
         this.noticedIn = who.getEntityWorld().getTime();
     }
 
@@ -711,7 +711,7 @@ implements Task {
         this.wait2 = 120;
         if (whereTo == null) {
             McFriend.LOGGER.info("Боря: грохот — бежать от динамита некуда");
-            this.move2 = move.FUSE_WAIT;
+            this.move2 = Move.FUSE_WAIT;
             return;
         }
         who.withoutShovel(true);
@@ -719,7 +719,7 @@ implements Task {
         who.eyes().release2();
         who.WalkTo(whereTo);
         this.trip = who.trip();
-        this.move2 = move.FUSE_RUN;
+        this.move2 = Move.FUSE_RUN;
     }
 
     private BlockPos away(BoryaEntity who) {
@@ -756,7 +756,7 @@ implements Task {
         if (bang == null) {
             return false;
         }
-        if (this.move2 == move.FUSE_LISTEN || this.move2 == move.FUSE_BEHIND_WALL || this.move2 == move.FUSE_NOTICED) {
+        if (this.move2 == Move.FUSE_LISTEN || this.move2 == Move.FUSE_BEHIND_WALL || this.move2 == Move.FUSE_NOTICED) {
             this.tnt = null;
             this.setFire = null;
             this.thunder(who, Lines.BLAST, bang.where(), null);
@@ -772,7 +772,7 @@ implements Task {
         who.eyes().look2(bang.where(), false);
         this.gaze = 5;
         this.where = bang.where();
-        this.move2 = move.AFTER_BLAST;
+        this.move2 = Move.AFTER_BLAST;
         this.wait2 = 30;
         return true;
     }
@@ -796,7 +796,7 @@ implements Task {
         who.eyes().antic(3, 2.0f);
         this.gaze = 3;
         Sounds.voice((Entity)who, "злой");
-        this.move2 = move.HOLD_OUT;
+        this.move2 = Move.HOLD_OUT;
         this.wait2 = 40;
         McFriend.LOGGER.info("Боря: грохот — молча щурится на тебя");
     }

@@ -203,7 +203,7 @@ implements Task {
     }
 
     static {
-        Diary.category2(HID2, Diary.category.IMPRESSIONS);
+        Diary.category2(HID2, Diary.Category.IMPRESSIONS);
     }
 }
 

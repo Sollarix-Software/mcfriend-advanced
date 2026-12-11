@@ -307,9 +307,9 @@ public final class HomeMemory {
     }
 
     static {
-        Diary.category2(FOUND, Diary.category.IMPRESSIONS);
-        Diary.category2(MOVE_HOUSE, Diary.category.IMPRESSIONS);
-        Diary.category2(TIER, Diary.category.IMPRESSIONS);
+        Diary.category2(FOUND, Diary.Category.IMPRESSIONS);
+        Diary.category2(MOVE_HOUSE, Diary.Category.IMPRESSIONS);
+        Diary.category2(TIER, Diary.Category.IMPRESSIONS);
     }
 
     public record Home(double x, double z, int lower, int top, float[] cornerX, float[] cornerZ, HomeGuess.Tier tier, double chance, boolean spendsNight, long with, UUID whose) {

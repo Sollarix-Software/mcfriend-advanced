@@ -108,7 +108,7 @@ public final class BedShelter {
         while (remained > 0) {
             int length;
             if (this.ringShape2 > 50) {
-                this.candidate.sort(Comparator.comparing((Place m) -> !m.inHome()).thenComparingDouble(place::far));
+                this.candidate.sort(Comparator.comparing((Place m) -> !m.inHome()).thenComparingDouble(Place::far));
                 this.next(who);
                 return;
             }
