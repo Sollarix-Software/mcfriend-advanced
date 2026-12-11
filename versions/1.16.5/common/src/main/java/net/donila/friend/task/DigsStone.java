@@ -31,7 +31,6 @@ import net.donila.friend.task.BlockStock;
 import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.Pickaxe;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.entity.Entity;
@@ -306,7 +305,7 @@ implements Task {
 
     private static boolean fitTop(ServerWorld world3, BlockPos in, HomeMemory.Home home) {
         BlockState s = world3.getBlockState(in);
-        if (!s.getFluidState().isEmpty() || s.getBlock() instanceof FallingBlock || !(s.isOf(Blocks.DIRT) || s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.COARSE_DIRT) || s.isOf(Blocks.PODZOL)) && !s.getBlock().isIn(BlockTags.BASE_STONE_OVERWORLD) && !s.isOf(Blocks.COBBLESTONE) && !s.isOf(Blocks.SNOW_BLOCK)) {
+        if (!s.getFluidState().isEmpty() || s.getBlock() instanceof FallingBlock || !(s.isOf(net.minecraft.block.Blocks.DIRT) || s.isOf(net.minecraft.block.Blocks.GRASS_BLOCK) || s.isOf(net.minecraft.block.Blocks.COARSE_DIRT) || s.isOf(net.minecraft.block.Blocks.PODZOL)) && !s.getBlock().isIn(BlockTags.BASE_STONE_OVERWORLD) && !s.isOf(net.minecraft.block.Blocks.COBBLESTONE) && !s.isOf(net.minecraft.block.Blocks.SNOW_BLOCK)) {
             return false;
         }
         if (Placed.of(world3).existsNearby(in, 2) || home != null && BoryaBed.inHome(home, in)) {
@@ -399,7 +398,7 @@ implements Task {
     }
 
     static boolean giveStone(BlockState s) {
-        return s.isOf(Blocks.STONE) || s.isOf(Blocks.COBBLESTONE) || s.isOf(Blocks.BLACKSTONE);
+        return s.isOf(net.minecraft.block.Blocks.STONE) || s.isOf(net.minecraft.block.Blocks.COBBLESTONE) || s.isOf(net.minecraft.block.Blocks.BLACKSTONE);
     }
 
     private static boolean empty(ServerWorld world3, BlockPos toward) {

@@ -19,7 +19,6 @@ import net.donila.friend.wood.Axes;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -415,7 +414,7 @@ extends SimpleInventory {
             return (can2 ? 1000 : 100) + Math.round(Gear.strengthSword(s) * 10.0f);
         }
         if (cellN == 32) {
-            return 100 + Enchantments.levelN(s, Enchantments.POWER);
+            return 100 + Enchantments.levelN(s, net.minecraft.enchantment.Enchantments.POWER);
         }
         if (cellN == 34) {
             return 100 + Math.max(0, s.getMaxDamage() - s.getDamage()) / 1000;

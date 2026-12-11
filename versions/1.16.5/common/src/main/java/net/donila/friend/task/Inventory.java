@@ -13,7 +13,6 @@ import net.donila.friend.task.Task;
 import net.donila.friend.task.Excess;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -71,7 +70,7 @@ public final class Inventory {
             return;
         }
         world3 = (ServerWorld)world;
-        Inventory bag = who.bag();
+        net.minecraft.inventory.Inventory bag = who.bag();
         if (!(bag instanceof SimpleInventory)) {
             return;
         }

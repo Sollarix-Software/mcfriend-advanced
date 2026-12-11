@@ -28,7 +28,6 @@ import net.donila.friend.task.Tools;
 import net.donila.friend.task.Received;
 import net.donila.friend.task.Flowers;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -206,14 +205,14 @@ public final class Gear {
     }
 
     static boolean endless(ItemStack BOW) {
-        return Enchantments.levelN(BOW, Enchantments.INFINITY) > 0;
+        return Enchantments.levelN(BOW, net.minecraft.enchantment.Enchantments.INFINITY) > 0;
     }
 
     static ItemStack bestBow(BoryaEntity who) {
         ItemStack best2 = who.getMainHandStack().getItem() == Items.BOW ? who.getMainHandStack() : ItemStack.EMPTY;
         for (int i = 0; i < who.bag().size(); ++i) {
             ItemStack s = who.bag().getStack(i);
-            if (!((s.getItem() == Items.BOW)) || !best2.isEmpty() && Enchantments.levelN(s, Enchantments.POWER) <= Enchantments.levelN(best2, Enchantments.POWER)) continue;
+            if (!((s.getItem() == Items.BOW)) || !best2.isEmpty() && Enchantments.levelN(s, net.minecraft.enchantment.Enchantments.POWER) <= Enchantments.levelN(best2, net.minecraft.enchantment.Enchantments.POWER)) continue;
             best2 = s;
         }
         return best2;
@@ -296,15 +295,15 @@ public final class Gear {
 
     public static float damage(ItemStack sword, Entity goals2) {
         float damage = Gear.damageWithoutEnchant(sword);
-        int sharpness = Enchantments.levelN(sword, Enchantments.SHARPNESS);
+        int sharpness = Enchantments.levelN(sword, net.minecraft.enchantment.Enchantments.SHARPNESS);
         if (sharpness > 0) {
             damage += 0.5f * (float)sharpness + 0.5f;
         }
         if (goals2 instanceof LivingEntity && ((LivingEntity)goals2).getGroup() == EntityGroup.UNDEAD) {
-            damage += 2.5f * (float)Enchantments.levelN(sword, Enchantments.SMITE);
+            damage += 2.5f * (float)Enchantments.levelN(sword, net.minecraft.enchantment.Enchantments.SMITE);
         }
         if (goals2 instanceof LivingEntity && ((LivingEntity)goals2).getGroup() == EntityGroup.ARTHROPOD) {
-            damage += 2.5f * (float)Enchantments.levelN(sword, Enchantments.BANE_OF_ARTHROPODS);
+            damage += 2.5f * (float)Enchantments.levelN(sword, net.minecraft.enchantment.Enchantments.BANE_OF_ARTHROPODS);
         }
         return damage;
     }
@@ -367,7 +366,7 @@ public final class Gear {
             return 0.0;
         }
         ArmorItem armor = (ArmorItem)item;
-        return (double)armor.getProtection() / 2.0 + (double)armor.getMaterial().getToughness() / 2.0 + 0.5 * (double)Enchantments.levelN(parts2, Enchantments.PROTECTION);
+        return (double)armor.getProtection() / 2.0 + (double)armor.getMaterial().getToughness() / 2.0 + 0.5 * (double)Enchantments.levelN(parts2, net.minecraft.enchantment.Enchantments.PROTECTION);
     }
 
     static double bonus(BoryaEntity who, boolean arrows, Entity goals2) {

@@ -42,7 +42,6 @@ import net.donila.friend.task.LooksOver;
 import net.donila.friend.task.Cramped;
 import net.donila.friend.task.Confidence;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -143,25 +142,25 @@ public final class Underground {
     static final double UNDER_FEET = 4.0;
 
     public static Ore ore(BlockState state) {
-        if (state.getBlock() == Blocks.COAL_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.COAL_ORE) {
             return Ore.COAL;
         }
-        if (state.getBlock() == Blocks.IRON_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.IRON_ORE) {
             return Ore.IRON;
         }
-        if (state.getBlock() == Blocks.REDSTONE_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.REDSTONE_ORE) {
             return Ore.RED;
         }
-        if (state.getBlock() == Blocks.LAPIS_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.LAPIS_ORE) {
             return Ore.LAPIS;
         }
-        if (state.getBlock() == Blocks.GOLD_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.GOLD_ORE) {
             return Ore.GOLD;
         }
-        if (state.getBlock() == Blocks.EMERALD_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.EMERALD_ORE) {
             return Ore.EMERALD;
         }
-        if (state.getBlock() == Blocks.DIAMOND_ORE) {
+        if (state.getBlock() == net.minecraft.block.Blocks.DIAMOND_ORE) {
             return Ore.DIAMOND;
         }
         return null;
@@ -240,7 +239,7 @@ public final class Underground {
                 ServerWorld server = (ServerWorld)world3;
                 if (!you.isSpectator()) {
                     Ore which;
-                    if (world3.getBlockState(where.up()).isOf(Blocks.GRAVEL)) {
+                    if (world3.getBlockState(where.up()).isOf(net.minecraft.block.Blocks.GRAVEL)) {
                         for (BoryaEntity borya : server.getNonSpectatingEntities(BoryaEntity.class, you.getBoundingBox().expand(16.0))) {
                             borya.underGround().gravelAbove(borya, where.up());
                         }

@@ -192,7 +192,7 @@ extends PathAwareEntity {
     private int answerNotEarly;
     private int rejoinAt = -1;
     private Move missed;
-    private final Map<Router.Leap, Tally> failures = new HashMap<Router.Leap, Tally>();
+    private final Map<Router.Leap, LeapFailure> failures = new HashMap<Router.Leap, LeapFailure>();
     private static final int FAILS_TO_BAN = 3;
     private static final long BAN_TICKS = 1200L;
     private static final double REJOIN_REACH = 8.0;
@@ -1351,13 +1351,13 @@ extends PathAwareEntity {
         }
         Router.Leap leap = new Router.Leap(move.from(), move.to());
         long now = this.getEntityWorld().getTime();
-        Tally was = this.failures.get(leap);
+        LeapFailure was = this.failures.get(leap);
         int n = times = was == null ? 1 : was.times() + 1;
         if (times < 3) {
-            this.failures.put(leap, new Tally(times, 0L));
+            this.failures.put(leap, new LeapFailure(times, 0L));
             return;
         }
-        this.failures.put(leap, new Tally(times, now + 1200L));
+        this.failures.put(leap, new LeapFailure(times, now + 1200L));
         McFriend.LOGGER.info(this.label() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})", new Object[]{move.kind(), move.from().toShortString(), move.to().toShortString(), why, times});
     }
 
@@ -1368,7 +1368,7 @@ extends PathAwareEntity {
         long now = this.getEntityWorld().getTime();
         HashSet<Router.Leap> live = new HashSet<Router.Leap>();
         this.failures.entrySet().removeIf(seen -> {
-            Tally tally = (Tally)seen.getValue();
+            LeapFailure tally = (LeapFailure)seen.getValue();
             if (tally.until() > 0L && tally.until() <= now) {
                 return true;
             }
@@ -4290,7 +4290,7 @@ extends PathAwareEntity {
         public final Map<String, Integer> recount = new TreeMap<String, Integer>();
     }
 
-    private record Tally(int times, long until) {
+    private record LeapFailure(int times, long until) {
     }
 }
 

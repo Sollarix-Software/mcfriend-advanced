@@ -28,7 +28,6 @@ import net.donila.friend.task.Blocks;
 import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.AtEntrance;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
@@ -819,18 +818,18 @@ public final class BlockStock {
 
         static int topPillar(ServerWorld world3, int x, int z) {
             int y = world3.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-            if (world3.getBlockState(new BlockPos(x, y, z)).isOf(Blocks.SNOW)) {
+            if (world3.getBlockState(new BlockPos(x, y, z)).isOf(net.minecraft.block.Blocks.SNOW)) {
                 --y;
             }
             return y;
         }
 
         static boolean ground(BlockState s) {
-            return s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.DIRT) || s.isOf(Blocks.PODZOL) || s.isOf(Blocks.MYCELIUM);
+            return s.isOf(net.minecraft.block.Blocks.GRASS_BLOCK) || s.isOf(net.minecraft.block.Blocks.DIRT) || s.isOf(net.minecraft.block.Blocks.PODZOL) || s.isOf(net.minecraft.block.Blocks.MYCELIUM);
         }
 
         static boolean withTopMay(BlockState s) {
-            return s.isAir() || s.isOf(Blocks.SNOW) || s.isOf(Blocks.GRASS) || s.isOf(Blocks.TALL_GRASS) || s.isOf(Blocks.FERN) || s.isOf(Blocks.LARGE_FERN) || s.isOf(Blocks.DEAD_BUSH);
+            return s.isAir() || s.isOf(net.minecraft.block.Blocks.SNOW) || s.isOf(net.minecraft.block.Blocks.GRASS) || s.isOf(net.minecraft.block.Blocks.TALL_GRASS) || s.isOf(net.minecraft.block.Blocks.FERN) || s.isOf(net.minecraft.block.Blocks.LARGE_FERN) || s.isOf(net.minecraft.block.Blocks.DEAD_BUSH);
         }
 
         static boolean mayDig(ServerWorld world3, BlockPos toward, HomeMemory.Home home, PlayerEntity you) {
