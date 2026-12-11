@@ -9,10 +9,10 @@ import net.donila.friend.nodes.built.Belts;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Meters {
-    public static final String СЫТОСТЬ = "сытость";
-    public static final String ОТНОШЕНИЯ = "отношения";
-    public static final String ВНИМАНИЕ = "желание внимания";
-    public static final String ЭНЕРГИЯ = "энергия";
+    public static final String SATIETY = "сытость";
+    public static final String RELATIONS = "отношения";
+    public static final String ATTENTION = "желание внимания";
+    public static final String ENERGY = "энергия";
     private final Map<String, Meter> all = new LinkedHashMap<>();
     private final Map<String, Integer> wasLevel = new LinkedHashMap<>();
 

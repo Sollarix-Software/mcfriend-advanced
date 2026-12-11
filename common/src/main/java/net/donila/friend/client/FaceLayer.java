@@ -29,15 +29,15 @@ import net.minecraft.world.phys.Vec3;
 public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     private static final ResourceLocation EYES = McFriend.id("textures/entity/peeper_eyes.png");
     private static final ResourceLocation VEIN = McFriend.id("textures/entity/vein.png");
-    private static final float ВЕНА_X = 2.4F;
-    private static final float ВЕНА_Y = -6.4F;
-    private static final float ВЕНА_РАЗМЕР = 1.6F;
+    private static final float VEIN_X = 2.4F;
+    private static final float VEIN_Y = -6.4F;
+    private static final float VEIN_SIZE = 1.6F;
     private static final double CANVAS_W = 900.0;
     private static final double CANVAS_H = 420.0;
     private static final float FACE_Z = -4.0F;
     private static final float FACE_MID_Y = -4.0F;
     private static final float PUPIL_AHEAD = 0.1F;
-    private static final float ШОВ = 0.5F;
+    private static final float SEAM = 0.5F;
     private static final float SHEET = 256.0F;
     private static final float WHITE_U = 0.0F;
     private static final float WHITE_V = 0.0F;
@@ -51,11 +51,11 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     private static final float GLINT_V = 80.0F;
     private static final float GLINT_W = 40.0F;
     private static final float GLINT_H = 40.0F;
-    private static final float БЛИК_ВПЕРЁД = 0.05F;
+    private static final float SHINE_AHEAD = 0.05F;
     private static volatile boolean lasers;
     private static final float LASER = 640.0F;
-    private static final double НАПЛЫВ = 40.0;
-    private static final double СЖАТИЕ = 0.05;
+    private static final double OVERLAP = 40.0;
+    private static final double SQUEEZE = 0.05;
 
     public static void lasers(boolean on) {
         lasers = on;
@@ -77,79 +77,79 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float netHeadYaw,
         float headPitch
     ) {
-        if (who instanceof Faced лицастый && !who.isInvisible()) {
-            Eyes глаза = лицастый.eyes();
-            Face face = глаза.face();
+        if (who instanceof Faced faced && !who.isInvisible()) {
+            Eyes eye2 = faced.eyes();
+            Face face = eye2.face();
             if (face != null) {
                 double scale = face.spread() / 900.0;
                 int light = 15728880;
-                float blink = глаза.blinkAmount();
+                float blink = eye2.blinkAmount();
                 VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(EYES));
                 pose.pushPose();
                 ((HumanoidModel)this.getParentModel()).head.translateAndRotate(pose);
                 Pose spot = pose.last();
-                Clip.Rect[] гдеГлаз = new Clip.Rect[2];
-                Clip.Rect[] гдеЗрачок = new Clip.Rect[2];
-                Vec3 точка = new Vec3(face.aimX(), face.aimY(), face.aimZ());
-                int кто = глаза.цельКто();
-                if (face.aiming() && кто >= 0) {
-                    Entity зверь = who.level().getEntity(кто);
-                    Vec3 голова = зверь == null ? null : Heads.где(зверь, partialTick);
-                    if (голова != null) {
-                        точка = голова;
+                Clip.Rect[] whereEye = new Clip.Rect[2];
+                Clip.Rect[] wherePupil = new Clip.Rect[2];
+                Vec3 point = new Vec3(face.aimX(), face.aimY(), face.aimZ());
+                int who2 = eye2.goalsWho();
+                if (face.aiming() && who2 >= 0) {
+                    Entity beast = who.level().getEntity(who2);
+                    Vec3 head = beast == null ? null : Heads.where(beast, partialTick);
+                    if (head != null) {
+                        point = head;
                     }
                 }
 
-                float[] цельЛ = this.куда(who, face, точка, true, partialTick, headPitch);
-                float[] цельП = this.куда(who, face, точка, false, partialTick, headPitch);
-                глаза.вестиЗрачки(цельЛ[0], цельЛ[1], цельП[0], цельП[1], face.eyeSpeed(), face.sweep());
-                глаза.вестиРазмер(face.pupilW(), face.pupilH(), face.pupilTime());
-                глаза.вестиВеки(face, face.lidTime());
-                глаза.вестиВыходку(face);
-                глаза.вестиПлавание(face);
+                float[] goals2L = this.whereTo(who, face, point, true, partialTick, headPitch);
+                float[] goals2P = this.whereTo(who, face, point, false, partialTick, headPitch);
+                eye2.leadPupil(goals2L[0], goals2L[1], goals2P[0], goals2P[1], face.eyeSpeed(), face.sweep());
+                eye2.leadSize(face.pupilW(), face.pupilH(), face.pupilTime());
+                eye2.leadEyelid(face, face.lidTime());
+                eye2.leadAntic2(face);
+                eye2.leadSwim(face);
 
                 for (int e = 0; e < 2; e++) {
                     boolean left = e == 0;
                     Clip.Rect eye = face.eye(left);
-                    float up = Math.min(100.0F, глаза.векоВерх(left) + глаза.выходкаВерх(left) + blink);
-                    float upTilt = глаза.наклонВерх(left) + глаза.выходкаНаклонВерх(left);
-                    float down = глаза.векоНиз(left) + глаза.выходкаНиз(left);
-                    float downTilt = глаза.наклонНиз(left) + глаза.выходкаНаклонНиз(left);
-                    double вылет = scale > 0.0 ? face.flare() / scale : 0.0;
-                    float ходХ = глаза.зрачокХ(left) + (глаза.плаваниеВбок() + глаза.выходкаВбок()) * face.sweep();
+                    float up = Math.min(100.0F, eye2.eyelidTop(left) + eye2.anticTop(left) + blink);
+                    float upTilt = eye2.tiltTop(left) + eye2.anticTiltTop(left);
+                    float down = eye2.eyelidLower(left) + eye2.anticLower(left);
+                    float downTilt = eye2.tiltLower(left) + eye2.anticTiltLower(left);
+                    double launch = scale > 0.0 ? face.flare() / scale : 0.0;
+                    float move2X = eye2.pupilH(left) + (eye2.swimAside2() + eye2.anticAside()) * face.sweep();
                     if (face.aiming()) {
-                        ходХ = зажать(ходХ, face);
+                        move2X = heldDown(move2X, face);
                     }
 
-                    float ходУ = глаза.зрачокУ(left) + (глаза.плаваниеВвысь() + глаза.выходкаВвысь()) * face.sweep();
-                    float щель = глаза.выходкаЩель();
-                    float зрачокШ = глаза.ширинаЗрачка() + (28.0F - глаза.ширинаЗрачка()) * щель;
-                    float зрачокВ = глаза.высотаЗрачка() + (293.0F - глаза.высотаЗрачка()) * щель;
-                    float шире = 1.0F + 0.35F * глаза.выходкаШире();
-                    зрачокШ *= шире;
-                    зрачокВ *= шире;
-                    Clip.Rect pupil = Clip.pupil(eye, ходХ, ходУ, зрачокШ, зрачокВ, вылет * face.reach(), left);
-                    гдеГлаз[e] = eye;
-                    гдеЗрачок[e] = pupil;
+                    float move2By = eye2.pupilBy(left) + (eye2.swimAloft2() + eye2.anticAloft()) * face.sweep();
+                    float GAP_N = eye2.anticGapN();
+                    float pupilSh = eye2.widthPupil() + (28.0F - eye2.widthPupil()) * GAP_N;
+                    float pupilIn = eye2.heightPupil() + (293.0F - eye2.heightPupil()) * GAP_N;
+                    float width = 1.0F + 0.35F * eye2.anticWidth();
+                    pupilSh *= width;
+                    pupilIn *= width;
+                    Clip.Rect pupil = Clip.pupil(eye, move2X, move2By, pupilSh, pupilIn, launch * face.reach(), left);
+                    whereEye[e] = eye;
+                    wherePupil[e] = pupil;
                     List<Clip.Point> window = Clip.window(eye, up, upTilt, down, downTilt);
-                    double запас = eye.h() * 0.5 / 100.0;
-                    List<Clip.Point> окноЗрачка = дляЗрачка(window, Clip.window(eye, up - 0.5F, upTilt, down - 0.5F, downTilt), запас);
+                    double stock = eye.h() * 0.5 / 100.0;
+                    List<Clip.Point> windowPupil = forPupil(window, Clip.window(eye, up - 0.5F, upTilt, down - 0.5F, downTilt), stock);
                     if (window.size() >= 3) {
                         float back = -4.0F - face.ahead();
                         float z = back - face.thick();
-                        float zУступа = z - face.bump();
+                        float zLedge = z - face.bump();
                         this.fan(spot, buffer, window, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, face.lift(), z, light);
-                        double кромка = left ? eye.x() : eye.right();
-                        List<Clip.Point> крыло = List.of();
-                        List<Clip.Point> крылоЗрачка = List.of();
-                        if (вылет > 0.0 && face.flareH() > 0.0F) {
-                            Clip.Rect сбоку = new Clip.Rect(left ? кромка - вылет : кромка, eye.midY() - face.flareH() / 2.0F, вылет, face.flareH());
-                            крыло = Clip.window(сбоку, eye, up, upTilt, down, downTilt);
-                            крылоЗрачка = дляЗрачка(крыло, Clip.window(сбоку, eye, up - 0.5F, upTilt, down - 0.5F, downTilt), запас);
+                        double edgeTrim = left ? eye.x() : eye.right();
+                        List<Clip.Point> wing = List.of();
+                        List<Clip.Point> wingPupil = List.of();
+                        if (launch > 0.0 && face.flareH() > 0.0F) {
+                            Clip.Rect fromTheSide = new Clip.Rect(left ? edgeTrim - launch : edgeTrim, eye.midY() - face.flareH() / 2.0F, launch, face.flareH());
+                            wing = Clip.window(fromTheSide, eye, up, upTilt, down, downTilt);
+                            wingPupil = forPupil(wing, Clip.window(fromTheSide, eye, up - 0.5F, upTilt, down - 0.5F, downTilt), stock);
                         }
 
-                        FaceLayer.Ступенька ступенька = крыло.size() >= 3
-                            ? new FaceLayer.Ступенька(кромка, eye.midY() - face.flareH() / 2.0F, eye.midY() + face.flareH() / 2.0F, face.rimWhole())
+                        FaceLayer.Stair stair = wing.size() >= 3
+                            ? new FaceLayer.Stair(edgeTrim, eye.midY() - face.flareH() / 2.0F, eye.midY() + face.flareH() / 2.0F, face.rimWhole())
                             : null;
                         if (face.thick() > 0.0F) {
                             this.rim(
@@ -169,16 +169,16 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                                 pupil,
                                 face.rimPupil(),
                                 z - 0.1F,
-                                ступенька
+                                stair
                             );
                         }
 
-                        if (крыло.size() >= 3) {
-                            this.fan(spot, buffer, крыло, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, face.lift(), z, light);
+                        if (wing.size() >= 3) {
+                            this.fan(spot, buffer, wing, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, face.lift(), z, light);
                             this.rim(
                                 spot,
                                 buffer,
-                                крыло,
+                                wing,
                                 eye,
                                 0.0F,
                                 0.0F,
@@ -189,7 +189,7 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                                 z,
                                 back,
                                 light,
-                                кромка,
+                                edgeTrim,
                                 pupil,
                                 face.rimPupil(),
                                 z - 0.1F,
@@ -197,39 +197,39 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                             );
                         }
 
-                        double верх = eye.midY() - face.band() / 2.0F;
-                        double низ = eye.midY() + face.band() / 2.0F;
-                        Clip.Rect линза = new Clip.Rect(
+                        double top = eye.midY() - face.band() / 2.0F;
+                        double lower = eye.midY() + face.band() / 2.0F;
+                        Clip.Rect lens = new Clip.Rect(
                             pupil.x() - face.lensPad(), pupil.y() - face.lensPad(), pupil.w() + 2.0F * face.lensPad(), pupil.h() + 2.0F * face.lensPad()
                         );
-                        boolean поднимаем = face.bump() > 0.0F;
-                        List<Clip.Point> уступ = List.of();
-                        List<Clip.Point> уступНаВылете = List.of();
-                        if (поднимаем && face.lensPupil()) {
-                            уступ = Clip.inside(window, линза);
-                            уступНаВылете = Clip.inside(крыло, линза);
-                        } else if (поднимаем && face.band() > 0.0F) {
-                            уступ = Clip.strip(window, верх, низ);
+                        boolean lift = face.bump() > 0.0F;
+                        List<Clip.Point> ledgeStep = List.of();
+                        List<Clip.Point> ledgeStepOnPrepFlight = List.of();
+                        if (lift && face.lensPupil()) {
+                            ledgeStep = Clip.inside(window, lens);
+                            ledgeStepOnPrepFlight = Clip.inside(wing, lens);
+                        } else if (lift && face.band() > 0.0F) {
+                            ledgeStep = Clip.strip(window, top, lower);
                         }
 
-                        this.поднять(spot, buffer, уступ, eye, scale, face.lift(), zУступа, z, light, pupil, face.rimPupil(), zУступа - 0.1F);
-                        this.поднять(spot, buffer, уступНаВылете, eye, scale, face.lift(), zУступа, z, light, pupil, face.rimPupil(), zУступа - 0.1F);
-                        if (face.lensPupil() && поднимаем) {
-                            this.зрачокНа(spot, buffer, Clip.inside(окноЗрачка, pupil), pupil, scale, face.lift(), zУступа - 0.1F, light);
-                            this.зрачокНа(spot, buffer, Clip.inside(крылоЗрачка, pupil), pupil, scale, face.lift(), zУступа - 0.1F, light);
-                            this.блики(spot, buffer, окноЗрачка, крылоЗрачка, pupil, face, scale, zУступа - 0.1F - 0.05F, light);
+                        this.lifts(spot, buffer, ledgeStep, eye, scale, face.lift(), zLedge, z, light, pupil, face.rimPupil(), zLedge - 0.1F);
+                        this.lifts(spot, buffer, ledgeStepOnPrepFlight, eye, scale, face.lift(), zLedge, z, light, pupil, face.rimPupil(), zLedge - 0.1F);
+                        if (face.lensPupil() && lift) {
+                            this.pupilOnPrep(spot, buffer, Clip.inside(windowPupil, pupil), pupil, scale, face.lift(), zLedge - 0.1F, light);
+                            this.pupilOnPrep(spot, buffer, Clip.inside(wingPupil, pupil), pupil, scale, face.lift(), zLedge - 0.1F, light);
+                            this.shine2(spot, buffer, windowPupil, wingPupil, pupil, face, scale, zLedge - 0.1F - 0.05F, light);
                         } else {
-                            this.зрачокНа(spot, buffer, Clip.inside(крылоЗрачка, pupil), pupil, scale, face.lift(), z - 0.1F, light);
-                            List<Clip.Point> seen = Clip.inside(окноЗрачка, pupil);
+                            this.pupilOnPrep(spot, buffer, Clip.inside(wingPupil, pupil), pupil, scale, face.lift(), z - 0.1F, light);
+                            List<Clip.Point> seen = Clip.inside(windowPupil, pupil);
                             if (seen.size() >= 3) {
-                                if (уступ.isEmpty()) {
+                                if (ledgeStep.isEmpty()) {
                                     this.fan(spot, buffer, seen, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, face.lift(), z - 0.1F, light);
-                                    this.блики(spot, buffer, окноЗрачка, крылоЗрачка, pupil, face, scale, z - 0.1F - 0.05F, light);
+                                    this.shine2(spot, buffer, windowPupil, wingPupil, pupil, face, scale, z - 0.1F - 0.05F, light);
                                 } else {
-                                    this.зрачокНа(spot, buffer, Clip.strip(seen, верх, низ), pupil, scale, face.lift(), zУступа - 0.1F, light);
-                                    this.зрачокНа(spot, buffer, Clip.above(seen, верх), pupil, scale, face.lift(), z - 0.1F, light);
-                                    this.зрачокНа(spot, buffer, Clip.below(seen, низ), pupil, scale, face.lift(), z - 0.1F, light);
-                                    this.блики(spot, buffer, окноЗрачка, крылоЗрачка, pupil, face, scale, zУступа - 0.1F - 0.05F, light);
+                                    this.pupilOnPrep(spot, buffer, Clip.strip(seen, top, lower), pupil, scale, face.lift(), zLedge - 0.1F, light);
+                                    this.pupilOnPrep(spot, buffer, Clip.above(seen, top), pupil, scale, face.lift(), z - 0.1F, light);
+                                    this.pupilOnPrep(spot, buffer, Clip.below(seen, lower), pupil, scale, face.lift(), z - 0.1F, light);
+                                    this.shine2(spot, buffer, windowPupil, wingPupil, pupil, face, scale, zLedge - 0.1F - 0.05F, light);
                                 }
                             }
                         }
@@ -238,16 +238,16 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
 
                 if (lasers) {
                     for (int e = 0; e < 2; e++) {
-                        if (гдеГлаз[e] != null) {
-                            this.laser(spot, buffers, гдеГлаз[e], гдеЗрачок[e], scale, face.lift(), -4.0F - face.ahead() - face.thick(), face.sweep(), e == 0);
+                        if (whereEye[e] != null) {
+                            this.laser(spot, buffers, whereEye[e], wherePupil[e], scale, face.lift(), -4.0F - face.ahead() - face.thick(), face.sweep(), e == 0);
                         }
                     }
                 }
 
-                if (who instanceof BoryaEntity боря) {
-                    float м = боря.венаМасштаб();
-                    if (м > 0.0F) {
-                        this.вена(spot, buffers, м);
+                if (who instanceof BoryaEntity borya) {
+                    float m = borya.veinScale();
+                    if (m > 0.0F) {
+                        this.vein(spot, buffers, m);
                     }
                 }
 
@@ -256,9 +256,9 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         }
     }
 
-    private void вена(Pose spot, MultiBufferSource buffers, float масштаб) {
+    private void vein(Pose spot, MultiBufferSource buffers, float scale) {
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(VEIN));
-        float h = 1.6F * масштаб / 2.0F;
+        float h = 1.6F * scale / 2.0F;
         float z = -0.28875F;
         float x0 = (2.4F - h) / 16.0F;
         float x1 = (2.4F + h) / 16.0F;
@@ -271,54 +271,54 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         buffer.addVertex(spot, x1, y0, z).setColor(-1).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, 0.0F, 0.0F, -1.0F);
     }
 
-    private static List<Clip.Point> дляЗрачка(List<Clip.Point> строгое, List<Clip.Point> вольное, double запас) {
-        if (строгое.size() >= 3 && вольное.size() >= 3) {
-            double верх = Double.MAX_VALUE;
-            double низ = -Double.MAX_VALUE;
+    private static List<Clip.Point> forPupil(List<Clip.Point> strict, List<Clip.Point> free, double stock) {
+        if (strict.size() >= 3 && free.size() >= 3) {
+            double top = Double.MAX_VALUE;
+            double lower = -Double.MAX_VALUE;
 
-            for (Clip.Point т : строгое) {
-                верх = Math.min(верх, т.y());
-                низ = Math.max(низ, т.y());
+            for (Clip.Point tr : strict) {
+                top = Math.min(top, tr.y());
+                lower = Math.max(lower, tr.y());
             }
 
-            List<Clip.Point> out = Clip.below(вольное, верх - запас);
-            out = Clip.above(out, низ + запас);
-            return out.size() < 3 ? строгое : out;
+            List<Clip.Point> out = Clip.below(free, top - stock);
+            out = Clip.above(out, lower + stock);
+            return out.size() < 3 ? strict : out;
         } else {
-            return строгое;
+            return strict;
         }
     }
 
-    private static double размерБлика(double ширинаЗрачка, double высотаЗрачка, Face лицо) {
-        double доля = (ширинаЗрачка - лицо.glintFrom()) / 40.0;
-        if (!(доля <= 0.0) && !(лицо.glintSize() <= 0.0F)) {
-            double размер = ширинаЗрачка * лицо.glintSize() / 100.0 * Math.min(1.0, доля);
-            return Math.min(размер, Math.min(ширинаЗрачка, высотаЗрачка) * 0.8);
+    private static double sizeShine(double widthPupil, double heightPupil, Face faceSkin) {
+        double share2 = (widthPupil - faceSkin.glintFrom()) / 40.0;
+        if (!(share2 <= 0.0) && !(faceSkin.glintSize() <= 0.0F)) {
+            double size = widthPupil * faceSkin.glintSize() / 100.0 * Math.min(1.0, share2);
+            return Math.min(size, Math.min(widthPupil, heightPupil) * 0.8);
         } else {
             return 0.0;
         }
     }
 
-    private static Clip.Rect блик(Clip.Rect зрачок, double размер, Face лицо, boolean дальний) {
-        double вбок = лицо.glintX() * (дальний ? -1 : 1);
-        double ввысь = лицо.glintY() * (дальний ? -1 : 1);
-        double сx = зрачок.midX() + вбок * (зрачок.w() - размер) / 2.0;
-        double сy = зрачок.midY() + ввысь * (зрачок.h() - размер) / 2.0;
-        return new Clip.Rect(сx - размер / 2.0, сy - размер / 2.0, размер, размер);
+    private static Clip.Rect shine(Clip.Rect pupil, double size, Face faceSkin, boolean far) {
+        double aside = faceSkin.glintX() * (far ? -1 : 1);
+        double upward = faceSkin.glintY() * (far ? -1 : 1);
+        double withX = pupil.midX() + aside * (pupil.w() - size) / 2.0;
+        double withY = pupil.midY() + upward * (pupil.h() - size) / 2.0;
+        return new Clip.Rect(withX - size / 2.0, withY - size / 2.0, size, size);
     }
 
-    private void блики(
-        Pose spot, VertexConsumer buffer, List<Clip.Point> окно, List<Clip.Point> крыло, Clip.Rect зрачок, Face лицо, double scale, float z, int light
+    private void shine2(
+        Pose spot, VertexConsumer buffer, List<Clip.Point> window, List<Clip.Point> wing, Clip.Rect pupil, Face faceSkin, double scale, float z, int light
     ) {
-        double размер = размерБлика(зрачок.w(), зрачок.h(), лицо);
-        if (!(размер <= 0.0)) {
-            double[] размеры = лицо.glintSecond() > 0.0F ? new double[]{размер, размер * лицо.glintSecond() / 100.0} : new double[]{размер};
+        double size = sizeShine(pupil.w(), pupil.h(), faceSkin);
+        if (!(size <= 0.0)) {
+            double[] size2 = faceSkin.glintSecond() > 0.0F ? new double[]{size, size * faceSkin.glintSecond() / 100.0} : new double[]{size};
 
-            for (int i = 0; i < размеры.length; i++) {
-                if (!(размеры[i] <= 0.0)) {
-                    Clip.Rect где = блик(зрачок, размеры[i], лицо, i == 1);
-                    this.fan(spot, buffer, Clip.inside(окно, где), где, 176.0F, 80.0F, 40.0F, 40.0F, scale, лицо.lift(), z, light);
-                    this.fan(spot, buffer, Clip.inside(крыло, где), где, 176.0F, 80.0F, 40.0F, 40.0F, scale, лицо.lift(), z, light);
+            for (int i = 0; i < size2.length; i++) {
+                if (!(size2[i] <= 0.0)) {
+                    Clip.Rect where = shine(pupil, size2[i], faceSkin, i == 1);
+                    this.fan(spot, buffer, Clip.inside(window, where), where, 176.0F, 80.0F, 40.0F, 40.0F, scale, faceSkin.lift(), z, light);
+                    this.fan(spot, buffer, Clip.inside(wing, where), where, 176.0F, 80.0F, 40.0F, 40.0F, scale, faceSkin.lift(), z, light);
                 }
             }
         }
@@ -346,45 +346,45 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         }
     }
 
-    private float[] куда(T who, Face face, Vec3 точка, boolean left, float partialTick, float headPitch) {
+    private float[] whereTo(T who, Face face, Vec3 point, boolean left, float partialTick, float headPitch) {
         if (!face.aiming()) {
             return new float[]{face.pupilX(), face.pupilY()};
         }
 
-        float[] углы = Aim.pupil(
+        float[] corner = Aim.pupil(
             Mth.lerp(partialTick, who.xo, who.getX()),
             Mth.lerp(partialTick, who.yo, who.getY()) + 1.501,
             Mth.lerp(partialTick, who.zo, who.getZ()),
-            точка.x,
-            точка.y,
-            точка.z,
+            point.x,
+            point.y,
+            point.z,
             Mth.rotLerp(partialTick, who.yHeadRotO, who.yHeadRot),
             headPitch,
             face.eyeSideX(left),
             face.eyeSideY(left),
             face.sweep()
         );
-        return new float[]{зажать(углы[0], face), углы[1]};
+        return new float[]{heldDown(corner[0], face), corner[1]};
     }
 
-    private static float зажать(float вбок, Face face) {
-        float предел = face.pupilReach() * face.sweep();
-        return Math.max(-предел, Math.min(предел, вбок));
+    private static float heldDown(float aside, Face face) {
+        float bound = face.pupilReach() * face.sweep();
+        return Math.max(-bound, Math.min(bound, aside));
     }
 
-    private static double загнуть(double что, double от, double до) {
-        if (что < от) {
-            return от + (от - что) * 0.05;
+    private static double bend(double what, double offFrom, double to) {
+        if (what < offFrom) {
+            return offFrom + (offFrom - what) * 0.05;
         } else {
-            return что > до ? до - (что - до) * 0.05 : что;
+            return what > to ? to - (what - to) * 0.05 : what;
         }
     }
 
     private void laser(Pose spot, MultiBufferSource buffers, Clip.Rect eye, Clip.Rect pupil, double scale, float lift, float z, float sweep, boolean left) {
-        double вбок = sweep > 0.0F ? (pupil.midX() - eye.midX()) / sweep : 0.0;
-        double ввысь = sweep > 0.0F ? (eye.midY() - pupil.midY()) / sweep : 0.0;
-        double a = Math.toRadians(вбок);
-        double b = Math.toRadians(ввысь);
+        double aside = sweep > 0.0F ? (pupil.midX() - eye.midX()) / sweep : 0.0;
+        double upward = sweep > 0.0F ? (eye.midY() - pupil.midY()) / sweep : 0.0;
+        double a = Math.toRadians(aside);
+        double b = Math.toRadians(upward);
         float dx = (float)(Math.sin(a) * Math.cos(b));
         float dy = (float)(-Math.sin(b));
         float dz = (float)(-Math.cos(a) * Math.cos(b));
@@ -397,29 +397,29 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         lines.addVertex(spot, (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).setColor(r, g, 64, 255).setNormal(spot, dx, dy, dz);
     }
 
-    private void поднять(
+    private void lifts(
         Pose spot,
         VertexConsumer buffer,
-        List<Clip.Point> кусок,
+        List<Clip.Point> piece3,
         Clip.Rect eye,
         double scale,
         float lift,
-        float верх,
-        float низ,
+        float top,
+        float lower,
         int light,
-        Clip.Rect зрачок,
-        boolean зрачкомТоже,
-        float передЗрачка
+        Clip.Rect pupil,
+        boolean pupilThatSame,
+        float beforePupil
     ) {
-        if (кусок.size() >= 3) {
-            this.fan(spot, buffer, кусок, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, верх, light);
-            this.rim(spot, buffer, кусок, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, верх, низ, light, зрачок, зрачкомТоже, передЗрачка, null);
+        if (piece3.size() >= 3) {
+            this.fan(spot, buffer, piece3, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, top, light);
+            this.rim(spot, buffer, piece3, eye, 0.0F, 0.0F, 176.0F, 252.0F, scale, lift, top, lower, light, pupil, pupilThatSame, beforePupil, null);
         }
     }
 
-    private void зрачокНа(Pose spot, VertexConsumer buffer, List<Clip.Point> кусок, Clip.Rect pupil, double scale, float lift, float z, int light) {
-        if (кусок.size() >= 3) {
-            this.fan(spot, buffer, кусок, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, z, light);
+    private void pupilOnPrep(Pose spot, VertexConsumer buffer, List<Clip.Point> piece3, Clip.Rect pupil, double scale, float lift, float z, int light) {
+        if (piece3.size() >= 3) {
+            this.fan(spot, buffer, piece3, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, z, light);
         }
     }
 
@@ -437,12 +437,12 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float front,
         float back,
         int light,
-        Clip.Rect зрачок,
-        boolean зрачкомТоже,
-        float передЗрачка,
-        FaceLayer.Ступенька ступенька
+        Clip.Rect pupil,
+        boolean pupilThatSame,
+        float beforePupil,
+        FaceLayer.Stair stair
     ) {
-        this.rim(spot, buffer, poly, from, u0, v0, uw, vh, scale, lift, front, back, light, Double.NaN, зрачок, зрачкомТоже, передЗрачка, ступенька);
+        this.rim(spot, buffer, poly, from, u0, v0, uw, vh, scale, lift, front, back, light, Double.NaN, pupil, pupilThatSame, beforePupil, stair);
     }
 
     private void rim(
@@ -459,39 +459,39 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float front,
         float back,
         int light,
-        double пропустить,
-        Clip.Rect зрачок,
-        boolean зрачкомТоже,
-        float передЗрачка,
-        FaceLayer.Ступенька ступенька
+        double skip,
+        Clip.Rect pupil,
+        boolean pupilThatSame,
+        float beforePupil,
+        FaceLayer.Stair stair
     ) {
         for (int i = 0; i < poly.size(); i++) {
             Clip.Point a = poly.get(i);
             Clip.Point b = poly.get((i + 1) % poly.size());
             double dx = b.x() - a.x();
             double dy = b.y() - a.y();
-            double длина = Math.hypot(dx, dy);
-            if (!(длина < 1.0E-6) && (Double.isNaN(пропустить) || !(Math.abs(a.x() - пропустить) < 1.0E-6) || !(Math.abs(b.x() - пропустить) < 1.0E-6))) {
-                float nx = (float)(dy / длина);
-                float ny = (float)(-dx / длина);
-                if (ступенька != null && Math.abs(a.x() - ступенька.кромка()) < 1.0E-6 && Math.abs(b.x() - ступенька.кромка()) < 1.0E-6) {
-                    this.ступенькой(
-                        spot, buffer, a, b, ступенька, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny, зрачок, зрачкомТоже, передЗрачка
+            double length = Math.hypot(dx, dy);
+            if (!(length < 1.0E-6) && (Double.isNaN(skip) || !(Math.abs(a.x() - skip) < 1.0E-6) || !(Math.abs(b.x() - skip) < 1.0E-6))) {
+                float nx = (float)(dy / length);
+                float ny = (float)(-dx / length);
+                if (stair != null && Math.abs(a.x() - stair.edgeTrim()) < 1.0E-6 && Math.abs(b.x() - stair.edgeTrim()) < 1.0E-6) {
+                    this.step(
+                        spot, buffer, a, b, stair, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny, pupil, pupilThatSame, beforePupil
                     );
                 } else {
-                    double[] кусок = зрачкомТоже && зрачок != null ? Clip.onSegment(a, b, зрачок) : null;
-                    if (кусок == null) {
-                        this.стенка(spot, buffer, a, b, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                    double[] piece3 = pupilThatSame && pupil != null ? Clip.onSegment(a, b, pupil) : null;
+                    if (piece3 == null) {
+                        this.wall(spot, buffer, a, b, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                     } else {
-                        Clip.Point с0 = Clip.along(a, b, кусок[0]);
-                        Clip.Point с1 = Clip.along(a, b, кусок[1]);
-                        if (кусок[0] > 1.0E-6) {
-                            this.стенка(spot, buffer, a, с0, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                        Clip.Point with0 = Clip.along(a, b, piece3[0]);
+                        Clip.Point with1 = Clip.along(a, b, piece3[1]);
+                        if (piece3[0] > 1.0E-6) {
+                            this.wall(spot, buffer, a, with0, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                         }
 
-                        this.стенка(spot, buffer, с0, с1, зрачок, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, передЗрачка, back, light, nx, ny);
-                        if (кусок[1] < 0.999999) {
-                            this.стенка(spot, buffer, с1, b, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                        this.wall(spot, buffer, with0, with1, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, beforePupil, back, light, nx, ny);
+                        if (piece3[1] < 0.999999) {
+                            this.wall(spot, buffer, with1, b, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                         }
                     }
                 }
@@ -499,12 +499,12 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         }
     }
 
-    private void ступенькой(
+    private void step(
         Pose spot,
         VertexConsumer buffer,
         Clip.Point a,
         Clip.Point b,
-        FaceLayer.Ступенька с,
+        FaceLayer.Stair with,
         Clip.Rect from,
         float u0,
         float v0,
@@ -517,42 +517,42 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         int light,
         float nx,
         float ny,
-        Clip.Rect зрачок,
-        boolean зрачкомТоже,
-        float передЗрачка
+        Clip.Rect pupil,
+        boolean pupilThatSame,
+        float beforePupil
     ) {
-        double[] полоса = Clip.band(a, b, с.верх(), с.низ());
+        double[] stripe = Clip.band(a, b, with.top(), with.lower());
 
-        for (double[] край : new double[][]{{0.0, полоса[0]}, {полоса[1], 1.0}}) {
-            if (!(край[1] - край[0] < 1.0E-6)) {
-                Clip.Point п0 = Clip.along(a, b, край[0]);
-                Clip.Point п1 = Clip.along(a, b, край[1]);
-                double[] накрыт = зрачкомТоже && зрачок != null ? Clip.onSegment(п0, п1, зрачок) : null;
-                if (накрыт == null) {
-                    this.стенка(spot, buffer, п0, п1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
-                } else if (с.целиком()) {
-                    if (Clip.wholeOn(п0, п1, зрачок)) {
-                        this.стенка(spot, buffer, п0, п1, зрачок, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, передЗрачка, back, light, nx, ny);
+        for (double[] edge : new double[][]{{0.0, stripe[0]}, {stripe[1], 1.0}}) {
+            if (!(edge[1] - edge[0] < 1.0E-6)) {
+                Clip.Point p0 = Clip.along(a, b, edge[0]);
+                Clip.Point p1 = Clip.along(a, b, edge[1]);
+                double[] covered = pupilThatSame && pupil != null ? Clip.onSegment(p0, p1, pupil) : null;
+                if (covered == null) {
+                    this.wall(spot, buffer, p0, p1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                } else if (with.goals()) {
+                    if (Clip.wholeOn(p0, p1, pupil)) {
+                        this.wall(spot, buffer, p0, p1, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, beforePupil, back, light, nx, ny);
                     } else {
-                        this.стенка(spot, buffer, п0, п1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                        this.wall(spot, buffer, p0, p1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                     }
                 } else {
-                    Clip.Point с0 = Clip.along(п0, п1, накрыт[0]);
-                    Clip.Point с1 = Clip.along(п0, п1, накрыт[1]);
-                    if (накрыт[0] > 1.0E-6) {
-                        this.стенка(spot, buffer, п0, с0, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                    Clip.Point with0 = Clip.along(p0, p1, covered[0]);
+                    Clip.Point with1 = Clip.along(p0, p1, covered[1]);
+                    if (covered[0] > 1.0E-6) {
+                        this.wall(spot, buffer, p0, with0, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                     }
 
-                    this.стенка(spot, buffer, с0, с1, зрачок, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, передЗрачка, back, light, nx, ny);
-                    if (накрыт[1] < 0.999999) {
-                        this.стенка(spot, buffer, с1, п1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
+                    this.wall(spot, buffer, with0, with1, pupil, 176.0F, 0.0F, 80.0F, 80.0F, scale, lift, beforePupil, back, light, nx, ny);
+                    if (covered[1] < 0.999999) {
+                        this.wall(spot, buffer, with1, p1, from, u0, v0, uw, vh, scale, lift, front, back, light, nx, ny);
                     }
                 }
             }
         }
     }
 
-    private void стенка(
+    private void wall(
         Pose spot,
         VertexConsumer buffer,
         Clip.Point a,
@@ -571,13 +571,13 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float ny
     ) {
         if (!(Math.hypot(b.x() - a.x(), b.y() - a.y()) < 1.0E-6)) {
-            double вглубь = 0.04 * Math.min(from.w(), from.h());
-            Clip.Point аГлубже = new Clip.Point(a.x() - nx * вглубь, a.y() - ny * вглубь);
-            Clip.Point бГлубже = new Clip.Point(b.x() - nx * вглубь, b.y() - ny * вглубь);
+            double inDeeper = 0.04 * Math.min(from.w(), from.h());
+            Clip.Point aDeeper = new Clip.Point(a.x() - nx * inDeeper, a.y() - ny * inDeeper);
+            Clip.Point bDeeper = new Clip.Point(b.x() - nx * inDeeper, b.y() - ny * inDeeper);
             this.put(spot, buffer, a, a, from, u0, v0, uw, vh, scale, lift, front, light, nx, ny, 0.0F);
             this.put(spot, buffer, b, b, from, u0, v0, uw, vh, scale, lift, front, light, nx, ny, 0.0F);
-            this.put(spot, buffer, b, бГлубже, from, u0, v0, uw, vh, scale, lift, back, light, nx, ny, 0.0F);
-            this.put(spot, buffer, a, аГлубже, from, u0, v0, uw, vh, scale, lift, back, light, nx, ny, 0.0F);
+            this.put(spot, buffer, b, bDeeper, from, u0, v0, uw, vh, scale, lift, back, light, nx, ny, 0.0F);
+            this.put(spot, buffer, a, aDeeper, from, u0, v0, uw, vh, scale, lift, back, light, nx, ny, 0.0F);
         }
     }
 
@@ -601,8 +601,8 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     private void put(
         Pose spot,
         VertexConsumer buffer,
-        Clip.Point место,
-        Clip.Point откуда,
+        Clip.Point place3,
+        Clip.Point fromWhere,
         Clip.Rect from,
         float u0,
         float v0,
@@ -616,16 +616,16 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float ny,
         float nz
     ) {
-        float x = (float)((место.x() - 450.0) * scale);
-        float y = (float)((место.y() - 210.0) * scale) + -4.0F - lift;
-        double ux = загнуть(откуда.x(), from.x(), from.right());
-        double uy = загнуть(откуда.y(), from.y(), from.bottom());
+        float x = (float)((place3.x() - 450.0) * scale);
+        float y = (float)((place3.y() - 210.0) * scale) + -4.0F - lift;
+        double ux = bend(fromWhere.x(), from.x(), from.right());
+        double uy = bend(fromWhere.y(), from.y(), from.bottom());
         float u = (u0 + (float)((ux - from.x()) / from.w()) * uw) / 256.0F;
         float v = (v0 + (float)((uy - from.y()) / from.h()) * vh) / 256.0F;
         buffer.addVertex(spot, x / 16.0F, y / 16.0F, z / 16.0F).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(spot, nx, ny, nz);
     }
 
     @ClientOnly
-    private record Ступенька(double кромка, double верх, double низ, boolean целиком) {
+    private record Stair(double edgeTrim, double top, double lower, boolean goals) {
     }
 }

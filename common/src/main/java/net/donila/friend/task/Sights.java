@@ -38,51 +38,51 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 
 public final class Sights {
     private static final int LIMIT = 256;
-    static final double ПОЛЕ = 60.0;
-    private static final double НЕБО_ДАЛЬ = 96.0;
-    private static final int ЯРКО = 10;
-    private static final int ПРИМЕТ_ВИДА = 12;
+    static final double FLOOR = 60.0;
+    private static final double SKY_FAR = 96.0;
+    private static final int BRIGHT = 10;
+    private static final int WILL_NOTICE_KIND = 12;
 
     private Sights() {
     }
 
-    static boolean живое(Entity кто) {
-        return кто.isAlive() && (кто instanceof Animal || Lines.знаем(кто)) && !Threat.угроза(кто) && !Lines.боится(кто);
+    static boolean alive(Entity who2) {
+        return who2.isAlive() && (who2 instanceof Animal || Lines.know(who2)) && !Threat.threat(who2) && !Lines.afraid(who2);
     }
 
-    static boolean видно(Entity who, Entity кого) {
-        return видно(who, who.getEyePosition(), кого);
+    static boolean saw22(Entity who, Entity whomGen) {
+        return saw22(who, who.getEyePosition(), whomGen);
     }
 
-    public static boolean видитТебя(Entity who, Entity ты) {
-        return видно(who, ты);
+    public static boolean sawYouDat(Entity who, Entity you) {
+        return saw22(who, you);
     }
 
-    static BlockPos откудаВидно(BoryaEntity who, Entity ты) {
+    static BlockPos fromWhereSaw(BoryaEntity who, Entity you) {
         return Spots.near(
-            who.level(), Spots.of(who.level()), ты.blockPosition(), 2, 4, 4, 3, who.blockPosition(), who.getBbHeight(), место -> видноОттуда(who, место, ты)
+            who.level(), Spots.of(who.level()), you.blockPosition(), 2, 4, 4, 3, who.blockPosition(), who.getBbHeight(), place3 -> sawFromThere(who, place3, you)
         );
     }
 
-    public static boolean передГлазами(Entity who, Vec3 точка) {
-        Vec3 до = точка.subtract(who.getEyePosition());
-        double длина = до.length();
-        return длина < 0.01 ? true : who.getViewVector(1.0F).dot(до) / длина >= Math.cos(Math.toRadians(60.0));
+    public static boolean beforeEye(Entity who, Vec3 point) {
+        Vec3 to = point.subtract(who.getEyePosition());
+        double length = to.length();
+        return length < 0.01 ? true : who.getViewVector(1.0F).dot(to) / length >= Math.cos(Math.toRadians(60.0));
     }
 
-    static boolean видит(Entity who, Entity кого) {
-        return передГлазами(who, кого.getBoundingBox().getCenter()) && видно(who, кого);
+    static boolean saw2(Entity who, Entity whomGen) {
+        return beforeEye(who, whomGen.getBoundingBox().getCenter()) && saw22(who, whomGen);
     }
 
-    static boolean видитЧасть(Entity who, Entity кого) {
-        if (кого.level() != who.level()) {
+    static boolean sawParts(Entity who, Entity whomGen) {
+        if (whomGen.level() != who.level()) {
             return false;
         }
 
-        Vec3 глаза = who.getEyePosition();
+        Vec3 eye2 = who.getEyePosition();
 
-        for (Vec3 точка : точки(кого.getBoundingBox())) {
-            if (передГлазами(who, точка) && видноТочку(who, глаза, точка)) {
+        for (Vec3 point : point2(whomGen.getBoundingBox())) {
+            if (beforeEye(who, point) && sawPoint2(who, eye2, point)) {
                 return true;
             }
         }
@@ -90,15 +90,15 @@ public final class Sights {
         return false;
     }
 
-    static boolean видноЧасть(Entity who, Entity кого) {
-        if (кого.level() != who.level()) {
+    static boolean sawParts2(Entity who, Entity whomGen) {
+        if (whomGen.level() != who.level()) {
             return false;
         }
 
-        Vec3 глаза = who.getEyePosition();
+        Vec3 eye2 = who.getEyePosition();
 
-        for (Vec3 точка : точки(кого.getBoundingBox())) {
-            if (видноТочку(who, глаза, точка)) {
+        for (Vec3 point : point2(whomGen.getBoundingBox())) {
+            if (sawPoint2(who, eye2, point)) {
                 return true;
             }
         }
@@ -106,20 +106,20 @@ public final class Sights {
         return false;
     }
 
-    static boolean видитЧастьСпереди(Entity who, Entity кого) {
-        if (кого.level() != who.level()) {
+    static boolean sawPartsAhead(Entity who, Entity whomGen) {
+        if (whomGen.level() != who.level()) {
             return false;
         }
 
-        Vec3 глаза = who.getEyePosition();
-        double смотритX = -Math.sin(Math.toRadians(who.getYHeadRot()));
-        double смотритZ = Math.cos(Math.toRadians(who.getYHeadRot()));
+        Vec3 eye2 = who.getEyePosition();
+        double look3X = -Math.sin(Math.toRadians(who.getYHeadRot()));
+        double look3Z = Math.cos(Math.toRadians(who.getYHeadRot()));
 
-        for (Vec3 точка : точки(кого.getBoundingBox())) {
-            double dx = точка.x - глаза.x;
-            double dz = точка.z - глаза.z;
-            boolean спереди = dx * dx + dz * dz < 1.0E-4 || смотритX * dx + смотритZ * dz >= 0.0;
-            if (спереди && видноТочку(who, глаза, точка)) {
+        for (Vec3 point : point2(whomGen.getBoundingBox())) {
+            double dx = point.x - eye2.x;
+            double dz = point.z - eye2.z;
+            boolean front = dx * dx + dz * dz < 1.0E-4 || look3X * dx + look3Z * dz >= 0.0;
+            if (front && sawPoint2(who, eye2, point)) {
                 return true;
             }
         }
@@ -127,107 +127,107 @@ public final class Sights {
         return false;
     }
 
-    private static List<Vec3> точки(AABB коробка) {
-        AABB внутри = коробка.deflate(0.1);
-        Vec3 середина = коробка.getCenter();
-        List<Vec3> точки = new ArrayList<>();
-        точки.add(середина);
-        точки.add(new Vec3(середина.x, внутри.maxY, середина.z));
+    private static List<Vec3> point2(AABB box) {
+        AABB inside = box.deflate(0.1);
+        Vec3 middle = box.getCenter();
+        List<Vec3> point2 = new ArrayList<>();
+        point2.add(middle);
+        point2.add(new Vec3(middle.x, inside.maxY, middle.z));
 
-        for (double x : new double[]{внутри.minX, внутри.maxX}) {
-            for (double y : new double[]{внутри.minY, внутри.maxY}) {
-                for (double z : new double[]{внутри.minZ, внутри.maxZ}) {
-                    точки.add(new Vec3(x, y, z));
+        for (double x : new double[]{inside.minX, inside.maxX}) {
+            for (double y : new double[]{inside.minY, inside.maxY}) {
+                for (double z : new double[]{inside.minZ, inside.maxZ}) {
+                    point2.add(new Vec3(x, y, z));
                 }
             }
         }
 
-        return точки;
+        return point2;
     }
 
-    static boolean видитТочку(Entity who, Vec3 точка) {
-        return передГлазами(who, точка) && видноКлетку(who, BlockPos.containing(точка));
+    static boolean sawPoint(Entity who, Vec3 point) {
+        return beforeEye(who, point) && sawCell(who, BlockPos.containing(point));
     }
 
-    static boolean видноОттуда(Entity who, BlockPos стоять, Entity кого) {
-        return видно(who, new Vec3(стоять.getX() + 0.5, стоять.getY() + who.getEyeHeight(), стоять.getZ() + 0.5), кого);
+    static boolean sawFromThere(Entity who, BlockPos stands2, Entity whomGen) {
+        return saw22(who, new Vec3(stands2.getX() + 0.5, stands2.getY() + who.getEyeHeight(), stands2.getZ() + 0.5), whomGen);
     }
 
-    private static boolean видно(Entity who, Vec3 от, Entity кого) {
-        return кого.level() != who.level() ? false : видноТочку(who, от, кого.getEyePosition());
+    private static boolean saw22(Entity who, Vec3 offFrom, Entity whomGen) {
+        return whomGen.level() != who.level() ? false : sawPoint2(who, offFrom, whomGen.getEyePosition());
     }
 
-    static boolean видноТочку(Entity who, Vec3 от, Vec3 до) {
-        if (от.distanceToSqr(до) > 16384.0) {
+    static boolean sawPoint2(Entity who, Vec3 offFrom, Vec3 to) {
+        if (offFrom.distanceToSqr(to) > 16384.0) {
             return false;
         }
 
-        Level мир = who.level();
-        Boolean заслонило = (Boolean)BlockGetter.traverseBlocks(от, до, CollisionContext.of(who), (тело, клетка) -> {
-            BlockState блок = мир.getBlockState(клетка);
-            if (сквозной(блок)) {
+        Level world3 = who.level();
+        Boolean blocked = (Boolean)BlockGetter.traverseBlocks(offFrom, to, CollisionContext.of(who), (body, cell) -> {
+            BlockState block = world3.getBlockState(cell);
+            if (through(block)) {
                 return null;
             } else {
-                return блок.getVisualShape(мир, клетка, тело).clip(от, до, клетка) != null ? Boolean.TRUE : null;
+                return block.getVisualShape(world3, cell, body).clip(offFrom, to, cell) != null ? Boolean.TRUE : null;
             }
-        }, тело -> Boolean.FALSE);
-        return !заслонило;
+        }, body -> Boolean.FALSE);
+        return !blocked;
     }
 
-    static boolean небоВидно(Entity who, Vec3 куда) {
-        return открыто(who, куда, 96.0);
+    static boolean skySaw(Entity who, Vec3 whereTo) {
+        return opens(who, whereTo, 96.0);
     }
 
-    static boolean открыто(Entity who, Vec3 куда, double даль) {
-        Level мир = who.level();
-        Vec3 от = who.getEyePosition();
-        Vec3 до = от.add(куда.normalize().scale(даль));
-        int верх = мир.getMaxBuildHeight();
-        Boolean заслонило = (Boolean)BlockGetter.traverseBlocks(от, до, CollisionContext.of(who), (тело, клетка) -> {
-            if (клетка.getY() < верх && мир.isLoaded(клетка)) {
-                BlockState блок = мир.getBlockState(клетка);
-                if (сквозной(блок)) {
+    static boolean opens(Entity who, Vec3 whereTo, double far) {
+        Level world3 = who.level();
+        Vec3 offFrom = who.getEyePosition();
+        Vec3 to = offFrom.add(whereTo.normalize().scale(far));
+        int top = world3.getMaxBuildHeight();
+        Boolean blocked = (Boolean)BlockGetter.traverseBlocks(offFrom, to, CollisionContext.of(who), (body, cell) -> {
+            if (cell.getY() < top && world3.isLoaded(cell)) {
+                BlockState block = world3.getBlockState(cell);
+                if (through(block)) {
                     return null;
                 } else {
-                    return блок.getVisualShape(мир, клетка, тело).clip(от, до, клетка) != null ? Boolean.TRUE : null;
+                    return block.getVisualShape(world3, cell, body).clip(offFrom, to, cell) != null ? Boolean.TRUE : null;
                 }
             } else {
                 return Boolean.FALSE;
             }
-        }, тело -> Boolean.FALSE);
-        return !заслонило;
+        }, body -> Boolean.FALSE);
+        return !blocked;
     }
 
-    static double открытоНа(Entity who, Vec3 куда, double даль) {
-        Level мир = who.level();
-        Vec3 от = who.getEyePosition();
-        Vec3 до = от.add(куда.normalize().scale(даль));
-        int верх = мир.getMaxBuildHeight();
-        return (Double)BlockGetter.traverseBlocks(от, до, CollisionContext.of(who), (тело, клетка) -> {
-            if (клетка.getY() < верх && мир.isLoaded(клетка)) {
-                BlockState блок = мир.getBlockState(клетка);
-                if (сквозной(блок)) {
+    static double opensOnPrep(Entity who, Vec3 whereTo, double far) {
+        Level world3 = who.level();
+        Vec3 offFrom = who.getEyePosition();
+        Vec3 to = offFrom.add(whereTo.normalize().scale(far));
+        int top = world3.getMaxBuildHeight();
+        return (Double)BlockGetter.traverseBlocks(offFrom, to, CollisionContext.of(who), (body, cell) -> {
+            if (cell.getY() < top && world3.isLoaded(cell)) {
+                BlockState block = world3.getBlockState(cell);
+                if (through(block)) {
                     return null;
                 }
 
-                BlockHitResult попал = блок.getVisualShape(мир, клетка, тело).clip(от, до, клетка);
-                return попал != null ? попал.getLocation().distanceTo(от) : null;
+                BlockHitResult landed = block.getVisualShape(world3, cell, body).clip(offFrom, to, cell);
+                return landed != null ? landed.getLocation().distanceTo(offFrom) : null;
             } else {
-                return даль;
+                return far;
             }
-        }, тело -> даль);
+        }, body -> far);
     }
 
-    static boolean видноКлетку(Entity who, BlockPos где) {
-        return видноДоКлетки(who, где, Vec3.atCenterOf(где));
+    static boolean sawCell(Entity who, BlockPos where) {
+        return sawToCell(who, where, Vec3.atCenterOf(where));
     }
 
-    public static boolean видноВКлетке(Entity who, BlockPos где) {
-        Vec3 с = Vec3.atCenterOf(где);
-        Vec3[] точки = new Vec3[]{с, с.add(0.0, 0.45, 0.0), с.add(0.45, 0.2, 0.0), с.add(-0.45, 0.2, 0.0), с.add(0.0, 0.2, 0.45), с.add(0.0, 0.2, -0.45)};
+    public static boolean sawInCell(Entity who, BlockPos where) {
+        Vec3 with = Vec3.atCenterOf(where);
+        Vec3[] point2 = new Vec3[]{with, with.add(0.0, 0.45, 0.0), with.add(0.45, 0.2, 0.0), with.add(-0.45, 0.2, 0.0), with.add(0.0, 0.2, 0.45), with.add(0.0, 0.2, -0.45)};
 
-        for (Vec3 точка : точки) {
-            if (видноДоКлетки(who, где, точка)) {
+        for (Vec3 point : point2) {
+            if (sawToCell(who, where, point)) {
                 return true;
             }
         }
@@ -235,48 +235,48 @@ public final class Sights {
         return false;
     }
 
-    private static boolean видноДоКлетки(Entity who, BlockPos где, Vec3 до) {
-        Level мир = who.level();
-        Vec3 от = who.getEyePosition();
-        if (от.distanceToSqr(до) > 2304.0) {
+    private static boolean sawToCell(Entity who, BlockPos where, Vec3 to) {
+        Level world3 = who.level();
+        Vec3 offFrom = who.getEyePosition();
+        if (offFrom.distanceToSqr(to) > 2304.0) {
             return false;
         }
 
-        Boolean заслонило = (Boolean)BlockGetter.traverseBlocks(от, до, CollisionContext.of(who), (тело, клетка) -> {
-            if (клетка.equals(где)) {
+        Boolean blocked = (Boolean)BlockGetter.traverseBlocks(offFrom, to, CollisionContext.of(who), (body, cell) -> {
+            if (cell.equals(where)) {
                 return Boolean.FALSE;
             } else {
-                BlockState блок = мир.getBlockState(клетка);
-                if (сквозной(блок)) {
+                BlockState block = world3.getBlockState(cell);
+                if (through(block)) {
                     return null;
                 } else {
-                    return блок.getVisualShape(мир, клетка, тело).clip(от, до, клетка) != null ? Boolean.TRUE : null;
+                    return block.getVisualShape(world3, cell, body).clip(offFrom, to, cell) != null ? Boolean.TRUE : null;
                 }
             }
-        }, тело -> Boolean.FALSE);
-        return !заслонило;
+        }, body -> Boolean.FALSE);
+        return !blocked;
     }
 
-    static Sights.Примета примета(BlockState state) {
+    static Sights.Landmark landmark(BlockState state) {
         if (state.is(BlockTags.LEAVES)) {
-            return Sights.Примета.ЛИСТВА;
+            return Sights.Landmark.LEAF;
         } else if (state.is(Blocks.WATER)) {
-            return Sights.Примета.ВОДА;
+            return Sights.Landmark.WATER;
         } else if (state.getLightEmission() >= 10) {
-            return Sights.Примета.СВЕТ;
+            return Sights.Landmark.LIGHT_N;
         } else if (state.is(BlockTags.SMALL_FLOWERS)
             || state.is(BlockTags.TALL_FLOWERS)
             || state.is(Blocks.RED_MUSHROOM)
             || state.is(Blocks.BROWN_MUSHROOM)) {
-            return Sights.Примета.ЦВЕТОК;
-        } else if (руда(state)) {
-            return Sights.Примета.РУДА;
+            return Sights.Landmark.FLOWER;
+        } else if (ore(state)) {
+            return Sights.Landmark.ORE;
         } else {
-            return curious(state) ? Sights.Примета.ВЕЩЬ : null;
+            return curious(state) ? Sights.Landmark.THING : null;
         }
     }
 
-    private static boolean руда(BlockState state) {
+    private static boolean ore(BlockState state) {
         return state.is(BlockTags.COAL_ORES)
             || state.is(BlockTags.IRON_ORES)
             || state.is(BlockTags.COPPER_ORES)
@@ -289,13 +289,13 @@ public final class Sights {
             || state.is(Blocks.ANCIENT_DEBRIS);
     }
 
-    static List<Sights.Приметное> приметное(Level level, Entity who, int radius, int height, RandomSource жребий) {
-        Sights.Примета[] все = Sights.Примета.values();
-        List<List<Sights.Приметное>> по = new ArrayList<>();
-        int[] всего = new int[все.length];
+    static List<Sights.Notable> landmark2(Level level, Entity who, int radius, int height, RandomSource lot) {
+        Sights.Landmark[] all = Sights.Landmark.values();
+        List<List<Sights.Notable>> along = new ArrayList<>();
+        int[] all2 = new int[all.length];
 
-        for (int i = 0; i < все.length; i++) {
-            по.add(new ArrayList<>());
+        for (int i = 0; i < all.length; i++) {
+            along.add(new ArrayList<>());
         }
 
         BlockPos centre = who.blockPosition();
@@ -314,7 +314,7 @@ public final class Sights {
                         int index = chunk.getSectionIndexFromSectionY(sy);
                         if (index >= 0 && index < chunk.getSections().length) {
                             LevelChunkSection section = chunk.getSection(index);
-                            if (!section.hasOnlyAir() && section.maybeHas(state -> примета(state) != null)) {
+                            if (!section.hasOnlyAir() && section.maybeHas(state -> landmark(state) != null)) {
                                 int x0 = Math.max(minX, SectionPos.sectionToBlockCoord(cx));
                                 int x1 = Math.min(maxX, SectionPos.sectionToBlockCoord(cx) + 15);
                                 int y0 = Math.max(minY, SectionPos.sectionToBlockCoord(sy));
@@ -325,18 +325,18 @@ public final class Sights {
                                 for (int y = y0; y <= y1; y++) {
                                     for (int x = x0; x <= x1; x++) {
                                         for (int z = z0; z <= z1; z++) {
-                                            Sights.Примета вид = примета(section.getBlockState(x & 15, y & 15, z & 15));
-                                            if (вид != null) {
-                                                int i = вид.ordinal();
-                                                List<Sights.Приметное> взяли = по.get(i);
-                                                Sights.Приметное это = new Sights.Приметное(вид, new BlockPos(x, y, z));
-                                                всего[i]++;
-                                                if (взяли.size() < 12) {
-                                                    взяли.add(это);
+                                            Sights.Landmark kind = landmark(section.getBlockState(x & 15, y & 15, z & 15));
+                                            if (kind != null) {
+                                                int i = kind.ordinal();
+                                                List<Sights.Notable> take = along.get(i);
+                                                Sights.Notable thisName = new Sights.Notable(kind, new BlockPos(x, y, z));
+                                                all2[i]++;
+                                                if (take.size() < 12) {
+                                                    take.add(thisName);
                                                 } else {
-                                                    int куда = жребий.nextInt(всего[i]);
-                                                    if (куда < 12) {
-                                                        взяли.set(куда, это);
+                                                    int whereTo = lot.nextInt(all2[i]);
+                                                    if (whereTo < 12) {
+                                                        take.set(whereTo, thisName);
                                                     }
                                                 }
                                             }
@@ -350,17 +350,17 @@ public final class Sights {
             }
         }
 
-        List<Sights.Приметное> вышло = new ArrayList<>();
+        List<Sights.Notable> cameOut = new ArrayList<>();
 
-        for (List<Sights.Приметное> взяли : по) {
-            вышло.addAll(взяли);
+        for (List<Sights.Notable> take : along) {
+            cameOut.addAll(take);
         }
 
-        return вышло;
+        return cameOut;
     }
 
-    static boolean сквозной(BlockState блок) {
-        Block b = блок.getBlock();
+    static boolean through(BlockState block) {
+        Block b = block.getBlock();
         return b instanceof TransparentBlock || b instanceof IronBarsBlock || b instanceof FenceBlock || b instanceof FenceGateBlock || b instanceof WallBlock;
     }
 
@@ -369,8 +369,8 @@ public final class Sights {
         BlockPos centre = who.blockPosition();
         AABB box = new AABB(centre).inflate(radius, height, radius);
 
-        for (Mob живой : level.getEntitiesOfClass(Mob.class, box, кто -> живое(кто) && !Lines.издалека(кто))) {
-            found.add(new Sights.Thing(живой.getType().getDescription().getString(), null, живой));
+        for (Mob alive : level.getEntitiesOfClass(Mob.class, box, who2 -> alive(who2) && !Lines.fromAfar(who2))) {
+            found.add(new Sights.Thing(alive.getType().getDescription().getString(), null, alive));
         }
 
         int minX = centre.getX() - radius;
@@ -461,21 +461,21 @@ public final class Sights {
         }
     }
 
-    enum Примета {
-        СВЕТ("на свет"),
-        ЦВЕТОК("на цветок"),
-        РУДА("на руду"),
-        ВЕЩЬ("на вещь"),
-        ЛИСТВА("на листву"),
-        ВОДА("на воду");
+    enum Landmark {
+        LIGHT_N("на свет"),
+        FLOWER("на цветок"),
+        ORE("на руду"),
+        THING("на вещь"),
+        LEAF("на листву"),
+        WATER("на воду");
 
-        final String словами;
+        final String word;
 
-        Примета(String словами) {
-            this.словами = словами;
+        Landmark(String word) {
+            this.word = word;
         }
     }
 
-    record Приметное(Sights.Примета вид, BlockPos где) {
+    record Notable(Sights.Landmark kind, BlockPos where) {
     }
 }

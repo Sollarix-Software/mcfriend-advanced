@@ -32,8 +32,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class Talk {
-    public static final String МОЛЧИТ = "молчит";
-    public static final String ДАЛ_ВЕЩЬ = "дал вещь";
+    public static final String SILENT = "молчит";
+    public static final String GAVE_THING = "дал вещь";
     public static final int LONGEST_WAIT = 600;
     static final String COMMAND = "mcfriend";
     static final int SILENCE = -1;
@@ -44,7 +44,7 @@ public final class Talk {
     }
 
     public static Talk.Line begin(
-        BoryaEntity who, ServerPlayer to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object чья
+        BoryaEntity who, ServerPlayer to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object whose
     ) {
         MinecraftServer server = to.server;
         List<String> own = new ArrayList<>();
@@ -64,10 +64,10 @@ public final class Talk {
         Talk.Line line = new Talk.Line(nextId++, to.getUUID(), who.getUUID(), own, wait && wantsGift, until);
         prompt(who, name, task, own, wait, line.wantsGift, line.id);
         if (llm) {
-            to.sendSystemMessage(Component.literal(ЯзыкИгрока.т(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).withStyle(ChatFormatting.DARK_GRAY));
+            to.sendSystemMessage(Component.literal(PlayerLanguage.tr(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).withStyle(ChatFormatting.DARK_GRAY));
         }
 
-        who.bubble().сказать(task, "спокойно", чья);
+        who.bubble().say2(task, "спокойно", whose);
         if (!wait) {
             line.answer = "";
             return line;
@@ -82,11 +82,11 @@ public final class Talk {
         MutableComponent row = Component.literal("  ");
 
         for (int i = 0; i < line.answers.size(); i++) {
-            row.append(button("[" + ЯзыкИгрока.т(to, line.answers.get(i)) + "]", line.id, i, ChatFormatting.YELLOW, to));
+            row.append(button("[" + PlayerLanguage.tr(to, line.answers.get(i)) + "]", line.id, i, ChatFormatting.YELLOW, to));
             row.append(" ");
         }
 
-        return row.append(button("[" + ЯзыкИгрока.т(to, "промолчать") + "]", line.id, -1, ChatFormatting.GRAY, to));
+        return row.append(button("[" + PlayerLanguage.tr(to, "промолчать") + "]", line.id, -1, ChatFormatting.GRAY, to));
     }
 
     private static Component button(String text, long id, int index, ChatFormatting colour, ServerPlayer to) {
@@ -95,7 +95,7 @@ public final class Talk {
                 style -> style.withColor(colour)
                     .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index))
                     .withHoverEvent(
-                        new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(ЯзыкИгрока.т(to, index == -1 ? "ответить молчанием" : "ответить так")))
+                        new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(PlayerLanguage.tr(to, index == -1 ? "ответить молчанием" : "ответить так")))
                     )
             );
     }
@@ -206,12 +206,12 @@ public final class Talk {
 
         for (int i = 0; i < recent.size() && i < 10; i++) {
             Diary.Entry entry = recent.get(i);
-            String обстановка = String.join("; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
+            String situation = String.join("; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
             text.append(
                 String.format(
                     "%d мин назад%s: %s%s %s%s%s%n",
                     (now - entry.when()) / 1200L,
-                    обстановка.isEmpty() ? "" : " (" + обстановка + ")",
+                    situation.isEmpty() ? "" : " (" + situation + ")",
                     entry.what(),
                     entry.whom().isEmpty() ? "" : " (" + entry.whom() + ")",
                     entry.detail(),

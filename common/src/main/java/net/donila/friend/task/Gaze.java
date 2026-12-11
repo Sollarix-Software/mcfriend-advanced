@@ -11,64 +11,64 @@ import net.minecraft.world.phys.Vec3;
 public final class Gaze {
     public static final float HEAD_SLACK = 10.0F;
     static final float BODY_STEP = 9.0F;
-    public static boolean ТЕЛО_У_НОГ = true;
-    static final double ТА_ЖЕ_ТОЧКА = 1.0E-4;
+    public static boolean BODY_BY_FEET = true;
+    static final double THAT_SAME_POINT = 1.0E-4;
 
     private Gaze() {
     }
 
-    public static double вбокДо(Mob who, Vec3 point) {
+    public static double asideTo(Mob who, Vec3 point) {
         double dx = point.x - who.getX();
         double dz = point.z - who.getZ();
         if (dx * dx + dz * dz < 1.0E-6) {
             return 0.0;
         }
 
-        float надо = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-        return Math.abs(Mth.wrapDegrees(надо - who.getYHeadRot()));
+        float must = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        return Math.abs(Mth.wrapDegrees(must - who.getYHeadRot()));
     }
 
-    public static void глазами(BoryaEntity who, Vec3 point) {
-        Vec3 было = who.eyes().точка();
-        if (было == null || было.distanceToSqr(point) > 1.0E-4) {
-            who.eyes().смотреть(point, false);
+    public static void eye3(BoryaEntity who, Vec3 point) {
+        Vec3 was = who.eyes().point();
+        if (was == null || was.distanceToSqr(point) > 1.0E-4) {
+            who.eyes().look2(point, false);
         }
     }
 
-    public static Vec3 вПределахЗрачков(BoryaEntity who, Vec3 point) {
-        Vec3 глаза = who.getEyePosition();
-        double dx = point.x - глаза.x;
-        double dz = point.z - глаза.z;
-        double даль = Math.hypot(dx, dz);
-        if (даль < 0.001) {
+    public static Vec3 inBoundPupil(BoryaEntity who, Vec3 point) {
+        Vec3 eye2 = who.getEyePosition();
+        double dx = point.x - eye2.x;
+        double dz = point.z - eye2.z;
+        double far = Math.hypot(dx, dz);
+        if (far < 0.001) {
             return point;
         }
 
-        float надо = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-        float мимо = Mth.wrapDegrees(надо - who.getYHeadRot());
-        float ход = who.eyes().ходЗрачков() * 0.9F;
-        if (Math.abs(мимо) <= ход) {
+        float must = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        float past = Mth.wrapDegrees(must - who.getYHeadRot());
+        float move2 = who.eyes().movePupil() * 0.9F;
+        if (Math.abs(past) <= move2) {
             return point;
         }
 
-        double поворот = Math.toRadians(who.getYHeadRot() + Math.copySign(ход, мимо));
-        return new Vec3(глаза.x - Math.sin(поворот) * даль, point.y, глаза.z + Math.cos(поворот) * даль);
+        double turns = Math.toRadians(who.getYHeadRot() + Math.copySign(move2, past));
+        return new Vec3(eye2.x - Math.sin(turns) * far, point.y, eye2.z + Math.cos(turns) * far);
     }
 
-    public static void глазами(BoryaEntity who, Entity кто) {
-        if (who.eyes().кто() != кто) {
-            who.eyes().смотреть(кто);
+    public static void eye3(BoryaEntity who, Entity who2) {
+        if (who.eyes().who2() != who2) {
+            who.eyes().look2(who2);
         }
     }
 
-    public static void отпустить(BoryaEntity who, Object куда) {
-        if (куда != null) {
-            Vec3 глаза = who.eyes().точка();
-            boolean наш = куда instanceof Entity кто
-                ? who.eyes().кто() == кто
-                : куда instanceof Vec3 точка && глаза != null && глаза.distanceToSqr(точка) <= 1.0E-4;
-            if (наш) {
-                who.eyes().отпустить();
+    public static void release2(BoryaEntity who, Object whereTo) {
+        if (whereTo != null) {
+            Vec3 eye2 = who.eyes().point();
+            boolean our = whereTo instanceof Entity who2
+                ? who.eyes().who2() == who2
+                : whereTo instanceof Vec3 point && eye2 != null && eye2.distanceToSqr(point) <= 1.0E-4;
+            if (our) {
+                who.eyes().release2();
             }
         }
     }
@@ -83,8 +83,8 @@ public final class Gaze {
                 float off = Mth.wrapDegrees(want - who.yBodyRot);
                 float reach = who.getMaxHeadYRot() - 10.0F;
                 if (!(Math.abs(off) <= reach)) {
-                    if (!(ТЕЛО_У_НОГ && who instanceof WalkerEntity ходок) || !ходок.ногиВедутТело()) {
-                        if (!(who instanceof BoryaEntity боря && боря.бежитОтЗлого())) {
+                    if (!(BODY_BY_FEET && who instanceof WalkerEntity MOVE) || !MOVE.feetInRidesBody()) {
+                        if (!(who instanceof BoryaEntity borya && borya.runOffFromAngry())) {
                             float turn = Mth.clamp(off - Math.copySign(reach, off), -9.0F, 9.0F);
                             float yaw = who.yBodyRot + turn;
                             who.setYBodyRot(yaw);

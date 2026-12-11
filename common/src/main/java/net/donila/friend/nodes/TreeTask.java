@@ -78,7 +78,7 @@ public final class TreeTask implements Task {
         if (this.at != null && this.finished == null) {
             this.walk();
             if (this.finished == null && this.at != null && this.started && !this.at.action.gazes() && this.run.lookAt != null && this.run.lookAt.isAlive()) {
-                Gaze.глазами(who, this.run.lookAt);
+                Gaze.eye3(who, this.run.lookAt);
             }
         }
     }
@@ -108,7 +108,7 @@ public final class TreeTask implements Task {
             }
         }
 
-        Gaze.отпустить(who, this.run.lookAt);
+        Gaze.release2(who, this.run.lookAt);
         this.at = null;
         this.started = false;
         this.finished = null;

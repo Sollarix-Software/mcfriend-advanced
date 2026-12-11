@@ -18,17 +18,17 @@ public abstract class TargetGoalSwitch {
     @Final
     protected Mob mob;
     @Unique
-    private int mcfriend$проверял = -1073741824;
+    private int mcfriend$check = -1073741824;
 
     @Inject(method = "canContinueToUse", at = @At("HEAD"), cancellable = true)
-    private void mcfriend$кБлижнему(CallbackInfoReturnable<Boolean> info) {
-        if (this instanceof Enemies.Цель цель
-            && цель.mcfriend$наИгрока()
+    private void mcfriend$towardNearest(CallbackInfoReturnable<Boolean> info) {
+        if (this instanceof Enemies.Goal goals2
+            && goals2.mcfriend$onPrepPlayer()
             && !this.mob.level().isClientSide
-            && this.mob.tickCount - this.mcfriend$проверял >= 10) {
-            this.mcfriend$проверял = this.mob.tickCount;
-            LivingEntity сейчас = this.mob.getTarget();
-            if (сейчас != null && Enemies.ближеДругой(this.mob, сейчас, цель.mcfriend$условия())) {
+            && this.mob.tickCount - this.mcfriend$check >= 10) {
+            this.mcfriend$check = this.mob.tickCount;
+            LivingEntity now2 = this.mob.getTarget();
+            if (now2 != null && Enemies.nearestOther(this.mob, now2, goals2.mcfriend$condition())) {
                 info.setReturnValue(false);
             }
         }

@@ -12,12 +12,12 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 
 final class Rules {
-    static final String ЛИШНЕЕ = "лишнее";
-    static final String ЕДА = "еда";
-    static final String СЪЕДОБНАЯ_ЕДА = "съедобная еда";
-    static final String ОТРАВА = "отрава";
-    static final String ИНСТРУМЕНТ = "инструмент";
-    static final String ЧТО_НИБУДЬ = "что-нибудь";
+    static final String EXCESS = "лишнее";
+    static final String FOOD = "еда";
+    static final String ATE_FOOD = "съедобная еда";
+    static final String POISON = "отрава";
+    static final String TOOL = "инструмент";
+    static final String WHAT_SOME = "что-нибудь";
 
     private Rules() {
     }

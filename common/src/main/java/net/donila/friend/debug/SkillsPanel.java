@@ -16,223 +16,223 @@ import net.donila.friend.skills.SkillTiers;
 
 
 public final class SkillsPanel {
-    private static boolean включено;
+    private static boolean on;
 
     private SkillsPanel() {
     }
 
     public static void register() {
-        включено = Platform.get().isDevelopment();
+        on = Platform.get().isDevelopment();
     }
 
     public static void routes(HttpServer server) {
-        if (включено) {
-            server.createContext("/navyki", SkillsPanel::страница);
-            server.createContext("/navyki/data", SkillsPanel::данные);
-            server.createContext("/navyki/set", SkillsPanel::поставить);
-            server.createContext("/povyshenie", SkillsPanel::страницаПовышения);
-            server.createContext("/povyshenie/data", SkillsPanel::данныеПовышения);
-            server.createContext("/povyshenie/up", SkillsPanel::повысить);
+        if (on) {
+            server.createContext("/navyki", SkillsPanel::page);
+            server.createContext("/navyki/data", SkillsPanel::data);
+            server.createContext("/navyki/set", SkillsPanel::setDown2);
+            server.createContext("/povyshenie", SkillsPanel::pagePromotion);
+            server.createContext("/povyshenie/data", SkillsPanel::dataPromotion);
+            server.createContext("/povyshenie/up", SkillsPanel::raise);
         }
     }
 
-    public static void адреса(int port, List<String> сети) {
-        if (включено) {
-            String код = WeatherPanel.кодОкна();
-            StringBuilder файл = new StringBuilder("Окно ступеней навыков. Код: " + код + "\n\n");
-            String здесь = "http://127.0.0.1:" + port + "/navyki";
-            McFriend.LOGGER.info("Навыки, окно ступеней на этом компьютере: {}", здесь);
-            файл.append("На этом компьютере: ").append(здесь).append('\n');
+    public static void address(int port, List<String> net) {
+        if (on) {
+            String code = WeatherPanel.codeWindow();
+            StringBuilder file = new StringBuilder("Окно ступеней навыков. Код: " + code + "\n\n");
+            String here = "http://127.0.0.1:" + port + "/navyki";
+            McFriend.LOGGER.info("Навыки, окно ступеней на этом компьютере: {}", here);
+            file.append("На этом компьютере: ").append(here).append('\n');
 
-            for (String host : сети) {
-                String там = "http://" + host + ":" + port + "/navyki?k=" + код;
-                McFriend.LOGGER.info("Навыки, окно ступеней с телефона (тот же вайфай): {}", там);
-                файл.append("С телефона (тот же вайфай): ").append(там).append('\n');
+            for (String host : net) {
+                String there2 = "http://" + host + ":" + port + "/navyki?k=" + code;
+                McFriend.LOGGER.info("Навыки, окно ступеней с телефона (тот же вайфай): {}", there2);
+                file.append("С телефона (тот же вайфай): ").append(there2).append('\n');
             }
 
-            записать("окно-навыков.txt", файл.toString());
-            StringBuilder файл2 = new StringBuilder("Окно повышения навыков. Код: " + код + "\n\n");
+            written2("окно-навыков.txt", file.toString());
+            StringBuilder файл2 = new StringBuilder("Окно повышения навыков. Код: " + code + "\n\n");
             String здесь2 = "http://127.0.0.1:" + port + "/povyshenie";
             McFriend.LOGGER.info("Навыки, окно повышения на этом компьютере: {}", здесь2);
             файл2.append("На этом компьютере: ").append(здесь2).append('\n');
 
-            for (String host : сети) {
-                String там = "http://" + host + ":" + port + "/povyshenie?k=" + код;
-                McFriend.LOGGER.info("Навыки, окно повышения с телефона (тот же вайфай): {}", там);
-                файл2.append("С телефона (тот же вайфай): ").append(там).append('\n');
+            for (String host : net) {
+                String there2 = "http://" + host + ":" + port + "/povyshenie?k=" + code;
+                McFriend.LOGGER.info("Навыки, окно повышения с телефона (тот же вайфай): {}", there2);
+                файл2.append("С телефона (тот же вайфай): ").append(there2).append('\n');
             }
 
-            записать("окно-повышения.txt", файл2.toString());
+            written2("окно-повышения.txt", файл2.toString());
         }
     }
 
-    private static void записать(String имя, String текст) {
+    private static void written2(String name, String text) {
         try {
-            Path путь = Platform.get().gameDir().resolve("mcfriend").resolve(имя);
-            Files.createDirectories(путь.getParent());
-            Files.writeString(путь, текст, StandardCharsets.UTF_8);
-        } catch (IOException беда) {
-            McFriend.LOGGER.warn("Навыки: не записал {} — {}", имя, беда.getMessage());
+            Path path = Platform.get().gameDir().resolve("mcfriend").resolve(name);
+            Files.createDirectories(path.getParent());
+            Files.writeString(path, text, StandardCharsets.UTF_8);
+        } catch (IOException trouble) {
+            McFriend.LOGGER.warn("Навыки: не записал {} — {}", name, trouble.getMessage());
         }
     }
 
-    private static boolean свой(HttpExchange обмен) {
-        InetAddress откуда = обмен.getRemoteAddress().getAddress();
-        if (откуда != null && откуда.isLoopbackAddress()) {
+    private static boolean own(HttpExchange обмен) {
+        InetAddress fromWhere = обмен.getRemoteAddress().getAddress();
+        if (fromWhere != null && fromWhere.isLoopbackAddress()) {
             return true;
         }
 
-        String запрос = обмен.getRequestURI().getRawQuery();
-        return запрос != null && запрос.matches("(.*&)?k=" + WeatherPanel.кодОкна() + "(&.*)?");
+        String request = обмен.getRequestURI().getRawQuery();
+        return request != null && request.matches("(.*&)?k=" + WeatherPanel.codeWindow() + "(&.*)?");
     }
 
-    private static void страница(HttpExchange обмен) throws IOException {
-        String путь = обмен.getRequestURI().getPath();
-        if (!"/navyki".equals(путь) && !"/navyki/".equals(путь)) {
-            отдать(обмен, 404, "text/plain; charset=utf-8", "нет такого");
-        } else if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…");
+    private static void page(HttpExchange обмен) throws IOException {
+        String path = обмен.getRequestURI().getPath();
+        if (!"/navyki".equals(path) && !"/navyki/".equals(path)) {
+            fromGive(обмен, 404, "text/plain; charset=utf-8", "нет такого");
+        } else if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…");
         } else {
             try (InputStream in = SkillsPanel.class.getClassLoader().getResourceAsStream("assets/mcfriend/navyki.html")) {
                 if (in == null) {
-                    отдать(обмен, 404, "text/plain; charset=utf-8", "navyki.html не нашлась");
+                    fromGive(обмен, 404, "text/plain; charset=utf-8", "navyki.html не нашлась");
                     return;
                 }
 
-                отдать(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
+                fromGive(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
             }
         }
     }
 
-    private static void данные(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код");
+    private static void data(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код");
         } else {
             StringBuilder json = new StringBuilder("{");
 
-            for (int i = 0; i < SkillTiers.ВЕТКИ.length; i++) {
-                String в = SkillTiers.ВЕТКИ[i];
-                json.append(i == 0 ? "" : ",").append('"').append(в).append("\":").append(SkillTiers.ступень(в));
+            for (int i = 0; i < SkillTiers.BRANCH.length; i++) {
+                String in = SkillTiers.BRANCH[i];
+                json.append(i == 0 ? "" : ",").append('"').append(in).append("\":").append(SkillTiers.tier(in));
             }
 
-            отдать(обмен, 200, "application/json; charset=utf-8", json.append('}').toString());
+            fromGive(обмен, 200, "application/json; charset=utf-8", json.append('}').toString());
         }
     }
 
-    private static void поставить(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код");
+    private static void setDown2(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код");
         } else {
-            String запрос = обмен.getRequestURI().getRawQuery();
-            String ветка = "";
+            String request = обмен.getRequestURI().getRawQuery();
+            String branch = "";
             int n = 0;
 
-            for (String пара : запрос == null ? new String[0] : запрос.split("&")) {
-                if (пара.startsWith("branch=")) {
-                    ветка = пара.substring(7);
-                } else if (пара.startsWith("n=")) {
+            for (String pair : request == null ? new String[0] : request.split("&")) {
+                if (pair.startsWith("branch=")) {
+                    branch = pair.substring(7);
+                } else if (pair.startsWith("n=")) {
                     try {
-                        n = Integer.parseInt(пара.substring(2));
-                    } catch (NumberFormatException не) {
+                        n = Integer.parseInt(pair.substring(2));
+                    } catch (NumberFormatException NOT) {
                         n = 0;
                     }
                 }
             }
 
-            if (n >= 1 && n <= 5 && ("all".equals(ветка) || SkillTiers.есть(ветка))) {
-                for (String в : SkillTiers.ВЕТКИ) {
-                    if ("all".equals(ветка) || в.equals(ветка)) {
-                        SkillTiers.поставить(в, n);
+            if (n >= 1 && n <= 5 && ("all".equals(branch) || SkillTiers.exists(branch))) {
+                for (String in : SkillTiers.BRANCH) {
+                    if ("all".equals(branch) || in.equals(branch)) {
+                        SkillTiers.setDown2(in, n);
                     }
                 }
 
-                отдать(обмен, 200, "text/plain; charset=utf-8", "ок");
+                fromGive(обмен, 200, "text/plain; charset=utf-8", "ок");
             } else {
-                отдать(обмен, 400, "text/plain; charset=utf-8", "не понял: ветка и ступень 1–5");
+                fromGive(обмен, 400, "text/plain; charset=utf-8", "не понял: ветка и ступень 1–5");
             }
         }
     }
 
-    private static void страницаПовышения(HttpExchange обмен) throws IOException {
-        String путь = обмен.getRequestURI().getPath();
-        if (!"/povyshenie".equals(путь) && !"/povyshenie/".equals(путь)) {
-            отдать(обмен, 404, "text/plain; charset=utf-8", "нет такого");
-        } else if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…");
+    private static void pagePromotion(HttpExchange обмен) throws IOException {
+        String path = обмен.getRequestURI().getPath();
+        if (!"/povyshenie".equals(path) && !"/povyshenie/".equals(path)) {
+            fromGive(обмен, 404, "text/plain; charset=utf-8", "нет такого");
+        } else if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…");
         } else {
             try (InputStream in = SkillsPanel.class.getClassLoader().getResourceAsStream("assets/mcfriend/povyshenie.html")) {
                 if (in == null) {
-                    отдать(обмен, 404, "text/plain; charset=utf-8", "povyshenie.html не нашлась");
+                    fromGive(обмен, 404, "text/plain; charset=utf-8", "povyshenie.html не нашлась");
                     return;
                 }
 
-                отдать(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
+                fromGive(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
             }
         }
     }
 
-    private static void данныеПовышения(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код");
+    private static void dataPromotion(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код");
         } else {
             StringBuilder json = new StringBuilder("{");
 
-            for (int i = 0; i < SkillTiers.ВЕТКИ.length; i++) {
-                String в = SkillTiers.ВЕТКИ[i];
+            for (int i = 0; i < SkillTiers.BRANCH.length; i++) {
+                String in = SkillTiers.BRANCH[i];
                 json.append(i == 0 ? "" : ",")
                     .append('"')
-                    .append(в)
+                    .append(in)
                     .append("\":[")
-                    .append(SkillTiers.ступень(в))
+                    .append(SkillTiers.tier(in))
                     .append(',')
-                    .append(SkillTiers.показано(в))
+                    .append(SkillTiers.show2(in))
                     .append(']');
             }
 
-            отдать(обмен, 200, "application/json; charset=utf-8", json.append('}').toString());
+            fromGive(обмен, 200, "application/json; charset=utf-8", json.append('}').toString());
         }
     }
 
-    private static void повысить(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код");
+    private static void raise(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код");
         } else {
-            String запрос = обмен.getRequestURI().getRawQuery();
-            String ветка = "";
+            String request = обмен.getRequestURI().getRawQuery();
+            String branch = "";
 
-            for (String пара : запрос == null ? new String[0] : запрос.split("&")) {
-                if (пара.startsWith("branch=")) {
-                    ветка = пара.substring(7);
+            for (String pair : request == null ? new String[0] : request.split("&")) {
+                if (pair.startsWith("branch=")) {
+                    branch = pair.substring(7);
                 }
             }
 
-            if (!"all".equals(ветка) && !SkillTiers.есть(ветка)) {
-                отдать(обмен, 400, "text/plain; charset=utf-8", "не понял ветку");
+            if (!"all".equals(branch) && !SkillTiers.exists(branch)) {
+                fromGive(обмен, 400, "text/plain; charset=utf-8", "не понял ветку");
             } else {
-                int выросло = 0;
+                int grow = 0;
 
-                for (String в : SkillTiers.ВЕТКИ) {
-                    if (("all".equals(ветка) || в.equals(ветка)) && SkillTiers.повысить(в)) {
-                        выросло++;
+                for (String in : SkillTiers.BRANCH) {
+                    if (("all".equals(branch) || in.equals(branch)) && SkillTiers.raise(in)) {
+                        grow++;
                     }
                 }
 
-                отдать(обмен, 200, "text/plain; charset=utf-8", выросло > 0 ? "ок" : "уже пятая");
+                fromGive(обмен, 200, "text/plain; charset=utf-8", grow > 0 ? "ок" : "уже пятая");
             }
         }
     }
 
-    private static void отдать(HttpExchange обмен, int статус, String тип, String тело) throws IOException {
-        отдать(обмен, статус, тип, тело.getBytes(StandardCharsets.UTF_8));
+    private static void fromGive(HttpExchange обмен, int status, String type, String body) throws IOException {
+        fromGive(обмен, status, type, body.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void отдать(HttpExchange обмен, int статус, String тип, byte[] тело) throws IOException {
-        обмен.getResponseHeaders().add("Content-Type", тип);
+    private static void fromGive(HttpExchange обмен, int status, String type, byte[] body) throws IOException {
+        обмен.getResponseHeaders().add("Content-Type", type);
         обмен.getResponseHeaders().add("Cache-Control", "no-store");
-        обмен.sendResponseHeaders(статус, тело.length);
+        обмен.sendResponseHeaders(status, body.length);
 
         try (OutputStream out = обмен.getResponseBody()) {
-            out.write(тело);
+            out.write(body);
         }
     }
 }

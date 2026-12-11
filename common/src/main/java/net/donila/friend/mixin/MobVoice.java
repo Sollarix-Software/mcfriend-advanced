@@ -12,31 +12,31 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Mob.class)
-public abstract class MobVoice implements Enemies.Голос {
+public abstract class MobVoice implements Enemies.Voice {
     @Unique
-    private long mcfriend$звучал = Long.MIN_VALUE;
+    private long mcfriend$sounded = Long.MIN_VALUE;
 
     @Shadow
     protected abstract SoundEvent getAmbientSound();
 
     @Inject(method = "playAmbientSound", at = @At("HEAD"))
-    private void mcfriend$подалГолос(CallbackInfo info) {
-        Mob сам = (Mob)(Object)this;
-        if (!сам.level().isClientSide && !сам.isSilent() && this.getAmbientSound() != null) {
-            this.mcfriend$звучал = сам.level().getGameTime();
+    private void mcfriend$alongGaveVoice(CallbackInfo info) {
+        Mob self = (Mob)(Object)this;
+        if (!self.level().isClientSide && !self.isSilent() && this.getAmbientSound() != null) {
+            this.mcfriend$sounded = self.level().getGameTime();
         }
     }
 
     @Inject(method = "playHurtSound", at = @At("HEAD"))
-    private void mcfriend$крикнул(DamageSource откуда, CallbackInfo info) {
-        Mob сам = (Mob)(Object)this;
-        if (!сам.level().isClientSide && !сам.isSilent()) {
-            this.mcfriend$звучал = сам.level().getGameTime();
+    private void mcfriend$shouted(DamageSource fromWhere, CallbackInfo info) {
+        Mob self = (Mob)(Object)this;
+        if (!self.level().isClientSide && !self.isSilent()) {
+            this.mcfriend$sounded = self.level().getGameTime();
         }
     }
 
     @Override
-    public long mcfriend$звучал() {
-        return this.mcfriend$звучал;
+    public long mcfriend$sounded() {
+        return this.mcfriend$sounded;
     }
 }

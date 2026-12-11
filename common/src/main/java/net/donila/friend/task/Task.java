@@ -21,11 +21,11 @@ public interface Task {
         return "";
     }
 
-    default String откуда() {
+    default String fromWhere() {
         return null;
     }
 
-    default boolean держит(BoryaEntity who) {
+    default boolean hold2(BoryaEntity who) {
         return false;
     }
 }

@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Burrow;
 import net.donila.friend.task.Spots;
 import net.minecraft.commands.CommandSourceStack;
@@ -39,13 +39,13 @@ import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.Vec3;
 
 public final class BoryaCommand {
-    private static final int ДАЛЬ_НЕ_БОЛЬШЕ = 64;
-    private static final int ПО_ВЫСОТЕ = 12;
-    private static final float РАЗБРОС_ГРАДУСОВ = 30.0F;
-    private static final int РАЗБРОС_БЛОКОВ = 3;
-    private static final int ЖРЕБИЕВ = 24;
-    private static final double НЕ_ВПЛОТНУЮ = 1.5;
-    private static final boolean ДЛЯ_РЕБЯТ = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
+    private static final int FAR_NOT_MORE = 64;
+    private static final int ALONG_HEIGHT = 12;
+    private static final float SCATTER_DEGREES = 30.0F;
+    private static final int SCATTER_BLOCK = 3;
+    private static final int LOT = 24;
+    private static final double NOT_CLOSE = 1.5;
+    private static final boolean FOR_KIDS = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
 
     private BoryaCommand() {
     }
@@ -54,187 +54,187 @@ public final class BoryaCommand {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("боря")
-                                .requires(кто -> ДЛЯ_РЕБЯТ || кто.hasPermission(2)))
-                            .then(Commands.literal("очнись").executes(c -> очнись((CommandSourceStack)c.getSource()))))
+                                .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
+                            .then(Commands.literal("очнись").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
                         .then(
-                            ((LiteralArgumentBuilder)Commands.literal("моб").requires(кто -> кто.hasPermission(2)))
+                            ((LiteralArgumentBuilder)Commands.literal("моб").requires(who2 -> who2.hasPermission(2)))
                                 .then(
-                                    ((RequiredArgumentBuilder)((RequiredArgumentBuilder)места(
+                                    ((RequiredArgumentBuilder)((RequiredArgumentBuilder)place2(
                                                 Commands.argument(
                                                         "кто", ResourceArgument.resource(registry, Registries.ENTITY_TYPE)
                                                     )
                                                     .suggests(SuggestionProviders.SUMMONABLE_ENTITIES),
                                                 false
                                             ))
-                                            .then(слово("дома", false, BoryaCommand.Где.ДОМА)))
-                                        .then(места(Commands.argument("блоков", IntegerArgumentType.integer(1, 64)), true))
+                                            .then(word2("дома", false, BoryaCommand.Where.HOME)))
+                                        .then(place2(Commands.argument("блоков", IntegerArgumentType.integer(1, 64)), true))
                                 )
                         )
                 )
             );
     }
 
-    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T места(T узел, boolean сЧислом) {
-        return (T)узел.executes(c -> моб(c, сЧислом, BoryaCommand.Где.ПЕРЕД, false))
-            .then(Commands.literal("шлем").executes(c -> моб(c, сЧислом, BoryaCommand.Где.ПЕРЕД, true)))
-            .then(слово("сзади", сЧислом, BoryaCommand.Где.СЗАДИ))
-            .then(Commands.literal("от").then(слово("тебя", сЧислом, BoryaCommand.Где.ОТ_ТЕБЯ)))
-            .then(Commands.literal("за").then(слово("тобой", сЧислом, BoryaCommand.Где.ЗА_ТОБОЙ)))
-            .then(Commands.literal("у").then(слово("тебя", сЧислом, BoryaCommand.Где.У_ТЕБЯ)));
+    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean сЧислом) {
+        return (T)node.executes(c -> mob(c, сЧислом, BoryaCommand.Where.BEFORE, false))
+            .then(Commands.literal("шлем").executes(c -> mob(c, сЧислом, BoryaCommand.Where.BEFORE, true)))
+            .then(word2("сзади", сЧислом, BoryaCommand.Where.BEHIND_US))
+            .then(Commands.literal("от").then(word2("тебя", сЧислом, BoryaCommand.Where.OFF_FROM_YOU_DAT)))
+            .then(Commands.literal("за").then(word2("тобой", сЧислом, BoryaCommand.Where.BEHIND_BY_YOU)))
+            .then(Commands.literal("у").then(word2("тебя", сЧислом, BoryaCommand.Where.BY_YOU_DAT)));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> слово(String слово, boolean сЧислом, BoryaCommand.Где где) {
-        return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(слово).executes(c -> моб(c, сЧислом, где, false)))
-            .then(Commands.literal("шлем").executes(c -> моб(c, сЧислом, где, true)));
+    private static LiteralArgumentBuilder<CommandSourceStack> word2(String word2, boolean сЧислом, BoryaCommand.Where where) {
+        return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(word2).executes(c -> mob(c, сЧислом, where, false)))
+            .then(Commands.literal("шлем").executes(c -> mob(c, сЧислом, where, true)));
     }
 
-    private static int очнись(CommandSourceStack откуда) {
-        int сколько = 0;
+    private static int wakeUp(CommandSourceStack fromWhere) {
+        int howMany = 0;
 
-        for (ServerLevel мир : откуда.getServer().getAllLevels()) {
-            for (BoryaEntity боря : мир.getEntities(ModEntities.BORYA, BoryaEntity::погиб)) {
-                боря.очнуться();
-                сколько++;
+        for (ServerLevel world3 : fromWhere.getServer().getAllLevels()) {
+            for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, BoryaEntity::perished)) {
+                borya.wakeUp();
+                howMany++;
             }
         }
 
-        int всего = сколько;
-        откуда.sendSuccess(() -> Component.literal(т(откуда, всего == 0 ? "Боря и так в сознании" : "Боря очнулся")), false);
-        return всего;
+        int all2 = howMany;
+        fromWhere.sendSuccess(() -> Component.literal(tr(fromWhere, all2 == 0 ? "Боря и так в сознании" : "Боря очнулся")), false);
+        return all2;
     }
 
-    private static int моб(CommandContext<CommandSourceStack> c, boolean сЧислом, BoryaCommand.Где где, boolean шлем) throws CommandSyntaxException {
-        CommandSourceStack откуда = (CommandSourceStack)c.getSource();
-        Reference<EntityType<?>> кто = ResourceArgument.getSummonableEntityType(c, "кто");
-        int блоков = сЧислом ? IntegerArgumentType.getInteger(c, "блоков") : где.даль;
-        ServerLevel мир = откуда.getLevel();
-        Vec3 я = откуда.getPosition();
-        BoryaEntity боря = null;
+    private static int mob(CommandContext<CommandSourceStack> c, boolean сЧислом, BoryaCommand.Where where, boolean шлем) throws CommandSyntaxException {
+        CommandSourceStack fromWhere = (CommandSourceStack)c.getSource();
+        Reference<EntityType<?>> who2 = ResourceArgument.getSummonableEntityType(c, "кто");
+        int block = сЧислом ? IntegerArgumentType.getInteger(c, "блоков") : where.far;
+        ServerLevel world3 = fromWhere.getLevel();
+        Vec3 ya = fromWhere.getPosition();
+        BoryaEntity borya = null;
 
-        for (BoryaEntity любой : мир.getEntities(ModEntities.BORYA, всякий -> true)) {
-            if (боря == null || любой.distanceToSqr(я) < боря.distanceToSqr(я)) {
-                боря = любой;
+        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, всякий -> true)) {
+            if (borya == null || any.distanceToSqr(ya) < borya.distanceToSqr(ya)) {
+                borya = any;
             }
         }
 
-        if (боря == null) {
-            откуда.sendFailure(Component.literal(т(откуда, "Бори в этом мире нет")));
+        if (borya == null) {
+            fromWhere.sendFailure(Component.literal(tr(fromWhere, "Бори в этом мире нет")));
             return 0;
         }
 
-        if (где == BoryaCommand.Где.ДОМА && боря.дом().дом() == null) {
-            откуда.sendFailure(Component.literal(т(откуда, "У Бори нет дома")));
+        if (where == BoryaCommand.Where.HOME && borya.home().home() == null) {
+            fromWhere.sendFailure(Component.literal(tr(fromWhere, "У Бори нет дома")));
             return 0;
         }
 
-        double рост = ((EntityType)кто.value()).getDimensions().height();
-        RandomSource жребий = мир.getRandom();
-        BlockPos ноги = где == BoryaCommand.Где.ДОМА ? вДоме(мир, боря, рост, жребий) : снаружи(откуда, боря, где, блоков, рост, жребий);
-        if (ноги == null) {
-            откуда.sendFailure(Component.literal(т(откуда, где == BoryaCommand.Где.ДОМА ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе")));
+        double growth = ((EntityType)who2.value()).getDimensions().height();
+        RandomSource lot = world3.getRandom();
+        BlockPos feet = where == BoryaCommand.Where.HOME ? inHome(world3, borya, growth, lot) : outside(fromWhere, borya, where, block, growth, lot);
+        if (feet == null) {
+            fromWhere.sendFailure(Component.literal(tr(fromWhere, where == BoryaCommand.Where.HOME ? "В доме Бори негде встать" : "Там негде встать: поверни Борю или поставь ближе")));
             return 0;
         }
 
-        Entity моб = SummonCommand.createEntity(откуда, кто, Vec3.atBottomCenterOf(ноги), new CompoundTag(), true);
-        boolean вШлеме = шлем && моб instanceof Mob;
+        Entity mob = SummonCommand.createEntity(fromWhere, who2, Vec3.atBottomCenterOf(feet), new CompoundTag(), true);
+        boolean вШлеме = шлем && mob instanceof Mob;
         if (вШлеме) {
             ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
             каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-            ((Mob)моб).setItemSlot(EquipmentSlot.HEAD, каска);
-            ((Mob)моб).setDropChance(EquipmentSlot.HEAD, 0.0F);
+            ((Mob)mob).setItemSlot(EquipmentSlot.HEAD, каска);
+            ((Mob)mob).setDropChance(EquipmentSlot.HEAD, 0.0F);
         }
 
-        Vec3 от = где.отТебя() ? я : боря.position();
-        long вышло = Math.round(Math.hypot(моб.getX() - от.x, моб.getZ() - от.z));
-        String сказать = (где == BoryaCommand.Где.ДОМА ? ", " : ", " + вышло + т(откуда, " бл. ")) + т(откуда, где.словами) + (вШлеме ? т(откуда, ", в шлеме") : "");
-        откуда.sendSuccess(() -> Component.literal(т(откуда, "Поставил: ")).append(моб.getDisplayName()).append(сказать), false);
+        Vec3 offFrom = where.offFromYouDat() ? ya : borya.position();
+        long cameOut = Math.round(Math.hypot(mob.getX() - offFrom.x, mob.getZ() - offFrom.z));
+        String say2 = (where == BoryaCommand.Where.HOME ? ", " : ", " + cameOut + tr(fromWhere, " бл. ")) + tr(fromWhere, where.word) + (вШлеме ? tr(fromWhere, ", в шлеме") : "");
+        fromWhere.sendSuccess(() -> Component.literal(tr(fromWhere, "Поставил: ")).append(mob.getDisplayName()).append(say2), false);
         return 1;
     }
 
-    private static BlockPos снаружи(CommandSourceStack откуда, BoryaEntity боря, BoryaCommand.Где где, int блоков, double рост, RandomSource жребий) {
-        ServerLevel мир = откуда.getLevel();
-        Vec3 я = откуда.getPosition();
-        Vec3 середина = где.отТебя() ? я : боря.position();
+    private static BlockPos outside(CommandSourceStack fromWhere, BoryaEntity borya, BoryaCommand.Where where, int block, double growth, RandomSource lot) {
+        ServerLevel world3 = fromWhere.getLevel();
+        Vec3 ya = fromWhere.getPosition();
+        Vec3 middle = where.offFromYouDat() ? ya : borya.position();
 
-        float курс = switch (где) {
-            case СЗАДИ -> боря.yBodyRot + 180.0F;
-            case ОТ_ТЕБЯ -> Math.hypot(боря.getX() - я.x, боря.getZ() - я.z) < 0.5
-                ? боря.yBodyRot
-                : (float)Math.toDegrees(Math.atan2(-(боря.getX() - я.x), боря.getZ() - я.z));
-            case ЗА_ТОБОЙ -> откуда.getRotation().y + 180.0F;
-            case У_ТЕБЯ -> жребий.nextFloat() * 360.0F;
-            default -> боря.yBodyRot;
+        float course = switch (where) {
+            case BEHIND_US -> borya.yBodyRot + 180.0F;
+            case OFF_FROM_YOU_DAT -> Math.hypot(borya.getX() - ya.x, borya.getZ() - ya.z) < 0.5
+                ? borya.yBodyRot
+                : (float)Math.toDegrees(Math.atan2(-(borya.getX() - ya.x), borya.getZ() - ya.z));
+            case BEHIND_BY_YOU -> fromWhere.getRotation().y + 180.0F;
+            case BY_YOU_DAT -> lot.nextFloat() * 360.0F;
+            default -> borya.yBodyRot;
         };
-        int разброс = Math.min(3, блоков / 3);
+        int scatter = Math.min(3, block / 3);
 
-        for (int раз = 0; раз < 24; раз++) {
-            float угол = где == BoryaCommand.Где.У_ТЕБЯ ? жребий.nextFloat() * 360.0F : курс + (жребий.nextFloat() * 2.0F - 1.0F) * 30.0F;
-            int даль = Math.max(1, блоков + жребий.nextInt(2 * разброс + 1) - разброс);
-            BlockPos ноги = встать(мир, середина, угол, даль, рост);
-            if (ноги != null && неВплотную(ноги, боря, я)) {
-                return ноги;
+        for (int timeN = 0; timeN < 24; timeN++) {
+            float corner2 = where == BoryaCommand.Where.BY_YOU_DAT ? lot.nextFloat() * 360.0F : course + (lot.nextFloat() * 2.0F - 1.0F) * 30.0F;
+            int far = Math.max(1, block + lot.nextInt(2 * scatter + 1) - scatter);
+            BlockPos feet = gettingUp(world3, middle, corner2, far, growth);
+            if (feet != null && notClose(feet, borya, ya)) {
+                return feet;
             }
         }
 
-        for (int даль = блоков - 1; даль >= Math.max(1, (блоков + 1) / 2); даль--) {
-            BlockPos ноги = встать(мир, середина, курс, даль, рост);
-            if (ноги != null && неВплотную(ноги, боря, я)) {
-                return ноги;
+        for (int far = block - 1; far >= Math.max(1, (block + 1) / 2); far--) {
+            BlockPos feet = gettingUp(world3, middle, course, far, growth);
+            if (feet != null && notClose(feet, borya, ya)) {
+                return feet;
             }
         }
 
         return null;
     }
 
-    private static BlockPos встать(ServerLevel мир, Vec3 середина, float курс, int даль, double рост) {
-        float угол = курс * (float) (Math.PI / 180.0);
+    private static BlockPos gettingUp(ServerLevel world3, Vec3 middle, float course, int far, double growth) {
+        float corner2 = course * (float) (Math.PI / 180.0);
         return Spots.ground(
-            мир,
-            Mth.floor(середина.x - Mth.sin(угол) * даль),
-            Mth.floor(середина.z + Mth.cos(угол) * даль),
-            Mth.floor(середина.y),
+            world3,
+            Mth.floor(middle.x - Mth.sin(corner2) * far),
+            Mth.floor(middle.z + Mth.cos(corner2) * far),
+            Mth.floor(middle.y),
             12,
             12,
-            рост
+            growth
         );
     }
 
-    private static boolean неВплотную(BlockPos ноги, BoryaEntity боря, Vec3 я) {
-        Vec3 тут = Vec3.atBottomCenterOf(ноги);
-        return Math.hypot(тут.x - боря.getX(), тут.z - боря.getZ()) >= 1.5 && Math.hypot(тут.x - я.x, тут.z - я.z) >= 1.5;
+    private static boolean notClose(BlockPos feet, BoryaEntity borya, Vec3 ya) {
+        Vec3 there = Vec3.atBottomCenterOf(feet);
+        return Math.hypot(there.x - borya.getX(), there.z - borya.getZ()) >= 1.5 && Math.hypot(there.x - ya.x, there.z - ya.z) >= 1.5;
     }
 
-    private static BlockPos вДоме(ServerLevel мир, BoryaEntity боря, double рост, RandomSource жребий) {
-        List<BlockPos> места = new ArrayList<>(Burrow.местаДома(боря, мир, Double.MAX_VALUE));
-        места.removeIf(
-            p -> Math.hypot(p.getX() + 0.5 - боря.getX(), p.getZ() + 0.5 - боря.getZ()) < 1.5
-                || Spots.ground(мир, p.getX(), p.getZ(), p.getY(), 0, 0, рост) == null
+    private static BlockPos inHome(ServerLevel world3, BoryaEntity borya, double growth, RandomSource lot) {
+        List<BlockPos> place2 = new ArrayList<>(Burrow.placeHome(borya, world3, Double.MAX_VALUE));
+        place2.removeIf(
+            p -> Math.hypot(p.getX() + 0.5 - borya.getX(), p.getZ() + 0.5 - borya.getZ()) < 1.5
+                || Spots.ground(world3, p.getX(), p.getZ(), p.getY(), 0, 0, growth) == null
         );
-        return места.isEmpty() ? null : места.get(жребий.nextInt(места.size()));
+        return place2.isEmpty() ? null : place2.get(lot.nextInt(place2.size()));
     }
 
-    private enum Где {
-        ПЕРЕД("перед Борей", 20),
-        СЗАДИ("за спиной у Бори", 20),
-        ОТ_ТЕБЯ("за Борей, с дальней от тебя стороны", 10),
-        ЗА_ТОБОЙ("у тебя за спиной", 10),
-        У_ТЕБЯ("рядом с тобой", 3),
-        ДОМА("в доме Бори", 0);
+    private enum Where {
+        BEFORE("перед Борей", 20),
+        BEHIND_US("за спиной у Бори", 20),
+        OFF_FROM_YOU_DAT("за Борей, с дальней от тебя стороны", 10),
+        BEHIND_BY_YOU("у тебя за спиной", 10),
+        BY_YOU_DAT("рядом с тобой", 3),
+        HOME("в доме Бори", 0);
 
-        final String словами;
-        final int даль;
+        final String word;
+        final int far;
 
-        Где(String словами, int даль) {
-            this.словами = словами;
-            this.даль = даль;
+        Where(String word, int far) {
+            this.word = word;
+            this.far = far;
         }
 
-        boolean отТебя() {
-            return this == ЗА_ТОБОЙ || this == У_ТЕБЯ;
+        boolean offFromYouDat() {
+            return this == BEHIND_BY_YOU || this == BY_YOU_DAT;
         }
     }
 
-    private static String т(CommandSourceStack откуда, String русский) {
-        return ЯзыкИгрока.т(откуда.getPlayer(), русский);
+    private static String tr(CommandSourceStack fromWhere, String russian) {
+        return PlayerLanguage.tr(fromWhere.getPlayer(), russian);
     }
 }

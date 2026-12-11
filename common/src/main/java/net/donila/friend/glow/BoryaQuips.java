@@ -60,7 +60,7 @@ final class BoryaQuips {
 
     private static void say(BoryaEntity borya, String[] lines) {
         RandomSource random = borya.getRandom();
-        borya.bubble().сказать(lines[random.nextInt(lines.length)]);
+        borya.bubble().say2(lines[random.nextInt(lines.length)]);
     }
 
     private record Habit(int times, long last) {

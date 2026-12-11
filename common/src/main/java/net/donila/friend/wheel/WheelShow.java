@@ -9,38 +9,38 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record WheelShow(String вопрос, List<WheelShow.Ответ> ответы, long кровать) implements CustomPacketPayload {
-    public static final String ПАПКА = "папка:";
+public record WheelShow(String question, List<WheelShow.Answer> answer, long bed) implements CustomPacketPayload {
+    public static final String FOLDER = "папка:";
     public static final Type<WheelShow> TYPE = new Type(McFriend.id("wheel_show"));
     public static final StreamCodec<FriendlyByteBuf, WheelShow> CODEC = CustomPacketPayload.codec(WheelShow::write, WheelShow::read);
 
-    public static List<WheelShow.Ответ> вПапке(List<WheelShow.Ответ> все, String папка) {
-        List<WheelShow.Ответ> круг = new ArrayList<>();
-        Set<String> уже = new HashSet<>();
-        String начало = папка.isEmpty() ? "" : папка + "/";
+    public static List<WheelShow.Answer> inFolder(List<WheelShow.Answer> all, String folder) {
+        List<WheelShow.Answer> circle = new ArrayList<>();
+        Set<String> already = new HashSet<>();
+        String began = folder.isEmpty() ? "" : folder + "/";
 
-        for (WheelShow.Ответ о : все) {
-            if (о.папка().equals(папка)) {
-                круг.add(о);
-            } else if (о.папка().startsWith(начало) && о.папка().length() > начало.length()) {
-                int конец = о.папка().indexOf(47, начало.length());
-                String путь = конец < 0 ? о.папка() : о.папка().substring(0, конец);
-                if (уже.add(путь)) {
-                    круг.add(new WheelShow.Ответ("папка:" + путь, путь.substring(начало.length()), true, "", папка));
+        for (WheelShow.Answer o : all) {
+            if (o.folder().equals(folder)) {
+                circle.add(o);
+            } else if (o.folder().startsWith(began) && o.folder().length() > began.length()) {
+                int end = o.folder().indexOf(47, began.length());
+                String path = end < 0 ? o.folder() : o.folder().substring(0, end);
+                if (already.add(path)) {
+                    circle.add(new WheelShow.Answer("папка:" + path, path.substring(began.length()), true, "", folder));
                 }
             }
         }
 
-        return круг;
+        return circle;
     }
 
-    public static String имяПапки(String папка) {
-        return папка.substring(папка.lastIndexOf(47) + 1);
+    public static String nameFolder(String folder) {
+        return folder.substring(folder.lastIndexOf(47) + 1);
     }
 
-    public static String выше(String папка) {
-        int i = папка.lastIndexOf(47);
-        return i < 0 ? "" : папка.substring(0, i);
+    public static String higher(String folder) {
+        int i = folder.lastIndexOf(47);
+        return i < 0 ? "" : folder.substring(0, i);
     }
 
     public Type<? extends CustomPacketPayload> type() {
@@ -48,42 +48,42 @@ public record WheelShow(String вопрос, List<WheelShow.Ответ> отве
     }
 
     private void write(FriendlyByteBuf buf) {
-        buf.writeUtf(this.вопрос);
-        buf.writeVarInt(this.ответы.size());
+        buf.writeUtf(this.question);
+        buf.writeVarInt(this.answer.size());
 
-        for (WheelShow.Ответ о : this.ответы) {
-            buf.writeUtf(о.id());
-            buf.writeUtf(о.текст());
-            buf.writeBoolean(о.можно());
-            buf.writeUtf(о.почему());
-            buf.writeUtf(о.папка());
+        for (WheelShow.Answer o : this.answer) {
+            buf.writeUtf(o.id());
+            buf.writeUtf(o.text());
+            buf.writeBoolean(o.may());
+            buf.writeUtf(o.whySo());
+            buf.writeUtf(o.folder());
         }
 
-        buf.writeLong(this.кровать);
+        buf.writeLong(this.bed);
     }
 
     private static WheelShow read(FriendlyByteBuf buf) {
-        String вопрос = buf.readUtf();
+        String question = buf.readUtf();
         int n = buf.readVarInt();
-        List<WheelShow.Ответ> ответы = new ArrayList<>(n);
+        List<WheelShow.Answer> answer = new ArrayList<>(n);
 
         for (int i = 0; i < n; i++) {
-            ответы.add(new WheelShow.Ответ(buf.readUtf(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf()));
+            answer.add(new WheelShow.Answer(buf.readUtf(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf()));
         }
 
-        return new WheelShow(вопрос, ответы, buf.readLong());
+        return new WheelShow(question, answer, buf.readLong());
     }
 
-    public record Ответ(String id, String текст, boolean можно, String почему, String папка) {
-        public Ответ(String id, String текст, boolean можно, String почему) {
-            this(id, текст, можно, почему, "");
+    public record Answer(String id, String text, boolean may, String whySo, String folder) {
+        public Answer(String id, String text, boolean may, String whySo) {
+            this(id, text, may, whySo, "");
         }
 
-        public boolean папкаЛи() {
+        public boolean folderWhether() {
             return this.id.startsWith("папка:");
         }
 
-        public String открывает() {
+        public String opens() {
             return this.id.substring("папка:".length());
         }
     }

@@ -196,25 +196,25 @@ public final class Terrain {
         if (climbable(state) && !hanging(level, feet)) {
             return fits(level, feet, height, state);
         } else if (wet(state)) {
-            if (больноПод(level, feet.below())) {
+            if (painUnder(level, feet.below())) {
                 return false;
             }
             return !wet(level, feet.above())
                 ? fits(level, feet, height, state)
-                : Moves.ВОДА_ЧИНИТЬ && подСтруёй(level, feet, state) && fits(level, feet, height, state);
+                : Moves.WATER_REPAIRS && underTrickle(level, feet, state) && fits(level, feet, height, state);
         } else {
             return fits(level, feet, height, state) && supported(level, feet, state);
         }
     }
 
-    public static boolean подСтруёй(BlockGetter level, BlockPos feet, BlockState state) {
-        FluidState тут = state.getFluidState();
-        if (тут.is(FluidTags.WATER) && !тут.isSource()) {
-            FluidState над = level.getFluidState(feet.above());
-            if (над.is(FluidTags.WATER) && !над.isSource()) {
-                BlockPos низ = feet.below();
-                BlockState пол = level.getBlockState(низ);
-                return !wet(пол) && holds(level, низ, пол) && top(level, низ, пол) >= 0.99;
+    public static boolean underTrickle(BlockGetter level, BlockPos feet, BlockState state) {
+        FluidState there = state.getFluidState();
+        if (there.is(FluidTags.WATER) && !there.isSource()) {
+            FluidState above = level.getFluidState(feet.above());
+            if (above.is(FluidTags.WATER) && !above.isSource()) {
+                BlockPos lower = feet.below();
+                BlockState floor2 = level.getBlockState(lower);
+                return !wet(floor2) && holds(level, lower, floor2) && top(level, lower, floor2) >= 0.99;
             } else {
                 return false;
             }
@@ -666,12 +666,12 @@ public final class Terrain {
             || state.is(Blocks.POINTED_DRIPSTONE);
     }
 
-    public static boolean ранит(BlockGetter level, BlockPos cell) {
+    public static boolean wounded(BlockGetter level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
         return !state.isAir() && (hurts(state) || burning(level, cell));
     }
 
-    public static boolean больноВ(BlockGetter level, BlockPos cell) {
+    public static boolean painIn(BlockGetter level, BlockPos cell) {
         if (burning(level, cell)) {
             return true;
         } else {
@@ -687,7 +687,7 @@ public final class Terrain {
         }
     }
 
-    public static boolean больноПод(BlockGetter level, BlockPos under) {
+    public static boolean painUnder(BlockGetter level, BlockPos under) {
         if (burning(level, under)) {
             return true;
         } else {
@@ -699,12 +699,12 @@ public final class Terrain {
         }
     }
 
-    public static boolean больноСтоять(BlockGetter level, BlockPos feet) {
-        return больноВ(level, feet) || больноВ(level, feet.above()) || больноПод(level, feet.below());
+    public static boolean painStands(BlockGetter level, BlockPos feet) {
+        return painIn(level, feet) || painIn(level, feet.above()) || painUnder(level, feet.below());
     }
 
-    public static boolean уКолючки(BlockGetter level, BlockPos feet) {
-        if (больноСтоять(level, feet)) {
+    public static boolean byThorns(BlockGetter level, BlockPos feet) {
+        if (painStands(level, feet)) {
             return true;
         }
 
@@ -712,7 +712,7 @@ public final class Terrain {
             for (int dz = -1; dz <= 1; dz++) {
                 if (dx != 0 || dz != 0) {
                     BlockPos near = feet.offset(dx, 0, dz);
-                    if (больноВ(level, near) || больноВ(level, near.above())) {
+                    if (painIn(level, near) || painIn(level, near.above())) {
                         return true;
                     }
                 }

@@ -27,291 +27,291 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public final class Where {
-    static final int ПОД_ЗЕМЛЁЙ = 4;
-    static final int ПЕЩЕРА = 150;
-    static final int УЩЕЛЬЕ = 8;
-    static final int ВОЗДУХ_ДАЛЬ = 8;
-    static final int ВОЗДУХА_НЕ_БОЛЬШЕ = 2000;
-    static final int ЯМА_ВЫШЕ = 2;
-    static final int ЯМА_ДАЛЬ = 3;
-    static final int ЯМА_СТОРОН = 7;
-    static final int ВОДА_ДАЛЬ = 4;
-    static final int ОТКРЫТАЯ_ДАЛЬ = 8;
-    static final int ОТКРЫТАЯ_ВНИЗ = 20;
-    static final int ЛУЖА = 12;
-    static final int ПРУД = 250;
-    static final int ВОДЫ_НЕ_БОЛЬШЕ = 400;
-    static final int ШАХТА_ГЛУБЖЕ = 5;
-    static final int ШАХТА_КРЫША = 3;
-    private static final Map<ServerLevel, EnumMap<Types, Long2IntOpenHashMap>> РЕЛЬЕФ = new WeakHashMap<>();
-    static final int КРЫША_ДАЛЬ = 64;
+    static final int UNDER_GROUND = 4;
+    static final int CAVE = 150;
+    static final int GORGE = 8;
+    static final int AIR_FAR = 8;
+    static final int AIR_NOT_MORE = 2000;
+    static final int PIT_HIGHER = 2;
+    static final int PIT_FAR = 3;
+    static final int PIT_SIDES = 7;
+    static final int WATER_FAR = 4;
+    static final int OPENS_FAR = 8;
+    static final int OPENS_DOWN = 20;
+    static final int PUDDLE = 12;
+    static final int POND = 250;
+    static final int WATER_NOT_MORE = 400;
+    static final int MINE_DEEPER = 5;
+    static final int MINE_ROOF = 3;
+    private static final Map<ServerLevel, EnumMap<Types, Long2IntOpenHashMap>> TERRAIN = new WeakHashMap<>();
+    static final int ROOF_FAR = 64;
 
     private Where() {
     }
 
-    public static String словами(ServerLevel мир, BlockPos ноги) {
-        return разобрать(мир, ноги).словами();
+    public static String word(ServerLevel world3, BlockPos feet) {
+        return takesApart(world3, feet).word();
     }
 
-    public static Where.Место разобрать(ServerLevel мир, BlockPos ноги) {
-        int крыша = крыша(мир, ноги);
-        int рельеф = рельеф(мир, ноги.getX(), ноги.getZ(), Types.WORLD_SURFACE_WG);
-        int ниже = рельеф - ноги.getY();
-        Holder<Biome> биом = мир.getBiome(ноги);
-        String имяБиома = биом.unwrapKey().map(к -> к.location().getPath()).orElse("?");
-        String вВоде = вВоде(мир, ноги);
-        if (постройка(мир, ноги, StructureTags.MINESHAFT)) {
-            return new Where.Место(вВоде.isEmpty() ? "в заброшенной шахте" : вВоде + ", в заброшенной шахте", имяБиома, крыша, ниже, 0, 0, 0);
+    public static Where.Place takesApart(ServerLevel world3, BlockPos feet) {
+        int roof = roof(world3, feet);
+        int terrain = terrain(world3, feet.getX(), feet.getZ(), Types.WORLD_SURFACE_WG);
+        int lower = terrain - feet.getY();
+        Holder<Biome> biome = world3.getBiome(feet);
+        String nameBiome = biome.unwrapKey().map(toward -> toward.location().getPath()).orElse("?");
+        String inWater = inWater(world3, feet);
+        if (building2(world3, feet, StructureTags.MINESHAFT)) {
+            return new Where.Place(inWater.isEmpty() ? "в заброшенной шахте" : inWater + ", в заброшенной шахте", nameBiome, roof, lower, 0, 0, 0);
         }
 
-        if (крыша > 0) {
-            if (ниже < 4) {
-                List<String> части = new ArrayList<>();
-                части.add("под крышей");
-                if (!вВоде.isEmpty()) {
-                    части.add(вВоде);
+        if (roof > 0) {
+            if (lower < 4) {
+                List<String> parts = new ArrayList<>();
+                parts.add("под крышей");
+                if (!inWater.isEmpty()) {
+                    parts.add(inWater);
                 }
 
-                сверху(мир, ноги, биом, части, !вВоде.isEmpty());
-                return new Where.Место(String.join(", ", части), имяБиома, крыша, ниже, 0, 0, 0);
+                withTop(world3, feet, biome, parts, !inWater.isEmpty());
+                return new Where.Place(String.join(", ", parts), nameBiome, roof, lower, 0, 0, 0);
             } else {
-                int воздуха = залить(
-                    мир,
-                    ноги,
+                int air = flood(
+                    world3,
+                    feet,
                     2000,
-                    клетка -> Math.abs(клетка.getX() - ноги.getX()) <= 8
-                        && Math.abs(клетка.getY() - ноги.getY()) <= 8
-                        && Math.abs(клетка.getZ() - ноги.getZ()) <= 8
-                        && мир.getBlockState(клетка).isAir()
+                    cell -> Math.abs(cell.getX() - feet.getX()) <= 8
+                        && Math.abs(cell.getY() - feet.getY()) <= 8
+                        && Math.abs(cell.getZ() - feet.getZ()) <= 8
+                        && world3.getBlockState(cell).isAir()
                 );
-                String подЗемлёй = !подземный(биом) && воздуха < 150 ? "под землёй" : "в пещере";
-                return new Where.Место(вВоде.isEmpty() ? подЗемлёй : вВоде + ", " + подЗемлёй, имяБиома, крыша, ниже, воздуха, 0, 0);
+                String underGround = !cave(biome) && air < 150 ? "под землёй" : "в пещере";
+                return new Where.Place(inWater.isEmpty() ? underGround : inWater + ", " + underGround, nameBiome, roof, lower, air, 0, 0);
             }
         } else {
-            List<String> части = new ArrayList<>();
-            if (!вВоде.isEmpty()) {
-                части.add(вВоде);
-                сверху(мир, ноги, биом, части, true);
-                return new Where.Место(String.join(", ", части), имяБиома, крыша, ниже, 0, 0, 0);
+            List<String> parts = new ArrayList<>();
+            if (!inWater.isEmpty()) {
+                parts.add(inWater);
+                withTop(world3, feet, biome, parts, true);
+                return new Where.Place(String.join(", ", parts), nameBiome, roof, lower, 0, 0, 0);
             }
 
-            int яма = яма(мир, ноги);
-            if (яма >= 7) {
-                части.add("в яме");
-            } else if (ниже >= 8) {
-                части.add("в ущелье");
+            int pit = pit(world3, feet);
+            if (pit >= 7) {
+                parts.add("в яме");
+            } else if (lower >= 8) {
+                parts.add("в ущелье");
             }
 
-            int воды = сверху(мир, ноги, биом, части, false);
-            return new Where.Место(String.join(", ", части), имяБиома, крыша, ниже, 0, воды, яма);
+            int water2 = withTop(world3, feet, biome, parts, false);
+            return new Where.Place(String.join(", ", parts), nameBiome, roof, lower, 0, water2, pit);
         }
     }
 
-    private static String вВоде(ServerLevel мир, BlockPos ноги) {
-        if (!мир.getFluidState(ноги).is(FluidTags.WATER)) {
+    private static String inWater(ServerLevel world3, BlockPos feet) {
+        if (!world3.getFluidState(feet).is(FluidTags.WATER)) {
             return "";
         }
 
-        int воды = залить(мир, ноги, 400, гдеx -> мир.getFluidState(гдеx).is(FluidTags.WATER));
-        Holder<Biome> чья = мир.getBiome(ноги);
-        String где = воды < 12
+        int water2 = flood(world3, feet, 400, whereX -> world3.getFluidState(whereX).is(FluidTags.WATER));
+        Holder<Biome> whose = world3.getBiome(feet);
+        String where = water2 < 12
             ? "в луже"
             : (
-                воды < 250
+                water2 < 250
                     ? "в пруду"
                     : (
-                        !чья.is(BiomeTags.IS_OCEAN) && !чья.is(BiomeTags.IS_BEACH) && !чья.is(Biomes.STONY_SHORE)
-                            ? (чья.is(BiomeTags.IS_RIVER) ? "в реке" : "в озере")
+                        !whose.is(BiomeTags.IS_OCEAN) && !whose.is(BiomeTags.IS_BEACH) && !whose.is(Biomes.STONY_SHORE)
+                            ? (whose.is(BiomeTags.IS_RIVER) ? "в реке" : "в озере")
                             : "в море"
                     )
             );
-        return мир.getFluidState(ноги.above()).is(FluidTags.WATER) ? "под водой, " + где : где;
+        return world3.getFluidState(feet.above()).is(FluidTags.WATER) ? "под водой, " + where : where;
     }
 
-    private static int сверху(ServerLevel мир, BlockPos ноги, Holder<Biome> биом, List<String> части, boolean вВоде) {
-        if (постройка(мир, ноги, StructureTags.VILLAGE)) {
-            части.add("в деревне");
+    private static int withTop(ServerLevel world3, BlockPos feet, Holder<Biome> biome, List<String> parts, boolean inWater) {
+        if (building2(world3, feet, StructureTags.VILLAGE)) {
+            parts.add("в деревне");
         }
 
-        String край = край(биом);
-        if (!край.isEmpty() && (!вВоде || !водный(биом))) {
-            части.add(край);
+        String edge = edge(biome);
+        if (!edge.isEmpty() && (!inWater || !water2(biome))) {
+            parts.add(edge);
         }
 
-        if (!вВоде && !водный(биом)) {
-            BlockPos вода = вода(мир, ноги);
-            if (вода == null) {
+        if (!inWater && !water2(biome)) {
+            BlockPos water = water(world3, feet);
+            if (water == null) {
                 return 0;
             }
 
-            int воды = залить(мир, вода, 400, где -> мир.getFluidState(где).is(FluidTags.WATER));
-            if (воды < 12) {
-                части.add("у лужи");
-            } else if (воды < 250) {
-                части.add("у пруда");
+            int water2 = flood(world3, water, 400, where -> world3.getFluidState(where).is(FluidTags.WATER));
+            if (water2 < 12) {
+                parts.add("у лужи");
+            } else if (water2 < 250) {
+                parts.add("у пруда");
             } else {
-                Holder<Biome> чья = мир.getBiome(вода);
-                части.add(!чья.is(BiomeTags.IS_OCEAN) && !чья.is(BiomeTags.IS_BEACH) ? (чья.is(BiomeTags.IS_RIVER) ? "у реки" : "у озера") : "у моря");
+                Holder<Biome> whose = world3.getBiome(water);
+                parts.add(!whose.is(BiomeTags.IS_OCEAN) && !whose.is(BiomeTags.IS_BEACH) ? (whose.is(BiomeTags.IS_RIVER) ? "у реки" : "у озера") : "у моря");
             }
 
-            return воды;
+            return water2;
         } else {
             return 0;
         }
     }
 
-    static String край(Holder<Biome> биом) {
-        if (биом.is(BiomeTags.IS_RIVER)) {
+    static String edge(Holder<Biome> biome) {
+        if (biome.is(BiomeTags.IS_RIVER)) {
             return "у реки";
-        } else if (биом.is(BiomeTags.IS_BEACH) || биом.is(Biomes.STONY_SHORE)) {
+        } else if (biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.STONY_SHORE)) {
             return "на берегу";
-        } else if (биом.is(BiomeTags.IS_OCEAN)) {
+        } else if (biome.is(BiomeTags.IS_OCEAN)) {
             return "у моря";
-        } else if (биом.is(Biomes.SWAMP) || биом.is(Biomes.MANGROVE_SWAMP)) {
+        } else if (biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) {
             return "на болоте";
-        } else if (подземный(биом)) {
+        } else if (cave(biome)) {
             return "в пещере";
-        } else if (биом.is(Biomes.MUSHROOM_FIELDS)) {
+        } else if (biome.is(Biomes.MUSHROOM_FIELDS)) {
             return "на грибном острове";
-        } else if (биом.is(Biomes.DESERT)) {
+        } else if (biome.is(Biomes.DESERT)) {
             return "в пустыне";
-        } else if (биом.is(BiomeTags.IS_BADLANDS)) {
+        } else if (biome.is(BiomeTags.IS_BADLANDS)) {
             return "в пустоши";
-        } else if (биом.is(BiomeTags.IS_JUNGLE)) {
+        } else if (biome.is(BiomeTags.IS_JUNGLE)) {
             return "в джунглях";
-        } else if (биом.is(BiomeTags.IS_SAVANNA)) {
+        } else if (biome.is(BiomeTags.IS_SAVANNA)) {
             return "в саванне";
-        } else if (биом.is(Biomes.CHERRY_GROVE)) {
+        } else if (biome.is(Biomes.CHERRY_GROVE)) {
             return "в вишнёвой роще";
-        } else if (биом.is(Biomes.MEADOW)) {
+        } else if (biome.is(Biomes.MEADOW)) {
             return "на лугу";
-        } else if (биом.is(BiomeTags.IS_MOUNTAIN)) {
+        } else if (biome.is(BiomeTags.IS_MOUNTAIN)) {
             return "в горах";
-        } else if (биом.is(BiomeTags.IS_TAIGA)) {
+        } else if (biome.is(BiomeTags.IS_TAIGA)) {
             return "в тайге";
-        } else if (биом.is(BiomeTags.IS_FOREST)) {
+        } else if (biome.is(BiomeTags.IS_FOREST)) {
             return "в лесу";
-        } else if (биом.is(BiomeTags.IS_HILL)) {
+        } else if (biome.is(BiomeTags.IS_HILL)) {
             return "на холмах";
-        } else if (биом.is(Biomes.SNOWY_PLAINS) || биом.is(Biomes.ICE_SPIKES)) {
+        } else if (biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.ICE_SPIKES)) {
             return "на снежной равнине";
         } else {
-            return !биом.is(Biomes.PLAINS) && !биом.is(Biomes.SUNFLOWER_PLAINS) ? "" : "в поле";
+            return !biome.is(Biomes.PLAINS) && !biome.is(Biomes.SUNFLOWER_PLAINS) ? "" : "в поле";
         }
     }
 
-    private static boolean водный(Holder<Biome> биом) {
-        return биом.is(BiomeTags.IS_RIVER) || биом.is(BiomeTags.IS_BEACH) || биом.is(Biomes.STONY_SHORE) || биом.is(BiomeTags.IS_OCEAN);
+    private static boolean water2(Holder<Biome> biome) {
+        return biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.STONY_SHORE) || biome.is(BiomeTags.IS_OCEAN);
     }
 
-    private static boolean подземный(Holder<Biome> биом) {
-        return биом.is(Biomes.DRIPSTONE_CAVES) || биом.is(Biomes.LUSH_CAVES) || биом.is(Biomes.DEEP_DARK);
+    private static boolean cave(Holder<Biome> biome) {
+        return biome.is(Biomes.DRIPSTONE_CAVES) || biome.is(Biomes.LUSH_CAVES) || biome.is(Biomes.DEEP_DARK);
     }
 
-    private static boolean постройка(ServerLevel мир, BlockPos ноги, TagKey<Structure> род) {
-        return мир.structureManager().getStructureWithPieceAt(ноги, род).isValid();
+    private static boolean building2(ServerLevel world3, BlockPos feet, TagKey<Structure> genus) {
+        return world3.structureManager().getStructureWithPieceAt(feet, genus).isValid();
     }
 
-    public static boolean вШахте(ServerLevel мир, BlockPos ноги) {
-        return подЗемлёй(мир, ноги) || мир.dimensionType().hasSkyLight() && постройка(мир, ноги, StructureTags.MINESHAFT);
+    public static boolean inMine(ServerLevel world3, BlockPos feet) {
+        return underGround(world3, feet) || world3.dimensionType().hasSkyLight() && building2(world3, feet, StructureTags.MINESHAFT);
     }
 
-    public static boolean подЗемлёй(ServerLevel мир, BlockPos ноги) {
-        if (!мир.dimensionType().hasSkyLight()) {
+    public static boolean underGround(ServerLevel world3, BlockPos feet) {
+        if (!world3.dimensionType().hasSkyLight()) {
             return false;
         }
 
-        int ниже = нижеРельефа(мир, ноги);
-        return ниже >= 8 || ниже >= 5 && крыша(мир, ноги) >= 3;
+        int lower = lowerTerrain(world3, feet);
+        return lower >= 8 || lower >= 5 && roof(world3, feet) >= 3;
     }
 
-    public static int нижеРельефа(ServerLevel мир, BlockPos ноги) {
-        return рельеф(мир, ноги.getX(), ноги.getZ(), Types.OCEAN_FLOOR_WG) - ноги.getY();
+    public static int lowerTerrain(ServerLevel world3, BlockPos feet) {
+        return terrain(world3, feet.getX(), feet.getZ(), Types.OCEAN_FLOOR_WG) - feet.getY();
     }
 
-    public static synchronized int рельеф(ServerLevel мир, int x, int z, Types тип) {
-        Long2IntOpenHashMap карта = РЕЛЬЕФ.computeIfAbsent(мир, м -> new EnumMap<>(Types.class)).computeIfAbsent(тип, т -> {
-            Long2IntOpenHashMap к = new Long2IntOpenHashMap();
-            к.defaultReturnValue(Integer.MIN_VALUE);
-            return к;
+    public static synchronized int terrain(ServerLevel world3, int x, int z, Types type) {
+        Long2IntOpenHashMap map = TERRAIN.computeIfAbsent(world3, m -> new EnumMap<>(Types.class)).computeIfAbsent(type, tr -> {
+            Long2IntOpenHashMap toward = new Long2IntOpenHashMap();
+            toward.defaultReturnValue(Integer.MIN_VALUE);
+            return toward;
         });
-        long клетка = (long)x << 32 | z & 4294967295L;
-        int y = карта.get(клетка);
+        long cell = (long)x << 32 | z & 4294967295L;
+        int y = map.get(cell);
         if (y == Integer.MIN_VALUE) {
-            y = мир.getChunkSource().getGenerator().getBaseHeight(x, z, тип, мир, мир.getChunkSource().randomState());
-            карта.put(клетка, y);
+            y = world3.getChunkSource().getGenerator().getBaseHeight(x, z, type, world3, world3.getChunkSource().randomState());
+            map.put(cell, y);
         }
 
         return y;
     }
 
-    public static boolean подКрышей(ServerLevel мир, BlockPos ноги) {
-        return крыша(мир, ноги) > 0;
+    public static boolean underRoof(ServerLevel world3, BlockPos feet) {
+        return roof(world3, feet) > 0;
     }
 
-    private static int крыша(ServerLevel мир, BlockPos ноги) {
-        int верх = Math.min(мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, ноги.getX(), ноги.getZ()), ноги.getY() + 2 + 64);
-        int твёрдых = 0;
-        MutableBlockPos клетка = new MutableBlockPos();
+    private static int roof(ServerLevel world3, BlockPos feet) {
+        int top = Math.min(world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ()), feet.getY() + 2 + 64);
+        int solid = 0;
+        MutableBlockPos cell = new MutableBlockPos();
 
-        for (int y = ноги.getY() + 2; y < верх; y++) {
-            BlockState блок = мир.getBlockState(клетка.set(ноги.getX(), y, ноги.getZ()));
-            if (блок.blocksMotion() && !(блок.getBlock() instanceof LeavesBlock)) {
-                твёрдых++;
+        for (int y = feet.getY() + 2; y < top; y++) {
+            BlockState block = world3.getBlockState(cell.set(feet.getX(), y, feet.getZ()));
+            if (block.blocksMotion() && !(block.getBlock() instanceof LeavesBlock)) {
+                solid++;
             }
         }
 
-        return твёрдых;
+        return solid;
     }
 
-    private static int яма(ServerLevel мир, BlockPos ноги) {
-        int выше = 0;
+    private static int pit(ServerLevel world3, BlockPos feet) {
+        int higher = 0;
 
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (dx != 0 || dz != 0) {
-                    int x = ноги.getX() + dx * 3;
-                    int z = ноги.getZ() + dz * 3;
-                    if (мир.hasChunkAt(new BlockPos(x, ноги.getY(), z))) {
-                        boolean стоит = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z) >= ноги.getY() + 2;
-                        boolean рельеф = рельеф(мир, x, z, Types.WORLD_SURFACE_WG) >= ноги.getY() + 2;
-                        if (стоит && рельеф) {
-                            выше++;
+                    int x = feet.getX() + dx * 3;
+                    int z = feet.getZ() + dz * 3;
+                    if (world3.hasChunkAt(new BlockPos(x, feet.getY(), z))) {
+                        boolean stands = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z) >= feet.getY() + 2;
+                        boolean terrain = terrain(world3, x, z, Types.WORLD_SURFACE_WG) >= feet.getY() + 2;
+                        if (stands && terrain) {
+                            higher++;
                         }
                     }
                 }
             }
         }
 
-        return выше;
+        return higher;
     }
 
-    private static BlockPos вода(ServerLevel мир, BlockPos ноги) {
-        for (BlockPos клетка : BlockPos.withinManhattan(ноги, 4, 2, 4)) {
-            if (мир.hasChunkAt(клетка) && мир.getFluidState(клетка).is(FluidTags.WATER)) {
-                return клетка.immutable();
+    private static BlockPos water(ServerLevel world3, BlockPos feet) {
+        for (BlockPos cell : BlockPos.withinManhattan(feet, 4, 2, 4)) {
+            if (world3.hasChunkAt(cell) && world3.getFluidState(cell).is(FluidTags.WATER)) {
+                return cell.immutable();
             }
         }
 
-        return открытаяВода(мир, ноги);
+        return opensWater(world3, feet);
     }
 
-    private static BlockPos открытаяВода(ServerLevel мир, BlockPos ноги) {
-        BlockPos ближняя = null;
-        double ближе = Double.MAX_VALUE;
+    private static BlockPos opensWater(ServerLevel world3, BlockPos feet) {
+        BlockPos nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
                 if (dx * dx + dz * dz <= 64) {
-                    int x = ноги.getX() + dx;
-                    int z = ноги.getZ() + dz;
-                    if (мир.hasChunkAt(new BlockPos(x, ноги.getY(), z))) {
-                        BlockPos верх = new BlockPos(x, мир.getHeight(Types.WORLD_SURFACE, x, z) - 1, z);
-                        if (верх.getY() >= ноги.getY() - 20 && верх.getY() <= ноги.getY() + 2 && мир.getFluidState(верх).is(FluidTags.WATER)) {
-                            double даль = верх.distSqr(ноги);
-                            if (даль < ближе) {
-                                ближняя = верх;
-                                ближе = даль;
+                    int x = feet.getX() + dx;
+                    int z = feet.getZ() + dz;
+                    if (world3.hasChunkAt(new BlockPos(x, feet.getY(), z))) {
+                        BlockPos top = new BlockPos(x, world3.getHeight(Types.WORLD_SURFACE, x, z) - 1, z);
+                        if (top.getY() >= feet.getY() - 20 && top.getY() <= feet.getY() + 2 && world3.getFluidState(top).is(FluidTags.WATER)) {
+                            double far = top.distSqr(feet);
+                            if (far < nearest) {
+                                nearest2 = top;
+                                nearest = far;
                             }
                         }
                     }
@@ -319,33 +319,33 @@ public final class Where {
             }
         }
 
-        return ближняя;
+        return nearest2;
     }
 
-    private static int залить(ServerLevel мир, BlockPos начало, int предел, Predicate<BlockPos> годится) {
-        Set<BlockPos> было = new HashSet<>();
-        ArrayDeque<BlockPos> очередь = new ArrayDeque<>();
-        очередь.add(начало);
-        было.add(начало);
-        int сколько = 0;
+    private static int flood(ServerLevel world3, BlockPos began, int bound, Predicate<BlockPos> fit) {
+        Set<BlockPos> was = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(began);
+        was.add(began);
+        int howMany = 0;
 
-        while (!очередь.isEmpty() && сколько < предел) {
-            BlockPos клетка = очередь.poll();
-            if (мир.hasChunkAt(клетка) && годится.test(клетка)) {
-                сколько++;
+        while (!queue.isEmpty() && howMany < bound) {
+            BlockPos cell = queue.poll();
+            if (world3.hasChunkAt(cell) && fit.test(cell)) {
+                howMany++;
 
-                for (Direction куда : Direction.values()) {
-                    BlockPos рядом = клетка.relative(куда);
-                    if (было.add(рядом)) {
-                        очередь.add(рядом);
+                for (Direction whereTo : Direction.values()) {
+                    BlockPos nearby = cell.relative(whereTo);
+                    if (was.add(nearby)) {
+                        queue.add(nearby);
                     }
                 }
             }
         }
 
-        return сколько;
+        return howMany;
     }
 
-    public record Место(String словами, String биом, int крыша, int ниже, int воздуха, int воды, int яма) {
+    public record Place(String word, String biome, int roof, int lower, int air, int water2, int pit) {
     }
 }

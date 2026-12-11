@@ -3,77 +3,77 @@ package net.donila.friend.skills;
 import net.minecraft.server.level.ServerLevel;
 
 public final class BoryaProgress {
-    static final long ШАГ = 6000L;
-    private static final boolean СТЕНД = System.getProperty("fabric-api.gametest") != null;
-    private static final String[] ЗА_ОЧКО = new String[]{
-        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.ГРЯДКА, BoryaSkills.ЗВЕРИ
+    static final long STEP2 = 6000L;
+    private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
+    private static final String[] BEHIND_POINTS = new String[]{
+        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST
     };
 
     private BoryaProgress() {
     }
 
-    static long нужно(int очков) {
-        return 6000L * очков * (очков + 1) / 2L;
+    static long need(int points) {
+        return 6000L * points * (points + 1) / 2L;
     }
 
-    public static void боряЕсть(ServerLevel мир) {
-        WorldSkills п = WorldSkills.get();
-        if (!СТЕНД && п.прожито < 0L) {
-            п.прожито = 0L;
-            п.часыБыли = мир.getDayTime();
-            п.изменено();
+    public static void boryaExists(ServerLevel world3) {
+        WorldSkills p = WorldSkills.get();
+        if (!WALL && p.livedThrough < 0L) {
+            p.livedThrough = 0L;
+            p.clockWas = world3.getDayTime();
+            p.changed();
         }
     }
 
-    static void тик(ServerLevel мир) {
-        WorldSkills п = WorldSkills.get();
-        if (п.прожито >= 0L) {
-            long часы = мир.getDayTime();
-            long прошло = часы - п.часыБыли;
-            п.часыБыли = часы;
-            if (прошло > 0L) {
-                п.прожито += прошло;
-                п.изменено();
+    static void tick(ServerLevel world3) {
+        WorldSkills p = WorldSkills.get();
+        if (p.livedThrough >= 0L) {
+            long clock = world3.getDayTime();
+            long pastTense = clock - p.clockWas;
+            p.clockWas = clock;
+            if (pastTense > 0L) {
+                p.livedThrough += pastTense;
+                p.changed();
             }
         }
     }
 
-    public static void часыСдвинули(ServerLevel мир) {
-        WorldSkills п = WorldSkills.get();
-        if (п.прожито >= 0L) {
-            п.часыБыли = мир.getDayTime();
-            п.изменено();
+    public static void clockShift(ServerLevel world3) {
+        WorldSkills p = WorldSkills.get();
+        if (p.livedThrough >= 0L) {
+            p.clockWas = world3.getDayTime();
+            p.changed();
         }
     }
 
-    public static int заработано() {
-        long прожито = WorldSkills.get().прожито;
-        int очков = 0;
+    public static int earned() {
+        long livedThrough = WorldSkills.get().livedThrough;
+        int points = 0;
 
-        while (прожито >= нужно(очков + 1)) {
-            очков++;
+        while (livedThrough >= need(points + 1)) {
+            points++;
         }
 
-        return очков;
+        return points;
     }
 
-    public static float доля() {
-        long прожито = WorldSkills.get().прожито;
-        if (прожито <= 0L) {
+    public static float share2() {
+        long livedThrough = WorldSkills.get().livedThrough;
+        if (livedThrough <= 0L) {
             return 0.0F;
         }
 
-        long было = нужно(заработано());
-        return (float)(прожито - было) / (float)(нужно(заработано() + 1) - было);
+        long was = need(earned());
+        return (float)(livedThrough - was) / (float)(need(earned() + 1) - was);
     }
 
-    public static int очки() {
-        return Math.max(0, заработано() - WorldSkills.get().очкиБориВзято);
+    public static int points() {
+        return Math.max(0, earned() - WorldSkills.get().pointsBoryaTake);
     }
 
-    public static boolean естьЧтоВзять() {
-        for (String id : ЗА_ОЧКО) {
-            if (доступен(id)) {
+    public static boolean existsWhatTake() {
+        for (String id : BEHIND_POINTS) {
+            if (reachable(id)) {
                 return true;
             }
         }
@@ -81,42 +81,42 @@ public final class BoryaProgress {
         return false;
     }
 
-    public static boolean естьНаЧтоПотратить() {
-        return очки() > 0 && естьЧтоВзять();
+    public static boolean existsOnPrepWhatSpend() {
+        return points() > 0 && existsWhatTake();
     }
 
-    public static boolean доступен(String id) {
-        if (OpenSkills.открыт("borya", id)) {
+    public static boolean reachable(String id) {
+        if (OpenSkills.opens("borya", id)) {
             return false;
         } else if (id.length() == 2 && id.charAt(0) == 1080 && Character.isDigit(id.charAt(1))) {
-            int ст = id.charAt(1) - '0';
-            return ст == 1 || OpenSkills.открыт("borya", "и" + (ст - 1));
+            int st = id.charAt(1) - '0';
+            return st == 1 || OpenSkills.opens("borya", "и" + (st - 1));
         } else {
             return true;
         }
     }
 
-    public static synchronized boolean взять(String id) {
-        if (очки() > 0 && доступен(id)) {
-            WorldSkills п = WorldSkills.get();
-            п.очкиБориВзято++;
-            OpenSkills.открыть("borya", id);
-            п.изменено();
+    public static synchronized boolean take2(String id) {
+        if (points() > 0 && reachable(id)) {
+            WorldSkills p = WorldSkills.get();
+            p.pointsBoryaTake++;
+            OpenSkills.opens2("borya", id);
+            p.changed();
             return true;
         } else {
             return false;
         }
     }
 
-    public static synchronized int новоеОчко() {
-        WorldSkills п = WorldSkills.get();
-        int заработано = заработано();
-        if (заработано <= п.очкиБориПоказано) {
+    public static synchronized int newPoints() {
+        WorldSkills p = WorldSkills.get();
+        int earned = earned();
+        if (earned <= p.pointsBoryaShow) {
             return 0;
         }
 
-        п.очкиБориПоказано = заработано;
-        п.изменено();
-        return заработано;
+        p.pointsBoryaShow = earned;
+        p.changed();
+        return earned;
     }
 }

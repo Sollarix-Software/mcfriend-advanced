@@ -20,13 +20,13 @@ import net.donila.friend.debug.TickMeter;
 import net.donila.friend.debug.TraceMode;
 import net.donila.friend.debug.VillagerInBed;
 import net.donila.friend.debug.WeatherPanel;
-import net.donila.friend.debug.ЛогБеты;
+import net.donila.friend.debug.BetaLog;
 import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.OwnLoading;
-import net.donila.friend.entity.ЗлыеВокругБори;
-import net.donila.friend.entity.Появление;
+import net.donila.friend.entity.HostilesAroundBorya;
+import net.donila.friend.entity.Appearance;
 import net.donila.friend.face.Peepers;
 import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.glow.TrackPayload;
@@ -41,30 +41,30 @@ import net.donila.friend.home.Presence;
 import net.donila.friend.item.ModItems;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.mind.Transcript;
-import net.donila.friend.okno.ОкноБориСервер;
+import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.place.Watch;
-import net.donila.friend.place.ЦелитсяВБорю;
+import net.donila.friend.place.AimsAtBorya;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.skills.WorldSkills;
-import net.donila.friend.skills.СинхронНавыков;
-import net.donila.friend.skills.ОкноШахты;
+import net.donila.friend.skills.SkillSync;
+import net.donila.friend.skills.MineWindow;
 import net.donila.friend.tab.BoryaTab;
 import net.donila.friend.talk.Lines;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.talk.Sounds;
 import net.donila.friend.talk.Talk;
 import net.donila.friend.talk.TalkCommand;
 import net.donila.friend.talk.TalkPanel;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Sleep;
-import net.donila.friend.task.ВерстакПоказ;
-import net.donila.friend.task.ДелаетВещи;
-import net.donila.friend.task.ДругойМир;
-import net.donila.friend.task.Кирка;
-import net.donila.friend.task.Печка;
-import net.donila.friend.task.ПодЗемлёй;
-import net.donila.friend.task.Постройки;
-import net.donila.friend.task.Уход;
+import net.donila.friend.task.CraftingTableShow;
+import net.donila.friend.task.MakesThings;
+import net.donila.friend.task.OtherWorld;
+import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.Furnace;
+import net.donila.friend.task.Underground;
+import net.donila.friend.task.Buildings;
+import net.donila.friend.task.Departure;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelAsk;
 import net.donila.friend.wheel.WheelPick;
@@ -95,9 +95,9 @@ public class McFriend {
         WeatherPanel.register();
         SkillsPanel.register();
         OwnLoading.register();
-        ЯзыкИгрока.register();
+        PlayerLanguage.register();
         PlayerTrace.register();
-        ЛогБеты.подключить();
+        BetaLog.underKey();
         Chops.register();
         VillagerInBed.register();
         SkillsCommand.register();
@@ -110,7 +110,7 @@ public class McFriend {
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
         Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);
-        Platform.get().network().s2c(ВерстакПоказ.TYPE, ВерстакПоказ.CODEC);
+        Platform.get().network().s2c(CraftingTableShow.TYPE, CraftingTableShow.CODEC);
         Platform.get().network().c2s(PlacedAsk.TYPE, PlacedAsk.CODEC);
         Platform.get().network().s2c(PlacedMarks.TYPE, PlacedMarks.CODEC);
         Platform.get().network().s2c(HomeZones.TYPE, HomeZones.CODEC);
@@ -119,51 +119,51 @@ public class McFriend {
             (ask, context) -> context.server()
                 .execute(
                     () -> {
-                        ServerPlayer игрок = context.player();
-                        int радиус = Math.max(8, Math.min(64, ask.radius()));
-                        long[] клетки = Placed.of(игрок.serverLevel()).рядом(игрок.blockPosition(), радиус);
-                        Platform.get().sendToPlayer(игрок, new PlacedMarks(клетки));
-                        BoryaEntity боря = игрок.serverLevel()
-                            .getEntities(ModEntities.BORYA, б -> б.isAlive())
+                        ServerPlayer player = context.player();
+                        int radius = Math.max(8, Math.min(64, ask.radius()));
+                        long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
+                        Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
+                        BoryaEntity borya = player.serverLevel()
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
                             .stream()
-                            .min(Comparator.comparingDouble(игрок::distanceToSqr))
+                            .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
                         Platform.get().sendToPlayer(
-                            игрок,
-                            HomeZones.из(HomeGuess.оценить(игрок.serverLevel(), игрок.blockPosition(), радиус, игрок), боря == null ? null : боря.дом())
+                            player,
+                            HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home())
                         );
                     }
                 )
         );
-        Platform.get().events().serverTickStart(server -> Placed.сброс());
+        Platform.get().events().serverTickStart(server -> Placed.reset());
         Platform.get().network().c2s(WheelAsk.TYPE, WheelAsk.CODEC);
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);
         Platform.get().network().s2c(WheelShow.TYPE, WheelShow.CODEC);
         Platform.get().network().onServer(
-            WheelAsk.TYPE, (просьба, context) -> context.server().execute(() -> Wheel.открыть(context.player(), просьба))
+            WheelAsk.TYPE, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord))
         );
-        Platform.get().network().onServer(WheelPick.TYPE, (выбор, context) -> context.server().execute(() -> Wheel.выбрал(context.player(), выбор)));
-        ОкноБориСервер.register();
+        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        BoryaWindowServer.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);
         Platform.get().network().s2c(TrackPayload.TYPE, TrackPayload.CODEC);
-        Platform.get().events().serverTickEnd(BoryaBedSync::тик);
+        Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
-        Platform.get().events().playerDisconnect((обработчик, сервер) -> {
-            BoryaBedSync.забыть(обработчик);
+        Platform.get().events().playerDisconnect((обработчик, server) -> {
+            BoryaBedSync.forgets(обработчик);
             ActiveSearch.disconnect(обработчик);
         });
-        Platform.get().events().useBlock((игрок, мир, рука, куда) -> {
-            if (!мир.isClientSide && мир instanceof ServerLevel сервер) {
-                BlockPos где = куда.getBlockPos();
-                BlockState s = сервер.getBlockState(где);
+        Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
+            if (!world3.isClientSide && world3 instanceof ServerLevel server) {
+                BlockPos where = whereTo.getBlockPos();
+                BlockState s = server.getBlockState(where);
                 if (!(s.getBlock() instanceof BedBlock)) {
                     return InteractionResult.PASS;
                 }
 
-                BlockPos голова = s.getValue(BedBlock.PART) == BedPart.HEAD ? где : где.relative((Direction)s.getValue(BedBlock.FACING));
+                BlockPos head = s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
 
-                for (BoryaEntity боря : сервер.getEntitiesOfClass(BoryaEntity.class, new AABB(голова).inflate(2.0))) {
-                    if (Sleep.уступить(боря, голова, игрок)) {
+                for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0))) {
+                    if (Sleep.yields3(borya, head, player)) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -173,15 +173,15 @@ public class McFriend {
                 return InteractionResult.PASS;
             }
         });
-        Platform.get().events().useBlock(ДелаетВещи::щелчок);
-        Platform.get().events().serverTickEnd(Presence::тик);
-        Platform.get().events().worldTickEnd(ЗлыеВокругБори::тик);
+        Platform.get().events().useBlock(MakesThings::click);
+        Platform.get().events().serverTickEnd(Presence::tick);
+        Platform.get().events().worldTickEnd(HostilesAroundBorya::tick);
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();
         Fight.register();
         WorldSkills.register();
-        Появление.register();
-        Уход.register();
+        Appearance.register();
+        Departure.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
@@ -198,17 +198,17 @@ public class McFriend {
         });
         Platform.get().events().blockBroken((level, player, pos, state, entity) -> {
             ChiselTest.broke(player, level, pos, state);
-            Печка.сломал(level, player, pos, state);
+            Furnace.broke2(level, player, pos, state);
         });
         ModItems.register();
         Watch.register();
-        ЦелитсяВБорю.register();
-        ПодЗемлёй.подключить();
-        Постройки.подключить();
-        ДругойМир.подключить();
-        Кирка.подключить();
-        Platform.get().network().s2c(ОкноШахты.TYPE, ОкноШахты.CODEC);
-        СинхронНавыков.register();
+        AimsAtBorya.register();
+        Underground.underKey();
+        Buildings.underKey();
+        OtherWorld.underKey();
+        Pickaxe.underKey();
+        Platform.get().network().s2c(MineWindow.TYPE, MineWindow.CODEC);
+        SkillSync.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

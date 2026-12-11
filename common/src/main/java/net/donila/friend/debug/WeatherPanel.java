@@ -36,70 +36,70 @@ import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 
 public final class WeatherPanel {
-    private static final int ДОЛГО = 72000;
-    private static final int СЛЕПОК = 10;
-    private static final long СТАРЫЙ = 3000L;
-    private static boolean включено;
-    private static String код = "";
-    private static int порт;
-    private static List<String> сети = List.of();
-    private static final AtomicReference<String> КНОПКА = new AtomicReference<>();
-    private static volatile String мир = "{}";
-    private static final Map<Integer, Object[]> БОРИ = new ConcurrentHashMap<>();
-    private static final int МОЛНИЯ_ДАЛЬШЕ_НЕТ = 48;
+    private static final int LONG = 72000;
+    private static final int CAST = 10;
+    private static final long OLD = 3000L;
+    private static boolean on;
+    private static String code = "";
+    private static int port;
+    private static List<String> net = List.of();
+    private static final AtomicReference<String> BUTTON = new AtomicReference<>();
+    private static volatile String world3 = "{}";
+    private static final Map<Integer, Object[]> BORYA = new ConcurrentHashMap<>();
+    private static final int LIGHTNING_FAR_NO = 48;
 
     private WeatherPanel() {
     }
 
     public static void register() {
         if (Platform.get().isDevelopment()) {
-            включено = true;
-            код = завестиКод();
-            Platform.get().events().serverTickEnd(WeatherPanel::тик);
+            on = true;
+            code = woundCode();
+            Platform.get().events().serverTickEnd(WeatherPanel::tick);
         }
     }
 
     public static void routes(HttpServer server) {
-        if (включено) {
-            server.createContext("/pogoda", WeatherPanel::страница);
-            server.createContext("/pogoda/data", WeatherPanel::данные);
-            server.createContext("/pogoda/set", WeatherPanel::кнопка);
+        if (on) {
+            server.createContext("/pogoda", WeatherPanel::page);
+            server.createContext("/pogoda/data", WeatherPanel::data);
+            server.createContext("/pogoda/set", WeatherPanel::button);
         }
     }
 
-    public static void адреса(int port, List<String> сети) {
-        if (включено) {
-            порт = port;
-            WeatherPanel.сети = List.copyOf(сети);
-            StringBuilder файл = new StringBuilder("Окно погоды. Код: " + код + "\n\n");
-            String здесь = "http://127.0.0.1:" + port + "/pogoda";
-            McFriend.LOGGER.info("Погода, окно на этом компьютере: {}", здесь);
-            файл.append("На этом компьютере: ").append(здесь).append('\n');
+    public static void address(int port, List<String> net) {
+        if (on) {
+            port = port;
+            WeatherPanel.net = List.copyOf(net);
+            StringBuilder file = new StringBuilder("Окно погоды. Код: " + code + "\n\n");
+            String here = "http://127.0.0.1:" + port + "/pogoda";
+            McFriend.LOGGER.info("Погода, окно на этом компьютере: {}", here);
+            file.append("На этом компьютере: ").append(here).append('\n');
 
-            for (String host : сети) {
-                String там = "http://" + host + ":" + port + "/pogoda?k=" + код;
-                McFriend.LOGGER.info("Погода, окно с телефона (тот же вайфай): {}", там);
-                файл.append("С телефона (тот же вайфай): ").append(там).append('\n');
+            for (String host : net) {
+                String there2 = "http://" + host + ":" + port + "/pogoda?k=" + code;
+                McFriend.LOGGER.info("Погода, окно с телефона (тот же вайфай): {}", there2);
+                file.append("С телефона (тот же вайфай): ").append(there2).append('\n');
             }
 
             try {
-                Path путь = Platform.get().gameDir().resolve("mcfriend").resolve("окно-погоды.txt");
-                Files.createDirectories(путь.getParent());
-                Files.writeString(путь, файл.toString(), StandardCharsets.UTF_8);
-            } catch (IOException беда) {
-                McFriend.LOGGER.warn("Погода: не записал окно-погоды.txt — {}", беда.getMessage());
+                Path path = Platform.get().gameDir().resolve("mcfriend").resolve("окно-погоды.txt");
+                Files.createDirectories(path.getParent());
+                Files.writeString(path, file.toString(), StandardCharsets.UTF_8);
+            } catch (IOException trouble) {
+                McFriend.LOGGER.warn("Погода: не записал окно-погоды.txt — {}", trouble.getMessage());
             }
         }
     }
 
-    private static String завестиКод() {
+    private static String woundCode() {
         try {
-            Path путь = Platform.get().gameDir().resolve("mcfriend").resolve("окно-погоды.txt");
-            if (Files.exists(путь)) {
-                String первая = Files.readAllLines(путь, StandardCharsets.UTF_8).get(0);
-                String был = первая.replaceAll("\\D", "");
-                if (был.length() == 4) {
-                    return был;
+            Path path = Platform.get().gameDir().resolve("mcfriend").resolve("окно-погоды.txt");
+            if (Files.exists(path)) {
+                String first = Files.readAllLines(path, StandardCharsets.UTF_8).get(0);
+                String wasThere = first.replaceAll("\\D", "");
+                if (wasThere.length() == 4) {
+                    return wasThere;
                 }
             }
         } catch (Exception var3) {
@@ -108,220 +108,220 @@ public final class WeatherPanel {
         return String.format(Locale.ROOT, "%04d", ThreadLocalRandom.current().nextInt(10000));
     }
 
-    public static String кодОкна() {
-        return код;
+    public static String codeWindow() {
+        return code;
     }
 
-    public static int порт() {
-        return порт;
+    public static int port() {
+        return port;
     }
 
-    public static List<String> сети() {
-        return сети;
+    public static List<String> net() {
+        return net;
     }
 
-    private static void тик(MinecraftServer сервер) {
-        ServerLevel верхний = сервер.overworld();
-        String кнопка = КНОПКА.getAndSet(null);
-        if (кнопка != null) {
-            нажать(верхний, кнопка);
+    private static void tick(MinecraftServer server) {
+        ServerLevel top = server.overworld();
+        String button = BUTTON.getAndSet(null);
+        if (button != null) {
+            pressed(top, button);
         }
 
-        if (верхний.getGameTime() % 10L == 0L) {
-            мир = слепокМира(верхний, (ServerLevelData)верхний.getLevelData());
+        if (top.getGameTime() % 10L == 0L) {
+            world3 = castWorld(top, (ServerLevelData)top.getLevelData());
         }
     }
 
-    private static void нажать(ServerLevel верхний, String кнопка) {
-        if (кнопка.startsWith("bolt-")) {
-            молния(верхний, Integer.parseInt(кнопка.substring(5)));
+    private static void pressed(ServerLevel top, String button) {
+        if (button.startsWith("bolt-")) {
+            lightning(top, Integer.parseInt(button.substring(5)));
         } else {
-            switch (кнопка) {
+            switch (button) {
                 case "clear":
-                    верхний.setWeatherParameters(72000, 0, false, false);
-                    Weather.навязано = null;
+                    top.setWeatherParameters(72000, 0, false, false);
+                    Weather.imposed = null;
                     break;
                 case "rain":
-                    верхний.setWeatherParameters(0, 72000, true, false);
-                    Weather.навязано = Precipitation.RAIN;
+                    top.setWeatherParameters(0, 72000, true, false);
+                    Weather.imposed = Precipitation.RAIN;
                     break;
                 case "thunder":
-                    верхний.setWeatherParameters(0, 72000, true, true);
-                    Weather.навязано = Precipitation.RAIN;
+                    top.setWeatherParameters(0, 72000, true, true);
+                    Weather.imposed = Precipitation.RAIN;
                     break;
                 case "snow":
-                    верхний.setWeatherParameters(0, 72000, true, false);
-                    Weather.навязано = Precipitation.SNOW;
+                    top.setWeatherParameters(0, 72000, true, false);
+                    Weather.imposed = Precipitation.SNOW;
                     break;
                 case "biome":
-                    Weather.навязано = null;
+                    Weather.imposed = null;
                     break;
                 default:
                     return;
             }
 
-            McFriend.LOGGER.info("Погода: из окна — {}", кнопка);
+            McFriend.LOGGER.info("Погода: из окна — {}", button);
         }
     }
 
-    private static void молния(ServerLevel мир, int даль) {
-        даль = Mth.clamp(даль, 2, 48);
-        Player ты = мир.players().isEmpty() ? null : (Player)мир.players().get(0);
-        BoryaEntity боря = null;
-        double лучше = Double.MAX_VALUE;
+    private static void lightning(ServerLevel world3, int far) {
+        far = Mth.clamp(far, 2, 48);
+        Player you = world3.players().isEmpty() ? null : (Player)world3.players().get(0);
+        BoryaEntity borya = null;
+        double better = Double.MAX_VALUE;
 
-        for (Entity e : мир.getAllEntities()) {
-            if (e instanceof BoryaEntity б && б.isAlive()) {
-                double д = ты == null ? 0.0 : б.distanceToSqr(ты);
-                if (д < лучше) {
-                    лучше = д;
-                    боря = б;
+        for (Entity e : world3.getAllEntities()) {
+            if (e instanceof BoryaEntity b && b.isAlive()) {
+                double d3 = you == null ? 0.0 : b.distanceToSqr(you);
+                if (d3 < better) {
+                    better = d3;
+                    borya = b;
                 }
             }
         }
 
-        if (боря == null) {
+        if (borya == null) {
             McFriend.LOGGER.info("Погода: молния из окна — Бори в мире нет, не бью");
         } else {
-            Vec3 он = боря.position();
-            Vec3 прочь = ты == null ? Vec3.ZERO : new Vec3(он.x - ты.getX(), 0.0, он.z - ты.getZ());
-            Vec3 куда = он.add((прочь.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : прочь.normalize()).scale(даль));
-            int x = Mth.floor(куда.x);
-            int z = Mth.floor(куда.z);
-            int y = мир.getHeight(Types.MOTION_BLOCKING, x, z);
-            LightningBolt удар = (LightningBolt)EntityType.LIGHTNING_BOLT.create(мир);
-            if (удар != null) {
-                удар.moveTo(x + 0.5, y, z + 0.5);
-                удар.setVisualOnly(true);
-                мир.addFreshEntity(удар);
-                McFriend.LOGGER.info("Погода: молния из окна — {} блоков от Бори, в {} {} {}", new Object[]{даль, x, y, z});
+            Vec3 he = borya.position();
+            Vec3 away = you == null ? Vec3.ZERO : new Vec3(he.x - you.getX(), 0.0, he.z - you.getZ());
+            Vec3 whereTo = he.add((away.lengthSqr() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : away.normalize()).scale(far));
+            int x = Mth.floor(whereTo.x);
+            int z = Mth.floor(whereTo.z);
+            int y = world3.getHeight(Types.MOTION_BLOCKING, x, z);
+            LightningBolt hit = (LightningBolt)EntityType.LIGHTNING_BOLT.create(world3);
+            if (hit != null) {
+                hit.moveTo(x + 0.5, y, z + 0.5);
+                hit.setVisualOnly(true);
+                world3.addFreshEntity(hit);
+                McFriend.LOGGER.info("Погода: молния из окна — {} блоков от Бори, в {} {} {}", new Object[]{far, x, y, z});
             }
         }
     }
 
-    private static String слепокМира(ServerLevel верхний, ServerLevelData данные) {
-        Precipitation навязано = Weather.навязано;
-        int ещё = данные.isRaining() ? данные.getRainTime() : данные.getClearWeatherTime();
+    private static String castWorld(ServerLevel top, ServerLevelData data) {
+        Precipitation imposed = Weather.imposed;
+        int more = data.isRaining() ? data.getRainTime() : data.getClearWeatherTime();
         return String.format(
             Locale.ROOT,
             "{\"дождь\":%b,\"гроза\":%b,\"сила\":%.2f,\"силаГрозы\":%.2f,\"навязано\":%s,\"минут\":%d}",
-            данные.isRaining(),
-            данные.isThundering(),
-            верхний.getRainLevel(1.0F),
-            верхний.getThunderLevel(1.0F),
-            Panel.quote(навязано == null ? "" : (навязано == Precipitation.SNOW ? "снег везде" : "дождь везде")),
-            ещё / 1200
+            data.isRaining(),
+            data.isThundering(),
+            top.getRainLevel(1.0F),
+            top.getThunderLevel(1.0F),
+            Panel.quote(imposed == null ? "" : (imposed == Precipitation.SNOW ? "снег везде" : "дождь везде")),
+            more / 1200
         );
     }
 
-    public static void боря(BoryaEntity who) {
-        if (включено && !who.level().isClientSide && who.level().getGameTime() % 10L == 0L) {
-            Weather.Сводка с = who.погода().сейчас();
-            BlockPos ноги = who.blockPosition();
-            BlockPos голова = Weather.голова(who);
-            boolean игра = who.level().isRainingAt(ноги) || who.level().isRainingAt(голова);
-            String биом = who.level().getBiome(ноги).unwrapKey().map(к -> к.location().getPath()).orElse("?");
+    public static void borya(BoryaEntity who) {
+        if (on && !who.level().isClientSide && who.level().getGameTime() % 10L == 0L) {
+            Weather.Summary with = who.weather().now2();
+            BlockPos feet = who.blockPosition();
+            BlockPos head = Weather.head(who);
+            boolean game = who.level().isRainingAt(feet) || who.level().isRainingAt(head);
+            String biome = who.level().getBiome(feet).unwrapKey().map(toward -> toward.location().getPath()).orElse("?");
             String json = String.format(
                 Locale.ROOT,
                 "{\"кто\":%d,\"словами\":%s,\"что\":%s,\"где\":%s,\"чем\":%s,\"даль\":%.0f,\"биом\":%s,\"игра\":%b,\"мокрый\":%b,\"уровень\":%d,\"укрытие\":%s,\"x\":%d,\"y\":%d,\"z\":%d}",
                 who.getId(),
-                Panel.quote(с.словами()),
-                Panel.quote(с.что().слово),
-                Panel.quote(с.где().слово),
-                Panel.quote(с.чем().слово),
-                с.даль(),
-                Panel.quote(биом),
-                игра,
-                who.вода().мокрый(),
-                who.вода().уровень(),
-                Panel.quote(who.укрытие().словами()),
-                ноги.getX(),
-                ноги.getY(),
-                ноги.getZ()
+                Panel.quote(with.word()),
+                Panel.quote(with.what().word2),
+                Panel.quote(with.where().word2),
+                Panel.quote(with.than().word2),
+                with.far(),
+                Panel.quote(biome),
+                game,
+                who.water().wet3(),
+                who.water().levelN(),
+                Panel.quote(who.sheltered2().word()),
+                feet.getX(),
+                feet.getY(),
+                feet.getZ()
             );
-            БОРИ.put(who.getId(), new Object[]{System.currentTimeMillis(), json});
+            BORYA.put(who.getId(), new Object[]{System.currentTimeMillis(), json});
         }
     }
 
-    private static boolean свой(HttpExchange обмен) {
-        InetAddress откуда = обмен.getRemoteAddress().getAddress();
-        if (откуда != null && откуда.isLoopbackAddress()) {
+    private static boolean own(HttpExchange обмен) {
+        InetAddress fromWhere = обмен.getRemoteAddress().getAddress();
+        if (fromWhere != null && fromWhere.isLoopbackAddress()) {
             return true;
         }
 
-        String запрос = обмен.getRequestURI().getRawQuery();
-        return запрос != null && запрос.matches("(.*&)?k=" + код + "(&.*)?");
+        String request = обмен.getRequestURI().getRawQuery();
+        return request != null && request.matches("(.*&)?k=" + code + "(&.*)?");
     }
 
-    private static void страница(HttpExchange обмен) throws IOException {
+    private static void page(HttpExchange обмен) throws IOException {
         if (!"/pogoda".equals(обмен.getRequestURI().getPath()) && !"/pogoda/".equals(обмен.getRequestURI().getPath())) {
-            отдать(обмен, 404, "text/plain; charset=utf-8", "нет такого".getBytes(StandardCharsets.UTF_8));
-        } else if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…".getBytes(StandardCharsets.UTF_8));
+            fromGive(обмен, 404, "text/plain; charset=utf-8", "нет такого".getBytes(StandardCharsets.UTF_8));
+        } else if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…".getBytes(StandardCharsets.UTF_8));
         } else {
             try (InputStream in = WeatherPanel.class.getClassLoader().getResourceAsStream("assets/mcfriend/weather.html")) {
                 if (in == null) {
-                    отдать(обмен, 404, "text/plain; charset=utf-8", "weather.html не нашлась".getBytes(StandardCharsets.UTF_8));
+                    fromGive(обмен, 404, "text/plain; charset=utf-8", "weather.html не нашлась".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
 
-                отдать(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
+                fromGive(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
             }
         }
     }
 
-    private static void данные(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
+    private static void data(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
         } else {
-            long сейчас = System.currentTimeMillis();
-            StringBuilder json = new StringBuilder("{\"мир\":").append(мир).append(",\"бори\":[");
-            boolean первый = true;
+            long now2 = System.currentTimeMillis();
+            StringBuilder json = new StringBuilder("{\"мир\":").append(world3).append(",\"бори\":[");
+            boolean first = true;
 
-            for (Object[] слепок : БОРИ.values()) {
-                if (сейчас - (Long)слепок[0] <= 3000L) {
-                    json.append(первый ? "" : ",").append((String)слепок[1]);
-                    первый = false;
+            for (Object[] слепок : BORYA.values()) {
+                if (now2 - (Long)слепок[0] <= 3000L) {
+                    json.append(first ? "" : ",").append((String)слепок[1]);
+                    first = false;
                 }
             }
 
             json.append("]}");
-            отдать(обмен, 200, "application/json; charset=utf-8", json.toString().getBytes(StandardCharsets.UTF_8));
+            fromGive(обмен, 200, "application/json; charset=utf-8", json.toString().getBytes(StandardCharsets.UTF_8));
         }
     }
 
-    private static void кнопка(HttpExchange обмен) throws IOException {
-        if (!свой(обмен)) {
-            отдать(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
+    private static void button(HttpExchange обмен) throws IOException {
+        if (!own(обмен)) {
+            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
         } else {
-            String запрос = обмен.getRequestURI().getRawQuery();
-            String как = "";
+            String request = обмен.getRequestURI().getRawQuery();
+            String how = "";
 
-            for (String пара : запрос == null ? new String[0] : запрос.split("&")) {
-                if (пара.startsWith("how=")) {
-                    как = пара.substring(4);
+            for (String pair : request == null ? new String[0] : request.split("&")) {
+                if (pair.startsWith("how=")) {
+                    how = pair.substring(4);
                 }
             }
 
-            if ("reset".equals(как)) {
-                RainTalk.сброс();
-                отдать(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
-            } else if (!как.matches("bolt-\\d{1,2}") && !List.of("clear", "rain", "thunder", "snow", "biome").contains(как)) {
-                отдать(обмен, 400, "text/plain; charset=utf-8", "не понял кнопку".getBytes(StandardCharsets.UTF_8));
+            if ("reset".equals(how)) {
+                RainTalk.reset();
+                fromGive(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
+            } else if (!how.matches("bolt-\\d{1,2}") && !List.of("clear", "rain", "thunder", "snow", "biome").contains(how)) {
+                fromGive(обмен, 400, "text/plain; charset=utf-8", "не понял кнопку".getBytes(StandardCharsets.UTF_8));
             } else {
-                КНОПКА.set(как);
-                отдать(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
+                BUTTON.set(how);
+                fromGive(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
             }
         }
     }
 
-    private static void отдать(HttpExchange обмен, int статус, String тип, byte[] тело) throws IOException {
-        обмен.getResponseHeaders().add("Content-Type", тип);
+    private static void fromGive(HttpExchange обмен, int status, String type, byte[] body) throws IOException {
+        обмен.getResponseHeaders().add("Content-Type", type);
         обмен.getResponseHeaders().add("Cache-Control", "no-store");
-        обмен.sendResponseHeaders(статус, тело.length);
+        обмен.sendResponseHeaders(status, body.length);
 
         try (OutputStream out = обмен.getResponseBody()) {
-            out.write(тело);
+            out.write(body);
         }
     }
 }

@@ -1,6 +1,6 @@
 package net.donila.friend.client.skills;
 
-import net.donila.friend.talk.Язык;
+import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -46,71 +46,71 @@ import org.joml.Vector3f;
 
 @ClientOnly
 public class MineScreen extends Screen {
-    static final int ОШ = 376;
-    static final int ОВ = 250;
+    static final int OSH = 376;
+    static final int SHEEP_PLURAL = 250;
     static final int F = 12;
-    static final int ШП = 40;
-    static final int КОЛ = 70;
-    static final int ШАГ = 46;
+    static final int SHP = 40;
+    static final int STAKE = 70;
+    static final int STEP2 = 46;
     static final int IW = 352;
     static final int IH = 226;
-    static final int ЗАПАС = 128;
-    static final int ВЕРХ = 52;
-    static final int ДХ = 13;
-    static final int НИЗ = 238;
-    static final int ТАБЛ_Ш = 144;
-    static final int ТАБЛ_В = 26;
-    static final int УГОЛОК = 30;
-    static final int СЖАТО = 14;
-    static final int ЦЕПЬ_ПОДНЯТА = 16;
-    static final int СКОБА = 7;
-    static final int ВЫСТУП_ВЕРХ = 6;
-    static final int ПОЛКА = 25;
-    static final int РЕЛЬСЫ_СВЕРХУ = 4;
-    static final int РЕЛЬСЫ_ПОЛЕ = 4;
-    static final int РЕЛЬСЫ_ОТ_КРАЯ = 74;
-    static final double РЕЛЬСЫ_ТЕНЬ_ДХ = 1.0;
+    static final int STOCK = 128;
+    static final int TOP = 52;
+    static final int DH = 13;
+    static final int LOWER = 238;
+    static final int TABLE_SH = 144;
+    static final int TABLE_IN = 26;
+    static final int CORNER2 = 30;
+    static final int SQUEEZE = 14;
+    static final int CHAIN_LIFTS = 16;
+    static final int BRACKET = 7;
+    static final int LEDGE_TOP = 6;
+    static final int SHELF = 25;
+    static final int RAILS_WITH_TOP = 4;
+    static final int RAILS_FLOOR = 4;
+    static final int RAILS_OFF_FROM_EDGE = 74;
+    static final double RAILS_SHADOW_DH = 1.0;
     static final float CX = 188.0F;
     static final float CY = 125.0F;
-    private static final Map<String, ResourceLocation> КАРТИНКИ = new HashMap<>();
-    static final ResourceLocation РАМКА = т("frame");
-    static final ResourceLocation РАМКА_ШИРЕ = т("frame_wide");
-    static final ResourceLocation ТАБЛ = т("plaque");
-    static final ResourceLocation ТАБЛ_БУКВЫ = т("plaque_letters");
-    static final ResourceLocation ТАБЛ_ТЕНЬ = т("plaque_shadow");
-    static final ResourceLocation ШАПКА = т("header");
-    static final ResourceLocation СТУПЕНИ = т("steps");
-    static final ResourceLocation ТЕНЬ_ОКНА = т("window_shadow");
-    static final ResourceLocation СКОБА_СТОЙКА = т("bracket_post");
-    static final ResourceLocation СКОБА_БАЛКА = т("bracket_beam");
-    static final ResourceLocation РЕЛЬСЫ_Л = т("rails_left");
-    static final ResourceLocation РЕЛЬСЫ_П = т("rails_right");
-    static final ResourceLocation ТЕНЬ_РЕЛЬСОВ_Л = т("rails_shadow_left");
-    static final ResourceLocation ТЕНЬ_РЕЛЬСОВ_П = т("rails_shadow_right");
-    static final ResourceLocation ВЫСТУП_НИЗ = т("ledge_low");
-    static final ResourceLocation ВЫСТУП_ДОСКА = т("ledge_top");
-    static final ResourceLocation ФОНАРЬ = т("lantern");
-    static final ResourceLocation РУЧКА = т("lantern_handle");
-    static final ResourceLocation КОРПУС = т("lantern_body");
-    static final ResourceLocation КРЮК_Л = т("hook_left");
-    static final ResourceLocation КРЮК_П = т("hook_right");
-    static final ResourceLocation ЗВЕНО = т("chain_link");
-    static final ResourceLocation РЕБРО = т("chain_edge");
-    static final ResourceLocation СВЕТ = т("lantern_light");
-    static final ResourceLocation ЯДРО = т("lantern_core");
-    static final ResourceLocation ЦЕПЬ = бой("chain");
-    static final ResourceLocation ТРОЛЛЬ = бой("troll");
-    static final ResourceLocation ЗАТЕМНЕНИЕ = бой("backdrop");
-    static final ResourceLocation ЗАМОК_НОЛЬ = бой("lock_wall_0");
-    private static final ResourceLocation[] УГОЛКИ = new ResourceLocation[]{т("corner_tl"), т("corner_tr"), т("corner_bl"), т("corner_br")};
-    private static final ResourceLocation ЗАМОК = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
-    private static final ResourceLocation ТЕНЬ_КРУЖКА = McFriend.id("skills/branch_shadow");
-    private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
-    private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
-    private static final int ТЕНЬ_Ш = 832;
-    private static final int ТЕНЬ_В = 580;
-    static final List<MineScreen.Узел> УЗЛЫ = List.of(
-        кирка(
+    private static final Map<String, ResourceLocation> PICTURE = new HashMap<>();
+    static final ResourceLocation FRAME_BOX = tr("frame");
+    static final ResourceLocation FRAME_BOX_WIDTH = tr("frame_wide");
+    static final ResourceLocation TABLE = tr("plaque");
+    static final ResourceLocation TABLE_LETTERS = tr("plaque_letters");
+    static final ResourceLocation TABLE_SHADOW = tr("plaque_shadow");
+    static final ResourceLocation HAT = tr("header");
+    static final ResourceLocation STEP = tr("steps");
+    static final ResourceLocation SHADOW_WINDOW = tr("window_shadow");
+    static final ResourceLocation BRACKET_RACK = tr("bracket_post");
+    static final ResourceLocation BRACKET_BEAM = tr("bracket_beam");
+    static final ResourceLocation RAILS_L = tr("rails_left");
+    static final ResourceLocation RAILS_P = tr("rails_right");
+    static final ResourceLocation SHADOW_RAILS_L = tr("rails_shadow_left");
+    static final ResourceLocation SHADOW_RAILS_P = tr("rails_shadow_right");
+    static final ResourceLocation LEDGE_LOWER = tr("ledge_low");
+    static final ResourceLocation LEDGE_PLANK = tr("ledge_top");
+    static final ResourceLocation LANTERN = tr("lantern");
+    static final ResourceLocation HANDLE = tr("lantern_handle");
+    static final ResourceLocation BODY = tr("lantern_body");
+    static final ResourceLocation HOOK_L = tr("hook_left");
+    static final ResourceLocation HOOK_P = tr("hook_right");
+    static final ResourceLocation LINK = tr("chain_link");
+    static final ResourceLocation RIB = tr("chain_edge");
+    static final ResourceLocation LIGHT_N = tr("lantern_light");
+    static final ResourceLocation CORE = tr("lantern_core");
+    static final ResourceLocation CHAIN = fight("chain");
+    static final ResourceLocation TROLL = fight("troll");
+    static final ResourceLocation DIMMING = fight("backdrop");
+    static final ResourceLocation LOCK_ZERO = fight("lock_wall_0");
+    private static final ResourceLocation[] CORNER = new ResourceLocation[]{tr("corner_tl"), tr("corner_tr"), tr("corner_bl"), tr("corner_br")};
+    private static final ResourceLocation LOCK = ResourceLocation.withDefaultNamespace("container/cartography_table/locked");
+    private static final ResourceLocation SHADOW_MUG = McFriend.id("skills/branch_shadow");
+    private static final ResourceLocation EXPERIENCE_BACKGROUND = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+    private static final int SHADOW_SH = 832;
+    private static final int SHADOW_IN = 580;
+    static final List<MineScreen.Node> NODE = List.of(
+        pickaxe(
             "к1",
             1,
             "wooden_pickaxe",
@@ -119,16 +119,16 @@ public class MineScreen extends Screen {
             "Старая кирка ведьмы так и лежала у Бори без дела. Боря посмотрел, как ты копаешь, и решил попробовать сам!",
             "Боря научится пользоваться деревянной киркой."
         ),
-        кирка(
+        pickaxe(
             "к2",
             2,
             "stone_pickaxe",
-            List.of(new MineScreen.Веер("golden_pickaxe", -32.0F)),
+            List.of(new MineScreen.Fan("golden_pickaxe", -32.0F)),
             "Каменная и золотая кирка",
             "Каменная кирка крепче старой и берёт уже железо! Золотая копает быстрее всех, но ломается почти сразу.",
             "Боря научится пользоваться каменной и золотой киркой."
         ),
-        кирка(
+        pickaxe(
             "к3",
             3,
             "iron_pickaxe",
@@ -137,7 +137,7 @@ public class MineScreen extends Screen {
             "Настоящая кирка шахтёра! С ней Боре по силам и золото, и алмазы. Главное, не кричать от радости на всю пещеру, когда увидишь эти самые алмазы.",
             "Боря научится пользоваться железной киркой."
         ),
-        кирка(
+        pickaxe(
             "к4",
             4,
             "diamond_pickaxe",
@@ -146,7 +146,7 @@ public class MineScreen extends Screen {
             "Кирка из алмазов, чтобы добывать алмазы! Боря так и не понял, как это работает. Но копать ей одно удовольствие.",
             "Боря научится пользоваться алмазной киркой."
         ),
-        кирка(
+        pickaxe(
             "к5",
             5,
             "netherite_pickaxe",
@@ -155,7 +155,7 @@ public class MineScreen extends Screen {
             "Самая крепкая кирка на свете, её не берёт даже лава! Сам Боря такую никогда не скрафтит. Только если ты подаришь.",
             "Боря научится пользоваться незеритовой киркой."
         ),
-        вещь(
+        thing2(
             "сам",
             2,
             3,
@@ -165,7 +165,7 @@ public class MineScreen extends Screen {
             "Боря больше не боится темноты! Теперь он сам ходит в шахту, когда ему нужна руда. Или когда ты очень попросишь.",
             "Боря научится ходить в шахту без тебя, сам или по твоей просьбе."
         ),
-        вещь(
+        thing2(
             "удача1",
             0,
             3,
@@ -174,7 +174,7 @@ public class MineScreen extends Screen {
             "Зачарование «Удача» на Борю почему-то не работает. Но Боря кот, поэтому у него есть своя удача. Не спрашивай, как это работает.",
             "Боря научится иногда добывать с блока больше руды."
         ),
-        вещь(
+        thing2(
             "удача2",
             0,
             4,
@@ -183,7 +183,7 @@ public class MineScreen extends Screen {
             "Удача Бори растёт! Руда будто сама просится к нему в лапы.",
             "Боря будет чаще добывать с блока больше руды."
         ),
-        вещь(
+        thing2(
             "удача3",
             0,
             5,
@@ -192,7 +192,7 @@ public class MineScreen extends Screen {
             "Самый везучий кот во всей шахте! Руда у него выпадает двойной так часто, что Боря перестал удивляться.",
             "Боря будет ещё чаще добывать с блока больше руды."
         ),
-        вещь(
+        thing2(
             "находки",
             2,
             4,
@@ -202,116 +202,116 @@ public class MineScreen extends Screen {
             "Боря научится приносить из шахты находки: зачарованные книги, золотые яблоки и пластинки."
         )
     );
-    private static final Set<Integer> БЕЗ_СВЯЗЕЙ = Set.of(3);
-    private final Set<Integer> показСтенки = new HashSet<>();
-    private final Set<String> показУзлы = new HashSet<>();
-    private boolean киркаВспышка;
-    private static final double ФОН_МС = 300.0;
-    private static final double УГОЛКИ_МС = 320.0;
-    private static final double ПЕРЕЛЁТ = 1.4;
-    private static final double ТАБЛ_С = 250.0;
-    private static final double ТАБЛ_МС = 420.0;
-    private static final double СТУП_С = 330.0;
-    private static final double СТУП_МЕЖДУ = 70.0;
-    private static final double СТУП_МС = 180.0;
-    private static final double КРУЖКИ_С = 420.0;
-    private static final double КРУЖКИ_МЕЖДУ = 80.0;
-    private static final double РЯДЫ_МЕЖДУ = 30.0;
-    private static final double КРУЖКИ_МС = 600.0;
-    private static final double УПРУГОСТЬ = 1.25;
-    private static final double ПЕРИОД = 0.8;
-    private static final double ГРОМ_УГОЛКИ = 0.25;
-    private static final double ГРОМ_ТАБЛ = 0.25;
-    private static final double ГРОМ_КРУЖКИ = 0.1;
-    private static final double ГРОМ_ЗАМОК = 0.25;
-    private static final double ТРЯСКА_МС = 450.0;
-    private static final double ТРЯСКА_СИЛА = 1.5;
-    private static final double ЛОМКА_МС = 900.0;
-    private static final double ПОДЪЁМ_МС = 900.0;
-    private static final double ЦЕПЬ_РАЗГОН = 0.45;
-    private static final double ЦЕПЬ_УПРУГОСТЬ = 1.0;
-    private static final double ЦЕПЬ_ПЕРИОД = 0.45;
-    private static final double СВЕТЛЕЕТ_МС = 400.0;
-    private static final double ПОДЪЁМ_С = 530.0;
-    private static final double СВЕТ_С = 750.0;
-    private static final double УЗЛЫ_С = 1150.0;
-    private static final double ТРЯСКА_УЗЛА = 250.0;
-    private static final double МЕЖДУ_ЗАМКАМИ = 300.0;
-    private static final double МЕЖДУ_ВЗЯТЫМ = 150.0;
-    private static final double ТЯЖЕСТЬ = 900.0;
-    private static final double[] ТЕМНЕЕ = new double[]{0.0, 0.45, 0.65, 0.8, 0.9};
-    private static final double ВСПЫШКА_МС = 760.0;
-    private static final String[] ЗАМОК_КЛЕТКИ = new String[]{".###.", "#####", "##.##", "#####", "#####", "#####", "#####"};
-    private static final List<List<MineScreen.Осколок>> ОСКОЛКИ_СТЕНОК = new ArrayList<>();
-    private static final List<List<MineScreen.Осколок>> ОСКОЛКИ_УЗЛА = new ArrayList<>();
-    private final SkillsScreen родитель;
-    private static final long НАЧАТЬ = Long.MIN_VALUE;
-    private long откр = Long.MIN_VALUE;
-    private final Set<String> былоОткр = new HashSet<>();
-    private boolean назад;
-    private MineScreen.Отпир отпир;
-    private MineScreen.Взятие взятие;
+    private static final Set<Integer> WITHOUT_LINK_N = Set.of(3);
+    private final Set<Integer> showWall = new HashSet<>();
+    private final Set<String> showNode = new HashSet<>();
+    private boolean pickaxeFlared;
+    private static final double BACKGROUND_MS = 300.0;
+    private static final double CORNER_MS = 320.0;
+    private static final double FLIGHT = 1.4;
+    private static final double TABLE_WITH = 250.0;
+    private static final double TABLE_MS = 420.0;
+    private static final double STEP_WITH = 330.0;
+    private static final double STEP_BETWEEN = 70.0;
+    private static final double STEP_MS = 180.0;
+    private static final double MUG_WITH = 420.0;
+    private static final double MUG_BETWEEN = 80.0;
+    private static final double ROW_BETWEEN = 30.0;
+    private static final double MUG_MS = 600.0;
+    private static final double SPRINGY = 1.25;
+    private static final double PERIOD = 0.8;
+    private static final double THUNDER_CORNER = 0.25;
+    private static final double THUNDER_TABLE = 0.25;
+    private static final double THUNDER_MUG = 0.1;
+    private static final double THUNDER_LOCK = 0.25;
+    private static final double SHAKE_MS = 450.0;
+    private static final double SHAKE_STRENGTH = 1.5;
+    private static final double BREAKS_MS = 900.0;
+    private static final double LIFTS_MS = 900.0;
+    private static final double CHAIN_ACCELERATION = 0.45;
+    private static final double CHAIN_SPRINGY = 1.0;
+    private static final double CHAIN_PERIOD = 0.45;
+    private static final double LIGHT_N_MS = 400.0;
+    private static final double LIFTS_WITH = 530.0;
+    private static final double LIGHT_N_WITH = 750.0;
+    private static final double NODE_WITH = 1150.0;
+    private static final double SHAKE_NODE = 250.0;
+    private static final double BETWEEN_LOCK = 300.0;
+    private static final double BETWEEN_TAKE = 150.0;
+    private static final double WEIGHT_N = 900.0;
+    private static final double[] DARKER = new double[]{0.0, 0.45, 0.65, 0.8, 0.9};
+    private static final double FLARED_MS = 760.0;
+    private static final String[] LOCK_CELL = new String[]{".###.", "#####", "##.##", "#####", "#####", "#####", "#####"};
+    private static final List<List<MineScreen.Shard>> SHARD_WALL = new ArrayList<>();
+    private static final List<List<MineScreen.Shard>> SHARD_NODE = new ArrayList<>();
+    private final SkillsScreen parent;
+    private static final long BEGAN = Long.MIN_VALUE;
+    private long openShort = Long.MIN_VALUE;
+    private final Set<String> wasOpenShort = new HashSet<>();
+    private boolean back;
+    private MineScreen.Unlock unlock;
+    private MineScreen.Taking take;
     private float k = 1.0F;
     private float x0;
     private float y0;
-    private double п = 1.0;
-    private double мышьX = -1.0;
-    private double мышьY = -1.0;
-    private static final int ВЫЕЗД = 160;
-    private static final int ВОЗВРАТ = 120;
-    private static final int ПОДСКАЗКА_МС = 160;
-    private final Map<String, MineScreen.Ход> ход = new HashMap<>();
-    private MineScreen.Узел под;
-    private long подсказкаС = -1L;
-    private TextureTarget резкий;
-    private static final double ВНУТРЬ = 0.015625;
-    private final Deque<int[]> ножницы = new ArrayDeque<>();
-    private static List<MineScreen.Связь> связиВсе;
-    private static final double РОСТ_ЗНАЧКА = 0.12;
-    private static final MineScreen.Звено[] ЗВЕНЬЯ_ВЕРХ;
-    private static final MineScreen.Звено[] ЗВЕНЬЯ_БОК;
-    private static final double ФОНАРЬ_У_УГЛА = 36.0;
-    private static final double ФОНАРЬ_G = 1000.0;
-    private static final double ФОНАРЬ_ЗАТУХ = 1.4;
-    private static final double ФОНАРЬ_ОТ_ОКНА = 0.12;
-    private static final int ФОНАРЬ_ПРОХОДОВ = 12;
-    private static final double РУКА_ПРЕДЕЛ = Math.PI * 5.0 / 9.0;
-    private static final double БРОСОК_ПРЕДЕЛ = Math.PI * 2.0 / 3.0;
-    private static final double ХВОСТ_ОТ = 1.5;
-    private static final double ХВОСТ_ЗАТУХ = 7.0;
-    private final MineScreen.Фонарь[] фонари = new MineScreen.Фонарь[]{
-        new MineScreen.Фонарь(), new MineScreen.Фонарь(), new MineScreen.Фонарь(), new MineScreen.Фонарь()
+    private double p = 1.0;
+    private double mouseX = -1.0;
+    private double mouseY = -1.0;
+    private static final int DEPARTURE = 160;
+    private static final int RETURN = 120;
+    private static final int HINT_TEXT_MS = 160;
+    private final Map<String, MineScreen.Move> move2 = new HashMap<>();
+    private MineScreen.Node under;
+    private long hintTextWith = -1L;
+    private TextureTarget sharp;
+    private static final double INSIDE = 0.015625;
+    private final Deque<int[]> shears = new ArrayDeque<>();
+    private static List<MineScreen.Bond> linkNAll;
+    private static final double GROWTH_ICON = 0.12;
+    private static final MineScreen.ChainLink[] LINK_TOP;
+    private static final MineScreen.ChainLink[] LINK_SIDE;
+    private static final double LANTERN_BY_CORNER = 36.0;
+    private static final double LANTERN_G = 1000.0;
+    private static final double LANTERN_DIED_OUT = 1.4;
+    private static final double LANTERN_OFF_FROM_WINDOW = 0.12;
+    private static final int LANTERN_PASSAGE_WAY = 12;
+    private static final double HAND_BOUND = Math.PI * 5.0 / 9.0;
+    private static final double THROW_BOUND = Math.PI * 2.0 / 3.0;
+    private static final double TAIL_OFF_FROM = 1.5;
+    private static final double TAIL_DIED_OUT = 7.0;
+    private final MineScreen.Lantern[] lantern = new MineScreen.Lantern[]{
+        new MineScreen.Lantern(), new MineScreen.Lantern(), new MineScreen.Lantern(), new MineScreen.Lantern()
     };
-    private long фонариT = -1L;
-    private int хват = -1;
-    private static final int ПЕРЕНОС = 190;
+    private long lanternT = -1L;
+    private int grip = -1;
+    private static final int TRANSFER = 190;
 
-    private static ResourceLocation т(String имя) {
-        return КАРТИНКИ.computeIfAbsent(имя, и -> McFriend.id("textures/gui/skills/mine/" + и + ".png"));
+    private static ResourceLocation tr(String name) {
+        return PICTURE.computeIfAbsent(name, i2 -> McFriend.id("textures/gui/skills/mine/" + i2 + ".png"));
     }
 
-    private static ResourceLocation бой(String имя) {
-        return McFriend.id("textures/gui/skills/fight/" + имя + ".png");
+    private static ResourceLocation fight(String name) {
+        return McFriend.id("textures/gui/skills/fight/" + name + ".png");
     }
 
-    private static MineScreen.Узел кирка(String id, int ст, String значок, List<MineScreen.Веер> веер, String имя, String шутка, String даёт) {
-        return new MineScreen.Узел(id, 1, ст, значок, -1, -2, -11.0F, 13.0F, веер, null, имя, шутка, даёт);
+    private static MineScreen.Node pickaxe(String id, int st, String icon, List<MineScreen.Fan> fan, String name, String joke, String give) {
+        return new MineScreen.Node(id, 1, st, icon, -1, -2, -11.0F, 13.0F, fan, null, name, joke, give);
     }
 
-    private static MineScreen.Узел вещь(String id, int ряд, int ст, String значок, String имя, String шутка, String даёт) {
-        return вещь(id, ряд, ст, значок, null, имя, шутка, даёт);
+    private static MineScreen.Node thing2(String id, int row, int st, String icon, String name, String joke, String give) {
+        return thing2(id, row, st, icon, null, name, joke, give);
     }
 
-    private static MineScreen.Узел вещь(String id, int ряд, int ст, String значок, String нужен, String имя, String шутка, String даёт) {
-        return new MineScreen.Узел(id, ряд, ст, значок, 0, 0, 0.0F, 13.0F, List.of(), нужен, имя, шутка, даёт);
+    private static MineScreen.Node thing2(String id, int row, int st, String icon, String need, String name, String joke, String give) {
+        return new MineScreen.Node(id, row, st, icon, 0, 0, 0.0F, 13.0F, List.of(), need, name, joke, give);
     }
 
-    private static boolean кирка(MineScreen.Узел n) {
+    private static boolean pickaxe(MineScreen.Node n) {
         return "к1".equals(n.id());
     }
 
-    private static MineScreen.Узел узел(String id) {
-        for (MineScreen.Узел n : УЗЛЫ) {
+    private static MineScreen.Node node(String id) {
+        for (MineScreen.Node n : NODE) {
             if (n.id().equals(id)) {
                 return n;
             }
@@ -320,17 +320,17 @@ public class MineScreen extends Screen {
         return null;
     }
 
-    private static MineScreen.Узел предыдущий(MineScreen.Узел n) {
-        if (n.нужен() != null) {
-            return узел(n.нужен());
+    private static MineScreen.Node previous(MineScreen.Node n) {
+        if (n.need() != null) {
+            return node(n.need());
         }
 
-        if (БЕЗ_СВЯЗЕЙ.contains(n.ряд())) {
+        if (WITHOUT_LINK_N.contains(n.row())) {
             return null;
         }
 
-        for (MineScreen.Узел m : УЗЛЫ) {
-            if (m.ряд() == n.ряд() && m.ст() == n.ст() - 1) {
+        for (MineScreen.Node m : NODE) {
+            if (m.row() == n.row() && m.st() == n.st() - 1) {
                 return m;
             }
         }
@@ -338,16 +338,16 @@ public class MineScreen extends Screen {
         return null;
     }
 
-    private static boolean толькоСтенка(MineScreen.Узел n) {
-        MineScreen.Узел п = предыдущий(n);
-        return п == null || MineProgress.взят(п.id());
+    private static boolean onlyWall(MineScreen.Node n) {
+        MineScreen.Node p = previous(n);
+        return p == null || MineProgress.take(p.id());
     }
 
-    private static int взятоДо(int ст) {
+    private static int takeTo(int st) {
         int k = 0;
 
-        for (MineScreen.Узел n : УЗЛЫ) {
-            if (n.ст() <= ст && MineProgress.взят(n.id())) {
+        for (MineScreen.Node n : NODE) {
+            if (n.st() <= st && MineProgress.take(n.id())) {
                 k++;
             }
         }
@@ -355,35 +355,35 @@ public class MineScreen extends Screen {
         return k;
     }
 
-    private static int осталось(int после) {
-        return Math.max(0, MineProgress.НУЖНО[после - 1] - взятоДо(после));
+    private static int remained(int after) {
+        return Math.max(0, MineProgress.NEED[after - 1] - takeTo(after));
     }
 
-    private static boolean стенкаОткрыта(int после) {
-        return осталось(после) == 0;
+    private static boolean wallOpens(int after) {
+        return remained(after) == 0;
     }
 
-    private static boolean доступен(MineScreen.Узел n) {
-        if (MineProgress.взят(n.id())) {
+    private static boolean reachable(MineScreen.Node n) {
+        if (MineProgress.take(n.id())) {
             return false;
         }
 
-        for (int с = 1; с < n.ст(); с++) {
-            if (!стенкаОткрыта(с)) {
+        for (int with = 1; with < n.st(); with++) {
+            if (!wallOpens(with)) {
                 return false;
             }
         }
 
-        return толькоСтенка(n);
+        return onlyWall(n);
     }
 
-    private boolean закрыта(int после) {
-        return !this.показСтенки.contains(после);
+    private boolean closes(int after) {
+        return !this.showWall.contains(after);
     }
 
-    private boolean заСтенкой(int ст) {
-        for (int с = 1; с < ст; с++) {
-            if (this.закрыта(с)) {
+    private boolean behindWall(int st) {
+        for (int with = 1; with < st; with++) {
+            if (this.closes(with)) {
                 return true;
             }
         }
@@ -391,44 +391,44 @@ public class MineScreen extends Screen {
         return false;
     }
 
-    private MineScreen.Вид вид(MineScreen.Узел n) {
-        if (this.взятие != null && this.взятие.n == n && !this.взятие.вспыхнул) {
-            return MineScreen.Вид.МОЖНО;
-        } else if (this.киркаВспышка && кирка(n)) {
-            return MineScreen.Вид.МОЖНО;
-        } else if (MineProgress.взят(n.id())) {
-            return MineScreen.Вид.ЕСТЬ;
+    private MineScreen.Kind kind(MineScreen.Node n) {
+        if (this.take != null && this.take.n == n && !this.take.flared) {
+            return MineScreen.Kind.MAY;
+        } else if (this.pickaxeFlared && pickaxe(n)) {
+            return MineScreen.Kind.MAY;
+        } else if (MineProgress.take(n.id())) {
+            return MineScreen.Kind.EXISTS;
         } else {
-            return this.показУзлы.contains(n.id()) ? MineScreen.Вид.МОЖНО : MineScreen.Вид.НЕТ;
+            return this.showNode.contains(n.id()) ? MineScreen.Kind.MAY : MineScreen.Kind.NO;
         }
     }
 
-    private boolean открыт(MineScreen.Узел n) {
-        return this.вид(n) != MineScreen.Вид.НЕТ;
+    private boolean opens(MineScreen.Node n) {
+        return this.kind(n) != MineScreen.Kind.NO;
     }
 
-    private void запомнитьПоказ() {
-        MineProgress.показать(new ArrayList<>(this.показСтенки), new ArrayList<>(this.показУзлы));
+    private void rememberShow() {
+        MineProgress.show2(new ArrayList<>(this.showWall), new ArrayList<>(this.showNode));
     }
 
-    private static double зажать(double x, double a, double b) {
+    private static double heldDown(double x, double a, double b) {
         return Math.max(a, Math.min(b, x));
     }
 
-    private static double сПерелётом(double t, double c1) {
+    private static double withFlight(double t, double c1) {
         double c3 = c1 + 1.0;
         return 1.0 + c3 * Math.pow(t - 1.0, 3.0) + c1 * Math.pow(t - 1.0, 2.0);
     }
 
-    private static double сПерелётом(double t) {
-        return сПерелётом(t, 1.70158);
+    private static double withFlight(double t) {
+        return withFlight(t, 1.70158);
     }
 
-    private static double плавно(double t) {
+    private static double smooth(double t) {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    private static double упруго(double t, double a, double п) {
+    private static double springy(double t, double a, double p) {
         if (t <= 0.0) {
             return 0.0;
         }
@@ -438,43 +438,43 @@ public class MineScreen extends Screen {
         }
 
         a = Math.max(1.0, a);
-        double s = п / (Math.PI * 2) * Math.asin(1.0 / a);
-        return a * Math.pow(2.0, -10.0 * t) * Math.sin((t - s) * 2.0 * Math.PI / п) + 1.0;
+        double s = p / (Math.PI * 2) * Math.asin(1.0 / a);
+        return a * Math.pow(2.0, -10.0 * t) * Math.sin((t - s) * 2.0 * Math.PI / p) + 1.0;
     }
 
-    private static double ход(double t, double t0, double t1) {
-        double p = зажать((t - t0) / Math.max(1.0, t1 - t0), 0.0, 1.0);
-        return p >= 1.0 ? 1.0 : сПерелётом(p, 1.4);
+    private static double move2(double t, double t0, double t1) {
+        double p = heldDown((t - t0) / Math.max(1.0, t1 - t0), 0.0, 1.0);
+        return p >= 1.0 ? 1.0 : withFlight(p, 1.4);
     }
 
-    private static double[] размерОкна(double t) {
-        double ex = ход(t, 0.0, 192.0);
-        double ey = ход(t, 128.0, 320.0);
+    private static double[] sizeWindow(double t) {
+        double ex = move2(t, 0.0, 192.0);
+        double ey = move2(t, 128.0, 320.0);
         return new double[]{14.0 + 174.0 * ex, 14.0 + 111.0 * ey};
     }
 
-    private static double началоКружка(int ст, int ряд) {
-        return 420.0 + (ст - 1) * 80.0 + ряд * 30.0;
+    private static double beganMug(int st, int row) {
+        return 420.0 + (st - 1) * 80.0 + row * 30.0;
     }
 
-    private static double конецОткрытия() {
+    private static double endOpens() {
         double t = Math.max(Math.max(300.0, 320.0), Math.max(670.0, 790.0));
         t = Math.max(t, 530.0);
 
-        for (MineScreen.Узел n : УЗЛЫ) {
-            t = Math.max(t, началоКружка(n.ст(), n.ряд()) + 600.0);
+        for (MineScreen.Node n : NODE) {
+            t = Math.max(t, beganMug(n.st(), n.row()) + 600.0);
         }
 
         return t;
     }
 
-    private static double цепьХод(double p) {
+    private static double chainMove(double p) {
         if (p <= 0.0) {
             return 0.0;
         } else if (p >= 1.0) {
             return 1.0;
         } else {
-            double a = зажать(0.45, 0.05, 0.95);
+            double a = heldDown(0.45, 0.05, 0.95);
             if (p < a) {
                 double q = p / a;
                 return q * q;
@@ -487,28 +487,28 @@ public class MineScreen extends Screen {
         }
     }
 
-    private static List<MineScreen.Осколок> осколки(int кус, long зерно) {
-        FightScreen.Случай с = new FightScreen.Случай(зерно);
-        List<MineScreen.Осколок> out = new ArrayList<>();
-        double Ш = 5 * кус;
-        double В = 7 * кус;
+    private static List<MineScreen.Shard> shard(int piece, long GRAIN) {
+        FightScreen.Case with = new FightScreen.Case(GRAIN);
+        List<MineScreen.Shard> out = new ArrayList<>();
+        double SH = 5 * piece;
+        double IN = 7 * piece;
 
-        for (int j = 0; j < ЗАМОК_КЛЕТКИ.length; j++) {
+        for (int j = 0; j < LOCK_CELL.length; j++) {
             for (int i = 0; i < 5; i++) {
-                if (ЗАМОК_КЛЕТКИ[j].charAt(i) == '#') {
-                    double xx = i * кус;
-                    double y = j * кус;
-                    double dx = xx + кус / 2.0 - Ш / 2.0;
-                    double dy = y + кус / 2.0 - В / 2.0;
-                    double дл = Math.hypot(dx, dy);
-                    if (дл == 0.0) {
-                        дл = 1.0;
+                if (LOCK_CELL[j].charAt(i) == '#') {
+                    double xx = i * piece;
+                    double y = j * piece;
+                    double dx = xx + piece / 2.0 - SH / 2.0;
+                    double dy = y + piece / 2.0 - IN / 2.0;
+                    double len = Math.hypot(dx, dy);
+                    if (len == 0.0) {
+                        len = 1.0;
                     }
 
-                    double ск = (кус == 4 ? 45 : 35) + 50.0 * с.next();
+                    double sk = (piece == 4 ? 45 : 35) + 50.0 * with.next();
                     out.add(
-                        new MineScreen.Осколок(
-                            i * кус, j * кус, xx - Ш / 2.0, y - В / 2.0, dx / дл * ск + (с.next() - 0.5) * 30.0, dy / дл * ск * 0.5 - 90.0 - 60.0 * с.next()
+                        new MineScreen.Shard(
+                            i * piece, j * piece, xx - SH / 2.0, y - IN / 2.0, dx / len * sk + (with.next() - 0.5) * 30.0, dy / len * sk * 0.5 - 90.0 - 60.0 * with.next()
                         )
                     );
                 }
@@ -518,29 +518,29 @@ public class MineScreen extends Screen {
         return out;
     }
 
-    private static List<MineScreen.Искра> искры(MineScreen.Узел n) {
+    private static List<MineScreen.Spark> spark(MineScreen.Node n) {
         double h = 7.0;
 
         for (char c : n.id().toCharArray()) {
             h = (h * 31.0 + c) % 2.147483647E9;
         }
 
-        FightScreen.Случай с = new FightScreen.Случай(h);
-        int[] ЦВ = new int[]{-1, -7859, -3168};
-        List<MineScreen.Искра> out = new ArrayList<>();
+        FightScreen.Case with = new FightScreen.Case(h);
+        int[] CV = new int[]{-1, -7859, -3168};
+        List<MineScreen.Spark> out = new ArrayList<>();
 
         for (int i = 0; i < 12; i++) {
-            double у = (-200.0 + 220.0 * (i + с.next()) / 12.0) * Math.PI / 180.0;
-            double ск = 55.0 + 50.0 * с.next();
+            double by = (-200.0 + 220.0 * (i + with.next()) / 12.0) * Math.PI / 180.0;
+            double sk = 55.0 + 50.0 * with.next();
             out.add(
-                new MineScreen.Искра(
-                    13.0 * Math.cos(у),
-                    13.0 * Math.sin(у),
-                    Math.cos(у) * ск,
-                    Math.sin(у) * ск - 50.0 - 60.0 * с.next(),
-                    520.0 + 240.0 * с.next(),
-                    с.next() < 0.7 ? 2 : 1,
-                    ЦВ[i % 3]
+                new MineScreen.Spark(
+                    13.0 * Math.cos(by),
+                    13.0 * Math.sin(by),
+                    Math.cos(by) * sk,
+                    Math.sin(by) * sk - 50.0 - 60.0 * with.next(),
+                    520.0 + 240.0 * with.next(),
+                    with.next() < 0.7 ? 2 : 1,
+                    CV[i % 3]
                 )
             );
         }
@@ -548,53 +548,53 @@ public class MineScreen extends Screen {
         return out;
     }
 
-    public MineScreen(SkillsScreen родитель) {
-        super(Component.literal(Язык.т("Шахта")));
-        this.родитель = родитель;
-        List<Integer> с = MineProgress.показСтенки();
-        List<String> у = MineProgress.показУзлы();
-        if (с != null && у != null) {
-            this.показСтенки.addAll(с);
-            this.показУзлы.addAll(у);
+    public MineScreen(SkillsScreen parent) {
+        super(Component.literal(Language.tr("Шахта")));
+        this.parent = parent;
+        List<Integer> with = MineProgress.showWall();
+        List<String> by = MineProgress.showNode();
+        if (with != null && by != null) {
+            this.showWall.addAll(with);
+            this.showNode.addAll(by);
         } else {
             for (int i = 1; i <= 4; i++) {
-                if (стенкаОткрыта(i)) {
-                    this.показСтенки.add(i);
+                if (wallOpens(i)) {
+                    this.showWall.add(i);
                 }
             }
 
-            for (MineScreen.Узел n : УЗЛЫ) {
-                if (доступен(n)) {
-                    this.показУзлы.add(n.id());
+            for (MineScreen.Node n : NODE) {
+                if (reachable(n)) {
+                    this.showNode.add(n.id());
                 }
             }
 
-            this.запомнитьПоказ();
+            this.rememberShow();
         }
 
-        this.киркаВспышка = MineProgress.взят("к1") && !MineProgress.киркаПоказана();
-        MineProgress.окноШахтыОткрылось();
+        this.pickaxeFlared = MineProgress.take("к1") && !MineProgress.pickaxeShow();
+        MineProgress.windowMineOpens();
     }
 
     public void resize(Minecraft client, int width, int height) {
-        this.родитель.resize(client, width, height);
+        this.parent.resize(client, width, height);
         super.resize(client, width, height);
     }
 
     public void onClose() {
-        this.назад = true;
-        this.minecraft.setScreen(this.родитель);
+        this.back = true;
+        this.minecraft.setScreen(this.parent);
     }
 
     public void removed() {
-        this.засчитатьВсё();
-        if (this.резкий != null) {
-            this.резкий.destroyBuffers();
-            this.резкий = null;
+        this.countedAll();
+        if (this.sharp != null) {
+            this.sharp.destroyBuffers();
+            this.sharp = null;
         }
 
-        if (!this.назад) {
-            this.родитель.отпустить();
+        if (!this.back) {
+            this.parent.release2();
         }
     }
 
@@ -602,80 +602,80 @@ public class MineScreen extends Screen {
         return false;
     }
 
-    private void засчитатьВсё() {
+    private void countedAll() {
         for (int i = 1; i <= 4; i++) {
-            if (стенкаОткрыта(i)) {
-                this.показСтенки.add(i);
+            if (wallOpens(i)) {
+                this.showWall.add(i);
             }
         }
 
-        for (MineScreen.Узел n : УЗЛЫ) {
-            if (доступен(n) || MineProgress.взят(n.id())) {
-                this.показУзлы.add(n.id());
+        for (MineScreen.Node n : NODE) {
+            if (reachable(n) || MineProgress.take(n.id())) {
+                this.showNode.add(n.id());
             }
         }
 
-        this.отпир = null;
-        this.запомнитьПоказ();
-        if (MineProgress.взят("к1")) {
-            MineProgress.показатьКирку();
-            this.киркаВспышка = false;
+        this.unlock = null;
+        this.rememberShow();
+        if (MineProgress.take("к1")) {
+            MineProgress.showPickaxe();
+            this.pickaxeFlared = false;
         }
     }
 
-    private void раскладка() {
-        Window окно = this.minecraft.getWindow();
-        int p = FightScreen.пикселейНаТочку(окно, 376, 250);
-        double gs = окно.getGuiScale();
+    private void arrangement() {
+        Window window = this.minecraft.getWindow();
+        int p = FightScreen.pixelsOnPrepPoint(window, 376, 250);
+        double gs = window.getGuiScale();
         this.k = (float)(p / gs);
-        this.x0 = (float)(Math.floor((окно.getWidth() - 376 * p) / 2.0) / gs);
-        this.y0 = (float)(Math.floor((окно.getHeight() - 250 * p) / 2.0 + 3 * p) / gs);
-        this.п = p;
+        this.x0 = (float)(Math.floor((window.getWidth() - 376 * p) / 2.0) / gs);
+        this.y0 = (float)(Math.floor((window.getHeight() - 250 * p) / 2.0 + 3 * p) / gs);
+        this.p = p;
     }
 
-    private double пкс(double v) {
-        return Math.round(v * this.п) / this.п;
+    private double pks(double v) {
+        return Math.round(v * this.p) / this.p;
     }
 
-    private MineScreen.Ход ход(MineScreen.Узел n) {
-        return this.ход.computeIfAbsent(n.id(), id -> new MineScreen.Ход());
+    private MineScreen.Move move2(MineScreen.Node n) {
+        return this.move2.computeIfAbsent(n.id(), id -> new MineScreen.Move());
     }
 
-    private static int рост(double v) {
+    private static int growth(double v) {
         return v > 0.66 ? 2 : (v > 0.2 ? 1 : 0);
     }
 
-    private void навести(MineScreen.Узел над, long now) {
-        for (MineScreen.Узел n : УЗЛЫ) {
-            MineScreen.Ход х = this.ход(n);
-            int цель = n == над ? 1 : 0;
-            if (х.цель != цель) {
-                х.цель = цель;
-                х.от = х.v;
-                х.t0 = now;
-                х.идёт = true;
+    private void pointAt(MineScreen.Node above, long now) {
+        for (MineScreen.Node n : NODE) {
+            MineScreen.Move x = this.move2(n);
+            int goals2 = n == above ? 1 : 0;
+            if (x.goals2 != goals2) {
+                x.goals2 = goals2;
+                x.offFrom = x.v;
+                x.t0 = now;
+                x.go2 = true;
             }
         }
     }
 
-    private void шаг(long now) {
-        for (MineScreen.Ход х : this.ход.values()) {
-            if (х.идёт) {
-                double t = Math.min(1.0, (double)(now - х.t0) / (х.цель == 1 ? 160 : 120));
-                х.v = х.цель == 1 ? х.от + (1.0 - х.от) * сПерелётом(t) : х.от * (1.0 - плавно(t));
-                х.идёт = t < 1.0;
+    private void step2(long now) {
+        for (MineScreen.Move x : this.move2.values()) {
+            if (x.go2) {
+                double t = Math.min(1.0, (double)(now - x.t0) / (x.goals2 == 1 ? 160 : 120));
+                x.v = x.goals2 == 1 ? x.offFrom + (1.0 - x.offFrom) * withFlight(t) : x.offFrom * (1.0 - smooth(t));
+                x.go2 = t < 1.0;
             }
         }
     }
 
-    private MineScreen.Узел найти() {
-        if (this.откр == -1L && this.отпир == null && this.хват < 0) {
-            if (this.под != null && Math.hypot(this.мышьX + 0.5 - this.под.cx(), this.мышьY + 0.5 - this.под.cy()) <= 19.0) {
-                return this.под;
+    private MineScreen.Node found() {
+        if (this.openShort == -1L && this.unlock == null && this.grip < 0) {
+            if (this.under != null && Math.hypot(this.mouseX + 0.5 - this.under.cx(), this.mouseY + 0.5 - this.under.cy()) <= 19.0) {
+                return this.under;
             }
 
-            for (MineScreen.Узел n : УЗЛЫ) {
-                if (Math.hypot(this.мышьX + 0.5 - n.cx(), this.мышьY + 0.5 - n.cy()) <= 16.0) {
+            for (MineScreen.Node n : NODE) {
+                if (Math.hypot(this.mouseX + 0.5 - n.cx(), this.mouseY + 0.5 - n.cy()) <= 16.0) {
                     return n;
                 }
             }
@@ -686,28 +686,28 @@ public class MineScreen extends Screen {
         }
     }
 
-    private void мышь(double mouseX, double mouseY) {
-        this.раскладка();
-        this.мышьX = Math.floor((mouseX - this.x0) / this.k);
-        this.мышьY = Math.floor((mouseY - this.y0) / this.k);
+    private void mouse(double mouseX, double mouseY) {
+        this.arrangement();
+        this.mouseX = Math.floor((mouseX - this.x0) / this.k);
+        this.mouseY = Math.floor((mouseY - this.y0) / this.k);
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            this.мышь(mouseX, mouseY);
-            if (this.откр == -1L && this.отпир == null) {
-                int i = this.фонарьПодМышью();
+            this.mouse(mouseX, mouseY);
+            if (this.openShort == -1L && this.unlock == null) {
+                int i = this.lanternUnderMouse();
                 if (i >= 0) {
-                    this.хват = i;
-                    this.под = null;
-                    this.навести(null, Util.getMillis());
+                    this.grip = i;
+                    this.under = null;
+                    this.pointAt(null, Util.getMillis());
                     return true;
                 }
             }
 
-            MineScreen.Узел n = this.найти();
+            MineScreen.Node n = this.found();
             if (n != null) {
-                this.взять(n);
+                this.take2(n);
                 return true;
             }
         }
@@ -716,8 +716,8 @@ public class MineScreen extends Screen {
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.хват >= 0) {
-            this.мышь(mouseX, mouseY);
+        if (this.grip >= 0) {
+            this.mouse(mouseX, mouseY);
             return true;
         } else {
             return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
@@ -725,332 +725,332 @@ public class MineScreen extends Screen {
     }
 
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.хват >= 0) {
-            this.хват = -1;
+        if (button == 0 && this.grip >= 0) {
+            this.grip = -1;
             return true;
         } else {
             return super.mouseReleased(mouseX, mouseY, button);
         }
     }
 
-    private void взять(MineScreen.Узел n) {
-        if (this.откр == -1L && this.отпир == null && this.взятие == null && this.вид(n) == MineScreen.Вид.МОЖНО) {
-            if (!кирка(n) && MineProgress.взять(n.id())) {
-                this.взятие = new MineScreen.Взятие(n, Util.getMillis());
+    private void take2(MineScreen.Node n) {
+        if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == MineScreen.Kind.MAY) {
+            if (!pickaxe(n) && MineProgress.take2(n.id())) {
+                this.take = new MineScreen.Taking(n, Util.getMillis());
             } else {
-                з((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
+                z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
             }
         }
     }
 
-    private void следующее() {
-        if (this.откр == -1L && this.отпир == null) {
-            int с = 0;
+    private void next() {
+        if (this.openShort == -1L && this.unlock == null) {
+            int with = 0;
 
             for (int i = 1; i <= 4; i++) {
-                if (this.закрыта(i) && стенкаОткрыта(i)) {
-                    с = i;
+                if (this.closes(i) && wallOpens(i)) {
+                    with = i;
                     break;
                 }
             }
 
-            List<MineScreen.Узел> кто = new ArrayList<>();
+            List<MineScreen.Node> who2 = new ArrayList<>();
 
-            for (MineScreen.Узел n : УЗЛЫ) {
-                if (!this.показУзлы.contains(n.id()) && доступен(n) && (с > 0 ? n.ст() == с + 1 : !this.заСтенкой(n.ст()))) {
-                    кто.add(n);
+            for (MineScreen.Node n : NODE) {
+                if (!this.showNode.contains(n.id()) && reachable(n) && (with > 0 ? n.st() == with + 1 : !this.behindWall(n.st()))) {
+                    who2.add(n);
                 }
             }
 
-            if (с > 0) {
-                кто.sort(Comparator.comparingInt(MineScreen.Узел::ряд));
+            if (with > 0) {
+                who2.sort(Comparator.comparingInt(MineScreen.Node::row));
             } else {
-                if (кто.isEmpty()) {
+                if (who2.isEmpty()) {
                     return;
                 }
 
-                кто.sort(Comparator.comparingInt(MineScreen.Узел::ст).thenComparingInt(MineScreen.Узел::ряд));
+                who2.sort(Comparator.comparingInt(MineScreen.Node::st).thenComparingInt(MineScreen.Node::row));
             }
 
-            List<MineScreen.Ломается> ломаются = new ArrayList<>();
+            List<MineScreen.Breaks> breaks = new ArrayList<>();
 
-            for (int j = 0; j < кто.size(); j++) {
-                ломаются.add(new MineScreen.Ломается(кто.get(j), (с > 0 ? 1150.0 : 150.0) + j * 300.0));
+            for (int j = 0; j < who2.size(); j++) {
+                breaks.add(new MineScreen.Breaks(who2.get(j), (with > 0 ? 1150.0 : 150.0) + j * 300.0));
             }
 
-            this.под = null;
-            this.навести(null, Util.getMillis());
-            this.отпир = new MineScreen.Отпир(с, ломаются);
+            this.under = null;
+            this.pointAt(null, Util.getMillis());
+            this.unlock = new MineScreen.Unlock(with, breaks);
         }
     }
 
-    private double конецОтпирания() {
-        double t = this.отпир.с > 0 ? Math.max(1350.0, Math.max(1430.0, 1150.0)) : 0.0;
+    private double endUnlock() {
+        double t = this.unlock.with > 0 ? Math.max(1350.0, Math.max(1430.0, 1150.0)) : 0.0;
 
-        for (MineScreen.Ломается л : this.отпир.ломаются) {
-            t = Math.max(t, л.t() + 250.0 + 900.0);
+        for (MineScreen.Breaks l : this.unlock.breaks) {
+            t = Math.max(t, l.t() + 250.0 + 900.0);
         }
 
         return t;
     }
 
-    private void отперто() {
-        MineScreen.Отпир о = this.отпир;
-        this.отпир = null;
-        if (о.с > 0 && стенкаОткрыта(о.с)) {
-            this.показСтенки.add(о.с);
+    private void unlocked() {
+        MineScreen.Unlock o = this.unlock;
+        this.unlock = null;
+        if (o.with > 0 && wallOpens(o.with)) {
+            this.showWall.add(o.with);
         }
 
-        for (MineScreen.Ломается л : о.ломаются) {
-            if (доступен(л.n()) || MineProgress.взят(л.n().id())) {
-                this.показУзлы.add(л.n().id());
+        for (MineScreen.Breaks l : o.breaks) {
+            if (reachable(l.n()) || MineProgress.take(l.n().id())) {
+                this.showNode.add(l.n().id());
             }
         }
 
-        this.запомнитьПоказ();
-        this.следующее();
+        this.rememberShow();
+        this.next();
     }
 
-    private static void раз(Set<String> было, String ключ, double когда, double t, Runnable что) {
-        if (t >= когда && было.add(ключ)) {
-            что.run();
+    private static void timeN(Set<String> was, String key, double whenName, double t, Runnable what) {
+        if (t >= whenName && was.add(key)) {
+            what.run();
         }
     }
 
-    private static void з(SoundEvent з, double громкость, double высота) {
-        SkillSounds.звук(з, громкость, высота);
+    private static void z2(SoundEvent z2, double thunder, double height) {
+        SkillSounds.sound(z2, thunder, height);
     }
 
-    private static double разброс(double k) {
-        return 1.0 + SkillSounds.разброс() * k;
+    private static double scatter(double k) {
+        return 1.0 + SkillSounds.scatter() * k;
     }
 
-    private void звукЗахода() {
-        з((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * разброс(0.05));
+    private void soundCall() {
+        z2((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * scatter(0.05));
     }
 
-    private void звукиОткрытия(double t) {
-        раз(this.былоОткр, "уголки", 0.0, t, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0));
-        раз(this.былоОткр, "табличка", 250.0, t, () -> з(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
+    private void soundOpens(double t) {
+        timeN(this.wasOpenShort, "уголки", 0.0, t, () -> z2(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0));
+        timeN(this.wasOpenShort, "табличка", 250.0, t, () -> z2(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
 
         for (int i = 0; i < 5; i++) {
             int ii = i;
-            раз(this.былоОткр, "кружки" + i, 420.0 + i * 80.0, t, () -> з(SoundEvents.ITEM_PICKUP, 0.05, 1.0 + 0.1 * ii));
+            timeN(this.wasOpenShort, "кружки" + i, 420.0 + i * 80.0, t, () -> z2(SoundEvents.ITEM_PICKUP, 0.05, 1.0 + 0.1 * ii));
         }
     }
 
-    private void звукиОтпирания(double тз) {
-        MineScreen.Отпир о = this.отпир;
-        if (о.с > 0) {
-            раз(о.было, "тряска", 0.0, тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.25, разброс(0.05)));
-            раз(о.было, "поломка", 450.0, тз, () -> з(SoundEvents.ITEM_BREAK, 0.25, 0.9));
-            раз(о.было, "цепь", 530.0, тз, () -> з(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0));
+    private void soundUnlock(double sight) {
+        MineScreen.Unlock o = this.unlock;
+        if (o.with > 0) {
+            timeN(o.was, "тряска", 0.0, sight, () -> z2((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.25, scatter(0.05)));
+            timeN(o.was, "поломка", 450.0, sight, () -> z2(SoundEvents.ITEM_BREAK, 0.25, 0.9));
+            timeN(o.was, "цепь", 530.0, sight, () -> z2(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0));
         }
 
-        for (int j = 0; j < о.ломаются.size(); j++) {
-            MineScreen.Ломается л = о.ломаются.get(j);
+        for (int j = 0; j < o.breaks.size(); j++) {
+            MineScreen.Breaks l = o.breaks.get(j);
             int jj = j;
-            раз(о.было, "узел-тряска" + j, л.t(), тз, () -> з((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.125, 1.25));
-            раз(о.было, "узел-ломка" + j, л.t() + 250.0, тз, () -> з(SoundEvents.ITEM_BREAK, 0.15, 1.15 + 0.1 * jj));
+            timeN(o.was, "узел-тряска" + j, l.t(), sight, () -> z2((SoundEvent)SoundEvents.ARMOR_EQUIP_CHAIN.value(), 0.125, 1.25));
+            timeN(o.was, "узел-ломка" + j, l.t() + 250.0, sight, () -> z2(SoundEvents.ITEM_BREAK, 0.15, 1.15 + 0.1 * jj));
         }
     }
 
-    private void звукиВзятия(double т) {
-        MineScreen.Взятие в = this.взятие;
-        раз(в.было, "взял", 0.0, т, () -> з(SoundEvents.SMITHING_TABLE_USE, 0.4, разброс(0.05)));
-        раз(в.было, "очко", 30.0, т, () -> з(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
+    private void soundTake(double tr) {
+        MineScreen.Taking in = this.take;
+        timeN(in.was, "взял", 0.0, tr, () -> z2(SoundEvents.SMITHING_TABLE_USE, 0.4, scatter(0.05)));
+        timeN(in.was, "очко", 30.0, tr, () -> z2(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
     }
 
-    private void часы(long now) {
-        if (this.откр == Long.MIN_VALUE) {
-            this.откр = now;
+    private void clock(long now) {
+        if (this.openShort == Long.MIN_VALUE) {
+            this.openShort = now;
         }
 
-        if (this.откр != -1L) {
-            double t = now - this.откр;
-            this.звукиОткрытия(t);
-            if (t >= конецОткрытия()) {
-                this.откр = -1L;
-                if (this.киркаВспышка) {
-                    this.киркаВспышка = false;
-                    MineProgress.показатьКирку();
-                    this.взятие = new MineScreen.Взятие(узел("к1"), now);
+        if (this.openShort != -1L) {
+            double t = now - this.openShort;
+            this.soundOpens(t);
+            if (t >= endOpens()) {
+                this.openShort = -1L;
+                if (this.pickaxeFlared) {
+                    this.pickaxeFlared = false;
+                    MineProgress.showPickaxe();
+                    this.take = new MineScreen.Taking(node("к1"), now);
                 } else {
-                    this.следующее();
+                    this.next();
                 }
             }
-        } else if (this.взятие != null) {
-            double т = now - this.взятие.t0;
-            this.звукиВзятия(т);
-            this.взятие.вспыхнул = true;
-            if (т >= 760.0) {
-                this.взятие = null;
-                this.следующее();
+        } else if (this.take != null) {
+            double tr = now - this.take.t0;
+            this.soundTake(tr);
+            this.take.flared = true;
+            if (tr >= 760.0) {
+                this.take = null;
+                this.next();
             }
-        } else if (this.отпир != null) {
-            if (this.отпир.t0 < 0L) {
-                this.отпир.t0 = now;
+        } else if (this.unlock != null) {
+            if (this.unlock.t0 < 0L) {
+                this.unlock.t0 = now;
             }
 
-            double тз = now - this.отпир.t0;
-            this.звукиОтпирания(тз);
-            if (тз >= this.конецОтпирания()) {
-                this.отперто();
+            double sight = now - this.unlock.t0;
+            this.soundUnlock(sight);
+            if (sight >= this.endUnlock()) {
+                this.unlocked();
             }
         }
 
-        MineScreen.Узел н = this.найти();
-        if (н != this.под) {
-            this.под = н;
-            this.навести(н, now);
-            if (н != null) {
-                this.звукЗахода();
-                this.подсказкаС = now;
+        MineScreen.Node n2 = this.found();
+        if (n2 != this.under) {
+            this.under = n2;
+            this.pointAt(n2, now);
+            if (n2 != null) {
+                this.soundCall();
+                this.hintTextWith = now;
             }
         }
 
-        this.шаг(now);
+        this.step2(now);
     }
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         long now = Util.getMillis();
-        this.раскладка();
-        if (this.хват < 0) {
-            this.мышьX = Math.floor((mouseX - this.x0) / this.k);
-            this.мышьY = Math.floor((mouseY - this.y0) / this.k);
+        this.arrangement();
+        if (this.grip < 0) {
+            this.mouseX = Math.floor((mouseX - this.x0) / this.k);
+            this.mouseY = Math.floor((mouseY - this.y0) / this.k);
         }
 
-        this.часы(now);
-        this.фонариШаг(now);
-        double t = this.откр == -1L ? Double.POSITIVE_INFINITY : now - this.откр;
-        double тз = this.отпир != null && this.отпир.t0 >= 0L ? now - this.отпир.t0 : -1.0;
-        double аф = Double.isInfinite(t) ? 1.0 : плавно(зажать(t / 300.0, 0.0, 1.0));
-        this.фон(context, delta, аф);
+        this.clock(now);
+        this.lanternStep(now);
+        double t = this.openShort == -1L ? Double.POSITIVE_INFINITY : now - this.openShort;
+        double sight = this.unlock != null && this.unlock.t0 >= 0L ? now - this.unlock.t0 : -1.0;
+        double af = Double.isInfinite(t) ? 1.0 : smooth(heldDown(t / 300.0, 0.0, 1.0));
+        this.background(context, delta, af);
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate(this.x0, this.y0, 0.0F);
         pose.scale(this.k, this.k, 1.0F);
-        this.сцена(context, t, тз, now);
-        if (Double.isInfinite(t) && this.отпир == null && this.под != null) {
-            this.подсказка(context, this.под, now, (this.width - this.x0) / this.k, -this.y0 / this.k);
+        this.scene(context, t, sight, now);
+        if (Double.isInfinite(t) && this.unlock == null && this.under != null) {
+            this.hintText(context, this.under, now, (this.width - this.x0) / this.k, -this.y0 / this.k);
         }
 
         pose.popPose();
-        сброситьЦвет();
+        resetColor();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
     }
 
-    private void фон(GuiGraphics g, float partialTick, double аф) {
-        this.родитель.render(g, -10000, -10000, partialTick);
+    private void background(GuiGraphics g, float partialTick, double af) {
+        this.parent.render(g, -10000, -10000, partialTick);
         g.flush();
-        RenderTarget мир = this.minecraft.getMainRenderTarget();
-        boolean таять = аф < 1.0;
-        if (таять) {
-            if (this.резкий == null || this.резкий.width != мир.width || this.резкий.height != мир.height) {
-                if (this.резкий != null) {
-                    this.резкий.destroyBuffers();
+        RenderTarget world3 = this.minecraft.getMainRenderTarget();
+        boolean melt = af < 1.0;
+        if (melt) {
+            if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
+                if (this.sharp != null) {
+                    this.sharp.destroyBuffers();
                 }
 
-                this.резкий = new TextureTarget(мир.width, мир.height, false, Minecraft.ON_OSX);
+                this.sharp = new TextureTarget(world3.width, world3.height, false, Minecraft.ON_OSX);
             }
 
-            GlStateManager._glBindFramebuffer(36008, мир.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.резкий.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, мир.width, мир.height, 0, 0, мир.width, мир.height, 16384, 9728);
-            this.резкий.bindWrite(false);
+            GlStateManager._glBindFramebuffer(36008, world3.frameBufferId);
+            GlStateManager._glBindFramebuffer(36009, this.sharp.frameBufferId);
+            GlStateManager._glBlitFrameBuffer(0, 0, world3.width, world3.height, 0, 0, world3.width, world3.height, 16384, 9728);
+            this.sharp.bindWrite(false);
             RenderSystem.colorMask(false, false, false, true);
             RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
             RenderSystem.clear(16384, Minecraft.ON_OSX);
             RenderSystem.colorMask(true, true, true, true);
-        } else if (this.резкий != null) {
-            this.резкий.destroyBuffers();
-            this.резкий = null;
+        } else if (this.sharp != null) {
+            this.sharp.destroyBuffers();
+            this.sharp = null;
         }
 
         this.minecraft.gameRenderer.processBlurEffect(partialTick);
-        мир.bindWrite(false);
-        картинка(g, ЗАТЕМНЕНИЕ, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
-        if (таять) {
-            смешать();
+        world3.bindWrite(false);
+        picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
+        if (melt) {
+            mix();
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, this.резкий.getColorTextureId());
-            Matrix4f м = g.pose().last().pose();
-            float a = (float)(1.0 - аф);
+            RenderSystem.setShaderTexture(0, this.sharp.getColorTextureId());
+            Matrix4f m = g.pose().last().pose();
+            float a = (float)(1.0 - af);
             BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bb.addVertex(м, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(м, 0.0F, this.height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(м, this.width, this.height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(м, this.width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+            bb.addVertex(m, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
+            bb.addVertex(m, 0.0F, this.height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+            bb.addVertex(m, this.width, this.height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
+            bb.addVertex(m, this.width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
             BufferUploader.drawWithShader(bb.buildOrThrow());
         }
     }
 
-    private static void смешать() {
+    private static void mix() {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
 
-    private static void кусок(
+    private static void piece3(
         GuiGraphics g, ResourceLocation tex, double x0, double y0, double x1, double y1, double u0, double v0, double u1, double v1, int tw, int th
     ) {
         if (!(x1 <= x0) && !(y1 <= y0)) {
-            смешать();
+            mix();
             RenderSystem.setShaderTexture(0, tex);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            квадрат(g, x0, y0, x1, y1, (float)(u0 / tw), (float)(v0 / th), (float)(u1 / tw), (float)(v1 / th));
+            quad(g, x0, y0, x1, y1, (float)(u0 / tw), (float)(v0 / th), (float)(u1 / tw), (float)(v1 / th));
         }
     }
 
-    private static void квадрат(GuiGraphics g, double x0, double y0, double x1, double y1, float a0, float b0, float a1, float b1) {
-        Matrix4f м = g.pose().last().pose();
+    private static void quad(GuiGraphics g, double x0, double y0, double x1, double y1, float a0, float b0, float a1, float b1) {
+        Matrix4f m = g.pose().last().pose();
         BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bb.addVertex(м, (float)x0, (float)y0, 0.0F).setUv(a0, b0);
-        bb.addVertex(м, (float)x0, (float)y1, 0.0F).setUv(a0, b1);
-        bb.addVertex(м, (float)x1, (float)y1, 0.0F).setUv(a1, b1);
-        bb.addVertex(м, (float)x1, (float)y0, 0.0F).setUv(a1, b0);
+        bb.addVertex(m, (float)x0, (float)y0, 0.0F).setUv(a0, b0);
+        bb.addVertex(m, (float)x0, (float)y1, 0.0F).setUv(a0, b1);
+        bb.addVertex(m, (float)x1, (float)y1, 0.0F).setUv(a1, b1);
+        bb.addVertex(m, (float)x1, (float)y0, 0.0F).setUv(a1, b0);
         BufferUploader.drawWithShader(bb.buildOrThrow());
     }
 
-    private static void картинка(GuiGraphics g, ResourceLocation tex, double x, double y, double w, double h, int u, int v, int uw, int vh, int tw, int th) {
-        кусок(g, tex, x, y, x + w, y + h, u, v, u + uw, v + vh, tw, th);
+    private static void picture2(GuiGraphics g, ResourceLocation tex, double x, double y, double w, double h, int u, int v, int uw, int vh, int tw, int th) {
+        piece3(g, tex, x, y, x + w, y + h, u, v, u + uw, v + vh, tw, th);
     }
 
-    private static void целиком(GuiGraphics g, ResourceLocation tex, double x, double y, int w, int h) {
-        картинка(g, tex, x, y, w, h, 0, 0, w, h, w, h);
+    private static void goals(GuiGraphics g, ResourceLocation tex, double x, double y, int w, int h) {
+        picture2(g, tex, x, y, w, h, 0, 0, w, h, w, h);
     }
 
-    private static void свет(GuiGraphics g, ResourceLocation tex, double x0, double y0, double x1, double y1) {
+    private static void lightN(GuiGraphics g, ResourceLocation tex, double x0, double y0, double x1, double y1) {
         RenderSystem.enableBlend();
         RenderSystem.setShaderTexture(0, tex);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.blendFuncSeparate(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE);
-        квадрат(g, x0, y0, x1, y1, 0.0F, 0.0F, 1.0F, 1.0F);
+        quad(g, x0, y0, x1, y1, 0.0F, 0.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
     }
 
-    private static void спрайт(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h) {
-        GuiSpriteManager атлас = Minecraft.getInstance().getGuiSprites();
-        TextureAtlasSprite sp = атлас.getSprite(s);
-        if (!(атлас.getSpriteScaling(sp) instanceof Stretch)) {
-            смешать();
+    private static void sprite(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h) {
+        GuiSpriteManager atlas = Minecraft.getInstance().getGuiSprites();
+        TextureAtlasSprite sp = atlas.getSprite(s);
+        if (!(atlas.getSpriteScaling(sp) instanceof Stretch)) {
+            mix();
             g.blitSprite(s, x, y, w, h);
         } else {
             double du = (sp.getU1() - sp.getU0()) / sp.contents().width() * 0.015625;
             double dv = (sp.getV1() - sp.getV0()) / sp.contents().height() * 0.015625;
-            кусок(g, sp.atlasLocation(), x, y, x + w, y + h, sp.getU0() + du, sp.getV0() + dv, sp.getU1() - du, sp.getV1() - dv, 1, 1);
+            piece3(g, sp.atlasLocation(), x, y, x + w, y + h, sp.getU0() + du, sp.getV0() + dv, sp.getU1() - du, sp.getV1() - dv, 1, 1);
         }
     }
 
-    private static void спрайтСлева(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h, int часть) {
+    private static void spriteFromTheLeft(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h, int parts2) {
         TextureAtlasSprite sp = Minecraft.getInstance().getGuiSprites().getSprite(s);
         double du = (sp.getU1() - sp.getU0()) / sp.contents().width() * 0.015625;
         double dv = (sp.getV1() - sp.getV0()) / sp.contents().height() * 0.015625;
-        double u1 = часть >= w ? sp.getU1() - du : sp.getU0() + (sp.getU1() - sp.getU0()) * часть / w;
-        кусок(g, sp.atlasLocation(), x, y, x + Math.min(часть, w), y + h, sp.getU0() + du, sp.getV0() + dv, u1, sp.getV1() - dv, 1, 1);
+        double u1 = parts2 >= w ? sp.getU1() - du : sp.getU0() + (sp.getU1() - sp.getU0()) * parts2 / w;
+        piece3(g, sp.atlasLocation(), x, y, x + Math.min(parts2, w), y + h, sp.getU0() + du, sp.getV0() + dv, u1, sp.getV1() - dv, 1, 1);
     }
 
-    private static void заливка(GuiGraphics g, double x0, double y0, double x1, double y1, int argb) {
+    private static void flood(GuiGraphics g, double x0, double y0, double x1, double y1, int argb) {
         if (!(x1 <= x0) && !(y1 <= y0)) {
             PoseStack pose = g.pose();
             pose.pushPose();
@@ -1061,24 +1061,24 @@ public class MineScreen extends Screen {
         }
     }
 
-    private static int сАльфой(int argb, double a) {
-        int aa = (int)Math.round((argb >>> 24 & 0xFF) * зажать(a, 0.0, 1.0));
+    private static int withAlpha(int argb, double a) {
+        int aa = (int)Math.round((argb >>> 24 & 0xFF) * heldDown(a, 0.0, 1.0));
         return aa << 24 | argb & 16777215;
     }
 
-    private static void цвет(double r, double gg, double b, double a) {
+    private static void color2(double r, double gg, double b, double a) {
         RenderSystem.setShaderColor((float)r, (float)gg, (float)b, (float)a);
     }
 
-    private static void сброситьЦвет() {
+    private static void resetColor() {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void ножницы(GuiGraphics g, double x0, double y0, double x1, double y1) {
+    private void shears(GuiGraphics g, double x0, double y0, double x1, double y1) {
         g.flush();
-        Matrix4f м = g.pose().last().pose();
-        Vector3f a = м.transformPosition((float)x0, (float)y0, 0.0F, new Vector3f());
-        Vector3f b = м.transformPosition((float)x1, (float)y1, 0.0F, new Vector3f());
+        Matrix4f m = g.pose().last().pose();
+        Vector3f a = m.transformPosition((float)x0, (float)y0, 0.0F, new Vector3f());
+        Vector3f b = m.transformPosition((float)x1, (float)y1, 0.0F, new Vector3f());
         double s = this.minecraft.getWindow().getGuiScale();
         int[] r = new int[]{
             (int)Math.round(Math.min(a.x, b.x) * s),
@@ -1086,177 +1086,177 @@ public class MineScreen extends Screen {
             (int)Math.round(Math.max(a.x, b.x) * s),
             (int)Math.round(Math.max(a.y, b.y) * s)
         };
-        int[] над = this.ножницы.peek();
-        if (над != null) {
-            r = new int[]{Math.max(r[0], над[0]), Math.max(r[1], над[1]), Math.min(r[2], над[2]), Math.min(r[3], над[3])};
+        int[] above = this.shears.peek();
+        if (above != null) {
+            r = new int[]{Math.max(r[0], above[0]), Math.max(r[1], above[1]), Math.min(r[2], above[2]), Math.min(r[3], above[3])};
         }
 
-        this.ножницы.push(r);
-        this.ножницы(r);
+        this.shears.push(r);
+        this.shears(r);
     }
 
-    private void безНожниц(GuiGraphics g) {
+    private void withoutShears(GuiGraphics g) {
         g.flush();
-        this.ножницы.pop();
-        int[] над = this.ножницы.peek();
-        if (над == null) {
+        this.shears.pop();
+        int[] above = this.shears.peek();
+        if (above == null) {
             RenderSystem.disableScissor();
         } else {
-            this.ножницы(над);
+            this.shears(above);
         }
     }
 
-    private void ножницы(int[] r) {
+    private void shears(int[] r) {
         int H = this.minecraft.getWindow().getHeight();
         RenderSystem.enableScissor(r[0], H - r[3], Math.max(0, r[2] - r[0]), Math.max(0, r[3] - r[1]));
     }
 
-    private void текст(GuiGraphics g, String s, double x, double y, int argb, boolean тень) {
+    private void text(GuiGraphics g, String s, double x, double y, int argb, boolean shadow) {
         if (argb >>> 24 >= 4) {
             PoseStack pose = g.pose();
             pose.pushPose();
             pose.translate(x, y, 0.0);
-            g.drawString(this.font, s, 0, 0, argb, тень);
+            g.drawString(this.font, s, 0, 0, argb, shadow);
             pose.popPose();
         }
     }
 
-    private void обвести(GuiGraphics g, String s, double x, double y, int argb, double a) {
-        int чёрный = сАльфой(-16777216, a);
-        this.текст(g, s, x + 1.0, y, чёрный, false);
-        this.текст(g, s, x - 1.0, y, чёрный, false);
-        this.текст(g, s, x, y + 1.0, чёрный, false);
-        this.текст(g, s, x, y - 1.0, чёрный, false);
-        this.текст(g, s, x, y, сАльфой(argb, a), false);
+    private void traceAround(GuiGraphics g, String s, double x, double y, int argb, double a) {
+        int black = withAlpha(-16777216, a);
+        this.text(g, s, x + 1.0, y, black, false);
+        this.text(g, s, x - 1.0, y, black, false);
+        this.text(g, s, x, y + 1.0, black, false);
+        this.text(g, s, x, y - 1.0, black, false);
+        this.text(g, s, x, y, withAlpha(argb, a), false);
     }
 
-    private void сцена(GuiGraphics g, double t, double тз, long now) {
-        boolean открыто = Double.isInfinite(t);
-        double[] пол = открыто ? new double[]{188.0, 125.0} : размерОкна(t);
-        double X = 188.0 - пол[0];
-        double Y = 125.0 - пол[1];
-        double w = 2.0 * пол[0];
-        double h = 2.0 * пол[1];
+    private void scene(GuiGraphics g, double t, double sight, long now) {
+        boolean opens = Double.isInfinite(t);
+        double[] floor2 = opens ? new double[]{188.0, 125.0} : sizeWindow(t);
+        double X = 188.0 - floor2[0];
+        double Y = 125.0 - floor2[1];
+        double w = 2.0 * floor2[0];
+        double h = 2.0 * floor2[1];
         PoseStack pose = g.pose();
         pose.pushPose();
         pose.translate(188.0F, 125.0F, 0.0F);
-        pose.scale((float)(пол[0] / 188.0), (float)(пол[1] / 125.0), 1.0F);
-        картинка(g, ТЕНЬ_ОКНА, -208.0, -145.0, 416.0, 290.0, 0, 0, 832, 580, 832, 580);
+        pose.scale((float)(floor2[0] / 188.0), (float)(floor2[1] / 125.0), 1.0F);
+        picture2(g, SHADOW_WINDOW, -208.0, -145.0, 416.0, 290.0, 0, 0, 832, 580, 832, 580);
         pose.popPose();
-        double вx = X + 12.0;
-        double вy = Y + 12.0;
-        double вw = w - 24.0;
-        double вh = h - 24.0;
-        if (вw > 0.0 && вh > 0.0) {
-            заливка(g, this.пкс(вx), this.пкс(вy), this.пкс(вx + вw), this.пкс(вy + вh), -15856624);
-            this.ножницы(g, вx, вy, вx + вw, вy + вh);
-            картинка(g, ШАПКА, -116.0, this.пкс(вy), 608.0, 40.0, 0, 0, 608, 40, 608, 40);
-            this.рельсыВШапке(g, X, w, вx, вy, вw, Math.min(вh, 40.0));
-            this.выступыШапки(g, вy);
+        double inX = X + 12.0;
+        double inY = Y + 12.0;
+        double inW = w - 24.0;
+        double inH = h - 24.0;
+        if (inW > 0.0 && inH > 0.0) {
+            flood(g, this.pks(inX), this.pks(inY), this.pks(inX + inW), this.pks(inY + inH), -15856624);
+            this.shears(g, inX, inY, inX + inW, inY + inH);
+            picture2(g, HAT, -116.0, this.pks(inY), 608.0, 40.0, 0, 0, 608, 40, 608, 40);
+            this.railsInHat(g, X, w, inX, inY, inW, Math.min(inH, 40.0));
+            this.ledgeHat(g, inY);
 
             for (int i = 0; i < 5; i++) {
-                double а = плавно(зажать((t - 330.0 - i * 70.0) / 180.0, 0.0, 1.0));
-                if (!(а <= 0.0)) {
+                double a = smooth(heldDown((t - 330.0 - i * 70.0) / 180.0, 0.0, 1.0));
+                if (!(a <= 0.0)) {
                     int xa = i == 0 ? 0 : 1 + i * 70;
                     int xb = i == 4 ? 352 : 1 + (i + 1) * 70;
-                    цвет(1.0, 1.0, 1.0, а);
-                    картинка(g, СТУПЕНИ, 12 + xa, 52.0, xb - xa, 186.0, xa * 4, 0, (xb - xa) * 4, 744, 1408, 744);
-                    сброситьЦвет();
+                    color2(1.0, 1.0, 1.0, a);
+                    picture2(g, STEP, 12 + xa, 52.0, xb - xa, 186.0, xa * 4, 0, (xb - xa) * 4, 744, 1408, 744);
+                    resetColor();
                 }
             }
 
-            this.безНожниц(g);
+            this.withoutShears(g);
         }
 
         if (w == 376.0 && h == 250.0) {
-            картинка(g, РАМКА, this.пкс(X - 2.0), this.пкс(Y - 2.0), 380.0, 254.0, 0, 0, 380, 254, 380, 254);
+            picture2(g, FRAME_BOX, this.pks(X - 2.0), this.pks(Y - 2.0), 380.0, 254.0, 0, 0, 380, 254, 380, 254);
         } else {
-            double РШ = 632.0;
-            double РВ = 506.0;
-            double Б = 14.0;
-            double Бт = Б + 2.0;
-            double дw = Math.min(w + 2.0, РШ + 2.0);
-            double дh = Math.min(h + 2.0, РВ + 2.0);
-            this.полоса(g, 1.0, 2.0 + РВ / 2.0 - дh / 2.0, Бт, дh, X - 1.0, 125.0 - дh / 2.0);
-            this.полоса(g, 2.0 + РШ - 12.0 - 1.0, 2.0 + РВ / 2.0 - дh / 2.0, Б, дh, X + w - 12.0 - 1.0, 125.0 - дh / 2.0);
-            this.полоса(g, 2.0 + РШ / 2.0 - дw / 2.0, 1.0, дw, Бт, 188.0 - дw / 2.0, Y - 1.0);
-            this.полоса(g, 2.0 + РШ / 2.0 - дw / 2.0, 2.0 + РВ - 12.0 - 1.0, дw, Б, 188.0 - дw / 2.0, Y + h - 12.0 - 1.0);
+            double RSH = 632.0;
+            double RV = 506.0;
+            double B = 14.0;
+            double Бт = B + 2.0;
+            double dW = Math.min(w + 2.0, RSH + 2.0);
+            double dH = Math.min(h + 2.0, RV + 2.0);
+            this.stripe(g, 1.0, 2.0 + RV / 2.0 - dH / 2.0, Бт, dH, X - 1.0, 125.0 - dH / 2.0);
+            this.stripe(g, 2.0 + RSH - 12.0 - 1.0, 2.0 + RV / 2.0 - dH / 2.0, B, dH, X + w - 12.0 - 1.0, 125.0 - dH / 2.0);
+            this.stripe(g, 2.0 + RSH / 2.0 - dW / 2.0, 1.0, dW, Бт, 188.0 - dW / 2.0, Y - 1.0);
+            this.stripe(g, 2.0 + RSH / 2.0 - dW / 2.0, 2.0 + RV - 12.0 - 1.0, dW, B, 188.0 - dW / 2.0, Y + h - 12.0 - 1.0);
         }
 
-        this.скобы(g, X, Y, w, h);
-        this.уголок(g, 0, X - 2.0, Y - 2.0);
-        this.уголок(g, 1, X + w + 2.0 - 30.0, Y - 2.0);
-        this.уголок(g, 2, X - 2.0, Y + h + 2.0 - 30.0);
-        this.уголок(g, 3, X + w + 2.0 - 30.0, Y + h + 2.0 - 30.0);
-        double ао = плавно(зажать((t - 330.0) / 200.0, 0.0, 1.0));
-        if (ао > 0.0) {
-            this.опыт(g, ао);
+        this.bracket(g, X, Y, w, h);
+        this.corner(g, 0, X - 2.0, Y - 2.0);
+        this.corner(g, 1, X + w + 2.0 - 30.0, Y - 2.0);
+        this.corner(g, 2, X - 2.0, Y + h + 2.0 - 30.0);
+        this.corner(g, 3, X + w + 2.0 - 30.0, Y + h + 2.0 - 30.0);
+        double ao = smooth(heldDown((t - 330.0) / 200.0, 0.0, 1.0));
+        if (ao > 0.0) {
+            this.experience(g, ao);
         }
 
-        this.связи(g, t);
-        List<MineScreen.Узел> видны = new ArrayList<>();
-        Map<MineScreen.Узел, double[]> мера = new HashMap<>();
+        this.linkN(g, t);
+        List<MineScreen.Node> visible = new ArrayList<>();
+        Map<MineScreen.Node, double[]> measure = new HashMap<>();
 
-        for (MineScreen.Узел n : УЗЛЫ) {
-            double q = открыто ? 1.0 : (t - началоКружка(n.ст(), n.ряд())) / 600.0;
-            double м = q <= 0.0 ? 0.0 : (q >= 1.0 ? 1.0 : упруго(q, 1.25, 0.8));
-            if (Math.abs(м - 1.0) < 0.005) {
-                м = 1.0;
+        for (MineScreen.Node n : NODE) {
+            double q = opens ? 1.0 : (t - beganMug(n.st(), n.row())) / 600.0;
+            double m = q <= 0.0 ? 0.0 : (q >= 1.0 ? 1.0 : springy(q, 1.25, 0.8));
+            if (Math.abs(m - 1.0) < 0.005) {
+                m = 1.0;
             }
 
-            if (м > 0.001) {
-                видны.add(n);
-                мера.put(n, new double[]{м, зажать(q * 4.0, 0.0, 1.0)});
+            if (m > 0.001) {
+                visible.add(n);
+                measure.put(n, new double[]{m, heldDown(q * 4.0, 0.0, 1.0)});
             }
         }
 
-        MineScreen.Узел берётся = this.взятие != null && открыто ? this.взятие.n : null;
+        MineScreen.Node isTaken = this.take != null && opens ? this.take.n : null;
 
-        for (MineScreen.Узел n : видны) {
-            if (n != берётся) {
-                double[] ма = мера.get(n);
+        for (MineScreen.Node n : visible) {
+            if (n != isTaken) {
+                double[] ma = measure.get(n);
                 pose.pushPose();
                 pose.translate(n.cx(), n.cy() + 2.0F, 0.0F);
-                pose.scale((float)ма[0], (float)ма[0], 1.0F);
-                цвет(1.0, 1.0, 1.0, ма[1]);
-                спрайт(g, ТЕНЬ_КРУЖКА, -26, -26, 52, 52);
-                сброситьЦвет();
+                pose.scale((float)ma[0], (float)ma[0], 1.0F);
+                color2(1.0, 1.0, 1.0, ma[1]);
+                sprite(g, SHADOW_MUG, -26, -26, 52, 52);
+                resetColor();
                 pose.popPose();
             }
         }
 
-        for (MineScreen.Узел n : видны) {
-            if (n != берётся) {
-                double м = мера.get(n)[0];
+        for (MineScreen.Node n : visible) {
+            if (n != isTaken) {
+                double m = measure.get(n)[0];
                 pose.pushPose();
                 pose.translate(n.cx(), n.cy(), 0.0F);
-                pose.scale((float)м, (float)м, 1.0F);
-                спрайт(g, this.кольцо(n, открыто ? рост(this.ход(n).v) : 0, false), -24, -24, 48, 48);
+                pose.scale((float)m, (float)m, 1.0F);
+                sprite(g, this.ringShape2(n, opens ? growth(this.move2(n).v) : 0, false), -24, -24, 48, 48);
                 pose.popPose();
             }
         }
 
-        List<MineScreen.Узел> поПорядку = new ArrayList<>(видны);
-        поПорядку.sort(Comparator.comparingDouble(nx -> this.ход(nx).v));
-        int слой = 0;
+        List<MineScreen.Node> alongOrder = new ArrayList<>(visible);
+        alongOrder.sort(Comparator.comparingDouble(nx -> this.move2(nx).v));
+        int layer2 = 0;
 
-        for (MineScreen.Узел n : поПорядку) {
+        for (MineScreen.Node n : alongOrder) {
             pose.pushPose();
-            pose.translate(0.0F, 0.0F, 30 + 30 * слой++);
-            double м = мера.get(n)[0];
-            if (n == берётся) {
-                this.взятиеКадр(g, n, now);
-            } else if (м < 1.0) {
+            pose.translate(0.0F, 0.0F, 30 + 30 * layer2++);
+            double m = measure.get(n)[0];
+            if (n == isTaken) {
+                this.takeFrame(g, n, now);
+            } else if (m < 1.0) {
                 pose.pushPose();
                 pose.translate(n.cx(), n.cy(), 0.0F);
-                pose.scale((float)м, (float)м, 1.0F);
+                pose.scale((float)m, (float)m, 1.0F);
                 pose.translate(-n.cx(), -n.cy(), 0.0F);
-                this.значокВПокое(g, n);
-                this.замок(g, n, тз);
+                this.iconAtRest(g, n);
+                this.lock(g, n, sight);
                 pose.popPose();
             } else {
-                this.инструменты(g, n, открыто ? this.ход(n).v : 0.0);
-                this.замок(g, n, тз);
+                this.tool(g, n, opens ? this.move2(n).v : 0.0);
+                this.lock(g, n, sight);
             }
 
             pose.popPose();
@@ -1264,115 +1264,115 @@ public class MineScreen extends Screen {
 
         pose.pushPose();
         pose.translate(0.0F, 0.0F, 600.0F);
-        this.завеса(g, t, тз, X, Y, w, h);
+        this.veil(g, t, sight, X, Y, w, h);
         g.flush();
-        this.рисоватьФонари(g, X, Y, w, h);
-        double pt = открыто ? 1.0 : (t - 250.0) / 420.0;
+        this.drawPicLantern(g, X, Y, w, h);
+        double pt = opens ? 1.0 : (t - 250.0) / 420.0;
         if (pt > 0.0) {
-            double м = pt >= 1.0 ? 1.0 : упруго(pt, 1.25, 0.8);
-            if (Math.abs(м - 1.0) < 0.005) {
-                м = 1.0;
+            double m = pt >= 1.0 ? 1.0 : springy(pt, 1.25, 0.8);
+            if (Math.abs(m - 1.0) < 0.005) {
+                m = 1.0;
             }
 
-            double тx = 116.0;
-            double тy = Y - 7.0;
-            if (м == 1.0) {
-                this.табличка(g, this.пкс(тx), this.пкс(тy));
-            } else if (м > 0.001) {
+            double trX = 116.0;
+            double trY = Y - 7.0;
+            if (m == 1.0) {
+                this.table(g, this.pks(trX), this.pks(trY));
+            } else if (m > 0.001) {
                 pose.pushPose();
-                pose.translate(тx + 72.0, тy + 13.0, 0.0);
-                pose.scale((float)м, (float)м, 1.0F);
-                this.табличка(g, -72.0, -13.0);
+                pose.translate(trX + 72.0, trY + 13.0, 0.0);
+                pose.scale((float)m, (float)m, 1.0F);
+                this.table(g, -72.0, -13.0);
                 pose.popPose();
             }
         }
 
-        if (тз >= 0.0) {
-            this.осколкиЗамка(g, тз);
+        if (sight >= 0.0) {
+            this.shardLock(g, sight);
         }
 
         pose.popPose();
     }
 
-    private void полоса(GuiGraphics g, double sx, double sy, double sw, double sh, double dx, double dy) {
+    private void stripe(GuiGraphics g, double sx, double sy, double sw, double sh, double dx, double dy) {
         if (sw > 0.0 && sh > 0.0) {
-            кусок(g, РАМКА_ШИРЕ, this.пкс(dx), this.пкс(dy), this.пкс(dx + sw), this.пкс(dy + sh), sx, sy, sx + sw, sy + sh, 636, 510);
+            piece3(g, FRAME_BOX_WIDTH, this.pks(dx), this.pks(dy), this.pks(dx + sw), this.pks(dy + sh), sx, sy, sx + sw, sy + sh, 636, 510);
         }
     }
 
-    private void уголок(GuiGraphics g, int i, double x, double y) {
-        картинка(g, УГОЛКИ[i], this.пкс(x), this.пкс(y), 30.0, 30.0, 0, 0, 30, 30, 30, 30);
+    private void corner(GuiGraphics g, int i, double x, double y) {
+        picture2(g, CORNER[i], this.pks(x), this.pks(y), 30.0, 30.0, 0, 0, 30, 30, 30, 30);
     }
 
-    private void скобы(GuiGraphics g, double X, double Y, double w, double h) {
-        int пол = 3;
+    private void bracket(GuiGraphics g, double X, double Y, double w, double h) {
+        int floor2 = 3;
 
-        for (double sy : new double[]{Y + 12.0 + 40.0 - пол, Y + 12.0 + 40.0 + Math.floor((h - 24.0 - 40.0) / 2.0) - пол}) {
+        for (double sy : new double[]{Y + 12.0 + 40.0 - floor2, Y + 12.0 + 40.0 + Math.floor((h - 24.0 - 40.0) / 2.0) - floor2}) {
             if (sy > Y + 30.0 && sy + 7.0 < Y + h - 30.0) {
-                целиком(g, СКОБА_СТОЙКА, this.пкс(X - 2.0), this.пкс(sy - 1.0), 16, 9);
-                целиком(g, СКОБА_СТОЙКА, this.пкс(X + w - 12.0 - 2.0), this.пкс(sy - 1.0), 16, 9);
+                goals(g, BRACKET_RACK, this.pks(X - 2.0), this.pks(sy - 1.0), 16, 9);
+                goals(g, BRACKET_RACK, this.pks(X + w - 12.0 - 2.0), this.pks(sy - 1.0), 16, 9);
             }
         }
 
-        for (double sx : new double[]{X + Math.floor(w / 4.0) - пол, X + Math.floor(3.0 * w / 4.0) - пол}) {
+        for (double sx : new double[]{X + Math.floor(w / 4.0) - floor2, X + Math.floor(3.0 * w / 4.0) - floor2}) {
             if (sx > X + 30.0 && sx + 7.0 < X + w - 30.0) {
-                целиком(g, СКОБА_БАЛКА, this.пкс(sx - 1.0), this.пкс(Y - 2.0), 9, 16);
-                целиком(g, СКОБА_БАЛКА, this.пкс(sx - 1.0), this.пкс(Y + h - 12.0 - 2.0), 9, 16);
+                goals(g, BRACKET_BEAM, this.pks(sx - 1.0), this.pks(Y - 2.0), 9, 16);
+                goals(g, BRACKET_BEAM, this.pks(sx - 1.0), this.pks(Y + h - 12.0 - 2.0), 9, 16);
             }
         }
     }
 
-    private void рельсыВШапке(GuiGraphics g, double X, double w, double вx, double вy, double вw, double шh) {
-        if (!(шh <= 0.0)) {
-            this.ножницы(g, вx, вy, вx + вw, вy + шh);
-            double тw = 64.0;
-            double тh = 34.0;
-            double y = вy + 4.0;
+    private void railsInHat(GuiGraphics g, double X, double w, double inX, double inY, double inW, double shH) {
+        if (!(shH <= 0.0)) {
+            this.shears(g, inX, inY, inX + inW, inY + shH);
+            double trW = 64.0;
+            double trH = 34.0;
+            double y = inY + 4.0;
 
-            for (int сторона = 0; сторона < 2; сторона++) {
-                double cx = сторона == 0 ? X + 74.0 : X + w - 74.0;
+            for (int sides = 0; sides < 2; sides++) {
+                double cx = sides == 0 ? X + 74.0 : X + w - 74.0;
                 double x = Math.round(cx - 28.0);
-                double тx = сторона == 0 ? x - 4.0 : x - 4.0 + 2.0;
-                картинка(g, сторона == 0 ? ТЕНЬ_РЕЛЬСОВ_Л : ТЕНЬ_РЕЛЬСОВ_П, тx, y - 4.0, тw, тh, 0, 0, 256, 136, 256, 136);
-                целиком(g, сторона == 0 ? РЕЛЬСЫ_Л : РЕЛЬСЫ_П, this.пкс(x), this.пкс(y), 56, 26);
+                double trX = sides == 0 ? x - 4.0 : x - 4.0 + 2.0;
+                picture2(g, sides == 0 ? SHADOW_RAILS_L : SHADOW_RAILS_P, trX, y - 4.0, trW, trH, 0, 0, 256, 136, 256, 136);
+                goals(g, sides == 0 ? RAILS_L : RAILS_P, this.pks(x), this.pks(y), 56, 26);
             }
 
-            this.безНожниц(g);
+            this.withoutShears(g);
         }
     }
 
-    private void выступыШапки(GuiGraphics g, double вy) {
-        картинка(g, ВЫСТУП_НИЗ, -116.0, this.пкс(вy + 25.0), 608.0, 13.0, 0, 0, 608, 13, 608, 13);
-        картинка(g, ВЫСТУП_ДОСКА, -116.0, this.пкс(вy), 608.0, 9.0, 0, 0, 608, 9, 608, 9);
+    private void ledgeHat(GuiGraphics g, double inY) {
+        picture2(g, LEDGE_LOWER, -116.0, this.pks(inY + 25.0), 608.0, 13.0, 0, 0, 608, 13, 608, 13);
+        picture2(g, LEDGE_PLANK, -116.0, this.pks(inY), 608.0, 9.0, 0, 0, 608, 9, 608, 9);
     }
 
-    private void табличка(GuiGraphics g, double x, double y) {
-        картинка(g, ТАБЛ, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
-        картинка(g, ТАБЛ_ТЕНЬ, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
-        картинка(g, ТАБЛ_БУКВЫ, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+    private void table(GuiGraphics g, double x, double y) {
+        picture2(g, TABLE, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+        picture2(g, TABLE_SHADOW, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
+        picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
     }
 
-    private void опыт(GuiGraphics g, double а) {
+    private void experience(GuiGraphics g, double a) {
         int ox = 188;
         int oy = 43;
-        цвет(1.0, 1.0, 1.0, а);
-        спрайт(g, ОПЫТ_ФОН, ox - 91, oy, 182, 5);
-        int пw = (int)Math.floor(182.0F * MineProgress.доля());
-        if (пw > 0) {
-            спрайтСлева(g, ОПЫТ, ox - 91, oy, 182, 5, пw);
+        color2(1.0, 1.0, 1.0, a);
+        sprite(g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
+        int pW = (int)Math.floor(182.0F * MineProgress.share2());
+        if (pW > 0) {
+            spriteFromTheLeft(g, EXPERIENCE, ox - 91, oy, 182, 5, pW);
         }
 
-        сброситьЦвет();
-        String ур = String.valueOf(MineProgress.уровень());
-        this.обвести(g, ур, ox - this.font.width(ур) / 2 + 1, oy - 9, -8323296, а);
-        int очки = MineProgress.очки();
-        if (очки > 0) {
-            String тк = Язык.т("Очки: ") + очки;
-            this.текст(g, тк, 356 - this.font.width(тк), oy - 2, сАльфой(-8323296, а), true);
+        resetColor();
+        String lvl = String.valueOf(MineProgress.levelN());
+        this.traceAround(g, lvl, ox - this.font.width(lvl) / 2 + 1, oy - 9, -8323296, a);
+        int points = MineProgress.points();
+        if (points > 0) {
+            String so = Language.tr("Очки: ") + points;
+            this.text(g, so, 356 - this.font.width(so), oy - 2, withAlpha(-8323296, a), true);
         }
     }
 
-    private static List<int[]> точкиПути(int[][] p) {
+    private static List<int[]> pointPath(int[][] p) {
         List<int[]> out = new ArrayList<>();
 
         for (int k = 1; k < p.length; k++) {
@@ -1392,177 +1392,177 @@ public class MineScreen extends Screen {
         return out;
     }
 
-    private static List<MineScreen.Связь> связи() {
-        if (связиВсе != null) {
-            return связиВсе;
+    private static List<MineScreen.Bond> linkN() {
+        if (linkNAll != null) {
+            return linkNAll;
         }
 
-        List<MineScreen.Связь> все = new ArrayList<>();
+        List<MineScreen.Bond> all = new ArrayList<>();
 
         for (int r = 0; r < 4; r++) {
-            if (!БЕЗ_СВЯЗЕЙ.contains(r)) {
-                List<MineScreen.Узел> ряд = new ArrayList<>();
+            if (!WITHOUT_LINK_N.contains(r)) {
+                List<MineScreen.Node> row = new ArrayList<>();
 
-                for (MineScreen.Узел n : УЗЛЫ) {
-                    if (n.ряд() == r) {
-                        ряд.add(n);
+                for (MineScreen.Node n : NODE) {
+                    if (n.row() == r) {
+                        row.add(n);
                     }
                 }
 
-                ряд.sort(Comparator.comparingInt(MineScreen.Узел::ст));
+                row.sort(Comparator.comparingInt(MineScreen.Node::st));
 
-                for (int k = 1; k < ряд.size(); k++) {
-                    MineScreen.Узел a = ряд.get(k - 1);
-                    MineScreen.Узел b = ряд.get(k);
-                    все.add(new MineScreen.Связь(a, b, точкиПути(new int[][]{{(int)a.cx(), (int)a.cy()}, {(int)b.cx(), (int)b.cy()}})));
+                for (int k = 1; k < row.size(); k++) {
+                    MineScreen.Node a = row.get(k - 1);
+                    MineScreen.Node b = row.get(k);
+                    all.add(new MineScreen.Bond(a, b, pointPath(new int[][]{{(int)a.cx(), (int)a.cy()}, {(int)b.cx(), (int)b.cy()}})));
                 }
             }
         }
 
-        for (MineScreen.Узел n : УЗЛЫ) {
-            if (n.нужен() != null) {
-                MineScreen.Узел a = узел(n.нужен());
+        for (MineScreen.Node n : NODE) {
+            if (n.need() != null) {
+                MineScreen.Node a = node(n.need());
                 int ax = (int)a.cx();
                 int ay = (int)a.cy();
                 int bx = (int)n.cx();
                 int by = (int)n.cy();
                 int d = 4;
                 int x = ax - 26;
-                int вн = by == ay ? 1 : Integer.signum(by - ay);
-                все.add(new MineScreen.Связь(a, n, точкиПути(new int[][]{{ax, ay}, {x + d, ay}, {x, ay + вн * d}, {x, by - вн * d}, {x + d, by}, {bx, by}})));
+                int vn = by == ay ? 1 : Integer.signum(by - ay);
+                all.add(new MineScreen.Bond(a, n, pointPath(new int[][]{{ax, ay}, {x + d, ay}, {x, ay + vn * d}, {x, by - vn * d}, {x + d, by}, {bx, by}})));
             }
         }
 
-        связиВсе = все;
-        return все;
+        linkNAll = all;
+        return all;
     }
 
-    private void связи(GuiGraphics g, double t) {
-        boolean открыто = Double.isInfinite(t);
-        List<MineScreen.Связь> все = связи();
-        int[] сколько = new int[все.size()];
+    private void linkN(GuiGraphics g, double t) {
+        boolean opens = Double.isInfinite(t);
+        List<MineScreen.Bond> all = linkN();
+        int[] howMany = new int[all.size()];
 
-        for (int i = 0; i < все.size(); i++) {
-            MineScreen.Связь с = все.get(i);
-            double доля = 1.0;
-            if (!открыто) {
-                double t0 = началоКружка(с.a().ст(), с.a().ряд()) + 150.0;
-                double t1 = началоКружка(с.b().ст(), с.b().ряд()) + 150.0;
-                доля = зажать((t - t0) / Math.max(1.0, t1 - t0), 0.0, 1.0);
+        for (int i = 0; i < all.size(); i++) {
+            MineScreen.Bond with = all.get(i);
+            double share2 = 1.0;
+            if (!opens) {
+                double t0 = beganMug(with.a().st(), with.a().row()) + 150.0;
+                double t1 = beganMug(with.b().st(), with.b().row()) + 150.0;
+                share2 = heldDown((t - t0) / Math.max(1.0, t1 - t0), 0.0, 1.0);
             }
 
-            сколько[i] = (int)Math.ceil(с.точки().size() * доля);
+            howMany[i] = (int)Math.ceil(with.point2().size() * share2);
         }
 
         g.drawManaged(() -> {
-            for (int ixx = 0; ixx < все.size(); ixx++) {
-                for (int j = 0; j < сколько[ixx]; j++) {
-                    int[] p = все.get(ixx).точки().get(j);
+            for (int ixx = 0; ixx < all.size(); ixx++) {
+                for (int j = 0; j < howMany[ixx]; j++) {
+                    int[] p = all.get(ixx).point2().get(j);
                     g.fill(p[0] - 1, p[1] - 1, p[0] + 2, p[1] + 2, -956301312);
                 }
             }
 
-            for (int ix = 0; ix < все.size(); ix++) {
-                MineScreen.Связь сx = все.get(ix);
-                int c = this.открыт(сx.a()) && this.открыт(сx.b()) ? -1 : -8224120;
+            for (int ix = 0; ix < all.size(); ix++) {
+                MineScreen.Bond withX = all.get(ix);
+                int c = this.opens(withX.a()) && this.opens(withX.b()) ? -1 : -8224120;
 
-                for (int j = 0; j < сколько[ix]; j++) {
-                    int[] p = сx.точки().get(j);
+                for (int j = 0; j < howMany[ix]; j++) {
+                    int[] p = withX.point2().get(j);
                     g.fill(p[0], p[1], p[0] + 1, p[1] + 1, c);
                 }
             }
         });
     }
 
-    private ResourceLocation кольцо(MineScreen.Узел n, int рост, boolean белое) {
-        return McFriend.id("skills/fight/ring_" + n.ст() + "_" + рост + (белое ? "_white" : (this.вид(n) == MineScreen.Вид.ЕСТЬ ? "" : "_dark")));
+    private ResourceLocation ringShape2(MineScreen.Node n, int growth, boolean white) {
+        return McFriend.id("skills/fight/ring_" + n.st() + "_" + growth + (white ? "_white" : (this.kind(n) == MineScreen.Kind.EXISTS ? "" : "_dark")));
     }
 
-    private void предмет(GuiGraphics g, String имя, float рукX, float рукY, double x, double y, double мас, double угол, boolean тёмный, double тень, double a) {
+    private void object(GuiGraphics g, String name, float handX, float handY, double x, double y, double scale, double corner2, boolean darker, double shadow, double a) {
         if (!(a <= 0.001)) {
             PoseStack pose = g.pose();
             pose.pushPose();
-            double px = рукX * мас;
-            double py = рукY * мас;
+            double px = handX * scale;
+            double py = handY * scale;
             pose.translate(x + px, y + py, 0.0);
-            if (угол != 0.0) {
-                pose.mulPose(Axis.ZP.rotationDegrees((float)угол));
+            if (corner2 != 0.0) {
+                pose.mulPose(Axis.ZP.rotationDegrees((float)corner2));
             }
 
-            pose.translate(-16.0 * мас - px, -16.0 * мас - py, 0.0);
-            ResourceLocation tex = т("icon_" + имя + (тёмный && тень <= 0.0 ? "_dark" : ""));
-            if (тень > 0.0) {
-                цвет(0.0, 0.0, 0.0, тень * a);
+            pose.translate(-16.0 * scale - px, -16.0 * scale - py, 0.0);
+            ResourceLocation tex = tr("icon_" + name + (darker && shadow <= 0.0 ? "_dark" : ""));
+            if (shadow > 0.0) {
+                color2(0.0, 0.0, 0.0, shadow * a);
             } else {
-                цвет(1.0, 1.0, 1.0, a);
+                color2(1.0, 1.0, 1.0, a);
             }
 
-            картинка(g, tex, 0.0, 0.0, 32.0 * мас, 32.0 * мас, 0, 0, 128, 128, 128, 128);
-            сброситьЦвет();
+            picture2(g, tex, 0.0, 0.0, 32.0 * scale, 32.0 * scale, 0, 0, 128, 128, 128, 128);
+            resetColor();
             pose.popPose();
         }
     }
 
-    private void значокВПокое(GuiGraphics g, MineScreen.Узел n) {
-        boolean тёмный = this.вид(n) != MineScreen.Вид.ЕСТЬ;
+    private void iconAtRest(GuiGraphics g, MineScreen.Node n) {
+        boolean darker = this.kind(n) != MineScreen.Kind.EXISTS;
         double x = n.cx() + n.sx();
         double y = n.cy() + n.sy();
-        this.предмет(g, n.значок(), n.рукX(), n.рукY(), x, y + 2.0, 1.0, 0.0, false, 0.6, 1.0);
-        this.предмет(g, n.значок(), n.рукX(), n.рукY(), x, y, 1.0, 0.0, тёмный, 0.0, 1.0);
+        this.object(g, n.icon(), n.handX(), n.handY(), x, y + 2.0, 1.0, 0.0, false, 0.6, 1.0);
+        this.object(g, n.icon(), n.handX(), n.handY(), x, y, 1.0, 0.0, darker, 0.0, 1.0);
     }
 
-    private void инструменты(GuiGraphics g, MineScreen.Узел n, double f) {
+    private void tool(GuiGraphics g, MineScreen.Node n, double f) {
         if (f <= 0.001) {
-            this.значокВПокое(g, n);
+            this.iconAtRest(g, n);
         } else {
-            MineScreen.Вид в = this.вид(n);
-            boolean тёмный = в != MineScreen.Вид.ЕСТЬ;
-            double свет = в == MineScreen.Вид.МОЖНО ? Math.min(1.0, Math.max(0.0, f)) : 0.0;
+            MineScreen.Kind in = this.kind(n);
+            boolean darker = in != MineScreen.Kind.EXISTS;
+            double lightN = in == MineScreen.Kind.MAY ? Math.min(1.0, Math.max(0.0, f)) : 0.0;
             double cx = n.cx() + n.sx();
             double cy = n.cy() + n.sy() - f;
-            double к = 1.0 + 0.12 * f;
-            double кт = 1.0 + 0.04 * f;
-            double сдв = 2.0 + f;
-            double ал = Math.min(1.0, Math.max(0.0, f * 4.0));
-            double тень = 0.6 - 0.1 * f;
-            boolean пара = n.веер().size() == 1;
-            double своё = пара ? -n.веер().get(0).угол() / 2.0F : 0.0;
+            double toward = 1.0 + 0.12 * f;
+            double kt = 1.0 + 0.04 * f;
+            double shift = 2.0 + f;
+            double al = Math.min(1.0, Math.max(0.0, f * 4.0));
+            double shadow = 0.6 - 0.1 * f;
+            boolean pair = n.fan().size() == 1;
+            double own = pair ? -n.fan().get(0).corner2() / 2.0F : 0.0;
 
-            for (MineScreen.Веер вр : n.веер()) {
-                double угол = (пара ? вр.угол() / 2.0F : вр.угол()) * f;
-                this.предмет(g, вр.значок(), n.рукX(), n.рукY(), cx, cy + сдв, кт, угол, false, тень, ал);
+            for (MineScreen.Fan time : n.fan()) {
+                double corner2 = (pair ? time.corner2() / 2.0F : time.corner2()) * f;
+                this.object(g, time.icon(), n.handX(), n.handY(), cx, cy + shift, kt, corner2, false, shadow, al);
             }
 
-            this.предмет(g, n.значок(), n.рукX(), n.рукY(), cx, cy + сдв, кт, своё * f, false, тень, 1.0);
+            this.object(g, n.icon(), n.handX(), n.handY(), cx, cy + shift, kt, own * f, false, shadow, 1.0);
 
-            for (MineScreen.Веер вр : n.веер()) {
-                double угол = (пара ? вр.угол() / 2.0F : вр.угол()) * f;
-                this.предмет(g, вр.значок(), n.рукX(), n.рукY(), cx, cy, к, угол, тёмный, 0.0, ал);
-                if (свет > 0.0) {
-                    this.предмет(g, вр.значок(), n.рукX(), n.рукY(), cx, cy, к, угол, false, 0.0, ал * свет);
+            for (MineScreen.Fan time : n.fan()) {
+                double corner2 = (pair ? time.corner2() / 2.0F : time.corner2()) * f;
+                this.object(g, time.icon(), n.handX(), n.handY(), cx, cy, toward, corner2, darker, 0.0, al);
+                if (lightN > 0.0) {
+                    this.object(g, time.icon(), n.handX(), n.handY(), cx, cy, toward, corner2, false, 0.0, al * lightN);
                 }
             }
 
-            this.предмет(g, n.значок(), n.рукX(), n.рукY(), cx, cy, к, своё * f, тёмный, 0.0, 1.0);
-            if (свет > 0.0) {
-                this.предмет(g, n.значок(), n.рукX(), n.рукY(), cx, cy, к, своё * f, false, 0.0, свет);
+            this.object(g, n.icon(), n.handX(), n.handY(), cx, cy, toward, own * f, darker, 0.0, 1.0);
+            if (lightN > 0.0) {
+                this.object(g, n.icon(), n.handX(), n.handY(), cx, cy, toward, own * f, false, 0.0, lightN);
             }
         }
     }
 
-    private void замок(GuiGraphics g, MineScreen.Узел n, double тз) {
-        if (this.вид(n) == MineScreen.Вид.НЕТ) {
+    private void lock(GuiGraphics g, MineScreen.Node n, double sight) {
+        if (this.kind(n) == MineScreen.Kind.NO) {
             double dx = 0.0;
             double dy = 0.0;
-            if (this.отпир != null && тз >= 0.0) {
-                for (MineScreen.Ломается л : this.отпир.ломаются) {
-                    if (л.n() == n) {
-                        if (тз >= л.t() + 250.0) {
+            if (this.unlock != null && sight >= 0.0) {
+                for (MineScreen.Breaks l : this.unlock.breaks) {
+                    if (l.n() == n) {
+                        if (sight >= l.t() + 250.0) {
                             return;
                         }
 
-                        if (тз >= л.t()) {
-                            double τ = тз - л.t();
+                        if (sight >= l.t()) {
+                            double τ = sight - l.t();
                             dx = 0.8 * Math.sin(τ / 40.0 * 2.0 * Math.PI);
                             dy = 0.3 * Math.sin(τ / 33.0 * 2.0 * Math.PI);
                         }
@@ -1573,200 +1573,200 @@ public class MineScreen extends Screen {
             PoseStack pose = g.pose();
             pose.pushPose();
             pose.translate(n.cx() - 5.0F + dx, n.cy() - 7.0F + dy, 0.0);
-            цвет(0.0, 0.0, 0.0, 0.7);
-            спрайт(g, ЗАМОК, 1, 1, 10, 14);
-            сброситьЦвет();
-            спрайт(g, ЗАМОК, 0, 0, 10, 14);
+            color2(0.0, 0.0, 0.0, 0.7);
+            sprite(g, LOCK, 1, 1, 10, 14);
+            resetColor();
+            sprite(g, LOCK, 0, 0, 10, 14);
             pose.popPose();
         }
     }
 
-    private double тусклость(int ст, double тз) {
+    private double dimmer(int st, double sight) {
         int k = 0;
-        boolean сОтпиром = false;
+        boolean withUnlock = false;
 
-        for (int с = 1; с < ст; с++) {
-            if (this.закрыта(с)) {
+        for (int with = 1; with < st; with++) {
+            if (this.closes(with)) {
                 k++;
-                if (this.отпир != null && this.отпир.с == с) {
-                    сОтпиром = true;
+                if (this.unlock != null && this.unlock.with == with) {
+                    withUnlock = true;
                 }
             }
         }
 
         if (k == 0) {
             return 0.0;
-        } else if (сОтпиром && тз >= 0.0) {
-            double p = плавно(зажать((тз - 750.0) / 400.0, 0.0, 1.0));
-            return ТЕМНЕЕ[k] + (ТЕМНЕЕ[k - 1] - ТЕМНЕЕ[k]) * p;
+        } else if (withUnlock && sight >= 0.0) {
+            double p = smooth(heldDown((sight - 750.0) / 400.0, 0.0, 1.0));
+            return DARKER[k] + (DARKER[k - 1] - DARKER[k]) * p;
         } else {
-            return ТЕМНЕЕ[k];
+            return DARKER[k];
         }
     }
 
-    private void завеса(GuiGraphics g, double t, double тз, double X, double Y, double w, double h) {
-        boolean открыто = Double.isInfinite(t);
+    private void veil(GuiGraphics g, double t, double sight, double X, double Y, double w, double h) {
+        boolean opens = Double.isInfinite(t);
         double x0 = 12.0;
         double y0 = 12.0;
         double x1 = 364.0;
         double y1 = 238.0;
-        if (!открыто) {
+        if (!opens) {
             x0 = Math.max(x0, X + 12.0);
             x1 = Math.max(x0, Math.min(x1, X + w - 12.0));
             y0 = Math.max(y0, Y + 12.0);
             y1 = Math.max(y0, Math.min(y1, Y + h - 12.0));
         }
 
-        this.ножницы(g, x0, y0, x1, y1);
+        this.shears(g, x0, y0, x1, y1);
 
         for (int i = 1; i < 5; i++) {
-            double тс = this.тусклость(i + 1, тз);
-            if (!(тс <= 0.0)) {
-                double а = открыто ? 1.0 : плавно(зажать((t - 330.0 - i * 70.0) / 180.0, 0.0, 1.0));
-                if (!(а <= 0.0)) {
+            double ts = this.dimmer(i + 1, sight);
+            if (!(ts <= 0.0)) {
+                double a = opens ? 1.0 : smooth(heldDown((t - 330.0 - i * 70.0) / 180.0, 0.0, 1.0));
+                if (!(a <= 0.0)) {
                     int xa = 1 + i * 70;
                     int xb = i == 4 ? 352 : 1 + (i + 1) * 70;
-                    g.fill(12 + xa, 52, 12 + xb, 238, сАльфой(-16251382, тс));
+                    g.fill(12 + xa, 52, 12 + xb, 238, withAlpha(-16251382, ts));
                 }
             }
         }
 
-        this.стенки(g, t, тз);
-        this.безНожниц(g);
-        this.замкиСтенок(g, t, тз);
+        this.wall2(g, t, sight);
+        this.withoutShears(g);
+        this.lockWall(g, t, sight);
     }
 
-    private void стенки(GuiGraphics g, double t, double тз) {
-        boolean открыто = Double.isInfinite(t);
-        int поднята = 68;
-        int вц = (int)Math.ceil(19.5) * 12;
+    private void wall2(GuiGraphics g, double t, double sight) {
+        boolean opens = Double.isInfinite(t);
+        int lifts = 68;
+        int vc = (int)Math.ceil(19.5) * 12;
 
-        for (int с = 1; с <= 4; с++) {
-            double а = открыто ? 1.0 : плавно(зажать((t - 330.0 - с * 70.0) / 180.0, 0.0, 1.0));
-            if (!(а <= 0.0)) {
-                double конец = this.закрыта(с) ? 238.0 : поднята;
-                if (this.отпир != null && тз >= 0.0 && this.отпир.с == с) {
-                    конец = 238.0 - (238 - поднята) * цепьХод((тз - 530.0) / 900.0);
+        for (int with = 1; with <= 4; with++) {
+            double a = opens ? 1.0 : smooth(heldDown((t - 330.0 - with * 70.0) / 180.0, 0.0, 1.0));
+            if (!(a <= 0.0)) {
+                double end = this.closes(with) ? 238.0 : lifts;
+                if (this.unlock != null && sight >= 0.0 && this.unlock.with == with) {
+                    end = 238.0 - (238 - lifts) * chainMove((sight - 530.0) / 900.0);
                 }
 
-                double вид = конец - 52.0;
-                if (!(вид <= 0.0)) {
-                    int шов = 13 + с * 70;
-                    double ys = 52.0 - (вц - вид) % 12.0;
+                double kind = end - 52.0;
+                if (!(kind <= 0.0)) {
+                    int SEAM = 13 + with * 70;
+                    double ys = 52.0 - (vc - kind) % 12.0;
 
-                    for (int тень = 1; тень >= 0; тень--) {
-                        this.ножницы(g, шов - 3 + тень, 52 + тень, шов + 3 + тень, 52 + тень + вид);
-                        if (тень == 1) {
-                            цвет(0.0, 0.0, 0.0, 0.5 * а);
+                    for (int shadow = 1; shadow >= 0; shadow--) {
+                        this.shears(g, SEAM - 3 + shadow, 52 + shadow, SEAM + 3 + shadow, 52 + shadow + kind);
+                        if (shadow == 1) {
+                            color2(0.0, 0.0, 0.0, 0.5 * a);
                         } else {
-                            цвет(1.0, 1.0, 1.0, а);
+                            color2(1.0, 1.0, 1.0, a);
                         }
 
-                        for (double y = ys; y < 52.0 + вид; y += 12.0) {
-                            картинка(g, ЦЕПЬ, шов - 3 + тень, y + тень, 6.0, 12.0, 0, 0, 6, 12, 6, 12);
+                        for (double y = ys; y < 52.0 + kind; y += 12.0) {
+                            picture2(g, CHAIN, SEAM - 3 + shadow, y + shadow, 6.0, 12.0, 0, 0, 6, 12, 6, 12);
                         }
 
-                        сброситьЦвет();
-                        this.безНожниц(g);
+                        resetColor();
+                        this.withoutShears(g);
                     }
                 }
             }
         }
     }
 
-    private void замкиСтенок(GuiGraphics g, double t, double тз) {
-        boolean открыто = Double.isInfinite(t);
-        double сер = 145.0;
+    private void lockWall(GuiGraphics g, double t, double sight) {
+        boolean opens = Double.isInfinite(t);
+        double ser = 145.0;
         PoseStack pose = g.pose();
 
-        for (int с = 1; с <= 4; с++) {
-            boolean отпир = this.отпир != null && тз >= 0.0 && this.отпир.с == с;
-            if ((this.закрыта(с) || отпир) && (!отпир || !(тз >= 450.0))) {
-                double q = открыто ? 1.0 : (t - началоКружка(с + 1, 0)) / 600.0;
-                double м = q <= 0.0 ? 0.0 : (q >= 1.0 ? 1.0 : упруго(q, 1.25, 0.8));
-                if (Math.abs(м - 1.0) < 0.005) {
-                    м = 1.0;
+        for (int with = 1; with <= 4; with++) {
+            boolean unlock = this.unlock != null && sight >= 0.0 && this.unlock.with == with;
+            if ((this.closes(with) || unlock) && (!unlock || !(sight >= 450.0))) {
+                double q = opens ? 1.0 : (t - beganMug(with + 1, 0)) / 600.0;
+                double m = q <= 0.0 ? 0.0 : (q >= 1.0 ? 1.0 : springy(q, 1.25, 0.8));
+                if (Math.abs(m - 1.0) < 0.005) {
+                    m = 1.0;
                 }
 
-                if (!(м <= 0.001)) {
+                if (!(m <= 0.001)) {
                     double dx = 0.0;
                     double dy = 0.0;
-                    if (отпир) {
-                        double сила = 1.5 * Math.min(1.0, 0.35 + тз / 450.0);
-                        dx = сила * Math.sin(тз / 45.0 * 2.0 * Math.PI);
-                        dy = 0.35 * сила * Math.sin(тз / 37.0 * 2.0 * Math.PI);
+                    if (unlock) {
+                        double STRENGTH = 1.5 * Math.min(1.0, 0.35 + sight / 450.0);
+                        dx = STRENGTH * Math.sin(sight / 45.0 * 2.0 * Math.PI);
+                        dy = 0.35 * STRENGTH * Math.sin(sight / 37.0 * 2.0 * Math.PI);
                     }
 
-                    String число = String.valueOf(отпир ? 0 : осталось(с));
+                    String numbers2 = String.valueOf(unlock ? 0 : remained(with));
                     pose.pushPose();
-                    pose.translate(13 + с * 70 + dx, сер + dy, 0.0);
-                    pose.scale((float)м, (float)м, 1.0F);
+                    pose.translate(13 + with * 70 + dx, ser + dy, 0.0);
+                    pose.scale((float)m, (float)m, 1.0F);
                     pose.translate(-10.0F, -14.0F, 0.0F);
                     pose.pushPose();
                     pose.scale(2.0F, 2.0F, 1.0F);
-                    цвет(0.0, 0.0, 0.0, 0.48999999999999994);
-                    спрайт(g, ЗАМОК, 1, 1, 10, 14);
-                    сброситьЦвет();
-                    спрайт(g, ЗАМОК, 0, 0, 10, 14);
+                    color2(0.0, 0.0, 0.0, 0.48999999999999994);
+                    sprite(g, LOCK, 1, 1, 10, 14);
+                    resetColor();
+                    sprite(g, LOCK, 0, 0, 10, 14);
                     pose.popPose();
-                    this.обвести(g, число, Math.round(10.0 - (this.font.width(число) - 1) / 2.0), 17.0, -1, 1.0);
+                    this.traceAround(g, numbers2, Math.round(10.0 - (this.font.width(numbers2) - 1) / 2.0), 17.0, -1, 1.0);
                     pose.popPose();
                 }
             }
         }
     }
 
-    private void осколкиЗамка(GuiGraphics g, double тз) {
-        if (this.отпир != null) {
+    private void shardLock(GuiGraphics g, double sight) {
+        if (this.unlock != null) {
             double T = 0.9;
-            this.ножницы(g, 12.0, 12.0, 364.0, 238.0);
-            if (this.отпир.с > 0) {
-                this.груда(g, ОСКОЛКИ_СТЕНОК.get(this.отпир.с - 1), 13 + this.отпир.с * 70, 145.0, (тз - 450.0) / 1000.0, 4, T);
+            this.shears(g, 12.0, 12.0, 364.0, 238.0);
+            if (this.unlock.with > 0) {
+                this.heap(g, SHARD_WALL.get(this.unlock.with - 1), 13 + this.unlock.with * 70, 145.0, (sight - 450.0) / 1000.0, 4, T);
             }
 
-            for (int j = 0; j < this.отпир.ломаются.size(); j++) {
-                MineScreen.Ломается л = this.отпир.ломаются.get(j);
-                this.груда(g, ОСКОЛКИ_УЗЛА.get(j % ОСКОЛКИ_УЗЛА.size()), л.n().cx(), л.n().cy(), (тз - л.t() - 250.0) / 1000.0, 2, T);
+            for (int j = 0; j < this.unlock.breaks.size(); j++) {
+                MineScreen.Breaks l = this.unlock.breaks.get(j);
+                this.heap(g, SHARD_NODE.get(j % SHARD_NODE.size()), l.n().cx(), l.n().cy(), (sight - l.t() - 250.0) / 1000.0, 2, T);
             }
 
-            this.безНожниц(g);
+            this.withoutShears(g);
         }
     }
 
-    private void груда(GuiGraphics g, List<MineScreen.Осколок> куски, double x0, double y0, double τ, int кус, double T) {
+    private void heap(GuiGraphics g, List<MineScreen.Shard> piece2, double x0, double y0, double τ, int piece, double T) {
         if (!(τ < 0.0) && !(τ > T)) {
-            double а = τ < T * 0.66 ? 1.0 : Math.max(0.0, 1.0 - (τ - T * 0.66) / (T * 0.34));
+            double a = τ < T * 0.66 ? 1.0 : Math.max(0.0, 1.0 - (τ - T * 0.66) / (T * 0.34));
             PoseStack pose = g.pose();
-            цвет(1.0, 1.0, 1.0, а);
+            color2(1.0, 1.0, 1.0, a);
 
-            for (MineScreen.Осколок о : куски) {
-                double x = this.пкс(x0 + о.x0() + о.vx() * τ);
-                double y = this.пкс(y0 + о.y0() + о.vy() * τ + 450.0 * τ * τ);
-                if (кус == 4) {
-                    картинка(g, ЗАМОК_НОЛЬ, x, y, 4.0, 4.0, о.u(), о.v(), 4, 4, 20, 28);
+            for (MineScreen.Shard o : piece2) {
+                double x = this.pks(x0 + o.x0() + o.vx() * τ);
+                double y = this.pks(y0 + o.y0() + o.vy() * τ + 450.0 * τ * τ);
+                if (piece == 4) {
+                    picture2(g, LOCK_ZERO, x, y, 4.0, 4.0, o.u(), o.v(), 4, 4, 20, 28);
                 } else {
                     pose.pushPose();
                     pose.translate(x, y, 0.0);
-                    смешать();
-                    g.blitSprite(ЗАМОК, 10, 14, о.u(), о.v(), 0, 0, 2, 2);
+                    mix();
+                    g.blitSprite(LOCK, 10, 14, o.u(), o.v(), 0, 0, 2, 2);
                     pose.popPose();
                 }
             }
 
-            сброситьЦвет();
+            resetColor();
         }
     }
 
-    private void взятиеКадр(GuiGraphics g, MineScreen.Узел n, long now) {
-        double т = now - this.взятие.t0;
-        double s = т < 70.0 ? 1.0 + 0.16 * (1.0 - Math.pow(1.0 - т / 70.0, 2.0)) : 1.0 + FightScreen.качание((т - 70.0) / 1000.0, 0.16, 9.0, 24.1660973353061);
+    private void takeFrame(GuiGraphics g, MineScreen.Node n, long now) {
+        double tr = now - this.take.t0;
+        double s = tr < 70.0 ? 1.0 + 0.16 * (1.0 - Math.pow(1.0 - tr / 70.0, 2.0)) : 1.0 + FightScreen.swingIdle((tr - 70.0) / 1000.0, 0.16, 9.0, 24.1660973353061);
         if (Math.abs(s - 1.0) < 0.004) {
             s = 1.0;
         }
 
-        double бел = т < 260.0 ? 0.9 * Math.pow(1.0 - т / 260.0, 2.0) : 0.0;
-        double f = this.ход(n).v;
-        int р = рост(f);
+        double white = tr < 260.0 ? 0.9 * Math.pow(1.0 - tr / 260.0, 2.0) : 0.0;
+        double f = this.move2(n).v;
+        int r2 = growth(f);
         float cx = n.cx();
         float cy = n.cy();
         PoseStack pose = g.pose();
@@ -1774,72 +1774,72 @@ public class MineScreen extends Screen {
         pose.translate(cx, cy, 0.0F);
         pose.scale((float)s, (float)s, 1.0F);
         pose.translate(-cx, -cy, 0.0F);
-        спрайт(g, ТЕНЬ_КРУЖКА, (int)cx - 26, (int)cy - 24, 52, 52);
-        спрайт(g, this.кольцо(n, р, false), (int)cx - 24, (int)cy - 24, 48, 48);
-        if (бел > 0.0) {
-            цвет(1.0, 1.0, 1.0, бел);
-            спрайт(g, this.кольцо(n, р, true), (int)cx - 24, (int)cy - 24, 48, 48);
-            сброситьЦвет();
+        sprite(g, SHADOW_MUG, (int)cx - 26, (int)cy - 24, 52, 52);
+        sprite(g, this.ringShape2(n, r2, false), (int)cx - 24, (int)cy - 24, 48, 48);
+        if (white > 0.0) {
+            color2(1.0, 1.0, 1.0, white);
+            sprite(g, this.ringShape2(n, r2, true), (int)cx - 24, (int)cy - 24, 48, 48);
+            resetColor();
         }
 
-        this.инструменты(g, n, f);
+        this.tool(g, n, f);
         pose.popPose();
-        this.ножницы(g, 12.0, 12.0, 364.0, 238.0);
+        this.shears(g, 12.0, 12.0, 364.0, 238.0);
 
-        for (MineScreen.Искра и : this.взятие.искры) {
-            if (!(т > и.жизнь())) {
-                double τ = т / 1000.0;
-                double q = т / и.жизнь();
-                double x = this.пкс(cx + и.x0() + и.vx() * τ);
-                double y = this.пкс(cy + и.y0() + и.vy() * τ + 450.0 * τ * τ);
-                double а = q < 0.7 ? 1.0 : Math.max(0.0, 1.0 - (q - 0.7) / 0.3);
-                заливка(g, x, y, x + и.р(), y + и.р(), сАльфой(и.цв(), а));
+        for (MineScreen.Spark i2 : this.take.spark) {
+            if (!(tr > i2.alive2())) {
+                double τ = tr / 1000.0;
+                double q = tr / i2.alive2();
+                double x = this.pks(cx + i2.x0() + i2.vx() * τ);
+                double y = this.pks(cy + i2.y0() + i2.vy() * τ + 450.0 * τ * τ);
+                double a = q < 0.7 ? 1.0 : Math.max(0.0, 1.0 - (q - 0.7) / 0.3);
+                flood(g, x, y, x + i2.r2(), y + i2.r2(), withAlpha(i2.cv(), a));
             }
         }
 
-        this.безНожниц(g);
+        this.withoutShears(g);
     }
 
-    private static MineScreen.Место[] местаФонарей(double X, double Y, double w, double h) {
-        MineScreen.Место[] все = new MineScreen.Место[4];
-        int пол = 3;
+    private static MineScreen.Place[] placeLantern(double X, double Y, double w, double h) {
+        MineScreen.Place[] all = new MineScreen.Place[4];
+        int floor2 = 3;
         if (w >= 104.0 && h >= 64.0) {
-            double пy = Y + 12.0 + 1.0 + 6.0;
-            все[0] = new MineScreen.Место(X + 36.0, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, null, 0.0, 0.0);
-            все[1] = new MineScreen.Место(X + w - 36.0, пy, 0, ЗВЕНЬЯ_ВЕРХ, 1, null, 0.0, 0.0);
+            double pY = Y + 12.0 + 1.0 + 6.0;
+            all[0] = new MineScreen.Place(X + 36.0, pY, 0, LINK_TOP, 1, null, 0.0, 0.0);
+            all[1] = new MineScreen.Place(X + w - 36.0, pY, 0, LINK_TOP, 1, null, 0.0, 0.0);
         }
 
-        double sy = Y + 12.0 + 40.0 + Math.floor((h - 24.0 - 40.0) / 2.0) - пол;
+        double sy = Y + 12.0 + 40.0 + Math.floor((h - 24.0 - 40.0) / 2.0) - floor2;
         if (sy > Y + 30.0 && sy + 50.0 < Y + h - 30.0) {
-            int цепь = 12;
-            все[2] = new MineScreen.Место(X + 12.0 + 7.0, sy + 7.0, цепь, ЗВЕНЬЯ_БОК, 2, КРЮК_Л, X + 12.0 - 1.0, sy);
-            все[3] = new MineScreen.Место(X + w - 12.0 - 8.0, sy + 7.0, цепь, ЗВЕНЬЯ_БОК, 2, КРЮК_П, X + w - 12.0 - 10.0, sy);
+            int chain = 12;
+            all[2] = new MineScreen.Place(X + 12.0 + 7.0, sy + 7.0, chain, LINK_SIDE, 2, HOOK_L, X + 12.0 - 1.0, sy);
+            all[3] = new MineScreen.Place(X + w - 12.0 - 8.0, sy + 7.0, chain, LINK_SIDE, 2, HOOK_P, X + w - 12.0 - 10.0, sy);
         }
 
-        return все;
+        return all;
     }
 
-    private static double длина(MineScreen.Место м) {
+    private static double length(MineScreen.Place m) {
         double s = 0.0;
 
-        for (MineScreen.Звено з : м.звенья()) {
-            s += з.L();
+        for (MineScreen.ChainLink z2 : m.link()) {
+            s += z2.L();
         }
 
         return s;
     }
 
-    private static double[][] точкиФонаря(MineScreen.Место м, double[] углы) {
-        int n = м.звенья().length;
+    private static double[][] pointLantern(MineScreen.Place m, double[] corner) {
+        int n = m.link().length;
         double[] xs = new double[n];
         double[] ys = new double[n];
-        double x = м.px();
-        double y = м.py();
+        double x = m.px();
+        double y = m.py();
 
         for (int k = 0; k < n; k++) {
-            double а = углы != null ? углы[k] : 0.0;
-            x += м.звенья()[k].L() * Math.sin(а);
-            y += м.звенья()[k].L() * Math.cos(а);
+            double a = corner != null ? corner[k] : 0.0;
+            x += m.link()[k].L() * Math.sin(a);
+            y += m.link()[k].L() * Math.cos(a);
             xs[k] = x;
             ys[k] = y;
         }
@@ -1847,206 +1847,206 @@ public class MineScreen extends Screen {
         return new double[][]{xs, ys};
     }
 
-    private static double[] углыФонаря(MineScreen.Место м, MineScreen.Фонарь ф) {
-        int n = м.звенья().length;
+    private static double[] cornerLantern(MineScreen.Place m, MineScreen.Lantern f) {
+        int n = m.link().length;
         double[] out = new double[n];
-        double x = м.px();
-        double y = м.py();
+        double x = m.px();
+        double y = m.py();
 
         for (int k = 0; k < n; k++) {
-            out[k] = Math.atan2(ф.x[k] - x, ф.y[k] - y);
-            x = ф.x[k];
-            y = ф.y[k];
+            out[k] = Math.atan2(f.x[k] - x, f.y[k] - y);
+            x = f.x[k];
+            y = f.y[k];
         }
 
         return out;
     }
 
-    private static double[] стеклоФонаря(MineScreen.Место м, MineScreen.Фонарь ф) {
-        double[][] т = ф != null && ф.x != null && ф.x.length == м.звенья().length ? точкиФонаря(м, углыФонаря(м, ф)) : точкиФонаря(м, null);
-        int n = т[0].length;
-        return new double[]{т[0][n - 1], т[1][n - 1]};
+    private static double[] glassLantern(MineScreen.Place m, MineScreen.Lantern f) {
+        double[][] tr = f != null && f.x != null && f.x.length == m.link().length ? pointLantern(m, cornerLantern(m, f)) : pointLantern(m, null);
+        int n = tr[0].length;
+        return new double[]{tr[0][n - 1], tr[1][n - 1]};
     }
 
-    private double[] цельРуки(MineScreen.Место м, MineScreen.Фонарь ф) {
+    private double[] goalsHand(MineScreen.Place m, MineScreen.Lantern f) {
         double R = 0.0;
 
-        for (int k = 0; k <= м.хватЗа(); k++) {
-            R += м.звенья()[k].L();
+        for (int k = 0; k <= m.gripBehind(); k++) {
+            R += m.link()[k].L();
         }
 
-        double смX = ф.смещение ? ф.смX : 0.0;
-        double смY = ф.смещение ? ф.смY : 0.0;
-        double x = this.мышьX + 0.5 + смX - м.px();
-        double y = this.мышьY + 0.5 + смY - м.py();
-        double а = Math.max(-Math.PI * 5.0 / 9.0, Math.min(Math.PI * 5.0 / 9.0, Math.atan2(x, y)));
+        double cmX = f.offset ? f.cmX : 0.0;
+        double cmY = f.offset ? f.cmY : 0.0;
+        double x = this.mouseX + 0.5 + cmX - m.px();
+        double y = this.mouseY + 0.5 + cmY - m.py();
+        double a = Math.max(-Math.PI * 5.0 / 9.0, Math.min(Math.PI * 5.0 / 9.0, Math.atan2(x, y)));
         double r = Math.max(3.0, Math.min(R - 0.05, Math.hypot(x, y)));
-        return new double[]{м.px() + r * Math.sin(а), м.py() + r * Math.cos(а)};
+        return new double[]{m.px() + r * Math.sin(a), m.py() + r * Math.cos(a)};
     }
 
-    private double[] окноСейчас(long now) {
-        if (this.откр != -1L && this.откр != Long.MIN_VALUE) {
-            double[] пол = размерОкна(now - this.откр);
-            return new double[]{188.0 - пол[0], 125.0 - пол[1], 2.0 * пол[0], 2.0 * пол[1]};
+    private double[] windowNow(long now) {
+        if (this.openShort != -1L && this.openShort != Long.MIN_VALUE) {
+            double[] floor2 = sizeWindow(now - this.openShort);
+            return new double[]{188.0 - floor2[0], 125.0 - floor2[1], 2.0 * floor2[0], 2.0 * floor2[1]};
         } else {
             return new double[]{0.0, 0.0, 376.0, 250.0};
         }
     }
 
-    private void фонариШаг(long now) {
-        double dt = this.фонариT < 0L ? 0.0 : Math.min((now - this.фонариT) / 1000.0, 0.03333333333333333);
-        this.фонариT = now;
-        double[] о = this.окноСейчас(now);
-        MineScreen.Место[] места = местаФонарей(о[0], о[1], о[2], о[3]);
+    private void lanternStep(long now) {
+        double dt = this.lanternT < 0L ? 0.0 : Math.min((now - this.lanternT) / 1000.0, 0.03333333333333333);
+        this.lanternT = now;
+        double[] o = this.windowNow(now);
+        MineScreen.Place[] place2 = placeLantern(o[0], o[1], o[2], o[3]);
 
         for (int i = 0; i < 4; i++) {
-            MineScreen.Место м = места[i];
-            MineScreen.Фонарь ф = this.фонари[i];
-            if (м == null) {
-                ф.x = null;
+            MineScreen.Place m = place2[i];
+            MineScreen.Lantern f = this.lantern[i];
+            if (m == null) {
+                f.x = null;
             } else {
-                MineScreen.Звено[] зв = м.звенья();
-                int n = зв.length;
-                int с = n - 1;
-                double R = длина(м);
-                boolean схвачен = this.хват == i;
-                if (ф.x == null || ф.x.length != n) {
-                    double[][] т = точкиФонаря(м, null);
-                    ф.x = т[0];
-                    ф.y = т[1];
-                    ф.хп = (double[])т[0].clone();
-                    ф.уп = (double[])т[1].clone();
-                    ф.x0 = м.px();
-                    ф.y0 = м.py();
-                    ф.покой = true;
-                    ф.держали = false;
-                    ф.размах = 0.0;
-                    if (this.откр != -1L && м.крюк() != null) {
+                MineScreen.ChainLink[] zv = m.link();
+                int n = zv.length;
+                int with = n - 1;
+                double R = length(m);
+                boolean caught = this.grip == i;
+                if (f.x == null || f.x.length != n) {
+                    double[][] tr = pointLantern(m, null);
+                    f.x = tr[0];
+                    f.y = tr[1];
+                    f.hp = (double[])tr[0].clone();
+                    f.upShort = (double[])tr[1].clone();
+                    f.x0 = m.px();
+                    f.y0 = m.py();
+                    f.calm = true;
+                    f.hold = false;
+                    f.span = 0.0;
+                    if (this.openShort != -1L && m.hook() != null) {
                         for (int k = 0; k < n; k++) {
-                            double д = (ф.y[k] - м.py()) / R;
-                            ф.хп[k] = ф.хп[k] + (i == 2 ? 1 : -1) * 0.8 * д * д;
+                            double d3 = (f.y[k] - m.py()) / R;
+                            f.hp[k] = f.hp[k] + (i == 2 ? 1 : -1) * 0.8 * d3 * d3;
                         }
 
-                        ф.покой = false;
+                        f.calm = false;
                     }
                 }
 
-                if (!ф.покой || схвачен || м.px() != ф.x0 || м.py() != ф.y0) {
-                    double нос = 0.88;
-                    double dx = (м.px() - ф.x0) * нос;
-                    double dy = (м.py() - ф.y0) * нос;
-                    ф.x0 = м.px();
-                    ф.y0 = м.py();
+                if (!f.calm || caught || m.px() != f.x0 || m.py() != f.y0) {
+                    double nose = 0.88;
+                    double dx = (m.px() - f.x0) * nose;
+                    double dy = (m.py() - f.y0) * nose;
+                    f.x0 = m.px();
+                    f.y0 = m.py();
 
                     for (int k = 0; k < n; k++) {
-                        ф.x[k] = ф.x[k] + dx;
-                        ф.y[k] = ф.y[k] + dy;
-                        ф.хп[k] = ф.хп[k] + dx;
-                        ф.уп[k] = ф.уп[k] + dy;
+                        f.x[k] = f.x[k] + dx;
+                        f.y[k] = f.y[k] + dy;
+                        f.hp[k] = f.hp[k] + dx;
+                        f.upShort[k] = f.upShort[k] + dy;
                     }
 
                     if (dt > 0.0) {
-                        if (ф.держали && !схвачен) {
-                            double запас = Math.max(0.0, ф.y[с] - (м.py() + R * Math.cos(Math.PI * 2.0 / 3.0)));
-                            double можно = dt * Math.sqrt(2000.0 * запас);
-                            double v = Math.hypot(ф.x[с] - ф.хп[с], ф.y[с] - ф.уп[с]);
-                            if (v > можно) {
-                                double к = можно / v;
+                        if (f.hold && !caught) {
+                            double stock = Math.max(0.0, f.y[with] - (m.py() + R * Math.cos(Math.PI * 2.0 / 3.0)));
+                            double may = dt * Math.sqrt(2000.0 * stock);
+                            double v = Math.hypot(f.x[with] - f.hp[with], f.y[with] - f.upShort[with]);
+                            if (v > may) {
+                                double toward = may / v;
 
                                 for (int k = 0; k < n; k++) {
-                                    ф.хп[k] = ф.x[k] - (ф.x[k] - ф.хп[k]) * к;
-                                    ф.уп[k] = ф.y[k] - (ф.y[k] - ф.уп[k]) * к;
+                                    f.hp[k] = f.x[k] - (f.x[k] - f.hp[k]) * toward;
+                                    f.upShort[k] = f.y[k] - (f.y[k] - f.upShort[k]) * toward;
                                 }
                             }
                         }
 
-                        double хвост = !схвачен && this.откр == -1L ? Math.max(0.0, 1.0 - ф.размах / 1.5) : 0.0;
-                        double зат = Math.exp(-(1.4 + 7.0 * хвост) * dt);
+                        double tail = !caught && this.openShort == -1L ? Math.max(0.0, 1.0 - f.span / 1.5) : 0.0;
+                        double zat = Math.exp(-(1.4 + 7.0 * tail) * dt);
                         double gg = 1000.0 * dt * dt;
 
                         for (int k = 0; k < n; k++) {
-                            double vx = (ф.x[k] - ф.хп[k]) * зат;
-                            double vy = (ф.y[k] - ф.уп[k]) * зат;
-                            ф.хп[k] = ф.x[k];
-                            ф.уп[k] = ф.y[k];
-                            ф.x[k] = ф.x[k] + vx;
-                            ф.y[k] = ф.y[k] + (vy + gg);
+                            double vx = (f.x[k] - f.hp[k]) * zat;
+                            double vy = (f.y[k] - f.upShort[k]) * zat;
+                            f.hp[k] = f.x[k];
+                            f.upShort[k] = f.y[k];
+                            f.x[k] = f.x[k] + vx;
+                            f.y[k] = f.y[k] + (vy + gg);
                         }
 
-                        int h = м.хватЗа();
-                        if (схвачен && !ф.держали) {
-                            double[][] по = точкиФонаря(м, углыФонаря(м, ф));
-                            ф.смещение = h != n - 1;
-                            if (ф.смещение) {
-                                ф.смX = по[0][h] - this.мышьX - 0.5;
-                                ф.смY = по[1][h] - this.мышьY - 0.5;
+                        int h = m.gripBehind();
+                        if (caught && !f.hold) {
+                            double[][] along = pointLantern(m, cornerLantern(m, f));
+                            f.offset = h != n - 1;
+                            if (f.offset) {
+                                f.cmX = along[0][h] - this.mouseX - 0.5;
+                                f.cmY = along[1][h] - this.mouseY - 0.5;
                             }
                         }
 
-                        if (схвачен) {
-                            double[] р = this.цельРуки(м, ф);
-                            ф.x[h] = р[0];
-                            ф.y[h] = р[1];
+                        if (caught) {
+                            double[] r2 = this.goalsHand(m, f);
+                            f.x[h] = r2[0];
+                            f.y[h] = r2[1];
                         }
 
-                        double[] обр = new double[n];
+                        double[] obr = new double[n];
 
                         for (int k = 0; k < n; k++) {
-                            обр[k] = схвачен && k == h ? 0.0 : 1.0 / зв[k].m();
+                            obr[k] = caught && k == h ? 0.0 : 1.0 / zv[k].m();
                         }
 
-                        for (int проход = 0; проход < 12; проход++) {
+                        for (int passageWay = 0; passageWay < 12; passageWay++) {
                             for (int j = 0; j < n; j++) {
-                                int k = проход % 2 == 1 ? n - 1 - j : j;
-                                double ax = k > 0 ? ф.x[k - 1] : м.px();
-                                double ay = k > 0 ? ф.y[k - 1] : м.py();
-                                double wa = k > 0 ? обр[k - 1] : 0.0;
-                                double wb = обр[k];
+                                int k = passageWay % 2 == 1 ? n - 1 - j : j;
+                                double ax = k > 0 ? f.x[k - 1] : m.px();
+                                double ay = k > 0 ? f.y[k - 1] : m.py();
+                                double wa = k > 0 ? obr[k - 1] : 0.0;
+                                double wb = obr[k];
                                 if (wa + wb != 0.0) {
-                                    double ex = ф.x[k] - ax;
-                                    double ey = ф.y[k] - ay;
+                                    double ex = f.x[k] - ax;
+                                    double ey = f.y[k] - ay;
                                     double d = Math.hypot(ex, ey);
                                     if (d == 0.0) {
                                         d = 1.0E-6;
                                     }
 
-                                    double разн = (d - зв[k].L()) / d / (wa + wb);
+                                    double misc = (d - zv[k].L()) / d / (wa + wb);
                                     if (k > 0) {
-                                        ф.x[k - 1] = ф.x[k - 1] + ex * разн * wa;
-                                        ф.y[k - 1] = ф.y[k - 1] + ey * разн * wa;
+                                        f.x[k - 1] = f.x[k - 1] + ex * misc * wa;
+                                        f.y[k - 1] = f.y[k - 1] + ey * misc * wa;
                                     }
 
-                                    ф.x[k] = ф.x[k] - ex * разн * wb;
-                                    ф.y[k] = ф.y[k] - ey * разн * wb;
+                                    f.x[k] = f.x[k] - ex * misc * wb;
+                                    f.y[k] = f.y[k] - ey * misc * wb;
                                 }
                             }
                         }
                     }
 
-                    double[][] т = точкиФонаря(м, null);
-                    double[][] по = точкиФонаря(м, углыФонаря(м, ф));
-                    double откл = 0.0;
-                    double скор = 0.0;
+                    double[][] tr = pointLantern(m, null);
+                    double[][] along = pointLantern(m, cornerLantern(m, f));
+                    double disable = 0.0;
+                    double speed = 0.0;
 
                     for (int k = 0; k < n; k++) {
-                        откл = Math.max(откл, Math.hypot(по[0][k] - т[0][k], по[1][k] - т[1][k]));
-                        скор = Math.max(скор, Math.hypot(ф.x[k] - ф.хп[k], ф.y[k] - ф.уп[k]));
+                        disable = Math.max(disable, Math.hypot(along[0][k] - tr[0][k], along[1][k] - tr[1][k]));
+                        speed = Math.max(speed, Math.hypot(f.x[k] - f.hp[k], f.y[k] - f.upShort[k]));
                     }
 
-                    ф.держали = схвачен;
-                    if (!схвачен && откл < 0.1 && скор < 0.02) {
-                        ф.x = т[0];
-                        ф.y = т[1];
-                        ф.хп = (double[])т[0].clone();
-                        ф.уп = (double[])т[1].clone();
-                        ф.покой = true;
-                        ф.размах = 0.0;
+                    f.hold = caught;
+                    if (!caught && disable < 0.1 && speed < 0.02) {
+                        f.x = tr[0];
+                        f.y = tr[1];
+                        f.hp = (double[])tr[0].clone();
+                        f.upShort = (double[])tr[1].clone();
+                        f.calm = true;
+                        f.span = 0.0;
                     } else {
-                        ф.покой = false;
+                        f.calm = false;
                         if (dt > 0.0) {
-                            double v = Math.hypot(ф.x[с] - ф.хп[с], ф.y[с] - ф.уп[с]) / dt;
-                            double H = Math.max(0.0, т[1][с] - ф.y[с]) + v * v / 2000.0;
-                            ф.размах = Math.sqrt(2.0 * R * H);
+                            double v = Math.hypot(f.x[with] - f.hp[with], f.y[with] - f.upShort[with]) / dt;
+                            double H = Math.max(0.0, tr[1][with] - f.y[with]) + v * v / 2000.0;
+                            f.span = Math.sqrt(2.0 * R * H);
                         }
                     }
                 }
@@ -2054,63 +2054,63 @@ public class MineScreen extends Screen {
         }
     }
 
-    private void рисоватьФонари(GuiGraphics g, double X, double Y, double w, double h) {
-        MineScreen.Место[] места = местаФонарей(X, Y, w, h);
+    private void drawPicLantern(GuiGraphics g, double X, double Y, double w, double h) {
+        MineScreen.Place[] place2 = placeLantern(X, Y, w, h);
 
         for (int i = 0; i < 4; i++) {
-            MineScreen.Место м = места[i];
-            if (м != null) {
-                double[] с = стеклоФонаря(м, this.фонари[i]);
-                свет(g, СВЕТ, с[0] - 26.0, с[1] - 26.0, с[0] + 26.0, с[1] + 26.0);
-                свет(g, ЯДРО, с[0] - 9.0, с[1] - 9.0, с[0] + 9.0, с[1] + 9.0);
+            MineScreen.Place m = place2[i];
+            if (m != null) {
+                double[] with = glassLantern(m, this.lantern[i]);
+                lightN(g, LIGHT_N, with[0] - 26.0, with[1] - 26.0, with[0] + 26.0, with[1] + 26.0);
+                lightN(g, CORE, with[0] - 9.0, with[1] - 9.0, with[0] + 9.0, with[1] + 9.0);
             }
         }
 
         PoseStack pose = g.pose();
 
         for (int i = 0; i < 4; i++) {
-            MineScreen.Место м = места[i];
-            if (м != null) {
-                MineScreen.Фонарь ф = this.фонари[i];
-                if (м.крюк() != null) {
-                    целиком(g, м.крюк(), this.пкс(м.кx()), this.пкс(м.кy()), 11, 8);
+            MineScreen.Place m = place2[i];
+            if (m != null) {
+                MineScreen.Lantern f = this.lantern[i];
+                if (m.hook() != null) {
+                    goals(g, m.hook(), this.pks(m.kx()), this.pks(m.ky()), 11, 8);
                 }
 
-                if (ф.x != null && !ф.покой && ф.x.length == м.звенья().length) {
-                    double[] углы = углыФонаря(м, ф);
-                    double x = м.px();
-                    double y = м.py();
+                if (f.x != null && !f.calm && f.x.length == m.link().length) {
+                    double[] corner = cornerLantern(m, f);
+                    double x = m.px();
+                    double y = m.py();
 
-                    for (int k = 0; k < м.звенья().length; k++) {
-                        MineScreen.Звено з = м.звенья()[k];
+                    for (int k = 0; k < m.link().length; k++) {
+                        MineScreen.ChainLink z2 = m.link()[k];
                         pose.pushPose();
                         pose.translate(x, y, 0.0);
-                        pose.mulPose(Axis.ZP.rotation((float)(-углы[k])));
-                        картинка(g, з.tex(), з.ox(), з.oy(), з.w(), з.h(), 0, 0, з.w(), з.h(), з.w(), з.h());
+                        pose.mulPose(Axis.ZP.rotation((float)(-corner[k])));
+                        picture2(g, z2.tex(), z2.ox(), z2.oy(), z2.w(), z2.h(), 0, 0, z2.w(), z2.h(), z2.w(), z2.h());
                         pose.popPose();
-                        x += з.L() * Math.sin(углы[k]);
-                        y += з.L() * Math.cos(углы[k]);
+                        x += z2.L() * Math.sin(corner[k]);
+                        y += z2.L() * Math.cos(corner[k]);
                     }
                 } else {
-                    if (м.цепь() > 0) {
-                        целиком(g, ЦЕПЬ, this.пкс(м.px() - 3.0), this.пкс(м.py()), 6, 12);
+                    if (m.chain() > 0) {
+                        goals(g, CHAIN, this.pks(m.px() - 3.0), this.pks(m.py()), 6, 12);
                     }
 
-                    целиком(g, ФОНАРЬ, this.пкс(м.px() - 16.0), this.пкс(м.py() + м.цепь() - 2.0), 32, 32);
+                    goals(g, LANTERN, this.pks(m.px() - 16.0), this.pks(m.py() + m.chain() - 2.0), 32, 32);
                 }
             }
         }
     }
 
-    private int фонарьПодМышью() {
-        if (this.откр == -1L && this.отпир == null) {
-            MineScreen.Место[] места = местаФонарей(0.0, 0.0, 376.0, 250.0);
+    private int lanternUnderMouse() {
+        if (this.openShort == -1L && this.unlock == null) {
+            MineScreen.Place[] place2 = placeLantern(0.0, 0.0, 376.0, 250.0);
 
             for (int i = 0; i < 4; i++) {
-                MineScreen.Место м = места[i];
-                if (м != null) {
-                    double[] с = стеклоФонаря(м, this.фонари[i]);
-                    if (Math.hypot(this.мышьX + 0.5 - с[0], this.мышьY + 0.5 - с[1]) <= 11.0) {
+                MineScreen.Place m = place2[i];
+                if (m != null) {
+                    double[] with = glassLantern(m, this.lantern[i]);
+                    if (Math.hypot(this.mouseX + 0.5 - with[0], this.mouseY + 0.5 - with[1]) <= 11.0) {
                         return i;
                     }
                 }
@@ -2122,138 +2122,138 @@ public class MineScreen extends Screen {
         }
     }
 
-    private List<String> перенос(String текст) {
-        List<String> вышло = new ArrayList<>();
-        String т = "";
+    private List<String> transfer(String text) {
+        List<String> cameOut = new ArrayList<>();
+        String tr = "";
 
-        for (String слово : текст.split(" ")) {
-            String н = т.isEmpty() ? слово : т + " " + слово;
-            if (!т.isEmpty() && this.font.width(н) > 190) {
-                вышло.add(т);
-                т = слово;
+        for (String word2 : text.split(" ")) {
+            String n2 = tr.isEmpty() ? word2 : tr + " " + word2;
+            if (!tr.isEmpty() && this.font.width(n2) > 190) {
+                cameOut.add(tr);
+                tr = word2;
             } else {
-                т = н;
+                tr = n2;
             }
         }
 
-        if (!т.isEmpty()) {
-            вышло.add(т);
+        if (!tr.isEmpty()) {
+            cameOut.add(tr);
         }
 
-        return вышло;
+        return cameOut;
     }
 
-    private List<FightScreen.Строка> строки(MineScreen.Узел n) {
-        List<FightScreen.Строка> стр = new ArrayList<>();
-        стр.add(new FightScreen.Строка(n.имя(), 16777215));
+    private List<FightScreen.TextRow> lines2(MineScreen.Node n) {
+        List<FightScreen.TextRow> line = new ArrayList<>();
+        line.add(new FightScreen.TextRow(n.name(), 16777215));
 
-        for (String s : this.перенос(n.шутка())) {
-            стр.add(new FightScreen.Строка(s, 11184810));
+        for (String s : this.transfer(n.joke())) {
+            line.add(new FightScreen.TextRow(s, 11184810));
         }
 
-        for (String s : this.перенос(n.даёт())) {
-            стр.add(new FightScreen.Строка(s, 5636095));
+        for (String s : this.transfer(n.give())) {
+            line.add(new FightScreen.TextRow(s, 5636095));
         }
 
         if ("сам".equals(n.id())) {
-            стр.add(new FightScreen.Строка("Пока очень забаговано", 16733525));
+            line.add(new FightScreen.TextRow("Пока очень забаговано", 16733525));
         }
 
-        MineScreen.Вид в = this.вид(n);
-        if (в != MineScreen.Вид.ЕСТЬ && (this.взятие == null || this.взятие.n != n)) {
-            if (кирка(n)) {
-                стр.add(new FightScreen.Строка("Откроется сама, в шахте с тобой", 9079434));
-            } else if (MineProgress.скоро(n.id())) {
-                стр.add(new FightScreen.Строка("Скоро", 9079434));
-            } else if (в == MineScreen.Вид.МОЖНО) {
-                FightScreen.Строка s = new FightScreen.Строка("Можно взять — нужно очко", 16755200);
-                s.хвост = Язык.т(FightScreen.ПАСХАЛКА);
-                s.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
-                стр.add(s);
+        MineScreen.Kind in = this.kind(n);
+        if (in != MineScreen.Kind.EXISTS && (this.take == null || this.take.n != n)) {
+            if (pickaxe(n)) {
+                line.add(new FightScreen.TextRow("Откроется сама, в шахте с тобой", 9079434));
+            } else if (MineProgress.soon(n.id())) {
+                line.add(new FightScreen.TextRow("Скоро", 9079434));
+            } else if (in == MineScreen.Kind.MAY) {
+                FightScreen.TextRow s = new FightScreen.TextRow("Можно взять — нужно очко", 16755200);
+                s.tail = Language.tr(FightScreen.EASTER_EGG);
+                s.tail2 = Language.tr(FightScreen.EASTER_EGG_2);
+                line.add(s);
             } else {
-                if (this.заСтенкой(n.ст())) {
-                    стр.add(new FightScreen.Строка("Откроется позже", 9079434));
+                if (this.behindWall(n.st())) {
+                    line.add(new FightScreen.TextRow("Откроется позже", 9079434));
                 }
 
-                MineScreen.Узел п = предыдущий(n);
-                if (п != null && !MineProgress.взят(п.id())) {
-                    стр.add(new FightScreen.Строка(Язык.т("Требуется навык: «") + п.имя() + Язык.т("»"), 9079434));
+                MineScreen.Node p = previous(n);
+                if (p != null && !MineProgress.take(p.id())) {
+                    line.add(new FightScreen.TextRow(Language.tr("Требуется навык: «") + p.name() + Language.tr("»"), 9079434));
                 }
             }
         } else {
-            стр.add(new FightScreen.Строка("Взято", 5635925));
+            line.add(new FightScreen.TextRow("Взято", 5635925));
         }
 
-        return стр;
+        return line;
     }
 
-    private int ширина(FightScreen.Строка s) {
+    private int width(FightScreen.TextRow s) {
         int w = this.font.width(s.t);
-        if (s.хвост != null && s.шире > 0.0) {
-            w += (int)Math.round((4 + this.font.width(s.хвост)) * s.шире);
+        if (s.tail != null && s.width > 0.0) {
+            w += (int)Math.round((4 + this.font.width(s.tail)) * s.width);
         }
 
-        if (s.хвост2 != null && s.шире2 > 0.0) {
-            w += (int)Math.round((this.font.width(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
+        if (s.tail2 != null && s.wider2 > 0.0) {
+            w += (int)Math.round((this.font.width(s.tail2) + 4 + FightScreen.PICTURE_SH) * s.wider2);
         }
 
         return w;
     }
 
-    private void подсказка(GuiGraphics g, MineScreen.Узел n, long now, float справа, float сверху) {
-        List<FightScreen.Строка> строки = this.строки(n);
-        double τ = this.подсказкаС < 0L ? -1.0 : now - this.подсказкаС - 6000.0;
+    private void hintText(GuiGraphics g, MineScreen.Node n, long now, float right, float withTop) {
+        List<FightScreen.TextRow> lines2 = this.lines2(n);
+        double τ = this.hintTextWith < 0L ? -1.0 : now - this.hintTextWith - 6000.0;
 
-        for (FightScreen.Строка s : строки) {
-            if (s.хвост != null) {
-                s.шире = зажать(τ / 300.0, 0.0, 1.0);
-                s.хвостА = плавно(зажать((τ - 300.0) / 2500.0, 0.0, 1.0));
+        for (FightScreen.TextRow s : lines2) {
+            if (s.tail != null) {
+                s.width = heldDown(τ / 300.0, 0.0, 1.0);
+                s.tailA = smooth(heldDown((τ - 300.0) / 2500.0, 0.0, 1.0));
                 double τ2 = τ - 7800.0;
-                s.шире2 = зажать(τ2 / 300.0, 0.0, 1.0);
-                s.хвост2А = плавно(зажать((τ2 - 300.0) / 2500.0, 0.0, 1.0));
+                s.wider2 = heldDown(τ2 / 300.0, 0.0, 1.0);
+                s.tail2A = smooth(heldDown((τ2 - 300.0) / 2500.0, 0.0, 1.0));
             }
         }
 
         int w = 0;
 
-        for (FightScreen.Строка s : строки) {
-            w = Math.max(w, this.ширина(s));
+        for (FightScreen.TextRow s : lines2) {
+            w = Math.max(w, this.width(s));
         }
 
-        int h = строки.size() == 1 ? 8 : строки.size() * 10;
+        int h = lines2.size() == 1 ? 8 : lines2.size() * 10;
         int cx = (int)n.cx();
         int cy = (int)n.cy();
-        boolean вниз = cy - 12 - h - 4 < сверху + 4.0F;
-        int ay = вниз ? cy + 12 : cy - 12;
-        boolean вправо = cx + 12 + w + 8 <= справа;
-        int ox = вправо ? cx + 12 : cx - 12;
-        int x = вправо ? ox + 4 : ox - w - 4;
-        int y = вниз ? ay + 4 : ay - h - 4;
-        double p = Math.min(1.0, (now - this.подсказкаС) / 160.0);
-        double м = Math.max(0.0, сПерелётом(p));
-        if (!(м <= 0.01)) {
+        boolean down = cy - 12 - h - 4 < withTop + 4.0F;
+        int ay = down ? cy + 12 : cy - 12;
+        boolean RIGHT = cx + 12 + w + 8 <= right;
+        int ox = RIGHT ? cx + 12 : cx - 12;
+        int x = RIGHT ? ox + 4 : ox - w - 4;
+        int y = down ? ay + 4 : ay - h - 4;
+        double p = Math.min(1.0, (now - this.hintTextWith) / 160.0);
+        double m = Math.max(0.0, withFlight(p));
+        if (!(m <= 0.01)) {
             PoseStack pose = g.pose();
             pose.pushPose();
             pose.translate(ox, ay, 700.0F);
-            pose.scale((float)м, (float)м, 1.0F);
+            pose.scale((float)m, (float)m, 1.0F);
             pose.translate(-ox, -ay, 0.0F);
             TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0);
             int yy = y;
 
-            for (int i = 0; i < строки.size(); i++) {
-                FightScreen.Строка s = строки.get(i);
+            for (int i = 0; i < lines2.size(); i++) {
+                FightScreen.TextRow s = lines2.get(i);
                 int c = 0xFF000000 | s.c;
-                this.текст(g, s.t, x, yy, c, true);
-                if (s.хвост != null) {
-                    this.текст(g, s.хвост, x + this.font.width(s.t) + 4, yy, сАльфой(c, s.хвостА), true);
+                this.text(g, s.t, x, yy, c, true);
+                if (s.tail != null) {
+                    this.text(g, s.tail, x + this.font.width(s.t) + 4, yy, withAlpha(c, s.tailA), true);
                 }
 
-                if (s.хвост2 != null && s.хвост2А > 0.0) {
-                    int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.хвост);
-                    this.текст(g, s.хвост2, x2, yy, сАльфой(c, s.хвост2А), true);
-                    цвет(1.0, 1.0, 1.0, s.хвост2А);
-                    картинка(g, ТРОЛЛЬ, x2 + this.font.width(s.хвост2) + 4, yy + 4 - 6.0, FightScreen.КАРТИНКА_Ш, 12.0, 0, 0, 68, 64, 68, 64);
-                    сброситьЦвет();
+                if (s.tail2 != null && s.tail2A > 0.0) {
+                    int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.tail);
+                    this.text(g, s.tail2, x2, yy, withAlpha(c, s.tail2A), true);
+                    color2(1.0, 1.0, 1.0, s.tail2A);
+                    picture2(g, TROLL, x2 + this.font.width(s.tail2) + 4, yy + 4 - 6.0, FightScreen.PICTURE_SH, 12.0, 0, 0, 68, 64, 68, 64);
+                    resetColor();
                 }
 
                 yy += 10 + (i == 0 ? 2 : 0);
@@ -2265,141 +2265,141 @@ public class MineScreen extends Screen {
 
     static {
         for (int i = 0; i < 4; i++) {
-            ОСКОЛКИ_СТЕНОК.add(осколки(4, 7 + 13 * i));
-            ОСКОЛКИ_УЗЛА.add(осколки(2, 101 + 17 * i));
+            SHARD_WALL.add(shard(4, 7 + 13 * i));
+            SHARD_NODE.add(shard(2, 101 + 17 * i));
         }
 
-        ЗВЕНЬЯ_ВЕРХ = new MineScreen.Звено[]{new MineScreen.Звено(8.0, 1.0, РУЧКА, 32, 10, -16, -2), new MineScreen.Звено(10.0, 4.0, КОРПУС, 32, 22, -16, 0)};
-        ЗВЕНЬЯ_БОК = new MineScreen.Звено[]{
-            new MineScreen.Звено(8.0, 1.0, ЗВЕНО, 6, 8, -3, 0),
-            new MineScreen.Звено(4.0, 1.0, РЕБРО, 6, 4, -3, 0),
-            new MineScreen.Звено(8.0, 1.0, РУЧКА, 32, 10, -16, -2),
-            new MineScreen.Звено(10.0, 2.0, КОРПУС, 32, 22, -16, 0)
+        LINK_TOP = new MineScreen.ChainLink[]{new MineScreen.ChainLink(8.0, 1.0, HANDLE, 32, 10, -16, -2), new MineScreen.ChainLink(10.0, 4.0, BODY, 32, 22, -16, 0)};
+        LINK_SIDE = new MineScreen.ChainLink[]{
+            new MineScreen.ChainLink(8.0, 1.0, LINK, 6, 8, -3, 0),
+            new MineScreen.ChainLink(4.0, 1.0, RIB, 6, 4, -3, 0),
+            new MineScreen.ChainLink(8.0, 1.0, HANDLE, 32, 10, -16, -2),
+            new MineScreen.ChainLink(10.0, 2.0, BODY, 32, 22, -16, 0)
         };
     }
 
     @ClientOnly
-    record Веер(String значок, float угол) {
+    record Fan(String icon, float corner2) {
     }
 
     @ClientOnly
-    private static final class Взятие {
-        final MineScreen.Узел n;
+    private static final class Taking {
+        final MineScreen.Node n;
         final long t0;
-        boolean вспыхнул;
-        final Set<String> было = new HashSet<>();
-        final List<MineScreen.Искра> искры;
+        boolean flared;
+        final Set<String> was = new HashSet<>();
+        final List<MineScreen.Spark> spark;
 
-        Взятие(MineScreen.Узел n, long t0) {
+        Taking(MineScreen.Node n, long t0) {
             this.n = n;
             this.t0 = t0;
-            this.искры = MineScreen.искры(n);
+            this.spark = MineScreen.spark(n);
         }
     }
 
     @ClientOnly
-    enum Вид {
-        ЕСТЬ,
-        МОЖНО,
-        НЕТ;
+    enum Kind {
+        EXISTS,
+        MAY,
+        NO;
     }
 
     @ClientOnly
-    private record Звено(double L, double m, ResourceLocation tex, int w, int h, int ox, int oy) {
+    private record ChainLink(double L, double m, ResourceLocation tex, int w, int h, int ox, int oy) {
     }
 
     @ClientOnly
-    private record Искра(double x0, double y0, double vx, double vy, double жизнь, int р, int цв) {
+    private record Spark(double x0, double y0, double vx, double vy, double alive2, int r2, int cv) {
     }
 
     @ClientOnly
-    private record Ломается(MineScreen.Узел n, double t) {
+    private record Breaks(MineScreen.Node n, double t) {
     }
 
     @ClientOnly
-    private record Место(double px, double py, int цепь, MineScreen.Звено[] звенья, int хватЗа, ResourceLocation крюк, double кx, double кy) {
+    private record Place(double px, double py, int chain, MineScreen.ChainLink[] link, int gripBehind, ResourceLocation hook, double kx, double ky) {
     }
 
     @ClientOnly
-    private record Осколок(int u, int v, double x0, double y0, double vx, double vy) {
+    private record Shard(int u, int v, double x0, double y0, double vx, double vy) {
     }
 
     @ClientOnly
-    private static final class Отпир {
-        final int с;
-        final List<MineScreen.Ломается> ломаются;
+    private static final class Unlock {
+        final int with;
+        final List<MineScreen.Breaks> breaks;
         long t0 = -1L;
-        final Set<String> было = new HashSet<>();
+        final Set<String> was = new HashSet<>();
 
-        Отпир(int с, List<MineScreen.Ломается> ломаются) {
-            this.с = с;
-            this.ломаются = ломаются;
+        Unlock(int with, List<MineScreen.Breaks> breaks) {
+            this.with = with;
+            this.breaks = breaks;
         }
     }
 
     @ClientOnly
-    private record Связь(MineScreen.Узел a, MineScreen.Узел b, List<int[]> точки) {
+    private record Bond(MineScreen.Node a, MineScreen.Node b, List<int[]> point2) {
     }
 
     @ClientOnly
-    record Узел(
+    record Node(
         String id,
-        int ряд,
-        int ст,
-        String значок,
+        int row,
+        int st,
+        String icon,
         int sx,
         int sy,
-        float рукX,
-        float рукY,
-        List<MineScreen.Веер> веер,
-        String нужен,
-        String имя,
-        String шутка,
-        String даёт
+        float handX,
+        float handY,
+        List<MineScreen.Fan> fan,
+        String need,
+        String name,
+        String joke,
+        String give
     ) {
-        public String имя() {
-            return Язык.т(this.имя);
+        public String name() {
+            return Language.tr(this.name);
         }
 
-        public String шутка() {
-            return Язык.т(this.шутка);
+        public String joke() {
+            return Language.tr(this.joke);
         }
 
-        public String даёт() {
-            return Язык.т(this.даёт);
+        public String give() {
+            return Language.tr(this.give);
         }
 
         float cx() {
-            return 13 + this.ст * 70 - 35.0F;
+            return 13 + this.st * 70 - 35.0F;
         }
 
         float cy() {
-            return 75.0F + this.ряд * 46;
+            return 75.0F + this.row * 46;
         }
     }
 
     @ClientOnly
-    private static final class Фонарь {
+    private static final class Lantern {
         double[] x;
         double[] y;
-        double[] хп;
-        double[] уп;
+        double[] hp;
+        double[] upShort;
         double x0;
         double y0;
-        double размах;
-        double смX;
-        double смY;
-        boolean покой = true;
-        boolean держали;
-        boolean смещение;
+        double span;
+        double cmX;
+        double cmY;
+        boolean calm = true;
+        boolean hold;
+        boolean offset;
     }
 
     @ClientOnly
-    private static final class Ход {
-        int цель;
-        double от;
+    private static final class Move {
+        int goals2;
+        double offFrom;
         double v;
         long t0;
-        boolean идёт;
+        boolean go2;
     }
 }
