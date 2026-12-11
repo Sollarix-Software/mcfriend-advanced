@@ -200,8 +200,18 @@ jobs:
           set -euo pipefail
           base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
           test -n "$base"
-          python3 versions/1.16.5/tools/forge_pipeline.py \
-            --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$base-dev+$(git rev-parse --short HEAD)"
+          version="$base-dev+$(git rev-parse --short HEAD)"
+          for attempt in 1 2 3; do
+            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
+              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
+              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
       - name: Verify Forge 1.16.5 JAR
         run: |
           python3 - <<'PY'

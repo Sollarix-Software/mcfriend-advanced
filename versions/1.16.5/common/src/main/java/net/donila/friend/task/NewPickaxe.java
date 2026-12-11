@@ -44,7 +44,7 @@ Crafts {
 
     @Override
     public String doing() {
-        return (this.which == null ? "" : this.which.name()) + (String)(this.craftingTable == null ? "" : ", верстак " + this.craftingTable.toShortString());
+        return (this.which == null ? "" : this.which.displayName()) + (String)(this.craftingTable == null ? "" : ", верстак " + this.craftingTable.toShortString());
     }
 
     @Override
@@ -114,7 +114,7 @@ Crafts {
         if (WoodenThings.youNearby(who) != null) {
             Remark.say2(who, Lines.STONE_PICKAXE_THERE, this);
         }
-        McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", where.toShortString(), this.which.name());
+        McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", where.toShortString(), this.which.displayName());
     }
 
     @Override
