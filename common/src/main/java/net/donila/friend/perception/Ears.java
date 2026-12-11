@@ -2,6 +2,7 @@ package net.donila.friend.perception;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,12 +17,14 @@ import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Ears implements GameEventListener {
@@ -32,7 +35,7 @@ public final class Ears implements GameEventListener {
     private final PositionSource где;
     private final ArrayDeque<Ears.Звук> звуки = new ArrayDeque<>();
     private static final List<Reference<GameEvent>> СЛУШАЕМ = List.of(
-        GameEvent.EXPLODE, GameEvent.PRIME_FUSE, GameEvent.BLOCK_DESTROY, GameEvent.BLOCK_PLACE, GameEvent.CONTAINER_OPEN, GameEvent.BLOCK_OPEN, GameEvent.EAT
+        GameEvent.EXPLODE, GameEvent.PRIME_FUSE, GameEvent.BLOCK_DESTROY, GameEvent.BLOCK_PLACE, GameEvent.ENTITY_PLACE, GameEvent.CONTAINER_OPEN, GameEvent.BLOCK_OPEN, GameEvent.EAT
     );
     public static final int МОЛНИЮ_СЛЫШНО = 48;
     public static final int ВЗРЫВ_СЛЫШНО = 25;
@@ -131,6 +134,19 @@ public final class Ears implements GameEventListener {
             return false;
         }
 
+        if (event.is(GameEvent.ENTITY_PLACE)) {
+            Entity source = emitter.sourceEntity();
+            Entity placed = source instanceof AbstractMinecart ? source : world.getEntitiesOfClass(
+                    AbstractMinecart.class, new AABB(emitterPos, emitterPos).inflate(1.0),
+                    cart -> cart.isAlive() && cart.tickCount == 0 && cart.distanceToSqr(emitterPos) <= 1.0)
+                .stream().min(Comparator.comparingDouble(cart -> cart.distanceToSqr(emitterPos))).orElse(null);
+            if (!(placed instanceof MinecartTNT cart) || cart.isPrimed()) {
+                return false;
+            }
+            this.запомнить(new Ears.Звук(event, cart.position(), source, world.getGameTime(), cart));
+            return true;
+        }
+
         this.запомнить(new Ears.Звук(event, emitterPos, emitter.sourceEntity(), world.getGameTime()));
         return true;
     }
@@ -193,7 +209,11 @@ public final class Ears implements GameEventListener {
         return что.unwrapKey().<ResourceLocation>map(ResourceKey::location).map(Object::toString).orElse("?");
     }
 
-    public record Звук(Holder<GameEvent> что, Vec3 где, Entity кто, long когда) {
+    public record Звук(Holder<GameEvent> что, Vec3 где, Entity кто, long когда, MinecartTNT placedCart) {
+        public Звук(Holder<GameEvent> что, Vec3 где, Entity кто, long когда) {
+            this(что, где, кто, когда, null);
+        }
+
         public boolean это(Reference<GameEvent> какой) {
             return this.что.is(какой.key());
         }

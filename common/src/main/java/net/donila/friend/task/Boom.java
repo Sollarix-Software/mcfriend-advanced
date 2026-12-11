@@ -82,6 +82,7 @@ public final class Boom implements Task {
     private BlockPos укрытие;
     private Entity динамит;
     private BlockPos динамитБлок;
+    private MinecartTNT placedCart;
     private long заметилВ;
     private Player поджёг;
 
@@ -135,7 +136,7 @@ public final class Boom implements Task {
         if (!who.isSleeping()) {
             Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
             if (поставил != null) {
-                this.динамитаИспугался(who, BlockPos.containing(поставил.где()), поставил.кто() instanceof Player игрок ? игрок : null);
+                this.динамитаИспугался(who, поставил, поставил.кто() instanceof Player игрок ? игрок : null);
                 return;
             }
         }
@@ -299,7 +300,7 @@ public final class Boom implements Task {
                 }
                 break;
             case ДИНАМИТ_СЛЫШИТ:
-                if (!этоДинамит(who, this.динамитБлок)) {
+                if (!this.placedTntExists(who)) {
                     this.ход = Boom.Ход.ДОСТОЯТЬ;
                     this.ждать = 15;
                     return;
@@ -311,7 +312,7 @@ public final class Boom implements Task {
                 }
                 break;
             case ДИНАМИТ_ОТХОДИТ:
-                if (!этоДинамит(who, this.динамитБлок)) {
+                if (!this.placedTntExists(who)) {
                     if (this.идёт(who)) {
                         who.stop();
                     }
@@ -335,7 +336,7 @@ public final class Boom implements Task {
                 }
                 break;
             case ДИНАМИТ_СМОТРИТ:
-                if (!этоДинамит(who, this.динамитБлок)) {
+                if (!this.placedTntExists(who)) {
                     this.ход = Boom.Ход.ДОСТОЯТЬ;
                     this.ждать = 15;
                     return;
@@ -380,7 +381,7 @@ public final class Boom implements Task {
                 if (!who.isSleeping()) {
                     Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
                     if (поставил != null) {
-                        this.динамитаИспугался(who, BlockPos.containing(поставил.где()), поставил.кто() instanceof Player игрок ? игрок : null);
+                        this.динамитаИспугался(who, поставил, поставил.кто() instanceof Player игрок ? игрок : null);
                         return;
                     }
                 }
@@ -443,6 +444,7 @@ public final class Boom implements Task {
         this.укрытие = null;
         this.динамит = null;
         this.динамитБлок = null;
+        this.placedCart = null;
         this.поджёг = null;
     }
 
@@ -863,10 +865,21 @@ public final class Boom implements Task {
     }
 
     private static boolean этоПоставленныйДинамит(BoryaEntity who, Ears.Звук з) {
-        if (!з.это(GameEvent.BLOCK_PLACE) || з.где().distanceTo(who.position()) > ПОСТАВИЛ_ДАЛЬ) {
+        if (з.где().distanceTo(who.position()) > ПОСТАВИЛ_ДАЛЬ) {
             return false;
         }
-        return этоДинамит(who, BlockPos.containing(з.где()));
+        if (з.это(GameEvent.ENTITY_PLACE)) {
+            return unlitCart(з.placedCart());
+        }
+        return з.это(GameEvent.BLOCK_PLACE) && этоДинамит(who, BlockPos.containing(з.где()));
+    }
+
+    private static boolean unlitCart(MinecartTNT cart) {
+        return cart != null && cart.isAlive() && !cart.isPrimed();
+    }
+
+    private boolean placedTntExists(BoryaEntity who) {
+        return this.placedCart != null ? unlitCart(this.placedCart) : этоДинамит(who, this.динамитБлок);
     }
 
     private boolean перехватитьФитиль(BoryaEntity who, long сейчас) {
@@ -881,14 +894,16 @@ public final class Boom implements Task {
         }
         this.стать(who);
         this.динамитБлок = null;
+        this.placedCart = null;
         this.фитиль(who, горит, владелец(горит, шипит != null ? шипит.кто() : null));
         return true;
     }
 
-    private void динамитаИспугался(BoryaEntity who, BlockPos куда, Player кто) {
-        this.динамитБлок = куда.immutable();
+    private void динамитаИспугался(BoryaEntity who, Ears.Звук sound, Player кто) {
+        this.placedCart = sound.placedCart();
+        this.динамитБлок = this.placedCart == null ? BlockPos.containing(sound.где()) : null;
         this.поджёг = кто;
-        this.где = Vec3.atCenterOf(this.динамитБлок);
+        this.где = this.placedCart != null ? this.placedCart.getBoundingBox().getCenter() : Vec3.atCenterOf(this.динамитБлок);
         this.вид = Lines.ДИНАМИТ_ПОСТАВИЛ;
         who.eyes().смотреть(this.где, false);
         who.eyes().выходка(8, 2.0F);
@@ -898,12 +913,12 @@ public final class Boom implements Task {
         } else {
             this.ход = Boom.Ход.ДИНАМИТ_СЛЫШИТ;
             this.ждать = СЛЫШИТ_ДИНАМИТ;
-            McFriend.LOGGER.info("Боря: грохот — рядом поставили блок, оборачиваюсь");
+            McFriend.LOGGER.info("Боря: грохот — рядом поставили динамит, оборачиваюсь");
         }
     }
 
     private void увиделДинамит(BoryaEntity who) {
-        if (!этоДинамит(who, this.динамитБлок)) {
+        if (!this.placedTntExists(who)) {
             this.ход = Boom.Ход.ДОСТОЯТЬ;
             this.ждать = 15;
             return;
