@@ -3,6 +3,7 @@ package net.donila.friend.food;
 import net.minecraft.world.Container;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class Food {
     public static final double SCALE = 2.0;
@@ -11,7 +12,13 @@ public final class Food {
     }
 
     public static boolean edible(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem().getFoodProperties() != null;
+        return !stack.isEmpty() && !brew(stack) && stack.getItem().getFoodProperties() != null;
+    }
+
+    public static boolean brew(ItemStack stack) {
+        return stack.is(Items.POTION)
+            || stack.is(Items.SPLASH_POTION)
+            || stack.is(Items.LINGERING_POTION);
     }
 
     public static double restores(ItemStack stack) {

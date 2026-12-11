@@ -2,6 +2,7 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.nodes;
+import net.donila.friend.food.Food;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import com.mojang.datafixers.util.Pair;
 
@@ -27,8 +28,8 @@ final class Rules {
     static Predicate<ItemStack> of(String name) {
         return switch (name) {
             case EXCESS -> stack -> !mine(stack);
-            case FOOD -> stack -> stack.getItem().isFood();
-            case ATE_FOOD -> stack -> stack.getItem().isFood() && !poisons(stack);
+            case FOOD -> stack -> Food.edible(stack);
+            case ATE_FOOD -> stack -> Food.edible(stack) && !poisons(stack);
             case POISON -> Rules::poisons;
             case TOOL -> Rules::tool;
             case WHAT_SOME -> stack -> !stack.isEmpty();
@@ -53,7 +54,7 @@ final class Rules {
     }
 
     private static boolean mine(ItemStack stack) {
-        return Rules.tool(stack) || stack.getItem().isFood();
+        return Rules.tool(stack) || Food.edible(stack);
     }
 }
 

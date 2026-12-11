@@ -1307,7 +1307,7 @@ implements Task {
     }
 
     static boolean withHunt(ItemStack s) {
-        return s.getItem().isFood() || s.getItem() == Items.LEATHER || s.getItem() == Items.FEATHER || s.getItem().isIn(ItemTags.WOOL);
+        return Food.edible(s) || s.getItem() == Items.LEATHER || s.getItem() == Items.FEATHER || s.getItem().isIn(ItemTags.WOOL);
     }
 
     private void picksUp(BoryaEntity who, ServerWorld world3, long now2) {
@@ -1755,6 +1755,9 @@ implements Task {
     }
 
     private void far2(BoryaEntity who, ServerPlayerEntity you, ItemStack far2, long now2) {
+        if (Food.brew(far2)) {
+            return;
+        }
         McFriend.LOGGER.info("Боря: голоден — ты дал {}", far2.getName().getString());
         if (Eat.mayFromHand(far2)) {
             ItemStack inSack = Eat.inSack(who, far2);
@@ -1852,7 +1855,7 @@ implements Task {
         if (you.getHungerManager().getFoodLevel() <= 6 && now2 >= this.fromGaveOwnIn && !who.angry()) {
             for (int i = 0; i < who.bag().size(); ++i) {
                 ItemStack s2 = who.bag().getStack(i);
-                if (!(s2.getItem().isFood() || s2.getItem() == Items.GOLDEN_APPLE) || s2.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
+                if (!(Food.edible(s2) || s2.getItem() == Items.GOLDEN_APPLE) || s2.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
                 this.fromGaveOwnIn = now2 + 6000L;
                 Remark.say2(who, Lines.FOOD_GIVES_OWN, null);
                 this.deferred3(1, you, now2);
@@ -1866,7 +1869,7 @@ implements Task {
     }
 
     static boolean youFood(PlayerEntity you) {
-        return you.isUsingItem() && you.getActiveItem().getItem().isFood();
+        return you.isUsingItem() && Food.edible(you.getActiveItem());
     }
 
     /*
@@ -1902,7 +1905,7 @@ implements Task {
         }
         for (int i = 0; i < who.bag().size() && this.deferred2 != 0; ++i) {
             ItemStack s = who.bag().getStack(i);
-            if (!(s.getItem().isFood() || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
+            if (!(Food.edible(s) || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
             int howMany = this.deferred2 < 0 ? s.getCount() : Math.min(this.deferred2, s.getCount());
             Toss.underFeet((LivingEntity)who, s.split(howMany), this.deferredWhomDat.getPos());
             if (this.deferred2 <= 0) continue;
@@ -2005,7 +2008,7 @@ implements Task {
         int all2 = 0;
         for (int i = 0; i < who.bag().size(); ++i) {
             ItemStack s = who.bag().getStack(i);
-            if (!(s.getItem().isFood() || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
+            if (!(Food.edible(s) || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
             all2 += s.getCount();
         }
         return all2;

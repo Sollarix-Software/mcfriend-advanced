@@ -24,6 +24,7 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 
 public final class Ears implements GameEventListener {
+    private static final ThreadLocal<Vec3> FIREWORK_ORIGIN = new ThreadLocal<>();
     public static final int СЛЫШНО = 16;
     private static final int ПОМНИТ = 100;
     private static final int НЕ_БОЛЬШЕ = 32;
@@ -101,7 +102,24 @@ public final class Ears implements GameEventListener {
         }
     }
 
+    public static void emitFirework(Vec3 position, Runnable emit) {
+        Vec3 previous = FIREWORK_ORIGIN.get();
+        FIREWORK_ORIGIN.set(position);
+        try {
+            emit.run();
+        } finally {
+            if (previous == null) {
+                FIREWORK_ORIGIN.remove();
+            } else {
+                FIREWORK_ORIGIN.set(previous);
+            }
+        }
+    }
+
     public boolean handleGameEvent(ServerLevel world, GameEvent event, Context emitter, Vec3 emitterPos) {
+        if (event == GameEvent.EXPLODE && emitterPos.equals(FIREWORK_ORIGIN.get())) {
+            return false;
+        }
         if (!слушаем(event)) {
             return false;
         }

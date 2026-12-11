@@ -1,5 +1,6 @@
 package net.donila.friend.nodes;
 
+import net.donila.friend.food.Food;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffect;
@@ -24,8 +25,8 @@ final class Rules {
     static Predicate<ItemStack> of(String name) {
         return switch (name) {
             case "лишнее" -> stack -> !mine(stack);
-            case "еда" -> stack -> stack.has(DataComponents.FOOD);
-            case "съедобная еда" -> stack -> stack.has(DataComponents.FOOD) && !poisons(stack);
+            case "еда" -> stack -> Food.edible(stack);
+            case "съедобная еда" -> stack -> Food.edible(stack) && !poisons(stack);
             case "отрава" -> Rules::poisons;
             case "инструмент" -> Rules::tool;
             case "что-нибудь" -> stack -> !stack.isEmpty();
@@ -53,6 +54,6 @@ final class Rules {
     }
 
     private static boolean mine(ItemStack stack) {
-        return tool(stack) || stack.has(DataComponents.FOOD);
+        return tool(stack) || Food.edible(stack);
     }
 }

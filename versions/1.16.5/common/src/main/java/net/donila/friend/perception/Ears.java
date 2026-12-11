@@ -16,6 +16,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -108,7 +109,8 @@ implements GameEventListener {
     }
 
     public boolean listen(ServerWorld world, RegistryEntry<GameEvent> event, GameEvent.Emitter emitter, Vec3d emitterPos) {
-        if (!Ears.listen(event)) {
+        if (!Ears.listen(event) || (event.matchesKey(GameEvent.EXPLODE.registryKey())
+                && emitter.sourceEntity() instanceof FireworkRocketEntity)) {
             return false;
         }
         this.remember(new Sound(event, emitterPos, emitter.sourceEntity(), world.getTime()));

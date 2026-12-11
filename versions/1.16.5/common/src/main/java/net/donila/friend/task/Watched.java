@@ -20,13 +20,35 @@ public final class Watched {
     private boolean look3;
     private boolean began;
     private PlayerEntity who2;
+    private Vec3d previousView;
+    private Vec3d previousTarget;
+    private boolean intentional;
 
     public void tick(BoryaEntity who) {
         PlayerEntity player = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (this.who2 != player) {
+            this.previousView = null;
+            this.previousTarget = null;
+            this.intentional = false;
+            this.piggyBank = 0;
+        }
         int was = this.piggyBank;
         this.silent = who.bubble().say() ? 0 : Math.min(40, this.silent + 1);
         this.who2 = player;
-        this.look3 = Watched.lookOnPrep(player, who);
+        Vec3d view = player == null ? null : player.getRotationVec(1.0F);
+        Vec3d target = player == null ? null : new Vec3d(who.getX(), who.getEyeY(), who.getZ()).subtract(new Vec3d(player.getX(), player.getEyeY(), player.getZ()));
+        boolean looking = aimedAt(view, target) && Sights.saw22((Entity)player, (Entity)who);
+        if (!looking) {
+            this.intentional = false;
+        } else if (this.previousView != null
+            && !aimedAt(this.previousView, this.previousTarget)
+            && !aimedAt(this.previousView, target)) {
+            // With today's target held fixed, the camera turn entered its cone.
+            this.intentional = true;
+        }
+        this.previousView = view;
+        this.previousTarget = target;
+        this.look3 = looking && this.intentional;
         boolean saveUp = this.look3 && this.silent >= 40;
         this.piggyBank = saveUp ? Math.min(140, this.piggyBank + 1) : Math.max(0, this.piggyBank - 1);
         this.began = was == 0 && this.piggyBank > 0;
@@ -52,17 +74,15 @@ public final class Watched {
         if (player == null || !player.isAlive() || player.isSpectator()) {
             return false;
         }
-        Vec3d thereTo = new Vec3d(who.getX(), who.getEyeY(), who.getZ()).subtract(new Vec3d(player.getX(), player.getEyeY(), player.getZ()));
-        double far = thereTo.length();
-        if (far < 0.5 || far > 16.0) {
+        return aimedAt(player.getRotationVec(1.0F), new Vec3d(who.getX(), who.getEyeY(), who.getZ()).subtract(new Vec3d(player.getX(), player.getEyeY(), player.getZ()))) && Sights.saw22((Entity)player, (Entity)who);
+    }
+
+    private static boolean aimedAt(Vec3d view, Vec3d target) {
+        if (view == null || target == null) {
             return false;
         }
-        double cosine = player.getRotationVec(1.0f).dotProduct(thereTo.multiply(1.0 / far));
-        double corner2 = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cosine))));
-        if (corner2 > Math.toDegrees(Math.atan2(0.6, far))) {
-            return false;
-        }
-        return Sights.saw22((Entity)player, (Entity)who);
+        double distance = target.length();
+        return distance >= 0.5 && distance <= 16.0
+            && view.dotProduct(target.multiply(1.0 / distance)) >= Math.cos(Math.atan2(HEAD_WIDTH, distance));
     }
 }
-

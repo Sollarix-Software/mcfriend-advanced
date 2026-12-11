@@ -167,6 +167,49 @@ jobs:
             sleep 2
           done
           grep -E 'mcfriend .* ready on Forge .*DEDICATED_SERVER' server.log
+
+          wait_for_log() {
+            local pattern="$1"
+            for ((attempt=0; attempt<30; attempt++)); do
+              if grep -Fq "$pattern" server.log; then
+                return 0
+              fi
+              kill -0 "$server_pid"
+              sleep 1
+            done
+            echo "Server did not log: $pattern" >&2
+            return 1
+          }
+          printf '%s\n' 'forceload add 0 0' >&3
+          wait_for_log 'Marked chunk'
+          printf '%s\n' \
+            'fill 0 100 0 15 100 15 minecraft:stone' \
+            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' \
+            'execute if entity @e[tag=ci_borya] run say CI_BORYA_READY' >&3
+          wait_for_log 'CI_BORYA_READY'
+          printf '%s\n' \
+            'say CI_FIREWORK_START' \
+            'summon minecraft:firework_rocket 6.5 102 5.5 {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
+            'execute if entity @e[tag=ci_firework] run say CI_FIREWORK_SPAWNED' >&3
+          wait_for_log 'CI_FIREWORK_SPAWNED'
+          sleep 3
+          printf '%s\n' 'execute unless entity @e[tag=ci_firework] run say CI_FIREWORK_DONE' >&3
+          wait_for_log 'CI_FIREWORK_DONE'
+          if sed -n '/CI_FIREWORK_START/,/CI_FIREWORK_DONE/p' server.log | grep -F 'Боря: грохот'; then
+            echo 'Borya treated a firework as an explosion' >&2
+            exit 1
+          fi
+          printf '%s\n' \
+            'say CI_EXPLOSION_START' \
+            'summon minecraft:creeper 8.5 101 5.5 {ignited:1b,Fuse:3s,ExplosionRadius:1b}' >&3
+          for ((attempt=0; attempt<30; attempt++)); do
+            if sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'; then
+              break
+            fi
+            kill -0 "$server_pid"
+            sleep 1
+          done
+          sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'
           printf 'stop\n' >&3
           wait "$server_pid"
 
