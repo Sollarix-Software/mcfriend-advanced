@@ -9,6 +9,7 @@
 		"LookAtPlayerGoalAccess",
 		"MobHearsBorya",
 		"BlockItemPlacing",
+		"FireworkGameEvent",
 		"ChunkBlockChange",
 		"BiomeForced",
 		"SkipNightWithBorya",
