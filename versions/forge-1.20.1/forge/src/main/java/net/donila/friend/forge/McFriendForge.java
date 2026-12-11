@@ -3,8 +3,6 @@ package net.donila.friend.forge;
 import net.donila.friend.McFriend;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,16 +15,16 @@ import org.slf4j.LoggerFactory;
  * shared registration. The payload channel is built last because the shared code declares
  * its payload types while initialising.
  */
-@Mod(McFriendForge.MOD_ID)
 public final class McFriendForge {
 
     public static final String MOD_ID = "mcfriend";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
-    public McFriendForge(FMLJavaModLoadingContext context) {
-        IEventBus modBus = context.getModEventBus();
+    private McFriendForge() {
+    }
 
+    static void initialize(IEventBus modBus) {
         ForgePlatform platform = new ForgePlatform();
         net.donila.friend.platform.Platform.install(platform);
 
