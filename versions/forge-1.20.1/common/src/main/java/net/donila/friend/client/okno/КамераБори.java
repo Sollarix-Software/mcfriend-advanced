@@ -85,8 +85,8 @@ public final class КамераБори {
     static final int СВЕТ_БОРИ = 11;
     static final int СВЕТ_ВЕЩЕЙ = 9;
     static final int СВЕТ_СУЩЕСТВ = 9;
-    private static final ResourceLocation ДОЖДЬ = ResourceLocation.withDefaultNamespace("textures/environment/rain.png");
-    private static final ResourceLocation СНЕГ = ResourceLocation.withDefaultNamespace("textures/environment/snow.png");
+    private static final ResourceLocation ДОЖДЬ = new ResourceLocation("minecraft", "textures/environment/rain.png");
+    private static final ResourceLocation СНЕГ = new ResourceLocation("minecraft", "textures/environment/snow.png");
     static final int ОСАДКИ_ВОКРУГ = 10;
     private static final float[] СТРУЙКА_X = new float[1024];
     private static final float[] СТРУЙКА_Z = new float[1024];

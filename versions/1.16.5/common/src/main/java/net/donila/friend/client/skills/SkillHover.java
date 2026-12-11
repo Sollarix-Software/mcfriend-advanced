@@ -20,385 +20,385 @@ import net.minecraft.sound.SoundEvents;
 
 @ClientOnly
 final class SkillHover {
-    static final long НЕТ = Long.MIN_VALUE;
-    final SkillBranches.Ветка ветка;
-    final Настр н;
-    final boolean мордочка;
-    final boolean добыча;
-    final boolean удар;
-    final boolean корм;
-    final boolean урожай;
-    final boolean бой;
-    final boolean дружба;
-    static final double ВХОД = 160.0;
-    static final double ВЫХОД = 120.0;
-    double нав;
-    boolean былНад;
-    private long былоКадр = Long.MIN_VALUE;
-    final List<Частица> частицы = new ArrayList<Частица>();
-    final List<Сердце> сердца = new ArrayList<Сердце>();
-    final List<Звезда> звёзды = new ArrayList<Звезда>();
-    long конецВсплеска;
-    boolean естьАлмаз;
-    boolean естьКурица;
-    long ударНачало = Long.MIN_VALUE;
-    long тряскаДо;
-    boolean ударБыл;
-    long кормНачало = Long.MIN_VALUE;
-    long добычаС;
-    long следСердце;
-    boolean кормБыл;
-    long биениеНачало = Long.MIN_VALUE;
-    long мурНачало;
-    long моргНачало = Long.MIN_VALUE;
-    int ударовСердца;
-    double мышьX;
-    double мышьY;
-    long внизДо;
-    long следВниз;
-    long следМорг;
-    long моргС = Long.MIN_VALUE;
-    long голосБыл = Long.MIN_VALUE;
-    long мордаБыло = Long.MIN_VALUE;
-    final double[][] мзр = new double[2][2];
-    double уголКирки;
-    long значокБыло = Long.MIN_VALUE;
-    long клипНачало = Long.MIN_VALUE;
-    long эффектКадр = Long.MIN_VALUE;
-    double клипНазадT0;
-    double клипНазадОт;
-    boolean клипНазад;
-    boolean клипДоиграть;
-    double[] клипТочки;
-    SkillClip.Разбор клипУходОт;
-    SkillClip.Разбор клипСмесьОт;
-    long клипУходT0;
-    long клипСмесьT0;
-    boolean клипУход;
-    boolean клипСмесь;
-    boolean клипСмесьНаведение;
-    boolean клипЖдёт;
-    double клипУходПрозр;
-    double клипПрозр = 1.0;
-    Замок замок = Замок.НЕТ;
-    boolean сам;
-    boolean слеш = true;
-    long дёрг = Long.MIN_VALUE;
-    long сломан = Long.MIN_VALUE;
-    private static final Set<String> КУРИНОЕ = Set.of("chicken", "feather", "egg");
-    static final Set<String> САМОЦВЕТЫ = Set.of("diamond", "emerald", "amethyst_shard", "lapis_lazuli");
-    private static final List<SkillBranches.Доля> ШЕРСТЬ = List.of(new SkillBranches.Доля("white_wool", 81.836), new SkillBranches.Доля("light_gray_wool", 5.0), new SkillBranches.Доля("gray_wool", 5.0), new SkillBranches.Доля("black_wool", 5.0), new SkillBranches.Доля("brown_wool", 3.0), new SkillBranches.Доля("pink_wool", 0.164));
-    private static final double КУРИЦА_ШАНС = 0.25;
-    static final long КОРМ_ЖДАТЬ = 120L;
-    static final long КОРМ_ВПЕРЁД = 130L;
-    static final long КОРМ_НАЗАД = 260L;
-    static final long КОРМ_ДОБЫЧА = 250L;
-    static final long БИЕНИЕ_МС = 860L;
-    static final double РУКОЯТЬ_X = -10.0;
-    static final double РУКОЯТЬ_Y = 13.0;
-    private static final double ЗАМАХ_МС = 140.0;
-    private static final double УДАР_МС = 70.0;
-    static final long МОРДА_ЖДЁТ = 1000L;
-    private static final double МОРДА_СКОРОСТЬ = 9.0;
-    private static final double[][] МОРДА_ГЛАЗА = new double[][]{{1.375, 5.0}, {6.625, 5.0}};
-    private static final double[][] МОРДА_ХОД = new double[][]{{-1.04, 0.4}, {-0.4, 1.04}};
-    private static final long БЛИК = 233L;
-    private static final double НАЗАД_БЫСТРЕЕ = 1.5;
-    static final long УХОД_МС = 150L;
-    static final long ТРЕСК_МС = 690L;
-    static final long ПОЯВЛ_МС = 420L;
-    static final long ХВОСТ_МС = 300L;
-    private static final double ГРОМКОСТЬ_РАЙЗЕРА = 0.15;
-    Повышение пов;
-    final List<Осколок> осколки = new ArrayList<Осколок>();
-    private final List<Отложенный> отложено = new ArrayList<Отложенный>();
+    static final long NO = Long.MIN_VALUE;
+    final SkillBranches.Branch branch;
+    final Tuning n2;
+    final boolean muzzle;
+    final boolean mines2;
+    final boolean hit;
+    final boolean fodder;
+    final boolean harvest;
+    final boolean fight;
+    final boolean friendship;
+    static final double ENTRANCE = 160.0;
+    static final double EXIT = 120.0;
+    double nav;
+    boolean wasAbove;
+    private long wasFrame = Long.MIN_VALUE;
+    final List<Particle> particle = new ArrayList<Particle>();
+    final List<Heart> heart = new ArrayList<Heart>();
+    final List<Star> star = new ArrayList<Star>();
+    long endSplash;
+    boolean existsDiamond;
+    boolean existsChicken;
+    long hitBegan = Long.MIN_VALUE;
+    long shakeTo;
+    boolean hitWas;
+    long fodderBegan = Long.MIN_VALUE;
+    long minesWith;
+    long trackHeart;
+    boolean fodderWas;
+    long beatBegan = Long.MIN_VALUE;
+    long purrBegan;
+    long blinkBegan = Long.MIN_VALUE;
+    int hitHeart;
+    double mouseX;
+    double mouseY;
+    long downTo;
+    long trackDown;
+    long trackBlink;
+    long blinkWith = Long.MIN_VALUE;
+    long voiceWas = Long.MIN_VALUE;
+    long muzzleWas = Long.MIN_VALUE;
+    final double[][] mzr = new double[2][2];
+    double cornerPickaxe;
+    long iconWas = Long.MIN_VALUE;
+    long clipBegan = Long.MIN_VALUE;
+    long effectFrame = Long.MIN_VALUE;
+    double clipBackT0;
+    double clipBackOffFrom;
+    boolean clipBack;
+    boolean clipPlayedOut;
+    double[] clipPoint;
+    SkillClip.Breakdown clipDepartureOffFrom;
+    SkillClip.Breakdown clipMixOffFrom;
+    long clipDepartureT0;
+    long clipMixT0;
+    boolean clipDeparture;
+    boolean clipMix;
+    boolean clipMixAim;
+    boolean clipWait;
+    double clipDepartureOpacity;
+    double clipOpacity = 1.0;
+    Lock lock = Lock.NO;
+    boolean self;
+    boolean slash = true;
+    long twitch = Long.MIN_VALUE;
+    long broke = Long.MIN_VALUE;
+    private static final Set<String> CHICKEN = Set.of("chicken", "feather", "egg");
+    static final Set<String> GEMS = Set.of("diamond", "emerald", "amethyst_shard", "lapis_lazuli");
+    private static final List<SkillBranches.Share> WOOL = List.of(new SkillBranches.Share("white_wool", 81.836), new SkillBranches.Share("light_gray_wool", 5.0), new SkillBranches.Share("gray_wool", 5.0), new SkillBranches.Share("black_wool", 5.0), new SkillBranches.Share("brown_wool", 3.0), new SkillBranches.Share("pink_wool", 0.164));
+    private static final double CHICKEN_CHANCE_N = 0.25;
+    static final long FODDER_WAIT = 120L;
+    static final long FODDER_AHEAD = 130L;
+    static final long FODDER_BACK = 260L;
+    static final long FODDER_MINES = 250L;
+    static final long BEAT_MS = 860L;
+    static final double HANDLE_X = -10.0;
+    static final double HANDLE_Y = 13.0;
+    private static final double WINDUP_MS = 140.0;
+    private static final double HIT_MS = 70.0;
+    static final long MUZZLE_WAIT = 1000L;
+    private static final double MUZZLE_SPEED = 9.0;
+    private static final double[][] MUZZLE_EYE = new double[][]{{1.375, 5.0}, {6.625, 5.0}};
+    private static final double[][] MUZZLE_MOVE = new double[][]{{-1.04, 0.4}, {-0.4, 1.04}};
+    private static final long SHINE = 233L;
+    private static final double BACK_FASTER = 1.5;
+    static final long DEPARTURE_MS = 150L;
+    static final long CRACKLE_MS = 690L;
+    static final long APPEARED_MS = 420L;
+    static final long TAIL_MS = 300L;
+    private static final double THUNDER_RISER = 0.15;
+    LevelUp pov;
+    final List<Shard> shard = new ArrayList<Shard>();
+    private final List<Deferred> deferred2 = new ArrayList<Deferred>();
 
-    private static Настр настр(String id) {
+    private static Tuning tuning(String id) {
         return switch (id) {
-            case "garden" -> new Настр(false, 200.0, 1.0, 0.5, 0.0, 1.0, 0.0, 0.5, 0.25);
-            case "mine" -> new Настр(true, 200.0, 0.6, 0.5, 35.0, 0.75, 0.0, 0.25, 0.35);
-            case "herd" -> new Настр(false, 200.0, 0.6, 0.5, 0.0, 1.0, 0.29, 0.55, 0.4);
-            case "fight" -> new Настр(false, 200.0, 0.6, 0.5, 40.0, 0.9, 0.0, 0.3, 0.35);
-            case "friend" -> new Настр(false, 200.0, 0.4, 0.5, 0.0, 1.0, 0.0, 0.0, 0.2);
-            default -> new Настр(false, 200.0, 0.4, 0.5, 0.0, 1.0, 0.0, 0.4, 0.5);
+            case "garden" -> new Tuning(false, 200.0, 1.0, 0.5, 0.0, 1.0, 0.0, 0.5, 0.25);
+            case "mine" -> new Tuning(true, 200.0, 0.6, 0.5, 35.0, 0.75, 0.0, 0.25, 0.35);
+            case "herd" -> new Tuning(false, 200.0, 0.6, 0.5, 0.0, 1.0, 0.29, 0.55, 0.4);
+            case "fight" -> new Tuning(false, 200.0, 0.6, 0.5, 40.0, 0.9, 0.0, 0.3, 0.35);
+            case "friend" -> new Tuning(false, 200.0, 0.4, 0.5, 0.0, 1.0, 0.0, 0.0, 0.2);
+            default -> new Tuning(false, 200.0, 0.4, 0.5, 0.0, 1.0, 0.0, 0.4, 0.5);
         };
     }
 
-    SkillHover(SkillBranches.Ветка ветка) {
-        this.ветка = ветка;
-        this.н = SkillHover.настр(ветка.id());
-        String id = ветка.id();
-        this.мордочка = id.equals("borya");
-        this.добыча = this.удар = id.equals("mine");
-        this.корм = id.equals("herd");
-        this.урожай = id.equals("garden");
-        this.бой = id.equals("fight");
-        this.дружба = id.equals("friend");
+    SkillHover(SkillBranches.Branch branch) {
+        this.branch = branch;
+        this.n2 = SkillHover.tuning(branch.id());
+        String id = branch.id();
+        this.muzzle = id.equals("borya");
+        this.mines2 = this.hit = id.equals("mine");
+        this.fodder = id.equals("herd");
+        this.harvest = id.equals("garden");
+        this.fight = id.equals("fight");
+        this.friendship = id.equals("friend");
     }
 
-    int видимая() {
-        if (this.пов != null) {
-            return this.пов.разбит ? this.пов.в : this.пов.старая;
+    int saw() {
+        if (this.pov != null) {
+            return this.pov.smashed ? this.pov.in : this.pov.old;
         }
-        return SkillTiers.показано(this.ветка.id());
+        return SkillTiers.show2(this.branch.id());
     }
 
-    SkillBranches.Ступень ступень() {
-        return this.ветка.ступени().get(this.видимая() - 1);
+    SkillBranches.Tier tier() {
+        return this.branch.step().get(this.saw() - 1);
     }
 
-    static double сПерелётом(double t) {
+    static double withFlight(double t) {
         double c1 = 1.70158;
         double c3 = c1 + 1.0;
         return 1.0 + c3 * Math.pow(t - 1.0, 3.0) + c1 * Math.pow(t - 1.0, 2.0);
     }
 
-    static double плавно(double t) {
+    static double smooth(double t) {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    static double шум(double t, double зерно) {
+    static double noise(double t, double GRAIN) {
         double[] r = new double[7];
         for (int n = 1; n <= 6; ++n) {
-            double v = StrictMath.sin(зерно * 12.9898 + (double)n * 78.233) * 43758.5453;
+            double v = StrictMath.sin(GRAIN * 12.9898 + (double)n * 78.233) * 43758.5453;
             r[n] = v - Math.floor(v);
         }
         return 0.5 * Math.sin(t * (1.5 + r[1]) * 2.0 + r[2] * 6.283) + 0.3 * Math.sin(t * (2.6 + r[3]) * 2.0 + r[4] * 6.283) + 0.2 * Math.sin(t * (4.1 + r[5]) * 2.0 + r[6] * 6.283);
     }
 
-    double f(boolean над) {
-        return над ? SkillHover.сПерелётом(this.нав) : SkillHover.плавно(this.нав);
+    double f(boolean above) {
+        return above ? SkillHover.withFlight(this.nav) : SkillHover.smooth(this.nav);
     }
 
-    int рост(boolean над) {
-        return (int)Math.min(2.0, Math.max(0.0, Math.floor(2.0 * this.f(над) + 0.5)));
+    int growth(boolean above) {
+        return (int)Math.min(2.0, Math.max(0.0, Math.floor(2.0 * this.f(above) + 0.5)));
     }
 
-    void кадр(boolean над, long now, SkillClip клип) {
-        Iterator<Отложенный> it = this.отложено.iterator();
+    void frame(boolean above, long now, SkillClip clip) {
+        Iterator<Deferred> it = this.deferred2.iterator();
         while (it.hasNext()) {
-            Отложенный о = it.next();
-            if (now < о.когда()) continue;
-            SkillSounds.звук(о.з(), о.громкость(), о.высота());
+            Deferred o = it.next();
+            if (now < o.whenName()) continue;
+            SkillSounds.sound(o.z2(), o.thunder(), o.height());
             it.remove();
         }
-        long dt = Math.min(100L, this.былоКадр == Long.MIN_VALUE ? 0L : now - this.былоКадр);
-        this.былоКадр = now;
-        this.нав = Math.max(0.0, Math.min(1.0, this.нав + (над ? (double)dt / 160.0 : (double)(-dt) / 120.0)));
-        if (над && !this.былНад) {
-            SkillHover.тикНаведения();
+        long dt = Math.min(100L, this.wasFrame == Long.MIN_VALUE ? 0L : now - this.wasFrame);
+        this.wasFrame = now;
+        this.nav = Math.max(0.0, Math.min(1.0, this.nav + (above ? (double)dt / 160.0 : (double)(-dt) / 120.0)));
+        if (above && !this.wasAbove) {
+            SkillHover.tickAim();
         }
-        if (над != this.былНад) {
-            this.навёл(над, now, клип);
+        if (above != this.wasAbove) {
+            this.pointed(above, now, clip);
         }
-        this.былНад = над;
-        if (this.удар && над && this.ударНачало != Long.MIN_VALUE && !this.ударБыл && (double)now >= (double)this.ударНачало + this.моментУдара()) {
-            this.ударБыл = true;
-            this.всплеск(now);
-            SkillSounds.звук(SoundEvents.BLOCK_STONE_BREAK, 1.0 * this.н.громкостьЗначка(), SkillSounds.случ(0.75, 0.85));
-            this.тряскаДо = now + 120L;
+        this.wasAbove = above;
+        if (this.hit && above && this.hitBegan != Long.MIN_VALUE && !this.hitWas && (double)now >= (double)this.hitBegan + this.momentHit()) {
+            this.hitWas = true;
+            this.splash(now);
+            SkillSounds.sound(SoundEvents.BLOCK_STONE_BREAK, 1.0 * this.n2.thunderIcon(), SkillSounds.rand(0.75, 0.85));
+            this.shakeTo = now + 120L;
         }
-        if (this.корм && над && this.кормНачало != Long.MIN_VALUE && !this.кормБыл && now >= this.кормНачало + 130L) {
-            this.кормБыл = true;
-            this.всплеск(now + 250L);
-            SkillSounds.звук(SoundEvents.ENTITY_GENERIC_EAT, (0.5 + 0.5 * SkillSounds.СЛУЧАЙ.nextDouble()) * this.н.громкостьЗначка(), (double)SkillSounds.разброс() * 0.2 + 1.0);
-            this.добычаС = now + 250L;
+        if (this.fodder && above && this.fodderBegan != Long.MIN_VALUE && !this.fodderWas && now >= this.fodderBegan + 130L) {
+            this.fodderWas = true;
+            this.splash(now + 250L);
+            SkillSounds.sound(SoundEvents.ENTITY_GENERIC_EAT, (0.5 + 0.5 * SkillSounds.CASE.nextDouble()) * this.n2.thunderIcon(), (double)SkillSounds.scatter() * 0.2 + 1.0);
+            this.minesWith = now + 250L;
             long t = 0L;
             int i = 0;
             while (i < 5) {
-                this.сердце(now + t);
+                this.heart2(now + t);
                 ++i;
-                t += (long)SkillSounds.случ(40.0, 90.0);
+                t += (long)SkillSounds.rand(40.0, 90.0);
             }
-            this.следСердце = now + (long)SkillSounds.случ(700.0, 1300.0);
+            this.trackHeart = now + (long)SkillSounds.rand(700.0, 1300.0);
         }
-        if (this.корм && над && this.кормБыл && now >= this.следСердце) {
-            this.сердце(now);
-            this.следСердце = now + (long)SkillSounds.случ(700.0, 1300.0);
+        if (this.fodder && above && this.fodderWas && now >= this.trackHeart) {
+            this.heart2(now);
+            this.trackHeart = now + (long)SkillSounds.rand(700.0, 1300.0);
         }
-        if (this.дружба && над && this.биениеНачало != Long.MIN_VALUE) {
-            int стук = (int)((now - this.биениеНачало) / 860L);
-            if (стук >= this.ударовСердца) {
-                this.ударовСердца = стук + 1;
-                SkillSounds.звук(SoundEvents.BLOCK_NOTE_BLOCK_BASEDRUM, 0.7 * this.н.громкостьЗначка(), 1.35);
+        if (this.friendship && above && this.beatBegan != Long.MIN_VALUE) {
+            int KNOCK = (int)((now - this.beatBegan) / 860L);
+            if (KNOCK >= this.hitHeart) {
+                this.hitHeart = KNOCK + 1;
+                SkillSounds.sound(SoundEvents.BLOCK_NOTE_BLOCK_BASEDRUM, 0.7 * this.n2.thunderIcon(), 1.35);
             }
-            if (now - this.мурНачало >= 2800L) {
-                this.мурНачало = now;
-                this.мур();
-            }
-        }
-        if (this.бой && клип != null && this.пов != null) {
-            if (this.клипНачало != Long.MIN_VALUE || this.клипНазад || this.клипТочки != null) {
-                this.клипНачало = Long.MIN_VALUE;
-                this.клипНазад = false;
-                this.клипДоиграть = false;
-                this.клипТочки = null;
-                this.клипУход = false;
-                this.клипСмесь = false;
-                this.сам = false;
-            }
-            if (над) {
-                this.клипЖдёт = true;
-            }
-        } else if (this.бой && клип != null && this.клипЖдёт) {
-            this.клипЖдёт = false;
-            if (над) {
-                this.клипНавёл(now, клип);
+            if (now - this.purrBegan >= 2800L) {
+                this.purrBegan = now;
+                this.purr();
             }
         }
-        if (this.бой && клип != null && (над || this.сам) && this.клипНачало != Long.MIN_VALUE && !this.ударБыл && this.кадрКлипа(now, клип) >= клип.удар) {
-            this.ударБыл = true;
-            this.ударПоЗамку(now);
+        if (this.fight && clip != null && this.pov != null) {
+            if (this.clipBegan != Long.MIN_VALUE || this.clipBack || this.clipPoint != null) {
+                this.clipBegan = Long.MIN_VALUE;
+                this.clipBack = false;
+                this.clipPlayedOut = false;
+                this.clipPoint = null;
+                this.clipDeparture = false;
+                this.clipMix = false;
+                this.self = false;
+            }
+            if (above) {
+                this.clipWait = true;
+            }
+        } else if (this.fight && clip != null && this.clipWait) {
+            this.clipWait = false;
+            if (above) {
+                this.clipPointed(now, clip);
+            }
+        }
+        if (this.fight && clip != null && (above || this.self) && this.clipBegan != Long.MIN_VALUE && !this.hitWas && this.frameClip(now, clip) >= clip.hit) {
+            this.hitWas = true;
+            this.hitAlongLock(now);
         }
     }
 
-    private void ударПоЗамку(long now) {
-        switch (this.замок.ordinal()) {
+    private void hitAlongLock(long now) {
+        switch (this.lock.ordinal()) {
             case 1: {
-                this.слеш = false;
-                this.дёрг = now;
-                SkillSounds.звук((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BASS, 0.35, 0.7);
+                this.slash = false;
+                this.twitch = now;
+                SkillSounds.sound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BASS, 0.35, 0.7);
                 break;
             }
             case 2: {
-                this.сломан = now;
-                this.ударМеча(now);
-                SkillSounds.звук(SoundEvents.ENTITY_ITEM_BREAK, 0.3, 1.0);
-                SkillSounds.звук(SoundEvents.BLOCK_SMITHING_TABLE_USE, 0.4, 1.0);
-                this.отложено.add(new Отложенный(now + 30L, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
+                this.broke = now;
+                this.hitSword(now);
+                SkillSounds.sound(SoundEvents.ENTITY_ITEM_BREAK, 0.3, 1.0);
+                SkillSounds.sound(SoundEvents.BLOCK_SMITHING_TABLE_USE, 0.4, 1.0);
+                this.deferred2.add(new Deferred(now + 30L, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
                 break;
             }
             default: {
-                this.ударМеча(now);
-                this.тряскаДо = now + 120L;
+                this.hitSword(now);
+                this.shakeTo = now + 120L;
             }
         }
     }
 
-    void клипСам(long now) {
-        this.сам = true;
-        this.клипНазад = false;
-        this.клипДоиграть = false;
-        this.клипУход = false;
-        this.клипСмесь = false;
-        this.ударБыл = false;
-        this.слеш = true;
-        this.клипНачало = now;
+    void clipSelf(long now) {
+        this.self = true;
+        this.clipBack = false;
+        this.clipPlayedOut = false;
+        this.clipDeparture = false;
+        this.clipMix = false;
+        this.hitWas = false;
+        this.slash = true;
+        this.clipBegan = now;
     }
 
-    private void навёл(boolean над, long now, SkillClip клип) {
-        if (над) {
-            this.конецВсплеска = 0L;
-            this.естьАлмаз = false;
-            if (this.удар || this.бой) {
-                this.ударНачало = now;
-                if (!this.сам) {
-                    this.ударБыл = false;
+    private void pointed(boolean above, long now, SkillClip clip) {
+        if (above) {
+            this.endSplash = 0L;
+            this.existsDiamond = false;
+            if (this.hit || this.fight) {
+                this.hitBegan = now;
+                if (!this.self) {
+                    this.hitWas = false;
                 }
-                if (this.бой && клип != null && !this.сам) {
-                    this.клипНавёл(now, клип);
+                if (this.fight && clip != null && !this.self) {
+                    this.clipPointed(now, clip);
                 }
-            } else if (this.корм) {
-                this.кормНачало = now + 120L;
-                this.кормБыл = false;
-                this.естьКурица = false;
-            } else if (this.дружба) {
-                this.биениеНачало = now;
-                this.ударовСердца = 0;
-                this.мурНачало = now;
-                this.моргНачало = now + 450L;
-                this.мур();
-            } else if (this.мордочка) {
-                this.внизДо = 0L;
-                this.следВниз = now + 1000L;
-                this.следМорг = now + (long)SkillSounds.случ(900.0, 2200.0);
-                if (this.голосБыл == Long.MIN_VALUE || now - this.голосБыл < 0L || now - this.голосБыл >= 2000L) {
-                    this.голосБыл = now;
-                    SkillSounds.звук(SoundEvents.ENTITY_CAT_PURREOW, 3.0 * this.н.громкостьЗначка(), (double)SkillSounds.разброс() * 0.2 + 1.0);
+            } else if (this.fodder) {
+                this.fodderBegan = now + 120L;
+                this.fodderWas = false;
+                this.existsChicken = false;
+            } else if (this.friendship) {
+                this.beatBegan = now;
+                this.hitHeart = 0;
+                this.purrBegan = now;
+                this.blinkBegan = now + 450L;
+                this.purr();
+            } else if (this.muzzle) {
+                this.downTo = 0L;
+                this.trackDown = now + 1000L;
+                this.trackBlink = now + (long)SkillSounds.rand(900.0, 2200.0);
+                if (this.voiceWas == Long.MIN_VALUE || now - this.voiceWas < 0L || now - this.voiceWas >= 2000L) {
+                    this.voiceWas = now;
+                    SkillSounds.sound(SoundEvents.ENTITY_CAT_PURREOW, 3.0 * this.n2.thunderIcon(), (double)SkillSounds.scatter() * 0.2 + 1.0);
                 }
             } else {
-                this.всплеск(now);
-                SkillSounds.звук(SoundEvents.ITEM_HOE_TILL, 0.8 * this.н.громкостьЗначка(), 1.0);
+                this.splash(now);
+                SkillSounds.sound(SoundEvents.ITEM_HOE_TILL, 0.8 * this.n2.thunderIcon(), 1.0);
             }
         } else {
-            this.отпустить(now);
-            this.ударНачало = Long.MIN_VALUE;
-            this.кормНачало = Long.MIN_VALUE;
-            this.биениеНачало = Long.MIN_VALUE;
-            if (this.бой && клип != null && (!this.сам || this.ударБыл)) {
-                this.клипУшла(now, клип);
+            this.release2(now);
+            this.hitBegan = Long.MIN_VALUE;
+            this.fodderBegan = Long.MIN_VALUE;
+            this.beatBegan = Long.MIN_VALUE;
+            if (this.fight && clip != null && (!this.self || this.hitWas)) {
+                this.clipLeave(now, clip);
             }
         }
     }
 
-    private static void тикНаведения() {
-        SkillSounds.звук((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_HAT, 0.15, 1.6 * ((double)SkillSounds.разброс() * 0.05 + 1.0));
+    private static void tickAim() {
+        SkillSounds.sound((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_HAT, 0.15, 1.6 * ((double)SkillSounds.scatter() * 0.05 + 1.0));
     }
 
-    private void мур() {
-        SkillSounds.звук(SkillSounds.МУРЧАНИЕ, 0.8 * this.н.громкостьЗначка(), (double)SkillSounds.разброс() * 0.1 + 1.0);
+    private void purr() {
+        SkillSounds.sound(SkillSounds.PURR, 0.8 * this.n2.thunderIcon(), (double)SkillSounds.scatter() * 0.1 + 1.0);
     }
 
-    private static List<String> сВесом(List<SkillBranches.Доля> список, int n) {
-        ArrayList<SkillBranches.Доля> остаток = new ArrayList<SkillBranches.Доля>(список);
+    private static List<String> withWeight(List<SkillBranches.Share> list2, int n) {
+        ArrayList<SkillBranches.Share> remainder = new ArrayList<SkillBranches.Share>(list2);
         ArrayList<String> out = new ArrayList<String>();
-        while (out.size() < n && !остаток.isEmpty()) {
-            double всего = 0.0;
-            for (SkillBranches.Доля д : остаток) {
-                всего += д.вес();
+        while (out.size() < n && !remainder.isEmpty()) {
+            double all2 = 0.0;
+            for (SkillBranches.Share d3 : remainder) {
+                all2 += d3.weight();
             }
-            double r = SkillSounds.СЛУЧАЙ.nextDouble() * всего;
+            double r = SkillSounds.CASE.nextDouble() * all2;
             int i = 0;
             while (true) {
-                r -= ((SkillBranches.Доля)остаток.get(i)).вес();
-                if (!(r > 0.0) || i >= остаток.size() - 1) break;
+                r -= ((SkillBranches.Share)remainder.get(i)).weight();
+                if (!(r > 0.0) || i >= remainder.size() - 1) break;
                 ++i;
             }
-            out.add(((SkillBranches.Доля)остаток.remove(i)).что());
+            out.add(((SkillBranches.Share)remainder.remove(i)).what());
         }
         return out;
     }
 
-    private List<String> наборСкота(List<SkillBranches.Доля> список, int n) {
-        ArrayList<SkillBranches.Доля> не = new ArrayList<SkillBranches.Доля>();
-        ArrayList<SkillBranches.Доля> кур = new ArrayList<SkillBranches.Доля>();
-        for (SkillBranches.Доля д : список) {
-            (КУРИНОЕ.contains(д.что()) ? кур : не).add(д);
+    private List<String> setLivestock(List<SkillBranches.Share> list2, int n) {
+        ArrayList<SkillBranches.Share> NOT = new ArrayList<SkillBranches.Share>();
+        ArrayList<SkillBranches.Share> course = new ArrayList<SkillBranches.Share>();
+        for (SkillBranches.Share d3 : list2) {
+            (CHICKEN.contains(d3.what()) ? course : NOT).add(d3);
         }
-        List<String> набор = SkillHover.сВесом(не, n);
-        if (!кур.isEmpty() && SkillSounds.СЛУЧАЙ.nextDouble() < 0.25) {
-            String к = SkillHover.сВесом(кур, 1).get(0);
-            if (набор.size() >= n) {
-                набор.set(SkillSounds.СЛУЧАЙ.nextInt(набор.size()), к);
+        List<String> SET = SkillHover.withWeight(NOT, n);
+        if (!course.isEmpty() && SkillSounds.CASE.nextDouble() < 0.25) {
+            String toward = SkillHover.withWeight(course, 1).get(0);
+            if (SET.size() >= n) {
+                SET.set(SkillSounds.CASE.nextInt(SET.size()), toward);
             } else {
-                набор.add(SkillSounds.СЛУЧАЙ.nextInt(набор.size() + 1), к);
+                SET.add(SkillSounds.CASE.nextInt(SET.size() + 1), toward);
             }
         }
-        return набор;
+        return SET;
     }
 
-    void всплеск(long now) {
+    void splash(long now) {
         double[] dArray;
-        List<String> набор;
-        int n = 5 + SkillSounds.СЛУЧАЙ.nextInt(3);
-        List<SkillBranches.Доля> список = this.ступень().лут();
-        List<String> list = набор = this.корм ? this.наборСкота(список, n) : SkillHover.сВесом(список, n);
-        if (this.урожай && !набор.isEmpty() && список.stream().anyMatch(д -> д.что().equals("potato")) && SkillSounds.СЛУЧАЙ.nextDouble() < 0.08) {
-            набор.set(0, "poisonous_potato");
+        List<String> SET;
+        int n = 5 + SkillSounds.CASE.nextInt(3);
+        List<SkillBranches.Share> list2 = this.tier().loot();
+        List<String> list = SET = this.fodder ? this.setLivestock(list2, n) : SkillHover.withWeight(list2, n);
+        if (this.harvest && !SET.isEmpty() && list2.stream().anyMatch(d3 -> d3.what().equals("potato")) && SkillSounds.CASE.nextDouble() < 0.08) {
+            SET.set(0, "poisonous_potato");
         }
-        for (int i = 0; i < набор.size(); ++i) {
-            if (!набор.get(i).equals("шерсть")) continue;
-            набор.set(i, SkillHover.сВесом(ШЕРСТЬ, 1).get(0));
+        for (int i = 0; i < SET.size(); ++i) {
+            if (!SET.get(i).equals("шерсть")) continue;
+            SET.set(i, SkillHover.withWeight(WOOL, 1).get(0));
         }
-        this.естьАлмаз = набор.contains("diamond");
-        this.естьКурица = набор.stream().anyMatch(КУРИНОЕ::contains);
-        ArrayList<Double> углы = new ArrayList<Double>();
-        for (int i = 0; i < набор.size(); ++i) {
-            углы.add(Math.toRadians(-105.0 + 210.0 * ((double)i + 0.5) / (double)набор.size() + (double)SkillSounds.случ(-14.0, 14.0)));
+        this.existsDiamond = SET.contains("diamond");
+        this.existsChicken = SET.stream().anyMatch(CHICKEN::contains);
+        ArrayList<Double> corner = new ArrayList<Double>();
+        for (int i = 0; i < SET.size(); ++i) {
+            corner.add(Math.toRadians(-105.0 + 210.0 * ((double)i + 0.5) / (double)SET.size() + (double)SkillSounds.rand(-14.0, 14.0)));
         }
-        Collections.shuffle(углы);
-        double к = this.н.времяПолёта() / 490.0;
-        if (this.удар) {
+        Collections.shuffle(corner);
+        double toward = this.n2.timeFlight() / 490.0;
+        if (this.hit) {
             double[] dArray2 = new double[2];
             dArray2[0] = 15.0;
             dArray = dArray2;
@@ -409,211 +409,211 @@ final class SkillHover {
             dArray = dArray3;
             dArray3[1] = 160.0;
         }
-        double[] щель = dArray;
-        double t = (double)now + (double)SkillSounds.случ(0.0, this.удар ? 15.0 : 50.0) * к;
-        for (int i = 0; i < набор.size(); ++i) {
-            this.частицы.add(new Частица(набор.get(i), (long)t, this.н.времяПолёта() * (double)SkillSounds.случ(0.85, 1.15), (Double)углы.get(i)));
-            t += (double)SkillSounds.случ(щель[0], щель[1]) * к;
+        double[] GAP_N = dArray;
+        double t = (double)now + (double)SkillSounds.rand(0.0, this.hit ? 15.0 : 50.0) * toward;
+        for (int i = 0; i < SET.size(); ++i) {
+            this.particle.add(new Particle(SET.get(i), (long)t, this.n2.timeFlight() * (double)SkillSounds.rand(0.85, 1.15), (Double)corner.get(i)));
+            t += (double)SkillSounds.rand(GAP_N[0], GAP_N[1]) * toward;
         }
-        long конец = 0L;
-        for (Частица ч : this.частицы) {
-            if (ч.уход != null) continue;
-            конец = Math.max(конец, ч.t0 + (long)ч.полёт);
+        long end = 0L;
+        for (Particle ch : this.particle) {
+            if (ch.departure != null) continue;
+            end = Math.max(end, ch.t0 + (long)ch.flight);
         }
-        this.конецВсплеска = конец;
+        this.endSplash = end;
     }
 
-    private void отпустить(long now) {
-        double к = this.н.времяПолёта() / 490.0;
-        ArrayList<Частица> мои = new ArrayList<Частица>();
-        for (Частица ч : this.частицы) {
-            if (ч.уход != null) continue;
-            мои.add(ч);
+    private void release2(long now) {
+        double toward = this.n2.timeFlight() / 490.0;
+        ArrayList<Particle> my = new ArrayList<Particle>();
+        for (Particle ch : this.particle) {
+            if (ch.departure != null) continue;
+            my.add(ch);
         }
-        Collections.shuffle(мои);
+        Collections.shuffle(my);
         double t = now;
-        for (Частица ч : мои) {
-            if (ч.t0 > now) {
-                ч.мёртвая = true;
+        for (Particle ch : my) {
+            if (ch.t0 > now) {
+                ch.dead = true;
                 continue;
             }
-            ч.уход = new Уход(this.н.падают(), (long)t, к, this.н.времяПолёта() * (double)SkillSounds.случ(0.85, 1.15));
-            t += (double)SkillSounds.случ(20.0, 110.0) * к;
+            ch.departure = new Departure(this.n2.falls(), (long)t, toward, this.n2.timeFlight() * (double)SkillSounds.rand(0.85, 1.15));
+            t += (double)SkillSounds.rand(20.0, 110.0) * toward;
         }
     }
 
-    double[] гдеЧастица(Частица ч, long now) {
-        if (ч.уход == null || now < ч.уход.t0) {
-            double[] п = SkillHover.полёт(ч, now);
-            return new double[]{п[0], п[1], 1.0, 0.0};
+    double[] whereParticle(Particle ch, long now) {
+        if (ch.departure == null || now < ch.departure.t0) {
+            double[] p = SkillHover.flight(ch, now);
+            return new double[]{p[0], p[1], 1.0, 0.0};
         }
-        Уход у = ч.уход;
-        if (у.из == null) {
-            у.из = SkillHover.полёт(ч, у.t0);
+        Departure by = ch.departure;
+        if (by.from == null) {
+            by.from = SkillHover.flight(ch, by.t0);
         }
-        double fx = у.из[0];
-        double fy = у.из[1];
-        if (у.падают) {
-            double d = (double)(now - у.t0) / 1000.0 / у.к;
-            return new double[]{fx + у.vx * d, fy + у.vy * d + 450.0 * d * d / 2.0, 1.0 - d / 0.6, 0.0};
+        double fx = by.from[0];
+        double fy = by.from[1];
+        if (by.falls) {
+            double d = (double)(now - by.t0) / 1000.0 / by.toward;
+            return new double[]{fx + by.vx * d, fy + by.vy * d + 450.0 * d * d / 2.0, 1.0 - d / 0.6, 0.0};
         }
-        double q = Math.max(0.0, Math.min(1.0, (double)(now - у.t0) / у.dur));
+        double q = Math.max(0.0, Math.min(1.0, (double)(now - by.t0) / by.dur));
         double e = q * q;
         return new double[]{fx - fx * e, fy - fy * e, q > 0.6 ? 1.0 - (q - 0.6) / 0.4 : 1.0, q >= 1.0 ? 1.0 : 0.0};
     }
 
-    private static double[] полёт(Частица ч, long вр) {
-        double p = Math.max(0.0, Math.min(1.0, (double)(вр - ч.t0) / ч.полёт));
+    private static double[] flight(Particle ch, long time) {
+        double p = Math.max(0.0, Math.min(1.0, (double)(time - ch.t0) / ch.flight));
         double e = 1.0 - Math.pow(1.0 - p, 3.0);
-        double bx = Math.sin((double)вр / 1000.0 * ч.ω + ч.фаза) * ч.амп * e;
-        double by = Math.cos((double)вр / 1000.0 * ч.ω * 0.8 + ч.фаза2) * ч.амп * 0.7 * e;
-        return new double[]{Math.sin(ч.a) * ч.даль * e + bx, -Math.cos(ч.a) * ч.даль * e + by};
+        double bx = Math.sin((double)time / 1000.0 * ch.ω + ch.phase) * ch.amp * e;
+        double by = Math.cos((double)time / 1000.0 * ch.ω * 0.8 + ch.phase2) * ch.amp * 0.7 * e;
+        return new double[]{Math.sin(ch.a) * ch.far * e + bx, -Math.cos(ch.a) * ch.far * e + by};
     }
 
-    List<Видна> частицыКадр(long now) {
-        ArrayList<Видна> out = new ArrayList<Видна>();
-        for (int k = this.частицы.size() - 1; k >= 0; --k) {
-            Частица ч = this.частицы.get(k);
-            if (ч.мёртвая) {
-                this.частицы.remove(k);
+    List<Visible> particleFrame(long now) {
+        ArrayList<Visible> out = new ArrayList<Visible>();
+        for (int k = this.particle.size() - 1; k >= 0; --k) {
+            Particle ch = this.particle.get(k);
+            if (ch.dead) {
+                this.particle.remove(k);
                 continue;
             }
-            if (now < ч.t0) continue;
-            double[] п = this.гдеЧастица(ч, now);
-            if (ч.уход != null && now >= ч.уход.t0 && !ч.уход.звук && (ч.уход.падают || п[3] == 1.0)) {
-                ч.уход.звук = true;
-                this.звукУхода();
+            if (now < ch.t0) continue;
+            double[] p = this.whereParticle(ch, now);
+            if (ch.departure != null && now >= ch.departure.t0 && !ch.departure.sound && (ch.departure.falls || p[3] == 1.0)) {
+                ch.departure.sound = true;
+                this.soundLeave();
             }
-            if (п[2] <= 0.0 || п[3] == 1.0) {
-                this.частицы.remove(k);
+            if (p[2] <= 0.0 || p[3] == 1.0) {
+                this.particle.remove(k);
                 continue;
             }
-            if (!ч.чпок) {
-                ч.чпок = true;
-                this.звукПоявления(ч);
+            if (!ch.popSound) {
+                ch.popSound = true;
+                this.soundAppeared(ch);
             }
-            out.add(new Видна(ч, п[0], п[1], Math.min(1.0, п[2])));
+            out.add(new Visible(ch, p[0], p[1], Math.min(1.0, p[2])));
         }
         return out;
     }
 
-    List<double[]> сердцаКадр(long now) {
+    List<double[]> heartFrame(long now) {
         ArrayList<double[]> out = new ArrayList<double[]>();
-        for (int k = this.сердца.size() - 1; k >= 0; --k) {
-            Сердце с = this.сердца.get(k);
-            double t = now - с.t0();
-            if (t > с.жизнь()) {
-                this.сердца.remove(k);
+        for (int k = this.heart.size() - 1; k >= 0; --k) {
+            Heart with = this.heart.get(k);
+            double t = now - with.t0();
+            if (t > with.alive2()) {
+                this.heart.remove(k);
                 continue;
             }
             if (t < 0.0) continue;
-            double p = t / с.жизнь();
+            double p = t / with.alive2();
             double e = 1.0 - (1.0 - p) * (1.0 - p);
-            out.add(new double[]{с.x() + Math.sin(t / 180.0 + с.кач()) * 0.8, с.y() - с.подъём() * e, p > 0.7 ? (1.0 - p) / 0.3 : 1.0});
+            out.add(new double[]{with.x() + Math.sin(t / 180.0 + with.swingIdle()) * 0.8, with.y() - with.lifts2() * e, p > 0.7 ? (1.0 - p) / 0.3 : 1.0});
         }
         return out;
     }
 
-    List<double[]> звёздыКадр(long now) {
+    List<double[]> starFrame(long now) {
         ArrayList<double[]> out = new ArrayList<double[]>();
-        for (int k = this.звёзды.size() - 1; k >= 0; --k) {
-            Звезда з = this.звёзды.get(k);
-            double t = now - з.t0();
-            if (t >= з.жизнь()) {
-                this.звёзды.remove(k);
+        for (int k = this.star.size() - 1; k >= 0; --k) {
+            Star z2 = this.star.get(k);
+            double t = now - z2.t0();
+            if (t >= z2.alive2()) {
+                this.star.remove(k);
                 continue;
             }
             if (t < 0.0) continue;
-            double сек = t / 1000.0;
-            double тор = (1.0 - Math.exp(-4.0 * сек)) / 4.0;
-            out.add(new double[]{12.0 + з.vx() * тор, -12.0 + з.vy() * тор + 40.0 * сек * сек, з.серый() * (1.0 - t / з.жизнь())});
+            double sec = t / 1000.0;
+            double tor = (1.0 - Math.exp(-4.0 * sec)) / 4.0;
+            out.add(new double[]{12.0 + z2.vx() * tor, -12.0 + z2.vy() * tor + 40.0 * sec * sec, z2.grey() * (1.0 - t / z2.alive2())});
         }
         return out;
     }
 
-    void звукПоявления(Частица ч) {
-        if (this.добыча && САМОЦВЕТЫ.contains(ч.имя)) {
-            SkillSounds.звук(SkillSounds.АМЕТИСТ, 0.5 * this.н.громкостьЛута(), SkillSounds.случ(0.9, 1.3));
+    void soundAppeared(Particle ch) {
+        if (this.mines2 && GEMS.contains(ch.name)) {
+            SkillSounds.sound(SkillSounds.AMETHYST, 0.5 * this.n2.thunderLoot(), SkillSounds.rand(0.9, 1.3));
         } else {
-            SkillSounds.звук(SoundEvents.ENTITY_ITEM_PICKUP, 0.2 * this.н.громкостьЛута(), ((double)SkillSounds.разброс() * 0.7 + 1.0) * 2.0);
+            SkillSounds.sound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2 * this.n2.thunderLoot(), ((double)SkillSounds.scatter() * 0.7 + 1.0) * 2.0);
         }
-        if (this.корм && КУРИНОЕ.contains(ч.имя)) {
-            SkillSounds.звук(SoundEvents.ENTITY_CHICKEN_AMBIENT, 1.6 * this.н.громкостьЗначка(), (double)SkillSounds.разброс() * 0.2 + 1.0);
+        if (this.fodder && CHICKEN.contains(ch.name)) {
+            SkillSounds.sound(SoundEvents.ENTITY_CHICKEN_AMBIENT, 1.6 * this.n2.thunderIcon(), (double)SkillSounds.scatter() * 0.2 + 1.0);
         }
     }
 
-    void звукУхода() {
-        SkillSounds.звук(SoundEvents.ENTITY_ITEM_PICKUP, 0.2 * this.н.громкостьЛута(), ((double)SkillSounds.разброс() * 0.4 + 1.0) * 1.1);
+    void soundLeave() {
+        SkillSounds.sound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2 * this.n2.thunderLoot(), ((double)SkillSounds.scatter() * 0.4 + 1.0) * 1.1);
     }
 
-    private void сердце(long t0) {
-        this.сердца.add(new Сердце(t0, SkillSounds.случ(-13.0, 13.0), SkillSounds.случ(-16.0, -8.0), SkillSounds.случ(12.0, 20.0), SkillSounds.случ(700.0, 950.0), SkillSounds.случ(0.0, 6.283)));
+    private void heart2(long t0) {
+        this.heart.add(new Heart(t0, SkillSounds.rand(-13.0, 13.0), SkillSounds.rand(-16.0, -8.0), SkillSounds.rand(12.0, 20.0), SkillSounds.rand(700.0, 950.0), SkillSounds.rand(0.0, 6.283)));
     }
 
-    private void ударМеча(long now) {
-        SkillBranches.Ступень с = this.ступень();
-        SkillSounds.звук(switch (с.звукМеча() == null ? "weak" : с.звукМеча()) {
+    private void hitSword(long now) {
+        SkillBranches.Tier with = this.tier();
+        SkillSounds.sound(switch (with.soundSword() == null ? "weak" : with.soundSword()) {
             case "strong" -> SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
             case "sweep" -> SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP;
             default -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
-        }, this.н.громкостьЗначка(), 1.0);
-        if (с.крит()) {
-            SkillSounds.звук(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, this.н.громкостьЗначка(), 1.0);
+        }, this.n2.thunderIcon(), 1.0);
+        if (with.crit()) {
+            SkillSounds.sound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, this.n2.thunderIcon(), 1.0);
             for (int i = 0; i < 14; ++i) {
-                double a = SkillSounds.случ(0.0, 6.283);
-                double v = SkillSounds.случ(30.0, 80.0);
-                this.звёзды.add(new Звезда(now + (long)SkillSounds.случ(0.0, 40.0), Math.cos(a) * v, Math.sin(a) * v - 15.0, SkillSounds.случ(300.0, 500.0), SkillSounds.случ(0.7, 1.0)));
+                double a = SkillSounds.rand(0.0, 6.283);
+                double v = SkillSounds.rand(30.0, 80.0);
+                this.star.add(new Star(now + (long)SkillSounds.rand(0.0, 40.0), Math.cos(a) * v, Math.sin(a) * v - 15.0, SkillSounds.rand(300.0, 500.0), SkillSounds.rand(0.7, 1.0)));
             }
         }
     }
 
-    double протяжка(boolean над, long now) {
-        if (!this.корм || !над || this.кормНачало == Long.MIN_VALUE) {
+    double drag(boolean above, long now) {
+        if (!this.fodder || !above || this.fodderBegan == Long.MIN_VALUE) {
             return 0.0;
         }
-        long t = now - this.кормНачало;
+        long t = now - this.fodderBegan;
         if (t < 0L) {
             return 0.0;
         }
         if (t < 130L) {
-            return SkillHover.плавно((double)t / 130.0);
+            return SkillHover.smooth((double)t / 130.0);
         }
         if (t < 390L) {
-            return 1.0 - SkillHover.сПерелётом((double)(t - 130L) / 260.0);
+            return 1.0 - SkillHover.withFlight((double)(t - 130L) / 260.0);
         }
         return 0.0;
     }
 
-    double биение(boolean над, long now) {
-        if (!this.дружба) {
+    double beat(boolean above, long now) {
+        if (!this.friendship) {
             return 0.0;
         }
-        if (над && this.биениеНачало != Long.MIN_VALUE) {
-            return SkillHover.толчок((now - this.биениеНачало) % 860L);
+        if (above && this.beatBegan != Long.MIN_VALUE) {
+            return SkillHover.pushed((now - this.beatBegan) % 860L);
         }
-        if (this.ступень().блеск()) {
-            return 0.35 * SkillHover.толчок(now % 1100L);
+        if (this.tier().shine()) {
+            return 0.35 * SkillHover.pushed(now % 1100L);
         }
         return 0.0;
     }
 
-    private static double толчок(long t) {
+    private static double pushed(long t) {
         return t >= 0L && t < 110L ? Math.sin(Math.PI * (double)t / 110.0) : 0.0;
     }
 
-    private double моментУдара() {
-        return 210.0 / this.н.скоростьУдара();
+    private double momentHit() {
+        return 210.0 / this.n2.speedHit();
     }
 
-    double уголУдара(long now) {
-        if (!this.удар || this.ударНачало == Long.MIN_VALUE) {
+    double cornerHit(long now) {
+        if (!this.hit || this.hitBegan == Long.MIN_VALUE) {
             return 0.0;
         }
-        double ск = this.н.скоростьУдара();
-        double A = Math.toRadians(this.н.замах());
-        double t = now - this.ударНачало;
-        double T1 = 140.0 / ск;
-        double T2 = 70.0 / ск;
+        double sk = this.n2.speedHit();
+        double A = Math.toRadians(this.n2.windup());
+        double t = now - this.hitBegan;
+        double T1 = 140.0 / sk;
+        double T2 = 70.0 / sk;
         if (t < T1) {
             return -A * (1.0 - Math.pow(1.0 - t / T1, 2.0));
         }
@@ -621,354 +621,354 @@ final class SkillHover {
             double q = (t - T1) / T2;
             return -A + A * 1.35 * q * q;
         }
-        double τ = (t - T1 - T2) / 1000.0 * ск;
+        double τ = (t - T1 - T2) / 1000.0 * sk;
         return A * 0.35 * Math.exp(-9.0 * τ) * Math.cos(30.0 * τ);
     }
 
-    private static double промежуток(double среднее) {
-        double пол = Math.max(1.0, Math.floor(среднее * 20.0 * 0.25 + 0.5));
-        double тиков = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.СЛУЧАЙ.nextDouble()) * среднее * 20.0, среднее * 20.0 * 5.0) + 0.5);
-        return Math.max(пол, тиков) / 20.0;
+    private static double gap(double average) {
+        double floor2 = Math.max(1.0, Math.floor(average * 20.0 * 0.25 + 0.5));
+        double tick2 = Math.floor(Math.min(-Math.log(1.0 - SkillSounds.CASE.nextDouble()) * average * 20.0, average * 20.0 * 5.0) + 0.5);
+        return Math.max(floor2, tick2) / 20.0;
     }
 
-    private static double кЦели(double от, double к, double шаг) {
-        return Math.abs(к - от) <= шаг ? к : от + Math.signum(к - от) * шаг;
+    private static double towardGoals(double offFrom, double toward, double step2) {
+        return Math.abs(toward - offFrom) <= step2 ? toward : offFrom + Math.signum(toward - offFrom) * step2;
     }
 
-    double живаяМордочка(boolean над, double мx, double мy, double cx, double cy, double f, long now) {
-        double dt = Math.min(0.1, (double)Math.max(0L, this.мордаБыло == Long.MIN_VALUE ? 0L : now - this.мордаБыло) / 1000.0);
-        this.мордаБыло = now;
-        double[][] цели = new double[2][2];
-        if (над) {
-            if (мx != this.мышьX || мy != this.мышьY) {
-                this.мышьX = мx;
-                this.мышьY = мy;
-                this.внизДо = 0L;
-                this.следВниз = now + 1000L;
+    double aliveMuzzle(boolean above, double mX, double mY, double cx, double cy, double f, long now) {
+        double dt = Math.min(0.1, (double)Math.max(0L, this.muzzleWas == Long.MIN_VALUE ? 0L : now - this.muzzleWas) / 1000.0);
+        this.muzzleWas = now;
+        double[][] goals = new double[2][2];
+        if (above) {
+            if (mX != this.mouseX || mY != this.mouseY) {
+                this.mouseX = mX;
+                this.mouseY = mY;
+                this.downTo = 0L;
+                this.trackDown = now + 1000L;
             }
-            if (now >= this.внизДо && now >= this.следВниз) {
-                this.внизДо = now + (long)SkillSounds.случ(1000.0, 1400.0);
-                this.следВниз = this.внизДо + (long)SkillSounds.случ(2500.0, 4500.0);
+            if (now >= this.downTo && now >= this.trackDown) {
+                this.downTo = now + (long)SkillSounds.rand(1000.0, 1400.0);
+                this.trackDown = this.downTo + (long)SkillSounds.rand(2500.0, 4500.0);
             }
-            if (now >= this.внизДо) {
-                double рост = 1.0 + 0.3 * f;
-                double клетка = 2.5 * рост;
-                double u = 4.0 + (мx + 0.5 - cx) / клетка;
-                double v = 4.0 + (мy + 0.5 - (cy - 1.5 * f - 1.5 * рост)) / клетка;
+            if (now >= this.downTo) {
+                double growth = 1.0 + 0.3 * f;
+                double cell = 2.5 * growth;
+                double u = 4.0 + (mX + 0.5 - cx) / cell;
+                double v = 4.0 + (mY + 0.5 - (cy - 1.5 * f - 1.5 * growth)) / cell;
                 for (int e = 0; e < 2; ++e) {
-                    цели[e][0] = (u - МОРДА_ГЛАЗА[e][0]) / 2.4;
-                    цели[e][1] = (v - МОРДА_ГЛАЗА[e][1]) / 2.4;
+                    goals[e][0] = (u - MUZZLE_EYE[e][0]) / 2.4;
+                    goals[e][1] = (v - MUZZLE_EYE[e][1]) / 2.4;
                 }
             } else {
-                цели[1][1] = 0.75;
-                цели[0][1] = 0.75;
+                goals[1][1] = 0.75;
+                goals[0][1] = 0.75;
             }
-            if (this.моргС == Long.MIN_VALUE && now >= this.следМорг) {
-                this.моргС = now;
-                this.следМорг = now + 233L + (long)(SkillHover.промежуток(3.0) * 1000.0);
+            if (this.blinkWith == Long.MIN_VALUE && now >= this.trackBlink) {
+                this.blinkWith = now;
+                this.trackBlink = now + 233L + (long)(SkillHover.gap(3.0) * 1000.0);
             }
         }
         for (int e = 0; e < 2; ++e) {
-            this.мзр[e][0] = SkillHover.кЦели(this.мзр[e][0], Math.max(МОРДА_ХОД[e][0], Math.min(МОРДА_ХОД[e][1], цели[e][0])), 9.0 * dt);
-            this.мзр[e][1] = SkillHover.кЦели(this.мзр[e][1], Math.max(-0.85, Math.min(0.75, цели[e][1])), 9.0 * dt);
+            this.mzr[e][0] = SkillHover.towardGoals(this.mzr[e][0], Math.max(MUZZLE_MOVE[e][0], Math.min(MUZZLE_MOVE[e][1], goals[e][0])), 9.0 * dt);
+            this.mzr[e][1] = SkillHover.towardGoals(this.mzr[e][1], Math.max(-0.85, Math.min(0.75, goals[e][1])), 9.0 * dt);
         }
-        double веко = 0.0;
-        if (this.моргС != Long.MIN_VALUE) {
-            double t = (double)(now - this.моргС) / 233.0;
+        double eyelid = 0.0;
+        if (this.blinkWith != Long.MIN_VALUE) {
+            double t = (double)(now - this.blinkWith) / 233.0;
             if (t >= 1.0 || t < 0.0) {
-                this.моргС = Long.MIN_VALUE;
+                this.blinkWith = Long.MIN_VALUE;
             } else {
-                веко = t < 0.4 ? t / 0.4 : (1.0 - t) / 0.6;
+                eyelid = t < 0.4 ? t / 0.4 : (1.0 - t) / 0.6;
             }
         }
-        return веко;
+        return eyelid;
     }
 
-    int кадрКлипа(long now, SkillClip клип) {
-        return (int)Math.floor((double)((now - this.клипНачало) * (long)клип.fps) / 1000.0 + 0.5);
+    int frameClip(long now, SkillClip clip) {
+        return (int)Math.floor((double)((now - this.clipBegan) * (long)clip.fps) / 1000.0 + 0.5);
     }
 
-    private double кадрНазад(long now, SkillClip клип) {
-        return this.клипНазадОт - ((double)now - this.клипНазадT0) * (double)клип.fps / 1000.0 * 1.5;
+    private double frameBack(long now, SkillClip clip) {
+        return this.clipBackOffFrom - ((double)now - this.clipBackT0) * (double)clip.fps / 1000.0 * 1.5;
     }
 
-    private void клипНавёл(long now, SkillClip клип) {
-        if (this.пов != null) {
-            this.клипЖдёт = true;
+    private void clipPointed(long now, SkillClip clip) {
+        if (this.pov != null) {
+            this.clipWait = true;
             return;
         }
-        if (this.клипНачало != Long.MIN_VALUE) {
-            this.клипДоиграть = false;
+        if (this.clipBegan != Long.MIN_VALUE) {
+            this.clipPlayedOut = false;
             return;
         }
-        double f = this.клипНазад ? Math.max(0.0, this.кадрНазад(now, клип)) : 0.0;
-        this.клипСмесь = false;
-        if (!this.клипНазад) {
-            if (this.клипТочки != null) {
-                this.клипСмесь = true;
-                this.клипСмесьНаведение = false;
-                this.клипСмесьОт = SkillClip.разобрать(this.клипТочки);
-                this.клипСмесьT0 = now;
-            } else if (this.нав > 0.5) {
-                this.клипСмесь = true;
-                this.клипСмесьНаведение = true;
-                this.клипСмесьT0 = now;
+        double f = this.clipBack ? Math.max(0.0, this.frameBack(now, clip)) : 0.0;
+        this.clipMix = false;
+        if (!this.clipBack) {
+            if (this.clipPoint != null) {
+                this.clipMix = true;
+                this.clipMixAim = false;
+                this.clipMixOffFrom = SkillClip.takesApart(this.clipPoint);
+                this.clipMixT0 = now;
+            } else if (this.nav > 0.5) {
+                this.clipMix = true;
+                this.clipMixAim = true;
+                this.clipMixT0 = now;
             }
         }
-        this.клипНазад = false;
-        this.клипДоиграть = false;
-        this.ударБыл = false;
-        this.слеш = true;
-        this.клипУход = false;
-        this.клипНачало = now - (long)(f * 1000.0 / (double)клип.fps);
+        this.clipBack = false;
+        this.clipPlayedOut = false;
+        this.hitWas = false;
+        this.slash = true;
+        this.clipDeparture = false;
+        this.clipBegan = now - (long)(f * 1000.0 / (double)clip.fps);
     }
 
-    private void клипУшла(long now, SkillClip клип) {
-        this.клипЖдёт = false;
-        if (this.клипНачало == Long.MIN_VALUE) {
+    private void clipLeave(long now, SkillClip clip) {
+        this.clipWait = false;
+        if (this.clipBegan == Long.MIN_VALUE) {
             return;
         }
-        int f = Math.max(0, Math.min(клип.кадров - 1, this.кадрКлипа(now, клип)));
-        if (!this.ударБыл && f < клип.удар) {
-            this.клипНазад = true;
-            this.клипНазадT0 = now;
-            this.клипНазадОт = f;
-            this.клипНачало = Long.MIN_VALUE;
+        int f = Math.max(0, Math.min(clip.frame - 1, this.frameClip(now, clip)));
+        if (!this.hitWas && f < clip.hit) {
+            this.clipBack = true;
+            this.clipBackT0 = now;
+            this.clipBackOffFrom = f;
+            this.clipBegan = Long.MIN_VALUE;
         } else {
-            if (!this.ударБыл) {
-                this.ударБыл = true;
-                this.ударПоЗамку(now);
+            if (!this.hitWas) {
+                this.hitWas = true;
+                this.hitAlongLock(now);
             }
-            this.клипДоиграть = true;
+            this.clipPlayedOut = true;
         }
     }
 
-    int клипКадр(boolean над, long now, SkillClip клип) {
-        if (this.клипНазад) {
-            double f = this.кадрНазад(now, клип);
+    int clipFrame(boolean above, long now, SkillClip clip) {
+        if (this.clipBack) {
+            double f = this.frameBack(now, clip);
             if (f <= 0.0) {
-                this.клипНазад = false;
-                this.клипТочки = null;
+                this.clipBack = false;
+                this.clipPoint = null;
                 return -1;
             }
-            return (int)Math.max(0.0, Math.min((double)(клип.кадров - 1), Math.floor(f + 0.5)));
+            return (int)Math.max(0.0, Math.min((double)(clip.frame - 1), Math.floor(f + 0.5)));
         }
-        if (this.клипНачало == Long.MIN_VALUE) {
+        if (this.clipBegan == Long.MIN_VALUE) {
             return -1;
         }
-        int i = this.кадрКлипа(now, клип);
-        if (!над && i >= клип.замер) {
-            this.клипНачало = Long.MIN_VALUE;
-            this.клипДоиграть = false;
-            this.сам = false;
+        int i = this.frameClip(now, clip);
+        if (!above && i >= clip.freeze) {
+            this.clipBegan = Long.MIN_VALUE;
+            this.clipPlayedOut = false;
+            this.self = false;
             return -1;
         }
-        return Math.max(0, Math.min(клип.кадров - 1, i));
+        return Math.max(0, Math.min(clip.frame - 1, i));
     }
 
-    private static double[] точкиКадра(SkillClip клип, int k, double mx, double my) {
-        float[] к = клип.меч[k];
-        return new double[]{mx + (double)к[0], my + (double)к[1], mx + (double)к[2], my + (double)к[3], mx + (double)к[4], my + (double)к[5]};
+    private static double[] pointFrame(SkillClip clip, int k, double mx, double my) {
+        float[] toward = clip.sword[k];
+        return new double[]{mx + (double)toward[0], my + (double)toward[1], mx + (double)toward[2], my + (double)toward[3], mx + (double)toward[4], my + (double)toward[5]};
     }
 
-    МечКадр мечКадр(boolean над, long now, SkillClip клип, double mx, double my, double[] покой) {
-        double[] т;
+    SwordFrame swordFrame(boolean above, long now, SkillClip clip, double mx, double my, double[] calm) {
+        double[] tr;
         double q = 0.0;
-        int i = this.клипКадр(над, now, клип);
+        int i = this.clipFrame(above, now, clip);
         if (i >= 0) {
-            т = SkillHover.точкиКадра(клип, i, mx, my);
-            if (this.клипСмесь) {
-                double q0 = Math.max(0.0, Math.min(1.0, (double)(now - this.клипСмесьT0) / 120.0));
+            tr = SkillHover.pointFrame(clip, i, mx, my);
+            if (this.clipMix) {
+                double q0 = Math.max(0.0, Math.min(1.0, (double)(now - this.clipMixT0) / 120.0));
                 if (q0 >= 1.0) {
-                    this.клипСмесь = false;
+                    this.clipMix = false;
                 } else {
-                    SkillClip.Разбор от = this.клипСмесьНаведение ? SkillClip.разобрать(SkillHover.точкиКадра(клип, клип.кадров - 1, mx, my)) : this.клипСмесьОт;
-                    т = SkillClip.собрать(SkillClip.смешать(от, SkillClip.разобрать(т), SkillHover.плавно(q0)));
+                    SkillClip.Breakdown offFrom = this.clipMixAim ? SkillClip.takesApart(SkillHover.pointFrame(clip, clip.frame - 1, mx, my)) : this.clipMixOffFrom;
+                    tr = SkillClip.withTake(SkillClip.mix(offFrom, SkillClip.takesApart(tr), SkillHover.smooth(q0)));
                 }
             }
-            this.клипПрозр = клип.меч[i][6];
-            this.клипТочки = т;
-            this.клипУход = false;
-        } else if (this.клипТочки != null) {
-            if (!this.клипУход) {
-                this.клипУход = true;
-                this.клипУходT0 = now;
-                this.клипУходОт = SkillClip.разобрать(this.клипТочки);
-                this.клипУходПрозр = this.клипПрозр;
+            this.clipOpacity = clip.sword[i][6];
+            this.clipPoint = tr;
+            this.clipDeparture = false;
+        } else if (this.clipPoint != null) {
+            if (!this.clipDeparture) {
+                this.clipDeparture = true;
+                this.clipDepartureT0 = now;
+                this.clipDepartureOffFrom = SkillClip.takesApart(this.clipPoint);
+                this.clipDepartureOpacity = this.clipOpacity;
             }
-            if ((q = Math.max(0.0, Math.min(1.0, (double)(now - this.клипУходT0) / 150.0))) >= 1.0) {
-                this.клипТочки = null;
-                this.клипУход = false;
+            if ((q = Math.max(0.0, Math.min(1.0, (double)(now - this.clipDepartureT0) / 150.0))) >= 1.0) {
+                this.clipPoint = null;
+                this.clipDeparture = false;
                 return null;
             }
             double e = 1.0 - Math.pow(1.0 - q, 3.0);
-            т = SkillClip.собрать(SkillClip.смешать(this.клипУходОт, SkillClip.разобрать(покой), e));
-            this.клипПрозр = this.клипУходПрозр + (1.0 - this.клипУходПрозр) * e;
+            tr = SkillClip.withTake(SkillClip.mix(this.clipDepartureOffFrom, SkillClip.takesApart(calm), e));
+            this.clipOpacity = this.clipDepartureOpacity + (1.0 - this.clipDepartureOpacity) * e;
         } else {
             return null;
         }
-        double tн = i >= 0 ? Math.max(0.0, Math.min(1.0, (double)i * 1000.0 / (double)клип.fps / 160.0)) : 1.0 - q;
-        return new МечКадр(т, this.клипПрозр, tн);
+        double tn = i >= 0 ? Math.max(0.0, Math.min(1.0, (double)i * 1000.0 / (double)clip.fps / 160.0)) : 1.0 - q;
+        return new SwordFrame(tr, this.clipOpacity, tn);
     }
 
-    void начатьПовышение(long now) {
-        int старая = SkillTiers.показано(this.ветка.id());
-        this.пов = new Повышение(старая, старая + 1, now);
-        SkillSounds.звук(SkillSounds.РАЙЗЕР, 0.3, 1.0);
-        int[] стадии = new int[]{1, 3, 5, 7, 9};
-        for (int k = 0; k < стадии.length; ++k) {
-            long когда = now + Math.round((double)(690L * (long)стадии[k]) / 10.0);
-            this.отложено.add(this.урожай ? new Отложенный(когда, SoundEvents.ITEM_HOE_TILL, (0.9 + 0.3 * (double)k) * 0.15, 0.8 + 0.1 * (double)k) : new Отложенный(когда, SkillSounds.СТУК, (0.6 + 0.15 * (double)k) * 0.15, 0.5 + 0.08 * (double)k));
+    void beganPromotion(long now) {
+        int old = SkillTiers.show2(this.branch.id());
+        this.pov = new LevelUp(old, old + 1, now);
+        SkillSounds.sound(SkillSounds.RISER, 0.3, 1.0);
+        int[] stages = new int[]{1, 3, 5, 7, 9};
+        for (int k = 0; k < stages.length; ++k) {
+            long whenName = now + Math.round((double)(690L * (long)stages[k]) / 10.0);
+            this.deferred2.add(this.harvest ? new Deferred(whenName, SoundEvents.ITEM_HOE_TILL, (0.9 + 0.3 * (double)k) * 0.15, 0.8 + 0.1 * (double)k) : new Deferred(whenName, SkillSounds.KNOCK, (0.6 + 0.15 * (double)k) * 0.15, 0.5 + 0.08 * (double)k));
         }
     }
 
-    void разбить(long now, SkillArt.Картинка старый) {
-        this.пов.разбит = true;
-        if (старый != null) {
-            int w = старый.w();
-            double мз = 32.0 / (double)w;
-            double доля = this.мордочка ? 0.22 : 0.45 * Math.pow(16.0 / (double)w, 2.0);
-            SkillBranches.Ступень с = this.ветка.ступени().get(this.пов.старая - 1);
-            for (int y = 0; y < старый.h(); ++y) {
+    void smashed(long now, SkillArt.Picture OLD) {
+        this.pov.smashed = true;
+        if (OLD != null) {
+            int w = OLD.w();
+            double mz = 32.0 / (double)w;
+            double share2 = this.muzzle ? 0.22 : 0.45 * Math.pow(16.0 / (double)w, 2.0);
+            SkillBranches.Tier with = this.branch.step().get(this.pov.old - 1);
+            for (int y = 0; y < OLD.h(); ++y) {
                 for (int x = 0; x < w; ++x) {
-                    int c = старый.p()[y * w + x];
-                    if (c >>> 24 == 0 || SkillSounds.СЛУЧАЙ.nextDouble() > доля) continue;
-                    double ox = ((double)x + 0.5 - (double)w / 2.0) * мз + (double)с.dx();
-                    double oy = ((double)y + 0.5 - (double)w / 2.0) * мз + (double)с.dy();
+                    int c = OLD.p()[y * w + x];
+                    if (c >>> 24 == 0 || SkillSounds.CASE.nextDouble() > share2) continue;
+                    double ox = ((double)x + 0.5 - (double)w / 2.0) * mz + (double)with.dx();
+                    double oy = ((double)y + 0.5 - (double)w / 2.0) * mz + (double)with.dy();
                     double d = Math.hypot(ox, oy);
-                    double сила = SkillSounds.случ(50.0, 150.0);
+                    double STRENGTH = SkillSounds.rand(50.0, 150.0);
                     d = d == 0.0 ? 1.0 : d;
-                    this.осколки.add(new Осколок(now, ox, oy, ox / d * сила + (double)SkillSounds.случ(-30.0, 30.0), oy / d * сила - (double)SkillSounds.случ(40.0, 110.0), SkillSounds.случ(450.0, 800.0), 0xFF000000 | c & 0xFFFFFF));
+                    this.shard.add(new Shard(now, ox, oy, ox / d * STRENGTH + (double)SkillSounds.rand(-30.0, 30.0), oy / d * STRENGTH - (double)SkillSounds.rand(40.0, 110.0), SkillSounds.rand(450.0, 800.0), 0xFF000000 | c & 0xFFFFFF));
                 }
             }
         }
-        SkillSounds.звук(SoundEvents.ENTITY_ITEM_BREAK, 0.8 * this.н.громкостьЗначка(), SkillSounds.случ(0.8, 1.2));
-        SkillSounds.звук(SoundEvents.ENTITY_PLAYER_LEVELUP, 0.6 * this.н.громкостьЗначка(), 1.0);
+        SkillSounds.sound(SoundEvents.ENTITY_ITEM_BREAK, 0.8 * this.n2.thunderIcon(), SkillSounds.rand(0.8, 1.2));
+        SkillSounds.sound(SoundEvents.ENTITY_PLAYER_LEVELUP, 0.6 * this.n2.thunderIcon(), 1.0);
     }
 
-    boolean доиграло(long now) {
-        return this.пов != null && now - this.пов.t0 > 1410L;
+    boolean playedOut(long now) {
+        return this.pov != null && now - this.pov.t0 > 1410L;
     }
 
-    void снятьПовышение() {
-        this.пов = null;
-        this.отложено.clear();
+    void tookOffPromotion() {
+        this.pov = null;
+        this.deferred2.clear();
     }
 
-    List<double[]> осколкиКадр(long now) {
+    List<double[]> shardFrame(long now) {
         ArrayList<double[]> out = new ArrayList<double[]>();
-        for (int k = this.осколки.size() - 1; k >= 0; --k) {
-            Осколок о = this.осколки.get(k);
-            double d = (double)(now - о.t0()) / 1000.0;
-            if (d * 1000.0 > о.жизнь()) {
-                this.осколки.remove(k);
+        for (int k = this.shard.size() - 1; k >= 0; --k) {
+            Shard o = this.shard.get(k);
+            double d = (double)(now - o.t0()) / 1000.0;
+            if (d * 1000.0 > o.alive2()) {
+                this.shard.remove(k);
                 continue;
             }
             if (d < 0.0) continue;
-            out.add(new double[]{о.x() + о.vx() * d, о.y() + о.vy() * d + 600.0 * d * d / 2.0, 1.0 - d * 1000.0 / о.жизнь(), о.цвет()});
+            out.add(new double[]{o.x() + o.vx() * d, o.y() + o.vy() * d + 600.0 * d * d / 2.0, 1.0 - d * 1000.0 / o.alive2(), o.color2()});
         }
         return out;
     }
 
     @ClientOnly
-    record Настр(boolean падают, double времяПолёта, double силаВигла, double скоростьВигла, double замах, double скоростьУдара, double протяжка, double громкостьЛута, double громкостьЗначка) {
+    record Tuning(boolean falls, double timeFlight, double strengthWiggle, double speedWiggle, double windup, double speedHit, double drag, double thunderLoot, double thunderIcon) {
     }
 
     @ClientOnly
-    static enum Замок {
-        НЕТ,
-        ЗАПЕРТ,
-        ЛОМАЕТСЯ;
+    static enum Lock {
+        NO,
+        LOCKED,
+        BREAKS;
 
     }
 
     @ClientOnly
-    static final class Повышение {
-        final int старая;
-        final int в;
+    static final class LevelUp {
+        final int old;
+        final int in;
         final long t0;
-        boolean разбит;
+        boolean smashed;
 
-        Повышение(int старая, int в, long t0) {
-            this.старая = старая;
-            this.в = в;
+        LevelUp(int old, int in, long t0) {
+            this.old = old;
+            this.in = in;
             this.t0 = t0;
         }
     }
 
     @ClientOnly
-    private record Отложенный(long когда, SoundEvent з, double громкость, double высота) {
+    private record Deferred(long whenName, SoundEvent z2, double thunder, double height) {
     }
 
     @ClientOnly
-    static final class Частица {
-        final String имя;
-        final boolean куб;
+    static final class Particle {
+        final String name;
+        final boolean cube;
         final long t0;
-        final double полёт;
+        final double flight;
         final double a;
-        final double даль;
-        final double фаза;
-        final double фаза2;
+        final double far;
+        final double phase;
+        final double phase2;
         final double ω;
-        final double амп;
-        Уход уход;
-        boolean чпок;
-        boolean мёртвая;
+        final double amp;
+        Departure departure;
+        boolean popSound;
+        boolean dead;
 
-        Частица(String имя, long t0, double полёт, double a) {
-            this.имя = имя;
-            this.куб = имя.endsWith("_wool");
+        Particle(String name, long t0, double flight, double a) {
+            this.name = name;
+            this.cube = name.endsWith("_wool");
             this.t0 = t0;
-            this.полёт = полёт;
+            this.flight = flight;
             this.a = a;
-            this.даль = SkillSounds.случ(24.0, 38.0);
-            this.фаза = SkillSounds.случ(0.0, 6.283);
-            this.фаза2 = SkillSounds.случ(0.0, 6.283);
-            this.ω = SkillSounds.случ(1.8, 3.4);
-            this.амп = SkillSounds.случ(1.0, 2.2);
+            this.far = SkillSounds.rand(24.0, 38.0);
+            this.phase = SkillSounds.rand(0.0, 6.283);
+            this.phase2 = SkillSounds.rand(0.0, 6.283);
+            this.ω = SkillSounds.rand(1.8, 3.4);
+            this.amp = SkillSounds.rand(1.0, 2.2);
         }
     }
 
     @ClientOnly
-    static final class Уход {
-        final boolean падают;
+    static final class Departure {
+        final boolean falls;
         final long t0;
-        final double к;
+        final double toward;
         final double vx;
         final double vy;
         final double dur;
-        double[] из;
-        boolean звук;
+        double[] from;
+        boolean sound;
 
-        Уход(boolean падают, long t0, double к, double dur) {
-            this.падают = падают;
+        Departure(boolean falls, long t0, double toward, double dur) {
+            this.falls = falls;
             this.t0 = t0;
-            this.к = к;
-            this.vx = SkillSounds.случ(-25.0, 25.0);
-            this.vy = SkillSounds.случ(-70.0, -30.0);
+            this.toward = toward;
+            this.vx = SkillSounds.rand(-25.0, 25.0);
+            this.vy = SkillSounds.rand(-70.0, -30.0);
             this.dur = dur;
         }
     }
 
     @ClientOnly
-    record Видна(Частица ч, double x, double y, double a) {
+    record Visible(Particle ch, double x, double y, double a) {
     }
 
     @ClientOnly
-    record Сердце(long t0, double x, double y, double подъём, double жизнь, double кач) {
+    record Heart(long t0, double x, double y, double lifts2, double alive2, double swingIdle) {
     }
 
     @ClientOnly
-    record Звезда(long t0, double vx, double vy, double жизнь, double серый) {
+    record Star(long t0, double vx, double vy, double alive2, double grey) {
     }
 
     @ClientOnly
-    record МечКадр(double[] т, double прозр, double tн) {
+    record SwordFrame(double[] tr, double opacity, double tn) {
     }
 
     @ClientOnly
-    record Осколок(long t0, double x, double y, double vx, double vy, double жизнь, int цвет) {
+    record Shard(long t0, double x, double y, double vx, double vy, double alive2, int color2) {
     }
 }
 

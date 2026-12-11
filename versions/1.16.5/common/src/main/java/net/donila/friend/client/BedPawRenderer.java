@@ -29,70 +29,70 @@ import net.minecraft.world.BlockRenderView;
 
 @ClientOnly
 public final class BedPawRenderer {
-    private static final Identifier ЛАПКА = McFriend.id("textures/block/borya_paw.png");
-    private static final float ПИКСЕЛЬ = 0.015625f;
-    static final float ШИРЕ = 0.375f;
-    static final float ДЛИНЕ = 0.328125f;
-    static final float ОТ_ИЗГОЛОВЬЯ = 0.1015625f;
-    static final float ВЫСОТА = 0.5665f;
-    private static final double ВИДНО = 48.0;
-    private static long[] кровати = new long[0];
+    private static final Identifier PAW = McFriend.id("textures/block/borya_paw.png");
+    private static final float PIXELS = 0.015625f;
+    static final float WIDTH = 0.375f;
+    static final float LENGTH = 0.328125f;
+    static final float OFF_FROM_HEADBOARD = 0.1015625f;
+    static final float HEIGHT = 0.5665f;
+    private static final double SAW = 48.0;
+    private static long[] bed = new long[0];
 
     private BedPawRenderer() {
     }
 
-    public static void accept(BoryaBeds пакет) {
-        кровати = пакет.heads();
+    public static void accept(BoryaBeds packet) {
+        bed = packet.heads();
     }
 
     public static void forget() {
-        кровати = new long[0];
+        bed = new long[0];
     }
 
-    static float[][] углы(Direction смотрит) {
-        float кИзголовьюX = смотрит.getOffsetX();
-        float кИзголовьюZ = смотрит.getOffsetZ();
-        float поперёкX = -кИзголовьюZ;
-        float поперёкZ = кИзголовьюX;
-        float[][] текстура = new float[][]{{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
-        float[][] углы = new float[4][];
+    static float[][] corner(Direction look3) {
+        float towardHeadboardX = look3.getOffsetX();
+        float towardHeadboardZ = look3.getOffsetZ();
+        float acrossX = -towardHeadboardZ;
+        float acrossZ = towardHeadboardX;
+        float[][] texture2 = new float[][]{{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+        float[][] corner = new float[4][];
         for (int i = 0; i < 4; ++i) {
-            float поперёк = (текстура[i][0] - 0.5f) * 0.375f;
-            float отИзголовья = 0.1015625f + текстура[i][1] * 0.328125f;
-            float x = 0.5f + кИзголовьюX * (0.5f - отИзголовья) + поперёкX * поперёк;
-            float z = 0.5f + кИзголовьюZ * (0.5f - отИзголовья) + поперёкZ * поперёк;
-            углы[i] = new float[]{x, z, текстура[i][0], текстура[i][1]};
+            float across = (texture2[i][0] - 0.5f) * 0.375f;
+            float offFromHeadboard = 0.1015625f + texture2[i][1] * 0.328125f;
+            float x = 0.5f + towardHeadboardX * (0.5f - offFromHeadboard) + acrossX * across;
+            float z = 0.5f + towardHeadboardZ * (0.5f - offFromHeadboard) + acrossZ * across;
+            corner[i] = new float[]{x, z, texture2[i][0], texture2[i][1]};
         }
-        return углы;
+        return corner;
     }
 
     public static void render(Client.WorldRender context) {
-        if (кровати.length == 0) {
+        if (bed.length == 0) {
             return;
         }
-        ClientWorld мир = context.world();
-        VertexConsumerProvider буферы = context.consumers();
-        if (мир == null || буферы == null) {
+        ClientWorld world3 = context.world();
+        VertexConsumerProvider buffers = context.consumers();
+        if (world3 == null || buffers == null) {
             return;
         }
-        Vec3d камера = context.camera().getPos();
-        MatrixStack стопка = context.matrixStack();
-        VertexConsumer кисть = null;
-        for (long к : кровати) {
+        Vec3d camera = context.camera().getPos();
+        MatrixStack stack = context.matrixStack();
+        VertexConsumer brush = null;
+        for (long toward : bed) {
             BlockState s;
-            BlockPos где = BlockPos.fromLong((long)к);
-            if (где.getSquaredDistance(камера, false) > 2304.0 || !((s = мир.getBlockState(где)).getBlock() instanceof BedBlock) || s.get((Property)BedBlock.PART) != BedPart.HEAD) continue;
-            if (кисть == null) {
-                кисть = буферы.getBuffer(RenderLayer.getEntityCutoutNoCull((Identifier)ЛАПКА));
+            BlockPos where = BlockPos.fromLong((long)toward);
+            if (where.getSquaredDistance(camera, false) > 2304.0 || !((s = world3.getBlockState(where)).getBlock() instanceof BedBlock) || s.get((Property)BedBlock.PART) != BedPart.HEAD) continue;
+            if (brush == null) {
+                brush = buffers.getBuffer(RenderLayer.getEntityCutoutNoCull((Identifier)PAW));
             }
-            int свет = WorldRenderer.getLightmapCoordinates((BlockRenderView)мир, (BlockPos)где);
-            стопка.push();
-            стопка.translate((double)где.getX() - камера.x, (double)где.getY() - камера.y, (double)где.getZ() - камера.z);
-            MatrixStack.Entry поза = стопка.peek();
-            for (float[] у : BedPawRenderer.углы((Direction)s.get((Property)BedBlock.FACING))) {
-                кисть.vertex(поза.getModel(), у[0], 0.5665f, у[1]).color(255, 255, 255, 255).texture(у[2], у[3]).overlay(OverlayTexture.DEFAULT_UV).light(свет).normal(поза.getNormal(), 0.0f, 1.0f, 0.0f);
+            int lightN = WorldRenderer.getLightmapCoordinates((BlockRenderView)world3, (BlockPos)where);
+            stack.push();
+            stack.translate((double)where.getX() - camera.x, (double)where.getY() - camera.y, (double)where.getZ() - camera.z);
+            MatrixStack.Entry pose = stack.peek();
+            for (float[] by : BedPawRenderer.corner((Direction)s.get((Property)BedBlock.FACING))) {
+                brush.vertex(pose.getModel(), by[0], 0.5665f, by[1]).color(255, 255, 255, 255).texture(by[2], by[3]).overlay(OverlayTexture.DEFAULT_UV).light(lightN).normal(pose.getNormal(), 0.0f, 1.0f, 0.0f);
             }
-            стопка.pop();
+            stack.pop();
         }
     }
 }

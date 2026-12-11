@@ -27,122 +27,122 @@ import net.minecraft.util.math.Vec3d;
 
 @ClientOnly
 public final class BubbleHud {
-    private static Где где = Где.НАД_ИНВЕНТАРЁМ;
-    private static final double ДАЛЕКО = 24.0;
-    private static final double МИМО = 40.0;
-    private static final int НАД_НИЗОМ = 62;
-    private static final int ШИРИНА = 220;
-    private static final int БЕЛЫЙ = -1;
-    private static final int ФОН = Integer.MIN_VALUE;
-    private static double поднята;
-    private static long поднятаВ;
+    private static Where where = Where.ABOVE_INVENTORY;
+    private static final double FAR = 24.0;
+    private static final double PAST = 40.0;
+    private static final int ABOVE_LOWER = 62;
+    private static final int WIDTH = 220;
+    private static final int WHITE = -1;
+    private static final int BACKGROUND = Integer.MIN_VALUE;
+    private static double lifts;
+    private static long liftsIn;
 
     private BubbleHud() {
     }
 
-    public static Где где() {
-        return где;
+    public static Where where() {
+        return where;
     }
 
-    public static void где(Где выбор) {
-        где = выбор;
+    public static void where(Where choice) {
+        where = choice;
     }
 
-    public static boolean надГоловой() {
-        return где != Где.НАД_ИНВЕНТАРЁМ;
+    public static boolean aboveHead() {
+        return where != Where.ABOVE_INVENTORY;
     }
 
-    public static void draw(MatrixStack холст) {
-        MinecraftClient игра = MinecraftClient.getInstance();
-        if (игра.player == null || игра.world == null || игра.options.hudHidden) {
+    public static void draw(MatrixStack canvas) {
+        MinecraftClient game = MinecraftClient.getInstance();
+        if (game.player == null || game.world == null || game.options.hudHidden) {
             return;
         }
-        Entity говорящий = BubbleHud.найти((PlayerEntity)игра.player);
-        if (говорящий == null) {
+        Entity speaker = BubbleHud.found((PlayerEntity)game.player);
+        if (speaker == null) {
             return;
         }
-        TextRenderer шрифт = игра.textRenderer;
-        String текст = ((Speaks)говорящий).bubble().текстДляКлиента();
-        List строки = шрифт.wrapLines((StringVisitable)new LiteralText((String)текст), 220);
-        if (строки.isEmpty()) {
+        TextRenderer font = game.textRenderer;
+        String text = ((Speaks)speaker).bubble().textForClient();
+        List lines2 = font.wrapLines((StringVisitable)new LiteralText((String)text), 220);
+        if (lines2.isEmpty()) {
             return;
         }
-        int середина = игра.getWindow().getScaledWidth() / 2;
-        int n = игра.getWindow().getScaledHeight() - 62;
-        int n2 = игра.getWindow().getScaledHeight();
-        Objects.requireNonNull(шрифт);
-        int низ = n - (int)Math.round(BubbleHud.подъём(игра, n2, 9));
-        for (int i = строки.size() - 1; i >= 0; --i) {
-            OrderedText строка = (OrderedText)строки.get(i);
-            int ширина = шрифт.getWidth(строка);
-            int x = середина - ширина / 2;
-            int n3 = строки.size() - 1 - i;
-            Objects.requireNonNull(шрифт);
-            int y = низ - n3 * (9 + 2);
-            Objects.requireNonNull(шрифт);
-            DrawableHelper.fill(холст, x - 3, y - 2, x + ширина + 3, y + 9, Integer.MIN_VALUE);
-            шрифт.drawWithShadow(холст, строка, x, y, -1);
+        int middle = game.getWindow().getScaledWidth() / 2;
+        int n = game.getWindow().getScaledHeight() - 62;
+        int n2 = game.getWindow().getScaledHeight();
+        Objects.requireNonNull(font);
+        int lower = n - (int)Math.round(BubbleHud.lifts2(game, n2, 9));
+        for (int i = lines2.size() - 1; i >= 0; --i) {
+            OrderedText lines = (OrderedText)lines2.get(i);
+            int width = font.getWidth(lines);
+            int x = middle - width / 2;
+            int n3 = lines2.size() - 1 - i;
+            Objects.requireNonNull(font);
+            int y = lower - n3 * (9 + 2);
+            Objects.requireNonNull(font);
+            DrawableHelper.fill(canvas, x - 3, y - 2, x + width + 3, y + 9, Integer.MIN_VALUE);
+            font.drawWithShadow(canvas, lines, x, y, -1);
         }
     }
 
-    private static double подъём(MinecraftClient игра, int высота, int строка) {
-        int строкаДействия;
-        int имя;
-        double нужно = 0.0;
-        int верх = высота - 62 - 2;
-        int низПлашки = высота - 62 + строка;
-        GuiTexts гуи = (GuiTexts)игра.inGameHud;
-        if (гуи.mcfriend$таймерИмени() > 0 && !гуи.mcfriend$предметИмени().isEmpty() && низПлашки > (имя = высота - 59 + (игра.interactionManager != null && !игра.interactionManager.hasStatusBars() ? 14 : 0)) - 3 && верх < имя + строка + 2) {
-            нужно = Math.max(нужно, (double)(низПлашки - (имя - 3)));
+    private static double lifts2(MinecraftClient game, int height, int lines) {
+        int linesActions;
+        int name;
+        double need = 0.0;
+        int top = height - 62 - 2;
+        int lowerPlate = height - 62 + lines;
+        GuiTexts gui = (GuiTexts)game.inGameHud;
+        if (gui.mcfriendTimerName() > 0 && !gui.mcfriendObjectName().isEmpty() && lowerPlate > (name = height - 59 + (game.interactionManager != null && !game.interactionManager.hasStatusBars() ? 14 : 0)) - 3 && top < name + lines + 2) {
+            need = Math.max(need, (double)(lowerPlate - (name - 3)));
         }
-        if (гуи.mcfriend$таймерСтроки() > 0 && (double)низПлашки - нужно > (double)((строкаДействия = высота - 68 - 4) - 4) && (double)верх - нужно < (double)(строкаДействия + строка + 2)) {
-            нужно = низПлашки - (строкаДействия - 4);
+        if (gui.mcfriendTimerLines() > 0 && (double)lowerPlate - need > (double)((linesActions = height - 68 - 4) - 4) && (double)top - need < (double)(linesActions + lines + 2)) {
+            need = lowerPlate - (linesActions - 4);
         }
-        long сейчас = Util.getMeasuringTimeMs();
-        double шаг = Math.min(1.0, (double)(сейчас - поднятаВ) / 1000.0);
-        поднятаВ = сейчас;
-        if (Math.abs(нужно - (поднята += (нужно - поднята) * (1.0 - Math.exp(-шаг / 0.08)))) < 0.3) {
-            поднята = нужно;
+        long now2 = Util.getMeasuringTimeMs();
+        double step2 = Math.min(1.0, (double)(now2 - liftsIn) / 1000.0);
+        liftsIn = now2;
+        if (Math.abs(need - (lifts += (need - lifts) * (1.0 - Math.exp(-step2 / 0.08)))) < 0.3) {
+            lifts = need;
         }
-        return поднята;
+        return lifts;
     }
 
-    private static Entity найти(PlayerEntity игрок) {
-        Entity лучший = null;
-        double ближе = 576.0;
-        for (Entity рядом : игрок.getEntityWorld().getOtherEntities((Entity)игрок, игрок.getBoundingBox().expand(24.0), сущность -> true)) {
-            double даль;
-            Bubble облако;
-            String текст;
-            if (!(рядом instanceof Speaks)) continue;
-            Speaks говорит = (Speaks)рядом;
-            if (!(рядом instanceof LivingEntity) || (текст = (облако = говорит.bubble()).текстДляКлиента()) == null || текст.isEmpty() || где == Где.НАД_ГОЛОВОЙ && BubbleHud.смотрит(игрок, рядом) || !((даль = игрок.squaredDistanceTo(рядом)) < ближе)) continue;
-            ближе = даль;
-            лучший = рядом;
+    private static Entity found(PlayerEntity player) {
+        Entity best2 = null;
+        double nearest = 576.0;
+        for (Entity nearby : player.getEntityWorld().getOtherEntities((Entity)player, player.getBoundingBox().expand(24.0), entity -> true)) {
+            double far;
+            Bubble cloud;
+            String text;
+            if (!(nearby instanceof Speaks)) continue;
+            Speaks say = (Speaks)nearby;
+            if (!(nearby instanceof LivingEntity) || (text = (cloud = say.bubble()).textForClient()) == null || text.isEmpty() || where == Where.ABOVE_HEAD && BubbleHud.look3(player, nearby) || !((far = player.squaredDistanceTo(nearby)) < nearest)) continue;
+            nearest = far;
+            best2 = nearby;
         }
-        return лучший;
+        return best2;
     }
 
-    private static boolean смотрит(PlayerEntity игрок, Entity кто) {
-        Vec3d куда = игрок.getRotationVec(1.0f).normalize();
-        Vec3d туда = кто.getCameraPosVec(1.0f).subtract(игрок.getCameraPosVec(1.0f));
-        double длина = туда.length();
-        if (длина < 1.0E-4) {
+    private static boolean look3(PlayerEntity player, Entity who2) {
+        Vec3d whereTo = player.getRotationVec(1.0f).normalize();
+        Vec3d thereTo = who2.getCameraPosVec(1.0f).subtract(player.getCameraPosVec(1.0f));
+        double length = thereTo.length();
+        if (length < 1.0E-4) {
             return true;
         }
-        double косинус = куда.dotProduct(туда.multiply(1.0 / длина));
-        double угол = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, косинус))));
-        if (угол > 40.0) {
+        double cosine = whereTo.dotProduct(thereTo.multiply(1.0 / length));
+        double corner2 = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cosine))));
+        if (corner2 > 40.0) {
             return false;
         }
-        return игрок.canSee(кто);
+        return player.canSee(who2);
     }
 
     @ClientOnly
-    public static enum Где {
-        НАД_ГОЛОВОЙ,
-        НАД_ИНВЕНТАРЁМ,
-        И_ТАМ_И_ТАМ;
+    public static enum Where {
+        ABOVE_HEAD,
+        ABOVE_INVENTORY,
+        AND_THERE_AND_THERE;
 
     }
 }

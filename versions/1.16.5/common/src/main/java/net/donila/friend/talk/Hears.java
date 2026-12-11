@@ -6,8 +6,8 @@ package net.donila.friend.talk;
 import net.donila.friend.entity.BoryaEntity;
 
 public interface Hears {
-    public void mcfriend$слушать(BoryaEntity var1, long var2);
+    public void mcfriendListen(BoryaEntity var1, long var2);
 
-    public BoryaEntity mcfriend$кого();
+    public BoryaEntity mcfriendWhomGen();
 }
 

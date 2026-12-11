@@ -6,8 +6,14 @@ plugins {
 apply from: '../../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def loader = providers.gradleProperty('loader').getOrElse('forge')
+if (!(loader in ['forge', 'neoforge'])) {
+    throw new GradleException("Unsupported 1.20.1 loader: ${loader}")
+}
+def neoForge = loader == 'neoforge'
+
 base {
-    archivesName = project.archives_base_name
+    archivesName = neoForge ? "mcfriend-neoforge-1.20.1" : project.archives_base_name
 }
 
 java {
@@ -49,11 +55,19 @@ mixin {
 }
 
 repositories {
+    if (neoForge) {
+        maven {
+            url = 'https://maven.neoforged.net/releases'
+            content { includeGroupByRegex 'net[.]neoforged([.].*)?' }
+        }
+    }
     mavenCentral()
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+    minecraft(neoForge
+            ? 'net.neoforged:forge:1.20.1-47.1.106'
+            : "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
@@ -61,7 +75,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', '../common/src/main/java']
+            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java']
         }
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']
@@ -85,9 +99,9 @@ processResources {
     }
 }
 
-// #70: реплики (lines/, lines_<код>/) и переводы (lang/) общие с 1.21.1 и лежат в корневом
-// common/src/main/resources. Файл с тем же путём в ../common/src/main/resources перекрывает общий:
-// так версия держит свои отличия (например, ui_en.json на 1.16.5), а копии остального не нужны.
+// #70: СЂРµРїР»РёРєРё (lines/, lines_<РєРѕРґ>/) Рё РїРµСЂРµРІРѕРґС‹ (lang/) РѕР±С‰РёРµ СЃ 1.21.1 Рё Р»РµР¶Р°С‚ РІ РєРѕСЂРЅРµРІРѕРј
+// common/src/main/resources. Р¤Р°Р№Р» СЃ С‚РµРј Р¶Рµ РїСѓС‚С‘Рј РІ ../common/src/main/resources РїРµСЂРµРєСЂС‹РІР°РµС‚ РѕР±С‰РёР№:
+// С‚Р°Рє РІРµСЂСЃРёСЏ РґРµСЂР¶РёС‚ СЃРІРѕРё РѕС‚Р»РёС‡РёСЏ (РЅР°РїСЂРёРјРµСЂ, ui_en.json РЅР° 1.16.5), Р° РєРѕРїРёРё РѕСЃС‚Р°Р»СЊРЅРѕРіРѕ РЅРµ РЅСѓР¶РЅС‹.
 def sharedResources = file('../../../common/src/main/resources')
 def versionResources = file('../common/src/main/resources')
 processResources {

@@ -29,60 +29,60 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 public final class BedShelter {
-    static final int ДАЛЬ = 50;
-    static final int ЗА_ТИК = 400;
-    static final int ВНИЗ = 12;
-    static final int ПО_ВЫСОТЕ = 24;
-    static final int ПУТЕЙ = 8;
-    static final int РЯДОМ_С_НЕУДАЧЕЙ = 3;
-    private Шаг шаг = Шаг.НЕ_ИЩЕТ;
-    private BlockPos откуда;
-    private HomeMemory.Дом дом;
-    private int кольцо;
-    private int вКольце;
-    private final List<Место> кандидаты = new ArrayList<Место>();
-    private final List<BlockPos> неудачи = new ArrayList<BlockPos>();
-    private Thinker дорога;
-    private Место пробуем;
-    private Место нашёл;
-    private int путей;
-    private int столбов;
-    private String итог = "";
+    static final int FAR = 50;
+    static final int BEHIND_TICK = 400;
+    static final int DOWN = 12;
+    static final int ALONG_HEIGHT = 24;
+    static final int PATH = 8;
+    static final int NEARBY_WITH_FAILURE = 3;
+    private Step step2 = Step.NOT_SEARCH;
+    private BlockPos fromWhere;
+    private HomeMemory.Home home;
+    private int ringShape2;
+    private int inRingShape;
+    private final List<Place> candidate = new ArrayList<Place>();
+    private final List<BlockPos> failure2 = new ArrayList<BlockPos>();
+    private Thinker road;
+    private Place tryName2;
+    private Place found2;
+    private int path;
+    private int pillar;
+    private String result = "";
 
-    Место место() {
-        return this.шаг == Шаг.НАШЁЛ ? this.нашёл : null;
+    Place place3() {
+        return this.step2 == Step.FOUND ? this.found2 : null;
     }
 
-    boolean нет() {
-        return this.шаг == Шаг.НЕТ;
+    boolean no() {
+        return this.step2 == Step.NO;
     }
 
-    String итог() {
-        return this.итог;
+    String result() {
+        return this.result;
     }
 
-    void искать(BoryaEntity who, BlockPos откуда, Set<BlockPos> кроме) {
-        this.бросить();
-        this.откуда = откуда.toImmutable();
-        this.дом = who.дом().дом();
-        this.кольцо = 0;
-        this.вКольце = 0;
-        this.путей = 0;
-        this.столбов = 0;
-        this.кандидаты.clear();
-        this.неудачи.clear();
-        this.неудачи.addAll(кроме);
-        this.нашёл = null;
-        this.итог = "";
-        this.шаг = Шаг.КОЛЬЦА;
+    void search(BoryaEntity who, BlockPos fromWhere, Set<BlockPos> except) {
+        this.throwName2();
+        this.fromWhere = fromWhere.toImmutable();
+        this.home = who.home().home();
+        this.ringShape2 = 0;
+        this.inRingShape = 0;
+        this.path = 0;
+        this.pillar = 0;
+        this.candidate.clear();
+        this.failure2.clear();
+        this.failure2.addAll(except);
+        this.found2 = null;
+        this.result = "";
+        this.step2 = Step.RING_SHAPE;
     }
 
-    void бросить() {
-        if (this.дорога != null) {
-            this.дорога.drop();
-            this.дорога = null;
+    void throwName2() {
+        if (this.road != null) {
+            this.road.drop();
+            this.road = null;
         }
-        this.шаг = Шаг.НЕ_ИЩЕТ;
+        this.step2 = Step.NOT_SEARCH;
     }
 
     void tick(BoryaEntity who) {
@@ -90,62 +90,62 @@ public final class BedShelter {
         if (!(world instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        switch (this.шаг.ordinal()) {
+        ServerWorld world3 = (ServerWorld)world;
+        switch (this.step2.ordinal()) {
             case 1: {
-                this.кольца(who, мир);
+                this.ringShape(who, world3);
                 break;
             }
             case 2: {
-                this.ждатьДорогу(who);
+                this.waitRoad(who);
                 break;
             }
         }
     }
 
-    private void кольца(BoryaEntity who, ServerWorld мир) {
-        int осталось = 400;
-        while (осталось > 0) {
-            int длина;
-            if (this.кольцо > 50) {
-                this.кандидаты.sort(Comparator.comparing((Место м) -> !м.вДоме()).thenComparingDouble(Место::даль));
-                this.следующий(who);
+    private void ringShape(BoryaEntity who, ServerWorld world3) {
+        int remained = 400;
+        while (remained > 0) {
+            int length;
+            if (this.ringShape2 > 50) {
+                this.candidate.sort(Comparator.comparing((Place m) -> !m.inHome()).thenComparingDouble(Place::far));
+                this.next(who);
                 return;
             }
-            int r = this.кольцо;
-            int n = длина = r == 0 ? 1 : 8 * r;
-            while (this.вКольце < длина && осталось > 0) {
-                int[] dxz = BedShelter.наКольце(r, this.вКольце);
+            int r = this.ringShape2;
+            int n = length = r == 0 ? 1 : 8 * r;
+            while (this.inRingShape < length && remained > 0) {
+                int[] dxz = BedShelter.onPrepRingShape(r, this.inRingShape);
                 if (dxz[0] * dxz[0] + dxz[1] * dxz[1] <= 2500) {
-                    ++this.столбов;
-                    Место м2 = this.вСтолбе(мир, this.откуда.getX() + dxz[0], this.откуда.getZ() + dxz[1], who.getHeight());
-                    if (м2 != null) {
-                        this.кандидаты.add(м2);
+                    ++this.pillar;
+                    Place m2 = this.inPillar(world3, this.fromWhere.getX() + dxz[0], this.fromWhere.getZ() + dxz[1], who.getHeight());
+                    if (m2 != null) {
+                        this.candidate.add(m2);
                     }
                 }
-                ++this.вКольце;
-                --осталось;
+                ++this.inRingShape;
+                --remained;
             }
-            if (this.вКольце < длина) {
+            if (this.inRingShape < length) {
                 return;
             }
-            ++this.кольцо;
-            this.вКольце = 0;
+            ++this.ringShape2;
+            this.inRingShape = 0;
         }
     }
 
-    private static int[] наКольце(int r, int i) {
+    private static int[] onPrepRingShape(int r, int i) {
         int[] nArray;
         if (r == 0) {
             return new int[]{0, 0};
         }
-        int сторона = 2 * r;
-        int грань = i / сторона;
-        int шаг = i % сторона;
-        switch (грань) {
+        int sides = 2 * r;
+        int facet = i / sides;
+        int step2 = i % sides;
+        switch (facet) {
             case 0: {
                 int[] nArray2 = new int[2];
-                nArray2[0] = -r + шаг;
+                nArray2[0] = -r + step2;
                 nArray = nArray2;
                 nArray2[1] = -r;
                 break;
@@ -154,12 +154,12 @@ public final class BedShelter {
                 int[] nArray3 = new int[2];
                 nArray3[0] = r;
                 nArray = nArray3;
-                nArray3[1] = -r + шаг;
+                nArray3[1] = -r + step2;
                 break;
             }
             case 2: {
                 int[] nArray4 = new int[2];
-                nArray4[0] = r - шаг;
+                nArray4[0] = r - step2;
                 nArray = nArray4;
                 nArray4[1] = r;
                 break;
@@ -168,156 +168,156 @@ public final class BedShelter {
                 int[] nArray5 = new int[2];
                 nArray5[0] = -r;
                 nArray = nArray5;
-                nArray5[1] = r - шаг;
+                nArray5[1] = r - step2;
             }
         }
         return nArray;
     }
 
-    private Место вСтолбе(ServerWorld мир, int x, int z, double рост) {
-        if (!мир.isChunkLoaded(x >> 4, z >> 4)) {
+    private Place inPillar(ServerWorld world3, int x, int z, double growth) {
+        if (!world3.isChunkLoaded(x >> 4, z >> 4)) {
             return null;
         }
-        int верх = мир.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-        int низ = Math.max(верх - 12, this.откуда.getY() - 24);
-        BlockPos.Mutable где = new BlockPos.Mutable();
-        for (int y = Math.min(верх, this.откуда.getY() + 24); y >= низ; --y) {
-            Место м;
-            где.set(x, y, z);
-            if (где.getSquaredDistance((Vec3i)this.откуда) > 2500.0 || (м = BedShelter.место(мир, где.toImmutable(), рост, this.дом, this.откуда)) == null) continue;
-            return м;
+        int top = world3.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int lower = Math.max(top - 12, this.fromWhere.getY() - 24);
+        BlockPos.Mutable where = new BlockPos.Mutable();
+        for (int y = Math.min(top, this.fromWhere.getY() + 24); y >= lower; --y) {
+            Place m;
+            where.set(x, y, z);
+            if (where.getSquaredDistance((Vec3i)this.fromWhere) > 2500.0 || (m = BedShelter.place3(world3, where.toImmutable(), growth, this.home, this.fromWhere)) == null) continue;
+            return m;
         }
         return null;
     }
 
-    static Место место(ServerWorld мир, BlockPos голова, double рост, HomeMemory.Дом дом, BlockPos откуда) {
-        if (!BedShelter.клетка(мир, голова)) {
+    static Place place3(ServerWorld world3, BlockPos head, double growth, HomeMemory.Home home, BlockPos fromWhere) {
+        if (!BedShelter.cell(world3, head)) {
             return null;
         }
-        Место наКровать = null;
-        for (Direction смотрит : Direction.Type.HORIZONTAL) {
-            BlockPos встать = BedShelter.годится(мир, голова, смотрит, рост);
-            if (встать == null) continue;
-            Место м = new Место(голова, смотрит, встать, дом != null && BoryaBed.вДоме(дом, голова), Math.sqrt(голова.getSquaredDistance((Vec3i)откуда)));
-            if (!встать.equals(голова)) {
-                return м;
+        Place onPrepBed = null;
+        for (Direction look3 : Direction.Type.HORIZONTAL) {
+            BlockPos gettingUp = BedShelter.fit(world3, head, look3, growth);
+            if (gettingUp == null) continue;
+            Place m = new Place(head, look3, gettingUp, home != null && BoryaBed.inHome(home, head), Math.sqrt(head.getSquaredDistance((Vec3i)fromWhere)));
+            if (!gettingUp.equals(head)) {
+                return m;
             }
-            if (наКровать != null) continue;
-            наКровать = м;
+            if (onPrepBed != null) continue;
+            onPrepBed = m;
         }
-        return наКровать;
+        return onPrepBed;
     }
 
-    public static BlockPos годится(ServerWorld мир, BlockPos голова, Direction смотрит, double рост) {
-        BlockPos ноги = голова.offset(смотрит.getOpposite());
-        if (!BedShelter.клетка(мир, голова) || !BedShelter.клетка(мир, ноги)) {
+    public static BlockPos fit(ServerWorld world3, BlockPos head, Direction look3, double growth) {
+        BlockPos feet = head.offset(look3.getOpposite());
+        if (!BedShelter.cell(world3, head) || !BedShelter.cell(world3, feet)) {
             return null;
         }
-        for (BlockPos половина : new BlockPos[]{голова, ноги}) {
+        for (BlockPos half : new BlockPos[]{head, feet}) {
             for (Direction d : Direction.Type.HORIZONTAL) {
-                BlockPos рядом = половина.offset(d);
-                if (рядом.equals(голова) || рядом.equals(ноги) || !мир.getFluidState(рядом).isEmpty() || !Terrain.standable((BlockView)мир, рядом, рост)) continue;
-                return рядом.toImmutable();
+                BlockPos nearby = half.offset(d);
+                if (nearby.equals(head) || nearby.equals(feet) || !world3.getFluidState(nearby).isEmpty() || !Terrain.standable((BlockView)world3, nearby, growth)) continue;
+                return nearby.toImmutable();
             }
         }
-        if (BedShelter.пусто(мир, голова.up()) && BedShelter.пусто(мир, голова.up(2))) {
-            return голова.toImmutable();
+        if (BedShelter.empty(world3, head.up()) && BedShelter.empty(world3, head.up(2))) {
+            return head.toImmutable();
         }
         return null;
     }
 
-    static boolean клетка(ServerWorld мир, BlockPos к) {
-        BlockState s = мир.getBlockState(к);
+    static boolean cell(ServerWorld world3, BlockPos toward) {
+        BlockState s = world3.getBlockState(toward);
         if (!s.getFluidState().isEmpty() || s.getBlock().isIn(BlockTags.FIRE) || !s.isAir() && !s.getMaterial().isReplaceable()) {
             return false;
         }
-        BlockPos под = к.down();
-        if (!мир.getBlockState(под).isSideSolidFullSquare((BlockView)мир, под, Direction.UP)) {
+        BlockPos under = toward.down();
+        if (!world3.getBlockState(under).isSideSolidFullSquare((BlockView)world3, under, Direction.UP)) {
             return false;
         }
-        return BedShelter.подКрышей(мир, к) && !BedShelter.уДвери(мир, к);
+        return BedShelter.underRoof(world3, toward) && !BedShelter.byDoor(world3, toward);
     }
 
-    static boolean подКрышей(ServerWorld мир, BlockPos к) {
-        return мир.getTopPosition(Heightmap.Type.MOTION_BLOCKING, к).getY() > к.getY() + 1;
+    static boolean underRoof(ServerWorld world3, BlockPos toward) {
+        return world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, toward).getY() > toward.getY() + 1;
     }
 
-    private static boolean уДвери(ServerWorld мир, BlockPos к) {
+    private static boolean byDoor(ServerWorld world3, BlockPos toward) {
         for (Direction d : Direction.Type.HORIZONTAL) {
-            BlockState s = мир.getBlockState(к.offset(d));
+            BlockState s = world3.getBlockState(toward.offset(d));
             if (!(s.getBlock() instanceof DoorBlock) && !(s.getBlock() instanceof FenceGateBlock) && !(s.getBlock() instanceof TrapdoorBlock)) continue;
             return true;
         }
         return false;
     }
 
-    private static boolean пусто(ServerWorld мир, BlockPos к) {
-        return мир.getBlockState(к).getCollisionShape((BlockView)мир, к).isEmpty() && мир.getFluidState(к).isEmpty();
+    private static boolean empty(ServerWorld world3, BlockPos toward) {
+        return world3.getBlockState(toward).getCollisionShape((BlockView)world3, toward).isEmpty() && world3.getFluidState(toward).isEmpty();
     }
 
-    private void следующий(BoryaEntity who) {
-        this.кандидаты.removeIf(м -> this.уНеудачи(м.голова()));
-        if (this.кандидаты.isEmpty()) {
-            this.кончить(String.format(Locale.ROOT, "под крышей мест нет до %d бл, столбов %d, путей %d", 50, this.столбов, this.путей));
+    private void next(BoryaEntity who) {
+        this.candidate.removeIf(m -> this.byFailure(m.head()));
+        if (this.candidate.isEmpty()) {
+            this.ended(String.format(Locale.ROOT, "под крышей мест нет до %d бл, столбов %d, путей %d", 50, this.pillar, this.path));
             return;
         }
-        if (this.путей >= 8) {
-            this.кончить(String.format(Locale.ROOT, "до %d ближних не дойти, столбов %d", this.путей, this.столбов));
+        if (this.path >= 8) {
+            this.ended(String.format(Locale.ROOT, "до %d ближних не дойти, столбов %d", this.path, this.pillar));
             return;
         }
-        this.пробуем = this.кандидаты.remove(0);
-        ++this.путей;
-        this.дорога = Thinker.start(who.getEntityWorld(), who.getBlockPos(), this.пробуем.встать(), who.body(), 0.0, false);
-        this.шаг = Шаг.ПУТЬ;
+        this.tryName2 = this.candidate.remove(0);
+        ++this.path;
+        this.road = Thinker.start(who.getEntityWorld(), who.getBlockPos(), this.tryName2.gettingUp(), who.body(), 0.0, false);
+        this.step2 = Step.PATH;
     }
 
-    private void ждатьДорогу(BoryaEntity who) {
-        if (this.дорога == null || !this.дорога.ready()) {
+    private void waitRoad(BoryaEntity who) {
+        if (this.road == null || !this.road.ready()) {
             return;
         }
-        Route ответ = this.дорога.answer();
-        this.дорога = null;
-        if (ответ.reached()) {
-            this.нашёл = this.пробуем;
-            this.шаг = Шаг.НАШЁЛ;
-            McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.нашёл.словами(), this.столбов, this.путей});
+        Route answer = this.road.answer();
+        this.road = null;
+        if (answer.reached()) {
+            this.found2 = this.tryName2;
+            this.step2 = Step.FOUND;
+            McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.found2.word(), this.pillar, this.path});
             return;
         }
-        McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.пробуем.голова().toShortString(), ответ.why());
-        this.неудачи.add(this.пробуем.голова());
-        this.следующий(who);
+        McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.tryName2.head().toShortString(), answer.why());
+        this.failure2.add(this.tryName2.head());
+        this.next(who);
     }
 
-    private boolean уНеудачи(BlockPos где) {
-        for (BlockPos н : this.неудачи) {
-            if (н.getManhattanDistance((Vec3i)где) > 3) continue;
+    private boolean byFailure(BlockPos where) {
+        for (BlockPos n2 : this.failure2) {
+            if (n2.getManhattanDistance((Vec3i)where) > 3) continue;
             return true;
         }
         return false;
     }
 
-    private void кончить(String почему) {
-        this.шаг = Шаг.НЕТ;
-        this.итог = почему;
-        McFriend.LOGGER.info("Боря: навеса для кровати нет — {}", почему);
+    private void ended(String whySo) {
+        this.step2 = Step.NO;
+        this.result = whySo;
+        McFriend.LOGGER.info("Боря: навеса для кровати нет — {}", whySo);
     }
 
-    private static enum Шаг {
-        НЕ_ИЩЕТ,
-        КОЛЬЦА,
-        ПУТЬ,
-        НАШЁЛ,
-        НЕТ;
+    private static enum Step {
+        NOT_SEARCH,
+        RING_SHAPE,
+        PATH,
+        FOUND,
+        NO;
 
     }
 
-    record Место(BlockPos голова, Direction смотрит, BlockPos встать, boolean вДоме, double даль) {
-        BlockPos ноги() {
-            return this.голова.offset(this.смотрит.getOpposite());
+    record Place(BlockPos head, Direction look3, BlockPos gettingUp, boolean inHome, double far) {
+        BlockPos feet() {
+            return this.head.offset(this.look3.getOpposite());
         }
 
-        String словами() {
-            return String.format(Locale.ROOT, "%s%s, %.0f бл от старой, встать %s", this.голова.toShortString(), this.вДоме ? " в доме" : "", this.даль, this.встать.equals(this.голова) ? "на кровать" : "рядом");
+        String word() {
+            return String.format(Locale.ROOT, "%s%s, %.0f бл от старой, встать %s", this.head.toShortString(), this.inHome ? " в доме" : "", this.far, this.gettingUp.equals(this.head) ? "на кровать" : "рядом");
         }
     }
 }

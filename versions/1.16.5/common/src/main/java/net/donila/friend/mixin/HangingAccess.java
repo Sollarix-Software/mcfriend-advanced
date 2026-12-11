@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(value={AbstractDecorationEntity.class})
 public interface HangingAccess {
     @Invoker(value="setFacing")
-    public void mcfriend$сторона(Direction var1);
+    public void mcfriendSides(Direction var1);
 }
 

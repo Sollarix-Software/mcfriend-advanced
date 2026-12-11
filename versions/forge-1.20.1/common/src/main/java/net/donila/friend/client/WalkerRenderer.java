@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 
 @ClientOnly
 public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, PlayerModel<WalkerEntity>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("minecraft", "textures/entity/player/slim/alex.png");
     private final ResourceLocation skin;
 
     public WalkerRenderer(Context context) {

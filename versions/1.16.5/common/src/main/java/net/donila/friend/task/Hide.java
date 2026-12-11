@@ -20,18 +20,18 @@ import net.minecraft.world.World;
 public final class Hide
 implements Task {
     static final int RANK = 2;
-    static final double РЯДОМ = 2.0;
-    static final int ДОШАГНУТЬ = 2;
-    static final double ОТ_МЕСТА = 4.0;
-    static final int ИДТИ = 1200;
-    public static final String СПРЯТАЛСЯ = "спрятался от дождя";
-    private Shelter.Место место;
+    static final double NEARBY = 2.0;
+    static final int STEPPED_TO = 2;
+    static final double OFF_FROM_PLACE = 4.0;
+    static final int GO = 1200;
+    public static final String HID2 = "спрятался от дождя";
+    private Shelter.Place place3;
     private int trip = -1;
-    private int шёл;
-    private boolean кончил;
-    private int дошагивал;
-    static final double СТОБОЙ_УКРЫТИЕ = 24.0;
-    static final int СУХО_ВОКРУГ = 4;
+    private int went;
+    private boolean ended;
+    private int steppedTo;
+    static final double WITH_YOU_SHELTERED = 24.0;
+    static final int DRY_AROUND = 4;
 
     @Override
     public String name() {
@@ -45,30 +45,30 @@ implements Task {
 
     @Override
     public String doing() {
-        return this.место == null ? "" : "идёт в укрытие: " + this.место.словами();
+        return this.place3 == null ? "" : "идёт в укрытие: " + this.place3.word();
     }
 
-    public static boolean сТобойПрячется(BoryaEntity who) {
-        if (!(who.switched("ходить за мной") && who.погода().снаружиДождь() && who.тыОстановился())) {
+    public static boolean withByYouHid(BoryaEntity who) {
+        if (!(who.switched("ходить за мной") && who.weather().outsideRain() && who.youStopped())) {
             return false;
         }
-        PlayerEntity ты = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntityPredicates.EXCEPT_SPECTATOR.test(кто) && кто.isAlive());
-        if (ты != null && Hide.сухоУТебя(who, ты)) {
+        PlayerEntity you = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        if (you != null && Hide.dryTowardYou(who, you)) {
             return false;
         }
-        if (who.погода().вУкрытии()) {
-            return ты == null || Math.hypot(who.getX() - ты.getX(), who.getZ() - ты.getZ()) <= 24.0;
+        if (who.weather().inSheltered()) {
+            return you == null || Math.hypot(who.getX() - you.getX(), who.getZ() - you.getZ()) <= 24.0;
         }
-        Shelter.Место м = who.укрытие().место();
-        return м != null && ты != null && м.вид() != Shelter.Вид.ТУТ && Math.hypot((double)м.где().getX() + 0.5 - ты.getX(), (double)м.где().getZ() + 0.5 - ты.getZ()) <= 24.0;
+        Shelter.Place m = who.sheltered2().place3();
+        return m != null && you != null && m.kind() != Shelter.Kind.THERE && Math.hypot((double)m.where().getX() + 0.5 - you.getX(), (double)m.where().getZ() + 0.5 - you.getZ()) <= 24.0;
     }
 
-    static boolean сухоУТебя(BoryaEntity who, PlayerEntity ты) {
-        World мир = who.getEntityWorld();
-        BlockPos тут = ты.getBlockPos().up();
+    static boolean dryTowardYou(BoryaEntity who, PlayerEntity you) {
+        World world3 = who.getEntityWorld();
+        BlockPos there = you.getBlockPos().up();
         for (int dx = -4; dx <= 4; ++dx) {
             for (int dz = -4; dz <= 4; ++dz) {
-                if (dx * dx + dz * dz > 16 || !мир.hasRain(тут.add(dx, 0, dz))) continue;
+                if (dx * dx + dz * dz > 16 || !world3.hasRain(there.add(dx, 0, dz))) continue;
                 return false;
             }
         }
@@ -77,133 +77,133 @@ implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        Weather погода = who.погода();
-        if (!погода.снаружиДождь() || who.ordered()) {
+        Weather weather = who.weather();
+        if (!weather.outsideRain() || who.ordered()) {
             return false;
         }
-        if (who.вПутиДомой()) {
+        if (who.inPathHome()) {
             return false;
         }
-        if (who.switched("ходить за мной") && !Hide.сТобойПрячется(who)) {
+        if (who.switched("ходить за мной") && !Hide.withByYouHid(who)) {
             return false;
         }
-        Shelter.Место м = who.укрытие().место();
-        if (м == null || м.вид() == Shelter.Вид.ТУТ || Hide.дошёл(who, м.где())) {
+        Shelter.Place m = who.sheltered2().place3();
+        if (m == null || m.kind() == Shelter.Kind.THERE || Hide.steppedTo2(who, m.where())) {
             return false;
         }
-        boolean дом = м.вид() == Shelter.Вид.ДОМ || м.вид() == Shelter.Вид.ДОМ_У_ПЕЧКИ;
-        BlockPos спрятался = who.укрытие().спрятался();
-        boolean неТам = спрятался == null || Math.sqrt(спрятался.getSquaredDistance((Vec3i)м.где())) > 1.5;
-        return !Hide.сухо(who) || дом && (неТам || Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)м.где())) > 4.5);
+        boolean home = m.kind() == Shelter.Kind.HOME || m.kind() == Shelter.Kind.HOME_BY_FURNACE;
+        BlockPos hid2 = who.sheltered2().hid2();
+        boolean notThere = hid2 == null || Math.sqrt(hid2.getSquaredDistance((Vec3i)m.where())) > 1.5;
+        return !Hide.dry(who) || home && (notThere || Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)m.where())) > 4.5);
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.место = who.укрытие().место();
-        this.шёл = 0;
-        this.кончил = false;
+        this.place3 = who.sheltered2().place3();
+        this.went = 0;
+        this.ended = false;
         this.trip = -1;
-        this.дошагивал = 0;
-        if (this.место == null) {
-            this.кончил = true;
+        this.steppedTo = 0;
+        if (this.place3 == null) {
+            this.ended = true;
             return;
         }
-        who.удирает(true);
-        who.безЛопаты(true);
-        if (!who.WalkTo(this.место.где())) {
-            this.неДошёл(who, "ноги не взяли цель");
+        who.runsAway(true);
+        who.withoutShovel(true);
+        if (!who.WalkTo(this.place3.where())) {
+            this.notSteppedTo(who, "ноги не взяли цель");
             return;
         }
         this.trip = who.trip();
-        McFriend.LOGGER.info("Боря: иду в укрытие — {} ({})", this.место.словами(), this.место.где().toShortString());
+        McFriend.LOGGER.info("Боря: иду в укрытие — {} ({})", this.place3.word(), this.place3.where().toShortString());
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.кончил || this.место == null) {
+        if (this.ended || this.place3 == null) {
             return;
         }
         if (!who.getEntityWorld().isRaining()) {
-            if (this.идёт(who)) {
+            if (this.go2(who)) {
                 who.stop();
             }
-            this.кончил = true;
+            this.ended = true;
             McFriend.LOGGER.info("Боря: дождь кончился — в укрытие не бегу");
             return;
         }
-        if (Hide.дошёл(who, this.место.где())) {
-            if (this.идёт(who)) {
+        if (Hide.steppedTo2(who, this.place3.where())) {
+            if (this.go2(who)) {
                 who.stop();
             }
-            this.дошёлСюда(who);
+            this.steppedToHereTo(who);
             return;
         }
-        if (!this.идёт(who)) {
-            double даль = Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)this.место.где()));
-            if (даль <= 2.0 && this.дошагивал < 2 && who.WalkTo(this.место.где())) {
-                ++this.дошагивал;
+        if (!this.go2(who)) {
+            double far = Math.sqrt(who.getBlockPos().getSquaredDistance((Vec3i)this.place3.where()));
+            if (far <= 2.0 && this.steppedTo < 2 && who.WalkTo(this.place3.where())) {
+                ++this.steppedTo;
                 this.trip = who.trip();
                 return;
             }
-            if (даль <= 2.0 && Hide.сухо(who)) {
-                this.дошёлСюда(who);
+            if (far <= 2.0 && Hide.dry(who)) {
+                this.steppedToHereTo(who);
                 return;
             }
-            this.неДошёл(who, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", даль));
+            this.notSteppedTo(who, String.format(Locale.ROOT, "ноги встали в %.1f бл от места", far));
             return;
         }
-        if (++this.шёл > 1200) {
+        if (++this.went > 1200) {
             who.stop();
-            this.неДошёл(who, "за 60 с не дошёл");
+            this.notSteppedTo(who, "за 60 с не дошёл");
         }
     }
 
-    private void дошёлСюда(BoryaEntity who) {
-        this.кончил = true;
-        who.укрытие().спрятался(this.место.где());
-        who.оДожде().спрятался(who, this.место.вид());
-        who.diary().write(who.getEntityWorld().getTime(), СПРЯТАЛСЯ, this.место.вид().слово, "", 1, "укрыться", who.погода().сейчас().что().слово);
-        McFriend.LOGGER.info("Боря: спрятался от дождя — {}", this.место.вид().слово);
+    private void steppedToHereTo(BoryaEntity who) {
+        this.ended = true;
+        who.sheltered2().hid2(this.place3.where());
+        who.aboutRain().hid2(who, this.place3.kind());
+        who.diary().write(who.getEntityWorld().getTime(), HID2, this.place3.kind().word2, "", 1, "укрыться", who.weather().now2().what().word2);
+        McFriend.LOGGER.info("Боря: спрятался от дождя — {}", this.place3.kind().word2);
     }
 
-    private void неДошёл(BoryaEntity who, String почему) {
-        this.кончил = true;
-        McFriend.LOGGER.info("Боря: до укрытия не дошёл — {}", почему);
-        who.укрытие().неудача(who, this.место.где());
+    private void notSteppedTo(BoryaEntity who, String whySo) {
+        this.ended = true;
+        McFriend.LOGGER.info("Боря: до укрытия не дошёл — {}", whySo);
+        who.sheltered2().failure(who, this.place3.where());
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (this.идёт(who)) {
+        if (this.go2(who)) {
             who.stop();
         }
-        who.удирает(false);
-        who.безЛопаты(false);
+        who.runsAway(false);
+        who.withoutShovel(false);
         this.trip = -1;
-        this.место = null;
+        this.place3 = null;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.кончил;
+        return this.ended;
     }
 
-    private boolean идёт(BoryaEntity who) {
+    private boolean go2(BoryaEntity who) {
         return this.trip >= 0 && who.trip() == this.trip;
     }
 
-    static boolean дошёл(BoryaEntity who, BlockPos где) {
-        return who.getBlockPos().equals(где);
+    static boolean steppedTo2(BoryaEntity who, BlockPos where) {
+        return who.getBlockPos().equals(where);
     }
 
-    static boolean сухо(BoryaEntity who) {
-        ServerWorld мир;
+    static boolean dry(BoryaEntity who) {
+        ServerWorld world3;
         World world = who.getEntityWorld();
-        return world instanceof ServerWorld && Shelter.сухо(мир = (ServerWorld)world, who.getBlockPos());
+        return world instanceof ServerWorld && Shelter.dry(world3 = (ServerWorld)world, who.getBlockPos());
     }
 
     static {
-        Diary.класс(СПРЯТАЛСЯ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
+        Diary.category2(HID2, Diary.Category.IMPRESSIONS);
     }
 }
 

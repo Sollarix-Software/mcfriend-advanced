@@ -21,18 +21,18 @@ public abstract class TargetGoalSwitch {
     @Final
     protected MobEntity mob;
     @Unique
-    private int mcfriend$проверял = -1073741824;
+    private int mcfriendCheck = -1073741824;
 
     @Inject(method={"shouldContinue"}, at={@At(value="HEAD")}, cancellable=true)
-    private void mcfriend$кБлижнему(CallbackInfoReturnable<Boolean> info) {
-        Enemies.Цель цель;
+    private void mcfriendTowardNearest(CallbackInfoReturnable<Boolean> info) {
+        Enemies.Goal goals2;
         TargetGoalSwitch targetGoalSwitch = this;
-        if (!(targetGoalSwitch instanceof Enemies.Цель) || !(цель = (Enemies.Цель)(targetGoalSwitch)).mcfriend$наИгрока() || this.mob.getEntityWorld().isClient || this.mob.age - this.mcfriend$проверял < 10) {
+        if (!(targetGoalSwitch instanceof Enemies.Goal) || !(goals2 = (Enemies.Goal)(targetGoalSwitch)).mcfriendOnPrepPlayer() || this.mob.getEntityWorld().isClient || this.mob.age - this.mcfriendCheck < 10) {
             return;
         }
-        this.mcfriend$проверял = this.mob.age;
-        LivingEntity сейчас = this.mob.getTarget();
-        if (сейчас != null && Enemies.ближеДругой(this.mob, сейчас, цель.mcfriend$условия())) {
+        this.mcfriendCheck = this.mob.age;
+        LivingEntity now2 = this.mob.getTarget();
+        if (now2 != null && Enemies.nearestOther(this.mob, now2, goals2.mcfriendCondition())) {
             info.setReturnValue(false);
         }
     }

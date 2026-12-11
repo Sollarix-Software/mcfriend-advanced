@@ -26,76 +26,76 @@ import net.minecraft.text.Text;
 
 @ClientOnly
 public final class Bubbles {
-    private static final float ВЫШЕ = 0.5f;
-    private static final double ДАЛЕКО = 24.0;
-    private static final double СЛЫШНО = 32.0;
-    private static final int ШИРИНА = 140;
-    private static final int СТРОК = 3;
-    private static final int ФОН = Integer.MIN_VALUE;
-    private static final int БЕЛЫЙ = -1;
-    private static final int ПУСТО = 0;
-    private static final int ЯРКО = 0xF000F0;
-    private static final Map<Integer, Integer> СКАЗАННОЕ = new HashMap<Integer, Integer>();
+    private static final float HIGHER = 0.5f;
+    private static final double FAR = 24.0;
+    private static final double LISTEN2 = 32.0;
+    private static final int WIDTH = 140;
+    private static final int LINES = 3;
+    private static final int BACKGROUND = Integer.MIN_VALUE;
+    private static final int WHITE = -1;
+    private static final int EMPTY = 0;
+    private static final int BRIGHT = 0xF000F0;
+    private static final Map<Integer, Integer> WILL_SAY = new HashMap<Integer, Integer>();
 
     private Bubbles() {
     }
 
     public static void draw(Entity who, MatrixStack pose, VertexConsumerProvider buffers, int light) {
-        Speaks говорящий;
+        Speaks speaker;
         block8: {
             block7: {
                 if (!(who instanceof Speaks)) break block7;
-                говорящий = (Speaks)who;
+                speaker = (Speaks)who;
                 if (!who.isInvisible()) break block8;
             }
             return;
         }
-        Bubble облако = говорящий.bubble();
-        String текст = облако.текстДляКлиента();
-        if (текст == null || текст.isEmpty()) {
+        Bubble cloud = speaker.bubble();
+        String text = cloud.textForClient();
+        if (text == null || text.isEmpty()) {
             return;
         }
-        MinecraftClient игра = MinecraftClient.getInstance();
-        EntityRenderDispatcher рисует = игра.getEntityRenderDispatcher();
-        if (рисует.getSquaredDistanceToCamera(who) > 576.0) {
+        MinecraftClient game = MinecraftClient.getInstance();
+        EntityRenderDispatcher draws = game.getEntityRenderDispatcher();
+        if (draws.getSquaredDistanceToCamera(who) > 576.0) {
             return;
         }
-        TextRenderer шрифт = игра.textRenderer;
-        List строки = шрифт.wrapLines((StringVisitable)new LiteralText((String)текст), 140);
-        if (строки.isEmpty()) {
+        TextRenderer font = game.textRenderer;
+        List lines2 = font.wrapLines((StringVisitable)new LiteralText((String)text), 140);
+        if (lines2.isEmpty()) {
             return;
         }
-        int всего = Math.min(3, строки.size());
+        int all2 = Math.min(3, lines2.size());
         pose.push();
         pose.translate(0.0f, who.getHeight() + 0.5f, 0.0f);
-        pose.multiply(рисует.getRotation());
+        pose.multiply(draws.getRotation());
         pose.scale(0.025f, -0.025f, 0.025f);
-        Objects.requireNonNull(шрифт);
-        int высота = всего * 9;
-        for (int i = 0; i < всего; ++i) {
-            OrderedText строка = (OrderedText)строки.get(i);
-            float слева = (float)(-шрифт.getWidth(строка)) / 2.0f;
-            Objects.requireNonNull(шрифт);
-            float сверху = i * 9 - высота;
-            шрифт.draw(строка, слева, сверху, 0, false, pose.peek().getModel(), buffers, false, Integer.MIN_VALUE, 0xF000F0);
-            шрифт.draw(строка, слева, сверху, -1, true, pose.peek().getModel(), buffers, false, 0, 0xF000F0);
+        Objects.requireNonNull(font);
+        int height = all2 * 9;
+        for (int i = 0; i < all2; ++i) {
+            OrderedText lines = (OrderedText)lines2.get(i);
+            float left = (float)(-font.getWidth(lines)) / 2.0f;
+            Objects.requireNonNull(font);
+            float withTop = i * 9 - height;
+            font.draw(lines, left, withTop, 0, false, pose.peek().getModel(), buffers, false, Integer.MIN_VALUE, 0xF000F0);
+            font.draw(lines, left, withTop, -1, true, pose.peek().getModel(), buffers, false, 0, 0xF000F0);
         }
         pose.pop();
     }
 
-    public static void слушать(MinecraftClient игра) {
-        if (игра.player == null || игра.world == null) {
+    public static void listen(MinecraftClient game) {
+        if (game.player == null || game.world == null) {
             return;
         }
-        for (Entity рядом : игра.world.getEntities()) {
-            if (!(рядом instanceof Speaks)) continue;
-            Speaks говорит = (Speaks)рядом;
-            if (рядом.squaredDistanceTo((Entity)игра.player) > 1024.0) continue;
-            Bubble облако = говорит.bubble();
-            int номер = облако.номер();
-            Integer было = СКАЗАННОЕ.put(рядом.getEntityId(), номер);
-            if (было == null || было == номер || облако.текстДляКлиента().isEmpty() && !"мурчит".equals(облако.настроение())) continue;
-            Sounds.мяу(рядом, облако.настроение());
+        for (Entity nearby : game.world.getEntities()) {
+            if (!(nearby instanceof Speaks)) continue;
+            Speaks say = (Speaks)nearby;
+            if (nearby.squaredDistanceTo((Entity)game.player) > 1024.0) continue;
+            Bubble cloud = say.bubble();
+            int number = cloud.number();
+            Integer was = WILL_SAY.put(nearby.getEntityId(), number);
+            if (was == null || was == number || cloud.textForClient().isEmpty() && !"мурчит".equals(cloud.mood())) continue;
+            Sounds.meow(nearby, cloud.mood());
         }
     }
 }

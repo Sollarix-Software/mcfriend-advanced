@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 @ClientOnly
 public final class BoryaBagScreen extends AbstractContainerScreen<BoryaBag> {
-    private static final ResourceLocation СУНДУК = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final ResourceLocation СУНДУК = new ResourceLocation("minecraft", "textures/gui/container/generic_54.png");
     private static final String ПОДПИСЬ = "в руке";
     private static final String БРОНЯ = "броня";
     private static final int ВЛЕВО = 12;

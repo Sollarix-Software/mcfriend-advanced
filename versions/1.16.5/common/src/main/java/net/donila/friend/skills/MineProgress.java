@@ -10,311 +10,311 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.WorldSkills;
 
 public final class MineProgress {
-    public static final int[] НУЖНО = new int[]{1, 2, 4, 7};
-    private static final int[] ЦЕНЫ = new int[]{30, 40, 54, 72, 96, 128, 170, 226, 300};
-    public static final int ПОСЛЕДНИЙ = ЦЕНЫ.length + 1;
-    public static final String КИРКА = "к1";
-    public static final String КАМЕННАЯ = "к2";
-    public static final long ПЕРВОЕ_ЖДЁТ_МС = 30000L;
-    public static final long ПЕРВОЕ_БЕЗ_ОКНА_МС = 120000L;
+    public static final int[] NEED = new int[]{1, 2, 4, 7};
+    private static final int[] PRICE = new int[]{30, 40, 54, 72, 96, 128, 170, 226, 300};
+    public static final int LAST = PRICE.length + 1;
+    public static final String PICKAXE = "к1";
+    public static final String STONE = "к2";
+    public static final long FIRST_WAIT_MS = 30000L;
+    public static final long FIRST_WITHOUT_WINDOW_MS = 120000L;
 
     private MineProgress() {
     }
 
-    public static int очки() {
-        return Math.max(0, WorldSkills.get().очкиШахты);
+    public static int points() {
+        return Math.max(0, WorldSkills.get().pointsMine);
     }
 
-    public static int уровень() {
-        return Math.max(0, WorldSkills.get().уровеньШахты);
+    public static int levelN() {
+        return Math.max(0, WorldSkills.get().levelNMine);
     }
 
-    public static int опыт() {
-        return Math.max(0, WorldSkills.get().опытШахты);
+    public static int experience() {
+        return Math.max(0, WorldSkills.get().experienceMine);
     }
 
-    public static int нужноОпыта() {
-        int у = MineProgress.уровень();
-        return у >= ПОСЛЕДНИЙ ? 0 : ЦЕНЫ[Math.max(0, у - 1)];
+    public static int needExperience() {
+        int by = MineProgress.levelN();
+        return by >= LAST ? 0 : PRICE[Math.max(0, by - 1)];
     }
 
-    public static float доля() {
-        int нужно = MineProgress.нужноОпыта();
-        return нужно <= 0 ? 1.0f : Math.min(1.0f, (float)MineProgress.опыт() / (float)нужно);
+    public static float share2() {
+        int need = MineProgress.needExperience();
+        return need <= 0 ? 1.0f : Math.min(1.0f, (float)MineProgress.experience() / (float)need);
     }
 
-    public static boolean взят(String id) {
-        return OpenSkills.открыт("mine", id);
+    public static boolean take(String id) {
+        return OpenSkills.opens("mine", id);
     }
 
-    public static boolean естьНаЧтоПотратить() {
-        return MineProgress.очки() > 0 && OpenSkills.шахта();
+    public static boolean existsOnPrepWhatSpend() {
+        return MineProgress.points() > 0 && OpenSkills.mine();
     }
 
-    public static boolean скоро(String id) {
+    public static boolean soon(String id) {
         return "находки".equals(id);
     }
 
-    public static synchronized boolean взять(String id) {
-        WorldSkills н = WorldSkills.get();
-        if (КИРКА.equals(id) || MineProgress.скоро(id) || н.очкиШахты <= 0 || MineProgress.взят(id)) {
+    public static synchronized boolean take2(String id) {
+        WorldSkills n2 = WorldSkills.get();
+        if (PICKAXE.equals(id) || MineProgress.soon(id) || n2.pointsMine <= 0 || MineProgress.take(id)) {
             return false;
         }
-        --н.очкиШахты;
-        OpenSkills.открыть("mine", id);
-        н.изменено();
+        --n2.pointsMine;
+        OpenSkills.opens2("mine", id);
+        n2.changed();
         return true;
     }
 
-    public static synchronized int добавитьОпыт(int сколько) {
-        WorldSkills н = WorldSkills.get();
-        if (н.уровеньШахты >= ПОСЛЕДНИЙ || сколько <= 0) {
+    public static synchronized int addExperience(int howMany) {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.levelNMine >= LAST || howMany <= 0) {
             return 0;
         }
-        int был = н.уровеньШахты;
-        н.опытШахты += сколько;
-        MineProgress.поднять(н);
-        н.изменено();
-        return н.уровеньШахты > был ? н.уровеньШахты : 0;
+        int wasThere = n2.levelNMine;
+        n2.experienceMine += howMany;
+        MineProgress.lifts(n2);
+        n2.changed();
+        return n2.levelNMine > wasThere ? n2.levelNMine : 0;
     }
 
-    private static void поднять(WorldSkills н) {
-        while (н.уровеньШахты >= 1 && н.уровеньШахты < ПОСЛЕДНИЙ && н.опытШахты >= ЦЕНЫ[н.уровеньШахты - 1]) {
-            н.опытШахты -= ЦЕНЫ[н.уровеньШахты - 1];
-            ++н.уровеньШахты;
-            ++н.очкиШахты;
+    private static void lifts(WorldSkills n2) {
+        while (n2.levelNMine >= 1 && n2.levelNMine < LAST && n2.experienceMine >= PRICE[n2.levelNMine - 1]) {
+            n2.experienceMine -= PRICE[n2.levelNMine - 1];
+            ++n2.levelNMine;
+            ++n2.pointsMine;
         }
-        if (н.уровеньШахты >= ПОСЛЕДНИЙ) {
-            н.опытШахты = 0;
+        if (n2.levelNMine >= LAST) {
+            n2.experienceMine = 0;
         }
     }
 
-    public static synchronized void плюсУровень() {
-        WorldSkills н = WorldSkills.get();
-        if (н.уровеньШахты >= ПОСЛЕДНИЙ) {
+    public static synchronized void plusLevelN() {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.levelNMine >= LAST) {
             return;
         }
-        if (н.уровеньШахты == 0) {
-            н.уровеньШахты = 1;
-            OpenSkills.открыть("mine", КИРКА);
+        if (n2.levelNMine == 0) {
+            n2.levelNMine = 1;
+            OpenSkills.opens2("mine", PICKAXE);
         } else {
-            ++н.уровеньШахты;
-            ++н.очкиШахты;
+            ++n2.levelNMine;
+            ++n2.pointsMine;
         }
-        MineProgress.поднять(н);
-        н.изменено();
+        MineProgress.lifts(n2);
+        n2.changed();
     }
 
-    public static synchronized void сброс() {
-        WorldSkills н = WorldSkills.get();
-        OpenSkills.закрытьВетку("mine");
-        н.очкиШахты = 0;
-        н.уровеньШахты = 0;
-        н.опытШахты = 0;
-        н.стенкиШахтыПоказаны = null;
-        н.узлыШахтыПоказаны = null;
-        н.ступеньШахтыПоказана = null;
-        н.киркаШахтыПоказана = false;
-        н.вместеВШахте = 0L;
-        н.рудыУчёбы = List.of();
-        н.первыйУголь = false;
-        н.первоеЖелезо = false;
-        н.первыйЛазурит = false;
-        н.первыеРуды = List.of();
-        н.изменено();
+    public static synchronized void reset() {
+        WorldSkills n2 = WorldSkills.get();
+        OpenSkills.closesBranch("mine");
+        n2.pointsMine = 0;
+        n2.levelNMine = 0;
+        n2.experienceMine = 0;
+        n2.wallMineShow = null;
+        n2.nodeMineShow = null;
+        n2.tierMineShow = null;
+        n2.pickaxeMineShow = false;
+        n2.inPlaceInMine = 0L;
+        n2.oreLearns = List.of();
+        n2.firstCoal = false;
+        n2.firstIron = false;
+        n2.firstLapis = false;
+        n2.firstOre = List.of();
+        n2.changed();
     }
 
-    public static int ступень() {
-        List<Integer> с = MineProgress.показСтенки();
-        int выше = 0;
-        if (с != null) {
-            for (int после : с) {
-                выше = Math.max(выше, после);
+    public static int tier() {
+        List<Integer> with = MineProgress.showWall();
+        int higher = 0;
+        if (with != null) {
+            for (int after : with) {
+                higher = Math.max(higher, after);
             }
         }
-        return Math.min(5, 1 + выше);
+        return Math.min(5, 1 + higher);
     }
 
-    public static int показаннаяСтупень() {
-        Integer п = WorldSkills.get().ступеньШахтыПоказана;
-        return п == null ? 1 : п;
+    public static int shownTier() {
+        Integer p = WorldSkills.get().tierMineShow;
+        return p == null ? 1 : p;
     }
 
-    public static synchronized void показатьСтупень(int n) {
-        WorldSkills н = WorldSkills.get();
-        н.ступеньШахтыПоказана = n;
-        н.изменено();
+    public static synchronized void showTier(int n) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.tierMineShow = n;
+        n2.changed();
     }
 
-    public static List<Integer> показСтенки() {
-        return WorldSkills.get().стенкиШахтыПоказаны;
+    public static List<Integer> showWall() {
+        return WorldSkills.get().wallMineShow;
     }
 
-    public static List<String> показУзлы() {
-        return WorldSkills.get().узлыШахтыПоказаны;
+    public static List<String> showNode() {
+        return WorldSkills.get().nodeMineShow;
     }
 
-    public static synchronized void показать(List<Integer> стенки, List<String> узлы) {
-        WorldSkills н = WorldSkills.get();
-        н.стенкиШахтыПоказаны = List.copyOf(стенки);
-        н.узлыШахтыПоказаны = List.copyOf(узлы);
-        н.изменено();
+    public static synchronized void show2(List<Integer> wall2, List<String> node) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.wallMineShow = List.copyOf(wall2);
+        n2.nodeMineShow = List.copyOf(node);
+        n2.changed();
     }
 
-    public static boolean киркаПоказана() {
-        return WorldSkills.get().киркаШахтыПоказана;
+    public static boolean pickaxeShow() {
+        return WorldSkills.get().pickaxeMineShow;
     }
 
-    public static synchronized void ждатьПервоеКопание() {
-        WorldSkills н = WorldSkills.get();
-        н.первоеКопаниеЖдёт = true;
-        н.окноШахтыОткрылосьМс = 0L;
-        н.вернулсяВИгру = false;
-        н.первоеКопаниеЖдётСМс = System.currentTimeMillis();
-        н.изменено();
+    public static synchronized void waitFirstDig() {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstDigWait = true;
+        n2.windowMineOpensMs = 0L;
+        n2.returnWiggle = false;
+        n2.firstDigWaitSms = System.currentTimeMillis();
+        n2.changed();
     }
 
-    public static boolean первоеКопаниеМожно() {
-        WorldSkills н = WorldSkills.get();
-        if (!н.первоеКопаниеЖдёт) {
+    public static boolean firstDigMay() {
+        WorldSkills n2 = WorldSkills.get();
+        if (!n2.firstDigWait) {
             return true;
         }
-        long сейчас = System.currentTimeMillis();
-        if (н.первоеКопаниеЖдётСМс == 0L) {
-            н.первоеКопаниеЖдётСМс = сейчас;
+        long now2 = System.currentTimeMillis();
+        if (n2.firstDigWaitSms == 0L) {
+            n2.firstDigWaitSms = now2;
         }
-        if (н.окноШахтыОткрылосьМс > 0L) {
-            return н.вернулсяВИгру || сейчас - н.окноШахтыОткрылосьМс >= 30000L;
+        if (n2.windowMineOpensMs > 0L) {
+            return n2.returnWiggle || now2 - n2.windowMineOpensMs >= 30000L;
         }
-        return сейчас - н.первоеКопаниеЖдётСМс >= 120000L;
+        return now2 - n2.firstDigWaitSms >= 120000L;
     }
 
-    public static synchronized void первоеКопаниеБыло() {
-        WorldSkills н = WorldSkills.get();
-        if (н.первоеКопаниеЖдёт) {
-            н.первоеКопаниеЖдёт = false;
-            н.изменено();
-        }
-    }
-
-    public static void окноШахтыОткрылось() {
-        WorldSkills н = WorldSkills.get();
-        if (н != null && н.первоеКопаниеЖдёт) {
-            н.окноШахтыОткрылосьМс = System.currentTimeMillis();
-            н.вернулсяВИгру = false;
+    public static synchronized void firstDigWas() {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.firstDigWait) {
+            n2.firstDigWait = false;
+            n2.changed();
         }
     }
 
-    public static void вИгре() {
-        WorldSkills н = WorldSkills.get();
-        if (н != null && н.первоеКопаниеЖдёт && н.окноШахтыОткрылосьМс > 0L && !н.вернулсяВИгру) {
-            н.вернулсяВИгру = true;
+    public static void windowMineOpens() {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2 != null && n2.firstDigWait) {
+            n2.windowMineOpensMs = System.currentTimeMillis();
+            n2.returnWiggle = false;
         }
     }
 
-    public static synchronized void показатьКирку() {
-        WorldSkills н = WorldSkills.get();
-        if (!н.киркаШахтыПоказана) {
-            н.киркаШахтыПоказана = true;
-            н.изменено();
+    public static void inGame() {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2 != null && n2.firstDigWait && n2.windowMineOpensMs > 0L && !n2.returnWiggle) {
+            n2.returnWiggle = true;
         }
     }
 
-    public static long вместеВШахте() {
-        return Math.max(0L, WorldSkills.get().вместеВШахте);
+    public static synchronized void showPickaxe() {
+        WorldSkills n2 = WorldSkills.get();
+        if (!n2.pickaxeMineShow) {
+            n2.pickaxeMineShow = true;
+            n2.changed();
+        }
     }
 
-    public static synchronized long плюсВместе(long тиков) {
-        WorldSkills н = WorldSkills.get();
-        н.вместеВШахте = Math.max(0L, н.вместеВШахте) + тиков;
-        н.изменено();
-        return н.вместеВШахте;
+    public static long inPlaceInMine() {
+        return Math.max(0L, WorldSkills.get().inPlaceInMine);
     }
 
-    public static synchronized void вместеСтало(long тиков) {
-        WorldSkills н = WorldSkills.get();
-        н.вместеВШахте = Math.max(0L, тиков);
-        н.изменено();
+    public static synchronized long plusInPlace(long tick2) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.inPlaceInMine = Math.max(0L, n2.inPlaceInMine) + tick2;
+        n2.changed();
+        return n2.inPlaceInMine;
     }
 
-    public static List<String> рудыУчёбы() {
-        List<String> р = WorldSkills.get().рудыУчёбы;
-        return р == null ? List.of() : р;
+    public static synchronized void inPlaceBecame(long tick2) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.inPlaceInMine = Math.max(0L, tick2);
+        n2.changed();
     }
 
-    public static synchronized boolean плюсРуда(String метка) {
-        List<String> было;
-        WorldSkills н = WorldSkills.get();
-        List<String> list = было = н.рудыУчёбы == null ? List.of() : н.рудыУчёбы;
-        if (было.contains(метка)) {
+    public static List<String> oreLearns() {
+        List<String> r2 = WorldSkills.get().oreLearns;
+        return r2 == null ? List.of() : r2;
+    }
+
+    public static synchronized boolean plusOre(String mark) {
+        List<String> was;
+        WorldSkills n2 = WorldSkills.get();
+        List<String> list = was = n2.oreLearns == null ? List.of() : n2.oreLearns;
+        if (was.contains(mark)) {
             return false;
         }
-        ArrayList<String> стало = new ArrayList<String>(было);
-        стало.add(метка);
-        н.рудыУчёбы = List.copyOf(стало);
-        н.изменено();
+        ArrayList<String> became = new ArrayList<String>(was);
+        became.add(mark);
+        n2.oreLearns = List.copyOf(became);
+        n2.changed();
         return true;
     }
 
-    public static boolean первыйУголь() {
-        return WorldSkills.get().первыйУголь;
+    public static boolean firstCoal() {
+        return WorldSkills.get().firstCoal;
     }
 
-    public static synchronized void первыйУгольСказан() {
-        WorldSkills н = WorldSkills.get();
-        н.первыйУголь = true;
-        н.изменено();
+    public static synchronized void firstCoalWillSay() {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstCoal = true;
+        n2.changed();
     }
 
-    public static boolean первоеЖелезо() {
-        return WorldSkills.get().первоеЖелезо;
+    public static boolean firstIron() {
+        return WorldSkills.get().firstIron;
     }
 
-    public static synchronized void первоеЖелезоСказано() {
-        WorldSkills н = WorldSkills.get();
-        н.первоеЖелезо = true;
-        н.изменено();
+    public static synchronized void firstIronSaid() {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstIron = true;
+        n2.changed();
     }
 
-    public static boolean первыйЛазурит() {
-        return WorldSkills.get().первыйЛазурит;
+    public static boolean firstLapis() {
+        return WorldSkills.get().firstLapis;
     }
 
-    public static synchronized void первыйЛазуритСказан() {
-        WorldSkills н = WorldSkills.get();
-        н.первыйЛазурит = true;
-        н.изменено();
+    public static synchronized void firstLapisWillSay() {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstLapis = true;
+        n2.changed();
     }
 
-    public static synchronized void первыеРуды(boolean железоБыло, boolean лазуритБыл) {
-        WorldSkills н = WorldSkills.get();
-        н.первоеЖелезо = железоБыло;
-        н.первыйЛазурит = лазуритБыл;
-        н.изменено();
+    public static synchronized void firstOre(boolean ironWas, boolean lapisWasThere) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstIron = ironWas;
+        n2.firstLapis = lapisWasThere;
+        n2.changed();
     }
 
-    public static boolean перваяБыла(String руда) {
-        return WorldSkills.get().первыеРуды.contains(руда);
+    public static boolean firstWas(String ore) {
+        return WorldSkills.get().firstOre.contains(ore);
     }
 
-    public static synchronized void перваяСказана(String руда) {
-        WorldSkills н = WorldSkills.get();
-        if (!н.первыеРуды.contains(руда)) {
-            ArrayList<String> стало = new ArrayList<String>(н.первыеРуды);
-            стало.add(руда);
-            н.первыеРуды = List.copyOf(стало);
-            н.изменено();
+    public static synchronized void firstWillSay(String ore) {
+        WorldSkills n2 = WorldSkills.get();
+        if (!n2.firstOre.contains(ore)) {
+            ArrayList<String> became = new ArrayList<String>(n2.firstOre);
+            became.add(ore);
+            n2.firstOre = List.copyOf(became);
+            n2.changed();
         }
     }
 
-    public static synchronized void первыеБыли(Collection<String> были) {
-        WorldSkills н = WorldSkills.get();
-        н.первыеРуды = List.copyOf(были);
-        н.изменено();
+    public static synchronized void firstWas2(Collection<String> were) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.firstOre = List.copyOf(were);
+        n2.changed();
     }
 
-    public static int удача() {
-        return MineProgress.взят("удача3") ? 3 : (MineProgress.взят("удача2") ? 2 : (MineProgress.взят("удача1") ? 1 : 0));
+    public static int luck() {
+        return MineProgress.take("удача3") ? 3 : (MineProgress.take("удача2") ? 2 : (MineProgress.take("удача1") ? 1 : 0));
     }
 }
 

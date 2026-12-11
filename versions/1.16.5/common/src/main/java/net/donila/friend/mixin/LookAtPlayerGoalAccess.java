@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(value={LookAtEntityGoal.class})
 public interface LookAtPlayerGoalAccess {
     @Accessor(value="targetType")
-    public Class<? extends LivingEntity> mcfriend$наКого();
+    public Class<? extends LivingEntity> mcfriendOnPrepWhomGen();
 
     @Accessor(value="range")
-    public float mcfriend$докуда();
+    public float mcfriendHowFar();
 
     @Accessor(value="chance")
-    public float mcfriend$часто();
+    public float mcfriendOften();
 }
 

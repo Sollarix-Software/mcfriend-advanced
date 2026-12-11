@@ -663,7 +663,7 @@ public final class ПроверкаХодьба {
 
     private static void строкиЦветка(List<ПроверкаХодьба.СтрокаЦветка> все, ResourceLocation вид, String зовут, int первая, String предмет) {
         List<Lines.Фраза> фразы = Lines.все(вид);
-        ItemStack вРуке = new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(предмет)));
+        ItemStack вРуке = new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation("minecraft", предмет)));
 
         for (int н = 0; н < фразы.size(); н++) {
             все.add(new ПроверкаХодьба.СтрокаЦветка(фразы.get(н), вид, вРуке, зовут + ", " + (первая + н) + ": " + фразы.get(н).текст()));

@@ -12,21 +12,21 @@ import net.minecraft.entity.mob.MobEntity;
 
 public final class HearBorya
 extends Goal {
-    private final MobEntity зверь;
-    private BoryaEntity боря;
+    private final MobEntity beast;
+    private BoryaEntity borya;
 
-    public HearBorya(MobEntity зверь) {
-        this.зверь = зверь;
+    public HearBorya(MobEntity beast) {
+        this.beast = beast;
         this.setControls(EnumSet.of(Goal.Control.LOOK));
     }
 
     public boolean canStart() {
-        if (Threat.занят(this.зверь)) {
-            this.боря = null;
+        if (Threat.occupied(this.beast)) {
+            this.borya = null;
             return false;
         }
-        this.боря = ((Hears)this.зверь).mcfriend$кого();
-        return this.боря != null;
+        this.borya = ((Hears)this.beast).mcfriendWhomGen();
+        return this.borya != null;
     }
 
     public boolean shouldContinue() {
@@ -34,11 +34,11 @@ extends Goal {
     }
 
     public void start() {
-        this.зверь.getNavigation().stop();
+        this.beast.getNavigation().stop();
     }
 
     public void stop() {
-        this.боря = null;
+        this.borya = null;
     }
 
     public boolean shouldRunEveryTick() {
@@ -46,8 +46,8 @@ extends Goal {
     }
 
     public void tick() {
-        if (this.боря != null) {
-            this.зверь.getLookControl().lookAt(this.боря.getX(), this.боря.getEyeY(), this.боря.getZ());
+        if (this.borya != null) {
+            this.beast.getLookControl().lookAt(this.borya.getX(), this.borya.getEyeY(), this.borya.getZ());
         }
     }
 }

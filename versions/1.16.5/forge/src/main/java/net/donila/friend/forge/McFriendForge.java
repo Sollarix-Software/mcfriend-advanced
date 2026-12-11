@@ -36,14 +36,14 @@ public final class McFriendForge {
     private void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             McFriendClient.init();
-            КамераПовтораForge.init();
+            ForgeReplayCamera.init();
         }));
     }
 
     private static void warmUpContainers() {
         String[] classes = {
                 "net.donila.friend.entity.BoryaBag",
-                "net.donila.friend.okno.ОкноБори",
+                "net.donila.friend.okno.BoryaWindow",
         };
         for (String name : classes) {
             try {

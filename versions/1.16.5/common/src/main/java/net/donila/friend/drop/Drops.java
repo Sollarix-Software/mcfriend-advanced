@@ -19,8 +19,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Box;
 
 public final class Drops {
-    public static final Predicate<ItemEntity> ЛЮБОЕ = dropped -> true;
-    public static final Predicate<ItemEntity> ОТЛЕЖАВШЕЕСЯ = dropped -> !dropped.cannotPickup();
+    public static final Predicate<ItemEntity> ANY = dropped -> true;
+    public static final Predicate<ItemEntity> AGED = dropped -> !dropped.cannotPickup();
 
     private Drops() {
     }
@@ -56,7 +56,7 @@ public final class Drops {
         return dropped -> ItemOwner.of(dropped) != who;
     }
 
-    public record Taken(ItemStack what, PlayerEntity from, int возраст) {
+    public record Taken(ItemStack what, PlayerEntity from, int age) {
     }
 }
 

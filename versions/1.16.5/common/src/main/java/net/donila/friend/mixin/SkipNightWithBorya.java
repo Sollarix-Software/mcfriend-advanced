@@ -16,9 +16,9 @@ public abstract class SkipNightWithBorya {
     private boolean allPlayersSleeping;
 
     @Inject(method = "updateSleepingPlayers", at = @At("RETURN"))
-    private void mcfriend$иБоряСпит(CallbackInfo ci) {
+    private void mcfriendAndBoryaSleep(CallbackInfo ci) {
         if (this.allPlayersSleeping) {
-            this.allPlayersSleeping = NightSkip.можно((ServerWorld) (Object) this);
+            this.allPlayersSleeping = NightSkip.may((ServerWorld) (Object) this);
         }
     }
 }

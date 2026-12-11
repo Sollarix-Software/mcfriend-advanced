@@ -38,10 +38,10 @@ public class BranchScreen extends Screen {
     private static final int ШАГ = 46;
     private static final int КАРТ_Ш = 374;
     private static final int КАРТ_В = 253;
-    private static final ResourceLocation КРИТ = ResourceLocation.withDefaultNamespace("textures/particle/critical_hit.png");
-    private static final ResourceLocation ВЗМАХ = ResourceLocation.withDefaultNamespace("textures/particle/sweep_3.png");
-    private static final ResourceLocation ОПЫТ_ФОН = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
-    private static final ResourceLocation ОПЫТ = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+    private static final ResourceLocation КРИТ = new ResourceLocation("minecraft", "textures/particle/critical_hit.png");
+    private static final ResourceLocation ВЗМАХ = new ResourceLocation("minecraft", "textures/particle/sweep_3.png");
+    private static final ResourceLocation ОПЫТ_ФОН = new ResourceLocation("minecraft", "hud/experience_bar_background");
+    private static final ResourceLocation ОПЫТ = new ResourceLocation("minecraft", "hud/experience_bar_progress");
     private final Screen родитель;
     private final Branches.Ветка ветка;
     private static final int ВЫЕЗД = 160;

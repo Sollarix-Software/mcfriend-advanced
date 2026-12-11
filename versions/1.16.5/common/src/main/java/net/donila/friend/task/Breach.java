@@ -22,19 +22,19 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 
 public final class Breach {
-    static final double РОСТ = 1.95;
-    static final double ШИРИНА = 0.6;
-    static final double ШАГ = 0.6;
-    static final double ПРЫЖОК = 1.125;
-    static final int УЛИЦА = 8;
-    static final int КЛЕТОК = 20000;
+    static final double GROWTH = 1.95;
+    static final double WIDTH = 0.6;
+    static final double STEP2 = 0.6;
+    static final double JUMP = 1.125;
+    static final int STREET = 8;
+    static final int CELL2 = 20000;
 
     private Breach() {
     }
 
-    public static Итог найти(ServerWorld мир, BlockPos боря, Set<BlockPos> дом, List<BlockPos> злые, int падение, Set<BlockPos> мимо) {
-        if (дом.isEmpty()) {
-            return new Итог(Вид.ЗАКРЫТО, null, null, 0);
+    public static Result found(ServerWorld world3, BlockPos borya, Set<BlockPos> home, List<BlockPos> angry2, int falls, Set<BlockPos> past) {
+        if (home.isEmpty()) {
+            return new Result(Kind.CLOSES, null, null, 0);
         }
         int x0 = Integer.MAX_VALUE;
         int x1 = Integer.MIN_VALUE;
@@ -42,146 +42,146 @@ public final class Breach {
         int y1 = Integer.MIN_VALUE;
         int z0 = Integer.MAX_VALUE;
         int z1 = Integer.MIN_VALUE;
-        for (BlockPos п : дом) {
-            x0 = Math.min(x0, п.getX());
-            x1 = Math.max(x1, п.getX());
-            y0 = Math.min(y0, п.getY());
-            y1 = Math.max(y1, п.getY());
-            z0 = Math.min(z0, п.getZ());
-            z1 = Math.max(z1, п.getZ());
+        for (BlockPos p : home) {
+            x0 = Math.min(x0, p.getX());
+            x1 = Math.max(x1, p.getX());
+            y0 = Math.min(y0, p.getY());
+            y1 = Math.max(y1, p.getY());
+            z0 = Math.min(z0, p.getZ());
+            z1 = Math.max(z1, p.getZ());
         }
-        int[] пределы = new int[]{x0 - 8, x1 + 8, y0 - 8, y1 + 8, z0 - 8, z1 + 8};
-        Long2IntOpenHashMap цена = new Long2IntOpenHashMap();
-        цена.defaultReturnValue(Integer.MAX_VALUE);
-        Long2LongOpenHashMap откуда = new Long2LongOpenHashMap();
-        Long2DoubleOpenHashMap ноги = new Long2DoubleOpenHashMap();
-        LongOpenHashSet готово = new LongOpenHashSet();
-        LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-        long старт = боря.asLong();
-        цена.put(старт, 0);
-        ноги.put(старт, Terrain.footHeight((BlockView)мир, боря));
-        очередь.enqueue(старт);
-        while (!очередь.isEmpty()) {
-            long к = очередь.dequeueLong();
-            if (!готово.add(к)) continue;
-            BlockPos сюда = BlockPos.fromLong((long)к);
-            int ц = цена.get(к);
-            if (готово.size() > 20000 || Breach.улица(мир, сюда, пределы, злые)) {
-                return Breach.итог(мир, к, ц, откуда, дом, готово.size(), цена);
+        int[] bound = new int[]{x0 - 8, x1 + 8, y0 - 8, y1 + 8, z0 - 8, z1 + 8};
+        Long2IntOpenHashMap price = new Long2IntOpenHashMap();
+        price.defaultReturnValue(Integer.MAX_VALUE);
+        Long2LongOpenHashMap fromWhere = new Long2LongOpenHashMap();
+        Long2DoubleOpenHashMap feet = new Long2DoubleOpenHashMap();
+        LongOpenHashSet ready = new LongOpenHashSet();
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+        long startN = borya.asLong();
+        price.put(startN, 0);
+        feet.put(startN, Terrain.footHeight((BlockView)world3, borya));
+        queue.enqueue(startN);
+        while (!queue.isEmpty()) {
+            long toward = queue.dequeueLong();
+            if (!ready.add(toward)) continue;
+            BlockPos hereTo = BlockPos.fromLong((long)toward);
+            int ts = price.get(toward);
+            if (ready.size() > 20000 || Breach.street(world3, hereTo, bound, angry2)) {
+                return Breach.result(world3, toward, ts, fromWhere, home, ready.size(), price);
             }
-            double ногиСюда = ноги.get(к);
-            for (Direction ход : Direction.Type.HORIZONTAL) {
-                if (Breach.дверьМешает(мир, сюда, ход, true)) continue;
-                BlockPos колонна = сюда.offset(ход.getOpposite());
-                for (int dy = -1; dy <= падение + 1 && (dy < 2 || Terrain.clearBand((BlockView)мир, сюда, ногиСюда, (double)(сюда.getY() + dy) + 1.95)); ++dy) {
-                    int новая;
+            double feetHereTo = feet.get(toward);
+            for (Direction move2 : Direction.Type.HORIZONTAL) {
+                if (Breach.doorBothers(world3, hereTo, move2, true)) continue;
+                BlockPos column = hereTo.offset(move2.getOpposite());
+                for (int dy = -1; dy <= falls + 1 && (dy < 2 || Terrain.clearBand((BlockView)world3, hereTo, feetHereTo, (double)(hereTo.getY() + dy) + 1.95)); ++dy) {
+                    int newName;
                     double h;
-                    double ногиОттуда;
-                    BlockPos оттуда = колонна.up(dy);
-                    long о = оттуда.asLong();
-                    if (готово.contains(о) || мимо.contains(оттуда)) continue;
-                    if (ноги.containsKey(о)) {
-                        ногиОттуда = ноги.get(о);
+                    double feetFromThere;
+                    BlockPos fromThere = column.up(dy);
+                    long o = fromThere.asLong();
+                    if (ready.contains(o) || past.contains(fromThere)) continue;
+                    if (feet.containsKey(o)) {
+                        feetFromThere = feet.get(o);
                     } else {
-                        ногиОттуда = Breach.ноги(мир, оттуда);
-                        ноги.put(о, ногиОттуда);
+                        feetFromThere = Breach.feet(world3, fromThere);
+                        feet.put(o, feetFromThere);
                     }
-                    if (Double.isNaN(ногиОттуда) || (h = ногиСюда - ногиОттуда) > 1.125 || h > 0.6 && !Terrain.clearBand((BlockView)мир, оттуда, ногиОттуда, ногиСюда + 1.95) || -h > (double)падение || -h > 0.6 && !Terrain.clearBand((BlockView)мир, сюда, ногиСюда, ногиОттуда + 1.95) || Breach.дверьМешает(мир, оттуда, ход, false) || (новая = ц + (Breach.дверьДома(мир, оттуда, дом) ? 1 : 0)) >= цена.get(о)) continue;
-                    цена.put(о, новая);
-                    откуда.put(о, к);
-                    if (новая == ц) {
-                        очередь.enqueueFirst(о);
+                    if (Double.isNaN(feetFromThere) || (h = feetHereTo - feetFromThere) > 1.125 || h > 0.6 && !Terrain.clearBand((BlockView)world3, fromThere, feetFromThere, feetHereTo + 1.95) || -h > (double)falls || -h > 0.6 && !Terrain.clearBand((BlockView)world3, hereTo, feetHereTo, feetFromThere + 1.95) || Breach.doorBothers(world3, fromThere, move2, false) || (newName = ts + (Breach.doorHome(world3, fromThere, home) ? 1 : 0)) >= price.get(o)) continue;
+                    price.put(o, newName);
+                    fromWhere.put(o, toward);
+                    if (newName == ts) {
+                        queue.enqueueFirst(o);
                         continue;
                     }
-                    очередь.enqueue(о);
+                    queue.enqueue(o);
                 }
             }
         }
-        return new Итог(Вид.ЗАКРЫТО, null, null, готово.size());
+        return new Result(Kind.CLOSES, null, null, ready.size());
     }
 
-    private static Итог итог(ServerWorld мир, long конец, int цена, Long2LongOpenHashMap откуда, Set<BlockPos> дом, int клеток, Long2IntOpenHashMap цены) {
-        if (цена == 0) {
-            return new Итог(Вид.ДЫРЯВЫЙ, null, null, клеток);
+    private static Result result(ServerWorld world3, long end, int price, Long2LongOpenHashMap fromWhere, Set<BlockPos> home, int cell2, Long2IntOpenHashMap PRICE) {
+        if (price == 0) {
+            return new Result(Kind.HOLE, null, null, cell2);
         }
-        long к = конец;
-        while (откуда.containsKey(к)) {
-            BlockPos изнутри;
-            BlockPos где = BlockPos.fromLong((long)к);
-            BlockPos blockPos = изнутри = Breach.дверьДома(мир, где, дом) ? Breach.изнутри(мир, где, дом, цены) : null;
-            if (изнутри != null) {
-                return new Итог(Вид.ДВЕРЬ, где, изнутри, клеток);
+        long toward = end;
+        while (fromWhere.containsKey(toward)) {
+            BlockPos fromInside;
+            BlockPos where = BlockPos.fromLong((long)toward);
+            BlockPos blockPos = fromInside = Breach.doorHome(world3, where, home) ? Breach.fromInside(world3, where, home, PRICE) : null;
+            if (fromInside != null) {
+                return new Result(Kind.DOOR, where, fromInside, cell2);
             }
-            к = откуда.get(к);
+            toward = fromWhere.get(toward);
         }
-        return new Итог(Вид.ДЫРЯВЫЙ, null, null, клеток);
+        return new Result(Kind.HOLE, null, null, cell2);
     }
 
-    private static BlockPos изнутри(ServerWorld мир, BlockPos дверь, Set<BlockPos> дом, Long2IntOpenHashMap цены) {
-        Direction вдоль = (Direction)мир.getBlockState(дверь).get((Property)DoorBlock.FACING);
-        int своя = цены.get(дверь.asLong());
-        BlockPos лучшая = null;
-        int дешевле = своя;
-        for (BlockPos рядом : new BlockPos[]{дверь.offset(вдоль), дверь.offset(вдоль.getOpposite())}) {
-            int ц = цены.get(рядом.asLong());
-            if (!дом.contains(рядом) || ц >= дешевле) continue;
-            дешевле = ц;
-            лучшая = рядом;
+    private static BlockPos fromInside(ServerWorld world3, BlockPos door, Set<BlockPos> home, Long2IntOpenHashMap PRICE) {
+        Direction along = (Direction)world3.getBlockState(door).get((Property)DoorBlock.FACING);
+        int own2 = PRICE.get(door.asLong());
+        BlockPos best = null;
+        int cheaper = own2;
+        for (BlockPos nearby : new BlockPos[]{door.offset(along), door.offset(along.getOpposite())}) {
+            int ts = PRICE.get(nearby.asLong());
+            if (!home.contains(nearby) || ts >= cheaper) continue;
+            cheaper = ts;
+            best = nearby;
         }
-        return лучшая;
+        return best;
     }
 
-    private static boolean улица(ServerWorld мир, BlockPos где, int[] пределы, List<BlockPos> злые) {
-        int x = где.getX();
-        int y = где.getY();
-        int z = где.getZ();
-        if (x < пределы[0] || x > пределы[1] || y < пределы[2] || y > пределы[3] || z < пределы[4] || z > пределы[5]) {
+    private static boolean street(ServerWorld world3, BlockPos where, int[] bound, List<BlockPos> angry2) {
+        int x = where.getX();
+        int y = where.getY();
+        int z = where.getZ();
+        if (x < bound[0] || x > bound[1] || y < bound[2] || y > bound[3] || z < bound[4] || z > bound[5]) {
             return true;
         }
-        for (BlockPos з : злые) {
-            if (Math.abs(x - з.getX()) > 1 || Math.abs(z - з.getZ()) > 1 || Math.abs(y - з.getY()) > 2) continue;
+        for (BlockPos z2 : angry2) {
+            if (Math.abs(x - z2.getX()) > 1 || Math.abs(z - z2.getZ()) > 1 || Math.abs(y - z2.getY()) > 2) continue;
             return true;
         }
-        for (Direction к : Direction.Type.HORIZONTAL) {
-            if (мир.getChunkManager().getWorldChunk(x + к.getOffsetX() >> 4, z + к.getOffsetZ() >> 4) != null) continue;
+        for (Direction toward : Direction.Type.HORIZONTAL) {
+            if (world3.getChunkManager().getWorldChunk(x + toward.getOffsetX() >> 4, z + toward.getOffsetZ() >> 4) != null) continue;
             return true;
         }
         return false;
     }
 
-    private static double ноги(ServerWorld мир, BlockPos где) {
-        BlockState s = мир.getBlockState(где);
-        if (Breach.закрытаяКалитка(s) || Breach.закрытаяКалитка(мир.getBlockState(где.up())) || s.getBlock() instanceof DoorBlock && s.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER || мир.getBlockState(где.down()).getBlock() instanceof DoorBlock) {
+    private static double feet(ServerWorld world3, BlockPos where) {
+        BlockState s = world3.getBlockState(where);
+        if (Breach.closesGate(s) || Breach.closesGate(world3.getBlockState(where.up())) || s.getBlock() instanceof DoorBlock && s.get((Property)DoorBlock.HALF) == DoubleBlockHalf.UPPER || world3.getBlockState(where.down()).getBlock() instanceof DoorBlock) {
             return Double.NaN;
         }
-        boolean можно = Terrain.wet(s) ? !Terrain.wet((BlockView)мир, где.up()) && Terrain.fits((BlockView)мир, где, 1.95, s) : Terrain.fits((BlockView)мир, где, 1.95, s) && Terrain.supported((BlockView)мир, где, s);
-        return можно ? Terrain.footHeight((BlockView)мир, где, s) : Double.NaN;
+        boolean may = Terrain.wet(s) ? !Terrain.wet((BlockView)world3, where.up()) && Terrain.fits((BlockView)world3, where, 1.95, s) : Terrain.fits((BlockView)world3, where, 1.95, s) && Terrain.supported((BlockView)world3, where, s);
+        return may ? Terrain.footHeight((BlockView)world3, where, s) : Double.NaN;
     }
 
-    private static boolean закрытаяКалитка(BlockState s) {
+    private static boolean closesGate(BlockState s) {
         return s.getBlock() instanceof FenceGateBlock && (Boolean)s.get((Property)FenceGateBlock.OPEN) == false;
     }
 
-    private static boolean дверьМешает(ServerWorld мир, BlockPos клетка, Direction ход, boolean входит) {
-        return Terrain.doorBars((BlockView)мир, клетка, ход, входит, 0.6) || Terrain.doorBars((BlockView)мир, клетка.up(), ход, входит, 0.6);
+    private static boolean doorBothers(ServerWorld world3, BlockPos cell, Direction move2, boolean enters) {
+        return Terrain.doorBars((BlockView)world3, cell, move2, enters, 0.6) || Terrain.doorBars((BlockView)world3, cell.up(), move2, enters, 0.6);
     }
 
-    static boolean дверьДома(ServerWorld мир, BlockPos где, Set<BlockPos> дом) {
-        BlockState s = мир.getBlockState(где);
+    static boolean doorHome(ServerWorld world3, BlockPos where, Set<BlockPos> home) {
+        BlockState s = world3.getBlockState(where);
         if (!Terrain.openableDoor(s) || s.get((Property)DoorBlock.HALF) != DoubleBlockHalf.LOWER || !((Boolean)s.get((Property)DoorBlock.OPEN)).booleanValue()) {
             return false;
         }
-        Direction вдоль = (Direction)s.get((Property)DoorBlock.FACING);
-        return дом.contains(где.offset(вдоль)) || дом.contains(где.offset(вдоль.getOpposite()));
+        Direction along = (Direction)s.get((Property)DoorBlock.FACING);
+        return home.contains(where.offset(along)) || home.contains(where.offset(along.getOpposite()));
     }
 
-    public record Итог(Вид вид, BlockPos дверь, BlockPos изнутри, int клеток) {
+    public record Result(Kind kind, BlockPos door, BlockPos fromInside, int cell2) {
     }
 
-    public static enum Вид {
-        ЗАКРЫТО,
-        ДЫРЯВЫЙ,
-        ДВЕРЬ;
+    public static enum Kind {
+        CLOSES,
+        HOLE,
+        DOOR;
 
     }
 }

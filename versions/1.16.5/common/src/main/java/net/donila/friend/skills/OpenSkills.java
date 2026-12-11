@@ -8,94 +8,94 @@ import java.util.List;
 import net.donila.friend.skills.WorldSkills;
 
 public final class OpenSkills {
-    public static final String БОРЯ = "borya";
-    public static final String БОЙ = "fight";
-    public static final String ШАХТА = "mine";
-    public static final String САД = "garden";
-    public static final String СТАДО = "herd";
+    public static final String BORYA = "borya";
+    public static final String FIGHT = "fight";
+    public static final String MINE = "mine";
+    public static final String GARDEN = "garden";
+    public static final String HERD = "herd";
 
     private OpenSkills() {
     }
 
-    public static boolean открыт(String ветка, String id) {
-        return OpenSkills.список().contains(ветка + "." + id);
+    public static boolean opens(String branch, String id) {
+        return OpenSkills.list2().contains(branch + "." + id);
     }
 
-    public static synchronized boolean переключить(String ветка, String id) {
-        String ключ;
-        boolean открыт;
-        ArrayList<String> новые = new ArrayList<String>(OpenSkills.список());
-        boolean bl = открыт = !новые.remove(ключ = ветка + "." + id);
-        if (открыт) {
-            новые.add(ключ);
+    public static synchronized boolean againKey(String branch, String id) {
+        String key;
+        boolean opens;
+        ArrayList<String> newOnes = new ArrayList<String>(OpenSkills.list2());
+        boolean bl = opens = !newOnes.remove(key = branch + "." + id);
+        if (opens) {
+            newOnes.add(key);
         }
-        OpenSkills.сохранить(новые);
-        return открыт;
+        OpenSkills.saved(newOnes);
+        return opens;
     }
 
-    public static synchronized void открыть(String ветка, String id) {
-        String ключ = ветка + "." + id;
-        if (OpenSkills.список().contains(ключ)) {
+    public static synchronized void opens2(String branch, String id) {
+        String key = branch + "." + id;
+        if (OpenSkills.list2().contains(key)) {
             return;
         }
-        ArrayList<String> новые = new ArrayList<String>(OpenSkills.список());
-        новые.add(ключ);
-        OpenSkills.сохранить(новые);
+        ArrayList<String> newOnes = new ArrayList<String>(OpenSkills.list2());
+        newOnes.add(key);
+        OpenSkills.saved(newOnes);
     }
 
-    public static synchronized void закрытьВетку(String ветка) {
-        ArrayList<String> новые = new ArrayList<String>(OpenSkills.список());
-        новые.removeIf(к -> к.startsWith(ветка + "."));
-        OpenSkills.сохранить(новые);
+    public static synchronized void closesBranch(String branch) {
+        ArrayList<String> newOnes = new ArrayList<String>(OpenSkills.list2());
+        newOnes.removeIf(toward -> toward.startsWith(branch + "."));
+        OpenSkills.saved(newOnes);
     }
 
-    public static int инструменты() {
-        for (int ст = 5; ст >= 1; --ст) {
-            if (!OpenSkills.открыт(БОРЯ, "и" + ст)) continue;
-            return ст;
+    public static int tool() {
+        for (int st = 5; st >= 1; --st) {
+            if (!OpenSkills.opens(BORYA, "и" + st)) continue;
+            return st;
         }
         return 0;
     }
 
-    public static boolean бой() {
-        return OpenSkills.открыт(БОРЯ, "бой");
+    public static boolean fight() {
+        return OpenSkills.opens(BORYA, "бой");
     }
 
-    public static boolean шахта() {
-        return OpenSkills.открыт(БОРЯ, "шахта");
+    public static boolean mine() {
+        return OpenSkills.opens(BORYA, "шахта");
     }
 
-    public static boolean добыча() {
-        return OpenSkills.открыт(БОРЯ, "добыча");
+    public static boolean mines2() {
+        return OpenSkills.opens(BORYA, "добыча");
     }
 
-    public static boolean садовничество() {
-        return OpenSkills.открыт(БОРЯ, BoryaSkills.ГРЯДКА);
+    public static boolean garden() {
+        return OpenSkills.opens(BORYA, BoryaSkills.BED);
     }
 
-    public static boolean животноводство() {
-        return OpenSkills.открыт(БОРЯ, BoryaSkills.ЗВЕРИ);
+    public static boolean husbandry() {
+        return OpenSkills.opens(BORYA, BoryaSkills.BEAST);
     }
 
-    public static int открытыхВВетке(String ветка) {
-        String префикс = ветка + ".";
+    public static int opensInBranch(String branch) {
+        String prefix = branch + ".";
         int n = 0;
-        for (String к : OpenSkills.список()) {
-            if (к.startsWith(префикс)) {
+        for (String toward : OpenSkills.list2()) {
+            if (toward.startsWith(prefix)) {
                 n++;
             }
         }
         return n;
     }
 
-    private static List<String> список() {
-        return WorldSkills.get().открытые;
+    private static List<String> list2() {
+        return WorldSkills.get().opens2;
     }
 
-    private static void сохранить(List<String> новые) {
-        WorldSkills п = WorldSkills.get();
-        п.открытые = List.copyOf(новые);
-        п.изменено();
+    private static void saved(List<String> newOnes) {
+        WorldSkills p = WorldSkills.get();
+        p.opens2 = List.copyOf(newOnes);
+        p.changed();
     }
 }
 

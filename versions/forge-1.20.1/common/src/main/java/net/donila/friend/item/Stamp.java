@@ -147,7 +147,7 @@ public class Stamp extends Item {
                 return null;
             }
 
-            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(block.get("id").getAsString()));
+            Optional<Block> found = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(block.get("id").getAsString()));
             return found.<BlockState>map(Block::defaultBlockState).orElse(null);
         }
     }

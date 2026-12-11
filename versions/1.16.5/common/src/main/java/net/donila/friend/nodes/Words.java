@@ -47,12 +47,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 
 public final class Words {
-    static final String ДА = "да";
-    static final String НЕТ = "нет";
+    static final String YES = "да";
+    static final String NO = "нет";
     static final int COSTLY_EVERY = 20;
     private static final Set<String> METERS = Set.of("сытость", "отношения", "желание внимания");
     static final double FAR = 64.0;
-    static final int ГЛЯНУТЬ_ОТДАВАЯ = 30;
+    static final int LOOK_GIVING = 30;
     private static final Set<String> EVENTS = Set.of("игрок дал");
     private static final int FULL = 20;
 
@@ -60,7 +60,7 @@ public final class Words {
     }
 
     private static String yes(boolean answer) {
-        return answer ? ДА : НЕТ;
+        return answer ? YES : NO;
     }
 
     public static Question costly(final Question question) {
@@ -166,7 +166,7 @@ public final class Words {
 
             @Override
             public Step start(Run run) {
-                this.цель(run);
+                this.goals2(run);
                 this.left = to > from ? from + run.who.getEntityWorld().random.nextInt(to - from + 1) : from;
                 return this.left <= 0 ? Step.DONE : Step.RUNNING;
             }
@@ -176,7 +176,7 @@ public final class Words {
                 if (--this.left > 0) {
                     return Step.RUNNING;
                 }
-                run.who.eyes().отпустить();
+                run.who.eyes().release2();
                 run.lookAt = null;
                 return Step.DONE;
             }
@@ -184,7 +184,7 @@ public final class Words {
             @Override
             public void stop(Run run) {
                 if (this.left > 0) {
-                    run.who.eyes().отпустить();
+                    run.who.eyes().release2();
                     run.lookAt = null;
                 }
             }
@@ -199,9 +199,9 @@ public final class Words {
                 return "смотрит";
             }
 
-            private void цель(Run run) {
+            private void goals2(Run run) {
                 if ("вперёд себя".equals(what)) {
-                    run.who.eyes().отпустить();
+                    run.who.eyes().release2();
                     run.lookAt = null;
                     return;
                 }
@@ -212,7 +212,7 @@ public final class Words {
                     run.player = Words.nearest(run.who, 64.0);
                 }
                 if (run.player != null) {
-                    run.who.eyes().смотреть((Entity)run.player);
+                    run.who.eyes().look2((Entity)run.player);
                 }
                 run.lookAt = run.player;
             }
@@ -313,13 +313,13 @@ public final class Words {
 
     public static Action talk(String name, String task, String wait, double seconds, String eye, double look, String ... answers) {
         boolean waiting = switch (wait) {
-            case ДА -> true;
-            case НЕТ -> false;
+            case YES -> true;
+            case NO -> false;
             default -> throw new IllegalArgumentException("ждать ответа — «да» или «нет», а не «" + wait + "»");
         };
         boolean looking = switch (eye == null ? "" : eye.trim()) {
-            case ДА, "" -> true;
-            case НЕТ -> false;
+            case YES, "" -> true;
+            case NO -> false;
             default -> throw new IllegalArgumentException("зрительный контакт — «да» или «нет», а не «" + eye + "»");
         };
         if (name.isBlank()) {
@@ -365,7 +365,7 @@ public final class Words {
         return run -> {
             Meter satiety = run.who.meters().get("сытость");
             if (satiety == null) {
-                return НЕТ;
+                return NO;
             }
             return Words.yes(!Food.best(run.who.bag(), satiety.max() - satiety.value()).isEmpty());
         };
@@ -410,7 +410,7 @@ public final class Words {
             }
             PlayerEntity playerEntity = to = run.giver() != null ? run.giver() : run.player;
             if (to != null) {
-                run.who.eyes().оглянуться(new Vec3d(to.getX(), to.getEyeY(), to.getZ()), 30);
+                run.who.eyes().lookedAround2(new Vec3d(to.getX(), to.getEyeY(), to.getZ()), 30);
             }
             Toss.toss((LivingEntity)run.who, back, to == null ? null : to.getPos().add(0.0, 0.5, 0.0));
             McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.getName().getString());
@@ -453,7 +453,7 @@ public final class Words {
                 McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
                 return;
             }
-            run.who.eyes().оглянуться(new Vec3d(to.getX(), to.getEyeY(), to.getZ()), 30);
+            run.who.eyes().lookedAround2(new Vec3d(to.getX(), to.getEyeY(), to.getZ()), 30);
             Toss.toss((LivingEntity)run.who, out, to.getPos().add(0.0, 0.5, 0.0));
             McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
         });
@@ -566,7 +566,7 @@ public final class Words {
                 if (satiety != null) {
                     satiety.add(gives);
                 }
-                run.who.усталость().поел(run.who);
+                run.who.tired().ate(run.who);
                 run.who.getEntityWorld().playSound(null, run.who.getX(), run.who.getY(), run.who.getZ(), SoundEvents.ENTITY_PLAYER_BURP, SoundCategory.NEUTRAL, 0.4f, 1.0f);
                 McFriend.LOGGER.info("Боря: съел {} — сытости прибыло {}", name, String.format("%.1f", gives));
                 this.undress(run);
@@ -671,13 +671,13 @@ public final class Words {
                 this.stop(run);
                 return Step.done("не дошёл");
             }
-            Gaze.глазами(who, (Entity)this.player);
+            Gaze.eye3(who, (Entity)this.player);
             if (this.close(run)) {
                 this.stop(run);
                 return Step.done("дошёл");
             }
             if (!this.mine(who)) {
-                Gaze.отпустить(who, this.player);
+                Gaze.release2(who, this.player);
                 return Step.done((double)who.distanceTo((Entity)this.player) <= (double)this.outer + 1.0 ? "дошёл" : "не дошёл");
             }
             if (++this.walked > 1200) {
@@ -698,7 +698,7 @@ public final class Words {
             if (this.mine(run.who)) {
                 run.who.stop();
             }
-            Gaze.отпустить(run.who, this.player);
+            Gaze.release2(run.who, this.player);
         }
 
         @Override

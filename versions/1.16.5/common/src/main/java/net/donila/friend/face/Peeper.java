@@ -46,7 +46,7 @@ implements Faced {
 
     protected void initDataTracker() {
         super.initDataTracker();
-        this.dataTracker.startTracking(FACE, Eyes.начало());
+        this.dataTracker.startTracking(FACE, Eyes.began());
     }
 
     protected void initGoals() {
@@ -59,11 +59,11 @@ implements Faced {
     }
 
     public boolean damage(DamageSource source, float amount) {
-        boolean больно = super.damage(source, amount);
-        if (больно && !this.getEntityWorld().isClient) {
-            this.eyes.ударили(source);
+        boolean painful = super.damage(source, amount);
+        if (painful && !this.getEntityWorld().isClient) {
+            this.eyes.hit(source);
         }
-        return больно;
+        return painful;
     }
 
     public int getMaxLookYawChange() {
@@ -79,7 +79,7 @@ implements Faced {
         if (this.eyes == null) {
             return;
         }
-        this.eyes.число(data);
+        this.eyes.numbers2(data);
     }
 
     public boolean isPushable() {

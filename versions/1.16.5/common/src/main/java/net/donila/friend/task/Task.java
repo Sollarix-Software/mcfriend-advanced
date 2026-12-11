@@ -24,11 +24,11 @@ public interface Task {
         return "";
     }
 
-    default public String откуда() {
+    default public String fromWhere() {
         return null;
     }
 
-    default public boolean держит(BoryaEntity who) {
+    default public boolean hold2(BoryaEntity who) {
         return false;
     }
 }

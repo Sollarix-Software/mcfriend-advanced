@@ -38,47 +38,47 @@ implements Hears {
     @Final
     protected GoalSelector goalSelector;
     @Unique
-    private BoryaEntity mcfriend$боря;
+    private BoryaEntity mcfriendBorya;
     @Unique
-    private long mcfriend$до;
+    private long mcfriendTo;
 
     @Inject(method={"<init>"}, at={@At(value="TAIL")})
-    private void mcfriend$замечатьБорю(EntityType<? extends MobEntity> type, World level, CallbackInfo info) {
-        MobEntity сам = (MobEntity)(Object)this;
-        if (level == null || level.isClient || !Lines.знаем((Entity)сам)) {
+    private void mcfriendNoticedBorya(EntityType<? extends MobEntity> type, World level, CallbackInfo info) {
+        MobEntity self = (MobEntity)(Object)this;
+        if (level == null || level.isClient || !Lines.know((Entity)self)) {
             return;
         }
-        ArrayList<PrioritizedGoal> наИгрока = new ArrayList<PrioritizedGoal>();
-        for (PrioritizedGoal дело : ((GoalSelectorAccess)this.goalSelector).mcfriend$getGoals()) {
-            if (дело.getGoal().getClass() != LookAtEntityGoal.class || ((LookAtPlayerGoalAccess)дело.getGoal()).mcfriend$наКого() != PlayerEntity.class) continue;
-            наИгрока.add(дело);
+        ArrayList<PrioritizedGoal> onPrepPlayer = new ArrayList<PrioritizedGoal>();
+        for (PrioritizedGoal task2 : ((GoalSelectorAccess)this.goalSelector).mcfriend$getGoals()) {
+            if (task2.getGoal().getClass() != LookAtEntityGoal.class || ((LookAtPlayerGoalAccess)task2.getGoal()).mcfriendOnPrepWhomGen() != PlayerEntity.class) continue;
+            onPrepPlayer.add(task2);
         }
-        for (PrioritizedGoal дело : наИгрока) {
-            LookAtPlayerGoalAccess числа = (LookAtPlayerGoalAccess)дело.getGoal();
-            this.goalSelector.add(дело.getPriority(), (Goal)new LookAtEntityGoal(сам, BoryaEntity.class, числа.mcfriend$докуда(), числа.mcfriend$часто()));
+        for (PrioritizedGoal task2 : onPrepPlayer) {
+            LookAtPlayerGoalAccess numbers = (LookAtPlayerGoalAccess)task2.getGoal();
+            this.goalSelector.add(task2.getPriority(), (Goal)new LookAtEntityGoal(self, BoryaEntity.class, numbers.mcfriendHowFar(), numbers.mcfriendOften()));
         }
-        this.goalSelector.add(1, (Goal)new HearBorya(сам));
+        this.goalSelector.add(1, (Goal)new HearBorya(self));
     }
 
     @Override
-    public void mcfriend$слушать(BoryaEntity боря, long до) {
-        this.mcfriend$боря = боря;
-        this.mcfriend$до = до;
-        Brain мозг = ((MobEntity)(Object)this).getBrain();
-        if (мозг.isMemoryInState(MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED) && !Threat.занят((MobEntity)(Object)this)) {
-            мозг.remember(MemoryModuleType.LOOK_TARGET, new EntityLookTarget((Entity)боря, true));
+    public void mcfriendListen(BoryaEntity borya, long to) {
+        this.mcfriendBorya = borya;
+        this.mcfriendTo = to;
+        Brain brain = ((MobEntity)(Object)this).getBrain();
+        if (brain.isMemoryInState(MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED) && !Threat.occupied((MobEntity)(Object)this)) {
+            brain.remember(MemoryModuleType.LOOK_TARGET, new EntityLookTarget((Entity)borya, true));
         }
     }
 
     @Override
-    public BoryaEntity mcfriend$кого() {
-        MobEntity сам = (MobEntity)(Object)this;
-        BoryaEntity боря = this.mcfriend$боря;
-        if (боря == null || !боря.isAlive() || боря.getEntityWorld() != сам.getEntityWorld() || сам.getEntityWorld().getTime() > this.mcfriend$до) {
-            this.mcfriend$боря = null;
+    public BoryaEntity mcfriendWhomGen() {
+        MobEntity self = (MobEntity)(Object)this;
+        BoryaEntity borya = this.mcfriendBorya;
+        if (borya == null || !borya.isAlive() || borya.getEntityWorld() != self.getEntityWorld() || self.getEntityWorld().getTime() > this.mcfriendTo) {
+            this.mcfriendBorya = null;
             return null;
         }
-        return боря;
+        return borya;
     }
 }
 

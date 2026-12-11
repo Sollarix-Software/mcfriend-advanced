@@ -30,8 +30,8 @@ extends BipedEntityRenderer<WalkerEntity, PlayerEntityModel<WalkerEntity>> {
         this(dispatcher, skin, new PlayerEntityModel<>(0.0f, true));
     }
 
-    protected WalkerRenderer(EntityRenderDispatcher dispatcher, Identifier skin, PlayerEntityModel<WalkerEntity> модель) {
-        super(dispatcher, модель, 0.5f);
+    protected WalkerRenderer(EntityRenderDispatcher dispatcher, Identifier skin, PlayerEntityModel<WalkerEntity> model) {
+        super(dispatcher, model, 0.5f);
         this.skin = skin;
     }
 

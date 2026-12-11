@@ -30,310 +30,310 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class Trees {
-    private static final int БРЁВЕН_МАКС = 400;
-    private static final int ВБОК = 12;
-    private static final int ЛИСТВЫ_МИН = 4;
-    private static final int УЛЕЙ = 4;
-    private static final int КРОНА = 6;
+    private static final int LOG_MAX = 400;
+    private static final int ASIDE = 12;
+    private static final int LEAF_MIN = 4;
+    private static final int HIVE = 4;
+    private static final int CROWN = 6;
 
     private Trees() {
     }
 
-    public static boolean бревно(BlockState s) {
+    public static boolean log(BlockState s) {
         return s.getBlock().isIn(BlockTags.LOGS);
     }
 
-    public static boolean живаяЛиства(BlockState s) {
+    public static boolean aliveLeaf(BlockState s) {
         return s.getBlock() instanceof LeavesBlock && s.contains((Property)LeavesBlock.PERSISTENT) && (Boolean)s.get((Property)LeavesBlock.PERSISTENT) == false;
     }
 
-    public static Дерево разглядеть(ServerWorld мир, BlockPos бревно, StringBuilder почему) {
-        return Trees.разглядеть(мир, бревно, почему, false);
+    public static Tree lookOver(ServerWorld world3, BlockPos log, StringBuilder whySo) {
+        return Trees.lookOver(world3, log, whySo, false);
     }
 
-    public static Дерево разглядеть(ServerWorld мир, BlockPos бревно, StringBuilder почему, boolean начатое) {
-        BlockPos б2;
-        BlockState первое = мир.getBlockState(бревно);
-        if (!Trees.бревно(первое)) {
-            return Trees.отказ(почему, "не бревно");
+    public static Tree lookOver(ServerWorld world3, BlockPos log, StringBuilder whySo, boolean begun) {
+        BlockPos b2;
+        BlockState first = world3.getBlockState(log);
+        if (!Trees.log(first)) {
+            return Trees.refusal(whySo, "не бревно");
         }
-        Block порода = первое.getBlock();
-        LongOpenHashSet видел = new LongOpenHashSet();
-        ArrayDeque<BlockPos> очередь = new ArrayDeque<BlockPos>();
-        ArrayList<BlockPos> брёвна = new ArrayList<BlockPos>();
-        очередь.add(бревно.toImmutable());
-        видел.add(бревно.asLong());
-        while (!очередь.isEmpty()) {
-            BlockPos б3 = (BlockPos)очередь.poll();
-            брёвна.add(б3);
-            if (брёвна.size() > 400) {
-                return Trees.отказ(почему, "брёвен больше 400 — не дерево");
+        Block species = first.getBlock();
+        LongOpenHashSet saw = new LongOpenHashSet();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
+        ArrayList<BlockPos> log2 = new ArrayList<BlockPos>();
+        queue.add(log.toImmutable());
+        saw.add(log.asLong());
+        while (!queue.isEmpty()) {
+            BlockPos b3 = (BlockPos)queue.poll();
+            log2.add(b3);
+            if (log2.size() > 400) {
+                return Trees.refusal(whySo, "брёвен больше 400 — не дерево");
             }
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dy = -1; dy <= 1; ++dy) {
                     for (int dz = -1; dz <= 1; ++dz) {
-                        BlockPos с = б3.add(dx, dy, dz);
-                        if (Math.abs(с.getX() - бревно.getX()) > 12 || Math.abs(с.getZ() - бревно.getZ()) > 12 || !видел.add(с.asLong()) || !мир.canSetBlock(с) || !(мир.getBlockState(с).getBlock() == порода)) continue;
-                        очередь.add(с);
+                        BlockPos with = b3.add(dx, dy, dz);
+                        if (Math.abs(with.getX() - log.getX()) > 12 || Math.abs(with.getZ() - log.getZ()) > 12 || !saw.add(with.asLong()) || !world3.canSetBlock(with) || !(world3.getBlockState(with).getBlock() == species)) continue;
+                        queue.add(with);
                     }
                 }
             }
         }
-        брёвна.sort(Comparator.comparingInt((BlockPos б) -> б.getY()).thenComparingInt(б -> б.getX()).thenComparingInt(б -> б.getZ()));
-        BlockPos низ = (BlockPos)брёвна.get(0);
-        BlockState под = мир.getBlockState(низ.down());
-        boolean висит = под.isAir() || под.getBlock() instanceof FluidBlock;
-        Placed отметки = Placed.of(мир);
-        boolean твоё = false;
-        int листвы = 0;
-        for (BlockPos б4 : брёвна) {
-            if (отметки.есть(б4)) {
-                return Trees.отказ(почему, "бревно поставил игрок: " + б4.toShortString());
+        log2.sort(Comparator.comparingInt((BlockPos b) -> b.getY()).thenComparingInt(b -> b.getX()).thenComparingInt(b -> b.getZ()));
+        BlockPos lower = (BlockPos)log2.get(0);
+        BlockState under = world3.getBlockState(lower.down());
+        boolean hangs = under.isAir() || under.getBlock() instanceof FluidBlock;
+        Placed mark = Placed.of(world3);
+        boolean your = false;
+        int foliage = 0;
+        for (BlockPos b4 : log2) {
+            if (mark.exists(b4)) {
+                return Trees.refusal(whySo, "бревно поставил игрок: " + b4.toShortString());
             }
-            твоё |= отметки.выросло(б4);
-            for (Direction к : Direction.values()) {
-                BlockPos с = б4.offset(к);
-                if (отметки.есть(с) && !мир.getBlockState(с).isIn(BlockTags.SAPLINGS) && !Trees.факел(мир.getBlockState(с))) {
-                    return Trees.отказ(почему, "к дереву прижат блок игрока: " + с.toShortString());
+            your |= mark.grow(b4);
+            for (Direction toward : Direction.values()) {
+                BlockPos with = b4.offset(toward);
+                if (mark.exists(with) && !world3.getBlockState(with).isIn(BlockTags.SAPLINGS) && !Trees.torch(world3.getBlockState(with))) {
+                    return Trees.refusal(whySo, "к дереву прижат блок игрока: " + with.toShortString());
                 }
-                if (!Trees.живаяЛиства(мир.getBlockState(с))) continue;
-                ++листвы;
+                if (!Trees.aliveLeaf(world3.getBlockState(with))) continue;
+                ++foliage;
             }
         }
-        if (листвы < 4 && !начатое) {
-            return Trees.отказ(почему, висит ? "ствол не на земле, живой листвы " + листвы + " — остатки" : "живой листвы у брёвен " + листвы + " — не дерево");
+        if (foliage < 4 && !begun) {
+            return Trees.refusal(whySo, hangs ? "ствол не на земле, живой листвы " + foliage + " — остатки" : "живой листвы у брёвен " + foliage + " — не дерево");
         }
-        BlockPos наКроне = Trees.твоёНаКроне(мир, отметки, брёвна);
-        if (наКроне != null) {
-            return Trees.отказ(почему, "на кроне твоя постройка: " + наКроне.toShortString());
+        BlockPos onPrepCrown = Trees.yourOnPrepCrown(world3, mark, log2);
+        if (onPrepCrown != null) {
+            return Trees.refusal(whySo, "на кроне твоя постройка: " + onPrepCrown.toShortString());
         }
-        if (Trees.вПостройке(мир, брёвна) && Trees.касаетсяПостройки(мир, брёвна)) {
-            return Trees.отказ(почему, "в постройке игры");
+        if (Trees.inBuilding(world3, log2) && Trees.touchesBuilding(world3, log2)) {
+            return Trees.refusal(whySo, "в постройке игры");
         }
-        if (Trees.улейРядом(мир, брёвна)) {
-            return Trees.отказ(почему, "рядом улей");
+        if (Trees.hiveNearby(world3, log2)) {
+            return Trees.refusal(whySo, "рядом улей");
         }
-        boolean гигант = false;
-        Iterator iterator = брёвна.iterator();
-        while (iterator.hasNext() && (б2 = (BlockPos)iterator.next()).getY() <= низ.getY() + 3) {
-            if (!(мир.getBlockState(б2.east()).getBlock() == порода) || !(мир.getBlockState(б2.south()).getBlock() == порода) || !(мир.getBlockState(б2.east().south()).getBlock() == порода)) continue;
-            гигант = true;
-            низ = б2;
+        boolean giant = false;
+        Iterator iterator = log2.iterator();
+        while (iterator.hasNext() && (b2 = (BlockPos)iterator.next()).getY() <= lower.getY() + 3) {
+            if (!(world3.getBlockState(b2.east()).getBlock() == species) || !(world3.getBlockState(b2.south()).getBlock() == species) || !(world3.getBlockState(b2.east().south()).getBlock() == species)) continue;
+            giant = true;
+            lower = b2;
             break;
         }
-        return new Дерево(низ, порода, List.copyOf(брёвна), гигант, твоё);
+        return new Tree(lower, species, List.copyOf(log2), giant, your);
     }
 
-    private static BlockPos твоёНаКроне(ServerWorld мир, Placed отметки, List<BlockPos> брёвна) {
+    private static BlockPos yourOnPrepCrown(ServerWorld world3, Placed mark, List<BlockPos> log2) {
         int x0 = Integer.MAX_VALUE;
         int y0 = Integer.MAX_VALUE;
         int z0 = Integer.MAX_VALUE;
         int x1 = Integer.MIN_VALUE;
         int y1 = Integer.MIN_VALUE;
         int z1 = Integer.MIN_VALUE;
-        LongOpenHashSet свои = new LongOpenHashSet();
-        for (BlockPos б : брёвна) {
-            x0 = Math.min(x0, б.getX());
-            y0 = Math.min(y0, б.getY());
-            z0 = Math.min(z0, б.getZ());
-            x1 = Math.max(x1, б.getX());
-            y1 = Math.max(y1, б.getY());
-            z1 = Math.max(z1, б.getZ());
-            свои.add(б.asLong());
+        LongOpenHashSet own = new LongOpenHashSet();
+        for (BlockPos b : log2) {
+            x0 = Math.min(x0, b.getX());
+            y0 = Math.min(y0, b.getY());
+            z0 = Math.min(z0, b.getZ());
+            x1 = Math.max(x1, b.getX());
+            y1 = Math.max(y1, b.getY());
+            z1 = Math.max(z1, b.getZ());
+            own.add(b.asLong());
         }
-        int д = 7;
-        BlockPos центр = new BlockPos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-        int радиус = Math.max(Math.max(x1 - x0, y1 - y0), z1 - z0) / 2 + д + 1;
-        for (long к : отметки.рядом(центр, радиус)) {
+        int d3 = 7;
+        BlockPos center = new BlockPos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        int radius = Math.max(Math.max(x1 - x0, y1 - y0), z1 - z0) / 2 + d3 + 1;
+        for (long toward : mark.nearby(center, radius)) {
             BlockState s;
-            BlockPos твоё = BlockPos.fromLong((long)к);
-            if (твоё.getX() < x0 - д || твоё.getX() > x1 + д || твоё.getY() < y0 - д || твоё.getY() > y1 + д || твоё.getZ() < z0 - д || твоё.getZ() > z1 + д || (s = мир.getBlockState(твоё)).isAir() || s.getBlock().isIn(BlockTags.SAPLINGS) || Trees.факел(s)) continue;
-            for (Direction сторона : Direction.values()) {
-                BlockPos с = твоё.offset(сторона);
-                if (отметки.есть(с) || !Trees.живаяЛиства(мир.getBlockState(с)) || !Trees.держится(мир, с, свои)) continue;
-                return твоё;
+            BlockPos your = BlockPos.fromLong((long)toward);
+            if (your.getX() < x0 - d3 || your.getX() > x1 + d3 || your.getY() < y0 - d3 || your.getY() > y1 + d3 || your.getZ() < z0 - d3 || your.getZ() > z1 + d3 || (s = world3.getBlockState(your)).isAir() || s.getBlock().isIn(BlockTags.SAPLINGS) || Trees.torch(s)) continue;
+            for (Direction sides : Direction.values()) {
+                BlockPos with = your.offset(sides);
+                if (mark.exists(with) || !Trees.aliveLeaf(world3.getBlockState(with)) || !Trees.hold(world3, with, own)) continue;
+                return your;
             }
         }
         return null;
     }
 
-    private static boolean держится(ServerWorld мир, BlockPos лист, LongOpenHashSet свои) {
-        LongOpenHashSet видел = new LongOpenHashSet();
-        ArrayDeque<BlockPos> очередь = new ArrayDeque<BlockPos>();
-        ArrayDeque<Integer> шаги = new ArrayDeque<Integer>();
-        видел.add(лист.asLong());
-        очередь.add(лист);
-        шаги.add(0);
-        while (!очередь.isEmpty()) {
-            BlockPos б = (BlockPos)очередь.poll();
-            int шаг = (Integer)шаги.poll();
-            for (Direction сторона : Direction.values()) {
-                BlockPos с = б.offset(сторона);
-                if (свои.contains(с.asLong())) {
+    private static boolean hold(ServerWorld world3, BlockPos leaf, LongOpenHashSet own) {
+        LongOpenHashSet saw = new LongOpenHashSet();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
+        ArrayDeque<Integer> step = new ArrayDeque<Integer>();
+        saw.add(leaf.asLong());
+        queue.add(leaf);
+        step.add(0);
+        while (!queue.isEmpty()) {
+            BlockPos b = (BlockPos)queue.poll();
+            int step2 = (Integer)step.poll();
+            for (Direction sides : Direction.values()) {
+                BlockPos with = b.offset(sides);
+                if (own.contains(with.asLong())) {
                     return true;
                 }
-                if (шаг + 1 >= 6 || !видел.add(с.asLong()) || !мир.canSetBlock(с) || !(мир.getBlockState(с).getBlock() instanceof LeavesBlock)) continue;
-                очередь.add(с);
-                шаги.add(шаг + 1);
+                if (step2 + 1 >= 6 || !saw.add(with.asLong()) || !world3.canSetBlock(with) || !(world3.getBlockState(with).getBlock() instanceof LeavesBlock)) continue;
+                queue.add(with);
+                step.add(step2 + 1);
             }
         }
         return false;
     }
 
-    private static Дерево отказ(StringBuilder почему, String что) {
-        if (почему != null) {
-            почему.setLength(0);
-            почему.append(что);
+    private static Tree refusal(StringBuilder whySo, String what) {
+        if (whySo != null) {
+            whySo.setLength(0);
+            whySo.append(what);
         }
         return null;
     }
 
-    private static boolean вПостройке(ServerWorld мир, List<BlockPos> брёвна) {
-        for (BlockPos б : брёвна) {
-            if (!Structures.естьЧасть(мир, б)) continue;
+    private static boolean inBuilding(ServerWorld world3, List<BlockPos> log2) {
+        for (BlockPos b : log2) {
+            if (!Structures.existsParts(world3, b)) continue;
             return true;
         }
         return false;
     }
 
-    private static boolean касаетсяПостройки(ServerWorld мир, List<BlockPos> брёвна) {
-        for (BlockPos б : брёвна) {
-            for (Direction к : Direction.values()) {
-                if (!Trees.стройка(мир.getBlockState(б.offset(к)))) continue;
+    private static boolean touchesBuilding(ServerWorld world3, List<BlockPos> log2) {
+        for (BlockPos b : log2) {
+            for (Direction toward : Direction.values()) {
+                if (!Trees.building(world3.getBlockState(b.offset(toward)))) continue;
                 return true;
             }
         }
         return false;
     }
 
-    static boolean стройка(BlockState s) {
+    static boolean building(BlockState s) {
         return !s.isAir() && !s.getBlock().isIn(BlockTags.LOGS) && !s.getBlock().isIn(BlockTags.LEAVES) && !s.getMaterial().isReplaceable() && !(s.isOf(Blocks.DIRT) || s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.COARSE_DIRT) || s.isOf(Blocks.PODZOL)) && !s.getBlock().isIn(BlockTags.SAND) && !s.getBlock().isIn(BlockTags.BASE_STONE_OVERWORLD) && !s.getBlock().isIn(BlockTags.SAPLINGS) && !s.getBlock().isIn(BlockTags.FLOWERS) && !s.getBlock().isIn(BlockTags.CROPS) && s.getFluidState().isEmpty() && !s.isOf(Blocks.GRAVEL) && !s.isOf(Blocks.FARMLAND) && !s.isOf(Blocks.GRASS_PATH) && !s.isOf(Blocks.SNOW_BLOCK) && !s.isOf(Blocks.ICE) && !s.isOf(Blocks.VINE) && !s.isOf(Blocks.COCOA) && !s.isOf(Blocks.BEE_NEST);
     }
 
-    static boolean факел(BlockState s) {
+    static boolean torch(BlockState s) {
         return s.isOf(Blocks.TORCH) || s.isOf(Blocks.WALL_TORCH) || s.isOf(Blocks.SOUL_TORCH) || s.isOf(Blocks.SOUL_WALL_TORCH);
     }
 
-    private static boolean улейРядом(ServerWorld мир, List<BlockPos> брёвна) {
-        BlockPos низ = брёвна.get(0);
-        BlockPos верх = брёвна.get(брёвна.size() - 1);
+    private static boolean hiveNearby(ServerWorld world3, List<BlockPos> log2) {
+        BlockPos lower = log2.get(0);
+        BlockPos top = log2.get(log2.size() - 1);
         int x0 = Integer.MAX_VALUE;
         int x1 = Integer.MIN_VALUE;
         int z0 = Integer.MAX_VALUE;
         int z1 = Integer.MIN_VALUE;
-        for (BlockPos б : брёвна) {
-            x0 = Math.min(x0, б.getX());
-            x1 = Math.max(x1, б.getX());
-            z0 = Math.min(z0, б.getZ());
-            z1 = Math.max(z1, б.getZ());
+        for (BlockPos b : log2) {
+            x0 = Math.min(x0, b.getX());
+            x1 = Math.max(x1, b.getX());
+            z0 = Math.min(z0, b.getZ());
+            z1 = Math.max(z1, b.getZ());
         }
-        for (BlockPos с : BlockPos.iterate((int)(x0 - 4 - 2), (int)(низ.getY() - 1), (int)(z0 - 4 - 2), (int)(x1 + 4 + 2), (int)(верх.getY() + 4), (int)(z1 + 4 + 2))) {
-            if (!мир.canSetBlock(с) || !мир.getBlockState(с).isIn(BlockTags.BEEHIVES)) continue;
+        for (BlockPos with : BlockPos.iterate((int)(x0 - 4 - 2), (int)(lower.getY() - 1), (int)(z0 - 4 - 2), (int)(x1 + 4 + 2), (int)(top.getY() + 4), (int)(z1 + 4 + 2))) {
+            if (!world3.canSetBlock(with) || !world3.getBlockState(with).isIn(BlockTags.BEEHIVES)) continue;
             return true;
         }
         return false;
     }
 
-    public record Дерево(BlockPos низ, Block порода, List<BlockPos> брёвна, boolean гигант, boolean твоё) {
-        public int осталось(ServerWorld мир) {
+    public record Tree(BlockPos lower, Block species, List<BlockPos> log2, boolean giant, boolean your) {
+        public int remained(ServerWorld world3) {
             int n = 0;
-            for (BlockPos б : this.брёвна) {
-                if (!(мир.getBlockState(б).getBlock() == this.порода)) continue;
+            for (BlockPos b : this.log2) {
+                if (!(world3.getBlockState(b).getBlock() == this.species)) continue;
                 ++n;
             }
             return n;
         }
 
-        public Box рамка() {
-            Box р = new Box(this.низ);
-            for (BlockPos б : this.брёвна) {
-                р = р.union(new Box(б));
+        public Box frameBox() {
+            Box r2 = new Box(this.lower);
+            for (BlockPos b : this.log2) {
+                r2 = r2.union(new Box(b));
             }
-            return р.expand(4.0, 3.0, 4.0);
+            return r2.expand(4.0, 3.0, 4.0);
         }
     }
 
-    public static final class Поиск {
-        static final int ЗА_ТИК = 12;
-        private final BlockPos центр;
-        private final int радиус;
-        private final List<ChunkPos> куски = new ArrayList<ChunkPos>();
-        private int следующий;
-        private final LongOpenHashSet стволы = new LongOpenHashSet();
-        private final List<Дерево> найдено = new ArrayList<Дерево>();
-        private final Map<String, Integer> негодные = new TreeMap<String, Integer>();
+    public static final class Search {
+        static final int BEHIND_TICK = 12;
+        private final BlockPos center;
+        private final int radius;
+        private final List<ChunkPos> piece2 = new ArrayList<ChunkPos>();
+        private int next;
+        private final LongOpenHashSet trunk2 = new LongOpenHashSet();
+        private final List<Tree> found = new ArrayList<Tree>();
+        private final Map<String, Integer> unfit = new TreeMap<String, Integer>();
 
-        public Поиск(BlockPos центр, int радиус) {
-            this.центр = центр.toImmutable();
-            this.радиус = радиус;
-            int к = (радиус >> 4) + 1;
-            ChunkPos середина = new ChunkPos(центр);
-            for (int dx = -к; dx <= к; ++dx) {
-                for (int dz = -к; dz <= к; ++dz) {
-                    this.куски.add(new ChunkPos(середина.x + dx, середина.z + dz));
+        public Search(BlockPos center, int radius) {
+            this.center = center.toImmutable();
+            this.radius = radius;
+            int toward = (radius >> 4) + 1;
+            ChunkPos middle = new ChunkPos(center);
+            for (int dx = -toward; dx <= toward; ++dx) {
+                for (int dz = -toward; dz <= toward; ++dz) {
+                    this.piece2.add(new ChunkPos(middle.x + dx, middle.z + dz));
                 }
             }
-            this.куски.sort(Comparator.comparingDouble(ч -> Math.hypot((ч.x * 16 + 8) - центр.getX(), (ч.z * 16 + 8) - центр.getZ())));
+            this.piece2.sort(Comparator.comparingDouble(ch -> Math.hypot((ch.x * 16 + 8) - center.getX(), (ch.z * 16 + 8) - center.getZ())));
         }
 
-        public boolean шаг(ServerWorld мир) {
-            for (int n = 0; n < 12 && this.следующий < this.куски.size(); ++n) {
-                this.кусок(мир, this.куски.get(this.следующий++));
+        public boolean step2(ServerWorld world3) {
+            for (int n = 0; n < 12 && this.next < this.piece2.size(); ++n) {
+                this.piece3(world3, this.piece2.get(this.next++));
             }
-            return this.готов();
+            return this.ready();
         }
 
-        public boolean готов() {
-            return this.следующий >= this.куски.size();
+        public boolean ready() {
+            return this.next >= this.piece2.size();
         }
 
-        public List<Дерево> найдено() {
-            return this.найдено;
+        public List<Tree> found() {
+            return this.found;
         }
 
-        public String негодные() {
-            return this.негодные.toString();
+        public String unfit() {
+            return this.unfit.toString();
         }
 
-        private void кусок(ServerWorld мир, ChunkPos ч) {
-            WorldChunk кусок = мир.getChunkManager().getWorldChunk(ч.x, ч.z);
-            if (кусок == null) {
+        private void piece3(ServerWorld world3, ChunkPos ch) {
+            WorldChunk piece3 = world3.getChunkManager().getWorldChunk(ch.x, ch.z);
+            if (piece3 == null) {
                 return;
             }
-            ChunkSection[] секции = кусок.getSectionArray();
-            for (int i = 0; i < секции.length; ++i) {
-                ChunkSection секция = секции[i];
-                if (секция == null || секция.isEmpty() || !секция.hasAny(Trees::бревно)) continue;
+            ChunkSection[] sections = piece3.getSectionArray();
+            for (int i = 0; i < sections.length; ++i) {
+                ChunkSection section = sections[i];
+                if (section == null || section.isEmpty() || !section.hasAny(Trees::log)) continue;
                 int y0 = ChunkSectionPos.getBlockCoord(i);
                 for (int y = 0; y < 16; ++y) {
                     for (int z = 0; z < 16; ++z) {
                         for (int x = 0; x < 16; ++x) {
-                            BlockPos где;
-                            BlockState s = секция.getBlockState(x, y, z);
-                            if (!Trees.бревно(s) || Math.hypot((где = new BlockPos(ч.getStartX() + x, y0 + y, ч.getStartZ() + z)).getX() - this.центр.getX(), где.getZ() - this.центр.getZ()) > (double)this.радиус || мир.getBlockState(где.down()).isOf(s.getBlock())) continue;
-                            this.ствол(мир, где);
+                            BlockPos where;
+                            BlockState s = section.getBlockState(x, y, z);
+                            if (!Trees.log(s) || Math.hypot((where = new BlockPos(ch.getStartX() + x, y0 + y, ch.getStartZ() + z)).getX() - this.center.getX(), where.getZ() - this.center.getZ()) > (double)this.radius || world3.getBlockState(where.down()).isOf(s.getBlock())) continue;
+                            this.trunk(world3, where);
                         }
                     }
                 }
             }
         }
 
-        private void ствол(ServerWorld мир, BlockPos где) {
-            if (this.стволы.contains(где.asLong())) {
+        private void trunk(ServerWorld world3, BlockPos where) {
+            if (this.trunk2.contains(where.asLong())) {
                 return;
             }
-            StringBuilder почему = new StringBuilder();
-            Дерево д = Trees.разглядеть(мир, где, почему);
-            if (д == null) {
-                this.стволы.add(где.asLong());
-                this.негодные.merge(почему.toString().replaceAll(":.*$", ""), 1, Integer::sum);
+            StringBuilder whySo = new StringBuilder();
+            Tree d3 = Trees.lookOver(world3, where, whySo);
+            if (d3 == null) {
+                this.trunk2.add(where.asLong());
+                this.unfit.merge(whySo.toString().replaceAll(":.*$", ""), 1, Integer::sum);
                 return;
             }
-            for (BlockPos б : д.брёвна()) {
-                if (мир.getBlockState(б.down()).isOf(д.порода())) continue;
-                this.стволы.add(б.asLong());
+            for (BlockPos b : d3.log2()) {
+                if (world3.getBlockState(b.down()).isOf(d3.species())) continue;
+                this.trunk2.add(b.asLong());
             }
-            this.найдено.add(д);
+            this.found.add(d3);
         }
     }
 }

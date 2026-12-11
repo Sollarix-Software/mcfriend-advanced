@@ -86,7 +86,7 @@ public final class Lines {
         "нарочно",
         "случайно"
     );
-    private static final ResourceLocation ТОРГОВЕЦ = ResourceLocation.withDefaultNamespace("wandering_trader");
+    private static final ResourceLocation ТОРГОВЕЦ = new ResourceLocation("minecraft", "wandering_trader");
     public static final ResourceLocation СОЛНЦЕ = McFriend.id("sun");
     public static final ResourceLocation ЛУНА = McFriend.id("moon");
     public static final ResourceLocation МЫСЛЬ = McFriend.id("thought");

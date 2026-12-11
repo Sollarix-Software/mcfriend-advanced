@@ -14,63 +14,63 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
 public final class NightSkip {
-    static final int НАДПИСЬ_КАЖДЫЕ = 20;
-    public static final String ИДЁТ = "mcfriend.sleep.borya_going";
-    public static final String ЗАСЫПАЕТ = "mcfriend.sleep.borya_falling_asleep";
-    public static final String ЗЛИТСЯ = "mcfriend.sleep.borya_angry";
-    public static final String НЕ_НАШЁЛ = "mcfriend.sleep.borya_no_bed";
-    public static volatile String надпись;
-    public static volatile long надписьКогда;
+    static final int LABEL_EVERY = 20;
+    public static final String GO = "mcfriend.sleep.borya_going";
+    public static final String FALLS_ASLEEP = "mcfriend.sleep.borya_falling_asleep";
+    public static final String ANGRY = "mcfriend.sleep.borya_angry";
+    public static final String NOT_FOUND = "mcfriend.sleep.borya_no_bed";
+    public static volatile String label2;
+    public static volatile long labelWhen;
 
     private NightSkip() {
     }
 
-    public static boolean можно(ServerWorld мир) {
-        List<net.minecraft.entity.Entity> бори = мир.getEntitiesByType(net.donila.friend.entity.ModEntities.BORYA, net.minecraft.entity.Entity::isAlive);
-        if (бори.isEmpty()) {
+    public static boolean may(ServerWorld world3) {
+        List<net.minecraft.entity.Entity> BORYA = world3.getEntitiesByType(net.donila.friend.entity.ModEntities.BORYA, net.minecraft.entity.Entity::isAlive);
+        if (BORYA.isEmpty()) {
             return true;
         }
-        boolean спятВсе = true;
-        for (net.minecraft.entity.Entity боряЕ : бори) {
-            BoryaEntity боря = (BoryaEntity) боряЕ;
-            if (Sleep.спитДолго(боря) || боря.вОбмороке()) continue;
-            спятВсе = false;
+        boolean sleepAll = true;
+        for (net.minecraft.entity.Entity boryaE : BORYA) {
+            BoryaEntity borya = (BoryaEntity) boryaE;
+            if (Sleep.sleepLong(borya) || borya.inFaint()) continue;
+            sleepAll = false;
         }
-        if (спятВсе) {
+        if (sleepAll) {
             return true;
         }
-        if (мир.getTime() % 20L == 0L) {
-            boolean ненашёл = false;
-            boolean идёт = false;
-            boolean злится = false;
-            for (net.minecraft.entity.Entity боряЕ : бори) {
-                BoryaEntity боря = (BoryaEntity) боряЕ;
-                if (Sleep.спитДолго(боря) || боря.isSleeping() || боря.вОбмороке()) continue;
-                if (мир.getTime() < боря.обиделсяДо()) {
-                    злится = true;
+        if (world3.getTime() % 20L == 0L) {
+            boolean notFound = false;
+            boolean go2 = false;
+            boolean angry = false;
+            for (net.minecraft.entity.Entity boryaE : BORYA) {
+                BoryaEntity borya = (BoryaEntity) boryaE;
+                if (Sleep.sleepLong(borya) || borya.isSleeping() || borya.inFaint()) continue;
+                if (world3.getTime() < borya.hurtTo()) {
+                    angry = true;
                     continue;
                 }
-                боря.кровать().проверить(боря);
-                if (Sleep.идётСпать(боря)) {
-                    идёт = true;
+                borya.bed().check(borya);
+                if (Sleep.goSleep(borya)) {
+                    go2 = true;
                     continue;
                 }
-                ненашёл = true;
+                notFound = true;
             }
-            String ключ = злится ? ЗЛИТСЯ : (ненашёл ? НЕ_НАШЁЛ : (идёт ? ИДЁТ : ЗАСЫПАЕТ));
-            MutableText текст = new TranslatableText((String)ключ);
-            for (ServerPlayerEntity игрок : мир.getPlayers()) {
-                if (!игрок.isSleeping()) continue;
-                игрок.sendMessage((Text)текст, true);
+            String key = angry ? ANGRY : (notFound ? NOT_FOUND : (go2 ? GO : FALLS_ASLEEP));
+            MutableText text = new TranslatableText((String)key);
+            for (ServerPlayerEntity player : world3.getPlayers()) {
+                if (!player.isSleeping()) continue;
+                player.sendMessage((Text)text, true);
             }
-            надпись = ключ;
-            надписьКогда = мир.getTime();
+            label2 = key;
+            labelWhen = world3.getTime();
         }
         return false;
     }
 
     static {
-        надписьКогда = -1L;
+        labelWhen = -1L;
     }
 }
 

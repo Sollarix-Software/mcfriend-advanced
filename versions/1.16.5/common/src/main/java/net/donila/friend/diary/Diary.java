@@ -18,37 +18,37 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 
 public final class Diary {
-    public static final long СУТКИ = 24000L;
-    private static final Map<String, Класс> КЛАССЫ = new ConcurrentHashMap<String, Класс>();
-    private Supplier<Обстановка> обстановка = () -> Обстановка.НЕ_ЗНАЕМ;
+    public static final long DAY_LENGTH = 24000L;
+    private static final Map<String, Category> CATEGORY = new ConcurrentHashMap<String, Category>();
+    private Supplier<Situation> situation = () -> Situation.NOT_KNOW;
     private final Deque<Entry> entries = new ArrayDeque<Entry>();
     private long nextId = 1L;
-    private final Trifles мелочи = new Trifles();
-    private Обстановка обстановкаМелочей = Обстановка.НЕ_ЗНАЕМ;
+    private final Trifles trifles = new Trifles();
+    private Situation situationTrifles = Situation.NOT_KNOW;
 
-    public static void класс(String what, Класс класс) {
-        КЛАССЫ.put(what, класс);
+    public static void category2(String what, Category category2) {
+        CATEGORY.put(what, category2);
     }
 
-    public static Класс классСобытия(String what) {
-        return КЛАССЫ.getOrDefault(what, Класс.ПРОЧЕЕ);
+    public static Category categoryEvent(String what) {
+        return CATEGORY.getOrDefault(what, Category.OTHER_STUFF);
     }
 
     public static long life(String what) {
-        return Diary.классСобытия((String)what).срок;
+        return Diary.categoryEvent((String)what).term;
     }
 
-    public void обстановка(Supplier<Обстановка> откуда) {
-        this.обстановка = откуда;
+    public void situation(Supplier<Situation> fromWhere) {
+        this.situation = fromWhere;
     }
 
-    private Обстановка сейчас() {
+    private Situation now2() {
         try {
-            Обстановка о = this.обстановка.get();
-            return о == null ? Обстановка.НЕ_ЗНАЕМ : о;
+            Situation o = this.situation.get();
+            return o == null ? Situation.NOT_KNOW : o;
         }
-        catch (RuntimeException беда) {
-            return Обстановка.НЕ_ЗНАЕМ;
+        catch (RuntimeException trouble) {
+            return Situation.NOT_KNOW;
         }
     }
 
@@ -61,9 +61,9 @@ public final class Diary {
     }
 
     public void write(long now, String what, String detail, String thing, int count, String chapter, String why, String whom) {
-        this.сводка();
-        Обстановка о = this.сейчас();
-        this.entries.addLast(new Entry(this.nextId++, now, what, detail == null ? "" : detail, thing == null ? "" : thing, Math.max(1, count), chapter == null ? "" : chapter, why == null ? "" : why, whom == null ? "" : whom, о.где(), о.когда()));
+        this.summary();
+        Situation o = this.now2();
+        this.entries.addLast(new Entry(this.nextId++, now, what, detail == null ? "" : detail, thing == null ? "" : thing, Math.max(1, count), chapter == null ? "" : chapter, why == null ? "" : why, whom == null ? "" : whom, o.where(), o.whenName()));
         this.forget(now);
     }
 
@@ -71,22 +71,22 @@ public final class Diary {
         this.write(now, what, detail, thing, 1, chapter);
     }
 
-    public void мелочь(long now, String что, String про, String глава) {
-        if (this.мелочи.начало() >= 0L && now - this.мелочи.начало() >= 6000L) {
-            this.сводка();
+    public void trifles2(long now, String what, String aboutIt, String chapter) {
+        if (this.trifles.began() >= 0L && now - this.trifles.began() >= 6000L) {
+            this.summary();
         }
-        if (this.мелочи.начало() < 0L) {
-            this.обстановкаМелочей = this.сейчас();
+        if (this.trifles.began() < 0L) {
+            this.situationTrifles = this.now2();
         }
-        this.мелочи.тик(now, что, про, глава);
+        this.trifles.tick(now, what, aboutIt, chapter);
     }
 
-    public void сводка() {
-        long начало = this.мелочи.начало();
-        String глава = this.мелочи.глава();
-        String строка = this.мелочи.сжать();
-        if (строка != null) {
-            this.entries.addLast(new Entry(this.nextId++, начало, "мелочи", строка, "", 1, глава, "", "", this.обстановкаМелочей.где(), this.обстановкаМелочей.когда()));
+    public void summary() {
+        long began = this.trifles.began();
+        String chapter = this.trifles.chapter();
+        String lines = this.trifles.squeeze();
+        if (lines != null) {
+            this.entries.addLast(new Entry(this.nextId++, began, "мелочи", lines, "", 1, chapter, "", "", this.situationTrifles.where(), this.situationTrifles.whenName()));
         }
     }
 
@@ -208,28 +208,28 @@ public final class Diary {
     }
 
     static {
-        КЛАССЫ.put("мелочи", Класс.ВПЕЧАТЛЕНИЯ);
+        CATEGORY.put("мелочи", Category.IMPRESSIONS);
     }
 
-    public record Обстановка(String где, String когда) {
-        public static final Обстановка НЕ_ЗНАЕМ = new Обстановка("", "");
+    public record Situation(String where, String whenName) {
+        public static final Situation NOT_KNOW = new Situation("", "");
     }
 
-    public static enum Класс {
-        ПРОЧЕЕ("прочее", 24000L),
-        ТЫ_И_ОН("ты и он", 24000L),
-        ВПЕЧАТЛЕНИЯ("впечатления", 24000L),
-        ОПАСНОСТЬ("опасность", 24000L);
+    public static enum Category {
+        OTHER_STUFF("прочее", 24000L),
+        YOU_AND_HE("ты и он", 24000L),
+        IMPRESSIONS("впечатления", 24000L),
+        DANGER("опасность", 24000L);
 
-        public final String имя;
-        public final long срок;
+        public final String name;
+        public final long term;
 
-        private Класс(String имя, long срок) {
-            if (срок > 24000L) {
-                throw new IllegalArgumentException("«" + имя + "» помнит дольше суток, а можно не больше одного дня");
+        private Category(String name, long term) {
+            if (term > 24000L) {
+                throw new IllegalArgumentException("«" + name + "» помнит дольше суток, а можно не больше одного дня");
             }
-            this.имя = имя;
-            this.срок = срок;
+            this.name = name;
+            this.term = term;
         }
     }
 

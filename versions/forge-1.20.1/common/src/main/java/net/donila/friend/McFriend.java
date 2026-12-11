@@ -207,6 +207,6 @@ public class McFriend {
     }
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("mcfriend", path);
+        return new ResourceLocation("mcfriend", path);
     }
 }

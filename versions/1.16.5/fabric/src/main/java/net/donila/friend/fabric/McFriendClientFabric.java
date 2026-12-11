@@ -17,7 +17,7 @@ public final class McFriendClientFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         McFriendClient.init();
-        КамераПовтораFabric.init();
+        FabricReplayCamera.init();
         // Реплика Бори поверх любого экрана (инвентарь и т.д.): HUD-колбэк рисуется ДО экрана
         // и прячется за его фоном, поэтому дублируем отрисовку ПОСЛЕ экрана.
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->

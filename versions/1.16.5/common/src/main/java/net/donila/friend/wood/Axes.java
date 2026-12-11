@@ -4,7 +4,7 @@
 package net.donila.friend.wood;
 
 import net.donila.friend.entity.WalkerEntity;
-import net.donila.friend.item.Чары;
+import net.donila.friend.item.Enchantments;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.AxeItem;
@@ -17,9 +17,9 @@ public final class Axes {
     private Axes() {
     }
 
-    public static int ступень(ItemStack чем) {
+    public static int tier(ItemStack than) {
         Item item;
-        if (чем.isEmpty() || !(чем.getItem() instanceof AxeItem) || !((item = чем.getItem()) instanceof ToolItem)) {
+        if (than.isEmpty() || !(than.getItem() instanceof AxeItem) || !((item = than.getItem()) instanceof ToolItem)) {
             return 0;
         }
         ToolItem t = (ToolItem)item;
@@ -38,60 +38,60 @@ public final class Axes {
         return 5;
     }
 
-    public static int умеет() {
-        return OpenSkills.инструменты();
+    public static int can() {
+        return OpenSkills.tool();
     }
 
-    public static boolean годится(ItemStack чем) {
-        int с = Axes.ступень(чем);
-        return с > 0 && с <= Axes.умеет();
+    public static boolean fit(ItemStack than) {
+        int with = Axes.tier(than);
+        return with > 0 && with <= Axes.can();
     }
 
-    public static double скорость(ItemStack топор) {
-        double с = топор.getMiningSpeedMultiplier(Blocks.OAK_LOG.getDefaultState());
-        return с > 1.0 ? с + Чары.эффективность(топор) : с;
+    public static double speed(ItemStack axe) {
+        double with = axe.getMiningSpeedMultiplier(Blocks.OAK_LOG.getDefaultState());
+        return with > 1.0 ? with + Enchantments.efficiency(axe) : with;
     }
 
-    public static int ранг(ItemStack топор) {
-        if (Axes.ступень(топор) == 0) {
+    public static int rank(ItemStack axe) {
+        if (Axes.tier(axe) == 0) {
             return 0;
         }
-        int быстрота = (int)Math.min(499L, Math.round(Axes.скорость(топор) * 10.0));
-        return (Axes.золотой(топор) ? 1 : 500) + быстрота;
+        int fast = (int)Math.min(499L, Math.round(Axes.speed(axe) * 10.0));
+        return (Axes.gold(axe) ? 1 : 500) + fast;
     }
 
-    private static boolean золотой(ItemStack топор) {
+    private static boolean gold(ItemStack axe) {
         ToolItem t;
-        Item item = топор.getItem();
+        Item item = axe.getItem();
         return item instanceof ToolItem && (t = (ToolItem)item).getMaterial() == ToolMaterials.GOLD;
     }
 
-    public static ItemStack лучший(WalkerEntity who) {
-        ItemStack лучший = Axes.годится(who.getMainHandStack()) ? who.getMainHandStack() : ItemStack.EMPTY;
+    public static ItemStack best2(WalkerEntity who) {
+        ItemStack best2 = Axes.fit(who.getMainHandStack()) ? who.getMainHandStack() : ItemStack.EMPTY;
         for (int i = 0; i < who.bag().size(); ++i) {
             ItemStack s = who.bag().getStack(i);
-            if (!Axes.годится(s) || Axes.ранг(s) <= Axes.ранг(лучший)) continue;
-            лучший = s;
+            if (!Axes.fit(s) || Axes.rank(s) <= Axes.rank(best2)) continue;
+            best2 = s;
         }
-        return лучший;
+        return best2;
     }
 
-    public static int ступеньУ(WalkerEntity who) {
-        int с = Axes.годится(who.getMainHandStack()) ? Axes.ступень(who.getMainHandStack()) : 0;
+    public static int tierBy(WalkerEntity who) {
+        int with = Axes.fit(who.getMainHandStack()) ? Axes.tier(who.getMainHandStack()) : 0;
         for (int i = 0; i < who.bag().size(); ++i) {
             ItemStack s = who.bag().getStack(i);
-            if (!Axes.годится(s)) continue;
-            с = Math.max(с, Axes.ступень(s));
+            if (!Axes.fit(s)) continue;
+            with = Math.max(with, Axes.tier(s));
         }
-        return с;
+        return with;
     }
 
-    public static int сколько(int ступень, int выбрано) {
-        if (ступень >= 4) {
-            boolean можно = выбрано == 16 || выбрано == 32 || выбрано == 64 || ступень >= 5 && выбрано == 128;
-            return можно ? выбрано : 32;
+    public static int howMany(int tier, int choice) {
+        if (tier >= 4) {
+            boolean may = choice == 16 || choice == 32 || choice == 64 || tier >= 5 && choice == 128;
+            return may ? choice : 32;
         }
-        return ступень >= 2 ? 32 : 16;
+        return tier >= 2 ? 32 : 16;
     }
 }
 

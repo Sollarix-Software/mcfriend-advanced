@@ -21,7 +21,7 @@ import net.donila.friend.task.Foe;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.Task;
-import net.donila.friend.task.Тушится;
+import net.donila.friend.task.GoesOut;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleEffect;
@@ -36,629 +36,629 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public final class Water {
-    static final int ГЛЯДИТ = 20;
-    static final int ПАУЗА_МИН = 40;
-    static final int ПАУЗА_МАКС = 60;
-    static final int ЖДЁТ_ВОДЫ = 200;
-    static final double ГЛУБЖЕ = 0.3;
-    static final int ВЫДЕРЖКА = 5;
-    static final int ВЫЛЕЗ = 20;
-    static final float ЗЛИТСЯ = 2.0f;
-    static final int НЕДОВОЛЕН = 200;
-    static final int ОТПУСКАЕТ = 100;
-    static final int ЗАПАС = 60;
-    static final double РЯДОМ = 5.0;
-    static final double ПОДОЙТИ = 10.0;
-    static final int ПОГЛЯДЕТЬ = 10;
-    static final int ЖДЁТ_ДЕЛА = 60;
-    static final int ВСТАТЬ = 30;
-    static final double У_СЕРЕДИНЫ = 0.5;
-    static final double НА_КЛЕТКЕ = 0.9;
-    static final int УРОВНЕЙ = 15;
-    static final int МОКРОТА = 300;
-    static final double КАПЕЛЬ_НА_1 = 2.0;
-    static final double КАПЕЛЬ_НА_15 = 80.0;
-    static final double РОСТ = 2.0;
-    static final double РОСТ_ПРИСЕВ = 1.75;
-    static final double ПОД_МАКУШКОЙ = 0.1;
-    public static final String МЯЛСЯ = "мялся у воды";
-    public static final String ПОЛЕЗ = "полез в воду";
-    public static final String УПАЛ = "упал в воду";
-    public static final String СПАСАЛСЯ = "прыгнул в воду от огня";
-    public static final String ВЫЛЕЗ_ИЗ_ВОДЫ = "вылез из воды";
-    private long мнётсяС = -1L;
-    private Vec3d наВоду;
-    private Lines.Фраза передВодой;
-    private boolean сказал;
-    private long ждётВодыДо = -1L;
-    private boolean вВоде;
-    private int мокроТиков;
-    private int сухоТиков;
-    private boolean спасался;
-    private boolean бежал;
-    private boolean отЖара;
-    private long вылезС = -1L;
-    private int мокрота;
-    private boolean льёт;
-    private boolean подДождём;
-    private long лицоДо = -1L;
-    private long тик;
-    private boolean скажетВылез;
-    private PlayerEntity столкнул;
-    static final long СТОЛКНУЛ_ТИКОВ = 40L;
-    static final long ДУЕТСЯ_ЗА_ВОДУ = 1200L;
-    private Берег берег = Берег.НЕТ;
-    private long берегС;
-    private PlayerEntity ты;
-    private Lines.Фраза вылезФраза;
-    private String какНаБерегу = "";
-    private int вылезСказал;
-    private boolean держуНаБерегу;
-    private double намокДо;
-    private double капнуть;
-    private int капель;
-    private double каплиДо;
-    private Lines.Фраза говорит;
-    private int кусок = -1;
-    private int взгляд = 0;
-    private int заминок;
-    private int плюхов;
-    private int фраз;
-    private String последний = "";
+    static final int LOOK = 20;
+    static final int PAUSE_MIN = 40;
+    static final int PAUSE_MAX = 60;
+    static final int WAIT_WATER = 200;
+    static final double DEEPER = 0.3;
+    static final int ENDURANCE = 5;
+    static final int CLIMBED_OUT = 20;
+    static final float ANGRY = 2.0f;
+    static final int UNHAPPY = 200;
+    static final int RELEASE = 100;
+    static final int STOCK = 60;
+    static final double NEARBY = 5.0;
+    static final double ALONG_WILL_REACH = 10.0;
+    static final int ALONG_LOOK = 10;
+    static final int WAIT_DOES = 60;
+    static final int GETTING_UP = 30;
+    static final double BY_MIDDLE = 0.5;
+    static final double ON_PREP_CELL = 0.9;
+    static final int LEVEL_N = 15;
+    static final int WET = 300;
+    static final double DRIPPED_ON_PREP_1 = 2.0;
+    static final double DRIPPED_ON_PREP_15 = 80.0;
+    static final double GROWTH = 2.0;
+    static final double GROWTH_CROUCH = 1.75;
+    static final double UNDER_CROWN = 0.1;
+    public static final String CRUMPLES = "мялся у воды";
+    public static final String USEFUL = "полез в воду";
+    public static final String FALLEN = "упал в воду";
+    public static final String ESCAPED = "прыгнул в воду от огня";
+    public static final String CLIMBED_OUT_FROM_WATER = "вылез из воды";
+    private long crumplesWith = -1L;
+    private Vec3d onPrepWater;
+    private Lines.Phrase beforeWater;
+    private boolean willSay;
+    private long waitWaterTo = -1L;
+    private boolean inWater;
+    private int wetTick;
+    private int dryTick;
+    private boolean escaped;
+    private boolean run;
+    private boolean offFromHeat;
+    private long climbedOutWith = -1L;
+    private int wet2;
+    private boolean pours;
+    private boolean underRain;
+    private long faceSkinTo = -1L;
+    private long tick;
+    private boolean willSayClimbedOut;
+    private PlayerEntity pushed;
+    static final long PUSHED_TICK = 40L;
+    static final long POUTS_BEHIND_WATER = 1200L;
+    private Shore shore = Shore.NO;
+    private long shoreWith;
+    private PlayerEntity you;
+    private Lines.Phrase climbedOutPhrase;
+    private String howOnPrepShore = "";
+    private int climbedOutWillSay;
+    private boolean holdOnPrepShore;
+    private double soakedTo;
+    private double dripped4;
+    private int dripped2;
+    private double drippedTo;
+    private Lines.Phrase say;
+    private int piece3 = -1;
+    private int gaze = 0;
+    private int hitches;
+    private int splashIn2;
+    private int phrase;
+    private String last = "";
 
-    public boolean постоять(BoryaEntity who, Move move) {
-        long сейчас = who.getEntityWorld().getTime();
-        if (this.берег == Берег.СМОТРИТ || this.берег == Берег.ГОВОРИТ) {
-            if (!this.держуНаБерегу) {
-                Vec3d середина = Vec3d.ofBottomCenter((Vec3i)move.from());
-                double доСередины = Math.hypot(who.getX() - середина.x, who.getZ() - середина.z);
-                boolean прыжок = move.kind() == Move.Kind.JUMP || move.kind() == Move.Kind.DROP;
-                this.держуНаБерегу = доСередины <= 0.5 || прыжок && who.isOnGround() && доСередины <= 0.9;
+    public boolean standAWhile(BoryaEntity who, Move move) {
+        long now2 = who.getEntityWorld().getTime();
+        if (this.shore == Shore.LOOK2 || this.shore == Shore.SAY) {
+            if (!this.holdOnPrepShore) {
+                Vec3d middle = Vec3d.ofBottomCenter((Vec3i)move.from());
+                double toMiddle = Math.hypot(who.getX() - middle.x, who.getZ() - middle.z);
+                boolean jump = move.kind() == Move.Kind.JUMP || move.kind() == Move.Kind.DROP;
+                this.holdOnPrepShore = toMiddle <= 0.5 || jump && who.isOnGround() && toMiddle <= 0.9;
             }
-            return this.держуНаБерегу;
+            return this.holdOnPrepShore;
         }
-        if (this.мнётсяС >= 0L) {
-            if (Water.входит(who, move) && !this.пораИдти(who, сейчас)) {
+        if (this.crumplesWith >= 0L) {
+            if (Water.enters(who, move) && !this.timeToGo(who, now2)) {
                 return true;
             }
-            this.хватит(who, Water.входит(who, move) ? "пошёл в воду" : "дорога увела от воды");
+            this.grip2(who, Water.enters(who, move) ? "пошёл в воду" : "дорога увела от воды");
             return false;
         }
-        if (!Water.входит(who, move) || who.isTouchingWater()) {
+        if (!Water.enters(who, move) || who.isTouchingWater()) {
             return false;
         }
         if (who.tasks().current() instanceof Foe) {
             return false;
         }
-        if (who.tasks().current() instanceof Тушится) {
+        if (who.tasks().current() instanceof GoesOut) {
             return false;
         }
-        if (!who.said().можно(Lines.ПЕРЕД_ВОДОЙ, сейчас)) {
+        if (!who.said().may(Lines.BEFORE_WATER, now2)) {
             return false;
         }
-        this.мяться(who, move, сейчас);
+        this.crumples2(who, move, now2);
         return true;
     }
 
-    static boolean входит(BoryaEntity who, Move move) {
+    static boolean enters(BoryaEntity who, Move move) {
         return !Terrain.wet((BlockView)who.getEntityWorld(), move.from()) && !Terrain.pocket((BlockView)who.getEntityWorld(), move.from()) && Terrain.wet((BlockView)who.getEntityWorld(), move.to());
     }
 
-    private boolean пораИдти(BoryaEntity who, long сейчас) {
-        long стоит = сейчас - this.мнётсяС;
-        if (стоит < 40L) {
+    private boolean timeToGo(BoryaEntity who, long now2) {
+        long stands = now2 - this.crumplesWith;
+        if (stands < 40L) {
             return false;
         }
-        return стоит >= 60L || this.сказал && !who.bubble().моя(this);
+        return stands >= 60L || this.willSay && !who.bubble().my(this);
     }
 
-    private void мяться(BoryaEntity who, Move move, long сейчас) {
-        this.мнётсяС = сейчас;
-        this.сказал = false;
-        this.ждётВодыДо = сейчас + 60L + 200L;
-        this.наВоду = Vec3d.ofCenter((Vec3i)move.to());
-        ++this.заминок;
-        who.said().было(Lines.ПЕРЕД_ВОДОЙ, сейчас);
-        this.передВодой = Lines.про(Lines.ПЕРЕД_ВОДОЙ, (Entity)who, who.met(), who.getEntityWorld().random);
-        who.eyes().смотреть(this.наВоду, false);
-        int тиков = Math.max(40, 20 + Math.round(this.передВодой.держать(0) * 20.0f));
-        this.лицо(who, this.передВодой.взглядНачала(), (float)тиков / 20.0f);
+    private void crumples2(BoryaEntity who, Move move, long now2) {
+        this.crumplesWith = now2;
+        this.willSay = false;
+        this.waitWaterTo = now2 + 60L + 200L;
+        this.onPrepWater = Vec3d.ofCenter((Vec3i)move.to());
+        ++this.hitches;
+        who.said().was(Lines.BEFORE_WATER, now2);
+        this.beforeWater = Lines.aboutIt(Lines.BEFORE_WATER, (Entity)who, who.met(), who.getEntityWorld().random);
+        who.eyes().look2(this.onPrepWater, false);
+        int tick2 = Math.max(40, 20 + Math.round(this.beforeWater.hold(0) * 20.0f));
+        this.faceSkin(who, this.beforeWater.gazeBegan(), (float)tick2 / 20.0f);
         McFriend.LOGGER.info("Боря: вода — мнусь у края {}, впереди вода {}", move.from().toShortString(), move.to().toShortString());
     }
 
-    private void хватит(BoryaEntity who, String почему) {
-        McFriend.LOGGER.info("Боря: вода — мялся {} тиков, {}", (who.getEntityWorld().getTime() - this.мнётсяС), почему);
-        if (!this.сказал) {
-            who.eyes().погасить(this.взгляд);
-            this.записать(who, МЯЛСЯ, "молча — " + почему, "дорога легла через воду", who.getEntityWorld().getTime());
+    private void grip2(BoryaEntity who, String whySo) {
+        McFriend.LOGGER.info("Боря: вода — мялся {} тиков, {}", (who.getEntityWorld().getTime() - this.crumplesWith), whySo);
+        if (!this.willSay) {
+            who.eyes().extinguish(this.gaze);
+            this.written2(who, CRUMPLES, "молча — " + whySo, "дорога легла через воду", who.getEntityWorld().getTime());
         }
-        if (this.наВоду != null && this.наВоду.equals(who.eyes().точка())) {
-            who.eyes().отпустить();
+        if (this.onPrepWater != null && this.onPrepWater.equals(who.eyes().point())) {
+            who.eyes().release2();
         }
-        this.мнётсяС = -1L;
-        this.наВоду = null;
+        this.crumplesWith = -1L;
+        this.onPrepWater = null;
     }
 
     public void tick(BoryaEntity who) {
-        long сейчас;
-        this.тик = сейчас = who.getEntityWorld().getTime();
-        if (this.мнётсяС >= 0L) {
-            if (!who.стоит() && !who.pondering()) {
-                this.хватит(who, "дорогу бросили");
-            } else if (!this.сказал && сейчас - this.мнётсяС >= 20L) {
-                this.сказатьПередВодой(who, сейчас);
+        long now2;
+        this.tick = now2 = who.getEntityWorld().getTime();
+        if (this.crumplesWith >= 0L) {
+            if (!who.stands() && !who.pondering()) {
+                this.grip2(who, "дорогу бросили");
+            } else if (!this.willSay && now2 - this.crumplesWith >= 20L) {
+                this.sayBeforeWater(who, now2);
             }
         }
-        if (who.погиб() || who.вОбмороке()) {
-            if (this.вВоде || this.берег != Берег.НЕТ) {
-                this.вВоде = false;
-                this.мокроТиков = 0;
-                this.сухоТиков = 0;
-                this.скажетВылез = false;
-                this.забытьБерег();
+        if (who.perished() || who.inFaint()) {
+            if (this.inWater || this.shore != Shore.NO) {
+                this.inWater = false;
+                this.wetTick = 0;
+                this.dryTick = 0;
+                this.willSayClimbedOut = false;
+                this.forgetsShore();
             }
-            this.мокнуть(who);
-            who.eyes().состояние(false);
+            this.wet(who);
+            who.eyes().state(false);
             return;
         }
-        this.лицоПоКуску(who);
-        this.вода(who, сейчас);
-        this.мокнуть(who);
+        this.faceSkinAlongPiece(who);
+        this.water(who, now2);
+        this.wet(who);
         if (!who.isSleeping()) {
-            this.капать(who, сейчас);
+            this.dripped(who, now2);
         }
-        this.наБерегу(who, сейчас);
-        who.eyes().состояние(this.мокрый());
-        this.недоволен(who, сейчас);
+        this.onPrepShore(who, now2);
+        who.eyes().state(this.wet3());
+        this.unhappy(who, now2);
     }
 
-    private void сказатьПередВодой(BoryaEntity who, long сейчас) {
-        this.сказал = true;
-        if (this.передВодой.пусто()) {
-            Sounds.голосом((Entity)who, this.передВодой.голос());
-            this.записать(who, МЯЛСЯ, "молча — фраз нет", "дорога легла через воду", сейчас);
+    private void sayBeforeWater(BoryaEntity who, long now2) {
+        this.willSay = true;
+        if (this.beforeWater.empty()) {
+            Sounds.voice((Entity)who, this.beforeWater.voice());
+            this.written2(who, CRUMPLES, "молча — фраз нет", "дорога легла через воду", now2);
             return;
         }
-        this.сказать(who, this.передВодой, Lines.ПЕРЕД_ВОДОЙ, МЯЛСЯ, "дорога легла через воду", сейчас);
+        this.say2(who, this.beforeWater, Lines.BEFORE_WATER, CRUMPLES, "дорога легла через воду", now2);
     }
 
-    private void вода(BoryaEntity who, long сейчас) {
-        boolean мокро = who.getFluidHeight(FluidTags.WATER) > 0.3;
-        boolean бежит = who.fleeing();
-        if (бежит && !this.бежал) {
-            this.отЖара = Heat.of((BlockView)who.getEntityWorld()).body(who.getBlockPos()) < 5;
+    private void water(BoryaEntity who, long now2) {
+        boolean wet = who.getFluidHeight(FluidTags.WATER) > 0.3;
+        boolean run2 = who.fleeing();
+        if (run2 && !this.run) {
+            this.offFromHeat = Heat.of((BlockView)who.getEntityWorld()).body(who.getBlockPos()) < 5;
         }
-        this.бежал = бежит;
-        if (this.вВоде) {
-            int n = this.сухоТиков = мокро ? 0 : this.сухоТиков + 1;
-            if (this.сухоТиков == 1) {
-                this.вылезС = сейчас;
+        this.run = run2;
+        if (this.inWater) {
+            int n = this.dryTick = wet ? 0 : this.dryTick + 1;
+            if (this.dryTick == 1) {
+                this.climbedOutWith = now2;
             }
-            if (this.сухоТиков >= 20) {
-                this.вВоде = false;
-                this.мокроТиков = 0;
-                this.вылез(who, сейчас);
+            if (this.dryTick >= 20) {
+                this.inWater = false;
+                this.wetTick = 0;
+                this.climbedOut(who, now2);
             }
             return;
         }
-        if (!мокро) {
-            this.мокроТиков = 0;
+        if (!wet) {
+            this.wetTick = 0;
             if (!who.isTouchingWater()) {
-                this.спасался = бежит && this.отЖара || who.tasks().current() instanceof Тушится;
+                this.escaped = run2 && this.offFromHeat || who.tasks().current() instanceof GoesOut;
             }
             return;
         }
-        if (++this.мокроТиков < 5 && сейчас > this.ждётВодыДо) {
+        if (++this.wetTick < 5 && now2 > this.waitWaterTo) {
             return;
         }
-        this.вВоде = true;
-        this.сухоТиков = 0;
-        this.плюхнулся(who, сейчас);
+        this.inWater = true;
+        this.dryTick = 0;
+        this.splashIn(who, now2);
     }
 
-    private void плюхнулся(BoryaEntity who, long сейчас) {
-        boolean айВРеплике;
-        String почему;
-        HomeIdle дома;
-        ++this.плюхов;
-        boolean послеЗаминки = сейчас <= this.ждётВодыДо;
-        this.ждётВодыДо = -1L;
-        Task дело = who.tasks().current();
-        if (дело instanceof NothingToDo || дело instanceof Afar || дело instanceof HomeIdle && (дома = (HomeIdle)дело).живёт()) {
-            who.tasks().прервать(who, "плюхнулся в воду");
+    private void splashIn(BoryaEntity who, long now2) {
+        boolean owInRemark;
+        String whySo;
+        HomeIdle home2;
+        ++this.splashIn2;
+        boolean afterHesitation = now2 <= this.waitWaterTo;
+        this.waitWaterTo = -1L;
+        Task task2 = who.tasks().current();
+        if (task2 instanceof NothingToDo || task2 instanceof Afar || task2 instanceof HomeIdle && (home2 = (HomeIdle)task2).alive()) {
+            who.tasks().interrupted(who, "плюхнулся в воду");
         }
-        this.скажетВылез = false;
-        boolean сам = послеЗаминки || !who.getRoute().isEmpty() && !who.fleeing();
-        String событие = сам ? ПОЛЕЗ : УПАЛ;
-        String string = почему = сам ? "дорога легла через воду" : "не сам: провалился или столкнули";
-        if (this.спасался) {
-            Sounds.ай((Entity)who);
-            this.последний = "спасался";
-            this.записать(who, СПАСАЛСЯ, "одно «ай»", "огонь рядом", сейчас);
+        this.willSayClimbedOut = false;
+        boolean self = afterHesitation || !who.getRoute().isEmpty() && !who.fleeing();
+        String event = self ? USEFUL : FALLEN;
+        String string = whySo = self ? "дорога легла через воду" : "не сам: провалился или столкнули";
+        if (this.escaped) {
+            Sounds.ow((Entity)who);
+            this.last = "спасался";
+            this.written2(who, ESCAPED, "одно «ай»", "огонь рядом", now2);
             McFriend.LOGGER.info("Боря: вода — плюхнулся, спасаясь от жара: одно «ай»");
             return;
         }
-        if (Tiredness.безСил(who) && Remark.сказать(who, Lines.В_ВОДЕ_БЕЗ_СИЛ, null)) {
-            this.последний = "без сил";
-            this.записать(who, событие, "«сил плыть нет»", почему, сейчас);
+        if (Tiredness.withoutStrength(who) && Remark.say2(who, Lines.IN_WATER_WITHOUT_STRENGTH, null)) {
+            this.last = "без сил";
+            this.written2(who, event, "«сил плыть нет»", whySo, now2);
             McFriend.LOGGER.info("Боря: вода — плюхнулся без сил: «сил плыть нет»");
             return;
         }
-        PlayerEntity толкнул = who.толкнул(40L);
-        if (толкнул != null) {
-            Sounds.ай((Entity)who);
-            this.лицо(who, 11, 2.0f);
-            this.последний = "столкнул";
-            this.скажетВылез = true;
-            this.столкнул = толкнул;
-            this.записать(who, УПАЛ, "«ай» и злость", "столкнул " + толкнул.getName().getString() + ": удар или толчок не раньше 2 с", сейчас);
-            McFriend.LOGGER.info("Боря: вода — меня столкнул {}: «ай» и злость, вылезу — скажу", толкнул.getName().getString());
+        PlayerEntity pushed = who.pushed(40L);
+        if (pushed != null) {
+            Sounds.ow((Entity)who);
+            this.faceSkin(who, 11, 2.0f);
+            this.last = "столкнул";
+            this.willSayClimbedOut = true;
+            this.pushed = pushed;
+            this.written2(who, FALLEN, "«ай» и злость", "столкнул " + pushed.getName().getString() + ": удар или толчок не раньше 2 с", now2);
+            McFriend.LOGGER.info("Боря: вода — меня столкнул {}: «ай» и злость, вылезу — скажу", pushed.getName().getString());
             return;
         }
-        if (!послеЗаминки) {
-            if (!who.said().можно(Lines.ПЕРЕД_ВОДОЙ, сейчас)) {
-                Sounds.ай((Entity)who);
-                this.последний = "перерыв";
-                this.записать(who, событие, "молча, одно «ай» — пяти минут не прошло", почему, сейчас);
+        if (!afterHesitation) {
+            if (!who.said().may(Lines.BEFORE_WATER, now2)) {
+                Sounds.ow((Entity)who);
+                this.last = "перерыв";
+                this.written2(who, event, "молча, одно «ай» — пяти минут не прошло", whySo, now2);
                 McFriend.LOGGER.info("Боря: вода — плюхнулся, пяти минут не прошло: одно «ай»");
                 return;
             }
-            who.said().было(Lines.ПЕРЕД_ВОДОЙ, сейчас);
+            who.said().was(Lines.BEFORE_WATER, now2);
         }
-        this.последний = "злится";
-        this.скажетВылез = true;
-        Lines.Фраза ф = Lines.про(Lines.ПЛЮХ, (Entity)who, who.met(), who.getEntityWorld().random, Set.of(послеЗаминки ? "нарочно" : "случайно"));
-        boolean bl = айВРеплике = !ф.пусто() && ф.куски().get(0).пауза() == 0 && "урон".equals(ф.куски().get(0).голос());
-        if (!айВРеплике) {
-            Sounds.ай((Entity)who);
+        this.last = "злится";
+        this.willSayClimbedOut = true;
+        Lines.Phrase f = Lines.aboutIt(Lines.SPLASH_IN, (Entity)who, who.met(), who.getEntityWorld().random, Set.of(afterHesitation ? "нарочно" : "случайно"));
+        boolean bl = owInRemark = !f.empty() && f.piece2().get(0).pause() == 0 && "урон".equals(f.piece2().get(0).voice());
+        if (!owInRemark) {
+            Sounds.ow((Entity)who);
         }
-        this.лицо(who, ф.взглядНачала(), ф.пусто() ? 2.0f : ф.держать(0));
-        if (ф.пусто()) {
-            this.записать(who, событие, "«ай» и обида, молча — фраз нет", почему, сейчас);
+        this.faceSkin(who, f.gazeBegan(), f.empty() ? 2.0f : f.hold(0));
+        if (f.empty()) {
+            this.written2(who, event, "«ай» и обида, молча — фраз нет", whySo, now2);
             McFriend.LOGGER.info("Боря: вода — плюхнулся: «ай» и злость, фраз в water_in.md нет");
             return;
         }
-        this.сказать(who, ф, Lines.ПЛЮХ, событие, почему, сейчас);
+        this.say2(who, f, Lines.SPLASH_IN, event, whySo, now2);
     }
 
-    private void вылез(BoryaEntity who, long сейчас) {
-        double даль;
-        if (!this.скажетВылез) {
-            this.записать(who, ВЫЛЕЗ_ИЗ_ВОДЫ, "молча — заходил без слов", "вылез мокрым", сейчас);
+    private void climbedOut(BoryaEntity who, long now2) {
+        double far;
+        if (!this.willSayClimbedOut) {
+            this.written2(who, CLIMBED_OUT_FROM_WATER, "молча — заходил без слов", "вылез мокрым", now2);
             return;
         }
-        this.скажетВылез = false;
-        Lines.Фраза ф = Lines.про(this.столкнул != null ? Lines.ВОДА_СТОЛКНУЛ : Lines.ВЫЛЕЗ, (Entity)who, who.met(), who.getEntityWorld().random);
-        if (ф.пусто()) {
-            this.столкнул = null;
-            this.записать(who, ВЫЛЕЗ_ИЗ_ВОДЫ, "молча — фраз нет", "вылез мокрым", сейчас);
+        this.willSayClimbedOut = false;
+        Lines.Phrase f = Lines.aboutIt(this.pushed != null ? Lines.WATER_PUSHED : Lines.CLIMBED_OUT, (Entity)who, who.met(), who.getEntityWorld().random);
+        if (f.empty()) {
+            this.pushed = null;
+            this.written2(who, CLIMBED_OUT_FROM_WATER, "молча — фраз нет", "вылез мокрым", now2);
             return;
         }
-        PlayerEntity ты = this.столкнул != null && this.столкнул.isAlive() && this.столкнул.getEntityWorld() == who.getEntityWorld() ? this.столкнул : Boom.игрок(who);
-        double d = даль = ты == null ? Double.MAX_VALUE : (double)who.distanceTo((Entity)ты);
-        if (даль <= 5.0 || даль <= 10.0 && who.ordered()) {
-            this.сказатьНаБерегу(who, ф, ты, "встал рядом с тобой");
+        PlayerEntity you = this.pushed != null && this.pushed.isAlive() && this.pushed.getEntityWorld() == who.getEntityWorld() ? this.pushed : Boom.player(who);
+        double d = far = you == null ? Double.MAX_VALUE : (double)who.distanceTo((Entity)you);
+        if (far <= 5.0 || far <= 10.0 && who.ordered()) {
+            this.sayOnPrepShore(who, f, you, "встал рядом с тобой");
             return;
         }
-        if (даль <= 10.0) {
-            this.берег = Берег.ЖДЁТ_ПОДОЙТИ;
-            this.берегС = сейчас;
-            this.ты = ты;
-            this.вылезФраза = ф;
+        if (far <= 10.0) {
+            this.shore = Shore.WAIT_ALONG_WILL_REACH;
+            this.shoreWith = now2;
+            this.you = you;
+            this.climbedOutPhrase = f;
             return;
         }
-        this.сказатьВылез(who, ф, "на ходу — тебя рядом нет", сейчас);
+        this.sayClimbedOut(who, f, "на ходу — тебя рядом нет", now2);
     }
 
-    public void сказатьНаБерегу(BoryaEntity who, Lines.Фраза ф, PlayerEntity ты, String как) {
-        if (ф == null || ф.пусто()) {
+    public void sayOnPrepShore(BoryaEntity who, Lines.Phrase f, PlayerEntity you, String how) {
+        if (f == null || f.empty()) {
             return;
         }
-        if (ты == null) {
-            this.сказатьВылез(who, ф, "на ходу — тебя рядом нет", who.getEntityWorld().getTime());
+        if (you == null) {
+            this.sayClimbedOut(who, f, "на ходу — тебя рядом нет", who.getEntityWorld().getTime());
             return;
         }
-        this.берег = Берег.СМОТРИТ;
-        this.берегС = who.getEntityWorld().getTime();
-        this.ты = ты;
-        this.вылезФраза = ф;
-        this.какНаБерегу = как;
-        who.eyes().смотреть((Entity)ты);
+        this.shore = Shore.LOOK2;
+        this.shoreWith = who.getEntityWorld().getTime();
+        this.you = you;
+        this.climbedOutPhrase = f;
+        this.howOnPrepShore = how;
+        who.eyes().look2((Entity)you);
     }
 
-    private void сказатьВылез(BoryaEntity who, Lines.Фраза ф, String как, long сейчас) {
-        ++this.вылезСказал;
-        PlayerEntity столкнул = this.столкнул;
-        this.сказать(who, ф, столкнул != null ? Lines.ВОДА_СТОЛКНУЛ : Lines.ВЫЛЕЗ, ВЫЛЕЗ_ИЗ_ВОДЫ, "вылез из воды — " + как, сейчас);
-        if (столкнул != null) {
-            this.столкнул = null;
-            who.обиделсяЗаВоду(сейчас + 1200L);
-            who.дуться(столкнул, сейчас + 1200L);
-            McFriend.LOGGER.info("Боря: вода — {} меня столкнул: минуту злюсь и дуюсь", столкнул.getName().getString());
+    private void sayClimbedOut(BoryaEntity who, Lines.Phrase f, String how, long now2) {
+        ++this.climbedOutWillSay;
+        PlayerEntity pushed = this.pushed;
+        this.say2(who, f, pushed != null ? Lines.WATER_PUSHED : Lines.CLIMBED_OUT, CLIMBED_OUT_FROM_WATER, "вылез из воды — " + how, now2);
+        if (pushed != null) {
+            this.pushed = null;
+            who.hurtBehindWater(now2 + 1200L);
+            who.pouts(pushed, now2 + 1200L);
+            McFriend.LOGGER.info("Боря: вода — {} меня столкнул: минуту злюсь и дуюсь", pushed.getName().getString());
         }
     }
 
-    private void наБерегу(BoryaEntity who, long сейчас) {
-        switch (this.берег.ordinal()) {
+    private void onPrepShore(BoryaEntity who, long now2) {
+        switch (this.shore.ordinal()) {
             case 1: {
-                boolean встал;
-                who.eyes().смотреть((Entity)this.ты);
-                long прошло = сейчас - this.берегС;
-                boolean bl = встал = who.стоит() || who.getRoute().isEmpty();
-                if (!who.eyes().наЦели() && прошло < 10L || !встал && прошло < 30L) break;
-                this.сказатьВылез(who, this.вылезФраза, this.какНаБерегу, сейчас);
-                this.берег = Берег.ГОВОРИТ;
+                boolean gettingUp;
+                who.eyes().look2((Entity)this.you);
+                long pastTense = now2 - this.shoreWith;
+                boolean bl = gettingUp = who.stands() || who.getRoute().isEmpty();
+                if (!who.eyes().onPrepGoals() && pastTense < 10L || !gettingUp && pastTense < 30L) break;
+                this.sayClimbedOut(who, this.climbedOutPhrase, this.howOnPrepShore, now2);
+                this.shore = Shore.SAY;
                 break;
             }
             case 2: {
-                if (who.bubble().моя(this)) {
-                    who.eyes().смотреть((Entity)this.ты);
+                if (who.bubble().my(this)) {
+                    who.eyes().look2((Entity)this.you);
                     return;
                 }
-                if (this.ты != null && who.eyes().кто() == this.ты) {
-                    who.eyes().отпустить();
+                if (this.you != null && who.eyes().who2() == this.you) {
+                    who.eyes().release2();
                 }
-                this.забытьБерег();
+                this.forgetsShore();
                 break;
             }
             case 3: {
-                if (сейчас - this.берегС <= 60L) break;
-                this.сказатьВылез(who, this.вылезФраза, "на ходу — подойти не вышло", сейчас);
-                this.забытьБерег();
+                if (now2 - this.shoreWith <= 60L) break;
+                this.sayClimbedOut(who, this.climbedOutPhrase, "на ходу — подойти не вышло", now2);
+                this.forgetsShore();
                 break;
             }
         }
     }
 
-    private void забытьБерег() {
-        this.берег = Берег.НЕТ;
-        this.ты = null;
-        this.вылезФраза = null;
-        this.держуНаБерегу = false;
+    private void forgetsShore() {
+        this.shore = Shore.NO;
+        this.you = null;
+        this.climbedOutPhrase = null;
+        this.holdOnPrepShore = false;
     }
 
-    public boolean ждётПодойти() {
-        return this.берег == Берег.ЖДЁТ_ПОДОЙТИ;
+    public boolean waitAlongWillReach() {
+        return this.shore == Shore.WAIT_ALONG_WILL_REACH;
     }
 
-    public PlayerEntity кому() {
-        return this.ты;
+    public PlayerEntity whomDat() {
+        return this.you;
     }
 
-    public Lines.Фраза взятьПодойти() {
-        Lines.Фраза ф = this.вылезФраза;
-        this.забытьБерег();
-        return ф;
+    public Lines.Phrase takeAlongWillReach() {
+        Lines.Phrase f = this.climbedOutPhrase;
+        this.forgetsShore();
+        return f;
     }
 
-    private void капать(BoryaEntity who, long сейчас) {
+    private void dripped(BoryaEntity who, long now2) {
         World world;
-        int уровень;
-        double глубина = who.getFluidHeight(FluidTags.WATER);
-        if (глубина > 0.3) {
-            this.намокДо = Math.max(this.намокДо, who.isSwimming() ? 2.0 : Math.min(2.0, глубина));
-            this.капнуть = 0.0;
+        int levelN;
+        double DEEPER = who.getFluidHeight(FluidTags.WATER);
+        if (DEEPER > 0.3) {
+            this.soakedTo = Math.max(this.soakedTo, who.isSwimming() ? 2.0 : Math.min(2.0, DEEPER));
+            this.dripped4 = 0.0;
             return;
         }
-        if (this.подДождём) {
-            this.намокДо = 2.0;
+        if (this.underRain) {
+            this.soakedTo = 2.0;
         }
-        if ((уровень = this.уровень()) <= 0) {
-            if (!this.мокрый()) {
-                this.намокДо = 0.0;
+        if ((levelN = this.levelN()) <= 0) {
+            if (!this.wet3()) {
+                this.soakedTo = 0.0;
             }
             return;
         }
-        if (this.намокДо <= 0.0 || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
+        if (this.soakedTo <= 0.0 || !((world = who.getEntityWorld()) instanceof ServerWorld)) {
             return;
         }
-        ServerWorld мир = (ServerWorld)world;
-        double вСекунду = 2.0 * Math.pow(40.0, (double)(уровень - 1) / 14.0);
-        this.капнуть += вСекунду / 20.0;
-        while (this.капнуть >= 1.0) {
-            this.капнуть -= 1.0;
-            Vec3d где = Water.капля(who, this.намокДо);
-            мир.spawnParticles((ParticleEffect)ParticleTypes.FALLING_WATER, где.x, где.y, где.z, 1, 0.0, 0.0, 0.0, 0.0);
-            ++this.капель;
-            this.каплиДо = Math.max(this.каплиДо, где.y - Math.min(who.prevY, who.getY()));
+        ServerWorld world3 = (ServerWorld)world;
+        double inSeconds = 2.0 * Math.pow(40.0, (double)(levelN - 1) / 14.0);
+        this.dripped4 += inSeconds / 20.0;
+        while (this.dripped4 >= 1.0) {
+            this.dripped4 -= 1.0;
+            Vec3d where = Water.dripped3(who, this.soakedTo);
+            world3.spawnParticles((ParticleEffect)ParticleTypes.FALLING_WATER, where.x, where.y, where.z, 1, 0.0, 0.0, 0.0, 0.0);
+            ++this.dripped2;
+            this.drippedTo = Math.max(this.drippedTo, where.y - Math.min(who.prevY, who.getY()));
         }
     }
 
-    private void мокнуть(BoryaEntity who) {
-        boolean дождь;
-        boolean вводе = who.getFluidHeight(FluidTags.WATER) > 0.3;
-        Weather.Сводка погода = who.погода().сейчас();
-        this.подДождём = дождь = погода.где() == Weather.Где.НА_НЁМ && погода.что() != Weather.Осадки.СНЕГ;
-        boolean bl = this.льёт = this.вВоде || вводе || дождь;
-        this.мокрота = вводе ? 300 : (дождь ? Math.min(300, this.мокрота + 1) : Math.max(0, this.мокрота - 1));
+    private void wet(BoryaEntity who) {
+        boolean rain;
+        boolean inWater = who.getFluidHeight(FluidTags.WATER) > 0.3;
+        Weather.Summary weather = who.weather().now2();
+        this.underRain = rain = weather.where() == Weather.Where.ON_PREP_HIM_LOC && weather.what() != Weather.Precipitation.SNOW;
+        boolean bl = this.pours = this.inWater || inWater || rain;
+        this.wet2 = inWater ? 300 : (rain ? Math.min(300, this.wet2 + 1) : Math.max(0, this.wet2 - 1));
     }
 
-    public int уровень() {
-        return (this.мокрота + 19) / 20;
+    public int levelN() {
+        return (this.wet2 + 19) / 20;
     }
 
-    private static Vec3d капля(BoryaEntity who, double докуда) {
+    private static Vec3d dripped3(BoryaEntity who, double howFar) {
         double z;
         double x;
-        double вглубь;
-        double вбок;
-        Random жребий = who.getEntityWorld().random;
-        double доля = (who.isInSneakingPose() ? 1.75 : 2.0) / 2.0;
-        double y = жребий.nextDouble() * Math.min(1.9 * доля, докуда * доля);
-        if (y < 0.75 * доля) {
-            вбок = 0.25;
-            вглубь = 0.125;
-        } else if (y < 1.5 * доля) {
-            вбок = 0.4375;
-            вглубь = 0.125;
+        double inDeeper;
+        double aside;
+        Random lot = who.getEntityWorld().random;
+        double share2 = (who.isInSneakingPose() ? 1.75 : 2.0) / 2.0;
+        double y = lot.nextDouble() * Math.min(1.9 * share2, howFar * share2);
+        if (y < 0.75 * share2) {
+            aside = 0.25;
+            inDeeper = 0.125;
+        } else if (y < 1.5 * share2) {
+            aside = 0.4375;
+            inDeeper = 0.125;
         } else {
-            вбок = 0.25;
-            вглубь = 0.25;
+            aside = 0.25;
+            inDeeper = 0.25;
         }
-        double край = жребий.nextDouble() * 2.0 * ((вбок += 0.03) + (вглубь += 0.03));
-        if (край < 2.0 * вбок) {
-            x = край - вбок;
-            z = жребий.nextBoolean() ? вглубь : -вглубь;
+        double edge = lot.nextDouble() * 2.0 * ((aside += 0.03) + (inDeeper += 0.03));
+        if (edge < 2.0 * aside) {
+            x = edge - aside;
+            z = lot.nextBoolean() ? inDeeper : -inDeeper;
         } else {
-            z = край - 2.0 * вбок - вглубь;
-            x = жребий.nextBoolean() ? вбок : -вбок;
+            z = edge - 2.0 * aside - inDeeper;
+            x = lot.nextBoolean() ? aside : -aside;
         }
-        double поворот = Math.toRadians(who.bodyYaw);
-        double впередX = -Math.sin(поворот);
-        double впередZ = Math.cos(поворот);
-        double вправоX = -Math.cos(поворот);
-        double вправоZ = -Math.sin(поворот);
-        return new Vec3d(who.prevX + вправоX * x + впередX * z, Math.min(who.prevY, who.getY()) + y, who.prevZ + вправоZ * x + впередZ * z);
+        double turns = Math.toRadians(who.bodyYaw);
+        double forwardX = -Math.sin(turns);
+        double forwardZ = Math.cos(turns);
+        double rightX = -Math.cos(turns);
+        double rightZ = -Math.sin(turns);
+        return new Vec3d(who.prevX + rightX * x + forwardX * z, Math.min(who.prevY, who.getY()) + y, who.prevZ + rightZ * x + forwardZ * z);
     }
 
-    public boolean занят(BoryaEntity who) {
-        return this.мокрый() || this.мнётсяС >= 0L || this.берег != Берег.НЕТ || who.bubble().моя(this);
+    public boolean occupied(BoryaEntity who) {
+        return this.wet3() || this.crumplesWith >= 0L || this.shore != Shore.NO || who.bubble().my(this);
     }
 
-    public boolean мокрый() {
-        return this.вВоде || this.мокрота > 0;
+    public boolean wet3() {
+        return this.inWater || this.wet2 > 0;
     }
 
-    private void недоволен(BoryaEntity who, long сейчас) {
-        long держать;
-        if (сейчас < who.обиделсяДо()) {
+    private void unhappy(BoryaEntity who, long now2) {
+        long hold;
+        if (now2 < who.hurtTo()) {
             return;
         }
-        if (this.льёт) {
-            держать = сейчас + 60L;
-        } else if (this.мокрота > 100) {
-            держать = сейчас + (long)this.мокрота - 100L;
+        if (this.pours) {
+            hold = now2 + 60L;
+        } else if (this.wet2 > 100) {
+            hold = now2 + (long)this.wet2 - 100L;
         } else {
             return;
         }
-        int идёт = who.eyes().выходкаСейчас();
-        if (идёт == 0) {
-            who.eyes().выходка(14, (float)(держать - сейчас) / 20.0f);
-            this.лицоДо = держать;
+        int go2 = who.eyes().anticNow();
+        if (go2 == 0) {
+            who.eyes().antic(14, (float)(hold - now2) / 20.0f);
+            this.faceSkinTo = hold;
             return;
         }
-        if (идёт != 14) {
+        if (go2 != 14) {
             return;
         }
-        if (this.льёт ? this.лицоДо - сейчас < 20L : this.лицоДо < держать) {
-            who.eyes().продлить(14, (float)(держать - сейчас) / 20.0f);
-            this.лицоДо = держать;
+        if (this.pours ? this.faceSkinTo - now2 < 20L : this.faceSkinTo < hold) {
+            who.eyes().extend(14, (float)(hold - now2) / 20.0f);
+            this.faceSkinTo = hold;
         }
     }
 
-    private void сказать(BoryaEntity who, Lines.Фраза ф, Identifier вид, String событие, String почему, long сейчас) {
-        who.bubble().сказать(ф, this);
-        who.met().встретил(вид);
-        this.говорит = ф;
-        this.кусок = -1;
-        ++this.фраз;
-        who.diary().write(сейчас, ф.тебе() ? "сказал игроку" : событие, "«" + ф.текст() + "»", "", 1, Water.дело(who), почему);
-        McFriend.LOGGER.info("Боря: вода — «{}» ({})", ф.текст(), почему);
+    private void say2(BoryaEntity who, Lines.Phrase f, Identifier kind, String event, String whySo, long now2) {
+        who.bubble().say2(f, this);
+        who.met().met(kind);
+        this.say = f;
+        this.piece3 = -1;
+        ++this.phrase;
+        who.diary().write(now2, f.youDat() ? "сказал игроку" : event, "«" + f.text() + "»", "", 1, Water.task2(who), whySo);
+        McFriend.LOGGER.info("Боря: вода — «{}» ({})", f.text(), whySo);
     }
 
-    private void записать(BoryaEntity who, String событие, String что, String почему, long сейчас) {
-        who.diary().write(сейчас, событие, что, "", 1, Water.дело(who), почему);
+    private void written2(BoryaEntity who, String event, String what, String whySo, long now2) {
+        who.diary().write(now2, event, what, "", 1, Water.task2(who), whySo);
     }
 
-    private static String дело(BoryaEntity who) {
+    private static String task2(BoryaEntity who) {
         return who.ordered() ? "приказ человека" : who.tasks().now();
     }
 
-    private void лицоПоКуску(BoryaEntity who) {
-        int лицо;
-        if (this.говорит == null) {
+    private void faceSkinAlongPiece(BoryaEntity who) {
+        int faceSkin;
+        if (this.say == null) {
             return;
         }
-        if (who.bubble().чья() != this) {
-            this.говорит = null;
+        if (who.bubble().whose() != this) {
+            this.say = null;
             return;
         }
-        int сейчас = who.bubble().кусок();
-        if (сейчас < 0 || сейчас == this.кусок) {
+        int now2 = who.bubble().piece3();
+        if (now2 < 0 || now2 == this.piece3) {
             return;
         }
-        this.кусок = сейчас;
-        if (сейчас < this.говорит.куски().size() && this.говорит.куски().get(сейчас).моргнуть()) {
-            who.eyes().моргнутьСейчас();
+        this.piece3 = now2;
+        if (now2 < this.say.piece2().size() && this.say.piece2().get(now2).blink2()) {
+            who.eyes().blinkNow();
         }
-        if ((лицо = this.говорит.взглядКуска(сейчас)) != this.взгляд) {
-            this.лицо(who, лицо, this.говорит.держать(сейчас));
+        if ((faceSkin = this.say.gazePiece(now2)) != this.gaze) {
+            this.faceSkin(who, faceSkin, this.say.hold(now2));
         }
     }
 
-    private void лицо(BoryaEntity who, int лицо, float секунд) {
-        this.взгляд = лицо;
-        if (лицо == 0) {
+    private void faceSkin(BoryaEntity who, int faceSkin, float seconds) {
+        this.gaze = faceSkin;
+        if (faceSkin == 0) {
             return;
         }
-        if (who.eyes().выходкаСейчас() == лицо) {
-            who.eyes().продлить(лицо, секунд);
+        if (who.eyes().anticNow() == faceSkin) {
+            who.eyes().extend(faceSkin, seconds);
         } else {
-            who.eyes().выходка(лицо, секунд);
+            who.eyes().antic(faceSkin, seconds);
         }
     }
 
-    public boolean мнётся() {
-        return this.мнётсяС >= 0L;
+    public boolean crumples() {
+        return this.crumplesWith >= 0L;
     }
 
-    public boolean вВоде() {
-        return this.вВоде;
+    public boolean inWater() {
+        return this.inWater;
     }
 
-    public long вылез() {
-        return this.вылезС;
+    public long climbedOut() {
+        return this.climbedOutWith;
     }
 
-    public int вылезСказал() {
-        return this.вылезСказал;
+    public int climbedOutWillSay() {
+        return this.climbedOutWillSay;
     }
 
-    public int капель() {
-        return this.капель;
+    public int dripped2() {
+        return this.dripped2;
     }
 
-    public double каплиДо() {
-        return this.каплиДо;
+    public double drippedTo() {
+        return this.drippedTo;
     }
 
-    public double намокДо() {
-        return this.намокДо;
+    public double soakedTo() {
+        return this.soakedTo;
     }
 
-    public String наБерегу() {
-        return this.берег.name();
+    public String onPrepShore() {
+        return this.shore.name();
     }
 
-    public int заминок() {
-        return this.заминок;
+    public int hitches() {
+        return this.hitches;
     }
 
-    public int плюхов() {
-        return this.плюхов;
+    public int splashIn2() {
+        return this.splashIn2;
     }
 
-    public int фраз() {
-        return this.фраз;
+    public int phrase() {
+        return this.phrase;
     }
 
-    public String последний() {
-        return this.последний;
+    public String last() {
+        return this.last;
     }
 
     static {
-        Diary.класс(МЯЛСЯ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(ПОЛЕЗ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
-        Diary.класс(УПАЛ, Diary.Класс.ОПАСНОСТЬ);
-        Diary.класс(СПАСАЛСЯ, Diary.Класс.ОПАСНОСТЬ);
-        Diary.класс(ВЫЛЕЗ_ИЗ_ВОДЫ, Diary.Класс.ВПЕЧАТЛЕНИЯ);
+        Diary.category2(CRUMPLES, Diary.Category.IMPRESSIONS);
+        Diary.category2(USEFUL, Diary.Category.IMPRESSIONS);
+        Diary.category2(FALLEN, Diary.Category.DANGER);
+        Diary.category2(ESCAPED, Diary.Category.DANGER);
+        Diary.category2(CLIMBED_OUT_FROM_WATER, Diary.Category.IMPRESSIONS);
     }
 
-    private static enum Берег {
-        НЕТ,
-        СМОТРИТ,
-        ГОВОРИТ,
-        ЖДЁТ_ПОДОЙТИ;
+    private static enum Shore {
+        NO,
+        LOOK2,
+        SAY,
+        WAIT_ALONG_WILL_REACH;
 
     }
 }

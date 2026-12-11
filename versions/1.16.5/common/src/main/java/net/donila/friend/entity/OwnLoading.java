@@ -24,80 +24,80 @@ import net.minecraft.world.PersistentState;
 
 public final class OwnLoading
 extends PersistentState {
-    public OwnLoading() { super(ИМЯ); }
-    private static final String ИМЯ = "mcfriend_own_loading";
-    public static final ChunkTicketType<ChunkPos> БИЛЕТ = ChunkTicketType.create((String)"mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
-    private static final int БУДИТЬ = 1200;
-    public static final ChunkTicketType<ChunkPos> БУДИЛЬНИК = ChunkTicketType.create((String)"mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), (int)1200);
-    private final Map<UUID, Long> где = new HashMap<UUID, Long>();
+    public OwnLoading() { super(NAME); }
+    private static final String NAME = "mcfriend_own_loading";
+    public static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create((String)"mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
+    private static final int WAKE = 1200;
+    public static final ChunkTicketType<ChunkPos> ALARM = ChunkTicketType.create((String)"mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), (int)1200);
+    private final Map<UUID, Long> where = new HashMap<UUID, Long>();
 
     public static OwnLoading of(ServerWorld level) {
-        return (OwnLoading)level.getPersistentStateManager().getOrCreate(OwnLoading::new, ИМЯ);
+        return (OwnLoading)level.getPersistentStateManager().getOrCreate(OwnLoading::new, NAME);
     }
 
     public static void register() {
-        Platform.get().events().serverStarted(OwnLoading::разбудить);
+        Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }
 
-    private static void разбудить(MinecraftServer server) {
-        int радиус = Settings.get().ownLoading();
+    private static void wokeHim(MinecraftServer server) {
+        int radius = Settings.get().ownLoading();
         for (ServerWorld level : server.getWorlds()) {
-            for (Map.Entry<UUID, Long> е : OwnLoading.of((ServerWorld)level).где.entrySet()) {
-                ChunkPos кусок = new ChunkPos(е.getValue().longValue());
-                level.getChunkManager().addTicket(БУДИЛЬНИК, кусок, радиус, кусок);
-                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.getRegistryKey().getValue(), кусок});
+            for (Map.Entry<UUID, Long> e : OwnLoading.of((ServerWorld)level).where.entrySet()) {
+                ChunkPos piece3 = new ChunkPos(e.getValue().longValue());
+                level.getChunkManager().addTicket(ALARM, piece3, radius, piece3);
+                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{e.getKey(), level.getRegistryKey().getValue(), piece3});
             }
         }
     }
 
-    static void держать(BoryaEntity боря) {
-        ServerWorld level = (ServerWorld)боря.getEntityWorld();
-        ChunkPos здесь = new ChunkPos(боря.getBlockPos());
-        int радиус = Settings.get().ownLoading();
-        if (здесь.equals(боря.билетГде) && радиус == боря.билетРадиус) {
+    static void hold(BoryaEntity borya) {
+        ServerWorld level = (ServerWorld)borya.getEntityWorld();
+        ChunkPos here = new ChunkPos(borya.getBlockPos());
+        int radius = Settings.get().ownLoading();
+        if (here.equals(borya.ticketWhere) && radius == borya.ticketRadius) {
             return;
         }
-        ServerChunkManager куски = level.getChunkManager();
-        куски.addTicket(БИЛЕТ, здесь, радиус, здесь);
-        if (боря.билетГде != null) {
-            куски.removeTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
+        ServerChunkManager piece2 = level.getChunkManager();
+        piece2.addTicket(TICKET, here, radius, here);
+        if (borya.ticketWhere != null) {
+            piece2.removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
         }
-        боря.билетГде = здесь;
-        боря.билетРадиус = радиус;
-        OwnLoading данные = OwnLoading.of(level);
-        данные.где.put(боря.getUuid(), здесь.toLong());
-        данные.markDirty();
+        borya.ticketWhere = here;
+        borya.ticketRadius = radius;
+        OwnLoading data = OwnLoading.of(level);
+        data.where.put(borya.getUuid(), here.toLong());
+        data.markDirty();
     }
 
-    static void отпустить(BoryaEntity боря, RemovalReason почему) {
-        ServerWorld level = (ServerWorld)боря.getEntityWorld();
-        if (боря.билетГде != null) {
-            level.getChunkManager().removeTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
-            боря.билетГде = null;
+    static void release2(BoryaEntity borya, RemovalReason whySo) {
+        ServerWorld level = (ServerWorld)borya.getEntityWorld();
+        if (borya.ticketWhere != null) {
+            level.getChunkManager().removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+            borya.ticketWhere = null;
         }
-        if (почему == RemovalReason.UNLOADED_TO_CHUNK || почему == RemovalReason.UNLOADED_WITH_PLAYER) {
+        if (whySo == RemovalReason.UNLOADED_TO_CHUNK || whySo == RemovalReason.UNLOADED_WITH_PLAYER) {
             return;
         }
-        OwnLoading данные = OwnLoading.of(level);
-        if (данные.где.remove(боря.getUuid()) != null) {
-            данные.markDirty();
+        OwnLoading data = OwnLoading.of(level);
+        if (data.where.remove(borya.getUuid()) != null) {
+            data.markDirty();
         }
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtCompound все = new NbtCompound();
-        for (Map.Entry<UUID, Long> е : this.где.entrySet()) {
-            все.putLong(е.getKey().toString(), е.getValue().longValue());
+        NbtCompound all = new NbtCompound();
+        for (Map.Entry<UUID, Long> e : this.where.entrySet()) {
+            all.putLong(e.getKey().toString(), e.getValue().longValue());
         }
-        nbt.put("borya", (NbtElement)все);
+        nbt.put("borya", (NbtElement)all);
         return nbt;
     }
 
     public void fromTag(NbtCompound tag) {
-                NbtCompound все = tag.getCompound("borya");
-        for (String ключ : все.getKeys()) {
+                NbtCompound all = tag.getCompound("borya");
+        for (String key : all.getKeys()) {
             try {
-                this.где.put(UUID.fromString(ключ), все.getLong(ключ));
+                this.where.put(UUID.fromString(key), all.getLong(key));
             }
             catch (IllegalArgumentException illegalArgumentException) {}
         }

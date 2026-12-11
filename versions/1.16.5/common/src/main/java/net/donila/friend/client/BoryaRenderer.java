@@ -30,16 +30,16 @@ extends WalkerRenderer {
     }
 
     @Override
-    public Vec3d getPositionOffset(WalkerEntity who, float доляКадра) {
-        return who.isInSneakingPose() ? new Vec3d(0.0, -0.125, 0.0) : super.getPositionOffset(who, доляКадра);
+    public Vec3d getPositionOffset(WalkerEntity who, float share2Frame) {
+        return who.isInSneakingPose() ? new Vec3d(0.0, -0.125, 0.0) : super.getPositionOffset(who, share2Frame);
     }
 
     @Override
-    public void render(WalkerEntity who, float поворот, float доляКадра, MatrixStack поза, VertexConsumerProvider буферы, int свет) {
+    public void render(WalkerEntity who, float turns, float share2Frame, MatrixStack pose, VertexConsumerProvider buffers, int lightN) {
         ((PlayerEntityModel)this.getModel()).sneaking = who.isInSneakingPose();
-        super.render(who, поворот, доляКадра, поза, буферы, свет);
-        if (BubbleHud.надГоловой()) {
-            Bubbles.draw((Entity)who, поза, буферы, свет);
+        super.render(who, turns, share2Frame, pose, buffers, lightN);
+        if (BubbleHud.aboveHead()) {
+            Bubbles.draw((Entity)who, pose, buffers, lightN);
         }
     }
 }

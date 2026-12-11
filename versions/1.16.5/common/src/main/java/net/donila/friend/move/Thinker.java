@@ -26,11 +26,11 @@ public final class Thinker {
     private static final double HARD_MS = 8000.0;
     private static final int AIM_NODES = 300000;
     private static final int EDGE_ASKS = 20000;
-    public static volatile boolean ПО_РАБОТЕ = false;
-    private static final int РАБОТА_СРАЗУ = 1000;
-    private static final int РАБОТА_ДАЛЬШЕ = 12000;
-    private static final int РАБОТА_ДО_УПОРА = 60000;
-    private static final int РАБОТА_КУСОК = 250;
+    public static volatile boolean ALONG_WORK = false;
+    private static final int WORK_AT_ONCE_NOW = 1000;
+    private static final int WORK_FAR = 12000;
+    private static final int WORK_TO_SUPPORT_N = 60000;
+    private static final int WORK_PIECE = 250;
     private final Router.Search search;
     private final Snapshot world;
     private final BlockPos from;
@@ -102,7 +102,7 @@ public final class Thinker {
     }
 
     private void grind() {
-        if (ПО_РАБОТЕ) {
+        if (ALONG_WORK) {
             this.grindByWork();
             return;
         }

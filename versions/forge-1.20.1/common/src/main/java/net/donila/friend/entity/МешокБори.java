@@ -76,14 +76,14 @@ public final class МешокБори extends SimpleContainer {
         }
 
         return switch (место) {
-            case 27 -> ResourceLocation.withDefaultNamespace("item/empty_slot_pickaxe");
-            case 28 -> ResourceLocation.withDefaultNamespace("item/empty_slot_axe");
-            case 29 -> ResourceLocation.withDefaultNamespace("item/empty_slot_shovel");
-            case 30 -> ResourceLocation.withDefaultNamespace("item/empty_slot_hoe");
-            case 31 -> ResourceLocation.withDefaultNamespace("item/empty_slot_sword");
+            case 27 -> new ResourceLocation("minecraft", "item/empty_slot_pickaxe");
+            case 28 -> new ResourceLocation("minecraft", "item/empty_slot_axe");
+            case 29 -> new ResourceLocation("minecraft", "item/empty_slot_shovel");
+            case 30 -> new ResourceLocation("minecraft", "item/empty_slot_hoe");
+            case 31 -> new ResourceLocation("minecraft", "item/empty_slot_sword");
             case 32 -> McFriend.id("item/empty_slot_bow");
             case 33 -> McFriend.id("item/empty_slot_arrows");
-            case 34 -> ResourceLocation.withDefaultNamespace("item/empty_armor_slot_shield");
+            case 34 -> new ResourceLocation("minecraft", "item/empty_armor_slot_shield");
             case 35, 36 -> McFriend.id("item/empty_slot_blocks");
             default -> null;
         };

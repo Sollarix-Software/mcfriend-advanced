@@ -4,115 +4,115 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SkillTiers {
-    public static final String[] ВЕТКИ = new String[]{"borya", "mine", "herd", "garden", "fight", "friend"};
-    private static final Map<String, Integer> СТУПЕНЬ = new ConcurrentHashMap<String, Integer>();
-    private static final Map<String, Integer> ПОКАЗАНО = new ConcurrentHashMap<String, Integer>();
+    public static final String[] BRANCH = new String[]{"borya", "mine", "herd", "garden", "fight", "friend"};
+    private static final Map<String, Integer> TIER = new ConcurrentHashMap<String, Integer>();
+    private static final Map<String, Integer> SHOW = new ConcurrentHashMap<String, Integer>();
 
     private SkillTiers() {
     }
 
-    public static int ступень(String ветка) {
-        if ("fight".equals(ветка)) {
-            return FightProgress.ступень();
+    public static int tier(String branch) {
+        if ("fight".equals(branch)) {
+            return FightProgress.tier();
         }
-        if ("mine".equals(ветка)) {
-            return MineProgress.ступень();
+        if ("mine".equals(branch)) {
+            return MineProgress.tier();
         }
-        if ("borya".equals(ветка)) {
-            return Math.max(1, OpenSkills.инструменты());
+        if ("borya".equals(branch)) {
+            return Math.max(1, OpenSkills.tool());
         }
-        if (BranchPoints.своя(ветка)) {
-            return Math.max(1, Math.min(5, OpenSkills.открытыхВВетке(ветка)));
+        if (BranchPoints.own2(branch)) {
+            return Math.max(1, Math.min(5, OpenSkills.opensInBranch(branch)));
         }
-        return СТУПЕНЬ.getOrDefault(ветка, 1);
+        return TIER.getOrDefault(branch, 1);
     }
 
-    public static int показано(String ветка) {
-        if ("fight".equals(ветка)) {
-            return Math.min(SkillTiers.ступень(ветка), FightProgress.показаннаяСтупень());
+    public static int show2(String branch) {
+        if ("fight".equals(branch)) {
+            return Math.min(SkillTiers.tier(branch), FightProgress.shownTier());
         }
-        if ("mine".equals(ветка)) {
-            return Math.min(SkillTiers.ступень(ветка), MineProgress.показаннаяСтупень());
+        if ("mine".equals(branch)) {
+            return Math.min(SkillTiers.tier(branch), MineProgress.shownTier());
         }
-        if ("borya".equals(ветка)) {
-            Integer п = WorldSkills.get().ступеньБориПоказана;
-            return Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п);
+        if ("borya".equals(branch)) {
+            Integer p = WorldSkills.get().tierBoryaShow;
+            return Math.min(SkillTiers.tier(branch), p == null ? 1 : p);
         }
-        if (OpenSkills.САД.equals(ветка)) {
-            Integer п = WorldSkills.get().ступеньСадаПоказана;
-            return Math.max(1, Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п));
+        if (OpenSkills.GARDEN.equals(branch)) {
+            Integer p = WorldSkills.get().tierGardenShow;
+            return Math.max(1, Math.min(SkillTiers.tier(branch), p == null ? 1 : p));
         }
-        if (OpenSkills.СТАДО.equals(ветка)) {
-            Integer п = WorldSkills.get().ступеньСтадаПоказана;
-            return Math.max(1, Math.min(SkillTiers.ступень(ветка), п == null ? 1 : п));
+        if (OpenSkills.HERD.equals(branch)) {
+            Integer p = WorldSkills.get().tierHerdShow;
+            return Math.max(1, Math.min(SkillTiers.tier(branch), p == null ? 1 : p));
         }
-        return Math.min(SkillTiers.ступень(ветка), ПОКАЗАНО.getOrDefault(ветка, SkillTiers.ступень(ветка)));
+        return Math.min(SkillTiers.tier(branch), SHOW.getOrDefault(branch, SkillTiers.tier(branch)));
     }
 
-    private static boolean своя(String ветка) {
-        return "fight".equals(ветка) || "borya".equals(ветка) || "mine".equals(ветка) || BranchPoints.своя(ветка);
+    private static boolean own2(String branch) {
+        return "fight".equals(branch) || "borya".equals(branch) || "mine".equals(branch) || BranchPoints.own2(branch);
     }
 
-    public static void поставить(String ветка, int n) {
-        if (BranchPoints.своя(ветка)) {
-            BranchPoints.поставитьСтупень(ветка, n);
+    public static void setDown2(String branch, int n) {
+        if (BranchPoints.own2(branch)) {
+            BranchPoints.setDownTier(branch, n);
             return;
         }
-        if (SkillTiers.своя(ветка)) {
+        if (SkillTiers.own2(branch)) {
             return;
         }
-        int ст = Math.max(1, Math.min(5, n));
-        СТУПЕНЬ.put(ветка, ст);
-        ПОКАЗАНО.put(ветка, ст);
+        int st = Math.max(1, Math.min(5, n));
+        TIER.put(branch, st);
+        SHOW.put(branch, st);
     }
 
-    public static synchronized boolean повысить(String ветка) {
-        if (SkillTiers.своя(ветка)) {
+    public static synchronized boolean raise(String branch) {
+        if (SkillTiers.own2(branch)) {
             return false;
         }
-        int ст = SkillTiers.ступень(ветка);
-        if (ст >= 5) {
+        int st = SkillTiers.tier(branch);
+        if (st >= 5) {
             return false;
         }
-        ПОКАЗАНО.putIfAbsent(ветка, ст);
-        СТУПЕНЬ.put(ветка, ст + 1);
+        SHOW.putIfAbsent(branch, st);
+        TIER.put(branch, st + 1);
         return true;
     }
 
-    public static void показать(String ветка, int n) {
-        int ст = Math.max(1, Math.min(SkillTiers.ступень(ветка), n));
-        if ("fight".equals(ветка)) {
-            FightProgress.показатьСтупень(ст);
+    public static void show2(String branch, int n) {
+        int st = Math.max(1, Math.min(SkillTiers.tier(branch), n));
+        if ("fight".equals(branch)) {
+            FightProgress.showTier(st);
             return;
         }
-        if ("mine".equals(ветка)) {
-            MineProgress.показатьСтупень(ст);
+        if ("mine".equals(branch)) {
+            MineProgress.showTier(st);
             return;
         }
-        if ("borya".equals(ветка)) {
-            WorldSkills п = WorldSkills.get();
-            п.ступеньБориПоказана = ст;
-            п.изменено();
+        if ("borya".equals(branch)) {
+            WorldSkills p = WorldSkills.get();
+            p.tierBoryaShow = st;
+            p.changed();
             return;
         }
-        if (OpenSkills.САД.equals(ветка)) {
-            WorldSkills п = WorldSkills.get();
-            п.ступеньСадаПоказана = Integer.valueOf(ст);
-            п.изменено();
+        if (OpenSkills.GARDEN.equals(branch)) {
+            WorldSkills p = WorldSkills.get();
+            p.tierGardenShow = Integer.valueOf(st);
+            p.changed();
             return;
         }
-        if (OpenSkills.СТАДО.equals(ветка)) {
-            WorldSkills п = WorldSkills.get();
-            п.ступеньСтадаПоказана = Integer.valueOf(ст);
-            п.изменено();
+        if (OpenSkills.HERD.equals(branch)) {
+            WorldSkills p = WorldSkills.get();
+            p.tierHerdShow = Integer.valueOf(st);
+            p.changed();
             return;
         }
-        ПОКАЗАНО.put(ветка, ст);
+        SHOW.put(branch, st);
     }
 
-    public static boolean есть(String ветка) {
-        for (String в : ВЕТКИ) {
-            if (в.equals(ветка)) {
+    public static boolean exists(String branch) {
+        for (String in : BRANCH) {
+            if (in.equals(branch)) {
                 return true;
             }
         }

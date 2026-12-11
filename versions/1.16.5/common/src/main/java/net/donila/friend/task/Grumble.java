@@ -14,10 +14,10 @@ import net.minecraft.util.math.Vec3i;
 public final class Grumble
 implements Task {
     static final int RANK = 1;
-    private PlayerEntity кто;
-    private boolean догоняет;
-    private BlockPos куда;
-    private int послалВ;
+    private PlayerEntity who2;
+    private boolean caughtUp;
+    private BlockPos whereTo;
+    private int sentOffIn;
 
     @Override
     public String name() {
@@ -31,56 +31,56 @@ implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        return (who.ворчитНа() != null || who.сдачиЖдут()) && !who.isSleeping();
+        return (who.grumblingOnPrep() != null || who.changeDueWait()) && !who.isSleeping();
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.кто = who.ворчитНа();
+        this.who2 = who.grumblingOnPrep();
         who.stop();
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        PlayerEntity ты;
-        PlayerEntity playerEntity = ты = who.ворчитНа() != null ? who.ворчитНа() : who.сдачиКому();
-        if (ты != null) {
-            this.кто = ты;
-            Gaze.глазами(who, (Entity)ты);
+        PlayerEntity you;
+        PlayerEntity playerEntity = you = who.grumblingOnPrep() != null ? who.grumblingOnPrep() : who.changeDueWhomDat();
+        if (you != null) {
+            this.who2 = you;
+            Gaze.eye3(who, (Entity)you);
         }
-        if (who.сдачиДогоняет() && ты != null && !who.шахта().нельзяЗаТобой()) {
-            BlockPos где = ты.getBlockPos();
-            if (!this.догоняет || who.age - this.послалВ >= 10 && где.getSquaredDistance((Vec3i)this.куда) > 2.25) {
+        if (who.changeDueCaughtUp() && you != null && !who.mine().cannotBehindByYou()) {
+            BlockPos where = you.getBlockPos();
+            if (!this.caughtUp || who.age - this.sentOffIn >= 10 && where.getSquaredDistance((Vec3i)this.whereTo) > 2.25) {
                 who.hurry(true);
-                who.WalkTo(где);
-                this.догоняет = true;
-                this.куда = где;
-                this.послалВ = who.age;
+                who.WalkTo(where);
+                this.caughtUp = true;
+                this.whereTo = where;
+                this.sentOffIn = who.age;
             }
-        } else if (this.догоняет) {
-            this.стоп(who);
+        } else if (this.caughtUp) {
+            this.stop(who);
         }
     }
 
-    private void стоп(BoryaEntity who) {
+    private void stop(BoryaEntity who) {
         who.hurry(false);
         who.stop();
-        this.догоняет = false;
-        this.куда = null;
+        this.caughtUp = false;
+        this.whereTo = null;
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (this.догоняет) {
-            this.стоп(who);
+        if (this.caughtUp) {
+            this.stop(who);
         }
-        Gaze.отпустить(who, this.кто);
-        this.кто = null;
+        Gaze.release2(who, this.who2);
+        this.who2 = null;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return who.ворчитНа() == null && !who.сдачиЖдут();
+        return who.grumblingOnPrep() == null && !who.changeDueWait();
     }
 }
 

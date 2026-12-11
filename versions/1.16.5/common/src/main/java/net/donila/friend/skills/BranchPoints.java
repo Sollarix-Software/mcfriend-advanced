@@ -19,115 +19,115 @@ import net.minecraft.util.Identifier;
 
 /** Отдельные очки и прокачка веток «Садовничество» и «Животноводство». */
 public final class BranchPoints {
-    public static final int МАКС_ОЧКОВ = 5;
-    static final long КУЛДАУН_ТИКОВ = 1200L;
+    public static final int MAX_POINTS = 5;
+    static final long COOLDOWN_TICK = 1200L;
 
     private BranchPoints() {
     }
 
-    public static boolean своя(String ветка) {
-        return OpenSkills.САД.equals(ветка) || OpenSkills.СТАДО.equals(ветка);
+    public static boolean own2(String branch) {
+        return OpenSkills.GARDEN.equals(branch) || OpenSkills.HERD.equals(branch);
     }
 
-    public static boolean открытаВетка(String ветка) {
-        if (OpenSkills.САД.equals(ветка)) {
-            return OpenSkills.садовничество();
+    public static boolean opensBranch(String branch) {
+        if (OpenSkills.GARDEN.equals(branch)) {
+            return OpenSkills.garden();
         }
-        if (OpenSkills.СТАДО.equals(ветка)) {
-            return OpenSkills.животноводство();
+        if (OpenSkills.HERD.equals(branch)) {
+            return OpenSkills.husbandry();
         }
         return false;
     }
 
-    public static int заработано(String ветка) {
-        WorldSkills п = WorldSkills.get();
-        int n = OpenSkills.САД.equals(ветка)
-            ? п.заработаноСада
-            : (OpenSkills.СТАДО.equals(ветка) ? п.заработаноСтада : 0);
-        return Math.max(0, Math.min(МАКС_ОЧКОВ, n));
+    public static int earned(String branch) {
+        WorldSkills p = WorldSkills.get();
+        int n = OpenSkills.GARDEN.equals(branch)
+            ? p.earnedGarden
+            : (OpenSkills.HERD.equals(branch) ? p.earnedHerd : 0);
+        return Math.max(0, Math.min(MAX_POINTS, n));
     }
 
-    public static int очки(String ветка) {
-        if (!своя(ветка)) {
+    public static int points(String branch) {
+        if (!own2(branch)) {
             return 0;
         }
-        return Math.max(0, заработано(ветка) - OpenSkills.открытыхВВетке(ветка));
+        return Math.max(0, earned(branch) - OpenSkills.opensInBranch(branch));
     }
 
-    public static boolean естьЧтоВзять(String ветка) {
-        List<String> узлы = BranchPerks.порядок(ветка);
-        for (int i = 0; i < узлы.size(); i++) {
-            String пред = i == 0 ? null : узлы.get(i - 1);
-            if (доступен(ветка, узлы.get(i), пред)) {
+    public static boolean existsWhatTake(String branch) {
+        List<String> node = BranchPerks.orderly(branch);
+        for (int i = 0; i < node.size(); i++) {
+            String item = i == 0 ? null : node.get(i - 1);
+            if (reachable(branch, node.get(i), item)) {
                 return true;
             }
         }
         return false;
     }
 
-    public static boolean естьНаЧтоПотратить(String ветка) {
-        return открытаВетка(ветка) && очки(ветка) > 0 && естьЧтоВзять(ветка);
+    public static boolean existsOnPrepWhatSpend(String branch) {
+        return opensBranch(branch) && points(branch) > 0 && existsWhatTake(branch);
     }
 
-    public static boolean доступен(String ветка, String id, String пред) {
-        if (!своя(ветка) || OpenSkills.открыт(ветка, id)) {
+    public static boolean reachable(String branch, String id, String item) {
+        if (!own2(branch) || OpenSkills.opens(branch, id)) {
             return false;
         }
-        return пред == null || пред.isEmpty() || OpenSkills.открыт(ветка, пред);
+        return item == null || item.isEmpty() || OpenSkills.opens(branch, item);
     }
 
-    public static synchronized boolean взять(String ветка, String id, String пред) {
-        if (!своя(ветка) || очки(ветка) <= 0 || !доступен(ветка, id, пред)) {
+    public static synchronized boolean take2(String branch, String id, String item) {
+        if (!own2(branch) || points(branch) <= 0 || !reachable(branch, id, item)) {
             return false;
         }
-        OpenSkills.открыть(ветка, id);
+        OpenSkills.opens2(branch, id);
         return true;
     }
 
-    public static synchronized boolean заработать(BoryaEntity who, String ветка, int сколько) {
-        if (who == null || !(who.getEntityWorld() instanceof ServerWorld) || !своя(ветка) || сколько <= 0) {
+    public static synchronized boolean earned2(BoryaEntity who, String branch, int howMany) {
+        if (who == null || !(who.getEntityWorld() instanceof ServerWorld) || !own2(branch) || howMany <= 0) {
             return false;
         }
-        if (!открытаВетка(ветка)) {
-            return false;
-        }
-
-        ServerWorld мир = (ServerWorld)who.getEntityWorld();
-        WorldSkills п = WorldSkills.get();
-        int было = заработано(ветка);
-        if (было >= МАКС_ОЧКОВ) {
+        if (!opensBranch(branch)) {
             return false;
         }
 
-        long сейчас = мир.getTime();
-        long после = OpenSkills.САД.equals(ветка) ? п.очкоСадаПосле : п.очкоСтадаПосле;
-        if (сейчас < после) {
+        ServerWorld world3 = (ServerWorld)who.getEntityWorld();
+        WorldSkills p = WorldSkills.get();
+        int was = earned(branch);
+        if (was >= MAX_POINTS) {
             return false;
         }
 
-        int стало = Math.min(МАКС_ОЧКОВ, было + сколько);
-        if (OpenSkills.САД.equals(ветка)) {
-            п.заработаноСада = стало;
-            п.очкоСадаПосле = сейчас + КУЛДАУН_ТИКОВ;
+        long now2 = world3.getTime();
+        long after = OpenSkills.GARDEN.equals(branch) ? p.pointsGardenAfter : p.pointsHerdAfter;
+        if (now2 < after) {
+            return false;
+        }
+
+        int became = Math.min(MAX_POINTS, was + howMany);
+        if (OpenSkills.GARDEN.equals(branch)) {
+            p.earnedGarden = became;
+            p.pointsGardenAfter = now2 + COOLDOWN_TICK;
         } else {
-            п.заработаноСтада = стало;
-            п.очкоСтадаПосле = сейчас + КУЛДАУН_ТИКОВ;
+            p.earnedHerd = became;
+            p.pointsHerdAfter = now2 + COOLDOWN_TICK;
         }
-        п.изменено();
+        p.changed();
 
-        McFriend.LOGGER.info("Боря: новое очко ветки {}, заработано {}, свободно {}", ветка, стало, очки(ветка));
-        мир.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, who.getX(), who.getY() + 1.0, who.getZ(), 40, 0.5, 0.9, 0.5, 0.05);
-        who.показалУровень();
+        McFriend.LOGGER.info("Боря: новое очко ветки {}, заработано {}, свободно {}", branch, became, points(branch));
+        world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, who.getX(), who.getY() + 1.0, who.getZ(), 40, 0.5, 0.9, 0.5, 0.05);
+        who.showLevelN();
 
-        String ключ = OpenSkills.САД.equals(ветка) ? "mcfriend.garden.point" : "mcfriend.herd.point";
-        String ключЧат = ключ + "_chat";
-        for (PlayerEntity игрок : мир.getPlayers()) {
-            if ((double)игрок.distanceTo((Entity)who) <= 32.0) {
-                игрок.sendMessage((Text)new TranslatableText(ключ), true);
-                игрок.playSound(SoundEvents.BLOCK_GLASS_STEP, SoundCategory.PLAYERS, 1.0f, 1.0f);
-                игрок.playSound(SoundEvents.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.0f);
-                игрок.sendMessage(
-                    (Text)new TranslatableText(ключЧат, new Object[]{new TranslatableText("key.mcfriend.skills")}).formatted(Formatting.GREEN),
+        String key = OpenSkills.GARDEN.equals(branch) ? "mcfriend.garden.point" : "mcfriend.herd.point";
+        String keyChat = key + "_chat";
+        for (PlayerEntity player : world3.getPlayers()) {
+            if ((double)player.distanceTo((Entity)who) <= 32.0) {
+                player.sendMessage((Text)new TranslatableText(key), true);
+                player.playSound(SoundEvents.BLOCK_GLASS_STEP, SoundCategory.PLAYERS, 1.0f, 1.0f);
+                player.playSound(SoundEvents.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.0f);
+                player.sendMessage(
+                    (Text)new TranslatableText(keyChat, new Object[]{new TranslatableText("key.mcfriend.skills")}).formatted(Formatting.GREEN),
                     false
                 );
             }
@@ -135,100 +135,100 @@ public final class BranchPoints {
         return true;
     }
 
-    public static synchronized void плюсОчко(String ветка, int сколько) {
-        if (!своя(ветка) || сколько <= 0) {
+    public static synchronized void plusPoints(String branch, int howMany) {
+        if (!own2(branch) || howMany <= 0) {
             return;
         }
-        WorldSkills п = WorldSkills.get();
-        int стало = Math.min(МАКС_ОЧКОВ, заработано(ветка) + сколько);
-        if (OpenSkills.САД.equals(ветка)) {
-            п.заработаноСада = стало;
+        WorldSkills p = WorldSkills.get();
+        int became = Math.min(MAX_POINTS, earned(branch) + howMany);
+        if (OpenSkills.GARDEN.equals(branch)) {
+            p.earnedGarden = became;
         } else {
-            п.заработаноСтада = стало;
+            p.earnedHerd = became;
         }
-        п.изменено();
+        p.changed();
     }
 
-    public static synchronized void поставитьСтупень(String ветка, int ступень) {
-        if (!своя(ветка)) {
+    public static synchronized void setDownTier(String branch, int tier) {
+        if (!own2(branch)) {
             return;
         }
-        int цель = Math.max(0, Math.min(МАКС_ОЧКОВ, ступень));
-        OpenSkills.закрытьВетку(ветка);
-        List<String> узлы = BranchPerks.порядок(ветка);
-        for (int i = 0; i < Math.min(цель, узлы.size()); i++) {
-            OpenSkills.открыть(ветка, узлы.get(i));
+        int goals2 = Math.max(0, Math.min(MAX_POINTS, tier));
+        OpenSkills.closesBranch(branch);
+        List<String> node = BranchPerks.orderly(branch);
+        for (int i = 0; i < Math.min(goals2, node.size()); i++) {
+            OpenSkills.opens2(branch, node.get(i));
         }
-        WorldSkills п = WorldSkills.get();
-        int нужноЗаработано = Math.max(заработано(ветка), цель);
-        Integer пок = Integer.valueOf(Math.max(1, цель));
-        if (OpenSkills.САД.equals(ветка)) {
-            п.заработаноСада = нужноЗаработано;
-            п.ступеньСадаПоказана = пок;
+        WorldSkills p = WorldSkills.get();
+        int needEarned = Math.max(earned(branch), goals2);
+        Integer pok = Integer.valueOf(Math.max(1, goals2));
+        if (OpenSkills.GARDEN.equals(branch)) {
+            p.earnedGarden = needEarned;
+            p.tierGardenShow = pok;
         } else {
-            п.заработаноСтада = нужноЗаработано;
-            п.ступеньСтадаПоказана = пок;
+            p.earnedHerd = needEarned;
+            p.tierHerdShow = pok;
         }
-        п.изменено();
+        p.changed();
     }
 
     /** Реакции Бори при открытии веток и покупке новых перков садовничества/животноводства. */
-    public static void тикРеакции(BoryaEntity who) {
-        if (who == null || !(who.getEntityWorld() instanceof ServerWorld) || !who.isAlive() || who.isSleeping() || who.вОбмороке()) {
+    public static void tickReaction(BoryaEntity who) {
+        if (who == null || !(who.getEntityWorld() instanceof ServerWorld) || !who.isAlive() || who.isSleeping() || who.inFaint()) {
             return;
         }
-        ServerWorld мир = (ServerWorld)who.getEntityWorld();
-        WorldSkills п = WorldSkills.get();
-        if (OpenSkills.садовничество() && !п.реакцияСадаОткрыт) {
-            п.реакцияСадаОткрыт = true;
-            п.изменено();
-            праздник(who, мир, Lines.САД_ОТКРЫТ);
+        ServerWorld world3 = (ServerWorld)who.getEntityWorld();
+        WorldSkills p = WorldSkills.get();
+        if (OpenSkills.garden() && !p.reactionGardenOpens) {
+            p.reactionGardenOpens = true;
+            p.changed();
+            holiday(who, world3, Lines.GARDEN_OPENS);
             return;
         }
-        if (OpenSkills.животноводство() && !п.реакцияСтадаОткрыт) {
-            п.реакцияСтадаОткрыт = true;
-            п.изменено();
-            праздник(who, мир, Lines.СТАДО_ОТКРЫТ);
+        if (OpenSkills.husbandry() && !p.reactionHerdOpens) {
+            p.reactionHerdOpens = true;
+            p.changed();
+            holiday(who, world3, Lines.HERD_OPENS);
             return;
         }
-        int сад = OpenSkills.открытыхВВетке(OpenSkills.САД);
-        if (сад > п.реакцияСадаСтупень) {
-            п.реакцияСадаСтупень = сад;
-            п.изменено();
-            праздник(who, мир, Lines.САД_СТУПЕНЬ);
+        int GARDEN = OpenSkills.opensInBranch(OpenSkills.GARDEN);
+        if (GARDEN > p.reactionGardenTier) {
+            p.reactionGardenTier = GARDEN;
+            p.changed();
+            holiday(who, world3, Lines.GARDEN_TIER);
             return;
         }
-        int стадо = OpenSkills.открытыхВВетке(OpenSkills.СТАДО);
-        if (стадо > п.реакцияСтадаСтупень) {
-            п.реакцияСтадаСтупень = стадо;
-            п.изменено();
-            праздник(who, мир, Lines.СТАДО_СТУПЕНЬ);
+        int HERD = OpenSkills.opensInBranch(OpenSkills.HERD);
+        if (HERD > p.reactionHerdTier) {
+            p.reactionHerdTier = HERD;
+            p.changed();
+            holiday(who, world3, Lines.HERD_TIER);
         }
     }
 
-    private static void праздник(BoryaEntity who, ServerWorld мир, Identifier реплика) {
-        мир.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, who.getX(), who.getY() + 1.0, who.getZ(), 24, 0.45, 0.8, 0.45, 0.04);
-        who.показалУровень();
-        Remark.сказать(who, реплика, null);
+    private static void holiday(BoryaEntity who, ServerWorld world3, Identifier line) {
+        world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, who.getX(), who.getY() + 1.0, who.getZ(), 24, 0.45, 0.8, 0.45, 0.04);
+        who.showLevelN();
+        Remark.say2(who, line, null);
     }
 
-    public static synchronized void сброс(String ветка) {
-        if (!своя(ветка)) {
+    public static synchronized void reset(String branch) {
+        if (!own2(branch)) {
             return;
         }
-        OpenSkills.закрытьВетку(ветка);
-        WorldSkills п = WorldSkills.get();
-        if (OpenSkills.САД.equals(ветка)) {
-            п.заработаноСада = 0;
-            п.ступеньСадаПоказана = null;
-            п.очкоСадаПосле = 0L;
-            п.реакцияСадаСтупень = 0;
+        OpenSkills.closesBranch(branch);
+        WorldSkills p = WorldSkills.get();
+        if (OpenSkills.GARDEN.equals(branch)) {
+            p.earnedGarden = 0;
+            p.tierGardenShow = null;
+            p.pointsGardenAfter = 0L;
+            p.reactionGardenTier = 0;
         } else {
-            п.заработаноСтада = 0;
-            п.ступеньСтадаПоказана = null;
-            п.очкоСтадаПосле = 0L;
-            п.реакцияСтадаСтупень = 0;
+            p.earnedHerd = 0;
+            p.tierHerdShow = null;
+            p.pointsHerdAfter = 0L;
+            p.reactionHerdTier = 0;
         }
-        п.изменено();
+        p.changed();
     }
 }

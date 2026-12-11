@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     Собирает оба порта 1.16.5: Fabric (gradlew) и Forge (транспайл в Java 8 + ремап + reobfJar).
@@ -80,33 +80,8 @@ foreach ($target in $Targets) {
 
     $dir = Join-Path $here 'forge'
     try {
-        Invoke-Gradle $dir 'extractSrg createMcpToSrg' $Jdk8
-        $mappings = Join-Path $dir 'build\mappings'
-        New-Item -ItemType Directory -Force -Path $mappings | Out-Null
-        foreach ($name in 'intermediary.tiny', 'yarn.tiny') {
-            $from = Join-Path $dir ('mappings\' + $name)
-            if (Test-Path $from) { Copy-Item $from (Join-Path $mappings $name) -Force }
-        }
-
-        & $Python (Join-Path $here 'tools\build-forge.py') '--tables-only'
-        if ($LASTEXITCODE -ne 0) { throw 'mapping tables failed' }
-
-        & $Python (Join-Path $here 'tools\transpile_java8.py') (Join-Path $here 'common\src\main\java') (Join-Path $dir 'build\src8')
-        if ($LASTEXITCODE -ne 0) { throw 'transpile_java8 failed' }
-        & $Python (Join-Path $here 'tools\transpile_switch.py') (Join-Path $dir 'build\src8')
-        if ($LASTEXITCODE -ne 0) { throw 'transpile_switch failed' }
-        & $Python (Join-Path $here 'tools\post_fixes.py')
-        if ($LASTEXITCODE -ne 0) { throw 'post_fixes failed' }
-        & $Python (Join-Path $here 'tools\mixin_srg.py')
-        if ($LASTEXITCODE -ne 0) { throw 'mixin_srg failed' }
-        & $Python (Join-Path $here 'tools\build-forge.py') '--skip-mixin'
-        if ($LASTEXITCODE -ne 0) { throw 'build-forge failed' }
-
-        Invoke-Gradle $dir 'jar reobfJar' $Jdk8
-        $jar = Get-Item (Join-Path $dir 'build\reobfJar\output.jar')
-        $out = Join-Path $dir 'build\libs\mcfriend-forge-1.16.5.jar'
-        Copy-Item $jar.FullName $out -Force
-        Write-Output ('    forge ok: ' + (Split-Path $out -Leaf) + '  ' + ('{0:N1} МБ' -f ($jar.Length / 1MB)))
+        & $Python (Join-Path $here 'tools\forge_pipeline.py') '--jdk8' $Jdk8 '--jdk21' $Jdk21
+        if ($LASTEXITCODE -ne 0) { throw 'Forge build failed' }
     } catch {
         $failed += 'forge'
         Write-Output ('    forge FAIL: ' + $_.Exception.Message)

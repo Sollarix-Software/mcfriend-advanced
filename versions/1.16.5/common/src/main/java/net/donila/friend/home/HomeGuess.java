@@ -44,463 +44,463 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class HomeGuess {
-    public static final double ОСНОВА = -2.74;
-    public static final double ЗАПАС = 0.05;
-    private static final int НУЖНО_КЛЕТОК = 2;
-    private static final int ТЕСНО_ДО = 3;
-    private static final int ОКРЕСТ = 5;
-    private static final int ВЫХОД_ЗА = 3;
-    private static final int ПОТОЛОК = 3;
-    public static final double ПРИРОДНЫЕ = -0.33;
-    public static final double ОБЖИТО_ВЕС = 1.2;
-    public static final double ОБЖИТО_ЗА = 1200.0;
-    private static final int ОБЖИТО_ЗАПАС = 2;
-    private static final int ДОРАСТИТЬ_ДО = 32768;
-    private static final int МЕСТ_ДО = 16384;
-    private static final int ОБХОД_ДО = 4096;
-    private static final int ПРЫЖОК = 3;
+    public static final double BASIS = -2.74;
+    public static final double STOCK = 0.05;
+    private static final int NEED_CELL = 2;
+    private static final int CRAMPED_TO = 3;
+    private static final int AROUND_SHORT = 5;
+    private static final int EXIT_BEHIND = 3;
+    private static final int CEILING = 3;
+    public static final double NATURE = -0.33;
+    public static final double LIVED_IN_WEIGHT = 1.2;
+    public static final double LIVED_IN_BEHIND = 1200.0;
+    private static final int LIVED_IN_STOCK = 2;
+    private static final int GROW_MORE_TO = 32768;
+    private static final int PLACE_TO = 16384;
+    private static final int GO_AROUND_TO = 4096;
+    private static final int JUMP = 3;
 
     private HomeGuess() {
     }
 
-    public static Ступень ступень(double p) {
-        Ступень итог = Ступень.ПОСТРОЙКА;
-        for (Ступень с : Ступень.values()) {
-            if (!(p >= с.от)) continue;
-            итог = с;
+    public static Tier tier(double p) {
+        Tier result = Tier.BUILDING;
+        for (Tier with : Tier.values()) {
+            if (!(p >= with.offFrom)) continue;
+            result = with;
         }
-        return итог;
+        return result;
     }
 
-    public static Ступень ступень(double p, Ступень было) {
-        if (было == null) {
-            return HomeGuess.ступень(p);
+    public static Tier tier(double p, Tier was) {
+        if (was == null) {
+            return HomeGuess.tier(p);
         }
-        Ступень[] все = Ступень.values();
-        int i = было.ordinal();
-        while (i + 1 < все.length && p >= все[i + 1].от + 0.05) {
+        Tier[] all = Tier.values();
+        int i = was.ordinal();
+        while (i + 1 < all.length && p >= all[i + 1].offFrom + 0.05) {
             ++i;
         }
-        while (i > 0 && p < все[i].от - 0.05) {
+        while (i > 0 && p < all[i].offFrom - 0.05) {
             --i;
         }
-        return все[i];
+        return all[i];
     }
 
-    public static String словами(int улики) {
+    public static String word(int clue) {
         StringBuilder s = new StringBuilder();
-        for (Улика у : Улика.values()) {
-            if ((улики & у.бит()) == 0) continue;
-            s.append(s.isEmpty() ? "" : ", ").append(у.слово);
+        for (Clue by : Clue.values()) {
+            if ((clue & by.bit()) == 0) continue;
+            s.append(s.isEmpty() ? "" : ", ").append(by.word2);
         }
         return s.toString();
     }
 
-    public static String материалом(float[] доли) {
-        ArrayList<Материал> порядок = new ArrayList<Материал>(List.of(Материал.values()));
-        порядок.sort(Comparator.comparingDouble((Материал м) -> доли[м.ordinal()]).reversed());
+    public static String material2(float[] share) {
+        ArrayList<Material> orderly = new ArrayList<Material>(List.of(Material.values()));
+        orderly.sort(Comparator.comparingDouble((Material m) -> share[m.ordinal()]).reversed());
         StringBuilder s = new StringBuilder();
-        for (Материал м2 : порядок) {
-            if (!(доли[м2.ordinal()] >= 0.05f)) continue;
-            s.append(s.isEmpty() ? "" : ", ").append(String.format(Locale.ROOT, "%s %.0f%%", м2.слово, Float.valueOf(доли[м2.ordinal()] * 100.0f)));
+        for (Material m2 : orderly) {
+            if (!(share[m2.ordinal()] >= 0.05f)) continue;
+            s.append(s.isEmpty() ? "" : ", ").append(String.format(Locale.ROOT, "%s %.0f%%", m2.word2, Float.valueOf(share[m2.ordinal()] * 100.0f)));
         }
         return s.toString();
     }
 
-    public static double вероятность(Признаки п) {
-        double сумма = -2.74;
-        for (Улика улика : Улика.values()) {
-            if (!п.есть(улика)) continue;
-            сумма += улика.вес;
+    public static double chance(Features p) {
+        double sum = -2.74;
+        for (Clue clue : Clue.values()) {
+            if (!p.exists(clue)) continue;
+            sum += clue.weight;
         }
-        for (Enum enum_ : Материал.values()) {
-            сумма += ((Материал)enum_).вес * (double)п.доля((Материал)enum_);
+        for (Enum enum_ : Material.values()) {
+            sum += ((Material)enum_).weight * (double)p.share2((Material)enum_);
         }
-        сумма += -0.33 * (double)п.природные();
-        return 1.0 / (1.0 + Math.exp(-(сумма += 1.2 * (double)п.обжито())));
+        sum += -0.33 * (double)p.nature();
+        return 1.0 / (1.0 + Math.exp(-(sum += 1.2 * (double)p.livedIn())));
     }
 
-    public static List<Оценка> оценить(ServerWorld level, BlockPos центр, int радиус) {
-        return HomeGuess.оценить(level, центр, радиус, null);
+    public static List<Score> rate(ServerWorld level, BlockPos center, int radius) {
+        return HomeGuess.rate(level, center, radius, null);
     }
 
-    public static List<Оценка> оценить(ServerWorld level, BlockPos центр, int радиус, ServerPlayerEntity игрок) {
-        LongOpenHashSet клетки = HomeGuess.клетки(level, центр, радиус);
-        ArrayList<Оценка> все = new ArrayList<Оценка>();
-        for (Zones.Зона зона : Zones.зоны(клетки)) {
-            Признаки п = HomeGuess.признаки(level, зона, клетки, игрок);
-            все.add(new Оценка(зона, п, HomeGuess.вероятность(п)));
+    public static List<Score> rate(ServerWorld level, BlockPos center, int radius, ServerPlayerEntity player) {
+        LongOpenHashSet cell2 = HomeGuess.cell2(level, center, radius);
+        ArrayList<Score> all = new ArrayList<Score>();
+        for (Zones.Zone zones : Zones.zones2(cell2)) {
+            Features p = HomeGuess.features(level, zones, cell2, player);
+            all.add(new Score(zones, p, HomeGuess.chance(p)));
         }
-        все.sort(Comparator.comparingDouble(Оценка::вероятность).reversed());
-        return все;
+        all.sort(Comparator.comparingDouble(Score::chance).reversed());
+        return all;
     }
 
-    public static Optional<Оценка> дом(ServerWorld level, BlockPos центр, int радиус) {
-        return HomeGuess.дом(level, центр, радиус, null);
+    public static Optional<Score> home(ServerWorld level, BlockPos center, int radius) {
+        return HomeGuess.home(level, center, radius, null);
     }
 
-    public static Optional<Оценка> дом(ServerWorld level, BlockPos центр, int радиус, ServerPlayerEntity игрок) {
-        List<Оценка> все = HomeGuess.оценить(level, центр, радиус, игрок);
-        return все.isEmpty() || !все.get(0).дом() ? Optional.empty() : Optional.of(все.get(0));
+    public static Optional<Score> home(ServerWorld level, BlockPos center, int radius, ServerPlayerEntity player) {
+        List<Score> all = HomeGuess.rate(level, center, radius, player);
+        return all.isEmpty() || !all.get(0).home() ? Optional.empty() : Optional.of(all.get(0));
     }
 
-    private static LongOpenHashSet клетки(ServerWorld level, BlockPos центр, int радиус) {
-        long к;
-        Placed отметки = Placed.of(level);
-        LongOpenHashSet клетки = new LongOpenHashSet(отметки.рядом(центр, радиус));
-        LongArrayList очередь = new LongArrayList();
-        LongIterator longIterator = клетки.iterator();
+    private static LongOpenHashSet cell2(ServerWorld level, BlockPos center, int radius) {
+        long toward;
+        Placed mark = Placed.of(level);
+        LongOpenHashSet cell2 = new LongOpenHashSet(mark.nearby(center, radius));
+        LongArrayList queue = new LongArrayList();
+        LongIterator longIterator = cell2.iterator();
         while (longIterator.hasNext()) {
-            к = (Long)longIterator.next();
-            if (Math.abs(BlockPos.unpackLongX((long)к) - центр.getX()) != радиус && Math.abs(BlockPos.unpackLongY((long)к) - центр.getY()) != радиус && Math.abs(BlockPos.unpackLongZ((long)к) - центр.getZ()) != радиус) continue;
-            очередь.add(к);
+            toward = (Long)longIterator.next();
+            if (Math.abs(BlockPos.unpackLongX((long)toward) - center.getX()) != radius && Math.abs(BlockPos.unpackLongY((long)toward) - center.getY()) != radius && Math.abs(BlockPos.unpackLongZ((long)toward) - center.getZ()) != radius) continue;
+            queue.add(toward);
         }
-        BlockPos.Mutable сосед = new BlockPos.Mutable();
-        while (!очередь.isEmpty() && клетки.size() < 32768) {
-            к = очередь.removeLong(очередь.size() - 1);
-            int x = BlockPos.unpackLongX((long)к);
-            int y = BlockPos.unpackLongY((long)к);
-            int z = BlockPos.unpackLongZ((long)к);
+        BlockPos.Mutable neighbor = new BlockPos.Mutable();
+        while (!queue.isEmpty() && cell2.size() < 32768) {
+            toward = queue.removeLong(queue.size() - 1);
+            int x = BlockPos.unpackLongX((long)toward);
+            int y = BlockPos.unpackLongY((long)toward);
+            int z = BlockPos.unpackLongZ((long)toward);
             for (int dx = -1; dx <= 1; ++dx) {
                 for (int dy = -1; dy <= 1; ++dy) {
                     for (int dz = -1; dz <= 1; ++dz) {
-                        long с = BlockPos.asLong((int)(x + dx), (int)(y + dy), (int)(z + dz));
-                        if (клетки.contains(с) || !отметки.есть((BlockPos)сосед.set(x + dx, y + dy, z + dz))) continue;
-                        клетки.add(с);
-                        очередь.add(с);
+                        long with = BlockPos.asLong((int)(x + dx), (int)(y + dy), (int)(z + dz));
+                        if (cell2.contains(with) || !mark.exists((BlockPos)neighbor.set(x + dx, y + dy, z + dz))) continue;
+                        cell2.add(with);
+                        queue.add(with);
                     }
                 }
             }
         }
-        return клетки;
+        return cell2;
     }
 
-    public static Признаки признаки(ServerWorld level, Zones.Зона зона, LongOpenHashSet клетки) {
-        return HomeGuess.признаки(level, зона, клетки, null);
+    public static Features features(ServerWorld level, Zones.Zone zones, LongOpenHashSet cell2) {
+        return HomeGuess.features(level, zones, cell2, null);
     }
 
-    public static Признаки признаки(ServerWorld level, Zones.Зона зона, LongOpenHashSet клетки, ServerPlayerEntity игрок) {
-        int улики = Улика.СТЕНЫ.бит();
-        int[] материал = new int[Материал.values().length];
-        int x0 = (int)Math.floor(HomeGuess.мин(зона.x()));
-        int x1 = (int)Math.ceil(HomeGuess.макс(зона.x())) - 1;
-        int z0 = (int)Math.floor(HomeGuess.мин(зона.z()));
-        int z1 = (int)Math.ceil(HomeGuess.макс(зона.z())) - 1;
+    public static Features features(ServerWorld level, Zones.Zone zones, LongOpenHashSet cell2, ServerPlayerEntity player) {
+        int clue = Clue.WALL.bit();
+        int[] material = new int[Material.values().length];
+        int x0 = (int)Math.floor(HomeGuess.min(zones.x()));
+        int x1 = (int)Math.ceil(HomeGuess.max(zones.x())) - 1;
+        int z0 = (int)Math.floor(HomeGuess.min(zones.z()));
+        int z1 = (int)Math.ceil(HomeGuess.max(zones.z())) - 1;
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        LongIterator longIterator = клетки.iterator();
+        LongIterator longIterator = cell2.iterator();
         while (longIterator.hasNext()) {
-            WorldChunk кусок;
-            long к = (Long)longIterator.next();
-            int x = BlockPos.unpackLongX((long)к);
-            int y = BlockPos.unpackLongY((long)к);
-            int z = BlockPos.unpackLongZ((long)к);
-            if (y < зона.низ() || y >= зона.верх() || !HomeGuess.внутри(зона, (double)x + 0.5, (double)z + 0.5) || (кусок = level.getChunkManager().getWorldChunk(x >> 4, z >> 4)) == null) continue;
+            WorldChunk piece3;
+            long toward = (Long)longIterator.next();
+            int x = BlockPos.unpackLongX((long)toward);
+            int y = BlockPos.unpackLongY((long)toward);
+            int z = BlockPos.unpackLongZ((long)toward);
+            if (y < zones.lower() || y >= zones.top() || !HomeGuess.inside(zones, (double)x + 0.5, (double)z + 0.5) || (piece3 = level.getChunkManager().getWorldChunk(x >> 4, z >> 4)) == null) continue;
             pos.set(x, y, z);
-            BlockState state = кусок.getBlockState((BlockPos)pos);
-            Block блок = state.getBlock();
-            if (блок instanceof DoorBlock) {
-                улики |= Улика.ДВЕРЬ.бит();
+            BlockState state = piece3.getBlockState((BlockPos)pos);
+            Block block = state.getBlock();
+            if (block instanceof DoorBlock) {
+                clue |= Clue.DOOR.bit();
                 continue;
             }
-            if (блок instanceof BedBlock) {
-                улики |= Улика.КРОВАТЬ.бит();
+            if (block instanceof BedBlock) {
+                clue |= Clue.BED.bit();
                 continue;
             }
-            if (блок instanceof ChestBlock || блок instanceof BarrelBlock) {
-                Inventory ящик;
-                улики |= Улика.СУНДУКИ.бит();
-                BlockEntity blockEntity = кусок.getBlockEntity((BlockPos)pos);
-                if (!(blockEntity instanceof Inventory) || (ящик = (Inventory)blockEntity).isEmpty()) continue;
-                улики |= Улика.ВЕЩИ.бит();
+            if (block instanceof ChestBlock || block instanceof BarrelBlock) {
+                Inventory boxN;
+                clue |= Clue.CHEST.bit();
+                BlockEntity blockEntity = piece3.getBlockEntity((BlockPos)pos);
+                if (!(blockEntity instanceof Inventory) || (boxN = (Inventory)blockEntity).isEmpty()) continue;
+                clue |= Clue.THING.bit();
                 continue;
             }
-            if (HomeGuess.печь(state)) {
-                улики |= Улика.ПЕЧЬ.бит();
+            if (HomeGuess.furnace2(state)) {
+                clue |= Clue.FURNACE.bit();
                 continue;
             }
-            if (HomeGuess.рабочий(state)) {
-                улики |= Улика.ВЕРСТАК.бит();
+            if (HomeGuess.work(state)) {
+                clue |= Clue.CRAFTING_TABLE.bit();
                 continue;
             }
             if (state.getLuminance() > 0) {
-                улики |= Улика.СВЕТ.бит();
+                clue |= Clue.LIGHT_N.bit();
                 continue;
             }
-            if (блок instanceof TransparentBlock || блок instanceof PaneBlock) {
-                улики |= Улика.ОКНА.бит();
+            if (block instanceof TransparentBlock || block instanceof PaneBlock) {
+                clue |= Clue.WINDOW.bit();
                 continue;
             }
-            if (HomeGuess.декор(state)) {
-                улики |= Улика.ДЕКОР.бит();
+            if (HomeGuess.decor(state)) {
+                clue |= Clue.DECOR.bit();
                 continue;
             }
-            if (state.getCollisionShape((BlockView)кусок, (BlockPos)pos).isEmpty()) continue;
-            int n = HomeGuess.материал(state).ordinal();
-            материал[n] = материал[n] + 1;
+            if (state.getCollisionShape((BlockView)piece3, (BlockPos)pos).isEmpty()) continue;
+            int n = HomeGuess.material(state).ordinal();
+            material[n] = material[n] + 1;
         }
-        if ((улики & Улика.ДЕКОР.бит()) == 0 && !level.getEntitiesByClass(AbstractDecorationEntity.class, new Box((double)x0, (double)зона.низ(), (double)z0, (double)(x1 + 1), (double)зона.верх(), (double)(z1 + 1)), вещь -> HomeGuess.внутри(зона, вещь.getX(), вещь.getZ())).isEmpty()) {
-            улики |= Улика.ДЕКОР.бит();
+        if ((clue & Clue.DECOR.bit()) == 0 && !level.getEntitiesByClass(AbstractDecorationEntity.class, new Box((double)x0, (double)zones.lower(), (double)z0, (double)(x1 + 1), (double)zones.top(), (double)(z1 + 1)), thing2 -> HomeGuess.inside(zones, thing2.getX(), thing2.getZ())).isEmpty()) {
+            clue |= Clue.DECOR.bit();
         }
-        int коробка = 0;
-        int подКрышей = 0;
-        int площадь = 0;
-        int природных = 0;
-        int чужих = 0;
-        boolean выход = false;
-        LongOpenHashSet обошли = new LongOpenHashSet();
+        int box = 0;
+        int underRoof = 0;
+        int area = 0;
+        int natural = 0;
+        int foreign2 = 0;
+        boolean exit = false;
+        LongOpenHashSet wentAround = new LongOpenHashSet();
         int ex0 = x0 - 5;
         int ex1 = x1 + 5;
         int ez0 = z0 - 5;
         int ez1 = z1 + 5;
-        int ширина = ez1 - ez0 + 1;
-        boolean[] колонки = new boolean[Math.max(0, (ex1 - ex0 + 1) * ширина)];
-        BlockPos.Mutable ноги = new BlockPos.Mutable();
-        BlockPos.Mutable голова = new BlockPos.Mutable();
-        int верхНог = Math.max(зона.верх() - 2, зона.низ());
-        LongOpenHashSet смотрели = new LongOpenHashSet();
-        LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-        double середX = 0.0;
-        double середZ = 0.0;
-        for (int i = 0; i < зона.x().length; ++i) {
-            середX += зона.x()[i] / (double)зона.x().length;
-            середZ += зона.z()[i] / (double)зона.z().length;
+        int width = ez1 - ez0 + 1;
+        boolean[] column2 = new boolean[Math.max(0, (ex1 - ex0 + 1) * width)];
+        BlockPos.Mutable feet = new BlockPos.Mutable();
+        BlockPos.Mutable head = new BlockPos.Mutable();
+        int topFeet = Math.max(zones.top() - 2, zones.lower());
+        LongOpenHashSet look = new LongOpenHashSet();
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+        double middleX = 0.0;
+        double middleZ = 0.0;
+        for (int i = 0; i < zones.x().length; ++i) {
+            middleX += zones.x()[i] / (double)zones.x().length;
+            middleZ += zones.z()[i] / (double)zones.z().length;
         }
-        boolean дырявая = Structures.естьЧасть(level, new BlockPos((double)середX, (double)зона.низ(), (double)середZ));
-        for (int y = зона.низ(); y <= верхНог; ++y) {
+        boolean holey = Structures.existsParts(level, new BlockPos((double)middleX, (double)zones.lower(), (double)middleZ));
+        for (int y = zones.lower(); y <= topFeet; ++y) {
             for (int x = x0; x <= x1; ++x) {
                 for (int z = z0; z <= z1; ++z) {
-                    if (!HomeGuess.внутри(зона, (double)x + 0.5, (double)z + 0.5)) continue;
-                    long к = BlockPos.asLong((int)x, (int)y, (int)z);
-                    смотрели.add(к);
-                    очередь.enqueue(к);
+                    if (!HomeGuess.inside(zones, (double)x + 0.5, (double)z + 0.5)) continue;
+                    long toward = BlockPos.asLong((int)x, (int)y, (int)z);
+                    look.add(toward);
+                    queue.enqueue(toward);
                 }
             }
         }
-        while (!очередь.isEmpty()) {
-            long к = очередь.dequeueLong();
-            int x = BlockPos.unpackLongX((long)к);
-            int y = BlockPos.unpackLongY((long)к);
-            int z = BlockPos.unpackLongZ((long)к);
-            голова.set(x, y + 1, z);
-            if (!HomeGuess.форма(level, (BlockPos)голова).isEmpty()) continue;
-            boolean подСводом = HomeGuess.свод(level, (BlockPos)голова);
-            int удары = HomeGuess.окружена(level, зона, (BlockPos)голова, клетки, дырявая && подСводом ? 1 : 0);
-            if (удары < 0 && !подСводом) continue;
-            for (Direction вбок : Direction.Type.HORIZONTAL) {
+        while (!queue.isEmpty()) {
+            long toward = queue.dequeueLong();
+            int x = BlockPos.unpackLongX((long)toward);
+            int y = BlockPos.unpackLongY((long)toward);
+            int z = BlockPos.unpackLongZ((long)toward);
+            head.set(x, y + 1, z);
+            if (!HomeGuess.form(level, (BlockPos)head).isEmpty()) continue;
+            boolean underSummary = HomeGuess.summary(level, (BlockPos)head);
+            int hit2 = HomeGuess.round(level, zones, (BlockPos)head, cell2, holey && underSummary ? 1 : 0);
+            if (hit2 < 0 && !underSummary) continue;
+            for (Direction aside : Direction.Type.HORIZONTAL) {
                 int nz;
-                int nx = x + вбок.getOffsetX();
-                if (!HomeGuess.рядом(зона, (double)nx + 0.5, (double)(nz = z + вбок.getOffsetZ()) + 0.5, 5)) continue;
-                for (int ny = Math.max(зона.низ(), y - 1); ny <= Math.min(верхНог, y + 1); ++ny) {
-                    long сосед = BlockPos.asLong((int)nx, (int)ny, (int)nz);
-                    if (!смотрели.add(сосед)) continue;
-                    очередь.enqueue(сосед);
+                int nx = x + aside.getOffsetX();
+                if (!HomeGuess.nearby(zones, (double)nx + 0.5, (double)(nz = z + aside.getOffsetZ()) + 0.5, 5)) continue;
+                for (int ny = Math.max(zones.lower(), y - 1); ny <= Math.min(topFeet, y + 1); ++ny) {
+                    long neighbor = BlockPos.asLong((int)nx, (int)ny, (int)nz);
+                    if (!look.add(neighbor)) continue;
+                    queue.enqueue(neighbor);
                 }
             }
-            if (удары < 0) continue;
-            int колонка = (x - ex0) * ширина + (z - ez0);
-            if (колонка >= 0 && колонка < колонки.length && !колонки[колонка]) {
-                колонки[колонка] = true;
-                ++площадь;
+            if (hit2 < 0) continue;
+            int column = (x - ex0) * width + (z - ez0);
+            if (column >= 0 && column < column2.length && !column2[column]) {
+                column2[column] = true;
+                ++area;
             }
-            ноги.set(x, y, z);
-            boolean стоять = HomeGuess.встать(level, (BlockPos)ноги);
-            if (!стоять && !HomeGuess.мебель(level.getBlockState((BlockPos)ноги))) continue;
-            ++коробка;
-            природных += удары & 7;
-            чужих += удары >> 3;
-            if (HomeGuess.крыша(level, зона, (BlockPos)голова, клетки)) {
-                ++подКрышей;
+            feet.set(x, y, z);
+            boolean stands2 = HomeGuess.gettingUp(level, (BlockPos)feet);
+            if (!stands2 && !HomeGuess.furniture(level.getBlockState((BlockPos)feet))) continue;
+            ++box;
+            natural += hit2 & 7;
+            foreign2 += hit2 >> 3;
+            if (HomeGuess.roof(level, zones, (BlockPos)head, cell2)) {
+                ++underRoof;
             }
-            if (!выход && стоять && !обошли.contains(ноги.asLong()) && HomeGuess.пройти(level, (BlockPos)ноги, (BlockPos)голова)) {
-                выход = HomeGuess.выйти(level, зона, (BlockPos)ноги, обошли);
+            if (!exit && stands2 && !wentAround.contains(feet.asLong()) && HomeGuess.passed(level, (BlockPos)feet, (BlockPos)head)) {
+                exit = HomeGuess.exit(level, zones, (BlockPos)feet, wentAround);
             }
-            if (коробка < 2 || подКрышей < 2 || площадь <= 3 || !выход) continue;
+            if (box < 2 || underRoof < 2 || area <= 3 || !exit) continue;
             break;
         }
-        if (коробка >= 2) {
-            улики |= Улика.КОРОБКА.бит();
-            if (площадь <= 3) {
-                улики |= Улика.ТЕСНО.бит();
+        if (box >= 2) {
+            clue |= Clue.BOX.bit();
+            if (area <= 3) {
+                clue |= Clue.CRAMPED.bit();
             }
-            if (!выход) {
-                улики |= Улика.ЗАМУРОВАНО.бит();
+            if (!exit) {
+                clue |= Clue.WALLED.bit();
             }
         }
-        if (подКрышей >= 2) {
-            улики |= Улика.КРЫША.бит();
+        if (underRoof >= 2) {
+            clue |= Clue.ROOF.bit();
         }
-        int всего = 0;
-        for (int n : материал) {
-            всего += n;
+        int all2 = 0;
+        for (int n : material) {
+            all2 += n;
         }
-        float[] доли = new float[материал.length];
-        for (int i = 0; i < материал.length && всего > 0; ++i) {
-            доли[i] = (float)материал[i] / (float)всего;
+        float[] share = new float[material.length];
+        for (int i = 0; i < material.length && all2 > 0; ++i) {
+            share[i] = (float)material[i] / (float)all2;
         }
-        float природные = коробка >= 2 ? (float)природных / (4.0f * (float)коробка) : 0.0f;
-        float чужие = коробка >= 2 ? (float)чужих / (4.0f * (float)коробка) : 0.0f;
-        float обжито = 0.0f;
-        if (игрок != null) {
-            BlockPos кровать = игрок.getSpawnPointPosition();
-            if (кровать != null && игрок.getSpawnPointDimension() == level.getRegistryKey() && кровать.getY() >= зона.низ() - 1 && кровать.getY() <= зона.верх() && HomeGuess.рядом(зона, (double)кровать.getX() + 0.5, (double)кровать.getZ() + 0.5, 1)) {
-                улики |= Улика.НОЧУЕТ.бит();
+        float nature = box >= 2 ? (float)natural / (4.0f * (float)box) : 0.0f;
+        float foreign = box >= 2 ? (float)foreign2 / (4.0f * (float)box) : 0.0f;
+        float livedIn = 0.0f;
+        if (player != null) {
+            BlockPos bed = player.getSpawnPointPosition();
+            if (bed != null && player.getSpawnPointDimension() == level.getRegistryKey() && bed.getY() >= zones.lower() - 1 && bed.getY() <= zones.top() && HomeGuess.nearby(zones, (double)bed.getX() + 0.5, (double)bed.getZ() + 0.5, 1)) {
+                clue |= Clue.SPENDS_NIGHT.bit();
             }
-            double секунд = Presence.of(level).сколько(игрок.getUuid(), зона, 2, level.getTime());
-            обжито = (float)(1.0 - Math.exp(-секунд / 1200.0));
+            double seconds = Presence.of(level).howMany(player.getUuid(), zones, 2, level.getTime());
+            livedIn = (float)(1.0 - Math.exp(-seconds / 1200.0));
         }
-        return new Признаки(улики, доли, площадь, природные, обжито, чужие);
+        return new Features(clue, share, area, nature, livedIn, foreign);
     }
 
-    public static Материал материал(BlockState state) {
+    public static Material material(BlockState state) {
         if ((state.isOf(Blocks.DIRT) || state.isOf(Blocks.GRASS_BLOCK) || state.isOf(Blocks.SAND) || state.isOf(Blocks.RED_SAND) || state.isOf(Blocks.GRAVEL) || state.isOf(Blocks.CLAY) || state.isOf(Blocks.SNOW_BLOCK) || state.isOf(Blocks.COARSE_DIRT) || state.isOf(Blocks.PODZOL)) || state.isOf(Blocks.NETHERRACK)) {
-            return Материал.ПОДРУЧНОЕ;
+            return Material.HANDY;
         }
         if (state.getBlock().isIn(BlockTags.BASE_STONE_OVERWORLD) || state.getBlock().isIn(BlockTags.BASE_STONE_NETHER) || state.isOf(Blocks.COBBLESTONE) || state.isOf(Blocks.MOSSY_COBBLESTONE)) {
-            return Материал.КАМЕНЬ;
+            return Material.STONE;
         }
         if (state.getBlock().isIn(BlockTags.LOGS) || state.getBlock().isIn(BlockTags.PLANKS) || state.getBlock().isIn(BlockTags.WOODEN_SLABS) || state.getBlock().isIn(BlockTags.WOODEN_STAIRS) || state.getBlock().isIn(BlockTags.WOODEN_FENCES)) {
-            return Материал.ДЕРЕВО;
+            return Material.TREE;
         }
-        return Материал.ОБРАБОТАННОЕ;
+        return Material.PROCESSED;
     }
 
-    public static boolean мебель(BlockState state) {
-        Block блок = state.getBlock();
-        return блок instanceof BedBlock || блок instanceof ChestBlock || блок instanceof BarrelBlock || HomeGuess.рабочий(state) || HomeGuess.декор(state);
+    public static boolean furniture(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof BedBlock || block instanceof ChestBlock || block instanceof BarrelBlock || HomeGuess.work(state) || HomeGuess.decor(state);
     }
 
-    private static boolean декор(BlockState state) {
+    private static boolean decor(BlockState state) {
         return state.getBlock().isIn(BlockTags.CARPETS) || state.getBlock().isIn(BlockTags.FLOWER_POTS) || state.getBlock().isIn(BlockTags.BANNERS) || false || state.getBlock().isIn(BlockTags.SIGNS) || state.isOf(Blocks.BOOKSHELF) || false || state.isOf(Blocks.LECTERN) || state.isOf(Blocks.JUKEBOX) || state.isOf(Blocks.CAKE) || state.getBlock() instanceof AbstractSkullBlock;
     }
 
-    public static List<BlockPos> места(ServerWorld level, Zones.Зона зона, double рост) {
-        int x0 = (int)Math.floor(HomeGuess.мин(зона.x()));
-        int x1 = (int)Math.ceil(HomeGuess.макс(зона.x())) - 1;
-        int z0 = (int)Math.floor(HomeGuess.мин(зона.z()));
-        int z1 = (int)Math.ceil(HomeGuess.макс(зона.z())) - 1;
-        int верхНог = Math.max(зона.верх() - 2, зона.низ());
-        double середX = 0.0;
-        double середZ = 0.0;
-        for (int i = 0; i < зона.x().length; ++i) {
-            середX += зона.x()[i] / (double)зона.x().length;
-            середZ += зона.z()[i] / (double)зона.z().length;
+    public static List<BlockPos> place2(ServerWorld level, Zones.Zone zones, double growth) {
+        int x0 = (int)Math.floor(HomeGuess.min(zones.x()));
+        int x1 = (int)Math.ceil(HomeGuess.max(zones.x())) - 1;
+        int z0 = (int)Math.floor(HomeGuess.min(zones.z()));
+        int z1 = (int)Math.ceil(HomeGuess.max(zones.z())) - 1;
+        int topFeet = Math.max(zones.top() - 2, zones.lower());
+        double middleX = 0.0;
+        double middleZ = 0.0;
+        for (int i = 0; i < zones.x().length; ++i) {
+            middleX += zones.x()[i] / (double)zones.x().length;
+            middleZ += zones.z()[i] / (double)zones.z().length;
         }
-        boolean дырявая = Structures.естьЧасть(level, new BlockPos((double)середX, (double)зона.низ(), (double)середZ));
-        LongOpenHashSet ничьи = new LongOpenHashSet();
-        LongOpenHashSet смотрели = new LongOpenHashSet();
-        LongArrayFIFOQueue очередь = new LongArrayFIFOQueue();
-        ArrayList<BlockPos> места = new ArrayList<BlockPos>();
-        ArrayList<BlockPos> проходы = new ArrayList<BlockPos>();
-        BlockPos.Mutable голова = new BlockPos.Mutable();
-        for (int y = зона.низ(); y <= верхНог; ++y) {
+        boolean holey = Structures.existsParts(level, new BlockPos((double)middleX, (double)zones.lower(), (double)middleZ));
+        LongOpenHashSet nobodys = new LongOpenHashSet();
+        LongOpenHashSet look = new LongOpenHashSet();
+        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+        ArrayList<BlockPos> place2 = new ArrayList<BlockPos>();
+        ArrayList<BlockPos> passages = new ArrayList<BlockPos>();
+        BlockPos.Mutable head = new BlockPos.Mutable();
+        for (int y = zones.lower(); y <= topFeet; ++y) {
             for (int x = x0; x <= x1; ++x) {
                 for (int z = z0; z <= z1; ++z) {
-                    if (!HomeGuess.внутри(зона, (double)x + 0.5, (double)z + 0.5)) continue;
-                    long к = BlockPos.asLong((int)x, (int)y, (int)z);
-                    смотрели.add(к);
-                    очередь.enqueue(к);
+                    if (!HomeGuess.inside(zones, (double)x + 0.5, (double)z + 0.5)) continue;
+                    long toward = BlockPos.asLong((int)x, (int)y, (int)z);
+                    look.add(toward);
+                    queue.enqueue(toward);
                 }
             }
         }
-        while (!очередь.isEmpty() && смотрели.size() < 16384) {
-            long к = очередь.dequeueLong();
-            int x = BlockPos.unpackLongX((long)к);
-            int y = BlockPos.unpackLongY((long)к);
-            int z = BlockPos.unpackLongZ((long)к);
+        while (!queue.isEmpty() && look.size() < 16384) {
+            long toward = queue.dequeueLong();
+            int x = BlockPos.unpackLongX((long)toward);
+            int y = BlockPos.unpackLongY((long)toward);
+            int z = BlockPos.unpackLongZ((long)toward);
             if (level.getChunkManager().getWorldChunk(x >> 4, z >> 4) == null) continue;
-            голова.set(x, y + 1, z);
-            if (!HomeGuess.форма(level, (BlockPos)голова).isEmpty()) continue;
-            boolean подСводом = HomeGuess.свод(level, (BlockPos)голова);
-            int удары = HomeGuess.окружена(level, зона, (BlockPos)голова, ничьи, дырявая && подСводом ? 1 : 0);
-            if (удары < 0 && !подСводом) continue;
-            for (Direction вбок : Direction.Type.HORIZONTAL) {
+            head.set(x, y + 1, z);
+            if (!HomeGuess.form(level, (BlockPos)head).isEmpty()) continue;
+            boolean underSummary = HomeGuess.summary(level, (BlockPos)head);
+            int hit2 = HomeGuess.round(level, zones, (BlockPos)head, nobodys, holey && underSummary ? 1 : 0);
+            if (hit2 < 0 && !underSummary) continue;
+            for (Direction aside : Direction.Type.HORIZONTAL) {
                 int nz;
-                int nx = x + вбок.getOffsetX();
-                if (!HomeGuess.рядом(зона, (double)nx + 0.5, (double)(nz = z + вбок.getOffsetZ()) + 0.5, 5)) continue;
-                for (int ny = Math.max(зона.низ(), y - 1); ny <= Math.min(верхНог, y + 1); ++ny) {
-                    long сосед = BlockPos.asLong((int)nx, (int)ny, (int)nz);
-                    if (!смотрели.add(сосед)) continue;
-                    очередь.enqueue(сосед);
+                int nx = x + aside.getOffsetX();
+                if (!HomeGuess.nearby(zones, (double)nx + 0.5, (double)(nz = z + aside.getOffsetZ()) + 0.5, 5)) continue;
+                for (int ny = Math.max(zones.lower(), y - 1); ny <= Math.min(topFeet, y + 1); ++ny) {
+                    long neighbor = BlockPos.asLong((int)nx, (int)ny, (int)nz);
+                    if (!look.add(neighbor)) continue;
+                    queue.enqueue(neighbor);
                 }
             }
-            BlockPos ноги = new BlockPos(x, y, z);
-            BlockState state = HomeGuess.блок(level, ноги);
-            if (!HomeGuess.встать(level, ноги) || Terrain.wet(state) || !Terrain.standable((BlockView)level, ноги, рост, state)) continue;
-            (удары < 0 ? проходы : места).add(ноги);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockState state = HomeGuess.block(level, feet);
+            if (!HomeGuess.gettingUp(level, feet) || Terrain.wet(state) || !Terrain.standable((BlockView)level, feet, growth, state)) continue;
+            (hit2 < 0 ? passages : place2).add(feet);
         }
-        if (места.isEmpty() || проходы.isEmpty()) {
-            return места;
+        if (place2.isEmpty() || passages.isEmpty()) {
+            return place2;
         }
-        int мx0 = Integer.MAX_VALUE;
-        int мx1 = Integer.MIN_VALUE;
-        int мy0 = Integer.MAX_VALUE;
-        int мy1 = Integer.MIN_VALUE;
-        int мz0 = Integer.MAX_VALUE;
-        int мz1 = Integer.MIN_VALUE;
-        for (BlockPos p : места) {
-            мx0 = Math.min(мx0, p.getX());
-            мx1 = Math.max(мx1, p.getX());
-            мy0 = Math.min(мy0, p.getY());
-            мy1 = Math.max(мy1, p.getY());
-            мz0 = Math.min(мz0, p.getZ());
-            мz1 = Math.max(мz1, p.getZ());
+        int mX0 = Integer.MAX_VALUE;
+        int mX1 = Integer.MIN_VALUE;
+        int mY0 = Integer.MAX_VALUE;
+        int mY1 = Integer.MIN_VALUE;
+        int mZ0 = Integer.MAX_VALUE;
+        int mZ1 = Integer.MIN_VALUE;
+        for (BlockPos p : place2) {
+            mX0 = Math.min(mX0, p.getX());
+            mX1 = Math.max(mX1, p.getX());
+            mY0 = Math.min(mY0, p.getY());
+            mY1 = Math.max(mY1, p.getY());
+            mZ0 = Math.min(mZ0, p.getZ());
+            mZ1 = Math.max(mZ1, p.getZ());
         }
-        for (BlockPos p : проходы) {
-            if (p.getX() < мx0 || p.getX() > мx1 || p.getY() < мy0 || p.getY() > мy1 || p.getZ() < мz0 || p.getZ() > мz1) continue;
-            места.add(p);
+        for (BlockPos p : passages) {
+            if (p.getX() < mX0 || p.getX() > mX1 || p.getY() < mY0 || p.getY() > mY1 || p.getZ() < mZ0 || p.getZ() > mZ1) continue;
+            place2.add(p);
         }
-        return места;
+        return place2;
     }
 
-    private static boolean выйти(ServerWorld level, Zones.Зона зона, BlockPos откуда, LongOpenHashSet обошли) {
-        LongArrayList очередь = new LongArrayList();
-        очередь.add(откуда.asLong());
-        обошли.add(откуда.asLong());
-        BlockPos.Mutable ноги = new BlockPos.Mutable();
-        BlockPos.Mutable голова = new BlockPos.Mutable();
-        int обойдено = 0;
-        while (!очередь.isEmpty()) {
-            if (++обойдено > 4096) {
+    private static boolean exit(ServerWorld level, Zones.Zone zones, BlockPos fromWhere, LongOpenHashSet wentAround) {
+        LongArrayList queue = new LongArrayList();
+        queue.add(fromWhere.asLong());
+        wentAround.add(fromWhere.asLong());
+        BlockPos.Mutable feet = new BlockPos.Mutable();
+        BlockPos.Mutable head = new BlockPos.Mutable();
+        int bypassed = 0;
+        while (!queue.isEmpty()) {
+            if (++bypassed > 4096) {
                 return true;
             }
-            long к = очередь.removeLong(очередь.size() - 1);
-            int x = BlockPos.unpackLongX((long)к);
-            int y = BlockPos.unpackLongY((long)к);
-            int z = BlockPos.unpackLongZ((long)к);
-            block1: for (Direction сторона : Direction.Type.HORIZONTAL) {
-                long с;
+            long toward = queue.removeLong(queue.size() - 1);
+            int x = BlockPos.unpackLongX((long)toward);
+            int y = BlockPos.unpackLongY((long)toward);
+            int z = BlockPos.unpackLongZ((long)toward);
+            block1: for (Direction sides : Direction.Type.HORIZONTAL) {
+                long with;
                 int ny;
                 int nz;
-                int nx = x + сторона.getOffsetX();
-                boolean снаружи = !HomeGuess.рядом(зона, (double)nx + 0.5, (double)(nz = z + сторона.getOffsetZ()) + 0.5, 3);
+                int nx = x + sides.getOffsetX();
+                boolean outside = !HomeGuess.nearby(zones, (double)nx + 0.5, (double)(nz = z + sides.getOffsetZ()) + 0.5, 3);
                 for (int dy = -1; dy <= 1; ++dy) {
                     ny = y + dy;
-                    ноги.set(nx, ny, nz);
-                    голова.set(nx, ny + 1, nz);
-                    if (снаружи) {
-                        if (!HomeGuess.пройти(level, (BlockPos)ноги, (BlockPos)голова)) continue;
+                    feet.set(nx, ny, nz);
+                    head.set(nx, ny + 1, nz);
+                    if (outside) {
+                        if (!HomeGuess.passed(level, (BlockPos)feet, (BlockPos)head)) continue;
                         return true;
                     }
-                    с = ноги.asLong();
-                    if (ny < зона.низ() - 1 - 3 || ny > зона.верх() || обошли.contains(с) || !HomeGuess.пройти(level, (BlockPos)ноги, (BlockPos)голова)) continue;
-                    обошли.add(с);
-                    очередь.add(с);
+                    with = feet.asLong();
+                    if (ny < zones.lower() - 1 - 3 || ny > zones.top() || wentAround.contains(with) || !HomeGuess.passed(level, (BlockPos)feet, (BlockPos)head)) continue;
+                    wentAround.add(with);
+                    queue.add(with);
                 }
-                ноги.set(nx, y, nz);
-                голова.set(nx, y + 1, nz);
-                if (!HomeGuess.форма(level, (BlockPos)ноги).isEmpty() || !HomeGuess.форма(level, (BlockPos)голова).isEmpty()) continue;
+                feet.set(nx, y, nz);
+                head.set(nx, y + 1, nz);
+                if (!HomeGuess.form(level, (BlockPos)feet).isEmpty() || !HomeGuess.form(level, (BlockPos)head).isEmpty()) continue;
                 for (int k = 2; k <= 3; ++k) {
                     ny = y - k;
-                    ноги.set(nx, ny, nz);
-                    голова.set(nx, ny + 1, nz);
-                    if (!HomeGuess.форма(level, (BlockPos)голова).isEmpty()) continue block1;
-                    if (!HomeGuess.пройти(level, (BlockPos)ноги, (BlockPos)голова)) continue;
-                    if (снаружи) {
+                    feet.set(nx, ny, nz);
+                    head.set(nx, ny + 1, nz);
+                    if (!HomeGuess.form(level, (BlockPos)head).isEmpty()) continue block1;
+                    if (!HomeGuess.passed(level, (BlockPos)feet, (BlockPos)head)) continue;
+                    if (outside) {
                         return true;
                     }
-                    с = ноги.asLong();
-                    if (ny < зона.низ() - 1 - 3 || !обошли.add(с)) continue block1;
-                    очередь.add(с);
+                    with = feet.asLong();
+                    if (ny < zones.lower() - 1 - 3 || !wentAround.add(with)) continue block1;
+                    queue.add(with);
                     continue block1;
                 }
             }
@@ -508,121 +508,121 @@ public final class HomeGuess {
         return false;
     }
 
-    private static boolean пройти(ServerWorld level, BlockPos ноги, BlockPos голова) {
-        boolean головаДа;
-        Block н = HomeGuess.блок(level, ноги).getBlock();
-        Block г = HomeGuess.блок(level, голова).getBlock();
-        boolean bl = головаДа = г instanceof DoorBlock || HomeGuess.форма(level, голова).isEmpty();
-        if (н instanceof DoorBlock || н instanceof FenceGateBlock) {
-            return головаДа;
+    private static boolean passed(ServerWorld level, BlockPos feet, BlockPos head) {
+        boolean headYes;
+        Block n2 = HomeGuess.block(level, feet).getBlock();
+        Block b = HomeGuess.block(level, head).getBlock();
+        boolean bl = headYes = b instanceof DoorBlock || HomeGuess.form(level, head).isEmpty();
+        if (n2 instanceof DoorBlock || n2 instanceof FenceGateBlock) {
+            return headYes;
         }
-        VoxelShape низ = HomeGuess.форма(level, ноги);
-        if (!низ.isEmpty()) {
-            return низ.getMax(Direction.Axis.Y) <= 0.5 && головаДа;
+        VoxelShape lower = HomeGuess.form(level, feet);
+        if (!lower.isEmpty()) {
+            return lower.getMax(Direction.Axis.Y) <= 0.5 && headYes;
         }
-        return !HomeGuess.форма(level, ноги.down()).isEmpty() && головаДа;
+        return !HomeGuess.form(level, feet.down()).isEmpty() && headYes;
     }
 
-    private static boolean встать(ServerWorld level, BlockPos ноги) {
-        VoxelShape низ = HomeGuess.форма(level, ноги);
-        return низ.isEmpty() || низ.getMax(Direction.Axis.Y) <= 0.5;
+    private static boolean gettingUp(ServerWorld level, BlockPos feet) {
+        VoxelShape lower = HomeGuess.form(level, feet);
+        return lower.isEmpty() || lower.getMax(Direction.Axis.Y) <= 0.5;
     }
 
-    private static int окружена(ServerWorld level, Zones.Зона зона, BlockPos клетка, LongOpenHashSet клетки, int допуск) {
-        int природных = 0;
-        int чужих = 0;
-        int мимо = 0;
-        for (Direction сторона : Direction.Type.HORIZONTAL) {
-            BlockPos.Mutable луч = клетка.mutableCopy();
-            boolean упёрся = false;
-            for (int шаг = 0; шаг < 256; ++шаг) {
-                луч.move(сторона);
-                if (!HomeGuess.рядом(зона, (double)луч.getX() + 0.5, (double)луч.getZ() + 0.5, 5)) break;
-                if (!HomeGuess.твёрдое(level, (BlockPos)луч)) continue;
-                упёрся = true;
-                if (клетки.contains(луч.asLong())) break;
-                ++природных;
-                if (HomeGuess.природа(HomeGuess.блок(level, (BlockPos)луч))) break;
-                ++чужих;
+    private static int round(ServerWorld level, Zones.Zone zones, BlockPos cell, LongOpenHashSet cell2, int tolerance) {
+        int natural = 0;
+        int foreign2 = 0;
+        int past = 0;
+        for (Direction sides : Direction.Type.HORIZONTAL) {
+            BlockPos.Mutable ray = cell.mutableCopy();
+            boolean springy2 = false;
+            for (int step2 = 0; step2 < 256; ++step2) {
+                ray.move(sides);
+                if (!HomeGuess.nearby(zones, (double)ray.getX() + 0.5, (double)ray.getZ() + 0.5, 5)) break;
+                if (!HomeGuess.hard(level, (BlockPos)ray)) continue;
+                springy2 = true;
+                if (cell2.contains(ray.asLong())) break;
+                ++natural;
+                if (HomeGuess.nature(HomeGuess.block(level, (BlockPos)ray))) break;
+                ++foreign2;
                 break;
             }
-            if (упёрся || ++мимо <= допуск) continue;
+            if (springy2 || ++past <= tolerance) continue;
             return -1;
         }
-        return природных + 8 * чужих;
+        return natural + 8 * foreign2;
     }
 
-    public static boolean природа(BlockState state) {
+    public static boolean nature(BlockState state) {
         // 1.16.5: SHOVEL_MINEABLE тега нет (аналог — явные блоки), CALCITE/DRIPSTONE/AMETHYST/MOSS вырезаны.
         return state.getBlock().isIn(BlockTags.BASE_STONE_OVERWORLD) || state.getBlock().isIn(BlockTags.BASE_STONE_NETHER) || state.isOf(Blocks.DIRT) || state.isOf(Blocks.GRASS_BLOCK) || state.isOf(Blocks.SAND) || state.isOf(Blocks.RED_SAND) || state.isOf(Blocks.GRAVEL) || state.isOf(Blocks.CLAY) || state.getBlock() instanceof OreBlock || state.isOf(Blocks.SANDSTONE) || state.isOf(Blocks.RED_SANDSTONE) || state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.BEDROCK) || state.isOf(Blocks.ICE) || state.isOf(Blocks.PACKED_ICE) || state.isOf(Blocks.BLUE_ICE);
     }
 
-    private static boolean крыша(ServerWorld level, Zones.Зона зона, BlockPos голова, LongOpenHashSet клетки) {
-        BlockPos.Mutable луч = голова.mutableCopy();
-        int доСвода = голова.getY() + 3;
-        for (int y = голова.getY() + 1; y <= Math.max(зона.верх(), доСвода); ++y) {
-            луч.setY(y);
-            if (!HomeGuess.твёрдое(level, (BlockPos)луч) || y > зона.верх() && (клетки.contains(луч.asLong()) || y > доСвода)) continue;
+    private static boolean roof(ServerWorld level, Zones.Zone zones, BlockPos head, LongOpenHashSet cell2) {
+        BlockPos.Mutable ray = head.mutableCopy();
+        int toSummary = head.getY() + 3;
+        for (int y = head.getY() + 1; y <= Math.max(zones.top(), toSummary); ++y) {
+            ray.setY(y);
+            if (!HomeGuess.hard(level, (BlockPos)ray) || y > zones.top() && (cell2.contains(ray.asLong()) || y > toSummary)) continue;
             return true;
         }
         return false;
     }
 
-    static boolean рядом(Zones.Зона зона, double px, double pz, int радиус) {
-        if (HomeGuess.внутри(зона, px, pz)) {
+    static boolean nearby(Zones.Zone zones, double px, double pz, int radius) {
+        if (HomeGuess.inside(zones, px, pz)) {
             return true;
         }
-        double[] x = зона.x();
-        double[] z = зона.z();
+        double[] x = zones.x();
+        double[] z = zones.z();
         int n = x.length;
-        double ближе = Double.MAX_VALUE;
+        double nearest = Double.MAX_VALUE;
         for (int i = 0; i < n; ++i) {
             int j = (i + 1) % n;
             double dx = x[j] - x[i];
             double dz = z[j] - z[i];
-            double длина = dx * dx + dz * dz;
-            double t = длина == 0.0 ? 0.0 : Math.max(0.0, Math.min(1.0, ((px - x[i]) * dx + (pz - z[i]) * dz) / длина));
+            double length = dx * dx + dz * dz;
+            double t = length == 0.0 ? 0.0 : Math.max(0.0, Math.min(1.0, ((px - x[i]) * dx + (pz - z[i]) * dz) / length));
             double qx = x[i] + t * dx - px;
             double qz = z[i] + t * dz - pz;
-            ближе = Math.min(ближе, qx * qx + qz * qz);
+            nearest = Math.min(nearest, qx * qx + qz * qz);
         }
-        return ближе <= (double)(радиус * радиус);
+        return nearest <= (double)(radius * radius);
     }
 
-    private static BlockState блок(ServerWorld level, BlockPos pos) {
-        WorldChunk кусок = level.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
-        return кусок == null ? Blocks.AIR.getDefaultState() : кусок.getBlockState(pos);
+    private static BlockState block(ServerWorld level, BlockPos pos) {
+        WorldChunk piece3 = level.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        return piece3 == null ? Blocks.AIR.getDefaultState() : piece3.getBlockState(pos);
     }
 
-    private static VoxelShape форма(ServerWorld level, BlockPos pos) {
-        return HomeGuess.блок(level, pos).getCollisionShape((BlockView)level, pos);
+    private static VoxelShape form(ServerWorld level, BlockPos pos) {
+        return HomeGuess.block(level, pos).getCollisionShape((BlockView)level, pos);
     }
 
-    private static boolean твёрдое(ServerWorld level, BlockPos pos) {
-        return !HomeGuess.форма(level, pos).isEmpty();
+    private static boolean hard(ServerWorld level, BlockPos pos) {
+        return !HomeGuess.form(level, pos).isEmpty();
     }
 
-    private static boolean свод(ServerWorld level, BlockPos голова) {
-        BlockPos.Mutable луч = голова.mutableCopy();
+    private static boolean summary(ServerWorld level, BlockPos head) {
+        BlockPos.Mutable ray = head.mutableCopy();
         for (int i = 1; i <= 3; ++i) {
-            луч.setY(голова.getY() + i);
-            if (!HomeGuess.твёрдое(level, (BlockPos)луч)) continue;
+            ray.setY(head.getY() + i);
+            if (!HomeGuess.hard(level, (BlockPos)ray)) continue;
             return true;
         }
         return false;
     }
 
-    static boolean печь(BlockState state) {
+    static boolean furnace2(BlockState state) {
         return state.getBlock() instanceof AbstractFurnaceBlock;
     }
 
-    static boolean рабочий(BlockState state) {
+    static boolean work(BlockState state) {
         return state.isOf(Blocks.CRAFTING_TABLE) || state.getBlock() instanceof AbstractFurnaceBlock || state.isOf(Blocks.ANVIL) || state.isOf(Blocks.CHIPPED_ANVIL) || state.isOf(Blocks.DAMAGED_ANVIL) || state.isOf(Blocks.SMITHING_TABLE) || state.isOf(Blocks.STONECUTTER) || state.isOf(Blocks.LOOM) || state.isOf(Blocks.CARTOGRAPHY_TABLE) || state.isOf(Blocks.FLETCHING_TABLE) || state.isOf(Blocks.BREWING_STAND) || state.isOf(Blocks.ENCHANTING_TABLE) || state.isOf(Blocks.GRINDSTONE);
     }
 
-    public static boolean внутри(Zones.Зона зона, double px, double pz) {
-        double[] x = зона.x();
-        double[] z = зона.z();
+    public static boolean inside(Zones.Zone zones, double px, double pz) {
+        double[] x = zones.x();
+        double[] z = zones.z();
         int n = x.length;
         for (int i = 0; i < n; ++i) {
             int j = (i + 1) % n;
@@ -632,7 +632,7 @@ public final class HomeGuess {
         return true;
     }
 
-    private static double мин(double[] a) {
+    private static double min(double[] a) {
         double m = Double.MAX_VALUE;
         for (double v : a) {
             m = Math.min(m, v);
@@ -640,7 +640,7 @@ public final class HomeGuess {
         return m;
     }
 
-    private static double макс(double[] a) {
+    private static double max(double[] a) {
         double m = -1.7976931348623157E308;
         for (double v : a) {
             m = Math.max(m, v);
@@ -648,99 +648,99 @@ public final class HomeGuess {
         return m;
     }
 
-    public static enum Ступень {
-        ПОСТРОЙКА("просто постройка", 0.0),
-        ВРЕМЯНКА("времянка", 0.2),
-        ПОЧТИ_ДОМ("почти дом", 0.5),
-        ДОМ("дом", 0.8);
+    public static enum Tier {
+        BUILDING("просто постройка", 0.0),
+        SHACK("времянка", 0.2),
+        ALMOST_HOME("почти дом", 0.5),
+        HOME("дом", 0.8);
 
-        public final String слово;
-        public final double от;
+        public final String word2;
+        public final double offFrom;
 
-        private Ступень(String слово, double от) {
-            this.слово = слово;
-            this.от = от;
+        private Tier(String word2, double offFrom) {
+            this.word2 = word2;
+            this.offFrom = offFrom;
         }
     }
 
-    public static enum Улика {
-        СТЕНЫ("стены", 0.0),
-        КОРОБКА("коробка", 0.69),
-        КРЫША("крыша", 0.62),
-        ДВЕРЬ("дверь", 0.45),
-        ОКНА("окна", 0.52),
-        КРОВАТЬ("кровать", 1.0),
-        СУНДУКИ("сундуки", 0.79),
-        ВЕЩИ("вещи в сундуках", 0.06),
-        ВЕРСТАК("верстак", 0.515),
-        ПЕЧЬ("печь", 0.515),
-        СВЕТ("свет", 0.26),
-        ДЕКОР("декор", 0.72),
-        ТЕСНО("тесно", -0.31),
-        ЗАМУРОВАНО("замуровано", -0.83),
-        НОЧУЕТ("ночует тут", 1.5);
+    public static enum Clue {
+        WALL("стены", 0.0),
+        BOX("коробка", 0.69),
+        ROOF("крыша", 0.62),
+        DOOR("дверь", 0.45),
+        WINDOW("окна", 0.52),
+        BED("кровать", 1.0),
+        CHEST("сундуки", 0.79),
+        THING("вещи в сундуках", 0.06),
+        CRAFTING_TABLE("верстак", 0.515),
+        FURNACE("печь", 0.515),
+        LIGHT_N("свет", 0.26),
+        DECOR("декор", 0.72),
+        CRAMPED("тесно", -0.31),
+        WALLED("замуровано", -0.83),
+        SPENDS_NIGHT("ночует тут", 1.5);
 
-        public final String слово;
-        public final double вес;
+        public final String word2;
+        public final double weight;
 
-        private Улика(String слово, double вес) {
-            this.слово = слово;
-            this.вес = вес;
+        private Clue(String word2, double weight) {
+            this.word2 = word2;
+            this.weight = weight;
         }
 
-        public int бит() {
+        public int bit() {
             return 1 << this.ordinal();
         }
     }
 
-    public static enum Материал {
-        ПОДРУЧНОЕ("подручное", -0.74),
-        КАМЕНЬ("камень", -0.08),
-        ДЕРЕВО("дерево", 0.0),
-        ОБРАБОТАННОЕ("обработанное", 0.53);
+    public static enum Material {
+        HANDY("подручное", -0.74),
+        STONE("камень", -0.08),
+        TREE("дерево", 0.0),
+        PROCESSED("обработанное", 0.53);
 
-        public final String слово;
-        public final double вес;
+        public final String word2;
+        public final double weight;
 
-        private Материал(String слово, double вес) {
-            this.слово = слово;
-            this.вес = вес;
+        private Material(String word2, double weight) {
+            this.word2 = word2;
+            this.weight = weight;
         }
     }
 
-    public record Признаки(int улики, float[] доли, int площадь, float природные, float обжито, float чужие) {
-        public boolean есть(Улика у) {
-            return (this.улики & у.бит()) != 0;
+    public record Features(int clue, float[] share, int area, float nature, float livedIn, float foreign) {
+        public boolean exists(Clue by) {
+            return (this.clue & by.bit()) != 0;
         }
 
-        public float доля(Материал м) {
-            return this.доли[м.ordinal()];
+        public float share2(Material m) {
+            return this.share[m.ordinal()];
         }
     }
 
-    public record Оценка(Zones.Зона зона, Признаки признаки, double вероятность) {
-        public int улики() {
-            return this.признаки.улики();
+    public record Score(Zones.Zone zones, Features features, double chance) {
+        public int clue() {
+            return this.features.clue();
         }
 
-        public Ступень ступень() {
-            return HomeGuess.ступень(this.вероятность);
+        public Tier tier() {
+            return HomeGuess.tier(this.chance);
         }
 
-        public boolean дом() {
-            return this.ступень() == Ступень.ДОМ;
+        public boolean home() {
+            return this.tier() == Tier.HOME;
         }
 
-        public boolean есть(Улика у) {
-            return this.признаки.есть(у);
+        public boolean exists(Clue by) {
+            return this.features.exists(by);
         }
 
-        public String словами() {
-            return HomeGuess.словами(this.улики());
+        public String word() {
+            return HomeGuess.word(this.clue());
         }
 
-        public String материалом() {
-            return HomeGuess.материалом(this.признаки.доли());
+        public String material2() {
+            return HomeGuess.material2(this.features.share());
         }
     }
 }

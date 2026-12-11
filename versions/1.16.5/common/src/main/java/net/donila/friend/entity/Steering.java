@@ -11,18 +11,18 @@ import net.minecraft.entity.mob.MobEntity;
 
 final class Steering
 extends MoveControl {
-    private boolean свойХод;
+    private boolean ownMove;
 
     Steering(MobEntity mob) {
         super(mob);
     }
 
-    void ходом(float вперёд, float вбок, double скорость) {
-        this.forwardMovement = вперёд;
-        this.sidewaysMovement = вбок;
-        this.speed = скорость;
+    void move(float AHEAD, float aside, double speed) {
+        this.forwardMovement = AHEAD;
+        this.sidewaysMovement = aside;
+        this.speed = speed;
         this.state = MoveControl.State.STRAFE;
-        this.свойХод = true;
+        this.ownMove = true;
     }
 
     public void moveTo(double x, double y, double z, double speed) {
@@ -33,7 +33,7 @@ extends MoveControl {
     }
 
     public void tick() {
-        boolean вбок;
+        boolean aside;
         Hop own;
         JumpControl jumpControl;
         if (this.state == MoveControl.State.JUMPING && this.afloat()) {
@@ -42,8 +42,8 @@ extends MoveControl {
         Hop hop = (jumpControl = this.entity.getJumpControl()) instanceof Hop ? (own = (Hop)jumpControl) : null;
         boolean ours = hop != null && hop.pressed();
         boolean moving = this.state == MoveControl.State.MOVE_TO;
-        boolean bl = вбок = this.state == MoveControl.State.STRAFE;
-        if (вбок && this.свойХод) {
+        boolean bl = aside = this.state == MoveControl.State.STRAFE;
+        if (aside && this.ownMove) {
             this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
             this.entity.setForwardSpeed(this.forwardMovement);
             this.entity.setSidewaysSpeed(this.sidewaysMovement);
@@ -51,8 +51,8 @@ extends MoveControl {
         } else {
             super.tick();
         }
-        this.свойХод = false;
-        if (!вбок) {
+        this.ownMove = false;
+        if (!aside) {
             this.entity.setSidewaysSpeed(0.0f);
         }
         if (hop != null && moving && !ours && this.state == MoveControl.State.JUMPING && Hop.needless(this.entity, this.targetY)) {

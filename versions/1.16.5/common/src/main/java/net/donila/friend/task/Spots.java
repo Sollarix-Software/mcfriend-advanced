@@ -45,7 +45,7 @@ public final class Spots {
         return Spots.near(level, columns, centre, inner, outer, down, up, from, height, spot -> true);
     }
 
-    public static BlockPos near(BlockView level, Columns columns, BlockPos centre, int inner, int outer, int down, int up, BlockPos from, double height, Predicate<BlockPos> годится) {
+    public static BlockPos near(BlockView level, Columns columns, BlockPos centre, int inner, int outer, int down, int up, BlockPos from, double height, Predicate<BlockPos> fit) {
         BlockPos best = null;
         double closest = Double.MAX_VALUE;
         for (int dx = -outer; dx <= outer; ++dx) {
@@ -55,7 +55,7 @@ public final class Spots {
                 int z;
                 int x;
                 int flat = dx * dx + dz * dz;
-                if (flat < inner * inner || flat > outer * outer || !columns.loaded(x = centre.getX() + dx, z = centre.getZ() + dz) || (spot = Spots.ground(level, x, z, centre.getY(), down, up, height)) == null || (away = spot.getSquaredDistance((Vec3i)from)) >= closest || !годится.test(spot) || !(away < closest)) continue;
+                if (flat < inner * inner || flat > outer * outer || !columns.loaded(x = centre.getX() + dx, z = centre.getZ() + dz) || (spot = Spots.ground(level, x, z, centre.getY(), down, up, height)) == null || (away = spot.getSquaredDistance((Vec3i)from)) >= closest || !fit.test(spot) || !(away < closest)) continue;
                 closest = away;
                 best = spot;
             }
@@ -107,7 +107,7 @@ public final class Spots {
             return false;
         }
         BlockState state = level.getBlockState(cell);
-        if (Terrain.wet(state) || Terrain.climbable(state) || Terrain.openableGate(state) || Terrain.plate(state) || state.getBlock() instanceof DoorBlock || Terrain.уКолючки(level, cell)) {
+        if (Terrain.wet(state) || Terrain.climbable(state) || Terrain.openableGate(state) || Terrain.plate(state) || state.getBlock() instanceof DoorBlock || Terrain.byThorns(level, cell)) {
             return false;
         }
         if (!Terrain.standable(level, cell, height, state)) {

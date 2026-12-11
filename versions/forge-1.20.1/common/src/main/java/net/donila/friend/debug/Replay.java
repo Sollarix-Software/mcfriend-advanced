@@ -480,7 +480,7 @@ public final class Replay {
             кукла.setInvulnerable(true);
             кукла.setSilent(true);
             кукла.setBaby(з.ребёнок());
-            кукла.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.parse(з.рука()))));
+            кукла.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(з.рука()))));
             кукла.moveTo(з.x(), з.y(), з.z(), з.поворот(), 0.0F);
             п.куклы.put(з.id(), кукла);
             п.мир.addFreshEntity(кукла);
@@ -525,7 +525,7 @@ public final class Replay {
         String надо = было == null ? "minecraft:air" : было.getValue();
         String сейчас = BuiltInRegistries.ITEM.getKey(п.актёр.getMainHandItem().getItem()).toString();
         if (всегда || !сейчас.equals(надо)) {
-            п.актёр.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.parse(надо))));
+            п.актёр.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(надо))));
         }
     }
 
