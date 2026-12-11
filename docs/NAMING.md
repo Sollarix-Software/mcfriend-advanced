@@ -1293,7 +1293,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `ВСЕГО` | `ALL` | поле |
 | `всего` | `all` | метод |
 | `всеНаПерерыве` | `allOnPrepBreakTime` | метод |
-| `ВСКОПАТЬ` | `UNRESOLVED_ВСКОПАТЬ` | константа |
+| `ВСКОПАТЬ` | `TILL` | константа |
 | `ВСЛЕД` | `AFTER_THAT` | поле |
 | `вслед` | `afterThat` | поле |
 | `вСнегу` | `inSnow` | метод |
@@ -5327,7 +5327,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `ПОДРОБНО` | `IN_DETAIL` | поле |
 | `ПОДРУЧНОЕ` | `HANDY` | константа |
 | `подряд` | `inARow` | поле |
-| `ПОДСВЕТКА` | `UNRESOLVED_ПОДСВЕТКА` | поле |
+| `ПОДСВЕТКА` | `GLOW` | поле |
 | `подСебя` | `underOneself` | поле |
 | `подсказка` | `hintText` | метод |
 | `ПОДСКАЗКА_МС` | `HINT_TEXT_MS` | поле |
@@ -5692,7 +5692,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `природные` | `nature` | поле |
 | `присев` | `crouch` | метод, поле |
 | `присел` | `crouch` | метод, поле |
-| `присесть` | `unresolvedПрисесть` | метод |
+| `присесть` | `crouch` | метод |
 | `ПРИСМАТРИВАЕТ` | `WATCHES_OVER` | поле |
 | `присмотр` | `atLook` | метод |
 | `приТебе` | `atYouDat` | поле |
@@ -6189,7 +6189,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `самОт` | `selfOffFrom` | поле |
 | `САМОЦВЕТЫ` | `GEMS` | поле |
 | `самСтоит` | `selfStands` | метод |
-| `сбилВ` | `unresolvedСбилIn` | поле |
+| `сбилВ` | `knockedIn` | поле |
 | `сбилиВ` | `withBeatIn` | поле |
 | `сбить` | `withBeat` | метод |
 | `сБлеском` | `withShine` | метод |
@@ -6517,7 +6517,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `СЛОТОВ_МЕШКА` | `SLOT_SACK` | поле |
 | `слоёв` | `layer` | поле |
 | `слух` | `hearing` | поле |
-| `случ` | `unresolvedСлуч` | метод |
+| `случ` | `rand` | метод |
 | `случай` | `caseName` | метод, поле |
 | `СЛУЧАЙ` | `CASE` | поле |
 | `СЛУЧАЙНЫХ` | `RANDOM` | поле |
@@ -6695,7 +6695,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `СПОКОЕН_ДАЛЬШЕ` | `CALM_FAR` | поле |
 | `СПОКОЙНО` | `CALM` | поле |
 | `спокойно` | `calm` | метод |
-| `СПОКОЙНО_УБИТ` | `CALM_UNRESOLVED_УБИТ` | поле |
+| `СПОКОЙНО_УБИТ` | `CALM_KILLED` | поле |
 | `СПОКОЙНОЙ_НОЧИ` | `CALM_NIGHTS` | поле |
 | `спокойноС` | `calmWith` | метод, поле |
 | `спокойный` | `calm` | метод |
@@ -7370,7 +7370,7 @@ python3 tools/find_cyrillic_identifiers.py
 | `убежал` | `byRun` | поле |
 | `уБерегаС` | `byShoreWith` | поле |
 | `убилиПоследнего` | `killedLast` | метод |
-| `убит` | `unresolvedУбит` | поле |
+| `убит` | `killed` | поле |
 | `убранные` | `cleared` | поле |
 | `убрать` | `byTake` | метод, поле |
 | `УБРАТЬ_ПОСЛЕ` | `BY_TAKE_AFTER` | поле |
