@@ -19,7 +19,6 @@ import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class SecondCheck {
@@ -202,7 +201,7 @@ public final class SecondCheck {
         HomeMemory.Home home = b.home().home();
         if (home != null) {
             BlockPos where = new BlockPos(HOME.getX() + 1, home.lower(), HOME.getZ() - 1);
-            world3.setBlock(where, Blocks.CHEST.defaultBlockState(), 3);
+            world3.setBlock(where, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
             Container boxN = Box.at(world3, where);
             if (boxN != null) {
                 boxN.clearContent();
@@ -231,7 +230,7 @@ public final class SecondCheck {
             int y = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, toward.getX(), toward.getZ());
 
             for (int h = 0; h < 3; h++) {
-                world3.setBlock(new BlockPos(toward.getX(), y + h, toward.getZ()), Blocks.GLASS.defaultBlockState(), 2);
+                world3.setBlock(new BlockPos(toward.getX(), y + h, toward.getZ()), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 2);
             }
         }
     }
@@ -243,11 +242,11 @@ public final class SecondCheck {
 
                 for (int h = y - 1; h >= y - 6; h--) {
                     BlockPos p = new BlockPos(toward.getX(), h, toward.getZ());
-                    if (!world3.getBlockState(p).is(Blocks.GLASS)) {
+                    if (!world3.getBlockState(p).is(net.minecraft.world.level.block.Blocks.GLASS)) {
                         break;
                     }
 
-                    world3.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    world3.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                 }
             }
         }
@@ -329,13 +328,13 @@ public final class SecondCheck {
         for (int x = 4436; x <= 4504; x++) {
             for (int z = -3410; z <= -3390; z++) {
                 for (int h = y - 4; h <= y - 2; h++) {
-                    with.world3.setBlock(new BlockPos(x, h, z), Blocks.DIRT.defaultBlockState(), 2);
+                    with.world3.setBlock(new BlockPos(x, h, z), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
                 }
 
-                with.world3.setBlock(new BlockPos(x, y - 1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                with.world3.setBlock(new BlockPos(x, y - 1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 
                 for (int h = y; h <= y + 16; h++) {
-                    with.world3.setBlock(new BlockPos(x, h, z), Blocks.AIR.defaultBlockState(), 2);
+                    with.world3.setBlock(new BlockPos(x, h, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                 }
             }
         }

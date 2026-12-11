@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -445,7 +444,7 @@ public final class BoryaSack extends SimpleContainer {
         }
 
         if (cellN == 32) {
-            return 100 + Enchantments.levelN(s, Enchantments.POWER);
+            return 100 + Enchantments.levelN(s, net.minecraft.world.item.enchantment.Enchantments.POWER);
         }
 
         if (cellN == 34) {

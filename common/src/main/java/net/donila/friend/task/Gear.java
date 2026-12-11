@@ -33,7 +33,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.item.enchantment.Enchantments;
 
 public final class Gear {
     public static int canOnPrepWall;
@@ -190,7 +189,7 @@ public final class Gear {
     }
 
     static boolean endless(ItemStack BOW) {
-        return Enchantments.levelN(BOW, Enchantments.INFINITY) > 0;
+        return Enchantments.levelN(BOW, net.minecraft.world.item.enchantment.Enchantments.INFINITY) > 0;
     }
 
     static ItemStack bestBow(BoryaEntity who) {
@@ -198,7 +197,7 @@ public final class Gear {
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (s.is(Items.BOW) && (best2.isEmpty() || Enchantments.levelN(s, Enchantments.POWER) > Enchantments.levelN(best2, Enchantments.POWER))) {
+            if (s.is(Items.BOW) && (best2.isEmpty() || Enchantments.levelN(s, net.minecraft.world.item.enchantment.Enchantments.POWER) > Enchantments.levelN(best2, net.minecraft.world.item.enchantment.Enchantments.POWER))) {
                 best2 = s;
             }
         }
@@ -280,17 +279,17 @@ public final class Gear {
 
     public static float damage(ItemStack sword, Entity goals2) {
         float damage = damageWithoutEnchant(sword);
-        int sharpness = Enchantments.levelN(sword, Enchantments.SHARPNESS);
+        int sharpness = Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
         if (sharpness > 0) {
             damage += 0.5F * sharpness + 0.5F;
         }
 
         if (goals2 != null && goals2.getType().is(EntityTypeTags.SENSITIVE_TO_SMITE)) {
-            damage += 2.5F * Enchantments.levelN(sword, Enchantments.SMITE);
+            damage += 2.5F * Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.SMITE);
         }
 
         if (goals2 != null && goals2.getType().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)) {
-            damage += 2.5F * Enchantments.levelN(sword, Enchantments.BANE_OF_ARTHROPODS);
+            damage += 2.5F * Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.BANE_OF_ARTHROPODS);
         }
 
         return damage;
@@ -361,7 +360,7 @@ public final class Gear {
 
     static double pointsArmor(ItemStack parts2) {
         return parts2.getItem() instanceof ArmorItem armor
-            ? armor.getDefense() / 2.0 + armor.getToughness() / 2.0 + 0.5 * Enchantments.levelN(parts2, Enchantments.PROTECTION)
+            ? armor.getDefense() / 2.0 + armor.getToughness() / 2.0 + 0.5 * Enchantments.levelN(parts2, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)
             : 0.0;
     }
 

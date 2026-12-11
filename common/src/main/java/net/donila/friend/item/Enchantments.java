@@ -5,7 +5,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 
 public final class Enchantments {
     private Enchantments() {
@@ -22,7 +21,7 @@ public final class Enchantments {
     }
 
     public static double efficiency(ItemStack thing2) {
-        int by = levelN(thing2, Enchantments.EFFICIENCY);
+        int by = levelN(thing2, net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
         return by > 0 ? by * by + 1.0 : 0.0;
     }
 }

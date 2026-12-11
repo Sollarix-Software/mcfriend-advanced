@@ -175,7 +175,7 @@ public class WalkerEntity extends PathfinderMob {
     private int answerNotEarly;
     private int rejoinAt = -1;
     private Move missed;
-    private final Map<Router.Leap, WalkerEntity.Tally> failures = new HashMap<>();
+    private final Map<Router.Leap, WalkerEntity.LeapFailure> failures = new HashMap<>();
     private static final int FAILS_TO_BAN = 3;
     private static final long BAN_TICKS = 1200L;
     private static final double REJOIN_REACH = 8.0;
@@ -1389,12 +1389,12 @@ public class WalkerEntity extends PathfinderMob {
         if (move != null) {
             Router.Leap leap = new Router.Leap(move.from(), move.to());
             long now = this.level().getGameTime();
-            WalkerEntity.Tally was = this.failures.get(leap);
+            WalkerEntity.LeapFailure was = this.failures.get(leap);
             int times = was == null ? 1 : was.times() + 1;
             if (times < 3) {
-                this.failures.put(leap, new WalkerEntity.Tally(times, 0L));
+                this.failures.put(leap, new WalkerEntity.LeapFailure(times, 0L));
             } else {
-                this.failures.put(leap, new WalkerEntity.Tally(times, now + 1200L));
+                this.failures.put(leap, new WalkerEntity.LeapFailure(times, now + 1200L));
                 McFriend.LOGGER
                     .info(
                         this.label() + "Ходок: ХОД ЗАПРЕЩЁН на минуту — {} {} -> {} ({}, попыток {})",
@@ -1412,7 +1412,7 @@ public class WalkerEntity extends PathfinderMob {
         long now = this.level().getGameTime();
         Set<Router.Leap> live = new HashSet<>();
         this.failures.entrySet().removeIf(seen -> {
-            WalkerEntity.Tally tally = seen.getValue();
+            WalkerEntity.LeapFailure tally = seen.getValue();
             if (tally.until() > 0L && tally.until() <= now) {
                 return true;
             }
@@ -4808,7 +4808,7 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
-    private record Tally(int times, long until) {
+    private record LeapFailure(int times, long until) {
     }
 
     public static final class Tally {
