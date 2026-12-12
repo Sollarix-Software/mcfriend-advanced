@@ -31,60 +31,60 @@ public final class TalkPanel {
     private static final int TRIES = 20;
     private static HttpServer server;
     private static int port;
-    private static final AtomicReference<String[]> СКАЗАТЬ = new AtomicReference<>();
-    private static final AtomicReference<Boolean> ЗА_МНОЙ = new AtomicReference<>();
-    private static final AtomicReference<ResourceLocation> ВНИМАНИЕ = new AtomicReference<>();
-    private static final AtomicReference<String> ЗАБЫТЬ = new AtomicReference<>();
-    private static final AtomicReference<String> СБРОСИТЬ = new AtomicReference<>();
-    private static volatile Map<ResourceLocation, Integer> ВСТРЕЧИ = Map.of();
-    private static volatile Map<ResourceLocation, Long> МОЛЧИТ = Map.of();
+    private static final AtomicReference<String[]> SAY = new AtomicReference<>();
+    private static final AtomicReference<Boolean> BEHIND_ME = new AtomicReference<>();
+    private static final AtomicReference<ResourceLocation> ATTENTION = new AtomicReference<>();
+    private static final AtomicReference<String> FORGETS = new AtomicReference<>();
+    private static final AtomicReference<String> RESET = new AtomicReference<>();
+    private static volatile Map<ResourceLocation, Integer> MET = Map.of();
+    private static volatile Map<ResourceLocation, Long> SILENT = Map.of();
 
     private TalkPanel() {
     }
 
     public static void take(BoryaEntity who) {
-        Boolean за = ЗА_МНОЙ.getAndSet(null);
-        if (за != null) {
-            who.flip("ходить за мной", за);
+        Boolean behind = BEHIND_ME.getAndSet(null);
+        if (behind != null) {
+            who.flip("ходить за мной", behind);
         }
 
-        String забыть = ЗАБЫТЬ.getAndSet(null);
-        if (забыть != null) {
-            if ("всех".equals(забыть)) {
-                who.said().забыть();
+        String forgets = FORGETS.getAndSet(null);
+        if (forgets != null) {
+            if ("всех".equals(forgets)) {
+                who.said().forgets();
             } else {
-                ResourceLocation вид = ResourceLocation.tryParse(забыть);
-                if (вид != null) {
-                    who.said().забыть(вид);
+                ResourceLocation kind = ResourceLocation.tryParse(forgets);
+                if (kind != null) {
+                    who.said().forgets(kind);
                 }
             }
         }
 
-        String сбросить = СБРОСИТЬ.getAndSet(null);
-        if (сбросить != null) {
-            ResourceLocation вид = ResourceLocation.tryParse(сбросить);
-            if (вид != null) {
-                who.met().забыть(вид);
-                who.said().забыть(вид);
-                McFriend.LOGGER.info("Внимание: встречи с «{}» сброшены", вид);
+        String reset2 = RESET.getAndSet(null);
+        if (reset2 != null) {
+            ResourceLocation kind = ResourceLocation.tryParse(reset2);
+            if (kind != null) {
+                who.met().forgets(kind);
+                who.said().forgets(kind);
+                McFriend.LOGGER.info("Внимание: встречи с «{}» сброшены", kind);
             }
         }
 
         if (who.tickCount % 20 == 0) {
-            ВСТРЕЧИ = who.met().снимок();
-            МОЛЧИТ = молчание(who);
+            MET = who.met().snapshot();
+            SILENT = silent(who);
         }
 
-        ResourceLocation кого = ВНИМАНИЕ.getAndSet(null);
-        if (кого != null) {
-            who.велеть(кого);
-            McFriend.LOGGER.info("Внимание: велено посмотреть на «{}»", кого);
+        ResourceLocation whomGen = ATTENTION.getAndSet(null);
+        if (whomGen != null) {
+            who.ordered2(whomGen);
+            McFriend.LOGGER.info("Внимание: велено посмотреть на «{}»", whomGen);
         }
 
-        String[] фраза = СКАЗАТЬ.getAndSet(null);
-        if (фраза != null) {
-            who.bubble().сказать(фраза[0], фраза[1]);
-            McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), фраза[0], фраза[1]});
+        String[] phrase = SAY.getAndSet(null);
+        if (phrase != null) {
+            who.bubble().say2(phrase[0], phrase[1]);
+            McFriend.LOGGER.info("Речь: Боря {} говорит «{}» голосом «{}»", new Object[]{who.getId(), phrase[0], phrase[1]});
         }
     }
 
@@ -120,8 +120,8 @@ public final class TalkPanel {
                     McFriend.LOGGER.info("Речь, окно с телефона (тот же вайфай): http://{}:{}/", host, port);
                 }
 
-                WeatherPanel.адреса(port, lan());
-                SkillsPanel.адреса(port, lan());
+                WeatherPanel.address(port, lan());
+                SkillsPanel.address(port, lan());
             }
         }
     }
@@ -153,12 +153,12 @@ public final class TalkPanel {
     }
 
     private static void page(HttpExchange exchange) throws IOException {
-        страница(exchange, "assets/mcfriend/talk.html");
+        page(exchange, "assets/mcfriend/talk.html");
     }
 
-    private static void страница(HttpExchange exchange, String путь) throws IOException {
+    private static void page(HttpExchange exchange, String path) throws IOException {
         byte[] body;
-        try (InputStream in = TalkPanel.class.getClassLoader().getResourceAsStream(путь)) {
+        try (InputStream in = TalkPanel.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {
                 send(exchange, 404, "text/plain; charset=utf-8", "страница не нашлась".getBytes(StandardCharsets.UTF_8));
                 return;
@@ -171,68 +171,68 @@ public final class TalkPanel {
     }
 
     private static void say(HttpExchange exchange) throws IOException {
-        Map<String, String> есть = query(exchange);
-        String что = есть.getOrDefault("что", "").trim();
-        if (что.isEmpty()) {
+        Map<String, String> exists = query(exchange);
+        String what = exists.getOrDefault("что", "").trim();
+        if (what.isEmpty()) {
             send(exchange, 400, "text/plain; charset=utf-8", "нечего говорить".getBytes(StandardCharsets.UTF_8));
         } else {
-            СКАЗАТЬ.set(new String[]{что, есть.getOrDefault("как", "спокойно")});
-            McFriend.LOGGER.info("Речь: из окна пришло «{}»", что);
+            SAY.set(new String[]{what, exists.getOrDefault("как", "спокойно")});
+            McFriend.LOGGER.info("Речь: из окна пришло «{}»", what);
             send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
         }
     }
 
     private static void alivePage(HttpExchange exchange) throws IOException {
-        страница(exchange, "assets/mcfriend/alive.html");
+        page(exchange, "assets/mcfriend/alive.html");
     }
 
-    private static Map<ResourceLocation, Long> молчание(BoryaEntity who) {
-        Map<ResourceLocation, Long> снимок = new HashMap<>();
-        long сейчас = who.level().getGameTime();
+    private static Map<ResourceLocation, Long> silent(BoryaEntity who) {
+        Map<ResourceLocation, Long> snapshot = new HashMap<>();
+        long now2 = who.level().getGameTime();
 
-        for (ResourceLocation вид : Lines.звери().keySet()) {
-            long тиков = who.said().ждать(вид, сейчас);
-            if (тиков > 0L) {
-                снимок.put(вид, (тиков + 19L) / 20L);
+        for (ResourceLocation kind : Lines.beast().keySet()) {
+            long tick2 = who.said().wait2(kind, now2);
+            if (tick2 > 0L) {
+                snapshot.put(kind, (tick2 + 19L) / 20L);
             }
         }
 
-        return снимок;
+        return snapshot;
     }
 
     private static void alive(HttpExchange exchange) throws IOException {
         StringBuilder json = new StringBuilder("[");
-        boolean первый = true;
+        boolean first = true;
 
-        for (Entry<ResourceLocation, String> зверь : Lines.звери().entrySet()) {
-            ResourceLocation вид = зверь.getKey();
-            if (!Lines.ПЛЮХ.equals(вид) && !Lines.ВЫЛЕЗ.equals(вид)) {
-                boolean вода = Lines.ПЕРЕД_ВОДОЙ.equals(вид);
-                boolean живой = !Lines.незверь(вид);
-                boolean небо = Lines.СОЛНЦЕ.equals(вид) || Lines.ЛУНА.equals(вид);
-                String зовут = вода ? "Вода — у края, плюхнулся, вылез" : зверь.getValue();
-                int реплик = вода ? Lines.сколько(Lines.ПЕРЕД_ВОДОЙ) + Lines.сколько(Lines.ПЛЮХ) + Lines.сколько(Lines.ВЫЛЕЗ) : Lines.сколько(вид);
-                if (!первый) {
+        for (Entry<ResourceLocation, String> beast : Lines.beast().entrySet()) {
+            ResourceLocation kind = beast.getKey();
+            if (!Lines.SPLASH_IN.equals(kind) && !Lines.CLIMBED_OUT.equals(kind)) {
+                boolean water = Lines.BEFORE_WATER.equals(kind);
+                boolean alive = !Lines.notBeast(kind);
+                boolean sky = Lines.SUN.equals(kind) || Lines.MOON.equals(kind);
+                String called = water ? "Вода — у края, плюхнулся, вылез" : beast.getValue();
+                int lineCount = water ? Lines.howMany(Lines.BEFORE_WATER) + Lines.howMany(Lines.SPLASH_IN) + Lines.howMany(Lines.CLIMBED_OUT) : Lines.howMany(kind);
+                if (!first) {
                     json.append(',');
                 }
 
-                первый = false;
+                first = false;
                 json.append("{\"вид\":\"")
-                    .append(вид)
+                    .append(kind)
                     .append("\",\"зовут\":\"")
-                    .append(вJson(зовут))
+                    .append(inJson(called))
                     .append("\",\"группа\":\"")
-                    .append(живой ? "звери" : "остальное")
+                    .append(alive ? "звери" : "остальное")
                     .append("\",\"смотреть\":")
-                    .append(живой || небо)
+                    .append(alive || sky)
                     .append(",\"сброс\":")
-                    .append(живой || небо)
+                    .append(alive || sky)
                     .append(",\"реплик\":")
-                    .append(реплик)
+                    .append(lineCount)
                     .append(",\"встреч\":")
-                    .append(ВСТРЕЧИ.getOrDefault(вид, 0))
+                    .append(MET.getOrDefault(kind, 0))
                     .append(",\"молчит\":")
-                    .append(МОЛЧИТ.getOrDefault(вид, 0L))
+                    .append(SILENT.getOrDefault(kind, 0L))
                     .append('}');
             }
         }
@@ -241,54 +241,54 @@ public final class TalkPanel {
         send(exchange, 200, "application/json; charset=utf-8", json.toString().getBytes(StandardCharsets.UTF_8));
     }
 
-    private static String вJson(String текст) {
-        return текст.replace("\\", "\\\\").replace("\"", "\\\"");
+    private static String inJson(String text) {
+        return text.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     private static void notice(HttpExchange exchange) throws IOException {
-        String вид = query(exchange).getOrDefault("вид", "").trim();
-        ResourceLocation кто = ResourceLocation.tryParse(вид);
-        if (кто == null) {
+        String kind = query(exchange).getOrDefault("вид", "").trim();
+        ResourceLocation who2 = ResourceLocation.tryParse(kind);
+        if (who2 == null) {
             send(exchange, 400, "text/plain; charset=utf-8", "не тот вид".getBytes(StandardCharsets.UTF_8));
         } else {
-            ВНИМАНИЕ.set(кто);
+            ATTENTION.set(who2);
             send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
         }
     }
 
     private static void forget(HttpExchange exchange) throws IOException {
-        ЗАБЫТЬ.set(query(exchange).getOrDefault("вид", "всех").trim());
+        FORGETS.set(query(exchange).getOrDefault("вид", "всех").trim());
         send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
     }
 
     private static void resetMet(HttpExchange exchange) throws IOException {
-        СБРОСИТЬ.set(query(exchange).getOrDefault("вид", "").trim());
+        RESET.set(query(exchange).getOrDefault("вид", "").trim());
         send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
     }
 
     private static void flip(HttpExchange exchange) throws IOException {
-        String как = query(exchange).getOrDefault("как", "0");
-        ЗА_МНОЙ.set("1".equals(как) || "да".equals(как) || "true".equals(как));
+        String how = query(exchange).getOrDefault("как", "0");
+        BEHIND_ME.set("1".equals(how) || "да".equals(how) || "true".equals(how));
         send(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
     }
 
     private static Map<String, String> query(HttpExchange exchange) {
-        Map<String, String> есть = new HashMap<>();
-        String строка = exchange.getRequestURI().getRawQuery();
-        if (строка == null) {
-            return есть;
+        Map<String, String> exists = new HashMap<>();
+        String lines = exchange.getRequestURI().getRawQuery();
+        if (lines == null) {
+            return exists;
         }
 
-        for (String кусок : строка.split("&")) {
-            int знак = кусок.indexOf(61);
-            if (знак > 0) {
-                есть.put(
-                    URLDecoder.decode(кусок.substring(0, знак), StandardCharsets.UTF_8), URLDecoder.decode(кусок.substring(знак + 1), StandardCharsets.UTF_8)
+        for (String piece3 : lines.split("&")) {
+            int sign = piece3.indexOf(61);
+            if (sign > 0) {
+                exists.put(
+                    URLDecoder.decode(piece3.substring(0, sign), StandardCharsets.UTF_8), URLDecoder.decode(piece3.substring(sign + 1), StandardCharsets.UTF_8)
                 );
             }
         }
 
-        return есть;
+        return exists;
     }
 
     private static void send(HttpExchange exchange, int code, String type, byte[] body) throws IOException {

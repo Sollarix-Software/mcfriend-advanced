@@ -14,7 +14,7 @@ import net.donila.friend.mind.Prompt;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.perception.Descriptions;
 import net.donila.friend.perception.Eyes;
-import net.donila.friend.talk.ЯзыкИгрока;
+import net.donila.friend.talk.PlayerLanguage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -106,13 +106,13 @@ public class FriendEntity extends PathfinderMob {
                     this.spawnAtLocation(had);
                 }
 
-                player.sendSystemMessage(Component.literal(ЯзыкИгрока.т(player, "<Друг> Дай сюда. Я попробую этой штукой.")));
+                player.sendSystemMessage(Component.literal(PlayerLanguage.tr(player, "<Друг> Дай сюда. Я попробую этой штукой.")));
                 return InteractionResult.SUCCESS;
             }
 
             this.staying = !this.staying;
             this.getNavigation().stop();
-            player.sendSystemMessage(Component.literal(ЯзыкИгрока.т(player, this.staying ? "<Друг> Хорошо, стою здесь." : "<Друг> Ладно, пойду побродить.")));
+            player.sendSystemMessage(Component.literal(PlayerLanguage.tr(player, this.staying ? "<Друг> Хорошо, стою здесь." : "<Друг> Ладно, пойду побродить.")));
         }
 
         return InteractionResult.sidedSuccess(this.level().isClientSide());
@@ -418,7 +418,7 @@ public class FriendEntity extends PathfinderMob {
     }
 
     private void speak(Player listener, String line) {
-        listener.sendSystemMessage(Component.literal(ЯзыкИгрока.т(listener, "<Друг>") + " " + line));
+        listener.sendSystemMessage(Component.literal(PlayerLanguage.tr(listener, "<Друг>") + " " + line));
     }
 
     public static Builder createAttributes() {

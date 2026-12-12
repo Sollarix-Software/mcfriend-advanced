@@ -1,0 +1,981 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.donila.friend.McFriend;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.talk.Lines;
+import net.donila.friend.wheel.Wheel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+
+public final class OwnMine {
+    public static final int BOTTOM = -58;
+    public static final int NORM_OFF_FROM = 8;
+    public static final int NORM_TO = 32;
+    public static final long TRIP_NOT_LONG = 24000L;
+    public static final int BELT = 3;
+    public static final int KIND = Underground.Ore.values().length;
+    public static final int[] FLOOR_N = new int[]{16, -16, -58};
+    public static final int CORRIDOR = 64;
+    public static final int BRANCH = 16;
+    public static final int BETWEEN = 3;
+    public static final int STOREY_STEP = 5;
+    private static final int[][] SIDES = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+    private final OwnMine.Storey[] floorN = new OwnMine.Storey[]{new OwnMine.Storey(), new OwnMine.Storey(), new OwnMine.Storey()};
+    private final Map<Long, Integer> move22 = new HashMap<>();
+    private BlockPos entrance;
+    private final List<BlockPos> step = new ArrayList<>();
+    private final Set<Long> floor22 = new HashSet<>();
+    private final Set<Long> own = new HashSet<>();
+    private final Set<Long> place2 = new HashSet<>();
+    private final List<BlockPos> crumbs2 = new ArrayList<>();
+    private static final int CRUMBS = 600;
+    private final List<BlockPos> danger = new ArrayList<>();
+    private static final int DANGER = 24;
+    static final int DANGEROUS_CLOSE = 6;
+    static final int DANGEROUS_GO_AROUND = 14;
+    static final int DANGEROUS_PRICE = 150;
+    private final List<BlockPos> wall2 = new ArrayList<>();
+    private OwnMine.DroveOff droveAway2;
+    private boolean upSelf;
+    private final Set<BlockPos> notDig = new HashSet<>();
+    private BlockPos window;
+    private long calmWith = -1L;
+    private long boxWith = -1L;
+    private long boxSaw = -1L;
+    private OwnMine.Expedition trip;
+    private boolean returnButton;
+    public static final double FAR = 200.0;
+    private static final long WAIT_RAIN = 24000L;
+    private UUID afterRainWhose;
+    private long afterRainWith = -1L;
+
+    public static int belt(int y) {
+        return y >= 0 ? 0 : (y >= -32 ? 1 : 2);
+    }
+
+    public static boolean heightFloorN(int belt, int y) {
+        return belt(y) == belt && Math.floorMod(FLOOR_N[belt] - y, 5) == 0 && (belt == 2 ? y >= FLOOR_N[belt] : y <= FLOOR_N[belt]);
+    }
+
+    public OwnMine.Storey storey(int belt) {
+        return this.floorN[belt];
+    }
+
+    public int storeyWhere(BoryaEntity who) {
+        BlockPos ya = who.blockPosition();
+
+        for (BlockPos toward : new BlockPos[]{ya, ya.north(), ya.south(), ya.east(), ya.west()}) {
+            Integer storey = this.move22.get(toward.asLong());
+            if (storey != null) {
+                return storey;
+            }
+        }
+
+        return -1;
+    }
+
+    public int storeyCell(BlockPos feet) {
+        Integer storey = this.move22.get(feet.asLong());
+        return storey == null ? -1 : storey;
+    }
+
+    public void beganStorey(int belt, BlockPos platform, int along) {
+        this.floorN[belt].began2(platform, along);
+    }
+
+    public void pastTense(int belt, OwnMine.WorkingFace z2) {
+        this.floorN[belt].pastTense(z2);
+        this.accountForMove(belt, z2.toward());
+    }
+
+    private void accountForMove(int belt, BlockPos feet) {
+        this.place2.add(feet.asLong());
+        this.move22.put(feet.asLong(), belt);
+        this.floor22.add(feet.below().asLong());
+        this.own.add(feet.asLong());
+        this.own.add(feet.above().asLong());
+    }
+
+    public void crumbs(BlockPos where) {
+        if (!this.wasThere(where, 1.0)) {
+            this.crumbs2.add(where.immutable());
+            if (this.crumbs2.size() > 600) {
+                this.crumbs2.remove(0);
+            }
+        }
+    }
+
+    public boolean wasThere(BlockPos where, double nearest) {
+        for (BlockPos crumbs : this.crumbs2) {
+            if (crumbs.distSqr(where) < nearest * nearest) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void dangerous(BlockPos where) {
+        if (!this.dangerousNearest(where, 3.0)) {
+            this.danger.add(where.immutable());
+            if (this.danger.size() > 24) {
+                this.danger.remove(0);
+            }
+        }
+    }
+
+    public List<BlockPos> danger() {
+        return this.danger;
+    }
+
+    public boolean dangerousNearest(BlockPos where, double nearest) {
+        for (BlockPos o : this.danger) {
+            if (o.distSqr(where) < nearest * nearest) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    int priceDanger(int x, int y, int z, BlockPos startN) {
+        int price = 0;
+
+        for (BlockPos o : this.danger) {
+            double dx = x - o.getX();
+            double dy = y - o.getY();
+            double dz = z - o.getZ();
+            double far = dx * dx + dy * dy + dz * dz;
+            if (far < 36.0 && far <= o.distSqr(startN)) {
+                return -1;
+            }
+
+            if (far < 196.0) {
+                price += 150;
+            }
+        }
+
+        return price;
+    }
+
+    public void wall(BlockPos where) {
+        this.wall2.add(where.immutable());
+        if (this.wall2.size() > 64) {
+            this.wall2.remove(0);
+        }
+    }
+
+    public List<BlockPos> wall2() {
+        return this.wall2;
+    }
+
+    public void droveAway(BlockPos angry, List<BlockPos> wall, long whenName) {
+        this.droveAway2 = new OwnMine.DroveOff(angry.immutable(), wall == null ? List.of() : List.copyOf(wall), whenName);
+    }
+
+    public OwnMine.DroveOff takeDroveAway() {
+        OwnMine.DroveOff with = this.droveAway2;
+        this.droveAway2 = null;
+        return with;
+    }
+
+    public void upSelf(boolean self) {
+        this.upSelf = self;
+    }
+
+    public boolean upSelf() {
+        return this.upSelf;
+    }
+
+    public Set<BlockPos> notDig() {
+        return this.notDig;
+    }
+
+    public void ban(Set<BlockPos> wall2) {
+        this.notDig.clear();
+        this.notDig.addAll(wall2);
+    }
+
+    public BlockPos window() {
+        return this.window;
+    }
+
+    public void window(BlockPos window) {
+        this.window = window == null ? null : window.immutable();
+    }
+
+    public long calmWith() {
+        return this.calmWith;
+    }
+
+    public void calmWith(long with) {
+        this.calmWith = with;
+    }
+
+    public long boxWith() {
+        return this.boxWith;
+    }
+
+    public void boxWith(long with) {
+        this.boxWith = with;
+    }
+
+    public long boxSaw() {
+        return this.boxSaw;
+    }
+
+    public void boxSaw(long with) {
+        this.boxSaw = with;
+    }
+
+    public int trim(int to) {
+        if (to >= 0 && to < this.step.size() - 1) {
+            int was = this.step.size();
+            Set<Long> thrown = new HashSet<>();
+
+            for (int i = to + 1; i < was; i++) {
+                thrown.add(this.step.get(i).asLong());
+            }
+
+            this.step.subList(to + 1, was).clear();
+
+            for (OwnMine.Storey eh : this.floorN) {
+                if (eh.began() && thrown.contains(eh.platform().asLong())) {
+                    eh.load(new CompoundTag());
+                }
+            }
+
+            this.floor22.clear();
+            this.own.clear();
+            this.place2.clear();
+            this.move22.clear();
+
+            for (BlockPos with : this.step) {
+                this.accountFor(with);
+            }
+
+            for (int i = 0; i < this.floorN.length; i++) {
+                for (BlockPos cell : this.floorN[i].cell2()) {
+                    this.accountForMove(i, cell);
+                }
+            }
+
+            return was - this.step.size();
+        } else {
+            return 0;
+        }
+    }
+
+    public boolean exists() {
+        return this.entrance != null && !this.step.isEmpty();
+    }
+
+    public BlockPos entrance() {
+        return this.entrance;
+    }
+
+    public List<BlockPos> step() {
+        return this.step;
+    }
+
+    public BlockPos lower() {
+        return this.step.isEmpty() ? null : this.step.get(this.step.size() - 1);
+    }
+
+    public OwnMine.Expedition trip() {
+        return this.trip;
+    }
+
+    public boolean inTrip() {
+        return this.trip != null && this.trip.go2();
+    }
+
+    public boolean floor2(BlockPos where) {
+        return this.floor22.contains(where.asLong());
+    }
+
+    public boolean own2(BlockPos where) {
+        return this.own.contains(where.asLong());
+    }
+
+    public boolean place3(BlockPos feet) {
+        return this.place2.contains(feet.asLong());
+    }
+
+    public void foundOn(BlockPos entrance) {
+        this.entrance = entrance.immutable();
+        this.step.clear();
+        this.floor22.clear();
+        this.own.clear();
+        this.place2.clear();
+        this.forgetsFloorN();
+        this.add(entrance);
+    }
+
+    private void forgetsFloorN() {
+        this.move22.clear();
+        this.crumbs2.clear();
+        this.danger.clear();
+        this.wall2.clear();
+
+        for (OwnMine.Storey eh : this.floorN) {
+            eh.load(new CompoundTag());
+        }
+    }
+
+    public void add(BlockPos feet) {
+        BlockPos tier = feet.immutable();
+        this.step.add(tier);
+        this.accountFor(tier);
+    }
+
+    private void accountFor(BlockPos tier) {
+        this.place2.add(tier.asLong());
+        this.floor22.add(tier.below().asLong());
+        this.own.add(tier.asLong());
+        this.own.add(tier.above().asLong());
+        this.own.add(tier.above(2).asLong());
+    }
+
+    public void fallsAsleepAndForget(ServerLevel world3) {
+        List<BlockPos> cell2 = new ArrayList<>(this.step);
+
+        for (OwnMine.Storey eh : this.floorN) {
+            cell2.addAll(eh.cell2());
+        }
+
+        for (BlockPos tier : cell2) {
+            world3.getChunk(tier.getX() >> 4, tier.getZ() >> 4);
+            int ground = world3.getChunkSource()
+                .getGenerator()
+                .getBaseHeight(tier.getX(), tier.getZ(), Types.OCEAN_FLOOR_WG, world3, world3.getChunkSource().randomState());
+
+            for (int i = 0; i < 3; i++) {
+                BlockPos toward = tier.above(i);
+                if (toward.getY() < ground && world3.getBlockState(toward).getCollisionShape(world3, toward).isEmpty() && world3.getFluidState(toward).isEmpty()) {
+                    world3.setBlock(
+                        toward,
+                        (toward.getY() == ground - 1 ? Blocks.GRASS_BLOCK : (toward.getY() >= ground - 4 ? Blocks.DIRT : (toward.getY() >= 0 ? Blocks.STONE : Blocks.DEEPSLATE)))
+                            .defaultBlockState(),
+                        3
+                    );
+                }
+            }
+        }
+
+        this.entrance = null;
+        this.step.clear();
+        this.floor22.clear();
+        this.own.clear();
+        this.place2.clear();
+        this.forgetsFloorN();
+        this.trip = null;
+        this.returnButton = false;
+    }
+
+    public int whereI(BoryaEntity who) {
+        BlockPos ya = who.blockPosition();
+        int best = -1;
+        double nearest = 2.5600000000000005;
+
+        for (int i = 0; i < this.step.size(); i++) {
+            BlockPos with = this.step.get(i);
+            if (Math.abs(with.getY() - ya.getY()) <= 1) {
+                double far = who.distanceToSqr(with.getX() + 0.5, with.getY(), with.getZ() + 0.5);
+                if (far < nearest) {
+                    nearest = far;
+                    best = i;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    public int nearest2(BoryaEntity who) {
+        int best = -1;
+        double nearest = Double.MAX_VALUE;
+
+        for (int i = 0; i < this.step.size(); i++) {
+            BlockPos with = this.step.get(i);
+            double far = who.distanceToSqr(with.getX() + 0.5, with.getY(), with.getZ() + 0.5);
+            if (far < nearest) {
+                nearest = far;
+                best = i;
+            }
+        }
+
+        return best;
+    }
+
+    public static int norm(int levelN, int last) {
+        if (last <= 1) {
+            return 32;
+        }
+
+        int by = Math.max(1, Math.min(last, levelN));
+        return 8 + Math.round((float)(24 * (by - 1)) / (last - 1));
+    }
+
+    public void afterRain(UUID whose, long now2) {
+        this.afterRainWhose = whose;
+        this.afterRainWith = now2;
+    }
+
+    public boolean waitRain() {
+        return this.afterRainWhose != null;
+    }
+
+    public boolean guest() {
+        return this.trip != null && this.trip.guest;
+    }
+
+    public void forgets() {
+        this.entrance = null;
+        this.step.clear();
+        this.floor22.clear();
+        this.own.clear();
+        this.place2.clear();
+        this.crumbs2.clear();
+        this.forgetsFloorN();
+        this.trip = null;
+        this.returnButton = false;
+    }
+
+    public OwnMine.Expedition began2(UUID whose, long now2, int norm, boolean behindMe) {
+        this.afterRainWhose = null;
+        OwnMine.Expedition p = new OwnMine.Expedition();
+        p.whose = whose;
+        p.began = now2;
+        p.norm = Math.max(1, norm);
+        p.behindMe = behindMe;
+        p.step2 = this.exists() ? OwnMine.Step.DOWN : OwnMine.Step.PLACE;
+
+        for (int i = 0; i < 3; i++) {
+            p.share2[i] = p.norm / 3 + (i < p.norm % 3 ? 1 : 0);
+        }
+
+        this.trip = p;
+        this.returnButton = false;
+        this.notDig.clear();
+        return p;
+    }
+
+    public void ended(boolean button) {
+        this.trip = null;
+        this.upSelf = false;
+        this.notDig.clear();
+        this.returnButton = button;
+    }
+
+    public void tick(BoryaEntity who) {
+        if (who.tickCount % 20 == 0 && who.level() instanceof ServerLevel world3) {
+            this.afterRainCheck(who, world3);
+            if (this.returnButton) {
+                Player you = world3.getNearestPlayer(who, 16.0);
+                if (OreIntoChest.carry(who).isEmpty() || you != null && you.isAlive() && !you.isSpectator()) {
+                    this.returnButton = false;
+                    if (!who.mine().cannotBehindByYou()) {
+                        who.flip("ходить за мной", true);
+                    }
+                }
+            }
+        }
+    }
+
+    private void afterRainCheck(BoryaEntity who, ServerLevel world3) {
+        if (this.afterRainWhose != null) {
+            long now2 = world3.getGameTime();
+            if (this.trip != null || now2 - this.afterRainWith > 24000L) {
+                this.afterRainWhose = null;
+            } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
+                UUID whose = this.afterRainWhose;
+                McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
+                Wheel.inMineIWillGo(who, whose, now2);
+                if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
+                    who.answer2(Lines.SELF_IN_MINE_GO, player);
+                }
+            }
+        }
+    }
+
+    public void save(CompoundTag tag) {
+        CompoundTag tr = new CompoundTag();
+        if (this.entrance != null) {
+            tr.putLong("entry", this.entrance.asLong());
+            long[] step = new long[this.step.size()];
+
+            for (int i = 0; i < step.length; i++) {
+                step[i] = this.step.get(i).asLong();
+            }
+
+            tr.putLongArray("steps", step);
+
+            for (int i = 0; i < this.floorN.length; i++) {
+                tr.put("floor" + i, this.floorN[i].save());
+            }
+
+            long[] crumbs2 = new long[this.crumbs2.size()];
+
+            for (int i = 0; i < crumbs2.length; i++) {
+                crumbs2[i] = this.crumbs2.get(i).asLong();
+            }
+
+            tr.putLongArray("crumbs", crumbs2);
+            long[] danger = new long[this.danger.size()];
+
+            for (int i = 0; i < danger.length; i++) {
+                danger[i] = this.danger.get(i).asLong();
+            }
+
+            tr.putLongArray("danger", danger);
+            long[] wall2 = new long[this.wall2.size()];
+
+            for (int i = 0; i < wall2.length; i++) {
+                wall2[i] = this.wall2.get(i).asLong();
+            }
+
+            tr.putLongArray("walls", wall2);
+        }
+
+        tr.putBoolean("button", this.returnButton);
+        if (this.afterRainWhose != null) {
+            tr.putUUID("rainOwner", this.afterRainWhose);
+            tr.putLong("rainSince", this.afterRainWith);
+        }
+
+        if (this.trip != null) {
+            CompoundTag p = new CompoundTag();
+            p.putUUID("owner", this.trip.whose);
+            p.putLong("start", this.trip.began);
+            p.putInt("quota", this.trip.norm);
+            p.putIntArray("share", this.trip.share2);
+            p.putIntArray("got", this.trip.mines);
+            p.putIntArray("kinds", this.trip.kind2);
+            p.putString("step", this.trip.step2.savedName);
+            p.putBoolean("follow", this.trip.behindMe);
+            p.putString("quit", this.trip.throwName);
+            p.putLong("notBefore", this.trip.notEarly);
+            p.putBoolean("guest", this.trip.guest);
+            p.putInt("scared", this.trip.droveAway2);
+            p.putBoolean("upself", this.upSelf);
+            tr.put("trip", p);
+        }
+
+        tag.put("СвояШахта", tr);
+    }
+
+    public void load(CompoundTag tag, long now2) {
+        this.entrance = null;
+        this.step.clear();
+        this.floor22.clear();
+        this.own.clear();
+        this.place2.clear();
+        this.forgetsFloorN();
+        this.trip = null;
+        this.returnButton = false;
+        this.afterRainWhose = null;
+        this.afterRainWith = -1L;
+        this.crumbs2.clear();
+        this.droveAway2 = null;
+        this.upSelf = false;
+        this.window = null;
+        this.notDig.clear();
+        if (tag.contains("СвояШахта")) {
+            CompoundTag tr = tag.getCompound("СвояШахта");
+            if (tr.hasUUID("rainOwner")) {
+                this.afterRainWhose = tr.getUUID("rainOwner");
+                this.afterRainWith = Math.min(tr.getLong("rainSince"), now2);
+            }
+
+            if (tr.contains("entry")) {
+                this.entrance = BlockPos.of(tr.getLong("entry"));
+
+                for (long tier : tr.getLongArray("steps")) {
+                    BlockPos with = BlockPos.of(tier);
+                    this.step.add(with);
+                    this.accountFor(with);
+                }
+
+                if (this.step.isEmpty()) {
+                    this.add(this.entrance);
+                }
+
+                for (int i = 0; i < this.floorN.length; i++) {
+                    this.floorN[i].load(tr.getCompound("floor" + i));
+
+                    for (BlockPos cell : this.floorN[i].cell2()) {
+                        this.accountForMove(i, cell);
+                    }
+                }
+
+                for (long crumbs : tr.getLongArray("crumbs")) {
+                    this.crumbs2.add(BlockPos.of(crumbs));
+                }
+
+                for (long o : tr.getLongArray("danger")) {
+                    this.danger.add(BlockPos.of(o));
+                }
+
+                for (long with : tr.getLongArray("walls")) {
+                    this.wall2.add(BlockPos.of(with));
+                }
+            }
+
+            this.returnButton = tr.getBoolean("button");
+            if (tr.contains("trip")) {
+                CompoundTag p = tr.getCompound("trip");
+                OwnMine.Expedition trip = new OwnMine.Expedition();
+                trip.whose = p.hasUUID("owner") ? p.getUUID("owner") : null;
+                trip.began = Math.min(p.getLong("start"), now2);
+                trip.norm = Math.max(1, p.getInt("quota"));
+                int[] share2 = p.getIntArray("share");
+                int[] mines = p.getIntArray("got");
+
+                for (int i = 0; i < 3; i++) {
+                    trip.share2[i] = i < share2.length ? share2[i] : 0;
+                    trip.mines[i] = i < mines.length ? mines[i] : 0;
+                }
+
+                int[] kind2 = p.getIntArray("kinds");
+
+                for (int i = 0; i < trip.kind2.length && i < kind2.length; i++) {
+                    trip.kind2[i] = kind2[i];
+                }
+
+                try {
+                    trip.step2 = OwnMine.Step.fromSavedName(p.getString("step"));
+                } catch (IllegalArgumentException unknown) {
+                    trip.step2 = OwnMine.Step.UP;
+                }
+
+                trip.behindMe = p.getBoolean("follow");
+                trip.throwName = p.getString("quit");
+                trip.notEarly = p.contains("notBefore") ? Math.min(p.getLong("notBefore"), now2 + 1200L) : -1L;
+                trip.guest = p.getBoolean("guest");
+                trip.droveAway2 = p.getInt("scared");
+                this.upSelf = p.getBoolean("upself");
+                if (!this.exists() && trip.step2 == OwnMine.Step.DOWN) {
+                    trip.step2 = OwnMine.Step.PLACE;
+                }
+
+                this.trip = trip;
+            }
+        }
+    }
+
+    public record WorkingFace(BlockPos offFrom, BlockPos toward, int corridor, int branch) {
+    }
+
+    public static final class Expedition {
+        public UUID whose;
+        public long began;
+        public int norm;
+        public final int[] share2 = new int[3];
+        public final int[] mines = new int[3];
+        public OwnMine.Step step2 = OwnMine.Step.DOWN;
+        public boolean behindMe;
+        public String throwName = "";
+        public long notEarly = -1L;
+        public boolean guest;
+        public int droveAway2;
+        public final int[] kind2 = new int[3 * OwnMine.KIND];
+
+        public int all2() {
+            int all2 = 0;
+
+            for (int howMany : this.mines) {
+                all2 += howMany;
+            }
+
+            return all2;
+        }
+
+        public boolean must(int belt) {
+            return this.mines[belt] < this.share2[belt];
+        }
+
+        public boolean inTally(int belt, Underground.Ore which) {
+            if (!this.must(belt)) {
+                return false;
+            }
+
+            if (belt == 2) {
+                return true;
+            }
+
+            int kind = which.ordinal();
+            int all2 = 0;
+
+            for (int i = 0; i < 3; i++) {
+                all2 += this.kind2[i * OwnMine.KIND + kind];
+            }
+
+            return this.kind2[belt * OwnMine.KIND + kind] < (this.share2[belt] + 1) / 2 && all2 < (this.norm + 2) / 3;
+        }
+
+        public void againCarryDown(int belt) {
+            for (int higher = 0; higher < belt; higher++) {
+                int remainder = this.share2[higher] - this.mines[higher];
+                if (remainder > 0) {
+                    this.share2[higher] = this.share2[higher] - remainder;
+                    this.share2[belt] = this.share2[belt] + remainder;
+                }
+            }
+        }
+
+        public void diggingOut(int belt, Underground.Ore which) {
+            this.mines[belt]++;
+            this.kind2[belt * OwnMine.KIND + which.ordinal()]++;
+        }
+
+        public boolean gathered() {
+            if (this.all2() >= this.norm) {
+                return true;
+            }
+
+            for (int i = 0; i < 3; i++) {
+                if (this.must(i)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public boolean go2() {
+            return this.step2 != OwnMine.Step.AT_MET;
+        }
+    }
+
+    public record DroveOff(BlockPos angry, List<BlockPos> wall, long whenName) {
+    }
+
+    public enum Step {
+        PLACE("МЕСТО"),
+        DOWN("ВНИЗ"),
+        UP("НАВЕРХ"),
+        FROM_GIVE("ОТДАТЬ"),
+        AT_MET("ПРИ_ВСТРЕЧЕ");
+
+        public final String savedName;
+
+        Step(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Step fromSavedName(String name) {
+            for (Step value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
+    }
+
+    public static final class Storey {
+        private BlockPos platform;
+        private int along;
+        private final int[] length = new int[2];
+        private final boolean[] closes2 = new boolean[2];
+        private final int[] branchTo = new int[2];
+        private final int[] branch = new int[4];
+        private final boolean[] branchCloses = new boolean[4];
+
+        public boolean began() {
+            return this.platform != null;
+        }
+
+        public BlockPos platform() {
+            return this.platform;
+        }
+
+        void began2(BlockPos platform, int along) {
+            this.platform = platform.immutable();
+            this.along = Math.floorMod(along, 4);
+            Arrays.fill(this.length, 0);
+            Arrays.fill(this.closes2, false);
+            Arrays.fill(this.branchTo, 0);
+            Arrays.fill(this.branch, 0);
+            Arrays.fill(this.branchCloses, false);
+        }
+
+        public int diggingOut() {
+            return this.cell2().size();
+        }
+
+        private int aside(int corridor) {
+            return (this.along + (corridor == 0 ? 1 : 3)) % 4;
+        }
+
+        private BlockPos inCorridor(int corridor, int i) {
+            int d = this.aside(corridor);
+            return this.platform.offset(OwnMine.SIDES[d][0] * i, 0, OwnMine.SIDES[d][1] * i);
+        }
+
+        private BlockPos inBranch(int corridor, int by, int side, int j) {
+            int d = side == 0 ? this.along : (this.along + 2) % 4;
+            return this.inCorridor(corridor, by).offset(OwnMine.SIDES[d][0] * j, 0, OwnMine.SIDES[d][1] * j);
+        }
+
+        public OwnMine.WorkingFace next() {
+            if (this.platform == null) {
+                return null;
+            }
+
+            for (int toward = 0; toward < 2; toward++) {
+                if (!this.closes2[toward]) {
+                    int by = this.length[toward];
+                    if (by > 0 && by % 4 == 0 && this.branchTo[toward] < by) {
+                        for (int side = 0; side < 2; side++) {
+                            int m = toward * 2 + side;
+                            if (!this.branchCloses[m] && this.branch[m] < 16) {
+                                return new OwnMine.WorkingFace(this.inBranch(toward, by, side, this.branch[m]), this.inBranch(toward, by, side, this.branch[m] + 1), toward, side);
+                            }
+                        }
+
+                        this.branchTo[toward] = by;
+
+                        for (int side = 0; side < 2; side++) {
+                            this.branch[toward * 2 + side] = 0;
+                            this.branchCloses[toward * 2 + side] = false;
+                        }
+                    }
+
+                    if (by < 64) {
+                        return new OwnMine.WorkingFace(this.inCorridor(toward, by), this.inCorridor(toward, by + 1), toward, -1);
+                    }
+
+                    this.closes2[toward] = true;
+                }
+            }
+
+            return null;
+        }
+
+        void pastTense(OwnMine.WorkingFace z2) {
+            if (z2.branch() < 0) {
+                this.length[z2.corridor()]++;
+            } else {
+                this.branch[z2.corridor() * 2 + z2.branch()]++;
+            }
+        }
+
+        void springy2(OwnMine.WorkingFace z2) {
+            if (z2.branch() < 0) {
+                this.closes2[z2.corridor()] = true;
+            } else {
+                this.branchCloses[z2.corridor() * 2 + z2.branch()] = true;
+            }
+        }
+
+        void closes2(int corridor) {
+            this.closes2[corridor] = true;
+            this.branchCloses[corridor * 2] = true;
+            this.branchCloses[corridor * 2 + 1] = true;
+        }
+
+        int corridorWhere(BlockPos feet) {
+            if (this.platform == null) {
+                return -1;
+            }
+
+            for (int toward = 0; toward < 2; toward++) {
+                int d = this.aside(toward);
+                if ((feet.getX() - this.platform.getX()) * OwnMine.SIDES[d][0] + (feet.getZ() - this.platform.getZ()) * OwnMine.SIDES[d][1] > 0) {
+                    return toward;
+                }
+            }
+
+            return -1;
+        }
+
+        List<BlockPos> cell2() {
+            List<BlockPos> cell2 = new ArrayList<>();
+            if (this.platform == null) {
+                return cell2;
+            }
+
+            for (int toward = 0; toward < 2; toward++) {
+                for (int i = 1; i <= this.length[toward]; i++) {
+                    cell2.add(this.inCorridor(toward, i));
+                    if (i % 4 == 0) {
+                        for (int side = 0; side < 2; side++) {
+                            int to = i <= this.branchTo[toward] ? 16 : (i == this.length[toward] ? this.branch[toward * 2 + side] : 0);
+
+                            for (int j = 1; j <= to; j++) {
+                                cell2.add(this.inBranch(toward, i, side, j));
+                            }
+                        }
+                    }
+                }
+            }
+
+            return cell2;
+        }
+
+        CompoundTag save() {
+            CompoundTag tr = new CompoundTag();
+            if (this.platform != null) {
+                tr.putLong("landing", this.platform.asLong());
+                tr.putInt("along", this.along);
+                tr.putIntArray("length", this.length);
+                tr.putIntArray("branchesUpTo", this.branchTo);
+                tr.putIntArray("branch", this.branch);
+                tr.putByteArray("closed", new byte[]{(byte)(this.closes2[0] ? 1 : 0), (byte)(this.closes2[1] ? 1 : 0)});
+                byte[] BRANCH = new byte[4];
+
+                for (int i = 0; i < 4; i++) {
+                    BRANCH[i] = (byte)(this.branchCloses[i] ? 1 : 0);
+                }
+
+                tr.putByteArray("branchClosed", BRANCH);
+            }
+
+            return tr;
+        }
+
+        void load(CompoundTag tr) {
+            this.platform = null;
+            Arrays.fill(this.length, 0);
+            Arrays.fill(this.closes2, false);
+            Arrays.fill(this.branchTo, 0);
+            Arrays.fill(this.branch, 0);
+            Arrays.fill(this.branchCloses, false);
+            if (tr.contains("landing")) {
+                this.platform = BlockPos.of(tr.getLong("landing"));
+                this.along = Math.floorMod(tr.getInt("along"), 4);
+                int[] length = tr.getIntArray("length");
+                int[] branchTo = tr.getIntArray("branchesUpTo");
+                int[] branch = tr.getIntArray("branch");
+                byte[] closes2 = tr.getByteArray("closed");
+                byte[] BRANCH = tr.getByteArray("branchClosed");
+
+                for (int i = 0; i < 2; i++) {
+                    this.length[i] = i < length.length ? Math.max(0, Math.min(64, length[i])) : 0;
+                    this.branchTo[i] = i < branchTo.length ? branchTo[i] : 0;
+                    this.closes2[i] = i < closes2.length && closes2[i] != 0;
+                }
+
+                for (int i = 0; i < 4; i++) {
+                    this.branch[i] = i < branch.length ? Math.max(0, Math.min(16, branch[i])) : 0;
+                    this.branchCloses[i] = i < BRANCH.length && BRANCH[i] != 0;
+                }
+            }
+        }
+    }
+}

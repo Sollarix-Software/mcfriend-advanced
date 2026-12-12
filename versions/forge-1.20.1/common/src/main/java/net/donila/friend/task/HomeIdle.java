@@ -14,65 +14,65 @@ import net.minecraft.world.entity.Mob;
 
 public final class HomeIdle implements Task {
     static final int RANK = 0;
-    public static final double ВОКРУГ = 32.0;
-    private static final int СТОЯТЬ_ОТ = 100;
-    private static final int СТОЯТЬ_ДО = 400;
+    public static final double AROUND = 32.0;
+    private static final int STANDS_OFF_FROM = 100;
+    private static final int STANDS_TO = 400;
     private int trip = -1;
-    private long стоитДо;
-    private long идтиНеРаньше;
-    private int неВышло;
-    private String делает = "";
-    private final NothingToDo жизнь = new NothingToDo(true);
-    private boolean живёт;
-    private boolean сперваДомой;
-    private Set<UUID> обходил;
-    private long обходилВ;
-    private static final double НОВЫЙ_ЗЛОЙ = 24.0;
-    private static final long ПЕРЕСЧЁТ_В_КРУГЕ = 40L;
-    private static final double ДОШЁЛ = 6.0;
+    private long standsTo;
+    private long goNotEarly;
+    private int notLeftPlace;
+    private String makes = "";
+    private final NothingToDo alive2 = new NothingToDo(true);
+    private boolean alive;
+    private boolean firstOfAllHome;
+    private Set<UUID> goAround;
+    private long goAroundIn;
+    private static final double NEW_ANGRY = 24.0;
+    private static final long RECOUNT_IN_CIRCLE = 40L;
+    private static final double STEPPED_TO = 6.0;
 
     public HomeIdle() {
-        this.жизнь.хозяин(this);
-        this.обходил = Set.of();
+        this.alive2.masterN(this);
+        this.goAround = Set.of();
     }
 
-    boolean живёт() {
-        return this.живёт;
+    boolean alive() {
+        return this.alive;
     }
 
-    private void броситьЖизнь(BoryaEntity who) {
-        if (this.живёт) {
-            this.живёт = false;
-            this.жизнь.end(who);
+    private void throwAlive(BoryaEntity who) {
+        if (this.alive) {
+            this.alive = false;
+            this.alive2.end(who);
         }
     }
 
-    private static Set<UUID> знаетЗлых(BoryaEntity who) {
-        Set<UUID> кто = new HashSet<>();
+    private static Set<UUID> knowAngry(BoryaEntity who) {
+        Set<UUID> who2 = new HashSet<>();
 
-        for (Mob м : who.враги().злые()) {
-            if (м.isAlive() && !м.isRemoved() && м.distanceTo(who) <= 24.0 && who.враги().знает(м)) {
-                кто.add(м.getUUID());
+        for (Mob m : who.enemy().angry2()) {
+            if (m.isAlive() && !m.isRemoved() && m.distanceTo(who) <= 24.0 && who.enemy().know(m)) {
+                who2.add(m.getUUID());
             }
         }
 
-        return кто;
+        return who2;
     }
 
-    private boolean обойтиЗаново(BoryaEntity who, long сейчас) {
-        boolean вКруге = false;
+    private boolean goAroundAnew(BoryaEntity who, long now2) {
+        boolean inCircle = false;
 
-        for (Mob м : who.враги().злые()) {
-            if (м.isAlive() && !м.isRemoved() && !(м.distanceTo(who) > 24.0) && who.враги().знает(м)) {
-                if (!this.обходил.contains(м.getUUID())) {
+        for (Mob m : who.enemy().angry2()) {
+            if (m.isAlive() && !m.isRemoved() && !(m.distanceTo(who) > 24.0) && who.enemy().know(m)) {
+                if (!this.goAround.contains(m.getUUID())) {
                     return true;
                 }
 
-                вКруге |= м.distanceTo(who) < 16.0;
+                inCircle |= m.distanceTo(who) < 16.0;
             }
         }
 
-        return вКруге && сейчас - this.обходилВ >= 40L;
+        return inCircle && now2 - this.goAroundIn >= 40L;
     }
 
     @Override
@@ -87,85 +87,85 @@ public final class HomeIdle implements Task {
 
     @Override
     public String doing() {
-        return this.живёт ? this.жизнь.doing() : this.делает;
+        return this.alive ? this.alive2.doing() : this.makes;
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        return who.уДома() && who.дом().дом() != null && !who.isSleeping() && !who.вОбмороке();
+        return who.byHome() && who.home().home() != null && !who.isSleeping() && !who.inFaint();
     }
 
     @Override
     public void begin(BoryaEntity who) {
         this.trip = -1;
-        this.стоитДо = 0L;
-        this.делает = "";
-        this.сперваДомой = true;
-        this.неВышло = 0;
-        this.живёт = false;
-        who.домДошёл(false);
+        this.standsTo = 0L;
+        this.makes = "";
+        this.firstOfAllHome = true;
+        this.notLeftPlace = 0;
+        this.alive = false;
+        who.homeSteppedTo(false);
         McFriend.LOGGER.info("Боря: дома — тебя рядом нет, я у дома");
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом != null && who.level() instanceof ServerLevel мир) {
-            boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-            int способ = WalkerEntity.СПОСОБ_ЗЛЫЕ;
-            if (способ >= 1 && who.ищетДорогу()) {
-                this.обходилВ = мир.getGameTime();
+        HomeMemory.Home home = who.home().home();
+        if (home != null && who.level() instanceof ServerLevel world3) {
+            boolean go2 = this.trip >= 0 && who.trip() == this.trip;
+            int way = WalkerEntity.WAY_ANGRY;
+            if (way >= 1 && who.searchRoad()) {
+                this.goAroundIn = world3.getGameTime();
             }
 
-            if (способ <= 2 && идёт && who.tickCount % 10 == 0 && who.вПутиДомой() && (способ < 1 || !who.ищетДорогу()) && this.обойтиЗаново(who, мир.getGameTime())) {
+            if (way <= 2 && go2 && who.tickCount % 10 == 0 && who.inPathHome() && (way < 1 || !who.searchRoad()) && this.goAroundAnew(who, world3.getGameTime())) {
                 this.trip = -1;
-                this.идтиНеРаньше = 0L;
-                идёт = false;
+                this.goNotEarly = 0L;
+                go2 = false;
             }
 
-            double отДома = Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z());
-            if (отДома <= 6.0 || отДома <= 32.0 && this.неВышло > 1) {
-                this.сперваДомой = false;
-                who.домДошёл(true);
+            double offFromHome2 = Math.hypot(who.getX() - home.x(), who.getZ() - home.z());
+            if (offFromHome2 <= 6.0 || offFromHome2 <= 32.0 && this.notLeftPlace > 1) {
+                this.firstOfAllHome = false;
+                who.homeSteppedTo(true);
             }
 
-            if (!(отДома > 32.0) && !this.сперваДомой) {
-                this.неВышло = 0;
-                if (!идёт || this.живёт) {
-                    if (!this.живёт) {
-                        this.живёт = true;
+            if (!(offFromHome2 > 32.0) && !this.firstOfAllHome) {
+                this.notLeftPlace = 0;
+                if (!go2 || this.alive) {
+                    if (!this.alive) {
+                        this.alive = true;
                         this.trip = -1;
                         who.hurry(false);
-                        who.вплавь(false);
-                        this.жизнь.begin(who);
+                        who.swimming(false);
+                        this.alive2.begin(who);
                     }
 
-                    this.жизнь.tick(who);
+                    this.alive2.tick(who);
                 }
             } else {
-                this.броситьЖизнь(who);
-                if (мир.getGameTime() % 20L == 0L && (this.неВышло > 1 || who.шахта().нельзяЗаТобой() && who.шахта().онГлубоко()) && Teleport.выбраться(who, дом)) {
+                this.throwAlive(who);
+                if (world3.getGameTime() % 20L == 0L && (this.notLeftPlace > 1 || who.mine().cannotBehindByYou() && who.mine().heDeeper()) && Teleport.choice2(who, home)) {
                     this.trip = -1;
-                    this.неВышло = 0;
-                    this.идтиНеРаньше = 0L;
+                    this.notLeftPlace = 0;
+                    this.goNotEarly = 0L;
                 } else {
-                    if (!идёт && мир.getGameTime() >= this.идтиНеРаньше) {
-                        BlockPos куда = BlockPos.containing(дом.x(), дом.низ(), дом.z());
+                    if (!go2 && world3.getGameTime() >= this.goNotEarly) {
+                        BlockPos whereTo = BlockPos.containing(home.x(), home.lower(), home.z());
                         if (this.trip >= 0) {
-                            this.неВышло++;
+                            this.notLeftPlace++;
                         }
 
                         who.hurry(true);
-                        who.вплавь(!Tiredness.устал(who));
-                        this.обходил = знаетЗлых(who);
-                        this.обходилВ = мир.getGameTime();
-                        this.trip = who.sendTo(куда) ? who.trip() : -1;
+                        who.swimming(!Tiredness.tired(who));
+                        this.goAround = knowAngry(who);
+                        this.goAroundIn = world3.getGameTime();
+                        this.trip = who.sendTo(whereTo) ? who.trip() : -1;
                         if (this.trip < 0) {
-                            this.неВышло++;
+                            this.notLeftPlace++;
                         }
 
-                        this.идтиНеРаньше = мир.getGameTime() + (this.неВышло > 1 ? 200 : 40);
-                        this.делает = this.неВышло > 1 ? "не может дойти домой" : "идёт домой";
+                        this.goNotEarly = world3.getGameTime() + (this.notLeftPlace > 1 ? 200 : 40);
+                        this.makes = this.notLeftPlace > 1 ? "не может дойти домой" : "идёт домой";
                     }
                 }
             }
@@ -174,13 +174,13 @@ public final class HomeIdle implements Task {
 
     @Override
     public void end(BoryaEntity who) {
-        this.броситьЖизнь(who);
+        this.throwAlive(who);
         if (this.trip >= 0 && who.trip() == this.trip) {
             who.stop();
         }
 
         who.hurry(false);
-        who.вплавь(false);
+        who.swimming(false);
         this.trip = -1;
     }
 

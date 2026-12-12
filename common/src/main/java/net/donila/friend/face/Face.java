@@ -184,12 +184,12 @@ public record Face(
         );
     }
 
-    public Face withUpperLidsPlus(float ниже) {
-        return ниже <= 0.0F ? this : this.withUpperLids(Math.min(100.0F, this.leftUp + ниже), Math.min(100.0F, this.rightUp + ниже));
+    public Face withUpperLidsPlus(float lower) {
+        return lower <= 0.0F ? this : this.withUpperLids(Math.min(100.0F, this.leftUp + lower), Math.min(100.0F, this.rightUp + lower));
     }
 
-    public Face withUpperLids(float левое, float правое) {
-        return this.leftUp == левое && this.rightUp == правое
+    public Face withUpperLids(float left, float right) {
+        return this.leftUp == left && this.rightUp == right
             ? this
             : new Face(
                 this.pupilX,
@@ -200,11 +200,11 @@ public record Face(
                 this.aimX,
                 this.aimY,
                 this.aimZ,
-                левое,
+                left,
                 this.leftUpTilt,
                 this.leftDown,
                 this.leftDownTilt,
-                правое,
+                right,
                 this.rightUpTilt,
                 this.rightDown,
                 this.rightDownTilt,
@@ -248,8 +248,8 @@ public record Face(
             );
     }
 
-    public Face withUpperLids(float сколько) {
-        return this.leftUp == сколько && this.rightUp == сколько
+    public Face withUpperLids(float howMany) {
+        return this.leftUp == howMany && this.rightUp == howMany
             ? this
             : new Face(
                 this.pupilX,
@@ -260,11 +260,11 @@ public record Face(
                 this.aimX,
                 this.aimY,
                 this.aimZ,
-                сколько,
+                howMany,
                 this.leftUpTilt,
                 this.leftDown,
                 this.leftDownTilt,
-                сколько,
+                howMany,
                 this.rightUpTilt,
                 this.rightDown,
                 this.rightDownTilt,
@@ -308,8 +308,8 @@ public record Face(
             );
     }
 
-    public Face withTrick(int какая, int номер, float держит) {
-        return какая == this.trick && номер == this.trickId && держит == this.trickHold
+    public Face withTrick(int which, int number, float hold2) {
+        return which == this.trick && number == this.trickId && hold2 == this.trickHold
             ? this
             : new Face(
                 this.pupilX,
@@ -354,9 +354,9 @@ public record Face(
                 this.swayPause,
                 this.swaySpeed,
                 this.swaySmooth,
-                какая,
-                номер,
-                держит,
+                which,
+                number,
+                hold2,
                 this.hurtBack,
                 this.rimPupil,
                 this.rimWhole,
@@ -368,8 +368,8 @@ public record Face(
             );
     }
 
-    public Face withTrick(int какая, int номер) {
-        return какая == this.trick && номер == this.trickId
+    public Face withTrick(int which, int number) {
+        return which == this.trick && number == this.trickId
             ? this
             : new Face(
                 this.pupilX,
@@ -414,8 +414,8 @@ public record Face(
                 this.swayPause,
                 this.swaySpeed,
                 this.swaySmooth,
-                какая,
-                номер,
+                which,
+                number,
                 this.trickHold,
                 this.hurtBack,
                 this.rimPupil,
@@ -428,7 +428,7 @@ public record Face(
             );
     }
 
-    public Face looking(Vec3 at, boolean живая) {
+    public Face looking(Vec3 at, boolean alive) {
         return new Face(
             this.pupilX,
             this.pupilY,
@@ -465,7 +465,7 @@ public record Face(
             this.glintX,
             this.glintY,
             this.glintSecond,
-            живая,
+            alive,
             this.sway,
             this.swayAlive,
             this.swayWait,
@@ -491,14 +491,14 @@ public record Face(
     }
 
     public double eyeSideX(boolean left) {
-        return (this.eye(left).midX() - 450.0) * this.вКлетку() / 16.0;
+        return (this.eye(left).midX() - 450.0) * this.inCell() / 16.0;
     }
 
     public double eyeSideY(boolean left) {
-        return -((this.eye(left).midY() - 210.0) * this.вКлетку() + -4.0 - this.lift) / 16.0;
+        return -((this.eye(left).midY() - 210.0) * this.inCell() + -4.0 - this.lift) / 16.0;
     }
 
-    private double вКлетку() {
+    private double inCell() {
         return this.spread / 900.0;
     }
 
@@ -507,8 +507,8 @@ public record Face(
             return Float.MAX_VALUE;
         }
 
-        float вЧислах = Math.max(0.0F, (float)(this.eye(true).w() - this.pupilW) / 2.0F);
-        return вЧислах / this.sweep;
+        float inNumbers = Math.max(0.0F, (float)(this.eye(true).w() - this.pupilW) / 2.0F);
+        return inNumbers / this.sweep;
     }
 
     public CompoundTag save() {

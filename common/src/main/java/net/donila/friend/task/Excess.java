@@ -1,0 +1,287 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.donila.friend.box.Box;
+import net.donila.friend.drop.Toss;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.food.Food;
+import net.donila.friend.home.BoryaBed;
+import net.donila.friend.home.HomeMemory;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.phys.Vec3;
+
+public final class Excess {
+    public static final int ROW = 9;
+    static final double FOOD_ONESELF = 10.0;
+    static final int SIMPLE = 0;
+    static final int WITH_BEAST = 1;
+    static final int STOCK = 2;
+    static final int OTHER_STUFF = 3;
+    static final int NEVER = -1;
+
+    private Excess() {
+    }
+
+    public static int[] own(BoryaEntity who) {
+        Container sack = who.bag();
+        int[] own = new int[27];
+        List<Integer> food = new ArrayList<>();
+
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty()) {
+                if (yourOrNeed(who, s)) {
+                    own[i] = s.getCount();
+                } else if (Eat.maySelf(s)) {
+                    food.add(i);
+                }
+            }
+        }
+
+        food.sort((a, b) -> Double.compare(Food.restores(sack.getItem(a)), Food.restores(sack.getItem(b))));
+        double gathered = 0.0;
+
+        for (int i : food) {
+            if (gathered >= 10.0) {
+                break;
+            }
+
+            ItemStack s = sack.getItem(i);
+            double give = Math.max(0.1, Food.restores(s));
+            int must = Math.min(s.getCount(), (int)Math.ceil((10.0 - gathered) / give));
+            own[i] = must;
+            gathered += must * give;
+        }
+
+        return own;
+    }
+
+    static boolean yourOrNeed(BoryaEntity who, ItemStack s) {
+        if (s.is(ItemTags.BEDS)) {
+            return true;
+        } else if (who.firewood() != null && s.is(ItemTags.LOGS)) {
+            return true;
+        } else {
+            return !WoodenThings.mines2() || !WoodenThings.ownTree(s) && !IronThings.own(who, s)
+                ? who.underGround().existsYour() && Underground.ore2(s)
+                : true;
+        }
+    }
+
+    public static int place(BoryaEntity who) {
+        int[] own = own(who);
+        int n = 0;
+
+        for (int i = 0; i < 27; i++) {
+            if (who.bag().getItem(i).getCount() > own[i]) {
+                n++;
+            }
+        }
+
+        return n;
+    }
+
+    public static boolean packed(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            if (who.bag().getItem(i).isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static int tier(ItemStack s) {
+        if (s.has(DataComponents.FOOD) || Valuables.mark(s) != null || s.is(ItemTags.BEDS)) {
+            return -1;
+        } else if (s.is(Items.GRAVEL)
+            || s.is(Items.SAND)
+            || s.is(Items.RED_SAND)
+            || s.is(Items.FLINT)
+            || s.is(ItemTags.SAPLINGS)
+            || s.is(Items.STICK)
+            || s.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)
+            || s.is(Items.WHEAT_SEEDS)
+            || BoryaSack.block(s)
+            || s.is(Items.COBBLED_DEEPSLATE)
+            || s.is(Items.ANDESITE)
+            || s.is(Items.DIORITE)
+            || s.is(Items.GRANITE)
+            || s.is(Items.TUFF)
+            || s.is(Items.NETHERRACK)
+            || s.is(Items.DEAD_BUSH)
+            || s.is(Items.SHORT_GRASS)
+            || s.is(Items.FERN)
+            || s.is(Items.CLAY_BALL)
+            || s.is(Items.STONE)) {
+            return 0;
+        } else if (s.is(Items.LEATHER) || s.is(Items.FEATHER) || s.is(ItemTags.WOOL)) {
+            return 1;
+        } else {
+            return !(s.getItem() instanceof ArmorItem) && BoryaSack.own2(s) < 0 && !s.is(ItemTags.SHOVELS) ? 3 : 2;
+        }
+    }
+
+    public static ItemStack tossed(BoryaEntity who) {
+        Container sack = who.bag();
+        int[] own = own(who);
+        int best = -1;
+        int tierBest = Integer.MAX_VALUE;
+
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && own[i] <= 0) {
+                int with = tier(s);
+                if (with != -1 && (with < tierBest || with == tierBest && s.getCount() < sack.getItem(best).getCount())) {
+                    best = i;
+                    tierBest = with;
+                }
+            }
+        }
+
+        if (best < 0) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack what = sack.getItem(best).copy();
+        sack.setItem(best, ItemStack.EMPTY);
+        sack.setChanged();
+        Vec3 gaze = who.getLookAngle();
+        Vec3 aside = new Vec3(-gaze.z, 0.0, gaze.x);
+        Vec3 whereTo = aside.lengthSqr() < 1.0E-4 ? who.position().add(1.3, 0.0, 0.0) : who.position().add(aside.normalize().scale(1.3));
+        Toss.underFeet(who, what, whereTo);
+        return what;
+    }
+
+    public static BlockPos chest(BoryaEntity who, ServerLevel world3, double far) {
+        HomeMemory.Home home = who.home().home();
+        if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24.0)) {
+            List<ItemStack> excess = excess(who);
+            if (excess.isEmpty()) {
+                return null;
+            }
+
+            int cx = Mth.floor(home.x());
+            int cz = Mth.floor(home.z());
+            BlockPos best2 = null;
+            double nearest = far * far;
+
+            for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
+                if (world3.isLoaded(p) && (world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                    double d = who.distanceToSqr(Vec3.atCenterOf(p));
+                    if (!(d > nearest)) {
+                        Container boxN = Box.at(world3, p);
+                        if (boxN != null && placeExists(boxN, excess)) {
+                            best2 = p.immutable();
+                            nearest = d;
+                        }
+                    }
+                }
+            }
+
+            return best2;
+        } else {
+            return null;
+        }
+    }
+
+    static List<ItemStack> excess(BoryaEntity who) {
+        Container sack = who.bag();
+        int[] own = own(who);
+        List<ItemStack> all = new ArrayList<>();
+
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            if (s.getCount() > own[i]) {
+                all.add(s.copyWithCount(s.getCount() - own[i]));
+            }
+        }
+
+        return all;
+    }
+
+    static boolean placeExists(Container boxN, List<ItemStack> what) {
+        for (int i = 0; i < boxN.getContainerSize(); i++) {
+            ItemStack there2 = boxN.getItem(i);
+
+            for (ItemStack s : what) {
+                if (there2.isEmpty()
+                    ? boxN.canPlaceItem(i, s)
+                    : ItemStack.isSameItemSameComponents(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public static int placed2(BoryaEntity who, Container boxN) {
+        Container sack = who.bag();
+        int[] own = own(who);
+        int placed = 0;
+
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            int excess = s.getCount() - own[i];
+            if (excess > 0) {
+                ItemStack parts2 = s.copyWithCount(excess);
+                int lay = excess - inBoxN(boxN, parts2).getCount();
+                if (lay > 0) {
+                    s.shrink(lay);
+                    placed += lay;
+                    if (s.isEmpty()) {
+                        sack.setItem(i, ItemStack.EMPTY);
+                    }
+                }
+            }
+        }
+
+        sack.setChanged();
+        boxN.setChanged();
+        return placed;
+    }
+
+    static ItemStack inBoxN(Container boxN, ItemStack s) {
+        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
+            ItemStack there2 = boxN.getItem(i);
+            if (!there2.isEmpty() && ItemStack.isSameItemSameComponents(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
+                int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
+                there2.grow(n);
+                s.shrink(n);
+            }
+        }
+
+        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
+            if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
+                int n = Math.min(s.getCount(), Math.min(s.getMaxStackSize(), boxN.getMaxStackSize()));
+                boxN.setItem(i, s.copyWithCount(n));
+                s.shrink(n);
+            }
+        }
+
+        return s;
+    }
+
+    static boolean whole(ServerLevel world3, BlockPos p) {
+        return p != null && world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock;
+    }
+
+    static boolean needDoes(BoryaEntity who, ItemEntity e) {
+        ItemStack s = e.getItem();
+        return s.has(DataComponents.FOOD) || s.is(ItemTags.LOGS) || Underground.ore2(s) || e.getOwner() == who;
+    }
+}

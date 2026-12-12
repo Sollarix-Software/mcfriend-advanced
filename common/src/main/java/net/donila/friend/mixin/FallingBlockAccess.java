@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface FallingBlockAccess {
     @Accessor("blockState")
     @Mutable
-    void mcfriend$блок(BlockState var1);
+    void mcfriend$block(BlockState var1);
 }

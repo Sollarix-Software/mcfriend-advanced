@@ -7,268 +7,268 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
 public final class Said {
-    public static final long МОЛЧАТЬ = 36000L;
-    public static final long МОЛЧАТЬ_СО_СТРАХУ = 1200L;
-    public static final long МОЛЧАТЬ_НА_ВЗГЛЯД = 1200L;
-    public static final long МОЛЧАТЬ_У_ВОДЫ = 6000L;
-    public static final long МОЛЧАТЬ_ДОЖДЬ_НАЧАЛСЯ = 6000L;
-    public static final long МОЛЧАТЬ_ДОЖДЬ = 2400L;
-    public static final long МОЛЧАТЬ_ДОЖДЬ_КОНЧИЛСЯ = 1200L;
-    public static final long МОЛЧАТЬ_СНЕГ = 6000L;
-    public static final long МОЛЧАТЬ_НОЧЬ = 6000L;
-    public static final long ПАУЗА_БОЯ = 200L;
-    public static final long ПАУЗА_ДРАКИ = 100L;
-    private final Map<ResourceLocation, Long> когда = new LinkedHashMap<>();
-    private long бой = -4611686018427387904L;
-    private boolean молчит;
+    public static final long SILENT = 36000L;
+    public static final long SILENT_WITH_FEAR_N = 1200L;
+    public static final long SILENT_ON_PREP_GAZE = 1200L;
+    public static final long SILENT_BY_WATER = 6000L;
+    public static final long SILENT_RAIN_BEGAN = 6000L;
+    public static final long SILENT_RAIN = 2400L;
+    public static final long SILENT_RAIN_ENDED = 1200L;
+    public static final long SILENT_SNOW = 6000L;
+    public static final long SILENT_NIGHTS = 6000L;
+    public static final long PAUSE_FEAR = 200L;
+    public static final long PAUSE_BRAWL = 100L;
+    private final Map<ResourceLocation, Long> whenName = new LinkedHashMap<>();
+    private long fight = -4611686018427387904L;
+    private boolean silent;
 
-    public static long срок(ResourceLocation вид) {
-        if (Lines.БОЙ.contains(вид)) {
-            if (Lines.БОЙ_СЗАДИ.equals(вид) || Lines.БОЙ_КРИПЕР.equals(вид)) {
+    public static long term(ResourceLocation kind) {
+        if (Lines.FIGHT.contains(kind)) {
+            if (Lines.FIGHT_BEHIND_US.equals(kind) || Lines.FIGHT_CREEPER.equals(kind)) {
                 return 200L;
-            } else if (Lines.БОЙ_ЗАМЕТИЛ.equals(вид)) {
+            } else if (Lines.FIGHT_NOTICED.equals(kind)) {
                 return 3600L;
-            } else if (Lines.БОЙ_РАНЕН.equals(вид) || Lines.БОЙ_НА_СТОЛБЕ.equals(вид)) {
+            } else if (Lines.FIGHT_WOUNDED.equals(kind) || Lines.FIGHT_ON_PREP_PILLAR.equals(kind)) {
                 return 1200L;
-            } else if (Lines.БОЙ_НЕ_ЛЕЧЬ.equals(вид)) {
+            } else if (Lines.FIGHT_NOT_LIE_DOWN.equals(kind)) {
                 return 6000L;
-            } else if (Lines.БОЙ_ПО_ДОРОГЕ.equals(вид)) {
+            } else if (Lines.FIGHT_ALONG_ROAD.equals(kind)) {
                 return 1800L;
             } else {
-                return !Lines.БОЙ_ОПАСНО.equals(вид)
-                        && !Lines.БОЙ_ПРОВОДИ.equals(вид)
-                        && !Lines.БОЙ_НЕ_ПРОВОДИЛ.equals(вид)
-                        && !Lines.БОЙ_ПОШЛИ.equals(вид)
-                        && !Lines.БОЙ_ДОШЛИ.equals(вид)
-                        && !Lines.БОЙ_НЕ_ТУДА.equals(вид)
-                        && !Lines.БОЙ_УТРО.equals(вид)
-                        && !Lines.БОЙ_С_ТОБОЙ.equals(вид)
-                        && !Lines.БОЙ_ПРОВОДИ_СНОВА.equals(вид)
-                        && !Lines.БОЙ_БРОСИЛ.equals(вид)
-                        && !Lines.БОЙ_С_ТОБОЙ_СНОВА.equals(вид)
-                        && !Lines.БОЙ_ДАЛЬШЕ_САМ.equals(вид)
-                        && !Lines.БОЙ_Я_ТУТ.equals(вид)
-                        && !Lines.БОЙ_ОН_ТУТ.equals(вид)
-                        && !Lines.БОЙ_НЕ_УХОДИ.equals(вид)
-                        && !Lines.БОЙ_ВЫЛЕЗ.equals(вид)
+                return !Lines.FIGHT_DANGEROUS.equals(kind)
+                        && !Lines.FIGHT_CONDUCT.equals(kind)
+                        && !Lines.FIGHT_NOT_CONDUCT.equals(kind)
+                        && !Lines.FIGHT_I_WILL_GO.equals(kind)
+                        && !Lines.FIGHT_STEPPED_TO.equals(kind)
+                        && !Lines.FIGHT_NOT_THERE_TO.equals(kind)
+                        && !Lines.FIGHT_MORNING.equals(kind)
+                        && !Lines.FIGHT_WITH_BY_YOU.equals(kind)
+                        && !Lines.FIGHT_CONDUCT_AGAIN.equals(kind)
+                        && !Lines.FIGHT_THROW2.equals(kind)
+                        && !Lines.FIGHT_WITH_BY_YOU_AGAIN.equals(kind)
+                        && !Lines.FIGHT_FAR_SELF.equals(kind)
+                        && !Lines.FIGHT_I_THERE.equals(kind)
+                        && !Lines.FIGHT_HE_THERE.equals(kind)
+                        && !Lines.FIGHT_NOT_LEAVE.equals(kind)
+                        && !Lines.FIGHT_CLIMBED_OUT.equals(kind)
                     ? 600L
                     : 20L;
             }
         } else {
-            if (Lines.ЛОПАТА_НЕ_УМЕЮ.equals(вид)) {
+            if (Lines.SHOVEL_NOT_CAN.equals(kind)) {
                 return 600L;
             }
 
-            if (Lines.ЕДА.contains(вид)) {
+            if (Lines.FOOD.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.НАЙДИ.contains(вид) || Lines.ЕДА_ТЫ_ЕШЬ.equals(вид) || Lines.ЕДА_ЗОЛОТО_ВМЕСТО.equals(вид)) {
+            if (Lines.FOUND.contains(kind) || Lines.FOOD_YOU_FOOD.equals(kind) || Lines.FOOD_GOLD_IN_PLACE.equals(kind)) {
                 return 20L;
             }
 
-            if (Lines.ЕДА_БЕЗ_ПРОСЬБЫ.equals(вид) || Lines.ЕДА_БЕЗ_ПРОСЬБЫ_МНОГО.equals(вид)) {
+            if (Lines.FOOD_WITHOUT_REQUEST_WORD.equals(kind) || Lines.FOOD_WITHOUT_REQUEST_WORD_MANY.equals(kind)) {
                 return 600L;
             }
 
-            if (Lines.ЦВЕТЫ.contains(вид)) {
+            if (Lines.FLOWERS.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.ПОДАРКИ.contains(вид)) {
+            if (Lines.GIFT.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.ШАХТА_БЕЗ_СИЛ.equals(вид) || Lines.ШАХТА_УСТАЛ.equals(вид)) {
+            if (Lines.MINE_WITHOUT_STRENGTH.equals(kind) || Lines.MINE_TIRED.equals(kind)) {
                 return 2400L;
             }
 
-            if (Lines.ШАХТА.contains(вид)) {
+            if (Lines.MINE.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.HURT_STARVE.equals(вид)) {
+            if (Lines.HURT_STARVE.equals(kind)) {
                 return 1200L;
             }
 
-            if (Lines.HURT.contains(вид)) {
+            if (Lines.HURT.contains(kind)) {
                 return 600L;
             }
 
-            if (Lines.ГОРИТ.equals(вид)) {
+            if (Lines.BURNS.equals(kind)) {
                 return 200L;
             }
 
-            if (Lines.БЛОКИ.contains(вид)) {
+            if (Lines.BLOCK.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.САЖЕНЦЫ_СПАСИБО.equals(вид) || Lines.САЖЕНЦЫ_МНОГО.equals(вид)) {
+            if (Lines.SAPLING_THANKS.equals(kind) || Lines.SAPLING_MANY.equals(kind)) {
                 return 20L;
             }
 
-            if (Lines.ИНСТР_СДЕЛАЛ.equals(вид) || Lines.КАМЕНЬ_СДЕЛАЛ.equals(вид) || Lines.ЖЕЛЕЗО_СДЕЛАЛ.equals(вид)) {
+            if (Lines.TOOL_SHORT_MADE.equals(kind) || Lines.STONE_MADE.equals(kind) || Lines.IRON_MADE.equals(kind)) {
                 return 1200L;
             }
 
-            if (Lines.ИНСТРУМЕНТЫ_САМ.contains(вид) || Lines.КАМЕНЬ_САМ.contains(вид) || Lines.ЖЕЛЕЗО_САМ.contains(вид)) {
+            if (Lines.TOOL_SELF.contains(kind) || Lines.STONE_SELF.contains(kind) || Lines.IRON_SELF.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.ИНВЕНТАРЬ.contains(вид)) {
+            if (Lines.INVENTORY.contains(kind)) {
                 return 20L;
             }
 
-            if (Lines.ДРОВА.contains(вид)) {
-                return Lines.ДРОВА_НОЧЬЮ.equals(вид) ? 6000L : 20L;
+            if (Lines.FIREWOOD.contains(kind)) {
+                return Lines.FIREWOOD_NIGHTS.equals(kind) ? 6000L : 20L;
             }
 
-            if (Lines.дождь(вид)) {
-                if (Lines.ДОЖДЬ_НАЧАЛСЯ.equals(вид)) {
+            if (Lines.rain(kind)) {
+                if (Lines.RAIN_BEGAN.equals(kind)) {
                     return 6000L;
-                } else if (Lines.ДОЖДЬ_КОНЧИЛСЯ.equals(вид)) {
+                } else if (Lines.RAIN_ENDED.equals(kind)) {
                     return 1200L;
                 } else {
-                    return Lines.СНЕГ.equals(вид) ? 6000L : 2400L;
+                    return Lines.SNOW.equals(kind) ? 6000L : 2400L;
                 }
-            } else if (Lines.УСТАВИЛСЯ.equals(вид) || вид.getPath().startsWith("potion_") || Lines.MUSIC.equals(вид) || Lines.MUSIC_CREEPY.equals(вид) || Lines.MUSIC_SPECIAL.equals(вид) || Lines.STARE_YES.equals(вид) || Lines.STARE_NO.equals(вид)) {
+            } else if (Lines.STARED.equals(kind) || kind.getPath().startsWith("potion_") || Lines.MUSIC.equals(kind) || Lines.MUSIC_CREEPY.equals(kind) || Lines.MUSIC_SPECIAL.equals(kind) || Lines.STARE_YES.equals(kind) || Lines.STARE_NO.equals(kind)) {
                 return 1200L;
-            } else if (Lines.УСТАЛ.equals(вид)) {
+            } else if (Lines.TIRED2.equals(kind)) {
                 return 3600L;
-            } else if (Lines.ЖДУ_НОЧИ.equals(вид) || Lines.УСТАЛ_ЗА_ТОБОЙ.equals(вид)) {
+            } else if (Lines.WAIT_NIGHTS.equals(kind) || Lines.TIRED_BEHIND_BY_YOU.equals(kind)) {
                 return 6000L;
-            } else if (Lines.БЕЗ_СИЛ.equals(вид)) {
+            } else if (Lines.WITHOUT_STRENGTH.equals(kind)) {
                 return 2400L;
-            } else if (Lines.УДАРИЛИ_СОННОГО.equals(вид)
-                || Lines.ДАЛ_СДАЧИ.equals(вид)
-                || Lines.НЕ_ДОГНАЛ.equals(вид)
-                || Lines.ОТСТАЛ.equals(вид)
-                || Lines.ЗАМУРОВАН_ЗАЧЕМ.equals(вид)
-                || Lines.ЗАМУРОВАН_ЛОМАЮ.equals(вид)
-                || Lines.ЗАМУРОВАН_УКРЫТИЕ.equals(вид)
-                || Lines.ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ.equals(вид)
-                || Lines.ЗАМУРОВАН_УХОЖУ.equals(вид)
-                || Lines.ВОДА_СТОЛКНУЛ.equals(вид)
-                || Lines.ЦЕННОЕ.equals(вид)
-                || Lines.ДОЛГИЙ_БЕГ.equals(вид)) {
+            } else if (Lines.HIT_DREAM.equals(kind)
+                || Lines.GAVE_CHANGE_DUE.equals(kind)
+                || Lines.NOT_CAUGHT_UP.equals(kind)
+                || Lines.LAGGED.equals(kind)
+                || Lines.WALLED_WHY.equals(kind)
+                || Lines.WALLED_BREAKS.equals(kind)
+                || Lines.WALLED_SHELTERED.equals(kind)
+                || Lines.WALLED_WARNED.equals(kind)
+                || Lines.WALLED_LEAVE.equals(kind)
+                || Lines.WATER_PUSHED.equals(kind)
+                || Lines.VALUABLE.equals(kind)
+                || Lines.LONG_RUN.equals(kind)) {
                 return 20L;
-            } else if (Lines.НЕ_ПОЙДУ.equals(вид)
-                || Lines.РАЗБУДИЛ.equals(вид)
-                || Lines.ОЧНУЛСЯ.equals(вид)
-                || Lines.ПАДАЮ.equals(вид)
-                || Lines.КРОВАТЬ_ЗАНЯЛ.equals(вид)
-                || Lines.УСТУПИЛ.equals(вид)
-                || Lines.ИДУ_ЗА_ТОБОЙ.equals(вид)
-                || Lines.ЗЛЮСЬ.equals(вид)
-                || Lines.ЗАМУРОВАН_ЗЛЮСЬ.equals(вид)
-                || Lines.ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ.equals(вид)
-                || Lines.ДОБЫЧА_ЗЛЮСЬ.equals(вид)
-                || Lines.ДОБЫЧА_ДРОВА_ЗЛЮСЬ.equals(вид)
-                || Lines.ВОДА_ЗЛЮСЬ.equals(вид)
-                || Lines.ВОДА_ДРОВА_ЗЛЮСЬ.equals(вид)
-                || Lines.ПЕЧКА_ЗЛЮСЬ.equals(вид)
-                || Lines.ПЕЧКА_ДРОВА_ЗЛЮСЬ.equals(вид)
-                || Lines.НОВАЯ_КРОВАТЬ.equals(вид)
-                || Lines.КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ.equals(вид)
-                || Lines.КРОВАТЬ_УЖЕ_НЕ_МОЯ.equals(вид)
-                || Lines.НЕСУ_А_ТЫ_ЗОВЁШЬ.equals(вид)) {
+            } else if (Lines.NOT_I_WILL_GO.equals(kind)
+                || Lines.WOKE_HIM.equals(kind)
+                || Lines.WAKE_UP.equals(kind)
+                || Lines.FALLS.equals(kind)
+                || Lines.BED_OCCUPIED.equals(kind)
+                || Lines.YIELDS.equals(kind)
+                || Lines.GO_BEHIND_BY_YOU.equals(kind)
+                || Lines.ANGRY.equals(kind)
+                || Lines.WALLED_ANGRY.equals(kind)
+                || Lines.WALLED_FIREWOOD_ANGRY.equals(kind)
+                || Lines.MINES_ANGRY.equals(kind)
+                || Lines.MINES_FIREWOOD_ANGRY.equals(kind)
+                || Lines.WATER_ANGRY.equals(kind)
+                || Lines.WATER_FIREWOOD_ANGRY.equals(kind)
+                || Lines.FURNACE_ANGRY.equals(kind)
+                || Lines.FURNACE_FIREWOOD_ANGRY.equals(kind)
+                || Lines.NEW_BED.equals(kind)
+                || Lines.BED_SHIFT_N_IN_PATH.equals(kind)
+                || Lines.BED_ALREADY_NOT_MY.equals(kind)
+                || Lines.CARRY_A_YOU_CALLED.equals(kind)) {
                 return 600L;
-            } else if (Lines.СПЛЮ_ДНЁМ.equals(вид)
-                || Lines.НЕТ_КРОВАТИ.equals(вид)
-                || Lines.НЕТ_ДОМА.equals(вид)
-                || Lines.СПАТЬ_ПОД_ДОЖДЁМ.equals(вид)
-                || Lines.КРОВАТЬ_СЛОМАЛИ.equals(вид)
-                || Lines.МОКНУ.equals(вид)
-                || Lines.МОКНУ_БЕЗ_СИЛ.equals(вид)
-                || Lines.КРОВАТЬ_НЕ_ПРОЙТИ.equals(вид)
-                || Lines.НЕСУ_КРОВАТЬ.equals(вид)) {
+            } else if (Lines.SLEEP_DAY.equals(kind)
+                || Lines.NO_BED.equals(kind)
+                || Lines.NO_HOME.equals(kind)
+                || Lines.SLEEP_UNDER_RAIN.equals(kind)
+                || Lines.BED_BROKE.equals(kind)
+                || Lines.WET.equals(kind)
+                || Lines.WET_WITHOUT_STRENGTH.equals(kind)
+                || Lines.BED_NOT_PASSED.equals(kind)
+                || Lines.CARRY_BED.equals(kind)) {
                 return 6000L;
-            } else if (Lines.В_ВОДЕ_БЕЗ_СИЛ.equals(вид)) {
+            } else if (Lines.IN_WATER_WITHOUT_STRENGTH.equals(kind)) {
                 return 1200L;
-            } else if (Lines.БОЙ_ПРОСИТСЯ_НОЧЬЮ.equals(вид) || Lines.БОЙ_ХОТЕЛ_ДРАТЬСЯ.equals(вид)) {
+            } else if (Lines.FIGHT_ASKED_NIGHTS.equals(kind) || Lines.FIGHT_WANTED_BRAWL.equals(kind)) {
                 return 6000L;
-            } else if (Lines.СПОКОЙНОЙ_НОЧИ.equals(вид)
-                || Lines.ВСТАЛ_ЗА_ТОБОЙ.equals(вид)
-                || Lines.ГРОЗА_ДНЁМ.equals(вид)
-                || Lines.ДВОЙНАЯ.equals(вид)
-                || Lines.ИДУ_СПАТЬ.equals(вид)
-                || Lines.УТРО.equals(вид)
-                || Lines.НЕ_ВЫСПАЛСЯ.equals(вид)
-                || Lines.ПРОМОК_ВО_СНЕ.equals(вид)) {
+            } else if (Lines.CALM_NIGHTS.equals(kind)
+                || Lines.GETTING_UP_BEHIND_BY_YOU.equals(kind)
+                || Lines.STORM_DAY.equals(kind)
+                || Lines.DOUBLE.equals(kind)
+                || Lines.GO_SLEEP.equals(kind)
+                || Lines.MORNING.equals(kind)
+                || Lines.NOT_SLEPT_WELL.equals(kind)
+                || Lines.ABOUT_WET_IN_SLEEP.equals(kind)) {
                 return 6000L;
-            } else if (Lines.вода(вид)) {
+            } else if (Lines.water(kind)) {
                 return 6000L;
-            } else if (Lines.грохот(вид)) {
+            } else if (Lines.thunder(kind)) {
                 return 1200L;
             } else {
-                return Lines.боится(вид) ? 1200L : 36000L;
+                return Lines.afraid(kind) ? 1200L : 36000L;
             }
         }
     }
 
-    public boolean паузаБоя(long сейчас) {
-        return сейчас - this.бой < 200L;
+    public boolean pauseFear(long now2) {
+        return now2 - this.fight < 200L;
     }
 
-    public boolean паузаДраки(long сейчас) {
-        return сейчас - this.бой < 100L;
+    public boolean pauseBrawl(long now2) {
+        return now2 - this.fight < 100L;
     }
 
-    public void сказалВБою(long сейчас) {
-        this.бой = сейчас;
+    public void willSayBorya(long now2) {
+        this.fight = now2;
     }
 
-    public boolean можно(ResourceLocation вид, long сейчас) {
-        Long было = this.когда.get(вид);
-        return было == null || сейчас - было >= срок(вид);
+    public boolean may(ResourceLocation kind, long now2) {
+        Long was = this.whenName.get(kind);
+        return was == null || now2 - was >= term(kind);
     }
 
-    public void молчит(boolean да) {
-        this.молчит = да;
+    public void silent(boolean yes) {
+        this.silent = yes;
     }
 
-    public void сказал(ResourceLocation вид, long сейчас) {
-        if (!this.молчит) {
-            this.когда.put(вид, сейчас);
+    public void willSay(ResourceLocation kind, long now2) {
+        if (!this.silent) {
+            this.whenName.put(kind, now2);
         }
     }
 
-    public void было(ResourceLocation вид, long сейчас) {
-        this.когда.put(вид, сейчас);
+    public void was(ResourceLocation kind, long now2) {
+        this.whenName.put(kind, now2);
     }
 
-    public long ждать(ResourceLocation вид, long сейчас) {
-        Long было = this.когда.get(вид);
-        return было == null ? 0L : Math.max(0L, срок(вид) - (сейчас - было));
+    public long wait2(ResourceLocation kind, long now2) {
+        Long was = this.whenName.get(kind);
+        return was == null ? 0L : Math.max(0L, term(kind) - (now2 - was));
     }
 
-    public void забыть(ResourceLocation вид) {
-        this.когда.remove(вид);
+    public void forgets(ResourceLocation kind) {
+        this.whenName.remove(kind);
     }
 
-    public void забыть() {
-        this.когда.clear();
-        this.бой = -4611686018427387904L;
+    public void forgets() {
+        this.whenName.clear();
+        this.fight = -4611686018427387904L;
     }
 
     public void save(CompoundTag tag) {
-        CompoundTag когда = new CompoundTag();
+        CompoundTag whenName = new CompoundTag();
 
-        for (Entry<ResourceLocation, Long> одно : this.когда.entrySet()) {
-            когда.putLong(одно.getKey().toString(), одно.getValue());
+        for (Entry<ResourceLocation, Long> one : this.whenName.entrySet()) {
+            whenName.putLong(one.getKey().toString(), one.getValue());
         }
 
-        tag.put("Молчание", когда);
+        tag.put("Молчание", whenName);
     }
 
-    public void load(CompoundTag tag, long сейчас) {
-        this.когда.clear();
-        CompoundTag когда = tag.getCompound("Молчание");
+    public void load(CompoundTag tag, long now2) {
+        this.whenName.clear();
+        CompoundTag whenName = tag.getCompound("Молчание");
 
-        for (String вид : когда.getAllKeys()) {
-            ResourceLocation кто = ResourceLocation.tryParse(вид);
-            if (кто != null) {
-                this.когда.put(кто, Math.min(когда.getLong(вид), сейчас));
+        for (String kind : whenName.getAllKeys()) {
+            ResourceLocation who2 = ResourceLocation.tryParse(kind);
+            if (who2 != null) {
+                this.whenName.put(who2, Math.min(whenName.getLong(kind), now2));
             }
         }
     }

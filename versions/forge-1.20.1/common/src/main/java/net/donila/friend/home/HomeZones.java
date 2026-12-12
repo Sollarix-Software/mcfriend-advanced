@@ -7,41 +7,41 @@ import java.util.List;
 import net.donila.friend.McFriend;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-public record HomeZones(List<HomeZones.Зона> зоны) implements Network.Payload {
+public record HomeZones(List<HomeZones.Zone> zones2) implements Network.Payload {
     public static final ResourceLocation ID = McFriend.id("home_zones");
-    public static HomeZones из(List<HomeGuess.Оценка> оценки) {
-        return из(оценки, null);
+    public static HomeZones from(List<HomeGuess.Score> scores) {
+        return from(scores, null);
     }
 
-    public static HomeZones из(List<HomeGuess.Оценка> оценки, HomeMemory.Дом дом) {
-        List<HomeZones.Зона> зоны = new ArrayList<>();
+    public static HomeZones from(List<HomeGuess.Score> scores, HomeMemory.Home home) {
+        List<HomeZones.Zone> zones2 = new ArrayList<>();
 
-        for (HomeGuess.Оценка о : оценки) {
-            float[] x = new float[о.зона().x().length];
+        for (HomeGuess.Score o : scores) {
+            float[] x = new float[o.zones().x().length];
             float[] z = new float[x.length];
 
             for (int i = 0; i < x.length; i++) {
-                x[i] = (float)о.зона().x()[i];
-                z[i] = (float)о.зона().z()[i];
+                x[i] = (float)o.zones().x()[i];
+                z[i] = (float)o.zones().z()[i];
             }
 
-            зоны.add(
-                new HomeZones.Зона(
+            zones2.add(
+                new HomeZones.Zone(
                     x,
                     z,
-                    о.зона().низ(),
-                    о.зона().верх(),
-                    (float)о.вероятность(),
-                    о.улики(),
-                    (float[])о.признаки().доли().clone(),
-                    о.признаки().природные(),
-                    о.признаки().обжито(),
-                    дом != null && HomeGuess.внутри(о.зона(), дом.x(), дом.z()) ? дом.ступень().ordinal() : -1
+                    o.zones().lower(),
+                    o.zones().top(),
+                    (float)o.chance(),
+                    o.clue(),
+                    (float[])o.features().share().clone(),
+                    o.features().nature(),
+                    o.features().livedIn(),
+                    home != null && HomeGuess.inside(o.zones(), home.x(), home.z()) ? home.tier().ordinal() : -1
                 )
             );
         }
 
-        return new HomeZones(зоны);
+        return new HomeZones(zones2);
     }
 
     public ResourceLocation id() {
@@ -49,36 +49,36 @@ public record HomeZones(List<HomeZones.Зона> зоны) implements Network.Pa
     }
 
     public void write(FriendlyByteBuf buf) {
-        buf.writeVarInt(this.зоны.size());
+        buf.writeVarInt(this.zones2.size());
 
-        for (HomeZones.Зона з : this.зоны) {
-            buf.writeVarInt(з.x().length);
+        for (HomeZones.Zone z2 : this.zones2) {
+            buf.writeVarInt(z2.x().length);
 
-            for (int i = 0; i < з.x().length; i++) {
-                buf.writeFloat(з.x()[i]);
-                buf.writeFloat(з.z()[i]);
+            for (int i = 0; i < z2.x().length; i++) {
+                buf.writeFloat(z2.x()[i]);
+                buf.writeFloat(z2.z()[i]);
             }
 
-            buf.writeVarInt(з.низ());
-            buf.writeVarInt(з.верх());
-            buf.writeFloat(з.вероятность());
-            buf.writeVarInt(з.улики());
+            buf.writeVarInt(z2.lower());
+            buf.writeVarInt(z2.top());
+            buf.writeFloat(z2.chance());
+            buf.writeVarInt(z2.clue());
 
-            for (float доля : з.доли()) {
-                buf.writeFloat(доля);
+            for (float share2 : z2.share()) {
+                buf.writeFloat(share2);
             }
 
-            buf.writeFloat(з.природные());
-            buf.writeFloat(з.обжито());
-            buf.writeVarInt(з.боря() + 1);
+            buf.writeFloat(z2.nature());
+            buf.writeFloat(z2.livedIn());
+            buf.writeVarInt(z2.borya() + 1);
         }
     }
 
     public static HomeZones read(FriendlyByteBuf buf) {
-        int сколько = buf.readVarInt();
-        List<HomeZones.Зона> зоны = new ArrayList<>(сколько);
+        int howMany = buf.readVarInt();
+        List<HomeZones.Zone> zones2 = new ArrayList<>(howMany);
 
-        for (int k = 0; k < сколько; k++) {
+        for (int k = 0; k < howMany; k++) {
             int n = buf.readVarInt();
             float[] x = new float[n];
             float[] z = new float[n];
@@ -88,24 +88,24 @@ public record HomeZones(List<HomeZones.Зона> зоны) implements Network.Pa
                 z[i] = buf.readFloat();
             }
 
-            int низ = buf.readVarInt();
-            int верх = buf.readVarInt();
-            float вероятность = buf.readFloat();
-            int улики = buf.readVarInt();
-            float[] доли = new float[HomeGuess.Материал.values().length];
+            int lower = buf.readVarInt();
+            int top = buf.readVarInt();
+            float chance = buf.readFloat();
+            int clue = buf.readVarInt();
+            float[] share = new float[HomeGuess.Material.values().length];
 
-            for (int i = 0; i < доли.length; i++) {
-                доли[i] = buf.readFloat();
+            for (int i = 0; i < share.length; i++) {
+                share[i] = buf.readFloat();
             }
 
-            float природные = buf.readFloat();
-            float обжито = buf.readFloat();
-            зоны.add(new HomeZones.Зона(x, z, низ, верх, вероятность, улики, доли, природные, обжито, buf.readVarInt() - 1));
+            float nature = buf.readFloat();
+            float livedIn = buf.readFloat();
+            zones2.add(new HomeZones.Zone(x, z, lower, top, chance, clue, share, nature, livedIn, buf.readVarInt() - 1));
         }
 
-        return new HomeZones(зоны);
+        return new HomeZones(zones2);
     }
 
-    public record Зона(float[] x, float[] z, int низ, int верх, float вероятность, int улики, float[] доли, float природные, float обжито, int боря) {
+    public record Zone(float[] x, float[] z, int lower, int top, float chance, int clue, float[] share, float nature, float livedIn, int borya) {
     }
 }

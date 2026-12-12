@@ -43,7 +43,7 @@ public final class CarryOnTest {
             ownerTag.putUUID("чей", owner);
             CompoundTag home = new CompoundTag();
             home.put("Дом", ownerTag);
-            original.дом().load(home);
+            original.home().load(home);
             require(FriendModules.canPickUp(original, owner), "owner may carry");
             require(!FriendModules.canPickUp(original, UUID.randomUUID()), "stranger may not carry");
             // The test jar is reobfuscated separately, so bind inherited calls to Entity.

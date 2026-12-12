@@ -66,579 +66,579 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public final class Replay {
-    public static final String МЕТКА = "mcfriend_povtor";
-    static final Path ПАПКА = Path.of(System.getProperty("mcfriend.replays", "Z:\\стенд-сервер\\отчёты\\повторы"));
-    private static final int ДО_БЕДЫ = 400;
-    private static final int ЧАСТИЦЫ_КАЖДЫЕ = 10;
-    private static final int ФЛАГИ = 50;
-    private static Replay.Показ идёт;
-    private static final int КАНАЛ_ПОВТОРА = 3;
+    public static final String MARK = "mcfriend_povtor";
+    static final java.nio.file.Path FOLDER = java.nio.file.Path.of(System.getProperty("mcfriend.replays", "Z:\\стенд-сервер\\отчёты\\повторы"));
+    private static final int TO_TROUBLE = 400;
+    private static final int PARTICLE_EVERY = 10;
+    private static final int FLAGS = 50;
+    private static Replay.Display go2;
+    private static final int CHANNEL_REPLAY = 3;
 
     private Replay() {
     }
 
-    private static Replay.Запись прочитать(Path файл) throws IOException {
-        Replay.Запись з = new Replay.Запись();
-        RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
+    private static Replay.Recording readIt(java.nio.file.Path file) throws IOException {
+        Replay.Recording z2 = new Replay.Recording();
+        RegistryLookup<net.minecraft.world.level.block.Block> registryRef = BuiltInRegistries.BLOCK.asLookup();
 
-        for (String строка : Files.readAllLines(файл, StandardCharsets.UTF_8)) {
-            if (!строка.isEmpty() && !строка.startsWith("#")) {
-                String[] ч = строка.split(" ");
+        for (String lines : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            if (!lines.isEmpty() && !lines.startsWith("#")) {
+                String[] ch = lines.split(" ");
 
                 try {
-                    int тик;
-                    switch (ч[0]) {
+                    int tick;
+                    switch (ch[0]) {
                         case "поход":
-                            з.номер = Integer.parseInt(ч[1]);
+                            z2.number = Integer.parseInt(ch[1]);
                             continue;
                         case "сид":
-                            з.сид = Long.parseLong(ч[1]);
+                            z2.sid = Long.parseLong(ch[1]);
                             continue;
                         case "цель":
-                            з.цель = new BlockPos(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3]));
+                            z2.goals2 = new BlockPos(Integer.parseInt(ch[1]), Integer.parseInt(ch[2]), Integer.parseInt(ch[3]));
                             continue;
                         case "т":
-                            тик = Integer.parseInt(ч[1]);
-                            if (з.первый < 0) {
-                                з.первый = тик;
+                            tick = Integer.parseInt(ch[1]);
+                            if (z2.first < 0) {
+                                z2.first = tick;
                             }
                             break;
                         case "б":
-                            з.блоки
+                            z2.block2
                                 .add(
-                                    new Replay.Блок(
-                                        Integer.parseInt(ч[1]),
-                                        new BlockPos(Integer.parseInt(ч[2]), Integer.parseInt(ч[3]), Integer.parseInt(ч[4])),
-                                        BlockStateParser.parseForBlock(реестр, ч[5], false).blockState(),
-                                        BlockStateParser.parseForBlock(реестр, ч[6], false).blockState()
+                                    new Replay.Block(
+                                        Integer.parseInt(ch[1]),
+                                        new BlockPos(Integer.parseInt(ch[2]), Integer.parseInt(ch[3]), Integer.parseInt(ch[4])),
+                                        BlockStateParser.parseForBlock(registryRef, ch[5], false).blockState(),
+                                        BlockStateParser.parseForBlock(registryRef, ch[6], false).blockState()
                                     )
                                 );
                             continue;
                         case "п":
-                            List<BlockPos> куда = new ArrayList<>();
-                            List<String> виды = new ArrayList<>();
-                            if (!"-".equals(ч[3])) {
-                                for (String ход : ч[3].split(";")) {
-                                    String[] к = ход.split(",");
-                                    куда.add(new BlockPos(Integer.parseInt(к[0]), Integer.parseInt(к[1]), Integer.parseInt(к[2])));
-                                    виды.add(к[3]);
+                            List<BlockPos> whereTo = new ArrayList<>();
+                            List<String> kind2 = new ArrayList<>();
+                            if (!"-".equals(ch[3])) {
+                                for (String move2 : ch[3].split(";")) {
+                                    String[] toward = move2.split(",");
+                                    whereTo.add(new BlockPos(Integer.parseInt(toward[0]), Integer.parseInt(toward[1]), Integer.parseInt(toward[2])));
+                                    kind2.add(toward[3]);
                                 }
                             }
 
-                            з.пути.put(Integer.parseInt(ч[1]), new Replay.Путь(куда, виды));
+                            z2.path.put(Integer.parseInt(ch[1]), new Replay.Path(whereTo, kind2));
                             continue;
                         case "р":
-                            з.руки.put(Integer.parseInt(ч[1]), ч[2]);
+                            z2.hand.put(Integer.parseInt(ch[1]), ch[2]);
                             continue;
                         case "м":
-                            з.взмахи.add(Integer.parseInt(ч[1]));
+                            z2.swing.add(Integer.parseInt(ch[1]));
                             continue;
                         case "у":
-                            з.удары.put(Integer.parseInt(ч[1]), ч[2]);
+                            z2.hit2.put(Integer.parseInt(ch[1]), ch[2]);
                             continue;
                         case "мб":
-                            з.злые
-                                .computeIfAbsent(Integer.parseInt(ч[1]), т -> new ArrayList<>())
+                            z2.angry2
+                                .computeIfAbsent(Integer.parseInt(ch[1]), tr -> new ArrayList<>())
                                 .add(
-                                    new Replay.Злой(
-                                        Integer.parseInt(ч[2]),
-                                        ч[3],
-                                        Double.parseDouble(ч[4]),
-                                        Double.parseDouble(ч[5]),
-                                        Double.parseDouble(ч[6]),
-                                        Float.parseFloat(ч[7]),
-                                        Float.parseFloat(ч[8]),
-                                        Float.parseFloat(ч[9]),
-                                        "1".equals(ч[10]),
-                                        ч[11]
+                                    new Replay.Angry(
+                                        Integer.parseInt(ch[2]),
+                                        ch[3],
+                                        Double.parseDouble(ch[4]),
+                                        Double.parseDouble(ch[5]),
+                                        Double.parseDouble(ch[6]),
+                                        Float.parseFloat(ch[7]),
+                                        Float.parseFloat(ch[8]),
+                                        Float.parseFloat(ch[9]),
+                                        "1".equals(ch[10]),
+                                        ch[11]
                                     )
                                 );
                             continue;
                         case "ты":
-                            з.ты
+                            z2.you
                                 .put(
-                                    Integer.parseInt(ч[1]),
-                                    new Replay.Игрок(
-                                        Double.parseDouble(ч[2]), Double.parseDouble(ч[3]), Double.parseDouble(ч[4]), Float.parseFloat(ч[5]), "1".equals(ч[6])
+                                    Integer.parseInt(ch[1]),
+                                    new Replay.Player(
+                                        Double.parseDouble(ch[2]), Double.parseDouble(ch[3]), Double.parseDouble(ch[4]), Float.parseFloat(ch[5]), "1".equals(ch[6])
                                     )
                                 );
                             continue;
                         case "д":
-                            з.дела.put(Integer.parseInt(ч[1]), ч.length > 2 ? ч[2].replace('_', ' ') : "");
+                            z2.does.put(Integer.parseInt(ch[1]), ch.length > 2 ? ch[2].replace('_', ' ') : "");
                             continue;
                         case "с":
-                            з.слова.put(Integer.parseInt(ч[1]), ч.length > 2 ? ч[2].replace('_', ' ') : "");
+                            z2.word.put(Integer.parseInt(ch[1]), ch.length > 2 ? ch[2].replace('_', ' ') : "");
                             continue;
                         case "итог":
-                            з.итог = ч[1].replace('_', ' ');
-                            з.почему = ч[2].replace('_', ' ');
+                            z2.result = ch[1].replace('_', ' ');
+                            z2.whySo = ch[2].replace('_', ' ');
                         default:
                             continue;
                     }
 
-                    while (!з.кадры.isEmpty() && з.первый + з.кадры.size() < тик) {
-                        з.кадры.add(з.кадры.get(з.кадры.size() - 1));
+                    while (!z2.frame.isEmpty() && z2.first + z2.frame.size() < tick) {
+                        z2.frame.add(z2.frame.get(z2.frame.size() - 1));
                     }
 
-                    з.кадры
+                    z2.frame
                         .add(
-                            new Replay.Кадр(
-                                Double.parseDouble(ч[2]),
-                                Double.parseDouble(ч[3]),
-                                Double.parseDouble(ч[4]),
-                                Float.parseFloat(ч[5]),
-                                Float.parseFloat(ч[6]),
-                                Float.parseFloat(ч[7]),
-                                Float.parseFloat(ч[8]),
-                                Float.parseFloat(ч[9]),
-                                Integer.parseInt(ч[10]),
-                                ч[11],
-                                Integer.parseInt(ч[12])
+                            new Replay.Frame(
+                                Double.parseDouble(ch[2]),
+                                Double.parseDouble(ch[3]),
+                                Double.parseDouble(ch[4]),
+                                Float.parseFloat(ch[5]),
+                                Float.parseFloat(ch[6]),
+                                Float.parseFloat(ch[7]),
+                                Float.parseFloat(ch[8]),
+                                Float.parseFloat(ch[9]),
+                                Integer.parseInt(ch[10]),
+                                ch[11],
+                                Integer.parseInt(ch[12])
                             )
                         );
-                } catch (RuntimeException | CommandSyntaxException плохо) {
-                    з.плохих++;
+                } catch (RuntimeException | CommandSyntaxException poor) {
+                    z2.bad++;
                 }
             }
         }
 
-        return з;
+        return z2;
     }
 
-    public static String начать(ServerLevel мир, int номер, ServerPlayer кто) {
-        Path файл = ПАПКА.resolve("поход-" + номер + ".txt");
-        if (!Files.exists(файл)) {
-            return "Нет записи " + файл + ". Прогони походы на стенде.";
+    public static String began2(ServerLevel world3, int number, ServerPlayer who2) {
+        java.nio.file.Path file = FOLDER.resolve("поход-" + number + ".txt");
+        if (!Files.exists(file)) {
+            return "Нет записи " + file + ". Прогони походы на стенде.";
         }
 
-        Replay.Запись з;
+        Replay.Recording z2;
         try {
-            з = прочитать(файл);
-        } catch (IOException беда) {
-            return "Запись не читается: " + беда.getMessage();
+            z2 = readIt(file);
+        } catch (IOException trouble) {
+            return "Запись не читается: " + trouble.getMessage();
         }
 
-        if (з.кадры.isEmpty()) {
+        if (z2.frame.isEmpty()) {
             return "В записи нет ни одного кадра.";
         }
 
-        стоп();
-        идёт = new Replay.Показ(з, мир, кто == null ? null : кто.getUUID());
-        StringBuilder ответ = new StringBuilder(
+        stop();
+        go2 = new Replay.Display(z2, world3, who2 == null ? null : who2.getUUID());
+        StringBuilder answer = new StringBuilder(
             String.format(
-                Locale.ROOT, "Повтор похода %d: %s%s, %.0f с.", з.номер, з.итог, "-".equals(з.почему) ? "" : " (" + з.почему + ")", з.кадры.size() / 20.0
+                Locale.ROOT, "Повтор похода %d: %s%s, %.0f с.", z2.number, z2.result, "-".equals(z2.whySo) ? "" : " (" + z2.whySo + ")", z2.frame.size() / 20.0
             )
         );
-        Path мирФайл = ПАПКА.resolve("поход-" + номер + ".мир");
-        if (Files.exists(мирФайл)) {
+        java.nio.file.Path worldFile = FOLDER.resolve("поход-" + number + ".мир");
+        if (Files.exists(worldFile)) {
             try {
-                int поменяли = 0;
+                int changedValues = 0;
 
-                for (Replay.Клетка к : вокруг(мирФайл)) {
-                    BlockState было = мир.getBlockState(к.где());
-                    if (было != к.как()) {
-                        идёт.стояло.add(new Replay.Клетка(к.где(), было));
-                        мир.setBlock(к.где(), к.как(), 50);
-                        поменяли++;
+                for (Replay.Cell toward : around(worldFile)) {
+                    BlockState was = world3.getBlockState(toward.where());
+                    if (was != toward.how()) {
+                        go2.stands.add(new Replay.Cell(toward.where(), was));
+                        world3.setBlock(toward.where(), toward.how(), 50);
+                        changedValues++;
                     }
                 }
 
-                ответ.append(" Мир вокруг пути — как на стенде: поправлено блоков ").append(поменяли).append('.');
-            } catch (IOException | RuntimeException | CommandSyntaxException беда) {
-                ответ.append(" Мир вокруг пути не прочитался: ").append(беда.getMessage()).append('.');
+                answer.append(" Мир вокруг пути — как на стенде: поправлено блоков ").append(changedValues).append('.');
+            } catch (IOException | RuntimeException | CommandSyntaxException trouble) {
+                answer.append(" Мир вокруг пути не прочитался: ").append(trouble.getMessage()).append('.');
             }
         } else {
-            ответ.append(" Мира вокруг пути в записи нет — деревья и корни могут не совпасть.");
+            answer.append(" Мира вокруг пути в записи нет — деревья и корни могут не совпасть.");
         }
 
-        if (з.сид != Long.MIN_VALUE && мир.getSeed() != з.сид) {
-            ответ.append(" ВНИМАНИЕ: у этого мира сид ").append(мир.getSeed()).append(", а у записи ").append(з.сид).append(" — рельеф не совпадёт.");
+        if (z2.sid != Long.MIN_VALUE && world3.getSeed() != z2.sid) {
+            answer.append(" ВНИМАНИЕ: у этого мира сид ").append(world3.getSeed()).append(", а у записи ").append(z2.sid).append(" — рельеф не совпадёт.");
         }
 
-        if (з.плохих > 0) {
-            ответ.append(" Строк не прочитано: ").append(з.плохих).append('.');
+        if (z2.bad > 0) {
+            answer.append(" Строк не прочитано: ").append(z2.bad).append('.');
         }
 
-        if (кто != null) {
-            Replay.Кадр к = з.кадры.get(0);
-            кто.teleportTo(мир, к.x() - 4.0, к.y() + 3.0, к.z(), -90.0F, 25.0F);
+        if (who2 != null) {
+            Replay.Frame toward = z2.frame.get(0);
+            who2.teleportTo(world3, toward.x() - 4.0, toward.y() + 3.0, toward.z(), -90.0F, 25.0F);
         }
 
-        return ответ.toString();
+        return answer.toString();
     }
 
-    public static void стоп() {
-        Replay.Показ п = идёт;
-        if (п != null) {
-            идёт = null;
-            применитьДо(п, Integer.MIN_VALUE, false);
+    public static void stop() {
+        Replay.Display p = go2;
+        if (p != null) {
+            go2 = null;
+            appliedTo(p, Integer.MIN_VALUE, false);
 
-            for (int i = п.стояло.size() - 1; i >= 0; i--) {
-                Replay.Клетка к = п.стояло.get(i);
-                п.мир.setBlock(к.где(), к.как(), 50);
+            for (int i = p.stands.size() - 1; i >= 0; i--) {
+                Replay.Cell toward = p.stands.get(i);
+                p.world3.setBlock(toward.where(), toward.how(), 50);
             }
 
-            if (п.актёр != null && !п.актёр.isRemoved()) {
-                п.актёр.discard();
+            if (p.actor != null && !p.actor.isRemoved()) {
+                p.actor.discard();
             }
 
-            п.куклы.values().forEach(Entity::discard);
-            п.куклы.clear();
-            if (п.ты != null) {
-                п.ты.discard();
+            p.doll.values().forEach(Entity::discard);
+            p.doll.clear();
+            if (p.you != null) {
+                p.you.discard();
             }
         }
     }
 
-    private static List<Replay.Клетка> вокруг(Path файл) throws IOException, CommandSyntaxException {
-        RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
-        List<BlockState> палитра = new ArrayList<>();
-        List<Replay.Клетка> клетки = new ArrayList<>();
+    private static List<Replay.Cell> around(java.nio.file.Path file) throws IOException, CommandSyntaxException {
+        RegistryLookup<net.minecraft.world.level.block.Block> registryRef = BuiltInRegistries.BLOCK.asLookup();
+        List<BlockState> palette = new ArrayList<>();
+        List<Replay.Cell> cell2 = new ArrayList<>();
 
-        String строка;
-        try (BufferedReader чтение = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(файл)), StandardCharsets.UTF_8))) {
-            while ((строка = чтение.readLine()) != null) {
-                String[] ч = строка.split(" ");
-                if ("з".equals(ч[0])) {
-                    палитра.add(BlockStateParser.parseForBlock(реестр, ч[2], false).blockState());
-                } else if ("в".equals(ч[0])) {
-                    клетки.add(
-                        new Replay.Клетка(
-                            new BlockPos(Integer.parseInt(ч[1]), Integer.parseInt(ч[2]), Integer.parseInt(ч[3])), палитра.get(Integer.parseInt(ч[4]))
+        String lines;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)), StandardCharsets.UTF_8))) {
+            while ((lines = reader.readLine()) != null) {
+                String[] ch = lines.split(" ");
+                if ("з".equals(ch[0])) {
+                    palette.add(BlockStateParser.parseForBlock(registryRef, ch[2], false).blockState());
+                } else if ("в".equals(ch[0])) {
+                    cell2.add(
+                        new Replay.Cell(
+                            new BlockPos(Integer.parseInt(ch[1]), Integer.parseInt(ch[2]), Integer.parseInt(ch[3])), palette.get(Integer.parseInt(ch[4]))
                         )
                     );
                 }
             }
         }
 
-        return клетки;
+        return cell2;
     }
 
-    public static Entity актёр() {
-        Replay.Показ п = идёт;
-        return п == null ? null : п.актёр;
+    public static Entity actor() {
+        Replay.Display p = go2;
+        return p == null ? null : p.actor;
     }
 
-    public static int тикПоказа() {
-        Replay.Показ п = идёт;
-        return п != null && п.актёр != null ? п.тик() : -1;
+    public static int tickShow() {
+        Replay.Display p = go2;
+        return p != null && p.actor != null ? p.tick() : -1;
     }
 
-    private static void тик(MinecraftServer сервер) {
-        Replay.Показ п = идёт;
-        if (п != null) {
-            п.тики++;
-            if (п.актёр == null || п.актёр.isRemoved()) {
-                п.актёр = null;
-                Replay.Кадр к = п.кадр();
-                if (!п.мир.isPositionEntityTicking(BlockPos.containing(к.x(), к.y(), к.z()))) {
+    private static void tick(MinecraftServer server) {
+        Replay.Display p = go2;
+        if (p != null) {
+            p.tick2++;
+            if (p.actor == null || p.actor.isRemoved()) {
+                p.actor = null;
+                Replay.Frame toward = p.frame();
+                if (!p.world3.isPositionEntityTicking(BlockPos.containing(toward.x(), toward.y(), toward.z()))) {
                     return;
                 }
 
-                завестиАктёра(п);
-                применитьДо(п, п.тик(), false);
-                п.показан = п.тик();
+                woundActor(p);
+                appliedTo(p, p.tick(), false);
+                p.show = p.tick();
             }
 
-            if (!п.пауза) {
-                п.позиция = Math.min(п.всего(), п.позиция + п.скорость);
+            if (!p.pause) {
+                p.position = Math.min(p.all2(), p.position + p.speed);
             }
 
-            int сейчас = п.тик();
-            применитьДо(п, сейчас, true);
+            int now2 = p.tick();
+            appliedTo(p, now2, true);
 
-            for (int т = п.показан + 1; т <= сейчас; т++) {
-                if (п.запись.взмахи.contains(т)) {
-                    п.актёр.swing(InteractionHand.MAIN_HAND);
+            for (int tr = p.show + 1; tr <= now2; tr++) {
+                if (p.recording.swing.contains(tr)) {
+                    p.actor.swing(InteractionHand.MAIN_HAND);
                 }
 
-                String чем = п.запись.удары.get(т);
-                if (чем != null) {
-                    п.мир.broadcastDamageEvent(п.актёр, удар(п.актёр, чем));
+                String than = p.recording.hit2.get(tr);
+                if (than != null) {
+                    p.world3.broadcastDamageEvent(p.actor, hit(p.actor, than));
                 }
 
-                String сказал = п.запись.слова.get(т);
-                if (сказал != null) {
-                    сказать(п, "Боря: «" + сказал + "»");
+                String willSay = p.recording.word.get(tr);
+                if (willSay != null) {
+                    say2(p, "Боря: «" + willSay + "»");
                 }
             }
 
-            п.показан = Math.max(п.показан, сейчас);
-            рука(п, false);
-            поставить(п);
-            вокруг(п);
-            boolean конец = п.позиция >= п.всего();
-            if (конец && "погиб".equals(п.запись.итог) && !п.умер) {
-                п.мир.broadcastEntityEvent(п.актёр, (byte)3);
-                п.умер = true;
+            p.show = Math.max(p.show, now2);
+            hand(p, false);
+            setDown2(p);
+            around(p);
+            boolean end = p.position >= p.all2();
+            if (end && "погиб".equals(p.recording.result) && !p.died) {
+                p.world3.broadcastEntityEvent(p.actor, (byte)3);
+                p.died = true;
             }
 
-            if (конец && !п.сказалКонец) {
-                п.сказалКонец = true;
-                сказать(
-                    п,
+            if (end && !p.willSayEnd) {
+                p.willSayEnd = true;
+                say2(
+                    p,
                     "Конец записи: "
-                        + п.запись.итог
-                        + ("-".equals(п.запись.почему) ? "" : " (" + п.запись.почему + ")")
+                        + p.recording.result
+                        + ("-".equals(p.recording.whySo) ? "" : " (" + p.recording.whySo + ")")
                         + ". Назад — /повтор беда или /повтор тик N, убрать — /повтор стоп."
                 );
             }
 
-            надписи(п);
+            label(p);
         }
     }
 
-    private static void завестиАктёра(Replay.Показ п) {
-        WalkerEntity актёр = (WalkerEntity)ModEntities.WALKER.create(п.мир);
-        if (актёр != null) {
-            актёр.addTag("mcfriend_povtor");
-            актёр.setNoAi(true);
-            актёр.setNoGravity(true);
-            актёр.setInvulnerable(true);
-            Replay.Кадр к = п.кадр();
-            актёр.moveTo(к.x(), к.y(), к.z(), к.поворот(), к.наклон());
-            актёр.setYHeadRot(к.голова());
-            актёр.setYBodyRot(к.тело());
-            п.актёр = актёр;
-            п.умер = false;
-            п.надпись = "";
-            рука(п, true);
-            п.мир.addFreshEntity(актёр);
+    private static void woundActor(Replay.Display p) {
+        WalkerEntity actor = (WalkerEntity)ModEntities.WALKER.create(p.world3);
+        if (actor != null) {
+            actor.addTag("mcfriend_povtor");
+            actor.setNoAi(true);
+            actor.setNoGravity(true);
+            actor.setInvulnerable(true);
+            Replay.Frame toward = p.frame();
+            actor.moveTo(toward.x(), toward.y(), toward.z(), toward.turns(), toward.tilt());
+            actor.setYHeadRot(toward.head());
+            actor.setYBodyRot(toward.body());
+            p.actor = actor;
+            p.died = false;
+            p.label2 = "";
+            hand(p, true);
+            p.world3.addFreshEntity(actor);
         }
     }
 
-    private static void поставить(Replay.Показ п) {
-        List<Replay.Кадр> кадры = п.запись.кадры;
-        int i = Mth.clamp((int)Math.floor(п.позиция), 0, кадры.size() - 1);
-        int j = Math.min(i + 1, кадры.size() - 1);
-        float доля = (float)(п.позиция - Math.floor(п.позиция));
-        Replay.Кадр а = кадры.get(i);
-        Replay.Кадр б = кадры.get(j);
-        п.актёр.setPos(Mth.lerp(доля, а.x(), б.x()), Mth.lerp(доля, а.y(), б.y()), Mth.lerp(доля, а.z(), б.z()));
-        п.актёр.setYRot(Mth.rotLerp(доля, а.поворот(), б.поворот()));
-        п.актёр.setYBodyRot(Mth.rotLerp(доля, а.тело(), б.тело()));
-        п.актёр.setYHeadRot(Mth.rotLerp(доля, а.голова(), б.голова()));
-        п.актёр.setXRot(Mth.lerp(доля, а.наклон(), б.наклон()));
-        п.актёр.setDeltaMovement(Vec3.ZERO);
+    private static void setDown2(Replay.Display p) {
+        List<Replay.Frame> frame = p.recording.frame;
+        int i = Mth.clamp((int)Math.floor(p.position), 0, frame.size() - 1);
+        int j = Math.min(i + 1, frame.size() - 1);
+        float share2 = (float)(p.position - Math.floor(p.position));
+        Replay.Frame a = frame.get(i);
+        Replay.Frame b = frame.get(j);
+        p.actor.setPos(Mth.lerp(share2, a.x(), b.x()), Mth.lerp(share2, a.y(), b.y()), Mth.lerp(share2, a.z(), b.z()));
+        p.actor.setYRot(Mth.rotLerp(share2, a.turns(), b.turns()));
+        p.actor.setYBodyRot(Mth.rotLerp(share2, a.body(), b.body()));
+        p.actor.setYHeadRot(Mth.rotLerp(share2, a.head(), b.head()));
+        p.actor.setXRot(Mth.lerp(share2, a.tilt(), b.tilt()));
+        p.actor.setDeltaMovement(Vec3.ZERO);
     }
 
-    private static void вокруг(Replay.Показ п) {
-        Set<Integer> есть = new HashSet<>();
+    private static void around(Replay.Display p) {
+        Set<Integer> exists = new HashSet<>();
 
-        for (Replay.Злой з : п.запись.злые.getOrDefault(п.тик(), List.of())) {
-            Mob кукла = п.куклы.get(з.id());
-            if (кукла == null || кукла.isRemoved()) {
-                кукла = завестиКуклу(п, з);
+        for (Replay.Angry z2 : p.recording.angry2.getOrDefault(p.tick(), List.of())) {
+            Mob doll = p.doll.get(z2.id());
+            if (doll == null || doll.isRemoved()) {
+                doll = woundDoll(p, z2);
             }
 
-            if (кукла != null) {
-                есть.add(з.id());
-                кукла.setPos(з.x(), з.y(), з.z());
-                кукла.setYRot(з.поворот());
-                кукла.setYBodyRot(з.тело());
-                кукла.setYHeadRot(з.голова());
-                кукла.setDeltaMovement(Vec3.ZERO);
+            if (doll != null) {
+                exists.add(z2.id());
+                doll.setPos(z2.x(), z2.y(), z2.z());
+                doll.setYRot(z2.turns());
+                doll.setYBodyRot(z2.body());
+                doll.setYHeadRot(z2.head());
+                doll.setDeltaMovement(Vec3.ZERO);
             }
         }
 
-        п.куклы.entrySet().removeIf(е -> {
-            if (есть.contains(е.getKey())) {
+        p.doll.entrySet().removeIf(e -> {
+            if (exists.contains(e.getKey())) {
                 return false;
             }
 
-            е.getValue().discard();
+            e.getValue().discard();
             return true;
         });
-        Replay.Игрок ты = п.запись.ты.get(п.тик());
-        if (ты != null) {
-            if (п.ты == null || п.ты.isRemoved()) {
-                ArmorStand стойка = (ArmorStand)EntityType.ARMOR_STAND.create(п.мир);
-                if (стойка == null) {
+        Replay.Player you = p.recording.you.get(p.tick());
+        if (you != null) {
+            if (p.you == null || p.you.isRemoved()) {
+                ArmorStand stand = (ArmorStand)EntityType.ARMOR_STAND.create(p.world3);
+                if (stand == null) {
                     return;
                 }
 
-                стойка.addTag("mcfriend_povtor");
-                стойка.setNoGravity(true);
-                стойка.setInvulnerable(true);
-                стойка.moveTo(ты.x(), ты.y(), ты.z(), ты.поворот(), 0.0F);
-                п.ты = стойка;
-                п.мир.addFreshEntity(стойка);
+                stand.addTag("mcfriend_povtor");
+                stand.setNoGravity(true);
+                stand.setInvulnerable(true);
+                stand.moveTo(you.x(), you.y(), you.z(), you.turns(), 0.0F);
+                p.you = stand;
+                p.world3.addFreshEntity(stand);
             }
 
-            п.ты.setPos(ты.x(), ты.y(), ты.z());
-            п.ты.setYRot(ты.поворот());
-            п.ты.setCustomName(п.надписи ? Component.literal(ты.наблюдатель() ? "ТЫ (наблюдатель)" : "ТЫ") : null);
-            п.ты.setCustomNameVisible(п.надписи);
+            p.you.setPos(you.x(), you.y(), you.z());
+            p.you.setYRot(you.turns());
+            p.you.setCustomName(p.label ? Component.literal(you.observer() ? "ТЫ (наблюдатель)" : "ТЫ") : null);
+            p.you.setCustomNameVisible(p.label);
         }
     }
 
-    private static Mob завестиКуклу(Replay.Показ п, Replay.Злой з) {
-        if (EntityType.byString(з.тип()).map(т -> т.create(п.мир)).orElse(null) instanceof Mob кукла) {
-            кукла.addTag("mcfriend_povtor");
-            кукла.setNoAi(true);
-            кукла.setNoGravity(true);
-            кукла.setInvulnerable(true);
-            кукла.setSilent(true);
-            кукла.setBaby(з.ребёнок());
-            кукла.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(з.рука()))));
-            кукла.moveTo(з.x(), з.y(), з.z(), з.поворот(), 0.0F);
-            п.куклы.put(з.id(), кукла);
-            п.мир.addFreshEntity(кукла);
-            return кукла;
+    private static Mob woundDoll(Replay.Display p, Replay.Angry z2) {
+        if (EntityType.byString(z2.type()).map(tr -> tr.create(p.world3)).orElse(null) instanceof Mob doll) {
+            doll.addTag("mcfriend_povtor");
+            doll.setNoAi(true);
+            doll.setNoGravity(true);
+            doll.setInvulnerable(true);
+            doll.setSilent(true);
+            doll.setBaby(z2.kids());
+            doll.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(z2.hand()))));
+            doll.moveTo(z2.x(), z2.y(), z2.z(), z2.turns(), 0.0F);
+            p.doll.put(z2.id(), doll);
+            p.world3.addFreshEntity(doll);
+            return doll;
         } else {
             return null;
         }
     }
 
-    private static void применитьДо(Replay.Показ п, int тик, boolean живьём) {
-        List<Replay.Блок> блоки = п.запись.блоки;
+    private static void appliedTo(Replay.Display p, int tick, boolean liveView) {
+        List<Replay.Block> block2 = p.recording.block2;
 
-        while (п.применено < блоки.size() && блоки.get(п.применено).тик() <= тик) {
-            Replay.Блок б = блоки.get(п.применено++);
-            п.мир.setBlock(б.где(), б.стало(), 50);
-            if (живьём) {
-                эффект(п.мир, б);
+        while (p.applied < block2.size() && block2.get(p.applied).tick() <= tick) {
+            Replay.Block b = block2.get(p.applied++);
+            p.world3.setBlock(b.where(), b.became(), 50);
+            if (liveView) {
+                effect(p.world3, b);
             }
         }
 
-        while (п.применено > 0 && блоки.get(п.применено - 1).тик() > тик) {
-            Replay.Блок б = блоки.get(--п.применено);
-            п.мир.setBlock(б.где(), б.было(), 50);
+        while (p.applied > 0 && block2.get(p.applied - 1).tick() > tick) {
+            Replay.Block b = block2.get(--p.applied);
+            p.world3.setBlock(b.where(), b.was(), 50);
         }
     }
 
-    private static boolean пусто(BlockState блок) {
-        return блок.isAir() || блок.getBlock() instanceof LiquidBlock;
+    private static boolean empty(BlockState block) {
+        return block.isAir() || block.getBlock() instanceof LiquidBlock;
     }
 
-    private static void эффект(ServerLevel мир, Replay.Блок б) {
-        if (!пусто(б.было()) && пусто(б.стало())) {
-            мир.levelEvent(2001, б.где(), Block.getId(б.было()));
-        } else if (пусто(б.было()) && !пусто(б.стало())) {
-            SoundType звук = б.стало().getSoundType();
-            мир.playSound(null, б.где(), звук.getPlaceSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 2.0F, звук.getPitch() * 0.8F);
+    private static void effect(ServerLevel world3, Replay.Block b) {
+        if (!empty(b.was()) && empty(b.became())) {
+            world3.levelEvent(2001, b.where(), net.minecraft.world.level.block.Block.getId(b.was()));
+        } else if (empty(b.was()) && !empty(b.became())) {
+            SoundType sound = b.became().getSoundType();
+            world3.playSound(null, b.where(), sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
         }
     }
 
-    private static void рука(Replay.Показ п, boolean всегда) {
-        Entry<Integer, String> было = п.запись.руки.floorEntry(п.тик());
-        String надо = было == null ? "minecraft:air" : было.getValue();
-        String сейчас = BuiltInRegistries.ITEM.getKey(п.актёр.getMainHandItem().getItem()).toString();
-        if (всегда || !сейчас.equals(надо)) {
-            п.актёр.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(надо))));
+    private static void hand(Replay.Display p, boolean always) {
+        Entry<Integer, String> was = p.recording.hand.floorEntry(p.tick());
+        String must = was == null ? "minecraft:air" : was.getValue();
+        String now2 = BuiltInRegistries.ITEM.getKey(p.actor.getMainHandItem().getItem()).toString();
+        if (always || !now2.equals(must)) {
+            p.actor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(new ResourceLocation(must))));
         }
     }
 
-    private static DamageSource удар(Entity кому, String чем) {
-        DamageSources источники = кому.damageSources();
+    private static DamageSource hit(Entity whomDat, String than) {
+        DamageSources sources = whomDat.damageSources();
 
-        return switch (чем) {
-            case "drown" -> источники.drown();
-            case "inWall" -> источники.inWall();
-            case "lava" -> источники.lava();
-            case "inFire" -> источники.inFire();
-            case "onFire" -> источники.onFire();
-            case "fall" -> источники.fall();
-            default -> источники.generic();
+        return switch (than) {
+            case "drown" -> sources.drown();
+            case "inWall" -> sources.inWall();
+            case "lava" -> sources.lava();
+            case "inFire" -> sources.inFire();
+            case "onFire" -> sources.onFire();
+            case "fall" -> sources.fall();
+            default -> sources.generic();
         };
     }
 
-    private static void перейти(Replay.Показ п, int тик) {
-        п.позиция = Mth.clamp(тик - п.запись.первый, 0, п.всего());
-        п.сказалКонец = false;
-        if (п.умер && п.актёр != null) {
-            п.актёр.discard();
-            п.актёр = null;
+    private static void cross(Replay.Display p, int tick) {
+        p.position = Mth.clamp(tick - p.recording.first, 0, p.all2());
+        p.willSayEnd = false;
+        if (p.died && p.actor != null) {
+            p.actor.discard();
+            p.actor = null;
         }
 
-        if (п.актёр != null) {
-            применитьДо(п, п.тик(), false);
-            рука(п, true);
-            поставить(п);
+        if (p.actor != null) {
+            appliedTo(p, p.tick(), false);
+            hand(p, true);
+            setDown2(p);
         }
 
-        п.показан = п.тик();
+        p.show = p.tick();
     }
 
-    private static void надписи(Replay.Показ п) {
-        Replay.Кадр к = п.кадр();
-        int пузыри = Mth.clamp((int)Math.ceil(к.воздух() / 30.0), 0, 10);
-        Entry<Integer, String> дело = п.запись.дела.floorEntry(п.тик());
-        String надпись = (дело == null ? "" : дело.getValue() + " · ") + ход(п, к) + " · воздух " + пузыри + "/10 · хп " + Math.round(к.хп());
-        if (п.надписи) {
-            if (!надпись.equals(п.надпись)) {
-                п.актёр.setCustomName(Component.literal(надпись));
+    private static void label(Replay.Display p) {
+        Replay.Frame toward = p.frame();
+        int bubbles = Mth.clamp((int)Math.ceil(toward.air() / 30.0), 0, 10);
+        Entry<Integer, String> task2 = p.recording.does.floorEntry(p.tick());
+        String label2 = (task2 == null ? "" : task2.getValue() + " · ") + move2(p, toward) + " · воздух " + bubbles + "/10 · хп " + Math.round(toward.hp());
+        if (p.label) {
+            if (!label2.equals(p.label2)) {
+                p.actor.setCustomName(Component.literal(label2));
             }
 
-            п.актёр.setCustomNameVisible(true);
-            п.надпись = надпись;
-        } else if (!п.надпись.isEmpty()) {
-            п.актёр.setCustomName(null);
-            п.актёр.setCustomNameVisible(false);
-            п.надпись = "";
+            p.actor.setCustomNameVisible(true);
+            p.label2 = label2;
+        } else if (!p.label2.isEmpty()) {
+            p.actor.setCustomName(null);
+            p.actor.setCustomNameVisible(false);
+            p.label2 = "";
         }
 
-        ServerPlayer кто = игрок(п);
-        if (кто != null) {
-            if (п.тики % 4L == 0L) {
-                кто.displayClientMessage(
+        ServerPlayer who2 = player(p);
+        if (who2 != null) {
+            if (p.tick2 % 4L == 0L) {
+                who2.displayClientMessage(
                     Component.literal(
                         String.format(
                             Locale.ROOT,
                             "повтор %d · %.1f с из %.1f · ×%s%s · %s",
-                            п.запись.номер,
-                            п.позиция / 20.0,
-                            п.всего() / 20.0,
-                            скорость(п.скорость),
-                            п.пауза ? " · пауза" : "",
-                            надпись
+                            p.recording.number,
+                            p.position / 20.0,
+                            p.all2() / 20.0,
+                            speed(p.speed),
+                            p.pause ? " · пауза" : "",
+                            label2
                         )
                     ),
                     true
                 );
             }
 
-            if (п.тики % 10L == 0L) {
-                линия(п, кто, к);
+            if (p.tick2 % 10L == 0L) {
+                line(p, who2, toward);
             }
         }
     }
 
-    private static void линия(Replay.Показ п, ServerPlayer кто, Replay.Кадр к) {
-        Entry<Integer, Replay.Путь> e = п.запись.пути.floorEntry(п.тик());
-        List<BlockPos> шаги = new ArrayList<>();
-        List<Integer> виды = new ArrayList<>();
-        int шаг = -1;
-        if (п.надписи && e != null && !e.getValue().куда().isEmpty()) {
-            Replay.Путь путь = e.getValue();
-            шаги.add(п.актёр.blockPosition());
-            шаги.addAll(путь.куда());
+    private static void line(Replay.Display p, ServerPlayer who2, Replay.Frame toward) {
+        Entry<Integer, Replay.Path> e = p.recording.path.floorEntry(p.tick());
+        List<BlockPos> step = new ArrayList<>();
+        List<Integer> kind2 = new ArrayList<>();
+        int step2 = -1;
+        if (p.label && e != null && !e.getValue().whereTo().isEmpty()) {
+            Replay.Path path = e.getValue();
+            step.add(p.actor.blockPosition());
+            step.addAll(path.whereTo());
 
-            for (String вид : путь.виды()) {
-                int номер = 0;
+            for (String kind : path.kind2()) {
+                int number = 0;
 
                 try {
-                    номер = Move.Kind.valueOf(вид).ordinal();
+                    number = Move.Kind.valueOf(kind).ordinal();
                 } catch (IllegalArgumentException var12) {
                 }
 
-                виды.add(номер);
+                kind2.add(number);
             }
 
-            шаг = Math.max(0, к.шаг());
+            step2 = Math.max(0, toward.step2());
         }
 
-        Platform.get().sendToPlayer(кто, new RouteReport(п.актёр.getId(), шаги, виды, шаг, п.надписи ? п.запись.цель : null, 3));
-        if (п.надписи) {
+        Platform.get().sendToPlayer(who2, new RouteReport(p.actor.getId(), step, kind2, step2, p.label ? p.recording.goals2 : null, 3));
+        if (p.label) {
             for (int h = 0; h < 4; h++) {
-                п.мир
+                p.world3
                     .sendParticles(
-                        кто,
+                        who2,
                         new DustParticleOptions(new Vector3f(0.6F, 0.3F, 1.0F), 2.0F),
                         true,
-                        п.запись.цель.getX() + 0.5,
-                        п.запись.цель.getY() + 0.5 + h,
-                        п.запись.цель.getZ() + 0.5,
+                        p.recording.goals2.getX() + 0.5,
+                        p.recording.goals2.getY() + 0.5 + h,
+                        p.recording.goals2.getZ() + 0.5,
                         2,
                         0.1,
                         0.1,
@@ -649,14 +649,14 @@ public final class Replay {
         }
     }
 
-    private static String ход(Replay.Показ п, Replay.Кадр к) {
-        Entry<Integer, Replay.Путь> путь = п.запись.пути.floorEntry(п.тик());
-        String ход = путь != null && к.шаг() < путь.getValue().виды().size() ? словом(путь.getValue().виды().get(к.шаг())) : "стоит";
-        return к.флаги().contains("d") ? ход + " · думает" : ход;
+    private static String move2(Replay.Display p, Replay.Frame toward) {
+        Entry<Integer, Replay.Path> path = p.recording.path.floorEntry(p.tick());
+        String move2 = path != null && toward.step2() < path.getValue().kind2().size() ? word(path.getValue().kind2().get(toward.step2())) : "стоит";
+        return toward.flags().contains("d") ? move2 + " · думает" : move2;
     }
 
-    private static String словом(String вид) {
-        return switch (вид) {
+    private static String word(String kind) {
+        return switch (kind) {
             case "WALK" -> "шаг";
             case "DIAGONAL" -> "наискось";
             case "ASCEND" -> "вверх";
@@ -669,22 +669,22 @@ public final class Replay {
             case "LADDER" -> "лестница";
             case "BRIDGE" -> "мост";
             case "PILLAR" -> "столб";
-            default -> вид;
+            default -> kind;
         };
     }
 
-    private static String скорость(double скорость) {
-        return скорость == Math.rint(скорость) ? String.valueOf((int)скорость) : String.format(Locale.ROOT, "%.2f", скорость).replaceAll("0+$", "");
+    private static String speed(double speed) {
+        return speed == Math.rint(speed) ? String.valueOf((int)speed) : String.format(Locale.ROOT, "%.2f", speed).replaceAll("0+$", "");
     }
 
-    private static ServerPlayer игрок(Replay.Показ п) {
-        return п.кто == null ? null : п.мир.getServer().getPlayerList().getPlayer(п.кто);
+    private static ServerPlayer player(Replay.Display p) {
+        return p.who2 == null ? null : p.world3.getServer().getPlayerList().getPlayer(p.who2);
     }
 
-    private static void сказать(Replay.Показ п, String текст) {
-        ServerPlayer кто = игрок(п);
-        if (кто != null) {
-            кто.sendSystemMessage(Component.literal(текст));
+    private static void say2(Replay.Display p, String text) {
+        ServerPlayer who2 = player(p);
+        if (who2 != null) {
+            who2.sendSystemMessage(Component.literal(text));
         }
     }
 
@@ -695,205 +695,205 @@ public final class Replay {
                         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
                                                                 "повтор"
                                                             )
-                                                            .requires(кто -> кто.hasPermission(2)))
-                                                        .executes(c -> список((CommandSourceStack)c.getSource())))
+                                                            .requires(who2 -> who2.hasPermission(2)))
+                                                        .executes(c -> list2((CommandSourceStack)c.getSource())))
                                                     .then(
                                                         Commands.argument("номер", IntegerArgumentType.integer(1))
-                                                            .executes(c -> пуск((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "номер")))
+                                                            .executes(c -> start((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "номер")))
                                                     ))
-                                                .then(Commands.literal("пауза").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
-                                                    п.пауза = !п.пауза;
-                                                    return п.пауза ? "Пауза. Ещё раз /повтор пауза — дальше." : "Дальше.";
+                                                .then(Commands.literal("пауза").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                                    p.pause = !p.pause;
+                                                    return p.pause ? "Пауза. Ещё раз /повтор пауза — дальше." : "Дальше.";
                                                 }))))
                                             .then(
                                                 Commands.literal("скорость")
                                                     .then(
                                                         Commands.argument("во_сколько", DoubleArgumentType.doubleArg(0.05, 4.0))
-                                                            .executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
-                                                                п.скорость = DoubleArgumentType.getDouble(c, "во_сколько");
-                                                                return "Скорость ×" + скорость(п.скорость) + ".";
+                                                            .executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                                                p.speed = DoubleArgumentType.getDouble(c, "во_сколько");
+                                                                return "Скорость ×" + speed(p.speed) + ".";
                                                             }))
                                                     )
                                             ))
-                                        .then(Commands.literal("беда").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
-                                            перейти(п, п.запись.последний() - 400);
-                                            п.пауза = false;
+                                        .then(Commands.literal("беда").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                            cross(p, p.recording.last() - 400);
+                                            p.pause = false;
                                             return "За 20 секунд до конца записи.";
                                         }))))
                                     .then(
                                         Commands.literal("тик")
                                             .then(
                                                 Commands.argument("n", IntegerArgumentType.integer(0))
-                                                    .executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
-                                                        перейти(п, IntegerArgumentType.getInteger(c, "n"));
-                                                        return "Тик " + п.тик() + " из " + п.запись.последний() + ".";
+                                                    .executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                                        cross(p, IntegerArgumentType.getInteger(c, "n"));
+                                                        return "Тик " + p.tick() + " из " + p.recording.last() + ".";
                                                     }))
                                             )
                                     ))
-                                .then(Commands.literal("надписи").executes(c -> сПоказом((CommandSourceStack)c.getSource(), п -> {
-                                    п.надписи = !п.надписи;
-                                    return п.надписи ? "Надписи и путь включены." : "Надписи и путь выключены — можно снимать.";
+                                .then(Commands.literal("надписи").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                    p.label = !p.label;
+                                    return p.label ? "Надписи и путь включены." : "Надписи и путь выключены — можно снимать.";
                                 }))))
                             .then(Commands.literal("стоп").executes(c -> {
-                                boolean был = идёт != null;
-                                стоп();
+                                boolean wasThere = go2 != null;
+                                stop();
                                 ((CommandSourceStack)c.getSource())
-                                    .sendSuccess(() -> Component.literal(был ? "Повтор убран, блоки вернул как было." : "Повтора нет."), false);
+                                    .sendSuccess(() -> Component.literal(wasThere ? "Повтор убран, блоки вернул как было." : "Повтора нет."), false);
                                 return 1;
                             }))
                     )
                 );
-            Platform.get().events().serverTickEnd(Replay::тик);
-            Platform.get().events().serverStopping(сервер -> стоп());
+            Platform.get().events().serverTickEnd(Replay::tick);
+            Platform.get().events().serverStopping(server -> stop());
             Platform.get().events().entityLoad(
-                    (сущность, мир) -> {
-                        Replay.Показ п = идёт;
-                        if (сущность.getTags().contains("mcfriend_povtor")
-                            && (п == null || п.актёр != сущность && п.ты != сущность && !п.куклы.containsValue(сущность))) {
-                            сущность.discard();
+                    (entity, world3) -> {
+                        Replay.Display p = go2;
+                        if (entity.getTags().contains("mcfriend_povtor")
+                            && (p == null || p.actor != entity && p.you != entity && !p.doll.containsValue(entity))) {
+                            entity.discard();
                         }
                     }
                 );
         }
     }
 
-    private static int пуск(CommandSourceStack кто, int номер) {
-        String ответ = начать(кто.getServer().overworld(), номер, кто.getPlayer());
-        кто.sendSuccess(() -> Component.literal(ответ), false);
+    private static int start(CommandSourceStack who2, int number) {
+        String answer = began2(who2.getServer().overworld(), number, who2.getPlayer());
+        who2.sendSuccess(() -> Component.literal(answer), false);
         return 1;
     }
 
-    private static int сПоказом(CommandSourceStack кто, Function<Replay.Показ, String> что) {
-        Replay.Показ п = идёт;
-        if (п == null) {
-            кто.sendFailure(Component.literal("Повтора нет. Начать: /повтор <номер>."));
+    private static int withShow(CommandSourceStack who2, Function<Replay.Display, String> what) {
+        Replay.Display p = go2;
+        if (p == null) {
+            who2.sendFailure(Component.literal("Повтора нет. Начать: /повтор <номер>."));
             return 0;
         } else {
-            String ответ = что.apply(п);
-            кто.sendSuccess(() -> Component.literal(ответ), false);
+            String answer = what.apply(p);
+            who2.sendSuccess(() -> Component.literal(answer), false);
             return 1;
         }
     }
 
-    private static int список(CommandSourceStack кто) {
-        TreeMap<Integer, String> всё = new TreeMap<>();
+    private static int list2(CommandSourceStack who2) {
+        TreeMap<Integer, String> all = new TreeMap<>();
 
-        try (DirectoryStream<Path> файлы = Files.newDirectoryStream(ПАПКА, "поход-*.txt")) {
-            for (Path файл : файлы) {
-                String имя = файл.getFileName().toString();
-                int номер = Integer.parseInt(имя.substring("поход-".length(), имя.length() - ".txt".length()));
-                String итог = "не дописан";
+        try (DirectoryStream<java.nio.file.Path> files = Files.newDirectoryStream(FOLDER, "поход-*.txt")) {
+            for (java.nio.file.Path file : files) {
+                String name = file.getFileName().toString();
+                int number = Integer.parseInt(name.substring("поход-".length(), name.length() - ".txt".length()));
+                String result = "не дописан";
 
-                for (String строка : Files.readAllLines(файл, StandardCharsets.UTF_8)) {
-                    if (строка.startsWith("итог ")) {
-                        String[] ч = строка.split(" ");
-                        итог = ч[1].replace('_', ' ')
-                            + ("-".equals(ч[2]) ? "" : " (" + ч[2].replace('_', ' ') + ")")
-                            + String.format(Locale.ROOT, ", %.0f с", Integer.parseInt(ч[3]) / 20.0);
+                for (String lines : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                    if (lines.startsWith("итог ")) {
+                        String[] ch = lines.split(" ");
+                        result = ch[1].replace('_', ' ')
+                            + ("-".equals(ch[2]) ? "" : " (" + ch[2].replace('_', ' ') + ")")
+                            + String.format(Locale.ROOT, ", %.0f с", Integer.parseInt(ch[3]) / 20.0);
                     }
                 }
 
-                всё.put(номер, итог);
+                all.put(number, result);
             }
-        } catch (IOException | RuntimeException беда) {
-            кто.sendFailure(Component.literal("Записи не читаются: " + ПАПКА + " — " + беда.getMessage()));
+        } catch (IOException | RuntimeException trouble) {
+            who2.sendFailure(Component.literal("Записи не читаются: " + FOLDER + " — " + trouble.getMessage()));
             return 0;
         }
 
-        if (всё.isEmpty()) {
-            кто.sendFailure(Component.literal("Записей нет в " + ПАПКА + ". Прогони походы на стенде."));
+        if (all.isEmpty()) {
+            who2.sendFailure(Component.literal("Записей нет в " + FOLDER + ". Прогони походы на стенде."));
             return 0;
         }
 
-        StringBuilder текст = new StringBuilder("Записи походов:");
+        StringBuilder text = new StringBuilder("Записи походов:");
 
-        for (Entry<Integer, String> одна : всё.entrySet()) {
-            текст.append("\n  ").append(одна.getKey()).append(" — ").append(одна.getValue());
+        for (Entry<Integer, String> one : all.entrySet()) {
+            text.append("\n  ").append(one.getKey()).append(" — ").append(one.getValue());
         }
 
-        текст.append("\nПоказать: /повтор <номер>.");
-        кто.sendSuccess(() -> Component.literal(текст.toString()), false);
+        text.append("\nПоказать: /повтор <номер>.");
+        who2.sendSuccess(() -> Component.literal(text.toString()), false);
         return 1;
     }
 
-    private record Блок(int тик, BlockPos где, BlockState было, BlockState стало) {
+    private record Block(int tick, BlockPos where, BlockState was, BlockState became) {
     }
 
-    private static final class Запись {
-        int номер;
-        long сид = Long.MIN_VALUE;
-        BlockPos цель = BlockPos.ZERO;
-        String итог = "?";
-        String почему = "-";
-        int первый = -1;
-        int плохих;
-        final List<Replay.Кадр> кадры = new ArrayList<>();
-        final List<Replay.Блок> блоки = new ArrayList<>();
-        final TreeMap<Integer, Replay.Путь> пути = new TreeMap<>();
-        final TreeMap<Integer, String> руки = new TreeMap<>();
-        final Set<Integer> взмахи = new HashSet<>();
-        final TreeMap<Integer, String> удары = new TreeMap<>();
-        final Map<Integer, List<Replay.Злой>> злые = new HashMap<>();
-        final Map<Integer, Replay.Игрок> ты = new HashMap<>();
-        final TreeMap<Integer, String> дела = new TreeMap<>();
-        final Map<Integer, String> слова = new HashMap<>();
+    private static final class Recording {
+        int number;
+        long sid = Long.MIN_VALUE;
+        BlockPos goals2 = BlockPos.ZERO;
+        String result = "?";
+        String whySo = "-";
+        int first = -1;
+        int bad;
+        final List<Replay.Frame> frame = new ArrayList<>();
+        final List<Replay.Block> block2 = new ArrayList<>();
+        final TreeMap<Integer, Replay.Path> path = new TreeMap<>();
+        final TreeMap<Integer, String> hand = new TreeMap<>();
+        final Set<Integer> swing = new HashSet<>();
+        final TreeMap<Integer, String> hit2 = new TreeMap<>();
+        final Map<Integer, List<Replay.Angry>> angry2 = new HashMap<>();
+        final Map<Integer, Replay.Player> you = new HashMap<>();
+        final TreeMap<Integer, String> does = new TreeMap<>();
+        final Map<Integer, String> word = new HashMap<>();
 
-        int последний() {
-            return this.первый + this.кадры.size() - 1;
+        int last() {
+            return this.first + this.frame.size() - 1;
         }
     }
 
-    private record Злой(int id, String тип, double x, double y, double z, float поворот, float тело, float голова, boolean ребёнок, String рука) {
+    private record Angry(int id, String type, double x, double y, double z, float turns, float body, float head, boolean kids, String hand) {
     }
 
-    private record Игрок(double x, double y, double z, float поворот, boolean наблюдатель) {
+    private record Player(double x, double y, double z, float turns, boolean observer) {
     }
 
-    private record Кадр(double x, double y, double z, float поворот, float тело, float голова, float наклон, float хп, int воздух, String флаги, int шаг) {
+    private record Frame(double x, double y, double z, float turns, float body, float head, float tilt, float hp, int air, String flags, int step2) {
     }
 
-    private record Клетка(BlockPos где, BlockState как) {
+    private record Cell(BlockPos where, BlockState how) {
     }
 
-    private static final class Показ {
-        final Replay.Запись запись;
-        final ServerLevel мир;
-        final UUID кто;
-        WalkerEntity актёр;
-        final Map<Integer, Mob> куклы = new HashMap<>();
-        ArmorStand ты;
-        double позиция;
-        int применено;
-        final List<Replay.Клетка> стояло = new ArrayList<>();
-        int показан;
-        double скорость = 1.0;
-        boolean пауза;
-        boolean надписи = true;
-        boolean умер;
-        boolean сказалКонец;
-        String надпись = "";
-        long тики;
+    private static final class Display {
+        final Replay.Recording recording;
+        final ServerLevel world3;
+        final UUID who2;
+        WalkerEntity actor;
+        final Map<Integer, Mob> doll = new HashMap<>();
+        ArmorStand you;
+        double position;
+        int applied;
+        final List<Replay.Cell> stands = new ArrayList<>();
+        int show;
+        double speed = 1.0;
+        boolean pause;
+        boolean label = true;
+        boolean died;
+        boolean willSayEnd;
+        String label2 = "";
+        long tick2;
 
-        Показ(Replay.Запись запись, ServerLevel мир, UUID кто) {
-            this.запись = запись;
-            this.мир = мир;
-            this.кто = кто;
-            this.показан = запись.первый;
+        Display(Replay.Recording recording, ServerLevel world3, UUID who2) {
+            this.recording = recording;
+            this.world3 = world3;
+            this.who2 = who2;
+            this.show = recording.first;
         }
 
-        int тик() {
-            return this.запись.первый + (int)Math.floor(this.позиция);
+        int tick() {
+            return this.recording.first + (int)Math.floor(this.position);
         }
 
-        int всего() {
-            return this.запись.кадры.size() - 1;
+        int all2() {
+            return this.recording.frame.size() - 1;
         }
 
-        Replay.Кадр кадр() {
-            return this.запись.кадры.get(Mth.clamp((int)Math.floor(this.позиция), 0, this.всего()));
+        Replay.Frame frame() {
+            return this.recording.frame.get(Mth.clamp((int)Math.floor(this.position), 0, this.all2()));
         }
     }
 
-    private record Путь(List<BlockPos> куда, List<String> виды) {
+    private record Path(List<BlockPos> whereTo, List<String> kind2) {
     }
 }

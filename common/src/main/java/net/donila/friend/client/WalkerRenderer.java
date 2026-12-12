@@ -25,8 +25,8 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, PlayerMode
         this(context, skin, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true));
     }
 
-    protected WalkerRenderer(Context context, ResourceLocation skin, PlayerModel<WalkerEntity> модель) {
-        super(context, модель, 0.5F);
+    protected WalkerRenderer(Context context, ResourceLocation skin, PlayerModel<WalkerEntity> model) {
+        super(context, model, 0.5F);
         this.skin = skin;
     }
 

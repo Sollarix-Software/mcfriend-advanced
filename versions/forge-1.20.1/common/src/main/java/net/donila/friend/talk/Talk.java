@@ -32,8 +32,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class Talk {
-    public static final String МОЛЧИТ = "молчит";
-    public static final String ДАЛ_ВЕЩЬ = "дал вещь";
+    public static final String SILENT = "молчит";
+    public static final String GAVE_THING = "дал вещь";
     public static final int LONGEST_WAIT = 600;
     static final String COMMAND = "mcfriend";
     static final int SILENCE = -1;
@@ -44,7 +44,7 @@ public final class Talk {
     }
 
     public static Talk.Line begin(
-        BoryaEntity who, ServerPlayer to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object чья
+        BoryaEntity who, ServerPlayer to, String name, String task, List<String> answers, boolean wait, int seconds, boolean llm, Object whose
     ) {
         MinecraftServer server = to.server;
         List<String> own = new ArrayList<>();
@@ -67,7 +67,7 @@ public final class Talk {
             to.sendSystemMessage(Component.literal("[ЛЛМ ещё не подключена — говорю по-тестовому]").withStyle(ChatFormatting.DARK_GRAY));
         }
 
-        who.bubble().сказать(task, "спокойно", чья);
+        who.bubble().say2(task, "спокойно", whose);
         if (!wait) {
             line.answer = "";
             return line;
@@ -206,12 +206,12 @@ public final class Talk {
 
         for (int i = 0; i < recent.size() && i < 10; i++) {
             Diary.Entry entry = recent.get(i);
-            String обстановка = String.join("; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
+            String situation = String.join("; ", Stream.of(entry.place(), entry.daytime()).filter(s -> !s.isEmpty()).toList());
             text.append(
                 String.format(
                     "%d мин назад%s: %s%s %s%s%s%n",
                     (now - entry.when()) / 1200L,
-                    обстановка.isEmpty() ? "" : " (" + обстановка + ")",
+                    situation.isEmpty() ? "" : " (" + situation + ")",
                     entry.what(),
                     entry.whom().isEmpty() ? "" : " (" + entry.whom() + ")",
                     entry.detail(),

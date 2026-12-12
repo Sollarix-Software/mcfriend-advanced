@@ -36,9 +36,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 public final class PlayerTrace {
-    private static final DateTimeFormatter ИМЯ = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    private static final DateTimeFormatter ЧАСЫ = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private static final Map<UUID, BufferedWriter> ПИШЕМ = new HashMap<>();
+    private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final Map<UUID, BufferedWriter> WRITER = new HashMap<>();
 
     private PlayerTrace() {
     }
@@ -47,53 +47,53 @@ public final class PlayerTrace {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)Commands.literal("запись").executes(c -> {
-                        ServerPlayer кто = ((CommandSourceStack)c.getSource()).getPlayerOrException();
-                        ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(переключить(кто)), false);
+                        ServerPlayer who2 = ((CommandSourceStack)c.getSource()).getPlayerOrException();
+                        ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(againKey(who2)), false);
                         return 1;
                     })
                 )
             );
-        Platform.get().events().serverTickEnd(PlayerTrace::тик);
-        Platform.get().events().serverStopping(сервер -> закрытьВсё());
-        Platform.get().events().playerJoin((связь, сервер) -> {
-            if (!ПИШЕМ.containsKey(связь.getUUID())) {
-                начать(связь);
+        Platform.get().events().serverTickEnd(PlayerTrace::tick);
+        Platform.get().events().serverStopping(server -> closesAll());
+        Platform.get().events().playerJoin((connection, server) -> {
+            if (!WRITER.containsKey(connection.getUUID())) {
+                began2(connection);
             }
         });
-        Platform.get().events().playerDisconnect((связь, сервер) -> {
-            BufferedWriter был = ПИШЕМ.remove(связь.getUUID());
-            if (был != null) {
-                закрыть(был);
+        Platform.get().events().playerDisconnect((connection, server) -> {
+            BufferedWriter wasThere = WRITER.remove(connection.getUUID());
+            if (wasThere != null) {
+                closes2(wasThere);
             }
         });
         Platform.get().events().blockBroken(
-                (мир, игрок, где, что, блок) -> {
-                    if (игрок instanceof ServerPlayer кто) {
-                        строка(
-                            кто,
+                (world3, player, where, what, block) -> {
+                    if (player instanceof ServerPlayer who2) {
+                        lines(
+                            who2,
                             String.format(
-                                Locale.ROOT, "ломает %d %d %d %d %s", кто.serverLevel().getGameTime(), где.getX(), где.getY(), где.getZ(), имя(что.getBlock())
+                                Locale.ROOT, "ломает %d %d %d %d %s", who2.serverLevel().getGameTime(), where.getX(), where.getY(), where.getZ(), name(what.getBlock())
                             )
                         );
                     }
                 }
             );
         Platform.get().events().useBlock(
-                (игрок, мир, рука, удар) -> {
-                    if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
-                        BlockPos где = удар.getBlockPos();
-                        строка(
-                            кто,
+                (player, world3, hand, hit) -> {
+                    if (!world3.isClientSide && player instanceof ServerPlayer who2) {
+                        BlockPos where = hit.getBlockPos();
+                        lines(
+                            who2,
                             String.format(
                                 Locale.ROOT,
                                 "ставит %d %s | нажал %d %d %d %s | там %s",
-                                кто.serverLevel().getGameTime(),
-                                предмет(игрок.getItemInHand(рука)),
-                                где.getX(),
-                                где.getY(),
-                                где.getZ(),
-                                удар.getDirection().getName(),
-                                имя(мир.getBlockState(где).getBlock())
+                                who2.serverLevel().getGameTime(),
+                                object(player.getItemInHand(hand)),
+                                where.getX(),
+                                where.getY(),
+                                where.getZ(),
+                                hit.getDirection().getName(),
+                                name(world3.getBlockState(where).getBlock())
                             )
                         );
                     }
@@ -101,73 +101,73 @@ public final class PlayerTrace {
                     return InteractionResult.PASS;
                 }
             );
-        Platform.get().events().useItem((игрок, мир, рука) -> {
-            if (!мир.isClientSide && игрок instanceof ServerPlayer кто) {
-                строка(кто, String.format(Locale.ROOT, "жмёт %d %s", кто.serverLevel().getGameTime(), предмет(игрок.getItemInHand(рука))));
+        Platform.get().events().useItem((player, world3, hand) -> {
+            if (!world3.isClientSide && player instanceof ServerPlayer who2) {
+                lines(who2, String.format(Locale.ROOT, "жмёт %d %s", who2.serverLevel().getGameTime(), object(player.getItemInHand(hand))));
             }
 
-            return InteractionResultHolder.pass(игрок.getItemInHand(рука));
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
         });
     }
 
-    private static String переключить(ServerPlayer кто) {
-        BufferedWriter был = ПИШЕМ.remove(кто.getUUID());
-        if (был != null) {
-            закрыть(был);
+    private static String againKey(ServerPlayer who2) {
+        BufferedWriter wasThere = WRITER.remove(who2.getUUID());
+        if (wasThere != null) {
+            closes2(wasThere);
             return "Запись выключена.";
         } else {
-            String файл = начать(кто);
-            return файл.startsWith("Не вышло") ? файл : "Запись включена: " + файл + ". Выключить — /запись.";
+            String file = began2(who2);
+            return file.startsWith("Не вышло") ? file : "Запись включена: " + file + ". Выключить — /запись.";
         }
     }
 
-    private static String начать(ServerPlayer кто) {
+    private static String began2(ServerPlayer who2) {
         try {
-            Path папка = Platform.get().gameDir().resolve("mcfriend").resolve("игрок");
-            Files.createDirectories(папка);
-            Path файл = папка.resolve(LocalDateTime.now().format(ИМЯ) + ".txt");
-            BufferedWriter в = Files.newBufferedWriter(файл, StandardCharsets.UTF_8);
-            в.write(
+            Path folder = Platform.get().gameDir().resolve("mcfriend").resolve("игрок");
+            Files.createDirectories(folder);
+            Path file = folder.resolve(LocalDateTime.now().format(NAME) + ".txt");
+            BufferedWriter in = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
+            in.write(
                 "# запись игрока "
-                    + кто.getName().getString()
+                    + who2.getName().getString()
                     + ", мир "
-                    + кто.serverLevel().dimension().location()
+                    + who2.serverLevel().dimension().location()
                     + ", начало "
                     + LocalDateTime.now()
                     + "\n"
             );
-            ПИШЕМ.put(кто.getUUID(), в);
-            McFriend.LOGGER.info("Запись игрока: {}", файл);
-            return файл.getFileName().toString();
-        } catch (IOException ошибка) {
-            return "Не вышло завести файл записи: " + ошибка.getMessage();
+            WRITER.put(who2.getUUID(), in);
+            McFriend.LOGGER.info("Запись игрока: {}", file);
+            return file.getFileName().toString();
+        } catch (IOException failure) {
+            return "Не вышло завести файл записи: " + failure.getMessage();
         }
     }
 
-    private static void тик(MinecraftServer сервер) {
-        if (!ПИШЕМ.isEmpty() && сервер.getTickCount() % 2 == 0) {
-            for (ServerPlayer кто : сервер.getPlayerList().getPlayers()) {
-                if (ПИШЕМ.containsKey(кто.getUUID())) {
-                    строка(
-                        кто,
+    private static void tick(MinecraftServer server) {
+        if (!WRITER.isEmpty() && server.getTickCount() % 2 == 0) {
+            for (ServerPlayer who2 : server.getPlayerList().getPlayers()) {
+                if (WRITER.containsKey(who2.getUUID())) {
+                    lines(
+                        who2,
                         String.format(
                             Locale.ROOT,
                             "т %d %.2f %.2f %.2f %.0f %.0f | вода %s голова %s воздух %d земля %s крадётся %s бежит %s плывёт %s | хп %.1f | %s",
-                            кто.serverLevel().getGameTime(),
-                            кто.getX(),
-                            кто.getY(),
-                            кто.getZ(),
-                            кто.getYRot(),
-                            кто.getXRot(),
-                            да(кто.isInWater()),
-                            да(кто.isEyeInFluid(FluidTags.WATER)),
-                            кто.getAirSupply(),
-                            да(кто.onGround()),
-                            да(кто.isShiftKeyDown()),
-                            да(кто.isSprinting()),
-                            да(кто.isSwimming()),
-                            кто.getHealth(),
-                            предмет(кто.getMainHandItem())
+                            who2.serverLevel().getGameTime(),
+                            who2.getX(),
+                            who2.getY(),
+                            who2.getZ(),
+                            who2.getYRot(),
+                            who2.getXRot(),
+                            yes(who2.isInWater()),
+                            yes(who2.isEyeInFluid(FluidTags.WATER)),
+                            who2.getAirSupply(),
+                            yes(who2.onGround()),
+                            yes(who2.isShiftKeyDown()),
+                            yes(who2.isSprinting()),
+                            yes(who2.isSwimming()),
+                            who2.getHealth(),
+                            object(who2.getMainHandItem())
                         )
                     );
                 }
@@ -175,46 +175,46 @@ public final class PlayerTrace {
         }
     }
 
-    private static void строка(ServerPlayer кто, String текст) {
-        BufferedWriter в = ПИШЕМ.get(кто.getUUID());
-        if (в != null) {
+    private static void lines(ServerPlayer who2, String text) {
+        BufferedWriter in = WRITER.get(who2.getUUID());
+        if (in != null) {
             try {
-                в.write(LocalTime.now().format(ЧАСЫ));
-                в.write(32);
-                в.write(текст);
-                в.write(10);
-                в.flush();
-            } catch (IOException ошибка) {
-                ПИШЕМ.remove(кто.getUUID());
-                закрыть(в);
+                in.write(LocalTime.now().format(CLOCK));
+                in.write(32);
+                in.write(text);
+                in.write(10);
+                in.flush();
+            } catch (IOException failure) {
+                WRITER.remove(who2.getUUID());
+                closes2(in);
             }
         }
     }
 
-    private static void закрытьВсё() {
-        for (BufferedWriter в : ПИШЕМ.values()) {
-            закрыть(в);
+    private static void closesAll() {
+        for (BufferedWriter in : WRITER.values()) {
+            closes2(in);
         }
 
-        ПИШЕМ.clear();
+        WRITER.clear();
     }
 
-    private static void закрыть(BufferedWriter в) {
+    private static void closes2(BufferedWriter in) {
         try {
-            в.close();
+            in.close();
         } catch (IOException var2) {
         }
     }
 
-    private static String да(boolean б) {
-        return б ? "да" : "нет";
+    private static String yes(boolean b) {
+        return b ? "да" : "нет";
     }
 
-    private static String имя(Block блок) {
-        return BuiltInRegistries.BLOCK.getKey(блок).getPath();
+    private static String name(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).getPath();
     }
 
-    private static String предмет(ItemStack что) {
-        return что.isEmpty() ? "пусто" : BuiltInRegistries.ITEM.getKey(что.getItem()).getPath() + "×" + что.getCount();
+    private static String object(ItemStack what) {
+        return what.isEmpty() ? "пусто" : BuiltInRegistries.ITEM.getKey(what.getItem()).getPath() + "×" + what.getCount();
     }
 }

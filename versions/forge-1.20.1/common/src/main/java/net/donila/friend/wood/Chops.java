@@ -31,27 +31,27 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class Chops {
-    static final int ПОМНИТ = 5;
-    public static final long ПЕРЕРЫВ = 600L;
-    private static volatile Chops.Помнит сейчас = new Chops.Помнит();
+    static final int REMEMBERS = 5;
+    public static final long BREAK_TIME = 600L;
+    private static volatile Chops.Recall now2 = new Chops.Recall();
 
     private Chops() {
     }
 
     public static void register() {
-        Platform.get().events().worldLoad((сервер, мир) -> {
-            if (мир.dimension() == Level.OVERWORLD) {
-                сейчас = Chops.Помнит.of(мир);
+        Platform.get().events().worldLoad((server, world3) -> {
+            if (world3.dimension() == Level.OVERWORLD) {
+                now2 = Chops.Recall.of(world3);
             }
         });
-        Platform.get().events().serverStopped(сервер -> сейчас = new Chops.Помнит());
+        Platform.get().events().serverStopped(server -> now2 = new Chops.Recall());
         Platform.get().events().blockBroken(
-                (мир, игрок, где, что, блок) -> {
-                    if (игрок instanceof ServerPlayer кто && мир instanceof ServerLevel сервер && Trees.бревно(что)) {
-                        if (листваРядом(сервер, где)) {
-                            Chops.Помнит.of(сервер)
-                                .рубка(
-                                    кто.getUUID(), new Chops.Рубка(сервер.getGameTime(), где.immutable(), что.getBlock(), Axes.ступень(кто.getMainHandItem()))
+                (world3, player, where, what, block) -> {
+                    if (player instanceof ServerPlayer who2 && world3 instanceof ServerLevel server && Trees.log(what)) {
+                        if (leafNearby(server, where)) {
+                            Chops.Recall.of(server)
+                                .chop(
+                                    who2.getUUID(), new Chops.Chop(server.getGameTime(), where.immutable(), what.getBlock(), Axes.tier(who2.getMainHandItem()))
                                 );
                         }
                     }
@@ -59,9 +59,9 @@ public final class Chops {
             );
     }
 
-    static boolean листваРядом(ServerLevel мир, BlockPos где) {
-        for (BlockPos p : BlockPos.betweenClosed(где.offset(-2, -1, -2), где.offset(2, 3, 2))) {
-            if (Trees.живаяЛиства(мир.getBlockState(p))) {
+    static boolean leafNearby(ServerLevel world3, BlockPos where) {
+        for (BlockPos p : BlockPos.betweenClosed(where.offset(-2, -1, -2), where.offset(2, 3, 2))) {
+            if (Trees.aliveLeaf(world3.getBlockState(p))) {
                 return true;
             }
         }
@@ -69,191 +69,191 @@ public final class Chops {
         return false;
     }
 
-    public static Set<Block> породы(ServerLevel мир, UUID кто) {
-        Set<Block> породы = new LinkedHashSet<>(Chops.Помнит.of(мир).породы(кто));
-        if (кто != null && мир.getPlayerByUUID(кто) instanceof ServerPlayer игрок) {
-            for (ItemStack s : игрок.getInventory().items) {
-                if (s.is(ItemTags.LOGS) && s.getItem() instanceof BlockItem б) {
-                    породы.add(б.getBlock());
+    public static Set<Block> species(ServerLevel world3, UUID who2) {
+        Set<Block> species = new LinkedHashSet<>(Chops.Recall.of(world3).species(who2));
+        if (who2 != null && world3.getPlayerByUUID(who2) instanceof ServerPlayer player) {
+            for (ItemStack s : player.getInventory().items) {
+                if (s.is(ItemTags.LOGS) && s.getItem() instanceof BlockItem b) {
+                    species.add(b.getBlock());
                 }
             }
         }
 
-        return породы;
+        return species;
     }
 
-    public static long серия(UUID кто) {
-        return сейчас.серия(кто);
+    public static long series2(UUID who2) {
+        return now2.series2(who2);
     }
 
-    public static void забыть(UUID кто) {
-        сейчас.забыть(кто);
+    public static void forgets(UUID who2) {
+        now2.forgets(who2);
     }
 
-    public static void рубил(ServerPlayer кто, BlockPos где, Block порода, int топор) {
-        Chops.Помнит.of(кто.serverLevel()).рубка(кто.getUUID(), new Chops.Рубка(кто.serverLevel().getGameTime(), где.immutable(), порода, топор));
+    public static void choppedWood(ServerPlayer who2, BlockPos where, Block species, int axe) {
+        Chops.Recall.of(who2.serverLevel()).chop(who2.getUUID(), new Chops.Chop(who2.serverLevel().getGameTime(), where.immutable(), species, axe));
     }
 
-    public static Chops.Рубка последняя(UUID кто) {
-        return сейчас.последняя(кто);
+    public static Chops.Chop last2(UUID who2) {
+        return now2.last2(who2);
     }
 
-    public static final class Помнит extends SavedData {
-        static final String ИМЯ = "mcfriend_chops";
-        private final Map<UUID, Deque<ResourceLocation>> породы = new HashMap<>();
-        private final Map<UUID, Deque<Chops.Рубка>> рубки = new HashMap<>();
-        private final Map<UUID, Long> серии = new HashMap<>();
-        static final String РУБКИ = "рубки";
-        static final String СЕРИИ = "серии";
+    public static final class Recall extends SavedData {
+        static final String NAME = "mcfriend_chops";
+        private final Map<UUID, Deque<ResourceLocation>> species = new HashMap<>();
+        private final Map<UUID, Deque<Chops.Chop>> choppedWood = new HashMap<>();
+        private final Map<UUID, Long> series = new HashMap<>();
+        static final String CHOPPED_WOOD = "рубки";
+        static final String SERIES = "серии";
 
-        public static Chops.Помнит of(ServerLevel мир) {
-            return (Chops.Помнит)мир.getServer().overworld().getDataStorage().computeIfAbsent(Chops.Помнит::load, Chops.Помнит::new, "mcfriend_chops");
+        public static Chops.Recall of(ServerLevel world3) {
+            return (Chops.Recall)world3.getServer().overworld().getDataStorage().computeIfAbsent(Chops.Recall::load, Chops.Recall::new, "mcfriend_chops");
         }
 
-        void рубка(UUID кто, Chops.Рубка р) {
-            Deque<Chops.Рубка> мои = this.рубки.computeIfAbsent(кто, к -> new ArrayDeque<>());
-            if (мои.isEmpty() || р.когда() - мои.peekFirst().когда() > 600L) {
-                this.серии.put(кто, р.когда());
+        void chop(UUID who2, Chops.Chop r2) {
+            Deque<Chops.Chop> my = this.choppedWood.computeIfAbsent(who2, toward -> new ArrayDeque<>());
+            if (my.isEmpty() || r2.whenName() - my.peekFirst().whenName() > 600L) {
+                this.series.put(who2, r2.whenName());
             }
 
-            мои.addFirst(р);
+            my.addFirst(r2);
 
-            while (мои.size() > 40) {
-                мои.removeLast();
+            while (my.size() > 40) {
+                my.removeLast();
             }
 
-            this.срубил(кто, р.порода());
+            this.logHouse(who2, r2.species());
             this.setDirty();
         }
 
-        Chops.Рубка последняя(UUID кто) {
-            Deque<Chops.Рубка> мои = this.рубки.get(кто);
-            return мои != null && !мои.isEmpty() ? мои.peekFirst() : null;
+        Chops.Chop last2(UUID who2) {
+            Deque<Chops.Chop> my = this.choppedWood.get(who2);
+            return my != null && !my.isEmpty() ? my.peekFirst() : null;
         }
 
-        long серия(UUID кто) {
-            return this.серии.getOrDefault(кто, -1L);
+        long series2(UUID who2) {
+            return this.series.getOrDefault(who2, -1L);
         }
 
-        void забыть(UUID кто) {
-            boolean было = this.рубки.remove(кто) != null;
-            было |= this.серии.remove(кто) != null;
-            if (было) {
+        void forgets(UUID who2) {
+            boolean was = this.choppedWood.remove(who2) != null;
+            was |= this.series.remove(who2) != null;
+            if (was) {
                 this.setDirty();
             }
         }
 
-        void срубил(UUID кто, Block порода) {
-            ResourceLocation имя = BuiltInRegistries.BLOCK.getKey(порода);
-            Deque<ResourceLocation> мои = this.породы.computeIfAbsent(кто, к -> new ArrayDeque<>());
-            if (!имя.equals(мои.peekFirst())) {
-                мои.remove(имя);
-                мои.addFirst(имя);
+        void logHouse(UUID who2, Block species) {
+            ResourceLocation name = BuiltInRegistries.BLOCK.getKey(species);
+            Deque<ResourceLocation> my = this.species.computeIfAbsent(who2, toward -> new ArrayDeque<>());
+            if (!name.equals(my.peekFirst())) {
+                my.remove(name);
+                my.addFirst(name);
 
-                while (мои.size() > 5) {
-                    мои.removeLast();
+                while (my.size() > 5) {
+                    my.removeLast();
                 }
 
                 this.setDirty();
             }
         }
 
-        public List<Block> породы(UUID кто) {
-            List<Block> всё = new ArrayList<>();
+        public List<Block> species(UUID who2) {
+            List<Block> all = new ArrayList<>();
 
-            for (ResourceLocation имя : this.породы.getOrDefault(кто, new ArrayDeque<>())) {
-                BuiltInRegistries.BLOCK.getOptional(имя).ifPresent(всё::add);
+            for (ResourceLocation name : this.species.getOrDefault(who2, new ArrayDeque<>())) {
+                BuiltInRegistries.BLOCK.getOptional(name).ifPresent(all::add);
             }
 
-            return всё;
+            return all;
         }
 
         public CompoundTag save(CompoundTag nbt) {
-            for (Entry<UUID, Deque<ResourceLocation>> е : this.породы.entrySet()) {
-                ListTag список = new ListTag();
+            for (Entry<UUID, Deque<ResourceLocation>> e : this.species.entrySet()) {
+                ListTag list2 = new ListTag();
 
-                for (ResourceLocation имя : е.getValue()) {
-                    список.add(StringTag.valueOf(имя.toString()));
+                for (ResourceLocation name : e.getValue()) {
+                    list2.add(StringTag.valueOf(name.toString()));
                 }
 
-                nbt.put(е.getKey().toString(), список);
+                nbt.put(e.getKey().toString(), list2);
             }
 
-            CompoundTag рубки = new CompoundTag();
+            CompoundTag choppedWood = new CompoundTag();
 
-            for (Entry<UUID, Deque<Chops.Рубка>> е : this.рубки.entrySet()) {
-                ListTag список = new ListTag();
+            for (Entry<UUID, Deque<Chops.Chop>> e : this.choppedWood.entrySet()) {
+                ListTag list2 = new ListTag();
 
-                for (Chops.Рубка р : е.getValue()) {
-                    CompoundTag одна = new CompoundTag();
-                    одна.putLong("когда", р.когда());
-                    одна.putLong("где", р.где().asLong());
-                    одна.putString("порода", BuiltInRegistries.BLOCK.getKey(р.порода()).toString());
-                    одна.putInt("топор", р.топор());
-                    список.add(одна);
+                for (Chops.Chop r2 : e.getValue()) {
+                    CompoundTag one = new CompoundTag();
+                    one.putLong("когда", r2.whenName());
+                    one.putLong("где", r2.where().asLong());
+                    one.putString("порода", BuiltInRegistries.BLOCK.getKey(r2.species()).toString());
+                    one.putInt("топор", r2.axe());
+                    list2.add(one);
                 }
 
-                рубки.put(е.getKey().toString(), список);
+                choppedWood.put(e.getKey().toString(), list2);
             }
 
-            nbt.put("рубки", рубки);
-            CompoundTag серии = new CompoundTag();
-            this.серии.forEach((кто, с) -> серии.putLong(кто.toString(), с));
-            nbt.put("серии", серии);
+            nbt.put("рубки", choppedWood);
+            CompoundTag series = new CompoundTag();
+            this.series.forEach((who2, with) -> series.putLong(who2.toString(), with));
+            nbt.put("серии", series);
             return nbt;
         }
 
-        public static Chops.Помнит load(CompoundTag tag) {
-            Chops.Помнит п = new Chops.Помнит();
-            CompoundTag рубки = tag.getCompound("рубки");
+        public static Chops.Recall load(CompoundTag tag) {
+            Chops.Recall p = new Chops.Recall();
+            CompoundTag choppedWood = tag.getCompound("рубки");
 
-            for (String кто : рубки.getAllKeys()) {
+            for (String who2 : choppedWood.getAllKeys()) {
                 try {
-                    Deque<Chops.Рубка> мои = new ArrayDeque<>();
+                    Deque<Chops.Chop> my = new ArrayDeque<>();
 
-                    for (Tag т : рубки.getList(кто, 10)) {
-                        CompoundTag одна = (CompoundTag)т;
-                        ResourceLocation имя = ResourceLocation.tryParse(одна.getString("порода"));
-                        Block порода = имя == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(имя).orElse(null);
-                        if (порода != null) {
-                            мои.addLast(new Chops.Рубка(одна.getLong("когда"), BlockPos.of(одна.getLong("где")), порода, одна.getInt("топор")));
+                    for (Tag tr : choppedWood.getList(who2, 10)) {
+                        CompoundTag one = (CompoundTag)tr;
+                        ResourceLocation name = ResourceLocation.tryParse(one.getString("порода"));
+                        Block species = name == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(name).orElse(null);
+                        if (species != null) {
+                            my.addLast(new Chops.Chop(one.getLong("когда"), BlockPos.of(one.getLong("где")), species, one.getInt("топор")));
                         }
                     }
 
-                    п.рубки.put(UUID.fromString(кто), мои);
+                    p.choppedWood.put(UUID.fromString(who2), my);
                 } catch (IllegalArgumentException var14) {
                 }
             }
 
-            CompoundTag серии = tag.getCompound("серии");
+            CompoundTag series = tag.getCompound("серии");
 
-            for (String кто : серии.getAllKeys()) {
+            for (String who2 : series.getAllKeys()) {
                 try {
-                    п.серии.put(UUID.fromString(кто), серии.getLong(кто));
+                    p.series.put(UUID.fromString(who2), series.getLong(who2));
                 } catch (IllegalArgumentException var12) {
                 }
             }
 
-            for (String кто : tag.getAllKeys()) {
+            for (String who2 : tag.getAllKeys()) {
                 try {
-                    Deque<ResourceLocation> мои = new ArrayDeque<>();
+                    Deque<ResourceLocation> my = new ArrayDeque<>();
 
-                    for (Tag т : tag.getList(кто, 8)) {
-                        ResourceLocation имя = ResourceLocation.tryParse(т.getAsString());
-                        if (имя != null) {
-                            мои.addLast(имя);
+                    for (Tag tr : tag.getList(who2, 8)) {
+                        ResourceLocation name = ResourceLocation.tryParse(tr.getAsString());
+                        if (name != null) {
+                            my.addLast(name);
                         }
                     }
 
-                    п.породы.put(UUID.fromString(кто), мои);
+                    p.species.put(UUID.fromString(who2), my);
                 } catch (IllegalArgumentException var13) {
                 }
             }
 
-            return п;
+            return p;
         }
     }
 
-    public record Рубка(long когда, BlockPos где, Block порода, int топор) {
+    public record Chop(long whenName, BlockPos where, Block species, int axe) {
     }
 }

@@ -10,11 +10,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.entity.Появление;
+import net.donila.friend.entity.Appearance;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Heat;
 import net.donila.friend.move.Terrain;
-import net.donila.friend.okno.ОкноБори;
+import net.donila.friend.okno.BoryaWindow;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -29,39 +29,39 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 
 public final class Teleport {
-    public static final double ДАЛЬ = 60.0;
-    public static final double ДАЛЬ_НА_БЕГУ = 20.0;
-    public static volatile boolean НА_БЕГУ_ТОЛЬКО_РЯДОМ = true;
-    static final double БЕЖИШЬ_ОТ = 4.0;
-    static final double БЕЖИШЬ_ДО = 12.0;
-    static final double БЕЖИШЬ_ЗА_3С = 15.0;
-    static final long НА_БЕГУ_НЕ_ЧАЩЕ = 60L;
-    public static final double ДОМОЙ_ДАЛЬ = 120.0;
-    private static final int ДОМОЙ_ВОКРУГ = 6;
-    static final double БЛИЖЕ = 10.0;
-    static final double ДАЛЬШЕ = 16.0;
-    static final int ПЕРЕПАД = 4;
-    static final double ОБЗОР = 80.0;
-    static final int ПРОВЕРЯТЬ = 20;
-    private static final int ПОПЫТОК = 32;
-    private static final Map<UUID, String> ОТКАЗ = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> ОТКАЗ_В = new ConcurrentHashMap<>();
-    static final long ОТКАЗ_РАЗ_В = 200L;
-    private static final Map<UUID, ArrayDeque<Teleport.Был>> ТЫ_БЫЛ = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> НА_БЕГУ_В = new ConcurrentHashMap<>();
-    static final double ЗА_СПИНУ_НЕ_БЛИЖЕ = 1.5;
-    private static final int ЗА_СПИНУ_ОБХОД = 300;
-    static final int ВЫБРАТЬСЯ_ОТ = 16;
-    static final int ВЫБРАТЬСЯ_ДО = 64;
-    static final double ЭКРАН = 40.0;
-    public static volatile boolean НЕ_НА_ГЛАЗАХ = true;
-    private static final int ОБХОД = 2000;
-    private static final int[] ТУДА_И_ОБРАТНО = new int[]{0, 1, -1};
-    static final double ВНИЗУ_БЛИЖЕ = 3.0;
-    static final double ВНИЗУ_ДАЛЬШЕ = 7.5;
+    public static final double FAR = 60.0;
+    public static final double FAR_ON_PREP_RUN = 20.0;
+    public static volatile boolean ON_PREP_RUN_ONLY_NEARBY = true;
+    static final double RUN_OFF_FROM = 4.0;
+    static final double RUN_TO = 12.0;
+    static final double RUN_BEHIND_3_WITH = 15.0;
+    static final long ON_PREP_RUN_NOT_OFTEN = 60L;
+    public static final double HOME_FAR = 120.0;
+    private static final int HOME_AROUND = 6;
+    static final double NEAREST = 10.0;
+    static final double FAR2 = 16.0;
+    static final int DROP_OFF = 4;
+    static final double OVERVIEW = 80.0;
+    static final int CHECK = 20;
+    private static final int ATTEMPTS = 32;
+    private static final Map<UUID, String> REFUSAL = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> REFUSAL_IN = new ConcurrentHashMap<>();
+    static final long REFUSAL_TIME_N_IN = 200L;
+    private static final Map<UUID, ArrayDeque<Teleport.WasThere>> YOU_WAS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> ON_PREP_RUN_IN = new ConcurrentHashMap<>();
+    static final double BEHIND_BACK_N_NOT_NEAREST = 1.5;
+    private static final int BEHIND_BACK_N_GO_AROUND = 300;
+    static final int CHOICE_OFF_FROM = 16;
+    static final int CHOICE_TO = 64;
+    static final double SCREEN_N = 40.0;
+    public static volatile boolean NOT_ON_PREP_EYE = true;
+    private static final int GO_AROUND = 2000;
+    private static final int[] THERE_TO_AND_BACK = new int[]{0, 1, -1};
+    static final double DOWN_NEAREST = 3.0;
+    static final double DOWN_FAR = 7.5;
 
-    static boolean держитсяРядом(BoryaEntity who) {
-        return !НА_БЕГУ_ТОЛЬКО_РЯДОМ || who.switched("ходить за мной") || Появление.первыеДни(who.level()) || who.шахта().сам().тренировочнаяНочь(who);
+    static boolean holdNearby(BoryaEntity who) {
+        return !ON_PREP_RUN_ONLY_NEARBY || who.switched("ходить за мной") || Appearance.firstBottom(who.level()) || who.mine().self().trainingNights(who);
     }
 
     private Teleport() {
@@ -69,89 +69,89 @@ public final class Teleport {
 
     public static void tick(BoryaEntity who) {
         if (who.tickCount % 20 == 0
-            && who.level() instanceof ServerLevel мир
+            && who.level() instanceof ServerLevel world3
             && !who.ordered()
             && !who.isSleeping()
-            && !who.кровать().несёт()
-            && !окноОткрыто(who)) {
-            if (Sleep.ночь(мир)) {
-                who.кровать().проверить(who);
+            && !who.bed().carry2()
+            && !windowOpens(who)) {
+            if (Sleep.nights(world3)) {
+                who.bed().check(who);
             }
 
-            if (!Sleep.пораСпать(who)) {
-                Task дело = who.tasks().current();
-                Player ты = мир.getNearestPlayer(
-                    who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive()
+            if (!Sleep.timeToSleep(who)) {
+                Task task2 = who.tasks().current();
+                Player you = world3.getNearestPlayer(
+                    who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
                 );
-                boolean неДойти = дело instanceof Follow следом && следом.неДойти(who);
-                boolean бежишь = ты != null && тыБежишь(who, мир, ты);
-                boolean наБегу = бежишь
-                    && !неДойти
-                    && держитсяРядом(who)
-                    && who.distanceTo(ты) > 20.0
-                    && who.distanceTo(ты) <= 60.0
-                    && наБегуМожно(who, мир, ты, дело instanceof Follow);
-                if (ты != null && (!(who.distanceTo(ты) <= 60.0) || неДойти || наБегу)) {
-                    if (дело != null && !(дело instanceof NothingToDo) && !(дело instanceof Follow)) {
-                        отказ(who, мир, "занят делом «" + дело.name() + "»");
-                    } else if (who.уДома()) {
-                        отказ(who, мир, "живёт у дома без тебя");
-                    } else if (who.свояШахта().вПоходе()) {
-                        отказ(who, мир, "в походе в свою шахту");
-                    } else if (who.шахта().нельзяЗаТобой()) {
-                        отказ(who, мир, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
-                    } else if (who.пешкомПослеСмерти()) {
-                        if (неДойти && !who.естьКирка() && Where.подЗемлёй(мир, who.blockPosition())) {
+                boolean notWillReach = task2 instanceof Follow track && track.notWillReach(who);
+                boolean run2 = you != null && youRun(who, world3, you);
+                boolean onPrepRun = run2
+                    && !notWillReach
+                    && holdNearby(who)
+                    && who.distanceTo(you) > 20.0
+                    && who.distanceTo(you) <= 60.0
+                    && onPrepRunMay(who, world3, you, task2 instanceof Follow);
+                if (you != null && (!(who.distanceTo(you) <= 60.0) || notWillReach || onPrepRun)) {
+                    if (task2 != null && !(task2 instanceof NothingToDo) && !(task2 instanceof Follow)) {
+                        refusal(who, world3, "занят делом «" + task2.name() + "»");
+                    } else if (who.byHome()) {
+                        refusal(who, world3, "живёт у дома без тебя");
+                    } else if (who.ownMine().inTrip()) {
+                        refusal(who, world3, "в походе в свою шахту");
+                    } else if (who.mine().cannotBehindByYou()) {
+                        refusal(who, world3, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
+                    } else if (who.onFootAfterDeaths()) {
+                        if (notWillReach && !who.existsPickaxe() && Where.underGround(world3, who.blockPosition())) {
                             int x = who.getBlockX();
                             int z = who.getBlockZ();
-                            мир.getChunk(x >> 4, z >> 4);
-                            BlockPos над = new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                            if (наверх(who, над)) {
-                                who.tasks().прервать(who, "наверх после твоей смерти");
+                            world3.getChunk(x >> 4, z >> 4);
+                            BlockPos above = new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                            if (up(who, above)) {
+                                who.tasks().interrupted(who, "наверх после твоей смерти");
                                 McFriend.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
                             } else {
-                                отказ(who, мир, "после смерти под землёй без кирки — наверху над ним места не нашлось");
+                                refusal(who, world3, "после смерти под землёй без кирки — наверху над ним места не нашлось");
                             }
                         } else {
-                            отказ(who, мир, "после твоей смерти — пешком, пока не ближе 60");
+                            refusal(who, world3, "после твоей смерти — пешком, пока не ближе 60");
                         }
-                    } else if (who.погода().вУкрытии()) {
-                        отказ(who, мир, "в укрытии от дождя");
-                    } else if (!who.былРядом() && !who.шахта().можноПрыгнуть(who)) {
-                        отказ(who, мир, "рядом с тобой не был — сперва дойдёт сам");
-                    } else if (видишь(ты, who.position(), who.getBbHeight())) {
-                        отказ(who, мир, "ты смотришь в его сторону");
+                    } else if (who.weather().inSheltered()) {
+                        refusal(who, world3, "в укрытии от дождя");
+                    } else if (!who.wasNearby() && !who.mine().mayJump(who)) {
+                        refusal(who, world3, "рядом с тобой не был — сперва дойдёт сам");
+                    } else if (saw(you, who.position(), who.getBbHeight())) {
+                        refusal(who, world3, "ты смотришь в его сторону");
                     } else {
-                        boolean тыПодЗемлёй = Теснота.подЗемлёй(мир, ты.blockPosition());
-                        if (тыПодЗемлёй && !OpenSkills.шахта()) {
-                            отказ(who, мир, "ты под землёй, а навыка «Шахта» нет");
+                        boolean youUnderGround = Cramped.underGround(world3, you.blockPosition());
+                        if (youUnderGround && !OpenSkills.mine()) {
+                            refusal(who, world3, "ты под землёй, а навыка «Шахта» нет");
                         } else {
-                            BlockPos куда = неДойти ? кТебе(мир, who, ты) : куда(мир, who, ты);
-                            if (куда == null && !неДойти && тыПодЗемлёй) {
-                                куда = кТебе(мир, who, ты);
+                            BlockPos whereTo = notWillReach ? towardYouDat(world3, who, you) : whereTo(world3, who, you);
+                            if (whereTo == null && !notWillReach && youUnderGround) {
+                                whereTo = towardYouDat(world3, who, you);
                             }
 
-                            if (куда == null) {
-                                отказ(who, мир, "места рядом с тобой, где ты не видишь, не нашлось");
+                            if (whereTo == null) {
+                                refusal(who, world3, "места рядом с тобой, где ты не видишь, не нашлось");
                             } else {
-                                double было = who.distanceTo(ты);
-                                who.tasks().прервать(who, "телепорт к тебе");
+                                double was = who.distanceTo(you);
+                                who.tasks().interrupted(who, "телепорт к тебе");
                                 who.stop();
-                                who.teleportTo(куда.getX() + 0.5, Terrain.footHeight(мир, куда), куда.getZ() + 0.5);
+                                who.teleportTo(whereTo.getX() + 0.5, Terrain.footHeight(world3, whereTo), whereTo.getZ() + 0.5);
                                 who.setDeltaMovement(Vec3.ZERO);
                                 who.resetFallDistance();
-                                if (наБегу) {
-                                    НА_БЕГУ_В.put(who.getUUID(), мир.getGameTime());
+                                if (onPrepRun) {
+                                    ON_PREP_RUN_IN.put(who.getUUID(), world3.getGameTime());
                                 }
 
                                 McFriend.LOGGER
                                     .info(
                                         "Боря: {} — был в {} бл, стал в {} бл, {}",
                                         new Object[]{
-                                            неДойти ? "дороги нет, телепорт к тебе" : (наБегу ? "ты бежишь, телепорт к тебе" : "телепорт к тебе"),
-                                            String.format("%.0f", было),
-                                            String.format("%.1f", who.distanceTo(ты)),
-                                            куда.toShortString()
+                                            notWillReach ? "дороги нет, телепорт к тебе" : (onPrepRun ? "ты бежишь, телепорт к тебе" : "телепорт к тебе"),
+                                            String.format("%.0f", was),
+                                            String.format("%.1f", who.distanceTo(you)),
+                                            whereTo.toShortString()
                                         }
                                     );
                             }
@@ -162,37 +162,37 @@ public final class Teleport {
         }
     }
 
-    public static boolean поближе(BoryaEntity who, Player ты) {
-        if (who.level() instanceof ServerLevel мир
-            && ты != null
-            && ты.level() == мир
-            && !видишь(ты, who.position(), who.getBbHeight())
-            && !who.шахта().нельзяЗаТобой()
-            && !who.пешкомПослеСмерти()
-            && !окноОткрыто(who)) {
-            BlockPos куда = куда(мир, who, ты);
-            if (куда == null && Теснота.подЗемлёй(мир, ты.blockPosition())) {
-                if (!OpenSkills.шахта()) {
-                    отказ(who, мир, "поближе: ты под землёй, а навыка «Шахта» нет");
+    public static boolean alongNearest(BoryaEntity who, Player you) {
+        if (who.level() instanceof ServerLevel world3
+            && you != null
+            && you.level() == world3
+            && !saw(you, who.position(), who.getBbHeight())
+            && !who.mine().cannotBehindByYou()
+            && !who.onFootAfterDeaths()
+            && !windowOpens(who)) {
+            BlockPos whereTo = whereTo(world3, who, you);
+            if (whereTo == null && Cramped.underGround(world3, you.blockPosition())) {
+                if (!OpenSkills.mine()) {
+                    refusal(who, world3, "поближе: ты под землёй, а навыка «Шахта» нет");
                     return false;
                 }
 
-                куда = кТебе(мир, who, ты);
+                whereTo = towardYouDat(world3, who, you);
             }
 
-            if (куда == null) {
-                отказ(who, мир, "поближе: места рядом с тобой, где ты не видишь, не нашлось");
+            if (whereTo == null) {
+                refusal(who, world3, "поближе: места рядом с тобой, где ты не видишь, не нашлось");
                 return false;
             } else {
-                double было = who.distanceTo(ты);
+                double was = who.distanceTo(you);
                 who.stop();
-                who.teleportTo(куда.getX() + 0.5, Terrain.footHeight(мир, куда), куда.getZ() + 0.5);
+                who.teleportTo(whereTo.getX() + 0.5, Terrain.footHeight(world3, whereTo), whereTo.getZ() + 0.5);
                 who.setDeltaMovement(Vec3.ZERO);
                 who.resetFallDistance();
                 McFriend.LOGGER
                     .info(
                         "Боря: поближе к тебе по делу — был в {} бл, стал в {} бл, {}",
-                        new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()}
+                        new Object[]{String.format("%.0f", was), String.format("%.1f", who.distanceTo(you)), whereTo.toShortString()}
                     );
                 return true;
             }
@@ -201,59 +201,59 @@ public final class Teleport {
         }
     }
 
-    public static boolean заСпину(BoryaEntity who, Player ты, double радиус) {
-        if (who.level() instanceof ServerLevel мир
-            && ты != null
-            && !видишь(ты, who.position(), who.getBbHeight())
-            && !who.пешкомПослеСмерти()
-            && !окноОткрыто(who)) {
-            double рост = who.getBbHeight();
-            BlockPos от = Terrain.footing(мир, ты.blockPosition(), рост);
-            if (!Terrain.standable(мир, от, рост)) {
+    public static boolean behindBackN(BoryaEntity who, Player you, double radius) {
+        if (who.level() instanceof ServerLevel world3
+            && you != null
+            && !saw(you, who.position(), who.getBbHeight())
+            && !who.onFootAfterDeaths()
+            && !windowOpens(who)) {
+            double growth = who.getBbHeight();
+            BlockPos offFrom = Terrain.footing(world3, you.blockPosition(), growth);
+            if (!Terrain.standable(world3, offFrom, growth)) {
                 return false;
             }
 
-            Vec3 взгляд = ты.getViewVector(1.0F);
-            double вперёдX = взгляд.x;
-            double вперёдZ = взгляд.z;
-            double длина = Math.hypot(вперёдX, вперёдZ);
-            RandomSource жребий = who.getRandom();
-            List<Teleport.Место> места = new ArrayList<>();
-            Heat жар = Heat.of(мир);
-            Дорога.обойти(
-                мир,
-                от,
-                рост,
-                ТУДА_И_ОБРАТНО,
+            Vec3 gaze = you.getViewVector(1.0F);
+            double aheadX = gaze.x;
+            double aheadZ = gaze.z;
+            double length = Math.hypot(aheadX, aheadZ);
+            RandomSource lot = who.getRandom();
+            List<Teleport.Place> place2 = new ArrayList<>();
+            Heat heat = Heat.of(world3);
+            Road.goAround(
+                world3,
+                offFrom,
+                growth,
+                THERE_TO_AND_BACK,
                 300,
                 false,
-                клетка -> Math.hypot(клетка.getX() + 0.5 - ты.getX(), клетка.getZ() + 0.5 - ты.getZ()) <= радиус,
-                туда -> {
-                    double dx = туда.getX() + 0.5 - ты.getX();
-                    double dz = туда.getZ() + 0.5 - ты.getZ();
-                    double даль = Math.hypot(dx, dz);
-                    if (даль >= 1.5 && !Terrain.climbable(мир, туда) && !Terrain.door(мир, туда) && безопасно(мир, туда, жар)) {
-                        double сзади = длина < 0.01 ? 0.0 : -(вперёдX * dx + вперёдZ * dz) / (длина * даль);
-                        места.add(new Teleport.Место(туда, сзади + жребий.nextDouble() * 0.1));
+                cell -> Math.hypot(cell.getX() + 0.5 - you.getX(), cell.getZ() + 0.5 - you.getZ()) <= radius,
+                thereTo -> {
+                    double dx = thereTo.getX() + 0.5 - you.getX();
+                    double dz = thereTo.getZ() + 0.5 - you.getZ();
+                    double far = Math.hypot(dx, dz);
+                    if (far >= 1.5 && !Terrain.climbable(world3, thereTo) && !Terrain.door(world3, thereTo) && withoutDangerous(world3, thereTo, heat)) {
+                        double behindUs = length < 0.01 ? 0.0 : -(aheadX * dx + aheadZ * dz) / (length * far);
+                        place2.add(new Teleport.Place(thereTo, behindUs + lot.nextDouble() * 0.1));
                     }
 
                     return false;
                 }
             );
-            места.sort(Comparator.comparingDouble(Teleport.Место::цена).reversed());
+            place2.sort(Comparator.comparingDouble(Teleport.Place::price).reversed());
 
-            for (Teleport.Место место : места) {
-                BlockPos где = место.где();
-                if (!видишь(ты, new Vec3(где.getX() + 0.5, Terrain.footHeight(мир, где), где.getZ() + 0.5), рост)) {
-                    double было = who.distanceTo(ты);
+            for (Teleport.Place place3 : place2) {
+                BlockPos where = place3.where();
+                if (!saw(you, new Vec3(where.getX() + 0.5, Terrain.footHeight(world3, where), where.getZ() + 0.5), growth)) {
+                    double was = who.distanceTo(you);
                     who.stop();
-                    who.teleportTo(где.getX() + 0.5, Terrain.footHeight(мир, где), где.getZ() + 0.5);
+                    who.teleportTo(where.getX() + 0.5, Terrain.footHeight(world3, where), where.getZ() + 0.5);
                     who.setDeltaMovement(Vec3.ZERO);
                     who.resetFallDistance();
                     McFriend.LOGGER
                         .info(
                             "Боря: к тебе за спину — был в {} бл, стал в {} бл, {}",
-                            new Object[]{String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), где.toShortString()}
+                            new Object[]{String.format("%.0f", was), String.format("%.1f", who.distanceTo(you)), where.toShortString()}
                         );
                     return true;
                 }
@@ -265,129 +265,129 @@ public final class Teleport {
         }
     }
 
-    public static boolean кТебеНетДороги(BoryaEntity who, Player ты, String почему) {
-        if (!(who.level() instanceof ServerLevel мир && ты != null && ты.level() == мир && !окноОткрыто(who))) {
+    public static boolean towardYouDatNoRoad(BoryaEntity who, Player you, String whySo) {
+        if (!(who.level() instanceof ServerLevel world3 && you != null && you.level() == world3 && !windowOpens(who))) {
             return false;
-        } else if (who.пешкомПослеСмерти()) {
-            отказ(who, мир, почему + ": после твоей смерти — пешком");
+        } else if (who.onFootAfterDeaths()) {
+            refusal(who, world3, whySo + ": после твоей смерти — пешком");
             return false;
-        } else if (видишь(ты, who.position(), who.getBbHeight())) {
-            отказ(who, мир, почему + ": ты смотришь в его сторону");
+        } else if (saw(you, who.position(), who.getBbHeight())) {
+            refusal(who, world3, whySo + ": ты смотришь в его сторону");
             return false;
-        } else if (Теснота.подЗемлёй(мир, ты.blockPosition()) && !OpenSkills.шахта()) {
-            отказ(who, мир, почему + ": ты под землёй, а навыка «Шахта» нет");
+        } else if (Cramped.underGround(world3, you.blockPosition()) && !OpenSkills.mine()) {
+            refusal(who, world3, whySo + ": ты под землёй, а навыка «Шахта» нет");
             return false;
         } else {
-            BlockPos куда = кТебе(мир, who, ты);
-            if (куда == null) {
-                отказ(who, мир, почему + ": места рядом с тобой, где ты не видишь, не нашлось");
+            BlockPos whereTo = towardYouDat(world3, who, you);
+            if (whereTo == null) {
+                refusal(who, world3, whySo + ": места рядом с тобой, где ты не видишь, не нашлось");
                 return false;
             } else {
-                double было = who.distanceTo(ты);
+                double was = who.distanceTo(you);
                 who.stop();
-                who.teleportTo(куда.getX() + 0.5, Terrain.footHeight(мир, куда), куда.getZ() + 0.5);
+                who.teleportTo(whereTo.getX() + 0.5, Terrain.footHeight(world3, whereTo), whereTo.getZ() + 0.5);
                 who.setDeltaMovement(Vec3.ZERO);
                 who.resetFallDistance();
                 McFriend.LOGGER
                     .info(
                         "Боря: {} — дороги нет, перенёсся к тебе: был в {} бл, стал в {} бл, {}",
-                        new Object[]{почему, String.format("%.0f", было), String.format("%.1f", who.distanceTo(ты)), куда.toShortString()}
+                        new Object[]{whySo, String.format("%.0f", was), String.format("%.1f", who.distanceTo(you)), whereTo.toShortString()}
                     );
                 return true;
             }
         }
     }
 
-    private static boolean тыБежишь(BoryaEntity who, ServerLevel мир, Player ты) {
-        long сейчас = мир.getGameTime();
-        ArrayDeque<Teleport.Был> было = ТЫ_БЫЛ.computeIfAbsent(who.getUUID(), кто -> new ArrayDeque<>());
-        if (!было.isEmpty() && (!было.peekLast().кто().equals(ты.getUUID()) || сейчас - было.peekLast().когда() > 25L)) {
-            было.clear();
+    private static boolean youRun(BoryaEntity who, ServerLevel world3, Player you) {
+        long now2 = world3.getGameTime();
+        ArrayDeque<Teleport.WasThere> was = YOU_WAS.computeIfAbsent(who.getUUID(), who2 -> new ArrayDeque<>());
+        if (!was.isEmpty() && (!was.peekLast().who2().equals(you.getUUID()) || now2 - was.peekLast().whenName() > 25L)) {
+            was.clear();
         }
 
-        было.addLast(new Teleport.Был(сейчас, ты.getUUID(), ты.position()));
+        was.addLast(new Teleport.WasThere(now2, you.getUUID(), you.position()));
 
-        while (было.size() > 4) {
-            было.removeFirst();
+        while (was.size() > 4) {
+            was.removeFirst();
         }
 
-        if (было.size() < 4) {
+        if (was.size() < 4) {
             return false;
         }
 
-        Vec3 прошлая = null;
+        Vec3 pastTense = null;
 
-        for (Teleport.Был точка : было) {
-            if (прошлая != null) {
-                double шаг = Math.hypot(точка.где().x - прошлая.x, точка.где().z - прошлая.z);
-                if (шаг < 4.0 || шаг > 12.0) {
+        for (Teleport.WasThere point : was) {
+            if (pastTense != null) {
+                double step2 = Math.hypot(point.where().x - pastTense.x, point.where().z - pastTense.z);
+                if (step2 < 4.0 || step2 > 12.0) {
                     return false;
                 }
             }
 
-            прошлая = точка.где();
+            pastTense = point.where();
         }
 
-        Vec3 первая = было.peekFirst().где();
-        Vec3 последняя = было.peekLast().где();
-        return Math.hypot(последняя.x - первая.x, последняя.z - первая.z) >= 15.0;
+        Vec3 first = was.peekFirst().where();
+        Vec3 last2 = was.peekLast().where();
+        return Math.hypot(last2.x - first.x, last2.z - first.z) >= 15.0;
     }
 
-    private static boolean наБегуМожно(BoryaEntity who, ServerLevel мир, Player ты, boolean бежитСам) {
-        Long был = НА_БЕГУ_В.get(who.getUUID());
-        return бежитСам && был != null && мир.getGameTime() - был < 60L
+    private static boolean onPrepRunMay(BoryaEntity who, ServerLevel world3, Player you, boolean run2Self) {
+        Long wasThere = ON_PREP_RUN_IN.get(who.getUUID());
+        return run2Self && wasThere != null && world3.getGameTime() - wasThere < 60L
             ? false
-            : !Where.подЗемлёй(мир, ты.blockPosition()) && !Where.подЗемлёй(мир, who.blockPosition());
+            : !Where.underGround(world3, you.blockPosition()) && !Where.underGround(world3, who.blockPosition());
     }
 
-    static void отказ(BoryaEntity who, ServerLevel мир, String почему) {
-        long сейчас = мир.getGameTime();
-        String было = ОТКАЗ.get(who.getUUID());
-        Long когда = ОТКАЗ_В.get(who.getUUID());
-        if (!почему.equals(было) || когда == null || сейчас - когда >= 200L) {
-            ОТКАЗ.put(who.getUUID(), почему);
-            ОТКАЗ_В.put(who.getUUID(), сейчас);
-            McFriend.LOGGER.info("Боря: перенос к тебе не вышел — {}", почему);
+    static void refusal(BoryaEntity who, ServerLevel world3, String whySo) {
+        long now2 = world3.getGameTime();
+        String was = REFUSAL.get(who.getUUID());
+        Long whenName = REFUSAL_IN.get(who.getUUID());
+        if (!whySo.equals(was) || whenName == null || now2 - whenName >= 200L) {
+            REFUSAL.put(who.getUUID(), whySo);
+            REFUSAL_IN.put(who.getUUID(), now2);
+            McFriend.LOGGER.info("Боря: перенос к тебе не вышел — {}", whySo);
         }
     }
 
-    public static boolean домой(BoryaEntity who, HomeMemory.Дом дом) {
-        if (who.level() instanceof ServerLevel мир && !who.пешкомПослеСмерти()) {
-            Player ты = ближний(мир, who);
-            return ты != null && !(who.distanceTo(ты) <= 120.0)
-                ? перенести(мир, who, ты, BlockPos.containing(дом.x(), дом.низ(), дом.z()), "ты далеко, сразу домой")
+    public static boolean home2(BoryaEntity who, HomeMemory.Home home) {
+        if (who.level() instanceof ServerLevel world3 && !who.onFootAfterDeaths()) {
+            Player you = nearest2(world3, who);
+            return you != null && !(who.distanceTo(you) <= 120.0)
+                ? againCarry(world3, who, you, BlockPos.containing(home.x(), home.lower(), home.z()), "ты далеко, сразу домой")
                 : false;
         } else {
             return false;
         }
     }
 
-    public static boolean вМир(BoryaEntity who, BlockPos около, String почему) {
-        if (!(who.level() instanceof ServerLevel мир)) {
+    public static boolean inWorld(BoryaEntity who, BlockPos near, String whySo) {
+        if (!(who.level() instanceof ServerLevel world3)) {
             return false;
         } else {
-            if (перенести(мир, who, null, около, почему)) {
+            if (againCarry(world3, who, null, near, whySo)) {
                 return true;
             }
 
-            Heat жар = Heat.of(мир);
+            Heat heat = Heat.of(world3);
 
             for (int r = 8; r <= 48; r += 8) {
-                for (int шаг = 0; шаг < 16; шаг++) {
-                    double угол = шаг * Math.PI / 8.0;
-                    int x = около.getX() + (int)Math.round(Math.cos(угол) * r);
-                    int z = около.getZ() + (int)Math.round(Math.sin(угол) * r);
-                    мир.getChunk(x >> 4, z >> 4);
-                    BlockPos ноги = new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                    if (Terrain.standable(мир, ноги, who.getBbHeight())
-                        && мир.getFluidState(ноги).isEmpty()
-                        && мир.getFluidState(ноги.below()).isEmpty()
-                        && безопасно(мир, ноги, жар)) {
+                for (int step2 = 0; step2 < 16; step2++) {
+                    double corner2 = step2 * Math.PI / 8.0;
+                    int x = near.getX() + (int)Math.round(Math.cos(corner2) * r);
+                    int z = near.getZ() + (int)Math.round(Math.sin(corner2) * r);
+                    world3.getChunk(x >> 4, z >> 4);
+                    BlockPos feet = new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    if (Terrain.standable(world3, feet, who.getBbHeight())
+                        && world3.getFluidState(feet).isEmpty()
+                        && world3.getFluidState(feet.below()).isEmpty()
+                        && withoutDangerous(world3, feet, heat)) {
                         who.stop();
-                        who.teleportTo(ноги.getX() + 0.5, Terrain.footHeight(мир, ноги), ноги.getZ() + 0.5);
+                        who.teleportTo(feet.getX() + 0.5, Terrain.footHeight(world3, feet), feet.getZ() + 0.5);
                         who.setDeltaMovement(Vec3.ZERO);
                         who.resetFallDistance();
-                        McFriend.LOGGER.info("Боря: {}, {} (в {} бл от места: ближе встать негде)", new Object[]{почему, ноги.toShortString(), r});
+                        McFriend.LOGGER.info("Боря: {}, {} (в {} бл от места: ближе встать негде)", new Object[]{whySo, feet.toShortString(), r});
                         return true;
                     }
                 }
@@ -397,19 +397,19 @@ public final class Teleport {
         }
     }
 
-    public static boolean наверх(BoryaEntity who, BlockPos куда) {
-        return who.level() instanceof ServerLevel мир && !окноОткрыто(who)
-            ? перенести(мир, who, ближний(мир, who), куда, "застрял внизу, сам наверх")
+    public static boolean up(BoryaEntity who, BlockPos whereTo) {
+        return who.level() instanceof ServerLevel world3 && !windowOpens(who)
+            ? againCarry(world3, who, nearest2(world3, who), whereTo, "застрял внизу, сам наверх")
             : false;
     }
 
-    public static boolean окноОткрыто(BoryaEntity who) {
+    public static boolean windowOpens(BoryaEntity who) {
         if (who.getServer() == null) {
             return false;
         }
 
-        for (ServerPlayer п : who.getServer().getPlayerList().getPlayers()) {
-            if (п.containerMenu instanceof ОкноБори окно && окно.чей() == who) {
+        for (ServerPlayer p : who.getServer().getPlayerList().getPlayers()) {
+            if (p.containerMenu instanceof BoryaWindow window && window.whose() == who) {
                 return true;
             }
         }
@@ -417,49 +417,49 @@ public final class Teleport {
         return false;
     }
 
-    public static boolean выбраться(BoryaEntity who, HomeMemory.Дом дом) {
-        if (who.level() instanceof ServerLevel мир && дом != null && !окноОткрыто(who)) {
-            Player ты = ближний(мир, who);
-            if (ты != null && видишь(ты, who.position(), who.getBbHeight())) {
+    public static boolean choice2(BoryaEntity who, HomeMemory.Home home) {
+        if (who.level() instanceof ServerLevel world3 && home != null && !windowOpens(who)) {
+            Player you = nearest2(world3, who);
+            if (you != null && saw(you, who.position(), who.getBbHeight())) {
                 return false;
             }
 
             int x = who.getBlockX();
             int z = who.getBlockZ();
-            if (Where.подЗемлёй(мир, who.blockPosition())) {
-                мир.getChunk(x >> 4, z >> 4);
-                return перенести(
-                    мир, who, ты, new BlockPos(x, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), "застрял под землёй по дороге домой, сам наверх"
+            if (Where.underGround(world3, who.blockPosition())) {
+                world3.getChunk(x >> 4, z >> 4);
+                return againCarry(
+                    world3, who, you, new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), "застрял под землёй по дороге домой, сам наверх"
                 );
             }
 
-            double dx = дом.x() - who.getX();
-            double dz = дом.z() - who.getZ();
-            double до = Math.hypot(dx, dz);
-            Heat жар = Heat.of(мир);
-            if (до < 1.0) {
+            double dx = home.x() - who.getX();
+            double dz = home.z() - who.getZ();
+            double to = Math.hypot(dx, dz);
+            Heat heat = Heat.of(world3);
+            if (to < 1.0) {
                 return false;
             }
 
-            int maxR = (int) Math.min(64.0, до);
+            int maxR = (int) Math.min(64.0, to);
             for (int r = 16; r <= maxR; r += 8) {
-                for (double угол : new double[]{0.0, 0.35, -0.35, 0.7, -0.7}) {
-                    double c = Math.cos(угол);
-                    double s = Math.sin(угол);
-                    int tx = Mth.floor(who.getX() + (dx * c - dz * s) / до * r);
-                    int tz = Mth.floor(who.getZ() + (dx * s + dz * c) / до * r);
-                    мир.getChunk(tx >> 4, tz >> 4);
-                    BlockPos ноги = new BlockPos(tx, мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, tx, tz), tz);
-                    if (Terrain.standable(мир, ноги, who.getBbHeight())
-                        && мир.getFluidState(ноги).isEmpty()
-                        && мир.getFluidState(ноги.below()).isEmpty()
-                        && безопасно(мир, ноги, жар)
-                        && (ты == null || !видишь(ты, Vec3.atBottomCenterOf(ноги), who.getBbHeight()))) {
+                for (double corner2 : new double[]{0.0, 0.35, -0.35, 0.7, -0.7}) {
+                    double c = Math.cos(corner2);
+                    double s = Math.sin(corner2);
+                    int tx = Mth.floor(who.getX() + (dx * c - dz * s) / to * r);
+                    int tz = Mth.floor(who.getZ() + (dx * s + dz * c) / to * r);
+                    world3.getChunk(tx >> 4, tz >> 4);
+                    BlockPos feet = new BlockPos(tx, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, tx, tz), tz);
+                    if (Terrain.standable(world3, feet, who.getBbHeight())
+                        && world3.getFluidState(feet).isEmpty()
+                        && world3.getFluidState(feet.below()).isEmpty()
+                        && withoutDangerous(world3, feet, heat)
+                        && (you == null || !saw(you, Vec3.atBottomCenterOf(feet), who.getBbHeight()))) {
                         who.stop();
-                        who.teleportTo(ноги.getX() + 0.5, Terrain.footHeight(мир, ноги), ноги.getZ() + 0.5);
+                        who.teleportTo(feet.getX() + 0.5, Terrain.footHeight(world3, feet), feet.getZ() + 0.5);
                         who.setDeltaMovement(Vec3.ZERO);
                         who.resetFallDistance();
-                        McFriend.LOGGER.info("Боря: застрял по дороге домой — выбрался в сторону дома на {} бл, {}", r, ноги.toShortString());
+                        McFriend.LOGGER.info("Боря: застрял по дороге домой — выбрался в сторону дома на {} бл, {}", r, feet.toShortString());
                         return true;
                     }
                 }
@@ -471,81 +471,81 @@ public final class Teleport {
         }
     }
 
-    public static boolean наЭкране(Player ты, BoryaEntity who) {
-        Vec3 ноги = who.position();
-        double рост = who.getBbHeight();
-        return вКонусе(ты, ноги.add(0.0, 0.2, 0.0)) || вКонусе(ты, ноги.add(0.0, рост / 2.0, 0.0)) || вКонусе(ты, ноги.add(0.0, рост - 0.1, 0.0));
+    public static boolean onPrepScreenN(Player you, BoryaEntity who) {
+        Vec3 feet = who.position();
+        double growth = who.getBbHeight();
+        return inCone(you, feet.add(0.0, 0.2, 0.0)) || inCone(you, feet.add(0.0, growth / 2.0, 0.0)) || inCone(you, feet.add(0.0, growth - 0.1, 0.0));
     }
 
-    private static boolean вКонусе(Player ты, Vec3 точка) {
-        Vec3 глаза = ты.getEyePosition();
-        Vec3 до = точка.subtract(глаза);
-        double длина = до.length();
-        if (длина < 0.01) {
+    private static boolean inCone(Player you, Vec3 point) {
+        Vec3 eye2 = you.getEyePosition();
+        Vec3 to = point.subtract(eye2);
+        double length = to.length();
+        if (length < 0.01) {
             return true;
         } else {
-            return ты.getViewVector(1.0F).dot(до) / длина < Math.cos(Math.toRadians(40.0)) ? false : Sights.видноТочку(ты, глаза, точка);
+            return you.getViewVector(1.0F).dot(to) / length < Math.cos(Math.toRadians(40.0)) ? false : Sights.sawPoint2(you, eye2, point);
         }
     }
 
-    private static Player ближний(ServerLevel мир, BoryaEntity who) {
-        return мир.getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
+    private static Player nearest2(ServerLevel world3, BoryaEntity who) {
+        return world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
     }
 
-    private static boolean перенести(ServerLevel мир, BoryaEntity who, Player ты, BlockPos около, String почему) {
-        if (ты != null && видишь(ты, who.position(), who.getBbHeight())) {
+    private static boolean againCarry(ServerLevel world3, BoryaEntity who, Player you, BlockPos near, String whySo) {
+        if (you != null && saw(you, who.position(), who.getBbHeight())) {
             return false;
         }
 
         for (int dx = -6; dx <= 6; dx += 6) {
             for (int dz = -6; dz <= 6; dz += 6) {
-                мир.getChunk(около.offset(dx, 0, dz));
+                world3.getChunk(near.offset(dx, 0, dz));
             }
         }
 
-        Heat жар = Heat.of(мир);
-        double рост = who.getBbHeight();
-        BlockPos куда = Spots.near(
-            мир,
-            Spots.of(мир),
-            около,
+        Heat heat = Heat.of(world3);
+        double growth = who.getBbHeight();
+        BlockPos whereTo = Spots.near(
+            world3,
+            Spots.of(world3),
+            near,
             0,
             6,
             3,
             3,
-            около,
-            рост,
-            место -> безопасно(мир, место, жар)
-                && (ты == null || !НЕ_НА_ГЛАЗАХ || !видишь(ты, new Vec3(место.getX() + 0.5, Terrain.footHeight(мир, место), место.getZ() + 0.5), рост))
+            near,
+            growth,
+            place3 -> withoutDangerous(world3, place3, heat)
+                && (you == null || !NOT_ON_PREP_EYE || !saw(you, new Vec3(place3.getX() + 0.5, Terrain.footHeight(world3, place3), place3.getZ() + 0.5), growth))
         );
-        if (куда == null) {
+        if (whereTo == null) {
             return false;
         }
 
         who.stop();
-        who.teleportTo(куда.getX() + 0.5, Terrain.footHeight(мир, куда), куда.getZ() + 0.5);
+        who.teleportTo(whereTo.getX() + 0.5, Terrain.footHeight(world3, whereTo), whereTo.getZ() + 0.5);
         who.setDeltaMovement(Vec3.ZERO);
         who.resetFallDistance();
-        McFriend.LOGGER.info("Боря: {}, {}", почему, куда.toShortString());
+        McFriend.LOGGER.info("Боря: {}, {}", whySo, whereTo.toShortString());
         return true;
     }
 
-    private static BlockPos куда(ServerLevel мир, BoryaEntity who, Player ты) {
-        RandomSource жребий = who.getRandom();
-        Heat жар = Heat.of(мир);
-        double кБоре = Math.atan2(who.getZ() - ты.getZ(), who.getX() - ты.getX());
+    private static BlockPos whereTo(ServerLevel world3, BoryaEntity who, Player you) {
+        RandomSource lot = who.getRandom();
+        Heat heat = Heat.of(world3);
+        double towardBorya = Math.atan2(who.getZ() - you.getZ(), who.getX() - you.getX());
 
-        for (int попытка = 0; попытка < 32; попытка++) {
-            double угол = кБоре + (жребий.nextDouble() - 0.5) * Math.PI;
-            double даль = 10.0 + жребий.nextDouble() * 6.0;
-            int x = Mth.floor(ты.getX() + Math.cos(угол) * даль);
-            int z = Mth.floor(ты.getZ() + Math.sin(угол) * даль);
-            if (мир.hasChunkAt(new BlockPos(x, ты.getBlockY(), z))) {
-                int поверх = мир.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                if (Math.abs(поверх - ты.getBlockY()) <= 4) {
-                    BlockPos ноги = Spots.ground(мир, x, z, поверх, 0, 0, who.getBbHeight());
-                    if (ноги != null && безопасно(мир, ноги, жар) && !видишь(ты, new Vec3(x + 0.5, Terrain.footHeight(мир, ноги), z + 0.5), who.getBbHeight())) {
-                        return ноги;
+        for (int attempt = 0; attempt < 32; attempt++) {
+            double corner2 = towardBorya + (lot.nextDouble() - 0.5) * Math.PI;
+            double far = 10.0 + lot.nextDouble() * 6.0;
+            int x = Mth.floor(you.getX() + Math.cos(corner2) * far);
+            int z = Mth.floor(you.getZ() + Math.sin(corner2) * far);
+            if (world3.hasChunkAt(new BlockPos(x, you.getBlockY(), z))) {
+                int alongTop = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (Math.abs(alongTop - you.getBlockY()) <= 4) {
+                    BlockPos feet = Spots.ground(world3, x, z, alongTop, 0, 0, who.getBbHeight());
+                    if (feet != null && withoutDangerous(world3, feet, heat) && !saw(you, new Vec3(x + 0.5, Terrain.footHeight(world3, feet), z + 0.5), who.getBbHeight())) {
+                        return feet;
                     }
                 }
             }
@@ -554,99 +554,99 @@ public final class Teleport {
         return null;
     }
 
-    private static BlockPos кТебе(ServerLevel мир, BoryaEntity who, Player ты) {
-        double рост = who.getBbHeight();
-        boolean низ = Теснота.подЗемлёй(мир, ты.blockPosition());
-        BlockPos от = Terrain.footing(мир, ты.blockPosition(), рост);
-        if (!Terrain.standable(мир, от, рост)) {
+    private static BlockPos towardYouDat(ServerLevel world3, BoryaEntity who, Player you) {
+        double growth = who.getBbHeight();
+        boolean lower = Cramped.underGround(world3, you.blockPosition());
+        BlockPos offFrom = Terrain.footing(world3, you.blockPosition(), growth);
+        if (!Terrain.standable(world3, offFrom, growth)) {
             return null;
         }
 
-        RandomSource жребий = who.getRandom();
-        List<Teleport.Место> места = new ArrayList<>();
-        Heat жар = Heat.of(мир);
-        Дорога.обойти(
-            мир,
-            от,
-            рост,
-            ТУДА_И_ОБРАТНО,
+        RandomSource lot = who.getRandom();
+        List<Teleport.Place> place2 = new ArrayList<>();
+        Heat heat = Heat.of(world3);
+        Road.goAround(
+            world3,
+            offFrom,
+            growth,
+            THERE_TO_AND_BACK,
             2000,
             false,
-            клетка -> Math.hypot(клетка.getX() + 0.5 - ты.getX(), клетка.getZ() + 0.5 - ты.getZ()) <= 16.0,
-            туда -> {
-                if (!Terrain.climbable(мир, туда) && !Terrain.door(мир, туда) && безопасно(мир, туда, жар)) {
-                    места.add(new Teleport.Место(туда, низ ? ценаВнизу(who, ты, туда, жребий) : цена(who, ты, туда, жребий)));
+            cell -> Math.hypot(cell.getX() + 0.5 - you.getX(), cell.getZ() + 0.5 - you.getZ()) <= 16.0,
+            thereTo -> {
+                if (!Terrain.climbable(world3, thereTo) && !Terrain.door(world3, thereTo) && withoutDangerous(world3, thereTo, heat)) {
+                    place2.add(new Teleport.Place(thereTo, lower ? priceDown(who, you, thereTo, lot) : price(who, you, thereTo, lot)));
                 }
 
                 return false;
             }
         );
-        места.sort(Comparator.comparingDouble(Teleport.Место::цена).reversed());
+        place2.sort(Comparator.comparingDouble(Teleport.Place::price).reversed());
 
-        for (Teleport.Место место : места) {
-            BlockPos где = место.где();
-            if (!видишь(ты, new Vec3(где.getX() + 0.5, Terrain.footHeight(мир, где), где.getZ() + 0.5), рост)) {
-                return где;
+        for (Teleport.Place place3 : place2) {
+            BlockPos where = place3.where();
+            if (!saw(you, new Vec3(where.getX() + 0.5, Terrain.footHeight(world3, where), where.getZ() + 0.5), growth)) {
+                return where;
             }
         }
 
         return null;
     }
 
-    private static double цена(BoryaEntity who, Player ты, BlockPos где, RandomSource жребий) {
-        double dx = где.getX() + 0.5 - ты.getX();
-        double dz = где.getZ() + 0.5 - ты.getZ();
-        double даль = Math.hypot(dx, dz);
-        if (даль < 10.0) {
-            return даль;
+    private static double price(BoryaEntity who, Player you, BlockPos where, RandomSource lot) {
+        double dx = where.getX() + 0.5 - you.getX();
+        double dz = where.getZ() + 0.5 - you.getZ();
+        double far = Math.hypot(dx, dz);
+        if (far < 10.0) {
+            return far;
         }
 
-        boolean своя = dx * (who.getX() - ты.getX()) + dz * (who.getZ() - ты.getZ()) > 0.0;
-        return (своя ? 200.0 : 100.0) + жребий.nextDouble();
+        boolean own2 = dx * (who.getX() - you.getX()) + dz * (who.getZ() - you.getZ()) > 0.0;
+        return (own2 ? 200.0 : 100.0) + lot.nextDouble();
     }
 
-    private static double ценаВнизу(BoryaEntity who, Player ты, BlockPos где, RandomSource жребий) {
-        double dx = где.getX() + 0.5 - ты.getX();
-        double dz = где.getZ() + 0.5 - ты.getZ();
-        double даль = Math.hypot(dx, dz);
-        if (даль < 3.0) {
-            return даль;
+    private static double priceDown(BoryaEntity who, Player you, BlockPos where, RandomSource lot) {
+        double dx = where.getX() + 0.5 - you.getX();
+        double dz = where.getZ() + 0.5 - you.getZ();
+        double far = Math.hypot(dx, dz);
+        if (far < 3.0) {
+            return far;
         }
 
-        if (даль > 7.5) {
-            return 50.0 - даль;
+        if (far > 7.5) {
+            return 50.0 - far;
         }
 
-        boolean своя = dx * (who.getX() - ты.getX()) + dz * (who.getZ() - ты.getZ()) > 0.0;
-        return (своя ? 200.0 : 100.0) + жребий.nextDouble();
+        boolean own2 = dx * (who.getX() - you.getX()) + dz * (who.getZ() - you.getZ()) > 0.0;
+        return (own2 ? 200.0 : 100.0) + lot.nextDouble();
     }
 
-    private static boolean безопасно(ServerLevel мир, BlockPos ноги, Heat жар) {
-        BlockState тут = мир.getBlockState(ноги);
-        return !Terrain.больноСтоять(мир, ноги)
-            && !Terrain.уКолючки(мир, ноги)
-            && !тут.is(Blocks.COBWEB)
-            && жар.body(ноги) >= 3;
+    private static boolean withoutDangerous(ServerLevel world3, BlockPos feet, Heat heat) {
+        BlockState there = world3.getBlockState(feet);
+        return !Terrain.painStands(world3, feet)
+            && !Terrain.byThorns(world3, feet)
+            && !there.is(Blocks.COBWEB)
+            && heat.body(feet) >= 3;
     }
 
-    private static boolean видишь(Player ты, Vec3 ноги, double рост) {
-        return видишь(ты, ноги.add(0.0, 0.2, 0.0)) || видишь(ты, ноги.add(0.0, рост / 2.0, 0.0)) || видишь(ты, ноги.add(0.0, рост - 0.1, 0.0));
+    private static boolean saw(Player you, Vec3 feet, double growth) {
+        return saw(you, feet.add(0.0, 0.2, 0.0)) || saw(you, feet.add(0.0, growth / 2.0, 0.0)) || saw(you, feet.add(0.0, growth - 0.1, 0.0));
     }
 
-    private static boolean видишь(Player ты, Vec3 точка) {
-        Vec3 глаза = ты.getEyePosition();
-        Vec3 до = точка.subtract(глаза);
-        double длина = до.length();
-        if (длина < 0.01) {
+    private static boolean saw(Player you, Vec3 point) {
+        Vec3 eye2 = you.getEyePosition();
+        Vec3 to = point.subtract(eye2);
+        double length = to.length();
+        if (length < 0.01) {
             return true;
         } else {
-            return ты.getViewVector(1.0F).dot(до) / длина < Math.cos(Math.toRadians(80.0)) ? false : Sights.видноТочку(ты, глаза, точка);
+            return you.getViewVector(1.0F).dot(to) / length < Math.cos(Math.toRadians(80.0)) ? false : Sights.sawPoint2(you, eye2, point);
         }
     }
 
-    private record Был(long когда, UUID кто, Vec3 где) {
+    private record WasThere(long whenName, UUID who2, Vec3 where) {
     }
 
-    private record Место(BlockPos где, double цена) {
+    private record Place(BlockPos where, double price) {
     }
 }

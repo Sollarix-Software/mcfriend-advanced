@@ -21,73 +21,73 @@ import org.joml.Vector3f;
 
 @ClientOnly
 public final class Heads {
-    private static final float СТЕРЖЕНЬ = 1.501F;
+    private static final float ROD = 1.501F;
 
     private Heads() {
     }
 
-    public static Vec3 где(Entity кто, float доля) {
-        if (!(кто instanceof LivingEntity живой && !живой.isBaby())) {
+    public static Vec3 where(Entity who2, float share2) {
+        if (!(who2 instanceof LivingEntity alive && !alive.isBaby())) {
             return null;
-        } else if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(кто) instanceof LivingEntityRenderer<?, ?> живойРисует)) {
+        } else if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(who2) instanceof LivingEntityRenderer<?, ?> aliveDraws)) {
             return null;
         } else {
-            EntityModel модель = живойРисует.getModel();
-            float тело = Mth.rotLerp(доля, живой.yBodyRotO, живой.yBodyRot);
-            float голова = Mth.rotLerp(доля, живой.yHeadRotO, живой.yHeadRot);
-            float наклон = Mth.lerp(доля, живой.xRotO, живой.getXRot());
-            поставить(модель, живой, доля, Mth.wrapDegrees(голова - тело), наклон);
-            PoseStack стек = new PoseStack();
-            стек.translate(
-                Mth.lerp(доля, живой.xo, живой.getX()),
-                Mth.lerp(доля, живой.yo, живой.getY()),
-                Mth.lerp(доля, живой.zo, живой.getZ())
+            EntityModel model = aliveDraws.getModel();
+            float body = Mth.rotLerp(share2, alive.yBodyRotO, alive.yBodyRot);
+            float head = Mth.rotLerp(share2, alive.yHeadRotO, alive.yHeadRot);
+            float tilt = Mth.lerp(share2, alive.xRotO, alive.getXRot());
+            setDown2(model, alive, share2, Mth.wrapDegrees(head - body), tilt);
+            PoseStack stack = new PoseStack();
+            stack.translate(
+                Mth.lerp(share2, alive.xo, alive.getX()),
+                Mth.lerp(share2, alive.yo, alive.getY()),
+                Mth.lerp(share2, alive.zo, alive.getZ())
             );
-            стек.mulPose(Axis.YP.rotationDegrees(180.0F - тело));
-            стек.scale(-1.0F, -1.0F, 1.0F);
-            стек.scale(живой.getScale(), живой.getScale(), живой.getScale());
-            стек.translate(0.0F, -1.501F, 0.0F);
-            Heads.Лучший лучший = new Heads.Лучший();
-            if (модель instanceof HeadedModel сГоловой) {
-                обойти(сГоловой.getHead(), стек, лучший, false);
-            } else if (модель instanceof HierarchicalModel<?> дерево) {
-                обойти(дерево.root(), стек, лучший, true);
-            } else if (модель instanceof AgeableListModel<?> список) {
-                Iterator<ModelPart> головы = ((ModelHeads)список).mcfriend$headParts().iterator();
+            stack.mulPose(Axis.YP.rotationDegrees(180.0F - body));
+            stack.scale(-1.0F, -1.0F, 1.0F);
+            stack.scale(alive.getScale(), alive.getScale(), alive.getScale());
+            stack.translate(0.0F, -1.501F, 0.0F);
+            Heads.Best best2 = new Heads.Best();
+            if (model instanceof HeadedModel withHead) {
+                goAround(withHead.getHead(), stack, best2, false);
+            } else if (model instanceof HierarchicalModel<?> tree) {
+                goAround(tree.root(), stack, best2, true);
+            } else if (model instanceof AgeableListModel<?> list2) {
+                Iterator<ModelPart> head2 = ((ModelHeads)list2).mcfriend$headParts().iterator();
 
-                while (головы.hasNext()) {
-                    обойти(головы.next(), стек, лучший, false);
+                while (head2.hasNext()) {
+                    goAround(head2.next(), stack, best2, false);
                 }
             }
 
-            return лучший.объём < 0.0F ? null : new Vec3(лучший.середина.x(), лучший.середина.y(), лучший.середина.z());
+            return best2.volume < 0.0F ? null : new Vec3(best2.middle.x(), best2.middle.y(), best2.middle.z());
         }
     }
 
-    private static void обойти(ModelPart деталь, PoseStack стек, Heads.Лучший лучший, boolean толькоГолова) {
-        деталь.visit(стек, (поза, путь, номер, кубик) -> {
-            if (!толькоГолова || путь.contains("head")) {
-                float объём = (кубик.maxX - кубик.minX) * (кубик.maxY - кубик.minY) * (кубик.maxZ - кубик.minZ);
-                if (!(объём <= лучший.объём)) {
-                    лучший.объём = объём;
-                    лучший.середина.set((кубик.minX + кубик.maxX) / 32.0F, (кубик.minY + кубик.maxY) / 32.0F, (кубик.minZ + кубик.maxZ) / 32.0F);
-                    поза.pose().transformPosition(лучший.середина);
+    private static void goAround(ModelPart detail, PoseStack stack, Heads.Best best2, boolean onlyHead) {
+        detail.visit(stack, (pose, path, number, cube) -> {
+            if (!onlyHead || path.contains("head")) {
+                float volume = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
+                if (!(volume <= best2.volume)) {
+                    best2.volume = volume;
+                    best2.middle.set((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F);
+                    pose.pose().transformPosition(best2.middle);
                 }
             }
         });
     }
 
-    private static void поставить(EntityModel модель, LivingEntity живой, float доля, float головаВбок, float наклон) {
-        float шаг = живой.walkAnimation.position(доля);
-        float размах = Math.min(1.0F, живой.walkAnimation.speed(доля));
-        float возраст = живой.tickCount + доля;
-        модель.prepareMobModel(живой, шаг, размах, доля);
-        модель.setupAnim(живой, шаг, размах, возраст, головаВбок, наклон);
+    private static void setDown2(EntityModel model, LivingEntity alive, float share2, float headAside, float tilt) {
+        float step2 = alive.walkAnimation.position(share2);
+        float span = Math.min(1.0F, alive.walkAnimation.speed(share2));
+        float age = alive.tickCount + share2;
+        model.prepareMobModel(alive, step2, span, share2);
+        model.setupAnim(alive, step2, span, age, headAside, tilt);
     }
 
     @ClientOnly
-    private static final class Лучший {
-        float объём = -1.0F;
-        final Vector3f середина = new Vector3f();
+    private static final class Best {
+        float volume = -1.0F;
+        final Vector3f middle = new Vector3f();
     }
 }

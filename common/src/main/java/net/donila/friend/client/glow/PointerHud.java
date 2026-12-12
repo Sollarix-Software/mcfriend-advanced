@@ -4,7 +4,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.platform.ClientOnly;
-import net.donila.friend.talk.Язык;
+import net.donila.friend.talk.Language;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -61,7 +61,7 @@ public final class PointerHud {
     public static void toggle() {
         enabled = !enabled;
         borrowed = false;
-        tell(Язык.т(enabled ? "Пассивное отслеживание включено" : "Пассивное отслеживание выключено"));
+        tell(Language.tr(enabled ? "Пассивное отслеживание включено" : "Пассивное отслеживание выключено"));
     }
 
     public static void onSearchStart() {

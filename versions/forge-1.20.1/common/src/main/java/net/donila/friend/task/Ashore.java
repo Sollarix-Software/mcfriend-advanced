@@ -13,12 +13,12 @@ public final class Ashore implements Task {
     static final int OUTER = 3;
     static final int DOWN = 4;
     static final int UP = 3;
-    static final double ПОДОШЁЛ = 3.5;
-    static final int ИДТИ = 160;
-    private Lines.Фраза фраза;
-    private Player ты;
+    static final double ALONG_STEPPED_TO = 3.5;
+    static final int GO = 160;
+    private Lines.Phrase phrase;
+    private Player you;
     private int trip = -1;
-    private int ждать;
+    private int wait2;
 
     @Override
     public String name() {
@@ -32,71 +32,71 @@ public final class Ashore implements Task {
 
     @Override
     public String doing() {
-        return this.фраза == null ? "" : "подходит к тебе";
+        return this.phrase == null ? "" : "подходит к тебе";
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        return who.вода().ждётПодойти() && !who.isInWater();
+        return who.water().waitAlongWillReach() && !who.isInWater();
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.ты = who.вода().кому();
-        this.фраза = who.вода().взятьПодойти();
+        this.you = who.water().whomDat();
+        this.phrase = who.water().takeAlongWillReach();
         this.trip = -1;
-        this.ждать = 160;
-        if (this.ты != null && this.фраза != null) {
-            BlockPos куда = who.шахта().нельзяЗаТобой()
+        this.wait2 = 160;
+        if (this.you != null && this.phrase != null) {
+            BlockPos whereTo = who.mine().cannotBehindByYou()
                 ? null
-                : Spots.near(who.level(), Spots.of(who.level()), this.ты.blockPosition(), 1, 3, 4, 3, who.blockPosition(), who.getBbHeight());
-            if (куда != null) {
+                : Spots.near(who.level(), Spots.of(who.level()), this.you.blockPosition(), 1, 3, 4, 3, who.blockPosition(), who.getBbHeight());
+            if (whereTo != null) {
                 who.hurry(false);
-                who.вплавь(false);
-                who.безЛопаты(true);
-                who.sendTo(куда);
+                who.swimming(false);
+                who.withoutShovel(true);
+                who.sendTo(whereTo);
                 this.trip = who.trip();
-                McFriend.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.distanceTo(this.ты)));
+                McFriend.LOGGER.info("Боря: вылез из воды — подхожу к тебе, ты в {} бл", String.format(Locale.ROOT, "%.1f", who.distanceTo(this.you)));
             }
         } else {
-            this.фраза = null;
+            this.phrase = null;
         }
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.фраза != null) {
-            boolean подошёл = who.distanceTo(this.ты) <= 3.5;
-            if (подошёл || !this.идёт(who) || --this.ждать <= 0) {
-                if (this.идёт(who)) {
+        if (this.phrase != null) {
+            boolean ALONG_STEPPED_TO = who.distanceTo(this.you) <= 3.5;
+            if (ALONG_STEPPED_TO || !this.go2(who) || --this.wait2 <= 0) {
+                if (this.go2(who)) {
                     who.stop();
                 }
 
                 this.trip = -1;
-                who.вода().сказатьНаБерегу(who, this.фраза, this.ты, подошёл ? "подошёл к тебе" : "не дошёл до тебя");
-                this.фраза = null;
+                who.water().sayOnPrepShore(who, this.phrase, this.you, ALONG_STEPPED_TO ? "подошёл к тебе" : "не дошёл до тебя");
+                this.phrase = null;
             }
         }
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (this.идёт(who)) {
+        if (this.go2(who)) {
             who.stop();
         }
 
-        who.безЛопаты(false);
-        this.фраза = null;
-        this.ты = null;
+        who.withoutShovel(false);
+        this.phrase = null;
+        this.you = null;
         this.trip = -1;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.фраза == null;
+        return this.phrase == null;
     }
 
-    private boolean идёт(BoryaEntity who) {
+    private boolean go2(BoryaEntity who) {
         return this.trip >= 0 && who.trip() == this.trip;
     }
 }

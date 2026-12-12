@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
-import net.donila.friend.okno.ОкноБориСервер;
+import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.platform.Platform;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -52,7 +52,7 @@ public final class ActiveSearch {
 
         State state = new State();
         ACTIVE.put(player.getUUID(), state);
-        BoryaEntity borya = ОкноБориСервер.чей(player);
+        BoryaEntity borya = BoryaWindowServer.whose(player);
         if (borya != null) {
             state.borya = borya.getUUID();
             glow(borya);
@@ -83,7 +83,7 @@ public final class ActiveSearch {
     }
 
     private static void sendPos(ServerPlayer player) {
-        BoryaEntity borya = ОкноБориСервер.чей(player);
+        BoryaEntity borya = BoryaWindowServer.whose(player);
         if (borya != null && borya.level() == player.level()) {
             Platform.get().sendToPlayer(player, new TrackPayload(TrackPayload.POS, borya.getX(), borya.getY(), borya.getZ(), true));
         } else {
@@ -124,7 +124,7 @@ public final class ActiveSearch {
     }
 
     private static boolean follow(ServerPlayer player, State state) {
-        BoryaEntity borya = ОкноБориСервер.чей(player);
+        BoryaEntity borya = BoryaWindowServer.whose(player);
         UUID next = borya == null ? null : borya.getUUID();
         if (state.borya != null && !state.borya.equals(next)) {
             UUID previous = state.borya;
@@ -183,7 +183,7 @@ public final class ActiveSearch {
         if (boryaId == null || stillTracked(boryaId)) {
             return;
         }
-        for (BoryaEntity borya : player.serverLevel().getEntities(ModEntities.BORYA, б -> boryaId.equals(б.getUUID()))) {
+        for (BoryaEntity borya : player.serverLevel().getEntities(ModEntities.BORYA, b -> boryaId.equals(b.getUUID()))) {
             borya.removeEffect(MobEffects.GLOWING);
             return;
         }

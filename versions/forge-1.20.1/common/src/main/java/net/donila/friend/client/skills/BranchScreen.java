@@ -1,7 +1,7 @@
 package net.donila.friend.client.skills;
 
 
-import net.donila.friend.client.Спрайты;import net.donila.friend.talk.Язык;
+import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.Window;
@@ -30,61 +30,61 @@ import net.minecraft.world.item.ItemStack;
 
 @ClientOnly
 public class BranchScreen extends Screen {
-    private static final int ШИР = 370;
-    private static final int ВЫС = 244;
-    private static final int РАМКА = 9;
-    private static final int ШАПКА = 40;
-    private static final int КОЛ = 70;
-    private static final int ШАГ = 46;
-    private static final int КАРТ_Ш = 374;
-    private static final int КАРТ_В = 253;
-    private static final ResourceLocation КРИТ = new ResourceLocation("minecraft", "textures/particle/critical_hit.png");
-    private static final ResourceLocation ВЗМАХ = new ResourceLocation("minecraft", "textures/particle/sweep_3.png");
-    private static final ResourceLocation ОПЫТ_ФОН = new ResourceLocation("minecraft", "hud/experience_bar_background");
-    private static final ResourceLocation ОПЫТ = new ResourceLocation("minecraft", "hud/experience_bar_progress");
-    private final Screen родитель;
-    private final Branches.Ветка ветка;
-    private static final int ВЫЕЗД = 160;
-    private static final int ВОЗВРАТ = 120;
-    private static final int ПОДСКАЗКА_МС = 160;
-    private static final float РОСТ_ЗНАЧКА = 0.12F;
-    private final Map<String, BranchScreen.Ход> ход = new HashMap<>();
-    private Branches.Узел под;
-    private long подсказкаС;
+    private static final int WIDTH = 370;
+    private static final int HEIGHT = 244;
+    private static final int FRAME_BOX = 9;
+    private static final int HAT = 40;
+    private static final int STAKE = 70;
+    private static final int STEP2 = 46;
+    private static final int MAP_SH = 374;
+    private static final int MAP_IN = 253;
+    private static final ResourceLocation CRIT = new ResourceLocation("minecraft", "textures/particle/critical_hit.png");
+    private static final ResourceLocation SWING = new ResourceLocation("minecraft", "textures/particle/sweep_3.png");
+    private static final ResourceLocation EXPERIENCE_BACKGROUND = new ResourceLocation("minecraft", "hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE = new ResourceLocation("minecraft", "hud/experience_bar_progress");
+    private final Screen parent;
+    private final Branches.Branch branch;
+    private static final int DEPARTURE = 160;
+    private static final int RETURN = 120;
+    private static final int HINT_TEXT_MS = 160;
+    private static final float GROWTH_ICON = 0.12F;
+    private final Map<String, BranchScreen.Move> move2 = new HashMap<>();
+    private Branches.Node under;
+    private long hintTextWith;
 
-    public BranchScreen(Screen родитель, Branches.Ветка ветка) {
-        super(Component.literal(ветка.название()));
-        this.родитель = родитель;
-        this.ветка = ветка;
+    public BranchScreen(Screen parent, Branches.Branch branch) {
+        super(Component.literal(branch.name()));
+        this.parent = parent;
+        this.branch = branch;
     }
 
     public void onClose() {
-        this.minecraft.setScreen(this.родитель);
+        this.minecraft.setScreen(this.parent);
     }
 
     public boolean isPauseScreen() {
         return false;
     }
 
-    private Branches.Вид вид(Branches.Узел n) {
-        if (n.вид() == Branches.Вид.ПУСТО) {
-            return Branches.Вид.ПУСТО;
+    private Branches.Kind kind(Branches.Node n) {
+        if (n.kind() == Branches.Kind.EMPTY) {
+            return Branches.Kind.EMPTY;
         } else {
-            return OpenSkills.открыт(this.ветка.id(), n.id()) ? Branches.Вид.ЕСТЬ : Branches.Вид.МОЖНО;
+            return OpenSkills.opens(this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
         }
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.под != null && this.вид(this.под) == Branches.Вид.МОЖНО && this.можно(this.под)) {
-            boolean взято = BranchPoints.своя(this.ветка.id())
-                ? BranchPoints.взять(this.ветка.id(), this.под.id(), this.предок(this.под))
-                : BoryaProgress.взять(this.под.id());
-            if (взято) {
+        if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
+            boolean take = BranchPoints.own2(this.branch.id())
+                ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
+                : BoryaProgress.take2(this.under.id());
+            if (take) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                SkillSounds.звук(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
-                SkillSounds.звук(SoundEvents.AMETHYST_BLOCK_CHIME, 0.5, 1.0);
+                SkillSounds.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
+                SkillSounds.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.5, 1.0);
             } else {
-                SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
+                SkillSounds.sound((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
             }
 
             return true;
@@ -93,67 +93,67 @@ public class BranchScreen extends Screen {
         }
     }
 
-    private static int цх(Branches.Узел n) {
-        return 10 + n.ст() * 70 - 35;
+    private static int ch(Branches.Node n) {
+        return 10 + n.st() * 70 - 35;
     }
 
-    private static int цу(Branches.Узел n) {
-        return 72 + n.ряд() * 46;
+    private static int tsu(Branches.Node n) {
+        return 72 + n.row() * 46;
     }
 
-    private float масштаб() {
-        Window окно = this.minecraft.getWindow();
-        return (float)(FightScreen.пикселейНаТочку(окно, 370, 244) / окно.getGuiScale());
+    private float scale() {
+        Window window = this.minecraft.getWindow();
+        return (float)(FightScreen.pixelsOnPrepPoint(window, 370, 244) / window.getGuiScale());
     }
 
-    private BranchScreen.Ход ход(Branches.Узел n) {
-        return this.ход.computeIfAbsent(n.id(), id -> new BranchScreen.Ход());
+    private BranchScreen.Move move2(Branches.Node n) {
+        return this.move2.computeIfAbsent(n.id(), id -> new BranchScreen.Move());
     }
 
-    private static double сПерелётом(double t) {
+    private static double withFlight(double t) {
         double c1 = 1.70158;
         double c3 = c1 + 1.0;
         return 1.0 + c3 * Math.pow(t - 1.0, 3.0) + c1 * Math.pow(t - 1.0, 2.0);
     }
 
-    private static double плавно(double t) {
+    private static double smooth(double t) {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    private static int рост(double v) {
+    private static int growth(double v) {
         return v > 0.66 ? 2 : (v > 0.2 ? 1 : 0);
     }
 
-    private void навести(Branches.Узел над, long now) {
-        for (Branches.Узел n : this.ветка.узлы()) {
-            BranchScreen.Ход х = this.ход(n);
-            int цель = n == над ? 1 : 0;
-            if (х.цель != цель) {
-                х.цель = цель;
-                х.от = х.v;
-                х.t0 = now;
-                х.идёт = true;
+    private void pointAt(Branches.Node above, long now) {
+        for (Branches.Node n : this.branch.node()) {
+            BranchScreen.Move x = this.move2(n);
+            int goals2 = n == above ? 1 : 0;
+            if (x.goals2 != goals2) {
+                x.goals2 = goals2;
+                x.offFrom = x.v;
+                x.t0 = now;
+                x.go2 = true;
             }
         }
     }
 
-    private void шаг(long now) {
-        for (BranchScreen.Ход х : this.ход.values()) {
-            if (х.идёт) {
-                double t = Math.min(1.0, (double)(now - х.t0) / (х.цель == 1 ? 160 : 120));
-                х.v = х.цель == 1 ? х.от + (1.0 - х.от) * сПерелётом(t) : х.от * (1.0 - плавно(t));
-                х.идёт = t < 1.0;
+    private void step2(long now) {
+        for (BranchScreen.Move x : this.move2.values()) {
+            if (x.go2) {
+                double t = Math.min(1.0, (double)(now - x.t0) / (x.goals2 == 1 ? 160 : 120));
+                x.v = x.goals2 == 1 ? x.offFrom + (1.0 - x.offFrom) * withFlight(t) : x.offFrom * (1.0 - smooth(t));
+                x.go2 = t < 1.0;
             }
         }
     }
 
-    private Branches.Узел найти(double x, double y) {
-        if (this.под != null && Math.hypot(x + 0.5 - цх(this.под), y + 0.5 - цу(this.под)) <= 19.0) {
-            return this.под;
+    private Branches.Node found(double x, double y) {
+        if (this.under != null && Math.hypot(x + 0.5 - ch(this.under), y + 0.5 - tsu(this.under)) <= 19.0) {
+            return this.under;
         }
 
-        for (Branches.Узел n : this.ветка.узлы()) {
-            if (Math.hypot(x + 0.5 - цх(n), y + 0.5 - цу(n)) <= 16.0) {
+        for (Branches.Node n : this.branch.node()) {
+            if (Math.hypot(x + 0.5 - ch(n), y + 0.5 - tsu(n)) <= 16.0) {
                 return n;
             }
         }
@@ -164,52 +164,52 @@ public class BranchScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context);
         long now = Util.getMillis();
-        float k = this.масштаб();
-        Window окно = this.minecraft.getWindow();
-        double gs = окно.getGuiScale();
+        float k = this.scale();
+        Window window = this.minecraft.getWindow();
+        double gs = window.getGuiScale();
         double p = k * gs;
-        float x0 = (float)(Math.floor((окно.getWidth() - 370.0 * p) / 2.0) / gs);
-        float y0 = (float)(Math.floor((окно.getHeight() - 244.0 * p) / 2.0 + 3.0 * p) / gs);
-        Branches.Узел над = this.найти((mouseX - x0) / k, (mouseY - y0) / k);
-        if (над != this.под) {
-            this.под = над;
-            this.навести(над, now);
-            if (над != null) {
-                SkillSounds.звук((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * (SkillSounds.разброс() * 0.05 + 1.0));
-                this.подсказкаС = now;
+        float x0 = (float)(Math.floor((window.getWidth() - 370.0 * p) / 2.0) / gs);
+        float y0 = (float)(Math.floor((window.getHeight() - 244.0 * p) / 2.0 + 3.0 * p) / gs);
+        Branches.Node above = this.found((mouseX - x0) / k, (mouseY - y0) / k);
+        if (above != this.under) {
+            this.under = above;
+            this.pointAt(above, now);
+            if (above != null) {
+                SkillSounds.sound((SoundEvent)SoundEvents.NOTE_BLOCK_HAT.value(), 0.15, 1.6 * (SkillSounds.scatter() * 0.05 + 1.0));
+                this.hintTextWith = now;
             }
         }
 
-        this.шаг(now);
+        this.step2(now);
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate(x0, y0, 0.0F);
         pose.scale(k, k, 1.0F);
         RenderSystem.enableBlend();
-        context.blit(this.ветка.окно(), -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
-        this.шапка(context);
-        this.связи(context);
+        context.blit(this.branch.window(), -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
+        this.hat(context);
+        this.linkN(context);
 
-        for (Branches.Узел n : this.ветка.узлы()) {
-            this.кружок(context, n, рост(this.ход(n).v));
+        for (Branches.Node n : this.branch.node()) {
+            this.mug(context, n, growth(this.move2(n).v));
         }
 
-        List<Branches.Узел> поПорядку = new ArrayList<>(this.ветка.узлы());
-        поПорядку.sort((a, b) -> Double.compare(this.ход(a).v, this.ход(b).v));
+        List<Branches.Node> alongOrder = new ArrayList<>(this.branch.node());
+        alongOrder.sort((a, b) -> Double.compare(this.move2(a).v, this.move2(b).v));
 
-        for (Branches.Узел n : поПорядку) {
-            this.значок(context, n, this.ход(n).v);
+        for (Branches.Node n : alongOrder) {
+            this.icon(context, n, this.move2(n).v);
         }
 
-        this.опыт(context);
-        if (this.под != null) {
-            this.подсказка(context, this.под, now, (this.width - x0) / k);
+        this.experience(context);
+        if (this.under != null) {
+            this.hintText(context, this.under, now, (this.width - x0) / k);
         }
 
         pose.popPose();
     }
 
-    private void шапка(GuiGraphics g) {
+    private void hat(GuiGraphics g) {
         int x1 = 137;
         int x2 = 233;
         int y1 = -5;
@@ -223,37 +223,37 @@ public class BranchScreen extends Screen {
         g.fill(x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
         g.fill(x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
         g.fill(x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
-        String имя = this.ветка.название();
-        g.drawCenteredString(this.font, имя, (x1 + x2) / 2, (y1 + y2) / 2 - 4, 0xFFFFD966);
+        String name = this.branch.name();
+        g.drawCenteredString(this.font, name, (x1 + x2) / 2, (y1 + y2) / 2 - 4, 0xFFFFD966);
     }
 
-    private void связи(GuiGraphics g) {
+    private void linkN(GuiGraphics g) {
         for (int r = 0; r < 4; r++) {
-            if (!this.ветка.безСвязей().contains(r)) {
-                Branches.Узел пред = null;
+            if (!this.branch.withoutLinkN().contains(r)) {
+                Branches.Node item = null;
 
-                for (int ст = 1; ст <= 5; ст++) {
-                    Branches.Узел n = this.узел(r, ст);
+                for (int st = 1; st <= 5; st++) {
+                    Branches.Node n = this.node(r, st);
                     if (n != null) {
-                        if (пред != null) {
-                            int x1 = цх(пред);
-                            int x2 = цх(n);
-                            int y = цу(n);
-                            boolean вкл = this.вид(пред) == Branches.Вид.ЕСТЬ && this.вид(n) == Branches.Вид.ЕСТЬ;
+                        if (item != null) {
+                            int x1 = ch(item);
+                            int x2 = ch(n);
+                            int y = tsu(n);
+                            boolean on = this.kind(item) == Branches.Kind.EXISTS && this.kind(n) == Branches.Kind.EXISTS;
                             g.fill(x1 - 1, y - 1, x2 + 2, y + 2, -956301312);
-                            g.fill(x1, y, x2 + 1, y + 1, вкл ? -1 : -8224120);
+                            g.fill(x1, y, x2 + 1, y + 1, on ? -1 : -8224120);
                         }
 
-                        пред = n;
+                        item = n;
                     }
                 }
             }
         }
     }
 
-    private Branches.Узел узел(int ряд, int ст) {
-        for (Branches.Узел n : this.ветка.узлы()) {
-            if (n.ряд() == ряд && n.ст() == ст) {
+    private Branches.Node node(int row, int st) {
+        for (Branches.Node n : this.branch.node()) {
+            if (n.row() == row && n.st() == st) {
                 return n;
             }
         }
@@ -261,67 +261,67 @@ public class BranchScreen extends Screen {
         return null;
     }
 
-    private void кружок(GuiGraphics g, Branches.Узел n, int рост) {
-        int cx = цх(n);
-        int cy = цу(n);
+    private void mug(GuiGraphics g, Branches.Node n, int growth) {
+        int cx = ch(n);
+        int cy = tsu(n);
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Спрайты.блит(        g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
-        Branches.Вид в = this.вид(n);
-        if (в == Branches.Вид.ЕСТЬ) {
-            Спрайты.блит(            g, McFriend.id("skills/branch_gold_" + рост), cx - 24, cy - 24, 48, 48);
+        Sprites.blitImage(        g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
+        Branches.Kind in = this.kind(n);
+        if (in == Branches.Kind.EXISTS) {
+            Sprites.blitImage(            g, McFriend.id("skills/branch_gold_" + growth), cx - 24, cy - 24, 48, 48);
         }
 
-        Спрайты.блит(        g, McFriend.id(в == Branches.Вид.ПУСТО ? "skills/branch_empty_" + рост : "skills/borya_3_" + рост), cx - 24, cy - 24, 48, 48);
+        Sprites.blitImage(        g, McFriend.id(in == Branches.Kind.EMPTY ? "skills/branch_empty_" + growth : "skills/borya_3_" + growth), cx - 24, cy - 24, 48, 48);
     }
 
-    private void значок(GuiGraphics g, Branches.Узел n, double f) {
-        if (n.вид() == Branches.Вид.ПУСТО) {
-            g.drawString(this.font, "?", цх(n) - 2, цу(n) - 4, 10132122, true);
+    private void icon(GuiGraphics g, Branches.Node n, double f) {
+        if (n.kind() == Branches.Kind.EMPTY) {
+            g.drawString(this.font, "?", ch(n) - 2, tsu(n) - 4, 10132122, true);
         } else {
-            float cx = цх(n) + n.sx();
-            float cy = цу(n) + n.sy() - (float)Math.max(0.0, f);
-            float к = 1.0F + 0.12F * (float)f;
-            float кт = 1.0F + 0.04F * (float)f;
-            float сдв = 2.0F + (float)Math.max(0.0, f);
-            float ал = (float)Math.min(1.0, Math.max(0.0, f * 4.0));
-            float тень = 0.6F - 0.1F * (float)Math.max(0.0, f);
-            boolean веер = !n.веер().isEmpty() && f > 0.001;
-            if (веер) {
-                for (Branches.Веер в : n.веер()) {
-                    this.предмет(g, в.что(), cx + сдв, cy + сдв, кт, в.угол() * (float)f, n.рукX(), n.рукY(), 0.0F, 0.0F, 0.0F, 0.0F, ал * тень);
+            float cx = ch(n) + n.sx();
+            float cy = tsu(n) + n.sy() - (float)Math.max(0.0, f);
+            float toward = 1.0F + 0.12F * (float)f;
+            float kt = 1.0F + 0.04F * (float)f;
+            float shift = 2.0F + (float)Math.max(0.0, f);
+            float al = (float)Math.min(1.0, Math.max(0.0, f * 4.0));
+            float shadow = 0.6F - 0.1F * (float)Math.max(0.0, f);
+            boolean fan = !n.fan().isEmpty() && f > 0.001;
+            if (fan) {
+                for (Branches.Fan in : n.fan()) {
+                    this.object(g, in.what(), cx + shift, cy + shift, kt, in.corner2() * (float)f, n.handX(), n.handY(), 0.0F, 0.0F, 0.0F, 0.0F, al * shadow);
                 }
             }
 
-            this.предмет(g, n.значок(), cx + сдв, cy + сдв, кт, 0.0F, n.рукX(), n.рукY(), 1.0F, 0.0F, 0.0F, 0.0F, тень);
-            if (веер) {
-                for (Branches.Веер в : n.веер()) {
-                    this.предмет(g, в.что(), cx, cy, к, в.угол() * (float)f, n.рукX(), n.рукY(), 2.0F, 1.0F, 1.0F, 1.0F, ал);
+            this.object(g, n.icon(), cx + shift, cy + shift, kt, 0.0F, n.handX(), n.handY(), 1.0F, 0.0F, 0.0F, 0.0F, shadow);
+            if (fan) {
+                for (Branches.Fan in : n.fan()) {
+                    this.object(g, in.what(), cx, cy, toward, in.corner2() * (float)f, n.handX(), n.handY(), 2.0F, 1.0F, 1.0F, 1.0F, al);
                 }
             }
 
-            if (n.знак() == Branches.Знак.ВЗМАХ) {
-                this.поверх(g, ВЗМАХ, cx, cy, к, 0, 0, 16, 32, 3.0F, 0.75F);
+            if (n.sign() == Branches.Sign.SWING) {
+                this.alongTop(g, SWING, cx, cy, toward, 0, 0, 16, 32, 3.0F, 0.75F);
             }
 
-            this.предмет(g, n.значок(), cx, cy, к, 0.0F, n.рукX(), n.рукY(), 4.0F, 1.0F, 1.0F, 1.0F, 1.0F);
-            if (n.знак() == Branches.Знак.КРИТ) {
-                this.поверх(g, КРИТ, cx, cy, к, 8, 0, 8, 8, 400.0F, 1.0F);
+            this.object(g, n.icon(), cx, cy, toward, 0.0F, n.handX(), n.handY(), 4.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+            if (n.sign() == Branches.Sign.CRIT) {
+                this.alongTop(g, CRIT, cx, cy, toward, 8, 0, 8, 8, 400.0F, 1.0F);
             }
         }
     }
 
-    private void предмет(GuiGraphics g, ItemStack s, float x, float y, float мас, float угол, float px, float py, float z, float r, float gg, float b, float a) {
+    private void object(GuiGraphics g, ItemStack s, float x, float y, float scale, float corner2, float px, float py, float z, float r, float gg, float b, float a) {
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(x + px * мас, y + py * мас, z);
-        if (угол != 0.0F) {
-            pose.mulPose(Axis.ZP.rotationDegrees(угол));
+        pose.translate(x + px * scale, y + py * scale, z);
+        if (corner2 != 0.0F) {
+            pose.mulPose(Axis.ZP.rotationDegrees(corner2));
         }
 
-        pose.translate(-16.0F * мас - px * мас, -16.0F * мас - py * мас, 0.0F);
-        pose.scale(2.0F * мас, 2.0F * мас, 1.0F);
+        pose.translate(-16.0F * scale - px * scale, -16.0F * scale - py * scale, 0.0F);
+        pose.scale(2.0F * scale, 2.0F * scale, 1.0F);
         RenderSystem.setShaderColor(r, gg, b, a);
         g.renderItem(s, 0, 0);
         g.flush();
@@ -329,203 +329,203 @@ public class BranchScreen extends Screen {
         pose.popPose();
     }
 
-    private void поверх(GuiGraphics g, ResourceLocation tex, float x, float y, float мас, int u, int v, int размер, int текстура, float z, float a) {
+    private void alongTop(GuiGraphics g, ResourceLocation tex, float x, float y, float scale, int u, int v, int size, int texture2, float z, float a) {
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(x - 16.0F * мас, y - 16.0F * мас, z);
-        pose.scale(2.0F * мас, 2.0F * мас, 1.0F);
+        pose.translate(x - 16.0F * scale, y - 16.0F * scale, z);
+        pose.scale(2.0F * scale, 2.0F * scale, 1.0F);
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, a);
-        g.blit(tex, u, v, размер, размер, 0.0F, 0.0F, текстура, текстура, текстура, текстура);
+        g.blit(tex, u, v, size, size, 0.0F, 0.0F, texture2, texture2, texture2, texture2);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         pose.popPose();
     }
 
-    private void опыт(GuiGraphics g) {
+    private void experience(GuiGraphics g) {
         int ox = 185;
         int oy = 40;
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Спрайты.блит(        g, ОПЫТ_ФОН, ox - 91, oy, 182, 5);
-        boolean своя = BranchPoints.своя(this.ветка.id());
-        int заработано = своя ? BranchPoints.заработано(this.ветка.id()) : BoryaProgress.заработано();
-        float доля = своя ? (float)заработано / 5.0F : BoryaProgress.доля();
-        int пw = (int)Math.floor(182.0F * доля);
-        if (пw > 0) {
-            g.blit(Спрайты.текстура(ОПЫТ), 0, 0, пw, 5, (float)(ox - 91), (float)(oy), пw, 5, 182, 5);
+        Sprites.blitImage(        g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
+        boolean own2 = BranchPoints.own2(this.branch.id());
+        int earned = own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
+        float share2 = own2 ? (float)earned / 5.0F : BoryaProgress.share2();
+        int pW = (int)Math.floor(182.0F * share2);
+        if (pW > 0) {
+            g.blit(Sprites.texture2(EXPERIENCE), 0, 0, pW, 5, (float)(ox - 91), (float)(oy), pW, 5, 182, 5);
         }
 
-        int очки = своя ? BranchPoints.очки(this.ветка.id()) : BoryaProgress.очки();
-        if (очки > 0) {
-            String тк = Язык.т("Очки: ") + очки;
-            g.drawString(this.font, тк, 353 - this.font.width(тк), oy - 2, 8453920, true);
+        int points = own2 ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+        if (points > 0) {
+            String so = Language.tr("Очки: ") + points;
+            g.drawString(this.font, so, 353 - this.font.width(so), oy - 2, 8453920, true);
         }
 
-        String ур = String.valueOf(заработано);
-        int ux = ox - this.font.width(ур) / 2 + 1;
+        String lvl = String.valueOf(earned);
+        int ux = ox - this.font.width(lvl) / 2 + 1;
         int uy = oy - 9;
-        g.drawString(this.font, ур, ux + 1, uy, 0, false);
-        g.drawString(this.font, ур, ux - 1, uy, 0, false);
-        g.drawString(this.font, ур, ux, uy + 1, 0, false);
-        g.drawString(this.font, ур, ux, uy - 1, 0, false);
-        g.drawString(this.font, ур, ux, uy, 8453920, false);
+        g.drawString(this.font, lvl, ux + 1, uy, 0, false);
+        g.drawString(this.font, lvl, ux - 1, uy, 0, false);
+        g.drawString(this.font, lvl, ux, uy + 1, 0, false);
+        g.drawString(this.font, lvl, ux, uy - 1, 0, false);
+        g.drawString(this.font, lvl, ux, uy, 8453920, false);
     }
 
-    private String предыдущий(Branches.Узел n) {
-        Branches.Узел пред = this.узел(n.ряд(), n.ст() - 1);
-        return пред == null ? "" : пред.имя().toLowerCase(Locale.ROOT);
+    private String previous(Branches.Node n) {
+        Branches.Node item = this.node(n.row(), n.st() - 1);
+        return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
     }
 
-    private String предок(Branches.Узел n) {
-        if (this.ужеДальше(n)) {
+    private String ancestor(Branches.Node n) {
+        if (this.alreadyFar(n)) {
             return null;
         }
-        Branches.Узел пред = this.узел(n.ряд(), n.ст() - 1);
-        return пред == null ? null : пред.id();
+        Branches.Node item = this.node(n.row(), n.st() - 1);
+        return item == null ? null : item.id();
     }
 
-    private boolean ужеДальше(Branches.Узел n) {
-        for (Branches.Узел m : this.ветка.узлы()) {
-            if (m.ряд() == n.ряд() && m.ст() > n.ст() && OpenSkills.открыт(this.ветка.id(), m.id())) {
+    private boolean alreadyFar(Branches.Node n) {
+        for (Branches.Node m : this.branch.node()) {
+            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean можно(Branches.Узел n) {
-        if (BranchPoints.своя(this.ветка.id())) {
-            return BranchPoints.доступен(this.ветка.id(), n.id(), this.предок(n));
+    private boolean may(Branches.Node n) {
+        if (BranchPoints.own2(this.branch.id())) {
+            return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
         }
-        return BoryaProgress.доступен(n.id());
+        return BoryaProgress.reachable(n.id());
     }
 
-    private List<String> перенести(String текст, int максШ) {
-        List<String> итог = new ArrayList<>();
-        if (текст == null || текст.isEmpty()) {
-            return итог;
+    private List<String> againCarry(String text, int maxSh) {
+        List<String> result = new ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            return result;
         }
-        StringBuilder строка = new StringBuilder();
-        for (String слово : текст.split(" ")) {
-            String проба = строка.isEmpty() ? слово : строка + " " + слово;
-            if (!строка.isEmpty() && this.font.width(проба) > максШ) {
-                итог.add(строка.toString());
-                строка = new StringBuilder(слово);
+        StringBuilder lines = new StringBuilder();
+        for (String word2 : text.split(" ")) {
+            String trial = lines.isEmpty() ? word2 : lines + " " + word2;
+            if (!lines.isEmpty() && this.font.width(trial) > maxSh) {
+                result.add(lines.toString());
+                lines = new StringBuilder(word2);
             } else {
-                строка = new StringBuilder(проба);
+                lines = new StringBuilder(trial);
             }
         }
-        if (!строка.isEmpty()) {
-            итог.add(строка.toString());
+        if (!lines.isEmpty()) {
+            result.add(lines.toString());
         }
-        return итог;
+        return result;
     }
 
-    private List<FightScreen.Строка> строки(Branches.Узел n) {
-        if (n.вид() == Branches.Вид.ПУСТО) {
+    private List<FightScreen.TextRow> lines2(Branches.Node n) {
+        if (n.kind() == Branches.Kind.EMPTY) {
             return List.of(
-                new FightScreen.Строка(Язык.т(this.ветка.ряды().get(n.ряд())) + Язык.т(" — ступень ") + n.ст(), 16777215),
-                new FightScreen.Строка("Что здесь будет — решим.", 11184810)
+                new FightScreen.TextRow(Language.tr(this.branch.row().get(n.row())) + Language.tr(" — ступень ") + n.st(), 16777215),
+                new FightScreen.TextRow("Что здесь будет — решим.", 11184810)
             );
         }
 
-        FightScreen.Строка как;
-        if (this.вид(n) == Branches.Вид.ЕСТЬ) {
-            как = new FightScreen.Строка("Взято", 5635925);
-        } else if (!this.можно(n)) {
-            как = new FightScreen.Строка(Язык.т("Сначала: ") + this.предыдущий(n), 9079434);
+        FightScreen.TextRow how;
+        if (this.kind(n) == Branches.Kind.EXISTS) {
+            how = new FightScreen.TextRow("Взято", 5635925);
+        } else if (!this.may(n)) {
+            how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 9079434);
         } else {
-            int очки = BranchPoints.своя(this.ветка.id()) ? BranchPoints.очки(this.ветка.id()) : BoryaProgress.очки();
-            if (очки <= 0 && BranchPoints.своя(this.ветка.id())) {
-                String чем = Язык.т(switch (this.ветка.id()) {
-                    case OpenSkills.САД -> "поработай на грядках";
-                    case OpenSkills.СТАДО -> "покорми зверей";
+            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+            if (points <= 0 && BranchPoints.own2(this.branch.id())) {
+                String than = Language.tr(switch (this.branch.id()) {
+                    case OpenSkills.GARDEN -> "поработай на грядках";
+                    case OpenSkills.HERD -> "покорми зверей";
                     default -> "заработай его делом ветки";
                 });
-                как = new FightScreen.Строка(Язык.т("Нужно очко — ") + чем, 16755200);
+                how = new FightScreen.TextRow(Language.tr("Нужно очко — ") + than, 16755200);
             } else {
-                как = new FightScreen.Строка("Можно взять — нужно очко", 16755200);
-                как.хвост = Язык.т(FightScreen.ПАСХАЛКА);
-                как.хвост2 = Язык.т(FightScreen.ПАСХАЛКА2);
+                how = new FightScreen.TextRow("Можно взять — нужно очко", 16755200);
+                how.tail = Language.tr(FightScreen.EASTER_EGG);
+                how.tail2 = Language.tr(FightScreen.EASTER_EGG_2);
             }
         }
 
-        List<FightScreen.Строка> стр = new ArrayList<>();
-        стр.add(new FightScreen.Строка(n.имя(), 16777215));
-        for (String кусок : this.перенести(n.что(), 220)) {
-            стр.add(new FightScreen.Строка(кусок, 11184810));
+        List<FightScreen.TextRow> line = new ArrayList<>();
+        line.add(new FightScreen.TextRow(n.name(), 16777215));
+        for (String piece3 : this.againCarry(n.what(), 220)) {
+            line.add(new FightScreen.TextRow(piece3, 11184810));
         }
-        if ("borya".equals(this.ветка.id())) {
-            for (String кусок : this.перенести(Язык.т("Ряды независимы — любой можно начинать первым."), 220)) {
-                стр.add(new FightScreen.Строка(кусок, 8026746));
+        if ("borya".equals(this.branch.id())) {
+            for (String piece3 : this.againCarry(Language.tr("Ряды независимы — любой можно начинать первым."), 220)) {
+                line.add(new FightScreen.TextRow(piece3, 8026746));
             }
         }
-        if (Branches.ЗАБАГОВАНЫ.contains(n.id())) {
-            стр.add(new FightScreen.Строка("Пока очень забаговано", 16733525));
+        if (Branches.BUGGED2.contains(n.id())) {
+            line.add(new FightScreen.TextRow("Пока очень забаговано", 16733525));
         }
 
-        if (!n.место()) {
-            стр.add(new FightScreen.Строка("Место в древе — не решено", 9079434));
+        if (!n.place3()) {
+            line.add(new FightScreen.TextRow("Место в древе — не решено", 9079434));
         }
 
-        стр.add(как);
-        return стр;
+        line.add(how);
+        return line;
     }
 
-    private void подсказка(GuiGraphics g, Branches.Узел n, long now, float справа) {
-        List<FightScreen.Строка> строки = this.строки(n);
-        double τ = now - this.подсказкаС - 6000.0;
+    private void hintText(GuiGraphics g, Branches.Node n, long now, float right) {
+        List<FightScreen.TextRow> lines2 = this.lines2(n);
+        double τ = now - this.hintTextWith - 6000.0;
 
-        for (FightScreen.Строка s : строки) {
-            if (s.хвост != null) {
-                s.шире = FightScreen.зажать(τ / 300.0, 0.0, 1.0);
-                s.хвостА = плавно(FightScreen.зажать((τ - 300.0) / 2500.0, 0.0, 1.0));
+        for (FightScreen.TextRow s : lines2) {
+            if (s.tail != null) {
+                s.width = FightScreen.heldDown(τ / 300.0, 0.0, 1.0);
+                s.tailA = smooth(FightScreen.heldDown((τ - 300.0) / 2500.0, 0.0, 1.0));
                 double τ2 = τ - 7800.0;
-                s.шире2 = FightScreen.зажать(τ2 / 300.0, 0.0, 1.0);
-                s.хвост2А = плавно(FightScreen.зажать((τ2 - 300.0) / 2500.0, 0.0, 1.0));
+                s.wider2 = FightScreen.heldDown(τ2 / 300.0, 0.0, 1.0);
+                s.tail2A = smooth(FightScreen.heldDown((τ2 - 300.0) / 2500.0, 0.0, 1.0));
             }
         }
 
         int w = 0;
 
-        for (FightScreen.Строка s : строки) {
-            w = Math.max(w, this.ширина(s));
+        for (FightScreen.TextRow s : lines2) {
+            w = Math.max(w, this.width(s));
         }
 
-        int h = строки.size() == 1 ? 8 : строки.size() * 10;
-        int cx = цх(n);
-        int cy = цу(n);
+        int h = lines2.size() == 1 ? 8 : lines2.size() * 10;
+        int cx = ch(n);
+        int cy = tsu(n);
         int ay = cy - 12;
-        boolean вправо = cx + 12 + w + 8 <= справа;
-        int ox = вправо ? cx + 12 : cx - 12;
-        int x = вправо ? ox + 4 : ox - w - 4;
+        boolean RIGHT = cx + 12 + w + 8 <= right;
+        int ox = RIGHT ? cx + 12 : cx - 12;
+        int x = RIGHT ? ox + 4 : ox - w - 4;
         int y = ay - h - 4;
-        double p = Math.min(1.0, (now - this.подсказкаС) / 160.0);
-        double м = Math.max(0.0, сПерелётом(p));
-        if (!(м < 0.01)) {
+        double p = Math.min(1.0, (now - this.hintTextWith) / 160.0);
+        double m = Math.max(0.0, withFlight(p));
+        if (!(m < 0.01)) {
             PoseStack pose = g.pose();
             pose.pushPose();
             pose.translate(ox, ay, 400.0F);
-            pose.scale((float)м, (float)м, 1.0F);
+            pose.scale((float)m, (float)m, 1.0F);
             pose.translate(-ox, -ay, 0.0F);
             TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0);
             int yy = y;
 
-            for (int i = 0; i < строки.size(); i++) {
-                FightScreen.Строка s = строки.get(i);
+            for (int i = 0; i < lines2.size(); i++) {
+                FightScreen.TextRow s = lines2.get(i);
                 int c = 0xFF000000 | s.c;
                 g.drawString(this.font, s.t, x, yy, c, true);
-                if (s.хвост != null) {
-                    this.текст(g, s.хвост, x + this.font.width(s.t) + 4, yy, FightScreen.сАльфой(c, s.хвостА));
+                if (s.tail != null) {
+                    this.text(g, s.tail, x + this.font.width(s.t) + 4, yy, FightScreen.withAlpha(c, s.tailA));
                 }
 
-                if (s.хвост2 != null && s.хвост2А > 0.0) {
-                    int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.хвост);
-                    this.текст(g, s.хвост2, x2, yy, FightScreen.сАльфой(c, s.хвост2А));
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)s.хвост2А);
-                    FightScreen.картинка(
-                        g, FightScreen.ТРОЛЛЬ, x2 + this.font.width(s.хвост2) + 4, yy + 4 - 6.0, FightScreen.КАРТИНКА_Ш, 12.0, 0, 0, 68, 64, 68, 64
+                if (s.tail2 != null && s.tail2A > 0.0) {
+                    int x2 = x + this.font.width(s.t) + 4 + this.font.width(s.tail);
+                    this.text(g, s.tail2, x2, yy, FightScreen.withAlpha(c, s.tail2A));
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)s.tail2A);
+                    FightScreen.picture2(
+                        g, FightScreen.TROLL, x2 + this.font.width(s.tail2) + 4, yy + 4 - 6.0, FightScreen.PICTURE_SH, 12.0, 0, 0, 68, 64, 68, 64
                     );
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 }
@@ -537,31 +537,31 @@ public class BranchScreen extends Screen {
         }
     }
 
-    private int ширина(FightScreen.Строка s) {
+    private int width(FightScreen.TextRow s) {
         int w = this.font.width(s.t);
-        if (s.хвост != null && s.шире > 0.0) {
-            w += (int)Math.round((4 + this.font.width(s.хвост)) * s.шире);
+        if (s.tail != null && s.width > 0.0) {
+            w += (int)Math.round((4 + this.font.width(s.tail)) * s.width);
         }
 
-        if (s.хвост2 != null && s.шире2 > 0.0) {
-            w += (int)Math.round((this.font.width(s.хвост2) + 4 + FightScreen.КАРТИНКА_Ш) * s.шире2);
+        if (s.tail2 != null && s.wider2 > 0.0) {
+            w += (int)Math.round((this.font.width(s.tail2) + 4 + FightScreen.PICTURE_SH) * s.wider2);
         }
 
         return w;
     }
 
-    private void текст(GuiGraphics g, String s, int x, int y, int argb) {
+    private void text(GuiGraphics g, String s, int x, int y, int argb) {
         if (argb >>> 24 >= 4) {
             g.drawString(this.font, s, x, y, argb, true);
         }
     }
 
     @ClientOnly
-    private static final class Ход {
-        int цель;
-        double от;
+    private static final class Move {
+        int goals2;
+        double offFrom;
         double v;
         long t0 = -1L;
-        boolean идёт;
+        boolean go2;
     }
 }

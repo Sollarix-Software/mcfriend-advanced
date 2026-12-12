@@ -3,143 +3,143 @@ package net.donila.friend.skills;
 import java.util.List;
 
 public final class FightProgress {
-    public static final int[] НУЖНО = new int[]{2, 5, 9, 12};
-    private static final int[] ЗОМБИ_НА_УРОВЕНЬ = new int[]{2, 3, 4, 5, 6, 8, 11, 15, 20, 27, 36, 47, 63, 84, 112};
-    public static final int ПОСЛЕДНИЙ = ЗОМБИ_НА_УРОВЕНЬ.length;
+    public static final int[] NEED = new int[]{2, 5, 9, 12};
+    private static final int[] ZOMBIE_ON_PREP_LEVEL_N = new int[]{2, 3, 4, 5, 6, 8, 11, 15, 20, 27, 36, 47, 63, 84, 112};
+    public static final int LAST = ZOMBIE_ON_PREP_LEVEL_N.length;
 
     private FightProgress() {
     }
 
-    public static int очки() {
-        return Math.max(0, WorldSkills.get().очкиБоя);
+    public static int points() {
+        return Math.max(0, WorldSkills.get().pointsFear);
     }
 
-    public static int уровень() {
-        return Math.max(0, WorldSkills.get().уровеньБоя);
+    public static int levelN() {
+        return Math.max(0, WorldSkills.get().levelNFear);
     }
 
-    public static boolean естьНаЧтоПотратить() {
-        return очки() > 0 && OpenSkills.бой();
+    public static boolean existsOnPrepWhatSpend() {
+        return points() > 0 && OpenSkills.fight();
     }
 
-    public static boolean взят(String id) {
-        return OpenSkills.открыт("fight", id);
+    public static boolean take(String id) {
+        return OpenSkills.opens("fight", id);
     }
 
-    public static synchronized boolean взять(String id) {
-        WorldSkills н = WorldSkills.get();
-        if (н.очкиБоя > 0 && !взят(id)) {
-            н.очкиБоя--;
-            OpenSkills.открыть("fight", id);
-            н.изменено();
+    public static synchronized boolean take2(String id) {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.pointsFear > 0 && !take(id)) {
+            n2.pointsFear--;
+            OpenSkills.opens2("fight", id);
+            n2.changed();
             return true;
         } else {
             return false;
         }
     }
 
-    public static int опыт() {
-        return Math.max(0, WorldSkills.get().опытБоя);
+    public static int experience() {
+        return Math.max(0, WorldSkills.get().experienceFear);
     }
 
-    public static int нужноОпыта() {
-        return уровень() >= ПОСЛЕДНИЙ ? 0 : ЗОМБИ_НА_УРОВЕНЬ[уровень()] * 6;
+    public static int needExperience() {
+        return levelN() >= LAST ? 0 : ZOMBIE_ON_PREP_LEVEL_N[levelN()] * 6;
     }
 
-    public static float доля() {
-        int нужно = нужноОпыта();
-        return нужно <= 0 ? 1.0F : Math.min(1.0F, (float)опыт() / нужно);
+    public static float share2() {
+        int need = needExperience();
+        return need <= 0 ? 1.0F : Math.min(1.0F, (float)experience() / need);
     }
 
-    public static synchronized int добавитьОпыт(int сколько) {
-        WorldSkills н = WorldSkills.get();
-        if (н.уровеньБоя >= ПОСЛЕДНИЙ) {
+    public static synchronized int addExperience(int howMany) {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.levelNFear >= LAST) {
             return 0;
         }
 
-        н.опытБоя += сколько;
-        int был = н.уровеньБоя;
+        n2.experienceFear += howMany;
+        int wasThere = n2.levelNFear;
 
-        while (н.уровеньБоя < ПОСЛЕДНИЙ && н.опытБоя >= ЗОМБИ_НА_УРОВЕНЬ[н.уровеньБоя] * 6) {
-            н.опытБоя = н.опытБоя - ЗОМБИ_НА_УРОВЕНЬ[н.уровеньБоя] * 6;
-            н.уровеньБоя++;
-            н.очкиБоя++;
+        while (n2.levelNFear < LAST && n2.experienceFear >= ZOMBIE_ON_PREP_LEVEL_N[n2.levelNFear] * 6) {
+            n2.experienceFear = n2.experienceFear - ZOMBIE_ON_PREP_LEVEL_N[n2.levelNFear] * 6;
+            n2.levelNFear++;
+            n2.pointsFear++;
         }
 
-        if (н.уровеньБоя >= ПОСЛЕДНИЙ) {
-            н.опытБоя = 0;
+        if (n2.levelNFear >= LAST) {
+            n2.experienceFear = 0;
         }
 
-        н.изменено();
-        return н.уровеньБоя > был ? н.уровеньБоя : 0;
+        n2.changed();
+        return n2.levelNFear > wasThere ? n2.levelNFear : 0;
     }
 
-    public static synchronized void плюсУровень() {
-        WorldSkills н = WorldSkills.get();
-        н.уровеньБоя++;
-        н.очкиБоя++;
-        н.изменено();
+    public static synchronized void plusLevelN() {
+        WorldSkills n2 = WorldSkills.get();
+        n2.levelNFear++;
+        n2.pointsFear++;
+        n2.changed();
     }
 
-    public static synchronized void сброс() {
-        WorldSkills н = WorldSkills.get();
-        OpenSkills.закрытьВетку("fight");
-        н.очкиБоя = 0;
-        н.уровеньБоя = 0;
-        н.опытБоя = 0;
-        н.стенкиПоказаны = null;
-        н.узлыПоказаны = null;
-        н.ступеньБояПоказана = null;
-        н.изменено();
+    public static synchronized void reset() {
+        WorldSkills n2 = WorldSkills.get();
+        OpenSkills.closesBranch("fight");
+        n2.pointsFear = 0;
+        n2.levelNFear = 0;
+        n2.experienceFear = 0;
+        n2.wallShow = null;
+        n2.nodeShow = null;
+        n2.tierFearShow = null;
+        n2.changed();
     }
 
-    public static int ступень() {
-        List<Integer> с = показСтенки();
-        int выше = 0;
-        if (с != null) {
-            for (int после : с) {
-                выше = Math.max(выше, после);
+    public static int tier() {
+        List<Integer> with = showWall();
+        int higher = 0;
+        if (with != null) {
+            for (int after : with) {
+                higher = Math.max(higher, after);
             }
         }
 
-        return Math.min(5, 1 + выше);
+        return Math.min(5, 1 + higher);
     }
 
-    public static int показаннаяСтупень() {
-        Integer п = WorldSkills.get().ступеньБояПоказана;
-        return п == null ? 1 : п;
+    public static int shownTier() {
+        Integer p = WorldSkills.get().tierFearShow;
+        return p == null ? 1 : p;
     }
 
-    public static synchronized void показатьСтупень(int n) {
-        WorldSkills н = WorldSkills.get();
-        н.ступеньБояПоказана = n;
-        н.изменено();
+    public static synchronized void showTier(int n) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.tierFearShow = n;
+        n2.changed();
     }
 
-    public static List<Integer> показСтенки() {
-        return WorldSkills.get().стенкиПоказаны;
+    public static List<Integer> showWall() {
+        return WorldSkills.get().wallShow;
     }
 
-    public static List<String> показУзлы() {
-        return WorldSkills.get().узлыПоказаны;
+    public static List<String> showNode() {
+        return WorldSkills.get().nodeShow;
     }
 
-    public static synchronized void показать(List<Integer> стенки, List<String> узлы) {
-        WorldSkills н = WorldSkills.get();
-        н.стенкиПоказаны = List.copyOf(стенки);
-        н.узлыПоказаны = List.copyOf(узлы);
-        н.изменено();
+    public static synchronized void show2(List<Integer> wall2, List<String> node) {
+        WorldSkills n2 = WorldSkills.get();
+        n2.wallShow = List.copyOf(wall2);
+        n2.nodeShow = List.copyOf(node);
+        n2.changed();
     }
 
-    public static boolean замокСломан() {
-        return WorldSkills.get().замокБояСломан;
+    public static boolean lockBroke() {
+        return WorldSkills.get().lockFearBroke;
     }
 
-    public static synchronized void замокСломан(boolean сломан) {
-        WorldSkills н = WorldSkills.get();
-        if (н.замокБояСломан != сломан) {
-            н.замокБояСломан = сломан;
-            н.изменено();
+    public static synchronized void lockBroke(boolean broke) {
+        WorldSkills n2 = WorldSkills.get();
+        if (n2.lockFearBroke != broke) {
+            n2.lockFearBroke = broke;
+            n2.changed();
         }
     }
 }

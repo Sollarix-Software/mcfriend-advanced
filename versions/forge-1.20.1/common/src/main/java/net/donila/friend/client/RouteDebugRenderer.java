@@ -1,6 +1,6 @@
 package net.donila.friend.client;
 
-import net.donila.friend.talk.Язык;
+import net.donila.friend.talk.Language;
 import net.donila.friend.platform.Client;
 
 import net.donila.friend.platform.Platform;
@@ -79,8 +79,8 @@ public final class RouteDebugRenderer {
                     .displayClientMessage(
                         Component.literal(
                             String.format(
-                                Язык.т("%s  %.1f мс · %d клеток · %.0f мкс/клетка"),
-                                Язык.т(report.channel() == 1 ? "Указка:" : "Ходок:"),
+                                Language.tr("%s  %.1f мс · %d клеток · %.0f мкс/клетка"),
+                                Language.tr(report.channel() == 1 ? "Указка:" : "Ходок:"),
                                 report.millis(),
                                 report.cells(),
                                 perCell
@@ -113,7 +113,7 @@ public final class RouteDebugRenderer {
                         stack.pushPose();
                         if (report.goal() != null) {
                             DebugRenderer.renderFloatingText(
-                                stack, consumers, Язык.т("ЦЕЛЬ"), report.goal().getX() + 0.5, report.goal().getY() + 1.2, report.goal().getZ() + 0.5, -1
+                                stack, consumers, Language.tr("ЦЕЛЬ"), report.goal().getX() + 0.5, report.goal().getY() + 1.2, report.goal().getZ() + 0.5, -1
                             );
                         }
 

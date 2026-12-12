@@ -71,73 +71,73 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Wood implements Task {
     static final int RANK = 2;
-    static final double РУКА = 4.5;
-    static final double ПОДОЙТИ = 2.5;
-    static final int ЖДАТЬ_ТОПОР = 600;
-    static final int ЖДАТЬ_ОТВЕТ = 1200;
-    static final int РАДИУС = 128;
-    public static int радиус = 128;
-    static final int ДАЛЬШЕ = 256;
-    static final double ТЫ_ДАЛЕКО = 60.0;
-    static final double ПОДОШЁЛ = 60.0;
-    static final double ДОЖДЬ_ТЫ_РЯДОМ = 16.0;
-    static final double ДОМ_ДАЛЕКО = 100.0;
-    static final double К_УКРЫТИЮ = 6.0;
-    static final int СТОЛБ_МАКС = 32;
-    private static final int ВЗМАХ = 5;
-    static final double ПЕРЕПОСЛАТЬ_ДАЛЬШЕ = 3.0;
-    private Trees.Поиск поиск;
+    static final double HAND = 4.5;
+    static final double ALONG_WILL_REACH = 2.5;
+    static final int WAIT_AXE = 600;
+    static final int WAIT_ANSWER = 1200;
+    static final int RADIUS = 128;
+    public static int radius = 128;
+    static final int FAR2 = 256;
+    static final double YOU_FAR = 60.0;
+    static final double ALONG_STEPPED_TO = 60.0;
+    static final double RAIN_YOU_NEARBY = 16.0;
+    static final double HOME_FAR = 100.0;
+    static final double TOWARD_SHELTERED = 6.0;
+    static final int PILLAR_MAX = 32;
+    private static final int SWING = 5;
+    static final double RESEND_FAR = 3.0;
+    private Trees.Search searching;
     private int trip = -1;
-    private int наверхТрип = -1;
-    private long наверхНеДо;
-    static final long НАВЕРХ_СНОВА = 1200L;
-    private BlockPos послан;
-    private long идтиДо;
-    private BlockPos стоять;
-    private Trees.Дерево дерево;
-    private BlockPos рублю;
-    private BlockPos бьёт;
-    private double сделано;
-    private int взмах;
-    private BlockPos прыгнулС;
-    private boolean сидит;
-    private long прыгнулВ;
-    private int неНаЗемле;
-    private long паузаДо;
-    private Vec3 шагОт;
-    private Vec3 шагКуда;
-    private int шагТик;
-    private int шагТиков;
-    private final List<ItemEntity> брошено = new ArrayList<>();
-    private long бросилВ = -1L;
-    private long подбираюДо = -1L;
-    private boolean отдатьСнова;
-    private int снова;
-    private BoryaEntity.Подобрал виделПодобранное;
-    private boolean кончил;
-    private boolean уступил;
-    private Request просьба;
-    static final double ДОСТАЁТ_ВЫСОТА = 2.0;
-    static final double ДОСТАЁТ_РЯДОМ = 3.0;
-    static final double ДОСТАЁТ_ПАУК = 4.0;
-    public static int кубикСтенда = 0;
-    private Мастерская мастерская;
-    private BlockPos свойВерстак;
-    private boolean крафтИдёт;
-    private int брёвенДоКрафта;
-    private int палокДоКрафта;
-    private Request.Шаг послеКрафта;
-    private long крафтНеРаньше;
-    private int крафтНеВышло;
-    static final int КРАФТ_ПОПЫТОК = 2;
-    static final double ИДУ_ОТОШЁЛ = 1.5;
-    static final double СЕБЕ_ТЫ_ДАЛЕКО = 48.0;
-    static final int СЕБЕ_БЕЗ_ДОМА = 32;
-    private Request переменДля;
-    private int виделПеремен;
-    private final LongOpenHashSet плохиеМеста = new LongOpenHashSet();
-    private int неДошёл;
-    private static final Vec3[] МИМО = new Vec3[]{
+    private int upTripWire = -1;
+    private long upNotTo;
+    static final long UP_AGAIN = 1200L;
+    private BlockPos sentOff;
+    private long goTo;
+    private BlockPos stands2;
+    private Trees.Tree tree;
+    private BlockPos choppedWood2;
+    private BlockPos beat2;
+    private double made;
+    private int swing;
+    private BlockPos jumpWith;
+    private boolean sid;
+    private long jumpIn;
+    private int notOnPrepGround;
+    private long pauseTo;
+    private Vec3 stepOffFrom;
+    private Vec3 stepWhereTo;
+    private int stepTick;
+    private int stepTick2;
+    private final List<ItemEntity> throwName3 = new ArrayList<>();
+    private long throwIn = -1L;
+    private long picksUpTo = -1L;
+    private boolean fromGiveAgain;
+    private int again;
+    private BoryaEntity.PickedUp sawPicksUp;
+    private boolean ended;
+    private boolean yields2;
+    private Request requestWord;
+    static final double TOOK_OUT_HEIGHT = 2.0;
+    static final double TOOK_OUT_NEARBY = 3.0;
+    static final double TOOK_OUT_SPIDER = 4.0;
+    public static int cubeWall = 0;
+    private Workshop workshop;
+    private BlockPos ownCraftingTable;
+    private boolean craftGo;
+    private int logToCraft;
+    private int stickToCraft;
+    private Request.Step afterCraft;
+    private long craftNotEarly;
+    private int craftNotLeftPlace2;
+    static final int CRAFT_ATTEMPTS = 2;
+    static final double GO_STEP_AWAY = 1.5;
+    static final double ONESELF_YOU_FAR = 48.0;
+    static final int ONESELF_WITHOUT_HOME = 32;
+    private Request changesFor;
+    private int sawChanges;
+    private final LongOpenHashSet badPlace = new LongOpenHashSet();
+    private int notSteppedTo;
+    private static final Vec3[] PAST = new Vec3[]{
         new Vec3(0.35, 0.0, 0.0),
         new Vec3(-0.35, 0.0, 0.0),
         new Vec3(0.0, 0.0, 0.35),
@@ -145,90 +145,90 @@ public final class Wood implements Task {
         new Vec3(0.0, 0.35, 0.0),
         new Vec3(0.0, -0.35, 0.0)
     };
-    private final Set<BlockPos> недостать = new HashSet<>();
-    private BlockPos недостатьОткуда;
-    public static final String ЗА_МНОЙ = "за мной";
-    static final int ПОМОЩЬ_БЕЗ_СЧЁТА = 100000;
-    static final int РЯДОМ_С_ТОБОЙ = 16;
-    static final double ВИДИТ_РУБКУ = 24.0;
-    static final long РУБИШЬ_СЕЙЧАС = 100L;
-    static final double УХОДИТ_ДАЛЕКО = 20.0;
-    static final int ПОСЛЕ_ЗАГРУЗКИ = 200;
-    static final int ДАЛЬШЕ_ОТ_ТЕБЯ = 64;
-    private long отказалВСерии = -1L;
-    static final double ЖДАТЬ_РЯДОМ = 3.0;
-    static final int ПОИСКАТЬ_СНОВА = 40;
-    private boolean поискДальше;
-    private boolean подождуСказал;
-    private long ждуИскатьВ;
-    private final List<BlockPos> твоёБрёвна = new ArrayList<>();
-    static final int ТВОЁ_ВБОК = 2;
-    static final int ТВОЁ_ВВЕРХ = 14;
-    static final double ШАГ_СКОРОСТЬ = 0.216;
-    static final int МОСТ_МАКС = 4;
-    private long остатокДо = -1L;
-    private BlockPos уОстатка;
-    private Object взгляд;
-    private Request.Шаг взглядШаг;
-    static final double ГЛЯДИТ_НА_ПОДХОДЕ = 32.0;
-    static final double СМОТРЕТЬ_НА_ДЕРЕВО = 5.0;
-    static final double ДЕРЕВО_ВПЕРЕДИ = 60.0;
-    static final int ЗАРАНЕЕ_ОСТАЛОСЬ = 3;
-    static final double ВЫШЕ = 1.0;
-    static final long ЖДАТЬ_СПУСКА = 1200L;
-    static final long ПОПРОБОВАТЬ_СНОВА = 400L;
-    private boolean вверхБросал;
-    private boolean сказалОтдаю;
-    private Vec3 тыГдеБросил;
-    static final double ТЫ_НЕ_УБЕЖАЛ = 3.0;
-    static final long БРОСИТЬ_НЕ_РАНЬШЕ = 20L;
-    static final long БРОСИТЬ_НЕ_ПОЗЖЕ = 40L;
-    private long броситьНеРаньше;
-    private long броситьНеПозже;
-    private long дойтиВ;
-    static final double БРОСИТЬ_ОТСЮДА = 5.0;
-    private long рядомС = -1L;
-    static final int БРОСИТЬ_ЧЕРЕЗ = 20;
-    static final int БРОСИТЬ_НА_ХОДУ = 100;
-    static final int КТЕБЕ_МАКС = 16;
-    static final int КТЕБЕ_ИСКАТЬ = 6;
-    static final int ДАЛЕКО_СТОИТ = 40;
-    static final int КВЕРХУ_ЖДАТЬ = 600;
-    private BlockPos кТебеНиз;
-    private int кТебеВерх;
-    private long кВерхуС = -1L;
-    private long стоитС = -1L;
-    private Vec3 стоитГде;
-    private long стоитТик = -1L;
-    private boolean издали;
-    private boolean мешокПолон;
-    static final double МЕСТО_РЯДОМ = 16.0;
-    private BlockPos сундукКуда;
-    private int сундукШаг;
-    private boolean домойНекуда;
-    private int домойТрип = -1;
-    private long домойНеРаньше;
-    private int домойПослал;
-    static final double ДОМА = 4.0;
-    static final double ДОМА_У_СТЕНЫ = 16.0;
-    static final int ДОМОЙ_ПОПЫТОК = 5;
-    private int лежалоПриВопросе = -1;
-    private int заглянуть;
-    private static final int ЗАГЛЯНУТЬ_ИДЁТ = 1;
-    private static final int ЗАГЛЯНУТЬ_СМОТРИТ = 2;
-    private static final int ПУСТО_К_ТЕБЕ = 3;
-    private static final double У_СУНДУКА = 5.0;
-    private static final long ПУСТО_ИДТИ_ДОЛЬШЕ = 400L;
-    private long пустоИдётС = -1L;
-    private BlockPos укрытие;
+    private final Set<BlockPos> cannotReach2 = new HashSet<>();
+    private BlockPos cannotReachFromWhere;
+    public static final String BEHIND_ME = "за мной";
+    static final int HELP_WITHOUT_COUNTS = 100000;
+    static final int NEARBY_WITH_BY_YOU = 16;
+    static final double SAW_CHOPPED_WOOD = 24.0;
+    static final long CHOPPED_WOOD_NOW = 100L;
+    static final double LEAVE_FAR = 20.0;
+    static final int AFTER_LOADED = 200;
+    static final int FAR_OFF_FROM_YOU_DAT = 64;
+    private long refusalInSeries = -1L;
+    static final double WAIT_NEARBY = 3.0;
+    static final int SEARCHING_AGAIN = 40;
+    private boolean searchingFar;
+    private boolean waitABitWillSay;
+    private long waitSearchIn;
+    private final List<BlockPos> yourLog = new ArrayList<>();
+    static final int YOUR_ASIDE = 2;
+    static final int YOUR_UP = 14;
+    static final double STEP_SPEED = 0.216;
+    static final int BRIDGE_MAX = 4;
+    private long remainderTo = -1L;
+    private BlockPos byRemainder;
+    private Object gaze;
+    private Request.Step gazeStep;
+    static final double LOOK_ON_PREP_APPROACH = 32.0;
+    static final double LOOK_ON_PREP_TREE = 5.0;
+    static final double TREE_AHEAD = 60.0;
+    static final int BEFOREHAND_REMAINED = 3;
+    static final double HIGHER = 1.0;
+    static final long WAIT_DESCENT = 1200L;
+    static final long TRY_AGAIN = 400L;
+    private boolean upThrow;
+    private boolean willSayGiving;
+    private Vec3 youWhereThrow;
+    static final double YOU_NOT_BY_RUN = 3.0;
+    static final long THROW_NOT_EARLY = 20L;
+    static final long THROW_NOT_LATER = 40L;
+    private long throwNotEarly;
+    private long throwNotLater;
+    private long willReachIn;
+    static final double THROW_FROM_HERE = 5.0;
+    private long nearbyWith = -1L;
+    static final int THROW_ACROSS_PREP = 20;
+    static final int THROW_ON_PREP_MOVE = 100;
+    static final int TOWARD_YOU_MAX = 16;
+    static final int TOWARD_YOU_SEARCH = 6;
+    static final int FAR_STANDS = 40;
+    static final int UP_WAIT = 600;
+    private BlockPos towardYouDatLower;
+    private int towardYouDatTop;
+    private long towardTopWith = -1L;
+    private long standsWith = -1L;
+    private Vec3 standsWhere;
+    private long standsTick = -1L;
+    private boolean fromAfar;
+    private boolean sackFull;
+    static final double PLACE_NEARBY = 16.0;
+    private BlockPos chestWhereTo;
+    private int chestStep;
+    private boolean homeNowhere;
+    private int homeTripWire = -1;
+    private long homeNotEarly;
+    private int homeSentOff;
+    static final double HOME = 4.0;
+    static final double HOME_BY_WALL = 16.0;
+    static final int HOME_ATTEMPTS = 5;
+    private int lyingAtQuestion = -1;
+    private int glanceIn;
+    private static final int GLANCE_IN_GO = 1;
+    private static final int GLANCE_IN_LOOK = 2;
+    private static final int EMPTY_TOWARD_YOU_DAT = 3;
+    private static final double BY_CHEST = 5.0;
+    private static final long EMPTY_GO_LONG = 400L;
+    private long emptyGoWith = -1L;
+    private BlockPos sheltered2;
 
     @Override
     public String name() {
-        Request р = this.просьба;
-        if (р != null && р.шаг == Request.Шаг.КРАФТ) {
+        Request r2 = this.requestWord;
+        if (r2 != null && r2.step2 == Request.Step.CRAFT) {
             return "делает топор";
         } else {
-            return р == null || !р.себе && (р.тебе < 0 || !топорВДеле(р.шаг)) ? "добыть дерево" : "рубит себе дерево";
+            return r2 == null || !r2.oneself && (r2.youDat < 0 || !axeInDoes(r2.step2)) ? "добыть дерево" : "рубит себе дерево";
         }
     }
 
@@ -239,410 +239,410 @@ public final class Wood implements Task {
 
     @Override
     public String doing() {
-        Request р = this.просьба;
-        if (р == null) {
+        Request r2 = this.requestWord;
+        if (r2 == null) {
             return "";
         }
 
-        return switch (р.шаг) {
-            case ТОПОР -> р.просилТопор ? "ждёт топор" : "идёт просить топор";
-            case ИСКАТЬ -> р.далеко ? "ищет лес" : "ищет дерево";
-            case СПРОСИТЬ -> "спрашивает про твоё дерево";
-            case ИДТИ -> "идёт к дереву";
-            case РУБИТЬ -> (р.помощь ? "помогает, " + р.нарублено : "рубит " + р.нарублено + "/" + р.сколько)
-                + (р.столб.isEmpty() ? "" : ", на столбе " + р.столб.size());
-            case СПУСК -> "слезает";
-            case ОТДАТЬ -> "несёт тебе";
-            case СУНДУК -> "несёт в сундук";
-            case ПРЯТАТЬСЯ -> "прячется от дождя";
-            case ДОЛОЖИТЬ -> "говорит про сундук";
-            case ПРИ_ВСТРЕЧЕ -> "отдаёт при встрече";
-            case МЕСТО -> "ждёт, когда у тебя будет место";
-            case ЖДАТЬ -> "ждёт тебя";
-            case КРАФТ -> "делает топор";
+        return switch (r2.step2) {
+            case AXE -> r2.askedAxe ? "ждёт топор" : "идёт просить топор";
+            case SEARCH -> r2.far ? "ищет лес" : "ищет дерево";
+            case ASKED_QUESTION -> "спрашивает про твоё дерево";
+            case GO -> "идёт к дереву";
+            case CHOPPED_WOOD -> (r2.help ? "помогает, " + r2.chopped : "рубит " + r2.chopped + "/" + r2.howMany)
+                + (r2.pillar2.isEmpty() ? "" : ", на столбе " + r2.pillar2.size());
+            case DESCENT -> "слезает";
+            case FROM_GIVE -> "несёт тебе";
+            case CHEST -> "несёт в сундук";
+            case HID -> "прячется от дождя";
+            case REPORT -> "говорит про сундук";
+            case AT_MET -> "отдаёт при встрече";
+            case PLACE -> "ждёт, когда у тебя будет место";
+            case WAIT -> "ждёт тебя";
+            case CRAFT -> "делает топор";
         };
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        Request р = who.дрова();
-        if (!(who.level() instanceof ServerLevel мир && !who.isSleeping() && !who.вОбмороке())) {
+        Request r2 = who.firewood();
+        if (!(who.level() instanceof ServerLevel world3 && !who.isSleeping() && !who.inFaint())) {
             return false;
         } else {
-            if (р == null) {
-                return помочь(who, мир);
+            if (r2 == null) {
+                return help(who, world3);
             }
 
-            if (Tiredness.отдыхает(who)) {
+            if (Tiredness.rested(who)) {
                 return false;
             }
 
-            if (р.идёт()) {
-                return !Sleep.тыЛёг(мир, who) || наВысоте(р);
+            if (r2.go2()) {
+                return !Sleep.youLayDown(world3, who) || onPrepHeight(r2);
             }
 
-            ServerPlayer ты = кому(who, мир, р);
-            return р.шаг == Request.Шаг.МЕСТО
-                ? ты != null && ты.distanceTo(who) <= 16.0 && мир.getGameTime() >= р.ждётДо && влезетЧтоНесёт(who, ты)
-                : ты != null && ты.distanceTo(who) <= 60.0 && мир.getGameTime() >= р.неРаньше;
+            ServerPlayer you = whomDat(who, world3, r2);
+            return r2.step2 == Request.Step.PLACE
+                ? you != null && you.distanceTo(who) <= 16.0 && world3.getGameTime() >= r2.waitTo && fitsWhatCarry(who, you)
+                : you != null && you.distanceTo(who) <= 60.0 && world3.getGameTime() >= r2.notEarly;
         }
     }
 
-    static boolean отдастСейчас(BoryaEntity who) {
-        Request р = who.дрова();
-        if (р != null && !р.идёт() && who.level() instanceof ServerLevel мир && !who.isSleeping() && !who.вОбмороке() && !Tiredness.отдыхает(who)) {
-            ServerPlayer ты = кому(who, мир, р);
-            return р.шаг == Request.Шаг.МЕСТО
-                ? ты != null && ты.distanceTo(who) <= 16.0 && мир.getGameTime() >= р.ждётДо && влезетЧтоНесёт(who, ты)
-                : р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ && ты != null && ты.distanceTo(who) <= 60.0 && мир.getGameTime() >= р.неРаньше;
+    static boolean givingNow(BoryaEntity who) {
+        Request r2 = who.firewood();
+        if (r2 != null && !r2.go2() && who.level() instanceof ServerLevel world3 && !who.isSleeping() && !who.inFaint() && !Tiredness.rested(who)) {
+            ServerPlayer you = whomDat(who, world3, r2);
+            return r2.step2 == Request.Step.PLACE
+                ? you != null && you.distanceTo(who) <= 16.0 && world3.getGameTime() >= r2.waitTo && fitsWhatCarry(who, you)
+                : r2.step2 == Request.Step.AT_MET && you != null && you.distanceTo(who) <= 60.0 && world3.getGameTime() >= r2.notEarly;
         } else {
             return false;
         }
     }
 
-    static boolean наВысоте(Request р) {
-        return !р.столб.isEmpty() || !р.мост.isEmpty();
+    static boolean onPrepHeight(Request r2) {
+        return !r2.pillar2.isEmpty() || !r2.bridge.isEmpty();
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        boolean таЖе = this.просьба != null && this.просьба == who.дрова();
-        this.просьба = who.дрова();
-        this.поиск = null;
+        boolean thatSame = this.requestWord != null && this.requestWord == who.firewood();
+        this.requestWord = who.firewood();
+        this.searching = null;
         this.trip = -1;
-        this.наверхТрип = -1;
-        this.стоять = null;
-        this.дерево = null;
-        this.рублю = null;
-        this.прыгнулС = null;
-        this.шагКуда = null;
-        this.сидит = false;
-        this.паузаДо = 0L;
-        this.брошено.clear();
-        this.бросилВ = -1L;
-        this.подбираюДо = -1L;
-        this.отдатьСнова = false;
-        this.снова = 0;
-        this.рядомС = -1L;
-        this.издали = false;
-        this.мешокПолон = false;
-        this.остатокДо = -1L;
-        this.уОстатка = null;
-        this.лежалоПриВопросе = -1;
-        this.заглянуть = 0;
-        this.пустоИдётС = -1L;
-        this.взгляд = null;
-        this.взглядШаг = null;
-        this.недостать.clear();
-        this.недостатьОткуда = null;
-        this.поискДальше = false;
-        this.подождуСказал = false;
-        this.ждуИскатьВ = 0L;
-        this.твоёБрёвна.clear();
-        this.домойТрип = -1;
-        this.стоитТик = -1L;
-        this.кВерхуС = -1L;
-        this.броситьНеПозже = 0L;
-        if (!таЖе) {
-            this.сказалОтдаю = false;
-            this.виделПодобранное = who.подобрал();
-            this.домойНекуда = false;
-            this.домойПослал = 0;
-            this.кТебеНиз = null;
-            this.крафтИдёт = false;
-            this.крафтНеВышло = 0;
-            this.крафтНеРаньше = 0L;
-            this.послеКрафта = null;
+        this.upTripWire = -1;
+        this.stands2 = null;
+        this.tree = null;
+        this.choppedWood2 = null;
+        this.jumpWith = null;
+        this.stepWhereTo = null;
+        this.sid = false;
+        this.pauseTo = 0L;
+        this.throwName3.clear();
+        this.throwIn = -1L;
+        this.picksUpTo = -1L;
+        this.fromGiveAgain = false;
+        this.again = 0;
+        this.nearbyWith = -1L;
+        this.fromAfar = false;
+        this.sackFull = false;
+        this.remainderTo = -1L;
+        this.byRemainder = null;
+        this.lyingAtQuestion = -1;
+        this.glanceIn = 0;
+        this.emptyGoWith = -1L;
+        this.gaze = null;
+        this.gazeStep = null;
+        this.cannotReach2.clear();
+        this.cannotReachFromWhere = null;
+        this.searchingFar = false;
+        this.waitABitWillSay = false;
+        this.waitSearchIn = 0L;
+        this.yourLog.clear();
+        this.homeTripWire = -1;
+        this.standsTick = -1L;
+        this.towardTopWith = -1L;
+        this.throwNotLater = 0L;
+        if (!thatSame) {
+            this.willSayGiving = false;
+            this.sawPicksUp = who.pickedUp();
+            this.homeNowhere = false;
+            this.homeSentOff = 0;
+            this.towardYouDatLower = null;
+            this.craftGo = false;
+            this.craftNotLeftPlace2 = 0;
+            this.craftNotEarly = 0L;
+            this.afterCraft = null;
         }
 
-        this.кончил = false;
-        this.уступил = false;
-        Request р = this.просьба;
-        if (р != null && (р.шаг == Request.Шаг.МЕСТО || р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ)) {
-            this.сказалОтдаю = false;
+        this.ended = false;
+        this.yields2 = false;
+        Request r2 = this.requestWord;
+        if (r2 != null && (r2.step2 == Request.Step.PLACE || r2.step2 == Request.Step.AT_MET)) {
+            this.willSayGiving = false;
         }
 
-        if (р != null && р.спал && р.идёт()) {
-            р.спал = false;
-            Remark.сказать(who, Lines.ДРОВА_ДОРУБЛЮ, this);
+        if (r2 != null && r2.sleep && r2.go2()) {
+            r2.sleep = false;
+            Remark.say2(who, Lines.FIREWOOD_WILL_CHOP, this);
         }
 
-        if (р != null && (р.шаг == Request.Шаг.ИДТИ || р.шаг == Request.Шаг.РУБИТЬ) && !наВысоте(р)) {
-            р.шаг = Request.Шаг.ИДТИ;
+        if (r2 != null && (r2.step2 == Request.Step.GO || r2.step2 == Request.Step.CHOPPED_WOOD) && !onPrepHeight(r2)) {
+            r2.step2 = Request.Step.GO;
         }
 
-        McFriend.LOGGER.info("Боря: дрова — {} ({}/{})", new Object[]{р == null ? "?" : р.шаг, р == null ? 0 : р.нарублено, р == null ? 0 : р.сколько});
+        McFriend.LOGGER.info("Боря: дрова — {} ({}/{})", new Object[]{r2 == null ? "?" : r2.step2, r2 == null ? 0 : r2.chopped, r2 == null ? 0 : r2.howMany});
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (who.level() instanceof ServerLevel мир && this.рублю != null) {
-            мир.destroyBlockProgress(who.getId(), this.рублю, -1);
+        if (who.level() instanceof ServerLevel world3 && this.choppedWood2 != null) {
+            world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
         }
 
-        if (who.level() instanceof ServerLevel мир2) {
-            this.бросьКрафт(who, мир2);
+        if (who.level() instanceof ServerLevel world22) {
+            this.throwCraft(who, world22);
         }
 
-        this.рублю = null;
-        this.прыгнулС = null;
-        this.шагКуда = null;
-        this.сидит = false;
-        if (this.trip >= 0 && who.trip() == this.trip || this.наверхТрип >= 0 && who.trip() == this.наверхТрип) {
+        this.choppedWood2 = null;
+        this.jumpWith = null;
+        this.stepWhereTo = null;
+        this.sid = false;
+        if (this.trip >= 0 && who.trip() == this.trip || this.upTripWire >= 0 && who.trip() == this.upTripWire) {
             who.stop();
         }
 
-        who.вплавь(false);
+        who.swimming(false);
         who.hurry(false);
-        who.строить(false);
+        who.building3(false);
         this.trip = -1;
-        this.наверхТрип = -1;
-        this.послан = null;
-        this.отпуститьВзгляд(who);
-        this.взглядШаг = null;
-        убратьТопор(who);
+        this.upTripWire = -1;
+        this.sentOff = null;
+        this.releaseGaze(who);
+        this.gazeStep = null;
+        byTakeAxe(who);
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.кончил || this.уступил || who.дрова() == null;
+        return this.ended || this.yields2 || who.firewood() == null;
     }
 
     @Override
-    public boolean держит(BoryaEntity who) {
-        Request р = who.дрова();
-        if (р != null && наВысоте(р)) {
-            BlockPos под = who.blockPosition().below();
-            boolean наСтолбе = this.прыгнулС != null || р.столб.contains(под) || р.мост.contains(под);
-            return наСтолбе && (this.прыгнулС != null || достаёт(who) == null);
+    public boolean hold2(BoryaEntity who) {
+        Request r2 = who.firewood();
+        if (r2 != null && onPrepHeight(r2)) {
+            BlockPos under = who.blockPosition().below();
+            boolean onPrepPillar2 = this.jumpWith != null || r2.pillar2.contains(under) || r2.bridge.contains(under);
+            return onPrepPillar2 && (this.jumpWith != null || tookOut2(who) == null);
         } else {
             return false;
         }
     }
 
-    static Mob достаёт(BoryaEntity who) {
-        Enemies враги = who.враги();
-        Mob крипер = враги.шипит(who, 8.0);
-        if (крипер != null) {
-            return крипер;
+    static Mob tookOut2(BoryaEntity who) {
+        Enemies enemy = who.enemy();
+        Mob creeper = enemy.hisses(who, 8.0);
+        if (creeper != null) {
+            return creeper;
         }
 
-        Mob стрелок = враги.стрелок(who);
-        if (стрелок != null) {
-            return стрелок;
+        Mob arrow2 = enemy.arrow2(who);
+        if (arrow2 != null) {
+            return arrow2;
         }
 
-        Mob м = враги.нацелился(who);
-        if (м == null) {
+        Mob m = enemy.aim(who);
+        if (m == null) {
             return null;
         }
 
-        double поЗемле = Math.hypot(who.getX() - м.getX(), who.getZ() - м.getZ());
-        if (м instanceof Spider && поЗемле <= 4.0) {
-            return м;
+        double alongGround = Math.hypot(who.getX() - m.getX(), who.getZ() - m.getZ());
+        if (m instanceof Spider && alongGround <= 4.0) {
+            return m;
         }
 
-        double рост = м.getBbHeight() > 0.0F ? м.getBbHeight() : 2.0;
-        return !(who.getY() - м.getY() >= рост) && !(поЗемле > 3.0) ? м : null;
+        double growth = m.getBbHeight() > 0.0F ? m.getBbHeight() : 2.0;
+        return !(who.getY() - m.getY() >= growth) && !(alongGround > 3.0) ? m : null;
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        Request р = who.дрова();
-        if (р != null && who.level() instanceof ServerLevel мир) {
-            this.просьба = р;
-            if (who.tickCount >= 200 || (р.себе ? !мир.players().isEmpty() : игрок(мир, р) != null)) {
-                this.подобранное(who, р);
-                if (!this.шагает(who)) {
-                    if (this.держит(who) && this.прыгнулС == null) {
-                        Mob внизу = who.враги().нацелился(who);
-                        if (внизу != null) {
-                            if (!this.сидит) {
-                                this.сидит = true;
-                                McFriend.LOGGER.info("Боря: на столбе, внизу {} — сижу", внизу.getType().getDescription().getString());
-                                Remark.сказать(who, Lines.БОЙ_НА_СТОЛБЕ, this, Enemies.про(внизу));
+        Request r2 = who.firewood();
+        if (r2 != null && who.level() instanceof ServerLevel world3) {
+            this.requestWord = r2;
+            if (who.tickCount >= 200 || (r2.oneself ? !world3.players().isEmpty() : player(world3, r2) != null)) {
+                this.picksUp(who, r2);
+                if (!this.step(who)) {
+                    if (this.hold2(who) && this.jumpWith == null) {
+                        Mob down = who.enemy().aim(who);
+                        if (down != null) {
+                            if (!this.sid) {
+                                this.sid = true;
+                                McFriend.LOGGER.info("Боря: на столбе, внизу {} — сижу", down.getType().getDescription().getString());
+                                Remark.say2(who, Lines.FIGHT_ON_PREP_PILLAR, this, Enemies.aboutIt(down));
                             }
 
-                            Gaze.глазами(who, внизу);
+                            Gaze.eye3(who, down);
                             return;
                         }
 
-                        if (this.сидит) {
-                            this.сидит = false;
-                            who.eyes().отпустить();
+                        if (this.sid) {
+                            this.sid = false;
+                            who.eyes().release2();
                         }
                     }
 
-                    if (мир.getGameTime() >= this.паузаДо) {
-                        if (р.идёт()) {
-                            this.бросить(who, мир, р);
-                            if (this.уступил) {
+                    if (world3.getGameTime() >= this.pauseTo) {
+                        if (r2.go2()) {
+                            this.throwName2(who, world3, r2);
+                            if (this.yields2) {
                                 return;
                             }
                         }
 
-                        if (!р.себе && р.тебе < 0 && !р.сменилась || !this.себе(who, мир, р)) {
-                            this.идуСказать(who, р);
-                            if (р.шаг != Request.Шаг.КРАФТ && (this.мастерская != null || this.свойВерстак != null)) {
-                                this.бросьКрафт(who, мир);
+                        if (!r2.oneself && r2.youDat < 0 && !r2.shiftN || !this.oneself(who, world3, r2)) {
+                            this.goSay(who, r2);
+                            if (r2.step2 != Request.Step.CRAFT && (this.workshop != null || this.ownCraftingTable != null)) {
+                                this.throwCraft(who, world3);
                             }
 
-                            if (р.шаг != this.взглядШаг) {
-                                this.отпуститьВзгляд(who);
-                                this.взглядШаг = р.шаг;
+                            if (r2.step2 != this.gazeStep) {
+                                this.releaseGaze(who);
+                                this.gazeStep = r2.step2;
                             }
 
-                            if (!топорВДеле(р.шаг)) {
-                                убратьТопор(who);
+                            if (!axeInDoes(r2.step2)) {
+                                byTakeAxe(who);
                             }
 
-                            switch (р.шаг) {
-                                case ТОПОР:
-                                    this.топор(who, мир, р);
+                            switch (r2.step2) {
+                                case AXE:
+                                    this.axe(who, world3, r2);
                                     break;
-                                case ИСКАТЬ:
-                                    this.искать(who, мир, р);
+                                case SEARCH:
+                                    this.search(who, world3, r2);
                                     break;
-                                case СПРОСИТЬ:
-                                    this.спросить(who, мир, р);
+                                case ASKED_QUESTION:
+                                    this.askedQuestion(who, world3, r2);
                                     break;
-                                case ИДТИ:
-                                    this.идти(who, мир, р);
+                                case GO:
+                                    this.go(who, world3, r2);
                                     break;
-                                case РУБИТЬ:
-                                    this.рубить(who, мир, р);
+                                case CHOPPED_WOOD:
+                                    this.choppedWood(who, world3, r2);
                                     break;
-                                case СПУСК:
-                                    this.спуск(who, мир, р);
+                                case DESCENT:
+                                    this.descent(who, world3, r2);
                                     break;
-                                case ОТДАТЬ:
-                                case ПРИ_ВСТРЕЧЕ:
-                                case МЕСТО:
-                                    this.отдать(who, мир, р);
+                                case FROM_GIVE:
+                                case AT_MET:
+                                case PLACE:
+                                    this.fromGive(who, world3, r2);
                                     break;
-                                case СУНДУК:
-                                    this.вСундук(who, мир, р);
+                                case CHEST:
+                                    this.inChest(who, world3, r2);
                                     break;
-                                case ПРЯТАТЬСЯ:
-                                    this.прятаться(who, мир, р);
+                                case HID:
+                                    this.hid(who, world3, r2);
                                     break;
-                                case ДОЛОЖИТЬ:
-                                    this.доложить(who, мир, р);
+                                case REPORT:
+                                    this.report(who, world3, r2);
                                     break;
-                                case ЖДАТЬ:
-                                    this.ждать(who, мир, р);
+                                case WAIT:
+                                    this.wait2(who, world3, r2);
                                     break;
-                                case КРАФТ:
-                                    this.крафт(who, мир, р);
+                                case CRAFT:
+                                    this.craft(who, world3, r2);
                             }
                         }
                     }
                 }
             }
         } else {
-            this.кончил = true;
+            this.ended = true;
         }
     }
 
-    private void бросить(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.шаг != Request.Шаг.ОТДАТЬ && р.шаг != Request.Шаг.СУНДУК && р.шаг != Request.Шаг.ПРЯТАТЬСЯ) {
-            if (Sleep.тыЛёг(мир, who)) {
-                if (наВысоте(р)) {
-                    р.шаг = Request.Шаг.СПУСК;
+    private void throwName2(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.step2 != Request.Step.FROM_GIVE && r2.step2 != Request.Step.CHEST && r2.step2 != Request.Step.HID) {
+            if (Sleep.youLayDown(world3, who)) {
+                if (onPrepHeight(r2)) {
+                    r2.step2 = Request.Step.DESCENT;
                 } else {
-                    р.спал = true;
-                    this.уступил = true;
-                    McFriend.LOGGER.info("Боря: дрова — ты лёг, иду спать; утром дорублю ({}/{})", р.нарублено, р.сколько);
+                    r2.sleep = true;
+                    this.yields2 = true;
+                    McFriend.LOGGER.info("Боря: дрова — ты лёг, иду спать; утром дорублю ({}/{})", r2.chopped, r2.howMany);
                 }
             } else {
-                if (р.помощь && р.заМной && р.бросил.isEmpty() && ушёлОтРубки(мир, р)) {
-                    р.бросил = "за мной";
-                    р.ушёл = р.взялсяРядом;
-                    McFriend.LOGGER.info("Боря: дрова — кнопка нажата, ты ушёл: бросаю и догоняю ({})", р.нарублено);
+                if (r2.help && r2.behindMe && r2.throwName.isEmpty() && leaveOffFromChoppedWood(world3, r2)) {
+                    r2.throwName = "за мной";
+                    r2.leave2 = r2.takeNearby;
+                    McFriend.LOGGER.info("Боря: дрова — кнопка нажата, ты ушёл: бросаю и догоняю ({})", r2.chopped);
                 }
 
-                String почему = "";
-                if ("хватит".equals(р.бросил) || "не надо".equals(р.бросил) || "за мной".equals(р.бросил)) {
-                    почему = р.бросил;
-                } else if (дождь(мир, who)) {
-                    почему = "дождь";
-                } else if (Tiredness.устал(who)) {
-                    почему = "устал";
+                String whySo = "";
+                if ("хватит".equals(r2.throwName) || "не надо".equals(r2.throwName) || "за мной".equals(r2.throwName)) {
+                    whySo = r2.throwName;
+                } else if (rain(world3, who)) {
+                    whySo = "дождь";
+                } else if (Tiredness.tired(who)) {
+                    whySo = "устал";
                 }
 
-                if (!почему.isEmpty() && (!почему.equals(р.бросил) || р.шаг != Request.Шаг.СПУСК)) {
-                    if (!почему.equals(р.бросил)) {
-                        р.бросил = почему;
-                        McFriend.LOGGER.info("Боря: дрова — бросаю: {} ({}/{})", new Object[]{почему, р.нарублено, р.сколько});
-                        if ("дождь".equals(почему)) {
-                            Remark.сказать(who, Lines.ДРОВА_ДОЖДЬ_ПОШЁЛ, this);
+                if (!whySo.isEmpty() && (!whySo.equals(r2.throwName) || r2.step2 != Request.Step.DESCENT)) {
+                    if (!whySo.equals(r2.throwName)) {
+                        r2.throwName = whySo;
+                        McFriend.LOGGER.info("Боря: дрова — бросаю: {} ({}/{})", new Object[]{whySo, r2.chopped, r2.howMany});
+                        if ("дождь".equals(whySo)) {
+                            Remark.say2(who, Lines.FIREWOOD_RAIN_I_WILL_GO, this);
                         }
                     }
 
-                    this.отпуститьРубку(who, мир);
-                    р.шаг = наВысоте(р) ? Request.Шаг.СПУСК : this.кудаНести(who, мир, р);
+                    this.releaseChoppedWood(who, world3);
+                    r2.step2 = onPrepHeight(r2) ? Request.Step.DESCENT : this.whereToCarry(who, world3, r2);
                 }
             }
         }
     }
 
-    private int вернутьНеУмею(BoryaEntity who, ServerPlayer ты) {
-        Container мешок = who.bag();
-        int вернул = 0;
+    private int returnNotCan(BoryaEntity who, ServerPlayer you) {
+        Container sack = who.bag();
+        int returned = 0;
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
-            if (Axes.ступень(s) > 0 && !Axes.годится(s)) {
-                мешок.setItem(i, ItemStack.EMPTY);
-                Toss.подНоги(who, s, ты.position());
-                вернул++;
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (Axes.tier(s) > 0 && !Axes.fit(s)) {
+                sack.setItem(i, ItemStack.EMPTY);
+                Toss.underFeet(who, s, you.position());
+                returned++;
             }
         }
 
-        ItemStack вРуке = who.getMainHandItem();
-        if (Axes.ступень(вРуке) > 0 && !Axes.годится(вРуке)) {
+        ItemStack inHand = who.getMainHandItem();
+        if (Axes.tier(inHand) > 0 && !Axes.fit(inHand)) {
             who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Toss.подНоги(who, вРуке, ты.position());
-            вернул++;
+            Toss.underFeet(who, inHand, you.position());
+            returned++;
         }
 
-        return вернул;
+        return returned;
     }
 
-    private static boolean топорВДеле(Request.Шаг шаг) {
-        return шаг == Request.Шаг.ТОПОР
-            || шаг == Request.Шаг.ИСКАТЬ
-            || шаг == Request.Шаг.СПРОСИТЬ
-            || шаг == Request.Шаг.ИДТИ
-            || шаг == Request.Шаг.РУБИТЬ
-            || шаг == Request.Шаг.СПУСК;
+    private static boolean axeInDoes(Request.Step step2) {
+        return step2 == Request.Step.AXE
+            || step2 == Request.Step.SEARCH
+            || step2 == Request.Step.ASKED_QUESTION
+            || step2 == Request.Step.GO
+            || step2 == Request.Step.CHOPPED_WOOD
+            || step2 == Request.Step.DESCENT;
     }
 
-    private static void убратьТопор(BoryaEntity who) {
-        ItemStack вРуке = who.getMainHandItem();
-        if (Axes.ступень(вРуке) > 0) {
-            who.setItemInHand(InteractionHand.MAIN_HAND, who.stow(вРуке));
-        }
-    }
-
-    private void отпуститьРубку(BoryaEntity who, ServerLevel мир) {
-        if (this.рублю != null) {
-            мир.destroyBlockProgress(who.getId(), this.рублю, -1);
-            this.рублю = null;
+    private static void byTakeAxe(BoryaEntity who) {
+        ItemStack inHand = who.getMainHandItem();
+        if (Axes.tier(inHand) > 0) {
+            who.setItemInHand(InteractionHand.MAIN_HAND, who.stow(inHand));
         }
     }
 
-    public static boolean дождь(ServerLevel мир, BoryaEntity who) {
-        BlockPos где = who.blockPosition().above();
-        return мир.isRaining() && ((Biome)мир.getBiome(где).value()).getPrecipitationAt(где) == Precipitation.RAIN;
+    private void releaseChoppedWood(BoryaEntity who, ServerLevel world3) {
+        if (this.choppedWood2 != null) {
+            world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
+            this.choppedWood2 = null;
+        }
     }
 
-    public static boolean будетПроситьТопор(BoryaEntity who) {
-        if (Axes.лучший(who).isEmpty() && Axes.умеет() > 0) {
-            Request р = who.дрова();
-            if (добычаТопор(who, р)) {
-                бросьКубик(who, р);
-                return р.кубик == 1;
+    public static boolean rain(ServerLevel world3, BoryaEntity who) {
+        BlockPos where = who.blockPosition().above();
+        return world3.isRaining() && ((Biome)world3.getBiome(where).value()).getPrecipitationAt(where) == Precipitation.RAIN;
+    }
+
+    public static boolean willAskedAxe(BoryaEntity who) {
+        if (Axes.best2(who).isEmpty() && Axes.can() > 0) {
+            Request r2 = who.firewood();
+            if (minesAxe(who, r2)) {
+                throwCube(who, r2);
+                return r2.cube == 1;
             } else {
                 return true;
             }
@@ -651,135 +651,135 @@ public final class Wood implements Task {
         }
     }
 
-    static boolean добычаТопор(BoryaEntity who, Request р) {
-        return р != null && !р.помощь && Axes.лучший(who).isEmpty() && Axes.умеет() > 0 && ДеревянныеВещи.добыча();
+    static boolean minesAxe(BoryaEntity who, Request r2) {
+        return r2 != null && !r2.help && Axes.best2(who).isEmpty() && Axes.can() > 0 && WoodenThings.mines2();
     }
 
-    static void бросьКубик(BoryaEntity who, Request р) {
-        if (р.кубик == 0) {
-            if (р.себе || !(who.level() instanceof ServerLevel мир && игрок(мир, р) != null)) {
-                р.кубик = 2;
-            } else if (кубикСтенда != 1 && кубикСтенда != 2) {
-                р.кубик = who.getRandom().nextInt(6) == 0 ? 1 : 2;
+    static void throwCube(BoryaEntity who, Request r2) {
+        if (r2.cube == 0) {
+            if (r2.oneself || !(who.level() instanceof ServerLevel world3 && player(world3, r2) != null)) {
+                r2.cube = 2;
+            } else if (cubeWall != 1 && cubeWall != 2) {
+                r2.cube = who.getRandom().nextInt(6) == 0 ? 1 : 2;
             } else {
-                р.кубик = кубикСтенда;
+                r2.cube = cubeWall;
             }
 
-            McFriend.LOGGER.info("Боря: дрова — топора нет, «Добыча»: {}", р.кубик == 1 ? "попрошу (1 из 6)" : "сделаю сам в лесу");
+            McFriend.LOGGER.info("Боря: дрова — топора нет, «Добыча»: {}", r2.cube == 1 ? "попрошу (1 из 6)" : "сделаю сам в лесу");
         }
     }
 
-    public static boolean отдастКогдаВылезешь(BoryaEntity who) {
-        return who.дрова() != null && who.дом().дом() == null;
+    public static boolean givingWhenClimbedOut(BoryaEntity who) {
+        return who.firewood() != null && who.home().home() == null;
     }
 
-    private void топор(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.помощь && Axes.лучший(who).isEmpty()) {
-            р.руками = true;
+    private void axe(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.help && Axes.best2(who).isEmpty()) {
+            r2.hand = true;
         }
 
-        if (!р.руками && !р.делаетТопор && добычаТопор(who, р)) {
-            бросьКубик(who, р);
-            if (р.кубик == 2) {
-                if (ДеревянныеВещи.топорСейчас(who, мир) != null) {
-                    р.делаетТопор = true;
+        if (!r2.hand && !r2.makesAxe && minesAxe(who, r2)) {
+            throwCube(who, r2);
+            if (r2.cube == 2) {
+                if (WoodenThings.axeNow(who, world3) != null) {
+                    r2.makesAxe = true;
                     McFriend.LOGGER.info("Боря: дрова — топора нет: сделаю сам в лесу");
                 } else {
-                    р.руками = true;
+                    r2.hand = true;
                     McFriend.LOGGER.info("Боря: дрова — топора нет, а лучший здесь не сделать (камня при мне нет): рублю руками, топор потом сразу каменный");
                 }
             }
         }
 
-        if (Axes.лучший(who).isEmpty() && !р.руками && !р.делаетТопор && Axes.умеет() > 0) {
-            ServerPlayer ты = игрок(мир, р);
-            if (ты == null) {
-                р.руками = true;
-            } else if (!р.просилТопор) {
-                if (this.подойти(who, ты.blockPosition(), 4.0) && this.видитТебя(who, ты)) {
-                    р.просилТопор = true;
-                    р.вопрос = "топор";
-                    р.ждётДо = мир.getGameTime() + 600L;
-                    int вернул = this.вернутьНеУмею(who, ты);
-                    Remark.сказать(who, вернул > 0 ? Lines.ДРОВА_НЕ_УМЕЮ : Lines.ДРОВА_НЕТ_ТОПОРА, this);
-                    McFriend.LOGGER.info("Боря: дрова — топора нет{}, прошу", вернул > 0 ? " (таким не умею, вернул " + вернул + ")" : "");
+        if (Axes.best2(who).isEmpty() && !r2.hand && !r2.makesAxe && Axes.can() > 0) {
+            ServerPlayer you = player(world3, r2);
+            if (you == null) {
+                r2.hand = true;
+            } else if (!r2.askedAxe) {
+                if (this.alongWillReach(who, you.blockPosition(), 4.0) && this.sawYouDat(who, you)) {
+                    r2.askedAxe = true;
+                    r2.question = "топор";
+                    r2.waitTo = world3.getGameTime() + 600L;
+                    int returned = this.returnNotCan(who, you);
+                    Remark.say2(who, returned > 0 ? Lines.FIREWOOD_NOT_CAN : Lines.FIREWOOD_NO_AXE, this);
+                    McFriend.LOGGER.info("Боря: дрова — топора нет{}, прошу", returned > 0 ? " (таким не умею, вернул " + returned + ")" : "");
                 }
             } else {
-                this.смотреть(who, ты.getEyePosition());
-                if ("руками".equals(р.ответ) || мир.getGameTime() > р.ждётДо) {
-                    р.ответ = "";
-                    р.вопрос = "";
-                    if (добычаТопор(who, р) && ДеревянныеВещи.топорСейчас(who, мир) != null) {
-                        р.делаетТопор = true;
-                        Remark.сказать(who, Lines.ИНСТР_САМ_ТОПОР, this);
+                this.look2(who, you.getEyePosition());
+                if ("руками".equals(r2.answer) || world3.getGameTime() > r2.waitTo) {
+                    r2.answer = "";
+                    r2.question = "";
+                    if (minesAxe(who, r2) && WoodenThings.axeNow(who, world3) != null) {
+                        r2.makesAxe = true;
+                        Remark.say2(who, Lines.TOOL_SHORT_SELF_AXE, this);
                         McFriend.LOGGER.info("Боря: дрова — топора не дали: сделаю сам в лесу");
                         return;
                     }
 
-                    р.руками = true;
-                    Remark.сказать(who, Lines.ДРОВА_РУКАМИ, this);
+                    r2.hand = true;
+                    Remark.say2(who, Lines.FIREWOOD_HAND, this);
                     McFriend.LOGGER.info("Боря: дрова — топора не дали, руками");
                 }
             }
         } else {
-            this.решитьСколько(who, р);
-            this.своиВМешке(who, р);
-            р.шаг = Request.Шаг.ИСКАТЬ;
-            this.кКрафту(who, мир, р, Request.Шаг.ИСКАТЬ);
+            this.decisionHowMany(who, r2);
+            this.ownInSack(who, r2);
+            r2.step2 = Request.Step.SEARCH;
+            this.towardCraft(who, world3, r2, Request.Step.SEARCH);
         }
     }
 
-    private static boolean полезное(ItemStack s) {
+    private static boolean useful(ItemStack s) {
         return s.getItem() instanceof TieredItem || Food.edible(s);
     }
 
-    private void решитьСколько(BoryaEntity who, Request р) {
-        if (!р.себе) {
-            int ступень = р.руками ? 0 : Axes.ступеньУ(who);
-            р.сколько = р.помощь ? 100000 : Axes.сколько(ступень, р.выбрано);
+    private void decisionHowMany(BoryaEntity who, Request r2) {
+        if (!r2.oneself) {
+            int tier = r2.hand ? 0 : Axes.tierBy(who);
+            r2.howMany = r2.help ? 100000 : Axes.howMany(tier, r2.choice);
         }
 
-        р.вопрос = "";
+        r2.question = "";
     }
 
-    private void своиВМешке(BoryaEntity who, Request р) {
-        boolean добыча = ДеревянныеВещи.добыча();
-        р.своих = добыча ? ДеревянныеВещи.брёвенВМешке(who) : 0;
-        р.своихПалок = добыча ? Box.count(who.bag(), ДеревянныеВещи::палка) : 0;
-        if (р.своих > 0 || р.своихПалок > 0) {
-            McFriend.LOGGER.info("Боря: дрова — своих в мешке: брёвен {}, палок {} (их не отдам)", р.своих, р.своихПалок);
+    private void ownInSack(BoryaEntity who, Request r2) {
+        boolean mines2 = WoodenThings.mines2();
+        r2.own = mines2 ? WoodenThings.logInSack(who) : 0;
+        r2.ownStick = mines2 ? Box.count(who.bag(), WoodenThings::stick) : 0;
+        if (r2.own > 0 || r2.ownStick > 0) {
+            McFriend.LOGGER.info("Боря: дрова — своих в мешке: брёвен {}, палок {} (их не отдам)", r2.own, r2.ownStick);
         }
     }
 
-    private boolean кКрафту(BoryaEntity who, ServerLevel мир, Request р, Request.Шаг после) {
-        if (р.делаетТопор
-            && Axes.лучший(who).isEmpty()
-            && !наВысоте(р)
-            && this.прыгнулС == null
-            && мир.getGameTime() >= this.крафтНеРаньше
-            && ДеревянныеВещи.добыча()) {
-            ДеревянныеВещи.Заказ какой = ДеревянныеВещи.топорСейчас(who, мир);
-            if (какой == null) {
+    private boolean towardCraft(BoryaEntity who, ServerLevel world3, Request r2, Request.Step after) {
+        if (r2.makesAxe
+            && Axes.best2(who).isEmpty()
+            && !onPrepHeight(r2)
+            && this.jumpWith == null
+            && world3.getGameTime() >= this.craftNotEarly
+            && WoodenThings.mines2()) {
+            WoodenThings.Order which2 = WoodenThings.axeNow(who, world3);
+            if (which2 == null) {
                 return false;
             }
 
-            List<ДеревянныеВещи.Заказ> топор = List.of(какой);
-            ДеревянныеВещи.Дерево есть = ДеревянныеВещи.вМешке(who);
-            if (ДеревянныеВещи.хватит(есть, топор, false)
+            List<WoodenThings.Order> axe = List.of(which2);
+            WoodenThings.Tree exists = WoodenThings.inSack(who);
+            if (WoodenThings.grip2(exists, axe, false)
                 && (
-                    ДеревянныеВещи.хватит(есть, топор, true)
-                        || ДеревянныеВещи.верстакРядом(мир, who.blockPosition()) != null
-                        || ДеревянныеВещи.верстакВМешке(who)
+                    WoodenThings.grip2(exists, axe, true)
+                        || WoodenThings.craftingTableNearby(world3, who.blockPosition()) != null
+                        || WoodenThings.craftingTableInSack(who)
                 )) {
-                this.отпуститьРубку(who, мир);
+                this.releaseChoppedWood(who, world3);
                 if (this.trip >= 0 && who.trip() == this.trip) {
                     who.stop();
                 }
 
                 this.trip = -1;
-                this.послеКрафта = после;
-                р.шаг = Request.Шаг.КРАФТ;
-                McFriend.LOGGER.info("Боря: дрова — дерева на топор хватает ({}): делаю топор", есть);
+                this.afterCraft = after;
+                r2.step2 = Request.Step.CRAFT;
+                McFriend.LOGGER.info("Боря: дрова — дерева на топор хватает ({}): делаю топор", exists);
                 return true;
             } else {
                 return false;
@@ -789,746 +789,746 @@ public final class Wood implements Task {
         }
     }
 
-    private void крафт(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.мастерская == null) {
-            if (!Axes.лучший(who).isEmpty()) {
+    private void craft(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.workshop == null) {
+            if (!Axes.best2(who).isEmpty()) {
                 McFriend.LOGGER.info("Боря: дрова — топор уже есть");
-                this.учестьКрафт(who, р);
-                р.делаетТопор = false;
-                this.послеКрафта(р);
+                this.accountForCraft(who, r2);
+                r2.makesAxe = false;
+                this.afterCraft(r2);
                 return;
             }
 
-            ДеревянныеВещи.Заказ какой = ДеревянныеВещи.топорСейчас(who, мир);
-            if (какой == null) {
+            WoodenThings.Order which2 = WoodenThings.axeNow(who, world3);
+            if (which2 == null) {
                 McFriend.LOGGER.info("Боря: дрова — лучший топор здесь уже не сделать: рублю руками");
-                this.учестьКрафт(who, р);
-                р.делаетТопор = false;
-                р.руками = true;
-                this.послеКрафта(р);
+                this.accountForCraft(who, r2);
+                r2.makesAxe = false;
+                r2.hand = true;
+                this.afterCraft(r2);
                 return;
             }
 
-            if (!this.крафтИдёт) {
-                this.крафтИдёт = true;
-                this.брёвенДоКрафта = ДеревянныеВещи.брёвенВМешке(who);
-                this.палокДоКрафта = Box.count(who.bag(), ДеревянныеВещи::палка);
+            if (!this.craftGo) {
+                this.craftGo = true;
+                this.logToCraft = WoodenThings.logInSack(who);
+                this.stickToCraft = Box.count(who.bag(), WoodenThings::stick);
             }
 
-            BlockPos верстак = ДеревянныеВещи.верстакРядом(мир, who.blockPosition());
-            if (верстак == null) {
-                if (!ДеревянныеВещи.верстакВМешке(who) && !ДеревянныеВещи.сделатьВерстак(who, мир)) {
-                    this.крафтНеВышел(who, мир, р, "на верстак не хватило досок");
+            BlockPos craftingTable = WoodenThings.craftingTableNearby(world3, who.blockPosition());
+            if (craftingTable == null) {
+                if (!WoodenThings.craftingTableInSack(who) && !WoodenThings.withDoesCraftingTable(who, world3)) {
+                    this.craftNotLeftPlace(who, world3, r2, "на верстак не хватило досок");
                     return;
                 }
 
-                верстак = ДеревянныеВещи.гдеПоставить(мир, who, who.blockPosition());
-                if (верстак == null || !ДеревянныеВещи.поставитьВерстак(who, мир, верстак)) {
-                    this.крафтНеВышел(who, мир, р, "верстак поставить негде");
+                craftingTable = WoodenThings.whereSetDown(world3, who, who.blockPosition());
+                if (craftingTable == null || !WoodenThings.setDownCraftingTable(who, world3, craftingTable)) {
+                    this.craftNotLeftPlace(who, world3, r2, "верстак поставить негде");
                     return;
                 }
 
-                this.свойВерстак = верстак;
+                this.ownCraftingTable = craftingTable;
             }
 
-            this.мастерская = new Мастерская(верстак, List.of(какой));
-            this.мастерская.безФразы = true;
-            if (ДеревянныеВещи.тыРядом(who) != null) {
-                Remark.сказать(who, Lines.ИНСТР_ТОПОР_В_ЛЕСУ, this);
+            this.workshop = new Workshop(craftingTable, List.of(which2));
+            this.workshop.withoutPhrase = true;
+            if (WoodenThings.youNearby(who) != null) {
+                Remark.say2(who, Lines.TOOL_SHORT_AXE_IN_FOREST, this);
             }
 
-            McFriend.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", верстак.toShortString(), this.свойВерстак != null ? " (свой, поставил)" : "");
+            McFriend.LOGGER.info("Боря: дрова — делаю топор у верстака {}{}", craftingTable.toShortString(), this.ownCraftingTable != null ? " (свой, поставил)" : "");
         }
 
-        if (this.мастерская.тик(who, мир, this)) {
-            boolean сделал = !this.мастерская.сделал.isEmpty();
-            String почему = this.мастерская.почему;
-            this.мастерская = null;
-            this.забратьСвойВерстак(who, мир);
-            if (сделал && !Axes.лучший(who).isEmpty()) {
-                this.учестьКрафт(who, р);
-                р.делаетТопор = false;
-                McFriend.LOGGER.info("Боря: дрова — сделал топор в лесу ({}/{})", р.нарублено, р.сколько);
-                this.послеКрафта(р);
+        if (this.workshop.tick(who, world3, this)) {
+            boolean made = !this.workshop.made.isEmpty();
+            String whySo = this.workshop.whySo;
+            this.workshop = null;
+            this.tookAwayOwnCraftingTable(who, world3);
+            if (made && !Axes.best2(who).isEmpty()) {
+                this.accountForCraft(who, r2);
+                r2.makesAxe = false;
+                McFriend.LOGGER.info("Боря: дрова — сделал топор в лесу ({}/{})", r2.chopped, r2.howMany);
+                this.afterCraft(r2);
             } else {
-                this.крафтНеВышел(who, мир, р, почему.isEmpty() ? "топора нет" : почему);
+                this.craftNotLeftPlace(who, world3, r2, whySo.isEmpty() ? "топора нет" : whySo);
             }
         }
     }
 
-    private void учестьКрафт(BoryaEntity who, Request р) {
-        if (this.крафтИдёт) {
-            this.крафтИдёт = false;
-            int ушло = Math.max(0, this.брёвенДоКрафта - ДеревянныеВещи.брёвенВМешке(who));
-            if (!р.себе) {
-                int изСвоих = Math.min(р.своих, ушло);
-                р.своих -= изСвоих;
-                р.нарублено = Math.max(0, р.нарублено - (ушло - изСвоих));
+    private void accountForCraft(BoryaEntity who, Request r2) {
+        if (this.craftGo) {
+            this.craftGo = false;
+            int went = Math.max(0, this.logToCraft - WoodenThings.logInSack(who));
+            if (!r2.oneself) {
+                int fromOwn = Math.min(r2.own, went);
+                r2.own -= fromOwn;
+                r2.chopped = Math.max(0, r2.chopped - (went - fromOwn));
             }
 
-            р.своихПалок = Math.max(0, р.своихПалок + Box.count(who.bag(), ДеревянныеВещи::палка) - this.палокДоКрафта);
-            McFriend.LOGGER.info("Боря: дрова — на топор и верстак ушло брёвен {}", ушло);
+            r2.ownStick = Math.max(0, r2.ownStick + Box.count(who.bag(), WoodenThings::stick) - this.stickToCraft);
+            McFriend.LOGGER.info("Боря: дрова — на топор и верстак ушло брёвен {}", went);
         }
     }
 
-    private void крафтНеВышел(BoryaEntity who, ServerLevel мир, Request р, String почему) {
-        this.забратьСвойВерстак(who, мир);
-        this.учестьКрафт(who, р);
-        this.крафтНеВышло++;
-        this.крафтНеРаньше = мир.getGameTime() + 400L;
-        if (this.крафтНеВышло >= 2) {
-            р.делаетТопор = false;
-            р.руками = true;
+    private void craftNotLeftPlace(BoryaEntity who, ServerLevel world3, Request r2, String whySo) {
+        this.tookAwayOwnCraftingTable(who, world3);
+        this.accountForCraft(who, r2);
+        this.craftNotLeftPlace2++;
+        this.craftNotEarly = world3.getGameTime() + 400L;
+        if (this.craftNotLeftPlace2 >= 2) {
+            r2.makesAxe = false;
+            r2.hand = true;
         }
 
-        McFriend.LOGGER.info("Боря: дрова — топор в лесу не вышел ({}){}", почему, р.руками ? ": рублю руками" : ": попробую у другого дерева");
-        this.послеКрафта(р);
+        McFriend.LOGGER.info("Боря: дрова — топор в лесу не вышел ({}){}", whySo, r2.hand ? ": рублю руками" : ": попробую у другого дерева");
+        this.afterCraft(r2);
     }
 
-    private void послеКрафта(Request р) {
-        р.шаг = this.послеКрафта != null ? this.послеКрафта : Request.Шаг.ИДТИ;
-        this.послеКрафта = null;
-        this.дерево = null;
-        this.стоять = null;
+    private void afterCraft(Request r2) {
+        r2.step2 = this.afterCraft != null ? this.afterCraft : Request.Step.GO;
+        this.afterCraft = null;
+        this.tree = null;
+        this.stands2 = null;
     }
 
-    private void забратьСвойВерстак(BoryaEntity who, ServerLevel мир) {
-        BlockPos где = this.свойВерстак;
-        this.свойВерстак = null;
-        if (где != null && мир.getBlockState(где).is(Blocks.CRAFTING_TABLE)) {
-            if (где.distToCenterSqr(who.position()) <= 36.0 && ДеревянныеВещи.забратьВерстак(who, мир, где)) {
-                McFriend.LOGGER.info("Боря: дрова — забрал свой верстак {}", где.toShortString());
+    private void tookAwayOwnCraftingTable(BoryaEntity who, ServerLevel world3) {
+        BlockPos where = this.ownCraftingTable;
+        this.ownCraftingTable = null;
+        if (where != null && world3.getBlockState(where).is(Blocks.CRAFTING_TABLE)) {
+            if (where.distToCenterSqr(who.position()) <= 36.0 && WoodenThings.tookAwayCraftingTable(who, world3, where)) {
+                McFriend.LOGGER.info("Боря: дрова — забрал свой верстак {}", where.toShortString());
             } else {
-                who.запасДерева().уличныйВерстак(где);
-                McFriend.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", где.toShortString());
+                who.stockTree().streetCraftingTable(where);
+                McFriend.LOGGER.info("Боря: дрова — свой верстак {} остался, заберу потом", where.toShortString());
             }
         }
     }
 
-    private void бросьКрафт(BoryaEntity who, ServerLevel мир) {
-        if (this.мастерская != null) {
-            this.мастерская.бросить(who);
-            this.мастерская = null;
+    private void throwCraft(BoryaEntity who, ServerLevel world3) {
+        if (this.workshop != null) {
+            this.workshop.throwName2(who);
+            this.workshop = null;
         }
 
-        this.забратьСвойВерстак(who, мир);
+        this.tookAwayOwnCraftingTable(who, world3);
     }
 
-    private void идуСказать(BoryaEntity who, Request р) {
-        if (р.идуОткуда != null) {
-            if (р.себе && !бросил(р) && р.шаг != Request.Шаг.РУБИТЬ && топорВДеле(р.шаг)) {
-                if (р.шаг == Request.Шаг.ИДТИ && !(Math.hypot(who.getX() - р.идуОткуда.x, who.getZ() - р.идуОткуда.z) < 1.5)) {
-                    р.идуОткуда = null;
-                    if (ДеревянныеВещи.тыРядом(who) != null) {
-                        Vec3 куда = this.дерево != null
-                            ? Vec3.atCenterOf(this.дерево.низ()).add(0.0, 1.0, 0.0)
+    private void goSay(BoryaEntity who, Request r2) {
+        if (r2.goFromWhere != null) {
+            if (r2.oneself && !throwName(r2) && r2.step2 != Request.Step.CHOPPED_WOOD && axeInDoes(r2.step2)) {
+                if (r2.step2 == Request.Step.GO && !(Math.hypot(who.getX() - r2.goFromWhere.x, who.getZ() - r2.goFromWhere.z) < 1.5)) {
+                    r2.goFromWhere = null;
+                    if (WoodenThings.youNearby(who) != null) {
+                        Vec3 whereTo = this.tree != null
+                            ? Vec3.atCenterOf(this.tree.lower()).add(0.0, 1.0, 0.0)
                             : who.getEyePosition().add(Vec3.directionFromRotation(0.0F, who.getYRot()).scale(8.0));
-                        Object знак = new Object();
-                        who.смотретьПокаГоворит(куда, знак);
-                        Remark.сказать(who, Lines.ИНСТР_ИДУ, знак);
+                        Object sign = new Object();
+                        who.lookForNowSay(whereTo, sign);
+                        Remark.say2(who, Lines.TOOL_SHORT_GO, sign);
                     }
                 }
             } else {
-                р.идуОткуда = null;
+                r2.goFromWhere = null;
             }
         }
     }
 
-    private boolean себе(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.сменилась) {
-            р.сменилась = false;
-            this.поиск = null;
-            this.переменДля = null;
+    private boolean oneself(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.shiftN) {
+            r2.shiftN = false;
+            this.searching = null;
+            this.changesFor = null;
             return false;
         }
 
-        if (р.себе
+        if (r2.oneself
             && (
-                р.шаг == Request.Шаг.ОТДАТЬ
-                    || р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ
-                    || р.шаг == Request.Шаг.МЕСТО
-                    || р.шаг == Request.Шаг.ДОЛОЖИТЬ
-                    || р.шаг == Request.Шаг.ЖДАТЬ
+                r2.step2 == Request.Step.FROM_GIVE
+                    || r2.step2 == Request.Step.AT_MET
+                    || r2.step2 == Request.Step.PLACE
+                    || r2.step2 == Request.Step.REPORT
+                    || r2.step2 == Request.Step.WAIT
             )) {
-            р.шаг = Request.Шаг.СУНДУК;
+            r2.step2 = Request.Step.CHEST;
         }
 
-        if (р.себе && "за мной".equals(р.бросил) && !наВысоте(р)) {
-            McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
-            this.готово(who, р, true);
+        if (r2.oneself && "за мной".equals(r2.throwName) && !onPrepHeight(r2)) {
+            McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", r2.chopped, r2.howMany);
+            this.ready(who, r2, true);
             return true;
         }
 
-        if (!топорВДеле(р.шаг) || бросил(р)) {
+        if (!axeInDoes(r2.step2) || throwName(r2)) {
             return false;
         }
 
-        if (р.себе && who.дом().дом() == null && мир.getNearestPlayer(who, 48.0) == null) {
-            McFriend.LOGGER.info("Боря: дрова себе — дома нет, а ты ушёл: бросаю ({}/{})", р.нарублено, р.сколько);
-            р.бросил = "хватит";
+        if (r2.oneself && who.home().home() == null && world3.getNearestPlayer(who, 48.0) == null) {
+            McFriend.LOGGER.info("Боря: дрова себе — дома нет, а ты ушёл: бросаю ({}/{})", r2.chopped, r2.howMany);
+            r2.throwName = "хватит";
             return false;
         }
 
-        int перемен = who.запасДерева().перемен();
-        if (this.переменДля != р) {
-            this.переменДля = р;
-            this.виделПеремен = р.переменБыло >= 0 ? р.переменБыло : перемен;
+        int changes = who.stockTree().changes();
+        if (this.changesFor != r2) {
+            this.changesFor = r2;
+            this.sawChanges = r2.changesWas >= 0 ? r2.changesWas : changes;
         }
 
-        if (перемен == this.виделПеремен) {
+        if (changes == this.sawChanges) {
             return false;
         }
 
-        this.виделПеремен = перемен;
-        List<ДеревянныеВещи.Заказ> нужны = ДеревянныеВещи.наДерево(who, мир);
-        if (р.себе && р.нарублено == 0 && !наВысоте(р) && ДеревянныеВещи.хватит(ДеревянныеВещи.своё(who, мир, 0), нужны, !ДеревянныеВещи.верстакЕсть(who, мир))
+        this.sawChanges = changes;
+        List<WoodenThings.Order> need2 = WoodenThings.onPrepTree(who, world3);
+        if (r2.oneself && r2.chopped == 0 && !onPrepHeight(r2) && WoodenThings.grip2(WoodenThings.own(who, world3, 0), need2, !WoodenThings.craftingTableExists(who, world3))
             )
          {
             McFriend.LOGGER.info("Боря: дрова себе — пересчёт в голове: на вещи уже хватает, а я ещё не рубил — в лес не иду");
-            this.готово(who, р, true);
+            this.ready(who, r2, true);
             return true;
         }
 
-        int ещё = ДеревянныеВещи.брёвенСебе(who, мир, нужны, р.себе ? 0 : Math.max(0, р.тебе));
-        if (ещё == 0) {
+        int more = WoodenThings.logOneself(who, world3, need2, r2.oneself ? 0 : Math.max(0, r2.youDat));
+        if (more == 0) {
             McFriend.LOGGER
                 .info(
                     "Боря: дрова себе — пересчёт в голове: запаса хватает ({}/{}){}",
-                    new Object[]{р.нарублено, р.сколько, р.себе ? ", бросаю" : ", дорублю это дерево и несу тебе"}
+                    new Object[]{r2.chopped, r2.howMany, r2.oneself ? ", бросаю" : ", дорублю это дерево и несу тебе"}
                 );
-            if (р.себе) {
-                р.бросил = "хватит";
+            if (r2.oneself) {
+                r2.throwName = "хватит";
             } else {
-                р.сколько = р.нарублено;
+                r2.howMany = r2.chopped;
             }
 
             return false;
         } else {
-            int сколько = р.нарублено + ещё;
-            if (сколько != р.сколько) {
+            int howMany = r2.chopped + more;
+            if (howMany != r2.howMany) {
                 McFriend.LOGGER
-                    .info("Боря: дрова себе — пересчёт в голове: {} → {} брёвен ({} нарублено), иду дальше", new Object[]{р.сколько, сколько, р.нарублено});
-                р.сколько = сколько;
-                р.себеНадо = ещё;
+                    .info("Боря: дрова себе — пересчёт в голове: {} → {} брёвен ({} нарублено), иду дальше", new Object[]{r2.howMany, howMany, r2.chopped});
+                r2.howMany = howMany;
+                r2.oneselfMust = more;
             }
 
             return false;
         }
     }
 
-    private void себеПослеТвоих(BoryaEntity who, ServerLevel мир, Request р) {
-        if (!р.себе && !р.помощь && р.тебе < 0 && ДеревянныеВещи.добыча() && ЗапасБлоков.днём(мир)) {
-            List<ДеревянныеВещи.Заказ> нужны = ДеревянныеВещи.наДерево(who, мир);
-            if (!нужны.isEmpty()) {
-                int себе = ДеревянныеВещи.брёвенСебе(who, мир, нужны, р.нарублено);
-                if (себе > 0) {
-                    р.тебе = р.нарублено;
-                    р.себеНадо = себе;
-                    р.сколько = р.нарублено + себе;
-                    р.переменБыло = who.запасДерева().перемен();
-                    McFriend.LOGGER.info("Боря: дрова — твоих {} набрал; рублю себе ещё {} (нужно {})", new Object[]{р.тебе, себе, нужны});
+    private void oneselfAfterYour(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (!r2.oneself && !r2.help && r2.youDat < 0 && WoodenThings.mines2() && BlockStock.day(world3)) {
+            List<WoodenThings.Order> need2 = WoodenThings.onPrepTree(who, world3);
+            if (!need2.isEmpty()) {
+                int oneself = WoodenThings.logOneself(who, world3, need2, r2.chopped);
+                if (oneself > 0) {
+                    r2.youDat = r2.chopped;
+                    r2.oneselfMust = oneself;
+                    r2.howMany = r2.chopped + oneself;
+                    r2.changesWas = who.stockTree().changes();
+                    McFriend.LOGGER.info("Боря: дрова — твоих {} набрал; рублю себе ещё {} (нужно {})", new Object[]{r2.youDat, oneself, need2});
                 }
             }
         }
     }
 
-    private void рубитьДальше(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.нарублено >= р.сколько && !бросил(р)) {
-            this.себеПослеТвоих(who, мир, р);
+    private void choppedWoodFar(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.chopped >= r2.howMany && !throwName(r2)) {
+            this.oneselfAfterYour(who, world3, r2);
         }
 
-        if (р.нарублено < р.сколько && !бросил(р)) {
-            if (!this.кКрафту(who, мир, р, Request.Шаг.ИСКАТЬ)) {
-                р.шаг = Request.Шаг.ИСКАТЬ;
+        if (r2.chopped < r2.howMany && !throwName(r2)) {
+            if (!this.towardCraft(who, world3, r2, Request.Step.SEARCH)) {
+                r2.step2 = Request.Step.SEARCH;
             }
         } else {
-            р.шаг = this.кудаНести(who, мир, р);
+            r2.step2 = this.whereToCarry(who, world3, r2);
         }
     }
 
-    public static void себеВТвою(BoryaEntity who, Request р, ServerPlayer ты, int выбрано) {
-        boolean добыча = ДеревянныеВещи.добыча();
-        р.себе = false;
-        р.сменилась = true;
-        р.чей = ты.getUUID();
-        р.откуда = ты.blockPosition();
-        р.выбрано = выбрано;
-        р.нарублено = 0;
-        р.тебе = -1;
-        р.себеНадо = 0;
-        р.бросил = "";
-        р.далеко = false;
-        р.ужеГоворил = false;
-        р.своих = добыча ? ДеревянныеВещи.брёвенВМешке(who) : 0;
-        р.своихПалок = добыча ? Box.count(who.bag(), ДеревянныеВещи::палка) : 0;
-        р.сколько = Axes.сколько(р.руками ? 0 : Axes.ступеньУ(who), выбрано);
-        if (!топорВДеле(р.шаг) && р.шаг != Request.Шаг.КРАФТ) {
-            р.шаг = наВысоте(р) ? Request.Шаг.СПУСК : Request.Шаг.ИСКАТЬ;
+    public static void oneselfIntoYours(BoryaEntity who, Request r2, ServerPlayer you, int choice) {
+        boolean mines2 = WoodenThings.mines2();
+        r2.oneself = false;
+        r2.shiftN = true;
+        r2.whose = you.getUUID();
+        r2.fromWhere = you.blockPosition();
+        r2.choice = choice;
+        r2.chopped = 0;
+        r2.youDat = -1;
+        r2.oneselfMust = 0;
+        r2.throwName = "";
+        r2.far = false;
+        r2.alreadySay = false;
+        r2.own = mines2 ? WoodenThings.logInSack(who) : 0;
+        r2.ownStick = mines2 ? Box.count(who.bag(), WoodenThings::stick) : 0;
+        r2.howMany = Axes.howMany(r2.hand ? 0 : Axes.tierBy(who), choice);
+        if (!axeInDoes(r2.step2) && r2.step2 != Request.Step.CRAFT) {
+            r2.step2 = onPrepHeight(r2) ? Request.Step.DESCENT : Request.Step.SEARCH;
         }
 
-        McFriend.LOGGER.info("Боря: дрова — рубил себе, ты попросил: теперь рублю тебе {} (своих брёвен {}, шаг {})", new Object[]{р.сколько, р.своих, р.шаг});
+        McFriend.LOGGER.info("Боря: дрова — рубил себе, ты попросил: теперь рублю тебе {} (своих брёвен {}, шаг {})", new Object[]{r2.howMany, r2.own, r2.step2});
     }
 
-    public static void себеБросить(BoryaEntity who) {
-        Request р = who.дрова();
-        if (р != null && р.себе) {
-            if (!наВысоте(р)) {
-                who.дрова(null);
-                McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", р.нарублено, р.сколько);
+    public static void oneselfThrow(BoryaEntity who) {
+        Request r2 = who.firewood();
+        if (r2 != null && r2.oneself) {
+            if (!onPrepHeight(r2)) {
+                who.firewood(null);
+                McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: бросил ({}/{}), брёвна при мне", r2.chopped, r2.howMany);
             } else {
-                р.бросил = "за мной";
-                р.заМной = false;
+                r2.throwName = "за мной";
+                r2.behindMe = false;
                 McFriend.LOGGER.info("Боря: дрова себе — «Иди за мной»: слезу со столба и брошу");
             }
         }
     }
 
-    private void домойСебе(BoryaEntity who, ServerLevel мир, Request р) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (дом == null || this.дошёлДомой(who, мир, дом) || this.домойПослал > 5) {
-            McFriend.LOGGER.info("Боря: дрова себе — {}: брёвен в мешке {}", дом == null ? "дома нет, ношу с собой" : "дома", ДеревянныеВещи.брёвенВМешке(who));
-            this.готово(who, р, true);
+    private void homeOneself(BoryaEntity who, ServerLevel world3, Request r2) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || this.steppedToHome(who, world3, home) || this.homeSentOff > 5) {
+            McFriend.LOGGER.info("Боря: дрова себе — {}: брёвен в мешке {}", home == null ? "дома нет, ношу с собой" : "дома", WoodenThings.logInSack(who));
+            this.ready(who, r2, true);
         }
     }
 
-    static int своихБрёвен(Request р) {
-        return р != null && ДеревянныеВещи.добыча() ? Math.max(0, р.своих) + (р.тебе >= 0 ? Math.max(0, р.нарублено - р.тебе) : 0) : 0;
+    static int ownLog(Request r2) {
+        return r2 != null && WoodenThings.mines2() ? Math.max(0, r2.own) + (r2.youDat >= 0 ? Math.max(0, r2.chopped - r2.youDat) : 0) : 0;
     }
 
-    static int своихПалок(Request р) {
-        return р != null && ДеревянныеВещи.добыча() ? Math.max(0, р.своихПалок) : 0;
+    static int ownStick(Request r2) {
+        return r2 != null && WoodenThings.mines2() ? Math.max(0, r2.ownStick) : 0;
     }
 
-    private static List<ItemStack> отложитьСвои(BoryaEntity who, Request р) {
-        List<ItemStack> отложено = new ArrayList<>();
-        отложить(who.bag(), ДеревянныеВещи::бревно, своихБрёвен(р), отложено);
-        отложить(who.bag(), ДеревянныеВещи::палка, своихПалок(р), отложено);
-        return отложено;
+    private static List<ItemStack> deferredOwn(BoryaEntity who, Request r2) {
+        List<ItemStack> deferred2 = new ArrayList<>();
+        deferred3(who.bag(), WoodenThings::log, ownLog(r2), deferred2);
+        deferred3(who.bag(), WoodenThings::stick, ownStick(r2), deferred2);
+        return deferred2;
     }
 
-    private static void отложить(Container мешок, Predicate<ItemStack> что, int сколько, List<ItemStack> куда) {
-        int осталось = сколько;
+    private static void deferred3(Container sack, Predicate<ItemStack> what, int howMany, List<ItemStack> whereTo) {
+        int remained = howMany;
 
-        for (int i = мешок.getContainerSize() - 1; i >= 0 && осталось > 0; i--) {
-            ItemStack s = мешок.getItem(i);
-            if (!s.isEmpty() && что.test(s)) {
-                int взять = Math.min(осталось, s.getCount());
-                куда.add(s.split(взять));
-                осталось -= взять;
+        for (int i = sack.getContainerSize() - 1; i >= 0 && remained > 0; i--) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && what.test(s)) {
+                int take2 = Math.min(remained, s.getCount());
+                whereTo.add(s.split(take2));
+                remained -= take2;
             }
         }
 
-        мешок.setChanged();
+        sack.setChanged();
     }
 
-    private static void вернутьСвои(BoryaEntity who, List<ItemStack> отложено) {
-        for (ItemStack s : отложено) {
-            ItemStack остаток = who.stow(s);
-            if (!остаток.isEmpty()) {
-                who.spawnAtLocation(остаток);
+    private static void returnOwn(BoryaEntity who, List<ItemStack> deferred2) {
+        for (ItemStack s : deferred2) {
+            ItemStack remainder = who.stow(s);
+            if (!remainder.isEmpty()) {
+                who.spawnAtLocation(remainder);
             }
         }
     }
 
-    static int несётТвоего(BoryaEntity who, Request р) {
-        int брёвен = 0;
-        int палок = 0;
-        int прочего = 0;
-        Container мешок = who.bag();
+    static int carryYour(BoryaEntity who, Request r2) {
+        int log = 0;
+        int stick = 0;
+        int other = 0;
+        Container sack = who.bag();
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
-            if (!s.isEmpty() && упавшееСДерева(s)) {
-                if (ДеревянныеВещи.бревно(s)) {
-                    брёвен += s.getCount();
-                } else if (ДеревянныеВещи.палка(s)) {
-                    палок += s.getCount();
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && fallenWithTree(s)) {
+                if (WoodenThings.log(s)) {
+                    log += s.getCount();
+                } else if (WoodenThings.stick(s)) {
+                    stick += s.getCount();
                 } else {
-                    прочего += s.getCount();
+                    other += s.getCount();
                 }
             }
         }
 
-        return Math.max(0, брёвен - своихБрёвен(р)) + Math.max(0, палок - своихПалок(р)) + прочего;
+        return Math.max(0, log - ownLog(r2)) + Math.max(0, stick - ownStick(r2)) + other;
     }
 
-    private void подобранное(BoryaEntity who, Request р) {
-        BoryaEntity.Подобрал п = who.подобрал();
-        if (п != null && п != this.виделПодобранное) {
-            this.виделПодобранное = п;
-            if (п.что().is(Items.APPLE)) {
-                Remark.сказать(who, Lines.ДРОВА_ЯБЛОКО, this);
-            } else if (р.шаг == Request.Шаг.ТОПОР && "топор".equals(р.вопрос) && п.от() != null) {
-                if (Axes.годится(п.что())) {
-                    if (!who.снаряжение().показать(who, п.что(), п.от(), Lines.ДРОВА_ВЗЯЛ_ТОПОР, Set.of())) {
-                        Remark.сказать(who, Lines.ДРОВА_ВЗЯЛ_ТОПОР, this);
+    private void picksUp(BoryaEntity who, Request r2) {
+        BoryaEntity.PickedUp p = who.pickedUp();
+        if (p != null && p != this.sawPicksUp) {
+            this.sawPicksUp = p;
+            if (p.what().is(Items.APPLE)) {
+                Remark.say2(who, Lines.FIREWOOD_APPLE, this);
+            } else if (r2.step2 == Request.Step.AXE && "топор".equals(r2.question) && p.offFrom() != null) {
+                if (Axes.fit(p.what())) {
+                    if (!who.gear().show2(who, p.what(), p.offFrom(), Lines.FIREWOOD_TAKE_AXE, Set.of())) {
+                        Remark.say2(who, Lines.FIREWOOD_TAKE_AXE, this);
                     }
 
-                    McFriend.LOGGER.info("Боря: дрова — ты дал топор: {}", п.что().getItem());
-                } else if (Axes.ступень(п.что()) > 0) {
-                    boolean подержит = false;
-                    if (who.level() instanceof ServerLevel мир && игрок(мир, р) instanceof ServerPlayer ты) {
-                        подержит = who.снаряжение().подержатьИВернуть(who, п.что(), ты);
-                        if (!подержит) {
-                            this.вернутьНеУмею(who, ты);
+                    McFriend.LOGGER.info("Боря: дрова — ты дал топор: {}", p.what().getItem());
+                } else if (Axes.tier(p.what()) > 0) {
+                    boolean hold = false;
+                    if (who.level() instanceof ServerLevel world3 && player(world3, r2) instanceof ServerPlayer you) {
+                        hold = who.gear().alongHoldAndReturn(who, p.what(), you);
+                        if (!hold) {
+                            this.returnNotCan(who, you);
                         }
 
-                        ты.displayClientMessage(Component.translatable("mcfriend.gear.no_axe").withStyle(ChatFormatting.GRAY), false);
+                        you.displayClientMessage(Component.translatable("mcfriend.gear.no_axe").withStyle(ChatFormatting.GRAY), false);
                     }
 
-                    р.ждётДо = who.level().getGameTime() + 600L;
-                    if (!подержит) {
-                        Remark.сказать(who, Lines.ДРОВА_НЕ_УМЕЮ, this);
+                    r2.waitTo = who.level().getGameTime() + 600L;
+                    if (!hold) {
+                        Remark.say2(who, Lines.FIREWOOD_NOT_CAN, this);
                     }
 
                     McFriend.LOGGER
-                        .info("Боря: дрова — ты дал топор {}, таким не умею — {}", п.что().getItem(), подержит ? "подержу, скажу и верну" : "вернул");
-                } else if (полезное(п.что())) {
-                    р.ждётДо = who.level().getGameTime() + 600L;
-                    Remark.сказать(who, Lines.ДРОВА_СПАСИБО_А_ТОПОР, this);
+                        .info("Боря: дрова — ты дал топор {}, таким не умею — {}", p.what().getItem(), hold ? "подержу, скажу и верну" : "вернул");
+                } else if (useful(p.what())) {
+                    r2.waitTo = who.level().getGameTime() + 600L;
+                    Remark.say2(who, Lines.FIREWOOD_THANKS_A_AXE, this);
                 }
             }
         }
     }
 
-    private void искать(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.поиск != null || !this.наверх(who, мир, р)) {
-            if (р.помощь && this.поиск == null) {
-                if (this.сессияКончилась(who, мир, р)) {
-                    р.шаг = Request.Шаг.ОТДАТЬ;
+    private void search(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.searching != null || !this.up(who, world3, r2)) {
+            if (r2.help && this.searching == null) {
+                if (this.sessionEnded(who, world3, r2)) {
+                    r2.step2 = Request.Step.FROM_GIVE;
                     return;
                 }
 
-                Chops.Рубка ты = Chops.последняя(р.чей);
-                this.твоёСейчас(мир, р, ты.где());
-                this.поиск = new Trees.Поиск(ты.где(), this.поискДальше ? 64 : 16);
+                Chops.Chop you = Chops.last2(r2.whose);
+                this.yourNow(world3, r2, you.where());
+                this.searching = new Trees.Search(you.where(), this.searchingFar ? 64 : 16);
             }
 
-            if (р.помощь && this.подождуСказал && игрок(мир, р) instanceof ServerPlayer тыЖдал) {
-                this.смотретьНа(who, тыЖдал);
+            if (r2.help && this.waitABitWillSay && player(world3, r2) instanceof ServerPlayer youWait) {
+                this.lookOnPrep(who, youWait);
             }
 
-            if (this.поиск == null) {
-                BlockPos где = р.далеко ? who.blockPosition() : р.откуда;
-                this.поиск = new Trees.Поиск(где, радиусПоиска(who, р));
+            if (this.searching == null) {
+                BlockPos where = r2.far ? who.blockPosition() : r2.fromWhere;
+                this.searching = new Trees.Search(where, radiusSearching(who, r2));
             }
 
-            if (this.поиск.шаг(мир)) {
-                Trees.Дерево д = this.выбрать(who, мир, р, this.поиск.найдено());
+            if (this.searching.step2(world3)) {
+                Trees.Tree d3 = this.choice(who, world3, r2, this.searching.found());
                 McFriend.LOGGER
                     .info(
                         "Боря: дрова — найдено деревьев {}, негодных {} — выбрал {}",
                         new Object[]{
-                            this.поиск.найдено().size(),
-                            this.поиск.негодные(),
-                            д == null
+                            this.searching.found().size(),
+                            this.searching.unfit(),
+                            d3 == null
                                 ? "никакое"
-                                : д.порода() + " у " + д.низ().toShortString() + (д.гигант() ? " (гигант)" : "") + (д.твоё() ? " (твоё)" : "")
+                                : d3.species() + " у " + d3.lower().toShortString() + (d3.giant() ? " (гигант)" : "") + (d3.your() ? " (твоё)" : "")
                         }
                     );
-                this.поиск = null;
-                if (д != null || !р.помощь) {
-                    this.поискДальше = false;
-                    this.подождуСказал = false;
-                    if (д == null) {
-                        this.нетДеревьев(who, мир, р);
+                this.searching = null;
+                if (d3 != null || !r2.help) {
+                    this.searchingFar = false;
+                    this.waitABitWillSay = false;
+                    if (d3 == null) {
+                        this.noTree(who, world3, r2);
                     } else {
-                        р.дерево = д.низ();
-                        this.дерево = д;
-                        this.запомнить(р, д);
-                        if (р.помощь) {
-                            this.сказатьПроДерево(who, мир, р, д);
+                        r2.tree = d3.lower();
+                        this.tree = d3;
+                        this.remember(r2, d3);
+                        if (r2.help) {
+                            this.sayAboutItTree(who, world3, r2, d3);
                         }
 
-                        if (д.твоё() && !р.можноТвоё) {
-                            р.шаг = Request.Шаг.СПРОСИТЬ;
+                        if (d3.your() && !r2.mayYour) {
+                            r2.step2 = Request.Step.ASKED_QUESTION;
                         } else {
-                            р.шаг = Request.Шаг.ИДТИ;
+                            r2.step2 = Request.Step.GO;
                         }
                     }
-                } else if (!this.поискДальше) {
-                    this.поискДальше = true;
+                } else if (!this.searchingFar) {
+                    this.searchingFar = true;
                 } else {
-                    this.поискДальше = false;
-                    if (!this.сессияКончилась(who, мир, р) && this.твоёСтоит(мир)) {
-                        р.шаг = Request.Шаг.ЖДАТЬ;
-                        this.ждуИскатьВ = мир.getGameTime() + 40L;
+                    this.searchingFar = false;
+                    if (!this.sessionEnded(who, world3, r2) && this.yourStands(world3)) {
+                        r2.step2 = Request.Step.WAIT;
+                        this.waitSearchIn = world3.getGameTime() + 40L;
                     } else {
-                        р.шаг = Request.Шаг.ОТДАТЬ;
+                        r2.step2 = Request.Step.FROM_GIVE;
                     }
                 }
             }
         }
     }
 
-    private boolean наверх(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.наверхТрип >= 0 && who.trip() == this.наверхТрип) {
+    private boolean up(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.upTripWire >= 0 && who.trip() == this.upTripWire) {
             return true;
         }
 
-        BlockPos ноги = who.blockPosition();
-        if (WalkerEntity.выбрался(мир, ноги)) {
-            if (this.наверхТрип >= 0) {
-                who.строить(false);
-                this.наверхТрип = -1;
-                р.откуда = who.blockPosition();
-                McFriend.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", р.откуда.toShortString());
+        BlockPos feet = who.blockPosition();
+        if (WalkerEntity.choice(world3, feet)) {
+            if (this.upTripWire >= 0) {
+                who.building3(false);
+                this.upTripWire = -1;
+                r2.fromWhere = who.blockPosition();
+                McFriend.LOGGER.info("Боря: дрова — выбрался наверх в {}, ищу дерево отсюда", r2.fromWhere.toShortString());
             }
 
             return false;
-        } else if (this.наверхТрип >= 0) {
-            who.строить(false);
-            this.наверхТрип = -1;
-            this.наверхНеДо = мир.getGameTime() + 1200L;
+        } else if (this.upTripWire >= 0) {
+            who.building3(false);
+            this.upTripWire = -1;
+            this.upNotTo = world3.getGameTime() + 1200L;
             McFriend.LOGGER.info("Боря: дрова — наверх не выбрался ({}), ищу дерево, как было", who.blockPosition().toShortString());
             return false;
-        } else if (мир.getGameTime() < this.наверхНеДо) {
+        } else if (world3.getGameTime() < this.upNotTo) {
             return false;
         } else {
-            who.вплавь(true);
+            who.swimming(true);
             who.hurry(true);
-            who.строить(true);
-            if (!who.выбратьсяНаверх()) {
-                who.строить(false);
-                this.наверхНеДо = мир.getGameTime() + 1200L;
+            who.building3(true);
+            if (!who.choiceUp()) {
+                who.building3(false);
+                this.upNotTo = world3.getGameTime() + 1200L;
                 return false;
             } else {
-                this.наверхТрип = who.trip();
+                this.upTripWire = who.trip();
                 McFriend.LOGGER.info("Боря: дрова — под землёй ({}), сперва наверх", who.blockPosition().toShortString());
                 return true;
             }
         }
     }
 
-    private Trees.Дерево выбрать(BoryaEntity who, ServerLevel мир, Request р, List<Trees.Дерево> найдено) {
-        List<Trees.Дерево> годные = new ArrayList<>();
+    private Trees.Tree choice(BoryaEntity who, ServerLevel world3, Request r2, List<Trees.Tree> found) {
+        List<Trees.Tree> fit = new ArrayList<>();
 
-        for (Trees.Дерево д : найдено) {
-            if (!р.нельзя.contains(д.низ().asLong()) && д.брёвна().stream().noneMatch(б -> р.нельзя.contains(б.asLong()))) {
-                годные.add(д);
+        for (Trees.Tree d3 : found) {
+            if (!r2.cannot.contains(d3.lower().asLong()) && d3.log2().stream().noneMatch(b -> r2.cannot.contains(b.asLong()))) {
+                fit.add(d3);
             }
         }
 
-        Роща роща = who.роща();
-        if (!р.помощь && Роща.уДома(who)) {
-            List<Trees.Дерево> изРощи = годные.stream().filter(роща::своё).toList();
-            if (!изРощи.isEmpty()) {
-                годные = new ArrayList<>(изРощи);
+        Grove grove = who.grove();
+        if (!r2.help && Grove.byHome(who)) {
+            List<Trees.Tree> fromGrove = fit.stream().filter(grove::own).toList();
+            if (!fromGrove.isEmpty()) {
+                fit = new ArrayList<>(fromGrove);
             }
         }
 
-        List<Trees.Дерево> обычные = годные.stream().filter(д -> !роща.гигант(д)).toList();
-        List<Trees.Дерево> выбор = обычные.isEmpty() ? годные : обычные;
-        if (выбор.isEmpty()) {
+        List<Trees.Tree> USUALLY = fit.stream().filter(d3 -> !grove.giant(d3)).toList();
+        List<Trees.Tree> choice = USUALLY.isEmpty() ? fit : USUALLY;
+        if (choice.isEmpty()) {
             return null;
         }
 
-        Set<Block> твоя = Chops.породы(мир, р.чей);
-        List<Trees.Дерево> твоейПороды = выбор.stream().filter(д -> твоя.contains(д.порода())).toList();
-        if (!твоейПороды.isEmpty()) {
-            выбор = твоейПороды;
-        } else if (!твоя.isEmpty() && !р.другаяСказал) {
-            р.другаяСказал = true;
-            Remark.сказать(who, Lines.ДРОВА_ДРУГАЯ_ПОРОДА, this);
+        Set<Block> your2 = Chops.species(world3, r2.whose);
+        List<Trees.Tree> yourSpecies = choice.stream().filter(d3 -> your2.contains(d3.species())).toList();
+        if (!yourSpecies.isEmpty()) {
+            choice = yourSpecies;
+        } else if (!your2.isEmpty() && !r2.otherWillSay) {
+            r2.otherWillSay = true;
+            Remark.say2(who, Lines.FIREWOOD_OTHER_SPECIES, this);
         }
 
-        return выбор.stream().min(Comparator.comparingDouble(д -> д.низ().distSqr(who.blockPosition()))).orElse(null);
+        return choice.stream().min(Comparator.comparingDouble(d3 -> d3.lower().distSqr(who.blockPosition()))).orElse(null);
     }
 
-    private static int радиусПоиска(BoryaEntity who, Request р) {
-        if (р.далеко) {
+    private static int radiusSearching(BoryaEntity who, Request r2) {
+        if (r2.far) {
             return 64;
         } else {
-            return р.себе && who.дом().дом() == null ? Math.min(радиус, 32) : радиус;
+            return r2.oneself && who.home().home() == null ? Math.min(radius, 32) : radius;
         }
     }
 
-    private void нетДеревьев(BoryaEntity who, ServerLevel мир, Request р) {
-        boolean себеБезДома = р.себе && who.дом().дом() == null;
-        if (!р.далеко && !себеБезДома) {
-            BlockPos лес = лесПоКарте(мир, р.откуда);
-            if (лес != null) {
-                р.далеко = true;
-                Remark.сказать(who, Lines.ДРОВА_ИЩУ_ДАЛЬШЕ, this);
-                McFriend.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", лес.toShortString());
-                if (this.послать(who, лес)) {
-                    this.идтиДо = мир.getGameTime() + 2400L;
+    private void noTree(BoryaEntity who, ServerLevel world3, Request r2) {
+        boolean oneselfWithoutHome2 = r2.oneself && who.home().home() == null;
+        if (!r2.far && !oneselfWithoutHome2) {
+            BlockPos forest = forestAlongMap(world3, r2.fromWhere);
+            if (forest != null) {
+                r2.far = true;
+                Remark.say2(who, Lines.FIREWOOD_SEARCH_FAR, this);
+                McFriend.LOGGER.info("Боря: дрова — рядом нет, иду к лесу у {}", forest.toShortString());
+                if (this.sentOff2(who, forest)) {
+                    this.goTo = world3.getGameTime() + 2400L;
                 }
 
                 return;
             }
         }
 
-        if (р.далеко && this.trip >= 0 && who.trip() == this.trip && мир.getGameTime() < this.идтиДо) {
-            this.паузаДо = мир.getGameTime() + 40L;
+        if (r2.far && this.trip >= 0 && who.trip() == this.trip && world3.getGameTime() < this.goTo) {
+            this.pauseTo = world3.getGameTime() + 40L;
         } else {
-            McFriend.LOGGER.info("Боря: дрова — деревьев нет и в {} блоках", себеБезДома ? 32 : 256);
-            р.бросил = "нет деревьев";
-            if (р.себе) {
-                who.запасДерева().нетДеревьев(мир);
-                р.шаг = Request.Шаг.СУНДУК;
+            McFriend.LOGGER.info("Боря: дрова — деревьев нет и в {} блоках", oneselfWithoutHome2 ? 32 : 256);
+            r2.throwName = "нет деревьев";
+            if (r2.oneself) {
+                who.stockTree().noTree(world3);
+                r2.step2 = Request.Step.CHEST;
             } else {
-                р.шаг = Request.Шаг.ОТДАТЬ;
+                r2.step2 = Request.Step.FROM_GIVE;
             }
         }
     }
 
-    static BlockPos лесПоКарте(ServerLevel мир, BlockPos откуда) {
-        BlockPos лучший = null;
-        double ближе = Double.MAX_VALUE;
+    static BlockPos forestAlongMap(ServerLevel world3, BlockPos fromWhere) {
+        BlockPos best2 = null;
+        double nearest = Double.MAX_VALUE;
 
         for (int dx = -256; dx <= 256; dx += 16) {
             for (int dz = -256; dz <= 256; dz += 16) {
                 double d = Math.hypot(dx, dz);
-                if (!(d > 256.0) && !(d < 32.0) && !(d >= ближе)) {
-                    BlockPos где = new BlockPos(откуда.getX() + dx, откуда.getY(), откуда.getZ() + dz);
-                    Holder<Biome> местность = мир.getBiome(где);
-                    if (местность.is(BiomeTags.IS_FOREST)
-                        || местность.is(BiomeTags.IS_TAIGA)
-                        || местность.is(BiomeTags.IS_JUNGLE)
-                        || местность.is(BiomeTags.IS_SAVANNA)) {
-                        лучший = где;
-                        ближе = d;
+                if (!(d > 256.0) && !(d < 32.0) && !(d >= nearest)) {
+                    BlockPos where = new BlockPos(fromWhere.getX() + dx, fromWhere.getY(), fromWhere.getZ() + dz);
+                    Holder<Biome> terrain = world3.getBiome(where);
+                    if (terrain.is(BiomeTags.IS_FOREST)
+                        || terrain.is(BiomeTags.IS_TAIGA)
+                        || terrain.is(BiomeTags.IS_JUNGLE)
+                        || terrain.is(BiomeTags.IS_SAVANNA)) {
+                        best2 = where;
+                        nearest = d;
                     }
                 }
             }
         }
 
-        return лучший;
+        return best2;
     }
 
-    private void спросить(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = игрок(мир, р);
-        if (ты == null) {
-            this.нельзяЭто(р);
-        } else if (!"твоё".equals(р.вопрос)) {
-            if (this.подойти(who, ты.blockPosition(), 4.0) && this.видитТебя(who, ты)) {
-                р.вопрос = "твоё";
-                р.ответ = "";
-                р.ждётДо = мир.getGameTime() + 1200L;
-                Remark.сказать(who, Lines.ДРОВА_МОЖНО_ТВОЁ, this);
-                McFriend.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", р.дерево == null ? "?" : р.дерево.toShortString());
+    private void askedQuestion(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = player(world3, r2);
+        if (you == null) {
+            this.cannotThis(r2);
+        } else if (!"твоё".equals(r2.question)) {
+            if (this.alongWillReach(who, you.blockPosition(), 4.0) && this.sawYouDat(who, you)) {
+                r2.question = "твоё";
+                r2.answer = "";
+                r2.waitTo = world3.getGameTime() + 1200L;
+                Remark.say2(who, Lines.FIREWOOD_MAY_YOUR, this);
+                McFriend.LOGGER.info("Боря: дрова — спрашиваю про твоё дерево у {}", r2.tree == null ? "?" : r2.tree.toShortString());
             }
         } else {
-            this.смотреть(who, ты.getEyePosition());
-            if ("можно".equals(р.ответ)) {
-                р.можноТвоё = true;
-                р.вопрос = "";
-                р.ответ = "";
-                Remark.сказать(who, Lines.ДРОВА_МОЖНО, this);
-                р.шаг = Request.Шаг.ИДТИ;
+            this.look2(who, you.getEyePosition());
+            if ("можно".equals(r2.answer)) {
+                r2.mayYour = true;
+                r2.question = "";
+                r2.answer = "";
+                Remark.say2(who, Lines.FIREWOOD_MAY, this);
+                r2.step2 = Request.Step.GO;
             } else {
-                if ("нельзя".equals(р.ответ) || мир.getGameTime() > р.ждётДо) {
-                    Remark.сказать(who, Lines.ДРОВА_НЕЛЬЗЯ, this);
-                    this.нельзяЭто(р);
+                if ("нельзя".equals(r2.answer) || world3.getGameTime() > r2.waitTo) {
+                    Remark.say2(who, Lines.FIREWOOD_CANNOT, this);
+                    this.cannotThis(r2);
                 }
             }
         }
     }
 
-    private void нельзяЭто(Request р) {
-        if (р.дерево != null) {
-            р.нельзя.add(р.дерево.asLong());
+    private void cannotThis(Request r2) {
+        if (r2.tree != null) {
+            r2.cannot.add(r2.tree.asLong());
         }
 
-        р.дерево = null;
-        р.брёвнаДерева.clear();
-        р.вопрос = "";
-        р.ответ = "";
-        this.дерево = null;
-        р.шаг = Request.Шаг.ИСКАТЬ;
+        r2.tree = null;
+        r2.logTree.clear();
+        r2.question = "";
+        r2.answer = "";
+        this.tree = null;
+        r2.step2 = Request.Step.SEARCH;
     }
 
-    private void идти(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.дерево == null) {
-            this.дерево = this.изПамяти(мир, р);
-            if (this.дерево == null || this.дерево.осталось(мир) == 0) {
-                this.нельзяЭто(р);
+    private void go(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.tree == null) {
+            this.tree = this.fromMemory(world3, r2);
+            if (this.tree == null || this.tree.remained(world3) == 0) {
+                this.cannotThis(r2);
                 return;
             }
         }
 
-        if (this.стоять != null) {
-            double доМеста = Math.hypot(who.getX() - (this.стоять.getX() + 0.5), who.getZ() - (this.стоять.getZ() + 0.5));
-            boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-            boolean дошёл = доМеста < 0.6 && Math.abs(who.getY() - this.стоять.getY()) < 1.0
-                || !идёт && доМеста < 1.6 && who.onGround() && this.следующееБревно(who, мир) != null;
-            if (дошёл) {
+        if (this.stands2 != null) {
+            double toPlace2 = Math.hypot(who.getX() - (this.stands2.getX() + 0.5), who.getZ() - (this.stands2.getZ() + 0.5));
+            boolean go2 = this.trip >= 0 && who.trip() == this.trip;
+            boolean steppedTo2 = toPlace2 < 0.6 && Math.abs(who.getY() - this.stands2.getY()) < 1.0
+                || !go2 && toPlace2 < 1.6 && who.onGround() && this.nextLog(who, world3) != null;
+            if (steppedTo2) {
                 who.stop();
                 this.trip = -1;
-                who.вплавь(false);
-                р.шаг = Request.Шаг.РУБИТЬ;
-                this.хочуУпавшее(who, мир);
-            } else if (this.trip >= 0 && who.trip() == this.trip && мир.getGameTime() < this.идтиДо) {
-                Vec3 ствол = Vec3.atCenterOf(this.дерево.низ()).add(0.0, 1.0, 0.0);
-                if (доМеста < 5.0 && Gaze.вбокДо(who, ствол) < 60.0) {
-                    this.смотреть(who, ствол);
+                who.swimming(false);
+                r2.step2 = Request.Step.CHOPPED_WOOD;
+                this.wantedFallen(who, world3);
+            } else if (this.trip >= 0 && who.trip() == this.trip && world3.getGameTime() < this.goTo) {
+                Vec3 trunk = Vec3.atCenterOf(this.tree.lower()).add(0.0, 1.0, 0.0);
+                if (toPlace2 < 5.0 && Gaze.asideTo(who, trunk) < 60.0) {
+                    this.look2(who, trunk);
                 } else {
-                    this.отпуститьВзгляд(who);
+                    this.releaseGaze(who);
                 }
             } else {
                 who.stop();
                 this.trip = -1;
-                this.плохиеМеста.add(this.стоять.asLong());
-                this.стоять = null;
-                if (++this.неДошёл >= 2) {
-                    McFriend.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.дерево.низ().toShortString());
-                    this.неДошёл = 0;
-                    this.плохиеМеста.clear();
-                    this.нельзяЭто(р);
+                this.badPlace.add(this.stands2.asLong());
+                this.stands2 = null;
+                if (++this.notSteppedTo >= 2) {
+                    McFriend.LOGGER.info("Боря: дрова — до дерева {} не дошёл", this.tree.lower().toShortString());
+                    this.notSteppedTo = 0;
+                    this.badPlace.clear();
+                    this.cannotThis(r2);
                 }
             }
-        } else if (!who.отвечает()) {
-            this.стоять = гдеСтоять(мир, this.дерево, who, this.плохиеМеста);
-            if (this.стоять == null) {
-                McFriend.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.дерево.низ().toShortString());
-                this.нельзяЭто(р);
+        } else if (!who.answer3()) {
+            this.stands2 = whereStands(world3, this.tree, who, this.badPlace);
+            if (this.stands2 == null) {
+                McFriend.LOGGER.info("Боря: дрова — встать у дерева {} негде", this.tree.lower().toShortString());
+                this.cannotThis(r2);
             } else {
-                this.отпуститьВзгляд(who);
-                if (!this.послать(who, this.стоять)) {
-                    this.нельзяЭто(р);
+                this.releaseGaze(who);
+                if (!this.sentOff2(who, this.stands2)) {
+                    this.cannotThis(r2);
                 } else {
-                    this.идтиДо = мир.getGameTime() + 400L + (long)(Math.sqrt(this.стоять.distSqr(who.blockPosition())) * 10.0);
+                    this.goTo = world3.getGameTime() + 400L + (long)(Math.sqrt(this.stands2.distSqr(who.blockPosition())) * 10.0);
                 }
             }
         }
     }
 
-    static BlockPos гдеСтоять(ServerLevel мир, Trees.Дерево д, BoryaEntity who, LongOpenHashSet плохие) {
-        BlockPos низ = д.низ();
+    static BlockPos whereStands(ServerLevel world3, Trees.Tree d3, BoryaEntity who, LongOpenHashSet bad) {
+        BlockPos lower = d3.lower();
 
-        while (низ.getY() > мир.getMinBuildHeight() && мир.getBlockState(низ.below()).getCollisionShape(мир, низ.below()).isEmpty()) {
-            низ = низ.below();
+        while (lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
+            lower = lower.below();
         }
 
-        List<BlockPos> ствол = new ArrayList<>();
-        ствол.add(низ);
-        if (д.гигант()) {
-            ствол.add(низ.east());
-            ствол.add(низ.south());
-            ствол.add(низ.east().south());
+        List<BlockPos> trunk = new ArrayList<>();
+        trunk.add(lower);
+        if (d3.giant()) {
+            trunk.add(lower.east());
+            trunk.add(lower.south());
+            trunk.add(lower.east().south());
         }
 
-        int рост = (int)Math.ceil(who.getBbHeight());
-        BlockPos лучшее = null;
-        double лучше = Double.MAX_VALUE;
+        int growth = (int)Math.ceil(who.getBbHeight());
+        BlockPos best = null;
+        double better = Double.MAX_VALUE;
 
-        for (BlockPos б : ствол) {
+        for (BlockPos b : trunk) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     for (int dy = -1; dy <= 1; dy++) {
-                        BlockPos ноги = б.offset(dx, dy, dz);
-                        if (!ствол.contains(ноги.atY(б.getY())) && !плохие.contains(ноги.asLong()) && можноСтоять(мир, ноги, рост)) {
-                            double доСтвола = Double.MAX_VALUE;
+                        BlockPos feet = b.offset(dx, dy, dz);
+                        if (!trunk.contains(feet.atY(b.getY())) && !bad.contains(feet.asLong()) && mayStands(world3, feet, growth)) {
+                            double toTrunk = Double.MAX_VALUE;
 
-                            for (BlockPos с : ствол) {
-                                доСтвола = Math.min(доСтвола, Math.hypot(ноги.getX() - с.getX(), ноги.getZ() - с.getZ()));
+                            for (BlockPos with : trunk) {
+                                toTrunk = Math.min(toTrunk, Math.hypot(feet.getX() - with.getX(), feet.getZ() - with.getZ()));
                             }
 
-                            double оценка = доСтвола * 100.0 + Math.sqrt(ноги.distSqr(who.blockPosition()));
-                            if (оценка < лучше) {
-                                лучшее = ноги;
-                                лучше = оценка;
+                            double rate = toTrunk * 100.0 + Math.sqrt(feet.distSqr(who.blockPosition()));
+                            if (rate < better) {
+                                best = feet;
+                                better = rate;
                             }
                         }
                     }
@@ -1536,47 +1536,47 @@ public final class Wood implements Task {
             }
         }
 
-        if (лучшее != null && лучше >= 150.0) {
+        if (best != null && better >= 150.0) {
             McFriend.LOGGER
                 .info(
                     "Боря: дрова — встать вплотную нельзя ({}), встану в {} от ствола",
-                    почемуНеВплотную(мир, ствол, рост),
-                    String.format("%.1f", Math.floor(лучше / 100.0 * 10.0) / 10.0)
+                    whySoNotClose(world3, trunk, growth),
+                    String.format("%.1f", Math.floor(better / 100.0 * 10.0) / 10.0)
                 );
         }
 
-        return лучшее;
+        return best;
     }
 
-    static String почемуНеВплотную(ServerLevel мир, List<BlockPos> ствол, int рост) {
-        BlockPos б = ствол.get(0);
+    static String whySoNotClose(ServerLevel world3, List<BlockPos> trunk, int growth) {
+        BlockPos b = trunk.get(0);
 
-        for (Direction к : Plane.HORIZONTAL) {
-            BlockPos ноги = б.relative(к);
-            if (!ствол.contains(ноги)) {
-                return к
+        for (Direction toward : Plane.HORIZONTAL) {
+            BlockPos feet = b.relative(toward);
+            if (!trunk.contains(feet)) {
+                return toward
                     + ": под ногами "
-                    + мир.getBlockState(ноги.below()).getBlock()
+                    + world3.getBlockState(feet.below()).getBlock()
                     + ", в ногах "
-                    + мир.getBlockState(ноги).getBlock()
+                    + world3.getBlockState(feet).getBlock()
                     + ", выше "
-                    + мир.getBlockState(ноги.above()).getBlock()
+                    + world3.getBlockState(feet.above()).getBlock()
                     + ", рост "
-                    + рост;
+                    + growth;
             }
         }
 
         return "?";
     }
 
-    static boolean можноСтоять(ServerLevel мир, BlockPos ноги, int рост) {
-        if (!мир.getBlockState(ноги.below()).isFaceSturdy(мир, ноги.below(), Direction.UP)) {
+    static boolean mayStands(ServerLevel world3, BlockPos feet, int growth) {
+        if (!world3.getBlockState(feet.below()).isFaceSturdy(world3, feet.below(), Direction.UP)) {
             return false;
         }
 
-        for (int i = 0; i < рост; i++) {
-            BlockState s = мир.getBlockState(ноги.above(i));
-            if (!s.getCollisionShape(мир, ноги.above(i)).isEmpty() || !s.getFluidState().isEmpty()) {
+        for (int i = 0; i < growth; i++) {
+            BlockState s = world3.getBlockState(feet.above(i));
+            if (!s.getCollisionShape(world3, feet.above(i)).isEmpty() || !s.getFluidState().isEmpty()) {
                 return false;
             }
         }
@@ -1584,94 +1584,94 @@ public final class Wood implements Task {
         return true;
     }
 
-    private void хочуУпавшее(BoryaEntity who, ServerLevel мир) {
-        if (this.дерево != null) {
-            net.minecraft.world.phys.AABB рамка = this.дерево.рамка();
-            who.хочу("дерево", лежит -> рамка.contains(лежит.position()) && упавшееСДерева(лежит.getItem()), мир.getGameTime() + 6000L);
+    private void wantedFallen(BoryaEntity who, ServerLevel world3) {
+        if (this.tree != null) {
+            net.minecraft.world.phys.AABB frameBox = this.tree.frameBox();
+            who.wanted("дерево", lying -> frameBox.contains(lying.position()) && fallenWithTree(lying.getItem()), world3.getGameTime() + 6000L);
         }
     }
 
-    static boolean упавшееСДерева(ItemStack s) {
+    static boolean fallenWithTree(ItemStack s) {
         return s.is(ItemTags.LOGS) || s.is(ItemTags.SAPLINGS) || s.is(Items.APPLE) || s.is(Items.STICK);
     }
 
-    private void рубить(BoryaEntity who, ServerLevel мир, Request р) {
-        if (who.tickCount % 200 == 0 && this.дерево != null) {
+    private void choppedWood(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (who.tickCount % 200 == 0 && this.tree != null) {
             McFriend.LOGGER
                 .info(
                     "Боря: дрова — рублю {}/{}: бревно {}, прыжок {}, на земле {}, столб {}, осталось {}, выше есть {}",
                     new Object[]{
-                        р.нарублено,
-                        р.сколько,
-                        this.рублю == null ? "—" : this.рублю.toShortString(),
-                        this.прыгнулС != null,
+                        r2.chopped,
+                        r2.howMany,
+                        this.choppedWood2 == null ? "—" : this.choppedWood2.toShortString(),
+                        this.jumpWith != null,
                         who.onGround(),
-                        р.столб.size(),
-                        this.дерево.осталось(мир),
-                        this.вышеЕсть(who, мир)
+                        r2.pillar2.size(),
+                        this.tree.remained(world3),
+                        this.higherExists(who, world3)
                     }
                 );
         }
 
-        if (this.дерево == null) {
-            this.дерево = this.изПамяти(мир, р);
-            if (this.дерево == null) {
-                р.шаг = наВысоте(р) ? Request.Шаг.СПУСК : Request.Шаг.ИСКАТЬ;
+        if (this.tree == null) {
+            this.tree = this.fromMemory(world3, r2);
+            if (this.tree == null) {
+                r2.step2 = onPrepHeight(r2) ? Request.Step.DESCENT : Request.Step.SEARCH;
                 return;
             }
         }
 
-        this.искатьЗаранее(who, мир, р);
-        if (this.прыгнулС != null) {
-            this.прыжок(who, мир, р);
-        } else if (!р.делаетТопор || who.tickCount % 10 != 0 || !this.кКрафту(who, мир, р, Request.Шаг.ИДТИ)) {
-            if (!who.отвечает()) {
-                if (who.роща().гигант(this.дерево) && р.нарублено >= р.сколько) {
-                    this.деревоКончилось(who, мир, р);
+        this.searchBeforehand(who, world3, r2);
+        if (this.jumpWith != null) {
+            this.jump(who, world3, r2);
+        } else if (!r2.makesAxe || who.tickCount % 10 != 0 || !this.towardCraft(who, world3, r2, Request.Step.GO)) {
+            if (!who.answer3()) {
+                if (who.grove().giant(this.tree) && r2.chopped >= r2.howMany) {
+                    this.treeEnded(who, world3, r2);
                 } else {
-                    if (this.рублю == null) {
-                        this.рублю = this.следующееБревно(who, мир);
+                    if (this.choppedWood2 == null) {
+                        this.choppedWood2 = this.nextLog(who, world3);
                     }
 
-                    if (this.рублю == null) {
-                        if (!р.мост.isEmpty() || !this.вышеЕсть(who, мир) || р.столб.size() >= 32 || !this.начатьПрыжок(who, мир, р)) {
-                            if (р.столб.isEmpty() || !this.мостик(who, мир, р)) {
-                                if (!this.наСвоём(who, р) && this.дерево.осталось(мир) > 0 && this.неДошёл < 2) {
-                                    this.неДошёл++;
-                                    this.плохиеМеста.add(who.blockPosition().asLong());
-                                    this.стоять = null;
-                                    р.шаг = Request.Шаг.ИДТИ;
+                    if (this.choppedWood2 == null) {
+                        if (!r2.bridge.isEmpty() || !this.higherExists(who, world3) || r2.pillar2.size() >= 32 || !this.beganJump(who, world3, r2)) {
+                            if (r2.pillar2.isEmpty() || !this.bridge(who, world3, r2)) {
+                                if (!this.onPrepOwn(who, r2) && this.tree.remained(world3) > 0 && this.notSteppedTo < 2) {
+                                    this.notSteppedTo++;
+                                    this.badPlace.add(who.blockPosition().asLong());
+                                    this.stands2 = null;
+                                    r2.step2 = Request.Step.GO;
                                 } else {
-                                    this.неДошёл = 0;
-                                    this.плохиеМеста.clear();
-                                    this.деревоКончилось(who, мир, р);
+                                    this.notSteppedTo = 0;
+                                    this.badPlace.clear();
+                                    this.treeEnded(who, world3, r2);
                                 }
                             }
                         }
                     } else {
-                        BlockState s = мир.getBlockState(this.рублю);
-                        if (!s.is(this.дерево.порода())) {
-                            мир.destroyBlockProgress(who.getId(), this.рублю, -1);
-                            this.рублю = null;
+                        BlockState s = world3.getBlockState(this.choppedWood2);
+                        if (!s.is(this.tree.species())) {
+                            world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
+                            this.choppedWood2 = null;
                         } else {
-                            BlockPos мешает = this.наПути(who, мир, this.рублю);
-                            if (мешает != null) {
-                                BlockState м = мир.getBlockState(мешает);
-                                if (мягкое(мир, мешает, м)) {
-                                    this.удар(who, мир, мешает, м);
+                            BlockPos bothers = this.onPrepPath(who, world3, this.choppedWood2);
+                            if (bothers != null) {
+                                BlockState m = world3.getBlockState(bothers);
+                                if (soft(world3, bothers, m)) {
+                                    this.hit(who, world3, bothers, m);
                                 } else {
-                                    мир.destroyBlockProgress(who.getId(), this.рублю, -1);
-                                    if (м.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает) && !this.недостать.contains(мешает)) {
-                                        this.рублю = мешает;
+                                    world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
+                                    if (m.is(this.tree.species()) && this.tree.log2().contains(bothers) && !this.cannotReach2.contains(bothers)) {
+                                        this.choppedWood2 = bothers;
                                     } else {
-                                        this.недостать.add(this.рублю);
-                                        this.рублю = null;
+                                        this.cannotReach2.add(this.choppedWood2);
+                                        this.choppedWood2 = null;
                                     }
                                 }
                             } else {
-                                this.взятьТопор(who);
-                                if (this.удар(who, мир, this.рублю, s)) {
-                                    this.срубил(who, мир, р);
+                                this.takeAxe(who);
+                                if (this.hit(who, world3, this.choppedWood2, s)) {
+                                    this.logHouse(who, world3, r2);
                                 }
                             }
                         }
@@ -1681,65 +1681,65 @@ public final class Wood implements Task {
         }
     }
 
-    private BlockPos следующееБревно(BoryaEntity who, ServerLevel мир) {
-        Vec3 глаза = who.getEyePosition();
-        BlockPos лучшее = null;
-        double лучше = Double.MAX_VALUE;
-        if (!who.blockPosition().equals(this.недостатьОткуда)) {
-            this.недостать.clear();
-            this.недостатьОткуда = who.blockPosition().immutable();
+    private BlockPos nextLog(BoryaEntity who, ServerLevel world3) {
+        Vec3 eye2 = who.getEyePosition();
+        BlockPos best = null;
+        double better = Double.MAX_VALUE;
+        if (!who.blockPosition().equals(this.cannotReachFromWhere)) {
+            this.cannotReach2.clear();
+            this.cannotReachFromWhere = who.blockPosition().immutable();
         }
 
-        for (BlockPos б : this.дерево.брёвна()) {
-            if (мир.getBlockState(б).is(this.дерево.порода()) && !this.недостать.contains(б)) {
-                double d = глаза.distanceTo(Vec3.atCenterOf(б));
-                double оценка = б.getY() * 100.0 + d;
-                if (d <= 4.5 && оценка < лучше && this.можноДостать(who, мир, б)) {
-                    лучшее = б;
-                    лучше = оценка;
+        for (BlockPos b : this.tree.log2()) {
+            if (world3.getBlockState(b).is(this.tree.species()) && !this.cannotReach2.contains(b)) {
+                double d = eye2.distanceTo(Vec3.atCenterOf(b));
+                double rate = b.getY() * 100.0 + d;
+                if (d <= 4.5 && rate < better && this.mayTookOut(who, world3, b)) {
+                    best = b;
+                    better = rate;
                 }
             }
         }
 
-        return лучшее;
+        return best;
     }
 
-    private BlockPos наПути(BoryaEntity who, ServerLevel мир, BlockPos цель) {
-        BlockPos мешает = this.луч(who, мир, цель, Vec3.atCenterOf(цель));
-        if (мешает == null) {
+    private BlockPos onPrepPath(BoryaEntity who, ServerLevel world3, BlockPos goals2) {
+        BlockPos bothers = this.ray(who, world3, goals2, Vec3.atCenterOf(goals2));
+        if (bothers == null) {
             return null;
         }
 
-        BlockState м = мир.getBlockState(мешает);
-        boolean своё = this.дерево != null && м.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
-        if (!мягкое(мир, мешает, м) && !своё) {
-            for (Vec3 сдвиг : МИМО) {
-                if (this.луч(who, мир, цель, Vec3.atCenterOf(цель).add(сдвиг)) == null) {
+        BlockState m = world3.getBlockState(bothers);
+        boolean own = this.tree != null && m.is(this.tree.species()) && this.tree.log2().contains(bothers);
+        if (!soft(world3, bothers, m) && !own) {
+            for (Vec3 shift : PAST) {
+                if (this.ray(who, world3, goals2, Vec3.atCenterOf(goals2).add(shift)) == null) {
                     return null;
                 }
             }
         }
 
-        return мешает;
+        return bothers;
     }
 
-    private BlockPos луч(BoryaEntity who, ServerLevel мир, BlockPos цель, Vec3 куда) {
-        BlockHitResult луч = мир.clip(new ClipContext(who.getEyePosition(), куда, net.minecraft.world.level.ClipContext.Block.OUTLINE, Fluid.NONE, who));
-        return луч.getType() != net.minecraft.world.phys.HitResult.Type.MISS && !луч.getBlockPos().equals(цель) ? луч.getBlockPos().immutable() : null;
+    private BlockPos ray(BoryaEntity who, ServerLevel world3, BlockPos goals2, Vec3 whereTo) {
+        BlockHitResult ray = world3.clip(new ClipContext(who.getEyePosition(), whereTo, net.minecraft.world.level.ClipContext.Block.OUTLINE, Fluid.NONE, who));
+        return ray.getType() != net.minecraft.world.phys.HitResult.Type.MISS && !ray.getBlockPos().equals(goals2) ? ray.getBlockPos().immutable() : null;
     }
 
-    private boolean можноДостать(BoryaEntity who, ServerLevel мир, BlockPos бревно) {
-        BlockPos мешает = this.наПути(who, мир, бревно);
-        if (мешает == null) {
+    private boolean mayTookOut(BoryaEntity who, ServerLevel world3, BlockPos log) {
+        BlockPos bothers = this.onPrepPath(who, world3, log);
+        if (bothers == null) {
             return true;
         }
 
-        BlockState s = мир.getBlockState(мешает);
-        return мягкое(мир, мешает, s) || s.is(this.дерево.порода()) && this.дерево.брёвна().contains(мешает);
+        BlockState s = world3.getBlockState(bothers);
+        return soft(world3, bothers, s) || s.is(this.tree.species()) && this.tree.log2().contains(bothers);
     }
 
-    static boolean мягкое(ServerLevel мир, BlockPos где, BlockState s) {
-        return Placed.of(мир).есть(где)
+    static boolean soft(ServerLevel world3, BlockPos where, BlockState s) {
+        return Placed.of(world3).exists(where)
             ? false
             : s.getBlock() instanceof LeavesBlock
                 || s.canBeReplaced()
@@ -1751,56 +1751,56 @@ public final class Wood implements Task {
                 || s.is(Blocks.SNOW);
     }
 
-    private void запомнить(Request р, Trees.Дерево д) {
-        р.брёвнаДерева.clear();
+    private void remember(Request r2, Trees.Tree d3) {
+        r2.logTree.clear();
 
-        for (BlockPos б : д.брёвна()) {
-            р.брёвнаДерева.add(б.asLong());
+        for (BlockPos b : d3.log2()) {
+            r2.logTree.add(b.asLong());
         }
 
-        р.деревоГигант = д.гигант();
-        р.деревоТвоё = д.твоё();
+        r2.treeGiant = d3.giant();
+        r2.treeYour = d3.your();
     }
 
-    private Trees.Дерево изПамяти(ServerLevel мир, Request р) {
-        if (р.брёвнаДерева.isEmpty()) {
-            Trees.Дерево д = р.дерево == null ? null : Trees.разглядеть(мир, р.дерево, null, р.нарублено > 0);
-            if (д != null) {
-                this.запомнить(р, д);
+    private Trees.Tree fromMemory(ServerLevel world3, Request r2) {
+        if (r2.logTree.isEmpty()) {
+            Trees.Tree d3 = r2.tree == null ? null : Trees.lookOver(world3, r2.tree, null, r2.chopped > 0);
+            if (d3 != null) {
+                this.remember(r2, d3);
             }
 
-            return д;
+            return d3;
         } else {
-            List<BlockPos> стоят = new ArrayList<>();
-            Block порода = null;
-            LongListIterator var5 = р.брёвнаДерева.iterator();
+            List<BlockPos> stand = new ArrayList<>();
+            Block species = null;
+            LongListIterator var5 = r2.logTree.iterator();
 
             while (var5.hasNext()) {
-                long к = (Long)var5.next();
-                BlockPos б = BlockPos.of(к);
-                BlockState s = мир.getBlockState(б);
-                if (Trees.бревно(s) && (порода == null || s.is(порода))) {
-                    порода = s.getBlock();
-                    стоят.add(б);
+                long toward = (Long)var5.next();
+                BlockPos b = BlockPos.of(toward);
+                BlockState s = world3.getBlockState(b);
+                if (Trees.log(s) && (species == null || s.is(species))) {
+                    species = s.getBlock();
+                    stand.add(b);
                 }
             }
 
-            if (стоят.isEmpty()) {
+            if (stand.isEmpty()) {
                 return null;
             }
 
-            стоят.sort(Comparator.<BlockPos>comparingInt(бx -> бx.getY()).thenComparingInt(бx -> бx.getX()).thenComparingInt(бx -> бx.getZ()));
-            return new Trees.Дерево(стоят.get(0), порода, List.copyOf(стоят), р.деревоГигант, р.деревоТвоё);
+            stand.sort(Comparator.<BlockPos>comparingInt(bX -> bX.getY()).thenComparingInt(bX -> bX.getX()).thenComparingInt(bX -> bX.getZ()));
+            return new Trees.Tree(stand.get(0), species, List.copyOf(stand), r2.treeGiant, r2.treeYour);
         }
     }
 
-    private boolean вышеЕсть(BoryaEntity who, ServerLevel мир) {
-        double голова = who.getEyeY();
+    private boolean higherExists(BoryaEntity who, ServerLevel world3) {
+        double head = who.getEyeY();
 
-        for (BlockPos б : this.дерево.брёвна()) {
-            if (мир.getBlockState(б).is(this.дерево.порода())
-                && б.getY() + 0.5 > голова
-                && Math.hypot(б.getX() + 0.5 - who.getX(), б.getZ() + 0.5 - who.getZ()) <= 4.5) {
+        for (BlockPos b : this.tree.log2()) {
+            if (world3.getBlockState(b).is(this.tree.species())
+                && b.getY() + 0.5 > head
+                && Math.hypot(b.getX() + 0.5 - who.getX(), b.getZ() + 0.5 - who.getZ()) <= 4.5) {
                 return true;
             }
         }
@@ -1808,110 +1808,110 @@ public final class Wood implements Task {
         return false;
     }
 
-    private void взятьТопор(BoryaEntity who) {
-        ItemStack вРуке = who.getMainHandItem();
-        if (Axes.ступень(вРуке) > 0 && !Axes.годится(вРуке)) {
-            Container мешок = who.bag();
+    private void takeAxe(BoryaEntity who) {
+        ItemStack inHand = who.getMainHandItem();
+        if (Axes.tier(inHand) > 0 && !Axes.fit(inHand)) {
+            Container sack = who.bag();
 
-            for (int i = 0; i < мешок.getContainerSize(); i++) {
-                if (мешок.getItem(i).isEmpty()) {
-                    мешок.setItem(i, вРуке);
+            for (int i = 0; i < sack.getContainerSize(); i++) {
+                if (sack.getItem(i).isEmpty()) {
+                    sack.setItem(i, inHand);
                     who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     break;
                 }
             }
         }
 
-        ItemStack лучший = Axes.лучший(who);
-        if (!лучший.isEmpty() && лучший != who.getMainHandItem()) {
-            Container мешок = who.bag();
+        ItemStack best2 = Axes.best2(who);
+        if (!best2.isEmpty() && best2 != who.getMainHandItem()) {
+            Container sack = who.bag();
 
-            for (int i = 0; i < мешок.getContainerSize(); i++) {
-                if (мешок.getItem(i) == лучший) {
-                    ItemStack в_руке = who.getMainHandItem();
-                    who.setItemInHand(InteractionHand.MAIN_HAND, лучший);
-                    мешок.setItem(i, в_руке);
+            for (int i = 0; i < sack.getContainerSize(); i++) {
+                if (sack.getItem(i) == best2) {
+                    ItemStack inHand2 = who.getMainHandItem();
+                    who.setItemInHand(InteractionHand.MAIN_HAND, best2);
+                    sack.setItem(i, inHand2);
                     return;
                 }
             }
         }
     }
 
-    private boolean удар(BoryaEntity who, ServerLevel мир, BlockPos где, BlockState s) {
-        if (!где.equals(this.бьёт)) {
-            this.бьёт = где.immutable();
-            this.сделано = 0.0;
-            this.взмах = 0;
+    private boolean hit(BoryaEntity who, ServerLevel world3, BlockPos where, BlockState s) {
+        if (!where.equals(this.beat2)) {
+            this.beat2 = where.immutable();
+            this.made = 0.0;
+            this.swing = 0;
         }
 
-        Vec3 середина = Vec3.atCenterOf(где);
-        Vec3 куда = середина;
-        if (Math.hypot(середина.x - who.getX(), середина.z - who.getZ()) < 0.3) {
-            double поворот = Math.toRadians(who.getYHeadRot());
-            куда = new Vec3(середина.x - Math.sin(поворот) * 0.35, где.getY() + 1.0, середина.z + Math.cos(поворот) * 0.35);
+        Vec3 middle = Vec3.atCenterOf(where);
+        Vec3 whereTo = middle;
+        if (Math.hypot(middle.x - who.getX(), middle.z - who.getZ()) < 0.3) {
+            double turns = Math.toRadians(who.getYHeadRot());
+            whereTo = new Vec3(middle.x - Math.sin(turns) * 0.35, where.getY() + 1.0, middle.z + Math.cos(turns) * 0.35);
         }
 
-        this.смотреть(who, куда);
-        who.eyes().ноги(куда, true);
-        if (this.взмах++ % 5 == 0) {
+        this.look2(who, whereTo);
+        who.eyes().feet(whereTo, true);
+        if (this.swing++ % 5 == 0) {
             who.swing(InteractionHand.MAIN_HAND);
-            SoundType звук = s.getSoundType();
-            мир.playSound(null, где, звук.getHitSound(), SoundSource.BLOCKS, (звук.getVolume() + 1.0F) / 8.0F, звук.getPitch() * 0.5F);
-            мир.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), середина.x, середина.y, середина.z, 6, 0.3, 0.3, 0.3, 0.02);
+            SoundType sound = s.getSoundType();
+            world3.playSound(null, where, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 8.0F, sound.getPitch() * 0.5F);
+            world3.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), middle.x, middle.y, middle.z, 6, 0.3, 0.3, 0.3, 0.02);
         }
 
-        double тиков = Math.max(1.0, Breaking.ticks(мир, где, s, who));
-        this.сделано += 1.0 / тиков;
-        мир.destroyBlockProgress(who.getId(), где, Math.min(9, (int)(this.сделано * 10.0)));
-        if (this.сделано < 1.0) {
+        double tick2 = Math.max(1.0, Breaking.ticks(world3, where, s, who));
+        this.made += 1.0 / tick2;
+        world3.destroyBlockProgress(who.getId(), where, Math.min(9, (int)(this.made * 10.0)));
+        if (this.made < 1.0) {
             return false;
         }
 
-        мир.destroyBlockProgress(who.getId(), где, -1);
-        мир.destroyBlock(где, true, who);
-        who.подобрать(где);
-        this.бьёт = null;
+        world3.destroyBlockProgress(who.getId(), where, -1);
+        world3.destroyBlock(where, true, who);
+        who.underBack(where);
+        this.beat2 = null;
         return true;
     }
 
-    private void срубил(BoryaEntity who, ServerLevel мир, Request р) {
-        this.рублю = null;
-        р.нарублено++;
+    private void logHouse(BoryaEntity who, ServerLevel world3, Request r2) {
+        this.choppedWood2 = null;
+        r2.chopped++;
 
-        for (BlockPos б : this.дерево.брёвна()) {
-            if (мир.getBlockState(б).is(this.дерево.порода())) {
-                р.дерево = б;
+        for (BlockPos b : this.tree.log2()) {
+            if (world3.getBlockState(b).is(this.tree.species())) {
+                r2.tree = b;
                 break;
             }
         }
 
-        ItemStack топор = who.getMainHandItem();
-        if (Axes.ступень(топор) > 0) {
-            топор.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
-            if (who.getMainHandItem().isEmpty() && Axes.лучший(who).isEmpty()) {
-                р.сколько = Math.min(р.сколько, 16);
-                р.бросил = "топор";
-                McFriend.LOGGER.info("Боря: дрова — топор сломался, запасного нет ({}/{})", р.нарублено, р.сколько);
+        ItemStack axe = who.getMainHandItem();
+        if (Axes.tier(axe) > 0) {
+            axe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+            if (who.getMainHandItem().isEmpty() && Axes.best2(who).isEmpty()) {
+                r2.howMany = Math.min(r2.howMany, 16);
+                r2.throwName = "топор";
+                McFriend.LOGGER.info("Боря: дрова — топор сломался, запасного нет ({}/{})", r2.chopped, r2.howMany);
             }
         }
     }
 
-    private void деревоКончилось(BoryaEntity who, ServerLevel мир, Request р) {
+    private void treeEnded(BoryaEntity who, ServerLevel world3, Request r2) {
         McFriend.LOGGER
             .info(
                 "Боря: дрова — дерево у {} всё ({}/{}), осталось брёвен {}{}",
                 new Object[]{
-                    this.дерево.низ().toShortString(),
-                    р.нарублено,
-                    р.сколько,
-                    this.дерево.осталось(мир),
-                    this.дерево.осталось(мир) == 0
+                    this.tree.lower().toShortString(),
+                    r2.chopped,
+                    r2.howMany,
+                    this.tree.remained(world3),
+                    this.tree.remained(world3) == 0
                         ? ""
                         : " "
-                            + this.дерево
-                                .брёвна()
+                            + this.tree
+                                .log2()
                                 .stream()
-                                .filter(б -> мир.getBlockState(б).is(this.дерево.порода()))
+                                .filter(b -> world3.getBlockState(b).is(this.tree.species()))
                                 .limit(4L)
                                 .map(Vec3i::toShortString)
                                 .toList()
@@ -1919,60 +1919,60 @@ public final class Wood implements Task {
                             + who.blockPosition().toShortString()
                 }
             );
-        who.роща().срубил(мир, this.дерево);
-        р.нельзя.add(this.дерево.низ().asLong());
-        LongListIterator var4 = р.брёвнаДерева.iterator();
+        who.grove().logHouse(world3, this.tree);
+        r2.cannot.add(this.tree.lower().asLong());
+        LongListIterator var4 = r2.logTree.iterator();
 
         while (var4.hasNext()) {
-            long к = (Long)var4.next();
-            р.нельзя.add(к);
+            long toward = (Long)var4.next();
+            r2.cannot.add(toward);
         }
 
-        р.брёвнаДерева.clear();
-        this.дерево = null;
-        this.стоять = null;
-        р.дерево = null;
-        if (наВысоте(р)) {
-            р.шаг = Request.Шаг.СПУСК;
-        } else if (!р.помощь) {
-            this.рубитьДальше(who, мир, р);
+        r2.logTree.clear();
+        this.tree = null;
+        this.stands2 = null;
+        r2.tree = null;
+        if (onPrepHeight(r2)) {
+            r2.step2 = Request.Step.DESCENT;
+        } else if (!r2.help) {
+            this.choppedWoodFar(who, world3, r2);
         } else {
-            р.шаг = !this.сессияКончилась(who, мир, р) && !бросил(р) ? Request.Шаг.ИСКАТЬ : this.кудаНести(who, мир, р);
+            r2.step2 = !this.sessionEnded(who, world3, r2) && !throwName(r2) ? Request.Step.SEARCH : this.whereToCarry(who, world3, r2);
         }
     }
 
-    private static boolean бросил(Request р) {
-        return !р.бросил.isEmpty() && !"топор".equals(р.бросил);
+    private static boolean throwName(Request r2) {
+        return !r2.throwName.isEmpty() && !"топор".equals(r2.throwName);
     }
 
-    private static boolean помочь(BoryaEntity who, ServerLevel мир) {
+    private static boolean help(BoryaEntity who, ServerLevel world3) {
         if (who.tickCount % 20 != 0) {
             return false;
         }
 
-        Task сейчас = who.tasks().current();
-        if ((сейчас == null || сейчас instanceof NothingToDo || сейчас instanceof Follow)
-            && !who.злится()
-            && !Tiredness.устал(who)
-            && !дождь(мир, who)
+        Task now2 = who.tasks().current();
+        if ((now2 == null || now2 instanceof NothingToDo || now2 instanceof Follow)
+            && !who.angry()
+            && !Tiredness.tired(who)
+            && !rain(world3, who)
             && !who.ordered()) {
-            for (ServerPlayer ты : мир.players()) {
-                Chops.Рубка р = Chops.последняя(ты.getUUID());
-                if (р != null
-                    && мир.getGameTime() - р.когда() <= 100L
-                    && р.топор() <= 2
-                    && !(who.distanceToSqr(Vec3.atCenterOf(р.где())) > 576.0)
-                    && Chops.серия(ты.getUUID()) != who.помощьНеНадо()) {
-                    Request помощь = new Request(ты.getUUID(), р.где());
-                    помощь.помощь = true;
-                    помощь.сколько = 100000;
-                    помощь.заМной = who.switched("ходить за мной");
-                    if (помощь.заМной) {
+            for (ServerPlayer you : world3.players()) {
+                Chops.Chop r2 = Chops.last2(you.getUUID());
+                if (r2 != null
+                    && world3.getGameTime() - r2.whenName() <= 100L
+                    && r2.axe() <= 2
+                    && !(who.distanceToSqr(Vec3.atCenterOf(r2.where())) > 576.0)
+                    && Chops.series2(you.getUUID()) != who.helpNotMust()) {
+                    Request help = new Request(you.getUUID(), r2.where());
+                    help.help = true;
+                    help.howMany = 100000;
+                    help.behindMe = who.switched("ходить за мной");
+                    if (help.behindMe) {
                         who.flip("ходить за мной", false);
                     }
 
-                    who.дрова(помощь);
-                    McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", р.порода(), р.топор() == 0 ? "руками" : "топором " + р.топор());
+                    who.firewood(help);
+                    McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", r2.species(), r2.axe() == 0 ? "руками" : "топором " + r2.axe());
                     return true;
                 }
             }
@@ -1983,29 +1983,29 @@ public final class Wood implements Task {
         }
     }
 
-    public static boolean помочьПоКнопке(BoryaEntity who) {
-        return who.level() instanceof ServerLevel мир && who.дрова() == null && !who.шахта().заперта() && помочь(who, мир);
+    public static boolean helpAlongButton(BoryaEntity who) {
+        return who.level() instanceof ServerLevel world3 && who.firewood() == null && !who.mine().locked() && help(who, world3);
     }
 
-    private void сказатьПроДерево(BoryaEntity who, ServerLevel мир, Request р, Trees.Дерево д) {
-        ServerPlayer ты = игрок(мир, р);
-        boolean далеко = ты != null && Math.hypot(ты.getX() - д.низ().getX(), ты.getZ() - д.низ().getZ()) > 20.0;
-        if (далеко && !р.далекоСказал) {
-            р.далекоСказал = true;
-            р.взялсяРядом = true;
-            who.ответить(Lines.ДРОВА_ДАЛЕКО, ты);
+    private void sayAboutItTree(BoryaEntity who, ServerLevel world3, Request r2, Trees.Tree d3) {
+        ServerPlayer you = player(world3, r2);
+        boolean far = you != null && Math.hypot(you.getX() - d3.lower().getX(), you.getZ() - d3.lower().getZ()) > 20.0;
+        if (far && !r2.farWillSay) {
+            r2.farWillSay = true;
+            r2.takeNearby = true;
+            who.answer2(Lines.FIREWOOD_FAR, you);
             McFriend.LOGGER.info("Боря: дрова — дерево вдали, говорю и иду");
-        } else if (!р.взялсяРядом) {
-            р.взялсяРядом = true;
-            if (ты != null) {
-                who.ответить(Lines.ДРОВА_ПОМОГУ, ты);
+        } else if (!r2.takeNearby) {
+            r2.takeNearby = true;
+            if (you != null) {
+                who.answer2(Lines.FIREWOOD_HELP, you);
             }
         }
     }
 
-    private boolean твоёСтоит(ServerLevel мир) {
-        for (BlockPos б : this.твоёБрёвна) {
-            if (Trees.бревно(мир.getBlockState(б))) {
+    private boolean yourStands(ServerLevel world3) {
+        for (BlockPos b : this.yourLog) {
+            if (Trees.log(world3.getBlockState(b))) {
                 return true;
             }
         }
@@ -2013,163 +2013,163 @@ public final class Wood implements Task {
         return false;
     }
 
-    private void ждать(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = игрок(мир, р);
-        if (ты != null && !this.сессияКончилась(who, мир, р) && this.твоёСтоит(мир)) {
-            if (!this.подождуСказал) {
-                this.подождуСказал = true;
-                long серия = Chops.серия(р.чей);
-                if (р.нарублено > 0) {
-                    Remark.сказать(who, Lines.ДРОВА_ПОДОЖДУ, this);
-                } else if (серия != this.отказалВСерии) {
-                    this.отказалВСерии = серия;
-                    Remark.сказать(who, Lines.ДРОВА_ДЕРЕВЬЕВ_НЕТ, this);
+    private void wait2(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = player(world3, r2);
+        if (you != null && !this.sessionEnded(who, world3, r2) && this.yourStands(world3)) {
+            if (!this.waitABitWillSay) {
+                this.waitABitWillSay = true;
+                long series2 = Chops.series2(r2.whose);
+                if (r2.chopped > 0) {
+                    Remark.say2(who, Lines.FIREWOOD_WAIT_A_BIT, this);
+                } else if (series2 != this.refusalInSeries) {
+                    this.refusalInSeries = series2;
+                    Remark.say2(who, Lines.FIREWOOD_TREE_NO, this);
                 }
 
                 McFriend.LOGGER.info("Боря: дрова — помогаю, а деревьев и в {} блоках нет; жду тебя", 64);
             }
 
-            this.смотретьНа(who, ты);
-            if (мир.getGameTime() >= this.ждуИскатьВ) {
-                this.ждуИскатьВ = мир.getGameTime() + 40L;
-                р.шаг = Request.Шаг.ИСКАТЬ;
+            this.lookOnPrep(who, you);
+            if (world3.getGameTime() >= this.waitSearchIn) {
+                this.waitSearchIn = world3.getGameTime() + 40L;
+                r2.step2 = Request.Step.SEARCH;
             } else {
-                if (this.подойти(who, ты.blockPosition(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
+                if (this.alongWillReach(who, you.blockPosition(), 3.0) && this.trip >= 0 && who.trip() == this.trip) {
                     who.stop();
                     this.trip = -1;
                 }
             }
         } else {
-            р.шаг = this.кудаНести(who, мир, р);
+            r2.step2 = this.whereToCarry(who, world3, r2);
         }
     }
 
-    private boolean сессияКончилась(BoryaEntity who, ServerLevel мир, Request р) {
-        Chops.Рубка ты = Chops.последняя(р.чей);
-        ServerPlayer игрок = игрок(мир, р);
-        return ты == null || игрок == null || мир.getGameTime() - ты.когда() > 600L || игрок.distanceToSqr(Vec3.atCenterOf(ты.где())) > 1024.0;
+    private boolean sessionEnded(BoryaEntity who, ServerLevel world3, Request r2) {
+        Chops.Chop you = Chops.last2(r2.whose);
+        ServerPlayer player = player(world3, r2);
+        return you == null || player == null || world3.getGameTime() - you.whenName() > 600L || player.distanceToSqr(Vec3.atCenterOf(you.where())) > 1024.0;
     }
 
-    private static boolean ушёлОтРубки(ServerLevel мир, Request р) {
-        Chops.Рубка рубка = Chops.последняя(р.чей);
-        ServerPlayer игрок = игрок(мир, р);
-        return рубка != null && игрок != null && игрок.distanceToSqr(Vec3.atCenterOf(рубка.где())) > 1024.0;
+    private static boolean leaveOffFromChoppedWood(ServerLevel world3, Request r2) {
+        Chops.Chop chop = Chops.last2(r2.whose);
+        ServerPlayer player = player(world3, r2);
+        return chop != null && player != null && player.distanceToSqr(Vec3.atCenterOf(chop.where())) > 1024.0;
     }
 
-    private void твоёСейчас(ServerLevel мир, Request р, BlockPos гдеРубишь) {
-        this.твоёБрёвна.clear();
+    private void yourNow(ServerLevel world3, Request r2, BlockPos whereChop) {
+        this.yourLog.clear();
 
-        for (BlockPos p : BlockPos.betweenClosed(гдеРубишь.offset(-2, -2, -2), гдеРубишь.offset(2, 14, 2))) {
-            if (Trees.бревно(мир.getBlockState(p)) && !this.твоёБрёвна.contains(p)) {
-                Trees.Дерево твоё = Trees.разглядеть(мир, p.immutable(), null, true);
-                if (твоё == null) {
-                    р.нельзя.add(p.asLong());
+        for (BlockPos p : BlockPos.betweenClosed(whereChop.offset(-2, -2, -2), whereChop.offset(2, 14, 2))) {
+            if (Trees.log(world3.getBlockState(p)) && !this.yourLog.contains(p)) {
+                Trees.Tree your = Trees.lookOver(world3, p.immutable(), null, true);
+                if (your == null) {
+                    r2.cannot.add(p.asLong());
                 } else {
-                    this.твоёБрёвна.addAll(твоё.брёвна());
-                    р.нельзя.add(твоё.низ().asLong());
+                    this.yourLog.addAll(your.log2());
+                    r2.cannot.add(your.lower().asLong());
 
-                    for (BlockPos б : твоё.брёвна()) {
-                        р.нельзя.add(б.asLong());
+                    for (BlockPos b : your.log2()) {
+                        r2.cannot.add(b.asLong());
                     }
                 }
             }
         }
     }
 
-    private boolean начатьПрыжок(BoryaEntity who, ServerLevel мир, Request р) {
-        if (!who.onGround() && this.неНаЗемле++ < 20) {
+    private boolean beganJump(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (!who.onGround() && this.notOnPrepGround++ < 20) {
             return true;
         }
 
-        this.неНаЗемле = 0;
-        BlockPos ноги = who.blockPosition();
-        int рост = (int)Math.ceil(who.getBbHeight());
+        this.notOnPrepGround = 0;
+        BlockPos feet = who.blockPosition();
+        int growth = (int)Math.ceil(who.getBbHeight());
 
-        for (int i = 1; i <= рост; i++) {
-            BlockPos над = ноги.above(i);
-            BlockState s = мир.getBlockState(над);
+        for (int i = 1; i <= growth; i++) {
+            BlockPos above = feet.above(i);
+            BlockState s = world3.getBlockState(above);
             if (s.getBlock() instanceof LeavesBlock) {
-                this.удар(who, мир, над, s);
+                this.hit(who, world3, above, s);
                 return true;
             }
 
-            if (!s.getCollisionShape(мир, над).isEmpty()) {
+            if (!s.getCollisionShape(world3, above).isEmpty()) {
                 return false;
             }
         }
 
-        if (чемСтавить(who, !р.столбКТебе).isEmpty()) {
+        if (thanPlaces(who, !r2.pillarTowardYou).isEmpty()) {
             McFriend.LOGGER.info("Боря: дрова — столб ставить нечем");
             return false;
         } else {
             who.stop();
-            Vec3 середина = new Vec3(ноги.getX() + 0.5, who.getY(), ноги.getZ() + 0.5);
-            if (who.position().distanceTo(середина) > 0.05) {
-                this.шагнуть(who, мир, середина, false);
+            Vec3 middle = new Vec3(feet.getX() + 0.5, who.getY(), feet.getZ() + 0.5);
+            if (who.position().distanceTo(middle) > 0.05) {
+                this.step2(who, world3, middle, false);
                 return true;
             } else {
-                who.moveTo(середина.x, середина.y, середина.z, who.getYRot(), who.getXRot());
+                who.moveTo(middle.x, middle.y, middle.z, who.getYRot(), who.getXRot());
                 who.getJumpControl().jump();
-                this.прыгнулС = ноги.immutable();
-                this.прыгнулВ = мир.getGameTime();
+                this.jumpWith = feet.immutable();
+                this.jumpIn = world3.getGameTime();
                 return true;
             }
         }
     }
 
-    private void прыжок(BoryaEntity who, ServerLevel мир, Request р) {
-        BlockPos клетка = this.прыгнулС;
+    private void jump(BoryaEntity who, ServerLevel world3, Request r2) {
+        BlockPos cell = this.jumpWith;
         Vec3 v = who.getDeltaMovement();
         who.setDeltaMovement(0.0, v.y, 0.0);
-        who.moveTo(клетка.getX() + 0.5, who.getY(), клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
-        boolean выше = who.getY() >= клетка.getY() + 1.0;
-        boolean долго = мир.getGameTime() - this.прыгнулВ > 12L;
-        if (выше || долго) {
-            BlockState вНогах = мир.getBlockState(клетка);
-            if (!вНогах.isAir() && вНогах.canBeReplaced()) {
-                мир.destroyBlock(клетка, false, who);
+        who.moveTo(cell.getX() + 0.5, who.getY(), cell.getZ() + 0.5, who.getYRot(), who.getXRot());
+        boolean higher = who.getY() >= cell.getY() + 1.0;
+        boolean longName = world3.getGameTime() - this.jumpIn > 12L;
+        if (higher || longName) {
+            BlockState inFeet = world3.getBlockState(cell);
+            if (!inFeet.isAir() && inFeet.canBeReplaced()) {
+                world3.destroyBlock(cell, false, who);
             }
 
-            if (мир.getBlockState(клетка).isAir() && this.поставить(who, мир, клетка, р.столб)) {
+            if (world3.getBlockState(cell).isAir() && this.setDown2(who, world3, cell, r2.pillar2)) {
                 McFriend.LOGGER
                     .info(
                         "Боря: дрова — столб: блок {} в {} ({}, тиков {})",
-                        new Object[]{р.столб.size(), клетка.toShortString(), выше ? "в прыжке" : "подставил", мир.getGameTime() - this.прыгнулВ}
+                        new Object[]{r2.pillar2.size(), cell.toShortString(), higher ? "в прыжке" : "подставил", world3.getGameTime() - this.jumpIn}
                     );
-                if (!выше) {
-                    who.moveTo(клетка.getX() + 0.5, клетка.getY() + 1.0, клетка.getZ() + 0.5, who.getYRot(), who.getXRot());
+                if (!higher) {
+                    who.moveTo(cell.getX() + 0.5, cell.getY() + 1.0, cell.getZ() + 0.5, who.getYRot(), who.getXRot());
                 }
 
-                this.прыгнулС = null;
-                this.паузаДо = мир.getGameTime() + 4L;
+                this.jumpWith = null;
+                this.pauseTo = world3.getGameTime() + 4L;
             } else {
                 McFriend.LOGGER
                     .info(
                         "Боря: дрова — столб: не поставил в {} ({}), выше {}, тиков {}",
-                        new Object[]{клетка.toShortString(), мир.getBlockState(клетка).getBlock(), выше, мир.getGameTime() - this.прыгнулВ}
+                        new Object[]{cell.toShortString(), world3.getBlockState(cell).getBlock(), higher, world3.getGameTime() - this.jumpIn}
                     );
-                this.прыгнулС = null;
+                this.jumpWith = null;
             }
         }
     }
 
-    static ItemStack чемСтавить(BoryaEntity who) {
-        return чемСтавить(who, true);
+    static ItemStack thanPlaces(BoryaEntity who) {
+        return thanPlaces(who, true);
     }
 
-    static ItemStack чемСтавить(BoryaEntity who, boolean брёвна) {
-        Container мешок = who.bag();
-        if (брёвна) {
-            for (int i = 0; i < мешок.getContainerSize(); i++) {
-                if (мешок.getItem(i).is(ItemTags.LOGS)) {
-                    return мешок.getItem(i);
+    static ItemStack thanPlaces(BoryaEntity who, boolean log2) {
+        Container sack = who.bag();
+        if (log2) {
+            for (int i = 0; i < sack.getContainerSize(); i++) {
+                if (sack.getItem(i).is(ItemTags.LOGS)) {
+                    return sack.getItem(i);
                 }
             }
         }
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
-            if (Moves.canLayWith(s) && (брёвна || !s.is(ItemTags.LOGS))) {
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (Moves.canLayWith(s) && (log2 || !s.is(ItemTags.LOGS))) {
                 return s;
             }
         }
@@ -2177,12 +2177,12 @@ public final class Wood implements Task {
         return ItemStack.EMPTY;
     }
 
-    static int сколькоНеБрёвен(BoryaEntity who) {
-        Container мешок = who.bag();
+    static int howManyNotLog(BoryaEntity who) {
+        Container sack = who.bag();
         int n = 0;
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
             if (Moves.canLayWith(s) && !s.is(ItemTags.LOGS)) {
                 n += s.getCount();
             }
@@ -2191,37 +2191,37 @@ public final class Wood implements Task {
         return n;
     }
 
-    private boolean безБрёвен() {
-        return this.просьба != null && this.просьба.столбКТебе;
+    private boolean withoutLog() {
+        return this.requestWord != null && this.requestWord.pillarTowardYou;
     }
 
-    private boolean наСвоём(BoryaEntity who, Request р) {
-        BlockPos под = who.blockPosition().below();
-        return р.столб.contains(под) || р.мост.contains(под);
+    private boolean onPrepOwn(BoryaEntity who, Request r2) {
+        BlockPos under = who.blockPosition().below();
+        return r2.pillar2.contains(under) || r2.bridge.contains(under);
     }
 
-    private void неДерево(Request р, BlockPos где) {
-        if (this.дерево != null && this.дерево.брёвна().contains(где)) {
-            List<BlockPos> без = new ArrayList<>(this.дерево.брёвна());
-            без.remove(где);
-            this.дерево = new Trees.Дерево(this.дерево.низ(), this.дерево.порода(), List.copyOf(без), this.дерево.гигант(), this.дерево.твоё());
+    private void notTree(Request r2, BlockPos where) {
+        if (this.tree != null && this.tree.log2().contains(where)) {
+            List<BlockPos> WITHOUT = new ArrayList<>(this.tree.log2());
+            WITHOUT.remove(where);
+            this.tree = new Trees.Tree(this.tree.lower(), this.tree.species(), List.copyOf(WITHOUT), this.tree.giant(), this.tree.your());
         }
 
-        р.брёвнаДерева.rem(где.asLong());
+        r2.logTree.rem(where.asLong());
     }
 
-    private boolean поставить(BoryaEntity who, ServerLevel мир, BlockPos где, List<BlockPos> куда) {
-        ItemStack чем = чемСтавить(who, !this.безБрёвен());
-        if (!чем.isEmpty() && чем.getItem() instanceof BlockItem блок) {
-            BlockState var8 = блок.getBlock().defaultBlockState();
-            мир.setBlock(где, var8, 3);
-            мир.playSound(null, где, var8.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
-            мир.gameEvent(GameEvent.BLOCK_PLACE, где, Context.of(who, var8));
+    private boolean setDown2(BoryaEntity who, ServerLevel world3, BlockPos where, List<BlockPos> whereTo) {
+        ItemStack than = thanPlaces(who, !this.withoutLog());
+        if (!than.isEmpty() && than.getItem() instanceof BlockItem block) {
+            BlockState var8 = block.getBlock().defaultBlockState();
+            world3.setBlock(where, var8, 3);
+            world3.playSound(null, where, var8.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+            world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, var8));
             who.swing(InteractionHand.MAIN_HAND);
-            чем.shrink(1);
-            куда.add(где.immutable());
-            if (this.просьба != null) {
-                this.неДерево(this.просьба, где);
+            than.shrink(1);
+            whereTo.add(where.immutable());
+            if (this.requestWord != null) {
+                this.notTree(this.requestWord, where);
             }
 
             return true;
@@ -2230,184 +2230,184 @@ public final class Wood implements Task {
         }
     }
 
-    private void спуск(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.поиск != null && !this.поиск.готов()) {
-            this.поиск.шаг(мир);
+    private void descent(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.searching != null && !this.searching.ready()) {
+            this.searching.step2(world3);
         }
 
-        if (!р.мост.isEmpty()) {
-            this.назадПоМосту(who, мир, р);
-        } else if (р.столб.isEmpty()) {
-            this.слез(who, мир, р);
+        if (!r2.bridge.isEmpty()) {
+            this.backAlongBridge(who, world3, r2);
+        } else if (r2.pillar2.isEmpty()) {
+            this.climbedDown(who, world3, r2);
         } else if (who.onGround()) {
-            BlockPos под = who.blockPosition().below();
-            int i = р.столб.indexOf(под);
-            if (i < 0 && р.столбКТебе) {
-                BlockPos наВерх = р.столб.get(р.столб.size() - 1).above();
-                if (this.кВерхуС < 0L) {
-                    this.кВерхуС = мир.getGameTime();
+            BlockPos under = who.blockPosition().below();
+            int i = r2.pillar2.indexOf(under);
+            if (i < 0 && r2.pillarTowardYou) {
+                BlockPos up = r2.pillar2.get(r2.pillar2.size() - 1).above();
+                if (this.towardTopWith < 0L) {
+                    this.towardTopWith = world3.getGameTime();
                 }
 
-                if (Math.hypot(who.getX() - наВерх.getX() - 0.5, who.getZ() - наВерх.getZ() - 0.5) <= 1.5 && Math.abs(who.getY() - наВерх.getY()) < 0.6) {
-                    this.шагнуть(who, мир, new Vec3(наВерх.getX() + 0.5, наВерх.getY(), наВерх.getZ() + 0.5), true);
+                if (Math.hypot(who.getX() - up.getX() - 0.5, who.getZ() - up.getZ() - 0.5) <= 1.5 && Math.abs(who.getY() - up.getY()) < 0.6) {
+                    this.step2(who, world3, new Vec3(up.getX() + 0.5, up.getY(), up.getZ() + 0.5), true);
                     return;
                 }
 
-                if (мир.getGameTime() - this.кВерхуС < 600L) {
-                    this.подойти(who, наВерх, 0.45);
+                if (world3.getGameTime() - this.towardTopWith < 600L) {
+                    this.alongWillReach(who, up, 0.45);
                     return;
                 }
 
-                if (мир.getGameTime() - this.кВерхуС == 600L) {
+                if (world3.getGameTime() - this.towardTopWith == 600L) {
                     McFriend.LOGGER.info("Боря: дрова — к верху столба не вернуться: разбираю, что достану");
                 }
             } else if (i >= 0) {
-                this.кВерхуС = -1L;
+                this.towardTopWith = -1L;
             }
 
             if (i < 0) {
-                if (this.разобратьСЗемли(who, мир, р)) {
-                    this.слез(who, мир, р);
+                if (this.takesApartWithGround(who, world3, r2)) {
+                    this.climbedDown(who, world3, r2);
                 }
             } else {
-                if (this.рублю == null || !this.рублю.equals(под)) {
-                    this.рублю = под;
+                if (this.choppedWood2 == null || !this.choppedWood2.equals(under)) {
+                    this.choppedWood2 = under;
                 }
 
-                BlockState s = мир.getBlockState(под);
-                if (s.isAir() || this.удар(who, мир, под, s)) {
-                    р.столб.remove(i);
-                    this.рублю = null;
+                BlockState s = world3.getBlockState(under);
+                if (s.isAir() || this.hit(who, world3, under, s)) {
+                    r2.pillar2.remove(i);
+                    this.choppedWood2 = null;
                 }
             }
         }
     }
 
-    private void шагнуть(BoryaEntity who, ServerLevel мир, Vec3 куда, boolean лицом) {
+    private void step2(BoryaEntity who, ServerLevel world3, Vec3 whereTo, boolean faceSkin) {
         who.stop();
         this.trip = -1;
-        Vec3 от = who.position();
-        double вбок = Math.hypot(куда.x - от.x, куда.z - от.z);
-        double даль = вбок + Math.abs(куда.y - от.y);
-        this.шагОт = от;
-        this.шагКуда = куда;
-        this.шагТик = 0;
-        this.шагТиков = Math.max(2, (int)Math.ceil(даль / 0.144));
-        this.паузаДо = мир.getGameTime() + this.шагТиков + 2L;
-        if (лицом && вбок > 0.3) {
-            float угол = (float)(Math.atan2(куда.z - от.z, куда.x - от.x) * (180.0 / Math.PI)) - 90.0F;
-            who.setYRot(угол);
-            who.setYBodyRot(угол);
-            who.setYHeadRot(угол);
+        Vec3 offFrom = who.position();
+        double aside = Math.hypot(whereTo.x - offFrom.x, whereTo.z - offFrom.z);
+        double far = aside + Math.abs(whereTo.y - offFrom.y);
+        this.stepOffFrom = offFrom;
+        this.stepWhereTo = whereTo;
+        this.stepTick = 0;
+        this.stepTick2 = Math.max(2, (int)Math.ceil(far / 0.144));
+        this.pauseTo = world3.getGameTime() + this.stepTick2 + 2L;
+        if (faceSkin && aside > 0.3) {
+            float corner2 = (float)(Math.atan2(whereTo.z - offFrom.z, whereTo.x - offFrom.x) * (180.0 / Math.PI)) - 90.0F;
+            who.setYRot(corner2);
+            who.setYBodyRot(corner2);
+            who.setYHeadRot(corner2);
         }
     }
 
-    private boolean шагает(BoryaEntity who) {
-        if (this.шагКуда == null) {
+    private boolean step(BoryaEntity who) {
+        if (this.stepWhereTo == null) {
             return false;
         }
 
-        this.шагТик++;
-        double t = Math.min(1.0, (double)this.шагТик / this.шагТиков);
-        double вбок = плавно(t);
-        double вверх = this.шагКуда.y >= this.шагОт.y ? плавно(Math.min(1.0, 2.0 * t)) : плавно(Math.max(0.0, 2.0 * t - 1.0));
-        double x = this.шагОт.x + (this.шагКуда.x - this.шагОт.x) * вбок;
-        double y = this.шагОт.y + (this.шагКуда.y - this.шагОт.y) * вверх;
-        double z = this.шагОт.z + (this.шагКуда.z - this.шагОт.z) * вбок;
+        this.stepTick++;
+        double t = Math.min(1.0, (double)this.stepTick / this.stepTick2);
+        double aside = smooth(t);
+        double up = this.stepWhereTo.y >= this.stepOffFrom.y ? smooth(Math.min(1.0, 2.0 * t)) : smooth(Math.max(0.0, 2.0 * t - 1.0));
+        double x = this.stepOffFrom.x + (this.stepWhereTo.x - this.stepOffFrom.x) * aside;
+        double y = this.stepOffFrom.y + (this.stepWhereTo.y - this.stepOffFrom.y) * up;
+        double z = this.stepOffFrom.z + (this.stepWhereTo.z - this.stepOffFrom.z) * aside;
         who.setDeltaMovement(Vec3.ZERO);
         who.setPos(x, y, z);
         if (t < 1.0) {
             return true;
         }
 
-        this.шагКуда = null;
-        this.шагОт = null;
+        this.stepWhereTo = null;
+        this.stepOffFrom = null;
         return false;
     }
 
-    private static double плавно(double t) {
+    private static double smooth(double t) {
         return t * t * (3.0 - 2.0 * t);
     }
 
-    private boolean мостик(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.мост.size() >= 4 || this.дерево == null) {
+    private boolean bridge(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.bridge.size() >= 4 || this.tree == null) {
             return false;
         }
 
         if (!who.onGround()) {
-            if (this.неНаЗемле >= 20) {
+            if (this.notOnPrepGround >= 20) {
                 McFriend.LOGGER.info("Боря: дрова — мостик: секунду не на земле, стою в {}", who.position());
             }
 
-            return this.неНаЗемле++ < 20;
+            return this.notOnPrepGround++ < 20;
         } else {
-            this.неНаЗемле = 0;
-            BlockPos ноги = who.blockPosition();
-            BlockPos цель = null;
-            double ближе = Double.MAX_VALUE;
+            this.notOnPrepGround = 0;
+            BlockPos feet = who.blockPosition();
+            BlockPos goals2 = null;
+            double nearest = Double.MAX_VALUE;
 
-            for (BlockPos б : this.дерево.брёвна()) {
-                if (мир.getBlockState(б).is(this.дерево.порода()) && Math.abs(б.getY() - ноги.getY()) <= 3) {
-                    double d = Math.hypot(б.getX() - ноги.getX(), б.getZ() - ноги.getZ());
-                    if (d < ближе) {
-                        цель = б;
-                        ближе = d;
+            for (BlockPos b : this.tree.log2()) {
+                if (world3.getBlockState(b).is(this.tree.species()) && Math.abs(b.getY() - feet.getY()) <= 3) {
+                    double d = Math.hypot(b.getX() - feet.getX(), b.getZ() - feet.getZ());
+                    if (d < nearest) {
+                        goals2 = b;
+                        nearest = d;
                     }
                 }
             }
 
-            if (цель != null && !(ближе < 1.5)) {
-                int dx = цель.getX() - ноги.getX();
-                int dz = цель.getZ() - ноги.getZ();
-                Direction к = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
-                BlockPos куда = ноги.relative(к);
-                int рост = (int)Math.ceil(who.getBbHeight());
+            if (goals2 != null && !(nearest < 1.5)) {
+                int dx = goals2.getX() - feet.getX();
+                int dz = goals2.getZ() - feet.getZ();
+                Direction toward = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
+                BlockPos whereTo = feet.relative(toward);
+                int growth = (int)Math.ceil(who.getBbHeight());
 
-                for (int k = 0; k < рост; k++) {
-                    BlockPos c = куда.above(k);
-                    BlockState s = мир.getBlockState(c);
+                for (int k = 0; k < growth; k++) {
+                    BlockPos c = whereTo.above(k);
+                    BlockState s = world3.getBlockState(c);
                     if (s.getBlock() instanceof LeavesBlock) {
-                        this.удар(who, мир, c, s);
+                        this.hit(who, world3, c, s);
                         return true;
                     }
 
-                    if (!s.getCollisionShape(мир, c).isEmpty()) {
+                    if (!s.getCollisionShape(world3, c).isEmpty()) {
                         McFriend.LOGGER.info("Боря: дрова — мостик: дальше {} ({})", c.toShortString(), s.getBlock());
                         return false;
                     }
                 }
 
-                BlockPos опора = куда.below();
-                BlockState под = мир.getBlockState(опора);
-                if (под.getBlock() instanceof LeavesBlock) {
-                    this.удар(who, мир, опора, под);
+                BlockPos support = whereTo.below();
+                BlockState under = world3.getBlockState(support);
+                if (under.getBlock() instanceof LeavesBlock) {
+                    this.hit(who, world3, support, under);
                     return true;
                 }
 
-                if (!под.isAir() && !под.canBeReplaced()) {
-                    if (!под.isFaceSturdy(мир, опора, Direction.UP)) {
-                        McFriend.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", опора.toShortString(), под.getBlock());
+                if (!under.isAir() && !under.canBeReplaced()) {
+                    if (!under.isFaceSturdy(world3, support, Direction.UP)) {
+                        McFriend.LOGGER.info("Боря: дрова — мостик: не на что встать у {} ({})", support.toShortString(), under.getBlock());
                         return false;
                     }
                 } else {
-                    if (!под.isAir()) {
-                        мир.destroyBlock(опора, false, who);
+                    if (!under.isAir()) {
+                        world3.destroyBlock(support, false, who);
                     }
 
-                    if (!this.поставить(who, мир, опора, р.мост)) {
+                    if (!this.setDown2(who, world3, support, r2.bridge)) {
                         return false;
                     }
                 }
 
-                this.шагнуть(who, мир, new Vec3(куда.getX() + 0.5, куда.getY(), куда.getZ() + 0.5), true);
+                this.step2(who, world3, new Vec3(whereTo.getX() + 0.5, whereTo.getY(), whereTo.getZ() + 0.5), true);
                 McFriend.LOGGER
-                    .info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{р.мост.size(), цель.toShortString(), this.шагТиков});
+                    .info("Боря: дрова — мостик: блок {} к ветке у {}, шагаю {} тиков", new Object[]{r2.bridge.size(), goals2.toShortString(), this.stepTick2});
                 return true;
             } else {
-                if (цель == null && this.дерево.осталось(мир) > 0) {
-                    McFriend.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", ноги.toShortString());
-                } else if (цель != null) {
-                    McFriend.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", цель.toShortString());
+                if (goals2 == null && this.tree.remained(world3) > 0) {
+                    McFriend.LOGGER.info("Боря: дрова — мостик: веток на высоте ног ±3 нет (ноги {})", feet.toShortString());
+                } else if (goals2 != null) {
+                    McFriend.LOGGER.info("Боря: дрова — мостик: ветка у {} рядом, а не достать", goals2.toShortString());
                 }
 
                 return false;
@@ -2415,662 +2415,662 @@ public final class Wood implements Task {
         }
     }
 
-    private void назадПоМосту(BoryaEntity who, ServerLevel мир, Request р) {
+    private void backAlongBridge(BoryaEntity who, ServerLevel world3, Request r2) {
         if (who.onGround()) {
-            BlockPos под = who.blockPosition().below();
-            BlockPos последний = р.мост.get(р.мост.size() - 1);
-            if (!р.мост.contains(под) && !р.столб.contains(под)) {
-                р.столб.addAll(р.мост);
-                р.мост.clear();
-            } else if (под.equals(последний)) {
-                BlockPos назад = р.мост.size() >= 2 ? р.мост.get(р.мост.size() - 2) : (р.столб.isEmpty() ? null : р.столб.get(р.столб.size() - 1));
-                if (назад == null) {
-                    р.столб.addAll(р.мост);
-                    р.мост.clear();
+            BlockPos under = who.blockPosition().below();
+            BlockPos last = r2.bridge.get(r2.bridge.size() - 1);
+            if (!r2.bridge.contains(under) && !r2.pillar2.contains(under)) {
+                r2.pillar2.addAll(r2.bridge);
+                r2.bridge.clear();
+            } else if (under.equals(last)) {
+                BlockPos back = r2.bridge.size() >= 2 ? r2.bridge.get(r2.bridge.size() - 2) : (r2.pillar2.isEmpty() ? null : r2.pillar2.get(r2.pillar2.size() - 1));
+                if (back == null) {
+                    r2.pillar2.addAll(r2.bridge);
+                    r2.bridge.clear();
                 } else {
-                    this.шагнуть(who, мир, new Vec3(назад.getX() + 0.5, назад.getY() + 1.0, назад.getZ() + 0.5), true);
+                    this.step2(who, world3, new Vec3(back.getX() + 0.5, back.getY() + 1.0, back.getZ() + 0.5), true);
                 }
             } else {
-                BlockState s = мир.getBlockState(последний);
-                if (s.isAir() || this.удар(who, мир, последний, s)) {
-                    р.мост.remove(р.мост.size() - 1);
-                    this.рублю = null;
+                BlockState s = world3.getBlockState(last);
+                if (s.isAir() || this.hit(who, world3, last, s)) {
+                    r2.bridge.remove(r2.bridge.size() - 1);
+                    this.choppedWood2 = null;
                 }
             }
         }
     }
 
-    private boolean разобратьСЗемли(BoryaEntity who, ServerLevel мир, Request р) {
-        р.столб.removeIf(б -> мир.getBlockState(б).isAir());
-        if (р.столб.isEmpty()) {
-            this.остатокДо = -1L;
-            this.уОстатка = null;
+    private boolean takesApartWithGround(BoryaEntity who, ServerLevel world3, Request r2) {
+        r2.pillar2.removeIf(b -> world3.getBlockState(b).isAir());
+        if (r2.pillar2.isEmpty()) {
+            this.remainderTo = -1L;
+            this.byRemainder = null;
             return true;
         }
 
-        if (this.остатокДо < 0L) {
-            this.остатокДо = мир.getGameTime() + 400L;
-            McFriend.LOGGER.info("Боря: дрова — сбили со столба, разберу остаток с земли ({} бл)", р.столб.size());
+        if (this.remainderTo < 0L) {
+            this.remainderTo = world3.getGameTime() + 400L;
+            McFriend.LOGGER.info("Боря: дрова — сбили со столба, разберу остаток с земли ({} бл)", r2.pillar2.size());
         }
 
-        BlockPos цель = this.достать(who, р.столб);
-        if (цель != null) {
+        BlockPos goals2 = this.tookOut(who, r2.pillar2);
+        if (goals2 != null) {
             if (this.trip >= 0 && who.trip() == this.trip) {
                 who.stop();
                 this.trip = -1;
             }
 
-            BlockState s = мир.getBlockState(цель);
-            if (this.удар(who, мир, цель, s)) {
-                р.столб.remove(цель);
+            BlockState s = world3.getBlockState(goals2);
+            if (this.hit(who, world3, goals2, s)) {
+                r2.pillar2.remove(goals2);
             }
 
             return false;
         } else {
-            if (this.уОстатка == null) {
-                BlockPos низ = р.столб.stream().min(Comparator.comparingInt(Vec3i::getY)).orElseThrow();
-                this.уОстатка = рядомСНизом(мир, низ, who);
+            if (this.byRemainder == null) {
+                BlockPos lower = r2.pillar2.stream().min(Comparator.comparingInt(Vec3i::getY)).orElseThrow();
+                this.byRemainder = nearbyFromBelow(world3, lower, who);
             }
 
-            boolean дошёл = this.уОстатка != null && this.подойти(who, this.уОстатка, 0.6);
-            if (this.уОстатка != null && мир.getGameTime() <= this.остатокДо && !дошёл) {
+            boolean steppedTo2 = this.byRemainder != null && this.alongWillReach(who, this.byRemainder, 0.6);
+            if (this.byRemainder != null && world3.getGameTime() <= this.remainderTo && !steppedTo2) {
                 return false;
             }
 
-            McFriend.LOGGER.info("Боря: дрова — остаток столба не достать, оставляю {} бл", р.столб.size());
-            р.столб.clear();
-            this.остатокДо = -1L;
-            this.уОстатка = null;
+            McFriend.LOGGER.info("Боря: дрова — остаток столба не достать, оставляю {} бл", r2.pillar2.size());
+            r2.pillar2.clear();
+            this.remainderTo = -1L;
+            this.byRemainder = null;
             return true;
         }
     }
 
-    private BlockPos достать(BoryaEntity who, List<BlockPos> что) {
-        Vec3 глаза = who.getEyePosition();
-        return что.stream().filter(б -> глаза.distanceTo(Vec3.atCenterOf(б)) <= 4.5).min(Comparator.comparingInt(Vec3i::getY)).orElse(null);
+    private BlockPos tookOut(BoryaEntity who, List<BlockPos> what) {
+        Vec3 eye2 = who.getEyePosition();
+        return what.stream().filter(b -> eye2.distanceTo(Vec3.atCenterOf(b)) <= 4.5).min(Comparator.comparingInt(Vec3i::getY)).orElse(null);
     }
 
-    private static BlockPos рядомСНизом(ServerLevel мир, BlockPos низ, BoryaEntity who) {
-        int рост = (int)Math.ceil(who.getBbHeight());
-        BlockPos лучшее = null;
-        double ближе = Double.MAX_VALUE;
+    private static BlockPos nearbyFromBelow(ServerLevel world3, BlockPos lower, BoryaEntity who) {
+        int growth = (int)Math.ceil(who.getBbHeight());
+        BlockPos best = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Direction к : Plane.HORIZONTAL) {
+        for (Direction toward : Plane.HORIZONTAL) {
             for (int dy = -1; dy <= 1; dy++) {
-                BlockPos ноги = низ.relative(к).above(dy);
-                if (можноСтоять(мир, ноги, рост)) {
-                    double d = ноги.distSqr(who.blockPosition());
-                    if (d < ближе) {
-                        лучшее = ноги.immutable();
-                        ближе = d;
+                BlockPos feet = lower.relative(toward).above(dy);
+                if (mayStands(world3, feet, growth)) {
+                    double d = feet.distSqr(who.blockPosition());
+                    if (d < nearest) {
+                        best = feet.immutable();
+                        nearest = d;
                     }
                 }
             }
         }
 
-        return лучшее;
+        return best;
     }
 
-    private void смотреть(BoryaEntity who, Vec3 куда) {
-        Gaze.глазами(who, куда);
-        this.взгляд = куда;
+    private void look2(BoryaEntity who, Vec3 whereTo) {
+        Gaze.eye3(who, whereTo);
+        this.gaze = whereTo;
     }
 
-    private void смотретьНа(BoryaEntity who, Entity кто) {
-        Gaze.глазами(who, кто);
-        this.взгляд = кто;
+    private void lookOnPrep(BoryaEntity who, Entity who2) {
+        Gaze.eye3(who, who2);
+        this.gaze = who2;
     }
 
-    private void отпуститьВзгляд(BoryaEntity who) {
-        if (this.взгляд != null) {
-            Gaze.отпустить(who, this.взгляд);
-            this.взгляд = null;
+    private void releaseGaze(BoryaEntity who) {
+        if (this.gaze != null) {
+            Gaze.release2(who, this.gaze);
+            this.gaze = null;
         }
     }
 
-    private void глядетьНаПодходе(BoryaEntity who, ServerPlayer ты) {
-        if (ты.distanceTo(who) <= 32.0 && who.hasLineOfSight(ты) && Gaze.вбокДо(who, ты.getEyePosition()) < 60.0) {
-            this.смотретьНа(who, ты);
+    private void lookOnPrepApproach(BoryaEntity who, ServerPlayer you) {
+        if (you.distanceTo(who) <= 32.0 && who.hasLineOfSight(you) && Gaze.asideTo(who, you.getEyePosition()) < 60.0) {
+            this.lookOnPrep(who, you);
         } else {
-            this.отпуститьВзгляд(who);
+            this.releaseGaze(who);
         }
     }
 
-    private void искатьЗаранее(BoryaEntity who, ServerLevel мир, Request р) {
-        if (!р.помощь && this.дерево != null && !who.роща().гигант(this.дерево)) {
-            if (this.поиск == null) {
-                int осталось = this.дерево.осталось(мир);
-                if (осталось > 3 || р.нарублено + осталось >= р.сколько || !р.бросил.isEmpty() && !"топор".equals(р.бросил)) {
+    private void searchBeforehand(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (!r2.help && this.tree != null && !who.grove().giant(this.tree)) {
+            if (this.searching == null) {
+                int remained = this.tree.remained(world3);
+                if (remained > 3 || r2.chopped + remained >= r2.howMany || !r2.throwName.isEmpty() && !"топор".equals(r2.throwName)) {
                     return;
                 }
 
-                BlockPos где = р.далеко ? who.blockPosition() : р.откуда;
-                this.поиск = new Trees.Поиск(где, радиусПоиска(who, р));
+                BlockPos where = r2.far ? who.blockPosition() : r2.fromWhere;
+                this.searching = new Trees.Search(where, radiusSearching(who, r2));
             }
 
-            if (!this.поиск.готов()) {
-                this.поиск.шаг(мир);
+            if (!this.searching.ready()) {
+                this.searching.step2(world3);
             }
         }
     }
 
-    private void слез(BoryaEntity who, ServerLevel мир, Request р) {
-        if (р.столбКТебе) {
-            р.столбКТебе = false;
-            this.кВерхуС = -1L;
-            if (!this.несётДрова(who)) {
+    private void climbedDown(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (r2.pillarTowardYou) {
+            r2.pillarTowardYou = false;
+            this.towardTopWith = -1L;
+            if (!this.carryFirewood(who)) {
                 McFriend.LOGGER.info("Боря: дрова — столб к тебе разобрал, всё");
-                this.готово(who, р, true);
+                this.ready(who, r2, true);
             } else {
-                McFriend.LOGGER.info("Боря: дрова — столб к тебе разобрал, брёвна при мне: {}", who.дом().дом() != null ? "несу в сундук" : "ношу с собой");
-                р.мимоТебя = true;
-                this.вСундукИлиССобой(who, мир, р);
+                McFriend.LOGGER.info("Боря: дрова — столб к тебе разобрал, брёвна при мне: {}", who.home().home() != null ? "несу в сундук" : "ношу с собой");
+                r2.pastYouDat = true;
+                this.inChestOrWithSelf(who, world3, r2);
             }
-        } else if (Sleep.тыЛёг(мир, who)) {
-            р.спал = true;
-            р.шаг = Request.Шаг.ИДТИ;
-            this.уступил = true;
+        } else if (Sleep.youLayDown(world3, who)) {
+            r2.sleep = true;
+            r2.step2 = Request.Step.GO;
+            this.yields2 = true;
         } else {
-            this.рубитьДальше(who, мир, р);
+            this.choppedWoodFar(who, world3, r2);
         }
     }
 
-    private Request.Шаг кудаНести(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = кому(who, мир, р);
-        HomeMemory.Дом дом = who.дом().дом();
-        if (р.себе) {
-            return "дождь".equals(р.бросил) && дом != null && Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ()) > 100.0
-                ? Request.Шаг.ПРЯТАТЬСЯ
-                : Request.Шаг.СУНДУК;
+    private Request.Step whereToCarry(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = whomDat(who, world3, r2);
+        HomeMemory.Home home = who.home().home();
+        if (r2.oneself) {
+            return "дождь".equals(r2.throwName) && home != null && Math.hypot(home.x() - who.getX(), home.z() - who.getZ()) > 100.0
+                ? Request.Step.HID
+                : Request.Step.CHEST;
         }
 
-        if ("дождь".equals(р.бросил)) {
-            if (ты != null && ты.distanceTo(who) <= 16.0) {
-                return Request.Шаг.ОТДАТЬ;
-            } else if (дом != null && Math.hypot(дом.x() - who.getX(), дом.z() - who.getZ()) <= 100.0) {
-                return ты != null && BoryaBed.вДоме(дом, ты.blockPosition()) ? Request.Шаг.ОТДАТЬ : Request.Шаг.СУНДУК;
+        if ("дождь".equals(r2.throwName)) {
+            if (you != null && you.distanceTo(who) <= 16.0) {
+                return Request.Step.FROM_GIVE;
+            } else if (home != null && Math.hypot(home.x() - who.getX(), home.z() - who.getZ()) <= 100.0) {
+                return you != null && BoryaBed.inHome(home, you.blockPosition()) ? Request.Step.FROM_GIVE : Request.Step.CHEST;
             } else {
-                return Request.Шаг.ПРЯТАТЬСЯ;
+                return Request.Step.HID;
             }
-        } else if (ты == null || !р.помощь && !(ты.distanceTo(who) <= 60.0)) {
-            return дом != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
+        } else if (you == null || !r2.help && !(you.distanceTo(who) <= 60.0)) {
+            return home != null ? Request.Step.CHEST : Request.Step.AT_MET;
         } else {
-            return Request.Шаг.ОТДАТЬ;
+            return Request.Step.FROM_GIVE;
         }
     }
 
-    private void отдать(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = кому(who, мир, р);
-        if (р.шаг == Request.Шаг.ОТДАТЬ && who.isInWater() && !Tiredness.устал(who)) {
-            who.вплавьДо(мир.getGameTime() + 40L);
+    private void fromGive(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = whomDat(who, world3, r2);
+        if (r2.step2 == Request.Step.FROM_GIVE && who.isInWater() && !Tiredness.tired(who)) {
+            who.swimmingTo(world3.getGameTime() + 40L);
         }
 
-        if (this.бросилВ >= 0L) {
-            if (мир.getGameTime() - this.бросилВ < 60L) {
-                if (ты != null) {
-                    this.смотреть(who, ты.getEyePosition());
+        if (this.throwIn >= 0L) {
+            if (world3.getGameTime() - this.throwIn < 60L) {
+                if (you != null) {
+                    this.look2(who, you.getEyePosition());
                 }
             } else {
-                if (this.подбираюДо < 0L) {
+                if (this.picksUpTo < 0L) {
                     McFriend.LOGGER
                         .info(
                             "Боря: дрова — брошено {}: {}",
-                            this.брошено.size(),
-                            this.брошено.stream().map(e -> e.getItem() + (e.isAlive() ? " лежит у " + e.blockPosition().toShortString() : " поднято")).toList()
+                            this.throwName3.size(),
+                            this.throwName3.stream().map(e -> e.getItem() + (e.isAlive() ? " лежит у " + e.blockPosition().toShortString() : " поднято")).toList()
                         );
                 }
 
-                this.брошено.removeIf(e -> !e.isAlive());
-                boolean подбирал = this.подбираюДо >= 0L;
-                if (!this.брошено.isEmpty() && (!подбирал || мир.getGameTime() < this.подбираюДо)) {
-                    if (!подбирал) {
-                        List<ItemEntity> лежат = new ArrayList<>(this.брошено);
-                        who.хочу("обратно", лежит -> лежат.contains(лежит), мир.getGameTime() + 600L);
-                        this.подбираюДо = мир.getGameTime() + 200L;
-                        this.отдатьСнова = ты != null && this.снова < 2 && лежат.stream().anyMatch(e -> влезет(ты, e.getItem()));
-                        this.мешокПолон = ты != null && лежат.stream().noneMatch(e -> влезет(ты, e.getItem()));
-                        if (this.вверхБросал && ты != null) {
-                            this.отдатьСнова = false;
-                            this.мешокПолон = false;
-                            this.спускайся(who, мир, р, ты);
-                        } else if (this.отдатьСнова) {
-                            this.снова++;
-                            if (this.тыГдеБросил == null || ты.position().distanceTo(this.тыГдеБросил) < 3.0) {
-                                Remark.сказать(who, Lines.ДРОВА_ОТДАМ_СНОВА, this);
+                this.throwName3.removeIf(e -> !e.isAlive());
+                boolean picked = this.picksUpTo >= 0L;
+                if (!this.throwName3.isEmpty() && (!picked || world3.getGameTime() < this.picksUpTo)) {
+                    if (!picked) {
+                        List<ItemEntity> lie = new ArrayList<>(this.throwName3);
+                        who.wanted("обратно", lying -> lie.contains(lying), world3.getGameTime() + 600L);
+                        this.picksUpTo = world3.getGameTime() + 200L;
+                        this.fromGiveAgain = you != null && this.again < 2 && lie.stream().anyMatch(e -> fits(you, e.getItem()));
+                        this.sackFull = you != null && lie.stream().noneMatch(e -> fits(you, e.getItem()));
+                        if (this.upThrow && you != null) {
+                            this.fromGiveAgain = false;
+                            this.sackFull = false;
+                            this.descent2(who, world3, r2, you);
+                        } else if (this.fromGiveAgain) {
+                            this.again++;
+                            if (this.youWhereThrow == null || you.position().distanceTo(this.youWhereThrow) < 3.0) {
+                                Remark.say2(who, Lines.FIREWOOD_GIVING_AGAIN, this);
                             }
 
-                            McFriend.LOGGER.info("Боря: дрова — не дотянулся до {} — подберу и отдам ещё раз", лежат.size());
+                            McFriend.LOGGER.info("Боря: дрова — не дотянулся до {} — подберу и отдам ещё раз", lie.size());
                         } else {
-                            Remark.сказать(who, Lines.ДРОВА_НЕ_ПОДНЯЛ, this);
-                            McFriend.LOGGER.info("Боря: дрова — ты не поднял {} — подберу", лежат.size());
+                            Remark.say2(who, Lines.FIREWOOD_NOT_LIFTS, this);
+                            McFriend.LOGGER.info("Боря: дрова — ты не поднял {} — подберу", lie.size());
                         }
                     }
 
-                    this.подойти(who, this.брошено.get(0).blockPosition(), 0.6);
+                    this.alongWillReach(who, this.throwName3.get(0).blockPosition(), 0.6);
                 } else {
-                    boolean снова = this.отдатьСнова;
-                    this.брошено.clear();
-                    this.бросилВ = -1L;
-                    this.подбираюДо = -1L;
-                    this.отдатьСнова = false;
-                    this.вверхБросал = false;
-                    if (р.ждуСпускаДо < 0L) {
-                        if (!снова) {
-                            if (р.столбКТебе && !р.столб.isEmpty()) {
-                                this.мешокПолон = false;
-                                р.шаг = Request.Шаг.СПУСК;
-                            } else if (подбирал && this.мешокПолон && this.несётДрова(who)) {
-                                if (р.заМной) {
+                    boolean again = this.fromGiveAgain;
+                    this.throwName3.clear();
+                    this.throwIn = -1L;
+                    this.picksUpTo = -1L;
+                    this.fromGiveAgain = false;
+                    this.upThrow = false;
+                    if (r2.waitDescentTo < 0L) {
+                        if (!again) {
+                            if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
+                                this.sackFull = false;
+                                r2.step2 = Request.Step.DESCENT;
+                            } else if (picked && this.sackFull && this.carryFirewood(who)) {
+                                if (r2.behindMe) {
                                     who.flip("ходить за мной", true);
-                                    р.заМной = false;
+                                    r2.behindMe = false;
                                 }
 
-                                this.мешокПолон = false;
-                                р.шаг = Request.Шаг.МЕСТО;
-                                р.ждётДо = мир.getGameTime() + 200L;
-                                this.кончил = true;
+                                this.sackFull = false;
+                                r2.step2 = Request.Step.PLACE;
+                                r2.waitTo = world3.getGameTime() + 200L;
+                                this.ended = true;
                                 McFriend.LOGGER.info("Боря: дрова — держу у себя, отдам, когда у тебя будет место");
                             } else {
-                                this.готово(who, р, !подбирал);
+                                this.ready(who, r2, !picked);
                             }
                         }
                     }
                 }
             }
-        } else if (р.шаг != Request.Шаг.МЕСТО || ты != null && !(ты.distanceTo(who) > 16.0) && влезетЧтоНесёт(who, ты)) {
-            if (р.шаг != Request.Шаг.ПРИ_ВСТРЕЧЕ || ты != null && !(ты.distanceTo(who) > 60.0)) {
-                if (р.помощь && ты != null && р.шаг == Request.Шаг.ОТДАТЬ && ты.distanceTo(who) > 60.0 && who.tickCount % 20 == 0 && Teleport.поближе(who, ты)) {
+        } else if (r2.step2 != Request.Step.PLACE || you != null && !(you.distanceTo(who) > 16.0) && fitsWhatCarry(who, you)) {
+            if (r2.step2 != Request.Step.AT_MET || you != null && !(you.distanceTo(who) > 60.0)) {
+                if (r2.help && you != null && r2.step2 == Request.Step.FROM_GIVE && you.distanceTo(who) > 60.0 && who.tickCount % 20 == 0 && Teleport.alongNearest(who, you)) {
                     this.trip = -1;
-                    this.послан = null;
-                    р.убежал = true;
+                    this.sentOff = null;
+                    r2.byRun = true;
                 }
 
-                if (ты != null && (р.помощь || !(ты.distanceTo(who) > 60.0) || р.шаг != Request.Шаг.ОТДАТЬ)) {
-                    if (this.кТебеНиз == null || this.столбКТебе(who, мир, р, ты)) {
-                        if (р.ждуСпускаДо >= 0L) {
-                            if (мир.getGameTime() > р.ждуСпускаДо) {
-                                р.ждуСпускаДо = -1L;
-                                р.шаг = who.дом().дом() != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
-                                this.отпуститьВзгляд(who);
+                if (you != null && (r2.help || !(you.distanceTo(who) > 60.0) || r2.step2 != Request.Step.FROM_GIVE)) {
+                    if (this.towardYouDatLower == null || this.pillarTowardYou(who, world3, r2, you)) {
+                        if (r2.waitDescentTo >= 0L) {
+                            if (world3.getGameTime() > r2.waitDescentTo) {
+                                r2.waitDescentTo = -1L;
+                                r2.step2 = who.home().home() != null ? Request.Step.CHEST : Request.Step.AT_MET;
+                                this.releaseGaze(who);
                                 McFriend.LOGGER
                                     .info(
                                         "Боря: дрова — не спустился за минуту: {}",
-                                        р.шаг == Request.Шаг.СУНДУК ? "несу в сундук" : "ношу с собой, отдам, когда до тебя можно будет дойти"
+                                        r2.step2 == Request.Step.CHEST ? "несу в сундук" : "ношу с собой, отдам, когда до тебя можно будет дойти"
                                     );
                                 return;
                             }
 
-                            this.смотретьНа(who, ты);
-                            if (!this.подойтиРаз(who, мир, ты.blockPosition(), 2.5)) {
+                            this.lookOnPrep(who, you);
+                            if (!this.alongWillReachTimeN(who, world3, you.blockPosition(), 2.5)) {
                                 return;
                             }
 
-                            р.ждуСпускаДо = -1L;
-                        } else if (!this.подойти(who, ты.blockPosition(), 2.5)) {
-                            this.глядетьНаПодходе(who, ты);
-                            if (р.ждалСпуска) {
-                                if (this.неПодойти(who, мир, ты)) {
-                                    this.рядомС = -1L;
-                                    р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
-                                    р.неРаньше = мир.getGameTime() + 400L;
-                                    this.кончил = true;
+                            r2.waitDescentTo = -1L;
+                        } else if (!this.alongWillReach(who, you.blockPosition(), 2.5)) {
+                            this.lookOnPrepApproach(who, you);
+                            if (r2.waitDescent) {
+                                if (this.notAlongWillReach(who, world3, you)) {
+                                    this.nearbyWith = -1L;
+                                    r2.step2 = Request.Step.AT_MET;
+                                    r2.notEarly = world3.getGameTime() + 400L;
+                                    this.ended = true;
                                     McFriend.LOGGER.info("Боря: дрова — до тебя не дойти, ношу с собой, попробую позже");
                                 }
 
                                 return;
                             }
 
-                            if (!this.неПодойти(who, мир, ты)) {
-                                if (Math.hypot(ты.getX() - who.getX(), ты.getZ() - who.getZ()) > 5.0 && this.стоитНаМесте(who, мир, 40) && тупик(who)) {
-                                    this.кТебеИлиСундук(who, мир, р, ты);
+                            if (!this.notAlongWillReach(who, world3, you)) {
+                                if (Math.hypot(you.getX() - who.getX(), you.getZ() - who.getZ()) > 5.0 && this.standsOnPrepPlace(who, world3, 40) && deadEnd(who)) {
+                                    this.towardYouDatOrChest(who, world3, r2, you);
                                 }
 
                                 return;
                             }
 
-                            this.издали = true;
+                            this.fromAfar = true;
                         }
 
-                        this.рядомС = -1L;
+                        this.nearbyWith = -1L;
                         if (this.trip >= 0) {
                             who.stop();
                             this.trip = -1;
                         }
 
-                        this.смотреть(who, ты.getEyePosition());
-                        long сейчас = мир.getGameTime();
-                        if (this.броситьНеПозже > 0L) {
-                            if (сейчас < this.броситьНеРаньше || сейчас < this.броситьНеПозже && who.bubble().говорит()) {
+                        this.look2(who, you.getEyePosition());
+                        long now2 = world3.getGameTime();
+                        if (this.throwNotLater > 0L) {
+                            if (now2 < this.throwNotEarly || now2 < this.throwNotLater && who.bubble().say()) {
                                 return;
                             }
 
-                            this.броситьНеПозже = 0L;
-                        } else if (who.bubble().говорит()) {
+                            this.throwNotLater = 0L;
+                        } else if (who.bubble().say()) {
                             return;
                         }
 
-                        boolean вверх = ты.getY() - who.getY() > 1.0;
-                        if (вверх && this.несётДрова(who) && !Toss.можноВверх(who, ты.position())) {
-                            this.издали = false;
-                            this.спускайся(who, мир, р, ты);
+                        boolean up = you.getY() - who.getY() > 1.0;
+                        if (up && this.carryFirewood(who) && !Toss.mayUp(who, you.position())) {
+                            this.fromAfar = false;
+                            this.descent2(who, world3, r2, you);
                         } else {
-                            if (!this.сказалОтдаю) {
-                                this.сказалОтдаю = true;
-                                ResourceLocation что = this.чтоСказать(who, р, вверх);
-                                this.издали = false;
-                                if (что != null && Remark.сказать(who, что, this)) {
-                                    this.броситьНеРаньше = сейчас + 20L;
-                                    this.броситьНеПозже = сейчас + 40L;
+                            if (!this.willSayGiving) {
+                                this.willSayGiving = true;
+                                ResourceLocation what = this.whatSay(who, r2, up);
+                                this.fromAfar = false;
+                                if (what != null && Remark.say2(who, what, this)) {
+                                    this.throwNotEarly = now2 + 20L;
+                                    this.throwNotLater = now2 + 40L;
                                     return;
                                 }
                             }
 
-                            List<ItemStack> свои = отложитьСвои(who, р);
-                            int бросил = вверх ? this.бросьВверх(who, ты) : this.бросьТебе(who, ты);
-                            вернутьСвои(who, свои);
-                            if (вверх && бросил == 0 && this.несётДрова(who)) {
-                                this.спускайся(who, мир, р, ты);
+                            List<ItemStack> own = deferredOwn(who, r2);
+                            int throwName = up ? this.throwUp(who, you) : this.throwYouDat(who, you);
+                            returnOwn(who, own);
+                            if (up && throwName == 0 && this.carryFirewood(who)) {
+                                this.descent2(who, world3, r2, you);
                             } else {
-                                this.вверхБросал = вверх && бросил > 0;
+                                this.upThrow = up && throwName > 0;
                                 McFriend.LOGGER
                                     .info(
                                         "Боря: дрова — отдал тебе {} шт. ({}/{}, {})",
-                                        new Object[]{бросил, р.нарублено, р.сколько, р.бросил.isEmpty() ? "всё" : р.бросил}
+                                        new Object[]{throwName, r2.chopped, r2.howMany, r2.throwName.isEmpty() ? "всё" : r2.throwName}
                                     );
-                                if (бросил != 0) {
-                                    this.бросилВ = мир.getGameTime();
-                                    this.тыГдеБросил = ты.position();
-                                } else if (р.столбКТебе && !р.столб.isEmpty()) {
-                                    р.шаг = Request.Шаг.СПУСК;
+                                if (throwName != 0) {
+                                    this.throwIn = world3.getGameTime();
+                                    this.youWhereThrow = you.position();
+                                } else if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
+                                    r2.step2 = Request.Step.DESCENT;
                                 } else {
-                                    this.готово(who, р, true);
+                                    this.ready(who, r2, true);
                                 }
                             }
                         }
                     }
                 } else {
-                    this.кТебеНиз = null;
-                    if (р.столбКТебе && !р.столб.isEmpty()) {
-                        р.шаг = Request.Шаг.СПУСК;
+                    this.towardYouDatLower = null;
+                    if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
+                        r2.step2 = Request.Step.DESCENT;
                     } else {
-                        р.столбКТебе = false;
-                        р.шаг = who.дом().дом() != null ? Request.Шаг.СУНДУК : Request.Шаг.ПРИ_ВСТРЕЧЕ;
-                        р.ждуСпускаДо = -1L;
+                        r2.pillarTowardYou = false;
+                        r2.step2 = who.home().home() != null ? Request.Step.CHEST : Request.Step.AT_MET;
+                        r2.waitDescentTo = -1L;
                     }
                 }
             } else {
-                this.кончил = true;
+                this.ended = true;
             }
         } else {
-            this.кончил = true;
+            this.ended = true;
         }
     }
 
-    private ResourceLocation чтоСказать(BoryaEntity who, Request р, boolean тыВыше) {
-        if (р.шаг == Request.Шаг.МЕСТО) {
-            return Lines.ДРОВА_МЕСТО_ЕСТЬ;
+    private ResourceLocation whatSay(BoryaEntity who, Request r2, boolean youHigher) {
+        if (r2.step2 == Request.Step.PLACE) {
+            return Lines.FIREWOOD_PLACE_EXISTS;
         }
 
-        if (р.ушёл) {
-            р.ушёл = false;
-            return this.несётДрова(who) ? Lines.ДРОВА_ТЫ_УШЁЛ : (р.нарублено == 0 ? Lines.ДРОВА_НЕ_УСПЕЛ : null);
+        if (r2.leave2) {
+            r2.leave2 = false;
+            return this.carryFirewood(who) ? Lines.FIREWOOD_YOU_LEAVE : (r2.chopped == 0 ? Lines.FIREWOOD_NOT_WILL_MANAGE : null);
         }
 
-        if (р.убежал && this.несётДрова(who)) {
-            р.убежал = false;
-            return Lines.ДРОВА_ТЫ_УБЕЖАЛ;
+        if (r2.byRun && this.carryFirewood(who)) {
+            r2.byRun = false;
+            return Lines.FIREWOOD_YOU_BY_RUN;
         }
 
-        if (р.помощь && !this.несётДрова(who)) {
+        if (r2.help && !this.carryFirewood(who)) {
             return null;
         }
 
-        if ("топор".equals(р.бросил)) {
-            return Lines.ДРОВА_ТОПОР_СЛОМАЛСЯ;
+        if ("топор".equals(r2.throwName)) {
+            return Lines.FIREWOOD_AXE_BROKE;
         }
 
-        if (this.издали) {
-            return тыВыше ? Lines.ДРОВА_БРОСАЮ_СНИЗУ : Lines.ДРОВА_БРОСАЮ_ОТСЮДА;
+        if (this.fromAfar) {
+            return youHigher ? Lines.FIREWOOD_THROW_FROM_BELOW : Lines.FIREWOOD_THROW_FROM_HERE;
         }
 
-        if ("нет деревьев".equals(р.бросил) && р.нарублено == 0) {
-            return Lines.ДРОВА_НЕ_НАШЁЛ;
+        if ("нет деревьев".equals(r2.throwName) && r2.chopped == 0) {
+            return Lines.FIREWOOD_NOT_FOUND;
         }
 
-        if (р.шаг == Request.Шаг.ПРИ_ВСТРЕЧЕ) {
-            return Lines.ДРОВА_ПРИ_ВСТРЕЧЕ;
+        if (r2.step2 == Request.Step.AT_MET) {
+            return Lines.FIREWOOD_AT_MET;
         }
 
-        if ("за мной".equals(р.бросил)) {
-            return this.несётДрова(who) ? Lines.ДРОВА_ДЕРЖИ : null;
+        if ("за мной".equals(r2.throwName)) {
+            return this.carryFirewood(who) ? Lines.FIREWOOD_HOLD : null;
         }
 
-        if ("нет деревьев".equals(р.бросил)) {
-            return Lines.ДРОВА_БОЛЬШЕ_НЕТ;
+        if ("нет деревьев".equals(r2.throwName)) {
+            return Lines.FIREWOOD_MORE_NO;
         }
 
-        return switch (р.бросил) {
-            case "хватит", "не надо" -> Lines.ДРОВА_ХВАТИТ;
-            case "устал" -> Tiredness.устал(who) ? Lines.ДРОВА_УСТАЛ : Lines.ДРОВА_ВЫСПАЛСЯ;
-            case "дождь" -> Lines.ДРОВА_ДОЖДЬ_ДЕРЖИ;
-            case "укрытие" -> Lines.ДРОВА_УКРЫТИЕ_ДЕРЖИ;
-            case "из сундука" -> Lines.ДРОВА_ИЗ_СУНДУКА;
-            default -> р.помощь ? Lines.ДРОВА_ПОМОГ_ДЕРЖИ : Lines.ДРОВА_ДЕРЖИ;
+        return switch (r2.throwName) {
+            case "хватит", "не надо" -> Lines.FIREWOOD_GRIP;
+            case "устал" -> Tiredness.tired(who) ? Lines.FIREWOOD_TIRED : Lines.FIREWOOD_SLEPT_WELL;
+            case "дождь" -> Lines.FIREWOOD_RAIN_HOLD;
+            case "укрытие" -> Lines.FIREWOOD_SHELTERED_HOLD;
+            case "из сундука" -> Lines.FIREWOOD_FROM_CHEST;
+            default -> r2.help ? Lines.FIREWOOD_HELP_HOLD : Lines.FIREWOOD_HOLD;
         };
     }
 
-    private int бросьВверх(BoryaEntity who, ServerPlayer ты) {
-        Container мешок = who.bag();
-        int всего = 0;
+    private int throwUp(BoryaEntity who, ServerPlayer you) {
+        Container sack = who.bag();
+        int all2 = 0;
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
-            if (!s.isEmpty() && упавшееСДерева(s)) {
-                ItemEntity e = Toss.вверх(who, s, ты.position());
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && fallenWithTree(s)) {
+                ItemEntity e = Toss.up(who, s, you.position());
                 if (e == null) {
                     break;
                 }
 
-                мешок.setItem(i, ItemStack.EMPTY);
-                всего += s.getCount();
-                this.брошено.add(e);
+                sack.setItem(i, ItemStack.EMPTY);
+                all2 += s.getCount();
+                this.throwName3.add(e);
             }
         }
 
-        return всего;
+        return all2;
     }
 
-    private void спускайся(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
-        р.ждалСпуска = true;
-        р.ждуСпускаДо = мир.getGameTime() + 1200L;
-        this.дойтиВ = мир.getGameTime() + 40L;
-        this.смотретьНа(who, ты);
-        Remark.сказать(who, Lines.ДРОВА_СПУСКАЙСЯ, this);
+    private void descent2(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
+        r2.waitDescent = true;
+        r2.waitDescentTo = world3.getGameTime() + 1200L;
+        this.willReachIn = world3.getGameTime() + 40L;
+        this.lookOnPrep(who, you);
+        Remark.say2(who, Lines.FIREWOOD_DESCENT, this);
         McFriend.LOGGER.info("Боря: дрова — тебе наверх не докинуть: «спускайся», жду минуту");
     }
 
-    private boolean подойтиРаз(BoryaEntity who, ServerLevel мир, BlockPos куда, double близко) {
-        double dx = who.getX() - (куда.getX() + 0.5);
-        double dz = who.getZ() - (куда.getZ() + 0.5);
-        if (Math.hypot(dx, dz) <= близко && Math.abs(who.getY() - куда.getY()) < 2.5) {
+    private boolean alongWillReachTimeN(BoryaEntity who, ServerLevel world3, BlockPos whereTo, double nearest) {
+        double dx = who.getX() - (whereTo.getX() + 0.5);
+        double dz = who.getZ() - (whereTo.getZ() + 0.5);
+        if (Math.hypot(dx, dz) <= nearest && Math.abs(who.getY() - whereTo.getY()) < 2.5) {
             return true;
         }
 
-        boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-        if (!идёт && мир.getGameTime() >= this.дойтиВ) {
-            this.дойтиВ = мир.getGameTime() + 40L;
-            this.послать(who, куда);
+        boolean go2 = this.trip >= 0 && who.trip() == this.trip;
+        if (!go2 && world3.getGameTime() >= this.willReachIn) {
+            this.willReachIn = world3.getGameTime() + 40L;
+            this.sentOff2(who, whereTo);
         }
 
         return false;
     }
 
-    private boolean неПодойти(BoryaEntity who, ServerLevel мир, ServerPlayer ты) {
-        double даль = Math.hypot(ты.getX() - who.getX(), ты.getZ() - who.getZ());
-        if (!(даль > 5.0) && who.onGround() && !who.вода().мнётся() && "НЕТ".equals(who.вода().наБерегу())) {
-            if (this.рядомС < 0L) {
-                this.рядомС = мир.getGameTime();
+    private boolean notAlongWillReach(BoryaEntity who, ServerLevel world3, ServerPlayer you) {
+        double far = Math.hypot(you.getX() - who.getX(), you.getZ() - who.getZ());
+        if (!(far > 5.0) && who.onGround() && !who.water().crumples() && "НЕТ".equals(who.water().onPrepShore())) {
+            if (this.nearbyWith < 0L) {
+                this.nearbyWith = world3.getGameTime();
             }
 
-            long рядом = мир.getGameTime() - this.рядомС;
-            boolean стоит = this.стоитНаМесте(who, мир, 20);
-            if (рядом >= 20L && (стоит || рядом >= 100L)) {
-                McFriend.LOGGER.info("Боря: дрова — ближе к тебе не подойти, бросаю отсюда ({} бл)", String.format("%.1f", даль));
+            long nearby = world3.getGameTime() - this.nearbyWith;
+            boolean stands = this.standsOnPrepPlace(who, world3, 20);
+            if (nearby >= 20L && (stands || nearby >= 100L)) {
+                McFriend.LOGGER.info("Боря: дрова — ближе к тебе не подойти, бросаю отсюда ({} бл)", String.format("%.1f", far));
                 return true;
             } else {
                 return false;
             }
         } else {
-            this.рядомС = -1L;
+            this.nearbyWith = -1L;
             return false;
         }
     }
 
-    private boolean стоитНаМесте(BoryaEntity who, ServerLevel мир, int тиков) {
-        long сейчас = мир.getGameTime();
-        boolean подряд = this.стоитТик == сейчас - 1L;
-        this.стоитТик = сейчас;
-        if (!who.вода().мнётся() && подряд && who.onGround() && this.стоитГде != null && !(who.position().distanceTo(this.стоитГде) > 0.5)) {
-            return сейчас - this.стоитС >= тиков;
+    private boolean standsOnPrepPlace(BoryaEntity who, ServerLevel world3, int tick2) {
+        long now2 = world3.getGameTime();
+        boolean inARow = this.standsTick == now2 - 1L;
+        this.standsTick = now2;
+        if (!who.water().crumples() && inARow && who.onGround() && this.standsWhere != null && !(who.position().distanceTo(this.standsWhere) > 0.5)) {
+            return now2 - this.standsWith >= tick2;
         }
 
-        this.стоитС = сейчас;
-        this.стоитГде = who.position();
+        this.standsWith = now2;
+        this.standsWhere = who.position();
         return false;
     }
 
-    private static boolean тупик(BoryaEntity who) {
+    private static boolean deadEnd(BoryaEntity who) {
         return true;
     }
 
-    private void кТебеИлиСундук(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
-        this.стоитТик = -1L;
-        if (р.мимоТебя) {
+    private void towardYouDatOrChest(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
+        this.standsTick = -1L;
+        if (r2.pastYouDat) {
             McFriend.LOGGER.info("Боря: дрова — до тебя всё ещё не дойти: ношу с собой, попробую позже");
-            this.ношуССобой(мир, р);
-        } else if (р.столбКТебе) {
-            this.неВышлоСтолбом(who, мир, р, "с крыши к тебе не дойти");
+            this.carryItWithSelf(world3, r2);
+        } else if (r2.pillarTowardYou) {
+            this.notLeftPlacePillar(who, world3, r2, "с крыши к тебе не дойти");
         } else {
-            BlockPos низ = местоДляСтолба(мир, who, ты);
-            int высота = низ == null ? 0 : ты.blockPosition().getY() - низ.getY();
-            int блоков = сколькоНеБрёвен(who);
-            if (низ != null && блоков >= высота) {
+            BlockPos lower = placeForPillar(world3, who, you);
+            int height = lower == null ? 0 : you.blockPosition().getY() - lower.getY();
+            int block = howManyNotLog(who);
+            if (lower != null && block >= height) {
                 McFriend.LOGGER
                     .info(
                         "Боря: дрова — до тебя не дойти ({} бл): ставлю столб к тебе у {}, высота {}, блоков {}",
-                        new Object[]{Math.round(ты.distanceTo(who)), низ.toShortString(), высота, блоков}
+                        new Object[]{Math.round(you.distanceTo(who)), lower.toShortString(), height, block}
                     );
-                р.столбКТебе = true;
-                this.кТебеНиз = низ;
-                this.кТебеВерх = ты.blockPosition().getY();
+                r2.pillarTowardYou = true;
+                this.towardYouDatLower = lower;
+                this.towardYouDatTop = you.blockPosition().getY();
             } else {
                 McFriend.LOGGER
                     .info(
                         "Боря: дрова — до тебя не дойти ({} бл), столб не поставить ({}): {}",
                         new Object[]{
-                            Math.round(ты.distanceTo(who)),
-                            низ == null ? "негде" : "блоков " + блоков + " из " + высота,
-                            who.дом().дом() != null ? "несу в сундук" : "ношу с собой"
+                            Math.round(you.distanceTo(who)),
+                            lower == null ? "негде" : "блоков " + block + " из " + height,
+                            who.home().home() != null ? "несу в сундук" : "ношу с собой"
                         }
                     );
-                р.мимоТебя = true;
-                this.вСундукИлиССобой(who, мир, р);
+                r2.pastYouDat = true;
+                this.inChestOrWithSelf(who, world3, r2);
             }
         }
     }
 
-    private boolean столбКТебе(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
-        if (ты.blockPosition().getY() < this.кТебеВерх) {
+    private boolean pillarTowardYou(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
+        if (you.blockPosition().getY() < this.towardYouDatTop) {
             McFriend.LOGGER.info("Боря: дрова — ты спустился: столб к тебе не нужен");
-            this.кТебеНиз = null;
-            if (р.столб.isEmpty()) {
-                р.столбКТебе = false;
+            this.towardYouDatLower = null;
+            if (r2.pillar2.isEmpty()) {
+                r2.pillarTowardYou = false;
             } else {
-                р.шаг = Request.Шаг.СПУСК;
+                r2.step2 = Request.Step.DESCENT;
             }
 
             return false;
         } else {
-            if (this.прыгнулС != null) {
-                this.прыжок(who, мир, р);
+            if (this.jumpWith != null) {
+                this.jump(who, world3, r2);
                 return false;
             }
 
-            BlockPos ноги = who.blockPosition();
-            boolean наСтолбе = р.столб.contains(ноги.below());
-            if (наСтолбе && ноги.getY() >= this.кТебеВерх) {
-                McFriend.LOGGER.info("Боря: дрова — столб к тебе: поднялся ({} бл), иду к тебе", р.столб.size());
-                this.кТебеНиз = null;
-                this.стоитТик = -1L;
+            BlockPos feet = who.blockPosition();
+            boolean onPrepPillar2 = r2.pillar2.contains(feet.below());
+            if (onPrepPillar2 && feet.getY() >= this.towardYouDatTop) {
+                McFriend.LOGGER.info("Боря: дрова — столб к тебе: поднялся ({} бл), иду к тебе", r2.pillar2.size());
+                this.towardYouDatLower = null;
+                this.standsTick = -1L;
                 return true;
             }
 
-            if (наСтолбе || ноги.getX() == this.кТебеНиз.getX() && ноги.getZ() == this.кТебеНиз.getZ()) {
+            if (onPrepPillar2 || feet.getX() == this.towardYouDatLower.getX() && feet.getZ() == this.towardYouDatLower.getZ()) {
                 who.stop();
                 this.trip = -1;
-                if (!this.начатьПрыжок(who, мир, р)) {
-                    this.неВышлоСтолбом(who, мир, р, чемСтавить(who, false).isEmpty() ? "блоки кончились" : "выше не подняться");
+                if (!this.beganJump(who, world3, r2)) {
+                    this.notLeftPlacePillar(who, world3, r2, thanPlaces(who, false).isEmpty() ? "блоки кончились" : "выше не подняться");
                 }
 
                 return false;
-            } else if (this.стоитНаМесте(who, мир, 80) && тупик(who)) {
-                this.неВышлоСтолбом(who, мир, р, "до подножия не дойти");
+            } else if (this.standsOnPrepPlace(who, world3, 80) && deadEnd(who)) {
+                this.notLeftPlacePillar(who, world3, r2, "до подножия не дойти");
                 return false;
             } else {
-                this.подойти(who, this.кТебеНиз, 0.3);
+                this.alongWillReach(who, this.towardYouDatLower, 0.3);
                 return false;
             }
         }
     }
 
-    private void неВышлоСтолбом(BoryaEntity who, ServerLevel мир, Request р, String почему) {
+    private void notLeftPlacePillar(BoryaEntity who, ServerLevel world3, Request r2, String whySo) {
         McFriend.LOGGER
             .info(
                 "Боря: дрова — столб к тебе не вышел ({}): {}",
-                почему,
-                р.столб.isEmpty() ? (who.дом().дом() != null ? "несу в сундук" : "ношу с собой") : "разбираю"
+                whySo,
+                r2.pillar2.isEmpty() ? (who.home().home() != null ? "несу в сундук" : "ношу с собой") : "разбираю"
             );
-        this.кТебеНиз = null;
-        р.мимоТебя = true;
-        if (!р.столб.isEmpty()) {
-            р.шаг = Request.Шаг.СПУСК;
+        this.towardYouDatLower = null;
+        r2.pastYouDat = true;
+        if (!r2.pillar2.isEmpty()) {
+            r2.step2 = Request.Step.DESCENT;
         } else {
-            р.столбКТебе = false;
-            this.вСундукИлиССобой(who, мир, р);
+            r2.pillarTowardYou = false;
+            this.inChestOrWithSelf(who, world3, r2);
         }
     }
 
-    private void вСундукИлиССобой(BoryaEntity who, ServerLevel мир, Request р) {
-        if (who.дом().дом() != null) {
-            р.шаг = Request.Шаг.СУНДУК;
+    private void inChestOrWithSelf(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (who.home().home() != null) {
+            r2.step2 = Request.Step.CHEST;
         } else {
-            this.ношуССобой(мир, р);
+            this.carryItWithSelf(world3, r2);
         }
     }
 
-    private void ношуССобой(ServerLevel мир, Request р) {
-        р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
-        р.неРаньше = мир.getGameTime() + 400L;
-        this.кончил = true;
+    private void carryItWithSelf(ServerLevel world3, Request r2) {
+        r2.step2 = Request.Step.AT_MET;
+        r2.notEarly = world3.getGameTime() + 400L;
+        this.ended = true;
     }
 
-    static BlockPos местоДляСтолба(ServerLevel мир, BoryaEntity who, ServerPlayer ты) {
-        BlockPos б = who.blockPosition();
-        int верх = ты.blockPosition().getY();
-        BlockPos лучшее = null;
-        double дешевле = Double.MAX_VALUE;
+    static BlockPos placeForPillar(ServerLevel world3, BoryaEntity who, ServerPlayer you) {
+        BlockPos b = who.blockPosition();
+        int top = you.blockPosition().getY();
+        BlockPos best = null;
+        double cheaper = Double.MAX_VALUE;
 
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
                 for (int dy = 2; dy >= -2; dy--) {
-                    BlockPos низ = б.offset(dx, dy, dz);
-                    if (встать(мир, низ)) {
-                        int высота = верх - низ.getY();
-                        if (высота >= 1 && высота <= 16 && пусто(мир, низ, верх + 1) && естьКрыша(мир, низ.atY(верх))) {
-                            double цена = высота * 2.0 + Math.hypot(dx, dz) + 0.5 * Math.hypot(ты.getX() - низ.getX() - 0.5, ты.getZ() - низ.getZ() - 0.5);
-                            if (цена < дешевле) {
-                                дешевле = цена;
-                                лучшее = низ.immutable();
+                    BlockPos lower = b.offset(dx, dy, dz);
+                    if (gettingUp(world3, lower)) {
+                        int height = top - lower.getY();
+                        if (height >= 1 && height <= 16 && empty(world3, lower, top + 1) && existsRoof(world3, lower.atY(top))) {
+                            double price = height * 2.0 + Math.hypot(dx, dz) + 0.5 * Math.hypot(you.getX() - lower.getX() - 0.5, you.getZ() - lower.getZ() - 0.5);
+                            if (price < cheaper) {
+                                cheaper = price;
+                                best = lower.immutable();
                             }
                         }
                         break;
@@ -3079,22 +3079,22 @@ public final class Wood implements Task {
             }
         }
 
-        return лучшее;
+        return best;
     }
 
-    private static boolean встать(ServerLevel мир, BlockPos ноги) {
-        BlockPos под = ноги.below();
-        return мир.getBlockState(под).isFaceSturdy(мир, под, Direction.UP) && проходимо(мир, ноги) && проходимо(мир, ноги.above());
+    private static boolean gettingUp(ServerLevel world3, BlockPos feet) {
+        BlockPos under = feet.below();
+        return world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP) && passageWay(world3, feet) && passageWay(world3, feet.above());
     }
 
-    private static boolean проходимо(ServerLevel мир, BlockPos p) {
-        BlockState s = мир.getBlockState(p);
-        return s.getCollisionShape(мир, p).isEmpty() && s.getFluidState().isEmpty();
+    private static boolean passageWay(ServerLevel world3, BlockPos p) {
+        BlockState s = world3.getBlockState(p);
+        return s.getCollisionShape(world3, p).isEmpty() && s.getFluidState().isEmpty();
     }
 
-    private static boolean пусто(ServerLevel мир, BlockPos низ, int доY) {
-        for (int y = низ.getY(); y <= доY; y++) {
-            if (!проходимо(мир, низ.atY(y))) {
+    private static boolean empty(ServerLevel world3, BlockPos lower, int toY) {
+        for (int y = lower.getY(); y <= toY; y++) {
+            if (!passageWay(world3, lower.atY(y))) {
                 return false;
             }
         }
@@ -3102,9 +3102,9 @@ public final class Wood implements Task {
         return true;
     }
 
-    private static boolean естьКрыша(ServerLevel мир, BlockPos верх) {
-        for (Direction к : Plane.HORIZONTAL) {
-            if (встать(мир, верх.relative(к))) {
+    private static boolean existsRoof(ServerLevel world3, BlockPos top) {
+        for (Direction toward : Plane.HORIZONTAL) {
+            if (gettingUp(world3, top.relative(toward))) {
                 return true;
             }
         }
@@ -3112,18 +3112,18 @@ public final class Wood implements Task {
         return false;
     }
 
-    private boolean несётДрова(BoryaEntity who) {
-        return несётТвоего(who, who.дрова()) > 0;
+    private boolean carryFirewood(BoryaEntity who) {
+        return carryYour(who, who.firewood()) > 0;
     }
 
-    private static boolean влезетЧтоНесёт(BoryaEntity who, ServerPlayer ты) {
-        if (несётТвоего(who, who.дрова()) <= 0) {
+    private static boolean fitsWhatCarry(BoryaEntity who, ServerPlayer you) {
+        if (carryYour(who, who.firewood()) <= 0) {
             return false;
         }
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (!s.isEmpty() && упавшееСДерева(s) && влезет(ты, s)) {
+            if (!s.isEmpty() && fallenWithTree(s) && fits(you, s)) {
                 return true;
             }
         }
@@ -3131,204 +3131,204 @@ public final class Wood implements Task {
         return false;
     }
 
-    private static boolean влезет(ServerPlayer ты, ItemStack s) {
-        return ты.getInventory().getFreeSlot() >= 0 || ты.getInventory().getSlotWithRemainingSpace(s) >= 0;
+    private static boolean fits(ServerPlayer you, ItemStack s) {
+        return you.getInventory().getFreeSlot() >= 0 || you.getInventory().getSlotWithRemainingSpace(s) >= 0;
     }
 
-    private int бросьТебе(BoryaEntity who, ServerPlayer ты) {
-        Container мешок = who.bag();
-        int всего = 0;
+    private int throwYouDat(BoryaEntity who, ServerPlayer you) {
+        Container sack = who.bag();
+        int all2 = 0;
 
-        for (int i = 0; i < мешок.getContainerSize(); i++) {
-            ItemStack s = мешок.getItem(i);
-            if (!s.isEmpty() && упавшееСДерева(s)) {
-                ItemStack вРуку = s.copy();
-                мешок.setItem(i, ItemStack.EMPTY);
-                всего += вРуку.getCount();
-                ItemEntity e = Toss.подНоги(who, вРуку, ты.position());
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && fallenWithTree(s)) {
+                ItemStack inHand = s.copy();
+                sack.setItem(i, ItemStack.EMPTY);
+                all2 += inHand.getCount();
+                ItemEntity e = Toss.underFeet(who, inHand, you.position());
                 if (e != null) {
-                    this.брошено.add(e);
+                    this.throwName3.add(e);
                 }
             }
         }
 
-        return всего;
+        return all2;
     }
 
-    private void готово(BoryaEntity who, Request р, boolean чисто) {
-        if (р.заМной) {
+    private void ready(BoryaEntity who, Request r2, boolean clean) {
+        if (r2.behindMe) {
             who.flip("ходить за мной", true);
         }
 
-        who.дрова(null);
-        this.кончил = true;
-        McFriend.LOGGER.info("Боря: дрова — просьба кончилась{}", чисто ? "" : " (не всё ты поднял)");
+        who.firewood(null);
+        this.ended = true;
+        McFriend.LOGGER.info("Боря: дрова — просьба кончилась{}", clean ? "" : " (не всё ты поднял)");
     }
 
-    private boolean дошёлДомой(BoryaEntity who, ServerLevel мир, HomeMemory.Дом дом) {
-        double отДома = Math.hypot(who.getX() - дом.x(), who.getZ() - дом.z());
-        if (!(отДома <= 4.0) && !BoryaBed.вДоме(дом, who.blockPosition())) {
-            if (this.домойТрип >= 0 && who.trip() == this.домойТрип) {
+    private boolean steppedToHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home) {
+        double offFromHome2 = Math.hypot(who.getX() - home.x(), who.getZ() - home.z());
+        if (!(offFromHome2 <= 4.0) && !BoryaBed.inHome(home, who.blockPosition())) {
+            if (this.homeTripWire >= 0 && who.trip() == this.homeTripWire) {
                 return false;
             }
 
-            if (this.домойТрип >= 0 && отДома <= 16.0) {
-                this.домойТрип = -1;
+            if (this.homeTripWire >= 0 && offFromHome2 <= 16.0) {
+                this.homeTripWire = -1;
                 return true;
             }
 
-            if (мир.getGameTime() >= this.домойНеРаньше) {
-                this.домойПослал++;
-                this.домойНеРаньше = мир.getGameTime() + 40L;
-                this.домойТрип = this.послать(who, BlockPos.containing(дом.x(), дом.низ(), дом.z())) ? who.trip() : -1;
+            if (world3.getGameTime() >= this.homeNotEarly) {
+                this.homeSentOff++;
+                this.homeNotEarly = world3.getGameTime() + 40L;
+                this.homeTripWire = this.sentOff2(who, BlockPos.containing(home.x(), home.lower(), home.z())) ? who.trip() : -1;
             }
 
             return false;
         } else {
-            this.домойТрип = -1;
+            this.homeTripWire = -1;
             return true;
         }
     }
 
-    private void вСундук(BoryaEntity who, ServerLevel мир, Request р) {
-        HomeMemory.Дом дом = who.дом().дом();
-        if (р.себе) {
-            this.домойСебе(who, мир, р);
-        } else if (дом == null) {
-            р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
+    private void inChest(BoryaEntity who, ServerLevel world3, Request r2) {
+        HomeMemory.Home home = who.home().home();
+        if (r2.oneself) {
+            this.homeOneself(who, world3, r2);
+        } else if (home == null) {
+            r2.step2 = Request.Step.AT_MET;
         } else {
-            ServerPlayer ты = кому(who, мир, р);
-            if (!р.мимоТебя && !"дождь".equals(р.бросил) && (this.сундукКуда == null || this.сундукШаг == 0) && ты != null && ты.distanceTo(who) <= 60.0) {
-                McFriend.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(ты.distanceTo(who)));
-                this.сундукКуда = null;
-                р.шаг = Request.Шаг.ОТДАТЬ;
-            } else if (!р.мимоТебя && ты != null && BoryaBed.вДоме(дом, ты.blockPosition()) && ты.distanceTo(who) <= 60.0) {
-                р.шаг = Request.Шаг.ОТДАТЬ;
+            ServerPlayer you = whomDat(who, world3, r2);
+            if (!r2.pastYouDat && !"дождь".equals(r2.throwName) && (this.chestWhereTo == null || this.chestStep == 0) && you != null && you.distanceTo(who) <= 60.0) {
+                McFriend.LOGGER.info("Боря: дрова — нёс в сундук, а ты в {} бл: несу тебе", Math.round(you.distanceTo(who)));
+                this.chestWhereTo = null;
+                r2.step2 = Request.Step.FROM_GIVE;
+            } else if (!r2.pastYouDat && you != null && BoryaBed.inHome(home, you.blockPosition()) && you.distanceTo(who) <= 60.0) {
+                r2.step2 = Request.Step.FROM_GIVE;
             } else {
-                if (this.сундукКуда == null) {
-                    if (this.домойНекуда) {
-                        if (this.домойПослал > 5) {
+                if (this.chestWhereTo == null) {
+                    if (this.homeNowhere) {
+                        if (this.homeSentOff > 5) {
                             McFriend.LOGGER.info("Боря: дрова — домой не дойти: ношу с собой");
-                            this.домойНекуда = false;
-                            this.домойПослал = 0;
-                            р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
+                            this.homeNowhere = false;
+                            this.homeSentOff = 0;
+                            r2.step2 = Request.Step.AT_MET;
                             return;
                         }
 
-                        if (!this.дошёлДомой(who, мир, дом)) {
+                        if (!this.steppedToHome(who, world3, home)) {
                             return;
                         }
 
-                        this.домойНекуда = false;
-                        this.домойПослал = 0;
+                        this.homeNowhere = false;
+                        this.homeSentOff = 0;
                     }
 
-                    this.сундукКуда = сундукВДоме(мир, дом, who);
-                    if (this.сундукКуда == null) {
-                        if (!this.дошёлДомой(who, мир, дом)) {
-                            this.домойНекуда = true;
+                    this.chestWhereTo = chestInHome(world3, home, who);
+                    if (this.chestWhereTo == null) {
+                        if (!this.steppedToHome(who, world3, home)) {
+                            this.homeNowhere = true;
                             McFriend.LOGGER.info("Боря: дрова — в доме нет сундука с местом: несу домой, там решу");
                             return;
                         }
 
                         McFriend.LOGGER.info("Боря: дрова — дома, сундука с местом нет, тебя нет: ношу с собой, жду у дома");
-                        р.шаг = Request.Шаг.ПРИ_ВСТРЕЧЕ;
+                        r2.step2 = Request.Step.AT_MET;
                         return;
                     }
 
-                    this.сундукШаг = 0;
+                    this.chestStep = 0;
                 }
 
-                if (this.сундукШаг == 0) {
-                    if (!this.подойти(who, this.сундукКуда, 1.8)) {
-                        if (this.стоитНаМесте(who, мир, 80) && тупик(who)) {
-                            McFriend.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.сундукКуда.toShortString());
-                            this.сундукКуда = null;
-                            this.ношуССобой(мир, р);
+                if (this.chestStep == 0) {
+                    if (!this.alongWillReach(who, this.chestWhereTo, 1.8)) {
+                        if (this.standsOnPrepPlace(who, world3, 80) && deadEnd(who)) {
+                            McFriend.LOGGER.info("Боря: дрова — до сундука у {} не дойти: ношу с собой", this.chestWhereTo.toShortString());
+                            this.chestWhereTo = null;
+                            this.carryItWithSelf(world3, r2);
                         }
                     } else {
                         who.stop();
-                        this.смотреть(who, Vec3.atCenterOf(this.сундукКуда));
-                        Box.open(мир, this.сундукКуда);
-                        this.сундукШаг = 1;
-                        this.паузаДо = мир.getGameTime() + 10L;
+                        this.look2(who, Vec3.atCenterOf(this.chestWhereTo));
+                        Box.open(world3, this.chestWhereTo);
+                        this.chestStep = 1;
+                        this.pauseTo = world3.getGameTime() + 10L;
                     }
-                } else if (this.сундукШаг == 1) {
-                    Container ящик = Box.at(мир, this.сундукКуда);
-                    List<ItemStack> свои = отложитьСвои(who, р);
-                    int брёвен = ящик == null ? 0 : Box.move(who.bag(), ящик, s -> s.is(ItemTags.LOGS), Integer.MAX_VALUE);
-                    if (ящик != null) {
-                        Box.move(who.bag(), ящик, Wood::упавшееСДерева, Integer.MAX_VALUE);
+                } else if (this.chestStep == 1) {
+                    Container boxN = Box.at(world3, this.chestWhereTo);
+                    List<ItemStack> own = deferredOwn(who, r2);
+                    int log = boxN == null ? 0 : Box.move(who.bag(), boxN, s -> s.is(ItemTags.LOGS), Integer.MAX_VALUE);
+                    if (boxN != null) {
+                        Box.move(who.bag(), boxN, Wood::fallenWithTree, Integer.MAX_VALUE);
                     }
 
-                    вернутьСвои(who, свои);
+                    returnOwn(who, own);
                     who.swing(InteractionHand.MAIN_HAND);
-                    р.сундук = this.сундукКуда;
-                    р.вСундуке += брёвен;
-                    this.сундукШаг = 2;
-                    this.паузаДо = мир.getGameTime() + 10L;
-                    McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", брёвен, this.сундукКуда.toShortString());
+                    r2.chest = this.chestWhereTo;
+                    r2.inChest += log;
+                    this.chestStep = 2;
+                    this.pauseTo = world3.getGameTime() + 10L;
+                    McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", log, this.chestWhereTo.toShortString());
                 } else {
-                    Box.close(мир, this.сундукКуда);
-                    this.сундукКуда = null;
-                    if (р.заМной) {
+                    Box.close(world3, this.chestWhereTo);
+                    this.chestWhereTo = null;
+                    if (r2.behindMe) {
                         who.flip("ходить за мной", true);
-                        р.заМной = false;
+                        r2.behindMe = false;
                     }
 
-                    р.шаг = р.вСундуке > 0 ? Request.Шаг.ДОЛОЖИТЬ : Request.Шаг.ПРИ_ВСТРЕЧЕ;
-                    р.вопрос = "";
-                    this.кончил = true;
+                    r2.step2 = r2.inChest > 0 ? Request.Step.REPORT : Request.Step.AT_MET;
+                    r2.question = "";
+                    this.ended = true;
                 }
             }
         }
     }
 
-    static BlockPos сундукВДоме(ServerLevel мир, HomeMemory.Дом дом, BoryaEntity who) {
-        BlockPos лучший = null;
-        double ближе = Double.MAX_VALUE;
-        int cx = (int)Math.floor(дом.x());
-        int cz = (int)Math.floor(дом.z());
-        int видел = 0;
-        int вне = 0;
+    static BlockPos chestInHome(ServerLevel world3, HomeMemory.Home home, BoryaEntity who) {
+        BlockPos best2 = null;
+        double nearest = Double.MAX_VALUE;
+        int cx = (int)Math.floor(home.x());
+        int cz = (int)Math.floor(home.z());
+        int saw = 0;
+        int out = 0;
 
-        for (BlockPos p : BlockPos.betweenClosed(cx - 24, дом.низ() - 1, cz - 24, cx + 24, дом.верх() + 1, cz + 24)) {
-            BlockState s = мир.getBlockState(p);
-            if ((s.getBlock() instanceof ChestBlock || s.getBlock() instanceof BarrelBlock) && !Box.trapped(мир, p)) {
-                видел++;
-                if (!BoryaBed.вДоме(дом, p)) {
-                    вне++;
+        for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
+            BlockState s = world3.getBlockState(p);
+            if ((s.getBlock() instanceof ChestBlock || s.getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p)) {
+                saw++;
+                if (!BoryaBed.inHome(home, p)) {
+                    out++;
                 } else {
-                    Container ящик = Box.at(мир, p);
-                    if (ящик != null && естьМесто(ящик, who.bag())) {
+                    Container boxN = Box.at(world3, p);
+                    if (boxN != null && existsPlace(boxN, who.bag())) {
                         double d = p.distSqr(who.blockPosition());
-                        if (d < ближе) {
-                            лучший = p.immutable();
-                            ближе = d;
+                        if (d < nearest) {
+                            best2 = p.immutable();
+                            nearest = d;
                         }
                     }
                 }
             }
         }
 
-        if (лучший == null) {
+        if (best2 == null) {
             McFriend.LOGGER
                 .info(
                     "Боря: дрова — сундуков у дома {}, вне дома {}; дом {}–{} по высоте, середина {}, {}",
-                    new Object[]{видел, вне, дом.низ(), дом.верх(), String.format("%.1f", дом.x()), String.format("%.1f", дом.z())}
+                    new Object[]{saw, out, home.lower(), home.top(), String.format("%.1f", home.x()), String.format("%.1f", home.z())}
                 );
         }
 
-        return лучший;
+        return best2;
     }
 
-    static boolean естьМесто(Container ящик, Container мешок) {
-        for (int j = 0; j < мешок.getContainerSize(); j++) {
-            ItemStack бревно = мешок.getItem(j);
-            if (!бревно.isEmpty() && бревно.is(ItemTags.LOGS)) {
-                for (int i = 0; i < ящик.getContainerSize(); i++) {
-                    ItemStack s = ящик.getItem(i);
-                    if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, бревно) && s.getCount() < s.getMaxStackSize()) {
+    static boolean existsPlace(Container boxN, Container sack) {
+        for (int j = 0; j < sack.getContainerSize(); j++) {
+            ItemStack log = sack.getItem(j);
+            if (!log.isEmpty() && log.is(ItemTags.LOGS)) {
+                for (int i = 0; i < boxN.getContainerSize(); i++) {
+                    ItemStack s = boxN.getItem(i);
+                    if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, log) && s.getCount() < s.getMaxStackSize()) {
                         return true;
                     }
                 }
@@ -3338,276 +3338,276 @@ public final class Wood implements Task {
         return false;
     }
 
-    private void доложить(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = кому(who, мир, р);
-        if (ты == null) {
-            this.кончил = true;
-        } else if ("отдай".equals(р.ответ)) {
-            this.изСундука(who, мир, р);
-        } else if ("пусть".equals(р.ответ)) {
-            if (this.заглянуть == 2 && р.сундук != null) {
-                Box.close(мир, р.сундук);
+    private void report(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = whomDat(who, world3, r2);
+        if (you == null) {
+            this.ended = true;
+        } else if ("отдай".equals(r2.answer)) {
+            this.fromChest(who, world3, r2);
+        } else if ("пусть".equals(r2.answer)) {
+            if (this.glanceIn == 2 && r2.chest != null) {
+                Box.close(world3, r2.chest);
             }
 
             McFriend.LOGGER.info("Боря: дрова — пусть лежит в сундуке");
-            who.дрова(null);
-            this.кончил = true;
-        } else if (!"сундук".equals(р.вопрос)) {
-            if (ты.distanceTo(who) > 60.0) {
-                this.кончил = true;
-            } else if (!this.подойти(who, ты.blockPosition(), 3.5)) {
-                if (this.стоитНаМесте(who, мир, 40) && тупик(who)) {
+            who.firewood(null);
+            this.ended = true;
+        } else if (!"сундук".equals(r2.question)) {
+            if (you.distanceTo(who) > 60.0) {
+                this.ended = true;
+            } else if (!this.alongWillReach(who, you.blockPosition(), 3.5)) {
+                if (this.standsOnPrepPlace(who, world3, 40) && deadEnd(who)) {
                     McFriend.LOGGER.info("Боря: дрова — сказать про сундук: до тебя не дойти, скажу позже");
-                    р.неРаньше = мир.getGameTime() + 400L;
-                    this.кончил = true;
+                    r2.notEarly = world3.getGameTime() + 400L;
+                    this.ended = true;
                 }
-            } else if (this.видитТебя(who, ты)) {
+            } else if (this.sawYouDat(who, you)) {
                 who.stop();
-                Remark.сказать(who, Lines.ДРОВА_В_СУНДУКЕ, this);
+                Remark.say2(who, Lines.FIREWOOD_IN_CHEST, this);
                 McFriend.LOGGER.info("Боря: дрова — сообщил, что сложил в сундук, и закончил");
-                who.дрова(null);
-                this.кончил = true;
+                who.firewood(null);
+                this.ended = true;
             }
-        } else if (this.заглянуть != 0) {
-            this.заглянуть(who, мир, р, ты);
+        } else if (this.glanceIn != 0) {
+            this.glanceIn(who, world3, r2, you);
         } else {
-            this.смотреть(who, ты.getEyePosition());
-            if (мир.getGameTime() % 10L == 0L && this.тыБрал(мир, р, ты)) {
+            this.look2(who, you.getEyePosition());
+            if (world3.getGameTime() % 10L == 0L && this.youTake(world3, r2, you)) {
                 McFriend.LOGGER.info("Боря: дрова — ты брал из сундука, пока я спрашивал: загляну");
-                this.отпуститьВзгляд(who);
-                this.заглянуть = 1;
+                this.releaseGaze(who);
+                this.glanceIn = 1;
             } else {
-                if (мир.getGameTime() > р.ждётДо) {
-                    who.дрова(null);
-                    this.кончил = true;
+                if (world3.getGameTime() > r2.waitTo) {
+                    who.firewood(null);
+                    this.ended = true;
                 }
             }
         }
     }
 
-    private static int брёвенВСундуке(ServerLevel мир, Request р) {
-        Container ящик = р.сундук == null ? null : Box.at(мир, р.сундук);
-        if (ящик == null) {
+    private static int logIntoChest(ServerLevel world3, Request r2) {
+        Container boxN = r2.chest == null ? null : Box.at(world3, r2.chest);
+        if (boxN == null) {
             return -1;
         }
 
-        int всего = 0;
+        int all2 = 0;
 
-        for (int i = 0; i < ящик.getContainerSize(); i++) {
-            if (ящик.getItem(i).is(ItemTags.LOGS)) {
-                всего += ящик.getItem(i).getCount();
+        for (int i = 0; i < boxN.getContainerSize(); i++) {
+            if (boxN.getItem(i).is(ItemTags.LOGS)) {
+                all2 += boxN.getItem(i).getCount();
             }
         }
 
-        return всего;
+        return all2;
     }
 
-    private boolean тыБрал(ServerLevel мир, Request р, ServerPlayer ты) {
-        if (р.сундук != null && this.лежалоПриВопросе >= 0 && !(ты.distanceToSqr(Vec3.atCenterOf(р.сундук)) > 25.0)) {
-            int сейчас = брёвенВСундуке(мир, р);
-            return сейчас >= 0 && сейчас < this.лежалоПриВопросе;
+    private boolean youTake(ServerLevel world3, Request r2, ServerPlayer you) {
+        if (r2.chest != null && this.lyingAtQuestion >= 0 && !(you.distanceToSqr(Vec3.atCenterOf(r2.chest)) > 25.0)) {
+            int now2 = logIntoChest(world3, r2);
+            return now2 >= 0 && now2 < this.lyingAtQuestion;
         } else {
             return false;
         }
     }
 
-    private void заглянуть(BoryaEntity who, ServerLevel мир, Request р, ServerPlayer ты) {
-        switch (this.заглянуть) {
+    private void glanceIn(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
+        switch (this.glanceIn) {
             case 1:
-                if (р.сундук == null || Box.at(мир, р.сундук) == null) {
-                    this.заглянуть = 0;
+                if (r2.chest == null || Box.at(world3, r2.chest) == null) {
+                    this.glanceIn = 0;
                     return;
                 }
 
-                if (!this.подойти(who, р.сундук, 1.8)) {
+                if (!this.alongWillReach(who, r2.chest, 1.8)) {
                     return;
                 }
 
                 who.stop();
-                Box.open(мир, р.сундук);
-                this.смотреть(who, Vec3.atCenterOf(р.сундук));
-                this.заглянуть = 2;
-                this.паузаДо = мир.getGameTime() + 10L;
+                Box.open(world3, r2.chest);
+                this.look2(who, Vec3.atCenterOf(r2.chest));
+                this.glanceIn = 2;
+                this.pauseTo = world3.getGameTime() + 10L;
                 break;
             case 2:
-                Box.close(мир, р.сундук);
-                int осталось = брёвенВСундуке(мир, р);
-                if (осталось == 0) {
+                Box.close(world3, r2.chest);
+                int remained = logIntoChest(world3, r2);
+                if (remained == 0) {
                     McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: пусто, ты уже забрал");
-                    this.заглянуть = 3;
+                    this.glanceIn = 3;
                     return;
                 }
 
-                McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: осталось {}", осталось);
-                р.вСундуке = Math.min(р.вСундуке, Math.max(осталось, 0));
-                this.лежалоПриВопросе = осталось;
-                this.заглянуть = 0;
+                McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: осталось {}", remained);
+                r2.inChest = Math.min(r2.inChest, Math.max(remained, 0));
+                this.lyingAtQuestion = remained;
+                this.glanceIn = 0;
                 break;
             case 3:
-                this.пустоКТебе(who, мир, ты);
+                this.emptyTowardYou(who, world3, you);
                 break;
             default:
-                this.заглянуть = 0;
+                this.glanceIn = 0;
         }
     }
 
-    private void пустоКТебе(BoryaEntity who, ServerLevel мир, ServerPlayer ты) {
-        long сейчас = мир.getGameTime();
-        if (this.пустоИдётС < 0L) {
-            this.пустоИдётС = сейчас;
+    private void emptyTowardYou(BoryaEntity who, ServerLevel world3, ServerPlayer you) {
+        long now2 = world3.getGameTime();
+        if (this.emptyGoWith < 0L) {
+            this.emptyGoWith = now2;
         }
 
-        if (ты == null || !(ты.distanceTo(who) > 3.5) || сейчас - this.пустоИдётС >= 400L || this.подойти(who, ты.blockPosition(), 3.5)) {
+        if (you == null || !(you.distanceTo(who) > 3.5) || now2 - this.emptyGoWith >= 400L || this.alongWillReach(who, you.blockPosition(), 3.5)) {
             who.stop();
-            if (ты != null) {
-                this.смотреть(who, ты.getEyePosition());
+            if (you != null) {
+                this.look2(who, you.getEyePosition());
             }
 
             McFriend.LOGGER.info("Боря: дрова — сундук пуст, сказал тебе");
-            Remark.сказать(who, Lines.ДРОВА_ТЫ_ЗАБРАЛ, this);
-            who.дрова(null);
-            this.кончил = true;
-            this.пустоИдётС = -1L;
-            this.заглянуть = 0;
+            Remark.say2(who, Lines.FIREWOOD_YOU_TOOK_AWAY, this);
+            who.firewood(null);
+            this.ended = true;
+            this.emptyGoWith = -1L;
+            this.glanceIn = 0;
         }
     }
 
-    private void изСундука(BoryaEntity who, ServerLevel мир, Request р) {
-        if (this.сундукШаг == 13) {
-            this.пустоКТебе(who, мир, кому(who, мир, р));
-            if (this.кончил) {
-                this.сундукШаг = 0;
+    private void fromChest(BoryaEntity who, ServerLevel world3, Request r2) {
+        if (this.chestStep == 13) {
+            this.emptyTowardYou(who, world3, whomDat(who, world3, r2));
+            if (this.ended) {
+                this.chestStep = 0;
             }
-        } else if (р.сундук == null) {
-            р.шаг = Request.Шаг.ОТДАТЬ;
+        } else if (r2.chest == null) {
+            r2.step2 = Request.Step.FROM_GIVE;
         } else {
-            if (this.сундукШаг < 10) {
-                this.сундукШаг = 10;
-                this.отпуститьВзгляд(who);
+            if (this.chestStep < 10) {
+                this.chestStep = 10;
+                this.releaseGaze(who);
             }
 
-            if (this.сундукШаг == 10) {
-                if (this.подойти(who, р.сундук, 1.8)) {
+            if (this.chestStep == 10) {
+                if (this.alongWillReach(who, r2.chest, 1.8)) {
                     who.stop();
-                    Box.open(мир, р.сундук);
-                    this.смотреть(who, Vec3.atCenterOf(р.сундук));
-                    this.сундукШаг = 11;
-                    this.паузаДо = мир.getGameTime() + 10L;
+                    Box.open(world3, r2.chest);
+                    this.look2(who, Vec3.atCenterOf(r2.chest));
+                    this.chestStep = 11;
+                    this.pauseTo = world3.getGameTime() + 10L;
                 }
-            } else if (this.сундукШаг == 11) {
-                Container ящик = Box.at(мир, р.сундук);
-                int взял = ящик == null ? 0 : Box.move(ящик, who.bag(), s -> s.is(ItemTags.LOGS), р.вСундуке);
+            } else if (this.chestStep == 11) {
+                Container boxN = Box.at(world3, r2.chest);
+                int take = boxN == null ? 0 : Box.move(boxN, who.bag(), s -> s.is(ItemTags.LOGS), r2.inChest);
                 who.swing(InteractionHand.MAIN_HAND);
-                McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", взял);
-                if (взял == 0) {
-                    Box.close(мир, р.сундук);
-                    this.сундукШаг = 13;
-                    this.пустоИдётС = -1L;
+                McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", take);
+                if (take == 0) {
+                    Box.close(world3, r2.chest);
+                    this.chestStep = 13;
+                    this.emptyGoWith = -1L;
                     McFriend.LOGGER.info("Боря: дрова — пришёл к сундуку, а там пусто: иду сказать тебе");
                 } else {
-                    this.сундукШаг = 12;
-                    this.паузаДо = мир.getGameTime() + 10L;
+                    this.chestStep = 12;
+                    this.pauseTo = world3.getGameTime() + 10L;
                 }
             } else {
-                Box.close(мир, р.сундук);
-                р.сундук = null;
-                р.вСундуке = 0;
-                р.ответ = "";
-                р.вопрос = "";
-                р.бросил = "из сундука";
-                р.шаг = Request.Шаг.ОТДАТЬ;
-                this.сундукШаг = 0;
+                Box.close(world3, r2.chest);
+                r2.chest = null;
+                r2.inChest = 0;
+                r2.answer = "";
+                r2.question = "";
+                r2.throwName = "из сундука";
+                r2.step2 = Request.Step.FROM_GIVE;
+                this.chestStep = 0;
             }
         }
     }
 
-    private void прятаться(BoryaEntity who, ServerLevel мир, Request р) {
-        ServerPlayer ты = кому(who, мир, р);
-        if (ты != null && ты.distanceTo(who) <= 6.0) {
-            р.бросил = "укрытие";
-            р.шаг = Request.Шаг.ОТДАТЬ;
-        } else if (!дождь(мир, who) && !мир.isRaining()) {
-            р.бросил = "дождь";
-            р.шаг = this.кудаНести(who, мир, р) == Request.Шаг.ПРЯТАТЬСЯ ? Request.Шаг.ОТДАТЬ : this.кудаНести(who, мир, р);
-            this.укрытие = null;
+    private void hid(BoryaEntity who, ServerLevel world3, Request r2) {
+        ServerPlayer you = whomDat(who, world3, r2);
+        if (you != null && you.distanceTo(who) <= 6.0) {
+            r2.throwName = "укрытие";
+            r2.step2 = Request.Step.FROM_GIVE;
+        } else if (!rain(world3, who) && !world3.isRaining()) {
+            r2.throwName = "дождь";
+            r2.step2 = this.whereToCarry(who, world3, r2) == Request.Step.HID ? Request.Step.FROM_GIVE : this.whereToCarry(who, world3, r2);
+            this.sheltered2 = null;
         } else {
-            if (this.укрытие == null) {
-                this.укрытие = гдеСухо(мир, who);
-                if (this.укрытие == null) {
+            if (this.sheltered2 == null) {
+                this.sheltered2 = whereDry(world3, who);
+                if (this.sheltered2 == null) {
                     return;
                 }
 
-                Remark.сказать(who, Lines.ДРОВА_ПРЯЧУСЬ, this);
+                Remark.say2(who, Lines.FIREWOOD_HID, this);
             }
 
-            this.подойти(who, this.укрытие, 0.8);
+            this.alongWillReach(who, this.sheltered2, 0.8);
         }
     }
 
-    static BlockPos гдеСухо(ServerLevel мир, BoryaEntity who) {
-        BlockPos лучший = null;
-        double ближе = Double.MAX_VALUE;
-        int рост = (int)Math.ceil(who.getBbHeight());
+    static BlockPos whereDry(ServerLevel world3, BoryaEntity who) {
+        BlockPos best2 = null;
+        double nearest = Double.MAX_VALUE;
+        int growth = (int)Math.ceil(who.getBbHeight());
 
         for (BlockPos p : BlockPos.betweenClosed(who.blockPosition().offset(-12, -3, -12), who.blockPosition().offset(12, 3, 12))) {
-            if (!мир.isRainingAt(p.above(рост)) && !мир.canSeeSky(p.above(рост)) && можноСтоять(мир, p, рост)) {
+            if (!world3.isRainingAt(p.above(growth)) && !world3.canSeeSky(p.above(growth)) && mayStands(world3, p, growth)) {
                 double d = p.distSqr(who.blockPosition());
-                if (d < ближе) {
-                    лучший = p.immutable();
-                    ближе = d;
+                if (d < nearest) {
+                    best2 = p.immutable();
+                    nearest = d;
                 }
             }
         }
 
-        return лучший;
+        return best2;
     }
 
-    private boolean видитТебя(BoryaEntity who, Player ты) {
-        if (Sights.видитТебя(who, ты)) {
+    private boolean sawYouDat(BoryaEntity who, Player you) {
+        if (Sights.sawYouDat(who, you)) {
             return true;
         }
 
-        BlockPos откуда = Sights.откудаВидно(who, ты);
-        if (откуда != null) {
-            this.подойти(who, откуда, 1.0);
+        BlockPos fromWhere = Sights.fromWhereSaw(who, you);
+        if (fromWhere != null) {
+            this.alongWillReach(who, fromWhere, 1.0);
         }
 
         return false;
     }
 
-    private boolean подойти(BoryaEntity who, BlockPos куда, double близко) {
-        double dx = who.getX() - (куда.getX() + 0.5);
-        double dz = who.getZ() - (куда.getZ() + 0.5);
-        if (Math.hypot(dx, dz) <= близко && Math.abs(who.getY() - куда.getY()) < 2.5) {
+    private boolean alongWillReach(BoryaEntity who, BlockPos whereTo, double nearest) {
+        double dx = who.getX() - (whereTo.getX() + 0.5);
+        double dz = who.getZ() - (whereTo.getZ() + 0.5);
+        if (Math.hypot(dx, dz) <= nearest && Math.abs(who.getY() - whereTo.getY()) < 2.5) {
             return true;
         }
 
-        boolean идёт = this.trip >= 0 && who.trip() == this.trip;
-        boolean ушла = this.послан == null || this.послан.distSqr(куда) > 9.0;
-        if (!идёт || ушла) {
-            this.послать(who, куда);
+        boolean go2 = this.trip >= 0 && who.trip() == this.trip;
+        boolean went = this.sentOff == null || this.sentOff.distSqr(whereTo) > 9.0;
+        if (!go2 || went) {
+            this.sentOff2(who, whereTo);
         }
 
         return false;
     }
 
-    private boolean послать(BoryaEntity who, BlockPos куда) {
-        who.вплавь(true);
+    private boolean sentOff2(BoryaEntity who, BlockPos whereTo) {
+        who.swimming(true);
         who.hurry(true);
-        if (!who.sendTo(куда)) {
+        if (!who.sendTo(whereTo)) {
             return false;
         }
 
         this.trip = who.trip();
-        this.послан = куда.immutable();
+        this.sentOff = whereTo.immutable();
         return true;
     }
 
-    static ServerPlayer игрок(ServerLevel мир, Request р) {
-        return р.чей != null && мир.getPlayerByUUID(р.чей) instanceof ServerPlayer п && п.isAlive() ? п : null;
+    static ServerPlayer player(ServerLevel world3, Request r2) {
+        return r2.whose != null && world3.getPlayerByUUID(r2.whose) instanceof ServerPlayer p && p.isAlive() ? p : null;
     }
 
-    private static ServerPlayer кому(BoryaEntity who, ServerLevel мир, Request р) {
-        return who.шахта().тыНедоступен() ? null : игрок(мир, р);
+    private static ServerPlayer whomDat(BoryaEntity who, ServerLevel world3, Request r2) {
+        return who.mine().youUnreachable() ? null : player(world3, r2);
     }
 }

@@ -1,6 +1,6 @@
 package net.donila.friend.move;
 
-import net.donila.friend.item.Чары;
+import net.donila.friend.item.Enchantments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +27,7 @@ public final class Breaking {
         return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), holder.onGround());
     }
 
-    public static double ticksКакНаЗемле(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
+    public static double ticksHowOnPrepGround(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
         return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), true);
     }
 
@@ -69,7 +69,7 @@ public final class Breaking {
     public static double perHardness(BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {
         double speed = tool.isEmpty() ? 1.0 : tool.getDestroySpeed(state);
         if (speed > 1.0) {
-            speed += Чары.эффективность(tool);
+            speed += Enchantments.efficiency(tool);
         }
 
         speed *= haste;
@@ -88,12 +88,12 @@ public final class Breaking {
         }
     }
 
-    public static boolean сДобычей(BlockState state, ItemStack tool) {
+    public static boolean withMines(BlockState state, ItemStack tool) {
         return !state.requiresCorrectToolForDrops() || !tool.isEmpty() && tool.isCorrectToolForDrops(state);
     }
 
-    public static boolean лучшеДляДобычи(boolean сДобычейНовой, double ценаНовой, boolean сДобычейВыбранной, double цена) {
-        return сДобычейНовой != сДобычейВыбранной ? сДобычейНовой : ценаНовой < цена;
+    public static boolean bestForMines(boolean withMiningNew, double priceNew, boolean withMiningChosen, double price) {
+        return withMiningNew != withMiningChosen ? withMiningNew : priceNew < price;
     }
 
     public static boolean breakable(BlockGetter level, BlockPos pos, BlockState state) {

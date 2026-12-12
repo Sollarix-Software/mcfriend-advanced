@@ -17,7 +17,7 @@
   3. lines_<код>/*.md: у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик,
      метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики, а также служебные
      строки («взгляд …», «голос …»). Русский файл без перевода — предупреждение (покажется английский или
-     русский). Папка lines_<код> для языка, которого нет в Язык.LANGUAGES, — ошибка: сервер её не прочитает.
+     русский). Папка lines_<код> для языка, которого нет в Language.LANGUAGES, — ошибка: сервер её не прочитает.
   4. versions/*/common: свои lines/, lines_<код>/, lang/ версии (перекрывают общие из common/, #70) —
      валидный JSON, у lines_<код> есть русский двойник; точная копия общего файла — предупреждение.
 
@@ -68,10 +68,10 @@ def lang_of(locale):
 
 code = "\n".join(p.read_text(encoding="utf-8") for p in (COMMON / "java").rglob("*.java"))
 literals = {java_unescape(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', code)}
-declared = re.search(r"LANGUAGES\s*=\s*List\.of\(([^)]*)\)", (COMMON / "java" / "net" / "donila" / "friend" / "talk" / "Язык.java").read_text(encoding="utf-8"))
+declared = re.search(r"LANGUAGES\s*=\s*List\.of\(([^)]*)\)", (COMMON / "java" / "net" / "donila" / "friend" / "talk" / "Language.java").read_text(encoding="utf-8"))
 LANGUAGES = re.findall(r'"([a-z]+)"', declared.group(1)) if declared else []
 if not LANGUAGES:
-    errors.append("talk/Язык.java: не нашёлся список LANGUAGES")
+    errors.append("talk/Language.java: не нашёлся список LANGUAGES")
 
 # Какие языки есть в ресурсах: по ui_<код>.json, lines_<код>/ и lang/<локаль>.json.
 locales = {p.stem: p for p in LANG.glob("*.json") if not p.stem.startswith("ui_") and re.fullmatch(r"[a-z]{2,3}_[a-z0-9]{2,}", p.stem)}
@@ -194,7 +194,7 @@ for lang in languages:
     rel_dir = f"lines_{lang}"
     if (RES / rel_dir).is_dir():
         if lang not in LANGUAGES:
-            errors.append(f"{rel_dir}/: языка {lang} нет в Язык.LANGUAGES (talk/Язык.java) — сервер не прочитает эти реплики")
+            errors.append(f"{rel_dir}/: языка {lang} нет в Language.LANGUAGES (talk/Language.java) — сервер не прочитает эти реплики")
         done = check_lines(lang, rel_dir)
         parts.append(f"{rel_dir}: {done} из {len(ru_files)} файлов")
     else:
@@ -221,7 +221,7 @@ for ver in sorted((ROOT / "versions").glob("*/common/src/main/resources/assets/m
             if d.startswith("lines_") and not (ver / "lines" / p.name).is_file() and not (RES / "lines" / p.name).is_file():
                 errors.append(f"{rel}: нет русского двойника ни в версии, ни в common/")
 
-print(f"исходник: lang/ru_ru {len(ru)} ключей, lines {len(ru_files)} файлов; языки в Язык.LANGUAGES: {', '.join(LANGUAGES)}; своих файлов у версий: {overlays}")
+print(f"исходник: lang/ru_ru {len(ru)} ключей, lines {len(ru_files)} файлов; языки в Language.LANGUAGES: {', '.join(LANGUAGES)}; своих файлов у версий: {overlays}")
 for line in summary:
     print(line)
 for w in warnings:

@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 final class Idle {
-    private final boolean голова;
+    private final boolean head;
     private static final double LOOK_DISTANCE = 8.0;
     private static final float TURN_MOST = 135.0F;
     private static final float PITCH_MOST = 35.0F;
@@ -33,8 +33,8 @@ final class Idle {
         this(true);
     }
 
-    Idle(boolean голова) {
-        this.голова = голова;
+    Idle(boolean head) {
+        this.head = head;
     }
 
     void reset(BoryaEntity who, Spots.Columns columns) {
@@ -54,7 +54,7 @@ final class Idle {
     }
 
     void tick(BoryaEntity who, boolean mayStep) {
-        if (who.eyes().оглядывается()) {
+        if (who.eyes().lookedAround()) {
             this.step = null;
             this.looking = false;
         } else if (this.step != null) {
@@ -64,7 +64,7 @@ final class Idle {
                 this.nextTurn = this.interval(who);
                 if (mayStep && who.getRandom().nextDouble() < Settings.get().idleStepAsideChance()) {
                     BlockPos spot = Spots.aside(who.level(), this.columns, who);
-                    if (spot != null && who.погода().вСухомУДождя() && !(who.level() instanceof ServerLevel мир && Shelter.сухо(мир, spot))) {
+                    if (spot != null && who.weather().inDryByRain() && !(who.level() instanceof ServerLevel world3 && Shelter.dry(world3, spot))) {
                         spot = null;
                     }
 
@@ -79,7 +79,7 @@ final class Idle {
                 this.turn(who);
             }
 
-            if (this.looking && this.голова) {
+            if (this.looking && this.head) {
                 this.shownPitch = this.shownPitch + Mth.clamp(this.pitch - this.shownPitch, -4.0F, 4.0F);
                 Vec3 eye = who.getEyePosition();
                 Gaze.at(who, eye.add(Vec3.directionFromRotation(this.shownPitch, this.yaw).scale(8.0)));
@@ -104,7 +104,7 @@ final class Idle {
         if (!(gap <= 0.25) && ++this.stepTicks <= 40) {
             double speed = 0.8 * Mth.clamp(gap / 0.8, 0.4, 1.0);
             who.getMoveControl().setWantedPosition(centre.x, centre.y, centre.z, speed);
-            if (this.голова) {
+            if (this.head) {
                 who.getLookControl().setLookAt(centre.x, who.getEyeY(), centre.z);
             }
         } else {

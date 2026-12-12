@@ -4,94 +4,94 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class OpenSkills {
-    public static final String БОРЯ = "borya";
-    public static final String БОЙ = "fight";
-    public static final String ШАХТА = "mine";
-    public static final String САД = "garden";
-    public static final String СТАДО = "herd";
+    public static final String BORYA = "borya";
+    public static final String FIGHT = "fight";
+    public static final String MINE = "mine";
+    public static final String GARDEN = "garden";
+    public static final String HERD = "herd";
 
     private OpenSkills() {
     }
 
-    public static boolean открыт(String ветка, String id) {
-        return список().contains(ветка + "." + id);
+    public static boolean opens(String branch, String id) {
+        return list2().contains(branch + "." + id);
     }
 
-    public static synchronized boolean переключить(String ветка, String id) {
-        List<String> новые = new ArrayList<>(список());
-        String ключ = ветка + "." + id;
-        boolean открыт = !новые.remove(ключ);
-        if (открыт) {
-            новые.add(ключ);
+    public static synchronized boolean againKey(String branch, String id) {
+        List<String> newOnes = new ArrayList<>(list2());
+        String key = branch + "." + id;
+        boolean opens = !newOnes.remove(key);
+        if (opens) {
+            newOnes.add(key);
         }
 
-        сохранить(новые);
-        return открыт;
+        saved(newOnes);
+        return opens;
     }
 
-    public static synchronized void открыть(String ветка, String id) {
-        String ключ = ветка + "." + id;
-        if (!список().contains(ключ)) {
-            List<String> новые = new ArrayList<>(список());
-            новые.add(ключ);
-            сохранить(новые);
+    public static synchronized void opens2(String branch, String id) {
+        String key = branch + "." + id;
+        if (!list2().contains(key)) {
+            List<String> newOnes = new ArrayList<>(list2());
+            newOnes.add(key);
+            saved(newOnes);
         }
     }
 
-    public static synchronized void закрытьВетку(String ветка) {
-        List<String> новые = new ArrayList<>(список());
-        новые.removeIf(к -> к.startsWith(ветка + "."));
-        сохранить(новые);
+    public static synchronized void closesBranch(String branch) {
+        List<String> newOnes = new ArrayList<>(list2());
+        newOnes.removeIf(toward -> toward.startsWith(branch + "."));
+        saved(newOnes);
     }
 
-    public static int инструменты() {
-        for (int ст = 5; ст >= 1; ст--) {
-            if (открыт("borya", "и" + ст)) {
-                return ст;
+    public static int tool() {
+        for (int st = 5; st >= 1; st--) {
+            if (opens("borya", "и" + st)) {
+                return st;
             }
         }
 
         return 0;
     }
 
-    public static boolean бой() {
-        return открыт("borya", "бой");
+    public static boolean fight() {
+        return opens("borya", "бой");
     }
 
-    public static boolean шахта() {
-        return открыт("borya", "шахта");
+    public static boolean mine() {
+        return opens("borya", "шахта");
     }
 
-    public static boolean добыча() {
-        return открыт("borya", "добыча");
+    public static boolean mines2() {
+        return opens("borya", "добыча");
     }
 
-    public static boolean садовничество() {
-        return открыт("borya", BoryaSkills.ГРЯДКА);
+    public static boolean garden() {
+        return opens("borya", BoryaSkills.BED);
     }
 
-    public static boolean животноводство() {
-        return открыт("borya", BoryaSkills.ЗВЕРИ);
+    public static boolean husbandry() {
+        return opens("borya", BoryaSkills.BEAST);
     }
 
-    public static int открытыхВВетке(String ветка) {
-        String префикс = ветка + ".";
+    public static int opensInBranch(String branch) {
+        String prefix = branch + ".";
         int n = 0;
-        for (String к : список()) {
-            if (к.startsWith(префикс)) {
+        for (String toward : list2()) {
+            if (toward.startsWith(prefix)) {
                 n++;
             }
         }
         return n;
     }
 
-    private static List<String> список() {
-        return WorldSkills.get().открытые;
+    private static List<String> list2() {
+        return WorldSkills.get().opens2;
     }
 
-    private static void сохранить(List<String> новые) {
-        WorldSkills п = WorldSkills.get();
-        п.открытые = List.copyOf(новые);
-        п.изменено();
+    private static void saved(List<String> newOnes) {
+        WorldSkills p = WorldSkills.get();
+        p.opens2 = List.copyOf(newOnes);
+        p.changed();
     }
 }

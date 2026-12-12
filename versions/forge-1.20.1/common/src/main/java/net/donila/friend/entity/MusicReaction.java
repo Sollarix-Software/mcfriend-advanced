@@ -43,10 +43,10 @@ final class MusicReaction {
         String disc = BuiltInRegistries.ITEM.getKey(nearest.getItem(0).getItem()).getPath();
         long now = world.getGameTime();
         boolean changed = !pos.equals(lastSource) || !disc.equals(lastDisc);
-        if (changed && now >= nextRemark && !who.bubble().говорит()) {
+        if (changed && now >= nextRemark && !who.bubble().say()) {
             boolean creepy = disc.equals("music_disc_5") || disc.equals("music_disc_11") || disc.equals("music_disc_13");
             boolean special = disc.equals("music_disc_pigstep") || disc.equals("music_disc_otherside");
-            Remark.сказать(who, creepy ? Lines.MUSIC_CREEPY : special ? Lines.MUSIC_SPECIAL : Lines.MUSIC, this);
+            Remark.say2(who, creepy ? Lines.MUSIC_CREEPY : special ? Lines.MUSIC_SPECIAL : Lines.MUSIC, this);
             lastSource = pos;
             lastDisc = disc;
             nextRemark = now + 200;

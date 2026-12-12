@@ -75,9 +75,9 @@ public final class Clip {
 
     public static Clip.Rect pupil(Clip.Rect eye, double px, double py, double pw, double ph, double outward, boolean left) {
         double limit = (eye.w() - pw) / 2.0;
-        double влево = left ? limit + Math.max(0.0, outward) : limit;
-        double вправо = left ? limit : limit + Math.max(0.0, outward);
-        double sx = Math.max(-влево, Math.min(вправо, px));
+        double LEFT = left ? limit + Math.max(0.0, outward) : limit;
+        double RIGHT = left ? limit : limit + Math.max(0.0, outward);
+        double sx = Math.max(-LEFT, Math.min(RIGHT, px));
         double sy = Math.max(-eye.h(), Math.min(eye.h(), -py));
         return new Clip.Rect(eye.midX() + sx - pw / 2.0, eye.midY() + sy - ph / 2.0, pw, ph);
     }
@@ -85,59 +85,59 @@ public final class Clip {
     public static double[] onSegment(Clip.Point a, Clip.Point b, Clip.Rect r) {
         double dx = b.x() - a.x();
         double dy = b.y() - a.y();
-        double[] п = new double[]{-dx, dx, -dy, dy};
-        double[] к = new double[]{a.x() - r.x(), r.right() - a.x(), a.y() - r.y(), r.bottom() - a.y()};
-        double от = 0.0;
-        double до = 1.0;
+        double[] p = new double[]{-dx, dx, -dy, dy};
+        double[] toward = new double[]{a.x() - r.x(), r.right() - a.x(), a.y() - r.y(), r.bottom() - a.y()};
+        double offFrom = 0.0;
+        double to = 1.0;
 
         for (int i = 0; i < 4; i++) {
-            if (Math.abs(п[i]) < 1.0E-9) {
-                if (к[i] < 0.0) {
+            if (Math.abs(p[i]) < 1.0E-9) {
+                if (toward[i] < 0.0) {
                     return null;
                 }
             } else {
-                double t = к[i] / п[i];
-                if (п[i] < 0.0) {
-                    if (t > до) {
+                double t = toward[i] / p[i];
+                if (p[i] < 0.0) {
+                    if (t > to) {
                         return null;
                     }
 
-                    if (t > от) {
-                        от = t;
+                    if (t > offFrom) {
+                        offFrom = t;
                     }
                 } else {
-                    if (t < от) {
+                    if (t < offFrom) {
                         return null;
                     }
 
-                    if (t < до) {
-                        до = t;
+                    if (t < to) {
+                        to = t;
                     }
                 }
             }
         }
 
-        return до - от > 1.0E-6 ? new double[]{от, до} : null;
+        return to - offFrom > 1.0E-6 ? new double[]{offFrom, to} : null;
     }
 
-    public static double[] band(Clip.Point a, Clip.Point b, double верх, double низ) {
+    public static double[] band(Clip.Point a, Clip.Point b, double top, double lower) {
         double dy = b.y() - a.y();
         if (!(Math.abs(dy) < 1.0E-6)) {
-            double д1 = (верх - a.y()) / dy;
-            double д2 = (низ - a.y()) / dy;
-            return new double[]{Math.max(0.0, Math.min(д1, д2)), Math.min(1.0, Math.max(д1, д2))};
+            double d1 = (top - a.y()) / dy;
+            double d22 = (lower - a.y()) / dy;
+            return new double[]{Math.max(0.0, Math.min(d1, d22)), Math.min(1.0, Math.max(d1, d22))};
         } else {
-            return a.y() > верх && a.y() < низ ? new double[]{0.0, 1.0} : new double[]{0.0, 0.0};
+            return a.y() > top && a.y() < lower ? new double[]{0.0, 1.0} : new double[]{0.0, 0.0};
         }
     }
 
     public static boolean wholeOn(Clip.Point a, Clip.Point b, Clip.Rect r) {
-        double[] к = onSegment(a, b, r);
-        return к != null && к[0] <= 1.0E-6 && к[1] >= 0.999999;
+        double[] toward = onSegment(a, b, r);
+        return toward != null && toward[0] <= 1.0E-6 && toward[1] >= 0.999999;
     }
 
-    public static Clip.Point along(Clip.Point a, Clip.Point b, double доля) {
-        return new Clip.Point(a.x() + (b.x() - a.x()) * доля, a.y() + (b.y() - a.y()) * доля);
+    public static Clip.Point along(Clip.Point a, Clip.Point b, double share2) {
+        return new Clip.Point(a.x() + (b.x() - a.x()) * share2, a.y() + (b.y() - a.y()) * share2);
     }
 
     private static double[] lid(Clip.Rect eye, double share, double tiltDeg, boolean keepBelow) {

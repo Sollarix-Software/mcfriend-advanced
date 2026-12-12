@@ -20,10 +20,10 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 public final class Structures {
-    public static final String ЧУЖАЯ = "чужая постройка";
-    public static final String ПОДЗЕМЕЛЬЕ = "подземелье";
-    private static final int РАССАДНИК = 8;
-    private static final Map<String, String[]> ТАБЛИЦА = Map.ofEntries(
+    public static final String FOREIGN = "чужая постройка";
+    public static final String CAVE = "подземелье";
+    private static final int SEEDBED = 8;
+    private static final Map<String, String[]> TABLE = Map.ofEntries(
         Map.entry("village_plains", new String[]{"деревня на равнине", "деревня"}),
         Map.entry("village_desert", new String[]{"деревня в пустыне", "деревня"}),
         Map.entry("village_savanna", new String[]{"деревня в саванне", "деревня"}),
@@ -63,78 +63,78 @@ public final class Structures {
     private Structures() {
     }
 
-    public static Set<String> имена() {
-        return new TreeSet<>(ТАБЛИЦА.keySet());
+    public static Set<String> name() {
+        return new TreeSet<>(TABLE.keySet());
     }
 
-    public static boolean знаем(ResourceLocation имя) {
-        return "minecraft".equals(имя.getNamespace()) && ТАБЛИЦА.containsKey(имя.getPath());
+    public static boolean know(ResourceLocation name) {
+        return "minecraft".equals(name.getNamespace()) && TABLE.containsKey(name.getPath());
     }
 
-    public static StructureStart поставить(ServerLevel мир, ResourceLocation имя, BlockPos где) {
-        Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        Structure постройка = (Structure)реестр.get(имя);
-        if (постройка == null) {
+    public static StructureStart setDown2(ServerLevel world3, ResourceLocation name, BlockPos where) {
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Structure building2 = (Structure)registryRef.get(name);
+        if (building2 == null) {
             return null;
         }
 
-        ChunkGenerator генератор = мир.getChunkSource().getGenerator();
-        StructureStart начало = постройка.generate(
-            мир.registryAccess(),
-            генератор,
-            генератор.getBiomeSource(),
-            мир.getChunkSource().randomState(),
-            мир.getStructureManager(),
-            мир.getSeed(),
-            new ChunkPos(где),
+        ChunkGenerator generator = world3.getChunkSource().getGenerator();
+        StructureStart began = building2.generate(
+            world3.registryAccess(),
+            generator,
+            generator.getBiomeSource(),
+            world3.getChunkSource().randomState(),
+            world3.getStructureManager(),
+            world3.getSeed(),
+            new ChunkPos(where),
             0,
-            мир,
-            биом -> true
+            world3,
+            biome -> true
         );
-        if (!начало.isValid()) {
+        if (!began.isValid()) {
             return null;
         }
 
-        BoundingBox рамка = начало.getBoundingBox();
-        ChunkPos от = new ChunkPos(рамка.minX() >> 4, рамка.minZ() >> 4);
-        ChunkPos до = new ChunkPos(рамка.maxX() >> 4, рамка.maxZ() >> 4);
-        long домашний = начало.getChunkPos().toLong();
-        ChunkPos.rangeClosed(от, до)
+        BoundingBox frameBox = began.getBoundingBox();
+        ChunkPos offFrom = new ChunkPos(frameBox.minX() >> 4, frameBox.minZ() >> 4);
+        ChunkPos to = new ChunkPos(frameBox.maxX() >> 4, frameBox.maxZ() >> 4);
+        long domestic = began.getChunkPos().toLong();
+        ChunkPos.rangeClosed(offFrom, to)
             .forEach(
-                кусок -> {
-                    начало.placeInChunk(
-                        мир,
-                        мир.structureManager(),
-                        генератор,
-                        мир.getRandom(),
-                        new BoundingBox(кусок.getMinBlockX(), мир.getMinBuildHeight(), кусок.getMinBlockZ(), кусок.getMaxBlockX(), мир.getMaxBuildHeight(), кусок.getMaxBlockZ()),
-                        кусок
+                piece3 -> {
+                    began.placeInChunk(
+                        world3,
+                        world3.structureManager(),
+                        generator,
+                        world3.getRandom(),
+                        new BoundingBox(piece3.getMinBlockX(), world3.getMinBuildHeight(), piece3.getMinBlockZ(), piece3.getMaxBlockX(), world3.getMaxBuildHeight(), piece3.getMaxBlockZ()),
+                        piece3
                     );
-                    мир.getChunk(кусок.x, кусок.z).addReferenceForStructure(постройка, домашний);
+                    world3.getChunk(piece3.x, piece3.z).addReferenceForStructure(building2, domestic);
                 }
             );
-        мир.getChunk(начало.getChunkPos().x, начало.getChunkPos().z).setStartForStructure(постройка, начало);
-        return начало;
+        world3.getChunk(began.getChunkPos().x, began.getChunkPos().z).setStartForStructure(building2, began);
+        return began;
     }
 
-    public static Set<String> метки() {
-        Set<String> все = new LinkedHashSet<>();
+    public static Set<String> mark2() {
+        Set<String> all = new LinkedHashSet<>();
 
-        for (String[] м : ТАБЛИЦА.values()) {
-            for (String одна : м) {
-                все.add(одна);
+        for (String[] m : TABLE.values()) {
+            for (String one : m) {
+                all.add(one);
             }
         }
 
-        все.add("чужая постройка");
-        все.add("подземелье");
-        return все;
+        all.add("чужая постройка");
+        all.add("подземелье");
+        return all;
     }
 
-    public static boolean естьЧасть(ServerLevel мир, BlockPos где) {
-        for (Structure постройка : мир.structureManager().getAllStructuresAt(где).keySet()) {
-            StructureStart начало = мир.structureManager().getStructureWithPieceAt(где, постройка);
-            if (начало != null && начало.isValid()) {
+    public static boolean existsParts(ServerLevel world3, BlockPos where) {
+        for (Structure building2 : world3.structureManager().getAllStructuresAt(where).keySet()) {
+            StructureStart began = world3.structureManager().getStructureWithPieceAt(where, building2);
+            if (began != null && began.isValid()) {
                 return true;
             }
         }
@@ -142,44 +142,44 @@ public final class Structures {
         return false;
     }
 
-    public static Structures.Постройка какая(ServerLevel мир, BlockPos где) {
-        Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
+    public static Structures.Building which(ServerLevel world3, BlockPos where) {
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
-        for (Structure постройка : мир.structureManager().getAllStructuresAt(где).keySet()) {
-            StructureStart начало = мир.structureManager().getStructureWithPieceAt(где, постройка);
-            if (начало != null && начало.isValid()) {
-                ResourceLocation имя = реестр.getKey(постройка);
-                String[] м = имя != null && "minecraft".equals(имя.getNamespace()) ? ТАБЛИЦА.get(имя.getPath()) : null;
-                String часть = часть(начало, где);
-                if (м == null) {
-                    return new Structures.Постройка("чужая постройка", null, (имя == null ? "?" : имя.toString()) + " " + часть);
+        for (Structure building2 : world3.structureManager().getAllStructuresAt(where).keySet()) {
+            StructureStart began = world3.structureManager().getStructureWithPieceAt(where, building2);
+            if (began != null && began.isValid()) {
+                ResourceLocation name = registryRef.getKey(building2);
+                String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
+                String parts2 = parts2(began, where);
+                if (m == null) {
+                    return new Structures.Building("чужая постройка", null, (name == null ? "?" : name.toString()) + " " + parts2);
                 }
 
-                return new Structures.Постройка(м[0], м.length > 1 ? м[1] : null, часть);
+                return new Structures.Building(m[0], m.length > 1 ? m[1] : null, parts2);
             }
         }
 
-        return рассадник(мир, где) ? new Structures.Постройка("подземелье", null, "") : null;
+        return seedbed(world3, where) ? new Structures.Building("подземелье", null, "") : null;
     }
 
-    public static boolean уДеревни(ServerLevel мир, BlockPos где, int блоков) {
-        Registry<Structure> реестр = мир.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        int cx = где.getX() >> 4;
-        int cz = где.getZ() >> 4;
-        int вокруг = (блоков >> 4) + 1;
-        double предел = (double)блоков * блоков;
+    public static boolean byVillage(ServerLevel world3, BlockPos where, int block) {
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        int cx = where.getX() >> 4;
+        int cz = where.getZ() >> 4;
+        int around = (block >> 4) + 1;
+        double bound = (double)block * block;
 
-        for (int dx = -вокруг; dx <= вокруг; dx++) {
-            for (int dz = -вокруг; dz <= вокруг; dz++) {
-                if (мир.hasChunk(cx + dx, cz + dz)) {
-                    for (StructureStart начало : мир.structureManager()
-                        .startsForStructure(new ChunkPos(cx + dx, cz + dz), постройка -> деревня(реестр, постройка))) {
-                        if (начало.isValid()) {
-                            for (StructurePiece кусок : начало.getPieces()) {
-                                BoundingBox р = кусок.getBoundingBox();
-                                double x = Math.max(Math.max(р.minX() - где.getX(), 0), где.getX() - р.maxX());
-                                double z = Math.max(Math.max(р.minZ() - где.getZ(), 0), где.getZ() - р.maxZ());
-                                if (x * x + z * z < предел) {
+        for (int dx = -around; dx <= around; dx++) {
+            for (int dz = -around; dz <= around; dz++) {
+                if (world3.hasChunk(cx + dx, cz + dz)) {
+                    for (StructureStart began : world3.structureManager()
+                        .startsForStructure(new ChunkPos(cx + dx, cz + dz), building2 -> village(registryRef, building2))) {
+                        if (began.isValid()) {
+                            for (StructurePiece piece3 : began.getPieces()) {
+                                BoundingBox r2 = piece3.getBoundingBox();
+                                double x = Math.max(Math.max(r2.minX() - where.getX(), 0), where.getX() - r2.maxX());
+                                double z = Math.max(Math.max(r2.minZ() - where.getZ(), 0), where.getZ() - r2.maxZ());
+                                if (x * x + z * z < bound) {
                                     return true;
                                 }
                             }
@@ -192,15 +192,15 @@ public final class Structures {
         return false;
     }
 
-    private static boolean деревня(Registry<Structure> реестр, Structure постройка) {
-        ResourceLocation имя = реестр.getKey(постройка);
-        String[] м = имя != null && "minecraft".equals(имя.getNamespace()) ? ТАБЛИЦА.get(имя.getPath()) : null;
-        if (м == null) {
+    private static boolean village(Registry<Structure> registryRef, Structure building2) {
+        ResourceLocation name = registryRef.getKey(building2);
+        String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
+        if (m == null) {
             return false;
         }
 
-        for (String одна : м) {
-            if ("деревня".equals(одна)) {
+        for (String one : m) {
+            if ("деревня".equals(one)) {
                 return true;
             }
         }
@@ -208,31 +208,31 @@ public final class Structures {
         return false;
     }
 
-    private static String часть(StructureStart начало, BlockPos где) {
-        for (StructurePiece кусок : начало.getPieces()) {
-            if (кусок.getBoundingBox().isInside(где)) {
-                if (кусок instanceof PoolElementStructurePiece из) {
-                    String s = из.getElement().toString();
-                    int с = s.indexOf("Left[");
-                    int по = с < 0 ? -1 : s.indexOf(93, с);
-                    return с >= 0 && по >= 0 ? s.substring(с + 5, по).replace("minecraft:", "") : s;
+    private static String parts2(StructureStart began, BlockPos where) {
+        for (StructurePiece piece3 : began.getPieces()) {
+            if (piece3.getBoundingBox().isInside(where)) {
+                if (piece3 instanceof PoolElementStructurePiece from) {
+                    String s = from.getElement().toString();
+                    int with = s.indexOf("Left[");
+                    int along = with < 0 ? -1 : s.indexOf(93, with);
+                    return with >= 0 && along >= 0 ? s.substring(with + 5, along).replace("minecraft:", "") : s;
                 }
 
-                return кусок.getClass().getSimpleName();
+                return piece3.getClass().getSimpleName();
             }
         }
 
         return "";
     }
 
-    private static boolean рассадник(ServerLevel мир, BlockPos где) {
+    private static boolean seedbed(ServerLevel world3, BlockPos where) {
         MutableBlockPos p = new MutableBlockPos();
 
         for (int x = -8; x <= 8; x++) {
             for (int y = -8; y <= 8; y++) {
                 for (int z = -8; z <= 8; z++) {
-                    p.set(где.getX() + x, где.getY() + y, где.getZ() + z);
-                    if (мир.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null && мир.getBlockState(p).is(Blocks.SPAWNER)) {
+                    p.set(where.getX() + x, where.getY() + y, where.getZ() + z);
+                    if (world3.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null && world3.getBlockState(p).is(Blocks.SPAWNER)) {
                         return true;
                     }
                 }
@@ -242,15 +242,15 @@ public final class Structures {
         return false;
     }
 
-    public record Постройка(String метка, String группа, String часть) {
-        public Set<String> метки() {
-            Set<String> все = new LinkedHashSet<>();
-            все.add(this.метка);
-            if (this.группа != null) {
-                все.add(this.группа);
+    public record Building(String mark, String group, String parts2) {
+        public Set<String> mark2() {
+            Set<String> all = new LinkedHashSet<>();
+            all.add(this.mark);
+            if (this.group != null) {
+                all.add(this.group);
             }
 
-            return все;
+            return all;
         }
     }
 }

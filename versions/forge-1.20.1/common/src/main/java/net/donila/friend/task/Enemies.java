@@ -49,531 +49,531 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.phys.Vec3;
 
 public final class Enemies {
-    static final int КАЖДЫЕ = 5;
-    public static final double ВИДНО = 32.0;
-    static final double СЛЫШНО = 16.0;
-    static final double ИЩЕТ = 48.0;
-    static final int ПОМНИТ = 200;
-    static final int ПОДХОДИТ_ЗА = 20;
-    static final double ПОДХОДИТ_НА = 0.6;
-    static final int ЗАБЫЛ = 600;
-    static final int ОГЛЯДЫВАЕТСЯ_НЕ_ЧАЩЕ = 200;
-    static final int СТОРОНИТСЯ_НЕ_ЧАЩЕ = 300;
-    static final double ПРИСМАТРИВАЕТ = 16.0;
-    static final double СЗАДИ_БЛИЖЕ = 6.0;
-    static final double СЗАДИ_УГОЛ = 100.0;
-    static final int ОБОРАЧИВАЕТСЯ_ЗА_ТЕБЯ = 30;
-    static final int ДЕРЁШЬСЯ = 60;
-    public static final int РЕАКЦИЯ = 4;
-    static final int ВЗГЛЯД_ОПАЗДЫВАЕТ = 2;
-    static final double СТЕРЕЧЬ = 32.0;
-    static final double СТЕРЕЧЬ_ДРУГОГО = 3.0;
-    static final int НЕ_ВИДНО_ТЕБЯ = 40;
-    static final int ПОГЛЯДЫВАЕТ_НА = 20;
-    static final int ПОГЛЯДЫВАЕТ_ПАУЗА = 80;
-    static final double СПОКОЕН_ДАЛЬШЕ = 10.0;
-    private final List<Mob> злые = new ArrayList<>();
-    private final Map<UUID, Long> видел = new HashMap<>();
-    private final Map<UUID, Long> слышал = new HashMap<>();
-    private final Map<UUID, Long> засчитан = new HashMap<>();
-    private final Map<UUID, Long> заметил = new HashMap<>();
-    private final Map<UUID, Long> оглядывался = new HashMap<>();
-    private final Map<UUID, Long> сторонился = new HashMap<>();
-    private final Map<UUID, Long> предупредил = new HashMap<>();
-    private final Map<UUID, Long> увиделСзади = new HashMap<>();
-    private final Map<UUID, Long> обернулсяЗаТебя = new HashMap<>();
-    private final Map<UUID, Long> тыБил = new HashMap<>();
-    private final Map<UUID, Long> заТебя = new HashMap<>();
-    private final Set<UUID> испугалсяЗаТебя = new HashSet<>();
-    private final Map<UUID, Long> впервые = new HashMap<>();
-    private final Map<UUID, Long> шипитС = new HashMap<>();
-    private final Map<UUID, Long> нацелилсяС = new HashMap<>();
-    private final Map<UUID, Vec3> гдеБыл = new HashMap<>();
-    private final Map<UUID, Long> когдаБыл = new HashMap<>();
-    private final Map<UUID, Long> подходил = new HashMap<>();
-    private Mob стережёт;
-    private long невидноС = -1L;
-    private Mob поглядываетНа;
-    private long поглядываетС;
-    private boolean пауза;
-    private long последнийРаз = -4611686018427387904L;
-    private long убит = -4611686018427387904L;
-    private long сейчас;
-    static final double ЗАПАС = 1.0;
-    public static final List<String> ПРИМЕТЫ = List.of("арбалет", "топор", "зелёный", "утопленник", "вызыватель", "трезубец");
-    public static final List<String> ГРУППЫ = List.of("зомби", "скелет", "паук", "крипер", "ведьма", "разбойник", "слизень", "эндермен", "фантом", "зверь");
-    static final double НОРА_НИЖЕ = 3.0;
-    private Vec3 стонГде;
-    private long стонВ = Long.MIN_VALUE;
-    private boolean тыДрался;
-    static final double ДРАКА_РЯДОМ = 8.0;
+    static final int EVERY = 5;
+    public static final double SAW = 32.0;
+    static final double LISTEN2 = 16.0;
+    static final double SEARCH = 48.0;
+    static final int REMEMBERS = 200;
+    static final int APPROACH_BEHIND = 20;
+    static final double APPROACH_ON_PREP = 0.6;
+    static final int FORGETS = 600;
+    static final int LOOKED_AROUND_NOT_OFTEN = 200;
+    static final int SIDES_NOT_OFTEN = 300;
+    static final double WATCHES_OVER = 16.0;
+    static final double BEHIND_US_NEAREST = 6.0;
+    static final double BEHIND_US_CORNER = 100.0;
+    static final int TURNED_BEHIND_YOU_DAT = 30;
+    static final int FIGHT_HIM = 60;
+    public static final int REACTION = 4;
+    static final int GAZE_IS_LATE = 2;
+    static final double GUARDS = 32.0;
+    static final double GUARDS_OTHER = 3.0;
+    static final int NOT_SAW_YOU_DAT = 40;
+    static final int GLANCES_ON_PREP = 20;
+    static final int GLANCES_PAUSE = 80;
+    static final double CALM_FAR = 10.0;
+    private final List<Mob> angry2 = new ArrayList<>();
+    private final Map<UUID, Long> saw = new HashMap<>();
+    private final Map<UUID, Long> listen = new HashMap<>();
+    private final Map<UUID, Long> counted = new HashMap<>();
+    private final Map<UUID, Long> noticed = new HashMap<>();
+    private final Map<UUID, Long> lookedAround = new HashMap<>();
+    private final Map<UUID, Long> sides = new HashMap<>();
+    private final Map<UUID, Long> warned = new HashMap<>();
+    private final Map<UUID, Long> bySawBehindUs = new HashMap<>();
+    private final Map<UUID, Long> turnedBehindYouDat = new HashMap<>();
+    private final Map<UUID, Long> youBeat = new HashMap<>();
+    private final Map<UUID, Long> behindYouDat = new HashMap<>();
+    private final Set<UUID> frightBehindYouDat = new HashSet<>();
+    private final Map<UUID, Long> firstTime = new HashMap<>();
+    private final Map<UUID, Long> hissesWith = new HashMap<>();
+    private final Map<UUID, Long> aimWith = new HashMap<>();
+    private final Map<UUID, Vec3> whereWas = new HashMap<>();
+    private final Map<UUID, Long> whenWas = new HashMap<>();
+    private final Map<UUID, Long> approach = new HashMap<>();
+    private Mob guards;
+    private long unseenWith = -1L;
+    private Mob glancesOnPrep;
+    private long glancesWith;
+    private boolean pause;
+    private long lastTimeN = -4611686018427387904L;
+    private long killed = -4611686018427387904L;
+    private long now2;
+    static final double STOCK = 1.0;
+    public static final List<String> LANDMARK = List.of("арбалет", "топор", "зелёный", "утопленник", "вызыватель", "трезубец");
+    public static final List<String> GROUP = List.of("зомби", "скелет", "паук", "крипер", "ведьма", "разбойник", "слизень", "эндермен", "фантом", "зверь");
+    static final double BURROW_LOWER = 3.0;
+    private Vec3 moanWhere;
+    private long moanIn = Long.MIN_VALUE;
+    private boolean youBrawl;
+    static final double BRAWL_NEARBY = 8.0;
 
     public void tick(BoryaEntity who) {
         if (!who.level().isClientSide && who.isAlive()) {
-            this.сейчас = who.level().getGameTime();
+            this.now2 = who.level().getGameTime();
 
-            for (Mob м : this.злые) {
-                UUID кто = м.getUUID();
-                if (м.isAlive() && шипит(м)) {
-                    this.шипитС.putIfAbsent(кто, this.сейчас);
+            for (Mob m : this.angry2) {
+                UUID who2 = m.getUUID();
+                if (m.isAlive() && hisses(m)) {
+                    this.hissesWith.putIfAbsent(who2, this.now2);
                 } else {
-                    this.шипитС.remove(кто);
+                    this.hissesWith.remove(who2);
                 }
 
-                if (м.isAlive() && Threat.наКого(м) == who) {
-                    this.нацелилсяС.putIfAbsent(кто, this.сейчас);
+                if (m.isAlive() && Threat.onPrepWhomGen(m) == who) {
+                    this.aimWith.putIfAbsent(who2, this.now2);
                 } else {
-                    this.нацелилсяС.remove(кто);
+                    this.aimWith.remove(who2);
                 }
             }
 
-            this.присмотр(who);
-            this.стеречьГлазами(who);
+            this.atLook(who);
+            this.guardsEye(who);
             if (who.tickCount % 5 == 0) {
-                for (Mob м : this.злые) {
-                    if (м.isDeadOrDying()) {
-                        this.убит = this.сейчас;
+                for (Mob m : this.angry2) {
+                    if (m.isDeadOrDying()) {
+                        this.killed = this.now2;
                     }
                 }
 
-                this.злые.clear();
-                if (!who.погиб() && !who.isSleeping()) {
-                    for (Mob м : who.level()
-                        .getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(48.0), мx -> злой(мx) && мx.distanceToSqr(who) <= 2304.0)) {
-                        this.злые.add(м);
-                        UUID кто = м.getUUID();
-                        double даль = м.distanceTo(who);
-                        boolean знал = this.знаетСразу(кто);
-                        if (даль <= 32.0 && !м.isInvisible() && Sights.видитЧастьСпереди(who, м)) {
-                            this.видел.put(кто, this.сейчас);
-                            if (даль <= 16.0 || Threat.наКого(м) != null) {
-                                this.последнийРаз = this.сейчас;
+                this.angry2.clear();
+                if (!who.perished() && !who.isSleeping()) {
+                    for (Mob m : who.level()
+                        .getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(48.0), mX -> angry(mX) && mX.distanceToSqr(who) <= 2304.0)) {
+                        this.angry2.add(m);
+                        UUID who2 = m.getUUID();
+                        double far = m.distanceTo(who);
+                        boolean knew = this.knowAtOnceNow(who2);
+                        if (far <= 32.0 && !m.isInvisible() && Sights.sawPartsAhead(who, m)) {
+                            this.saw.put(who2, this.now2);
+                            if (far <= 16.0 || Threat.onPrepWhomGen(m) != null) {
+                                this.lastTimeN = this.now2;
                             }
                         }
 
-                        if (даль <= 16.0 && шипит(м)) {
-                            this.слышал.put(кто, this.сейчас);
-                            this.последнийРаз = this.сейчас;
+                        if (far <= 16.0 && hisses(m)) {
+                            this.listen.put(who2, this.now2);
+                            this.lastTimeN = this.now2;
                         }
 
-                        if (даль <= 16.0 && м instanceof Enemies.Голос голос) {
-                            long звук = голос.mcfriend$звучал();
-                            Long был = this.засчитан.get(кто);
-                            if (звук > Long.MIN_VALUE && (был == null || звук > был) && this.сейчас - звук <= 10L) {
-                                this.засчитан.put(кто, звук);
-                                this.слышал.put(кто, this.сейчас);
-                                this.последнийРаз = this.сейчас;
-                                this.стонГде = м.getEyePosition();
-                                this.стонВ = this.сейчас;
+                        if (far <= 16.0 && m instanceof Enemies.Voice voice) {
+                            long sound = voice.mcfriend$sounded();
+                            Long wasThere = this.counted.get(who2);
+                            if (sound > Long.MIN_VALUE && (wasThere == null || sound > wasThere) && this.now2 - sound <= 10L) {
+                                this.counted.put(who2, sound);
+                                this.listen.put(who2, this.now2);
+                                this.lastTimeN = this.now2;
+                                this.moanWhere = m.getEyePosition();
+                                this.moanIn = this.now2;
                             }
                         }
 
-                        this.узнал(кто, знал);
-                        this.замеритьХод(who, м, кто);
+                        this.byKnow(who2, knew);
+                        this.measureMove(who, m, who2);
                     }
 
-                    if (who.getLastHurtByMob() instanceof Mob м && злой(м) && who.tickCount - who.getLastHurtByMobTimestamp() <= 10) {
-                        boolean знал = this.знаетСразу(м.getUUID());
-                        this.видел.put(м.getUUID(), this.сейчас);
-                        this.последнийРаз = this.сейчас;
-                        this.узнал(м.getUUID(), знал);
-                        if (!this.злые.contains(м)) {
-                            this.злые.add(м);
+                    if (who.getLastHurtByMob() instanceof Mob m && angry(m) && who.tickCount - who.getLastHurtByMobTimestamp() <= 10) {
+                        boolean knew = this.knowAtOnceNow(m.getUUID());
+                        this.saw.put(m.getUUID(), this.now2);
+                        this.lastTimeN = this.now2;
+                        this.byKnow(m.getUUID(), knew);
+                        if (!this.angry2.contains(m)) {
+                            this.angry2.add(m);
                         }
                     }
 
-                    this.забыть();
-                    this.выбратьКогоСтеречь(who);
+                    this.forgets();
+                    this.choiceWhomGenGuards(who);
                 } else {
-                    this.стережёт = null;
-                    this.невидноС = -1L;
+                    this.guards = null;
+                    this.unseenWith = -1L;
                 }
             }
         }
     }
 
-    private void узнал(UUID кто, boolean знал) {
-        if (!знал && this.знаетСразу(кто)) {
-            this.впервые.put(кто, this.сейчас - 2L);
+    private void byKnow(UUID who2, boolean knew) {
+        if (!knew && this.knowAtOnceNow(who2)) {
+            this.firstTime.put(who2, this.now2 - 2L);
         }
     }
 
-    private void забыть() {
-        this.видел.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.слышал.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.засчитан.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.заметил.keySet().removeIf(кто -> !this.видел.containsKey(кто));
-        this.оглядывался.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.сторонился.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.предупредил.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.увиделСзади.keySet().removeIf(кто -> !this.видел.containsKey(кто));
-        this.обернулсяЗаТебя.values().removeIf(когда -> this.сейчас - когда > 200L);
-        this.тыБил.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.заТебя.values().removeIf(когда -> this.сейчас - когда > 600L);
-        this.испугалсяЗаТебя.removeIf(кто -> !this.заТебя.containsKey(кто));
-        this.впервые.keySet().removeIf(кто -> !this.видел.containsKey(кто) && !this.слышал.containsKey(кто));
-        Set<UUID> рядом = new HashSet<>();
+    private void forgets() {
+        this.saw.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.listen.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.counted.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.noticed.keySet().removeIf(who2 -> !this.saw.containsKey(who2));
+        this.lookedAround.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.sides.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.warned.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.bySawBehindUs.keySet().removeIf(who2 -> !this.saw.containsKey(who2));
+        this.turnedBehindYouDat.values().removeIf(whenName -> this.now2 - whenName > 200L);
+        this.youBeat.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.behindYouDat.values().removeIf(whenName -> this.now2 - whenName > 600L);
+        this.frightBehindYouDat.removeIf(who2 -> !this.behindYouDat.containsKey(who2));
+        this.firstTime.keySet().removeIf(who2 -> !this.saw.containsKey(who2) && !this.listen.containsKey(who2));
+        Set<UUID> nearby = new HashSet<>();
 
-        for (Mob м : this.злые) {
-            рядом.add(м.getUUID());
+        for (Mob m : this.angry2) {
+            nearby.add(m.getUUID());
         }
 
-        this.шипитС.keySet().retainAll(рядом);
-        this.нацелилсяС.keySet().retainAll(рядом);
-        this.гдеБыл.keySet().retainAll(рядом);
-        this.когдаБыл.keySet().retainAll(рядом);
-        this.подходил.keySet().retainAll(рядом);
+        this.hissesWith.keySet().retainAll(nearby);
+        this.aimWith.keySet().retainAll(nearby);
+        this.whereWas.keySet().retainAll(nearby);
+        this.whenWas.keySet().retainAll(nearby);
+        this.approach.keySet().retainAll(nearby);
     }
 
-    private void замеритьХод(BoryaEntity who, Mob м, UUID кто) {
-        Long когда = this.когдаБыл.get(кто);
-        if (когда == null || this.сейчас - когда >= 20L) {
-            Vec3 был = this.гдеБыл.get(кто);
-            if (когда != null && был != null && this.сейчас - когда <= 40L) {
-                double кX = who.getX() - был.x;
-                double кZ = who.getZ() - был.z;
-                double длина = Math.hypot(кX, кZ);
-                double шагнул = длина < 0.01 ? 0.0 : ((м.getX() - был.x) * кX + (м.getZ() - был.z) * кZ) / длина;
-                if (шагнул >= 0.6) {
-                    this.подходил.put(кто, this.сейчас);
+    private void measureMove(BoryaEntity who, Mob m, UUID who2) {
+        Long whenName = this.whenWas.get(who2);
+        if (whenName == null || this.now2 - whenName >= 20L) {
+            Vec3 wasThere = this.whereWas.get(who2);
+            if (whenName != null && wasThere != null && this.now2 - whenName <= 40L) {
+                double kx = who.getX() - wasThere.x;
+                double towardZ = who.getZ() - wasThere.z;
+                double length = Math.hypot(kx, towardZ);
+                double stepped = length < 0.01 ? 0.0 : ((m.getX() - wasThere.x) * kx + (m.getZ() - wasThere.z) * towardZ) / length;
+                if (stepped >= 0.6) {
+                    this.approach.put(who2, this.now2);
                 } else {
-                    this.подходил.remove(кто);
+                    this.approach.remove(who2);
                 }
             }
 
-            this.гдеБыл.put(кто, м.position());
-            this.когдаБыл.put(кто, this.сейчас);
+            this.whereWas.put(who2, m.position());
+            this.whenWas.put(who2, this.now2);
         }
     }
 
-    public boolean подходит(Mob м) {
-        Long когда = this.подходил.get(м.getUUID());
-        return когда != null && this.сейчас - когда <= 40L;
+    public boolean approach2(Mob m) {
+        Long whenName = this.approach.get(m.getUUID());
+        return whenName != null && this.now2 - whenName <= 40L;
     }
 
-    public Mob подходит(BoryaEntity who, double радиус) {
-        Mob ближний = null;
-        double ближе = радиус * радиус;
+    public Mob approach2(BoryaEntity who, double radius) {
+        Mob nearest2 = null;
+        double nearest = radius * radius;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && this.видит(м) && this.подходит(м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль <= ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.saw2(m) && this.approach2(m)) {
+                double far = m.distanceToSqr(who);
+                if (far <= nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public static boolean ближеДругой(Mob моб, LivingEntity цель, TargetingConditions условия) {
-        double x = моб.getX();
-        double y = моб.getEyeY();
-        double z = моб.getZ();
-        LivingEntity другой;
-        if (цель instanceof BoryaEntity боря) {
-            if (Foe.бежитКТебе(боря)) {
+    public static boolean nearestOther(Mob mob, LivingEntity goals2, TargetingConditions condition) {
+        double x = mob.getX();
+        double y = mob.getEyeY();
+        double z = mob.getZ();
+        LivingEntity other;
+        if (goals2 instanceof BoryaEntity borya) {
+            if (Foe.runTowardYou(borya)) {
                 return false;
             }
 
-            другой = моб.level().getNearestPlayer(условия, моб, x, y, z);
+            other = mob.level().getNearestPlayer(condition, mob, x, y, z);
         } else {
-            if (!(цель instanceof Player)) {
+            if (!(goals2 instanceof Player)) {
                 return false;
             }
 
-            double даль = моб.getAttributeValue(Attributes.FOLLOW_RANGE);
-            List<BoryaEntity> бори = моб.level()
-                .getEntitiesOfClass(BoryaEntity.class, моб.getBoundingBox().inflate(даль, 4.0, даль), боряx -> Foe.прячетсяЗа(боряx) == null);
-            другой = бори.isEmpty() ? null : моб.level().getNearestEntity(бори, условия, моб, x, y, z);
+            double far = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+            List<BoryaEntity> BORYA = mob.level()
+                .getEntitiesOfClass(BoryaEntity.class, mob.getBoundingBox().inflate(far, 4.0, far), boryaX -> Foe.hidBehind(boryaX) == null);
+            other = BORYA.isEmpty() ? null : mob.level().getNearestEntity(BORYA, condition, mob, x, y, z);
         }
 
-        return другой != null && Math.sqrt(другой.distanceToSqr(x, y, z)) < Math.sqrt(цель.distanceToSqr(x, y, z)) - 1.0;
+        return other != null && Math.sqrt(other.distanceToSqr(x, y, z)) < Math.sqrt(goals2.distanceToSqr(x, y, z)) - 1.0;
     }
 
-    public static boolean злой(Mob м) {
-        if (м.isAlive() && !м.isRemoved()) {
-            if (м.getTags().contains("mcfriend_povtor")) {
+    public static boolean angry(Mob m) {
+        if (m.isAlive() && !m.isRemoved()) {
+            if (m.getTags().contains("mcfriend_povtor")) {
                 return false;
-            } else if (Threat.угроза(м)) {
+            } else if (Threat.threat(m)) {
                 return true;
             } else {
-                return !(м instanceof Enemy) ? false : !(м instanceof NeutralMob нейтральный && !нейтральный.isAngry());
+                return !(m instanceof Enemy) ? false : !(m instanceof NeutralMob neutral && !neutral.isAngry());
             }
         } else {
             return false;
         }
     }
 
-    static boolean невраждебенСейчас(Mob м) {
-        return м instanceof Spider && Threat.наКого(м) == null && м.getLightLevelDependentMagicValue() >= 0.5F;
+    static boolean notHostileNow(Mob m) {
+        return m instanceof Spider && Threat.onPrepWhomGen(m) == null && m.getLightLevelDependentMagicValue() >= 0.5F;
     }
 
-    public boolean знает(Mob м) {
-        return this.знаетСразу(м.getUUID()) && this.отозвался(this.впервые, м);
+    public boolean know(Mob m) {
+        return this.knowAtOnceNow(m.getUUID()) && this.responded(this.firstTime, m);
     }
 
-    private boolean знаетСразу(UUID кто) {
-        Long в = this.видел.get(кто);
-        Long с = this.слышал.get(кто);
-        return в != null && this.сейчас - в <= 200L || с != null && this.сейчас - с <= 200L;
+    private boolean knowAtOnceNow(UUID who2) {
+        Long in = this.saw.get(who2);
+        Long with = this.listen.get(who2);
+        return in != null && this.now2 - in <= 200L || with != null && this.now2 - with <= 200L;
     }
 
-    private boolean отозвался(Map<UUID, Long> с, Mob м) {
-        Long когда = с.get(м.getUUID());
-        return когда == null || this.сейчас - когда >= 4L;
+    private boolean responded(Map<UUID, Long> with, Mob m) {
+        Long whenName = with.get(m.getUUID());
+        return whenName == null || this.now2 - whenName >= 4L;
     }
 
-    public boolean помнит(UUID кто) {
-        return this.видел.containsKey(кто) || this.слышал.containsKey(кто);
+    public boolean remembers(UUID who2) {
+        return this.saw.containsKey(who2) || this.listen.containsKey(who2);
     }
 
-    public boolean видит(Mob м) {
-        Long в = this.видел.get(м.getUUID());
-        return в != null && this.сейчас - в <= 5L && this.отозвался(this.впервые, м);
+    public boolean saw2(Mob m) {
+        Long in = this.saw.get(m.getUUID());
+        return in != null && this.now2 - in <= 5L && this.responded(this.firstTime, m);
     }
 
-    public Mob нацелился(BoryaEntity who) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob aim(BoryaEntity who) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && Threat.наКого(м) == who && this.знает(м) && this.отозвался(this.нацелилсяС, м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && Threat.onPrepWhomGen(m) == who && this.know(m) && this.responded(this.aimWith, m)) {
+                double far = m.distanceToSqr(who);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public static String группа(Mob м) {
-        if (м instanceof Zombie) {
+    public static String group(Mob m) {
+        if (m instanceof Zombie) {
             return "зомби";
-        } else if (м instanceof AbstractSkeleton) {
+        } else if (m instanceof AbstractSkeleton) {
             return "скелет";
-        } else if (м instanceof Spider) {
+        } else if (m instanceof Spider) {
             return "паук";
-        } else if (м instanceof Creeper) {
+        } else if (m instanceof Creeper) {
             return "крипер";
-        } else if (м instanceof Witch) {
+        } else if (m instanceof Witch) {
             return "ведьма";
-        } else if (м instanceof Raider && !(м instanceof Ravager)) {
+        } else if (m instanceof Raider && !(m instanceof Ravager)) {
             return "разбойник";
-        } else if (м instanceof Slime) {
+        } else if (m instanceof Slime) {
             return "слизень";
-        } else if (м instanceof EnderMan) {
+        } else if (m instanceof EnderMan) {
             return "эндермен";
-        } else if (м instanceof Phantom) {
+        } else if (m instanceof Phantom) {
             return "фантом";
         } else {
-            return м instanceof Enemy ? "" : "зверь";
+            return m instanceof Enemy ? "" : "зверь";
         }
     }
 
-    public static Set<String> про(Mob м) {
-        String группа = м == null ? "" : группа(м);
-        if (группа.isEmpty()) {
+    public static Set<String> aboutIt(Mob m) {
+        String group = m == null ? "" : group(m);
+        if (group.isEmpty()) {
             return Set.of();
         }
 
-        Set<String> метки = new HashSet<>();
-        метки.add(группа);
-        if (м instanceof Pillager) {
-            метки.add("арбалет");
-        } else if (м instanceof Vindicator) {
-            метки.add("топор");
-        } else if (м.getType() == EntityType.ZOMBIE || м.getType() == EntityType.ZOMBIE_VILLAGER) {
-            метки.add("зелёный");
-        } else if (м instanceof Drowned) {
-            метки.add("утопленник");
-        } else if (м instanceof Evoker) {
-            метки.add("вызыватель");
+        Set<String> mark2 = new HashSet<>();
+        mark2.add(group);
+        if (m instanceof Pillager) {
+            mark2.add("арбалет");
+        } else if (m instanceof Vindicator) {
+            mark2.add("топор");
+        } else if (m.getType() == EntityType.ZOMBIE || m.getType() == EntityType.ZOMBIE_VILLAGER) {
+            mark2.add("зелёный");
+        } else if (m instanceof Drowned) {
+            mark2.add("утопленник");
+        } else if (m instanceof Evoker) {
+            mark2.add("вызыватель");
         }
 
-        if (м.getMainHandItem().is(Items.TRIDENT)) {
-            метки.add("трезубец");
+        if (m.getMainHandItem().is(Items.TRIDENT)) {
+            mark2.add("трезубец");
         }
 
-        return метки;
+        return mark2;
     }
 
-    public static boolean шипит(Mob м) {
-        return м instanceof Creeper крипер && крипер.isAlive() && (крипер.getSwellDir() > 0 || крипер.isIgnited());
+    public static boolean hisses(Mob m) {
+        return m instanceof Creeper creeper && creeper.isAlive() && (creeper.getSwellDir() > 0 || creeper.isIgnited());
     }
 
-    public Mob шипит(BoryaEntity who, double радиус) {
-        Mob ближний = null;
-        double ближе = радиус * радиус;
+    public Mob hisses(BoryaEntity who, double radius) {
+        Mob nearest2 = null;
+        double nearest = radius * radius;
 
-        for (Mob м : this.злые) {
-            if (шипит(м) && this.знает(м) && this.отозвался(this.шипитС, м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль <= ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (hisses(m) && this.know(m) && this.responded(this.hissesWith, m)) {
+                double far = m.distanceToSqr(who);
+                if (far <= nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public static boolean стрелок(Mob м) {
-        return !(м instanceof RangedAttackMob)
+    public static boolean arrow2(Mob m) {
+        return !(m instanceof RangedAttackMob)
             ? false
-            : м instanceof Witch || оружие(м.getMainHandItem().getItem()) || оружие(м.getOffhandItem().getItem());
+            : m instanceof Witch || weapon(m.getMainHandItem().getItem()) || weapon(m.getOffhandItem().getItem());
     }
 
-    private static boolean оружие(Item что) {
-        return что instanceof ProjectileWeaponItem || что instanceof TridentItem;
+    private static boolean weapon(Item what) {
+        return what instanceof ProjectileWeaponItem || what instanceof TridentItem;
     }
 
-    static double бьётДо(Mob м) {
-        Item в = м.getMainHandItem().getItem();
-        if (в instanceof BowItem) {
+    static double beatTo(Mob m) {
+        Item in = m.getMainHandItem().getItem();
+        if (in instanceof BowItem) {
             return 15.0;
         } else {
-            return в instanceof CrossbowItem ? 8.0 : 10.0;
+            return in instanceof CrossbowItem ? 8.0 : 10.0;
         }
     }
 
-    public Mob стрелок(BoryaEntity who) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob arrow2(BoryaEntity who) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive()
-                && стрелок(м)
-                && Threat.наКого(м) == who
-                && this.знает(м)
-                && this.отозвался(this.нацелилсяС, м)
-                && м.hasLineOfSight(who)
-                && !(м.distanceTo(who) > бьётДо(м))) {
-                double даль = м.distanceToSqr(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive()
+                && arrow2(m)
+                && Threat.onPrepWhomGen(m) == who
+                && this.know(m)
+                && this.responded(this.aimWith, m)
+                && m.hasLineOfSight(who)
+                && !(m.distanceTo(who) > beatTo(m))) {
+                double far = m.distanceToSqr(who);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public Mob ближний(BoryaEntity who, double радиус) {
-        Mob ближний = null;
-        double ближе = радиус * радиус;
+    public Mob nearest2(BoryaEntity who, double radius) {
+        Mob nearest2 = null;
+        double nearest = radius * radius;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && this.видит(м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль <= ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.saw2(m)) {
+                double far = m.distanceToSqr(who);
+                if (far <= nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    List<Mob> уНоры(BoryaEntity who, Player ты) {
-        List<Mob> кто = new ArrayList<>();
+    List<Mob> byBurrow(BoryaEntity who, Player you) {
+        List<Mob> who2 = new ArrayList<>();
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && (Threat.наКого(м) == who || м.distanceTo(who) <= 16.0 && м.getY() >= who.getY() - 3.0 && ты.hasLineOfSight(м))) {
-                кто.add(м);
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && (Threat.onPrepWhomGen(m) == who || m.distanceTo(who) <= 16.0 && m.getY() >= who.getY() - 3.0 && you.hasLineOfSight(m))) {
+                who2.add(m);
             }
         }
 
-        return кто;
+        return who2;
     }
 
-    public Mob новый(BoryaEntity who) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob newName(BoryaEntity who) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && this.видит(м) && !this.заметил.containsKey(м.getUUID())) {
-                double даль = м.distanceToSqr(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.saw2(m) && !this.noticed.containsKey(m.getUUID())) {
+                double far = m.distanceToSqr(who);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public boolean замечен(Mob м) {
-        return this.заметил.containsKey(м.getUUID());
+    public boolean noticed2(Mob m) {
+        return this.noticed.containsKey(m.getUUID());
     }
 
-    public void заметил(Mob м) {
-        this.заметил.put(м.getUUID(), this.сейчас);
+    public void noticed(Mob m) {
+        this.noticed.put(m.getUUID(), this.now2);
 
-        for (Mob другой : this.злые) {
-            if (this.видит(другой)) {
-                this.заметил.put(другой.getUUID(), this.сейчас);
+        for (Mob other : this.angry2) {
+            if (this.saw2(other)) {
+                this.noticed.put(other.getUUID(), this.now2);
             }
         }
     }
 
-    public Mob услышан(BoryaEntity who) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob heard(BoryaEntity who) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            UUID кто = м.getUUID();
-            Long с = this.слышал.get(кто);
-            Long огл = this.оглядывался.get(кто);
-            if (м.isAlive() && с != null && this.сейчас - с <= 10L && this.сейчас - с >= 2L && !this.видит(м) && (огл == null || this.сейчас - огл >= 200L)) {
-                double даль = м.distanceToSqr(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            UUID who2 = m.getUUID();
+            Long with = this.listen.get(who2);
+            Long ogl = this.lookedAround.get(who2);
+            if (m.isAlive() && with != null && this.now2 - with <= 10L && this.now2 - with >= 2L && !this.saw2(m) && (ogl == null || this.now2 - ogl >= 200L)) {
+                double far = m.distanceToSqr(who);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public void оглянулся(Mob м) {
-        this.оглядывался.put(м.getUUID(), this.сейчас);
+    public void lookedAround2(Mob m) {
+        this.lookedAround.put(m.getUUID(), this.now2);
     }
 
-    public Mob слышуНевидного(BoryaEntity who, Predicate<Mob> годится) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob listenUnseen2(BoryaEntity who, Predicate<Mob> fit) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            Long с = this.слышал.get(м.getUUID());
-            if (м.isAlive() && с != null && this.сейчас - с <= 10L && !this.видит(м) && годится.test(м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            Long with = this.listen.get(m.getUUID());
+            if (m.isAlive() && with != null && this.now2 - with <= 10L && !this.saw2(m) && fit.test(m)) {
+                double far = m.distanceToSqr(who);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public Mob злойРядом(Entity who, double даль) {
-        for (Mob м : this.злые) {
-            if (м.isAlive() && м.level() == who.level() && !(м.distanceTo(who) > даль)) {
-                Long с = this.слышал.get(м.getUUID());
-                if (this.замечен(м) || this.видит(м) || с != null && this.сейчас - с <= 200L) {
-                    return м;
+    public Mob angryNearby(Entity who, double far) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && m.level() == who.level() && !(m.distanceTo(who) > far)) {
+                Long with = this.listen.get(m.getUUID());
+                if (this.noticed2(m) || this.saw2(m) || with != null && this.now2 - with <= 200L) {
+                    return m;
                 }
             }
         }
@@ -581,43 +581,43 @@ public final class Enemies {
         return null;
     }
 
-    public int слышноНевидных() {
-        int всего = 0;
+    public int listenUnseen() {
+        int all2 = 0;
 
-        for (Mob м : this.злые) {
-            Long с = this.слышал.get(м.getUUID());
-            if (м.isAlive() && с != null && this.сейчас - с <= 200L && !this.видит(м)) {
-                всего++;
+        for (Mob m : this.angry2) {
+            Long with = this.listen.get(m.getUUID());
+            if (m.isAlive() && with != null && this.now2 - with <= 200L && !this.saw2(m)) {
+                all2++;
             }
         }
 
-        return всего;
+        return all2;
     }
 
-    public boolean сторонился(Mob м) {
-        Long когда = this.сторонился.get(м.getUUID());
-        return когда != null && this.сейчас - когда < 300L;
+    public boolean sides(Mob m) {
+        Long whenName = this.sides.get(m.getUUID());
+        return whenName != null && this.now2 - whenName < 300L;
     }
 
-    public void сторонится(Mob м) {
-        this.сторонился.put(м.getUUID(), this.сейчас);
+    public void sides2(Mob m) {
+        this.sides.put(m.getUUID(), this.now2);
     }
 
-    public long тихо() {
-        return this.сейчас - this.последнийРаз;
+    public long quiet() {
+        return this.now2 - this.lastTimeN;
     }
 
-    public Vec3 стонПосле(long после) {
-        return this.стонВ > после ? this.стонГде : null;
+    public Vec3 moanAfter(long after) {
+        return this.moanIn > after ? this.moanWhere : null;
     }
 
-    public long стонВ() {
-        return this.стонВ;
+    public long moanIn() {
+        return this.moanIn;
     }
 
-    public boolean рядом(BoryaEntity who, double радиус) {
-        for (Mob м : this.злые) {
-            if (м.isAlive() && м.distanceToSqr(who) < радиус * радиус) {
+    public boolean nearby(BoryaEntity who, double radius) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && m.distanceToSqr(who) < radius * radius) {
                 return true;
             }
         }
@@ -625,140 +625,140 @@ public final class Enemies {
         return false;
     }
 
-    public boolean убилиПоследнего() {
-        return this.убит > this.последнийРаз;
+    public boolean killedLast() {
+        return this.killed > this.lastTimeN;
     }
 
-    public Mob вДоме(BoryaEntity who, Set<BlockPos> места) {
-        for (Mob м : this.злые) {
-            if (м.isAlive() && места.contains(м.blockPosition()) && м.hasLineOfSight(who)) {
-                return м;
+    public Mob inHome(BoryaEntity who, Set<BlockPos> place2) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && place2.contains(m.blockPosition()) && m.hasLineOfSight(who)) {
+                return m;
             }
         }
 
         return null;
     }
 
-    public Mob наТебя(Player ты) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public Mob onPrepYouDat(Player you) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && Threat.наКого(м) == ты && this.знает(м)) {
-                double даль = м.distanceToSqr(ты);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && Threat.onPrepWhomGen(m) == you && this.know(m)) {
+                double far = m.distanceToSqr(you);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    public List<Mob> злые() {
-        return Collections.unmodifiableList(this.злые);
+    public List<Mob> angry2() {
+        return Collections.unmodifiableList(this.angry2);
     }
 
-    private void присмотр(BoryaEntity who) {
-        if (!Faint.лежит(who) && !Foe.лежит(who) && !who.погиб() && !who.isSleeping()) {
-            Player ты = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
-            if (ты == null) {
-                this.тыДрался = false;
+    private void atLook(BoryaEntity who) {
+        if (!Faint.lying(who) && !Foe.lying(who) && !who.perished() && !who.isSleeping()) {
+            Player you = who.level()
+                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+            if (you == null) {
+                this.youBrawl = false;
             } else {
-                int ударДавно = ты.tickCount - ты.getLastHurtMobTimestamp();
-                if (ты.getLastHurtMob() instanceof Mob битый && ударДавно <= 600) {
-                    this.тыБил.merge(битый.getUUID(), this.сейчас - ударДавно, Math::max);
+                int hitLongAgo = you.tickCount - you.getLastHurtMobTimestamp();
+                if (you.getLastHurtMob() instanceof Mob beaten && hitLongAgo <= 600) {
+                    this.youBeat.merge(beaten.getUUID(), this.now2 - hitLongAgo, Math::max);
                 }
 
-                for (Mob м : this.злые) {
-                    if (м.isAlive() && Threat.наКого(м) == ты && this.знает(м)) {
-                        UUID кто = м.getUUID();
-                        if (!this.заТебя.containsKey(кто)) {
-                            this.заТебя.put(кто, this.сейчас);
+                for (Mob m : this.angry2) {
+                    if (m.isAlive() && Threat.onPrepWhomGen(m) == you && this.know(m)) {
+                        UUID who2 = m.getUUID();
+                        if (!this.behindYouDat.containsKey(who2)) {
+                            this.behindYouDat.put(who2, this.now2);
                         }
 
-                        if (this.сейчас - this.заТебя.get(кто) >= 4L) {
-                            if (м.distanceTo(who) < 8.0 && !(who.tasks().current() instanceof Foe) && this.испугалсяЗаТебя.add(кто)) {
-                                who.eyes().выходка(5, 1.0F);
+                        if (this.now2 - this.behindYouDat.get(who2) >= 4L) {
+                            if (m.distanceTo(who) < 8.0 && !(who.tasks().current() instanceof Foe) && this.frightBehindYouDat.add(who2)) {
+                                who.eyes().antic(5, 1.0F);
                             }
 
-                            if (!this.предупредил.containsKey(кто)
-                                && !this.тыБил.containsKey(кто)
-                                && м.distanceTo(ты) <= 6.0
-                                && сзади(ты, м)
-                                && м.hasLineOfSight(ты)
-                                && !Fight.бьёт(who, м)) {
-                                this.сзадиТебя(who, м);
+                            if (!this.warned.containsKey(who2)
+                                && !this.youBeat.containsKey(who2)
+                                && m.distanceTo(you) <= 6.0
+                                && behindUs(you, m)
+                                && m.hasLineOfSight(you)
+                                && !Fight.beat2(who, m)) {
+                                this.behindUsYouDat(who, m);
                             } else {
-                                this.увиделСзади.remove(кто);
+                                this.bySawBehindUs.remove(who2);
                             }
                         }
                     }
                 }
 
-                if (ты.getLastHurtMob() instanceof Mob м
-                    && злой(м)
-                    && ты.tickCount - ты.getLastHurtMobTimestamp() <= 60
-                    && м.distanceTo(who) <= 16.0
-                    && (this.видит(м) || Sights.видитЧастьСпереди(who, ты))) {
-                    boolean сам = who.дерётсяСейчас()
-                        || (Fight.всегда || OpenSkills.бой()) && !who.getTags().contains("mcfriend.без_драки") && Уверенность.осилит(who, м);
-                    if (!сам) {
-                        Remark.сказать(who, Lines.БОЙ_ДЕРЖИСЬ, null);
+                if (you.getLastHurtMob() instanceof Mob m
+                    && angry(m)
+                    && you.tickCount - you.getLastHurtMobTimestamp() <= 60
+                    && m.distanceTo(who) <= 16.0
+                    && (this.saw2(m) || Sights.sawPartsAhead(who, you))) {
+                    boolean self = who.fightHimNow()
+                        || (Fight.always || OpenSkills.fight()) && !who.getTags().contains("mcfriend.без_драки") && Confidence.canManage(who, m);
+                    if (!self) {
+                        Remark.say2(who, Lines.FIGHT_HOLD, null);
                     }
 
-                    if (!this.тыДрался) {
-                        McFriend.LOGGER.info("Боря: ты дерёшься рядом — {}", м.getType().getDescription().getString());
+                    if (!this.youBrawl) {
+                        McFriend.LOGGER.info("Боря: ты дерёшься рядом — {}", m.getType().getDescription().getString());
                     }
 
-                    this.тыДрался = true;
+                    this.youBrawl = true;
                 }
 
-                if (this.тыДрался && !this.злыеУ(ты) && !(who.tasks().current() instanceof Foe)) {
-                    this.тыДрался = false;
+                if (this.youBrawl && !this.angryBy(you) && !(who.tasks().current() instanceof Foe)) {
+                    this.youBrawl = false;
                     McFriend.LOGGER.info("Боря: злые у тебя кончились — гляну на тебя");
-                    who.послеДраки(ты);
+                    who.afterBrawl(you);
                 }
             }
         }
     }
 
-    private void сзадиТебя(BoryaEntity who, Mob м) {
-        UUID кто = м.getUUID();
-        if (Foe.повёрнут(who, м) && Sights.видноЧасть(who, м)) {
-            this.увиделСзади.putIfAbsent(кто, this.сейчас);
-            if (this.сейчас - this.увиделСзади.get(кто) >= 4L && Remark.сказать(who, Lines.БОЙ_СЗАДИ, null, про(м))) {
-                this.предупредил.put(кто, this.сейчас);
-                this.увиделСзади.remove(кто);
+    private void behindUsYouDat(BoryaEntity who, Mob m) {
+        UUID who2 = m.getUUID();
+        if (Foe.turns(who, m) && Sights.sawParts2(who, m)) {
+            this.bySawBehindUs.putIfAbsent(who2, this.now2);
+            if (this.now2 - this.bySawBehindUs.get(who2) >= 4L && Remark.say2(who, Lines.FIGHT_BEHIND_US, null, aboutIt(m))) {
+                this.warned.put(who2, this.now2);
+                this.bySawBehindUs.remove(who2);
             }
         } else {
-            this.увиделСзади.remove(кто);
-            if (who.стеречьМожно() && !who.дерётсяСейчас()) {
-                Long с = this.обернулсяЗаТебя.get(кто);
-                if (с == null) {
-                    McFriend.LOGGER.info("Боря: злой у тебя за спиной, а я его не вижу — оборачиваюсь ({})", м.getType().getDescription().getString());
-                    this.обернулсяЗаТебя.put(кто, this.сейчас);
-                    с = this.сейчас;
+            this.bySawBehindUs.remove(who2);
+            if (who.guardsMay() && !who.fightHimNow()) {
+                Long with = this.turnedBehindYouDat.get(who2);
+                if (with == null) {
+                    McFriend.LOGGER.info("Боря: злой у тебя за спиной, а я его не вижу — оборачиваюсь ({})", m.getType().getDescription().getString());
+                    this.turnedBehindYouDat.put(who2, this.now2);
+                    with = this.now2;
                 }
 
-                if (this.сейчас - с < 30L) {
-                    who.eyes().вздрогнуть(м.getEyePosition(), 2);
+                if (this.now2 - with < 30L) {
+                    who.eyes().flinch(m.getEyePosition(), 2);
                 }
             }
         }
     }
 
-    public void забытьДраку() {
-        this.тыДрался = false;
+    public void forgetsBrawl() {
+        this.youBrawl = false;
     }
 
-    boolean злыеУ(Player ты) {
-        for (Mob м : this.злые) {
-            if (м.isAlive() && this.знает(м)) {
-                LivingEntity на = Threat.наКого(м);
-                if (на == ты || на instanceof BoryaEntity || м.distanceTo(ты) <= 8.0) {
+    boolean angryBy(Player you) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.know(m)) {
+                LivingEntity onPrep = Threat.onPrepWhomGen(m);
+                if (onPrep == you || onPrep instanceof BoryaEntity || m.distanceTo(you) <= 8.0) {
                     return true;
                 }
             }
@@ -767,72 +767,72 @@ public final class Enemies {
         return false;
     }
 
-    static boolean сзади(Player ты, Mob м) {
-        Vec3 взгляд = ты.getViewVector(1.0F);
-        Vec3 до = м.position().subtract(ты.position());
-        double в = Math.hypot(взгляд.x, взгляд.z);
-        double д = Math.hypot(до.x, до.z);
-        return !(в < 1.0E-4) && !(д < 1.0E-4) ? (взгляд.x * до.x + взгляд.z * до.z) / (в * д) < Math.cos(Math.toRadians(100.0)) : false;
+    static boolean behindUs(Player you, Mob m) {
+        Vec3 gaze = you.getViewVector(1.0F);
+        Vec3 to = m.position().subtract(you.position());
+        double in = Math.hypot(gaze.x, gaze.z);
+        double d3 = Math.hypot(to.x, to.z);
+        return !(in < 1.0E-4) && !(d3 < 1.0E-4) ? (gaze.x * to.x + gaze.z * to.z) / (in * d3) < Math.cos(Math.toRadians(100.0)) : false;
     }
 
-    private void стеречьГлазами(BoryaEntity who) {
-        Mob кого = this.стережёт;
-        boolean можно = who.стеречьМожно() && !Foe.лежит(who) && !Faint.лежит(who) && !Follow.наХоду(who);
-        if (кого != null && (!кого.isAlive() || кого.isRemoved() || !можно)) {
-            кого = null;
+    private void guardsEye(BoryaEntity who) {
+        Mob whomGen = this.guards;
+        boolean may = who.guardsMay() && !Foe.lying(who) && !Faint.lying(who) && !Follow.onPrepMove(who);
+        if (whomGen != null && (!whomGen.isAlive() || whomGen.isRemoved() || !may)) {
+            whomGen = null;
         }
 
-        this.пауза = false;
-        if (кого != null && this.спокойный(who, кого)) {
-            if (this.поглядываетНа != кого) {
-                this.поглядываетНа = кого;
-                this.поглядываетС = this.сейчас;
+        this.pause = false;
+        if (whomGen != null && this.calm(who, whomGen)) {
+            if (this.glancesOnPrep != whomGen) {
+                this.glancesOnPrep = whomGen;
+                this.glancesWith = this.now2;
             }
 
-            this.пауза = (this.сейчас - this.поглядываетС) % 100L >= 20L;
+            this.pause = (this.now2 - this.glancesWith) % 100L >= 20L;
         } else {
-            this.поглядываетНа = null;
+            this.glancesOnPrep = null;
         }
 
-        Entity глазам = this.пауза ? null : кого;
-        if (this.стережёт == null && можно && this.невидноС >= 0L && this.сейчас - this.невидноС >= 40L) {
-            Player ты = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
-            if (ты != null && Sights.видноЧасть(who, ты)) {
-                глазам = ты;
+        Entity eyes = this.pause ? null : whomGen;
+        if (this.guards == null && may && this.unseenWith >= 0L && this.now2 - this.unseenWith >= 40L) {
+            Player you = who.level()
+                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+            if (you != null && Sights.sawParts2(who, you)) {
+                eyes = you;
             }
         }
 
-        who.eyes().стеречь(глазам);
+        who.eyes().guards2(eyes);
     }
 
-    private boolean спокойный(BoryaEntity who, Mob м) {
-        LivingEntity на = Threat.наКого(м);
-        return !(на instanceof Player) && !(на instanceof BoryaEntity) && !шипит(м)
-            ? Foe.сидитДома(who) || !this.подходит(м) && (м.distanceTo(who) > 10.0 || this.сторонился(м))
+    private boolean calm(BoryaEntity who, Mob m) {
+        LivingEntity onPrep = Threat.onPrepWhomGen(m);
+        return !(onPrep instanceof Player) && !(onPrep instanceof BoryaEntity) && !hisses(m)
+            ? Foe.sidHome(who) || !this.approach2(m) && (m.distanceTo(who) > 10.0 || this.sides(m))
             : false;
     }
 
-    public Mob неспокойный(BoryaEntity who, double радиус) {
-        Mob ближний = null;
-        double ближе = радиус * радиус;
+    public Mob uneasy(BoryaEntity who, double radius) {
+        Mob nearest2 = null;
+        double nearest = radius * radius;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && this.видит(м) && !this.спокойный(who, м)) {
-                double даль = м.distanceToSqr(who);
-                if (даль <= ближе) {
-                    ближе = даль;
-                    ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.saw2(m) && !this.calm(who, m)) {
+                double far = m.distanceToSqr(who);
+                if (far <= nearest) {
+                    nearest = far;
+                    nearest2 = m;
                 }
             }
         }
 
-        return ближний;
+        return nearest2;
     }
 
-    private boolean знаетКого(BoryaEntity who) {
-        for (Mob м : this.злые) {
-            if (м.isAlive() && !м.isRemoved() && м.level() == who.level() && м.distanceTo(who) <= 32.0 && this.знает(м)) {
+    private boolean knowWhomGen(BoryaEntity who) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && !m.isRemoved() && m.level() == who.level() && m.distanceTo(who) <= 32.0 && this.know(m)) {
                 return true;
             }
         }
@@ -840,95 +840,95 @@ public final class Enemies {
         return false;
     }
 
-    public boolean настороже() {
-        return this.стережёт != null || this.невидноС >= 0L;
+    public boolean alert() {
+        return this.guards != null || this.unseenWith >= 0L;
     }
 
-    public String почемуНеСтережёт(BoryaEntity who) {
-        Mob ближний = null;
-        double ближе = Double.MAX_VALUE;
+    public String whySoNotGuards(BoryaEntity who) {
+        Mob nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (Mob м : this.злые) {
-            if (м.isAlive() && !м.isRemoved() && м.level() == who.level() && м.distanceTo(who) < ближе) {
-                ближе = м.distanceTo(who);
-                ближний = м;
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && !m.isRemoved() && m.level() == who.level() && m.distanceTo(who) < nearest) {
+                nearest = m.distanceTo(who);
+                nearest2 = m;
             }
         }
 
-        if (ближний == null) {
+        if (nearest2 == null) {
             return "";
-        } else if (this.пауза && this.стережёт != null) {
-            return this.стережёт.getName().getString() + ": спокойный — поглядывает";
+        } else if (this.pause && this.guards != null) {
+            return this.guards.getName().getString() + ": спокойный — поглядывает";
         } else {
-            String кто = ближний.getName().getString() + ": ";
-            String нельзя = who.почемуНеСтеречь();
-            if (!нельзя.isEmpty()) {
-                return кто + "нельзя — " + нельзя;
-            } else if (Foe.лежит(who) || Faint.лежит(who)) {
-                return кто + "нельзя — лежит";
-            } else if (ближний.isInvisible()) {
-                return кто + "невидимый";
-            } else if (ближе > 32.0) {
-                return кто + "дальше 32";
-            } else if (!this.знает(ближний)) {
-                return кто + "не знает — не видел и не слышал 10 с";
+            String who2 = nearest2.getName().getString() + ": ";
+            String cannot = who.whySoNotGuards();
+            if (!cannot.isEmpty()) {
+                return who2 + "нельзя — " + cannot;
+            } else if (Foe.lying(who) || Faint.lying(who)) {
+                return who2 + "нельзя — лежит";
+            } else if (nearest2.isInvisible()) {
+                return who2 + "невидимый";
+            } else if (nearest > 32.0) {
+                return who2 + "дальше 32";
+            } else if (!this.know(nearest2)) {
+                return who2 + "не знает — не видел и не слышал 10 с";
             } else {
-                return Sights.видноЧасть(who, ближний) ? кто + "ещё не выбрал" : кто + "не видно";
+                return Sights.sawParts2(who, nearest2) ? who2 + "ещё не выбрал" : who2 + "не видно";
             }
         }
     }
 
-    private void выбратьКогоСтеречь(BoryaEntity who) {
-        Mob лучший = this.стережёт != null && this.годенСтеречь(who, this.стережёт) ? this.стережёт : null;
-        double ближе = лучший != null ? лучший.distanceTo(who) - 3.0 : 32.0;
+    private void choiceWhomGenGuards(BoryaEntity who) {
+        Mob best2 = this.guards != null && this.fitGuards(who, this.guards) ? this.guards : null;
+        double nearest = best2 != null ? best2.distanceTo(who) - 3.0 : 32.0;
 
-        for (Mob м : this.злые) {
-            if (м != лучший && this.годенСтеречь(who, м)) {
-                double даль = м.distanceTo(who);
-                if (даль < ближе) {
-                    ближе = даль;
-                    лучший = м;
+        for (Mob m : this.angry2) {
+            if (m != best2 && this.fitGuards(who, m)) {
+                double far = m.distanceTo(who);
+                if (far < nearest) {
+                    nearest = far;
+                    best2 = m;
                 }
             }
         }
 
-        this.стережёт = лучший;
-        if (лучший != null) {
-            this.невидноС = -1L;
-        } else if (this.знаетКого(who)) {
-            if (this.невидноС < 0L) {
-                this.невидноС = this.сейчас;
+        this.guards = best2;
+        if (best2 != null) {
+            this.unseenWith = -1L;
+        } else if (this.knowWhomGen(who)) {
+            if (this.unseenWith < 0L) {
+                this.unseenWith = this.now2;
             }
         } else {
-            this.невидноС = -1L;
+            this.unseenWith = -1L;
         }
     }
 
-    private boolean годенСтеречь(BoryaEntity who, Mob м) {
-        return м.isAlive()
-            && !м.isRemoved()
-            && !м.isInvisible()
-            && м.level() == who.level()
-            && м.distanceTo(who) <= 32.0
-            && this.знает(м)
-            && Sights.видноЧасть(who, м);
+    private boolean fitGuards(BoryaEntity who, Mob m) {
+        return m.isAlive()
+            && !m.isRemoved()
+            && !m.isInvisible()
+            && m.level() == who.level()
+            && m.distanceTo(who) <= 32.0
+            && this.know(m)
+            && Sights.sawParts2(who, m);
     }
 
-    public Mob стережёт() {
-        return this.стережёт;
+    public Mob guards() {
+        return this.guards;
     }
 
-    public void стеречь(Mob м) {
-        this.стережёт = м;
+    public void guards2(Mob m) {
+        this.guards = m;
     }
 
-    public interface Голос {
-        long mcfriend$звучал();
+    public interface Voice {
+        long mcfriend$sounded();
     }
 
-    public interface Цель {
-        boolean mcfriend$наИгрока();
+    public interface Goal {
+        boolean mcfriend$onPrepPlayer();
 
-        TargetingConditions mcfriend$условия();
+        TargetingConditions mcfriend$condition();
     }
 }

@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.ActionLog;
-import net.donila.friend.debug.Откуда;
+import net.donila.friend.debug.FromWhere;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,49 +22,49 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Bubble {
     private final Mob who;
-    private final EntityDataAccessor<CompoundTag> КЛЮЧ;
-    private final Deque<Lines.Кусок> очередь = new ArrayDeque<>();
-    private int осталось;
-    private int номер;
-    private String настроение = "спокойно";
-    private int кусок = -1;
-    private Object чья;
-    private boolean лицоВедёт;
-    private Lines.Фраза фразаСейчас;
-    private int лицоСейчас = 0;
-    private int лицоЖдёт = 0;
-    private long лицоЖдётДо;
-    private final Deque<Bubble.Ждёт> ждут = new ArrayDeque<>();
-    static final int МЕЖДУ = 10;
-    private boolean между;
-    private String откуда;
-    private String место;
-    private Bubble.Ждёт тебеЖдёт;
-    private long тебеЖдётДо;
-    static final int ТЕБЕ_ЖДАТЬ = 100;
-    private final Map<Object, Bubble.Место> места = new IdentityHashMap<>();
-    private boolean спит;
-    private static final long НЕ_ЗНАЕМ = Long.MIN_VALUE;
-    private long звучалоВ = Long.MIN_VALUE;
-    private final ArrayDeque<Bubble.Прозвучала> прозвучали = new ArrayDeque<>();
-    static final int МУРЧАТЬ = 70;
-    private String текст = "";
+    private final EntityDataAccessor<CompoundTag> KEY;
+    private final Deque<Lines.Piece> queue = new ArrayDeque<>();
+    private int remained;
+    private int number;
+    private String mood = "спокойно";
+    private int piece3 = -1;
+    private Object whose;
+    private boolean faceSkinLead;
+    private Lines.Phrase phraseNow;
+    private int faceSkinNow = 0;
+    private int faceSkinWait = 0;
+    private long faceSkinWaitTo;
+    private final Deque<Bubble.Awaits> wait = new ArrayDeque<>();
+    static final int BETWEEN = 10;
+    private boolean between;
+    private String fromWhere;
+    private String place3;
+    private Bubble.Awaits youDatWait;
+    private long youDatWaitTo;
+    static final int YOU_DAT_WAIT = 100;
+    private final Map<Object, Bubble.Place> place2 = new IdentityHashMap<>();
+    private boolean sleep;
+    private static final long NOT_KNOW = Long.MIN_VALUE;
+    private long soundedIn = Long.MIN_VALUE;
+    private final ArrayDeque<Bubble.Sounded> sounded2 = new ArrayDeque<>();
+    static final int PURR = 70;
+    private String text = "";
     private Map<String, String> translations = Map.of();
-    private String какСейчас = "спокойно";
-    private int номерСейчас;
+    private String howNow = "спокойно";
+    private int numberNow;
 
     private static final int HISTORY_LIMIT = 32;
     private final ListTag history = new ListTag();
 
-    private void remember(Lines.Фраза phrase) {
+    private void remember(Lines.Phrase phrase) {
         CompoundTag entry = new CompoundTag();
-        entry.putString("text", phrase.текст());
+        entry.putString("text", phrase.text());
         entry.putLong("tick", this.who.level().getGameTime());
-        entry.putBoolean("addressed", phrase.тебе());
+        entry.putBoolean("addressed", phrase.youDat());
         CompoundTag translations = new CompoundTag();
-        for (String language : Язык.LANGUAGES) {
+        for (String language : Language.LANGUAGES) {
             StringBuilder line = new StringBuilder();
-            for (Lines.Кусок piece : phrase.куски()) {
+            for (Lines.Piece piece : phrase.piece2()) {
                 String part = piece.translations().get(language);
                 if (part != null && !part.isBlank()) {
                     if (line.length() > 0) line.append(' ');
@@ -90,238 +90,238 @@ public final class Bubble {
         }
     }
 
-    public Bubble(Mob who, EntityDataAccessor<CompoundTag> ключ) {
+    public Bubble(Mob who, EntityDataAccessor<CompoundTag> key) {
         this.who = who;
-        this.КЛЮЧ = ключ;
+        this.KEY = key;
     }
 
-    public static CompoundTag начало() {
-        return сложить("", Map.of(), "спокойно", 0);
+    public static CompoundTag began() {
+        return stackUp("", Map.of(), "спокойно", 0);
     }
 
-    public void sayStareQuestion(Lines.Фраза phrase, Object owner) {
-        this.сказать(phrase, owner, false, "stare");
+    public void sayStareQuestion(Lines.Phrase phrase, Object owner) {
+        this.say2(phrase, owner, false, "stare");
     }
 
-    public void сказать(Lines.Фраза фраза, Object чья) {
-        this.сказать(фраза, чья, false);
+    public void say2(Lines.Phrase phrase, Object whose) {
+        this.say2(phrase, whose, false);
     }
 
-    public void сказатьСЛицом(Lines.Фраза фраза, Object чья) {
-        this.сказать(фраза, чья, true, null);
+    public void sayWithFaceSkin(Lines.Phrase phrase, Object whose) {
+        this.say2(phrase, whose, true, null);
     }
 
-    public void сказатьСЛицом(Lines.Фраза фраза, Object чья, String место) {
-        this.сказать(фраза, чья, true, место);
+    public void sayWithFaceSkin(Lines.Phrase phrase, Object whose, String place3) {
+        this.say2(phrase, whose, true, place3);
     }
 
-    public String откуда() {
-        return this.откуда;
+    public String fromWhere() {
+        return this.fromWhere;
     }
 
-    private boolean ставитьЛицо(BoryaEntity боря, float секунд) {
-        if (!боря.eyes().охотится()) {
+    private boolean placesFaceSkin(BoryaEntity borya, float seconds) {
+        if (!borya.eyes().hunt()) {
             return true;
         }
 
-        if (!Lines.БОЙ_СЗАДИ.getPath().equals(this.место)) {
+        if (!Lines.FIGHT_BEHIND_US.getPath().equals(this.place3)) {
             return false;
         }
 
-        боря.eyes().обязательное(секунд);
+        borya.eyes().required(seconds);
         return true;
     }
 
-    private void сказать(Lines.Фраза фраза, Object чья, boolean лицо) {
-        this.сказать(фраза, чья, лицо, null);
+    private void say2(Lines.Phrase phrase, Object whose, boolean faceSkin) {
+        this.say2(phrase, whose, faceSkin, null);
     }
 
-    private void сказать(Lines.Фраза фраза, Object чья, boolean лицо, String место) {
-        if (!this.спит && !фраза.куски().isEmpty()) {
-            String откуда = null;
-            if (ActionLog.пишет()) {
-                String где = Откуда.где();
-                откуда = место == null ? где : (где != null && !где.isEmpty() ? где + " · " + место : место);
+    private void say2(Lines.Phrase phrase, Object whose, boolean faceSkin, String place3) {
+        if (!this.sleep && !phrase.piece2().isEmpty()) {
+            String fromWhere = null;
+            if (ActionLog.writer3()) {
+                String where = FromWhere.where();
+                fromWhere = place3 == null ? where : (where != null && !where.isEmpty() ? where + " · " + place3 : place3);
             }
 
-            if (!(this.who instanceof BoryaEntity боря && боря.злитсяМолчит(чья))) {
-                if (this.who instanceof BoryaEntity тихий && тихий.молчитБезТебя()) {
-                    this.вЛог("не сказана: дома, тебя рядом нет", фраза, чья, место);
-                } else if (this.говорит()) {
-                    this.ждут.add(new Bubble.Ждёт(фраза, чья, лицо, откуда, место));
-                    this.вЛог("ждёт очереди", фраза, чья, место);
+            if (!(this.who instanceof BoryaEntity borya && borya.angrySilent(whose))) {
+                if (this.who instanceof BoryaEntity quiet && quiet.silentWithoutYouDat()) {
+                    this.inLogBook("не сказана: дома, тебя рядом нет", phrase, whose, place3);
+                } else if (this.say()) {
+                    this.wait.add(new Bubble.Awaits(phrase, whose, faceSkin, fromWhere, place3));
+                    this.inLogBook("ждёт очереди", phrase, whose, place3);
                 } else {
-                    this.начать(фраза, чья, лицо, откуда, место);
+                    this.began2(phrase, whose, faceSkin, fromWhere, place3);
                 }
             }
         }
     }
 
-    private void вЛог(String что, Lines.Фраза фраза, Object чья, String место) {
-        if (this.who instanceof BoryaEntity && фраза != null) {
+    private void inLogBook(String what, Lines.Phrase phrase, Object whose, String place3) {
+        if (this.who instanceof BoryaEntity && phrase != null) {
             McFriend.LOGGER
                 .info(
                     "Боря: фраза {} — «{}» ({}{}, {})",
                     new Object[]{
-                        что,
-                        фраза.текст(),
-                        место == null ? "" : место + ", ",
-                        фраза.тебе() ? "тебе" : "в пространство",
-                        чья == null ? "ничья" : чья.getClass().getSimpleName()
+                        what,
+                        phrase.text(),
+                        place3 == null ? "" : place3 + ", ",
+                        phrase.youDat() ? "тебе" : "в пространство",
+                        whose == null ? "ничья" : whose.getClass().getSimpleName()
                     }
                 );
         }
     }
 
-    public void неДальше(Object чья, Vec3 точка, double блоков) {
-        if (чья != null) {
-            this.места.put(чья, new Bubble.Место(точка, блоков));
+    public void notFar(Object whose, Vec3 point, double block) {
+        if (whose != null) {
+            this.place2.put(whose, new Bubble.Place(point, block));
         }
     }
 
-    public void безМеста(Object чья) {
-        this.места.remove(чья);
+    public void withoutPlace(Object whose) {
+        this.place2.remove(whose);
     }
 
-    private void начать(Lines.Фраза фраза, Object чья, boolean лицо, String откуда, String место) {
-        if (this.who instanceof BoryaEntity тихий && тихий.молчитБезТебя()) {
-            this.вЛог("не сказана: дома, тебя рядом нет", фраза, чья, место);
-            this.тебеЖдёт = null;
-            if (чья != null) {
-                this.места.remove(чья);
+    private void began2(Lines.Phrase phrase, Object whose, boolean faceSkin, String fromWhere, String place3) {
+        if (this.who instanceof BoryaEntity quiet && quiet.silentWithoutYouDat()) {
+            this.inLogBook("не сказана: дома, тебя рядом нет", phrase, whose, place3);
+            this.youDatWait = null;
+            if (whose != null) {
+                this.place2.remove(whose);
             }
 
-            this.паузаПередСледующей();
-        } else if (фраза.тебе() && this.who instanceof BoryaEntity боря && боря.тебяНеВидит(чья)) {
-            if (this.тебеЖдёт == null || this.тебеЖдёт.фраза() != фраза) {
-                this.тебеЖдёт = new Bubble.Ждёт(фраза, чья, лицо, откуда, место);
-                this.тебеЖдётДо = this.who.level().getGameTime() + 100L;
-                this.вЛог("ждёт, пока увидит тебя", фраза, чья, место);
+            this.pauseBeforeNext();
+        } else if (phrase.youDat() && this.who instanceof BoryaEntity borya && borya.youDatNotSaw(whose)) {
+            if (this.youDatWait == null || this.youDatWait.phrase() != phrase) {
+                this.youDatWait = new Bubble.Awaits(phrase, whose, faceSkin, fromWhere, place3);
+                this.youDatWaitTo = this.who.level().getGameTime() + 100L;
+                this.inLogBook("ждёт, пока увидит тебя", phrase, whose, place3);
             }
         } else {
-            Bubble.Место место0 = чья == null ? null : this.места.remove(чья);
-            if (место0 != null && this.who.position().distanceTo(место0.точка()) > место0.блоков()) {
+            Bubble.Place place30 = whose == null ? null : this.place2.remove(whose);
+            if (place30 != null && this.who.position().distanceTo(place30.point()) > place30.block()) {
                 McFriend.LOGGER
                     .info(
                         "Боря: фраза не сказана — отошёл от места на {} бл, а говорить её не дальше {}",
-                        String.format(Locale.ROOT, "%.1f", this.who.position().distanceTo(место0.точка())),
-                        место0.блоков()
+                        String.format(Locale.ROOT, "%.1f", this.who.position().distanceTo(place30.point())),
+                        place30.block()
                     );
-                this.тебеЖдёт = null;
-                this.паузаПередСледующей();
+                this.youDatWait = null;
+                this.pauseBeforeNext();
             } else {
-                this.тебеЖдёт = null;
-                if (this.who instanceof BoryaEntity вТьме && вТьме.постройки().тьма()) {
-                    фраза = фраза.тон("страх", null);
+                this.youDatWait = null;
+                if (this.who instanceof BoryaEntity inDarkness && inDarkness.building22().darkness()) {
+                    phrase = phrase.tone("страх", null);
                 }
 
-                this.откуда = откуда;
-                this.место = место;
-                this.очередь.clear();
-                this.чья = чья;
-                this.кусок = -1;
-                this.между = false;
-                this.лицоВедёт = лицо;
-                this.фразаСейчас = фраза;
-                this.лицоСейчас = 0;
-                this.вЛог("говорит", фраза, чья, место);
-                this.remember(фраза);
-                if ("stare".equals(место) && this.who instanceof BoryaEntity) {
-                    ((BoryaEntity) this.who).watched().awaitAnswer(фраза.текст());
+                this.fromWhere = fromWhere;
+                this.place3 = place3;
+                this.queue.clear();
+                this.whose = whose;
+                this.piece3 = -1;
+                this.between = false;
+                this.faceSkinLead = faceSkin;
+                this.phraseNow = phrase;
+                this.faceSkinNow = 0;
+                this.inLogBook("говорит", phrase, whose, place3);
+                this.remember(phrase);
+                if ("stare".equals(place3) && this.who instanceof BoryaEntity) {
+                    ((BoryaEntity) this.who).watched().awaitAnswer(phrase.text());
                 }
-                this.прозвучали.addFirst(new Bubble.Прозвучала(фраза.текст(), this.who.level().getGameTime(), место));
+                this.sounded2.addFirst(new Bubble.Sounded(phrase.text(), this.who.level().getGameTime(), place3));
 
-                while (this.прозвучали.size() > 3) {
-                    this.прозвучали.removeLast();
-                }
-
-                if (фраза.вена() && this.who instanceof BoryaEntity злой) {
-                    злой.вена(фраза.длится());
+                while (this.sounded2.size() > 3) {
+                    this.sounded2.removeLast();
                 }
 
-                if (лицо && фраза.неМоргает() && this.who instanceof BoryaEntity боря) {
-                    боря.eyes().неМоргать(Math.round(фраза.длится() * 20.0F) + 10);
+                if (phrase.vein() && this.who instanceof BoryaEntity angry) {
+                    angry.vein(phrase.lasts());
                 }
 
-                this.очередь.addAll(фраза.куски());
-                if (фраза.тебе() && this.who instanceof BoryaEntity тебеБоря) {
-                    тебеБоря.тебеЗазвучала(фраза, чья);
+                if (faceSkin && phrase.notBlink() && this.who instanceof BoryaEntity borya) {
+                    borya.eyes().notBlink(Math.round(phrase.lasts() * 20.0F) + 10);
                 }
 
-                this.осталось = 0;
-                this.дальше();
+                this.queue.addAll(phrase.piece2());
+                if (phrase.youDat() && this.who instanceof BoryaEntity youDatBorya) {
+                    youDatBorya.youDatSounded(phrase, whose);
+                }
+
+                this.remained = 0;
+                this.far2();
             }
         }
     }
 
-    public void сказать(String фраза, String настроение, Object чья) {
-        String как = настроение != null && !настроение.isBlank() ? настроение : "спокойно";
-        List<Lines.Кусок> куски = new ArrayList<>();
+    public void say2(String phrase, String mood, Object whose) {
+        String how = mood != null && !mood.isBlank() ? mood : "спокойно";
+        List<Lines.Piece> piece2 = new ArrayList<>();
 
-        List<String> русские = нарезать(фраза);
+        List<String> russian = slice(phrase);
         // Перевод берём только если в нём столько же предложений, сколько в русском: куски показываются по очереди.
         Map<String, List<String>> translated = new LinkedHashMap<>();
-        for (String lang : Язык.LANGUAGES) {
-            String found = Язык.lookup(lang, фраза);
-            List<String> sentences = found == null || found.equals(фраза) ? List.of() : нарезать(found);
-            if (!sentences.isEmpty() && sentences.size() == русские.size()) {
+        for (String lang : Language.LANGUAGES) {
+            String found = Language.lookup(lang, phrase);
+            List<String> sentences = found == null || found.equals(phrase) ? List.of() : slice(found);
+            if (!sentences.isEmpty() && sentences.size() == russian.size()) {
                 translated.put(lang, sentences);
             }
         }
 
-        for (int i = 0; i < русские.size(); i++) {
+        for (int i = 0; i < russian.size(); i++) {
             Map<String, String> chunk = new LinkedHashMap<>();
             for (Map.Entry<String, List<String>> translation : translated.entrySet()) {
                 chunk.put(translation.getKey(), translation.getValue().get(i));
             }
-            куски.add(new Lines.Кусок(русские.get(i), 0, как, 0, false, chunk));
+            piece2.add(new Lines.Piece(russian.get(i), 0, how, 0, false, chunk));
         }
 
-        this.сказать(new Lines.Фраза(куски, 0, как), чья);
+        this.say2(new Lines.Phrase(piece2, 0, how), whose);
     }
 
-    public void сказать(String фраза, String настроение) {
-        this.сказать(фраза, настроение, null);
+    public void say2(String phrase, String mood) {
+        this.say2(phrase, mood, null);
     }
 
-    public void сказать(String фраза) {
-        this.сказать(фраза, "спокойно", null);
+    public void say2(String phrase) {
+        this.say2(phrase, "спокойно", null);
     }
 
-    public static float секунд(String фраза) {
-        int тиков = 0;
+    public static float seconds(String phrase) {
+        int tick2 = 0;
 
-        for (String кусок : нарезать(фраза)) {
-            тиков += висеть(кусок);
+        for (String piece3 : slice(phrase)) {
+            tick2 += hang(piece3);
         }
 
-        return тиков / 20.0F;
+        return tick2 / 20.0F;
     }
 
-    public Lines.Фраза фразаСейчас() {
-        return this.фразаСейчас;
+    public Lines.Phrase phraseNow() {
+        return this.phraseNow;
     }
 
-    public boolean говорит() {
-        return this.осталось > 0 || !this.очередь.isEmpty() || !this.ждут.isEmpty() || this.тебеЖдёт != null;
+    public boolean say() {
+        return this.remained > 0 || !this.queue.isEmpty() || !this.wait.isEmpty() || this.youDatWait != null;
     }
 
-    private boolean звучит() {
-        return !this.между && (this.осталось > 0 || !this.очередь.isEmpty());
+    private boolean sounded() {
+        return !this.between && (this.remained > 0 || !this.queue.isEmpty());
     }
 
-    public Object чья() {
-        return this.звучит() ? this.чья : null;
+    public Object whose() {
+        return this.sounded() ? this.whose : null;
     }
 
-    public boolean моя(Object чья) {
-        if (чья == null) {
+    public boolean my(Object whose) {
+        if (whose == null) {
             return false;
         }
 
-        if ((!this.звучит() || this.чья != чья) && (this.тебеЖдёт == null || this.тебеЖдёт.чья() != чья)) {
-            for (Bubble.Ждёт ж : this.ждут) {
-                if (ж.чья() == чья) {
+        if ((!this.sounded() || this.whose != whose) && (this.youDatWait == null || this.youDatWait.whose() != whose)) {
+            for (Bubble.Awaits emph : this.wait) {
+                if (emph.whose() == whose) {
                     return true;
                 }
             }
@@ -332,369 +332,369 @@ public final class Bubble {
         }
     }
 
-    public int кусок() {
-        return this.звучит() ? this.кусок : -1;
+    public int piece3() {
+        return this.sounded() ? this.piece3 : -1;
     }
 
-    public void спит(boolean спит) {
-        this.спит(спит, false);
+    public void sleep(boolean sleep) {
+        this.sleep(sleep, false);
     }
 
-    public void спит(boolean спит, boolean досказать) {
-        this.спит = спит;
-        if (спит) {
-            if (досказать) {
-                this.ждут.clear();
+    public void sleep(boolean sleep, boolean finishedSaying) {
+        this.sleep = sleep;
+        if (sleep) {
+            if (finishedSaying) {
+                this.wait.clear();
             } else {
-                this.замолчать();
+                this.fallSilent();
             }
         }
     }
 
-    public void замолчать() {
-        if (this.фразаСейчас != null) {
-            this.вЛог("оборвана (замолчал)", this.фразаСейчас, this.чья, this.место);
+    public void fallSilent() {
+        if (this.phraseNow != null) {
+            this.inLogBook("оборвана (замолчал)", this.phraseNow, this.whose, this.place3);
         }
 
-        for (Bubble.Ждёт ж : this.ждут) {
-            this.вЛог("выброшена из очереди (замолчал)", ж.фраза(), ж.чья(), ж.место());
+        for (Bubble.Awaits emph : this.wait) {
+            this.inLogBook("выброшена из очереди (замолчал)", emph.phrase(), emph.whose(), emph.place3());
         }
 
-        if (this.тебеЖдёт != null) {
-            this.вЛог("выброшена, ждала тебя (замолчал)", this.тебеЖдёт.фраза(), this.тебеЖдёт.чья(), this.тебеЖдёт.место());
+        if (this.youDatWait != null) {
+            this.inLogBook("выброшена, ждала тебя (замолчал)", this.youDatWait.phrase(), this.youDatWait.whose(), this.youDatWait.place3());
         }
 
-        this.ждут.clear();
-        this.тебеЖдёт = null;
-        this.стихнуть();
+        this.wait.clear();
+        this.youDatWait = null;
+        this.quietDown();
     }
 
-    private void стихнуть() {
-        if (this.лицоВедёт && this.лицоСейчас != 0 && this.who instanceof BoryaEntity боря) {
-            боря.eyes().погасить(this.лицоСейчас);
+    private void quietDown() {
+        if (this.faceSkinLead && this.faceSkinNow != 0 && this.who instanceof BoryaEntity borya) {
+            borya.eyes().extinguish(this.faceSkinNow);
         }
 
-        this.лицоВедёт = false;
-        this.фразаСейчас = null;
-        this.лицоСейчас = 0;
-        this.лицоЖдёт = 0;
-        this.очередь.clear();
-        this.осталось = 0;
-        this.чья = null;
-        this.кусок = -1;
-        this.между = false;
-        this.положить("");
+        this.faceSkinLead = false;
+        this.phraseNow = null;
+        this.faceSkinNow = 0;
+        this.faceSkinWait = 0;
+        this.queue.clear();
+        this.remained = 0;
+        this.whose = null;
+        this.piece3 = -1;
+        this.between = false;
+        this.placed2("");
     }
 
-    public void оборвать(Object чья) {
-        if (чья != null) {
-            for (Bubble.Ждёт ж : this.ждут) {
-                if (ж.чья() == чья) {
-                    this.вЛог("выброшена из очереди (дело кончилось)", ж.фраза(), ж.чья(), ж.место());
+    public void breakOff(Object whose) {
+        if (whose != null) {
+            for (Bubble.Awaits emph : this.wait) {
+                if (emph.whose() == whose) {
+                    this.inLogBook("выброшена из очереди (дело кончилось)", emph.phrase(), emph.whose(), emph.place3());
                 }
             }
 
-            this.ждут.removeIf(жx -> жx.чья() == чья);
-            this.места.remove(чья);
-            if (this.тебеЖдёт != null && this.тебеЖдёт.чья() == чья) {
-                this.вЛог("выброшена, ждала тебя (дело кончилось)", this.тебеЖдёт.фраза(), чья, this.тебеЖдёт.место());
-                this.тебеЖдёт = null;
-                this.паузаПередСледующей();
+            this.wait.removeIf(yellowValue -> yellowValue.whose() == whose);
+            this.place2.remove(whose);
+            if (this.youDatWait != null && this.youDatWait.whose() == whose) {
+                this.inLogBook("выброшена, ждала тебя (дело кончилось)", this.youDatWait.phrase(), whose, this.youDatWait.place3());
+                this.youDatWait = null;
+                this.pauseBeforeNext();
             }
 
-            if (this.звучит() && this.чья == чья) {
-                this.вЛог("оборвана (дело кончилось)", this.фразаСейчас, чья, this.место);
-                this.стихнуть();
-                this.паузаПередСледующей();
+            if (this.sounded() && this.whose == whose) {
+                this.inLogBook("оборвана (дело кончилось)", this.phraseNow, whose, this.place3);
+                this.quietDown();
+                this.pauseBeforeNext();
             }
         }
     }
 
-    public long молчит() {
-        long сейчас = this.who.level().getGameTime();
-        if (this.звучалоВ == Long.MIN_VALUE || this.звучалоВ > сейчас) {
-            this.звучалоВ = сейчас;
+    public long silent() {
+        long now2 = this.who.level().getGameTime();
+        if (this.soundedIn == Long.MIN_VALUE || this.soundedIn > now2) {
+            this.soundedIn = now2;
         }
 
-        return this.звучит() ? 0L : сейчас - this.звучалоВ;
+        return this.sounded() ? 0L : now2 - this.soundedIn;
     }
 
-    public void молчитДляПроверки(long тиков) {
-        this.звучалоВ = this.who.level().getGameTime() - тиков;
+    public void silentForCheck(long tick2) {
+        this.soundedIn = this.who.level().getGameTime() - tick2;
     }
 
-    public List<Bubble.Прозвучала> прозвучали() {
-        return List.copyOf(this.прозвучали);
+    public List<Bubble.Sounded> sounded2() {
+        return List.copyOf(this.sounded2);
     }
 
     public void tick() {
         if (!this.who.level().isClientSide) {
-            if (this.звучит() || this.звучалоВ == Long.MIN_VALUE) {
-                this.звучалоВ = this.who.level().getGameTime();
+            if (this.sounded() || this.soundedIn == Long.MIN_VALUE) {
+                this.soundedIn = this.who.level().getGameTime();
             }
 
-            if (this.лицоЖдёт != 0 && this.who instanceof BoryaEntity боря && !боря.eyes().испугИграет()) {
-                long осталосьТиков = this.лицоЖдётДо - this.who.level().getGameTime();
-                if (осталосьТиков > 10L && this.ставитьЛицо(боря, (float)осталосьТиков / 20.0F)) {
-                    боря.eyes().откудаЛица(this.откуда == null ? null : "фраза: " + this.откуда);
-                    боря.eyes().лицоРеплики(this.лицоЖдёт, (float)осталосьТиков / 20.0F);
+            if (this.faceSkinWait != 0 && this.who instanceof BoryaEntity borya && !borya.eyes().frightPlays()) {
+                long remainedTick2 = this.faceSkinWaitTo - this.who.level().getGameTime();
+                if (remainedTick2 > 10L && this.placesFaceSkin(borya, (float)remainedTick2 / 20.0F)) {
+                    borya.eyes().fromWhereFaceSkin(this.fromWhere == null ? null : "фраза: " + this.fromWhere);
+                    borya.eyes().faceSkinLineSpoken(this.faceSkinWait, (float)remainedTick2 / 20.0F);
                 }
 
-                this.лицоЖдёт = 0;
+                this.faceSkinWait = 0;
             }
 
-            if (this.тебеЖдёт == null) {
-                if (this.осталось > 0) {
-                    if (--this.осталось <= 0) {
-                        this.дальше();
+            if (this.youDatWait == null) {
+                if (this.remained > 0) {
+                    if (--this.remained <= 0) {
+                        this.far2();
                     }
                 }
             } else {
-                Bubble.Ждёт ж = this.тебеЖдёт;
-                if (!(this.who instanceof BoryaEntity боря && боря.тебяНеВидит(ж.чья()))) {
-                    this.тебеЖдёт = null;
-                    this.начать(ж.фраза(), ж.чья(), ж.лицо(), ж.откуда(), ж.место());
-                } else if (this.who.level().getGameTime() >= this.тебеЖдётДо) {
-                    this.тебеЖдёт = null;
-                    this.места.remove(ж.чья());
+                Bubble.Awaits emph = this.youDatWait;
+                if (!(this.who instanceof BoryaEntity borya && borya.youDatNotSaw(emph.whose()))) {
+                    this.youDatWait = null;
+                    this.began2(emph.phrase(), emph.whose(), emph.faceSkin(), emph.fromWhere(), emph.place3());
+                } else if (this.who.level().getGameTime() >= this.youDatWaitTo) {
+                    this.youDatWait = null;
+                    this.place2.remove(emph.whose());
                     McFriend.LOGGER.info("Боря: фраза тебе не сказана — 5 с не видел тебя");
-                    this.паузаПередСледующей();
+                    this.pauseBeforeNext();
                 }
             }
         }
     }
 
-    private void паузаПередСледующей() {
-        if (!this.ждут.isEmpty()) {
-            this.между = true;
-            this.осталось = 10;
+    private void pauseBeforeNext() {
+        if (!this.wait.isEmpty()) {
+            this.between = true;
+            this.remained = 10;
         }
     }
 
-    private void дальше() {
-        if (this.между) {
-            this.между = false;
-            Bubble.Ждёт следующая = this.ждут.poll();
-            if (следующая != null) {
-                this.начать(следующая.фраза(), следующая.чья(), следующая.лицо(), следующая.откуда(), следующая.место());
+    private void far2() {
+        if (this.between) {
+            this.between = false;
+            Bubble.Awaits next = this.wait.poll();
+            if (next != null) {
+                this.began2(next.phrase(), next.whose(), next.faceSkin(), next.fromWhere(), next.place3());
             }
         } else {
-            Lines.Кусок часть = this.очередь.poll();
-            if (часть != null && часть.пауза() > 0) {
-                this.очередь.addFirst(new Lines.Кусок(часть.текст(), часть.взгляд(), часть.голос(), 0, часть.моргнуть(), часть.translations()));
-                this.осталось = часть.пауза();
-            } else if (часть == null) {
-                this.чья = null;
-                this.кусок = -1;
-                this.лицоВедёт = false;
-                this.фразаСейчас = null;
-                this.лицоСейчас = 0;
-                this.лицоЖдёт = 0;
-                this.положить("");
-                this.паузаПередСледующей();
+            Lines.Piece parts2 = this.queue.poll();
+            if (parts2 != null && parts2.pause() > 0) {
+                this.queue.addFirst(new Lines.Piece(parts2.text(), parts2.gaze(), parts2.voice(), 0, parts2.blink2(), parts2.translations()));
+                this.remained = parts2.pause();
+            } else if (parts2 == null) {
+                this.whose = null;
+                this.piece3 = -1;
+                this.faceSkinLead = false;
+                this.phraseNow = null;
+                this.faceSkinNow = 0;
+                this.faceSkinWait = 0;
+                this.placed2("");
+                this.pauseBeforeNext();
             } else {
-                String кусок = часть.текст();
-                this.настроение = часть.голос() != null && !часть.голос().isBlank() ? часть.голос() : "спокойно";
-                this.осталось = висеть(часть);
-                this.номер++;
-                this.кусок++;
-                this.положить(кусок, часть.translations());
-                if (this.лицоВедёт) {
-                    this.лицоКуска(часть);
+                String piece3 = parts2.text();
+                this.mood = parts2.voice() != null && !parts2.voice().isBlank() ? parts2.voice() : "спокойно";
+                this.remained = hang(parts2);
+                this.number++;
+                this.piece3++;
+                this.placed2(piece3, parts2.translations());
+                if (this.faceSkinLead) {
+                    this.faceSkinPiece(parts2);
                 }
             }
         }
     }
 
-    private void лицоКуска(Lines.Кусок часть) {
-        if (this.who instanceof BoryaEntity боря && this.фразаСейчас != null) {
-            if (часть.моргнуть()) {
-                боря.eyes().моргнутьСейчас();
+    private void faceSkinPiece(Lines.Piece parts2) {
+        if (this.who instanceof BoryaEntity borya && this.phraseNow != null) {
+            if (parts2.blink2()) {
+                borya.eyes().blinkNow();
             }
 
-            int лицо = часть.взгляд();
-            if (лицо != this.лицоСейчас || лицо != 0 && this.лицоЖдёт == 0 && боря.eyes().выходкаСейчас() != лицо) {
-                this.лицоЖдёт = 0;
-                if (лицо != 0 && лицо != 5 && боря.eyes().испугИграет()) {
-                    this.лицоЖдёт = лицо;
-                    this.лицоЖдётДо = this.who.level().getGameTime() + Math.round(this.фразаСейчас.держать(this.кусок) * 20.0F);
-                    this.лицоСейчас = лицо;
+            int faceSkin = parts2.gaze();
+            if (faceSkin != this.faceSkinNow || faceSkin != 0 && this.faceSkinWait == 0 && borya.eyes().anticNow() != faceSkin) {
+                this.faceSkinWait = 0;
+                if (faceSkin != 0 && faceSkin != 5 && borya.eyes().frightPlays()) {
+                    this.faceSkinWait = faceSkin;
+                    this.faceSkinWaitTo = this.who.level().getGameTime() + Math.round(this.phraseNow.hold(this.piece3) * 20.0F);
+                    this.faceSkinNow = faceSkin;
                 } else {
-                    if (лицо != 0) {
-                        float секунд = this.фразаСейчас.держать(this.кусок);
-                        if (!this.ставитьЛицо(боря, секунд)) {
-                            this.лицоСейчас = 0;
+                    if (faceSkin != 0) {
+                        float seconds = this.phraseNow.hold(this.piece3);
+                        if (!this.placesFaceSkin(borya, seconds)) {
+                            this.faceSkinNow = 0;
                             return;
                         }
 
-                        боря.eyes().откудаЛица(this.откуда == null ? null : "фраза: " + this.откуда);
-                        if (боря.eyes().выходкаСейчас() == лицо) {
-                            боря.eyes().продлитьРеплики(лицо, секунд);
+                        borya.eyes().fromWhereFaceSkin(this.fromWhere == null ? null : "фраза: " + this.fromWhere);
+                        if (borya.eyes().anticNow() == faceSkin) {
+                            borya.eyes().extendLineSpoken(faceSkin, seconds);
                         } else {
-                            боря.eyes().лицоРеплики(лицо, секунд);
+                            borya.eyes().faceSkinLineSpoken(faceSkin, seconds);
                         }
-                    } else if (this.лицоСейчас != 0) {
-                        боря.eyes().погасить(this.лицоСейчас);
+                    } else if (this.faceSkinNow != 0) {
+                        borya.eyes().extinguish(this.faceSkinNow);
                     }
 
-                    this.лицоСейчас = лицо;
+                    this.faceSkinNow = faceSkin;
                 }
             }
         }
     }
 
-    public int лицоРеплики() {
-        return this.лицоВедёт && this.звучит() ? this.лицоСейчас : 0;
+    public int faceSkinLineSpoken() {
+        return this.faceSkinLead && this.sounded() ? this.faceSkinNow : 0;
     }
 
-    private void положить(String текст) {
-        this.положить(текст, Map.of());
+    private void placed2(String text) {
+        this.placed2(text, Map.of());
     }
 
-    private void положить(String текст, Map<String, String> textTranslations) {
-        this.who.getEntityData().set(this.КЛЮЧ, сложить(текст, textTranslations, this.настроение, this.номер));
+    private void placed2(String text, Map<String, String> textTranslations) {
+        this.who.getEntityData().set(this.KEY, stackUp(text, textTranslations, this.mood, this.number));
     }
 
-    static int висеть(String кусок) {
-        int тиков = 10 + Math.round(кусок.length() * 3.2F);
-        return Math.max(24, Math.min(240, тиков));
+    static int hang(String piece3) {
+        int tick2 = 10 + Math.round(piece3.length() * 3.2F);
+        return Math.max(24, Math.min(240, tick2));
     }
 
-    static int висеть(Lines.Кусок кусок) {
-        return кусок.мурчит() ? 70 : висеть(кусок.текст());
+    static int hang(Lines.Piece piece3) {
+        return piece3.purr() ? 70 : hang(piece3.text());
     }
 
     /** Концы предложений: русские и европейские знаки, многоточие и полноширинные «。！？» китайского и японского. */
     private static final String SENTENCE_ENDS = ".!?…。！？";
 
-    static List<String> нарезать(String фраза) {
-        List<String> куски = new ArrayList<>();
-        if (фраза == null) {
-            return куски;
+    static List<String> slice(String phrase) {
+        List<String> piece2 = new ArrayList<>();
+        if (phrase == null) {
+            return piece2;
         }
 
-        StringBuilder кусок = new StringBuilder();
+        StringBuilder piece3 = new StringBuilder();
 
-        for (int i = 0; i < фраза.length(); i++) {
-            char з = фраза.charAt(i);
-            кусок.append(з);
-            if (SENTENCE_ENDS.indexOf(з) >= 0) {
-                while (i + 1 < фраза.length() && SENTENCE_ENDS.indexOf(фраза.charAt(i + 1)) >= 0) {
-                    кусок.append(фраза.charAt(++i));
+        for (int i = 0; i < phrase.length(); i++) {
+            char z2 = phrase.charAt(i);
+            piece3.append(z2);
+            if (SENTENCE_ENDS.indexOf(z2) >= 0) {
+                while (i + 1 < phrase.length() && SENTENCE_ENDS.indexOf(phrase.charAt(i + 1)) >= 0) {
+                    piece3.append(phrase.charAt(++i));
                 }
 
-                добавить(куски, кусок);
+                add(piece2, piece3);
             }
         }
 
-        добавить(куски, кусок);
-        return куски;
+        add(piece2, piece3);
+        return piece2;
     }
 
-    private static void добавить(List<String> куски, StringBuilder кусок) {
-        String готово = кусок.toString().trim();
-        if (!готово.isEmpty() && готово.chars().anyMatch(Character::isLetterOrDigit)) {
-            куски.add(готово);
+    private static void add(List<String> piece2, StringBuilder piece3) {
+        String ready = piece3.toString().trim();
+        if (!ready.isEmpty() && ready.chars().anyMatch(Character::isLetterOrDigit)) {
+            piece2.add(ready);
         }
 
-        кусок.setLength(0);
+        piece3.setLength(0);
     }
 
     /**
      * Данные облачка для клиентов: «т» — русский текст, «те» — английский (как и раньше), «tr» — остальные
      * переводы (код языка → текст). Клиент без поддержки других языков просто не читает «tr».
      */
-    private static CompoundTag сложить(String текст, Map<String, String> textTranslations, String настроение, int номер) {
-        CompoundTag свёрток = new CompoundTag();
-        свёрток.putString("т", текст);
+    private static CompoundTag stackUp(String text, Map<String, String> textTranslations, String mood, int number) {
+        CompoundTag bundle = new CompoundTag();
+        bundle.putString("т", text);
         CompoundTag other = new CompoundTag();
         for (Map.Entry<String, String> translation : textTranslations.entrySet()) {
-            if (Язык.FALLBACK.equals(translation.getKey())) {
-                свёрток.putString("те", translation.getValue());
+            if (Language.FALLBACK.equals(translation.getKey())) {
+                bundle.putString("те", translation.getValue());
             } else {
                 other.putString(translation.getKey(), translation.getValue());
             }
         }
         if (!other.isEmpty()) {
-            свёрток.put("tr", other);
+            bundle.put("tr", other);
         }
 
-        свёрток.putString("как", настроение);
-        свёрток.putInt("н", номер);
-        return свёрток;
+        bundle.putString("как", mood);
+        bundle.putInt("н", number);
+        return bundle;
     }
 
-    public void число(EntityDataAccessor<?> ключ) {
-        if (this.КЛЮЧ.equals(ключ)) {
-            this.разобрать();
+    public void numbers2(EntityDataAccessor<?> key) {
+        if (this.KEY.equals(key)) {
+            this.takesApart();
         }
     }
 
-    public void числа(List<DataValue<?>> список) {
-        for (DataValue<?> ч : список) {
-            if (ч.id() == this.КЛЮЧ.id()) {
-                this.разобрать();
+    public void numbers(List<DataValue<?>> list2) {
+        for (DataValue<?> ch : list2) {
+            if (ch.id() == this.KEY.id()) {
+                this.takesApart();
                 return;
             }
         }
     }
 
-    private void разобрать() {
-        CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.КЛЮЧ);
-        this.текст = свёрток.getString("т");
+    private void takesApart() {
+        CompoundTag bundle = (CompoundTag)this.who.getEntityData().get(this.KEY);
+        this.text = bundle.getString("т");
         Map<String, String> read = new HashMap<>();
-        if (свёрток.contains("те")) {
-            read.put(Язык.FALLBACK, свёрток.getString("те"));
+        if (bundle.contains("те")) {
+            read.put(Language.FALLBACK, bundle.getString("те"));
         }
-        CompoundTag other = свёрток.getCompound("tr");
+        CompoundTag other = bundle.getCompound("tr");
         for (String lang : other.getAllKeys()) {
             read.put(lang, other.getString(lang));
         }
         this.translations = read;
-        this.какСейчас = свёрток.getString("как");
-        this.номерСейчас = свёрток.getInt("н");
+        this.howNow = bundle.getString("как");
+        this.numberNow = bundle.getInt("н");
     }
 
     /** Русский текст сейчас: по нему решает игровая логика на сервере, язык игрока тут не причём. */
-    public String текст() {
-        return this.текст;
+    public String text() {
+        return this.text;
     }
 
     /**
      * Текст для показа на этом клиенте: на языке клиента, если перевод есть, иначе английский,
      * иначе русский. Вызывается только клиентским кодом.
      */
-    public String текстДляКлиента() {
-        return pick(this.текст, this.translations, Язык.код());
+    public String textForClient() {
+        return pick(this.text, this.translations, Language.code());
     }
 
     /** Текст для локали {@code locale} по цепочке: свой перевод → английский → русский. */
-    public static String pick(String русский, Map<String, String> translations, String locale) {
-        String lang = Язык.lang(locale);
-        if (Язык.SOURCE.equals(lang) || translations == null) {
-            return русский;
+    public static String pick(String russian, Map<String, String> translations, String locale) {
+        String lang = Language.lang(locale);
+        if (Language.SOURCE.equals(lang) || translations == null) {
+            return russian;
         }
         String found = translations.get(lang);
         if (found == null) {
-            found = translations.get(Язык.FALLBACK);
+            found = translations.get(Language.FALLBACK);
         }
-        return found == null ? русский : found;
+        return found == null ? russian : found;
     }
 
-    public String настроение() {
-        return this.какСейчас;
+    public String mood() {
+        return this.howNow;
     }
 
-    public int номер() {
-        return this.номерСейчас;
+    public int number() {
+        return this.numberNow;
     }
 
-    private record Ждёт(Lines.Фраза фраза, Object чья, boolean лицо, String откуда, String место) {
+    private record Awaits(Lines.Phrase phrase, Object whose, boolean faceSkin, String fromWhere, String place3) {
     }
 
-    private record Место(Vec3 точка, double блоков) {
+    private record Place(Vec3 point, double block) {
     }
 
-    public record Прозвучала(String текст, long когда, String место) {
+    public record Sounded(String text, long whenName, String place3) {
     }
 }

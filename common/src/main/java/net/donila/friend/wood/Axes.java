@@ -1,7 +1,7 @@
 package net.donila.friend.wood;
 
 import net.donila.friend.entity.WalkerEntity;
-import net.donila.friend.item.Чары;
+import net.donila.friend.item.Enchantments;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
@@ -13,8 +13,8 @@ public final class Axes {
     private Axes() {
     }
 
-    public static int ступень(ItemStack чем) {
-        if (!(!чем.isEmpty() && чем.getItem() instanceof AxeItem && чем.getItem() instanceof TieredItem t)) {
+    public static int tier(ItemStack than) {
+        if (!(!than.isEmpty() && than.getItem() instanceof AxeItem && than.getItem() instanceof TieredItem t)) {
             return 0;
         } else if (t.getTier() == Tiers.WOOD) {
             return 1;
@@ -27,65 +27,65 @@ public final class Axes {
         }
     }
 
-    public static int умеет() {
-        return OpenSkills.инструменты();
+    public static int can() {
+        return OpenSkills.tool();
     }
 
-    public static boolean годится(ItemStack чем) {
-        int с = ступень(чем);
-        return с > 0 && с <= умеет();
+    public static boolean fit(ItemStack than) {
+        int with = tier(than);
+        return with > 0 && with <= can();
     }
 
-    public static double скорость(ItemStack топор) {
-        double с = топор.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState());
-        return с > 1.0 ? с + Чары.эффективность(топор) : с;
+    public static double speed(ItemStack axe) {
+        double with = axe.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState());
+        return with > 1.0 ? with + Enchantments.efficiency(axe) : with;
     }
 
-    public static int ранг(ItemStack топор) {
-        if (ступень(топор) == 0) {
+    public static int rank(ItemStack axe) {
+        if (tier(axe) == 0) {
             return 0;
         }
 
-        int быстрота = (int)Math.min(499L, Math.round(скорость(топор) * 10.0));
-        return (золотой(топор) ? 1 : 500) + быстрота;
+        int fast = (int)Math.min(499L, Math.round(speed(axe) * 10.0));
+        return (gold(axe) ? 1 : 500) + fast;
     }
 
-    private static boolean золотой(ItemStack топор) {
-        return топор.getItem() instanceof TieredItem t && t.getTier() == Tiers.GOLD;
+    private static boolean gold(ItemStack axe) {
+        return axe.getItem() instanceof TieredItem t && t.getTier() == Tiers.GOLD;
     }
 
-    public static ItemStack лучший(WalkerEntity who) {
-        ItemStack лучший = годится(who.getMainHandItem()) ? who.getMainHandItem() : ItemStack.EMPTY;
+    public static ItemStack best2(WalkerEntity who) {
+        ItemStack best2 = fit(who.getMainHandItem()) ? who.getMainHandItem() : ItemStack.EMPTY;
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (годится(s) && ранг(s) > ранг(лучший)) {
-                лучший = s;
+            if (fit(s) && rank(s) > rank(best2)) {
+                best2 = s;
             }
         }
 
-        return лучший;
+        return best2;
     }
 
-    public static int ступеньУ(WalkerEntity who) {
-        int с = годится(who.getMainHandItem()) ? ступень(who.getMainHandItem()) : 0;
+    public static int tierBy(WalkerEntity who) {
+        int with = fit(who.getMainHandItem()) ? tier(who.getMainHandItem()) : 0;
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (годится(s)) {
-                с = Math.max(с, ступень(s));
+            if (fit(s)) {
+                with = Math.max(with, tier(s));
             }
         }
 
-        return с;
+        return with;
     }
 
-    public static int сколько(int ступень, int выбрано) {
-        if (ступень < 4) {
-            return ступень >= 2 ? 32 : 16;
+    public static int howMany(int tier, int choice) {
+        if (tier < 4) {
+            return tier >= 2 ? 32 : 16;
         }
 
-        boolean можно = выбрано == 16 || выбрано == 32 || выбрано == 64 || ступень >= 5 && выбрано == 128;
-        return можно ? выбрано : 32;
+        boolean may = choice == 16 || choice == 32 || choice == 64 || tier >= 5 && choice == 128;
+        return may ? choice : 32;
     }
 }

@@ -18,22 +18,22 @@ import net.minecraft.world.phys.Vec3;
 public class EyeWand extends Item {
     private static volatile Vec3 target;
     private static volatile ResourceKey<Level> where;
-    private static volatile Entity живое;
+    private static volatile Entity alive;
 
     public EyeWand(Properties properties) {
         super(properties);
     }
 
     public static Vec3 target(Level level) {
-        ResourceKey<Level> мир = where;
-        if (мир != null && мир.equals(level.dimension())) {
-            Entity кто = живое;
-            if (кто != null) {
-                if (!кто.isRemoved() && кто.level() == level) {
-                    return кто.getEyePosition();
+        ResourceKey<Level> world3 = where;
+        if (world3 != null && world3.equals(level.dimension())) {
+            Entity who2 = alive;
+            if (who2 != null) {
+                if (!who2.isRemoved() && who2.level() == level) {
+                    return who2.getEyePosition();
                 }
 
-                живое = null;
+                alive = null;
             }
 
             return target;
@@ -43,14 +43,14 @@ public class EyeWand extends Item {
     }
 
     public static boolean alive() {
-        Entity кто = живое;
-        return кто != null && !кто.isRemoved();
+        Entity who2 = alive;
+        return who2 != null && !who2.isRemoved();
     }
 
     public static void forget() {
         target = null;
         where = null;
-        живое = null;
+        alive = null;
     }
 
     public InteractionResult useOn(UseOnContext context) {
@@ -61,8 +61,8 @@ public class EyeWand extends Item {
 
         target = context.getClickLocation();
         where = level.dimension();
-        живое = null;
-        сказать(context.getPlayer(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", target.x, target.y, target.z));
+        alive = null;
+        say2(context.getPlayer(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", target.x, target.y, target.z));
         return InteractionResult.CONSUME;
     }
 
@@ -72,25 +72,25 @@ public class EyeWand extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        живое = entity;
+        alive = entity;
         target = entity.getEyePosition();
         where = level.dimension();
-        сказать(user, "[глаза] смотрит на " + entity.getName().getString() + " — цель живая, плавание слабее");
+        say2(user, "[глаза] смотрит на " + entity.getName().getString() + " — цель живая, плавание слабее");
         return InteractionResult.CONSUME;
     }
 
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         if (!world.isClientSide) {
             forget();
-            сказать(user, "[глаза] отпустил, взгляд снова по ползункам");
+            say2(user, "[глаза] отпустил, взгляд снова по ползункам");
         }
 
         return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide);
     }
 
-    private static void сказать(Player кому, String что) {
-        if (кому != null) {
-            кому.displayClientMessage(Component.literal(что).withStyle(ChatFormatting.GRAY), true);
+    private static void say2(Player whomDat, String what) {
+        if (whomDat != null) {
+            whomDat.displayClientMessage(Component.literal(what).withStyle(ChatFormatting.GRAY), true);
         }
     }
 

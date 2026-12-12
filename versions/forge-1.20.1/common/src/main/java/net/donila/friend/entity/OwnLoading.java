@@ -18,88 +18,88 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class OwnLoading extends SavedData {
-    private static final String ИМЯ = "mcfriend_own_loading";
-    public static final TicketType<ChunkPos> БИЛЕТ = TicketType.create("mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
-    private static final int БУДИТЬ = 1200;
-    public static final TicketType<ChunkPos> БУДИЛЬНИК = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
-    private final Map<UUID, Long> где = new HashMap<>();
+    private static final String NAME = "mcfriend_own_loading";
+    public static final TicketType<ChunkPos> TICKET = TicketType.create("mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
+    private static final int WAKE = 1200;
+    public static final TicketType<ChunkPos> ALARM = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
+    private final Map<UUID, Long> where = new HashMap<>();
 
     public static OwnLoading of(ServerLevel level) {
         return (OwnLoading)level.getDataStorage().computeIfAbsent(OwnLoading::load, OwnLoading::new, "mcfriend_own_loading");
     }
 
     public static void register() {
-        Platform.get().events().serverStarted(OwnLoading::разбудить);
+        Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }
 
-    private static void разбудить(MinecraftServer server) {
-        int радиус = Settings.get().ownLoading();
+    private static void wokeHim(MinecraftServer server) {
+        int radius = Settings.get().ownLoading();
 
         for (ServerLevel level : server.getAllLevels()) {
-            for (Entry<UUID, Long> е : of(level).где.entrySet()) {
-                ChunkPos кусок = new ChunkPos(е.getValue());
-                level.getChunkSource().addRegionTicket(БУДИЛЬНИК, кусок, радиус, кусок);
-                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{е.getKey(), level.dimension().location(), кусок});
+            for (Entry<UUID, Long> e : of(level).where.entrySet()) {
+                ChunkPos piece3 = new ChunkPos(e.getValue());
+                level.getChunkSource().addRegionTicket(ALARM, piece3, radius, piece3);
+                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{e.getKey(), level.dimension().location(), piece3});
             }
         }
     }
 
-    static void держать(BoryaEntity боря) {
-        ServerLevel level = (ServerLevel)боря.level();
-        ChunkPos здесь = боря.chunkPosition();
-        int радиус = Settings.get().ownLoading();
-        if (!здесь.equals(боря.билетГде) || радиус != боря.билетРадиус) {
-            ServerChunkCache куски = level.getChunkSource();
-            куски.addRegionTicket(БИЛЕТ, здесь, радиус, здесь);
-            if (боря.билетГде != null) {
-                куски.removeRegionTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
+    static void hold(BoryaEntity borya) {
+        ServerLevel level = (ServerLevel)borya.level();
+        ChunkPos here = borya.chunkPosition();
+        int radius = Settings.get().ownLoading();
+        if (!here.equals(borya.ticketWhere) || radius != borya.ticketRadius) {
+            ServerChunkCache piece2 = level.getChunkSource();
+            piece2.addRegionTicket(TICKET, here, radius, here);
+            if (borya.ticketWhere != null) {
+                piece2.removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
             }
 
-            боря.билетГде = здесь;
-            боря.билетРадиус = радиус;
-            OwnLoading данные = of(level);
-            данные.где.put(боря.getUUID(), здесь.toLong());
-            данные.setDirty();
+            borya.ticketWhere = here;
+            borya.ticketRadius = radius;
+            OwnLoading data = of(level);
+            data.where.put(borya.getUUID(), here.toLong());
+            data.setDirty();
         }
     }
 
-    static void отпустить(BoryaEntity боря, RemovalReason почему) {
-        ServerLevel level = (ServerLevel)боря.level();
-        if (боря.билетГде != null) {
-            level.getChunkSource().removeRegionTicket(БИЛЕТ, боря.билетГде, боря.билетРадиус, боря.билетГде);
-            боря.билетГде = null;
+    static void release2(BoryaEntity borya, RemovalReason whySo) {
+        ServerLevel level = (ServerLevel)borya.level();
+        if (borya.ticketWhere != null) {
+            level.getChunkSource().removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+            borya.ticketWhere = null;
         }
 
-        if (почему != RemovalReason.UNLOADED_TO_CHUNK && почему != RemovalReason.UNLOADED_WITH_PLAYER) {
-            OwnLoading данные = of(level);
-            if (данные.где.remove(боря.getUUID()) != null) {
-                данные.setDirty();
+        if (whySo != RemovalReason.UNLOADED_TO_CHUNK && whySo != RemovalReason.UNLOADED_WITH_PLAYER) {
+            OwnLoading data = of(level);
+            if (data.where.remove(borya.getUUID()) != null) {
+                data.setDirty();
             }
         }
     }
 
     public CompoundTag save(CompoundTag nbt) {
-        CompoundTag все = new CompoundTag();
+        CompoundTag all = new CompoundTag();
 
-        for (Entry<UUID, Long> е : this.где.entrySet()) {
-            все.putLong(е.getKey().toString(), е.getValue());
+        for (Entry<UUID, Long> e : this.where.entrySet()) {
+            all.putLong(e.getKey().toString(), e.getValue());
         }
 
-        nbt.put("borya", все);
+        nbt.put("borya", all);
         return nbt;
     }
 
     public static OwnLoading load(CompoundTag tag) {
-        OwnLoading данные = new OwnLoading();
-        CompoundTag все = tag.getCompound("borya");
+        OwnLoading data = new OwnLoading();
+        CompoundTag all = tag.getCompound("borya");
 
-        for (String ключ : все.getAllKeys()) {
+        for (String key : all.getAllKeys()) {
             try {
-                данные.где.put(UUID.fromString(ключ), все.getLong(ключ));
+                data.where.put(UUID.fromString(key), all.getLong(key));
             } catch (IllegalArgumentException var7) {
             }
         }
 
-        return данные;
+        return data;
     }
 }

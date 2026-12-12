@@ -32,75 +32,75 @@ import net.minecraft.world.phys.Vec3;
 
 @ClientOnly
 public final class PlacedRenderer {
-    private static final int ОКРЕСТ = 48;
-    private static final int КАЖДЫЕ = 20;
-    private static final float[] ЦВЕТ = new float[]{1.0F, 0.78F, 0.25F};
-    private static int режим;
-    private static int ждать;
-    private static LongOpenHashSet клетки = new LongOpenHashSet();
-    private static int[] рёбра = new int[0];
-    private static List<HomeZones.Зона> зоны = List.of();
+    private static final int AROUND_SHORT = 48;
+    private static final int EVERY = 20;
+    private static final float[] COLOR = new float[]{1.0F, 0.78F, 0.25F};
+    private static int mode2;
+    private static int wait2;
+    private static LongOpenHashSet cell2 = new LongOpenHashSet();
+    private static int[] rib = new int[0];
+    private static List<HomeZones.Zone> zones2 = List.of();
 
     private PlacedRenderer() {
     }
 
     public static int toggle() {
-        режим = (режим + 1) % 3;
-        ждать = 0;
-        if (режим == 0) {
+        mode2 = (mode2 + 1) % 3;
+        wait2 = 0;
+        if (mode2 == 0) {
             forget();
         }
 
-        return режим;
+        return mode2;
     }
 
     public static void forget() {
-        клетки = new LongOpenHashSet();
-        рёбра = new int[0];
-        зоны = List.of();
+        cell2 = new LongOpenHashSet();
+        rib = new int[0];
+        zones2 = List.of();
     }
 
     public static void tick(Minecraft client) {
-        if (режим != 0 && client.player != null && client.getConnection() != null) {
-            if (--ждать <= 0) {
-                ждать = 20;
+        if (mode2 != 0 && client.player != null && client.getConnection() != null) {
+            if (--wait2 <= 0) {
+                wait2 = 20;
                 Platform.get().sendToServer(new PlacedAsk(48));
             }
         }
     }
 
     public static void accept(PlacedMarks marks) {
-        if (режим != 0) {
-            LongOpenHashSet новые = new LongOpenHashSet(marks.cells());
-            if (!новые.equals(клетки)) {
-                клетки = новые;
-                рёбра = контур(новые);
+        if (mode2 != 0) {
+            LongOpenHashSet newOnes = new LongOpenHashSet(marks.cells());
+            if (!newOnes.equals(cell2)) {
+                cell2 = newOnes;
+                rib = outline(newOnes);
             }
         }
     }
 
-    public static void accept(HomeZones оценки) {
-        if (режим != 0) {
-            зоны = оценки.зоны();
+    public static void accept(HomeZones scores) {
+        if (mode2 != 0) {
+            zones2 = scores.zones2();
             Minecraft client = Minecraft.getInstance();
-            if (режим == 2 && client.player != null) {
-                HomeZones.Зона здесь = где(client.player.getX(), client.player.getZ());
+            if (mode2 == 2 && client.player != null) {
+                HomeZones.Zone here = where(client.player.getX(), client.player.getZ());
                 client.player
                     .displayClientMessage(
                         Component.literal(
-                            здесь == null
+                            here == null
                                 ? "[дом] зон рядом нет"
                                 : String.format(
                                         Locale.ROOT,
                                         "[дом] %.0f%%, %s — %s%s",
-                                        здесь.вероятность() * 100.0,
-                                        HomeGuess.ступень(здесь.вероятность()).слово,
-                                        HomeGuess.словами(здесь.улики()),
-                                        HomeGuess.материалом(здесь.доли()).isEmpty() ? "" : "; " + HomeGuess.материалом(здесь.доли())
+                                        here.chance() * 100.0,
+                                        HomeGuess.tier(here.chance()).word2,
+                                        HomeGuess.word(here.clue()),
+                                        HomeGuess.material2(here.share()).isEmpty() ? "" : "; " + HomeGuess.material2(here.share())
                                     )
-                                    + (здесь.природные() < 0.05F ? "" : String.format(Locale.ROOT, "; стены природные %.0f%%", здесь.природные() * 100.0F))
-                                    + (здесь.обжито() < 0.05F ? "" : String.format(Locale.ROOT, "; обжито %.0f%%", здесь.обжито() * 100.0F))
-                                    + (здесь.боря() < 0 ? "" : "; Боря: «" + HomeGuess.Ступень.values()[здесь.боря()].слово + "»")
+                                    + (here.nature() < 0.05F ? "" : String.format(Locale.ROOT, "; стены природные %.0f%%", here.nature() * 100.0F))
+                                    + (here.livedIn() < 0.05F ? "" : String.format(Locale.ROOT, "; обжито %.0f%%", here.livedIn() * 100.0F))
+                                    + (here.borya() < 0 ? "" : "; Боря: «" + HomeGuess.Tier.values()[here.borya()].word2 + "»")
                         ),
                         true
                     );
@@ -108,39 +108,39 @@ public final class PlacedRenderer {
         }
     }
 
-    private static HomeZones.Зона где(double px, double pz) {
-        HomeZones.Зона ближе = null;
-        double лучше = Double.MAX_VALUE;
+    private static HomeZones.Zone where(double px, double pz) {
+        HomeZones.Zone nearest = null;
+        double better = Double.MAX_VALUE;
 
-        for (HomeZones.Зона з : зоны) {
-            if (внутри(з, px, pz)) {
-                return з;
+        for (HomeZones.Zone z2 : zones2) {
+            if (inside(z2, px, pz)) {
+                return z2;
             }
 
             double cx = 0.0;
             double cz = 0.0;
 
-            for (int i = 0; i < з.x().length; i++) {
-                cx += з.x()[i] / з.x().length;
-                cz += з.z()[i] / з.z().length;
+            for (int i = 0; i < z2.x().length; i++) {
+                cx += z2.x()[i] / z2.x().length;
+                cz += z2.z()[i] / z2.z().length;
             }
 
-            double д = (cx - px) * (cx - px) + (cz - pz) * (cz - pz);
-            if (д < лучше) {
-                лучше = д;
-                ближе = з;
+            double d3 = (cx - px) * (cx - px) + (cz - pz) * (cz - pz);
+            if (d3 < better) {
+                better = d3;
+                nearest = z2;
             }
         }
 
-        return ближе;
+        return nearest;
     }
 
-    private static boolean внутри(HomeZones.Зона з, double px, double pz) {
-        int n = з.x().length;
+    private static boolean inside(HomeZones.Zone z2, double px, double pz) {
+        int n = z2.x().length;
 
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
-            if ((з.x()[j] - з.x()[i]) * (pz - з.z()[i]) - (з.z()[j] - з.z()[i]) * (px - з.x()[i]) < 0.0) {
+            if ((z2.x()[j] - z2.x()[i]) * (pz - z2.z()[i]) - (z2.z()[j] - z2.z()[i]) * (px - z2.x()[i]) < 0.0) {
                 return false;
             }
         }
@@ -148,34 +148,34 @@ public final class PlacedRenderer {
         return true;
     }
 
-    public static int[] контур(LongOpenHashSet s) {
+    public static int[] outline(LongOpenHashSet s) {
         IntArrayList out = new IntArrayList();
-        LongOpenHashSet[] видел = new LongOpenHashSet[]{new LongOpenHashSet(), new LongOpenHashSet(), new LongOpenHashSet()};
+        LongOpenHashSet[] saw = new LongOpenHashSet[]{new LongOpenHashSet(), new LongOpenHashSet(), new LongOpenHashSet()};
         LongIterator var3 = s.iterator();
 
         while (var3.hasNext()) {
-            long к = (Long)var3.next();
-            int x = BlockPos.getX(к);
-            int y = BlockPos.getY(к);
-            int z = BlockPos.getZ(к);
+            long toward = (Long)var3.next();
+            int x = BlockPos.getX(toward);
+            int y = BlockPos.getY(toward);
+            int z = BlockPos.getZ(toward);
 
-            for (int ось = 0; ось < 3; ось++) {
+            for (int axis = 0; axis < 3; axis++) {
                 for (int a = 0; a <= 1; a++) {
                     for (int b = 0; b <= 1; b++) {
-                        int ex = x + (ось == 0 ? 0 : a);
-                        int ey = y + (ось == 1 ? 0 : (ось == 0 ? a : b));
-                        int ez = z + (ось == 2 ? 0 : b);
-                        if (видел[ось].add(BlockPos.asLong(ex, ey, ez))) {
+                        int ex = x + (axis == 0 ? 0 : a);
+                        int ey = y + (axis == 1 ? 0 : (axis == 0 ? a : b));
+                        int ez = z + (axis == 2 ? 0 : b);
+                        if (saw[axis].add(BlockPos.asLong(ex, ey, ez))) {
                             boolean p00;
                             boolean p10;
                             boolean p01;
                             boolean p11;
-                            if (ось == 0) {
+                            if (axis == 0) {
                                 p00 = s.contains(BlockPos.asLong(ex, ey - 1, ez - 1));
                                 p10 = s.contains(BlockPos.asLong(ex, ey, ez - 1));
                                 p01 = s.contains(BlockPos.asLong(ex, ey - 1, ez));
                                 p11 = s.contains(BlockPos.asLong(ex, ey, ez));
-                            } else if (ось == 1) {
+                            } else if (axis == 1) {
                                 p00 = s.contains(BlockPos.asLong(ex - 1, ey, ez - 1));
                                 p10 = s.contains(BlockPos.asLong(ex, ey, ez - 1));
                                 p01 = s.contains(BlockPos.asLong(ex - 1, ey, ez));
@@ -192,9 +192,9 @@ public final class PlacedRenderer {
                                 out.add(ex);
                                 out.add(ey);
                                 out.add(ez);
-                                out.add(ex + (ось == 0 ? 1 : 0));
-                                out.add(ey + (ось == 1 ? 1 : 0));
-                                out.add(ez + (ось == 2 ? 1 : 0));
+                                out.add(ex + (axis == 0 ? 1 : 0));
+                                out.add(ey + (axis == 1 ? 1 : 0));
+                                out.add(ez + (axis == 2 ? 1 : 0));
                             }
                         }
                     }
@@ -206,9 +206,9 @@ public final class PlacedRenderer {
     }
 
     public static void render(Client.WorldRender context) {
-        if (режим != 0 && (режим == 1 ? рёбра.length != 0 : !зоны.isEmpty())) {
+        if (mode2 != 0 && (mode2 == 1 ? rib.length != 0 : !zones2.isEmpty())) {
             PoseStack stack = context.matrixStack();
-            Vec3 камера = context.camera().getPosition();
+            Vec3 camera = context.camera().getPosition();
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO);
             RenderSystem.lineWidth(2.5F);
@@ -216,33 +216,33 @@ public final class PlacedRenderer {
             RenderSystem.disableCull();
             RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
             RenderSystem.disableDepthTest();
-            показать(stack, камера, 0.3F);
+            show2(stack, camera, 0.3F);
             RenderSystem.enableDepthTest();
-            показать(stack, камера, 1.0F);
+            show2(stack, camera, 1.0F);
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
         }
     }
 
-    private static void показать(PoseStack stack, Vec3 камера, float альфа) {
+    private static void show2(PoseStack stack, Vec3 camera, float ALPHA) {
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
         Pose pose = stack.last();
-        if (режим == 1) {
-            for (int i = 0; i + 5 < рёбра.length; i += 6) {
-                линия(buffer, pose, камера, ЦВЕТ, альфа, рёбра[i], рёбра[i + 1], рёбра[i + 2], рёбра[i + 3], рёбра[i + 4], рёбра[i + 5]);
+        if (mode2 == 1) {
+            for (int i = 0; i + 5 < rib.length; i += 6) {
+                line(buffer, pose, camera, COLOR, ALPHA, rib[i], rib[i + 1], rib[i + 2], rib[i + 3], rib[i + 4], rib[i + 5]);
             }
         } else {
-            for (HomeZones.Зона з : зоны) {
-                float[] цвет = цвет(з.вероятность());
-                int n = з.x().length;
+            for (HomeZones.Zone z2 : zones2) {
+                float[] color2 = color2(z2.chance());
+                int n = z2.x().length;
 
                 for (int i = 0; i < n; i++) {
                     int j = (i + 1) % n;
-                    линия(buffer, pose, камера, цвет, альфа, з.x()[i], з.низ(), з.z()[i], з.x()[j], з.низ(), з.z()[j]);
-                    линия(buffer, pose, камера, цвет, альфа, з.x()[i], з.верх(), з.z()[i], з.x()[j], з.верх(), з.z()[j]);
-                    линия(buffer, pose, камера, цвет, альфа, з.x()[i], з.низ(), з.z()[i], з.x()[i], з.верх(), з.z()[i]);
+                    line(buffer, pose, camera, color2, ALPHA, z2.x()[i], z2.lower(), z2.z()[i], z2.x()[j], z2.lower(), z2.z()[j]);
+                    line(buffer, pose, camera, color2, ALPHA, z2.x()[i], z2.top(), z2.z()[i], z2.x()[j], z2.top(), z2.z()[j]);
+                    line(buffer, pose, camera, color2, ALPHA, z2.x()[i], z2.lower(), z2.z()[i], z2.x()[i], z2.top(), z2.z()[i]);
                 }
             }
         }
@@ -250,31 +250,31 @@ public final class PlacedRenderer {
         BufferUploader.drawWithShader(buffer.end());
     }
 
-    private static float[] цвет(float p) {
-        return switch (HomeGuess.ступень(p)) {
-            case ПОСТРОЙКА -> new float[]{0.6F, 0.6F, 0.6F};
-            case ВРЕМЯНКА -> new float[]{1.0F, 0.65F, 0.2F};
-            case ПОЧТИ_ДОМ -> new float[]{0.75F, 0.95F, 0.3F};
-            case ДОМ -> new float[]{0.25F, 1.0F, 0.35F};
+    private static float[] color2(float p) {
+        return switch (HomeGuess.tier(p)) {
+            case BUILDING -> new float[]{0.6F, 0.6F, 0.6F};
+            case SHACK -> new float[]{1.0F, 0.65F, 0.2F};
+            case ALMOST_HOME -> new float[]{0.75F, 0.95F, 0.3F};
+            case HOME -> new float[]{0.25F, 1.0F, 0.35F};
         };
     }
 
-    private static void линия(
-        BufferBuilder buffer, Pose pose, Vec3 камера, float[] цвет, float альфа, double x1, double y1, double z1, double x2, double y2, double z2
+    private static void line(
+        BufferBuilder buffer, Pose pose, Vec3 camera, float[] color2, float ALPHA, double x1, double y1, double z1, double x2, double y2, double z2
     ) {
         double dx = x2 - x1;
         double dy = y2 - y1;
         double dz = z2 - z1;
-        double длина = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (!(длина < 1.0E-9)) {
-            float nx = (float)(dx / длина);
-            float ny = (float)(dy / длина);
-            float nz = (float)(dz / длина);
-            buffer.vertex(pose.pose(), (float)(x1 - камера.x), (float)(y1 - камера.y), (float)(z1 - камера.z))
-                .color(цвет[0], цвет[1], цвет[2], альфа)
+        double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (!(length < 1.0E-9)) {
+            float nx = (float)(dx / length);
+            float ny = (float)(dy / length);
+            float nz = (float)(dz / length);
+            buffer.vertex(pose.pose(), (float)(x1 - camera.x), (float)(y1 - camera.y), (float)(z1 - camera.z))
+                .color(color2[0], color2[1], color2[2], ALPHA)
                 .normal(nx, ny, nz).endVertex();
-            buffer.vertex(pose.pose(), (float)(x2 - камера.x), (float)(y2 - камера.y), (float)(z2 - камера.z))
-                .color(цвет[0], цвет[1], цвет[2], альфа)
+            buffer.vertex(pose.pose(), (float)(x2 - camera.x), (float)(y2 - camera.y), (float)(z2 - camera.z))
+                .color(color2[0], color2[1], color2[2], ALPHA)
                 .normal(nx, ny, nz).endVertex();
         }
     }

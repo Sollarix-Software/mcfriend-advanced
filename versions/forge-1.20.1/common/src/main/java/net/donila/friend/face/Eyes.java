@@ -3,7 +3,7 @@ package net.donila.friend.face;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import net.donila.friend.debug.Откуда;
+import net.donila.friend.debug.FromWhere;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.meter.Tiredness;
@@ -24,536 +24,536 @@ import net.minecraft.world.phys.Vec3;
 public final class Eyes {
     private final Mob who;
     private final EntityDataAccessor<CompoundTag> FACE;
-    private boolean головаМоя = true;
-    private Eyes.Кукла кукла;
-    private Entity отДелаКто;
-    private Vec3 отДелаГде;
-    private boolean отДелаЖивая;
-    private boolean отДелаГлазами;
-    private String откудаВзгляда;
-    private String откудаЛица;
-    private Vec3 ноги;
-    private boolean ногиРабота;
-    private int ногиТик = Integer.MIN_VALUE;
-    private Vec3 вздрогнулКуда;
-    private int вздрогнулТиков = 0;
-    private boolean вздрогнулСейчас = false;
-    private boolean вздрогнулСрочно = true;
-    private boolean вздрогнулГоловой = false;
-    private boolean вздрогнулРазгляд = false;
-    private Entity стережёт;
-    private static final float СНОВА_ДОСТАЁТ = 15.0F;
-    private boolean слежкаМимо;
-    private boolean делоМимо;
-    private Vec3 итогЦель;
-    private String итогЧей = "";
-    private int цельКто = -1;
-    private int отправленКто = -1;
-    private int клиентКто = -1;
-    private float последнийУгол = Float.MAX_VALUE;
+    private boolean headMy = true;
+    private Eyes.Doll doll;
+    private Entity offFromDoesWho;
+    private Vec3 offFromDoesWhere;
+    private boolean offFromDoesAlive;
+    private boolean offFromDoesEye;
+    private String fromWhereGaze;
+    private String fromWhereFaceSkin;
+    private Vec3 feet;
+    private boolean feetWork;
+    private int feetTick = Integer.MIN_VALUE;
+    private Vec3 flinchWhereTo;
+    private int flinchTick = 0;
+    private boolean flinchNow = false;
+    private boolean flinchUrgent = true;
+    private boolean flinchHead = false;
+    private boolean flinchLookOver = false;
+    private Entity guards;
+    private static final float AGAIN_TOOK_OUT = 15.0F;
+    private boolean trackPast;
+    private boolean taskPast;
+    private Vec3 resultGoals;
+    private String resultWhose = "";
+    private int goalsWho = -1;
+    private int sentWho = -1;
+    private int clientWho = -1;
+    private float lastCorner = Float.MAX_VALUE;
     private Face face = Face.CALM;
     private long blinkStarted = 0L;
     private Integer blinkKnown = null;
-    private Entity обидчик;
-    private Vec3 обидчикГде;
-    private int смотретьНаОбидчика = 0;
-    private static final int ОГЛЯНУЛСЯ_НА_БЕГУ = 10;
-    private static final int ОТПУСТИЛ_НА_БЕГУ = 4;
-    private boolean срочно = false;
-    private int отпускаем = 0;
-    private int отпускаемВсего = 1;
-    private float отправленСонные = -1.0F;
-    private float сонныеКлиент;
-    static final double СОННЫЕ_С = 5.0;
-    static final float СОННЫЕ_ВЕКИ = 40.0F;
-    private static final float УСТАЛ_ГОЛОВА = 12.0F;
-    private static final float УСТАЛ_ПРЕДЕЛ = 18.0F;
-    private static final float НАКЛОН_ВНИЗ = 35.0F;
-    static final float ВВЕРХ_НА_ТЕБЯ = 65.0F;
-    static final float ВНИЗ_НА_ТЕБЯ = 65.0F;
-    static final float ВВЕРХ_НА_НЕБО = 25.0F;
-    static final double НЕБО_ДАЛЬШЕ = 64.0;
-    private final float[] хвост = new float[12];
-    private double хвостС = -1.0;
-    private float хвостЗа = 0.2F;
-    private int выходкаКакаяЗнал = 0;
-    private long часыТик = Long.MIN_VALUE;
-    private long часыНано;
-    private double часыБыло;
+    private Entity hurt;
+    private Vec3 hurtWhere;
+    private int lookOnPrepHurt = 0;
+    private static final int LOOKED_AROUND_ON_PREP_RUN = 10;
+    private static final int RELEASE_ON_PREP_RUN = 4;
+    private boolean urgent = false;
+    private int release = 0;
+    private int releaseAll = 1;
+    private float sentDream = -1.0F;
+    private float dreamClient;
+    static final double DREAM_WITH = 5.0;
+    static final float DREAM_EYELID = 40.0F;
+    private static final float TIRED_HEAD = 12.0F;
+    private static final float TIRED_BOUND = 18.0F;
+    private static final float TILT_DOWN = 35.0F;
+    static final float UP_ON_PREP_YOU_DAT = 65.0F;
+    static final float DOWN_ON_PREP_YOU_DAT = 65.0F;
+    static final float UP_ON_PREP_SKY = 25.0F;
+    static final double SKY_FAR = 64.0;
+    private final float[] tail = new float[12];
+    private double tailWith = -1.0;
+    private float tailBehind = 0.2F;
+    private int anticWhichKnow = 0;
+    private long clockTick = Long.MIN_VALUE;
+    private long clockNano;
+    private double clockWas;
     private static final double WATCH_RANGE = 32.0;
     private static final int WATCH_LOG = 100;
-    private static final boolean ПИСАТЬ_ВЗГЛЯД = false;
-    private Vec3 записаннаяЦель;
-    private int пишемТиков;
+    private static final boolean WRITER_GAZE = false;
+    private Vec3 writtenGoals;
+    private int writerTick;
     private static final float STRAIGHT = 3.0F;
-    private static final int ГОЛОВОЙ_ПОСЛЕ_ГЛАЗ = 3;
-    private boolean ведёмГолову = false;
-    private int косоТиков = 0;
-    private boolean отШеи = false;
-    private Vec3 прошлоеНаправление = null;
-    private int морганийОтВзгляда = 0;
-    private static final int ОТ_ВЗГЛЯДА_НЕ_ЧАЩЕ = 20;
-    private int отВзглядаЖдать = 0;
+    private static final int HEAD_AFTER_EYE = 3;
+    private boolean leadHead = false;
+    private int askewTick = 0;
+    private boolean offFromNeck = false;
+    private Vec3 pastTenseDirection = null;
+    private int blinkOffFromGaze = 0;
+    private static final int OFF_FROM_GAZE_NOT_OFTEN = 20;
+    private int offFromGazeWait = 0;
     private static final int BLINK_REST = 5;
     private static final int IDLE_FLOOR = 20;
-    private int отдыхает = 0;
-    private int доСледующего = -1;
-    private int двойноеЧерез = 0;
-    private int неМоргатьТиков = 0;
+    private int rested = 0;
+    private int toNext = -1;
+    private int doubleAcrossPrep = 0;
+    private int notBlinkTick = 0;
     private static final double HOLD_AHEAD = 16.0;
-    private static final float ГЛАЗАМ_ЗАПАС = 5.0F;
+    private static final float EYE_STOCK = 5.0F;
     private static final int RAMP = 5;
     private static final float TAIL = 20.0F;
-    private static final float ХВОСТ_ШАГОВ = 2.5F;
-    private int тиковВедём = 0;
-    private float скоростьВбок = 1.0F;
-    private float скоростьНаклона = 1.0F;
-    private float былПоворот;
-    private float былНаклон;
-    private int былТик = Integer.MIN_VALUE;
-    private static final double НА_ХОДУ = 0.05;
-    private float торможениеСейчас = 1.0F;
-    private boolean ставитГолову = false;
-    private boolean наклонЗаведён = false;
-    private float наклонСейчас;
-    private boolean зрачкиЗаведены = false;
-    private float зЛХ;
-    private float зЛУ;
-    private float зПХ;
-    private float зПУ;
-    private long зрачкиКогда;
-    private boolean зрачкиДоехали = true;
-    private long приехалиКогда = 0L;
-    private boolean размерЗаведён = false;
-    private float ширинаСейчас;
-    private float высотаСейчас;
-    private long размерКогда;
-    private float[] векиСейчас = null;
-    private long векиКогда;
-    private boolean векиЕдут = false;
-    private float плавВбок;
-    private float плавВвысь;
-    private float плавЦельВбок;
-    private float плавЦельВвысь;
-    private long ждётДо = 0L;
-    private long плаваниеКогда = 0L;
-    private int выходкаКакая = 0;
-    private int выходкаНомер = 0;
-    private int доВыходки = -1;
-    private int выходкаИдётТиков = 0;
-    private Float выходкаДержит = null;
-    private boolean выходкаОтДела = false;
-    private Integer выходкаЗнал = null;
-    private double выходкаНачалась = -1.0;
-    private final float[] выходкаСейчас = new float[12];
-    private boolean выходкаРеплики;
-    private int ждётКакая = 0;
-    private float ждётДержит = -1.0F;
-    private boolean ждётРеплики;
-    private long ждётС;
-    private boolean состояние;
-    private boolean злится;
-    private int бойЛицо = 0;
-    private long бойДо = -4611686018427387904L;
-    private static final float БОЙ_ДЕРЖИТ = 1.0F;
-    private long обязательноеДо = -4611686018427387904L;
+    private static final float TAIL_STEP = 2.5F;
+    private int tickLead = 0;
+    private float speedAside = 1.0F;
+    private float speedTilt = 1.0F;
+    private float wasTurns;
+    private float wasTilt;
+    private int wasTick = Integer.MIN_VALUE;
+    private static final double ON_PREP_MOVE = 0.05;
+    private float brakingNow = 1.0F;
+    private boolean placesHead = false;
+    private boolean tiltWound = false;
+    private float tiltNow;
+    private boolean pupilWound = false;
+    private float zLh;
+    private float zLu;
+    private float zPh;
+    private float zPu;
+    private long pupilWhen;
+    private boolean pupilArrived = true;
+    private long arrivalWhen = 0L;
+    private boolean sizeWound = false;
+    private float widthNow;
+    private float heightNow;
+    private long sizeWhen;
+    private float[] eyelidNow = null;
+    private long eyelidWhen;
+    private boolean eyelidRides = false;
+    private float swimAside;
+    private float swimAloft;
+    private float swimGoalsAside;
+    private float swimGoalsAloft;
+    private long waitTo = 0L;
+    private long swimWhen = 0L;
+    private int anticWhich = 0;
+    private int anticNumber = 0;
+    private int toAntic = -1;
+    private int anticGoTick = 0;
+    private Float anticHold = null;
+    private boolean anticOffFromDoes = false;
+    private Integer anticKnow = null;
+    private double anticBegan = -1.0;
+    private final float[] anticNow = new float[12];
+    private boolean anticLineSpoken;
+    private int waitWhich = 0;
+    private float waitHold = -1.0F;
+    private boolean waitLineSpoken;
+    private long waitWith;
+    private boolean state;
+    private boolean angry;
+    private int fightFaceSkin = 0;
+    private long fightTo = -4611686018427387904L;
+    private static final float FIGHT_HOLD = 1.0F;
+    private long requiredTo = -4611686018427387904L;
 
-    public Eyes(Mob who, EntityDataAccessor<CompoundTag> ключ) {
+    public Eyes(Mob who, EntityDataAccessor<CompoundTag> key) {
         this.who = who;
-        this.FACE = ключ;
+        this.FACE = key;
     }
 
-    public Eyes головаСвоя(boolean своя) {
-        this.головаМоя = своя;
+    public Eyes headOwn(boolean own2) {
+        this.headMy = own2;
         return this;
     }
 
-    public void кукла(Eyes.Кукла кукла) {
-        this.кукла = кукла;
+    public void doll(Eyes.Doll doll) {
+        this.doll = doll;
     }
 
-    public String откудаВзгляда() {
-        return this.откудаВзгляда;
+    public String fromWhereGaze() {
+        return this.fromWhereGaze;
     }
 
-    public String откудаЛица() {
-        return this.откудаЛица;
+    public String fromWhereFaceSkin() {
+        return this.fromWhereFaceSkin;
     }
 
-    public void откудаЛица(String где) {
-        this.откудаЛица = где;
+    public void fromWhereFaceSkin(String where) {
+        this.fromWhereFaceSkin = where;
     }
 
-    public void смотреть(Entity кто) {
-        if (!this.дуется(кто)) {
-            this.откудаВзгляда = Откуда.где();
-            this.отДелаКто = кто;
-            this.отДелаГде = null;
-            this.отДелаЖивая = кто instanceof LivingEntity;
-            this.отДелаГлазами = false;
+    public void look2(Entity who2) {
+        if (!this.pouts(who2)) {
+            this.fromWhereGaze = FromWhere.where();
+            this.offFromDoesWho = who2;
+            this.offFromDoesWhere = null;
+            this.offFromDoesAlive = who2 instanceof LivingEntity;
+            this.offFromDoesEye = false;
         }
     }
 
-    public void смотреть(Vec3 куда, boolean живая) {
-        if (!this.наТого(куда)) {
-            this.откудаВзгляда = Откуда.где();
-            this.отДелаКто = null;
-            this.отДелаГде = куда;
-            this.отДелаЖивая = живая;
-            this.отДелаГлазами = false;
+    public void look2(Vec3 whereTo, boolean alive) {
+        if (!this.onPrepOfThat(whereTo)) {
+            this.fromWhereGaze = FromWhere.where();
+            this.offFromDoesWho = null;
+            this.offFromDoesWhere = whereTo;
+            this.offFromDoesAlive = alive;
+            this.offFromDoesEye = false;
         }
     }
 
-    private boolean дуется(Entity кто) {
-        return this.who instanceof BoryaEntity боря && боря.дуетсяНа(кто) && !боря.фразаТебе();
+    private boolean pouts(Entity who2) {
+        return this.who instanceof BoryaEntity borya && borya.poutsOnPrep(who2) && !borya.phraseYouDat();
     }
 
-    private boolean наТого(Vec3 куда) {
-        if (куда != null && this.who instanceof BoryaEntity боря && !боря.фразаТебе()) {
-            Player на = боря.дуетсяНаКого();
-            return на != null && на.getEyePosition().distanceToSqr(куда) < 2.25;
+    private boolean onPrepOfThat(Vec3 whereTo) {
+        if (whereTo != null && this.who instanceof BoryaEntity borya && !borya.phraseYouDat()) {
+            Player onPrep = borya.poutsOnPrepWhomGen();
+            return onPrep != null && onPrep.getEyePosition().distanceToSqr(whereTo) < 2.25;
         } else {
             return false;
         }
     }
 
-    public void глянуть(Vec3 куда) {
-        if (!this.наТого(куда)) {
-            this.смотреть(куда, false);
-            this.отДелаГлазами = true;
-            if (this.вздрогнулТиков <= 0 || !this.вздрогнулГоловой) {
-                this.ведёмГолову = false;
-                this.косоТиков = 0;
+    public void look(Vec3 whereTo) {
+        if (!this.onPrepOfThat(whereTo)) {
+            this.look2(whereTo, false);
+            this.offFromDoesEye = true;
+            if (this.flinchTick <= 0 || !this.flinchHead) {
+                this.leadHead = false;
+                this.askewTick = 0;
             }
         }
     }
 
-    public void ноги(Vec3 куда, boolean работа) {
-        this.ноги = куда;
-        this.ногиРабота = работа;
-        this.ногиТик = this.who.tickCount;
+    public void feet(Vec3 whereTo, boolean work) {
+        this.feet = whereTo;
+        this.feetWork = work;
+        this.feetTick = this.who.tickCount;
     }
 
-    private Vec3 ногиСейчас(boolean работа) {
-        return this.ноги != null && this.ногиРабота == работа && this.who.tickCount - this.ногиТик <= 1 ? this.ноги : null;
+    private Vec3 feetNow(boolean work) {
+        return this.feet != null && this.feetWork == work && this.who.tickCount - this.feetTick <= 1 ? this.feet : null;
     }
 
-    public void вздрогнуть(Vec3 куда, int тиков) {
-        this.вздрогнулКуда = куда;
-        this.вздрогнулТиков = Math.max(0, тиков);
-        this.вздрогнулСрочно = true;
-        this.вздрогнулГоловой = false;
-        this.вздрогнулРазгляд = false;
+    public void flinch(Vec3 whereTo, int tick2) {
+        this.flinchWhereTo = whereTo;
+        this.flinchTick = Math.max(0, tick2);
+        this.flinchUrgent = true;
+        this.flinchHead = false;
+        this.flinchLookOver = false;
     }
 
-    public void оглянуться(Vec3 куда, int тиков) {
-        if (!this.наТого(куда)) {
-            this.вздрогнулКуда = куда;
-            this.вздрогнулТиков = Math.max(0, тиков);
-            this.вздрогнулСрочно = false;
-            this.вздрогнулГоловой = false;
-            this.вздрогнулРазгляд = false;
+    public void lookedAround2(Vec3 whereTo, int tick2) {
+        if (!this.onPrepOfThat(whereTo)) {
+            this.flinchWhereTo = whereTo;
+            this.flinchTick = Math.max(0, tick2);
+            this.flinchUrgent = false;
+            this.flinchHead = false;
+            this.flinchLookOver = false;
         }
     }
 
-    public void глядетьГоловой(Vec3 куда, int тиков) {
-        if (!this.наТого(куда)) {
-            this.оглянуться(куда, тиков);
-            this.вздрогнулГоловой = true;
+    public void lookHead(Vec3 whereTo, int tick2) {
+        if (!this.onPrepOfThat(whereTo)) {
+            this.lookedAround2(whereTo, tick2);
+            this.flinchHead = true;
         }
     }
 
-    public void разглядывать(Vec3 куда, int тиков) {
-        if (!this.наТого(куда)) {
-            this.глядетьГоловой(куда, тиков);
-            this.вздрогнулРазгляд = true;
+    public void lookOver(Vec3 whereTo, int tick2) {
+        if (!this.onPrepOfThat(whereTo)) {
+            this.lookHead(whereTo, tick2);
+            this.flinchLookOver = true;
         }
     }
 
-    public boolean оглядывается() {
-        return this.вздрогнулТиков > 0;
+    public boolean lookedAround() {
+        return this.flinchTick > 0;
     }
 
-    public Vec3 кудаОглядывается() {
-        return this.вздрогнулТиков > 0 ? this.вздрогнулКуда : null;
+    public Vec3 whereToLookedAround() {
+        return this.flinchTick > 0 ? this.flinchWhereTo : null;
     }
 
-    public void стеречь(Entity кого) {
-        this.стережёт = кого;
+    public void guards2(Entity whomGen) {
+        this.guards = whomGen;
     }
 
-    public Entity стережёт() {
-        return this.стережёт;
+    public Entity guards() {
+        return this.guards;
     }
 
-    private boolean наХодуНеДовернуть(Vec3 точка, boolean былоМимо) {
-        if (!Gaze.ТЕЛО_У_НОГ) {
+    private boolean onPrepMoveNotTurnMore(Vec3 point, boolean wasPast) {
+        if (!Gaze.BODY_BY_FEET) {
             return false;
         }
 
-        if (this.who instanceof WalkerEntity ходок && ходок.ногиВедутТело()) {
-            double dx = точка.x - this.who.getX();
-            double dz = точка.z - this.who.getZ();
+        if (this.who instanceof WalkerEntity MOVE && MOVE.feetInRidesBody()) {
+            double dx = point.x - this.who.getX();
+            double dz = point.z - this.who.getZ();
             if (dx * dx + dz * dz < 1.0E-4) {
                 return false;
             }
 
-            float кЦели = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-            float предел = this.who.getMaxHeadYRot() - (былоМимо ? 15.0F : 0.0F);
-            return Math.abs(Mth.wrapDegrees(кЦели - this.who.yBodyRot)) > предел;
+            float towardGoals = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+            float bound = this.who.getMaxHeadYRot() - (wasPast ? 15.0F : 0.0F);
+            return Math.abs(Mth.wrapDegrees(towardGoals - this.who.yBodyRot)) > bound;
         } else {
             return false;
         }
     }
 
-    private boolean наХодуНеДовернутьКакБыло(Entity злой) {
+    private boolean onPrepMoveNotTurnMoreHowWas(Entity angry) {
         double dx = this.who.getX() - this.who.xo;
         double dz = this.who.getZ() - this.who.zo;
         if (Math.hypot(dx, dz) <= 0.05) {
             return false;
         }
 
-        float курс = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-        float кЗлому = (float)(Mth.atan2(злой.getZ() - this.who.getZ(), злой.getX() - this.who.getX()) * (180.0 / Math.PI)) - 90.0F;
-        return Math.abs(Mth.wrapDegrees(кЗлому - курс)) > this.who.getMaxHeadYRot();
+        float course = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        float towardAngry = (float)(Mth.atan2(angry.getZ() - this.who.getZ(), angry.getX() - this.who.getX()) * (180.0 / Math.PI)) - 90.0F;
+        return Math.abs(Mth.wrapDegrees(towardAngry - course)) > this.who.getMaxHeadYRot();
     }
 
-    public String итогМимо() {
-        return this.делоМимо ? "цель дела головой не достать" : (this.слежкаМимо ? "злого головой не достать" : "");
+    public String resultPast() {
+        return this.taskPast ? "цель дела головой не достать" : (this.trackPast ? "злого головой не достать" : "");
     }
 
-    public Vec3 итогЦель() {
-        return this.итогЦель;
+    public Vec3 resultGoals() {
+        return this.resultGoals;
     }
 
-    public String итогЧей() {
-        return this.итогЧей;
+    public String resultWhose() {
+        return this.resultWhose;
     }
 
-    public Vec3 точка() {
-        return this.отДелаКто == null ? this.отДелаГде : null;
+    public Vec3 point() {
+        return this.offFromDoesWho == null ? this.offFromDoesWhere : null;
     }
 
-    public Entity кто() {
-        return this.отДелаКто;
+    public Entity who2() {
+        return this.offFromDoesWho;
     }
 
-    public boolean глазами() {
-        return this.отДелаГлазами;
+    public boolean eye3() {
+        return this.offFromDoesEye;
     }
 
-    public boolean ведётГолову() {
-        return this.ведёмГолову;
+    public boolean leadHead2() {
+        return this.leadHead;
     }
 
-    public int цельКто() {
-        return this.клиентКто;
+    public int goalsWho() {
+        return this.clientWho;
     }
 
-    public void отпустить() {
-        this.откудаВзгляда = Откуда.где();
-        this.отДелаКто = null;
-        this.отДелаГде = null;
-        this.отДелаГлазами = false;
-        this.последнийУгол = Float.MAX_VALUE;
+    public void release2() {
+        this.fromWhereGaze = FromWhere.where();
+        this.offFromDoesWho = null;
+        this.offFromDoesWhere = null;
+        this.offFromDoesEye = false;
+        this.lastCorner = Float.MAX_VALUE;
     }
 
-    public boolean наЦели() {
-        return this.куданибудь() != null && !this.ведёмГолову ? this.последнийУгол <= this.ходЗрачков() : false;
+    public boolean onPrepGoals() {
+        return this.whereTo() != null && !this.leadHead ? this.lastCorner <= this.movePupil() : false;
     }
 
-    public float ходЗрачков() {
+    public float movePupil() {
         return Math.min(FacePanel.squint(), this.face.pupilReach());
     }
 
-    private static Vec3 голова(Entity кто) {
-        Vec3 глаза = кто.getEyePosition();
-        if (!(кто instanceof Animal)) {
-            return глаза;
+    private static Vec3 head(Entity who2) {
+        Vec3 eye2 = who2.getEyePosition();
+        if (!(who2 instanceof Animal)) {
+            return eye2;
         }
 
-        double поворот = Math.toRadians(кто.getYHeadRot());
-        double вперёд = кто.getBbWidth() * 0.6;
-        return глаза.add(-Math.sin(поворот) * вперёд, 0.0, Math.cos(поворот) * вперёд);
+        double turns = Math.toRadians(who2.getYHeadRot());
+        double AHEAD = who2.getBbWidth() * 0.6;
+        return eye2.add(-Math.sin(turns) * AHEAD, 0.0, Math.cos(turns) * AHEAD);
     }
 
-    private Vec3 куданибудь() {
-        if (this.отДелаКто != null) {
-            if (!this.отДелаКто.isRemoved() && this.отДелаКто.level() == this.who.level()) {
-                return голова(this.отДелаКто);
+    private Vec3 whereTo() {
+        if (this.offFromDoesWho != null) {
+            if (!this.offFromDoesWho.isRemoved() && this.offFromDoesWho.level() == this.who.level()) {
+                return head(this.offFromDoesWho);
             }
 
-            this.отДелаКто = null;
+            this.offFromDoesWho = null;
         }
 
-        return this.отДелаГде;
+        return this.offFromDoesWhere;
     }
 
-    public static CompoundTag начало() {
+    public static CompoundTag began() {
         return Face.CALM.save();
     }
 
     public void tick() {
         if (this.who.level().isClientSide) {
-            if (this.выходкаЗнал == null) {
-                this.разобратьЛицо();
+            if (this.anticKnow == null) {
+                this.takesApartFaceSkin();
             }
         } else {
-            Vec3 цель = null;
-            boolean живая = false;
-            this.цельКто = -1;
-            this.срочно = false;
-            if (this.смотретьНаОбидчика > 0) {
-                this.смотретьНаОбидчика--;
-                Vec3 куда = this.кудаОбидчик();
-                if (куда != null) {
-                    цель = куда;
-                    живая = this.обидчик != null;
-                    this.цельКто = this.обидчик != null ? this.обидчик.getId() : -1;
-                    this.срочно = true;
-                    if (this.смотретьНаОбидчика == 0) {
-                        this.отпускаемВсего = Math.max(1, Math.round(FacePanel.face().hurtBack() * 20.0F));
-                        if (this.who instanceof BoryaEntity боря && боря.бежитОтЗлого()) {
-                            this.отпускаемВсего = Math.min(this.отпускаемВсего, 4);
+            Vec3 goals2 = null;
+            boolean alive = false;
+            this.goalsWho = -1;
+            this.urgent = false;
+            if (this.lookOnPrepHurt > 0) {
+                this.lookOnPrepHurt--;
+                Vec3 whereTo = this.whereToHurt();
+                if (whereTo != null) {
+                    goals2 = whereTo;
+                    alive = this.hurt != null;
+                    this.goalsWho = this.hurt != null ? this.hurt.getId() : -1;
+                    this.urgent = true;
+                    if (this.lookOnPrepHurt == 0) {
+                        this.releaseAll = Math.max(1, Math.round(FacePanel.face().hurtBack() * 20.0F));
+                        if (this.who instanceof BoryaEntity borya && borya.runOffFromAngry()) {
+                            this.releaseAll = Math.min(this.releaseAll, 4);
                         }
 
-                        this.отпускаем = this.отпускаемВсего;
+                        this.release = this.releaseAll;
                     }
                 } else {
-                    this.смотретьНаОбидчика = 0;
-                    this.отпускаем = 0;
+                    this.lookOnPrepHurt = 0;
+                    this.release = 0;
                 }
-            } else if (this.отпускаем <= 0 || this.вздрогнулТиков <= 0 || !this.вздрогнулГоловой && !(this.who instanceof BoryaEntity боря && боря.фразаТебе())
+            } else if (this.release <= 0 || this.flinchTick <= 0 || !this.flinchHead && !(this.who instanceof BoryaEntity borya && borya.phraseYouDat())
                 )
              {
-                if (this.отпускаем > 0) {
-                    this.отпускаем--;
-                    Vec3 откуда = this.кудаОбидчик();
-                    if (откуда != null) {
-                        float доля = сглад(1.0F - (float)this.отпускаем / this.отпускаемВсего);
-                        цель = откуда.lerp(this.прямоПередСобой(), доля);
-                        живая = false;
+                if (this.release > 0) {
+                    this.release--;
+                    Vec3 fromWhere = this.whereToHurt();
+                    if (fromWhere != null) {
+                        float share2 = smoothOut(1.0F - (float)this.release / this.releaseAll);
+                        goals2 = fromWhere.lerp(this.straightBeforeSelf(), share2);
+                        alive = false;
                     } else {
-                        this.отпускаем = 0;
+                        this.release = 0;
                     }
                 }
             } else {
-                this.отпускаем = 0;
+                this.release = 0;
             }
 
-            this.вздрогнулСейчас = false;
-            if (this.вздрогнулТиков > 0) {
-                this.вздрогнулТиков--;
-                if (цель == null && this.вздрогнулКуда != null) {
-                    цель = this.вздрогнулКуда;
-                    живая = false;
-                    this.срочно = this.вздрогнулСрочно;
-                    this.вздрогнулСейчас = true;
+            this.flinchNow = false;
+            if (this.flinchTick > 0) {
+                this.flinchTick--;
+                if (goals2 == null && this.flinchWhereTo != null) {
+                    goals2 = this.flinchWhereTo;
+                    alive = false;
+                    this.urgent = this.flinchUrgent;
+                    this.flinchNow = true;
                 }
             }
 
-            boolean отНог = false;
-            Vec3 работа = this.ногиСейчас(true);
-            if (цель == null && работа != null) {
-                цель = работа;
-                живая = false;
-                отНог = true;
+            boolean offFromFeet = false;
+            Vec3 work = this.feetNow(true);
+            if (goals2 == null && work != null) {
+                goals2 = work;
+                alive = false;
+                offFromFeet = true;
             }
 
-            boolean отСлежки = false;
-            boolean злойМимо = false;
-            if (цель == null && this.стережёт != null) {
-                if (!this.стережёт.isRemoved() && this.стережёт.level() == this.who.level()) {
+            boolean offFromTracking = false;
+            boolean angryPast = false;
+            if (goals2 == null && this.guards != null) {
+                if (!this.guards.isRemoved() && this.guards.level() == this.who.level()) {
                     if (!(
-                        злойМимо = Gaze.ТЕЛО_У_НОГ
-                            ? this.наХодуНеДовернуть(голова(this.стережёт), this.слежкаМимо)
-                            : this.наХодуНеДовернутьКакБыло(this.стережёт)
+                        angryPast = Gaze.BODY_BY_FEET
+                            ? this.onPrepMoveNotTurnMore(head(this.guards), this.trackPast)
+                            : this.onPrepMoveNotTurnMoreHowWas(this.guards)
                     )) {
-                        цель = голова(this.стережёт);
-                        this.цельКто = this.стережёт.getId();
-                        живая = true;
-                        отСлежки = true;
+                        goals2 = head(this.guards);
+                        this.goalsWho = this.guards.getId();
+                        alive = true;
+                        offFromTracking = true;
                     }
                 } else {
-                    this.стережёт = null;
+                    this.guards = null;
                 }
             }
 
-            this.слежкаМимо = злойМимо;
-            boolean отДелаЦель = false;
-            boolean цельДелаМимо = false;
-            Vec3 отДелаКуда = цель == null ? this.куданибудь() : null;
-            if (отДелаКуда != null && !(цельДелаМимо = this.наХодуНеДовернуть(отДелаКуда, this.делоМимо))) {
-                цель = отДелаКуда;
-                this.цельКто = this.отДелаКто != null ? this.отДелаКто.getId() : -1;
-                живая = this.отДелаЖивая;
-                отДелаЦель = true;
+            this.trackPast = angryPast;
+            boolean offFromDoesGoals2 = false;
+            boolean goals2DoesPast = false;
+            Vec3 offFromDoesWhereTo = goals2 == null ? this.whereTo() : null;
+            if (offFromDoesWhereTo != null && !(goals2DoesPast = this.onPrepMoveNotTurnMore(offFromDoesWhereTo, this.taskPast))) {
+                goals2 = offFromDoesWhereTo;
+                this.goalsWho = this.offFromDoesWho != null ? this.offFromDoesWho.getId() : -1;
+                alive = this.offFromDoesAlive;
+                offFromDoesGoals2 = true;
             }
 
-            this.делоМимо = цельДелаМимо;
-            Vec3 дорога = this.ногиСейчас(false);
-            if (дорога != null && this.устал()) {
-                дорога = new Vec3(дорога.x, this.who.getY(), дорога.z);
+            this.taskPast = goals2DoesPast;
+            Vec3 road = this.feetNow(false);
+            if (road != null && this.tired()) {
+                road = new Vec3(road.x, this.who.getY(), road.z);
             }
 
-            if (цель == null && дорога != null) {
-                цель = дорога;
-                живая = false;
-                отНог = true;
+            if (goals2 == null && road != null) {
+                goals2 = road;
+                alive = false;
+                offFromFeet = true;
             }
 
-            this.отШеи = отНог;
-            Vec3 отУказки = EyeWand.target(this.who.level());
-            if (цель == null && отУказки != null) {
-                цель = отУказки;
-                живая = EyeWand.alive();
+            this.offFromNeck = offFromFeet;
+            Vec3 offFromPointer = EyeWand.target(this.who.level());
+            if (goals2 == null && offFromPointer != null) {
+                goals2 = offFromPointer;
+                alive = EyeWand.alive();
             }
 
-            if (цель == null && FacePanel.watchPlayer()) {
-                Player рядом = this.who.level().getNearestPlayer(this.who, 32.0);
-                if (рядом != null) {
-                    цель = рядом.getEyePosition();
-                    this.цельКто = рядом.getId();
-                    живая = true;
+            if (goals2 == null && FacePanel.watchPlayer()) {
+                Player nearby = this.who.level().getNearestPlayer(this.who, 32.0);
+                if (nearby != null) {
+                    goals2 = nearby.getEyePosition();
+                    this.goalsWho = nearby.getId();
+                    alive = true;
                 }
             }
 
-            if (отУказки == null) {
-                this.записаннаяЦель = null;
+            if (offFromPointer == null) {
+                this.writtenGoals = null;
             }
 
-            boolean передСобой = false;
-            if (цель == null && !this.головаМоя && this.who.isAlive() && !this.who.isSleeping()) {
-                цель = this.устал() ? this.подНоги() : this.прямоПередСобой();
-                живая = false;
-                передСобой = true;
+            boolean beforeSelf = false;
+            if (goals2 == null && !this.headMy && this.who.isAlive() && !this.who.isSleeping()) {
+                goals2 = this.tired() ? this.underFeet() : this.straightBeforeSelf();
+                alive = false;
+                beforeSelf = true;
             }
 
-            this.итогЦель = цель;
-            this.итогЧей = цель == null
+            this.resultGoals = goals2;
+            this.resultWhose = goals2 == null
                 ? ""
                 : (
-                    передСобой
-                        ? (this.устал() ? "под ноги, устал" : "перед собой")
+                    beforeSelf
+                        ? (this.tired() ? "под ноги, устал" : "перед собой")
                         : (
-                            this.вздрогнулСейчас
+                            this.flinchNow
                                 ? "вздрогнул"
                                 : (
-                                    работа != null && цель == работа
+                                    work != null && goals2 == work
                                         ? "руки"
                                         : (
-                                            отСлежки
+                                            offFromTracking
                                                 ? "слежка за злым"
                                                 : (
-                                                    отДелаЦель
+                                                    offFromDoesGoals2
                                                         ? "дело"
                                                         : (
-                                                            дорога != null && цель == дорога
+                                                            road != null && goals2 == road
                                                                 ? "дорога"
                                                                 : (
-                                                                    отУказки != null && цель == отУказки
+                                                                    offFromPointer != null && goals2 == offFromPointer
                                                                         ? "указка"
-                                                                        : (this.смотретьНаОбидчика <= 0 && this.отпускаем <= 0 ? "игрок рядом" : "обидчик")
+                                                                        : (this.lookOnPrepHurt <= 0 && this.release <= 0 ? "игрок рядом" : "обидчик")
                                                                 )
                                                         )
                                                 )
@@ -561,200 +561,200 @@ public final class Eyes {
                                 )
                         )
                 );
-            this.вестиМоргание(передСобой ? null : цель);
-            this.вестиВыходки();
-            Face wanted = FacePanel.face().withBlink((int)(FacePanel.blinkStamp() + this.морганийОтВзгляда));
-            wanted = this.выходкаДержит != null
-                ? wanted.withTrick(this.выходкаКакая, this.выходкаНомер, this.выходкаДержит)
-                : wanted.withTrick(this.выходкаКакая, this.выходкаНомер);
-            boolean изЗаУдара = this.смотретьНаОбидчика > 0 || this.отпускаем > 0;
-            boolean отДела = this.куданибудь() != null;
-            boolean голову = цель != null
-                && (изЗаУдара || this.вздрогнулСейчас || отДела || отНог || отСлежки || передСобой || this.головаМоя && FacePanel.turnHead());
-            if (голову) {
-                this.вестиГолову(цель, wanted);
-            } else if (цель != null) {
-                float[] углы = this.углыОтГлаз(цель, this.who.getXRot(), wanted);
-                this.последнийУгол = Math.max(Math.abs(углы[0]), Math.abs(углы[1]));
-                this.ведёмГолову = false;
+            this.leadBlink(beforeSelf ? null : goals2);
+            this.leadAntic();
+            Face wanted = FacePanel.face().withBlink((int)(FacePanel.blinkStamp() + this.blinkOffFromGaze));
+            wanted = this.anticHold != null
+                ? wanted.withTrick(this.anticWhich, this.anticNumber, this.anticHold)
+                : wanted.withTrick(this.anticWhich, this.anticNumber);
+            boolean fromBehindHit = this.lookOnPrepHurt > 0 || this.release > 0;
+            boolean offFromDoes = this.whereTo() != null;
+            boolean head = goals2 != null
+                && (fromBehindHit || this.flinchNow || offFromDoes || offFromFeet || offFromTracking || beforeSelf || this.headMy && FacePanel.turnHead());
+            if (head) {
+                this.leadHead3(goals2, wanted);
+            } else if (goals2 != null) {
+                float[] corner = this.cornerOffFromEye(goals2, this.who.getXRot(), wanted);
+                this.lastCorner = Math.max(Math.abs(corner[0]), Math.abs(corner[1]));
+                this.leadHead = false;
             }
 
-            if (!голову && this.головаМоя) {
-                this.ведёмГолову = false;
-                this.косоТиков = 0;
-                this.наклонЗаведён = false;
+            if (!head && this.headMy) {
+                this.leadHead = false;
+                this.askewTick = 0;
+                this.tiltWound = false;
                 this.who.setXRot(0.0F);
                 this.who.xRotO = 0.0F;
                 this.who.setYHeadRot(this.who.yBodyRot);
                 this.who.yHeadRotO = this.who.yBodyRot;
             }
 
-            if (цель != null) {
-                wanted = wanted.looking(цель, живая);
-                this.записать(цель, wanted);
+            if (goals2 != null) {
+                wanted = wanted.looking(goals2, alive);
+                this.written2(goals2, wanted);
             }
 
-            float сонные = this.сонныеВеки();
-            wanted = wanted.withUpperLidsPlus(сонные);
-            if (this.глазаЗакрыты()) {
-                wanted = wanted.withTrick(0, this.выходкаНомер).withUpperLids(100.0F);
+            float dream = this.dreamEyelid();
+            wanted = wanted.withUpperLidsPlus(dream);
+            if (this.eyeCloses()) {
+                wanted = wanted.withTrick(0, this.anticNumber).withUpperLids(100.0F);
             }
 
-            if (!wanted.equals(this.face) || this.цельКто != this.отправленКто || сонные != this.отправленСонные) {
-                CompoundTag свёрток = wanted.save();
-                свёрток.putInt("кто", this.цельКто);
-                свёрток.putFloat("сонные", сонные);
-                this.отправленСонные = сонные;
-                this.who.getEntityData().set(this.FACE, свёрток);
-                this.отправленКто = this.цельКто;
+            if (!wanted.equals(this.face) || this.goalsWho != this.sentWho || dream != this.sentDream) {
+                CompoundTag bundle = wanted.save();
+                bundle.putInt("кто", this.goalsWho);
+                bundle.putFloat("сонные", dream);
+                this.sentDream = dream;
+                this.who.getEntityData().set(this.FACE, bundle);
+                this.sentWho = this.goalsWho;
                 this.face = wanted;
             }
         }
     }
 
-    public void наБегу() {
-        this.смотретьНаОбидчика = Math.min(this.смотретьНаОбидчика, 10);
-        if (this.смотретьНаОбидчика == 0 && this.отпускаем > 4) {
-            float прошло = 1.0F - (float)this.отпускаем / this.отпускаемВсего;
-            this.отпускаем = 4;
-            this.отпускаемВсего = Math.max(this.отпускаем, Math.round(this.отпускаем / Math.max(0.01F, 1.0F - прошло)));
+    public void onPrepRun() {
+        this.lookOnPrepHurt = Math.min(this.lookOnPrepHurt, 10);
+        if (this.lookOnPrepHurt == 0 && this.release > 4) {
+            float pastTense = 1.0F - (float)this.release / this.releaseAll;
+            this.release = 4;
+            this.releaseAll = Math.max(this.release, Math.round(this.release / Math.max(0.01F, 1.0F - pastTense)));
         }
     }
 
-    private Vec3 подНоги() {
-        double поворот = Math.toRadians(this.who.yBodyRot);
-        return new Vec3(this.who.getX() - Math.sin(поворот) * 2.0, this.who.getY(), this.who.getZ() + Math.cos(поворот) * 2.0);
+    private Vec3 underFeet() {
+        double turns = Math.toRadians(this.who.yBodyRot);
+        return new Vec3(this.who.getX() - Math.sin(turns) * 2.0, this.who.getY(), this.who.getZ() + Math.cos(turns) * 2.0);
     }
 
-    private float сонныеВеки() {
-        if (this.who instanceof BoryaEntity боря) {
-            double сил = боря.meters().value("энергия");
-            if (сил >= 5.0) {
+    private float dreamEyelid() {
+        if (this.who instanceof BoryaEntity borya) {
+            double strength = borya.meters().value("энергия");
+            if (strength >= 5.0) {
                 return 0.0F;
             }
 
-            double доля = (5.0 - Math.max(сил, 1.0)) / 4.0;
-            return (float)Math.round(доля * 40.0);
+            double share2 = (5.0 - Math.max(strength, 1.0)) / 4.0;
+            return (float)Math.round(share2 * 40.0);
         } else {
             return 0.0F;
         }
     }
 
-    public float сонные() {
-        return this.отправленСонные < 0.0F ? 0.0F : this.отправленСонные;
+    public float dream() {
+        return this.sentDream < 0.0F ? 0.0F : this.sentDream;
     }
 
-    public boolean глазаЗакрыты() {
-        return this.who.isSleeping() || this.who instanceof BoryaEntity боря && (Faint.лежит(боря) || боря.погиб());
+    public boolean eyeCloses() {
+        return this.who.isSleeping() || this.who instanceof BoryaEntity borya && (Faint.lying(borya) || borya.perished());
     }
 
-    private boolean устал() {
-        return this.who instanceof BoryaEntity боря && Tiredness.устал(боря);
+    private boolean tired() {
+        return this.who instanceof BoryaEntity borya && Tiredness.tired(borya);
     }
 
-    private float пределНаклона() {
-        float предел = FacePanel.pitchLimit();
-        if (this.ногиСейчас(true) != null) {
-            return Math.max(предел, 35.0F);
-        } else if (this.вздрогнулСейчас && this.вздрогнулРазгляд) {
-            return Math.max(предел, 35.0F);
+    private float boundTilt() {
+        float bound = FacePanel.pitchLimit();
+        if (this.feetNow(true) != null) {
+            return Math.max(bound, 35.0F);
+        } else if (this.flinchNow && this.flinchLookOver) {
+            return Math.max(bound, 35.0F);
         } else {
-            return this.устал() ? Math.max(предел, 18.0F) : предел;
+            return this.tired() ? Math.max(bound, 18.0F) : bound;
         }
     }
 
-    private float пределВверх(Vec3 цель, float предел) {
-        if (this.отДелаКто instanceof Player) {
-            return Math.max(предел, 65.0F);
+    private float boundUp(Vec3 goals2, float bound) {
+        if (this.offFromDoesWho instanceof Player) {
+            return Math.max(bound, 65.0F);
         }
 
-        if (this.вздрогнулСейчас && this.вздрогнулРазгляд) {
-            return Math.max(предел, 65.0F);
+        if (this.flinchNow && this.flinchLookOver) {
+            return Math.max(bound, 65.0F);
         }
 
-        if (цель.y > this.who.getEyeY() && цель.distanceToSqr(this.who.getEyePosition()) > 4096.0) {
-            return Math.max(предел, 25.0F);
+        if (goals2.y > this.who.getEyeY() && goals2.distanceToSqr(this.who.getEyePosition()) > 4096.0) {
+            return Math.max(bound, 25.0F);
         }
 
-        for (Player ты : this.who.level().players()) {
-            if (ты.getEyePosition().distanceToSqr(цель) < 1.0) {
-                return Math.max(предел, 65.0F);
+        for (Player you : this.who.level().players()) {
+            if (you.getEyePosition().distanceToSqr(goals2) < 1.0) {
+                return Math.max(bound, 65.0F);
             }
         }
 
-        return предел;
+        return bound;
     }
 
-    private float пределВниз(Vec3 цель, float предел) {
-        for (Player ты : this.who.level().players()) {
-            if (ты.getEyePosition().distanceToSqr(цель) < 1.0) {
-                return Math.max(предел, 65.0F);
+    private float boundDown(Vec3 goals2, float bound) {
+        for (Player you : this.who.level().players()) {
+            if (you.getEyePosition().distanceToSqr(goals2) < 1.0) {
+                return Math.max(bound, 65.0F);
             }
         }
 
-        return предел;
+        return bound;
     }
 
-    private Vec3 прямоПередСобой() {
-        double поворот = Math.toRadians(this.who.yBodyRot);
-        return new Vec3(this.who.getX() - Math.sin(поворот) * 16.0, this.who.getY() + 1.501, this.who.getZ() + Math.cos(поворот) * 16.0);
+    private Vec3 straightBeforeSelf() {
+        double turns = Math.toRadians(this.who.yBodyRot);
+        return new Vec3(this.who.getX() - Math.sin(turns) * 16.0, this.who.getY() + 1.501, this.who.getZ() + Math.cos(turns) * 16.0);
     }
 
-    private static float сглад(float x) {
+    private static float smoothOut(float x) {
         x = Math.max(0.0F, Math.min(1.0F, x));
         return x * x * (3.0F - 2.0F * x);
     }
 
-    private Vec3 кудаОбидчик() {
-        if (this.обидчик != null) {
-            if (!this.обидчик.isRemoved() && this.обидчик.level() == this.who.level()) {
-                return this.обидчик.getEyePosition();
+    private Vec3 whereToHurt() {
+        if (this.hurt != null) {
+            if (!this.hurt.isRemoved() && this.hurt.level() == this.who.level()) {
+                return this.hurt.getEyePosition();
             }
 
-            this.обидчик = null;
+            this.hurt = null;
         }
 
-        return this.обидчикГде;
+        return this.hurtWhere;
     }
 
-    public void ударили(DamageSource откуда) {
-        this.выходкаКакая = 5;
-        this.выходкаНомер++;
-        this.выходкаИдётТиков = 0;
-        this.выходкаДержит = null;
-        this.выходкаОтДела = false;
-        this.выходкаРеплики = false;
-        this.завестиВыходки(FacePanel.trickEvery());
-        this.обидчик = откуда.getEntity();
-        this.обидчикГде = this.обидчик == null ? откуда.getSourcePosition() : null;
-        this.смотретьНаОбидчика = Math.max(1, Math.round(FacePanel.hurtLook() * 20.0F));
-        if (this.who instanceof BoryaEntity боря && боря.бежитОтЗлого()) {
-            this.смотретьНаОбидчика = Math.min(this.смотретьНаОбидчика, 10);
+    public void hit(DamageSource fromWhere) {
+        this.anticWhich = 5;
+        this.anticNumber++;
+        this.anticGoTick = 0;
+        this.anticHold = null;
+        this.anticOffFromDoes = false;
+        this.anticLineSpoken = false;
+        this.woundAntic(FacePanel.trickEvery());
+        this.hurt = fromWhere.getEntity();
+        this.hurtWhere = this.hurt == null ? fromWhere.getSourcePosition() : null;
+        this.lookOnPrepHurt = Math.max(1, Math.round(FacePanel.hurtLook() * 20.0F));
+        if (this.who instanceof BoryaEntity borya && borya.runOffFromAngry()) {
+            this.lookOnPrepHurt = Math.min(this.lookOnPrepHurt, 10);
         }
 
-        this.отпускаем = 0;
+        this.release = 0;
     }
 
-    public void число(EntityDataAccessor<?> ключ) {
-        if (this.FACE.equals(ключ)) {
-            this.разобратьЛицо();
+    public void numbers2(EntityDataAccessor<?> key) {
+        if (this.FACE.equals(key)) {
+            this.takesApartFaceSkin();
         }
     }
 
-    public void числа(List<DataValue<?>> список) {
-        for (DataValue<?> ч : список) {
-            if (ч.id() == this.FACE.getId()) {
-                this.разобратьЛицо();
+    public void numbers(List<DataValue<?>> list2) {
+        for (DataValue<?> ch : list2) {
+            if (ch.id() == this.FACE.getId()) {
+                this.takesApartFaceSkin();
                 return;
             }
         }
     }
 
-    private void разобратьЛицо() {
-        CompoundTag свёрток = (CompoundTag)this.who.getEntityData().get(this.FACE);
-        this.face = Face.load(свёрток);
-        this.клиентКто = свёрток.contains("кто") ? свёрток.getInt("кто") : -1;
-        this.сонныеКлиент = свёрток.getFloat("сонные");
+    private void takesApartFaceSkin() {
+        CompoundTag bundle = (CompoundTag)this.who.getEntityData().get(this.FACE);
+        this.face = Face.load(bundle);
+        this.clientWho = bundle.contains("кто") ? bundle.getInt("кто") : -1;
+        this.dreamClient = bundle.getFloat("сонные");
         if (this.blinkKnown == null) {
             this.blinkKnown = this.face.blink();
         } else if (this.blinkKnown != this.face.blink()) {
@@ -762,561 +762,561 @@ public final class Eyes {
             this.blinkStarted = System.nanoTime();
         }
 
-        if (this.выходкаЗнал == null) {
-            this.выходкаЗнал = this.face.trickId();
+        if (this.anticKnow == null) {
+            this.anticKnow = this.face.trickId();
             if (this.face.trick() != 0) {
-                this.выходкаНачалась = this.часы();
+                this.anticBegan = this.clock();
             }
-        } else if (this.выходкаЗнал != this.face.trickId()) {
-            this.выходкаЗнал = this.face.trickId();
-            this.выходкаНачалась = this.часы();
-            this.хвостом(this.face.trick());
-        } else if (this.face.trick() == 0 && this.выходкаКакаяЗнал != 0) {
-            this.хвостом(0);
+        } else if (this.anticKnow != this.face.trickId()) {
+            this.anticKnow = this.face.trickId();
+            this.anticBegan = this.clock();
+            this.tail2(this.face.trick());
+        } else if (this.face.trick() == 0 && this.anticWhichKnow != 0) {
+            this.tail2(0);
         }
 
-        this.выходкаКакаяЗнал = this.face.trick();
+        this.anticWhichKnow = this.face.trick();
     }
 
-    private void хвостом(int новая) {
-        boolean есть = false;
+    private void tail2(int newName) {
+        boolean exists = false;
 
         for (int i = 0; i < 12; i++) {
-            this.хвост[i] = this.выходкаСейчас[i];
-            есть |= this.хвост[i] != 0.0F;
+            this.tail[i] = this.anticNow[i];
+            exists |= this.tail[i] != 0.0F;
         }
 
-        this.хвостС = есть ? this.часы() : -1.0;
-        this.хвостЗа = Trick.сменаЗа(новая);
+        this.tailWith = exists ? this.clock() : -1.0;
+        this.tailBehind = Trick.shiftNBehind(newName);
     }
 
-    private double часы() {
-        long тик = this.who.level().getGameTime();
-        long нано = System.nanoTime();
-        if (тик != this.часыТик) {
-            this.часыТик = тик;
-            this.часыНано = нано;
+    private double clock() {
+        long tick = this.who.level().getGameTime();
+        long nano = System.nanoTime();
+        if (tick != this.clockTick) {
+            this.clockTick = tick;
+            this.clockNano = nano;
         }
 
-        double доля = Math.min(1.0, (нано - this.часыНано) / 5.0E7);
-        double сейчас = Math.max(this.часыБыло, (тик + доля) / 20.0);
-        this.часыБыло = сейчас;
-        return сейчас;
+        double share2 = Math.min(1.0, (nano - this.clockNano) / 5.0E7);
+        double now2 = Math.max(this.clockWas, (tick + share2) / 20.0);
+        this.clockWas = now2;
+        return now2;
     }
 
-    private void вестиГолову(Vec3 цель, Face лицо) {
-        if (!this.наклонЗаведён) {
-            this.наклонСейчас = this.who.getXRot();
-            this.наклонЗаведён = true;
+    private void leadHead3(Vec3 goals2, Face faceSkin) {
+        if (!this.tiltWound) {
+            this.tiltNow = this.who.getXRot();
+            this.tiltWound = true;
         }
 
-        float[] углы = this.углыОтГлаз(цель, this.наклонСейчас, лицо);
-        float предел = this.пределНаклона();
-        float вверх = this.пределВверх(цель, предел);
-        float вниз = this.пределВниз(цель, предел);
-        float цельНаклона = Mth.clamp(this.наклонСейчас - углы[1], -вверх, вниз);
-        float остатокНаклона = this.наклонСейчас - цельНаклона;
-        float угол = Math.max(Math.abs(углы[0]), Math.abs(остатокНаклона));
-        this.последнийУгол = угол;
-        boolean головой = this.вздрогнулСейчас && this.вздрогнулГоловой;
-        boolean чутьЧуть = this.отДелаГлазами && !this.делоМимо && !this.срочно && !головой;
-        float лишнееВбок = 0.0F;
-        float лишнееВвысь = 0.0F;
-        if (чутьЧуть) {
-            float хватает = Math.max(0.0F, Math.min(FacePanel.squint(), лицо.pupilReach()) - 5.0F);
-            лишнееВбок = Math.max(0.0F, Math.abs(углы[0]) - хватает) * Math.signum(углы[0]);
-            float надоВвысь = Math.max(0.0F, Math.abs(углы[1]) - хватает) * Math.signum(углы[1]);
-            float можноНаклон = Mth.clamp(this.наклонСейчас - надоВвысь, -вверх, вниз);
-            лишнееВвысь = this.наклонСейчас - можноНаклон;
-            цельНаклона = можноНаклон;
-            if (Math.max(Math.abs(лишнееВбок), Math.abs(лишнееВвысь)) > 3.0F) {
-                this.косоТиков++;
-                if (this.косоТиков >= тиковГлазам(угол, лицо)) {
-                    this.ведёмГолову = true;
+        float[] corner = this.cornerOffFromEye(goals2, this.tiltNow, faceSkin);
+        float bound = this.boundTilt();
+        float up = this.boundUp(goals2, bound);
+        float down = this.boundDown(goals2, bound);
+        float goals2Tilt = Mth.clamp(this.tiltNow - corner[1], -up, down);
+        float remainderTilt = this.tiltNow - goals2Tilt;
+        float corner2 = Math.max(Math.abs(corner[0]), Math.abs(remainderTilt));
+        this.lastCorner = corner2;
+        boolean head = this.flinchNow && this.flinchHead;
+        boolean slightlySlightly = this.offFromDoesEye && !this.taskPast && !this.urgent && !head;
+        float excessAside = 0.0F;
+        float excessUpward = 0.0F;
+        if (slightlySlightly) {
+            float grip = Math.max(0.0F, Math.min(FacePanel.squint(), faceSkin.pupilReach()) - 5.0F);
+            excessAside = Math.max(0.0F, Math.abs(corner[0]) - grip) * Math.signum(corner[0]);
+            float mustUpward = Math.max(0.0F, Math.abs(corner[1]) - grip) * Math.signum(corner[1]);
+            float mayTilt = Mth.clamp(this.tiltNow - mustUpward, -up, down);
+            excessUpward = this.tiltNow - mayTilt;
+            goals2Tilt = mayTilt;
+            if (Math.max(Math.abs(excessAside), Math.abs(excessUpward)) > 3.0F) {
+                this.askewTick++;
+                if (this.askewTick >= tickEye(corner2, faceSkin)) {
+                    this.leadHead = true;
                 }
             } else {
-                this.косоТиков = 0;
-                this.ведёмГолову = false;
+                this.askewTick = 0;
+                this.leadHead = false;
             }
         }
 
-        if (!чутьЧуть) {
-            if (угол > Math.min(FacePanel.squint(), лицо.pupilReach())) {
-                this.косоТиков++;
-                if (this.срочно || this.косоТиков >= тиковГлазам(угол, лицо)) {
-                    this.ведёмГолову = true;
+        if (!slightlySlightly) {
+            if (corner2 > Math.min(FacePanel.squint(), faceSkin.pupilReach())) {
+                this.askewTick++;
+                if (this.urgent || this.askewTick >= tickEye(corner2, faceSkin)) {
+                    this.leadHead = true;
                 }
-            } else if (угол > 3.0F) {
-                this.косоТиков++;
-                if (this.срочно || this.косоТиков >= (головой ? 3 : Math.round(FacePanel.patience() * 20.0F))) {
-                    this.ведёмГолову = true;
+            } else if (corner2 > 3.0F) {
+                this.askewTick++;
+                if (this.urgent || this.askewTick >= (head ? 3 : Math.round(FacePanel.patience() * 20.0F))) {
+                    this.leadHead = true;
                 }
             } else {
-                this.косоТиков = 0;
+                this.askewTick = 0;
             }
         }
 
-        if (!чутьЧуть && this.ведёмГолову && угол <= 3.0F) {
-            this.ведёмГолову = false;
-            this.косоТиков = 0;
+        if (!slightlySlightly && this.leadHead && corner2 <= 3.0F) {
+            this.leadHead = false;
+            this.askewTick = 0;
         }
 
-        Vec3 куда = !this.ведёмГолову ? this.кудаСмотрит() : (чутьЧуть ? this.вбокНа(лишнееВбок) : цель);
-        this.считатьСкорость(чутьЧуть ? лишнееВбок : углы[0], чутьЧуть ? лишнееВвысь : остатокНаклона);
-        this.неРезчеРазгона(куда, this.ведёмГолову ? цельНаклона : this.наклонСейчас);
-        this.ставитГолову = true;
+        Vec3 whereTo = !this.leadHead ? this.whereToLook() : (slightlySlightly ? this.asideOnPrep(excessAside) : goals2);
+        this.countsSpeed(slightlySlightly ? excessAside : corner[0], slightlySlightly ? excessUpward : remainderTilt);
+        this.notSharpAcceleration(whereTo, this.leadHead ? goals2Tilt : this.tiltNow);
+        this.placesHead = true;
 
         try {
-            Gaze.at(this.who, куда);
+            Gaze.at(this.who, whereTo);
         } finally {
-            this.ставитГолову = false;
+            this.placesHead = false;
         }
 
-        if (this.устал() && !this.who.isSleeping()) {
-            this.наклонСейчас = кЦелиУгол(
-                this.наклонСейчас, Math.max(this.ведёмГолову ? цельНаклона : this.наклонСейчас, 12.0F), Math.max(this.скоростьНаклона, 2.0F)
+        if (this.tired() && !this.who.isSleeping()) {
+            this.tiltNow = towardGoalsCorner(
+                this.tiltNow, Math.max(this.leadHead ? goals2Tilt : this.tiltNow, 12.0F), Math.max(this.speedTilt, 2.0F)
             );
         } else {
-            this.наклонСейчас = кЦелиУгол(this.наклонСейчас, this.ведёмГолову ? цельНаклона : this.наклонСейчас, this.скоростьНаклона);
+            this.tiltNow = towardGoalsCorner(this.tiltNow, this.leadHead ? goals2Tilt : this.tiltNow, this.speedTilt);
         }
 
-        this.who.setXRot(this.наклонСейчас);
+        this.who.setXRot(this.tiltNow);
     }
 
-    private float[] углыОтГлаз(Vec3 цель, float наклон, Face лицо) {
-        Vec3 стержень = new Vec3(this.who.getX(), this.who.getY() + 1.501, this.who.getZ());
-        float[] углы = Aim.pupil(стержень.x, стержень.y, стержень.z, цель.x, цель.y, цель.z, this.who.getYHeadRot(), наклон, 1.0F);
-        if (!this.отШеи) {
-            углы[1] -= Aim.ниже(цель.distanceTo(стержень), лицо.eyeSideY(true));
+    private float[] cornerOffFromEye(Vec3 goals2, float tilt, Face faceSkin) {
+        Vec3 ROD = new Vec3(this.who.getX(), this.who.getY() + 1.501, this.who.getZ());
+        float[] corner = Aim.pupil(ROD.x, ROD.y, ROD.z, goals2.x, goals2.y, goals2.z, this.who.getYHeadRot(), tilt, 1.0F);
+        if (!this.offFromNeck) {
+            corner[1] -= Aim.lower(goals2.distanceTo(ROD), faceSkin.eyeSideY(true));
         }
 
-        return углы;
+        return corner;
     }
 
-    public void неМоргать(int тиков) {
-        this.неМоргатьТиков = Math.max(0, тиков);
-        this.двойноеЧерез = 0;
+    public void notBlink(int tick2) {
+        this.notBlinkTick = Math.max(0, tick2);
+        this.doubleAcrossPrep = 0;
     }
 
-    public void моргнутьСейчас() {
-        this.неМоргатьТиков = 0;
-        this.моргнуть(false, "по реплике");
+    public void blinkNow() {
+        this.notBlinkTick = 0;
+        this.blink2(false, "по реплике");
     }
 
-    private void вестиМоргание(Vec3 цель) {
-        if (this.отдыхает > 0) {
-            this.отдыхает--;
+    private void leadBlink(Vec3 goals2) {
+        if (this.rested > 0) {
+            this.rested--;
         }
 
-        if (this.отВзглядаЖдать > 0) {
-            this.отВзглядаЖдать--;
+        if (this.offFromGazeWait > 0) {
+            this.offFromGazeWait--;
         }
 
-        boolean резко = this.резкийПеревод(цель);
-        if (this.неМоргатьТиков > 0) {
-            this.неМоргатьТиков--;
-        } else if (this.двойноеЧерез > 0) {
-            this.двойноеЧерез--;
-            if (this.двойноеЧерез == 0) {
-                this.моргнуть(false, "сдвоенное");
+        boolean sharply = this.sharpTranslation(goals2);
+        if (this.notBlinkTick > 0) {
+            this.notBlinkTick--;
+        } else if (this.doubleAcrossPrep > 0) {
+            this.doubleAcrossPrep--;
+            if (this.doubleAcrossPrep == 0) {
+                this.blink2(false, "сдвоенное");
             }
-        } else if (резко && this.отВзглядаЖдать <= 0) {
-            this.моргнуть(false, "перевод взгляда");
+        } else if (sharply && this.offFromGazeWait <= 0) {
+            this.blink2(false, "перевод взгляда");
         } else {
-            float среднее = FacePanel.blinkEvery();
-            if (среднее <= 0.0F) {
-                this.доСледующего = -1;
-            } else if (this.доСледующего < 0) {
-                this.завестиЧасы();
-            } else if (this.доСледующего > 0) {
-                this.доСледующего--;
+            float average = FacePanel.blinkEvery();
+            if (average <= 0.0F) {
+                this.toNext = -1;
+            } else if (this.toNext < 0) {
+                this.woundClock();
+            } else if (this.toNext > 0) {
+                this.toNext--;
             } else {
-                this.моргнуть(true, "по времени");
+                this.blink2(true, "по времени");
             }
         }
     }
 
-    private void моргнуть(boolean сдвоенное, String отчего) {
-        this.морганийОтВзгляда++;
-        this.отдыхает = 5;
-        this.отВзглядаЖдать = 20;
-        this.завестиЧасы();
-        if (сдвоенное && this.who.getRandom().nextFloat() * 100.0F < FacePanel.doubleBlink()) {
-            this.двойноеЧерез = 5;
+    private void blink2(boolean doubled, String why) {
+        this.blinkOffFromGaze++;
+        this.rested = 5;
+        this.offFromGazeWait = 20;
+        this.woundClock();
+        if (doubled && this.who.getRandom().nextFloat() * 100.0F < FacePanel.doubleBlink()) {
+            this.doubleAcrossPrep = 5;
         }
     }
 
-    private void завестиЧасы() {
-        this.доСледующего = Blink.gap(this.who.getRandom().nextDouble(), FacePanel.blinkEvery(), 20);
+    private void woundClock() {
+        this.toNext = Blink.gap(this.who.getRandom().nextDouble(), FacePanel.blinkEvery(), 20);
     }
 
-    private boolean резкийПеревод(Vec3 цель) {
-        if (цель == null) {
-            this.прошлоеНаправление = null;
+    private boolean sharpTranslation(Vec3 goals2) {
+        if (goals2 == null) {
+            this.pastTenseDirection = null;
             return false;
         } else {
-            Vec3 теперь = цель.subtract(this.who.getX(), this.who.getY() + 1.501, this.who.getZ());
-            Vec3 было = this.прошлоеНаправление;
-            this.прошлоеНаправление = теперь;
-            if (было != null && this.отдыхает <= 0 && !(FacePanel.blinkOnTurn() <= 0.0F)) {
-                float поворот = Aim.between(было.x, было.y, было.z, теперь.x, теперь.y, теперь.z);
-                return поворот >= FacePanel.blinkOnTurn();
+            Vec3 now = goals2.subtract(this.who.getX(), this.who.getY() + 1.501, this.who.getZ());
+            Vec3 was = this.pastTenseDirection;
+            this.pastTenseDirection = now;
+            if (was != null && this.rested <= 0 && !(FacePanel.blinkOnTurn() <= 0.0F)) {
+                float turns = Aim.between(was.x, was.y, was.z, now.x, now.y, now.z);
+                return turns >= FacePanel.blinkOnTurn();
             } else {
                 return false;
             }
         }
     }
 
-    private Vec3 кудаСмотрит() {
-        double поворот = Math.toRadians(this.who.getYHeadRot());
-        double наклон = Math.toRadians(this.наклонСейчас);
-        double вдаль = Math.cos(наклон);
+    private Vec3 whereToLook() {
+        double turns = Math.toRadians(this.who.getYHeadRot());
+        double tilt = Math.toRadians(this.tiltNow);
+        double inFar = Math.cos(tilt);
         return new Vec3(
-            this.who.getX() - Math.sin(поворот) * вдаль * 16.0,
-            this.who.getY() + 1.501 - Math.sin(наклон) * 16.0,
-            this.who.getZ() + Math.cos(поворот) * вдаль * 16.0
+            this.who.getX() - Math.sin(turns) * inFar * 16.0,
+            this.who.getY() + 1.501 - Math.sin(tilt) * 16.0,
+            this.who.getZ() + Math.cos(turns) * inFar * 16.0
         );
     }
 
-    private Vec3 вбокНа(float лишнее) {
-        double поворот = Math.toRadians(this.who.getYHeadRot() - лишнее);
-        return new Vec3(this.who.getX() - Math.sin(поворот) * 16.0, this.who.getY() + 1.501, this.who.getZ() + Math.cos(поворот) * 16.0);
+    private Vec3 asideOnPrep(float excess) {
+        double turns = Math.toRadians(this.who.getYHeadRot() - excess);
+        return new Vec3(this.who.getX() - Math.sin(turns) * 16.0, this.who.getY() + 1.501, this.who.getZ() + Math.cos(turns) * 16.0);
     }
 
-    private void записать(Vec3 цель, Face лицо) {
+    private void written2(Vec3 goals2, Face faceSkin) {
     }
 
-    private static String округлить(double з) {
-        return String.format(Locale.ROOT, "%.1f", з);
+    private static String round(double z2) {
+        return String.format(Locale.ROOT, "%.1f", z2);
     }
 
-    private void считатьСкорость(float вбок, float наклон) {
-        if (!this.ведёмГолову) {
-            this.тиковВедём = 0;
-            this.торможениеСейчас = 1.0F;
-            this.скоростьВбок = FacePanel.headSpeed();
-            this.скоростьНаклона = FacePanel.headSpeed();
+    private void countsSpeed(float aside, float tilt) {
+        if (!this.leadHead) {
+            this.tickLead = 0;
+            this.brakingNow = 1.0F;
+            this.speedAside = FacePanel.headSpeed();
+            this.speedTilt = FacePanel.headSpeed();
         } else {
-            this.тиковВедём++;
-            float дальше = Math.max(Math.abs(вбок), Math.abs(наклон));
-            float разгон = this.срочно ? 1.0F : Math.min(1.0F, this.тиковВедём / 5.0F);
-            float хвост = Math.max(20.0F, FacePanel.headSpeed() * 2.5F);
-            float торможение = Math.min(1.0F, дальше / хвост);
-            this.торможениеСейчас = торможение;
-            float общая = FacePanel.headSpeed() * разгон * торможение;
-            if (дальше < 0.001F) {
-                this.скоростьВбок = общая;
-                this.скоростьНаклона = общая;
+            this.tickLead++;
+            float far2 = Math.max(Math.abs(aside), Math.abs(tilt));
+            float ACCELERATION = this.urgent ? 1.0F : Math.min(1.0F, this.tickLead / 5.0F);
+            float tail = Math.max(20.0F, FacePanel.headSpeed() * 2.5F);
+            float braking = Math.min(1.0F, far2 / tail);
+            this.brakingNow = braking;
+            float common = FacePanel.headSpeed() * ACCELERATION * braking;
+            if (far2 < 0.001F) {
+                this.speedAside = common;
+                this.speedTilt = common;
             } else {
-                this.скоростьВбок = Math.max(1.0F, общая * Math.abs(вбок) / дальше);
-                this.скоростьНаклона = Math.max(1.0F, общая * Math.abs(наклон) / дальше);
+                this.speedAside = Math.max(1.0F, common * Math.abs(aside) / far2);
+                this.speedTilt = Math.max(1.0F, common * Math.abs(tilt) / far2);
             }
         }
     }
 
-    private void неРезчеРазгона(Vec3 куда, float наклонЦель) {
-        float поворот = this.who.getYHeadRot();
-        boolean подряд = this.былТик == this.who.tickCount - 1;
-        float шёлВбок = подряд ? Mth.wrapDegrees(поворот - this.былПоворот) : 0.0F;
-        float шёлНаклоном = подряд ? this.наклонСейчас - this.былНаклон : 0.0F;
-        this.былПоворот = поворот;
-        this.былНаклон = this.наклонСейчас;
-        this.былТик = this.who.tickCount;
-        if (!this.срочно && !(Math.hypot(this.who.getX() - this.who.xo, this.who.getZ() - this.who.zo) > 0.05)) {
-            float прибавка = FacePanel.headSpeed() / 5.0F * Math.max(0.2F, this.торможениеСейчас);
-            double dx = куда.x - this.who.getX();
-            double dz = куда.z - this.who.getZ();
-            float надоВбок = dx * dx + dz * dz < 1.0E-6
+    private void notSharpAcceleration(Vec3 whereTo, float tiltGoals2) {
+        float turns = this.who.getYHeadRot();
+        boolean inARow = this.wasTick == this.who.tickCount - 1;
+        float wentAside = inARow ? Mth.wrapDegrees(turns - this.wasTurns) : 0.0F;
+        float wentTilt = inARow ? this.tiltNow - this.wasTilt : 0.0F;
+        this.wasTurns = turns;
+        this.wasTilt = this.tiltNow;
+        this.wasTick = this.who.tickCount;
+        if (!this.urgent && !(Math.hypot(this.who.getX() - this.who.xo, this.who.getZ() - this.who.zo) > 0.05)) {
+            float bonus = FacePanel.headSpeed() / 5.0F * Math.max(0.2F, this.brakingNow);
+            double dx = whereTo.x - this.who.getX();
+            double dz = whereTo.z - this.who.getZ();
+            float mustAside = dx * dx + dz * dz < 1.0E-6
                 ? 0.0F
-                : Mth.wrapDegrees((float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F - поворот);
-            float надоНаклоном = наклонЦель - this.наклонСейчас;
-            this.скоростьВбок = Math.min(this.скоростьВбок, Math.max(1.0F, Math.signum(надоВбок) * шёлВбок + прибавка));
-            this.скоростьНаклона = Math.min(this.скоростьНаклона, Math.max(1.0F, Math.signum(надоНаклоном) * шёлНаклоном + прибавка));
+                : Mth.wrapDegrees((float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F - turns);
+            float mustTilt = tiltGoals2 - this.tiltNow;
+            this.speedAside = Math.min(this.speedAside, Math.max(1.0F, Math.signum(mustAside) * wentAside + bonus));
+            this.speedTilt = Math.min(this.speedTilt, Math.max(1.0F, Math.signum(mustTilt) * wentTilt + bonus));
         }
     }
 
     public int getHeadRotSpeed() {
-        return Math.max(1, Math.round(this.скоростьВбок));
+        return Math.max(1, Math.round(this.speedAside));
     }
 
-    public boolean ставитГолову() {
-        return this.ставитГолову;
+    public boolean placesHead() {
+        return this.placesHead;
     }
 
-    private static float кЦелиУгол(float откуда, float куда, float шаг) {
-        float разница = Mth.wrapDegrees(куда - откуда);
-        return Math.abs(разница) <= шаг ? куда : откуда + Math.copySign(шаг, разница);
+    private static float towardGoalsCorner(float fromWhere, float whereTo, float step2) {
+        float difference = Mth.wrapDegrees(whereTo - fromWhere);
+        return Math.abs(difference) <= step2 ? whereTo : fromWhere + Math.copySign(step2, difference);
     }
 
-    private static int тиковГлазам(float угол, Face лицо) {
-        float ехать = Math.min(Math.abs(угол), лицо.pupilReach());
-        float секунд = ехать / Math.max(лицо.eyeSpeed(), 1.0F);
-        return Math.max(2, Math.round(секунд * 20.0F) + 2);
+    private static int tickEye(float corner2, Face faceSkin) {
+        float ride = Math.min(Math.abs(corner2), faceSkin.pupilReach());
+        float seconds = ride / Math.max(faceSkin.eyeSpeed(), 1.0F);
+        return Math.max(2, Math.round(seconds * 20.0F) + 2);
     }
 
     public int getMaxHeadYRot() {
         return Math.max(1, Math.round(FacePanel.headLimit()));
     }
 
-    public void вестиЗрачки(float лх, float лу, float пх, float пу, float скорость, float размах) {
-        if (this.кукла == null) {
-            long сейчас = System.nanoTime();
-            if (this.зрачкиЗаведены && !(скорость <= 0.0F)) {
-                float прошло = (float)(сейчас - this.зрачкиКогда) / 1.0E9F;
-                this.зрачкиКогда = сейчас;
-                if (!(прошло <= 0.0F) && !(прошло > 0.5F)) {
-                    float шаг = скорость * Math.max(размах, 1.0E-4F) * прошло;
-                    this.зЛХ = кЦели(this.зЛХ, лх, шаг);
-                    this.зЛУ = кЦели(this.зЛУ, лу, шаг);
-                    this.зПХ = кЦели(this.зПХ, пх, шаг);
-                    this.зПУ = кЦели(this.зПУ, пу, шаг);
-                    this.отметитьПриезд(this.зЛХ == лх && this.зЛУ == лу && this.зПХ == пх && this.зПУ == пу, сейчас);
+    public void leadPupil(float lh, float lu, float ph, float pu, float speed, float span) {
+        if (this.doll == null) {
+            long now2 = System.nanoTime();
+            if (this.pupilWound && !(speed <= 0.0F)) {
+                float pastTense = (float)(now2 - this.pupilWhen) / 1.0E9F;
+                this.pupilWhen = now2;
+                if (!(pastTense <= 0.0F) && !(pastTense > 0.5F)) {
+                    float step2 = speed * Math.max(span, 1.0E-4F) * pastTense;
+                    this.zLh = towardGoals(this.zLh, lh, step2);
+                    this.zLu = towardGoals(this.zLu, lu, step2);
+                    this.zPh = towardGoals(this.zPh, ph, step2);
+                    this.zPu = towardGoals(this.zPu, pu, step2);
+                    this.noteDownArrival(this.zLh == lh && this.zLu == lu && this.zPh == ph && this.zPu == pu, now2);
                 } else {
-                    this.зЛХ = лх;
-                    this.зЛУ = лу;
-                    this.зПХ = пх;
-                    this.зПУ = пу;
+                    this.zLh = lh;
+                    this.zLu = lu;
+                    this.zPh = ph;
+                    this.zPu = pu;
                 }
             } else {
-                this.зрачкиЗаведены = true;
-                this.зрачкиКогда = сейчас;
-                this.зЛХ = лх;
-                this.зЛУ = лу;
-                this.зПХ = пх;
-                this.зПУ = пу;
+                this.pupilWound = true;
+                this.pupilWhen = now2;
+                this.zLh = lh;
+                this.zLu = lu;
+                this.zPh = ph;
+                this.zPu = pu;
             }
         }
     }
 
-    private void отметитьПриезд(boolean доехали, long сейчас) {
-        if (доехали && !this.зрачкиДоехали) {
-            this.приехалиКогда = сейчас;
+    private void noteDownArrival(boolean arrived, long now2) {
+        if (arrived && !this.pupilArrived) {
+            this.arrivalWhen = now2;
         }
 
-        this.зрачкиДоехали = доехали;
+        this.pupilArrived = arrived;
     }
 
-    private static float кЦели(float откуда, float куда, float шаг) {
-        float разница = куда - откуда;
-        return Math.abs(разница) <= шаг ? куда : откуда + Math.copySign(шаг, разница);
+    private static float towardGoals(float fromWhere, float whereTo, float step2) {
+        float difference = whereTo - fromWhere;
+        return Math.abs(difference) <= step2 ? whereTo : fromWhere + Math.copySign(step2, difference);
     }
 
-    public void вестиРазмер(float ширина, float высота, float за) {
-        if (this.кукла == null) {
-            long сейчас = System.nanoTime();
-            if (this.размерЗаведён && !(за <= 0.0F)) {
-                float прошло = (float)(сейчас - this.размерКогда) / 1.0E9F;
-                this.размерКогда = сейчас;
-                if (!(прошло <= 0.0F) && !(прошло > 0.5F)) {
-                    float доля = Math.min(1.0F, прошло / за);
-                    this.ширинаСейчас = this.ширинаСейчас + (ширина - this.ширинаСейчас) * доля;
-                    this.высотаСейчас = this.высотаСейчас + (высота - this.высотаСейчас) * доля;
+    public void leadSize(float width, float height, float behind) {
+        if (this.doll == null) {
+            long now2 = System.nanoTime();
+            if (this.sizeWound && !(behind <= 0.0F)) {
+                float pastTense = (float)(now2 - this.sizeWhen) / 1.0E9F;
+                this.sizeWhen = now2;
+                if (!(pastTense <= 0.0F) && !(pastTense > 0.5F)) {
+                    float share2 = Math.min(1.0F, pastTense / behind);
+                    this.widthNow = this.widthNow + (width - this.widthNow) * share2;
+                    this.heightNow = this.heightNow + (height - this.heightNow) * share2;
                 } else {
-                    this.ширинаСейчас = ширина;
-                    this.высотаСейчас = высота;
+                    this.widthNow = width;
+                    this.heightNow = height;
                 }
             } else {
-                this.размерЗаведён = true;
-                this.размерКогда = сейчас;
-                this.ширинаСейчас = ширина;
-                this.высотаСейчас = высота;
+                this.sizeWound = true;
+                this.sizeWhen = now2;
+                this.widthNow = width;
+                this.heightNow = height;
             }
         }
     }
 
-    public void вестиВеки(Face лицо, float за) {
-        if (this.кукла == null) {
-            float[] надо = new float[]{
-                лицо.leftUp(),
-                лицо.leftUpTilt(),
-                лицо.leftDown(),
-                лицо.leftDownTilt(),
-                лицо.rightUp(),
-                лицо.rightUpTilt(),
-                лицо.rightDown(),
-                лицо.rightDownTilt()
+    public void leadEyelid(Face faceSkin, float behind) {
+        if (this.doll == null) {
+            float[] must = new float[]{
+                faceSkin.leftUp(),
+                faceSkin.leftUpTilt(),
+                faceSkin.leftDown(),
+                faceSkin.leftDownTilt(),
+                faceSkin.rightUp(),
+                faceSkin.rightUpTilt(),
+                faceSkin.rightDown(),
+                faceSkin.rightDownTilt()
             };
-            long сейчас = System.nanoTime();
-            if (this.векиСейчас != null && !(за <= 0.0F)) {
-                float прошло = (float)(сейчас - this.векиКогда) / 1.0E9F;
-                this.векиКогда = сейчас;
-                if (!(прошло <= 0.0F) && !(прошло > 0.5F)) {
-                    float доля = Math.min(1.0F, прошло / за);
-                    this.векиЕдут = false;
+            long now2 = System.nanoTime();
+            if (this.eyelidNow != null && !(behind <= 0.0F)) {
+                float pastTense = (float)(now2 - this.eyelidWhen) / 1.0E9F;
+                this.eyelidWhen = now2;
+                if (!(pastTense <= 0.0F) && !(pastTense > 0.5F)) {
+                    float share2 = Math.min(1.0F, pastTense / behind);
+                    this.eyelidRides = false;
 
-                    for (int i = 0; i < надо.length; i++) {
-                        if (Math.abs(надо[i] - this.векиСейчас[i]) > 0.01F) {
-                            this.векиЕдут = true;
+                    for (int i = 0; i < must.length; i++) {
+                        if (Math.abs(must[i] - this.eyelidNow[i]) > 0.01F) {
+                            this.eyelidRides = true;
                         }
 
-                        this.векиСейчас[i] = this.векиСейчас[i] + (надо[i] - this.векиСейчас[i]) * доля;
+                        this.eyelidNow[i] = this.eyelidNow[i] + (must[i] - this.eyelidNow[i]) * share2;
                     }
                 } else {
-                    this.векиСейчас = надо;
+                    this.eyelidNow = must;
                 }
             } else {
-                this.векиСейчас = надо;
-                this.векиКогда = сейчас;
+                this.eyelidNow = must;
+                this.eyelidWhen = now2;
             }
         }
     }
 
-    public float векоВерх(boolean левый) {
-        return this.кукла != null ? this.кукла.верх : this.векиСейчас[левый ? 0 : 4];
+    public float eyelidTop(boolean left) {
+        return this.doll != null ? this.doll.top : this.eyelidNow[left ? 0 : 4];
     }
 
-    public float наклонВерх(boolean левый) {
-        return this.кукла != null ? 0.0F : this.векиСейчас[левый ? 1 : 5];
+    public float tiltTop(boolean left) {
+        return this.doll != null ? 0.0F : this.eyelidNow[left ? 1 : 5];
     }
 
-    public float векоНиз(boolean левый) {
-        return this.кукла != null ? this.кукла.низ : this.векиСейчас[левый ? 2 : 6];
+    public float eyelidLower(boolean left) {
+        return this.doll != null ? this.doll.lower : this.eyelidNow[left ? 2 : 6];
     }
 
-    public float наклонНиз(boolean левый) {
-        return this.кукла != null ? 0.0F : this.векиСейчас[левый ? 3 : 7];
+    public float tiltLower(boolean left) {
+        return this.doll != null ? 0.0F : this.eyelidNow[left ? 3 : 7];
     }
 
-    public float ширинаЗрачка() {
-        return this.кукла != null ? this.кукла.ширина : this.ширинаСейчас;
+    public float widthPupil() {
+        return this.doll != null ? this.doll.width : this.widthNow;
     }
 
-    public float высотаЗрачка() {
-        return this.кукла != null ? this.кукла.высота : this.высотаСейчас;
+    public float heightPupil() {
+        return this.doll != null ? this.doll.height : this.heightNow;
     }
 
-    public void вестиПлавание(Face лицо) {
-        if (this.кукла != null) {
-            this.плавВбок = 0.0F;
-            this.плавВвысь = 0.0F;
+    public void leadSwim(Face faceSkin) {
+        if (this.doll != null) {
+            this.swimAside = 0.0F;
+            this.swimAloft = 0.0F;
         } else {
-            long сейчас = System.nanoTime();
-            if (this.плаваниеКогда == 0L) {
-                this.плаваниеКогда = сейчас;
+            long now2 = System.nanoTime();
+            if (this.swimWhen == 0L) {
+                this.swimWhen = now2;
             } else {
-                float прошло = (float)(сейчас - this.плаваниеКогда) / 1.0E9F;
-                this.плаваниеКогда = сейчас;
-                if (прошло <= 0.0F || прошло > 0.5F) {
-                    прошло = 0.0F;
+                float pastTense = (float)(now2 - this.swimWhen) / 1.0E9F;
+                this.swimWhen = now2;
+                if (pastTense <= 0.0F || pastTense > 0.5F) {
+                    pastTense = 0.0F;
                 }
 
-                float размах = лицо.sway() * (лицо.alive() ? лицо.swayAlive() / 100.0F : 1.0F);
-                boolean можно = лицо.aiming()
-                    && размах > 0.0F
-                    && !this.векиЕдут
-                    && this.зрачкиДоехали
-                    && !this.выходкаИдёт()
-                    && (float)(сейчас - this.приехалиКогда) / 1.0E9F >= лицо.swayPause();
-                if (!можно) {
-                    this.плавЦельВбок = 0.0F;
-                    this.плавЦельВвысь = 0.0F;
-                    this.ждётДо = 0L;
-                } else if (лицо.swaySmooth()) {
-                    double т = сейчас / 1.0E9 / Math.max(лицо.swayWait(), 0.01);
-                    this.плавЦельВбок = (float)(Math.cos(т * 2.0 * Math.PI) * размах);
-                    this.плавЦельВвысь = (float)(Math.sin(т * 2.0 * Math.PI) * размах * 0.5);
+                float span = faceSkin.sway() * (faceSkin.alive() ? faceSkin.swayAlive() / 100.0F : 1.0F);
+                boolean may = faceSkin.aiming()
+                    && span > 0.0F
+                    && !this.eyelidRides
+                    && this.pupilArrived
+                    && !this.anticGo()
+                    && (float)(now2 - this.arrivalWhen) / 1.0E9F >= faceSkin.swayPause();
+                if (!may) {
+                    this.swimGoalsAside = 0.0F;
+                    this.swimGoalsAloft = 0.0F;
+                    this.waitTo = 0L;
+                } else if (faceSkin.swaySmooth()) {
+                    double tr = now2 / 1.0E9 / Math.max(faceSkin.swayWait(), 0.01);
+                    this.swimGoalsAside = (float)(Math.cos(tr * 2.0 * Math.PI) * span);
+                    this.swimGoalsAloft = (float)(Math.sin(tr * 2.0 * Math.PI) * span * 0.5);
                 } else {
-                    boolean доехал = Math.abs(this.плавВбок - this.плавЦельВбок) < 0.01F && Math.abs(this.плавВвысь - this.плавЦельВвысь) < 0.01F;
-                    if (доехал) {
-                        if (this.ждётДо == 0L) {
-                            int пол = Math.max(1, Math.round(лицо.swayWait() * 20.0F * 0.25F));
-                            int тиков = Blink.gap(this.who.getRandom().nextDouble(), лицо.swayWait(), пол);
-                            this.ждётДо = сейчас + (long)(тиков / 20.0 * 1.0E9);
+                    boolean arrived = Math.abs(this.swimAside - this.swimGoalsAside) < 0.01F && Math.abs(this.swimAloft - this.swimGoalsAloft) < 0.01F;
+                    if (arrived) {
+                        if (this.waitTo == 0L) {
+                            int floor2 = Math.max(1, Math.round(faceSkin.swayWait() * 20.0F * 0.25F));
+                            int tick2 = Blink.gap(this.who.getRandom().nextDouble(), faceSkin.swayWait(), floor2);
+                            this.waitTo = now2 + (long)(tick2 / 20.0 * 1.0E9);
                         }
 
-                        if (сейчас >= this.ждётДо) {
-                            double угол = this.who.getRandom().nextDouble() * 2.0 * Math.PI;
-                            double даль = Math.sqrt(this.who.getRandom().nextDouble()) * размах;
-                            this.плавЦельВбок = (float)(Math.cos(угол) * даль);
-                            this.плавЦельВвысь = (float)(Math.sin(угол) * даль * 0.6);
-                            this.ждётДо = 0L;
+                        if (now2 >= this.waitTo) {
+                            double corner2 = this.who.getRandom().nextDouble() * 2.0 * Math.PI;
+                            double far = Math.sqrt(this.who.getRandom().nextDouble()) * span;
+                            this.swimGoalsAside = (float)(Math.cos(corner2) * far);
+                            this.swimGoalsAloft = (float)(Math.sin(corner2) * far * 0.6);
+                            this.waitTo = 0L;
                         }
                     }
                 }
 
-                float шаг = лицо.swaySpeed() * прошло;
-                this.плавВбок = кЦели(this.плавВбок, this.плавЦельВбок, шаг);
-                this.плавВвысь = кЦели(this.плавВвысь, this.плавЦельВвысь, шаг);
+                float step2 = faceSkin.swaySpeed() * pastTense;
+                this.swimAside = towardGoals(this.swimAside, this.swimGoalsAside, step2);
+                this.swimAloft = towardGoals(this.swimAloft, this.swimGoalsAloft, step2);
             }
         }
     }
 
-    private void вестиВыходки() {
-        this.отложенное();
-        if (this.выходкаКакая != 0) {
-            this.выходкаИдётТиков++;
-            Face лицо = FacePanel.face();
-            float прошло = this.выходкаИдётТиков / 20.0F;
-            float держит = this.выходкаДержит != null ? this.выходкаДержит : лицо.trickHold();
-            if (прошло >= Trick.длится(this.выходкаКакая, держит, лицо.hurtBack())) {
-                this.выходкаКакая = 0;
-                this.выходкаДержит = null;
-                this.выходкаРеплики = false;
+    private void leadAntic() {
+        this.deferred();
+        if (this.anticWhich != 0) {
+            this.anticGoTick++;
+            Face faceSkin = FacePanel.face();
+            float pastTense = this.anticGoTick / 20.0F;
+            float hold2 = this.anticHold != null ? this.anticHold : faceSkin.trickHold();
+            if (pastTense >= Trick.lasts(this.anticWhich, hold2, faceSkin.hurtBack())) {
+                this.anticWhich = 0;
+                this.anticHold = null;
+                this.anticLineSpoken = false;
             }
         }
 
-        float среднее = FacePanel.trickEvery();
-        if (среднее <= 0.0F) {
-            this.доВыходки = -1;
-        } else if (this.доВыходки < 0) {
-            this.завестиВыходки(среднее);
-        } else if (this.доВыходки > 0) {
-            this.доВыходки--;
-        } else if (this.выходкаОтДела && this.выходкаКакая != 0) {
-            this.завестиВыходки(среднее);
-        } else if (!this.состояние && !this.злится && !this.испугИграет()) {
-            int какая = Trick.выбрать(this.who.getRandom().nextDouble(), FacePanel.trickWeights());
-            if (какая != 0) {
-                this.выходкаКакая = this.who.getRandom().nextBoolean() ? какая : -какая;
-                this.выходкаНомер++;
-                this.выходкаИдётТиков = 0;
-                this.выходкаДержит = null;
-                this.выходкаОтДела = false;
+        float average = FacePanel.trickEvery();
+        if (average <= 0.0F) {
+            this.toAntic = -1;
+        } else if (this.toAntic < 0) {
+            this.woundAntic(average);
+        } else if (this.toAntic > 0) {
+            this.toAntic--;
+        } else if (this.anticOffFromDoes && this.anticWhich != 0) {
+            this.woundAntic(average);
+        } else if (!this.state && !this.angry && !this.frightPlays()) {
+            int which = Trick.choice(this.who.getRandom().nextDouble(), FacePanel.trickWeights());
+            if (which != 0) {
+                this.anticWhich = this.who.getRandom().nextBoolean() ? which : -which;
+                this.anticNumber++;
+                this.anticGoTick = 0;
+                this.anticHold = null;
+                this.anticOffFromDoes = false;
             }
 
-            this.завестиВыходки(среднее);
+            this.woundAntic(average);
         } else {
-            this.завестиВыходки(среднее);
+            this.woundAntic(average);
         }
     }
 
-    private void завестиВыходки(float среднее) {
-        this.доВыходки = Blink.gap(this.who.getRandom().nextDouble(), среднее, Math.max(1, Math.round(среднее * 20.0F * 0.25F)));
+    private void woundAntic(float average) {
+        this.toAntic = Blink.gap(this.who.getRandom().nextDouble(), average, Math.max(1, Math.round(average * 20.0F * 0.25F)));
     }
 
-    public void вестиВыходку(Face лицо) {
-        Arrays.fill(this.выходкаСейчас, 0.0F);
-        if (this.кукла == null) {
-            this.выходкаНовая(лицо);
-            if (this.хвостС >= 0.0) {
-                float доля = (float)((this.часы() - this.хвостС) / Math.max(0.01F, this.хвостЗа));
-                if (доля >= 1.0F) {
-                    this.хвостС = -1.0;
+    public void leadAntic2(Face faceSkin) {
+        Arrays.fill(this.anticNow, 0.0F);
+        if (this.doll == null) {
+            this.anticNew(faceSkin);
+            if (this.tailWith >= 0.0) {
+                float share2 = (float)((this.clock() - this.tailWith) / Math.max(0.01F, this.tailBehind));
+                if (share2 >= 1.0F) {
+                    this.tailWith = -1.0;
                 } else {
-                    float остаток = 1.0F - сглад(доля);
+                    float remainder = 1.0F - smoothOut(share2);
 
                     for (int i = 0; i < 12; i++) {
-                        this.выходкаСейчас[i] = this.выходкаСейчас[i] + this.хвост[i] * остаток;
+                        this.anticNow[i] = this.anticNow[i] + this.tail[i] * remainder;
                     }
                 }
             }
         }
     }
 
-    private void выходкаНовая(Face лицо) {
-        if (!(this.выходкаНачалась < 0.0) && лицо.trick() != 0 && this.векиСейчас != null) {
-            float прошло = (float)(this.часы() - this.выходкаНачалась);
-            float сила = this.who instanceof BoryaEntity боря ? боря.охотаСила() : 0.0F;
-            float[] шаг = Trick.шаг(лицо.trick(), прошло, лицо.trickHold(), this.векиСейчас, лицо.hurtBack(), this.сонныеКлиент, сила);
-            if (шаг != null) {
-                System.arraycopy(шаг, 0, this.выходкаСейчас, 0, Math.min(шаг.length, this.выходкаСейчас.length));
+    private void anticNew(Face faceSkin) {
+        if (!(this.anticBegan < 0.0) && faceSkin.trick() != 0 && this.eyelidNow != null) {
+            float pastTense = (float)(this.clock() - this.anticBegan);
+            float STRENGTH = this.who instanceof BoryaEntity borya ? borya.huntStrength() : 0.0F;
+            float[] step2 = Trick.step2(faceSkin.trick(), pastTense, faceSkin.trickHold(), this.eyelidNow, faceSkin.hurtBack(), this.dreamClient, STRENGTH);
+            if (step2 != null) {
+                System.arraycopy(step2, 0, this.anticNow, 0, Math.min(step2.length, this.anticNow.length));
             }
         }
     }
 
-    public boolean выходкаИдёт() {
-        for (float ч : this.выходкаСейчас) {
-            if (ч != 0.0F) {
+    public boolean anticGo() {
+        for (float ch : this.anticNow) {
+            if (ch != 0.0F) {
                 return true;
             }
         }
@@ -1324,242 +1324,242 @@ public final class Eyes {
         return false;
     }
 
-    public float выходкаВбок() {
-        return this.выходкаСейчас[0];
+    public float anticAside() {
+        return this.anticNow[0];
     }
 
-    public float выходкаВвысь() {
-        return this.выходкаСейчас[1];
+    public float anticAloft() {
+        return this.anticNow[1];
     }
 
-    public float выходкаВерх(boolean левый) {
-        return this.выходкаСейчас[левый ? 2 : 6];
+    public float anticTop(boolean left) {
+        return this.anticNow[left ? 2 : 6];
     }
 
-    public float выходкаНиз(boolean левый) {
-        return this.выходкаСейчас[левый ? 3 : 7];
+    public float anticLower(boolean left) {
+        return this.anticNow[left ? 3 : 7];
     }
 
-    public float выходкаНаклонВерх(boolean левый) {
-        return this.выходкаСейчас[левый ? 8 : 10];
+    public float anticTiltTop(boolean left) {
+        return this.anticNow[left ? 8 : 10];
     }
 
-    public float выходкаНаклонНиз(boolean левый) {
-        return this.выходкаСейчас[левый ? 9 : 11];
+    public float anticTiltLower(boolean left) {
+        return this.anticNow[left ? 9 : 11];
     }
 
-    public float выходкаЩель() {
-        return this.выходкаСейчас[4];
+    public float anticGapN() {
+        return this.anticNow[4];
     }
 
-    public float выходкаШире() {
-        return this.выходкаСейчас[5];
+    public float anticWidth() {
+        return this.anticNow[5];
     }
 
-    public void выходка(int какая) {
-        this.выходка(какая, -1.0F);
+    public void antic(int which) {
+        this.antic(which, -1.0F);
     }
 
-    public void выходка(int какая, float держит) {
+    public void antic(int which, float hold2) {
         if (!this.who.level().isClientSide) {
-            this.откудаЛица = Откуда.где();
-            if (Math.abs(какая) == 5 || !this.испугИграет() && (!this.выходкаРеплики || this.выходкаКакая == 0)) {
-                this.начать(какая, держит);
+            this.fromWhereFaceSkin = FromWhere.where();
+            if (Math.abs(which) == 5 || !this.frightPlays() && (!this.anticLineSpoken || this.anticWhich == 0)) {
+                this.began2(which, hold2);
             } else {
-                this.отложить(какая, держит, false);
+                this.deferred3(which, hold2, false);
             }
         }
     }
 
-    private void начать(int какая, float держит) {
-        this.выходкаРеплики = false;
-        this.выходкаДержит = держит < 0.0F ? null : держит;
-        this.выходкаКакая = какая;
-        this.выходкаНомер++;
-        this.выходкаИдётТиков = 0;
-        this.выходкаОтДела = true;
-        this.завестиВыходки(Math.max(1.0F, FacePanel.trickEvery()));
+    private void began2(int which, float hold2) {
+        this.anticLineSpoken = false;
+        this.anticHold = hold2 < 0.0F ? null : hold2;
+        this.anticWhich = which;
+        this.anticNumber++;
+        this.anticGoTick = 0;
+        this.anticOffFromDoes = true;
+        this.woundAntic(Math.max(1.0F, FacePanel.trickEvery()));
     }
 
-    public void лицоРеплики(int какая, float держит) {
+    public void faceSkinLineSpoken(int which, float hold2) {
         if (!this.who.level().isClientSide) {
-            if (Math.abs(какая) != 5 && this.испугИграет()) {
-                this.отложить(какая, держит, true);
+            if (Math.abs(which) != 5 && this.frightPlays()) {
+                this.deferred3(which, hold2, true);
             } else {
-                this.начать(какая, держит);
-                this.выходкаРеплики = true;
+                this.began2(which, hold2);
+                this.anticLineSpoken = true;
             }
         }
     }
 
-    private void отложить(int какая, float держит, boolean реплики) {
-        this.ждётКакая = какая;
-        this.ждётДержит = держит;
-        this.ждётРеплики = реплики;
-        this.ждётС = this.who.level().getGameTime();
+    private void deferred3(int which, float hold2, boolean lineSpoken) {
+        this.waitWhich = which;
+        this.waitHold = hold2;
+        this.waitLineSpoken = lineSpoken;
+        this.waitWith = this.who.level().getGameTime();
     }
 
-    private void отложенное() {
-        if (this.ждётКакая != 0 && !this.испугИграет() && (this.ждётРеплики || !this.выходкаРеплики || this.выходкаКакая == 0)) {
-            int какая = this.ждётКакая;
-            float держит = this.ждётДержит;
-            boolean реплики = this.ждётРеплики;
-            float прошло = (float)(this.who.level().getGameTime() - this.ждётС) / 20.0F;
-            this.ждётКакая = 0;
-            if (держит < 0.0F) {
-                this.начать(какая, держит);
+    private void deferred() {
+        if (this.waitWhich != 0 && !this.frightPlays() && (this.waitLineSpoken || !this.anticLineSpoken || this.anticWhich == 0)) {
+            int which = this.waitWhich;
+            float hold2 = this.waitHold;
+            boolean lineSpoken = this.waitLineSpoken;
+            float pastTense = (float)(this.who.level().getGameTime() - this.waitWith) / 20.0F;
+            this.waitWhich = 0;
+            if (hold2 < 0.0F) {
+                this.began2(which, hold2);
             } else {
-                if (!(держит - прошло > 0.25F)) {
+                if (!(hold2 - pastTense > 0.25F)) {
                     return;
                 }
 
-                this.начать(какая, держит - прошло);
+                this.began2(which, hold2 - pastTense);
             }
 
-            this.выходкаРеплики = реплики;
+            this.anticLineSpoken = lineSpoken;
         }
     }
 
-    public void состояние(boolean держится) {
-        this.состояние = держится;
+    public void state(boolean hold) {
+        this.state = hold;
     }
 
-    public boolean состояние() {
-        return this.состояние;
+    public boolean state() {
+        return this.state;
     }
 
-    public void злиться(float осталось, boolean важное) {
+    public void angry2(float remained, boolean important) {
         if (!this.who.level().isClientSide) {
-            this.злится = осталось > 0.0F;
-            if (this.злится && !this.испугИграет() && this.ждётКакая == 0) {
-                float держит = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
-                boolean возвращается = this.выходкаКакая != 0 && Trick.возвращается(this.выходкаКакая, this.выходкаИдётТиков / 20.0F, держит);
-                if (this.выходкаКакая == 11 && !возвращается) {
-                    this.продлить(11, осталось);
-                    if (!важное) {
-                        this.выходкаРеплики = false;
+            this.angry = remained > 0.0F;
+            if (this.angry && !this.frightPlays() && this.waitWhich == 0) {
+                float hold2 = this.anticHold != null ? this.anticHold : FacePanel.face().trickHold();
+                boolean returnName2 = this.anticWhich != 0 && Trick.returnName2(this.anticWhich, this.anticGoTick / 20.0F, hold2);
+                if (this.anticWhich == 11 && !returnName2) {
+                    this.extend(11, remained);
+                    if (!important) {
+                        this.anticLineSpoken = false;
                     }
-                } else if (!важное || this.выходкаКакая == 0 || возвращается) {
-                    this.начать(11, осталось);
+                } else if (!important || this.anticWhich == 0 || returnName2) {
+                    this.began2(11, remained);
                 }
             }
         }
     }
 
-    public boolean злится() {
-        return this.злится;
+    public boolean angry() {
+        return this.angry;
     }
 
-    public void бой(int какая) {
+    public void fight(int which) {
         if (!this.who.level().isClientSide) {
-            long сейчас = this.who.level().getGameTime();
-            this.бойЛицо = какая;
-            this.бойДо = сейчас + 2L;
-            if (!this.испугИграет() && this.ждётКакая == 0) {
-                float держит = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
-                boolean возвращается = this.выходкаКакая != 0 && Trick.возвращается(this.выходкаКакая, this.выходкаИдётТиков / 20.0F, держит);
-                if (this.выходкаКакая == какая && !возвращается) {
-                    if (сейчас % 10L == 0L) {
-                        this.продлить(какая, 1.0F);
+            long now2 = this.who.level().getGameTime();
+            this.fightFaceSkin = which;
+            this.fightTo = now2 + 2L;
+            if (!this.frightPlays() && this.waitWhich == 0) {
+                float hold2 = this.anticHold != null ? this.anticHold : FacePanel.face().trickHold();
+                boolean returnName2 = this.anticWhich != 0 && Trick.returnName2(this.anticWhich, this.anticGoTick / 20.0F, hold2);
+                if (this.anticWhich == which && !returnName2) {
+                    if (now2 % 10L == 0L) {
+                        this.extend(which, 1.0F);
                     }
 
-                    this.выходкаРеплики = false;
-                } else if (сейчас >= this.обязательноеДо || this.выходкаКакая == 0 || возвращается) {
-                    if (какая != 16 || !this.выходкаРеплики || this.выходкаКакая == 0 || возвращается) {
-                        this.начать(какая, 1.0F);
+                    this.anticLineSpoken = false;
+                } else if (now2 >= this.requiredTo || this.anticWhich == 0 || returnName2) {
+                    if (which != 16 || !this.anticLineSpoken || this.anticWhich == 0 || returnName2) {
+                        this.began2(which, 1.0F);
                     }
                 }
             }
         }
     }
 
-    public boolean охотится() {
-        return this.бойЛицо == 17 && this.who.level().getGameTime() <= this.бойДо;
+    public boolean hunt() {
+        return this.fightFaceSkin == 17 && this.who.level().getGameTime() <= this.fightTo;
     }
 
-    public boolean бойЛицо() {
-        return this.бойЛицо != 0 && this.who.level().getGameTime() <= this.бойДо;
+    public boolean fightFaceSkin() {
+        return this.fightFaceSkin != 0 && this.who.level().getGameTime() <= this.fightTo;
     }
 
-    public void обязательное(float секунд) {
-        this.обязательноеДо = this.who.level().getGameTime() + Math.round(секунд * 20.0F);
+    public void required(float seconds) {
+        this.requiredTo = this.who.level().getGameTime() + Math.round(seconds * 20.0F);
     }
 
-    public void мимоходом(int какая, float держит) {
-        if (!this.состояние && !this.злится && !this.бойЛицо() && (!this.выходкаРеплики || this.выходкаКакая == 0) && !this.испугИграет()) {
-            this.выходка(какая, держит);
+    public void past(int which, float hold2) {
+        if (!this.state && !this.angry && !this.fightFaceSkin() && (!this.anticLineSpoken || this.anticWhich == 0) && !this.frightPlays()) {
+            this.antic(which, hold2);
         }
     }
 
-    public void погасить(int какая) {
-        if (!this.who.level().isClientSide && this.ждётКакая == какая) {
-            this.ждётКакая = 0;
+    public void extinguish(int which) {
+        if (!this.who.level().isClientSide && this.waitWhich == which) {
+            this.waitWhich = 0;
         }
 
-        if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
-            float было = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
-            this.выходкаДержит = Math.min(было, Trick.держатьДо(какая, this.выходкаИдётТиков / 20.0F));
-        }
-    }
-
-    public void продлить(int какая, float ещё) {
-        if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
-            float было = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
-            this.выходкаДержит = Math.max(было, Trick.держатьЕщё(какая, this.выходкаИдётТиков / 20.0F, ещё));
+        if (!this.who.level().isClientSide && this.anticWhich == which) {
+            float was = this.anticHold != null ? this.anticHold : FacePanel.face().trickHold();
+            this.anticHold = Math.min(was, Trick.holdTo(which, this.anticGoTick / 20.0F));
         }
     }
 
-    public void продлитьРеплики(int какая, float ещё) {
-        if (!this.who.level().isClientSide && this.выходкаКакая == какая) {
-            this.продлить(какая, ещё);
-            this.выходкаРеплики = true;
+    public void extend(int which, float more) {
+        if (!this.who.level().isClientSide && this.anticWhich == which) {
+            float was = this.anticHold != null ? this.anticHold : FacePanel.face().trickHold();
+            this.anticHold = Math.max(was, Trick.holdStill(which, this.anticGoTick / 20.0F, more));
         }
     }
 
-    public boolean испугИграет() {
-        if (Math.abs(this.выходкаКакая) != 5) {
+    public void extendLineSpoken(int which, float more) {
+        if (!this.who.level().isClientSide && this.anticWhich == which) {
+            this.extend(which, more);
+            this.anticLineSpoken = true;
+        }
+    }
+
+    public boolean frightPlays() {
+        if (Math.abs(this.anticWhich) != 5) {
             return false;
         }
 
-        float держит = this.выходкаДержит != null ? this.выходкаДержит : FacePanel.face().trickHold();
-        return this.выходкаИдётТиков / 20.0F < Trick.испугИграет(держит);
+        float hold2 = this.anticHold != null ? this.anticHold : FacePanel.face().trickHold();
+        return this.anticGoTick / 20.0F < Trick.frightPlays(hold2);
     }
 
-    public int выходкаСейчас() {
-        return this.выходкаКакая;
+    public int anticNow() {
+        return this.anticWhich;
     }
 
-    public float плаваниеВбок() {
-        return this.плавВбок;
+    public float swimAside2() {
+        return this.swimAside;
     }
 
-    public float плаваниеВвысь() {
-        return this.плавВвысь;
+    public float swimAloft2() {
+        return this.swimAloft;
     }
 
-    public float зрачокХ(boolean левый) {
-        if (this.кукла != null) {
-            return this.кукла.зрачок[левый ? 0 : 1][0];
+    public float pupilH(boolean left) {
+        if (this.doll != null) {
+            return this.doll.pupil[left ? 0 : 1][0];
         } else {
-            return левый ? this.зЛХ : this.зПХ;
+            return left ? this.zLh : this.zPh;
         }
     }
 
-    public float зрачокУ(boolean левый) {
-        if (this.кукла != null) {
-            return this.кукла.зрачок[левый ? 0 : 1][1];
+    public float pupilBy(boolean left) {
+        if (this.doll != null) {
+            return this.doll.pupil[left ? 0 : 1][1];
         } else {
-            return левый ? this.зЛУ : this.зПУ;
+            return left ? this.zLu : this.zPu;
         }
     }
 
     public Face face() {
-        return this.кукла != null ? Face.CALM : this.face;
+        return this.doll != null ? Face.CALM : this.face;
     }
 
     public float blinkAmount() {
-        if (this.кукла != null) {
-            return this.кукла.моргание;
+        if (this.doll != null) {
+            return this.doll.blink;
         } else if (this.blinkStarted == 0L) {
             return 0.0F;
         } else {
@@ -1573,12 +1573,12 @@ public final class Eyes {
         }
     }
 
-    public static final class Кукла {
-        public final float[][] зрачок = new float[2][2];
-        public float верх = Face.CALM.leftUp();
-        public float низ = Face.CALM.leftDown();
-        public float ширина = Face.CALM.pupilW();
-        public float высота = Face.CALM.pupilH();
-        public float моргание;
+    public static final class Doll {
+        public final float[][] pupil = new float[2][2];
+        public float top = Face.CALM.leftUp();
+        public float lower = Face.CALM.leftDown();
+        public float width = Face.CALM.pupilW();
+        public float height = Face.CALM.pupilH();
+        public float blink;
     }
 }

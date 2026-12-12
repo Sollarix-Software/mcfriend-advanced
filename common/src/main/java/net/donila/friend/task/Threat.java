@@ -15,53 +15,53 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Threat {
-    private static final double ТАРАН = 2.0;
+    private static final double RAM = 2.0;
 
     private Threat() {
     }
 
-    public static boolean угроза(Entity кто) {
-        if (!(кто instanceof Mob моб && моб.isAlive())) {
+    public static boolean threat(Entity who2) {
+        if (!(who2 instanceof Mob mob && mob.isAlive())) {
             return false;
         } else {
-            if (наНас(цель(моб))) {
+            if (onPrepUs(goals2(mob))) {
                 return true;
             }
 
-            if (моб instanceof NeutralMob нейтральный && нейтральный.isAngry()) {
-                if (нейтральный.isAngryAtAllPlayers(моб.level())) {
+            if (mob instanceof NeutralMob neutral && neutral.isAngry()) {
+                if (neutral.isAngryAtAllPlayers(mob.level())) {
                     return true;
                 }
 
-                UUID на = нейтральный.getPersistentAngerTarget();
-                if (на != null && моб.level() instanceof ServerLevel мир && наНас(мир.getEntity(на))) {
+                UUID onPrep = neutral.getPersistentAngerTarget();
+                if (onPrep != null && mob.level() instanceof ServerLevel world3 && onPrepUs(world3.getEntity(onPrep))) {
                     return true;
                 }
             }
 
-            Optional<Vec3> куда = память(моб.getBrain(), MemoryModuleType.RAM_TARGET);
-            return куда.isPresent() && !моб.level().getEntities(моб, new AABB(куда.get(), куда.get()).inflate(2.0), Threat::наНас).isEmpty();
+            Optional<Vec3> whereTo = memory(mob.getBrain(), MemoryModuleType.RAM_TARGET);
+            return whereTo.isPresent() && !mob.level().getEntities(mob, new AABB(whereTo.get(), whereTo.get()).inflate(2.0), Threat::onPrepUs).isEmpty();
         }
     }
 
-    public static boolean занят(Mob кто) {
-        return цель(кто) != null || память(кто.getBrain(), MemoryModuleType.RAM_TARGET).isPresent();
+    public static boolean occupied(Mob who2) {
+        return goals2(who2) != null || memory(who2.getBrain(), MemoryModuleType.RAM_TARGET).isPresent();
     }
 
-    public static LivingEntity наКого(Mob кто) {
-        return цель(кто);
+    public static LivingEntity onPrepWhomGen(Mob who2) {
+        return goals2(who2);
     }
 
-    private static LivingEntity цель(Mob кто) {
-        LivingEntity цель = кто.getTarget();
-        return цель != null && цель.isAlive() ? цель : память(кто.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
+    private static LivingEntity goals2(Mob who2) {
+        LivingEntity goals2 = who2.getTarget();
+        return goals2 != null && goals2.isAlive() ? goals2 : memory(who2.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
     }
 
-    private static <U> Optional<U> память(Brain<?> мозг, MemoryModuleType<U> какая) {
-        return мозг.hasMemoryValue(какая) ? мозг.getMemory(какая) : Optional.empty();
+    private static <U> Optional<U> memory(Brain<?> brain, MemoryModuleType<U> which) {
+        return brain.hasMemoryValue(which) ? brain.getMemory(which) : Optional.empty();
     }
 
-    private static boolean наНас(Entity кто) {
-        return кто instanceof Player || кто instanceof BoryaEntity;
+    private static boolean onPrepUs(Entity who2) {
+        return who2 instanceof Player || who2 instanceof BoryaEntity;
     }
 }

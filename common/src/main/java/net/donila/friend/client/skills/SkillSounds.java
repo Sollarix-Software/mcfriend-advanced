@@ -10,34 +10,34 @@ import net.minecraft.util.RandomSource;
 
 @ClientOnly
 final class SkillSounds {
-    static final RandomSource СЛУЧАЙ = RandomSource.create();
-    static final SoundEvent МУРЧАНИЕ = SoundEvent.createVariableRangeEvent(McFriend.id("skills.purr"));
-    static final SoundEvent АМЕТИСТ = SoundEvent.createVariableRangeEvent(McFriend.id("skills.amethyst"));
-    static final SoundEvent РАЙЗЕР = SoundEvent.createVariableRangeEvent(McFriend.id("skills.riser"));
-    static final SoundEvent СТУК = SoundEvent.createVariableRangeEvent(McFriend.id("skills.stone_hit"));
-    static SkillSounds.Слух слух;
+    static final RandomSource CASE = RandomSource.create();
+    static final SoundEvent PURR = SoundEvent.createVariableRangeEvent(McFriend.id("skills.purr"));
+    static final SoundEvent AMETHYST = SoundEvent.createVariableRangeEvent(McFriend.id("skills.amethyst"));
+    static final SoundEvent RISER = SoundEvent.createVariableRangeEvent(McFriend.id("skills.riser"));
+    static final SoundEvent KNOCK = SoundEvent.createVariableRangeEvent(McFriend.id("skills.stone_hit"));
+    static SkillSounds.Hearing hearing;
 
     private SkillSounds() {
     }
 
-    static float случ(double a, double b) {
-        return (float)(a + СЛУЧАЙ.nextDouble() * (b - a));
+    static float rand(double a, double b) {
+        return (float)(a + CASE.nextDouble() * (b - a));
     }
 
-    static float разброс() {
-        return СЛУЧАЙ.nextFloat() - СЛУЧАЙ.nextFloat();
+    static float scatter() {
+        return CASE.nextFloat() - CASE.nextFloat();
     }
 
-    static void звук(SoundEvent з, double громкость, double высота) {
-        if (слух != null) {
-            слух.звук(з.getLocation().toString(), громкость, высота);
+    static void sound(SoundEvent z2, double thunder, double height) {
+        if (hearing != null) {
+            hearing.sound(z2.getLocation().toString(), thunder, height);
         } else {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(з, (float)высота, (float)громкость));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(z2, (float)height, (float)thunder));
         }
     }
 
     @ClientOnly
-    interface Слух {
-        void звук(String var1, double var2, double var4);
+    interface Hearing {
+        void sound(String var1, double var2, double var4);
     }
 }

@@ -13,36 +13,36 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
 public final class Diary {
-    public static final long СУТКИ = 24000L;
-    private static final Map<String, Diary.Класс> КЛАССЫ = new ConcurrentHashMap<>();
-    private Supplier<Diary.Обстановка> обстановка = () -> Diary.Обстановка.НЕ_ЗНАЕМ;
+    public static final long DAY_LENGTH = 24000L;
+    private static final Map<String, Diary.Category> CATEGORY = new ConcurrentHashMap<>();
+    private Supplier<Diary.Situation> situation = () -> Diary.Situation.NOT_KNOW;
     private final Deque<Diary.Entry> entries = new ArrayDeque<>();
     private long nextId = 1L;
-    private final Trifles мелочи = new Trifles();
-    private Diary.Обстановка обстановкаМелочей = Diary.Обстановка.НЕ_ЗНАЕМ;
+    private final Trifles trifles = new Trifles();
+    private Diary.Situation situationTrifles = Diary.Situation.NOT_KNOW;
 
-    public static void класс(String what, Diary.Класс класс) {
-        КЛАССЫ.put(what, класс);
+    public static void category2(String what, Diary.Category category2) {
+        CATEGORY.put(what, category2);
     }
 
-    public static Diary.Класс классСобытия(String what) {
-        return КЛАССЫ.getOrDefault(what, Diary.Класс.ПРОЧЕЕ);
+    public static Diary.Category categoryEvent(String what) {
+        return CATEGORY.getOrDefault(what, Diary.Category.OTHER_STUFF);
     }
 
     public static long life(String what) {
-        return классСобытия(what).срок;
+        return categoryEvent(what).term;
     }
 
-    public void обстановка(Supplier<Diary.Обстановка> откуда) {
-        this.обстановка = откуда;
+    public void situation(Supplier<Diary.Situation> fromWhere) {
+        this.situation = fromWhere;
     }
 
-    private Diary.Обстановка сейчас() {
+    private Diary.Situation now2() {
         try {
-            Diary.Обстановка о = this.обстановка.get();
-            return о == null ? Diary.Обстановка.НЕ_ЗНАЕМ : о;
-        } catch (RuntimeException беда) {
-            return Diary.Обстановка.НЕ_ЗНАЕМ;
+            Diary.Situation o = this.situation.get();
+            return o == null ? Diary.Situation.NOT_KNOW : o;
+        } catch (RuntimeException trouble) {
+            return Diary.Situation.NOT_KNOW;
         }
     }
 
@@ -55,8 +55,8 @@ public final class Diary {
     }
 
     public void write(long now, String what, String detail, String thing, int count, String chapter, String why, String whom) {
-        this.сводка();
-        Diary.Обстановка о = this.сейчас();
+        this.summary();
+        Diary.Situation o = this.now2();
         this.entries
             .addLast(
                 new Diary.Entry(
@@ -69,8 +69,8 @@ public final class Diary {
                     chapter == null ? "" : chapter,
                     why == null ? "" : why,
                     whom == null ? "" : whom,
-                    о.где(),
-                    о.когда()
+                    o.where(),
+                    o.whenName()
                 )
             );
         this.forget(now);
@@ -80,26 +80,26 @@ public final class Diary {
         this.write(now, what, detail, thing, 1, chapter);
     }
 
-    public void мелочь(long now, String что, String про, String глава) {
-        if (this.мелочи.начало() >= 0L && now - this.мелочи.начало() >= 6000L) {
-            this.сводка();
+    public void trifles2(long now, String what, String aboutIt, String chapter) {
+        if (this.trifles.began() >= 0L && now - this.trifles.began() >= 6000L) {
+            this.summary();
         }
 
-        if (this.мелочи.начало() < 0L) {
-            this.обстановкаМелочей = this.сейчас();
+        if (this.trifles.began() < 0L) {
+            this.situationTrifles = this.now2();
         }
 
-        this.мелочи.тик(now, что, про, глава);
+        this.trifles.tick(now, what, aboutIt, chapter);
     }
 
-    public void сводка() {
-        long начало = this.мелочи.начало();
-        String глава = this.мелочи.глава();
-        String строка = this.мелочи.сжать();
-        if (строка != null) {
+    public void summary() {
+        long began = this.trifles.began();
+        String chapter = this.trifles.chapter();
+        String lines = this.trifles.squeeze();
+        if (lines != null) {
             this.entries
                 .addLast(
-                    new Diary.Entry(this.nextId++, начало, "мелочи", строка, "", 1, глава, "", "", this.обстановкаМелочей.где(), this.обстановкаМелочей.когда())
+                    new Diary.Entry(this.nextId++, began, "мелочи", lines, "", 1, chapter, "", "", this.situationTrifles.where(), this.situationTrifles.whenName())
                 );
         }
     }
@@ -259,7 +259,7 @@ public final class Diary {
     }
 
     static {
-        КЛАССЫ.put("мелочи", Diary.Класс.ВПЕЧАТЛЕНИЯ);
+        CATEGORY.put("мелочи", Diary.Category.IMPRESSIONS);
     }
 
     public record Entry(
@@ -267,26 +267,26 @@ public final class Diary {
     ) {
     }
 
-    public enum Класс {
-        ПРОЧЕЕ("прочее", 24000L),
-        ТЫ_И_ОН("ты и он", 24000L),
-        ВПЕЧАТЛЕНИЯ("впечатления", 24000L),
-        ОПАСНОСТЬ("опасность", 24000L);
+    public enum Category {
+        OTHER_STUFF("прочее", 24000L),
+        YOU_AND_HE("ты и он", 24000L),
+        IMPRESSIONS("впечатления", 24000L),
+        DANGER("опасность", 24000L);
 
-        public final String имя;
-        public final long срок;
+        public final String name;
+        public final long term;
 
-        Класс(String имя, long срок) {
-            if (срок > 24000L) {
-                throw new IllegalArgumentException("«" + имя + "» помнит дольше суток, а можно не больше одного дня");
+        Category(String name, long term) {
+            if (term > 24000L) {
+                throw new IllegalArgumentException("«" + name + "» помнит дольше суток, а можно не больше одного дня");
             }
 
-            this.имя = имя;
-            this.срок = срок;
+            this.name = name;
+            this.term = term;
         }
     }
 
-    public record Обстановка(String где, String когда) {
-        public static final Diary.Обстановка НЕ_ЗНАЕМ = new Diary.Обстановка("", "");
+    public record Situation(String where, String whenName) {
+        public static final Diary.Situation NOT_KNOW = new Diary.Situation("", "");
     }
 }

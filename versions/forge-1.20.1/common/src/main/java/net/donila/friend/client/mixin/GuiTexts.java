@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(Gui.class)
 public interface GuiTexts {
     @Accessor("toolHighlightTimer")
-    int mcfriend$таймерИмени();
+    int mcfriend$timerName();
 
     @Accessor("lastToolHighlight")
-    ItemStack mcfriend$предметИмени();
+    ItemStack mcfriend$objectName();
 
     @Accessor("overlayMessageTime")
-    int mcfriend$таймерСтроки();
+    int mcfriend$timerLines();
 }

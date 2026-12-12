@@ -23,11 +23,11 @@ public final class Book extends SavedData {
     private static final long TIDY_EVERY = 20L;
 
     public static Book of(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(Book::читать, Book::new, FILE);
+        return level.getDataStorage().computeIfAbsent(Book::readData, Book::new, FILE);
     }
 
     /** Static factory for the storage: 1.20.1 asks for a function, the loading itself is an instance method. */
-    private static Book читать(CompoundTag tag) {
+    private static Book readData(CompoundTag tag) {
         Book book = new Book();
         book.load(tag);
         return book;

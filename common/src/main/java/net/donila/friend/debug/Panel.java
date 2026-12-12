@@ -64,7 +64,7 @@ public final class Panel {
                     fresh.createContext("/правка", Panel::edit);
                     fresh.createContext("/выключатель", Panel::flip);
                     fresh.createContext("/забыть", Panel::forget);
-                    fresh.createContext("/сброс", Panel::сброс);
+                    fresh.createContext("/сброс", Panel::reset);
                     fresh.setExecutor(null);
                     fresh.start();
                     server = fresh;
@@ -280,8 +280,8 @@ public final class Panel {
         }
     }
 
-    private static void сброс(HttpExchange exchange) throws IOException {
-        RainTalk.сброс();
+    private static void reset(HttpExchange exchange) throws IOException {
+        RainTalk.reset();
         send(exchange, 200, "text/plain; charset=utf-8", "принято".getBytes(StandardCharsets.UTF_8));
     }
 

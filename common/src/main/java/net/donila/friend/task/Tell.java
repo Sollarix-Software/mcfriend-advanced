@@ -30,33 +30,33 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class Tell implements Task {
     static final int RANK = 1;
-    static final double БЛИЗКО = 2.5;
-    static final double БЛИЗКО_ЗАПАС = 1.0;
-    static final double ИЗ_СЕРЕДИНЫ = 8.0;
+    static final double NEAREST = 2.5;
+    static final double NEAREST_STOCK = 1.0;
+    static final double FROM_MIDDLE = 8.0;
     static final int INNER = 1;
     static final int OUTER = 2;
     static final int DOWN = 4;
     static final int UP = 3;
-    static final int ОТ_СТЕНЫ = 2;
-    static final int ДО_ПОСТРОЙКИ = 3;
-    static final int ПОЛ_НИЖЕ = 3;
-    static final double ДОШЁЛ = 0.6;
-    static final double ПОЧТИ_ДОШЁЛ = 2.5;
-    static final int БЛОКОВ_ДО = 4096;
+    static final int OFF_FROM_WALL = 2;
+    static final int TO_BUILDING = 3;
+    static final int FLOOR_LOWER = 3;
+    static final double STEPPED_TO = 0.6;
+    static final double ALMOST_STEPPED_TO = 2.5;
+    static final int BLOCK_TO = 4096;
     static final double REAIM = 2.0;
     static final int CHECK = 10;
     static final int GIVE_UP = 600;
     static final int REST = 40;
-    static final int ДЕРЖАТЬ = 20;
-    static final int ДОВЕРНУТЬСЯ = 30;
-    static final int ВЕЩЕЙ = 10;
-    static final int ВЗГЛЯДОВ = 4;
-    private static final double[] ПОДЪЁМ = new double[]{0.15, -0.1, 0.25, 0.0};
-    static final double КОМНАТА = 12.0;
-    static final double ВДАЛЬ = 6.0;
-    static final int ИСКАТЬ_ВИДНЫЙ = 16;
-    static final int ПОСЛЕ_ВЗГЛЯДА = 10;
-    private Tell.Шаг шаг = Tell.Шаг.ЗАЙТИ;
+    static final int HOLD = 20;
+    static final int TURN_MORE = 30;
+    static final int THING = 10;
+    static final int GAZE = 4;
+    private static final double[] LIFTS = new double[]{0.15, -0.1, 0.25, 0.0};
+    static final double ROOM = 12.0;
+    static final double IN_FAR = 6.0;
+    static final int SEARCH_SAW = 16;
+    static final int AFTER_GAZE = 10;
+    private Tell.Step step2 = Tell.Step.GO_IN;
     private Player player;
     private BlockPos aim;
     private Vec3 aimedFrom;
@@ -66,20 +66,20 @@ final class Tell implements Task {
     private int rest;
     private int nextCheck;
     private int nextLook;
-    private BlockPos место;
-    private boolean вКомнате;
-    private Set<BlockPos> комната = Set.of();
-    private List<BlockPos> блоки = List.of();
-    private HomeEvents.Сказано готово;
-    private List<Tell.Взгляд> взгляды = List.of();
-    private int номер;
-    private int едет;
-    private int держит;
-    private boolean осмотрелся;
-    private boolean изДома;
-    private boolean сказал;
-    private HomeEvents.Сказано сказано;
-    private boolean глаза;
+    private BlockPos place3;
+    private boolean inRoom;
+    private Set<BlockPos> room = Set.of();
+    private List<BlockPos> block2 = List.of();
+    private HomeEvents.Said ready;
+    private List<Tell.Gaze> gaze = List.of();
+    private int number;
+    private int rides;
+    private int hold2;
+    private boolean inspects2;
+    private boolean fromHome;
+    private boolean willSay;
+    private HomeEvents.Said said;
+    private boolean eye2;
 
     @Override
     public String name() {
@@ -93,39 +93,39 @@ final class Tell implements Task {
 
     @Override
     public String doing() {
-        return switch (this.шаг) {
-            case ЗАЙТИ -> this.вКомнате ? "идёт в дом" : "идёт к постройке";
-            case ОСМОТР -> "осматривается";
-            case К_ТЕБЕ -> this.rest > 0 ? "пережидает" : (this.walking ? "идёт к тебе" : "рядом");
-            case ПОВОРОТ -> "поворачивается к тебе";
-            case ГОВОРИТ -> "говорит тебе";
-            case ОТЛОЖИЛ -> "не дойти, ждёт минуту";
+        return switch (this.step2) {
+            case GO_IN -> this.inRoom ? "идёт в дом" : "идёт к постройке";
+            case INSPECTS -> "осматривается";
+            case TOWARD_YOU_DAT -> this.rest > 0 ? "пережидает" : (this.walking ? "идёт к тебе" : "рядом");
+            case TURNS -> "поворачивается к тебе";
+            case SAY -> "говорит тебе";
+            case DEFERRED -> "не дойти, ждёт минуту";
         };
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        HomeEvents события = who.событияДома();
-        if (!события.ждёт() || события.отложена(who.level().getGameTime())) {
+        HomeEvents events = who.eventHome();
+        if (!events.wait2() || events.deferred(who.level().getGameTime())) {
             return false;
-        } else if (who.злится()) {
+        } else if (who.angry()) {
             return false;
-        } else if (!who.погода().снаружиДождь() && !who.погода().вСухомУДождя() || who.погода().вУкрытии() && вДоме(who, события)) {
+        } else if (!who.weather().outsideRain() && !who.weather().inDryByRain() || who.weather().inSheltered() && inHome(who, events)) {
             this.look(who);
-            return this.player != null && события.тыУПостройки(this.player) && !who.bubble().говорит() && !who.шахта().нельзяЗаТобой();
+            return this.player != null && events.youAtBuilding(this.player) && !who.bubble().say() && !who.mine().cannotBehindByYou();
         } else {
             return false;
         }
     }
 
-    private static boolean вДоме(BoryaEntity who, HomeEvents события) {
-        Zones.Зона з = события.зона();
-        return з != null && who.getY() >= з.низ() - 1 && who.getY() <= з.верх() + 1 && HomeGuess.внутри(з, who.getX(), who.getZ());
+    private static boolean inHome(BoryaEntity who, HomeEvents events) {
+        Zones.Zone z2 = events.zones();
+        return z2 != null && who.getY() >= z2.lower() - 1 && who.getY() <= z2.top() + 1 && HomeGuess.inside(z2, who.getX(), who.getZ());
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.шаг = Tell.Шаг.ЗАЙТИ;
+        this.step2 = Tell.Step.GO_IN;
         this.aim = null;
         this.aimedFrom = null;
         this.trip = -1;
@@ -133,37 +133,37 @@ final class Tell implements Task {
         this.walked = 0;
         this.rest = 0;
         this.nextCheck = 0;
-        this.готово = null;
-        this.взгляды = List.of();
-        this.номер = 0;
-        this.осмотрелся = false;
-        this.изДома = false;
-        this.сказал = false;
-        this.сказано = null;
-        this.глаза = false;
-        this.гдеВстать(who);
-        if (this.место == null) {
+        this.ready = null;
+        this.gaze = List.of();
+        this.number = 0;
+        this.inspects2 = false;
+        this.fromHome = false;
+        this.willSay = false;
+        this.said = null;
+        this.eye2 = false;
+        this.whereGettingUp(who);
+        if (this.place3 == null) {
             McFriend.LOGGER
                 .info("Боря: иду сказать тебе — у постройки встать негде, осмотрюсь у тебя; ты в {} бл", String.format("%.0f", who.distanceTo(this.player)));
-            this.шаг = Tell.Шаг.К_ТЕБЕ;
+            this.step2 = Tell.Step.TOWARD_YOU_DAT;
         } else {
             McFriend.LOGGER
                 .info(
                     "Боря: иду сказать тебе — сперва {} {}; ты в {} бл",
                     new Object[]{
-                        this.вКомнате ? "в дом, в середину, мест в комнате " + this.комната.size() + ", —" : "к постройке, комнаты нет, —",
-                        this.место.toShortString(),
+                        this.inRoom ? "в дом, в середину, мест в комнате " + this.room.size() + ", —" : "к постройке, комнаты нет, —",
+                        this.place3.toShortString(),
                         String.format("%.0f", who.distanceTo(this.player))
                     }
                 );
-            if (this.дошёл(who, false)) {
-                this.осмотреться(who);
+            if (this.steppedTo2(who, false)) {
+                this.inspects3(who);
             } else {
-                who.безЛопаты(true);
+                who.withoutShovel(true);
                 who.hurry(true);
-                who.вплавь(true);
-                if (!who.sendTo(this.место)) {
-                    this.отложить(who, "дороги нет");
+                who.swimming(true);
+                if (!who.sendTo(this.place3)) {
+                    this.deferred3(who, "дороги нет");
                 } else {
                     this.trip = who.trip();
                     this.walking = true;
@@ -175,27 +175,27 @@ final class Tell implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        if (this.шаг == Tell.Шаг.ОТЛОЖИЛ) {
+        if (this.step2 == Tell.Step.DEFERRED) {
             return true;
         } else {
-            return this.шаг == Tell.Шаг.ГОВОРИТ
-                ? !this.сказал || !who.bubble().моя(this)
-                : this.player == null || !who.событияДома().ждёт() || !who.событияДома().тыУПостройки(this.player);
+            return this.step2 == Tell.Step.SAY
+                ? !this.willSay || !who.bubble().my(this)
+                : this.player == null || !who.eventHome().wait2() || !who.eventHome().youAtBuilding(this.player);
         }
     }
 
     @Override
     public void end(BoryaEntity who) {
-        this.спугнули(who);
-        who.событияДома().договорил();
+        this.scaredOff(who);
+        who.eventHome().finishedSaying();
         if (this.mine(who)) {
             who.stop();
         }
 
         who.hurry(false);
-        who.вплавь(false);
-        who.безЛопаты(false);
-        this.отпуститьГлаза(who);
+        who.swimming(false);
+        who.withoutShovel(false);
+        this.releaseEye(who);
         this.aim = null;
         this.aimedFrom = null;
         this.trip = -1;
@@ -210,79 +210,79 @@ final class Tell implements Task {
 
         this.look(who);
         if (this.player != null) {
-            switch (this.шаг) {
-                case ЗАЙТИ:
-                    this.заходит(who);
+            switch (this.step2) {
+                case GO_IN:
+                    this.call(who);
                     break;
-                case ОСМОТР:
-                    this.осматривает(who);
+                case INSPECTS:
+                    this.inspects(who);
                     break;
-                case К_ТЕБЕ:
-                    this.кТебе(who);
+                case TOWARD_YOU_DAT:
+                    this.towardYouDat(who);
                     break;
-                case ПОВОРОТ:
-                    this.поворачивается(who);
-                case ГОВОРИТ:
-                case ОТЛОЖИЛ:
+                case TURNS:
+                    this.turns(who);
+                case SAY:
+                case DEFERRED:
             }
         }
     }
 
-    private void гдеВстать(BoryaEntity who) {
-        this.место = null;
-        this.вКомнате = false;
-        this.комната = Set.of();
-        this.блоки = List.of();
-        Zones.Зона з = who.событияДома().зона();
-        if (з != null && who.level() instanceof ServerLevel мир) {
-            List<BlockPos> места = HomeGuess.места(мир, з, who.getBbHeight());
-            if (!места.isEmpty()) {
-                this.вКомнате = true;
-                this.комната = new HashSet<>(места);
-                this.место = середина(места, this.player);
+    private void whereGettingUp(BoryaEntity who) {
+        this.place3 = null;
+        this.inRoom = false;
+        this.room = Set.of();
+        this.block2 = List.of();
+        Zones.Zone z2 = who.eventHome().zones();
+        if (z2 != null && who.level() instanceof ServerLevel world3) {
+            List<BlockPos> place2 = HomeGuess.place2(world3, z2, who.getBbHeight());
+            if (!place2.isEmpty()) {
+                this.inRoom = true;
+                this.room = new HashSet<>(place2);
+                this.place3 = middle(place2, this.player);
             } else {
-                this.блоки = блоки(мир, з);
-                this.место = this.уПостройки(who, мир, з);
+                this.block2 = block2(world3, z2);
+                this.place3 = this.byBuilding(who, world3, z2);
             }
         }
     }
 
-    private static BlockPos середина(List<BlockPos> места, Player ты) {
+    private static BlockPos middle(List<BlockPos> place2, Player you) {
         double x = 0.0;
         double y = 0.0;
         double z = 0.0;
 
-        for (BlockPos p : места) {
+        for (BlockPos p : place2) {
             x += p.getX() + 0.5;
             y += p.getY();
             z += p.getZ() + 0.5;
         }
 
-        x /= места.size();
-        y /= места.size();
-        z /= места.size();
-        BlockPos твоя = ты == null ? null : ты.blockPosition();
-        BlockPos лучше = null;
-        double ближе = Double.MAX_VALUE;
+        x /= place2.size();
+        y /= place2.size();
+        z /= place2.size();
+        BlockPos your2 = you == null ? null : you.blockPosition();
+        BlockPos better = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (BlockPos p : места) {
-            if (!p.equals(твоя)) {
+        for (BlockPos p : place2) {
+            if (!p.equals(your2)) {
                 double dx = p.getX() + 0.5 - x;
                 double dy = p.getY() - y;
                 double dz = p.getZ() + 0.5 - z;
-                double даль = dx * dx + dy * dy + dz * dz;
-                if (даль < ближе) {
-                    ближе = даль;
-                    лучше = p;
+                double far = dx * dx + dy * dy + dz * dz;
+                if (far < nearest) {
+                    nearest = far;
+                    better = p;
                 }
             }
         }
 
-        return лучше;
+        return better;
     }
 
-    private BlockPos уПостройки(BoryaEntity who, ServerLevel мир, Zones.Зона з) {
-        if (this.блоки.isEmpty()) {
+    private BlockPos byBuilding(BoryaEntity who, ServerLevel world3, Zones.Zone z2) {
+        if (this.block2.isEmpty()) {
             return null;
         }
 
@@ -290,93 +290,93 @@ final class Tell implements Task {
         int x1 = Integer.MIN_VALUE;
         int z0 = Integer.MAX_VALUE;
         int z1 = Integer.MIN_VALUE;
-        List<BlockPos> стены = new ArrayList<>();
+        List<BlockPos> wall2 = new ArrayList<>();
 
-        for (BlockPos p : this.блоки) {
+        for (BlockPos p : this.block2) {
             x0 = Math.min(x0, p.getX());
             x1 = Math.max(x1, p.getX());
             z0 = Math.min(z0, p.getZ());
             z1 = Math.max(z1, p.getZ());
-            if (стена(мир, p)) {
-                стены.add(p);
+            if (wall(world3, p)) {
+                wall2.add(p);
             }
         }
 
-        Vec3 с = центр(this.блоки);
-        Spots.Columns колонны = Spots.of(мир);
-        BlockPos твоя = this.player == null ? null : this.player.blockPosition();
-        BlockPos лучше = null;
-        double ближе = Double.MAX_VALUE;
-        double кБоре = Double.MAX_VALUE;
+        Vec3 with = center(this.block2);
+        Spots.Columns columns = Spots.of(world3);
+        BlockPos your2 = this.player == null ? null : this.player.blockPosition();
+        BlockPos better = null;
+        double nearest = Double.MAX_VALUE;
+        double towardBorya = Double.MAX_VALUE;
 
         for (int x = x0 - 3; x <= x1 + 3; x++) {
             for (int z = z0 - 3; z <= z1 + 3; z++) {
-                if (колонны.loaded(x, z)) {
-                    BlockPos ноги = Spots.ground(мир, x, z, з.низ(), 3, 1, who.getBbHeight());
-                    if (ноги != null && !ноги.equals(твоя) && до(стены, ноги, true) >= 2 && до(this.блоки, ноги, false) <= 3) {
-                        double dx = x + 0.5 - с.x;
-                        double dz = z + 0.5 - с.z;
-                        double даль = dx * dx + dz * dz;
-                        double боря = ноги.distSqr(who.blockPosition());
-                        if (даль < ближе - 1.0E-6 || даль < ближе + 1.0E-6 && боря < кБоре) {
-                            лучше = ноги;
-                            ближе = даль;
-                            кБоре = боря;
+                if (columns.loaded(x, z)) {
+                    BlockPos feet = Spots.ground(world3, x, z, z2.lower(), 3, 1, who.getBbHeight());
+                    if (feet != null && !feet.equals(your2) && to(wall2, feet, true) >= 2 && to(this.block2, feet, false) <= 3) {
+                        double dx = x + 0.5 - with.x;
+                        double dz = z + 0.5 - with.z;
+                        double far = dx * dx + dz * dz;
+                        double borya = feet.distSqr(who.blockPosition());
+                        if (far < nearest - 1.0E-6 || far < nearest + 1.0E-6 && borya < towardBorya) {
+                            better = feet;
+                            nearest = far;
+                            towardBorya = borya;
                         }
                     }
                 }
             }
         }
 
-        return лучше;
+        return better;
     }
 
-    private static int до(List<BlockPos> блоки, BlockPos ноги, boolean вРост) {
-        int ближе = Integer.MAX_VALUE;
+    private static int to(List<BlockPos> block2, BlockPos feet, boolean inGrowth) {
+        int nearest = Integer.MAX_VALUE;
 
-        for (BlockPos p : блоки) {
-            if (!вРост || p.getY() >= ноги.getY() && p.getY() <= ноги.getY() + 1) {
-                ближе = Math.min(ближе, Math.max(Math.abs(p.getX() - ноги.getX()), Math.abs(p.getZ() - ноги.getZ())));
+        for (BlockPos p : block2) {
+            if (!inGrowth || p.getY() >= feet.getY() && p.getY() <= feet.getY() + 1) {
+                nearest = Math.min(nearest, Math.max(Math.abs(p.getX() - feet.getX()), Math.abs(p.getZ() - feet.getZ())));
             }
         }
 
-        return ближе;
+        return nearest;
     }
 
-    private static boolean стена(ServerLevel мир, BlockPos p) {
-        BlockState s = мир.getBlockState(p);
-        if (!HomeGuess.мебель(s) && !(s.getBlock() instanceof DoorBlock) && s.getLightEmission() <= 0) {
-            VoxelShape форма = s.getCollisionShape(мир, p);
-            return !форма.isEmpty() && форма.max(Axis.Y) > 0.5;
+    private static boolean wall(ServerLevel world3, BlockPos p) {
+        BlockState s = world3.getBlockState(p);
+        if (!HomeGuess.furniture(s) && !(s.getBlock() instanceof DoorBlock) && s.getLightEmission() <= 0) {
+            VoxelShape form = s.getCollisionShape(world3, p);
+            return !form.isEmpty() && form.max(Axis.Y) > 0.5;
         } else {
             return false;
         }
     }
 
-    private static List<BlockPos> блоки(ServerLevel мир, Zones.Зона з) {
-        Placed отметки = Placed.of(мир);
-        List<BlockPos> блоки = new ArrayList<>();
+    private static List<BlockPos> block2(ServerLevel world3, Zones.Zone z2) {
+        Placed mark = Placed.of(world3);
+        List<BlockPos> block2 = new ArrayList<>();
         int x0 = Integer.MAX_VALUE;
         int x1 = Integer.MIN_VALUE;
         int z0 = Integer.MAX_VALUE;
         int z1 = Integer.MIN_VALUE;
 
-        for (int i = 0; i < з.x().length; i++) {
-            x0 = Math.min(x0, (int)Math.floor(з.x()[i]));
-            x1 = Math.max(x1, (int)Math.ceil(з.x()[i]));
-            z0 = Math.min(z0, (int)Math.floor(з.z()[i]));
-            z1 = Math.max(z1, (int)Math.ceil(з.z()[i]));
+        for (int i = 0; i < z2.x().length; i++) {
+            x0 = Math.min(x0, (int)Math.floor(z2.x()[i]));
+            x1 = Math.max(x1, (int)Math.ceil(z2.x()[i]));
+            z0 = Math.min(z0, (int)Math.floor(z2.z()[i]));
+            z1 = Math.max(z1, (int)Math.ceil(z2.z()[i]));
         }
 
-        for (int y = з.низ(); y < з.верх(); y++) {
+        for (int y = z2.lower(); y < z2.top(); y++) {
             for (int x = x0; x < x1; x++) {
                 for (int z = z0; z < z1; z++) {
-                    if (HomeGuess.внутри(з, x + 0.5, z + 0.5)) {
+                    if (HomeGuess.inside(z2, x + 0.5, z + 0.5)) {
                         BlockPos p = new BlockPos(x, y, z);
-                        if (отметки.есть(p)) {
-                            блоки.add(p);
-                            if (блоки.size() >= 4096) {
-                                return блоки;
+                        if (mark.exists(p)) {
+                            block2.add(p);
+                            if (block2.size() >= 4096) {
+                                return block2;
                             }
                         }
                     }
@@ -384,113 +384,113 @@ final class Tell implements Task {
             }
         }
 
-        return блоки;
+        return block2;
     }
 
-    private void заходит(BoryaEntity who) {
-        if (this.дошёл(who, false)) {
+    private void call(BoryaEntity who) {
+        if (this.steppedTo2(who, false)) {
             if (this.mine(who)) {
                 who.stop();
             }
 
             this.walking = false;
-            this.осмотреться(who);
+            this.inspects3(who);
         } else if (!this.mine(who)) {
             this.walking = false;
-            if (this.дошёл(who, true)) {
-                this.осмотреться(who);
+            if (this.steppedTo2(who, true)) {
+                this.inspects3(who);
             } else {
-                this.отложить(who, String.format("ноги встали в %.0f бл от места", Math.sqrt(who.blockPosition().distSqr(this.место))));
+                this.deferred3(who, String.format("ноги встали в %.0f бл от места", Math.sqrt(who.blockPosition().distSqr(this.place3))));
             }
         } else {
             if (++this.walked > 600) {
-                this.отложить(who, "за 30 с не дошёл");
+                this.deferred3(who, "за 30 с не дошёл");
             }
         }
     }
 
-    private boolean дошёл(BoryaEntity who, boolean почти) {
-        if (this.место == null) {
+    private boolean steppedTo2(BoryaEntity who, boolean almost) {
+        if (this.place3 == null) {
             return false;
         }
 
-        BlockPos тут = who.blockPosition();
-        if (this.вКомнате) {
-            if (!this.комната.contains(тут)) {
+        BlockPos there = who.blockPosition();
+        if (this.inRoom) {
+            if (!this.room.contains(there)) {
                 return false;
             }
 
-            if (почти) {
+            if (almost) {
                 return true;
             }
         }
 
-        double dx = who.getX() - (this.место.getX() + 0.5);
-        double dz = who.getZ() - (this.место.getZ() + 0.5);
-        return Math.abs(тут.getY() - this.место.getY()) <= 1 && Math.hypot(dx, dz) <= (почти ? 2.5 : 0.6);
+        double dx = who.getX() - (this.place3.getX() + 0.5);
+        double dz = who.getZ() - (this.place3.getZ() + 0.5);
+        return Math.abs(there.getY() - this.place3.getY()) <= 1 && Math.hypot(dx, dz) <= (almost ? 2.5 : 0.6);
     }
 
-    private void отложить(BoryaEntity who, String почему) {
+    private void deferred3(BoryaEntity who, String whySo) {
         if (this.mine(who)) {
             who.stop();
         }
 
         this.walking = false;
-        this.шаг = Tell.Шаг.ОТЛОЖИЛ;
-        who.событияДома().отложить(who.level().getGameTime());
-        McFriend.LOGGER.info("Боря: {} — {}; реплика подождёт минуту", this.вКомнате ? "в дом не пройти" : "к постройке не подойти", почему);
+        this.step2 = Tell.Step.DEFERRED;
+        who.eventHome().deferred3(who.level().getGameTime());
+        McFriend.LOGGER.info("Боря: {} — {}; реплика подождёт минуту", this.inRoom ? "в дом не пройти" : "к постройке не подойти", whySo);
     }
 
-    private void осмотреться(BoryaEntity who) {
-        this.шаг = Tell.Шаг.ОСМОТР;
-        this.готово = who.событияДома().приготовить(who);
-        if (this.готово != null) {
-            List<Tell.Взгляд> взгляды = new ArrayList<>();
-            if (this.готово.фраза().наВещи()) {
-                for (HomeEvents.Вещь вещь : this.какиеВещи(who)) {
-                    взгляды.add(new Tell.Взгляд(вещь.где(), вещь));
+    private void inspects3(BoryaEntity who) {
+        this.step2 = Tell.Step.INSPECTS;
+        this.ready = who.eventHome().atReady(who);
+        if (this.ready != null) {
+            List<Tell.Gaze> gaze = new ArrayList<>();
+            if (this.ready.phrase().onPrepThing()) {
+                for (HomeEvents.Thing thing2 : this.whichThing(who)) {
+                    gaze.add(new Tell.Gaze(thing2.where(), thing2));
                 }
 
-                McFriend.LOGGER.info("Боря: осматриваю новые вещи — {} из {}", взгляды.size(), this.готово.вещи().size());
+                McFriend.LOGGER.info("Боря: осматриваю новые вещи — {} из {}", gaze.size(), this.ready.thing().size());
             }
 
-            if (взгляды.isEmpty()) {
-                List<Vec3> точки = this.вКомнате ? this.комнату(who) : this.постройку(who);
+            if (gaze.isEmpty()) {
+                List<Vec3> point2 = this.inRoom ? this.room2(who) : this.building(who);
 
-                for (Vec3 точка : точки) {
-                    взгляды.add(new Tell.Взгляд(точка, null));
+                for (Vec3 point : point2) {
+                    gaze.add(new Tell.Gaze(point, null));
                 }
 
-                McFriend.LOGGER.info("Боря: оглядываю {} — взглядов {}", this.вКомнате ? "комнату" : "постройку", точки.size());
+                McFriend.LOGGER.info("Боря: оглядываю {} — взглядов {}", this.inRoom ? "комнату" : "постройку", point2.size());
             }
 
-            Vec3 глаза = who.getEyePosition();
-            Tell.Круг круг = this.круг(who);
-            взгляды.sort(Comparator.comparingDouble(в -> круг.где(глаза, в.где())));
-            this.взгляды = взгляды;
-            this.глаза = true;
-            this.смотретьНа(who, 0);
+            Vec3 eye2 = who.getEyePosition();
+            Tell.Circle circle = this.circle(who);
+            gaze.sort(Comparator.comparingDouble(in -> circle.where(eye2, in.where())));
+            this.gaze = gaze;
+            this.eye2 = true;
+            this.lookOnPrep(who, 0);
         }
     }
 
-    private List<HomeEvents.Вещь> какиеВещи(BoryaEntity who) {
-        List<HomeEvents.Вещь> видно = new ArrayList<>();
+    private List<HomeEvents.Thing> whichThing(BoryaEntity who) {
+        List<HomeEvents.Thing> saw22 = new ArrayList<>();
 
-        for (HomeEvents.Вещь вещь : this.готово.вещи()) {
-            if (видна(who, вещь)) {
-                видно.add(вещь);
-                if (видно.size() >= 10) {
+        for (HomeEvents.Thing thing2 : this.ready.thing()) {
+            if (saw(who, thing2)) {
+                saw22.add(thing2);
+                if (saw22.size() >= 10) {
                     break;
                 }
             }
         }
 
-        return видно;
+        return saw22;
     }
 
-    private static boolean видна(BoryaEntity who, HomeEvents.Вещь вещь) {
-        for (long клетка : вещь.клетки()) {
-            if (Sights.видноВКлетке(who, BlockPos.of(клетка))) {
+    private static boolean saw(BoryaEntity who, HomeEvents.Thing thing2) {
+        for (long cell : thing2.cell2()) {
+            if (Sights.sawInCell(who, BlockPos.of(cell))) {
                 return true;
             }
         }
@@ -498,53 +498,53 @@ final class Tell implements Task {
         return false;
     }
 
-    private List<Vec3> комнату(BoryaEntity who) {
-        Vec3 глаза = who.getEyePosition();
-        double кТебе = Math.atan2(this.player.getZ() - глаза.z, this.player.getX() - глаза.x);
-        List<Vec3> точки = new ArrayList<>();
+    private List<Vec3> room2(BoryaEntity who) {
+        Vec3 eye2 = who.getEyePosition();
+        double towardYouDat = Math.atan2(this.player.getZ() - eye2.z, this.player.getX() - eye2.x);
+        List<Vec3> point2 = new ArrayList<>();
 
         for (int i = 1; i <= 4; i++) {
-            double угол = кТебе + i * 2.0 * Math.PI / 5.0;
-            Vec3 куда = new Vec3(Math.cos(угол), ПОДЪЁМ[(i - 1) % ПОДЪЁМ.length], Math.sin(угол)).normalize();
-            BlockHitResult стена = who.level().clip(new ClipContext(глаза, глаза.add(куда.scale(12.0)), Block.VISUAL, Fluid.NONE, who));
-            точки.add(стена.getType() == Type.MISS ? глаза.add(куда.scale(6.0)) : стена.getLocation());
+            double corner2 = towardYouDat + i * 2.0 * Math.PI / 5.0;
+            Vec3 whereTo = new Vec3(Math.cos(corner2), LIFTS[(i - 1) % LIFTS.length], Math.sin(corner2)).normalize();
+            BlockHitResult wall = who.level().clip(new ClipContext(eye2, eye2.add(whereTo.scale(12.0)), Block.VISUAL, Fluid.NONE, who));
+            point2.add(wall.getType() == Type.MISS ? eye2.add(whereTo.scale(6.0)) : wall.getLocation());
         }
 
-        return точки;
+        return point2;
     }
 
-    private List<Vec3> постройку(BoryaEntity who) {
-        if (this.блоки.isEmpty() && who.событияДома().зона() != null && who.level() instanceof ServerLevel мир) {
-            this.блоки = блоки(мир, who.событияДома().зона());
+    private List<Vec3> building(BoryaEntity who) {
+        if (this.block2.isEmpty() && who.eventHome().zones() != null && who.level() instanceof ServerLevel world3) {
+            this.block2 = block2(world3, who.eventHome().zones());
         }
 
-        if (this.блоки.isEmpty()) {
+        if (this.block2.isEmpty()) {
             return List.of();
         }
 
-        Vec3 глаза = who.getEyePosition();
-        Tell.Круг круг = this.круг(who);
-        List<BlockPos> поКругу = new ArrayList<>(this.блоки);
-        поКругу.sort(Comparator.comparingDouble(p -> круг.где(глаза, Vec3.atCenterOf(p))));
-        List<Vec3> точки = new ArrayList<>();
-        int n = поКругу.size();
+        Vec3 eye2 = who.getEyePosition();
+        Tell.Circle circle = this.circle(who);
+        List<BlockPos> alongCircle = new ArrayList<>(this.block2);
+        alongCircle.sort(Comparator.comparingDouble(p -> circle.where(eye2, Vec3.atCenterOf(p))));
+        List<Vec3> point2 = new ArrayList<>();
+        int n = alongCircle.size();
 
         for (int i = 0; i < 4; i++) {
             int k = n == 1 ? 0 : (int)Math.round(i * (n - 1) / 3.0);
-            Vec3 точка = видный(who, поКругу, k);
-            if (точка != null && !точки.contains(точка)) {
-                точки.add(точка);
+            Vec3 point = saw2(who, alongCircle, k);
+            if (point != null && !point2.contains(point)) {
+                point2.add(point);
             }
         }
 
-        return точки;
+        return point2;
     }
 
-    private static Vec3 видный(BoryaEntity who, List<BlockPos> поКругу, int k) {
-        for (int шаг = 0; шаг <= 16; шаг++) {
-            for (int i : new int[]{k + шаг, k - шаг}) {
-                if (i >= 0 && i < поКругу.size() && Sights.видноВКлетке(who, поКругу.get(i))) {
-                    return Vec3.atCenterOf((Vec3i)поКругу.get(i));
+    private static Vec3 saw2(BoryaEntity who, List<BlockPos> alongCircle, int k) {
+        for (int step2 = 0; step2 <= 16; step2++) {
+            for (int i : new int[]{k + step2, k - step2}) {
+                if (i >= 0 && i < alongCircle.size() && Sights.sawInCell(who, alongCircle.get(i))) {
+                    return Vec3.atCenterOf((Vec3i)alongCircle.get(i));
                 }
             }
         }
@@ -552,133 +552,133 @@ final class Tell implements Task {
         return null;
     }
 
-    private Tell.Круг круг(BoryaEntity who) {
-        Vec3 глаза = who.getEyePosition();
-        Zones.Зона з = who.событияДома().зона();
-        boolean внутри = this.вКомнате || this.блоки.isEmpty() || з != null && HomeGuess.внутри(з, who.getX(), who.getZ());
-        return new Tell.Круг(угол(глаза, внутри ? this.player.position() : центр(this.блоки)), внутри);
+    private Tell.Circle circle(BoryaEntity who) {
+        Vec3 eye2 = who.getEyePosition();
+        Zones.Zone z2 = who.eventHome().zones();
+        boolean inside = this.inRoom || this.block2.isEmpty() || z2 != null && HomeGuess.inside(z2, who.getX(), who.getZ());
+        return new Tell.Circle(corner2(eye2, inside ? this.player.position() : center(this.block2)), inside);
     }
 
-    private void смотретьНа(BoryaEntity who, int номер) {
-        this.номер = номер;
-        this.едет = 0;
-        this.держит = -1;
-        if (номер < this.взгляды.size()) {
-            who.eyes().смотреть(this.взгляды.get(номер).где(), false);
+    private void lookOnPrep(BoryaEntity who, int number) {
+        this.number = number;
+        this.rides = 0;
+        this.hold2 = -1;
+        if (number < this.gaze.size()) {
+            who.eyes().look2(this.gaze.get(number).where(), false);
         }
     }
 
-    private void осматривает(BoryaEntity who) {
-        if (this.готово != null) {
-            if (this.номер >= this.взгляды.size()) {
-                this.осмотрелся = true;
-                this.послеОсмотра(who);
-            } else if (this.держит >= 0) {
-                if (++this.держит >= 20) {
-                    Tell.Взгляд в = this.взгляды.get(this.номер);
-                    if (в.вещь() != null) {
-                        this.готово.осмотрел(в.вещь());
+    private void inspects(BoryaEntity who) {
+        if (this.ready != null) {
+            if (this.number >= this.gaze.size()) {
+                this.inspects2 = true;
+                this.afterInspects(who);
+            } else if (this.hold2 >= 0) {
+                if (++this.hold2 >= 20) {
+                    Tell.Gaze in = this.gaze.get(this.number);
+                    if (in.thing2() != null) {
+                        this.ready.inspects(in.thing2());
                     }
 
-                    this.смотретьНа(who, this.номер + 1);
+                    this.lookOnPrep(who, this.number + 1);
                 }
             } else {
-                if (who.eyes().наЦели() || ++this.едет >= 30) {
-                    this.держит = 0;
+                if (who.eyes().onPrepGoals() || ++this.rides >= 30) {
+                    this.hold2 = 0;
                 }
             }
         }
     }
 
-    private void послеОсмотра(BoryaEntity who) {
-        if (this.рядом(who, 0.0)) {
-            this.повернуться(who, false);
-        } else if (this.изДома(who)) {
-            this.повернуться(who, true);
+    private void afterInspects(BoryaEntity who) {
+        if (this.nearby(who, 0.0)) {
+            this.alongReturn(who, false);
+        } else if (this.fromHome(who)) {
+            this.alongReturn(who, true);
         } else {
             McFriend.LOGGER
                 .info(
                     "Боря: осмотрелся — иду к тебе, ты в {} бл{}",
                     String.format("%.1f", who.distanceTo(this.player)),
-                    who.событияДома().тыВДоме(this.player) ? "" : ", не в доме"
+                    who.eventHome().youInHome(this.player) ? "" : ", не в доме"
                 );
-            this.шаг = Tell.Шаг.К_ТЕБЕ;
-            this.отпуститьГлаза(who);
-            who.безЛопаты(false);
+            this.step2 = Tell.Step.TOWARD_YOU_DAT;
+            this.releaseEye(who);
+            who.withoutShovel(false);
         }
     }
 
-    private boolean рядом(BoryaEntity who, double запас) {
-        return who.distanceTo(this.player) <= 2.5 + запас && Sights.видно(who, this.player);
+    private boolean nearby(BoryaEntity who, double stock) {
+        return who.distanceTo(this.player) <= 2.5 + stock && Sights.saw22(who, this.player);
     }
 
-    private boolean изДома(BoryaEntity who) {
-        boolean вДоме = who.событияДома().тыВДоме(this.player) || this.комната.contains(this.player.blockPosition());
-        return вДоме && who.distanceTo(this.player) <= 8.0 && Sights.видно(who, this.player);
+    private boolean fromHome(BoryaEntity who) {
+        boolean inHome = who.eventHome().youInHome(this.player) || this.room.contains(this.player.blockPosition());
+        return inHome && who.distanceTo(this.player) <= 8.0 && Sights.saw22(who, this.player);
     }
 
-    private void повернуться(BoryaEntity who, boolean изДома) {
-        this.шаг = Tell.Шаг.ПОВОРОТ;
-        this.изДома = изДома;
-        this.глаза = true;
-        this.едет = 0;
-        this.держит = -1;
-        who.eyes().смотреть(this.player);
+    private void alongReturn(BoryaEntity who, boolean fromHome) {
+        this.step2 = Tell.Step.TURNS;
+        this.fromHome = fromHome;
+        this.eye2 = true;
+        this.rides = 0;
+        this.hold2 = -1;
+        who.eyes().look2(this.player);
     }
 
-    private void поворачивается(BoryaEntity who) {
-        if (this.изДома ? this.изДома(who) : this.рядом(who, 1.0)) {
-            who.eyes().смотреть(this.player);
-            if (this.держит >= 0) {
-                if (++this.держит >= 10) {
-                    this.сказать(who);
+    private void turns(BoryaEntity who) {
+        if (this.fromHome ? this.fromHome(who) : this.nearby(who, 1.0)) {
+            who.eyes().look2(this.player);
+            if (this.hold2 >= 0) {
+                if (++this.hold2 >= 10) {
+                    this.say2(who);
                 }
             } else {
-                if (who.eyes().наЦели() || ++this.едет >= 30) {
-                    this.держит = 0;
+                if (who.eyes().onPrepGoals() || ++this.rides >= 30) {
+                    this.hold2 = 0;
                 }
             }
         } else {
-            this.шаг = Tell.Шаг.К_ТЕБЕ;
-            this.отпуститьГлаза(who);
-            who.безЛопаты(false);
+            this.step2 = Tell.Step.TOWARD_YOU_DAT;
+            this.releaseEye(who);
+            who.withoutShovel(false);
         }
     }
 
-    private void сказать(BoryaEntity who) {
-        McFriend.LOGGER.info("Боря: {} — {} бл, говорю", this.изДома ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.distanceTo(this.player)));
-        this.сказано = who.событияДома().сказатьТебе(who, this);
-        this.сказал = this.сказано != null;
-        this.шаг = Tell.Шаг.ГОВОРИТ;
-        if (this.сказано != null) {
-            who.событияДома().говорит(this.сказано);
+    private void say2(BoryaEntity who) {
+        McFriend.LOGGER.info("Боря: {} — {} бл, говорю", this.fromHome ? "говорю из дома" : "дошёл до тебя", String.format("%.1f", who.distanceTo(this.player)));
+        this.said = who.eventHome().sayYouDat(who, this);
+        this.willSay = this.said != null;
+        this.step2 = Tell.Step.SAY;
+        if (this.said != null) {
+            who.eventHome().say(this.said);
         }
     }
 
-    private void спугнули(BoryaEntity who) {
-        Task кто = who.tasks().вытесняет();
-        if ((кто instanceof Fear || кто instanceof Boom || кто instanceof Foe) && this.шаг != Tell.Шаг.ОТЛОЖИЛ) {
-            long сейчас = who.level().getGameTime();
-            if (this.шаг == Tell.Шаг.ГОВОРИТ) {
-                if (this.сказано != null) {
-                    this.сказано.несказано(сейчас);
-                    McFriend.LOGGER.info("Боря: спугнули на полуслове («{}») — через минуту скажу то же", кто.name());
+    private void scaredOff(BoryaEntity who) {
+        Task who2 = who.tasks().pushesOut();
+        if ((who2 instanceof Fear || who2 instanceof Boom || who2 instanceof Foe) && this.step2 != Tell.Step.DEFERRED) {
+            long now2 = who.level().getGameTime();
+            if (this.step2 == Tell.Step.SAY) {
+                if (this.said != null) {
+                    this.said.unsaid(now2);
+                    McFriend.LOGGER.info("Боря: спугнули на полуслове («{}») — через минуту скажу то же", who2.name());
                 }
             } else {
-                if (who.событияДома().ждёт()) {
-                    who.событияДома().отложить(сейчас);
-                    McFriend.LOGGER.info("Боря: спугнули («{}») — скажу через минуту", кто.name());
+                if (who.eventHome().wait2()) {
+                    who.eventHome().deferred3(now2);
+                    McFriend.LOGGER.info("Боря: спугнули («{}») — скажу через минуту", who2.name());
                 }
             }
         }
     }
 
-    private void кТебе(BoryaEntity who) {
-        Gaze.глазами(who, this.player);
-        this.глаза = true;
+    private void towardYouDat(BoryaEntity who) {
+        net.donila.friend.task.Gaze.eye3(who, this.player);
+        this.eye2 = true;
         if (this.rest > 0) {
             this.rest--;
-        } else if (this.рядом(who, 0.0)) {
+        } else if (this.nearby(who, 0.0)) {
             if (this.mine(who)) {
                 who.stop();
             }
@@ -686,10 +686,10 @@ final class Tell implements Task {
             who.hurry(false);
             this.walking = false;
             this.aim = null;
-            if (this.осмотрелся) {
-                this.повернуться(who, false);
+            if (this.inspects2) {
+                this.alongReturn(who, false);
             } else {
-                this.осмотреться(who);
+                this.inspects3(who);
             }
         } else if (this.walking && this.mine(who)) {
             this.onTheWay(who);
@@ -711,23 +711,23 @@ final class Tell implements Task {
     }
 
     private void aimAt(BoryaEntity who) {
-        Player ты = this.player;
-        Spots.Columns колонны = Spots.of(who.level());
+        Player you = this.player;
+        Spots.Columns columns = Spots.of(who.level());
         BlockPos spot = Spots.near(
-            who.level(), колонны, ты.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight(), место -> Sights.видноОттуда(who, место, ты)
+            who.level(), columns, you.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight(), place3 -> Sights.sawFromThere(who, place3, you)
         );
         if (spot == null) {
-            spot = Spots.near(who.level(), колонны, ты.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight());
+            spot = Spots.near(who.level(), columns, you.blockPosition(), 1, 2, 4, 3, who.blockPosition(), who.getBbHeight());
         }
 
         if (spot != null && !spot.equals(who.blockPosition())) {
             who.hurry(true);
-            who.вплавь(true);
+            who.swimming(true);
             if (!who.sendTo(spot)) {
                 this.pause(who);
             } else {
                 this.aim = spot;
-                this.aimedFrom = ты.position();
+                this.aimedFrom = you.position();
                 this.trip = who.trip();
                 this.walking = true;
                 this.walked = 0;
@@ -755,29 +755,29 @@ final class Tell implements Task {
         return this.trip >= 0 && who.trip() == this.trip;
     }
 
-    private void отпуститьГлаза(BoryaEntity who) {
-        if (this.глаза) {
-            who.eyes().отпустить();
-            this.глаза = false;
+    private void releaseEye(BoryaEntity who) {
+        if (this.eye2) {
+            who.eyes().release2();
+            this.eye2 = false;
         }
     }
 
-    private static double угол(Vec3 от, Vec3 до) {
-        return Math.toDegrees(Math.atan2(до.z - от.z, до.x - от.x));
+    private static double corner2(Vec3 offFrom, Vec3 to) {
+        return Math.toDegrees(Math.atan2(to.z - offFrom.z, to.x - offFrom.x));
     }
 
-    private static Vec3 центр(List<BlockPos> блоки) {
+    private static Vec3 center(List<BlockPos> block2) {
         double x = 0.0;
         double y = 0.0;
         double z = 0.0;
 
-        for (BlockPos p : блоки) {
+        for (BlockPos p : block2) {
             x += p.getX() + 0.5;
             y += p.getY() + 0.5;
             z += p.getZ() + 0.5;
         }
 
-        return new Vec3(x / блоки.size(), y / блоки.size(), z / блоки.size());
+        return new Vec3(x / block2.size(), y / block2.size(), z / block2.size());
     }
 
     private void look(BoryaEntity who) {
@@ -788,22 +788,22 @@ final class Tell implements Task {
         }
     }
 
-    private record Взгляд(Vec3 где, HomeEvents.Вещь вещь) {
+    private record Gaze(Vec3 where, HomeEvents.Thing thing2) {
     }
 
-    private record Круг(double опора, boolean кругом) {
-        double где(Vec3 глаза, Vec3 точка) {
-            double у = Mth.wrapDegrees(Tell.угол(глаза, точка) - this.опора);
-            return this.кругом && у < 0.0 ? у + 360.0 : у;
+    private record Circle(double support, boolean circle) {
+        double where(Vec3 eye2, Vec3 point) {
+            double by = Mth.wrapDegrees(Tell.corner2(eye2, point) - this.support);
+            return this.circle && by < 0.0 ? by + 360.0 : by;
         }
     }
 
-    private enum Шаг {
-        ЗАЙТИ,
-        ОСМОТР,
-        К_ТЕБЕ,
-        ПОВОРОТ,
-        ГОВОРИТ,
-        ОТЛОЖИЛ;
+    private enum Step {
+        GO_IN,
+        INSPECTS,
+        TOWARD_YOU_DAT,
+        TURNS,
+        SAY,
+        DEFERRED;
     }
 }

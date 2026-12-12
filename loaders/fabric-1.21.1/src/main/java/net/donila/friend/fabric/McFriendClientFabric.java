@@ -1,7 +1,7 @@
 package net.donila.friend.fabric;
 
 import net.donila.friend.client.McFriendClient;
-import net.donila.friend.fabric.client.КамераПовтора;
+import net.donila.friend.fabric.client.ReplayCamera;
 import net.donila.friend.platform.Client;
 import net.donila.friend.platform.Platform;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,6 +18,6 @@ public final class McFriendClientFabric implements ClientModInitializer {
     public void onInitializeClient() {
         Client client = Platform.get().client();
         McFriendClient.init();
-        КамераПовтора.init(client);
+        ReplayCamera.init(client);
     }
 }

@@ -35,56 +35,56 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Boom implements Task {
     static final int RANK = 51;
-    static final double РЯДОМ = 6.0;
-    static final int МОЛНИЯ_ЗАДЕРЖКА = 3;
-    static final double ПРЫЖОК_ПРОЧЬ = 0.28;
-    static final double ПРЫЖОК_ВВЕРХ = 0.32;
-    static final double ПРЫЖОК_ДАЛЬ = 1.6;
-    static final double ФИТИЛЬ_ДАЛЬ = 10.0;
-    static final double ПОСТАВИЛ_ДАЛЬ = 8.0;
-    static final double ПОСТАВИЛ_ОТОЙТИ = 4.5;
-    static final double ПОДАЛЬШЕ = 15.0;
-    static final double БЕЖАТЬ_ДО = 20.0;
-    static final double ХОТЬ_ПОДАЛЬШЕ = 9.0;
-    static final double ХОТЬ_ДО = 13.0;
-    static final int ЗАМЕТИЛ = 2;
-    static final int СЛЫШИТ_ФИТИЛЬ = 8;
-    static final int СЛЫШИТ_ДИНАМИТ = 15;
-    static final int ЩУРИТСЯ = 40;
-    static final int ВЗДРОГНУТЬ = 12;
-    static final int ПОВЕРНУТЬСЯ = 24;
-    static final int ХРАБРИТСЯ_СМОТРИТ = 60;
-    static final int ХРАБРИТСЯ_МОЛЧИТ = 20;
-    static final int ПРЯЧЕТСЯ_СИДИТ = 600;
-    static final double ПОДОШЁЛ = 3.5;
-    static final int ПОСМОТРЕЛ = 15;
-    static final int НА_ТЕБЯ_НЕ_ПОЗЖЕ = 40;
-    static final int КРОВАТЬ_ДАЛЬ = 12;
-    static final int РЕКА_ДАЛЬ = 16;
-    static final int ПОСЛЕ_СМОТРИТ = 30;
-    static final int КРИПЕР_СМОТРИТ = 60;
-    static final int ДОВЕРНУТЬСЯ = 30;
-    static final int БЕЖАТЬ_ТИКОВ = 120;
-    static final int ДОСТОЯТЬ = 30;
-    private static final int ПОПЫТОК = 24;
-    private Boom.Ход ход = Boom.Ход.ГОТОВО;
-    private ResourceLocation вид;
-    private Vec3 где;
-    private Lines.Фраза фраза;
-    private String почему = "";
-    private int кусок = -1;
-    private int взгляд = 0;
-    private int ждать;
-    private int говорит;
-    private boolean наТебя;
+    static final double NEARBY = 6.0;
+    static final int LIGHTNING_DELAY = 3;
+    static final double JUMP_AWAY = 0.28;
+    static final double JUMP_UP = 0.32;
+    static final double JUMP_FAR = 1.6;
+    static final double FUSE_FAR = 10.0;
+    static final double PLACEMENT_RANGE = 8.0;
+    static final double PLACEMENT_RETREAT = 4.5;
+    static final double ALONG_FAR = 15.0;
+    static final double RUN_TO = 20.0;
+    static final double WANTED_ALONG_FAR = 9.0;
+    static final double WANTED_TO = 13.0;
+    static final int NOTICED = 2;
+    static final int HEAR_FUSE = 8;
+    static final int HEAR_TNT = 15;
+    static final int SQUINTS = 40;
+    static final int FLINCH = 12;
+    static final int ALONG_RETURN = 24;
+    static final int ACTS_BRAVE_LOOK = 60;
+    static final int ACTS_BRAVE_SILENT = 20;
+    static final int HID_SID = 600;
+    static final double ALONG_STEPPED_TO = 3.5;
+    static final int ALONG_LOOK = 15;
+    static final int ON_PREP_YOU_DAT_NOT_LATER = 40;
+    static final int BED_FAR = 12;
+    static final int RIVER_FAR = 16;
+    static final int AFTER_LOOK = 30;
+    static final int CREEPER_LOOK = 60;
+    static final int TURN_MORE = 30;
+    static final int RUN_TICK = 120;
+    static final int HOLD_OUT = 30;
+    private static final int ATTEMPTS = 24;
+    private Boom.Move move2 = Boom.Move.READY;
+    private ResourceLocation kind;
+    private Vec3 where;
+    private Lines.Phrase phrase;
+    private String whySo = "";
+    private int piece3 = -1;
+    private int gaze = 0;
+    private int wait2;
+    private int say;
+    private boolean onPrepYouDat;
     private int trip = -1;
-    private BlockPos кровать;
-    private BlockPos укрытие;
-    private Entity динамит;
-    private BlockPos динамитБлок;
+    private BlockPos bed;
+    private BlockPos sheltered2;
+    private Entity tnt;
+    private BlockPos placedTntBlock;
     private MinecartTNT placedCart;
-    private long заметилВ;
-    private Player поджёг;
+    private long noticedIn;
+    private Player setFire;
 
     @Override
     public String name() {
@@ -98,521 +98,521 @@ public final class Boom implements Task {
 
     @Override
     public String doing() {
-        return this.ход.словами;
+        return this.move2.word;
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        long сейчас = who.level().getGameTime();
-        return who.уши().есть(сейчас, з -> грохнуло(з, сейчас) || нашФитиль(who, з) != null || (!who.isSleeping() && этоПоставленныйДинамит(who, з)))
-            || найтиФитиль(who) != null;
+        long now2 = who.level().getGameTime();
+        return who.ears().exists(now2, z2 -> thunder(z2, now2) || ourFuse(who, z2) != null || (!who.isSleeping() && isPlacedTnt(who, z2)))
+            || findFuse(who) != null;
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        this.сброс();
-        long сейчас = who.level().getGameTime();
-        Ears.Звук шипит = who.уши().взять(сейчас, з -> нашФитиль(who, з) != null);
-        if (шипит != null) {
-            Entity динамит = нашФитиль(who, шипит);
-            if (динамит != null) {
-                this.фитиль(who, динамит, владелец(динамит, шипит.кто()));
+        this.reset();
+        long now2 = who.level().getGameTime();
+        Ears.Sound hisses = who.ears().take2(now2, z2 -> ourFuse(who, z2) != null);
+        if (hisses != null) {
+            Entity tnt = ourFuse(who, hisses);
+            if (tnt != null) {
+                this.fuse(who, tnt, owner(tnt, hisses.who2()));
                 return;
             }
         }
 
-        Entity горит = найтиФитиль(who);
-        if (горит != null) {
-            this.фитиль(who, горит, владелец(горит, null));
+        Entity burns = findFuse(who);
+        if (burns != null) {
+            this.fuse(who, burns, owner(burns, null));
             return;
         }
 
-        Ears.Звук грохот = who.уши().взять(сейчас, з -> грохнуло(з, сейчас));
-        if (грохот != null) {
-            this.грохнуло(who, грохот.это(GameEvent.EXPLODE) ? Lines.ВЗРЫВ : Lines.МОЛНИЯ, грохот.где(), грохот.кто());
+        Ears.Sound thunder = who.ears().take2(now2, z2 -> thunder(z2, now2));
+        if (thunder != null) {
+            this.thunder(who, thunder.thisName(GameEvent.EXPLODE) ? Lines.BLAST : Lines.LIGHTNING, thunder.where(), thunder.who2());
             return;
         }
 
         if (!who.isSleeping()) {
-            Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
-            if (поставил != null) {
-                this.динамитаИспугался(who, поставил, поставил.кто() instanceof Player игрок ? игрок : null);
+            Ears.Sound setDown = who.ears().take2(now2, z2 -> isPlacedTnt(who, z2));
+            if (setDown != null) {
+                this.noticePlacedTnt(who, setDown, setDown.who2() instanceof Player player ? player : null);
                 return;
             }
         }
 
-        this.ход = Boom.Ход.ГОТОВО;
+        this.move2 = Boom.Move.READY;
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        long сейчас = who.level().getGameTime();
-        if (this.динамит != null && this.динамит.isAlive()) {
-            this.где = this.динамит.position();
+        long now2 = who.level().getGameTime();
+        if (this.tnt != null && this.tnt.isAlive()) {
+            this.where = this.tnt.position();
         }
 
-        switch (this.ход) {
-            case ФИТИЛЬ_СЛЫШИТ:
-            case ФИТИЛЬ_ЗА_СТЕНОЙ:
-            case ФИТИЛЬ_ЗАМЕТИЛ:
-            case ФИТИЛЬ_БЕЖИТ:
-            case ФИТИЛЬ_ЖДЁТ:
-                if (this.бах(who, сейчас)) {
+        switch (this.move2) {
+            case FUSE_LISTEN:
+            case FUSE_BEHIND_WALL:
+            case FUSE_NOTICED:
+            case FUSE_RUN:
+            case FUSE_WAIT:
+                if (this.bang(who, now2)) {
                     return;
                 }
                 break;
             default:
-                if (this.перехватитьФитиль(who, сейчас)) {
+                if (this.interceptFuse(who, now2)) {
                     return;
                 }
-                this.ещёГрохнуло(who, сейчас);
+                this.stillThunder(who, now2);
         }
 
-        switch (this.ход) {
-            case ГОВОРИТ:
-                this.говорит(who);
+        switch (this.move2) {
+            case SAY:
+                this.say(who);
                 break;
-            case ХРАБРИТСЯ_СМОТРИТ:
-                if (--this.ждать <= 0) {
-                    Player ты = игрок(who);
-                    if (ты != null) {
-                        who.eyes().смотреть(ты);
+            case ACTS_BRAVE_LOOK:
+                if (--this.wait2 <= 0) {
+                    Player you = player(who);
+                    if (you != null) {
+                        who.eyes().look2(you);
                     }
 
-                    this.ход = Boom.Ход.ХРАБРИТСЯ_К_ТЕБЕ;
-                    this.ждать = 50;
+                    this.move2 = Boom.Move.ACTS_BRAVE_TOWARD_YOU_DAT;
+                    this.wait2 = 50;
                 }
                 break;
-            case ХРАБРИТСЯ_К_ТЕБЕ:
-                if (this.ждать > 20 && (who.eyes().наЦели() || this.ждать == 21)) {
-                    this.ждать = 21;
-                    who.eyes().выходка(10, 1.0F + this.фраза.прогон(0));
-                    this.взгляд = 10;
+            case ACTS_BRAVE_TOWARD_YOU_DAT:
+                if (this.wait2 > 20 && (who.eyes().onPrepGoals() || this.wait2 == 21)) {
+                    this.wait2 = 21;
+                    who.eyes().antic(10, 1.0F + this.phrase.runThrough(0));
+                    this.gaze = 10;
                 }
 
-                if (--this.ждать <= 0) {
-                    this.сказать(who, this.фраза, this.почему);
+                if (--this.wait2 <= 0) {
+                    this.say2(who, this.phrase, this.whySo);
                 }
                 break;
-            case ПРЯЧЕТСЯ_БЕЖИТ:
-                if (!this.идёт(who) || --this.ждать <= 0) {
-                    this.стать(who);
-                    who.крадётся(true);
-                    this.ход = Boom.Ход.ПРЯЧЕТСЯ_СИДИТ;
-                    this.ждать = 600;
+            case HID_RUN:
+                if (!this.go2(who) || --this.wait2 <= 0) {
+                    this.became(who);
+                    who.sneaks(true);
+                    this.move2 = Boom.Move.HID_SID;
+                    this.wait2 = 600;
                 }
                 break;
-            case ПРЯЧЕТСЯ_СИДИТ:
-                Player ты = игрок(who);
-                if (ты != null && ты.distanceTo(who) <= 3.5) {
-                    who.eyes().смотреть(ты);
-                    this.ход = Boom.Ход.ПРЯЧЕТСЯ_НАШЁЛ;
-                    this.ждать = 45;
+            case HID_SID:
+                Player you = player(who);
+                if (you != null && you.distanceTo(who) <= 3.5) {
+                    who.eyes().look2(you);
+                    this.move2 = Boom.Move.HID_FOUND;
+                    this.wait2 = 45;
                     return;
                 }
 
-                if (--this.ждать <= 0) {
-                    who.крадётся(false);
-                    this.ход = Boom.Ход.ГОТОВО;
+                if (--this.wait2 <= 0) {
+                    who.sneaks(false);
+                    this.move2 = Boom.Move.READY;
                 }
                 break;
-            case ПРЯЧЕТСЯ_НАШЁЛ:
-                if (this.ждать > 15 && (who.eyes().наЦели() || this.ждать == 16)) {
-                    this.ждать = 16;
+            case HID_FOUND:
+                if (this.wait2 > 15 && (who.eyes().onPrepGoals() || this.wait2 == 16)) {
+                    this.wait2 = 16;
                 }
 
-                if (--this.ждать <= 0) {
-                    who.крадётся(false);
-                    this.досказать(who, Lines.СПРЯТАЛСЯ, "спрятался от молнии, а ты подошёл");
+                if (--this.wait2 <= 0) {
+                    who.sneaks(false);
+                    this.finishedSaying(who, Lines.HID2, "спрятался от молнии, а ты подошёл");
                 }
                 break;
-            case К_КРОВАТИ:
-                if (!this.идёт(who) || --this.ждать <= 0) {
-                    this.стать(who);
-                    who.eyes().смотреть(Vec3.atCenterOf(this.кровать), false);
-                    who.eyes().выходка(3, 3.0F);
-                    this.взгляд = 3;
-                    this.ход = Boom.Ход.У_КРОВАТИ;
-                    this.ждать = 30;
+            case TOWARD_BED:
+                if (!this.go2(who) || --this.wait2 <= 0) {
+                    this.became(who);
+                    who.eyes().look2(Vec3.atCenterOf(this.bed), false);
+                    who.eyes().antic(3, 3.0F);
+                    this.gaze = 3;
+                    this.move2 = Boom.Move.BY_BED;
+                    this.wait2 = 30;
                 }
                 break;
-            case У_КРОВАТИ:
-                if (who.eyes().наЦели() || --this.ждать <= 0) {
-                    this.досказать(who, Lines.КРОВАТЬ, "хотел спрятаться под кровать от молнии");
+            case BY_BED:
+                if (who.eyes().onPrepGoals() || --this.wait2 <= 0) {
+                    this.finishedSaying(who, Lines.BED, "хотел спрятаться под кровать от молнии");
                 }
                 break;
-            case ФИТИЛЬ_СЛЫШИТ:
-                if (this.динамит == null || this.динамит.isRemoved()) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 30;
+            case FUSE_LISTEN:
+                if (this.tnt == null || this.tnt.isRemoved()) {
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 30;
                     return;
                 }
 
-                if (срочноФитиль(who, this.динамит)) {
-                    this.увидел(who);
-                } else if (this.видит(who) || who.eyes().наЦели() || --this.ждать <= 0) {
-                    this.заметил(who);
+                if (urgentFuse(who, this.tnt)) {
+                    this.bySaw(who);
+                } else if (this.saw2(who) || who.eyes().onPrepGoals() || --this.wait2 <= 0) {
+                    this.noticed(who);
                 }
                 break;
-            case ФИТИЛЬ_ЗА_СТЕНОЙ:
-                if (this.динамит == null || this.динамит.isRemoved()) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 30;
+            case FUSE_BEHIND_WALL:
+                if (this.tnt == null || this.tnt.isRemoved()) {
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 30;
                     return;
                 }
 
-                this.увидел(who);
+                this.bySaw(who);
                 break;
-            case ФИТИЛЬ_ЗАМЕТИЛ:
-                if (this.динамит == null || this.динамит.isRemoved()) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 30;
+            case FUSE_NOTICED:
+                if (this.tnt == null || this.tnt.isRemoved()) {
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 30;
                     return;
                 }
 
-                who.eyes().смотреть(this.где, false);
-                if (срочноФитиль(who, this.динамит) || сейчас - this.заметилВ >= 2L) {
-                    this.увидел(who);
+                who.eyes().look2(this.where, false);
+                if (urgentFuse(who, this.tnt) || now2 - this.noticedIn >= 2L) {
+                    this.bySaw(who);
                 }
                 break;
-            case ФИТИЛЬ_БЕЖИТ:
-                if (this.динамит == null || this.динамит.isRemoved()) {
-                    if (this.идёт(who)) {
+            case FUSE_RUN:
+                if (this.tnt == null || this.tnt.isRemoved()) {
+                    if (this.go2(who)) {
                         who.stop();
                     }
 
-                    this.стать(who);
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 30;
+                    this.became(who);
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 30;
                     return;
                 }
 
-                if (!this.идёт(who) || --this.ждать <= 0) {
-                    this.стать(who);
-                    this.ход = Boom.Ход.ФИТИЛЬ_ЖДЁТ;
+                if (!this.go2(who) || --this.wait2 <= 0) {
+                    this.became(who);
+                    this.move2 = Boom.Move.FUSE_WAIT;
                 }
                 break;
-            case ФИТИЛЬ_ЖДЁТ:
-                who.eyes().смотреть(this.где, false);
-                if (this.динамит == null || this.динамит.isRemoved()) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 30;
+            case FUSE_WAIT:
+                who.eyes().look2(this.where, false);
+                if (this.tnt == null || this.tnt.isRemoved()) {
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 30;
                 }
                 break;
-            case ДИНАМИТ_СЛЫШИТ:
+            case HEAR_PLACED_TNT:
                 if (!this.placedTntExists(who)) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 15;
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 15;
                     return;
                 }
 
-                who.eyes().смотреть(this.где, false);
-                if (who.eyes().наЦели() || --this.ждать <= 0) {
-                    this.увиделДинамит(who);
+                who.eyes().look2(this.where, false);
+                if (who.eyes().onPrepGoals() || --this.wait2 <= 0) {
+                    this.sawPlacedTnt(who);
                 }
                 break;
-            case ДИНАМИТ_ОТХОДИТ:
+            case RETREAT_FROM_TNT:
                 if (!this.placedTntExists(who)) {
-                    if (this.идёт(who)) {
+                    if (this.go2(who)) {
                         who.stop();
                     }
 
-                    this.стать(who);
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 15;
+                    this.became(who);
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 15;
                     return;
                 }
 
-                if (!this.идёт(who) || --this.ждать <= 0) {
-                    this.стать(who);
-                    if (this.поджёг != null && this.поджёг.isAlive()) {
-                        who.eyes().смотреть(this.поджёг);
+                if (!this.go2(who) || --this.wait2 <= 0) {
+                    this.became(who);
+                    if (this.setFire != null && this.setFire.isAlive()) {
+                        who.eyes().look2(this.setFire);
                     } else {
-                        who.eyes().смотреть(this.где, false);
+                        who.eyes().look2(this.where, false);
                     }
 
-                    this.ход = Boom.Ход.ДИНАМИТ_СМОТРИТ;
-                    this.ждать = 40;
+                    this.move2 = Boom.Move.WATCH_PLACED_TNT;
+                    this.wait2 = 40;
                 }
                 break;
-            case ДИНАМИТ_СМОТРИТ:
+            case WATCH_PLACED_TNT:
                 if (!this.placedTntExists(who)) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 15;
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 15;
                     return;
                 }
 
-                this.говорит++;
-                this.лицоПоКуску(who);
-                if (!this.наТебя && this.фраза != null && this.фраза.тебе() && this.говорит >= 12) {
-                    Player ктоПоставил = this.поджёг != null && this.поджёг.isAlive() ? this.поджёг : игрок(who);
-                    if (ктоПоставил != null) {
-                        who.eyes().смотреть(ктоПоставил);
+                this.say++;
+                this.faceSkinAlongPiece(who);
+                if (!this.onPrepYouDat && this.phrase != null && this.phrase.youDat() && this.say >= 12) {
+                    Player placedBy = this.setFire != null && this.setFire.isAlive() ? this.setFire : player(who);
+                    if (placedBy != null) {
+                        who.eyes().look2(placedBy);
                     }
-                    this.наТебя = true;
+                    this.onPrepYouDat = true;
                 }
 
-                if (!who.bubble().говорит() && --this.ждать <= 0) {
-                    this.ход = Boom.Ход.ДОСТОЯТЬ;
-                    this.ждать = 15;
+                if (!who.bubble().say() && --this.wait2 <= 0) {
+                    this.move2 = Boom.Move.HOLD_OUT;
+                    this.wait2 = 15;
                 }
                 break;
-            case ПОСЛЕ_ВЗРЫВА:
-                if (--this.ждать <= 0) {
-                    if (this.поджёг != null && this.поджёг.isAlive()) {
-                        who.eyes().смотреть(this.поджёг);
+            case AFTER_BLAST:
+                if (--this.wait2 <= 0) {
+                    if (this.setFire != null && this.setFire.isAlive()) {
+                        who.eyes().look2(this.setFire);
                     }
 
-                    this.ход = Boom.Ход.ПОСЛЕ_К_ТЕБЕ;
-                    this.ждать = 30;
+                    this.move2 = Boom.Move.AFTER_TOWARD_YOU_DAT;
+                    this.wait2 = 30;
                 }
                 break;
-            case ПОСЛЕ_К_ТЕБЕ:
-                if (who.eyes().наЦели() || --this.ждать <= 0) {
-                    this.после(who, сейчас);
+            case AFTER_TOWARD_YOU_DAT:
+                if (who.eyes().onPrepGoals() || --this.wait2 <= 0) {
+                    this.after(who, now2);
                 }
                 break;
-            case КРИПЕР_РВАНУЛ:
-                if (--this.ждать <= 0 || опасноРядом(who)) {
-                    this.ход = Boom.Ход.ГОТОВО;
+            case CREEPER_DASHED:
+                if (--this.wait2 <= 0 || dangerousNearby(who)) {
+                    this.move2 = Boom.Move.READY;
                 }
                 break;
-            case ДОСТОЯТЬ:
+            case HOLD_OUT:
                 if (!who.isSleeping()) {
-                    Ears.Звук поставил = who.уши().взять(сейчас, з -> этоПоставленныйДинамит(who, з));
-                    if (поставил != null) {
-                        this.динамитаИспугался(who, поставил, поставил.кто() instanceof Player игрок ? игрок : null);
+                    Ears.Sound setDown = who.ears().take2(now2, z2 -> isPlacedTnt(who, z2));
+                    if (setDown != null) {
+                        this.noticePlacedTnt(who, setDown, setDown.who2() instanceof Player player ? player : null);
                         return;
                     }
                 }
 
-                if (--this.ждать <= 0) {
-                    this.ход = Boom.Ход.ГОТОВО;
+                if (--this.wait2 <= 0) {
+                    this.move2 = Boom.Move.READY;
                 }
-            case ГОТОВО:
+            case READY:
         }
     }
 
-    static boolean опасноРядом(BoryaEntity who) {
-        Enemies враги = who.враги();
-        Player ты = who.level()
-            .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
-        return враги.нацелился(who) != null || ты != null && враги.злыеУ(ты);
+    static boolean dangerousNearby(BoryaEntity who) {
+        Enemies enemy = who.enemy();
+        Player you = who.level()
+            .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+        return enemy.aim(who) != null || you != null && enemy.angryBy(you);
     }
 
-    public static boolean смотритНаВзрыв(BoryaEntity who) {
-        return who.tasks().current() instanceof Boom дело && дело.ход == Boom.Ход.КРИПЕР_РВАНУЛ
+    public static boolean lookOnPrepBlast(BoryaEntity who) {
+        return who.tasks().current() instanceof Boom task2 && task2.move2 == Boom.Move.CREEPER_DASHED
             ? true
-            : who.уши().есть(who.level().getGameTime(), з -> з.это(GameEvent.EXPLODE));
+            : who.ears().exists(who.level().getGameTime(), z2 -> z2.thisName(GameEvent.EXPLODE));
     }
 
     @Override
     public void end(BoryaEntity who) {
-        if (this.идёт(who)) {
+        if (this.go2(who)) {
             who.stop();
         }
 
-        who.удирает(false);
-        who.безЛопаты(false);
-        who.крадётся(false);
-        who.eyes().отпустить();
-        if (this.взгляд != 0) {
-            who.eyes().погасить(this.взгляд);
+        who.runsAway(false);
+        who.withoutShovel(false);
+        who.sneaks(false);
+        who.eyes().release2();
+        if (this.gaze != 0) {
+            who.eyes().extinguish(this.gaze);
         }
 
-        this.сброс();
+        this.reset();
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.ход == Boom.Ход.ГОТОВО;
+        return this.move2 == Boom.Move.READY;
     }
 
-    private void сброс() {
-        this.ход = Boom.Ход.ГОТОВО;
-        this.вид = null;
-        this.где = null;
-        this.фраза = null;
-        this.почему = "";
-        this.кусок = -1;
-        this.взгляд = 0;
-        this.ждать = 0;
-        this.говорит = 0;
-        this.наТебя = false;
+    private void reset() {
+        this.move2 = Boom.Move.READY;
+        this.kind = null;
+        this.where = null;
+        this.phrase = null;
+        this.whySo = "";
+        this.piece3 = -1;
+        this.gaze = 0;
+        this.wait2 = 0;
+        this.say = 0;
+        this.onPrepYouDat = false;
         this.trip = -1;
-        this.кровать = null;
-        this.укрытие = null;
-        this.динамит = null;
-        this.динамитБлок = null;
+        this.bed = null;
+        this.sheltered2 = null;
+        this.tnt = null;
+        this.placedTntBlock = null;
         this.placedCart = null;
-        this.поджёг = null;
+        this.setFire = null;
     }
 
-    private static boolean грохнуло(Ears.Звук з, long сейчас) {
-        return з.это(GameEvent.EXPLODE) && !Fight.ждалВзрыва(з.кто(), з.когда()) || з.это(GameEvent.LIGHTNING_STRIKE) && сейчас - з.когда() >= 3L;
+    private static boolean thunder(Ears.Sound z2, long now2) {
+        return z2.thisName(GameEvent.EXPLODE) && !Fight.waitBlast(z2.who2(), z2.whenName()) || z2.thisName(GameEvent.LIGHTNING_STRIKE) && now2 - z2.whenName() >= 3L;
     }
 
-    private void грохнуло(BoryaEntity who, ResourceLocation вид, Vec3 где, Entity кто) {
-        long сейчас = who.level().getGameTime();
-        this.вид = вид;
-        this.где = где;
-        Set<String> есть = this.обстановка(who, вид, где);
-        boolean ждал = кто instanceof Creeper && who.враги().помнит(кто.getUUID());
-        this.почему = (Lines.ВЗРЫВ.equals(вид) ? "рядом взорвалось" : "рядом ударила молния")
-            + (ждал ? ", крипер, которого видел" : "")
-            + (есть.contains("рядом") ? ", совсем близко" : "")
-            + (есть.contains("видел") ? ", прямо перед глазами" : "");
-        Lines.Фраза фраза = null;
-        if (!ждал && who.said().можно(вид, сейчас)) {
-            фраза = Lines.про(вид, who, who.met(), who.getRandom(), есть);
-            if (фраза.пусто()) {
-                фраза = null;
+    private void thunder(BoryaEntity who, ResourceLocation kind, Vec3 where, Entity who2) {
+        long now2 = who.level().getGameTime();
+        this.kind = kind;
+        this.where = where;
+        Set<String> exists = this.situation(who, kind, where);
+        boolean wait = who2 instanceof Creeper && who.enemy().remembers(who2.getUUID());
+        this.whySo = (Lines.BLAST.equals(kind) ? "рядом взорвалось" : "рядом ударила молния")
+            + (wait ? ", крипер, которого видел" : "")
+            + (exists.contains("рядом") ? ", совсем близко" : "")
+            + (exists.contains("видел") ? ", прямо перед глазами" : "");
+        Lines.Phrase phrase = null;
+        if (!wait && who.said().may(kind, now2)) {
+            phrase = Lines.aboutIt(kind, who, who.met(), who.getRandom(), exists);
+            if (phrase.empty()) {
+                phrase = null;
             }
         }
 
-        this.вздрогнуть(who, где, фраза);
-        if (Lines.МОЛНИЯ.equals(вид) && близко(who, где)) {
-            this.отпрыгнуть(who, где);
+        this.flinch(who, where, phrase);
+        if (Lines.LIGHTNING.equals(kind) && nearest(who, where)) {
+            this.jumpOff(who, where);
         }
 
-        if (фраза == null) {
-            who.diary().write(сейчас, "вздрогнул", Lines.ВЗРЫВ.equals(вид) ? "от взрыва" : "от молнии", "", 1, this.name(), this.почему);
-            who.eyes().смотреть(где, false);
-            this.ход = ждал ? Boom.Ход.КРИПЕР_РВАНУЛ : Boom.Ход.ДОСТОЯТЬ;
-            this.ждать = ждал ? 60 : 30;
-            McFriend.LOGGER.info("Боря: грохот — {} — вздрогнул молча{}", вид.getPath(), ждал ? ", смотрю, где рванул крипер" : "");
+        if (phrase == null) {
+            who.diary().write(now2, "вздрогнул", Lines.BLAST.equals(kind) ? "от взрыва" : "от молнии", "", 1, this.name(), this.whySo);
+            who.eyes().look2(where, false);
+            this.move2 = wait ? Boom.Move.CREEPER_DASHED : Boom.Move.HOLD_OUT;
+            this.wait2 = wait ? 60 : 30;
+            McFriend.LOGGER.info("Боря: грохот — {} — вздрогнул молча{}", kind.getPath(), wait ? ", смотрю, где рванул крипер" : "");
         } else {
-            who.said().сказал(вид, сейчас);
-            who.met().встретил(вид);
-            who.eyes().смотреть(где, false);
-            if (фраза.храбрится()) {
-                this.фраза = фраза;
-                who.eyes().выходка(5, 3.0F);
-                this.взгляд = 5;
-                this.ход = Boom.Ход.ХРАБРИТСЯ_СМОТРИТ;
-                this.ждать = 60;
+            who.said().willSay(kind, now2);
+            who.met().met(kind);
+            who.eyes().look2(where, false);
+            if (phrase.actsBrave()) {
+                this.phrase = phrase;
+                who.eyes().antic(5, 3.0F);
+                this.gaze = 5;
+                this.move2 = Boom.Move.ACTS_BRAVE_LOOK;
+                this.wait2 = 60;
             } else {
-                this.сказать(who, фраза, this.почему);
+                this.say2(who, phrase, this.whySo);
             }
         }
     }
 
-    private void вздрогнуть(BoryaEntity who, Vec3 где, Lines.Фраза фраза) {
-        who.eyes().вздрогнуть(где, 12);
-        who.eyes().выходка(5, 1.0F);
-        this.взгляд = 5;
-        boolean айВРеплике = фраза != null && !фраза.куски().isEmpty() && фраза.куски().get(0).пауза() == 0 && "урон".equals(фраза.куски().get(0).голос());
-        if (!айВРеплике) {
-            Sounds.ай(who);
+    private void flinch(BoryaEntity who, Vec3 where, Lines.Phrase phrase) {
+        who.eyes().flinch(where, 12);
+        who.eyes().antic(5, 1.0F);
+        this.gaze = 5;
+        boolean owInRemark = phrase != null && !phrase.piece2().isEmpty() && phrase.piece2().get(0).pause() == 0 && "урон".equals(phrase.piece2().get(0).voice());
+        if (!owInRemark) {
+            Sounds.ow(who);
         }
     }
 
-    static void вздрогнутьВБою(BoryaEntity who, Vec3 где) {
-        who.eyes().вздрогнуть(где, 12);
-        who.eyes().выходка(5, 1.0F);
-        Sounds.ай(who);
+    static void flinchBorya(BoryaEntity who, Vec3 where) {
+        who.eyes().flinch(where, 12);
+        who.eyes().antic(5, 1.0F);
+        Sounds.ow(who);
         who.diary().write(who.level().getGameTime(), "вздрогнул", "от взрыва", "", 1, "враг атакует", "рядом взорвалось, в бою");
     }
 
-    private void отпрыгнуть(BoryaEntity who, Vec3 от) {
+    private void jumpOff(BoryaEntity who, Vec3 offFrom) {
         if (who.onGround() && !who.isInWater() && !who.isInLava()) {
-            double прочьX = who.getX() - от.x;
-            double прочьZ = who.getZ() - от.z;
-            double длина = Math.hypot(прочьX, прочьZ);
-            if (длина < 0.01) {
-                Vec3 взгляд = who.getViewVector(1.0F);
-                прочьX = -взгляд.x;
-                прочьZ = -взгляд.z;
-                длина = Math.max(0.01, Math.hypot(прочьX, прочьZ));
+            double awayX = who.getX() - offFrom.x;
+            double awayZ = who.getZ() - offFrom.z;
+            double length = Math.hypot(awayX, awayZ);
+            if (length < 0.01) {
+                Vec3 gaze = who.getViewVector(1.0F);
+                awayX = -gaze.x;
+                awayZ = -gaze.z;
+                length = Math.max(0.01, Math.hypot(awayX, awayZ));
             }
 
-            прочьX /= длина;
-            прочьZ /= длина;
-            int x = Mth.floor(who.getX() + прочьX * 1.6);
-            int z = Mth.floor(who.getZ() + прочьZ * 1.6);
+            awayX /= length;
+            awayZ /= length;
+            int x = Mth.floor(who.getX() + awayX * 1.6);
+            int z = Mth.floor(who.getZ() + awayZ * 1.6);
             if (Spots.ground(who.level(), x, z, who.getBlockY(), 1, 1, who.getBbHeight()) == null) {
                 McFriend.LOGGER.info("Боря: грохот — отпрыгнуть некуда");
             } else {
-                who.setDeltaMovement(прочьX * 0.28, 0.32, прочьZ * 0.28);
+                who.setDeltaMovement(awayX * 0.28, 0.32, awayZ * 0.28);
                 who.hasImpulse = true;
             }
         }
     }
 
-    private void ещёГрохнуло(BoryaEntity who, long сейчас) {
-        Ears.Звук ещё = who.уши().взять(сейчас, з -> грохнуло(з, сейчас));
-        if (ещё != null) {
-            who.eyes().вздрогнуть(ещё.где(), 12);
-            Sounds.ай(who);
-            if (!who.bubble().говорит()) {
-                who.eyes().выходка(5, 1.0F);
-                this.взгляд = 5;
+    private void stillThunder(BoryaEntity who, long now2) {
+        Ears.Sound more = who.ears().take2(now2, z2 -> thunder(z2, now2));
+        if (more != null) {
+            who.eyes().flinch(more.where(), 12);
+            Sounds.ow(who);
+            if (!who.bubble().say()) {
+                who.eyes().antic(5, 1.0F);
+                this.gaze = 5;
             }
 
-            if (ещё.это(GameEvent.LIGHTNING_STRIKE) && близко(who, ещё.где()) && this.стоит()) {
-                this.отпрыгнуть(who, ещё.где());
+            if (more.thisName(GameEvent.LIGHTNING_STRIKE) && nearest(who, more.where()) && this.stands()) {
+                this.jumpOff(who, more.where());
             }
         }
     }
 
-    private static boolean близко(BoryaEntity who, Vec3 где) {
-        return who.position().distanceTo(где) <= 16.0;
+    private static boolean nearest(BoryaEntity who, Vec3 where) {
+        return who.position().distanceTo(where) <= 16.0;
     }
 
-    private boolean стоит() {
-        return switch (this.ход) {
-            case ГОВОРИТ, ХРАБРИТСЯ_СМОТРИТ, ХРАБРИТСЯ_К_ТЕБЕ, У_КРОВАТИ, ПОСЛЕ_ВЗРЫВА, ПОСЛЕ_К_ТЕБЕ, КРИПЕР_РВАНУЛ, ДОСТОЯТЬ -> true;
+    private boolean stands() {
+        return switch (this.move2) {
+            case SAY, ACTS_BRAVE_LOOK, ACTS_BRAVE_TOWARD_YOU_DAT, BY_BED, AFTER_BLAST, AFTER_TOWARD_YOU_DAT, CREEPER_DASHED, HOLD_OUT -> true;
             default -> false;
         };
     }
 
-    private Set<String> обстановка(BoryaEntity who, ResourceLocation вид, Vec3 где) {
-        Set<String> есть = new HashSet<>();
-        if (who.position().distanceTo(где) <= 16.0) {
-            есть.add("близко");
+    private Set<String> situation(BoryaEntity who, ResourceLocation kind, Vec3 where) {
+        Set<String> exists = new HashSet<>();
+        if (who.position().distanceTo(where) <= 16.0) {
+            exists.add("близко");
         }
 
-        if (Lines.МОЛНИЯ.equals(вид)) {
-            if (who.position().distanceTo(где) <= 6.0) {
-                есть.add("рядом");
+        if (Lines.LIGHTNING.equals(kind)) {
+            if (who.position().distanceTo(where) <= 6.0) {
+                exists.add("рядом");
             }
 
-            if (Sights.видитТочку(who, где)) {
-                есть.add("видел");
-            }
-        }
-
-        if (уРеки(who)) {
-            есть.add("у реки");
-        }
-
-        this.кровать = кровать(who);
-        есть.add(this.кровать != null ? "есть кровать" : "нет кровати");
-        if (who.level() instanceof ServerLevel мир) {
-            есть.add(Where.подКрышей(мир, who.blockPosition()) ? "под крышей" : "не под крышей");
-        }
-
-        if (Lines.МОЛНИЯ.equals(вид)) {
-            this.укрытие = this.найтиУкрытие(who);
-            if (this.укрытие != null) {
-                есть.add("есть укрытие");
+            if (Sights.sawPoint(who, where)) {
+                exists.add("видел");
             }
         }
 
-        return есть;
+        if (byRiver(who)) {
+            exists.add("у реки");
+        }
+
+        this.bed = bed(who);
+        exists.add(this.bed != null ? "есть кровать" : "нет кровати");
+        if (who.level() instanceof ServerLevel world3) {
+            exists.add(Where.underRoof(world3, who.blockPosition()) ? "под крышей" : "не под крышей");
+        }
+
+        if (Lines.LIGHTNING.equals(kind)) {
+            this.sheltered2 = this.foundSheltered(who);
+            if (this.sheltered2 != null) {
+                exists.add("есть укрытие");
+            }
+        }
+
+        return exists;
     }
 
-    private static boolean уРеки(BoryaEntity who) {
-        Level мир = who.level();
-        MutableBlockPos клетка = new MutableBlockPos();
+    private static boolean byRiver(BoryaEntity who) {
+        Level world3 = who.level();
+        MutableBlockPos cell = new MutableBlockPos();
 
         for (int dx = -16; dx <= 16; dx += 2) {
             for (int dz = -16; dz <= 16; dz += 2) {
                 int x = who.getBlockX() + dx;
                 int z = who.getBlockZ() + dz;
-                if (мир.hasChunk(x >> 4, z >> 4)) {
-                    клетка.set(x, мир.getHeight(Types.WORLD_SURFACE, x, z) - 1, z);
-                    if (мир.getFluidState(клетка).is(FluidTags.WATER) && мир.getBiome(клетка).is(BiomeTags.IS_RIVER)) {
+                if (world3.hasChunk(x >> 4, z >> 4)) {
+                    cell.set(x, world3.getHeight(Types.WORLD_SURFACE, x, z) - 1, z);
+                    if (world3.getFluidState(cell).is(FluidTags.WATER) && world3.getBiome(cell).is(BiomeTags.IS_RIVER)) {
                         return true;
                     }
                 }
@@ -622,141 +622,141 @@ public final class Boom implements Task {
         return false;
     }
 
-    private static BlockPos кровать(BoryaEntity who) {
-        BlockPos где = who.blockPosition();
-        BlockPos ближняя = null;
-        double ближе = Double.MAX_VALUE;
+    private static BlockPos bed(BoryaEntity who) {
+        BlockPos where = who.blockPosition();
+        BlockPos nearest2 = null;
+        double nearest = Double.MAX_VALUE;
 
-        for (BlockPos клетка : BlockPos.betweenClosed(где.offset(-12, -3, -12), где.offset(12, 3, 12))) {
-            if (who.level().getBlockState(клетка).getBlock() instanceof BedBlock) {
-                double даль = клетка.distSqr(где);
-                if (даль < ближе) {
-                    ближе = даль;
-                    ближняя = клетка.immutable();
+        for (BlockPos cell : BlockPos.betweenClosed(where.offset(-12, -3, -12), where.offset(12, 3, 12))) {
+            if (who.level().getBlockState(cell).getBlock() instanceof BedBlock) {
+                double far = cell.distSqr(where);
+                if (far < nearest) {
+                    nearest = far;
+                    nearest2 = cell.immutable();
                 }
             }
         }
 
-        return ближняя;
+        return nearest2;
     }
 
-    private void сказать(BoryaEntity who, Lines.Фраза фраза, String почему) {
-        long сейчас = who.level().getGameTime();
-        this.фраза = фраза;
-        this.кусок = -1;
-        this.говорит = 0;
-        this.наТебя = false;
-        this.ход = Boom.Ход.ГОВОРИТ;
-        who.bubble().сказать(фраза, this);
-        this.лицоНаВсю(who, фраза, 0);
-        who.diary().write(сейчас, фраза.тебе() ? "сказал игроку" : "сказал про грохот", "«" + фраза.текст() + "»", "", 1, this.name(), почему);
-        McFriend.LOGGER.info("Боря: грохот — «{}» ({})", фраза.текст(), почему);
+    private void say2(BoryaEntity who, Lines.Phrase phrase, String whySo) {
+        long now2 = who.level().getGameTime();
+        this.phrase = phrase;
+        this.piece3 = -1;
+        this.say = 0;
+        this.onPrepYouDat = false;
+        this.move2 = Boom.Move.SAY;
+        who.bubble().say2(phrase, this);
+        this.faceSkinOnPrepAll(who, phrase, 0);
+        who.diary().write(now2, phrase.youDat() ? "сказал игроку" : "сказал про грохот", "«" + phrase.text() + "»", "", 1, this.name(), whySo);
+        McFriend.LOGGER.info("Боря: грохот — «{}» ({})", phrase.text(), whySo);
     }
 
-    private void досказать(BoryaEntity who, ResourceLocation что, String почему) {
-        long сейчас = who.level().getGameTime();
-        Lines.Фраза фраза = Lines.про(что, who, who.met(), who.getRandom());
-        if (фраза.пусто()) {
-            this.ход = Boom.Ход.ДОСТОЯТЬ;
-            this.ждать = 30;
+    private void finishedSaying(BoryaEntity who, ResourceLocation what, String whySo) {
+        long now2 = who.level().getGameTime();
+        Lines.Phrase phrase = Lines.aboutIt(what, who, who.met(), who.getRandom());
+        if (phrase.empty()) {
+            this.move2 = Boom.Move.HOLD_OUT;
+            this.wait2 = 30;
         } else {
-            who.said().сказал(что, сейчас);
-            who.met().встретил(что);
-            this.сказать(who, фраза, почему);
-            this.фраза = new Lines.Фраза(фраза.куски(), фраза.взгляд(), фраза.голос());
+            who.said().willSay(what, now2);
+            who.met().met(what);
+            this.say2(who, phrase, whySo);
+            this.phrase = new Lines.Phrase(phrase.piece2(), phrase.gaze(), phrase.voice());
         }
     }
 
-    private void говорит(BoryaEntity who) {
-        this.говорит++;
-        this.лицоПоКуску(who);
-        if (!this.наТебя && this.фраза.тебе() && this.поджёг == null && this.говорит >= 12 && (who.eyes().наЦели() || this.говорит >= 40)) {
-            Player ты = игрок(who);
-            if (ты != null) {
-                who.eyes().смотреть(ты);
+    private void say(BoryaEntity who) {
+        this.say++;
+        this.faceSkinAlongPiece(who);
+        if (!this.onPrepYouDat && this.phrase.youDat() && this.setFire == null && this.say >= 12 && (who.eyes().onPrepGoals() || this.say >= 40)) {
+            Player you = player(who);
+            if (you != null) {
+                who.eyes().look2(you);
             }
 
-            this.наТебя = true;
+            this.onPrepYouDat = true;
         }
 
-        if (!who.bubble().говорит()) {
-            if (this.фраза.прячется()) {
-                this.прятаться(who);
-            } else if (this.фраза.подКровать() && this.кровать != null) {
-                this.кКровати(who);
+        if (!who.bubble().say()) {
+            if (this.phrase.hid()) {
+                this.hid(who);
+            } else if (this.phrase.underBed() && this.bed != null) {
+                this.towardBed(who);
             } else {
-                this.ход = Boom.Ход.ДОСТОЯТЬ;
-                this.ждать = 30;
+                this.move2 = Boom.Move.HOLD_OUT;
+                this.wait2 = 30;
             }
         }
     }
 
-    private void лицоПоКуску(BoryaEntity who) {
-        int сейчас = who.bubble().чья() == this ? who.bubble().кусок() : -1;
-        if (this.фраза != null && сейчас >= 0 && сейчас != this.кусок) {
-            this.кусок = сейчас;
-            if (сейчас < this.фраза.куски().size() && this.фраза.куски().get(сейчас).моргнуть()) {
-                who.eyes().моргнутьСейчас();
+    private void faceSkinAlongPiece(BoryaEntity who) {
+        int now2 = who.bubble().whose() == this ? who.bubble().piece3() : -1;
+        if (this.phrase != null && now2 >= 0 && now2 != this.piece3) {
+            this.piece3 = now2;
+            if (now2 < this.phrase.piece2().size() && this.phrase.piece2().get(now2).blink2()) {
+                who.eyes().blinkNow();
             }
 
-            if (this.фраза.взглядКуска(сейчас) != this.взгляд) {
-                this.лицоНаВсю(who, this.фраза, сейчас);
+            if (this.phrase.gazePiece(now2) != this.gaze) {
+                this.faceSkinOnPrepAll(who, this.phrase, now2);
             }
         }
     }
 
-    private void лицоНаВсю(BoryaEntity who, Lines.Фраза фраза, int с) {
-        int лицо = фраза.взглядКуска(с);
-        if (лицо == 0) {
-            this.взгляд = лицо;
+    private void faceSkinOnPrepAll(BoryaEntity who, Lines.Phrase phrase, int with) {
+        int faceSkin = phrase.gazePiece(with);
+        if (faceSkin == 0) {
+            this.gaze = faceSkin;
         } else {
-            if (who.eyes().выходкаСейчас() == лицо) {
-                who.eyes().продлить(лицо, фраза.держать(с));
+            if (who.eyes().anticNow() == faceSkin) {
+                who.eyes().extend(faceSkin, phrase.hold(with));
             } else {
-                who.eyes().выходка(лицо, фраза.держать(с));
+                who.eyes().antic(faceSkin, phrase.hold(with));
             }
 
-            this.взгляд = лицо;
+            this.gaze = faceSkin;
         }
     }
 
-    private void прятаться(BoryaEntity who) {
-        BlockPos куда = this.найтиУкрытие(who);
-        if (куда == null) {
-            куда = this.укрытие;
+    private void hid(BoryaEntity who) {
+        BlockPos whereTo = this.foundSheltered(who);
+        if (whereTo == null) {
+            whereTo = this.sheltered2;
         }
 
-        this.ход = Boom.Ход.ПРЯЧЕТСЯ_БЕЖИТ;
-        this.ждать = 120;
-        if (куда == null) {
+        this.move2 = Boom.Move.HID_RUN;
+        this.wait2 = 120;
+        if (whereTo == null) {
             this.trip = -1;
         } else {
-            who.безЛопаты(true);
-            who.удирает(true);
-            who.eyes().отпустить();
-            who.sendTo(куда);
+            who.withoutShovel(true);
+            who.runsAway(true);
+            who.eyes().release2();
+            who.sendTo(whereTo);
             this.trip = who.trip();
         }
     }
 
-    private BlockPos найтиУкрытие(BoryaEntity who) {
-        Spots.Columns колонны = Spots.of(who.level());
-        Player ты = игрок(who);
-        if (ты == null) {
+    private BlockPos foundSheltered(BoryaEntity who) {
+        Spots.Columns columns = Spots.of(who.level());
+        Player you = player(who);
+        if (you == null) {
             return null;
         }
 
-        double отТебя = Math.atan2(who.getZ() - ты.getZ(), who.getX() - ты.getX());
+        double offFromYouDat = Math.atan2(who.getZ() - you.getZ(), who.getX() - you.getX());
 
-        for (int даль = 2; даль <= 10; даль++) {
-            for (int шаг = 0; шаг < 24; шаг++) {
-                double угол = отТебя + Math.toRadians(15.0 * ((шаг + 1) / 2) * (шаг % 2 == 0 ? 1 : -1));
-                int x = Mth.floor(who.getX() + Math.cos(угол) * даль);
-                int z = Mth.floor(who.getZ() + Math.sin(угол) * даль);
-                if (колонны.loaded(x, z)) {
-                    BlockPos клетка = Spots.ground(who.level(), x, z, who.getBlockY(), 3, 3, who.getBbHeight());
-                    if (клетка != null && !Sights.видноОттуда(who, клетка, ты) && !подДождём(who, клетка)) {
-                        return клетка;
+        for (int far = 2; far <= 10; far++) {
+            for (int step2 = 0; step2 < 24; step2++) {
+                double corner2 = offFromYouDat + Math.toRadians(15.0 * ((step2 + 1) / 2) * (step2 % 2 == 0 ? 1 : -1));
+                int x = Mth.floor(who.getX() + Math.cos(corner2) * far);
+                int z = Mth.floor(who.getZ() + Math.sin(corner2) * far);
+                if (columns.loaded(x, z)) {
+                    BlockPos cell = Spots.ground(who.level(), x, z, who.getBlockY(), 3, 3, who.getBbHeight());
+                    if (cell != null && !Sights.sawFromThere(who, cell, you) && !underRain(who, cell)) {
+                        return cell;
                     }
                 }
             }
@@ -765,113 +765,113 @@ public final class Boom implements Task {
         return null;
     }
 
-    private static boolean подДождём(BoryaEntity who, BlockPos клетка) {
-        Level мир = who.level();
-        return Weather.падает(мир, клетка) == Precipitation.RAIN || Weather.падает(мир, клетка.above()) == Precipitation.RAIN;
+    private static boolean underRain(BoryaEntity who, BlockPos cell) {
+        Level world3 = who.level();
+        return Weather.falls(world3, cell) == Precipitation.RAIN || Weather.falls(world3, cell.above()) == Precipitation.RAIN;
     }
 
-    private void кКровати(BoryaEntity who) {
-        this.ход = Boom.Ход.К_КРОВАТИ;
-        this.ждать = 120;
-        BlockPos рядом = null;
+    private void towardBed(BoryaEntity who) {
+        this.move2 = Boom.Move.TOWARD_BED;
+        this.wait2 = 120;
+        BlockPos nearby = null;
 
-        for (Direction сторона : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-            BlockPos клетка = Spots.ground(
+        for (Direction sides : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos cell = Spots.ground(
                 who.level(),
-                this.кровать.getX() + сторона.getStepX(),
-                this.кровать.getZ() + сторона.getStepZ(),
-                this.кровать.getY(),
+                this.bed.getX() + sides.getStepX(),
+                this.bed.getZ() + sides.getStepZ(),
+                this.bed.getY(),
                 2,
                 2,
                 who.getBbHeight()
             );
-            if (клетка != null) {
-                рядом = клетка;
+            if (cell != null) {
+                nearby = cell;
                 break;
             }
         }
 
-        if (рядом == null) {
+        if (nearby == null) {
             this.trip = -1;
         } else {
-            who.удирает(true);
-            who.sendTo(рядом);
+            who.runsAway(true);
+            who.sendTo(nearby);
             this.trip = who.trip();
         }
     }
 
-    private static boolean активен(Entity кто) {
-        return кто.isAlive() && (кто instanceof PrimedTnt || (кто instanceof MinecartTNT вагонетка && вагонетка.isPrimed()));
+    private static boolean active(Entity who2) {
+        return who2.isAlive() && (who2 instanceof PrimedTnt || (who2 instanceof MinecartTNT minecart && minecart.isPrimed()));
     }
 
-    private static int фитильТиков(Entity кто) {
-        if (кто instanceof PrimedTnt т) {
-            return т.getFuse();
+    private static int fuseTicks(Entity who2) {
+        if (who2 instanceof PrimedTnt tr) {
+            return tr.getFuse();
         }
-        return кто instanceof MinecartTNT м ? м.getFuse() : 80;
+        return who2 instanceof MinecartTNT m ? m.getFuse() : 80;
     }
 
-    private static boolean срочноФитиль(BoryaEntity who, Entity динамит) {
-        return фитильТиков(динамит) <= 40 || динамит.distanceTo(who) <= 5.0;
+    private static boolean urgentFuse(BoryaEntity who, Entity tnt) {
+        return fuseTicks(tnt) <= 40 || tnt.distanceTo(who) <= 5.0;
     }
 
-    private static Player владелец(Entity динамит, Entity изСобытия) {
-        if (изСобытия instanceof Player игрок) {
-            return игрок;
+    private static Player owner(Entity tnt, Entity fromEvent) {
+        if (fromEvent instanceof Player player) {
+            return player;
         }
-        return динамит instanceof PrimedTnt т && т.getOwner() instanceof Player игрок ? игрок : null;
+        return tnt instanceof PrimedTnt tr && tr.getOwner() instanceof Player player ? player : null;
     }
 
-    private static Entity нашФитиль(BoryaEntity who, Ears.Звук з) {
-        if (!з.это(GameEvent.PRIME_FUSE)) {
+    private static Entity ourFuse(BoryaEntity who, Ears.Sound z2) {
+        if (!z2.thisName(GameEvent.PRIME_FUSE)) {
             return null;
         }
 
-        Player кто = з.кто() instanceof Player игрок ? игрок : null;
-        Entity запасная = null;
-        double ближе = Double.MAX_VALUE;
-        for (Entity кандидат : who.level()
-            .getEntities(who, new AABB(BlockPos.containing(з.где())).inflate(2.0), e -> активен(e) && e.distanceTo(who) <= ФИТИЛЬ_ДАЛЬ)) {
-            if (кто != null && кандидат instanceof PrimedTnt т && т.getOwner() == кто) {
-                return кандидат;
+        Player who2 = z2.who2() instanceof Player player ? player : null;
+        Entity stock = null;
+        double nearest = Double.MAX_VALUE;
+        for (Entity candidate : who.level()
+            .getEntities(who, new AABB(BlockPos.containing(z2.where())).inflate(2.0), e -> active(e) && e.distanceTo(who) <= FUSE_FAR)) {
+            if (who2 != null && candidate instanceof PrimedTnt tr && tr.getOwner() == who2) {
+                return candidate;
             }
-            double d = кандидат.distanceToSqr(who);
-            if (d < ближе) {
-                ближе = d;
-                запасная = кандидат;
-            }
-        }
-
-        return запасная;
-    }
-
-    private static Entity найтиФитиль(BoryaEntity who) {
-        Entity ближний = null;
-        double ближе = Double.MAX_VALUE;
-        for (Entity кандидат : who.level()
-            .getEntities(who, who.getBoundingBox().inflate(ФИТИЛЬ_ДАЛЬ), e -> активен(e) && e.distanceTo(who) <= ФИТИЛЬ_ДАЛЬ)) {
-            double d = кандидат.distanceToSqr(who);
-            if (d < ближе) {
-                ближе = d;
-                ближний = кандидат;
+            double d = candidate.distanceToSqr(who);
+            if (d < nearest) {
+                nearest = d;
+                stock = candidate;
             }
         }
 
-        return ближний;
+        return stock;
     }
 
-    private static boolean этоДинамит(BoryaEntity who, BlockPos где) {
-        return где != null && who.level().getBlockState(где).is(Blocks.TNT);
+    private static Entity findFuse(BoryaEntity who) {
+        Entity nearest2 = null;
+        double nearest = Double.MAX_VALUE;
+        for (Entity candidate : who.level()
+            .getEntities(who, who.getBoundingBox().inflate(FUSE_FAR), e -> active(e) && e.distanceTo(who) <= FUSE_FAR)) {
+            double d = candidate.distanceToSqr(who);
+            if (d < nearest) {
+                nearest = d;
+                nearest2 = candidate;
+            }
+        }
+
+        return nearest2;
     }
 
-    private static boolean этоПоставленныйДинамит(BoryaEntity who, Ears.Звук з) {
-        if (з.где().distanceTo(who.position()) > ПОСТАВИЛ_ДАЛЬ) {
+    private static boolean isTnt(BoryaEntity who, BlockPos where) {
+        return where != null && who.level().getBlockState(where).is(Blocks.TNT);
+    }
+
+    private static boolean isPlacedTnt(BoryaEntity who, Ears.Sound z2) {
+        if (z2.where().distanceTo(who.position()) > PLACEMENT_RANGE) {
             return false;
         }
-        if (з.это(GameEvent.ENTITY_PLACE)) {
-            return unlitCart(з.placedCart());
+        if (z2.thisName(GameEvent.ENTITY_PLACE)) {
+            return unlitCart(z2.placedCart());
         }
-        return з.это(GameEvent.BLOCK_PLACE) && этоДинамит(who, BlockPos.containing(з.где()));
+        return z2.thisName(GameEvent.BLOCK_PLACE) && isTnt(who, BlockPos.containing(z2.where()));
     }
 
     private static boolean unlitCart(MinecartTNT cart) {
@@ -879,307 +879,307 @@ public final class Boom implements Task {
     }
 
     private boolean placedTntExists(BoryaEntity who) {
-        return this.placedCart != null ? unlitCart(this.placedCart) : этоДинамит(who, this.динамитБлок);
+        return this.placedCart != null ? unlitCart(this.placedCart) : isTnt(who, this.placedTntBlock);
     }
 
-    private boolean перехватитьФитиль(BoryaEntity who, long сейчас) {
-        Ears.Звук шипит = who.уши().взять(сейчас, з -> нашФитиль(who, з) != null);
-        Entity горит = шипит != null ? нашФитиль(who, шипит) : найтиФитиль(who);
-        if (горит == null) {
+    private boolean interceptFuse(BoryaEntity who, long now2) {
+        Ears.Sound hisses = who.ears().take2(now2, z2 -> ourFuse(who, z2) != null);
+        Entity burns = hisses != null ? ourFuse(who, hisses) : findFuse(who);
+        if (burns == null) {
             return false;
         }
 
-        if (this.идёт(who)) {
+        if (this.go2(who)) {
             who.stop();
         }
-        this.стать(who);
-        this.динамитБлок = null;
+        this.became(who);
+        this.placedTntBlock = null;
         this.placedCart = null;
-        this.фитиль(who, горит, владелец(горит, шипит != null ? шипит.кто() : null));
+        this.fuse(who, burns, owner(burns, hisses != null ? hisses.who2() : null));
         return true;
     }
 
-    private void динамитаИспугался(BoryaEntity who, Ears.Звук sound, Player кто) {
+    private void noticePlacedTnt(BoryaEntity who, Ears.Sound sound, Player who2) {
         this.placedCart = sound.placedCart();
-        this.динамитБлок = this.placedCart == null ? BlockPos.containing(sound.где()) : null;
-        this.поджёг = кто;
-        this.где = this.placedCart != null ? this.placedCart.getBoundingBox().getCenter() : Vec3.atCenterOf(this.динамитБлок);
-        this.вид = Lines.ДИНАМИТ_ПОСТАВИЛ;
-        who.eyes().смотреть(this.где, false);
-        who.eyes().выходка(8, 2.0F);
-        this.взгляд = 8;
-        if (Sights.видитТочку(who, this.где)) {
-            this.увиделДинамит(who);
+        this.placedTntBlock = this.placedCart == null ? BlockPos.containing(sound.where()) : null;
+        this.setFire = who2;
+        this.where = this.placedCart != null ? this.placedCart.getBoundingBox().getCenter() : Vec3.atCenterOf(this.placedTntBlock);
+        this.kind = Lines.TNT_PLACED;
+        who.eyes().look2(this.where, false);
+        who.eyes().antic(8, 2.0F);
+        this.gaze = 8;
+        if (Sights.sawPoint(who, this.where)) {
+            this.sawPlacedTnt(who);
         } else {
-            this.ход = Boom.Ход.ДИНАМИТ_СЛЫШИТ;
-            this.ждать = СЛЫШИТ_ДИНАМИТ;
+            this.move2 = Boom.Move.HEAR_PLACED_TNT;
+            this.wait2 = HEAR_TNT;
             McFriend.LOGGER.info("Боря: грохот — рядом поставили динамит, оборачиваюсь");
         }
     }
 
-    private void увиделДинамит(BoryaEntity who) {
+    private void sawPlacedTnt(BoryaEntity who) {
         if (!this.placedTntExists(who)) {
-            this.ход = Boom.Ход.ДОСТОЯТЬ;
-            this.ждать = 15;
+            this.move2 = Boom.Move.HOLD_OUT;
+            this.wait2 = 15;
             return;
         }
 
-        long сейчас = who.level().getGameTime();
-        this.почему = this.поджёг != null ? "игрок поставил динамит рядом со мной" : "рядом поставили динамит";
-        who.eyes().вздрогнуть(this.где, 8);
-        who.eyes().выходка(15, 3.0F);
-        this.взгляд = 15;
-        who.diary().write(сейчас, "заметил динамит", "рядом поставили динамит", "", 1, this.name(), this.почему);
-        if (who.said().можно(Lines.ДИНАМИТ_ПОСТАВИЛ, сейчас)) {
-            Lines.Фраза фраза = Lines.про(Lines.ДИНАМИТ_ПОСТАВИЛ, who, who.met(), who.getRandom());
-            if (!фраза.пусто()) {
-                who.said().сказал(Lines.ДИНАМИТ_ПОСТАВИЛ, сейчас);
-                who.met().встретил(Lines.ДИНАМИТ_ПОСТАВИЛ);
-                this.фраза = фраза;
-                this.кусок = -1;
-                this.говорит = 0;
-                this.наТебя = false;
-                who.bubble().сказать(фраза, this);
-                this.лицоНаВсю(who, фраза, 0);
-                who.diary().write(сейчас, фраза.тебе() ? "сказал игроку" : "сказал про грохот", "«" + фраза.текст() + "»", "", 1, this.name(), this.почему);
-                McFriend.LOGGER.info("Боря: грохот — поставили динамит! «{}»", фраза.текст());
+        long now2 = who.level().getGameTime();
+        this.whySo = this.setFire != null ? "игрок поставил динамит рядом со мной" : "рядом поставили динамит";
+        who.eyes().flinch(this.where, 8);
+        who.eyes().antic(15, 3.0F);
+        this.gaze = 15;
+        who.diary().write(now2, "заметил динамит", "рядом поставили динамит", "", 1, this.name(), this.whySo);
+        if (who.said().may(Lines.TNT_PLACED, now2)) {
+            Lines.Phrase phrase = Lines.aboutIt(Lines.TNT_PLACED, who, who.met(), who.getRandom());
+            if (!phrase.empty()) {
+                who.said().willSay(Lines.TNT_PLACED, now2);
+                who.met().met(Lines.TNT_PLACED);
+                this.phrase = phrase;
+                this.piece3 = -1;
+                this.say = 0;
+                this.onPrepYouDat = false;
+                who.bubble().say2(phrase, this);
+                this.faceSkinOnPrepAll(who, phrase, 0);
+                who.diary().write(now2, phrase.youDat() ? "сказал игроку" : "сказал про грохот", "«" + phrase.text() + "»", "", 1, this.name(), this.whySo);
+                McFriend.LOGGER.info("Боря: грохот — поставили динамит! «{}»", phrase.text());
             }
         } else {
-            Sounds.голосом(who, "ворчит");
+            Sounds.voice(who, "ворчит");
         }
 
-        if (who.position().distanceTo(this.где) <= ПОСТАВИЛ_ОТОЙТИ) {
-            BlockPos куда = this.прочь(who, 5.0, 8.0);
-            if (куда != null) {
-                who.удирает(true);
-                who.sendTo(куда);
+        if (who.position().distanceTo(this.where) <= PLACEMENT_RETREAT) {
+            BlockPos whereTo = this.away(who, 5.0, 8.0);
+            if (whereTo != null) {
+                who.runsAway(true);
+                who.sendTo(whereTo);
                 this.trip = who.trip();
-                this.ход = Boom.Ход.ДИНАМИТ_ОТХОДИТ;
-                this.ждать = 60;
+                this.move2 = Boom.Move.RETREAT_FROM_TNT;
+                this.wait2 = 60;
                 return;
             }
         }
 
-        this.ход = Boom.Ход.ДИНАМИТ_СМОТРИТ;
-        this.ждать = 50;
+        this.move2 = Boom.Move.WATCH_PLACED_TNT;
+        this.wait2 = 50;
     }
 
-    private void фитиль(BoryaEntity who, Entity динамит, Player поджёг) {
-        this.динамит = динамит;
-        this.поджёг = поджёг;
-        this.где = динамит.position();
-        this.вид = Lines.ФИТИЛЬ;
-        if (this.видит(who) || срочноФитиль(who, динамит)) {
-            this.заметил(who);
+    private void fuse(BoryaEntity who, Entity tnt, Player setFire) {
+        this.tnt = tnt;
+        this.setFire = setFire;
+        this.where = tnt.position();
+        this.kind = Lines.FUSE;
+        if (this.saw2(who) || urgentFuse(who, tnt)) {
+            this.noticed(who);
         } else {
-            who.eyes().вздрогнуть(this.где, СЛЫШИТ_ФИТИЛЬ);
-            who.eyes().смотреть(this.где, false);
-            who.eyes().выходка(8, 2.5F);
-            this.взгляд = 8;
-            this.ход = Boom.Ход.ФИТИЛЬ_СЛЫШИТ;
-            this.ждать = СЛЫШИТ_ФИТИЛЬ;
+            who.eyes().flinch(this.where, HEAR_FUSE);
+            who.eyes().look2(this.where, false);
+            who.eyes().antic(8, 2.5F);
+            this.gaze = 8;
+            this.move2 = Boom.Move.FUSE_LISTEN;
+            this.wait2 = HEAR_FUSE;
             McFriend.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
         }
     }
 
-    private boolean видит(BoryaEntity who) {
-        return this.динамит != null && this.динамит.isAlive() && Sights.видитЧасть(who, this.динамит);
+    private boolean saw2(BoryaEntity who) {
+        return this.tnt != null && this.tnt.isAlive() && Sights.sawParts(who, this.tnt);
     }
 
-    private void заметил(BoryaEntity who) {
-        who.eyes().смотреть(this.где, false);
-        this.ход = Boom.Ход.ФИТИЛЬ_ЗАМЕТИЛ;
-        this.заметилВ = who.level().getGameTime();
+    private void noticed(BoryaEntity who) {
+        who.eyes().look2(this.where, false);
+        this.move2 = Boom.Move.FUSE_NOTICED;
+        this.noticedIn = who.level().getGameTime();
     }
 
-    private void увидел(BoryaEntity who) {
-        long сейчас = who.level().getGameTime();
-        this.почему = this.поджёг != null ? "игрок поджёг динамит рядом со мной" : "рядом зашипел динамит";
-        Sounds.ай(who);
-        who.eyes().вздрогнуть(this.где, 6);
-        who.eyes().выходка(5, 2.0F);
-        this.взгляд = 5;
-        who.diary().write(сейчас, this.поджёг != null ? "игрок поджёг динамит" : "заметил динамит", "увидел горящий динамит и убежал", "", 1, this.name(), this.почему);
-        if (who.said().можно(Lines.ФИТИЛЬ, сейчас)) {
-            Lines.Фраза крик = Lines.про(Lines.ФИТИЛЬ, who, who.met(), who.getRandom());
-            if (!крик.пусто()) {
-                who.said().сказал(Lines.ФИТИЛЬ, сейчас);
-                who.met().встретил(Lines.ФИТИЛЬ);
-                who.bubble().сказать(крик, this);
-                this.лицоНаВсю(who, крик, 0);
-                who.diary().write(сейчас, крик.тебе() ? "сказал игроку" : "сказал про грохот", "«" + крик.текст() + "»", "", 1, this.name(), this.почему);
-                McFriend.LOGGER.info("Боря: грохот — динамит! «{}»", крик.текст());
+    private void bySaw(BoryaEntity who) {
+        long now2 = who.level().getGameTime();
+        this.whySo = this.setFire != null ? "игрок поджёг динамит рядом со мной" : "рядом зашипел динамит";
+        Sounds.ow(who);
+        who.eyes().flinch(this.where, 6);
+        who.eyes().antic(5, 2.0F);
+        this.gaze = 5;
+        who.diary().write(now2, this.setFire != null ? "игрок поджёг динамит" : "заметил динамит", "увидел горящий динамит и убежал", "", 1, this.name(), this.whySo);
+        if (who.said().may(Lines.FUSE, now2)) {
+            Lines.Phrase scream = Lines.aboutIt(Lines.FUSE, who, who.met(), who.getRandom());
+            if (!scream.empty()) {
+                who.said().willSay(Lines.FUSE, now2);
+                who.met().met(Lines.FUSE);
+                who.bubble().say2(scream, this);
+                this.faceSkinOnPrepAll(who, scream, 0);
+                who.diary().write(now2, scream.youDat() ? "сказал игроку" : "сказал про грохот", "«" + scream.text() + "»", "", 1, this.name(), this.whySo);
+                McFriend.LOGGER.info("Боря: грохот — динамит! «{}»", scream.text());
             }
         }
 
-        BlockPos куда = this.прочь(who);
-        this.ждать = 120;
-        if (куда == null) {
+        BlockPos whereTo = this.away(who);
+        this.wait2 = 120;
+        if (whereTo == null) {
             McFriend.LOGGER.info("Боря: грохот — бежать от динамита некуда");
-            this.ход = Boom.Ход.ФИТИЛЬ_ЖДЁТ;
+            this.move2 = Boom.Move.FUSE_WAIT;
         } else {
-            who.безЛопаты(true);
-            who.удирает(true);
-            who.eyes().отпустить();
-            who.sendTo(куда);
+            who.withoutShovel(true);
+            who.runsAway(true);
+            who.eyes().release2();
+            who.sendTo(whereTo);
             this.trip = who.trip();
-            this.ход = Boom.Ход.ФИТИЛЬ_БЕЖИТ;
+            this.move2 = Boom.Move.FUSE_RUN;
         }
     }
 
-    private BlockPos прочь(BoryaEntity who) {
-        BlockPos куда = this.прочь(who, 15.0, 20.0);
-        if (куда != null) {
-            return куда;
+    private BlockPos away(BoryaEntity who) {
+        BlockPos whereTo = this.away(who, 15.0, 20.0);
+        if (whereTo != null) {
+            return whereTo;
         }
-        куда = this.прочь(who, 9.0, 13.0);
-        return куда != null ? куда : this.прочь(who, 5.0, 8.5);
+        whereTo = this.away(who, 9.0, 13.0);
+        return whereTo != null ? whereTo : this.away(who, 5.0, 8.5);
     }
 
-    private BlockPos прочь(BoryaEntity who, double отДинамита, double доДинамита) {
-        RandomSource жребий = who.getRandom();
-        Spots.Columns колонны = Spots.of(who.level());
-        double прочьX = who.getX() - this.где.x;
-        double прочьZ = who.getZ() - this.где.z;
-        double прочь = Math.hypot(прочьX, прочьZ) < 0.01 ? жребий.nextDouble() * Math.PI * 2.0 : Math.atan2(прочьZ, прочьX);
-        BlockPos лучшая = null;
-        double лучше = 0.0;
+    private BlockPos away(BoryaEntity who, double offFromTnt, double toTnt) {
+        RandomSource lot = who.getRandom();
+        Spots.Columns columns = Spots.of(who.level());
+        double awayX = who.getX() - this.where.x;
+        double awayZ = who.getZ() - this.where.z;
+        double away = Math.hypot(awayX, awayZ) < 0.01 ? lot.nextDouble() * Math.PI * 2.0 : Math.atan2(awayZ, awayX);
+        BlockPos best = null;
+        double better = 0.0;
 
-        for (int попытка = 0; попытка < 24; попытка++) {
-            double угол = прочь + (жребий.nextDouble() - 0.5) * Math.PI;
-            double даль = отДинамита + жребий.nextDouble() * (доДинамита - отДинамита);
-            int x = Mth.floor(this.где.x + Math.cos(угол) * даль);
-            int z = Mth.floor(this.где.z + Math.sin(угол) * даль);
-            if (колонны.loaded(x, z)) {
-                BlockPos клетка = Spots.ground(who.level(), x, z, who.getBlockY(), 3, 3, who.getBbHeight());
-                if (клетка != null) {
-                    double оттуда = Vec3.atBottomCenterOf(клетка).distanceTo(this.где);
-                    if (оттуда >= отДинамита) {
-                        double путь = клетка.distToCenterSqr(who.position());
-                        if (лучшая == null || путь < лучше) {
-                            лучшая = клетка;
-                            лучше = путь;
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double corner2 = away + (lot.nextDouble() - 0.5) * Math.PI;
+            double far = offFromTnt + lot.nextDouble() * (toTnt - offFromTnt);
+            int x = Mth.floor(this.where.x + Math.cos(corner2) * far);
+            int z = Mth.floor(this.where.z + Math.sin(corner2) * far);
+            if (columns.loaded(x, z)) {
+                BlockPos cell = Spots.ground(who.level(), x, z, who.getBlockY(), 3, 3, who.getBbHeight());
+                if (cell != null) {
+                    double fromThere = Vec3.atBottomCenterOf(cell).distanceTo(this.where);
+                    if (fromThere >= offFromTnt) {
+                        double path = cell.distToCenterSqr(who.position());
+                        if (best == null || path < better) {
+                            best = cell;
+                            better = path;
                         }
                     }
                 }
             }
         }
 
-        return лучшая;
+        return best;
     }
 
-    private boolean бах(BoryaEntity who, long сейчас) {
-        Ears.Звук бах = who.уши().взять(сейчас, з -> з.это(GameEvent.EXPLODE) && (з.где().distanceTo(this.где) < 5.0 || з.кто() == this.динамит));
-        if (бах == null) {
+    private boolean bang(BoryaEntity who, long now2) {
+        Ears.Sound bang = who.ears().take2(now2, z2 -> z2.thisName(GameEvent.EXPLODE) && (z2.where().distanceTo(this.where) < 5.0 || z2.who2() == this.tnt));
+        if (bang == null) {
             return false;
         }
 
-        if (this.ход != Boom.Ход.ФИТИЛЬ_СЛЫШИТ && this.ход != Boom.Ход.ФИТИЛЬ_ЗА_СТЕНОЙ && this.ход != Boom.Ход.ФИТИЛЬ_ЗАМЕТИЛ) {
-            if (this.идёт(who)) {
+        if (this.move2 != Boom.Move.FUSE_LISTEN && this.move2 != Boom.Move.FUSE_BEHIND_WALL && this.move2 != Boom.Move.FUSE_NOTICED) {
+            if (this.go2(who)) {
                 who.stop();
             }
 
-            this.стать(who);
-            Sounds.ай(who);
-            who.eyes().вздрогнуть(бах.где(), 12);
-            who.eyes().выходка(5, 1.0F);
-            who.eyes().смотреть(бах.где(), false);
-            this.взгляд = 5;
-            this.где = бах.где();
-            this.ход = Boom.Ход.ПОСЛЕ_ВЗРЫВА;
-            this.ждать = 30;
+            this.became(who);
+            Sounds.ow(who);
+            who.eyes().flinch(bang.where(), 12);
+            who.eyes().antic(5, 1.0F);
+            who.eyes().look2(bang.where(), false);
+            this.gaze = 5;
+            this.where = bang.where();
+            this.move2 = Boom.Move.AFTER_BLAST;
+            this.wait2 = 30;
             return true;
         } else {
-            this.динамит = null;
-            this.поджёг = null;
-            this.грохнуло(who, Lines.ВЗРЫВ, бах.где(), null);
+            this.tnt = null;
+            this.setFire = null;
+            this.thunder(who, Lines.BLAST, bang.where(), null);
             return true;
         }
     }
 
-    private void после(BoryaEntity who, long сейчас) {
-        ResourceLocation что = this.поджёг != null ? Lines.ПОСЛЕ_ФИТИЛЯ : Lines.ВЗРЫВ;
-        String зачем = this.поджёг != null ? "игрок поджёг динамит рядом со мной" : "рядом взорвался динамит";
-        if (!who.said().можно(что, сейчас)) {
-            this.прищуриться(who);
+    private void after(BoryaEntity who, long now2) {
+        ResourceLocation what = this.setFire != null ? Lines.AFTER_FUSE : Lines.BLAST;
+        String why = this.setFire != null ? "игрок поджёг динамит рядом со мной" : "рядом взорвался динамит";
+        if (!who.said().may(what, now2)) {
+            this.pinch(who);
         } else {
-            Lines.Фраза фраза = Lines.про(что, who, who.met(), who.getRandom(), this.поджёг != null ? Set.of() : this.обстановка(who, что, this.где));
-            if (фраза.пусто()) {
-                this.прищуриться(who);
+            Lines.Phrase phrase = Lines.aboutIt(what, who, who.met(), who.getRandom(), this.setFire != null ? Set.of() : this.situation(who, what, this.where));
+            if (phrase.empty()) {
+                this.pinch(who);
             } else {
-                who.said().сказал(что, сейчас);
-                who.met().встретил(что);
-                this.сказать(who, фраза, зачем);
+                who.said().willSay(what, now2);
+                who.met().met(what);
+                this.say2(who, phrase, why);
             }
         }
     }
 
-    private void прищуриться(BoryaEntity who) {
-        who.eyes().выходка(3, 2.0F);
-        this.взгляд = 3;
-        Sounds.голосом(who, "злой");
-        this.ход = Boom.Ход.ДОСТОЯТЬ;
-        this.ждать = 40;
+    private void pinch(BoryaEntity who) {
+        who.eyes().antic(3, 2.0F);
+        this.gaze = 3;
+        Sounds.voice(who, "злой");
+        this.move2 = Boom.Move.HOLD_OUT;
+        this.wait2 = 40;
         McFriend.LOGGER.info("Боря: грохот — молча щурится на тебя");
     }
 
-    private boolean идёт(BoryaEntity who) {
+    private boolean go2(BoryaEntity who) {
         return this.trip >= 0 && who.trip() == this.trip;
     }
 
-    private void стать(BoryaEntity who) {
+    private void became(BoryaEntity who) {
         this.trip = -1;
-        who.удирает(false);
-        who.безЛопаты(false);
+        who.runsAway(false);
+        who.withoutShovel(false);
     }
 
-    static Player игрок(BoryaEntity who) {
-        return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, кто -> EntitySelector.NO_SPECTATORS.test(кто) && кто.isAlive());
+    static Player player(BoryaEntity who) {
+        return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
     }
 
-    public String ход() {
-        return this.ход.name();
+    public String move2() {
+        return this.move2.name();
     }
 
-    public Lines.Фраза фраза() {
-        return this.фраза;
+    public Lines.Phrase phrase() {
+        return this.phrase;
     }
 
-    public ResourceLocation вид() {
-        return this.вид;
+    public ResourceLocation kind() {
+        return this.kind;
     }
 
-    static boolean горит(Entity кто) {
-        return кто instanceof PrimedTnt динамит && динамит.isAlive();
+    static boolean burns(Entity who2) {
+        return who2 instanceof PrimedTnt tnt && tnt.isAlive();
     }
 
-    private enum Ход {
-        ГОВОРИТ("говорит"),
-        ХРАБРИТСЯ_СМОТРИТ("смотрит на место взрыва"),
-        ХРАБРИТСЯ_К_ТЕБЕ("храбрится"),
-        ПРЯЧЕТСЯ_БЕЖИТ("бежит прятаться"),
-        ПРЯЧЕТСЯ_СИДИТ("прячется"),
-        ПРЯЧЕТСЯ_НАШЁЛ("его нашли — смотрит на тебя"),
-        К_КРОВАТИ("бежит к кровати"),
-        У_КРОВАТИ("смотрит на кровать"),
-        ФИТИЛЬ_СЛЫШИТ("слышит шипение"),
-        ФИТИЛЬ_ЗА_СТЕНОЙ("смотрит, что шипит"),
-        ФИТИЛЬ_ЗАМЕТИЛ("заметил динамит"),
-        ФИТИЛЬ_БЕЖИТ("бежит от динамита"),
-        ФИТИЛЬ_ЖДЁТ("ждёт взрыва"),
-        ДИНАМИТ_СЛЫШИТ("смотрит на динамит"),
-        ДИНАМИТ_ОТХОДИТ("отходит от динамита"),
-        ДИНАМИТ_СМОТРИТ("пялится на динамит"),
-        ПОСЛЕ_ВЗРЫВА("смотрит на место взрыва"),
-        ПОСЛЕ_К_ТЕБЕ("поворачивается к тебе"),
-        КРИПЕР_РВАНУЛ("смотрит, где рванул крипер"),
-        ДОСТОЯТЬ("стоит"),
-        ГОТОВО("");
+    private enum Move {
+        SAY("говорит"),
+        ACTS_BRAVE_LOOK("смотрит на место взрыва"),
+        ACTS_BRAVE_TOWARD_YOU_DAT("храбрится"),
+        HID_RUN("бежит прятаться"),
+        HID_SID("прячется"),
+        HID_FOUND("его нашли — смотрит на тебя"),
+        TOWARD_BED("бежит к кровати"),
+        BY_BED("смотрит на кровать"),
+        FUSE_LISTEN("слышит шипение"),
+        FUSE_BEHIND_WALL("смотрит, что шипит"),
+        FUSE_NOTICED("заметил динамит"),
+        FUSE_RUN("бежит от динамита"),
+        FUSE_WAIT("ждёт взрыва"),
+        HEAR_PLACED_TNT("смотрит на динамит"),
+        RETREAT_FROM_TNT("отходит от динамита"),
+        WATCH_PLACED_TNT("пялится на динамит"),
+        AFTER_BLAST("смотрит на место взрыва"),
+        AFTER_TOWARD_YOU_DAT("поворачивается к тебе"),
+        CREEPER_DASHED("смотрит, где рванул крипер"),
+        HOLD_OUT("стоит"),
+        READY("");
 
-        final String словами;
+        final String word;
 
-        Ход(String словами) {
-            this.словами = словами;
+        Move(String word) {
+            this.word = word;
         }
     }
 }

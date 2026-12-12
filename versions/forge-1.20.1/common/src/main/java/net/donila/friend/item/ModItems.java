@@ -83,7 +83,7 @@ public class ModItems {
                 ModItems.Wand.Plan plan = PLANS.get(player.getUUID());
                 if (plan != null) {
                     ItemStack now = player.getOffhandItem();
-                    double mining = Чары.эффективность(player.getMainHandItem());
+                    double mining = Enchantments.efficiency(player.getMainHandItem());
                     if (now.getItem() != plan.tool() || !(Math.abs(mining - plan.mining()) < 1.0E-6)) {
                         replan(player, plan.from(), plan.to());
                     }
@@ -127,7 +127,7 @@ public class ModItems {
         private static void remember(Player player, BlockPos from, BlockPos to) {
             PLANS.put(
                 player.getUUID(),
-                new ModItems.Wand.Plan(from, to, player.getOffhandItem().getItem(), Чары.эффективность(player.getMainHandItem()))
+                new ModItems.Wand.Plan(from, to, player.getOffhandItem().getItem(), Enchantments.efficiency(player.getMainHandItem()))
             );
         }
 

@@ -8,5 +8,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(HangingEntity.class)
 public interface HangingAccess {
     @Invoker("setDirection")
-    void mcfriend$сторона(Direction var1);
+    void mcfriend$sides(Direction var1);
 }
