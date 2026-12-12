@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -1527,7 +1528,7 @@ implements Task {
     }
 
     static boolean fallenWithTree(ItemStack s) {
-        return s.getItem().isIn(ItemTags.LOGS) || s.getItem().isIn(ItemTags.SAPLINGS) || s.getItem() == Items.APPLE || s.getItem() == Items.STICK;
+        return DynamicTreesModule.seed(s.getItem()) || s.getItem().isIn(ItemTags.LOGS) || s.getItem().isIn(ItemTags.SAPLINGS) || s.getItem() == Items.APPLE || s.getItem() == Items.STICK;
     }
 
     private void choppedWood(BoryaEntity who, ServerWorld world3, Request r2) {
@@ -1762,7 +1763,15 @@ implements Task {
             return false;
         }
         world3.setBlockBreakingInfo(who.getEntityId(), where, -1);
-        world3.breakBlock(where, true, (Entity)who);
+        if (DynamicTreesModule.branch(s)) {
+            if (!DynamicTreesModule.fell(who, world3, where, s)) {
+                this.cannotReach2.add(where);
+                this.choppedWood2 = null;
+                return false;
+            }
+        } else {
+            world3.breakBlock(where, true, (Entity)who);
+        }
         who.underBack(where);
         this.beat2 = null;
         return true;

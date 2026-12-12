@@ -40,7 +40,7 @@ public final class Trees {
     }
 
     public static boolean log(BlockState s) {
-        return s.getBlock().isIn(BlockTags.LOGS);
+        return s.getBlock().isIn(BlockTags.LOGS) || net.donila.friend.module.dynamictrees.DynamicTreesModule.branch(s);
     }
 
     public static boolean aliveLeaf(BlockState s) {

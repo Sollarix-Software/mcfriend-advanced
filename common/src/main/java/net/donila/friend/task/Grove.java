@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -281,7 +282,7 @@ public final class Grove {
     }
 
     static boolean sapling(ItemStack s) {
-        return !s.isEmpty() && s.is(ItemTags.SAPLINGS) && s.getItem() instanceof BlockItem;
+        return !s.isEmpty() && (DynamicTreesModule.seed(s.getItem()) || s.is(ItemTags.SAPLINGS) && s.getItem() instanceof BlockItem);
     }
 
     static int inChest(ServerLevel world3, HomeMemory.Home home) {
@@ -633,7 +634,7 @@ public final class Grove {
 
             if (!singles.isEmpty()) {
                 Item what = singles.get(singles.size() - 1);
-                BlockPos p = this.seedHole(world3, toward[0], toward[1], false, ((BlockItem)what).getBlock().defaultBlockState(), caseName);
+                BlockPos p = this.seedHole(world3, toward[0], toward[1], false, saplingState(what), caseName);
                 if (p != null) {
                     plan.add(new Grove.SeedHole(List.of(p), what));
                     singles.remove(singles.size() - 1);
@@ -719,8 +720,14 @@ public final class Grove {
             && world3.getBlockState(p.above()).getCollisionShape(world3, p.above()).isEmpty();
     }
 
+    private static BlockState saplingState(Item item) {
+        return DynamicTreesModule.seed(item) ? DynamicTreesModule.sapling(item)
+            : ((BlockItem)item).getBlock().defaultBlockState();
+    }
+
     boolean planted(ServerLevel world3, BoryaEntity who, Grove.SeedHole l) {
-        BlockState s = ((BlockItem)l.what()).getBlock().defaultBlockState();
+        BlockState s = saplingState(l.what());
+        if (s.isAir()) return false;
 
         for (BlockPos p : l.where()) {
             if (!fit(world3, p, s)) {
@@ -730,6 +737,16 @@ public final class Grove {
 
         if (net.donila.friend.box.Box.count(who.bag(), x -> x.is(l.what())) < l.where().size()) {
             return false;
+        }
+
+        if (DynamicTreesModule.seed(l.what())) {
+            if (l.where().size() != 1 || !DynamicTreesModule.plant(who, world3, l.where().get(0), new ItemStack(l.what()))) {
+                return false;
+            }
+            Toss.take(who.bag(), new ItemStack(l.what()), 1);
+            who.bag().setChanged();
+            this.planted2 = true;
+            return true;
         }
 
         Toss.take(who.bag(), new ItemStack(l.what()), l.where().size());
