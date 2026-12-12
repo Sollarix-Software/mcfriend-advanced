@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_16",
 	"mixins": [
 		"ExampleMixin",
+		"CarryOnPickup",
+		"CarryOnCapture",
 		"LookAtPlayerGoalAccess",
 		"GoalSelectorAccess",
 		"MobHearsBorya",

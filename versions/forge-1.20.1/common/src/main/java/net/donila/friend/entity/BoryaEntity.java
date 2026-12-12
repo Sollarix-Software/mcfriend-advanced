@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.module.FriendModules;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -624,6 +625,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.eyes.tick();
             this.bubble.tick();
+            if (!this.level().isClientSide) FriendModules.tick(this);
             if (!this.level().isClientSide && this.злится() && this.tickCount % 100 == 0 && !this.bubble.говорит() && !this.isSleeping()) {
                 this.вена(1.2F);
             }

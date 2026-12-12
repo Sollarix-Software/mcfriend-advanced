@@ -6,6 +6,8 @@
 	"refmap": "mcfriend.refmap.json",
 	"mixins": [
 		"ExampleMixin",
+		"CarryOnPickup",
+		"CarryOnCapture",
 		"LookAtPlayerGoalAccess",
 		"MobHearsBorya",
 		"BlockItemPlacing",
