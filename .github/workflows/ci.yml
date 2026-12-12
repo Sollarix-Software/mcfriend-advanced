@@ -173,13 +173,23 @@ jobs:
             echo "Server did not log: $pattern" >&2
             return 1
           }
+          wait_for_condition() {
+            local condition="$1" marker="$2"
+            for ((attempt=0; attempt<60; attempt++)); do
+              printf 'execute %s run say %s\n' "$condition" "$marker" >&3
+              sleep 1
+              if grep -Fq "$marker" server.log; then return 0; fi
+              kill -0 "$server_pid"
+            done
+            echo "Server condition timed out: $condition" >&2
+            return 1
+          }
           printf '%s\n' 'forceload add 0 0' >&3
-          wait_for_log 'Marked chunk'
+          wait_for_condition 'if loaded 5 101 5' 'CI_CHUNK_READY'
           printf '%s\n' \
             'fill 0 100 0 15 100 15 minecraft:stone' \
-            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' \
-            'execute if entity @e[tag=ci_borya] run say CI_BORYA_READY' >&3
-          wait_for_log 'CI_BORYA_READY'
+            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' >&3
+          wait_for_condition 'if entity @e[tag=ci_borya]' 'CI_BORYA_READY'
           printf '%s\n' \
             'say CI_FIREWORK_START' \
             'summon minecraft:firework_rocket 6.5 102 5.5 {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
