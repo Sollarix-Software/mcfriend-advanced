@@ -1,5 +1,7 @@
 package net.donila.friend.client.okno;
 
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.talk.Язык;
 import net.donila.friend.platform.ClientOnly;
 
@@ -127,6 +129,10 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
         InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS
     };
     private final ОкноБори menu;
+    ListTag history = new ListTag();
+    private boolean historyOpen;
+    private int historyOffset;
+    private int historyRows;
     private float k = 1.0F;
     private float x0;
     private float y0;
@@ -171,6 +177,42 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
         return false;
     }
 
+    private void drawHistory(GuiGraphics g) {
+        g.fill(16, 212, 354, 230, 0xff303030);
+        g.drawString(this.font, Язык.т("История реплик"), 22, 217, -1, true);
+        if (!this.historyOpen) return;
+
+        g.fill(14, 28, 356, 208, 0xff171717);
+        int row = 0;
+        for (int i = 0; i < history.size(); i++) {
+            CompoundTag entry = history.getCompound(i);
+            CompoundTag translations = entry.getCompound("tr");
+            String text = translations.getString(Язык.lang());
+            if (text.isEmpty()) text = translations.getString("en");
+            if (text.isEmpty() || "ru".equals(Язык.lang())) text = entry.getString("text");
+            long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
+            String prefix = String.format(java.util.Locale.ROOT, "%d:%02d · ", seconds / 60, seconds % 60);
+            for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
+                if (row >= historyOffset && row < historyOffset + 15) {
+                    g.drawString(this.font, line, 21, 34 + (row - historyOffset) * 11, -1, true);
+                }
+                row++;
+            }
+            row++;
+        }
+        historyRows = row;
+        if (history.isEmpty()) {
+            g.drawString(this.font, Язык.т("Боря пока ничего не сказал"), 21, 34, -1, true);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double amount) {
+        if (!historyOpen) return super.mouseScrolled(mouseX, mouseY, horizontal, amount);
+        historyOffset = Math.max(0, Math.min(Math.max(0, historyRows - 15), historyOffset - (int)Math.signum(amount) * 3));
+        return true;
+    }
+
     private void раскладка() {
         Window окно = this.minecraft.getWindow();
         int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * окно.getWidth() / 370.0, 0.75 * окно.getHeight() / 244.0)));
@@ -198,13 +240,14 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
                 this.броня(context);
                 this.инструменты(context, с);
                 this.справа(context, с);
+                this.drawHistory(context);
             } else {
                 this.рамка(context, t);
             }
 
             pose.popPose();
             if (раскрыта) {
-                this.боря(context, с, mouseX, mouseY);
+                if (!historyOpen) this.боря(context, с, mouseX, mouseY);
                 double а = 1.0 - плавно(зажать((t - 165.0) / 150.0, 0.0, 1.0));
                 if (а > 0.002) {
                     pose.pushPose();
@@ -217,7 +260,7 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
 
             this.табличка(context, t);
             if (t >= КОНЕЦ && this.закр < 0L) {
-                this.подсказка(context, mouseX, mouseY);
+                if (!historyOpen) this.подсказка(context, mouseX, mouseY);
             }
         }
     }
@@ -786,6 +829,15 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double tabX = (mouseX - x0) / k;
+        double tabY = (mouseY - y0) / k;
+        if (button == 0 && tabX >= 16 && tabX < 354 && tabY >= 212 && tabY < 230) {
+            historyOpen = !historyOpen;
+            historyOffset = 0;
+            return true;
+        }
+        if (historyOpen) return true;
+
         if (this.закр >= 0L) {
             return true;
         } else if (button == 0 && КамераБори.можно() && this.вКамере(mouseX, mouseY)) {

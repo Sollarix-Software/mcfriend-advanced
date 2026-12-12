@@ -21,6 +21,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Vec3d;
 
 public final class Bubble {
@@ -59,6 +60,43 @@ public final class Bubble {
     private Map<String, String> translations = Map.of();
     private String howNow = "спокойно";
     private int numberNow;
+
+    private static final int HISTORY_LIMIT = 32;
+    private final NbtList history = new NbtList();
+
+    private void remember(Lines.Phrase phrase) {
+        NbtCompound entry = new NbtCompound();
+        entry.putString("text", phrase.text());
+        entry.putLong("tick", this.who.getEntityWorld().getTime());
+        entry.putBoolean("addressed", phrase.youDat());
+        NbtCompound translations = new NbtCompound();
+        for (String language : Language.LANGUAGES) {
+            StringBuilder line = new StringBuilder();
+            for (Lines.Piece piece : phrase.piece2()) {
+                String part = piece.translations().get(language);
+                if (part != null && !part.trim().isEmpty()) {
+                    if (line.length() > 0) line.append(' ');
+                    line.append(part);
+                }
+            }
+            if (line.length() > 0) translations.putString(language, line.toString());
+        }
+        entry.put("tr", translations);
+        this.history.add(0, entry);
+        if (this.history.size() > HISTORY_LIMIT) this.history.remove(HISTORY_LIMIT);
+    }
+
+    public NbtList historySnapshot() {
+        return this.history.copy();
+    }
+
+    public void readHistory(NbtCompound nbt) {
+        this.history.clear();
+        NbtList entries = nbt.getList("SpeechHistory", 10);
+        for (int i = 0; i < Math.min(entries.size(), HISTORY_LIMIT); i++) {
+            this.history.add(entries.getCompound(i).copy());
+        }
+    }
 
     public Bubble(MobEntity who, TrackedData<NbtCompound> key) {
         this.who = who;
@@ -190,6 +228,7 @@ public final class Bubble {
         this.phraseNow = phrase;
         this.faceSkinNow = 0;
         this.inLogBook("говорит", phrase, whose, place3);
+        this.remember(phrase);
         this.sounded2.addFirst(new Sounded(phrase.text(), this.who.getEntityWorld().getTime(), place3));
         while (this.sounded2.size() > 3) {
             this.sounded2.removeLast();
