@@ -1,12 +1,11 @@
 {
 	"required": true,
+	"plugin": "net.donila.friend.module.OptionalMixins",
 	"minVersion": "0.8",
 	"package": "net.donila.friend.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"ExampleMixin",
-		"CarryOnPickup",
-		"CarryOnCapture",
 		"LookAtPlayerGoalAccess",
 		"MobHearsBorya",
 		"BlockItemPlacing",
