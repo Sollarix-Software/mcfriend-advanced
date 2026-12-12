@@ -11,6 +11,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -27,6 +30,7 @@ public final class CarryOnTest {
             .requires(source -> source.hasPermission(4))
             .executes(context -> {
                 run(context.getSource().getLevel());
+                eatsInBoat(context.getSource().getLevel());
                 context.getSource().sendSuccess(() -> Component.literal("CI_CARRYON_ROUNDTRIP_OK"), false);
                 return 1;
             }));
@@ -62,6 +66,25 @@ public final class CarryOnTest {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Carry On runtime API failed", e);
         }
+    }
+
+    private static void eatsInBoat(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity borya = ModEntities.BORYA.create(world);
+        Entity boat = EntityType.BOAT.create(world);
+        require(borya != null && boat != null, "boat meal fixture");
+        Entity passenger = borya;
+        passenger.addTag("mcfriend.boat.pilot:" + UUID.randomUUID());
+        require(passenger.startRiding(boat, true) && FriendModules.ridingWithPlayer(borya), "boat passenger recognized");
+
+        borya.meters().get("сытость").set(0);
+        borya.bag().setItem(0, new ItemStack(Items.BREAD));
+        for (int tick = 0; tick < 240 && borya.meters().value("сытость") == 0; tick++) {
+            borya.tasks().tick(borya);
+        }
+
+        require(passenger.getVehicle() == boat, "eating keeps the seat in the boat");
+        require(borya.bag().getItem(0).isEmpty() && borya.meters().value("сытость") > 0, "passenger eats carried food");
+        passenger.stopRiding();
     }
 
     private static void require(boolean passed, String stage) throws CommandSyntaxException {
