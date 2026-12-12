@@ -1,43 +1,48 @@
 package net.donila.friend.module;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.donila.friend.settings.SettingsFile;
+import net.donila.friend.module.boats.BoatModule;
 import java.util.UUID;
 import java.util.function.Supplier;
-import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.carryon.CarryOnModule;
 import net.donila.friend.platform.Platform;
 
 public final class FriendModules {
     private static final List<FriendModule> active = new ArrayList<>();
-    private static final Properties settings = new Properties();
+    private static final Map<String, String> defaults = new LinkedHashMap<>();
+    private static SettingsFile settings;
 
     private FriendModules() {}
 
     public static void init() {
         active.clear();
-        settings.clear();
-        Path file = Platform.get().configDir().resolve("mcfriend-modules.properties");
-        if (Files.isRegularFile(file)) {
-            try (Reader reader = Files.newBufferedReader(file)) {
-                settings.load(reader);
-            } catch (IOException e) {
-                McFriend.LOGGER.warn("Could not read module configuration", e);
-            }
+        defaults.clear();
+        Path directory = Platform.get().configDir();
+        SettingsFile legacy = new SettingsFile(directory.resolve("mcfriend-modules.properties"));
+        java.util.Properties migrated = new java.util.Properties();
+        for (String key : new String[]{"carryon", "carryon.ownerOnly", "carryon.remarks"}) {
+            String value = legacy.get(key, null);
+            if (value != null) migrated.setProperty(key, value);
         }
+        settings = new SettingsFile(directory.resolve("mcfriend-server.properties"), migrated);
+        define("carryon.ownerOnly", "true");
+        define("carryon.remarks", "true");
+        BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);
+        register("boats", null, BoatModule::new);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
         });
     }
 
     public static void register(String id, String requiredMod, Supplier<FriendModule> create) {
+        define(id, "true");
         if (!option(id, true) || (requiredMod != null && !Platform.get().isModLoaded(requiredMod))) return;
         for (FriendModule existing : active) {
             if (existing.id().equals(id)) return;
@@ -47,8 +52,29 @@ public final class FriendModules {
         active.add(module);
     }
 
+    public static void define(String key, String fallback) {
+        defaults.putIfAbsent(key, fallback);
+    }
+
     public static boolean option(String key, boolean fallback) {
-        return Boolean.parseBoolean(settings.getProperty(key, Boolean.toString(fallback)));
+        String value = settings.get(key, defaults.get(key));
+        if ("true".equalsIgnoreCase(value)) return true;
+        if ("false".equalsIgnoreCase(value)) return false;
+        return fallback;
+    }
+
+    public static int integer(String key, int minimum, int maximum) {
+        int fallback = Integer.parseInt(defaults.get(key));
+        try {
+            int value = Integer.parseInt(settings.get(key, Integer.toString(fallback)).trim());
+            return value >= minimum && value <= maximum ? value : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    public static boolean ridingWithPlayer(BoryaEntity borya) {
+        return enabled("boats") && BoatModule.passenger(borya);
     }
 
     public static boolean enabled(String id) {

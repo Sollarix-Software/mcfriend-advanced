@@ -4,10 +4,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.settings.SettingsFile;
 
 public final class GlowSettings {
     public static final int DEFAULT_GLOW = 0xFFFFFF;
     public static final int DEFAULT_MARKER = 0xFFFF55;
+    private static SettingsFile preferences;
     private static int glow = DEFAULT_GLOW;
     private static int marker = DEFAULT_MARKER;
 
@@ -19,17 +21,29 @@ public final class GlowSettings {
     }
 
     public static void load() {
-        Path file = file();
-        if (!Files.isRegularFile(file)) {
-            return;
-        }
+        preferences = SettingsFile.client();
+        Path legacy = file();
         try {
-            String json = Files.readString(file);
-            glow = color(json, "glow", DEFAULT_GLOW);
-            marker = color(json, "marker", DEFAULT_MARKER);
+            if (Files.isRegularFile(legacy)) {
+                String json = Files.readString(legacy);
+                glow = color(json, "glow", DEFAULT_GLOW);
+                marker = color(json, "marker", DEFAULT_MARKER);
+            }
         } catch (IOException ignored) {
             glow = DEFAULT_GLOW;
             marker = DEFAULT_MARKER;
+        }
+        String colors = preferences.get("glow.colors", null);
+        if (colors != null) {
+            String[] parts = colors.split(",");
+            if (parts.length == 2) {
+                try {
+                    glow = Integer.parseInt(parts[0], 16) & 0xFFFFFF;
+                    marker = Integer.parseInt(parts[1], 16) & 0xFFFFFF;
+                } catch (NumberFormatException ignored) {
+                    // Retain the legacy values or defaults.
+                }
+            }
         }
     }
 
@@ -44,13 +58,7 @@ public final class GlowSettings {
     public static void set(int glowColor, int markerColor) {
         glow = glowColor & 0xFFFFFF;
         marker = markerColor & 0xFFFFFF;
-        String json = "{\n  \"glow\": \"" + hex(glow) + "\",\n  \"marker\": \"" + hex(marker) + "\"\n}\n";
-        try {
-            Path file = file();
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, json);
-        } catch (IOException ignored) {
-        }
+        preferences.set("glow.colors", hex(glow) + "," + hex(marker));
     }
 
     public static int red(int rgb) {

@@ -57,6 +57,10 @@ final class Follow implements Task {
     private boolean notWillReachSurely;
     private boolean byYourFeet;
     private Player player;
+
+    public Player boatCompanion() {
+        return this.player;
+    }
     private boolean caughtUp;
     private BlockPos aim;
     private Vec3 aimedFrom;

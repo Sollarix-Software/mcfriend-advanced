@@ -1,0 +1,43 @@
+package net.donila.friend.client;
+
+import net.donila.friend.platform.ClientOnly;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+@ClientOnly
+public final class ModSettingsScreen extends Screen {
+    public ModSettingsScreen() {
+        super(Component.translatable("mcfriend.settings.title"));
+    }
+
+    @Override
+    protected void init() {
+        int left = width / 2 - 100;
+        int top = height / 2 - 35;
+        addRenderableWidget(Button.builder(speechLabel(), button -> {
+            BubbleHud.Where[] choices = BubbleHud.Where.values();
+            BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
+            button.setMessage(speechLabel());
+        }).bounds(left, top, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
+            .bounds(left, top + 24, 200, 20).build());
+    }
+
+    private static Component speechLabel() {
+        String key = switch (BubbleHud.where()) {
+            case ABOVE_HEAD -> "mcfriend.settings.speech.head";
+            case ABOVE_INVENTORY -> "mcfriend.settings.speech.inventory";
+            case AND_THERE_AND_THERE -> "mcfriend.settings.speech.both";
+        };
+        return Component.translatable(key);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, delta);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 57, 0xFFFFFF);
+    }
+}

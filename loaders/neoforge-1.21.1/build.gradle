@@ -45,7 +45,7 @@ repositories {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java']
+            srcDirs = ['src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java']
         }
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']

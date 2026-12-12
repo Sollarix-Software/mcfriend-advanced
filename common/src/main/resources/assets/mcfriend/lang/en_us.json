@@ -90,5 +90,11 @@
   "mcfriend.garden.point": "Borya: new gardening skill point",
   "mcfriend.garden.point_chat": "Borya: new gardening skill point. Open the skills window (%1$s).",
   "mcfriend.herd.point": "Borya: new animal husbandry skill point",
-  "mcfriend.herd.point_chat": "Borya: new animal husbandry skill point. Open the skills window (%1$s)."
+  "mcfriend.herd.point_chat": "Borya: new animal husbandry skill point. Open the skills window (%1$s).",
+  "key.mcfriend.settings": "Borya Settings",
+  "mcfriend.settings.title": "Borya Settings",
+  "mcfriend.settings.speech.head": "Speech: Above Head",
+  "mcfriend.settings.speech.inventory": "Speech: Above Hotbar",
+  "mcfriend.settings.speech.both": "Speech: Both",
+  "mcfriend.settings.glow": "Glow Colors"
 }

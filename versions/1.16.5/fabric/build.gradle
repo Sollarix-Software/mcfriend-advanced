@@ -26,7 +26,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/legacy/java']
+            srcDirs = ['src/main/java', '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/legacy/java', '../../../modules/boats/legacy/java']
         }
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']

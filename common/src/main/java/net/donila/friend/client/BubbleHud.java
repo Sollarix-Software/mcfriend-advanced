@@ -1,6 +1,7 @@
 package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.settings.SettingsFile;
 
 import java.util.List;
 import net.donila.friend.client.mixin.GuiTexts;
@@ -29,6 +30,17 @@ public final class BubbleHud {
     private static double lifts;
     private static long liftsIn;
 
+    private static SettingsFile preferences;
+
+    public static void loadSettings() {
+        preferences = SettingsFile.client();
+        try {
+            where = Where.valueOf(preferences.get("speech.position", Where.ABOVE_INVENTORY.name()));
+        } catch (IllegalArgumentException ignored) {
+            where = Where.ABOVE_INVENTORY;
+        }
+    }
+
     private BubbleHud() {
     }
 
@@ -38,6 +50,7 @@ public final class BubbleHud {
 
     public static void where(BubbleHud.Where choice) {
         where = choice;
+        SettingsFile.client().set("speech.position", choice.name());
     }
 
     public static boolean aboveHead() {
