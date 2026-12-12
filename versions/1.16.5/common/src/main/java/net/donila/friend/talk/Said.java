@@ -108,7 +108,7 @@ public final class Said {
             }
             return Lines.SNOW.equals(kind) ? 6000L : 2400L;
         }
-        if (Lines.STARED.equals(kind)) {
+        if (Lines.STARED.equals(kind) || kind.getPath().startsWith("potion_")) {
             return 1200L;
         }
         if (Lines.TIRED2.equals(kind)) {
