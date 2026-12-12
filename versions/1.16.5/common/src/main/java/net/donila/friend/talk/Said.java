@@ -108,7 +108,7 @@ public final class Said {
             }
             return Lines.SNOW.equals(kind) ? 6000L : 2400L;
         }
-        if (Lines.STARED.equals(kind) || Lines.STARE_YES.equals(kind) || Lines.STARE_NO.equals(kind)) {
+        if (Lines.STARED.equals(kind) || kind.getPath().startsWith("potion_") || Lines.STARE_YES.equals(kind) || Lines.STARE_NO.equals(kind)) {
             return 1200L;
         }
         if (Lines.TIRED2.equals(kind)) {

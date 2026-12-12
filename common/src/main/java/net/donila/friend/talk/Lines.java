@@ -90,6 +90,12 @@ public final class Lines {
     public static final ResourceLocation СОЛНЦЕ = McFriend.id("sun");
     public static final ResourceLocation ЛУНА = McFriend.id("moon");
     public static final ResourceLocation МЫСЛЬ = McFriend.id("thought");
+    public static final ResourceLocation POTION_HEAL = McFriend.id("potion_heal");
+    public static final ResourceLocation POTION_HARM = McFriend.id("potion_harm");
+    public static final ResourceLocation POTION_POISON = McFriend.id("potion_poison");
+    public static final ResourceLocation POTION_SLOW = McFriend.id("potion_slow");
+    public static final ResourceLocation POTION_INVISIBILITY = McFriend.id("potion_invisibility");
+    public static final ResourceLocation POTION_GOOD = McFriend.id("potion_good");
     public static final ResourceLocation STARE_YES = McFriend.id("stare_yes");
     public static final ResourceLocation STARE_NO = McFriend.id("stare_no");
     public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
@@ -790,6 +796,12 @@ public final class Lines {
         НАЙДИ_ЗА_МНОЙ_ПУСТО,
         СОЛНЦЕ,
         ЛУНА,
+        POTION_HEAL,
+        POTION_HARM,
+        POTION_POISON,
+        POTION_SLOW,
+        POTION_INVISIBILITY,
+        POTION_GOOD,
         STARE_YES,
         STARE_NO,
         УСТАВИЛСЯ,
