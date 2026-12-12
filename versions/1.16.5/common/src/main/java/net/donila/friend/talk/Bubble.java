@@ -69,6 +69,10 @@ public final class Bubble {
         return Bubble.stackUp("", Map.of(), "спокойно", 0);
     }
 
+    public void sayStareQuestion(Lines.Phrase phrase, Object owner) {
+        this.say2(phrase, owner, false, "stare");
+    }
+
     public void say2(Lines.Phrase phrase, Object whose) {
         this.say2(phrase, whose, false);
     }
@@ -190,6 +194,9 @@ public final class Bubble {
         this.phraseNow = phrase;
         this.faceSkinNow = 0;
         this.inLogBook("говорит", phrase, whose, place3);
+        if ("stare".equals(place3) && this.who instanceof BoryaEntity) {
+            ((BoryaEntity) this.who).watched().awaitAnswer(phrase.text());
+        }
         this.sounded2.addFirst(new Sounded(phrase.text(), this.who.getEntityWorld().getTime(), place3));
         while (this.sounded2.size() > 3) {
             this.sounded2.removeLast();

@@ -90,6 +90,8 @@ public final class Lines {
     public static final ResourceLocation SUN = McFriend.id("sun");
     public static final ResourceLocation MOON = McFriend.id("moon");
     public static final ResourceLocation THOUGHT = McFriend.id("thought");
+    public static final ResourceLocation STARE_YES = McFriend.id("stare_yes");
+    public static final ResourceLocation STARE_NO = McFriend.id("stare_no");
     public static final ResourceLocation STARED = McFriend.id("stare");
     public static final ResourceLocation FISH_IN_DOES = McFriend.id("fish_in");
     public static final ResourceLocation BLAST = McFriend.id("boom");
@@ -788,6 +790,8 @@ public final class Lines {
         FOUND_BEHIND_ME_EMPTY,
         SUN,
         MOON,
+        STARE_YES,
+        STARE_NO,
         STARED,
         BLAST,
         LIGHTNING,
