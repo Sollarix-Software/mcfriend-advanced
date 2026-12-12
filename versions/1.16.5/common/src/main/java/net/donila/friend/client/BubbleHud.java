@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.Objects;
 import net.donila.friend.client.mixin.GuiTexts;
 import net.donila.friend.talk.Bubble;
+import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.Sounds;
+import java.lang.ref.WeakReference;
 import net.donila.friend.talk.Speaks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -37,6 +40,25 @@ public final class BubbleHud {
     private static double lifts;
     private static long liftsIn;
 
+    private static WeakReference<PlayerEntity> listener = new WeakReference<>(null);
+    private static String carryText = "";
+    private static int carryUntil;
+
+    public static void showCarrySpeech(CarrySpeech speech) {
+        PlayerEntity player = MinecraftClient.getInstance().player;
+        if (player == null) return;
+        listener = new WeakReference<>(player);
+        carryText = speech.text();
+        carryUntil = player.age + Math.max(24, Math.min(240, 10 + Math.round(carryText.length() * 3.2F)));
+        Sounds.meow(player, speech.mood());
+    }
+
+    private static String visibleText(PlayerEntity player) {
+        if (listener.get() == player && player.age < carryUntil) return carryText;
+        Entity speaker = found(player);
+        return speaker == null ? "" : ((Speaks)speaker).bubble().textForClient();
+    }
+
     private BubbleHud() {
     }
 
@@ -57,12 +79,11 @@ public final class BubbleHud {
         if (game.player == null || game.world == null || game.options.hudHidden) {
             return;
         }
-        Entity speaker = BubbleHud.found((PlayerEntity)game.player);
-        if (speaker == null) {
+        String text = visibleText(game.player);
+        if (text.isEmpty()) {
             return;
         }
         TextRenderer font = game.textRenderer;
-        String text = ((Speaks)speaker).bubble().textForClient();
         List lines2 = font.wrapLines((StringVisitable)new LiteralText((String)text), 220);
         if (lines2.isEmpty()) {
             return;
