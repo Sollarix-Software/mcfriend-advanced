@@ -97,7 +97,7 @@ public final class Ears implements GameEventListener {
     public void sky(Entity who) {
         if (who.level() instanceof ServerLevel world3) {
             for (LightningBolt hit : world3.getEntitiesOfClass(
-                LightningBolt.class, who.getBoundingBox().inflate(48.0), ударx -> ударx.isAlive() && ударx.distanceTo(who) <= 48.0F
+                LightningBolt.class, who.getBoundingBox().inflate(48.0), hitValue -> hitValue.isAlive() && hitValue.distanceTo(who) <= 48.0F
             )) {
                 if (this.lightning.add(hit.getId())) {
                     while (this.lightning.size() > 16) {

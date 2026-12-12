@@ -153,9 +153,9 @@ final class StoneCheck {
         if (Files.exists(file)) {
             try {
                 for (String lines : Files.readAllLines(file)) {
-                    String[] вк = lines.strip().split(" ");
-                    if (вк.length == 2 && OpenSkills.opens(вк[0], вк[1])) {
-                        OpenSkills.againKey(вк[0], вк[1]);
+                    String[] enabledFlag = lines.strip().split(" ");
+                    if (enabledFlag.length == 2 && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                        OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
                     }
                 }
 
@@ -221,21 +221,21 @@ final class StoneCheck {
     }
 
     private static void skill(ServerLevel world3, String... id) {
-        List<String> открыл = new ArrayList<>();
+        List<String> opened = new ArrayList<>();
         List<String> need2 = List.of(id);
 
-        for (String[] вк : ALL) {
-            boolean need = need2.contains(вк[1]);
-            if (need && !OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.opens2(вк[0], вк[1]);
-                открыл.add(вк[0] + " " + вк[1]);
-            } else if (!need && OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.againKey(вк[0], вк[1]);
+        for (String[] enabledFlag : ALL) {
+            boolean need = need2.contains(enabledFlag[1]);
+            if (need && !OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.opens2(enabledFlag[0], enabledFlag[1]);
+                opened.add(enabledFlag[0] + " " + enabledFlag[1]);
+            } else if (!need && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
             }
         }
 
         try {
-            Files.write(fileSkill(world3), открыл);
+            Files.write(fileSkill(world3), opened);
         } catch (IOException e) {
             McFriend.LOGGER.warn("ПРОВЕРКА | камень: список навыков не записал", e);
         }

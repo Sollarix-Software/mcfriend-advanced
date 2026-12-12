@@ -59,8 +59,8 @@ public final class Appearance extends SavedData {
     }
 
     public static void register() {
-        Platform.get().events().playerJoin((связь, server) -> entered(связь, server));
-        Platform.get().events().playerDisconnect((связь, server) -> LOADED.remove(связь.getUUID()));
+        Platform.get().events().playerJoin((connection, server) -> entered(connection, server));
+        Platform.get().events().playerDisconnect((connection, server) -> LOADED.remove(connection.getUUID()));
         Platform.get().network().c2s(WorldLoaded.TYPE, WorldLoaded.CODEC);
         Platform.get().network().onServer(WorldLoaded.TYPE, (sign, context) -> context.server().execute(() -> loaded2(context.player())));
     }

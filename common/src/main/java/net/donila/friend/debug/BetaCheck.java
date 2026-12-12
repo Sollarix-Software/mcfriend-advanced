@@ -303,13 +303,13 @@ public final class BetaCheck {
             "Уход 1: замуровал, он тебя не видит",
             "Боря в земляной коробке, ты у дырки, в руке земля. Заложи дырку и сразу отойди за угол коробки, чтобы он тебя не видел.",
             "Сразу, через стену, говорит тебе «зачем», например «Зачем ты меня закопал?!». Не через 5 секунд и не тогда, когда откроешь.",
-            with -> box(with, ничего -> {})
+            with -> box(with, nothingHere -> {})
         ),
         new Check.Entry(
             "Уход 2: уходит навсегда",
             "Заложи дырку. Когда он выломает её, сразу заложи снова: будет предупреждение. Пока он его говорит, закладывай дыру каждый раз, как он выломает. Когда договорит, дождись, пока выломает, и заложи ещё раз. Потом набери в чате /summon mcfriend:borya.",
             "Пока говорит предупреждение, не уходит. Договорил, ты заложил: останавливается, говорит «Ну, раз тебе настолько не нравится моя компания, оставайся один.» и, только договорив, исчезает с частицами и звуком эндермена, в его место бьёт молния, в чате красная строка «Ты переступил черту. Боря ушёл от тебя навсегда.». /summon его не возвращает. Следующая сцена O вернёт его: мир мусорный.",
-            with -> box(with, ничего -> {})
+            with -> box(with, nothingHere -> {})
         ),
         new Check.Entry(
             "Уход 3: ты запрыгнул к нему",
@@ -370,7 +370,7 @@ public final class BetaCheck {
     static void byTakeYour(ServerLevel world3, BlockPos center, int radius) {
         Placed mark = Placed.of(world3);
         long[] your = mark.nearby(center, radius);
-        int убрано = 0;
+        int removedCount = 0;
 
         for (int passageWay = 0; passageWay < 2; passageWay++) {
             for (long toward : your) {
@@ -382,7 +382,7 @@ public final class BetaCheck {
                     }
 
                     world3.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-                    убрано++;
+                    removedCount++;
                 }
             }
         }
@@ -391,7 +391,7 @@ public final class BetaCheck {
             mark.tookOff(BlockPos.of(toward));
         }
 
-        McFriend.LOGGER.info("ПРОВЕРКА | у деревни убрал твоих блоков прошлых сцен: {}", убрано);
+        McFriend.LOGGER.info("ПРОВЕРКА | у деревни убрал твоих блоков прошлых сцен: {}", removedCount);
     }
 
     private static void onPrepGround(BoryaEntity b, int x, int z) {
@@ -432,10 +432,10 @@ public final class BetaCheck {
     }
 
     private static void youDat(Check.Scene with, ItemStack... what) {
-        Inventory инв = with.you.getInventory();
+        Inventory inventoryRef = with.you.getInventory();
 
         for (int i = 0; i < what.length; i++) {
-            инв.setItem((инв.selected + i) % 9, what[i]);
+            inventoryRef.setItem((inventoryRef.selected + i) % 9, what[i]);
         }
     }
 
@@ -472,10 +472,10 @@ public final class BetaCheck {
         });
     }
 
-    private static void golem(Check.Scene with, boolean сильный) {
+    private static void golem(Check.Scene with, boolean strongValue) {
         FightProgress.reset();
         OpenSkills.opens2("borya", "бой");
-        if (сильный) {
+        if (strongValue) {
             for (String skill : List.of("м1", "м2", "м3", "м4", "б1", "б2", "б3", "б4")) {
                 OpenSkills.opens2("fight", skill);
             }
@@ -484,7 +484,7 @@ public final class BetaCheck {
         HungerCheck.hunger(with, 9.5, b -> {
             ServerLevel world3 = (ServerLevel)b.level();
             youDat(with, new ItemStack(Items.IRON_SWORD));
-            if (сильный) {
+            if (strongValue) {
                 b.bag().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
                 b.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
                 b.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));

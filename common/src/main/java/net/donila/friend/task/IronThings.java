@@ -33,7 +33,7 @@ public final class IronThings {
         WoodenThings.Thing.SHOVEL,
         WoodenThings.Thing.HOE
     };
-    private static final Object[] ПОРЯДОК_КИРКА = new Object[]{
+    private static final Object[] PICKAXE_ORDER = new Object[]{
         WoodenThings.Thing.PICKAXE,
         WoodenThings.Thing.SWORD,
         WoodenThings.Thing.AXE,
@@ -148,7 +148,7 @@ public final class IronThings {
         int ingot = r2.ingot;
         boolean grip = true;
 
-        for (Object o : who.ownMine().ждётКирку() ? ПОРЯДОК_КИРКА : ORDERLY) {
+        for (Object o : who.ownMine().awaitingPickaxe() ? PICKAXE_ORDER : ORDERLY) {
             int must;
             if (o instanceof WoodenThings.Thing in) {
                 if (!needIron(who, in)) {

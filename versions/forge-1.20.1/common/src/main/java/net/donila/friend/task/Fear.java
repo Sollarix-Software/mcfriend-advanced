@@ -366,7 +366,7 @@ public final class Fear implements Task {
 
     static Entity fearN(BoryaEntity who, double radius) {
         List<Mob> nearby = who.level()
-            .getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(radius), ктоx -> ктоx.isAlive() && Lines.afraid(ктоx) && !Threat.threat(ктоx));
+            .getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(radius), actorValue -> actorValue.isAlive() && Lines.afraid(actorValue) && !Threat.threat(actorValue));
         Entity nearest2 = null;
         double nearest = radius * radius;
 

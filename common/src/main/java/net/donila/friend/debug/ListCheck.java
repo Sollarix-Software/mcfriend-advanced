@@ -104,8 +104,8 @@ public final class ListCheck {
         int[] y = new int[]{0};
         with.nights().floor(4700, -3600, 6).then(borya -> y[0] = inBurrow2(with, borya));
         withoutAngry(with);
-        int[] проводов = new int[]{0};
-        with.whenName(borya -> borya.conduct() == BoryaEntity.SeeOff.CONDUCT && ++проводов[0] > 200, borya -> {
+        int[] wireCount = new int[]{0};
+        with.whenName(borya -> borya.conduct() == BoryaEntity.SeeOff.CONDUCT && ++wireCount[0] > 200, borya -> {
             home(with, 4696, y[0], -3609, Direction.SOUTH);
             borya.bed().assigned2(borya, bed(with, 4697, y[0], -3610));
         });
@@ -313,8 +313,8 @@ public final class ListCheck {
     private static void conductAngry(Check.Scene with) {
         with.nights().floor(4700, -3600, 6).then(borya -> inBurrow2(with, borya));
         withoutAngry(with);
-        int[] проводов = new int[]{0};
-        with.whenName(borya -> borya.conduct() == BoryaEntity.SeeOff.CONDUCT && ++проводов[0] > 200, borya -> {
+        int[] wireCount = new int[]{0};
+        with.whenName(borya -> borya.conduct() == BoryaEntity.SeeOff.CONDUCT && ++wireCount[0] > 200, borya -> {
             Zombie zombie = (Zombie)EntityType.ZOMBIE.create(with.world3);
             if (zombie != null) {
                 double x = with.you.getX() - with.you.getLookAngle().x * 14.0;

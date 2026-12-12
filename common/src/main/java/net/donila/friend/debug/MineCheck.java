@@ -668,9 +668,9 @@ public final class MineCheck {
         loadThrough(with.world3, entrance);
         entranceHowWas(with.world3, entrance);
         gettingUp(with, entrance, faceSkin).inHand(Items.IRON_PICKAXE);
-        int факелов = with.you.getInventory().countItem(Items.TORCH);
-        if (факелов < 64) {
-            with.you.getInventory().add(new ItemStack(Items.TORCH, 64 - факелов));
+        int torchCount = with.you.getInventory().countItem(Items.TORCH);
+        if (torchCount < 64) {
+            with.you.getInventory().add(new ItemStack(Items.TORCH, 64 - torchCount));
         }
 
         return with;
@@ -848,8 +848,8 @@ public final class MineCheck {
                     if (Underground.ore(what) != null || what.is(BlockTags.COPPER_ORES)) {
                         for (Direction sides : Direction.values()) {
                             if (world3.getBlockState(neighbor.setWithOffset(toward, sides)).isAir()) {
-                                boolean глубинная = BuiltInRegistries.BLOCK.getKey(what.getBlock()).getPath().startsWith("deepslate");
-                                world3.setBlock(toward, глубинная ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+                                boolean deepslate = BuiltInRegistries.BLOCK.getKey(what.getBlock()).getPath().startsWith("deepslate");
+                                world3.setBlock(toward, deepslate ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
                                 break;
                             }
                         }
@@ -954,7 +954,7 @@ public final class MineCheck {
         });
     }
 
-    private static void pond(Check.Scene with, boolean saw, boolean перебить, boolean mouse) {
+    private static void pond(Check.Scene with, boolean saw, boolean interrupt, boolean mouse) {
         hall(with, true);
 
         for (BlockPos toward : pond()) {
@@ -963,18 +963,18 @@ public final class MineCheck {
         }
 
         gettingUp(with, HALL, 180.0F).then(b -> {
-            Mob аксолотль = withoutMind(with, EntityType.AXOLOTL, HALL_POND.east().south().below());
+            Mob axolotl = withoutMind(with, EntityType.AXOLOTL, HALL_POND.east().south().below());
             borya(b, POND_BORYA, 90.0F);
             b.addTag("mcfriend.без_драки");
-            if (saw && аксолотль != null) {
-                b.met().met(Lines.name(аксолотль));
+            if (saw && axolotl != null) {
+                b.met().met(Lines.name(axolotl));
             }
 
             if (mouse) {
                 withoutMind(with, EntityType.BAT, POND_BORYA.offset(0, 2, 2));
             }
         });
-        if (перебить) {
+        if (interrupt) {
             with.whenName(b -> b.tasks().now().startsWith("разглядывает"), b -> {
                 Zombie zombie = alive(with, EntityType.ZOMBIE, POND_ZOMBIE);
                 if (zombie != null) {
@@ -1276,7 +1276,7 @@ public final class MineCheck {
             }
 
             for (Entity e : world3.getEntitiesOfClass(
-                Entity.class, new AABB(floor).inflate(36.0, 48.0, 16.0), еx -> еx instanceof Animal || еx instanceof ItemEntity
+                Entity.class, new AABB(floor).inflate(36.0, 48.0, 16.0), entityValue -> entityValue instanceof Animal || entityValue instanceof ItemEntity
             )) {
                 e.discard();
             }
@@ -1313,13 +1313,13 @@ public final class MineCheck {
     }
 
     static void oak(ServerLevel world3, BlockPos floor) {
-        Optional<Reference<ConfiguredFeature<?, ?>>> дуб = world3.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(TreeFeatures.OAK);
-        if (!дуб.isEmpty()) {
+        Optional<Reference<ConfiguredFeature<?, ?>>> oak = world3.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(TreeFeatures.OAK);
+        if (!oak.isEmpty()) {
             int planted = 0;
 
             for (int[] toward : new int[][]{{6, 2}, {-5, 5}, {3, -7}, {-6, -5}, {8, -3}, {-8, 1}}) {
                 BlockPos where = new BlockPos(floor.getX() + toward[0], floor.getY(), floor.getZ() + toward[1]);
-                if (((ConfiguredFeature)дуб.get().value()).place(world3, world3.getChunkSource().getGenerator(), world3.getRandom(), where)) {
+                if (((ConfiguredFeature)oak.get().value()).place(world3, world3.getChunkSource().getGenerator(), world3.getRandom(), where)) {
                     if (++planted >= 3) {
                         return;
                     }
@@ -1397,8 +1397,8 @@ public final class MineCheck {
     private static void creeperHowTowardYou(Check.Scene with) {
         loadThrough(with.world3, DOOM_BORYA);
         withoutMob(with, DOOM_BORYA, 40.0);
-        BlockPos боряТут = whereGettingUp(with.world3, DOOM_BORYA);
-        gettingUp(with, DOOM_YOU, 135.0F).behindByYou().then(b -> borya(b, боряТут != null ? боряТут : DOOM_BORYA, -45.0F)).acrossPrep(20, b -> {
+        BlockPos boryaHere = whereGettingUp(with.world3, DOOM_BORYA);
+        gettingUp(with, DOOM_YOU, 135.0F).behindByYou().then(b -> borya(b, boryaHere != null ? boryaHere : DOOM_BORYA, -45.0F)).acrossPrep(20, b -> {
             for (BlockPos where : DOOM_CREEPER) {
                 BlockPos there = whereGettingUp(with.world3, where);
                 Creeper creeper = (Creeper)EntityType.CREEPER.create(with.world3);
@@ -1460,8 +1460,8 @@ public final class MineCheck {
         }
 
         with.world3.setBlock(ROOM, Blocks.SPAWNER.defaultBlockState(), 2);
-        if (with.world3.getBlockEntity(ROOM) instanceof SpawnerBlockEntity спавнер) {
-            спавнер.setEntityId(EntityType.ZOMBIE, with.world3.getRandom());
+        if (with.world3.getBlockEntity(ROOM) instanceof SpawnerBlockEntity spawner) {
+            spawner.setEntityId(EntityType.ZOMBIE, with.world3.getRandom());
         }
 
         gettingUp(with, HALL, 0.0F).then(b -> {

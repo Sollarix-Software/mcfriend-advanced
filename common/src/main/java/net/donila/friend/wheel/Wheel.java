@@ -54,20 +54,20 @@ public final class Wheel {
     public static final String GO = "иди";
     public static final String NOT_MOVE = "не_ходи";
     public static final String HOME2 = "домой";
-    public static final String ВЕСТИ_ДОМОЙ = "вести_домой";
-    public static final String ХВАТИТ_ВЕСТИ = "хватит_вести";
-    public static final String НАШ_ДОМ = "наш_дом";
+    public static final String LEAD_HOME = "вести_домой";
+    public static final String STOP_GUIDING = "хватит_вести";
+    public static final String OUR_HOME = "наш_дом";
     public static final String BED = "кровать";
-    private static final int ВЕРСТАК_РАДИУС = 20;
-    private static final float ДОМ_ПОЛУШИРИНА = 10.0F;
-    private static final String[] ДОМ_ПОНЯЛ = new String[]{
+    private static final int CRAFTING_TABLE_RADIUS = 20;
+    private static final float HOME_HALF_WIDTH = 10.0F;
+    private static final String[] HOME_RECOGNIZED = new String[]{
         "Ага, понял. Значит, тут наш дом.",
         "Запомнил. Теперь буду знать, куда всё таскать.",
         "О, наконец-то. Тут наш дом, ясно.",
         "Хорошо, запомнил. Дом тут.",
         "Ладно, понял. Буду считать это нашим домом."
     };
-    private static final String[] ДОМ_БЕЗ_СТЕН = new String[]{
+    private static final String[] WALLLESS_HOME = new String[]{
         "Как так? Вообще что это значит? Тут же даже стен нет...",
         "Дом? А стены где? Ну... ладно, запомнил.",
         "Вообще что это значит... Верстак в поле — и это дом? Ладно, пусть будет.",
@@ -86,9 +86,9 @@ public final class Wheel {
     public static final String MINE_NO = "шахта_нет";
     public static final String GIVING_ORE = "отдай_руду";
     public static final String IN_MINE = "в_шахту";
-    public static final String ВЗАИМОДЕЙСТВИЕ = "Действие…";
+    public static final String INTERACTION = "Действие…";
     public static final String ASKED = "Поручения…";
-    public static final String ДОМ_ПАПКА = "Дом…";
+    public static final String HOME_FOLDER = "Дом…";
     public static final double WOKE_HIM_NEARBY = 4.0;
     public static final double BORYA_FAR = 128.0;
     public static final double HAND = 6.0;
@@ -183,12 +183,12 @@ public final class Wheel {
                         "Иди домой",
                         !locked && !sleep && !FAINT && !WALLED && wait.isEmpty(),
                         locked ? "Сначала выйдите из шахты" : (WALLED ? "Боря замурован" : (FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : wait))),
-                        ВЗАИМОДЕЙСТВИЕ
+                        INTERACTION
                     )
                 );
             } else {
                 answer.add(
-                    new WheelShow.Answer("не_ходи", "Можешь не ходить за мной", !locked && wait.isEmpty(), locked ? "Сначала выйдите из шахты" : wait, ВЗАИМОДЕЙСТВИЕ)
+                    new WheelShow.Answer("не_ходи", "Можешь не ходить за мной", !locked && wait.isEmpty(), locked ? "Сначала выйдите из шахты" : wait, INTERACTION)
                 );
             }
         } else if (!Appearance.firstBottom(borya.level())) {
@@ -211,17 +211,17 @@ public final class Wheel {
                                 ? "Боря в обмороке"
                                 : (sleep ? "Боря спит" : (angry ? "Боря злится" : (refused ? "Боря без сил" : (conduct ? "Боря и так рядом" : wait))))
                         ),
-                    ВЗАИМОДЕЙСТВИЕ
+                    INTERACTION
                 )
             );
         }
 
-        if (borya.ведётДомой()) {
-            answer.add(new WheelShow.Answer(ХВАТИТ_ВЕСТИ, "Хватит вести", true, ""));
+        if (borya.guidingHome()) {
+            answer.add(new WheelShow.Answer(STOP_GUIDING, "Хватит вести", true, ""));
         } else {
-            HomeMemory.Home цельДома = LeadHome.цельДома(borya);
-            if (цельДома != null) {
-                boolean farOffFromHome = Math.hypot(player.getX() - цельДома.x(), player.getZ() - цельДома.z()) > 16.0
+            HomeMemory.Home homeTarget = LeadHome.homeTarget(borya);
+            if (homeTarget != null) {
+                boolean farOffFromHome = Math.hypot(player.getX() - homeTarget.x(), player.getZ() - homeTarget.z()) > 16.0
                     || !WalkerEntity.choice(player.level(), player.blockPosition());
                 if (farOffFromHome) {
                     boolean sleep = borya.isSleeping();
@@ -229,11 +229,11 @@ public final class Wheel {
                     boolean WALLED = borya.walled() != null;
                     answer.add(
                         new WheelShow.Answer(
-                            ВЕСТИ_ДОМОЙ,
+                            LEAD_HOME,
                             "Выведи нас домой",
                             !sleep && !FAINT && !WALLED && wait.isEmpty(),
                             WALLED ? "Боря замурован" : (FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : wait)),
-                            ВЗАИМОДЕЙСТВИЕ
+                            INTERACTION
                         )
                     );
                 }
@@ -245,13 +245,13 @@ public final class Wheel {
             if (trip != null && trip.step2 != OwnMine.Step.FROM_GIVE && trip.step2 != OwnMine.Step.AT_MET) {
                 answer.add(new WheelShow.Answer("шахта_хватит", "Хватит копать", true, ""));
             }
-        } else if (borya.ownMine().ждётКирку()) {
+        } else if (borya.ownMine().awaitingPickaxe()) {
             answer.add(new WheelShow.Answer("шахта_отмена_кирки", "Не надо за алмазами", true, ""));
         } else if (borya.ownMine().waitRain()) {
             answer.add(new WheelShow.Answer("шахта_отмена_дождя", "Не надо в шахту", true, ""));
-        } else if (borya.ownMine().проситФакелы()) {
-            boolean естьФакелы = player.getInventory().countItem(net.minecraft.world.item.Items.TORCH) > 0;
-            answer.add(new WheelShow.Answer("шахта_факелы_дам", "Держи факелы", естьФакелы, естьФакелы ? "" : "У тебя нет факелов"));
+        } else if (borya.ownMine().requestingTorches()) {
+            boolean hasTorches = player.getInventory().countItem(net.minecraft.world.item.Items.TORCH) > 0;
+            answer.add(new WheelShow.Answer("шахта_факелы_дам", "Держи факелы", hasTorches, hasTorches ? "" : "У тебя нет факелов"));
             answer.add(new WheelShow.Answer("шахта_факелы_нет", "Нет факелов", true, ""));
         }
 
@@ -265,24 +265,24 @@ public final class Wheel {
                     "Отдай мне руду",
                     exists && !sleep && !FAINT && wait.isEmpty(),
                     FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : (!exists ? "У Бори нет руды" : wait)),
-                    ВЗАИМОДЕЙСТВИЕ
+                    INTERACTION
                 )
             );
         }
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
-            answer.add(new WheelShow.Answer("разбудить", "Разбудить Борю", cannot.isEmpty(), cannot, ВЗАИМОДЕЙСТВИЕ));
+            answer.add(new WheelShow.Answer("разбудить", "Разбудить Борю", cannot.isEmpty(), cannot, INTERACTION));
         }
 
         if (bed != null) {
             HomeMemory.Home home = borya.home().home();
             String cannot = "";
-            boolean рядомСДомом = home != null
+            boolean nearHome = home != null
                 && Math.hypot(bed.getX() + 0.5 - home.x(), bed.getZ() + 0.5 - home.z()) <= 28.0;
             if (home == null) {
                 cannot = "Дома нет";
-            } else if (!BoryaBed.inHome(home, bed) && !рядомСДомом) {
+            } else if (!BoryaBed.inHome(home, bed) && !nearHome) {
                 cannot = "Кровать не в доме";
             } else if (bed.equals(borya.bed().where())) {
                 cannot = "Она и так его";
@@ -290,34 +290,34 @@ public final class Wheel {
                 cannot = wait;
             }
 
-            answer.add(new WheelShow.Answer("кровать", "Это твоя кровать", cannot.isEmpty(), cannot, ДОМ_ПАПКА));
+            answer.add(new WheelShow.Answer("кровать", "Это твоя кровать", cannot.isEmpty(), cannot, HOME_FOLDER));
         }
 
-        HomeMemory.Question вопросДома = borya.home().question(player.serverLevel().getGameTime());
-        if (вопросДома != HomeMemory.Question.NO) {
-            boolean переезд = вопросДома == HomeMemory.Question.MOVE_HOUSE;
-            answer.add(new WheelShow.Answer("дом_да", переезд ? "Да, теперь живём тут" : "Насовсем, это наш дом", true, ""));
-            answer.add(new WheelShow.Answer("дом_времянка", переезд ? "Нет, это времянка" : "Просто времянка", true, ""));
+        HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
+        if (homeQuestion != HomeMemory.Question.NO) {
+            boolean relocation = homeQuestion == HomeMemory.Question.MOVE_HOUSE;
+            answer.add(new WheelShow.Answer("дом_да", relocation ? "Да, теперь живём тут" : "Насовсем, это наш дом", true, ""));
+            answer.add(new WheelShow.Answer("дом_времянка", relocation ? "Нет, это времянка" : "Просто времянка", true, ""));
         } else {
             BlockPos craftingTable = craftingTableNearby(player);
             if (craftingTable != null) {
-                HomeMemory.Home текущийДом = borya.home().главныйДом();
-                boolean ужеВДоме = текущийДом != null
-                    && BoryaBed.inHome(текущийДом, craftingTable)
-                    && BoryaBed.inHome(текущийДом, player.blockPosition())
-                    && (bed == null || BoryaBed.inHome(текущийДом, bed));
-                if (!ужеВДоме) {
-                    answer.add(new WheelShow.Answer("наш_дом", "Это наш дом", wait.isEmpty(), wait, ДОМ_ПАПКА));
+                HomeMemory.Home currentHome = borya.home().primaryHome();
+                boolean alreadyHome = currentHome != null
+                    && BoryaBed.inHome(currentHome, craftingTable)
+                    && BoryaBed.inHome(currentHome, player.blockPosition())
+                    && (bed == null || BoryaBed.inHome(currentHome, bed));
+                if (!alreadyHome) {
+                    answer.add(new WheelShow.Answer("наш_дом", "Это наш дом", wait.isEmpty(), wait, HOME_FOLDER));
                 }
             }
         }
 
-        int очковНавыков = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
+        int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
             + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
-        answer.add(new WheelShow.Answer("навыки", текстНавыков(player, очковНавыков), true, ""));
+        answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
         if (borya.mine().waitAnswer()) {
@@ -346,7 +346,7 @@ public final class Wheel {
         }
 
         if (borya.throwName2().trashNearby(player, borya)) {
-            answer.add(new WheelShow.Answer("это_тебе", "Это тебе", wait.isEmpty(), wait, ВЗАИМОДЕЙСТВИЕ));
+            answer.add(new WheelShow.Answer("это_тебе", "Это тебе", wait.isEmpty(), wait, INTERACTION));
         }
 
         firewood(borya, answer, wait);
@@ -478,13 +478,13 @@ public final class Wheel {
                 String folder = "Поручения…/Сходи в шахту";
                 answer.add(new WheelShow.Answer("в_шахту:все", "За разной рудой", true, "", folder));
                 answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", true, "", folder));
-                String алмазыНельзя = "";
+                String cannotMineDiamonds = "";
                 if (Pickaxe.tierPickaxe() < 3) {
-                    алмазыНельзя = "Нужен навык железной кирки";
-                } else if (!OwnMine.естьКиркаДляАлмазов(borya) && !OwnMine.можетСкрафтитьЖелезнуюКирку(borya)) {
-                    алмазыНельзя = "Нужна железная кирка или 3 слитка дома";
+                    cannotMineDiamonds = "Нужен навык железной кирки";
+                } else if (!OwnMine.hasDiamondMiningPick(borya) && !OwnMine.canCraftIronPickaxe(borya)) {
+                    cannotMineDiamonds = "Нужна железная кирка или 3 слитка дома";
                 }
-                answer.add(new WheelShow.Answer("в_шахту:алмазы", "За алмазами", алмазыНельзя.isEmpty(), алмазыНельзя, folder));
+                answer.add(new WheelShow.Answer("в_шахту:алмазы", "За алмазами", cannotMineDiamonds.isEmpty(), cannotMineDiamonds, folder));
             } else {
                 answer.add(new WheelShow.Answer("в_шахту", "Сходи в шахту", false, cannot, "Поручения…"));
             }
@@ -532,10 +532,10 @@ public final class Wheel {
 
     private static boolean inMineBegan(ServerPlayer player, BoryaEntity borya, OwnMine.Goal goals2) {
         ServerLevel world3 = player.serverLevel();
-        if (goals2 == OwnMine.Goal.DIAMOND && !OwnMine.естьКиркаДляАлмазов(borya)) {
-            if (OwnMine.можетСкрафтитьЖелезнуюКирку(borya)) {
+        if (goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
+            if (OwnMine.canCraftIronPickaxe(borya)) {
                 borya.flip("ходить за мной", false);
-                borya.ownMine().ждатьКирку(player.getUUID(), world3.getGameTime(), goals2);
+                borya.ownMine().waitForPickaxe(player.getUUID(), world3.getGameTime(), goals2);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
                 McFriend.LOGGER.info("Боря: колесо — «За алмазами» без железной кирки, но дома/в сумке есть слитки: скрафчу и пойду");
                 return true;
@@ -548,16 +548,16 @@ public final class Wheel {
             borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
             McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
             return true;
-        } else if (!OwnMine.подготовитьФакелыИзСумки(borya)) {
-            BlockPos chest = OwnMine.найтиСундукСФакелами(borya);
+        } else if (!OwnMine.prepareTorchesFromBag(borya)) {
+            BlockPos chest = OwnMine.findTorchChest(borya);
             if (chest != null) {
-                borya.ownMine().идтиЗаФакелами(player.getUUID(), world3.getGameTime(), chest, goals2);
+                borya.ownMine().fetchTorches(player.getUUID(), world3.getGameTime(), chest, goals2);
                 borya.bubble().say2("Сейчас возьму факелы из сундука и пойду в шахту!");
                 McFriend.LOGGER.info("Боря: колесо — иду к сундуку {} за факелами перед шахтой", chest.toShortString());
                 return true;
             }
             if (player.distanceTo(borya) <= 24.0) {
-                borya.ownMine().попроситьФакелы(borya, player, goals2);
+                borya.ownMine().requestTorches(borya, player, goals2);
                 return true;
             }
             inMineIWillGo(borya, player.getUUID(), world3.getGameTime(), goals2);
@@ -571,7 +571,7 @@ public final class Wheel {
     }
 
     public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2) {
-        inMineIWillGo(borya, whose, now2, OwnMine.Goal.ВСЁ);
+        inMineIWillGo(borya, whose, now2, OwnMine.Goal.ALL);
     }
 
     public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goals2) {
@@ -776,7 +776,7 @@ public final class Wheel {
     }
 
     /** Подпись пункта «Навыки» на языке игрока; если есть непотраченные очки, дописываются в скобках. */
-    private static String текстНавыков(ServerPlayer player, int points) {
+    private static String skillText(ServerPlayer player, int points) {
         return points > 0 ? String.format(Locale.ROOT, PlayerLanguage.tr(player, "Навыки (+%d)"), points) : PlayerLanguage.tr(player, "Навыки");
     }
 
@@ -788,12 +788,12 @@ public final class Wheel {
                 player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
             } else {
                 List<WheelShow.Answer> answer = new ArrayList<>();
-                int очковНавыков = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
+                int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
                     + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
                     + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
-                answer.add(new WheelShow.Answer("навыки", текстНавыков(player, очковНавыков), true, ""));
+                answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
         } else {
@@ -900,13 +900,13 @@ public final class Wheel {
                         return true;
                     }
 
-                    borya.отменитьВестиДомой();
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", true);
                     borya.mine().calledOver(borya);
                     Remark.say2(borya, borya.bed().carry2() ? Lines.CARRY_A_YOU_CALLED : Lines.GO_BEHIND_BY_YOU, null);
                     break;
                 case "домой":
-                    borya.отменитьВестиДомой();
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", false);
                     borya.stockBlock().release();
                     borya.home2();
@@ -922,22 +922,22 @@ public final class Wheel {
                     McFriend.LOGGER.info("Боря: колесо — «Иди домой»");
                     break;
                 case "не_ходи":
-                    borya.отменитьВестиДомой();
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", false);
                     borya.stockBlock().release();
                     break;
                 case "вести_домой":
                     borya.flip("ходить за мной", false);
-                    borya.вестиДомой(player);
+                    borya.leadHome(player);
                     McFriend.LOGGER.info("Боря: колесо — «Выведи нас домой»");
                     break;
                 case "хватит_вести":
-                    borya.отменитьВестиДомой();
+                    borya.cancelGuideHome();
                     borya.bubble().say2("Ладно, дальше сам!");
                     McFriend.LOGGER.info("Боря: колесо — «Хватит вести»");
                     break;
                 case "кровать":
-                    borya.home().включитьТочку(bed);
+                    borya.home().enablePoint(bed);
                     boolean newName = !bed.equals(borya.bed().where());
                     borya.bed().assigned2(borya, bed);
                     if (newName) {
@@ -945,21 +945,21 @@ public final class Wheel {
                     }
                     break;
                 case "наш_дом":
-                    if (!назначитьДом(player, borya)) {
+                    if (!assignHome(player, borya)) {
                         return false;
                     }
                     break;
                 case "дом_да":
-                    borya.home().ответитьНаВопрос(borya, true, player.serverLevel().getGameTime());
+                    borya.home().answerQuestion(borya, true, player.serverLevel().getGameTime());
                     break;
                 case "дом_времянка":
-                    borya.home().ответитьНаВопрос(borya, false, player.serverLevel().getGameTime());
+                    borya.home().answerQuestion(borya, false, player.serverLevel().getGameTime());
                     break;
                 case "разбудить":
                     Sleep.wokeHim(borya, player);
                     break;
                 case "оживить":
-                    borya.начатьОживление(player);
+                    borya.startRevival(player);
                     break;
                 case "провожу":
                 case "не_провожу":
@@ -984,7 +984,7 @@ public final class Wheel {
                     return true;
                 case "в_шахту":
                 case "в_шахту:все":
-                    return inMineBegan(player, borya, OwnMine.Goal.ВСЁ);
+                    return inMineBegan(player, borya, OwnMine.Goal.ALL);
                 case "в_шахту:верх":
                     return inMineBegan(player, borya, OwnMine.Goal.TOP);
                 case "в_шахту:алмазы":
@@ -1005,20 +1005,20 @@ public final class Wheel {
                     return true;
                 }
                 case "шахта_отмена_кирки":
-                    borya.ownMine().отменитьЖдатьКирку();
+                    borya.ownMine().cancelPickaxeWait();
                     borya.bubble().say2("Хорошо, тогда за алмазами не пойду.");
                     McFriend.LOGGER.info("Боря: колесо — отмена ожидания железной кирки для похода за алмазами");
                     return true;
                 case "шахта_отмена_дождя":
-                    borya.ownMine().отменитьПослеДождя();
+                    borya.ownMine().cancelAfterRain();
                     borya.bubble().say2("Хорошо, тогда в шахту не пойду.");
                     McFriend.LOGGER.info("Боря: колесо — отмена ожидания дождя для похода в шахту");
                     return true;
                 case "шахта_факелы_дам":
-                    borya.ownMine().ответитьНаФакелы(borya, player, true);
+                    borya.ownMine().answerTorchRequest(borya, player, true);
                     return true;
                 case "шахта_факелы_нет":
-                    borya.ownMine().ответитьНаФакелы(borya, player, false);
+                    borya.ownMine().answerTorchRequest(borya, player, false);
                     return true;
                 case "дерево":
                     return firewoodBegan(player, borya, 0);
@@ -1084,12 +1084,12 @@ public final class Wheel {
         double nearest = Double.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(
-            center.getX() - ВЕРСТАК_РАДИУС,
+            center.getX() - CRAFTING_TABLE_RADIUS,
             center.getY() - 4,
-            center.getZ() - ВЕРСТАК_РАДИУС,
-            center.getX() + ВЕРСТАК_РАДИУС,
+            center.getZ() - CRAFTING_TABLE_RADIUS,
+            center.getX() + CRAFTING_TABLE_RADIUS,
             center.getY() + 6,
-            center.getZ() + ВЕРСТАК_РАДИУС
+            center.getZ() + CRAFTING_TABLE_RADIUS
         )) {
             if (world3.isLoaded(p) && world3.getBlockState(p).is(Blocks.CRAFTING_TABLE)) {
                 double d = p.distSqr(center);
@@ -1103,7 +1103,7 @@ public final class Wheel {
         return best2;
     }
 
-    private static boolean назначитьДом(ServerPlayer player, BoryaEntity borya) {
+    private static boolean assignHome(ServerPlayer player, BoryaEntity borya) {
         BlockPos craftingTable = craftingTableNearby(player);
         if (craftingTable == null) {
             return false;
@@ -1114,39 +1114,39 @@ public final class Wheel {
         double cx = craftingTable.getX() + 0.5;
         double cz = craftingTable.getZ() + 0.5;
         List<HomeGuess.Score> nearby = HomeGuess.rate(world3, craftingTable, 16, player);
-        HomeGuess.Score соСтенами = null;
+        HomeGuess.Score withWalls = null;
 
         for (HomeGuess.Score o : nearby) {
             if (o.exists(HomeGuess.Clue.BOX)
                 && o.tier().ordinal() >= HomeGuess.Tier.ALMOST_HOME.ordinal()
                 && (HomeGuess.inside(o.zones(), cx, cz) || HomeGuess.inside(o.zones(), player.getX(), player.getZ()))) {
-                соСтенами = o;
+                withWalls = o;
                 break;
             }
         }
 
-        HomeMemory.Home новыйДом;
-        if (соСтенами != null) {
-            новыйДом = new HomeMemory.Home(
+        HomeMemory.Home newHome;
+        if (withWalls != null) {
+            newHome = new HomeMemory.Home(
                 cx,
                 cz,
-                соСтенами.zones().lower(),
-                соСтенами.zones().top(),
-                HomeMemory.вФлоаты(соСтенами.zones().x()),
-                HomeMemory.вФлоаты(соСтенами.zones().z()),
+                withWalls.zones().lower(),
+                withWalls.zones().top(),
+                HomeMemory.toFloats(withWalls.zones().x()),
+                HomeMemory.toFloats(withWalls.zones().z()),
                 HomeGuess.Tier.HOME,
                 1.0,
-                соСтенами.exists(HomeGuess.Clue.SPENDS_NIGHT),
+                withWalls.exists(HomeGuess.Clue.SPENDS_NIGHT),
                 now2,
                 player.getUUID()
             );
         } else {
-            новыйДом = HomeMemory.зонаКластера(world3, craftingTable, player.getUUID(), now2, HomeGuess.Tier.HOME, 1.0);
+            newHome = HomeMemory.clusterArea(world3, craftingTable, player.getUUID(), now2, HomeGuess.Tier.HOME, 1.0);
         }
 
-        borya.home().назначитьВручную(borya, новыйДом, now2);
-        String[] фразы = соСтенами != null ? ДОМ_ПОНЯЛ : ДОМ_БЕЗ_СТЕН;
-        borya.bubble().say2(фразы[borya.getRandom().nextInt(фразы.length)]);
+        borya.home().assignManually(borya, newHome, now2);
+        String[] remarks = withWalls != null ? HOME_RECOGNIZED : WALLLESS_HOME;
+        borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);
         return true;
     }
 }

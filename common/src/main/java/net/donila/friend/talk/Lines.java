@@ -98,7 +98,7 @@ public final class Lines {
     public static final ResourceLocation BED = McFriend.id("lightning_bed");
     public static final ResourceLocation FUSE = McFriend.id("fuse");
     public static final ResourceLocation AFTER_FUSE = McFriend.id("fuse_after");
-    public static final ResourceLocation ДИНАМИТ_ПОСТАВИЛ = McFriend.id("tnt_placed");
+    public static final ResourceLocation TNT_PLACED = McFriend.id("tnt_placed");
     public static final ResourceLocation BEFORE_WATER = McFriend.id("water_before");
     public static final ResourceLocation SPLASH_IN = McFriend.id("water_in");
     public static final ResourceLocation CLIMBED_OUT = McFriend.id("water_out");
@@ -795,7 +795,7 @@ public final class Lines {
         BED,
         FUSE,
         AFTER_FUSE,
-        ДИНАМИТ_ПОСТАВИЛ,
+        TNT_PLACED,
         BEFORE_WATER,
         SPLASH_IN,
         CLIMBED_OUT,
@@ -1380,7 +1380,7 @@ public final class Lines {
             || BED.equals(kind)
             || FUSE.equals(kind)
             || AFTER_FUSE.equals(kind)
-            || ДИНАМИТ_ПОСТАВИЛ.equals(kind);
+            || TNT_PLACED.equals(kind);
     }
 
     public static boolean water(ResourceLocation kind) {
@@ -1800,7 +1800,7 @@ public final class Lines {
         }
 
         if (who2 != null
-            && may.stream().anyMatch(рx -> рx.condition().contains("тебе"))
+            && may.stream().anyMatch(resultValue -> resultValue.condition().contains("тебе"))
             && (!youNearby(who2) || who2 instanceof BoryaEntity borya && borya.youDatNotSaw(null))) {
             List<Lines.SpokenLine> withoutYouDat = new ArrayList<>();
 
@@ -1853,11 +1853,11 @@ public final class Lines {
         }
 
         Lines.SpokenLine chosen = fresh.get(lot.nextInt(fresh.size()));
-        String взята = chosen.text();
-        was.add(взята);
-        MET.pastTense(kind, взята);
+        String taken = chosen.text();
+        was.add(taken);
+        MET.pastTense(kind, taken);
         if (chosen.condition().contains("один раз")) {
-            MET.willSayTimeN(kind, взята);
+            MET.willSayTimeN(kind, taken);
         }
 
         return withTake(chosen, kind);

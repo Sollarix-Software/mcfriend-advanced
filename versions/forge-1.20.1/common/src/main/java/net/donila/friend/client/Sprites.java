@@ -25,10 +25,10 @@ import net.minecraft.server.packs.resources.Resource;
 public final class Sprites {
 
     /** Where the GUI sprite atlas of 1.21 kept every sprite. */
-    private static final String СПРАЙТЫ = "gui/sprites/";
+    private static final String SPRITES = "gui/sprites/";
 
-    private static final Map<ResourceLocation, int[]> РАЗМЕРЫ = new HashMap<>();
-    private static final Map<ResourceLocation, ResourceLocation> ТЕКСТУРЫ = new HashMap<>();
+    private static final Map<ResourceLocation, int[]> SIZES = new HashMap<>();
+    private static final Map<ResourceLocation, ResourceLocation> TEXTURES = new HashMap<>();
 
     private Sprites() {
     }
@@ -41,17 +41,17 @@ public final class Sprites {
      * missing picture still shows as missing instead of silently drawing something else.
      */
     public static ResourceLocation texture2(ResourceLocation id) {
-        ResourceLocation wasThere = ТЕКСТУРЫ.get(id);
+        ResourceLocation wasThere = TEXTURES.get(id);
         if (wasThere != null) {
             return wasThere;
         }
 
         // В 1.20.1 идентификатор для blit/getTexture — это полный путь файла внутри assets:
         // SimpleTexture отдаёт его провайдеру как есть, префикс "textures/" не подставляется.
-        ResourceLocation прямое = new ResourceLocation(id.getNamespace(), "textures/" + id.getPath() + ".png");
+        ResourceLocation directValue = new ResourceLocation(id.getNamespace(), "textures/" + id.getPath() + ".png");
         ResourceLocation found;
-        if (exists(прямое)) {
-            found = прямое;
+        if (exists(directValue)) {
+            found = directValue;
         } else if (exists(sprite(id.getNamespace(), id.getPath()))) {
             found = sprite(id.getNamespace(), id.getPath());
         } else if (exists(sprite("mcfriend", id.getPath()))) {
@@ -62,12 +62,12 @@ public final class Sprites {
             found = id;
         }
 
-        ТЕКСТУРЫ.put(id, found);
+        TEXTURES.put(id, found);
         return found;
     }
 
     private static ResourceLocation sprite(String namespace, String path) {
-        return new ResourceLocation(namespace, "textures/" + СПРАЙТЫ + path + ".png");
+        return new ResourceLocation(namespace, "textures/" + SPRITES + path + ".png");
     }
 
     private static boolean exists(ResourceLocation file) {
@@ -76,33 +76,33 @@ public final class Sprites {
 
     /** Width and height of the picture file, or {@code null} when it cannot be read. */
     public static int[] size(ResourceLocation id) {
-        int[] wasThere = РАЗМЕРЫ.get(id);
+        int[] wasThere = SIZES.get(id);
         if (wasThere != null) {
             return wasThere;
         }
 
         int[] found = readIt(texture2(id));
-        РАЗМЕРЫ.put(id, found);
+        SIZES.put(id, found);
         return found;
     }
 
     private static int[] readIt(ResourceLocation file) {
         try {
-            Resource ресурс = Minecraft.getInstance().getResourceManager().getResource(file).orElse(null);
-            if (ресурс == null) {
+            Resource resource = Minecraft.getInstance().getResourceManager().getResource(file).orElse(null);
+            if (resource == null) {
                 return null;
             }
 
-            try (InputStream поток = ресурс.open(); NativeImage picture2 = NativeImage.read(поток)) {
+            try (InputStream stream = resource.open(); NativeImage picture2 = NativeImage.read(stream)) {
                 return new int[]{picture2.getWidth(), picture2.getHeight()};
             }
-        } catch (Exception не_вышло) {
+        } catch (Exception didNotWork) {
             return null;
         }
     }
 
     /** Draw the whole picture into the rectangle, stretching it to fit. */
-    public static void блит(GuiGraphics g, ResourceLocation id, int x, int y, int w, int h) {
+    public static void blitImage(GuiGraphics g, ResourceLocation id, int x, int y, int w, int h) {
         int[] size = size(id);
         int width = size == null || size[0] <= 0 ? w : size[0];
         int height = size == null || size[1] <= 0 ? h : size[1];
@@ -110,7 +110,7 @@ public final class Sprites {
     }
 
     /** Draw the part {@code (u, v, w, h)} of a {@code tw} × {@code th} picture into the rectangle. */
-    public static void блит(GuiGraphics g, ResourceLocation id, int tw, int th, int x, int y, int u, int v, int w, int h) {
+    public static void blitImage(GuiGraphics g, ResourceLocation id, int tw, int th, int x, int y, int u, int v, int w, int h) {
         g.blit(texture2(id), x, y, w, h, (float) u, (float) v, w, h, tw <= 0 ? w : tw, th <= 0 ? h : th);
     }
 }

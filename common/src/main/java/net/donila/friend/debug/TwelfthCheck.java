@@ -129,11 +129,11 @@ public final class TwelfthCheck {
         for (Entity e : world3.getEntitiesOfClass(
             Entity.class,
             around,
-            еx -> еx instanceof ItemEntity
-                || еx instanceof Arrow
-                || еx instanceof Boat
-                || еx instanceof AbstractMinecart
-                || еx instanceof ExperienceOrb
+            entityValue -> entityValue instanceof ItemEntity
+                || entityValue instanceof Arrow
+                || entityValue instanceof Boat
+                || entityValue instanceof AbstractMinecart
+                || entityValue instanceof ExperienceOrb
         )) {
             e.discard();
         }
@@ -211,10 +211,10 @@ public final class TwelfthCheck {
             arrow.setPos(var12 - 4.0, y + 3.0, z + 1.0);
             arrow.setDeltaMovement(0.0, -1.0, 0.0);
             world3.addFreshEntity(arrow);
-            Boat лодка = (Boat)EntityType.BOAT.create(world3);
-            if (лодка != null) {
-                лодка.moveTo(var12 + 5.0, y, z - 3.0, 30.0F, 0.0F);
-                world3.addFreshEntity(лодка);
+            Boat boat = (Boat)EntityType.BOAT.create(world3);
+            if (boat != null) {
+                boat.moveTo(var12 + 5.0, y, z - 3.0, 30.0F, 0.0F);
+                world3.addFreshEntity(boat);
             }
 
             Minecart minecart = (Minecart)EntityType.MINECART.create(world3);

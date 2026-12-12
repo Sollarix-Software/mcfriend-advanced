@@ -188,9 +188,9 @@ public final class HimselfIntoMine implements Task {
     private int steppedToTo = -1;
     private int higherAll = Integer.MAX_VALUE;
     private int withoutLifts;
-    private Direction прямаяСторона;
-    private int прямаяСбоев;
-    private int факелВ = -100;
+    private Direction straightSide;
+    private int straightFailures;
+    private int torchAt = -100;
     private static final int NOT_LIFTS = 600;
     public static volatile boolean WITHOUT_GUARDS_LIFTS;
     private BlockPos notRepairs;
@@ -374,7 +374,7 @@ public final class HimselfIntoMine implements Task {
 
                 if (!this.listen(who, world3)) {
                     if (p.step2 == OwnMine.Step.DOWN) {
-                        this.осветить(who, world3, sh);
+                        this.illuminate(who, world3, sh);
                         this.guest(who, world3, p);
                         this.guards(who, world3, sh, p);
                     }
@@ -762,7 +762,7 @@ public final class HimselfIntoMine implements Task {
             return "нет кирки";
         }
 
-        if (p.goals2 == OwnMine.Goal.DIAMOND && !OwnMine.естьКиркаДляАлмазов(who)) {
+        if (p.goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(who)) {
             return "нет кирки";
         }
 
@@ -2484,7 +2484,7 @@ public final class HimselfIntoMine implements Task {
                                     this.towardEdgeFromWhere = null;
                                     this.towardEdgeStands = 0;
                                     this.pitWillSay = false;
-                                    if (!this.прямаяЛестница(who, world3, sh, p) && !climbs && who.tickCount - this.sentOffIn >= 20) {
+                                    if (!this.straightStairs(who, world3, sh, p) && !climbs && who.tickCount - this.sentOffIn >= 20) {
                                         who.onFoot(false);
                                         if (who.choiceUp()) {
                                             this.trip = who.trip();
@@ -2958,8 +2958,8 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
-    private void осветить(BoryaEntity who, ServerLevel world3, OwnMine sh) {
-        if (who.tickCount - this.факелВ < 20) {
+    private void illuminate(BoryaEntity who, ServerLevel world3, OwnMine sh) {
+        if (who.tickCount - this.torchAt < 20) {
             return;
         }
         BlockPos there = who.blockPosition();
@@ -2979,17 +2979,17 @@ public final class HimselfIntoMine implements Task {
         if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
             return;
         }
-        if (!this.взятьФакел(who)) {
+        if (!this.takeTorch(who)) {
             return;
         }
         world3.setBlock(there, Blocks.TORCH.defaultBlockState(), 3);
         world3.playSound(null, there, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
-        this.факелВ = who.tickCount;
+        this.torchAt = who.tickCount;
         McFriend.LOGGER.info("Боря: своя шахта — поставил факел в {} (свет был <= 1)", there.toShortString());
     }
 
-    private boolean взятьФакел(BoryaEntity who) {
+    private boolean takeTorch(BoryaEntity who) {
         for (int i = 0; i < 27; i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.is(Items.TORCH)) {
@@ -3003,29 +3003,29 @@ public final class HimselfIntoMine implements Task {
         }
 
         // Пробуем скрафтить 4 факела из угля + палки (при необходимости делаем палки из досок/брёвен)
-        int угольСлот = -1;
+        int coalSlot = -1;
         for (int i = 0; i < 27; i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
-                угольСлот = i;
+                coalSlot = i;
                 break;
             }
         }
-        if (угольСлот < 0) {
+        if (coalSlot < 0) {
             return false;
         }
 
-        int палкаСлот = найтиПалку(who);
-        if (палкаСлот < 0) {
-            int доскиСлот = -1;
+        int stickSlot = findStick(who);
+        if (stickSlot < 0) {
+            int planksSlot = -1;
             for (int i = 0; i < 27; i++) {
                 ItemStack s = who.bag().getItem(i);
                 if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
-                    доскиСлот = i;
+                    planksSlot = i;
                     break;
                 }
             }
-            if (доскиСлот < 0) {
+            if (planksSlot < 0) {
                 for (int i = 0; i < 27; i++) {
                     ItemStack s = who.bag().getItem(i);
                     if (s.is(ItemTags.LOGS)) {
@@ -3038,7 +3038,7 @@ public final class HimselfIntoMine implements Task {
                         }
                         for (int j = 0; j < 27; j++) {
                             if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
-                                доскиСлот = j;
+                                planksSlot = j;
                                 break;
                             }
                         }
@@ -3046,32 +3046,32 @@ public final class HimselfIntoMine implements Task {
                     }
                 }
             }
-            if (доскиСлот >= 0) {
-                ItemStack d3 = who.bag().getItem(доскиСлот);
+            if (planksSlot >= 0) {
+                ItemStack d3 = who.bag().getItem(planksSlot);
                 d3.shrink(2);
                 if (d3.isEmpty()) {
-                    who.bag().setItem(доскиСлот, ItemStack.EMPTY);
+                    who.bag().setItem(planksSlot, ItemStack.EMPTY);
                 }
                 if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
                     m.addItem(new ItemStack(Items.STICK, 4));
                 }
-                палкаСлот = найтиПалку(who);
+                stickSlot = findStick(who);
             }
         }
 
-        if (палкаСлот < 0) {
+        if (stickSlot < 0) {
             return false;
         }
 
-        ItemStack coal = who.bag().getItem(угольСлот);
+        ItemStack coal = who.bag().getItem(coalSlot);
         coal.shrink(1);
         if (coal.isEmpty()) {
-            who.bag().setItem(угольСлот, ItemStack.EMPTY);
+            who.bag().setItem(coalSlot, ItemStack.EMPTY);
         }
-        ItemStack stick = who.bag().getItem(палкаСлот);
+        ItemStack stick = who.bag().getItem(stickSlot);
         stick.shrink(1);
         if (stick.isEmpty()) {
-            who.bag().setItem(палкаСлот, ItemStack.EMPTY);
+            who.bag().setItem(stickSlot, ItemStack.EMPTY);
         }
         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
             m.addItem(new ItemStack(Items.TORCH, 3));
@@ -3080,7 +3080,7 @@ public final class HimselfIntoMine implements Task {
         return true;
     }
 
-    private static int найтиПалку(BoryaEntity who) {
+    private static int findStick(BoryaEntity who) {
         for (int i = 0; i < 27; i++) {
             if (who.bag().getItem(i).is(Items.STICK)) {
                 return i;
@@ -3089,44 +3089,44 @@ public final class HimselfIntoMine implements Task {
         return -1;
     }
 
-    private boolean прямаяЛестница(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
-        if (!who.existsPickaxe() || this.прямаяСбоев >= 8) {
+    private boolean straightStairs(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
+        if (!who.existsPickaxe() || this.straightFailures >= 8) {
             return false;
         }
 
         BlockPos there = who.blockPosition();
-        if (this.прямаяСторона == null) {
+        if (this.straightSide == null) {
             HomeMemory.Home home = who.home().home();
             if (home != null) {
                 double dx = home.x() - who.getX();
                 double dz = home.z() - who.getZ();
-                this.прямаяСторона = Math.abs(dx) >= Math.abs(dz)
+                this.straightSide = Math.abs(dx) >= Math.abs(dz)
                     ? (dx >= 0.0 ? Direction.EAST : Direction.WEST)
                     : (dz >= 0.0 ? Direction.SOUTH : Direction.NORTH);
             } else {
-                this.прямаяСторона = who.getDirection();
+                this.straightSide = who.getDirection();
             }
         }
 
         Direction[] orderly = new Direction[]{
-            this.прямаяСторона,
-            this.прямаяСторона.getClockWise(),
-            this.прямаяСторона.getCounterClockWise(),
-            this.прямаяСторона.getOpposite()
+            this.straightSide,
+            this.straightSide.getClockWise(),
+            this.straightSide.getCounterClockWise(),
+            this.straightSide.getOpposite()
         };
 
         for (Direction d3 : orderly) {
             BlockPos TRACK = there.relative(d3).above();
-            HimselfIntoMine.Tier рез = this.ready(who, world3, sh, p, there, TRACK, true);
-            if (рез == HimselfIntoMine.Tier.WORK) {
-                this.прямаяСторона = d3;
-                this.прямаяСбоев = 0;
+            HimselfIntoMine.Tier resultCode = this.ready(who, world3, sh, p, there, TRACK, true);
+            if (resultCode == HimselfIntoMine.Tier.WORK) {
+                this.straightSide = d3;
+                this.straightFailures = 0;
                 this.what = "копает прямую лестницу наверх";
                 return true;
             }
-            if (рез == HimselfIntoMine.Tier.READY) {
-                this.прямаяСторона = d3;
-                this.прямаяСбоев = 0;
+            if (resultCode == HimselfIntoMine.Tier.READY) {
+                this.straightSide = d3;
+                this.straightFailures = 0;
                 this.what = "поднимается по лестнице наверх";
                 if (who.trip() != this.trip || who.goalsMove() == null || !TRACK.equals(who.goalsMove())) {
                     who.onFoot(true);
@@ -3140,7 +3140,7 @@ public final class HimselfIntoMine implements Task {
             }
         }
 
-        this.прямаяСбоев++;
+        this.straightFailures++;
         return false;
     }
 

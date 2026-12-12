@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class SkipNightWithBorya {
     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/SleepStatus;areEnoughDeepSleeping(ILjava/util/List;)Z"))
     private boolean mcfriend$andBoryaSleep(SleepStatus status, int percent, List<ServerPlayer> player2) {
-        boolean игрокиСпят = status.areEnoughDeepSleeping(percent, player2);
-        boolean боряСпит = NightSkip.may((ServerLevel)(Object)this);
-        return игрокиСпят && боряСпит;
+        boolean playersSleeping = status.areEnoughDeepSleeping(percent, player2);
+        boolean boryaSleeping = NightSkip.may((ServerLevel)(Object)this);
+        return playersSleeping && boryaSleeping;
     }
 }

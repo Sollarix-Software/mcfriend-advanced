@@ -144,7 +144,7 @@ public class McFriend {
         BoryaWindowServer.register();
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
-        Platform.get().events().playerDisconnect((обработчик, server) -> BoryaBedSync.forgets(обработчик));
+        Platform.get().events().playerDisconnect((handler, server) -> BoryaBedSync.forgets(handler));
         Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
             if (!world3.isClientSide && world3 instanceof ServerLevel server) {
                 BlockPos where = whereTo.getBlockPos();

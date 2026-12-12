@@ -151,12 +151,12 @@ public final class HostileMove {
         }
 
         while (!queue.isEmpty()) {
-            long тутx = queue.dequeueLong();
-            int DEEPER = layer2.get(тутx);
+            long hereValue = queue.dequeueLong();
+            int DEEPER = layer2.get(hereValue);
             if (DEEPER < stone2) {
-                int x = BlockPos.getX(тутx);
-                int y = BlockPos.getY(тутx);
-                int z = BlockPos.getZ(тутx);
+                int x = BlockPos.getX(hereValue);
+                int y = BlockPos.getY(hereValue);
+                int z = BlockPos.getZ(hereValue);
 
                 for (Direction d : Direction.values()) {
                     long thereTo = BlockPos.asLong(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ());

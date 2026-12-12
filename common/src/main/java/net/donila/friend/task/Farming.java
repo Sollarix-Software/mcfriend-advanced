@@ -107,15 +107,15 @@ public final class Farming implements Task {
             return false;
         }
 
-        Goal найденная = this.foundGoals(world3, who, center, ask);
-        if (найденная == null) {
+        Goal foundItem = this.foundGoals(world3, who, center, ask);
+        if (foundItem == null) {
             if (ask) {
                 who.resetRequestWordBed();
                 this.sayNotGrip(who, world3);
             }
             return false;
         }
-        this.goals2 = найденная;
+        this.goals2 = foundItem;
         return true;
     }
 

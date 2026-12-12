@@ -148,9 +148,9 @@ public class McFriend {
         Platform.get().network().s2c(TrackPayload.TYPE, TrackPayload.CODEC);
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
-        Platform.get().events().playerDisconnect((обработчик, server) -> {
-            BoryaBedSync.forgets(обработчик);
-            ActiveSearch.disconnect(обработчик);
+        Platform.get().events().playerDisconnect((handler, server) -> {
+            BoryaBedSync.forgets(handler);
+            ActiveSearch.disconnect(handler);
         });
         Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
             if (!world3.isClientSide && world3 instanceof ServerLevel server) {

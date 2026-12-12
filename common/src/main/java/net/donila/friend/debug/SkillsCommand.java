@@ -65,25 +65,25 @@ public final class SkillsCommand {
             );
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> branchCommand(String name, String branch, String узелБори) {
+    private static LiteralArgumentBuilder<CommandSourceStack> branchCommand(String name, String branch, String boryaNode) {
         return Commands.literal(name)
             .then(
                 Commands.literal("очко")
-                    .executes(c -> pointsBranch(c.getSource(), branch, узелБори, 1))
+                    .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, 1))
                     .then(
                         Commands.argument("сколько", IntegerArgumentType.integer(1, 5))
-                            .executes(c -> pointsBranch(c.getSource(), branch, узелБори, IntegerArgumentType.getInteger(c, "сколько")))
+                            .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "сколько")))
                     )
             )
             .then(
                 Commands.literal("ступень")
                     .then(
                         Commands.argument("сколько", IntegerArgumentType.integer(0, 5))
-                            .executes(c -> tierBranch(c.getSource(), branch, узелБори, IntegerArgumentType.getInteger(c, "сколько")))
+                            .executes(c -> tierBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "сколько")))
                     )
             )
             .then(Commands.literal("открыть").executes(c -> {
-                OpenSkills.opens2(OpenSkills.BORYA, узелБори);
+                OpenSkills.opens2(OpenSkills.BORYA, boryaNode);
                 return sayBranch(c.getSource(), branch);
             }))
             .then(Commands.literal("сброс").executes(c -> {
@@ -92,15 +92,15 @@ public final class SkillsCommand {
             }));
     }
 
-    private static int pointsBranch(CommandSourceStack fromWhere, String branch, String узелБори, int howMany) {
-        OpenSkills.opens2(OpenSkills.BORYA, узелБори);
+    private static int pointsBranch(CommandSourceStack fromWhere, String branch, String boryaNode, int howMany) {
+        OpenSkills.opens2(OpenSkills.BORYA, boryaNode);
         BranchPoints.plusPoints(branch, howMany);
         return sayBranch(fromWhere, branch);
     }
 
-    private static int tierBranch(CommandSourceStack fromWhere, String branch, String узелБори, int howMany) {
+    private static int tierBranch(CommandSourceStack fromWhere, String branch, String boryaNode, int howMany) {
         if (howMany > 0) {
-            OpenSkills.opens2(OpenSkills.BORYA, узелБори);
+            OpenSkills.opens2(OpenSkills.BORYA, boryaNode);
         }
         BranchPoints.setDownTier(branch, howMany);
         return sayBranch(fromWhere, branch);

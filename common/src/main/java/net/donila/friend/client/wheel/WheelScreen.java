@@ -79,7 +79,7 @@ public class WheelScreen extends Screen {
     private float cy;
     private boolean leave2;
     private long choiceIn = -1L;
-    private BoryaEntity куклаЦентр;
+    private BoryaEntity dollCenter;
 
     public static boolean mayOpens(Minecraft game) {
         if (waitRelease && !keyPressed(game)) {
@@ -125,28 +125,28 @@ public class WheelScreen extends Screen {
                 String id = answer.id();
                 return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id) || "настройки_подсветки".equals(id);
             });
-            boolean естьДействие = this.wheel.answer().stream().anyMatch(a -> a.folder().startsWith("Действие…"));
-            String папкаПоиска = естьДействие ? "Действие…/Отслеживание…" : "Отслеживание";
+            boolean hasAction = this.wheel.answer().stream().anyMatch(a -> a.folder().startsWith("Действие…"));
+            String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
             this.wheel.answer().add(new WheelShow.Answer(
                 "пассив",
                 PointerHud.passiveOn() ? "Пассивное отслеживание · вкл" : "Пассивное отслеживание",
                 true,
                 "",
-                папкаПоиска
+                searchFolder
             ));
             this.wheel.answer().add(new WheelShow.Answer(
                 "актив",
                 PointerHud.searching() ? "Активный поиск · вкл" : "Активный поиск",
                 true,
                 "",
-                папкаПоиска
+                searchFolder
             ));
             this.wheel.answer().add(new WheelShow.Answer(
                 "настройки_подсветки",
                 "Настройка подсветки",
                 true,
                 "",
-                папкаПоиска
+                searchFolder
             ));
         }
         this.began = true;
@@ -376,33 +376,33 @@ public class WheelScreen extends Screen {
         }
     }
 
-    private boolean надБорейВЦентре(double mouseX, double mouseY) {
+    private boolean centeredAboveBorya(double mouseX, double mouseY) {
         return this.question.o > 0.4F && Math.hypot(mouseX - this.cx, mouseY - this.cy) <= this.radius * this.share2;
     }
 
-    private BoryaEntity боряДляЦентра() {
+    private BoryaEntity centeredBorya() {
         if (this.minecraft == null || this.minecraft.level == null) {
             return null;
         }
-        if (this.куклаЦентр == null || this.куклаЦентр.level() != this.minecraft.level) {
-            this.куклаЦентр = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
+        if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
+            this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
         }
-        return this.куклаЦентр;
+        return this.dollCenter;
     }
 
     private void drawPicQuestion(GuiGraphics g, int mouseX, int mouseY) {
         float o = Math.max(0.0F, Math.min(1.0F, this.question.o));
         if (!(o < 0.1F)) {
             if (this.folder.isEmpty()) {
-                BoryaEntity borya = this.боряДляЦентра();
+                BoryaEntity borya = this.centeredBorya();
                 if (borya != null) {
                     int scale = Math.max(12, Math.round(25.0F * this.question.m * this.share2));
-                    int полШ = Math.round(44.0F * this.share2);
-                    int полВ = Math.round(48.0F * this.share2);
-                    int x1 = Math.round(this.cx) - полШ;
-                    int y1 = Math.round(this.cy) - полВ;
-                    int x2 = Math.round(this.cx) + полШ;
-                    int y2 = Math.round(this.cy) + полВ;
+                    int halfWidth = Math.round(44.0F * this.share2);
+                    int halfHeight = Math.round(48.0F * this.share2);
+                    int x1 = Math.round(this.cx) - halfWidth;
+                    int y1 = Math.round(this.cy) - halfHeight;
+                    int x2 = Math.round(this.cx) + halfWidth;
+                    int y2 = Math.round(this.cy) + halfHeight;
                     InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, borya);
                     return;
                 }

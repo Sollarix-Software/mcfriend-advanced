@@ -24,15 +24,15 @@ public final class Blur {
     private static PostChain chain;
     private static int width = -1;
     private static int height = -1;
-    private static boolean не_вышло;
+    private static boolean didNotWork;
 
     private Blur() {
     }
 
-    public static void applied(float частичные) {
+    public static void applied(float partialValues) {
         Minecraft game = Minecraft.getInstance();
         RenderTarget goals2 = game.getMainRenderTarget();
-        if (не_вышло || goals2 == null) {
+        if (didNotWork || goals2 == null) {
             return;
         }
 
@@ -48,15 +48,15 @@ public final class Blur {
                 height = goals2.height;
             }
 
-            chain.process(частичные);
-        } catch (Exception не_смогла) {
-            не_вышло = true;
+            chain.process(partialValues);
+        } catch (Exception couldNot) {
+            didNotWork = true;
             if (chain != null) {
                 chain.close();
                 chain = null;
             }
 
-            McFriend.LOGGER.warn("Размытие фона недоступно, экран рисуется без него", не_смогла);
+            McFriend.LOGGER.warn("Размытие фона недоступно, экран рисуется без него", couldNot);
         }
     }
 }

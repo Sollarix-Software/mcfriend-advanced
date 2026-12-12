@@ -191,13 +191,13 @@ final class TreeCheck {
         if (Files.exists(file)) {
             try {
                 for (String lines : Files.readAllLines(file)) {
-                    String[] вк = lines.strip().split(" ");
-                    if (вк.length == 3 && "+".equals(вк[0])) {
-                        if (!OpenSkills.opens(вк[1], вк[2])) {
-                            OpenSkills.againKey(вк[1], вк[2]);
+                    String[] enabledFlag = lines.strip().split(" ");
+                    if (enabledFlag.length == 3 && "+".equals(enabledFlag[0])) {
+                        if (!OpenSkills.opens(enabledFlag[1], enabledFlag[2])) {
+                            OpenSkills.againKey(enabledFlag[1], enabledFlag[2]);
                         }
-                    } else if (вк.length == 2 && OpenSkills.opens(вк[0], вк[1])) {
-                        OpenSkills.againKey(вк[0], вк[1]);
+                    } else if (enabledFlag.length == 2 && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                        OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
                     }
                 }
 
@@ -249,15 +249,15 @@ final class TreeCheck {
             e.discard();
         }
 
-        int yПоля = terrain(world3, 4491, -3010);
+        int fieldY = terrain(world3, 4491, -3010);
 
-        for (BlockPos p : BlockPos.betweenClosed(4483, yПоля - 4, -3018, 4499, yПоля + 10, -3002)) {
+        for (BlockPos p : BlockPos.betweenClosed(4483, fieldY - 4, -3018, 4499, fieldY + 10, -3002)) {
             if (world3.getBlockState(p).is(Blocks.CRAFTING_TABLE)) {
                 world3.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             }
         }
 
-        for (ItemEntity e : world3.getEntitiesOfClass(ItemEntity.class, new AABB(4481.0, yПоля - 8, -3020.0, 4501.0, yПоля + 20, -3000.0))) {
+        for (ItemEntity e : world3.getEntitiesOfClass(ItemEntity.class, new AABB(4481.0, fieldY - 8, -3020.0, 4501.0, fieldY + 20, -3000.0))) {
             e.discard();
         }
     }
@@ -267,27 +267,27 @@ final class TreeCheck {
     }
 
     private static void skill(ServerLevel world3, boolean mines2) {
-        List<String> открыл = new ArrayList<>();
+        List<String> opened = new ArrayList<>();
 
-        for (String[] вк : SKILL) {
-            boolean need = mines2 || !"добыча".equals(вк[1]);
-            if (need && !OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.opens2(вк[0], вк[1]);
-                открыл.add(вк[0] + " " + вк[1]);
-            } else if (!need && OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.againKey(вк[0], вк[1]);
+        for (String[] enabledFlag : SKILL) {
+            boolean need = mines2 || !"добыча".equals(enabledFlag[1]);
+            if (need && !OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.opens2(enabledFlag[0], enabledFlag[1]);
+                opened.add(enabledFlag[0] + " " + enabledFlag[1]);
+            } else if (!need && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
             }
         }
 
-        for (String[] вк : HIGHER) {
-            if (OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.againKey(вк[0], вк[1]);
-                открыл.add("+ " + вк[0] + " " + вк[1]);
+        for (String[] enabledFlag : HIGHER) {
+            if (OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
+                opened.add("+ " + enabledFlag[0] + " " + enabledFlag[1]);
             }
         }
 
         try {
-            Files.write(fileSkill(world3), открыл);
+            Files.write(fileSkill(world3), opened);
         } catch (IOException e) {
             McFriend.LOGGER.warn("ПРОВЕРКА | дерево: список навыков не записал", e);
         }

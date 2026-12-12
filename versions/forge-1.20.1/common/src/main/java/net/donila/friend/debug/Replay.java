@@ -79,7 +79,7 @@ public final class Replay {
 
     private static Replay.Recording readIt(java.nio.file.Path file) throws IOException {
         Replay.Recording z2 = new Replay.Recording();
-        RegistryLookup<net.minecraft.world.level.block.Block> реестр = BuiltInRegistries.BLOCK.asLookup();
+        RegistryLookup<net.minecraft.world.level.block.Block> registryRef = BuiltInRegistries.BLOCK.asLookup();
 
         for (String lines : Files.readAllLines(file, StandardCharsets.UTF_8)) {
             if (!lines.isEmpty() && !lines.startsWith("#")) {
@@ -109,8 +109,8 @@ public final class Replay {
                                     new Replay.Block(
                                         Integer.parseInt(ch[1]),
                                         new BlockPos(Integer.parseInt(ch[2]), Integer.parseInt(ch[3]), Integer.parseInt(ch[4])),
-                                        BlockStateParser.parseForBlock(реестр, ch[5], false).blockState(),
-                                        BlockStateParser.parseForBlock(реестр, ch[6], false).blockState()
+                                        BlockStateParser.parseForBlock(registryRef, ch[5], false).blockState(),
+                                        BlockStateParser.parseForBlock(registryRef, ch[6], false).blockState()
                                     )
                                 );
                             continue;
@@ -196,7 +196,7 @@ public final class Replay {
                                 Integer.parseInt(ch[12])
                             )
                         );
-                } catch (RuntimeException | CommandSyntaxException плохо) {
+                } catch (RuntimeException | CommandSyntaxException poor) {
                     z2.bad++;
                 }
             }
@@ -229,21 +229,21 @@ public final class Replay {
                 Locale.ROOT, "Повтор похода %d: %s%s, %.0f с.", z2.number, z2.result, "-".equals(z2.whySo) ? "" : " (" + z2.whySo + ")", z2.frame.size() / 20.0
             )
         );
-        java.nio.file.Path мирФайл = FOLDER.resolve("поход-" + number + ".мир");
-        if (Files.exists(мирФайл)) {
+        java.nio.file.Path worldFile = FOLDER.resolve("поход-" + number + ".мир");
+        if (Files.exists(worldFile)) {
             try {
-                int поменяли = 0;
+                int changedValues = 0;
 
-                for (Replay.Cell toward : around(мирФайл)) {
+                for (Replay.Cell toward : around(worldFile)) {
                     BlockState was = world3.getBlockState(toward.where());
                     if (was != toward.how()) {
                         go2.stands.add(new Replay.Cell(toward.where(), was));
                         world3.setBlock(toward.where(), toward.how(), 50);
-                        поменяли++;
+                        changedValues++;
                     }
                 }
 
-                answer.append(" Мир вокруг пути — как на стенде: поправлено блоков ").append(поменяли).append('.');
+                answer.append(" Мир вокруг пути — как на стенде: поправлено блоков ").append(changedValues).append('.');
             } catch (IOException | RuntimeException | CommandSyntaxException trouble) {
                 answer.append(" Мир вокруг пути не прочитался: ").append(trouble.getMessage()).append('.');
             }
@@ -291,20 +291,20 @@ public final class Replay {
     }
 
     private static List<Replay.Cell> around(java.nio.file.Path file) throws IOException, CommandSyntaxException {
-        RegistryLookup<net.minecraft.world.level.block.Block> реестр = BuiltInRegistries.BLOCK.asLookup();
-        List<BlockState> палитра = new ArrayList<>();
+        RegistryLookup<net.minecraft.world.level.block.Block> registryRef = BuiltInRegistries.BLOCK.asLookup();
+        List<BlockState> palette = new ArrayList<>();
         List<Replay.Cell> cell2 = new ArrayList<>();
 
         String lines;
-        try (BufferedReader чтение = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)), StandardCharsets.UTF_8))) {
-            while ((lines = чтение.readLine()) != null) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(file)), StandardCharsets.UTF_8))) {
+            while ((lines = reader.readLine()) != null) {
                 String[] ch = lines.split(" ");
                 if ("з".equals(ch[0])) {
-                    палитра.add(BlockStateParser.parseForBlock(реестр, ch[2], false).blockState());
+                    palette.add(BlockStateParser.parseForBlock(registryRef, ch[2], false).blockState());
                 } else if ("в".equals(ch[0])) {
                     cell2.add(
                         new Replay.Cell(
-                            new BlockPos(Integer.parseInt(ch[1]), Integer.parseInt(ch[2]), Integer.parseInt(ch[3])), палитра.get(Integer.parseInt(ch[4]))
+                            new BlockPos(Integer.parseInt(ch[1]), Integer.parseInt(ch[2]), Integer.parseInt(ch[3])), palette.get(Integer.parseInt(ch[4]))
                         )
                     );
                 }
@@ -452,17 +452,17 @@ public final class Replay {
         Replay.Player you = p.recording.you.get(p.tick());
         if (you != null) {
             if (p.you == null || p.you.isRemoved()) {
-                ArmorStand стойка = (ArmorStand)EntityType.ARMOR_STAND.create(p.world3);
-                if (стойка == null) {
+                ArmorStand stand = (ArmorStand)EntityType.ARMOR_STAND.create(p.world3);
+                if (stand == null) {
                     return;
                 }
 
-                стойка.addTag("mcfriend_povtor");
-                стойка.setNoGravity(true);
-                стойка.setInvulnerable(true);
-                стойка.moveTo(you.x(), you.y(), you.z(), you.turns(), 0.0F);
-                p.you = стойка;
-                p.world3.addFreshEntity(стойка);
+                stand.addTag("mcfriend_povtor");
+                stand.setNoGravity(true);
+                stand.setInvulnerable(true);
+                stand.moveTo(you.x(), you.y(), you.z(), you.turns(), 0.0F);
+                p.you = stand;
+                p.world3.addFreshEntity(stand);
             }
 
             p.you.setPos(you.x(), you.y(), you.z());
@@ -490,13 +490,13 @@ public final class Replay {
         }
     }
 
-    private static void appliedTo(Replay.Display p, int tick, boolean живьём) {
+    private static void appliedTo(Replay.Display p, int tick, boolean liveView) {
         List<Replay.Block> block2 = p.recording.block2;
 
         while (p.applied < block2.size() && block2.get(p.applied).tick() <= tick) {
             Replay.Block b = block2.get(p.applied++);
             p.world3.setBlock(b.where(), b.became(), 50);
-            if (живьём) {
+            if (liveView) {
                 effect(p.world3, b);
             }
         }
@@ -530,16 +530,16 @@ public final class Replay {
     }
 
     private static DamageSource hit(Entity whomDat, String than) {
-        DamageSources источники = whomDat.damageSources();
+        DamageSources sources = whomDat.damageSources();
 
         return switch (than) {
-            case "drown" -> источники.drown();
-            case "inWall" -> источники.inWall();
-            case "lava" -> источники.lava();
-            case "inFire" -> источники.inFire();
-            case "onFire" -> источники.onFire();
-            case "fall" -> источники.fall();
-            default -> источники.generic();
+            case "drown" -> sources.drown();
+            case "inWall" -> sources.inWall();
+            case "lava" -> sources.lava();
+            case "inFire" -> sources.inFire();
+            case "onFire" -> sources.onFire();
+            case "fall" -> sources.fall();
+            default -> sources.generic();
         };
     }
 
@@ -562,9 +562,9 @@ public final class Replay {
 
     private static void label(Replay.Display p) {
         Replay.Frame toward = p.frame();
-        int пузыри = Mth.clamp((int)Math.ceil(toward.air() / 30.0), 0, 10);
+        int bubbles = Mth.clamp((int)Math.ceil(toward.air() / 30.0), 0, 10);
         Entry<Integer, String> task2 = p.recording.does.floorEntry(p.tick());
-        String label2 = (task2 == null ? "" : task2.getValue() + " · ") + move2(p, toward) + " · воздух " + пузыри + "/10 · хп " + Math.round(toward.hp());
+        String label2 = (task2 == null ? "" : task2.getValue() + " · ") + move2(p, toward) + " · воздух " + bubbles + "/10 · хп " + Math.round(toward.hp());
         if (p.label) {
             if (!label2.equals(p.label2)) {
                 p.actor.setCustomName(Component.literal(label2));

@@ -73,10 +73,10 @@ public final class Mark {
 
     private static void borya(int number, ServerLevel world3, BoryaEntity borya) {
         HomeMemory.Home home = borya.home().home();
-        StringBuilder показатели = new StringBuilder();
+        StringBuilder metrics = new StringBuilder();
 
-        for (Meter показатель : borya.meters().all()) {
-            показатели.append(String.format(Locale.ROOT, " %s %.1f", показатель.name(), показатель.value()));
+        for (Meter metric : borya.meters().all()) {
+            metrics.append(String.format(Locale.ROOT, " %s %.1f", metric.name(), metric.value()));
         }
 
         lines(
@@ -88,7 +88,7 @@ public final class Mark {
                 world3.dimension().location(),
                 borya.tasks().now(),
                 borya.getHealth(),
-                показатели
+                metrics
             )
         );
         lines(
@@ -107,10 +107,10 @@ public final class Mark {
         );
         lines(number, home(world3, borya));
         long silent = borya.bubble().silent() / 20L;
-        StringBuilder фразы = new StringBuilder();
+        StringBuilder remarks = new StringBuilder();
 
         for (Bubble.Sounded f : borya.bubble().sounded2()) {
-            фразы.append(фразы.isEmpty() ? "" : "; ")
+            remarks.append(remarks.isEmpty() ? "" : "; ")
                 .append(
                     String.format(
                         Locale.ROOT, "«%s» %d с назад%s", f.text(), (world3.getGameTime() - f.whenName()) / 20L, f.place3() == null ? "" : " (" + f.place3() + ")"
@@ -118,7 +118,7 @@ public final class Mark {
                 );
         }
 
-        lines(number, String.format(Locale.ROOT, "Боря: молчит %d с; последние фразы: %s", silent, фразы.isEmpty() ? "нет" : фразы));
+        lines(number, String.format(Locale.ROOT, "Боря: молчит %d с; последние фразы: %s", silent, remarks.isEmpty() ? "нет" : remarks));
         lines(number, "Боря: " + borya.grove().forMark(world3, borya));
         lines(number, BetaLog.lines(world3, borya));
         List<Mob> angry2 = world3.getEntitiesOfClass(Mob.class, borya.getBoundingBox().inflate(40.0), m -> m.isAlive() && m != borya && Threat.threat(m));

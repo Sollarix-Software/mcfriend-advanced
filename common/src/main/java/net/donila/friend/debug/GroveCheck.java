@@ -190,8 +190,8 @@ final class GroveCheck {
             "Боря идёт в рощу к месту срубленного дерева, подбирает 3 саженца и тут же сажает их на пустые места рощи. В окне H: «Собирает саженцы», потом «Сажает рощу».",
             with -> home2(with, true, true, b -> {
                 grove(b, 0, 0, OAK, 4, 0, OAK, 0, 4, OAK);
-                BlockPos сруб = b.grove().cellForCheck(2, 2);
-                felled(b, сруб.getX(), сруб.getZ(), 3);
+                BlockPos logCabin = b.grove().cellForCheck(2, 2);
+                felled(b, logCabin.getX(), logCabin.getZ(), 3);
             })
         ),
         new Check.Entry(
@@ -256,9 +256,9 @@ final class GroveCheck {
         if (Files.exists(file)) {
             try {
                 for (String lines : Files.readAllLines(file)) {
-                    String[] вк = lines.strip().split(" ");
-                    if (вк.length == 3 && OpenSkills.opens(вк[1], вк[2]) == "+".equals(вк[0])) {
-                        OpenSkills.againKey(вк[1], вк[2]);
+                    String[] enabledFlag = lines.strip().split(" ");
+                    if (enabledFlag.length == 3 && OpenSkills.opens(enabledFlag[1], enabledFlag[2]) == "+".equals(enabledFlag[0])) {
+                        OpenSkills.againKey(enabledFlag[1], enabledFlag[2]);
                     }
                 }
 
@@ -278,7 +278,7 @@ final class GroveCheck {
             }
 
             int y = terrain(world3, HOME.getX(), HOME.getZ());
-            int убрал = 0;
+            int removedValue = 0;
 
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 5; dz++) {
@@ -311,7 +311,7 @@ final class GroveCheck {
                                 }
                             } else {
                                 world3.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                                убрал++;
+                                removedValue++;
                             }
                         }
                     }
@@ -322,7 +322,7 @@ final class GroveCheck {
                 e.discard();
             }
 
-            McFriend.LOGGER.info("ПРОВЕРКА | роща: уборка, снял {} блоков саженцев, брёвен и листвы", убрал);
+            McFriend.LOGGER.info("ПРОВЕРКА | роща: уборка, снял {} блоков саженцев, брёвен и листвы", removedValue);
         }
     }
 
@@ -359,14 +359,14 @@ final class GroveCheck {
                 }
             }
 
-            int снял = 0;
+            int removedItem = 0;
 
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
                     BlockPos p = new BlockPos(x, world3.getHeight(Types.WORLD_SURFACE, x, z) - 1, z);
                     if (world3.getBlockState(p).is(BlockTags.SAPLINGS)) {
                         world3.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                        снял++;
+                        removedItem++;
                     }
                 }
             }
@@ -381,7 +381,7 @@ final class GroveCheck {
                 McFriend.LOGGER.warn("ПРОВЕРКА | роща: роща-холмы.txt не стёр", e);
             }
 
-            McFriend.LOGGER.info("ПРОВЕРКА | роща: холмы, уборка, снял {} саженцев", снял);
+            McFriend.LOGGER.info("ПРОВЕРКА | роща: холмы, уборка, снял {} саженцев", removedItem);
         }
     }
 
@@ -396,19 +396,19 @@ final class GroveCheck {
     }
 
     private static void skill(ServerLevel world3) {
-        List<String> поменял = new ArrayList<>();
+        List<String> changedValue = new ArrayList<>();
         if (!OpenSkills.opens("borya", "и1")) {
             OpenSkills.opens2("borya", "и1");
-            поменял.add("+ borya и1");
+            changedValue.add("+ borya и1");
         }
 
         if (OpenSkills.opens("borya", "добыча")) {
             OpenSkills.againKey("borya", "добыча");
-            поменял.add("- borya добыча");
+            changedValue.add("- borya добыча");
         }
 
         try {
-            Files.write(inWorld(world3, "роща-навыки.txt"), поменял);
+            Files.write(inWorld(world3, "роща-навыки.txt"), changedValue);
             Files.writeString(inWorld(world3, "роща-была.txt"), "да");
         } catch (IOException e) {
             McFriend.LOGGER.warn("ПРОВЕРКА | роща: список навыков не записал", e);
@@ -488,12 +488,12 @@ final class GroveCheck {
         });
     }
 
-    private static void felled(BoryaEntity b, int x, int z, int саженцев) {
+    private static void felled(BoryaEntity b, int x, int z, int saplingCount) {
         ServerLevel world3 = (ServerLevel)b.level();
         int y = ground(world3, x, z);
         throwName2(world3, x + 1, z, new ItemStack(Items.OAK_SAPLING, 1));
         throwName2(world3, x - 1, z + 1, new ItemStack(Items.OAK_SAPLING, 1));
-        throwName2(world3, x + 2, z - 2, new ItemStack(Items.OAK_SAPLING, Math.max(1, саженцев - 2)));
+        throwName2(world3, x + 2, z - 2, new ItemStack(Items.OAK_SAPLING, Math.max(1, saplingCount - 2)));
         throwName2(world3, x, z - 1, new ItemStack(Items.APPLE));
         throwName2(world3, x - 2, z - 1, new ItemStack(Items.STICK, 2));
         b.grove().logHouseForCheck(world3, new BlockPos(x, y, z));
@@ -513,13 +513,13 @@ final class GroveCheck {
         McFriend.LOGGER.info("ПРОВЕРКА | роща: {} у {} {}", new Object[]{what.location().getPath(), lower.toShortString(), cameOut ? "выросло" : "НЕ выросло"});
     }
 
-    private static void grove(BoryaEntity b, Object... клеткиИДеревья) {
+    private static void grove(BoryaEntity b, Object... cellsAndTrees) {
         ServerLevel world3 = (ServerLevel)b.level();
         b.grove().setDownForCheck(world3, GROVE, true);
 
-        for (int k = 0; k + 2 < клеткиИДеревья.length; k += 3) {
-            BlockPos lower = b.grove().cellForCheck((Integer)клеткиИДеревья[k], (Integer)клеткиИДеревья[k + 1]);
-            Object what = клеткиИДеревья[k + 2];
+        for (int k = 0; k + 2 < cellsAndTrees.length; k += 3) {
+            BlockPos lower = b.grove().cellForCheck((Integer)cellsAndTrees[k], (Integer)cellsAndTrees[k + 1]);
+            Object what = cellsAndTrees[k + 2];
             if (what instanceof Item sapling) {
                 world3.setBlock(lower, ((BlockItem)sapling).getBlock().defaultBlockState(), 2);
             } else {

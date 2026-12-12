@@ -94,17 +94,17 @@ public final class PlacedRenderer {
             zones2 = scores.zones2();
             Minecraft client = Minecraft.getInstance();
             if (mode2 == 2 && client.player != null) {
-                HomeZones.Zone here = внутриКакой(client.player.getX(), client.player.getZ());
+                HomeZones.Zone here = insideWhich(client.player.getX(), client.player.getZ());
                 String text;
                 if (here == null) {
-                    boolean естьДом = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.РОЛЬ_ДОМ);
-                    boolean естьВр = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.РОЛЬ_ВРЕМЯНКА);
-                    text = "[дом] Вне зон (дом: " + (естьДом ? "есть" : "нет") + ", времянка: " + (естьВр ? "есть" : "нет") + ")";
-                } else if (here.borya() == HomeZones.РОЛЬ_ДОМ) {
+                    boolean hasHome = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.HOME_ROLE);
+                    boolean hasCamp = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.CAMP_ROLE);
+                    text = "[дом] Вне зон (дом: " + (hasHome ? "есть" : "нет") + ", времянка: " + (hasCamp ? "есть" : "нет") + ")";
+                } else if (here.borya() == HomeZones.HOME_ROLE) {
                     text = "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)";
-                } else if (here.borya() == HomeZones.РОЛЬ_ВРЕМЯНКА) {
+                } else if (here.borya() == HomeZones.CAMP_ROLE) {
                     text = "[дом] Ты в: ВРЕМЯНКА (оранжевый)";
-                } else if (here.borya() == HomeZones.РОЛЬ_СТАРЫЙ) {
+                } else if (here.borya() == HomeZones.OLD_HOME_ROLE) {
                     text = "[дом] Ты в: СТАРЫЙ ДОМ (красный)";
                 } else {
                     text = "[дом] Вне зон";
@@ -114,12 +114,12 @@ public final class PlacedRenderer {
         }
     }
 
-    private static HomeZones.Zone внутриКакой(double px, double pz) {
+    private static HomeZones.Zone insideWhich(double px, double pz) {
         HomeZones.Zone special = null;
         for (HomeZones.Zone z2 : zones2) {
             if (inside(z2, px, pz)) {
                 special = z2;
-                if (z2.borya() == HomeZones.РОЛЬ_ДОМ) {
+                if (z2.borya() == HomeZones.HOME_ROLE) {
                     return z2;
                 }
             }
@@ -133,9 +133,9 @@ public final class PlacedRenderer {
 
         HomeZones.Zone special = null;
         for (HomeZones.Zone z2 : zones2) {
-            if (z2.borya() >= HomeZones.РОЛЬ_ДОМ && inside(z2, px, pz)) {
+            if (z2.borya() >= HomeZones.HOME_ROLE && inside(z2, px, pz)) {
                 special = z2;
-                if (z2.borya() == HomeZones.РОЛЬ_ДОМ) {
+                if (z2.borya() == HomeZones.HOME_ROLE) {
                     return z2;
                 }
             }
@@ -282,13 +282,13 @@ public final class PlacedRenderer {
     }
 
     private static float[] color2(HomeZones.Zone z2) {
-        if (z2.borya() == HomeZones.РОЛЬ_ДОМ) {
+        if (z2.borya() == HomeZones.HOME_ROLE) {
             return new float[]{0.15F, 1.0F, 0.35F};
         }
-        if (z2.borya() == HomeZones.РОЛЬ_ВРЕМЯНКА) {
+        if (z2.borya() == HomeZones.CAMP_ROLE) {
             return new float[]{1.0F, 0.72F, 0.15F};
         }
-        if (z2.borya() == HomeZones.РОЛЬ_СТАРЫЙ) {
+        if (z2.borya() == HomeZones.OLD_HOME_ROLE) {
             return new float[]{0.95F, 0.3F, 0.3F};
         }
         return switch (HomeGuess.tier(z2.chance())) {

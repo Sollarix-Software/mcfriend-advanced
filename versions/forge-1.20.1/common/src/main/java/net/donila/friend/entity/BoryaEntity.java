@@ -201,8 +201,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private long shieldCannotTo;
     private String shieldWhere;
     private long releaseIn = -4611686018427387904L;
-    private static final String ЩИТ_МЕДЛЕННО_ИМЯ = "mcfriend:shield_slow";
-    private static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(ЩИТ_МЕДЛЕННО_ИМЯ.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    private static final String SLOW_SHIELD_NAME = "mcfriend:shield_slow";
+    private static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(SLOW_SHIELD_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     private final ArrayDeque<UUID> arrowInHim = new ArrayDeque<>();
     private long blastIn = -1000L;
     public static final float POTIONS_WEAKER = 2.5F;
@@ -771,10 +771,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void shieldSlows() {
         AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        AttributeModifier медленно = new AttributeModifier(SHIELD_SLOW, ЩИТ_МЕДЛЕННО_ИМЯ, -0.8, Operation.MULTIPLY_TOTAL);
-        if (speed != null && this.shieldLifts() != speed.hasModifier(медленно)) {
+        AttributeModifier slowly = new AttributeModifier(SHIELD_SLOW, SLOW_SHIELD_NAME, -0.8, Operation.MULTIPLY_TOTAL);
+        if (speed != null && this.shieldLifts() != speed.hasModifier(slowly)) {
             if (this.shieldLifts()) {
-                speed.addTransientModifier(медленно);
+                speed.addTransientModifier(slowly);
             } else {
                 speed.removeModifier(SHIELD_SLOW);
             }
@@ -1878,7 +1878,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
      * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook, so the
      * break is noticed by comparing the equipment between two ticks (see {@link #заметитьСломавшееся}).
      */
-    public void сломалось(Item item, EquipmentSlot slot) {
+    public void broken(Item item, EquipmentSlot slot) {
         if (!this.level().isClientSide && slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) {
             McFriend.LOGGER.info("Боря: сломалась броня — {}", item);
             Remark.say2(this, Lines.FIGHT_BROKE, null, Set.of("броня"));
@@ -1891,27 +1891,27 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     /** Slots whose contents are watched for a break: both hands and the four armour pieces. */
-    private static final EquipmentSlot[] СЛЕДИМ = new EquipmentSlot[]{
+    private static final EquipmentSlot[] TRACKING = new EquipmentSlot[]{
         EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     };
 
     private ItemStack[] was = null;
 
-    private void заметитьСломавшееся() {
+    private void noticeBreakage() {
         if (this.level().isClientSide) {
             return;
         }
 
-        ItemStack[] now2 = new ItemStack[СЛЕДИМ.length];
-        for (int i = 0; i < СЛЕДИМ.length; i++) {
-            now2[i] = this.getItemBySlot(СЛЕДИМ[i]);
+        ItemStack[] now2 = new ItemStack[TRACKING.length];
+        for (int i = 0; i < TRACKING.length; i++) {
+            now2[i] = this.getItemBySlot(TRACKING[i]);
         }
 
         if (this.was != null) {
-            for (int i = 0; i < СЛЕДИМ.length; i++) {
+            for (int i = 0; i < TRACKING.length; i++) {
                 ItemStack previous = this.was[i];
                 if (previous.isDamageableItem() && now2[i].isEmpty()) {
-                    this.сломалось(previous.getItem(), СЛЕДИМ[i]);
+                    this.broken(previous.getItem(), TRACKING[i]);
                 }
             }
         }
@@ -1957,7 +1957,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private void pointsBorya() {
         if (this.level() instanceof ServerLevel world3) {
             BoryaProgress.boryaExists(world3);
-            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(игрокx -> игрокx.distanceTo(this) <= 32.0)) {
+            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(playerEntity -> playerEntity.distanceTo(this) <= 32.0)) {
                 int point = BoryaProgress.newPoints();
                 if (point > 0) {
                     if (!BoryaProgress.existsOnPrepWhatSpend()) {
@@ -2289,7 +2289,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean wantsLifts(ItemEntity lying) {
         long now2 = this.level().getGameTime();
-        this.wants.values().removeIf(хx -> хx.to() < now2);
+        this.wants.values().removeIf(xValue -> xValue.to() < now2);
 
         for (BoryaEntity.Wants x : this.wants.values()) {
             if (x.what().test(lying)) {

@@ -32,7 +32,7 @@ public final class MinePrep implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         OwnMine sh = who.ownMine();
-        return (sh.идётЗаФакелами() || sh.проситФакелы())
+        return (sh.fetchingTorches() || sh.requestingTorches())
             && !who.isSleeping()
             && !who.inFaint()
             && !who.perished()
@@ -43,7 +43,7 @@ public final class MinePrep implements Task {
     public void begin(BoryaEntity who) {
         this.trip = -1;
         this.sentOffIn = -100;
-        if (who.ownMine().проситФакелы()) {
+        if (who.ownMine().requestingTorches()) {
             who.stop();
         }
     }
@@ -54,30 +54,30 @@ public final class MinePrep implements Task {
             return;
         }
         OwnMine sh = who.ownMine();
-        if (sh.проситФакелы()) {
+        if (sh.requestingTorches()) {
             if (who.goalsMove() != null) {
                 who.stop();
             }
-            UUID whose = sh.проситФакелыЧей();
+            UUID whose = sh.torchRequester();
             if (whose != null && world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive()) {
                 who.getLookControl().setLookAt(player, 30.0F, 30.0F);
             }
             return;
         }
 
-        if (sh.идётЗаФакелами()) {
-            BlockPos chest = sh.сундукФакелов();
+        if (sh.fetchingTorches()) {
+            BlockPos chest = sh.torchChest();
             if (chest == null) {
                 return;
             }
             double distSq = who.position().distanceToSqr(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
-            boolean таймаут = world3.getGameTime() - sh.сундукФакеловС() >= 240L;
-            if (distSq <= 10.24 || таймаут) {
+            boolean timeout = world3.getGameTime() - sh.torchChestSince() >= 240L;
+            if (distSq <= 10.24 || timeout) {
                 who.stop();
                 who.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
                 who.swing(InteractionHand.MAIN_HAND);
                 world3.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
-                sh.завершитьСундукФакелов(who, world3);
+                sh.finishTorchChest(who, world3);
                 return;
             }
             if ((who.trip() != this.trip || who.goalsMove() == null) && who.tickCount - this.sentOffIn >= 20) {
@@ -100,6 +100,6 @@ public final class MinePrep implements Task {
     @Override
     public boolean done(BoryaEntity who) {
         OwnMine sh = who.ownMine();
-        return !sh.идётЗаФакелами() && !sh.проситФакелы();
+        return !sh.fetchingTorches() && !sh.requestingTorches();
     }
 }

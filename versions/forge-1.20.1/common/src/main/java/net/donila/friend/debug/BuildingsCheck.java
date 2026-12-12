@@ -292,11 +292,11 @@ public final class BuildingsCheck {
             "Ты у хранилища в испытательных залах, у тебя испытательный ключ и зловещий ключ (какой подойдёт). Боря рядом, залы он уже видел, «Иди за мной» включена. Открой хранилище ключом (ПКМ ключом). Хранилище игра открывает каждому игроку один раз: второй раз эта сцена не сработает.",
             "Хранилище открылось: Боря радуется вместе с тобой, до того как что-то выпало.",
             with -> {
-                there(with, STORAGE_GETTING_UP, 180.0F).behindByYou().inHand(испытательныйКлюч("trial_key")).then(b -> {
+                there(with, STORAGE_GETTING_UP, 180.0F).behindByYou().inHand(trialKey("trial_key")).then(b -> {
                     boryaNearby(with, b);
                     saw(b, Lines.MINE_HALL);
                 });
-                give(with, испытательныйКлюч("ominous_trial_key"), 1);
+                give(with, trialKey("ominous_trial_key"), 1);
             }
         ),
         new Check.Entry(
@@ -469,13 +469,13 @@ public final class BuildingsCheck {
         for (BlockPos toward : BlockPos.betweenClosed(near.offset(-20, -6, -20), near.offset(20, 6, 20))) {
             double d3 = toward.distSqr(near);
             if (!(d3 >= nearest) && world3.getBlockState(toward.below()).is(Blocks.SCULK) && Terrain.standable(world3, toward, 1.8)) {
-                boolean вся = true;
+                boolean entireArea = true;
 
                 for (BlockPos with : List.of(toward, toward.offset(4, 0, 0), toward.offset(-4, 0, 0), toward.offset(0, 0, 4), toward.offset(0, 0, -4))) {
-                    вся &= world3.getBiome(with).is(Biomes.DEEP_DARK);
+                    entireArea &= world3.getBiome(with).is(Biomes.DEEP_DARK);
                 }
 
-                if (вся && !world3.structureManager().getStructureWithPieceAt(toward, BuiltinStructures.ANCIENT_CITY).isValid()) {
+                if (entireArea && !world3.structureManager().getStructureWithPieceAt(toward, BuiltinStructures.ANCIENT_CITY).isValid()) {
                     nearest = d3;
                     best = toward.immutable();
                 }
@@ -499,17 +499,17 @@ public final class BuildingsCheck {
 
         for (BlockPos toward : cell2) {
             if (hugeThere(world3, toward)) {
-                int соседей = 0;
+                int neighborCount = 0;
 
                 for (int dx = -2; dx <= 2; dx += 2) {
                     for (int dz = -2; dz <= 2; dz += 2) {
                         if ((dx != 0 || dz != 0) && hugeThere(world3, toward.offset(dx, 0, dz))) {
-                            соседей++;
+                            neighborCount++;
                         }
                     }
                 }
 
-                if (соседей >= 6) {
+                if (neighborCount >= 6) {
                     return toward;
                 }
             }
@@ -689,7 +689,7 @@ public final class BuildingsCheck {
      * Испытательных ключей в 1.20.1 нет: предмет берётся по имени из реестра,
      * а если его там нет — пусто, сцена просто ничего не даёт.
      */
-    private static Item испытательныйКлюч(String name) {
+    private static Item trialKey(String name) {
         return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(name)).orElse(Items.AIR);
     }
 
@@ -723,26 +723,26 @@ public final class BuildingsCheck {
     }
 
     private static void returnAndCaught(Check.Scene with) {
-        BlockPos вдали = onPrepFloor(with.world3, SH_93_PLACE.getX(), SH_93_PLACE.getZ());
-        if (with.world3.getFluidState(вдали).isEmpty() && with.world3.getFluidState(вдали.below()).isEmpty()) {
-            with.home(HOME).floor(вдали.getX(), вдали.getZ(), 2).behindByYou().acrossPrep(1, b -> HungerCheck.satiety(b, 10.0));
-            portal(with.world3, onPrepFloor(with.world3, вдали.getX(), вдали.getZ() + 3), Axis.X);
+        BlockPos farAway = onPrepFloor(with.world3, SH_93_PLACE.getX(), SH_93_PLACE.getZ());
+        if (with.world3.getFluidState(farAway).isEmpty() && with.world3.getFluidState(farAway.below()).isEmpty()) {
+            with.home(HOME).floor(farAway.getX(), farAway.getZ(), 2).behindByYou().acrossPrep(1, b -> HungerCheck.satiety(b, 10.0));
+            portal(with.world3, onPrepFloor(with.world3, farAway.getX(), farAway.getZ() + 3), Axis.X);
         } else {
-            fit(with, null, "Постройки: вернулся и догнал, место в 300 блоках от домика (" + вдали.toShortString() + ") в воде");
+            fit(with, null, "Постройки: вернулся и догнал, место в 300 блоках от домика (" + farAway.toShortString() + ") в воде");
         }
     }
 
     private static void farOffFromHome(Check.Scene with) {
-        BlockPos вдали = onPrepFloor(with.world3, SH_93_PLACE.getX(), SH_93_PLACE.getZ());
-        if (with.world3.getFluidState(вдали).isEmpty() && with.world3.getFluidState(вдали.below()).isEmpty()) {
-            with.home(HOME).floor(вдали.getX(), вдали.getZ(), 2).behindByYou().acrossPrep(1, b -> HungerCheck.satiety(b, 10.0)).acrossPrep(600, b -> {
+        BlockPos farAway = onPrepFloor(with.world3, SH_93_PLACE.getX(), SH_93_PLACE.getZ());
+        if (with.world3.getFluidState(farAway).isEmpty() && with.world3.getFluidState(farAway.below()).isEmpty()) {
+            with.home(HOME).floor(farAway.getX(), farAway.getZ(), 2).behindByYou().acrossPrep(1, b -> HungerCheck.satiety(b, 10.0)).acrossPrep(600, b -> {
                 BlockPos you = onPrepFloor(with.world3, HOME.getX() + 1, HOME.getZ() + 6);
                 with.you.teleportTo(with.world3, you.getX() + 0.5, you.getY(), you.getZ() + 0.5, 0.0F, 10.0F);
                 b.teleportTo(you.getX() + 2.5, onPrepFloor(with.world3, you.getX() + 2, you.getZ()).getY(), you.getZ() + 0.5);
                 McFriend.LOGGER.info("ПРОВЕРКА | постройки: далеко от дома — через 30 с вы оба у домика, {}", you.toShortString());
             });
         } else {
-            fit(with, null, "Постройки: далеко от дома, место в 300 блоках от домика (" + вдали.toShortString() + ") в воде");
+            fit(with, null, "Постройки: далеко от дома, место в 300 блоках от домика (" + farAway.toShortString() + ") в воде");
         }
     }
 
@@ -861,9 +861,9 @@ public final class BuildingsCheck {
         });
     }
 
-    private static void trial(Check.Scene with, BlockPos спавнер) {
-        MineCheck.loadThrough(with.world3, спавнер);
-        BlockPos you = nearby(with.world3, спавнер, 15.0, 17.0);
+    private static void trial(Check.Scene with, BlockPos spawner) {
+        MineCheck.loadThrough(with.world3, spawner);
+        BlockPos you = nearby(with.world3, spawner, 15.0, 17.0);
         if (fit(with, you, "испытание")) {
             there(with, you, 0.0F).behindByYou().then(b -> {
                 boryaNearby(with, b);

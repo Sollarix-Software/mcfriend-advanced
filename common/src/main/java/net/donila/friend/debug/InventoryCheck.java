@@ -32,8 +32,8 @@ public final class InventoryCheck {
             "Держит мак и говорит фразу про цветок. Договорил: рука пустая, и в его инвентаре мака нет.",
             with -> HungerCheck.hunger(with, 10.0, b -> {
                 GiftsCheck.sack(b);
-                Inventory инв = with.you.getInventory();
-                инв.setItem(инв.selected, new ItemStack(Items.POPPY));
+                Inventory inventoryRef = with.you.getInventory();
+                inventoryRef.setItem(inventoryRef.selected, new ItemStack(Items.POPPY));
             })
         ),
         new Check.Entry(
@@ -81,8 +81,8 @@ public final class InventoryCheck {
                 List<ItemStack> thing = new ArrayList<>(List.of(stack(Items.GRAVEL, 26)));
                 thing.add(new ItemStack(Items.LEATHER, 10));
                 GiftsCheck.sack(b, thing.toArray(ItemStack[]::new));
-                Inventory инв = with.you.getInventory();
-                инв.setItem(инв.selected, new ItemStack(Items.IRON_INGOT, 2));
+                Inventory inventoryRef = with.you.getInventory();
+                inventoryRef.setItem(inventoryRef.selected, new ItemStack(Items.IRON_INGOT, 2));
             })
         ),
         new Check.Entry(
@@ -121,15 +121,15 @@ public final class InventoryCheck {
         return thing;
     }
 
-    private static ItemStack[] thing(Item a, int сколькоА, Item b, int сколькоБ) {
-        ItemStack[] thing = new ItemStack[сколькоА + сколькоБ];
+    private static ItemStack[] thing(Item a, int amountA, Item b, int amountB) {
+        ItemStack[] thing = new ItemStack[amountA + amountB];
 
-        for (int i = 0; i < сколькоА; i++) {
+        for (int i = 0; i < amountA; i++) {
             thing[i] = new ItemStack(a);
         }
 
-        for (int i = 0; i < сколькоБ; i++) {
-            thing[сколькоА + i] = new ItemStack(b);
+        for (int i = 0; i < amountB; i++) {
+            thing[amountA + i] = new ItemStack(b);
         }
 
         return thing;

@@ -90,7 +90,7 @@ public class BoryaDoll extends BoryaEntity {
         }
     }
 
-    public void замереть() {
+    public void freeze() {
         if (this.accepted) {
             this.xo = this.getX();
             this.yo = this.getY();

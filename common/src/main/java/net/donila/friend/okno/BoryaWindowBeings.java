@@ -201,8 +201,8 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
             int tick = buf.readVarInt();
             List<DataValue<?>> numbers = new ArrayList<>();
 
-            for (int номерЧисла = buf.readUnsignedByte(); номерЧисла != 255; номерЧисла = buf.readUnsignedByte()) {
-                numbers.add(DataValue.read(buf, номерЧисла));
+            for (int numberIndex = buf.readUnsignedByte(); numberIndex != 255; numberIndex = buf.readUnsignedByte()) {
+                numbers.add(DataValue.read(buf, numberIndex));
             }
 
             List<ItemStack> thing = new ArrayList<>(BoryaWindowFigure.PLACE.size());

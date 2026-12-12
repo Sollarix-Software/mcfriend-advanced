@@ -125,10 +125,10 @@ public final class Buildings {
      * and simply finds nothing when the game has no such structure.
      */
     static StructureStart building2(ServerLevel world3, BlockPos where, String name) {
-        for (Structure структура : world3.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
-            ResourceLocation key = world3.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(структура);
+        for (Structure structure : world3.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+            ResourceLocation key = world3.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(structure);
             if (key != null && key.getPath().equals(name)) {
-                StructureStart s = world3.structureManager().getStructureAt(where, структура);
+                StructureStart s = world3.structureManager().getStructureAt(where, structure);
                 if (s.isValid()) {
                     return s;
                 }
@@ -144,7 +144,7 @@ public final class Buildings {
     }
 
     /** True when the entity is the one with this registry name. */
-    static boolean существо(EntityType<?> type, String name) {
+    static boolean creature(EntityType<?> type, String name) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath().equals(name);
     }
 
@@ -156,9 +156,9 @@ public final class Buildings {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static String state(BlockState state) {
-        for (Property свойство : state.getProperties()) {
-            if (свойство.getName().equals("state")) {
-                return String.valueOf(state.getValue(свойство));
+        for (Property propertyValue : state.getProperties()) {
+            if (propertyValue.getName().equals("state")) {
+                return String.valueOf(state.getValue(propertyValue));
             }
         }
 
@@ -1123,7 +1123,7 @@ public final class Buildings {
     public static boolean noticed(BoryaEntity who, Mob m, Object whose) {
         ResourceLocation kind = m instanceof Slime && !(m instanceof MagmaCube)
             ? Lines.MINE_SLIME
-            : (существо(m.getType(), "breeze") ? Lines.MINE_BREEZE : (m.getType() == EntityType.WARDEN ? Lines.MINE_WARDEN : null));
+            : (creature(m.getType(), "breeze") ? Lines.MINE_BREEZE : (m.getType() == EntityType.WARDEN ? Lines.MINE_WARDEN : null));
         if (kind == null) {
             return false;
         }

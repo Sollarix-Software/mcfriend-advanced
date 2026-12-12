@@ -113,11 +113,11 @@ public final class Afar implements Task {
             .getEntitiesOfClass(
                 Mob.class,
                 who.getBoundingBox().inflate(32.0),
-                ктоx -> ктоx.isAlive()
-                    && Lines.fromAfar(ктоx)
-                    && !Threat.threat(ктоx)
-                    && ктоx.distanceTo(who) <= Lines.fromAfarFar(ктоx)
-                    && who.said().may(Lines.name(ктоx), now2)
+                actorValue -> actorValue.isAlive()
+                    && Lines.fromAfar(actorValue)
+                    && !Threat.threat(actorValue)
+                    && actorValue.distanceTo(who) <= Lines.fromAfarFar(actorValue)
+                    && who.said().may(Lines.name(actorValue), now2)
             );
         Entity nearest2 = null;
         double nearest = 1024.0;

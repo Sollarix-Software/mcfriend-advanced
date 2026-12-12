@@ -321,9 +321,9 @@ final class IronCheck {
         if (Files.exists(file)) {
             try {
                 for (String lines : Files.readAllLines(file)) {
-                    String[] вк = lines.strip().split(" ");
-                    if (вк.length == 2 && OpenSkills.opens(вк[0], вк[1])) {
-                        OpenSkills.againKey(вк[0], вк[1]);
+                    String[] enabledFlag = lines.strip().split(" ");
+                    if (enabledFlag.length == 2 && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                        OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
                     }
                 }
 
@@ -354,21 +354,21 @@ final class IronCheck {
     }
 
     private static Check.Scene skill(Check.Scene with, String... id) {
-        List<String> открыл = new ArrayList<>();
+        List<String> opened = new ArrayList<>();
         List<String> need2 = List.of(id);
 
-        for (String[] вк : ALL) {
-            boolean need = need2.contains(вк[1]);
-            if (need && !OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.againKey(вк[0], вк[1]);
-                открыл.add(вк[0] + " " + вк[1]);
-            } else if (!need && OpenSkills.opens(вк[0], вк[1])) {
-                OpenSkills.againKey(вк[0], вк[1]);
+        for (String[] enabledFlag : ALL) {
+            boolean need = need2.contains(enabledFlag[1]);
+            if (need && !OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
+                opened.add(enabledFlag[0] + " " + enabledFlag[1]);
+            } else if (!need && OpenSkills.opens(enabledFlag[0], enabledFlag[1])) {
+                OpenSkills.againKey(enabledFlag[0], enabledFlag[1]);
             }
         }
 
         try {
-            Files.write(fileSkill(with.world3), открыл);
+            Files.write(fileSkill(with.world3), opened);
         } catch (IOException e) {
             McFriend.LOGGER.warn("ПРОВЕРКА | железо: список навыков не записал", e);
         }
@@ -407,7 +407,7 @@ final class IronCheck {
         int z = HOME.getZ();
         int y = TreeCheck.terrain(world3, x, z);
         BlockPos chest = new BlockPos(x + 2, y, z - 2);
-        BlockPos гдеПечка = furnace(world3);
+        BlockPos furnacePosition = furnace(world3);
         Placed.placesBegan();
 
         try {
@@ -422,13 +422,13 @@ final class IronCheck {
             world3.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
             world3.setBlock(new BlockPos(x + 2, y, z + 2), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
             if (furnace2 != IronCheck.Oven.NO) {
-                world3.setBlock(гдеПечка, (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.WEST), 2);
+                world3.setBlock(furnacePosition, (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.WEST), 2);
             }
         } finally {
             Placed.placesEnded();
         }
 
-        if (furnace2 == IronCheck.Oven.YOUR_OCCUPIED && world3.getBlockEntity(гдеПечка) instanceof AbstractFurnaceBlockEntity your2) {
+        if (furnace2 == IronCheck.Oven.YOUR_OCCUPIED && world3.getBlockEntity(furnacePosition) instanceof AbstractFurnaceBlockEntity your2) {
             your2.setItem(0, new ItemStack(Items.BEEF, 16));
             your2.setItem(1, new ItemStack(Items.COAL, 4));
         }
@@ -448,7 +448,7 @@ final class IronCheck {
             b.bed().assigned2(b, bedBorya);
             b.stockIron().reset();
             if (furnace2 == IronCheck.Oven.HIS) {
-                b.stockIron().assignedFurnace(гдеПечка);
+                b.stockIron().assignedFurnace(furnacePosition);
             }
         });
     }

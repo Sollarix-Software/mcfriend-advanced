@@ -187,7 +187,7 @@ public final class HomePlots {
             began = new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         }
 
-        int плохо = written2(who2, world3, HOME, began, GRAIN, floor(world3, began, 10, 10, GRAIN));
+        int poor = written2(who2, world3, HOME, began, GRAIN, floor(world3, began, 10, 10, GRAIN));
         BlockPos n2 = began;
         who2.sendSuccess(
             () -> Component.literal(
@@ -197,7 +197,7 @@ public final class HomePlots {
                     n2.getX(),
                     n2.getY(),
                     n2.getZ(),
-                    плохо == 0 ? "" : ", не встало блоков: " + плохо
+                    poor == 0 ? "" : ", не встало блоков: " + poor
                 )
             ),
             false
@@ -220,7 +220,7 @@ public final class HomePlots {
             began = new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         }
 
-        int плохо = written2(who2, world3, CAVE, began, GRAIN, floor(world3, began, 6, 6, (corner2, number) -> CavePlots.building(world3, corner2, number, GRAIN)));
+        int poor = written2(who2, world3, CAVE, began, GRAIN, floor(world3, began, 6, 6, (corner2, number) -> CavePlots.building(world3, corner2, number, GRAIN)));
         BlockPos n2 = began;
         who2.sendSuccess(
             () -> Component.literal(
@@ -231,7 +231,7 @@ public final class HomePlots {
                     n2.getX(),
                     n2.getY(),
                     n2.getZ(),
-                    плохо == 0 ? "" : ", не встало блоков: " + плохо
+                    poor == 0 ? "" : ", не встало блоков: " + poor
                 )
             ),
             false
@@ -239,13 +239,13 @@ public final class HomePlots {
         return 1;
     }
 
-    private static int written2(CommandSourceStack who2, ServerLevel world3, String[] file, BlockPos began, long GRAIN, List<HomePlots.Plot> участки) {
+    private static int written2(CommandSourceStack who2, ServerLevel world3, String[] file, BlockPos began, long GRAIN, List<HomePlots.Plot> plots) {
         int notGettingUp = 0;
-        StringBuilder опись = new StringBuilder("номер\tописание\n");
+        StringBuilder inventoryList = new StringBuilder("номер\tописание\n");
 
-        for (HomePlots.Plot by : участки) {
+        for (HomePlots.Plot by : plots) {
             notGettingUp += by.notGettingUp();
-            опись.append(by.number()).append('\t').append(by.description()).append('\n');
+            inventoryList.append(by.number()).append('\t').append(by.description()).append('\n');
         }
 
         try {
@@ -264,7 +264,7 @@ public final class HomePlots {
                 ),
                 StandardCharsets.UTF_8
             );
-            Files.writeString(folder.resolve(file[1]), опись.toString(), StandardCharsets.UTF_8);
+            Files.writeString(folder.resolve(file[1]), inventoryList.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             who2.sendFailure(Component.literal("[калибровка] не записать: " + e.getMessage()));
         }
@@ -294,19 +294,19 @@ public final class HomePlots {
 
     private static void result(CommandSourceStack who2, ServerLevel world3, String[] file, BlockPos began, int row) {
         List<HomePlots.TextRow> lines2 = result(world3, began, row, row);
-        Map<Integer, String> описания = new HashMap<>();
+        Map<Integer, String> descriptions = new HashMap<>();
         int yes = 0;
         int no = 0;
-        int незнаю = 0;
+        int unknownValue = 0;
 
         try {
             Path folder = folder();
-            Path опись = folder.resolve(file[1]);
-            if (Files.exists(опись)) {
-                for (String s : Files.readAllLines(опись, StandardCharsets.UTF_8)) {
+            Path inventoryList = folder.resolve(file[1]);
+            if (Files.exists(inventoryList)) {
+                for (String s : Files.readAllLines(inventoryList, StandardCharsets.UTF_8)) {
                     String[] ch = s.split("\t", 2);
                     if (ch.length == 2 && ch[0].matches("\\d+")) {
-                        описания.put(Integer.parseInt(ch[0]), ch[1]);
+                        descriptions.put(Integer.parseInt(ch[0]), ch[1]);
                     }
                 }
             }
@@ -314,14 +314,14 @@ public final class HomePlots {
             StringBuilder s = new StringBuilder(hat()).append('\n');
 
             for (HomePlots.TextRow with : lines2) {
-                s.append(lines(with, описания.get(with.number()))).append('\n');
+                s.append(lines(with, descriptions.get(with.number()))).append('\n');
                 if (with.answer() != null) {
                     if (with.answer() == 1.0) {
                         yes++;
                     } else if (with.answer() == 0.0) {
                         no++;
                     } else {
-                        незнаю++;
+                        unknownValue++;
                     }
                 }
             }
@@ -332,19 +332,19 @@ public final class HomePlots {
             return;
         }
 
-        int зелёных = yes;
-        int красных = no;
-        int жёлтых = незнаю;
+        int greenCount = yes;
+        int redCount = no;
+        int yellowCount = unknownValue;
         who2.sendSuccess(
             () -> Component.literal(
                 String.format(
                     Locale.ROOT,
                     "[калибровка] %s: дом — %d, не дом — %d, не знаю — %d, без ответа — %d. Записано в run/mcfriend/калибровка/%s",
                     file == CAVE ? "пещеры" : "дома",
-                    зелёных,
-                    красных,
-                    жёлтых,
-                    lines2.size() - зелёных - красных - жёлтых,
+                    greenCount,
+                    redCount,
+                    yellowCount,
+                    lines2.size() - greenCount - redCount - yellowCount,
                     file[2]
                 )
             ),
@@ -379,13 +379,13 @@ public final class HomePlots {
         return folder;
     }
 
-    public static List<HomePlots.Plot> floor(ServerLevel world3, BlockPos began, int столбцов, int строк, long GRAIN) {
-        return floor(world3, began, столбцов, строк, (corner2, number) -> building(world3, corner2, number, project(GRAIN, number)));
+    public static List<HomePlots.Plot> floor(ServerLevel world3, BlockPos began, int columnCount, int rowCount, long GRAIN) {
+        return floor(world3, began, columnCount, rowCount, (corner2, number) -> building(world3, corner2, number, project(GRAIN, number)));
     }
 
-    public static List<HomePlots.Plot> floor(ServerLevel world3, BlockPos began, int столбцов, int строк, HomePlots.Builder building2) {
-        int width = столбцов * 20;
-        int DEEPER = строк * 20;
+    public static List<HomePlots.Plot> floor(ServerLevel world3, BlockPos began, int columnCount, int rowCount, HomePlots.Builder building2) {
+        int width = columnCount * 20;
+        int DEEPER = rowCount * 20;
         clearAway(world3, began, width + 1, DEEPER + 1);
         List<BlockPos> fence = new ArrayList<>();
 
@@ -400,27 +400,27 @@ public final class HomePlots {
         }
 
         closeUp(world3, fence);
-        List<HomePlots.Plot> участки = new ArrayList<>();
+        List<HomePlots.Plot> plots = new ArrayList<>();
 
-        for (int j = 0; j < строк; j++) {
-            for (int i = 0; i < столбцов; i++) {
-                int number = j * столбцов + i + 1;
+        for (int j = 0; j < rowCount; j++) {
+            for (int i = 0; i < columnCount; i++) {
+                int number = j * columnCount + i + 1;
                 BlockPos corner2 = began.offset(i * 20, 0, j * 20);
                 putUnder(world3, corner2, number);
-                участки.add(building2.building(corner2, number));
+                plots.add(building2.building(corner2, number));
             }
         }
 
-        return участки;
+        return plots;
     }
 
-    public static List<HomePlots.TextRow> result(ServerLevel world3, BlockPos began, int столбцов, int строк) {
+    public static List<HomePlots.TextRow> result(ServerLevel world3, BlockPos began, int columnCount, int rowCount) {
         Placed mark = Placed.of(world3);
         List<HomePlots.TextRow> lines2 = new ArrayList<>();
 
-        for (int j = 0; j < строк; j++) {
-            for (int i = 0; i < столбцов; i++) {
-                int number = j * столбцов + i + 1;
+        for (int j = 0; j < rowCount; j++) {
+            for (int i = 0; i < columnCount; i++) {
+                int number = j * columnCount + i + 1;
                 BlockPos corner2 = began.offset(i * 20, 0, j * 20);
 
                 for (int cx = corner2.getX() >> 4; cx <= corner2.getX() + 20 >> 4; cx++) {
@@ -434,14 +434,14 @@ public final class HomePlots {
                 Double answer = !s.is(Blocks.GREEN_WOOL) && !s.is(Blocks.LIME_WOOL)
                     ? (s.is(Blocks.RED_WOOL) ? 0.0 : (s.is(Blocks.YELLOW_WOOL) ? 0.5 : null))
                     : 1.0;
-                boolean отмечена = mark.exists(WOOL);
-                if (отмечена) {
+                boolean marked = mark.exists(WOOL);
+                if (marked) {
                     mark.tookOff(WOOL);
                 }
 
                 BlockPos center = corner2.offset(10, 0, 10);
                 List<HomeGuess.Score> all = HomeGuess.rate(world3, center, 9);
-                if (отмечена) {
+                if (marked) {
                     mark.noteDown(WOOL);
                 }
 
@@ -504,14 +504,14 @@ public final class HomePlots {
 
     public static void clearAway(ServerLevel world3, BlockPos began, int width, int DEEPER) {
         BlockState air = Blocks.AIR.defaultBlockState();
-        BlockState трава = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
         MutableBlockPos p = new MutableBlockPos();
 
         for (int x = 0; x < width; x++) {
             for (int z = 0; z < DEEPER; z++) {
                 p.set(began.getX() + x, began.getY() - 1, began.getZ() + z);
                 if (!world3.getBlockState(p).is(Blocks.GRASS_BLOCK)) {
-                    world3.setBlock(p, трава, 18);
+                    world3.setBlock(p, grass, 18);
                 }
 
                 for (int y = 0; y <= 12; y++) {
@@ -616,15 +616,15 @@ public final class HomePlots {
 
                 double kr = r.nextDouble();
                 p.roof = kr < 0.2 ? null : (kr < 0.65 ? p.wall : (kr < 0.9 ? ROOF[r.nextInt(ROOF.length)] : Blocks.GLASS));
-                double вх = r.nextDouble();
-                p.entrance = вх < 0.1 ? HomePlots.Entrance.NO : (вх < 0.4 ? HomePlots.Entrance.OPENING : (вх < 0.9 ? HomePlots.Entrance.DOOR : HomePlots.Entrance.IRON));
-                double ок = r.nextDouble();
-                p.window = ок < 0.5 ? HomePlots.Windows.NO : (ок < 0.75 ? HomePlots.Windows.GLASS : HomePlots.Windows.PANEL);
-                double пл = r.nextDouble();
-                p.floor2 = пл < 0.6 ? null : (пл < 0.8 ? Blocks.OAK_PLANKS : (пл < 0.9 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
+                double inputValue = r.nextDouble();
+                p.entrance = inputValue < 0.1 ? HomePlots.Entrance.NO : (inputValue < 0.4 ? HomePlots.Entrance.OPENING : (inputValue < 0.9 ? HomePlots.Entrance.DOOR : HomePlots.Entrance.IRON));
+                double ok = r.nextDouble();
+                p.window = ok < 0.5 ? HomePlots.Windows.NO : (ok < 0.75 ? HomePlots.Windows.GLASS : HomePlots.Windows.PANEL);
+                double platformValue = r.nextDouble();
+                p.floor2 = platformValue < 0.6 ? null : (platformValue < 0.8 ? Blocks.OAK_PLANKS : (platformValue < 0.9 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
                 p.bed = r.nextDouble() < 0.5;
-                double сн = r.nextDouble();
-                p.chest = сн < 0.45 ? -1 : (сн < 0.65 ? 0 : 1);
+                double captureValue = r.nextDouble();
+                p.chest = captureValue < 0.45 ? -1 : (captureValue < 0.65 ? 0 : 1);
                 p.craftingTable = r.nextDouble() < 0.35;
                 p.furnace2 = r.nextDouble() < 0.3;
                 p.lightN = r.nextDouble() < 0.55;
@@ -664,8 +664,8 @@ public final class HomePlots {
             case PLATFORM: {
                 p.sh = 5;
                 p.b = 5;
-                double пл = r.nextDouble();
-                p.floor2 = пл < 0.3 ? null : (пл < 0.65 ? Blocks.OAK_PLANKS : (пл < 0.85 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
+                double platformValue = r.nextDouble();
+                p.floor2 = platformValue < 0.3 ? null : (platformValue < 0.65 ? Blocks.OAK_PLANKS : (platformValue < 0.85 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
                 p.bed = r.nextDouble() < 0.7;
                 p.chest = r.nextDouble() < 0.6 ? r.nextInt(2) : -1;
                 p.craftingTable = r.nextDouble() < 0.5;
@@ -830,13 +830,13 @@ public final class HomePlots {
         return new HomePlots.Plot(number, with.own.size(), with.notGettingUp, what + (situation.isEmpty() ? "" : "; " + situation));
     }
 
-    private static String wall2(HomePlots.Construction with, HomePlots.Project p, boolean безЮга, boolean лестница) {
+    private static String wall2(HomePlots.Construction with, HomePlots.Project p, boolean withoutSouth, boolean stairs) {
         int ix0 = 10 - p.sh / 2;
         int iz0 = 10 - p.b / 2;
         int ix1 = ix0 + p.sh - 1;
         int iz1 = iz0 + p.b - 1;
-        int дверьX = ix0 + p.sh / 2;
-        boolean entrance = !безЮга && p.entrance != HomePlots.Entrance.NO;
+        int doorX = ix0 + p.sh / 2;
+        boolean entrance = !withoutSouth && p.entrance != HomePlots.Entrance.NO;
         if (p.floor2 != null) {
             for (int x = ix0; x <= ix1; x++) {
                 for (int z = iz0; z <= iz1; z++) {
@@ -848,17 +848,17 @@ public final class HomePlots {
         for (int y = 0; y < p.in; y++) {
             for (int x = ix0 - 1; x <= ix1 + 1; x++) {
                 for (int z = iz0 - 1; z <= iz1 + 1; z++) {
-                    boolean запад = x == ix0 - 1;
-                    boolean восток = x == ix1 + 1;
-                    boolean север = z == iz0 - 1;
-                    boolean юг = z == iz1 + 1;
-                    if (запад || восток || север || юг) {
-                        boolean corner2 = (запад || восток) && (север || юг);
-                        if (!юг || corner2 || !безЮга && (!entrance || x != дверьX || y > 1)) {
+                    boolean west = x == ix0 - 1;
+                    boolean east = x == ix1 + 1;
+                    boolean north = z == iz0 - 1;
+                    boolean south = z == iz1 + 1;
+                    if (west || east || north || south) {
+                        boolean corner2 = (west || east) && (north || south);
+                        if (!south || corner2 || !withoutSouth && (!entrance || x != doorX || y > 1)) {
                             boolean window = p.window != HomePlots.Windows.NO
                                 && !corner2
                                 && (y == 1 || y == 4 && p.in >= 6)
-                                && (север && x == дверьX && p.sh >= 3 || (запад || восток) && z == iz0 + p.b / 2 && p.b >= 3);
+                                && (north && x == doorX && p.sh >= 3 || (west || east) && z == iz0 + p.b / 2 && p.b >= 3);
                             Block b = window
                                 ? (p.window == HomePlots.Windows.GLASS ? Blocks.GLASS : Blocks.GLASS_PANE)
                                 : (corner2 && p.corner != null ? p.corner : (y == 0 && p.lower != null ? p.lower : p.wall));
@@ -870,7 +870,7 @@ public final class HomePlots {
         }
 
         if (entrance && p.entrance != HomePlots.Entrance.OPENING) {
-            door(with, дверьX, iz1 + 1, p.entrance == HomePlots.Entrance.IRON ? Blocks.IRON_DOOR : Blocks.OAK_DOOR);
+            door(with, doorX, iz1 + 1, p.entrance == HomePlots.Entrance.IRON ? Blocks.IRON_DOOR : Blocks.OAK_DOOR);
         }
 
         if (p.roof != null) {
@@ -881,7 +881,7 @@ public final class HomePlots {
             }
         }
 
-        if (лестница) {
+        if (stairs) {
             for (int y = 0; y < p.in; y++) {
                 with.block(ix0, y, iz0, (BlockState)Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
             }
@@ -890,11 +890,11 @@ public final class HomePlots {
         }
 
         if (entrance) {
-            with.passageWay(дверьX, iz1);
+            with.passageWay(doorX, iz1);
         }
 
         furnish(with, p, ix0, iz0, ix1, iz1);
-        String kind = безЮга ? "навес, юг открыт" : (лестница ? "башня" : "дом");
+        String kind = withoutSouth ? "навес, юг открыт" : (stairs ? "башня" : "дом");
         StringBuilder s = new StringBuilder(String.format(Locale.ROOT, "%s %d×%d×%d; стены %s", kind, p.sh, p.b, p.in, name(p.wall)));
         if (p.corner != null) {
             s.append(" + углы ").append(name(p.corner));
@@ -905,7 +905,7 @@ public final class HomePlots {
         }
 
         s.append("; крыша ").append(p.roof == null ? "нет" : name(p.roof));
-        if (!безЮга) {
+        if (!withoutSouth) {
             s.append("; вход ").append(switch (p.entrance) {
                 case NO -> "нет";
                 case OPENING -> "проём";
@@ -922,7 +922,7 @@ public final class HomePlots {
             s.append("; пол ").append(name(p.floor2));
         }
 
-        if (лестница) {
+        if (stairs) {
             s.append("; лестница");
         }
 
@@ -1042,19 +1042,19 @@ public final class HomePlots {
         furniture(with, p.sign, Blocks.WHITE_BANNER, "знамя", ix0, iz0, ix1, iz1, ix0 + 1, iz1);
         furniture(with, p.candles, Blocks.CANDLE, "свеча", ix0, iz0, ix1, iz1, ix1 - 1, iz1);
         if (p.carpets) {
-            int ковров = 0;
+            int carpetCount = 0;
 
             for (int x = ix0; x <= ix1; x++) {
                 for (int z = iz0; z <= iz1; z++) {
                     if (!with.stands(x, z)) {
                         with.block(x, 0, z, CARPETS[p.color2].defaultBlockState());
                         with.occupied2(x, z);
-                        ковров++;
+                        carpetCount++;
                     }
                 }
             }
 
-            if (ковров > 0) {
+            if (carpetCount > 0) {
                 with.situation.add("ковры");
             }
         }

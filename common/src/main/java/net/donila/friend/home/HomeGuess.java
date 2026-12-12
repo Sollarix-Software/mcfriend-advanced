@@ -172,7 +172,7 @@ public final class HomeGuess {
             }
         }
 
-        MutableBlockPos соседx = new MutableBlockPos();
+        MutableBlockPos neighborValue = new MutableBlockPos();
 
         while (!queue.isEmpty() && cell2.size() < 32768) {
             long toward = queue.removeLong(queue.size() - 1);
@@ -184,7 +184,7 @@ public final class HomeGuess {
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dz = -1; dz <= 1; dz++) {
                         long with = BlockPos.asLong(x + dx, y + dy, z + dz);
-                        if (!cell2.contains(with) && mark.exists(соседx.set(x + dx, y + dy, z + dz))) {
+                        if (!cell2.contains(with) && mark.exists(neighborValue.set(x + dx, y + dy, z + dz))) {
                             cell2.add(with);
                             queue.add(with);
                         }
@@ -255,7 +255,7 @@ public final class HomeGuess {
             clue |= HomeGuess.Clue.DECOR.bit();
         }
 
-        int коробкаx = 0;
+        int boxValue = 0;
         int underRoof = 0;
         int area = 0;
         int natural = 0;
@@ -328,7 +328,7 @@ public final class HomeGuess {
                         feet.set(x, y, z);
                         boolean stands2 = gettingUp(level, feet);
                         if (stands2 || furniture(level.getBlockState(feet))) {
-                            коробкаx++;
+                            boxValue++;
                             natural += hit2 & 7;
                             foreign2 += hit2 >> 3;
                             if (roof(level, zones, head, cell2)) {
@@ -339,7 +339,7 @@ public final class HomeGuess {
                                 exit = exit(level, zones, feet, wentAround);
                             }
 
-                            if (коробкаx >= 2 && underRoof >= 2 && area > 3 && exit) {
+                            if (boxValue >= 2 && underRoof >= 2 && area > 3 && exit) {
                                 break;
                             }
                         }
@@ -348,7 +348,7 @@ public final class HomeGuess {
             }
         }
 
-        if (коробкаx >= 2) {
+        if (boxValue >= 2) {
             clue |= HomeGuess.Clue.BOX.bit();
             if (area <= 3) {
                 clue |= HomeGuess.Clue.CRAMPED.bit();
@@ -375,8 +375,8 @@ public final class HomeGuess {
             share[i] = (float)material[i] / all2;
         }
 
-        float nature = коробкаx >= 2 ? natural / (4.0F * коробкаx) : 0.0F;
-        float foreign = коробкаx >= 2 ? foreign2 / (4.0F * коробкаx) : 0.0F;
+        float nature = boxValue >= 2 ? natural / (4.0F * boxValue) : 0.0F;
+        float foreign = boxValue >= 2 ? foreign2 / (4.0F * boxValue) : 0.0F;
         float livedIn = 0.0F;
         if (player != null) {
             BlockPos bed = player.getRespawnPosition();

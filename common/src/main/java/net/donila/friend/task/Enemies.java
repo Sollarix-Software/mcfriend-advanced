@@ -286,7 +286,7 @@ public final class Enemies {
 
             double far = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
             List<BoryaEntity> BORYA = mob.level()
-                .getEntitiesOfClass(BoryaEntity.class, mob.getBoundingBox().inflate(far, 4.0, far), боряx -> Foe.hidBehind(боряx) == null);
+                .getEntitiesOfClass(BoryaEntity.class, mob.getBoundingBox().inflate(far, 4.0, far), boryaX -> Foe.hidBehind(boryaX) == null);
             other = BORYA.isEmpty() ? null : mob.level().getNearestEntity(BORYA, condition, mob, x, y, z);
         }
 

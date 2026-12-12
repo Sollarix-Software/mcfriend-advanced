@@ -315,7 +315,7 @@ public final class LooksOver implements Task {
             }
         }
 
-        found.sort(Comparator.comparingDouble(рx -> Vec3.atCenterOf(рx).distanceToSqr(eye2)));
+        found.sort(Comparator.comparingDouble(resultValue -> Vec3.atCenterOf(resultValue).distanceToSqr(eye2)));
         List<Vec3> point2 = new ArrayList<>();
 
         for (BlockPos r2 : found.subList(0, Math.min(4, found.size()))) {

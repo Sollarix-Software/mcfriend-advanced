@@ -41,15 +41,15 @@ public final class Boom implements Task {
     static final double JUMP_UP = 0.32;
     static final double JUMP_FAR = 1.6;
     static final double FUSE_FAR = 10.0;
-    static final double ПОСТАВИЛ_ДАЛЬ = 8.0;
-    static final double ПОСТАВИЛ_ОТОЙТИ = 4.5;
+    static final double PLACEMENT_RANGE = 8.0;
+    static final double PLACEMENT_RETREAT = 4.5;
     static final double ALONG_FAR = 15.0;
     static final double RUN_TO = 20.0;
     static final double WANTED_ALONG_FAR = 9.0;
     static final double WANTED_TO = 13.0;
     static final int NOTICED = 2;
-    static final int СЛЫШИТ_ФИТИЛЬ = 8;
-    static final int СЛЫШИТ_ДИНАМИТ = 15;
+    static final int HEAR_FUSE = 8;
+    static final int HEAR_TNT = 15;
     static final int SQUINTS = 40;
     static final int FLINCH = 12;
     static final int ALONG_RETURN = 24;
@@ -81,7 +81,7 @@ public final class Boom implements Task {
     private BlockPos bed;
     private BlockPos sheltered2;
     private Entity tnt;
-    private BlockPos динамитБлок;
+    private BlockPos placedTntBlock;
     private MinecartTNT placedCart;
     private long noticedIn;
     private Player setFire;
@@ -104,8 +104,8 @@ public final class Boom implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         long now2 = who.level().getGameTime();
-        return who.ears().exists(now2, z2 -> thunder(z2, now2) || ourFuse(who, z2) != null || (!who.isSleeping() && этоПоставленныйДинамит(who, z2)))
-            || найтиФитиль(who) != null;
+        return who.ears().exists(now2, z2 -> thunder(z2, now2) || ourFuse(who, z2) != null || (!who.isSleeping() && isPlacedTnt(who, z2)))
+            || findFuse(who) != null;
     }
 
     @Override
@@ -121,7 +121,7 @@ public final class Boom implements Task {
             }
         }
 
-        Entity burns = найтиФитиль(who);
+        Entity burns = findFuse(who);
         if (burns != null) {
             this.fuse(who, burns, owner(burns, null));
             return;
@@ -134,9 +134,9 @@ public final class Boom implements Task {
         }
 
         if (!who.isSleeping()) {
-            Ears.Sound setDown = who.ears().take2(now2, z2 -> этоПоставленныйДинамит(who, z2));
+            Ears.Sound setDown = who.ears().take2(now2, z2 -> isPlacedTnt(who, z2));
             if (setDown != null) {
-                this.динамитаИспугался(who, setDown, setDown.who2() instanceof Player player ? player : null);
+                this.noticePlacedTnt(who, setDown, setDown.who2() instanceof Player player ? player : null);
                 return;
             }
         }
@@ -162,7 +162,7 @@ public final class Boom implements Task {
                 }
                 break;
             default:
-                if (this.перехватитьФитиль(who, now2)) {
+                if (this.interceptFuse(who, now2)) {
                     return;
                 }
                 this.stillThunder(who, now2);
@@ -248,7 +248,7 @@ public final class Boom implements Task {
                     return;
                 }
 
-                if (срочноФитиль(who, this.tnt)) {
+                if (urgentFuse(who, this.tnt)) {
                     this.bySaw(who);
                 } else if (this.saw2(who) || who.eyes().onPrepGoals() || --this.wait2 <= 0) {
                     this.noticed(who);
@@ -271,7 +271,7 @@ public final class Boom implements Task {
                 }
 
                 who.eyes().look2(this.where, false);
-                if (срочноФитиль(who, this.tnt) || now2 - this.noticedIn >= 2L) {
+                if (urgentFuse(who, this.tnt) || now2 - this.noticedIn >= 2L) {
                     this.bySaw(who);
                 }
                 break;
@@ -299,7 +299,7 @@ public final class Boom implements Task {
                     this.wait2 = 30;
                 }
                 break;
-            case ДИНАМИТ_СЛЫШИТ:
+            case HEAR_PLACED_TNT:
                 if (!this.placedTntExists(who)) {
                     this.move2 = Boom.Move.HOLD_OUT;
                     this.wait2 = 15;
@@ -308,10 +308,10 @@ public final class Boom implements Task {
 
                 who.eyes().look2(this.where, false);
                 if (who.eyes().onPrepGoals() || --this.wait2 <= 0) {
-                    this.увиделДинамит(who);
+                    this.sawPlacedTnt(who);
                 }
                 break;
-            case ДИНАМИТ_ОТХОДИТ:
+            case RETREAT_FROM_TNT:
                 if (!this.placedTntExists(who)) {
                     if (this.go2(who)) {
                         who.stop();
@@ -331,11 +331,11 @@ public final class Boom implements Task {
                         who.eyes().look2(this.where, false);
                     }
 
-                    this.move2 = Boom.Move.ДИНАМИТ_СМОТРИТ;
+                    this.move2 = Boom.Move.WATCH_PLACED_TNT;
                     this.wait2 = 40;
                 }
                 break;
-            case ДИНАМИТ_СМОТРИТ:
+            case WATCH_PLACED_TNT:
                 if (!this.placedTntExists(who)) {
                     this.move2 = Boom.Move.HOLD_OUT;
                     this.wait2 = 15;
@@ -345,9 +345,9 @@ public final class Boom implements Task {
                 this.say++;
                 this.faceSkinAlongPiece(who);
                 if (!this.onPrepYouDat && this.phrase != null && this.phrase.youDat() && this.say >= 12) {
-                    Player ктоПоставил = this.setFire != null && this.setFire.isAlive() ? this.setFire : player(who);
-                    if (ктоПоставил != null) {
-                        who.eyes().look2(ктоПоставил);
+                    Player placedBy = this.setFire != null && this.setFire.isAlive() ? this.setFire : player(who);
+                    if (placedBy != null) {
+                        who.eyes().look2(placedBy);
                     }
                     this.onPrepYouDat = true;
                 }
@@ -379,9 +379,9 @@ public final class Boom implements Task {
                 break;
             case HOLD_OUT:
                 if (!who.isSleeping()) {
-                    Ears.Sound setDown = who.ears().take2(now2, z2 -> этоПоставленныйДинамит(who, z2));
+                    Ears.Sound setDown = who.ears().take2(now2, z2 -> isPlacedTnt(who, z2));
                     if (setDown != null) {
-                        this.динамитаИспугался(who, setDown, setDown.who2() instanceof Player player ? player : null);
+                        this.noticePlacedTnt(who, setDown, setDown.who2() instanceof Player player ? player : null);
                         return;
                     }
                 }
@@ -443,7 +443,7 @@ public final class Boom implements Task {
         this.bed = null;
         this.sheltered2 = null;
         this.tnt = null;
-        this.динамитБлок = null;
+        this.placedTntBlock = null;
         this.placedCart = null;
         this.setFire = null;
     }
@@ -800,23 +800,23 @@ public final class Boom implements Task {
         }
     }
 
-    private static boolean активен(Entity who2) {
+    private static boolean active(Entity who2) {
         return who2.isAlive() && (who2 instanceof PrimedTnt || (who2 instanceof MinecartTNT minecart && minecart.isPrimed()));
     }
 
-    private static int фитильТиков(Entity who2) {
+    private static int fuseTicks(Entity who2) {
         if (who2 instanceof PrimedTnt tr) {
             return tr.getFuse();
         }
         return who2 instanceof MinecartTNT m ? m.getFuse() : 80;
     }
 
-    private static boolean срочноФитиль(BoryaEntity who, Entity tnt) {
-        return фитильТиков(tnt) <= 40 || tnt.distanceTo(who) <= 5.0;
+    private static boolean urgentFuse(BoryaEntity who, Entity tnt) {
+        return fuseTicks(tnt) <= 40 || tnt.distanceTo(who) <= 5.0;
     }
 
-    private static Player owner(Entity tnt, Entity изСобытия) {
-        if (изСобытия instanceof Player player) {
+    private static Player owner(Entity tnt, Entity fromEvent) {
+        if (fromEvent instanceof Player player) {
             return player;
         }
         return tnt instanceof PrimedTnt tr && tr.getOwner() instanceof Player player ? player : null;
@@ -831,7 +831,7 @@ public final class Boom implements Task {
         Entity stock = null;
         double nearest = Double.MAX_VALUE;
         for (Entity candidate : who.level()
-            .getEntities(who, new AABB(BlockPos.containing(z2.where())).inflate(2.0), e -> активен(e) && e.distanceTo(who) <= FUSE_FAR)) {
+            .getEntities(who, new AABB(BlockPos.containing(z2.where())).inflate(2.0), e -> active(e) && e.distanceTo(who) <= FUSE_FAR)) {
             if (who2 != null && candidate instanceof PrimedTnt tr && tr.getOwner() == who2) {
                 return candidate;
             }
@@ -845,11 +845,11 @@ public final class Boom implements Task {
         return stock;
     }
 
-    private static Entity найтиФитиль(BoryaEntity who) {
+    private static Entity findFuse(BoryaEntity who) {
         Entity nearest2 = null;
         double nearest = Double.MAX_VALUE;
         for (Entity candidate : who.level()
-            .getEntities(who, who.getBoundingBox().inflate(FUSE_FAR), e -> активен(e) && e.distanceTo(who) <= FUSE_FAR)) {
+            .getEntities(who, who.getBoundingBox().inflate(FUSE_FAR), e -> active(e) && e.distanceTo(who) <= FUSE_FAR)) {
             double d = candidate.distanceToSqr(who);
             if (d < nearest) {
                 nearest = d;
@@ -860,18 +860,18 @@ public final class Boom implements Task {
         return nearest2;
     }
 
-    private static boolean этоДинамит(BoryaEntity who, BlockPos where) {
+    private static boolean isTnt(BoryaEntity who, BlockPos where) {
         return where != null && who.level().getBlockState(where).is(Blocks.TNT);
     }
 
-    private static boolean этоПоставленныйДинамит(BoryaEntity who, Ears.Sound z2) {
-        if (z2.where().distanceTo(who.position()) > ПОСТАВИЛ_ДАЛЬ) {
+    private static boolean isPlacedTnt(BoryaEntity who, Ears.Sound z2) {
+        if (z2.where().distanceTo(who.position()) > PLACEMENT_RANGE) {
             return false;
         }
         if (z2.thisName(GameEvent.ENTITY_PLACE)) {
             return unlitCart(z2.placedCart());
         }
-        return z2.thisName(GameEvent.BLOCK_PLACE) && этоДинамит(who, BlockPos.containing(z2.where()));
+        return z2.thisName(GameEvent.BLOCK_PLACE) && isTnt(who, BlockPos.containing(z2.where()));
     }
 
     private static boolean unlitCart(MinecartTNT cart) {
@@ -879,12 +879,12 @@ public final class Boom implements Task {
     }
 
     private boolean placedTntExists(BoryaEntity who) {
-        return this.placedCart != null ? unlitCart(this.placedCart) : этоДинамит(who, this.динамитБлок);
+        return this.placedCart != null ? unlitCart(this.placedCart) : isTnt(who, this.placedTntBlock);
     }
 
-    private boolean перехватитьФитиль(BoryaEntity who, long now2) {
+    private boolean interceptFuse(BoryaEntity who, long now2) {
         Ears.Sound hisses = who.ears().take2(now2, z2 -> ourFuse(who, z2) != null);
-        Entity burns = hisses != null ? ourFuse(who, hisses) : найтиФитиль(who);
+        Entity burns = hisses != null ? ourFuse(who, hisses) : findFuse(who);
         if (burns == null) {
             return false;
         }
@@ -893,31 +893,31 @@ public final class Boom implements Task {
             who.stop();
         }
         this.became(who);
-        this.динамитБлок = null;
+        this.placedTntBlock = null;
         this.placedCart = null;
         this.fuse(who, burns, owner(burns, hisses != null ? hisses.who2() : null));
         return true;
     }
 
-    private void динамитаИспугался(BoryaEntity who, Ears.Sound sound, Player who2) {
+    private void noticePlacedTnt(BoryaEntity who, Ears.Sound sound, Player who2) {
         this.placedCart = sound.placedCart();
-        this.динамитБлок = this.placedCart == null ? BlockPos.containing(sound.where()) : null;
+        this.placedTntBlock = this.placedCart == null ? BlockPos.containing(sound.where()) : null;
         this.setFire = who2;
-        this.where = this.placedCart != null ? this.placedCart.getBoundingBox().getCenter() : Vec3.atCenterOf(this.динамитБлок);
-        this.kind = Lines.ДИНАМИТ_ПОСТАВИЛ;
+        this.where = this.placedCart != null ? this.placedCart.getBoundingBox().getCenter() : Vec3.atCenterOf(this.placedTntBlock);
+        this.kind = Lines.TNT_PLACED;
         who.eyes().look2(this.where, false);
         who.eyes().antic(8, 2.0F);
         this.gaze = 8;
         if (Sights.sawPoint(who, this.where)) {
-            this.увиделДинамит(who);
+            this.sawPlacedTnt(who);
         } else {
-            this.move2 = Boom.Move.ДИНАМИТ_СЛЫШИТ;
-            this.wait2 = СЛЫШИТ_ДИНАМИТ;
+            this.move2 = Boom.Move.HEAR_PLACED_TNT;
+            this.wait2 = HEAR_TNT;
             McFriend.LOGGER.info("Боря: грохот — рядом поставили динамит, оборачиваюсь");
         }
     }
 
-    private void увиделДинамит(BoryaEntity who) {
+    private void sawPlacedTnt(BoryaEntity who) {
         if (!this.placedTntExists(who)) {
             this.move2 = Boom.Move.HOLD_OUT;
             this.wait2 = 15;
@@ -930,11 +930,11 @@ public final class Boom implements Task {
         who.eyes().antic(15, 3.0F);
         this.gaze = 15;
         who.diary().write(now2, "заметил динамит", "рядом поставили динамит", "", 1, this.name(), this.whySo);
-        if (who.said().may(Lines.ДИНАМИТ_ПОСТАВИЛ, now2)) {
-            Lines.Phrase phrase = Lines.aboutIt(Lines.ДИНАМИТ_ПОСТАВИЛ, who, who.met(), who.getRandom());
+        if (who.said().may(Lines.TNT_PLACED, now2)) {
+            Lines.Phrase phrase = Lines.aboutIt(Lines.TNT_PLACED, who, who.met(), who.getRandom());
             if (!phrase.empty()) {
-                who.said().willSay(Lines.ДИНАМИТ_ПОСТАВИЛ, now2);
-                who.met().met(Lines.ДИНАМИТ_ПОСТАВИЛ);
+                who.said().willSay(Lines.TNT_PLACED, now2);
+                who.met().met(Lines.TNT_PLACED);
                 this.phrase = phrase;
                 this.piece3 = -1;
                 this.say = 0;
@@ -948,19 +948,19 @@ public final class Boom implements Task {
             Sounds.voice(who, "ворчит");
         }
 
-        if (who.position().distanceTo(this.where) <= ПОСТАВИЛ_ОТОЙТИ) {
+        if (who.position().distanceTo(this.where) <= PLACEMENT_RETREAT) {
             BlockPos whereTo = this.away(who, 5.0, 8.0);
             if (whereTo != null) {
                 who.runsAway(true);
                 who.sendTo(whereTo);
                 this.trip = who.trip();
-                this.move2 = Boom.Move.ДИНАМИТ_ОТХОДИТ;
+                this.move2 = Boom.Move.RETREAT_FROM_TNT;
                 this.wait2 = 60;
                 return;
             }
         }
 
-        this.move2 = Boom.Move.ДИНАМИТ_СМОТРИТ;
+        this.move2 = Boom.Move.WATCH_PLACED_TNT;
         this.wait2 = 50;
     }
 
@@ -969,15 +969,15 @@ public final class Boom implements Task {
         this.setFire = setFire;
         this.where = tnt.position();
         this.kind = Lines.FUSE;
-        if (this.saw2(who) || срочноФитиль(who, tnt)) {
+        if (this.saw2(who) || urgentFuse(who, tnt)) {
             this.noticed(who);
         } else {
-            who.eyes().flinch(this.where, СЛЫШИТ_ФИТИЛЬ);
+            who.eyes().flinch(this.where, HEAR_FUSE);
             who.eyes().look2(this.where, false);
             who.eyes().antic(8, 2.5F);
             this.gaze = 8;
             this.move2 = Boom.Move.FUSE_LISTEN;
-            this.wait2 = СЛЫШИТ_ФИТИЛЬ;
+            this.wait2 = HEAR_FUSE;
             McFriend.LOGGER.info("Боря: грохот — шипит за спиной, поворачиваюсь");
         }
     }
@@ -1167,9 +1167,9 @@ public final class Boom implements Task {
         FUSE_NOTICED("заметил динамит"),
         FUSE_RUN("бежит от динамита"),
         FUSE_WAIT("ждёт взрыва"),
-        ДИНАМИТ_СЛЫШИТ("смотрит на динамит"),
-        ДИНАМИТ_ОТХОДИТ("отходит от динамита"),
-        ДИНАМИТ_СМОТРИТ("пялится на динамит"),
+        HEAR_PLACED_TNT("смотрит на динамит"),
+        RETREAT_FROM_TNT("отходит от динамита"),
+        WATCH_PLACED_TNT("пялится на динамит"),
         AFTER_BLAST("смотрит на место взрыва"),
         AFTER_TOWARD_YOU_DAT("поворачивается к тебе"),
         CREEPER_DASHED("смотрит, где рванул крипер"),

@@ -390,8 +390,8 @@ public final class BoryaCamera {
                                     pose.translate(x, y, z);
                                     block2.renderBatched(block, p, world3, pose, building2(build, i), true, caseName);
                                     pose.popPose();
-                                } else if (form == RenderShape.ENTITYBLOCK_ANIMATED && block.getBlock() instanceof EntityBlock сущ) {
-                                    BlockEntity thing2 = сущ.newBlockEntity(p.immutable(), block);
+                                } else if (form == RenderShape.ENTITYBLOCK_ANIMATED && block.getBlock() instanceof EntityBlock entityRef) {
+                                    BlockEntity thing2 = entityRef.newBlockEntity(p.immutable(), block);
                                     if (thing2 != null) {
                                         thing2.setLevel(game.level);
                                         thing.add(thing2);
@@ -408,15 +408,15 @@ public final class BoryaCamera {
             VertexBuffer[] var28 = new VertexBuffer[layer.size()];
 
             for (int var29 = 0; var29 < layer.size(); var29++) {
-                MeshData сетка = build[var29] == null ? null : build[var29].build();
-                if (сетка != null) {
+                MeshData grid = build[var29] == null ? null : build[var29].build();
+                if (grid != null) {
                     if (layer.get(var29) == RenderType.translucent()) {
-                        сетка.sortQuads(buffers[var29], VertexSorting.byDistance((float)(camera.x - ox), (float)(camera.y - oy), (float)(camera.z - oz)));
+                        grid.sortQuads(buffers[var29], VertexSorting.byDistance((float)(camera.x - ox), (float)(camera.y - oy), (float)(camera.z - oz)));
                     }
 
                     VertexBuffer vb = new VertexBuffer(Usage.STATIC);
                     vb.bind();
-                    vb.upload(сетка);
+                    vb.upload(grid);
                     var28[var29] = vb;
                 }
             }
@@ -524,12 +524,12 @@ public final class BoryaCamera {
     private static void particle(Minecraft game, Matrix4f projection, Matrix4f kind, Vec3 camera, float turns, float tilt, float share2, float[] background) {
         if (game.level != null) {
             picture2.bindWrite(true);
-            Matrix4f былаПроекция = new Matrix4f(RenderSystem.getProjectionMatrix());
-            VertexSorting былаСортировка = RenderSystem.getVertexSorting();
-            float туманОт = RenderSystem.getShaderFogStart();
-            float туманДо = RenderSystem.getShaderFogEnd();
-            float[] туманЦвет = (float[])RenderSystem.getShaderFogColor().clone();
-            FogShape туманФорма = RenderSystem.getShaderFogShape();
+            Matrix4f previousProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+            VertexSorting previousSorting = RenderSystem.getVertexSorting();
+            float fogStart = RenderSystem.getShaderFogStart();
+            float fogEnd = RenderSystem.getShaderFogEnd();
+            float[] fogColor = (float[])RenderSystem.getShaderFogColor().clone();
+            FogShape fogShape = RenderSystem.getShaderFogShape();
             Matrix4fStack stack = RenderSystem.getModelViewStack();
             RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
             stack.pushMatrix();
@@ -548,11 +548,11 @@ public final class BoryaCamera {
             } finally {
                 stack.popMatrix();
                 RenderSystem.applyModelViewMatrix();
-                RenderSystem.setProjectionMatrix(былаПроекция, былаСортировка);
-                RenderSystem.setShaderFogStart(туманОт);
-                RenderSystem.setShaderFogEnd(туманДо);
-                RenderSystem.setShaderFogColor(туманЦвет[0], туманЦвет[1], туманЦвет[2], туманЦвет[3]);
-                RenderSystem.setShaderFogShape(туманФорма);
+                RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
+                RenderSystem.setShaderFogStart(fogStart);
+                RenderSystem.setShaderFogEnd(fogEnd);
+                RenderSystem.setShaderFogColor(fogColor[0], fogColor[1], fogColor[2], fogColor[3]);
+                RenderSystem.setShaderFogShape(fogShape);
                 RenderSystem.disableBlend();
                 RenderSystem.defaultBlendFunc();
                 RenderSystem.depthMask(true);
@@ -651,17 +651,17 @@ public final class BoryaCamera {
             what.run();
             buffer.endBatch();
         } else {
-            float былоОт = RenderSystem.getShaderFogStart();
-            float былоДо = RenderSystem.getShaderFogEnd();
-            float[] былЦвет = (float[])RenderSystem.getShaderFogColor().clone();
+            float previousStart = RenderSystem.getShaderFogStart();
+            float previousEnd = RenderSystem.getShaderFogEnd();
+            float[] previousColor = (float[])RenderSystem.getShaderFogColor().clone();
             RenderSystem.setShaderFogStart(-1.0F);
             RenderSystem.setShaderFogEnd(0.0F);
             RenderSystem.setShaderFogColor(background[0], background[1], background[2], share2);
             what.run();
             buffer.endBatch();
-            RenderSystem.setShaderFogStart(былоОт);
-            RenderSystem.setShaderFogEnd(былоДо);
-            RenderSystem.setShaderFogColor(былЦвет[0], былЦвет[1], былЦвет[2], былЦвет[3]);
+            RenderSystem.setShaderFogStart(previousStart);
+            RenderSystem.setShaderFogEnd(previousEnd);
+            RenderSystem.setShaderFogColor(previousColor[0], previousColor[1], previousColor[2], previousColor[3]);
         }
     }
 
@@ -678,8 +678,8 @@ public final class BoryaCamera {
         float tilt,
         float[] background
     ) {
-        Matrix4f былаПроекция = new Matrix4f(RenderSystem.getProjectionMatrix());
-        VertexSorting былаСортировка = RenderSystem.getVertexSorting();
+        Matrix4f previousProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting previousSorting = RenderSystem.getVertexSorting();
         RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
         Matrix4fStack stack = RenderSystem.getModelViewStack();
         stack.pushMatrix();
@@ -715,11 +715,11 @@ public final class BoryaCamera {
             }
         }
 
-        EntityRenderDispatcher рисуетЭнтити = game.getEntityRenderDispatcher();
-        рисуетЭнтити.overrideCameraOrientation(
+        EntityRenderDispatcher drawsEntity = game.getEntityRenderDispatcher();
+        drawsEntity.overrideCameraOrientation(
             new Quaternionf().rotationYXZ((float) Math.PI - turns * (float) (Math.PI / 180.0), -tilt * (float) (Math.PI / 180.0), 0.0F)
         );
-        рисуетЭнтити.setRenderShadow(false);
+        drawsEntity.setRenderShadow(false);
 
         for (Entity who2 : BeingsInWindow.whomGen()) {
             Vec3 where = who2.getPosition(share2);
@@ -735,7 +735,7 @@ public final class BoryaCamera {
                     () -> {
                         try {
                             RenderSystem.runAsFancy(
-                                () -> рисуетЭнтити.render(
+                                () -> drawsEntity.render(
                                     who2,
                                     where.x - camera.x,
                                     where.y - camera.y,
@@ -756,17 +756,17 @@ public final class BoryaCamera {
 
         int lightN = lightN(world3, BlockPos.containing(he.x, he.y + whomGen.getEyeHeight(), he.z), 11);
         RenderSystem.runAsFancy(
-            () -> рисуетЭнтити.render(
+            () -> drawsEntity.render(
                 whomGen, he.x - camera.x, he.y - camera.y, he.z - camera.z, Mth.rotLerp(share2, whomGen.yRotO, whomGen.getYRot()), share2, pose, buffer, lightN
             )
         );
         buffer.endBatch();
-        рисуетЭнтити.setRenderShadow(true);
+        drawsEntity.setRenderShadow(true);
         precipitation(game, world3, camera, share2);
         Lighting.setupFor3DItems();
         stack.popMatrix();
         RenderSystem.applyModelViewMatrix();
-        RenderSystem.setProjectionMatrix(былаПроекция, былаСортировка);
+        RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
     }
 
     private static void precipitation(Minecraft game, WorldCopy world3, Vec3 camera, float share2) {

@@ -689,7 +689,7 @@ public final class Boom implements Task {
         if (z2.thisName(GameEvent.PRIME_FUSE) && z2.who2() instanceof Player player) {
             for (PrimedTnt tnt : who.level()
                 .getEntitiesOfClass(
-                    PrimedTnt.class, new AABB(BlockPos.containing(z2.where())).inflate(1.5), динамитx -> динамитx.isAlive() && динамитx.getOwner() == player
+                    PrimedTnt.class, new AABB(BlockPos.containing(z2.where())).inflate(1.5), tntEntity -> tntEntity.isAlive() && tntEntity.getOwner() == player
                 )) {
                 if (tnt.distanceTo(who) <= 8.0) {
                     return tnt;

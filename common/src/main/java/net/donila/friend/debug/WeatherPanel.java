@@ -243,58 +243,58 @@ public final class WeatherPanel {
         }
     }
 
-    private static boolean own(HttpExchange обмен) {
-        InetAddress fromWhere = обмен.getRemoteAddress().getAddress();
+    private static boolean own(HttpExchange exchange) {
+        InetAddress fromWhere = exchange.getRemoteAddress().getAddress();
         if (fromWhere != null && fromWhere.isLoopbackAddress()) {
             return true;
         }
 
-        String request = обмен.getRequestURI().getRawQuery();
+        String request = exchange.getRequestURI().getRawQuery();
         return request != null && request.matches("(.*&)?k=" + code + "(&.*)?");
     }
 
-    private static void page(HttpExchange обмен) throws IOException {
-        if (!"/pogoda".equals(обмен.getRequestURI().getPath()) && !"/pogoda/".equals(обмен.getRequestURI().getPath())) {
-            fromGive(обмен, 404, "text/plain; charset=utf-8", "нет такого".getBytes(StandardCharsets.UTF_8));
-        } else if (!own(обмен)) {
-            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код: ?k=…".getBytes(StandardCharsets.UTF_8));
+    private static void page(HttpExchange exchange) throws IOException {
+        if (!"/pogoda".equals(exchange.getRequestURI().getPath()) && !"/pogoda/".equals(exchange.getRequestURI().getPath())) {
+            fromGive(exchange, 404, "text/plain; charset=utf-8", "нет такого".getBytes(StandardCharsets.UTF_8));
+        } else if (!own(exchange)) {
+            fromGive(exchange, 403, "text/plain; charset=utf-8", "нужен код: ?k=…".getBytes(StandardCharsets.UTF_8));
         } else {
             try (InputStream in = WeatherPanel.class.getClassLoader().getResourceAsStream("assets/mcfriend/weather.html")) {
                 if (in == null) {
-                    fromGive(обмен, 404, "text/plain; charset=utf-8", "weather.html не нашлась".getBytes(StandardCharsets.UTF_8));
+                    fromGive(exchange, 404, "text/plain; charset=utf-8", "weather.html не нашлась".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
 
-                fromGive(обмен, 200, "text/html; charset=utf-8", in.readAllBytes());
+                fromGive(exchange, 200, "text/html; charset=utf-8", in.readAllBytes());
             }
         }
     }
 
-    private static void data(HttpExchange обмен) throws IOException {
-        if (!own(обмен)) {
-            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
+    private static void data(HttpExchange exchange) throws IOException {
+        if (!own(exchange)) {
+            fromGive(exchange, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
         } else {
             long now2 = System.currentTimeMillis();
             StringBuilder json = new StringBuilder("{\"мир\":").append(world3).append(",\"бори\":[");
             boolean first = true;
 
-            for (Object[] слепок : BORYA.values()) {
-                if (now2 - (Long)слепок[0] <= 3000L) {
-                    json.append(first ? "" : ",").append((String)слепок[1]);
+            for (Object[] snapshot : BORYA.values()) {
+                if (now2 - (Long)snapshot[0] <= 3000L) {
+                    json.append(first ? "" : ",").append((String)snapshot[1]);
                     first = false;
                 }
             }
 
             json.append("]}");
-            fromGive(обмен, 200, "application/json; charset=utf-8", json.toString().getBytes(StandardCharsets.UTF_8));
+            fromGive(exchange, 200, "application/json; charset=utf-8", json.toString().getBytes(StandardCharsets.UTF_8));
         }
     }
 
-    private static void button(HttpExchange обмен) throws IOException {
-        if (!own(обмен)) {
-            fromGive(обмен, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
+    private static void button(HttpExchange exchange) throws IOException {
+        if (!own(exchange)) {
+            fromGive(exchange, 403, "text/plain; charset=utf-8", "нужен код".getBytes(StandardCharsets.UTF_8));
         } else {
-            String request = обмен.getRequestURI().getRawQuery();
+            String request = exchange.getRequestURI().getRawQuery();
             String how = "";
 
             for (String pair : request == null ? new String[0] : request.split("&")) {
@@ -305,22 +305,22 @@ public final class WeatherPanel {
 
             if ("reset".equals(how)) {
                 RainTalk.reset();
-                fromGive(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
+                fromGive(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
             } else if (!how.matches("bolt-\\d{1,2}") && !List.of("clear", "rain", "thunder", "snow", "biome").contains(how)) {
-                fromGive(обмен, 400, "text/plain; charset=utf-8", "не понял кнопку".getBytes(StandardCharsets.UTF_8));
+                fromGive(exchange, 400, "text/plain; charset=utf-8", "не понял кнопку".getBytes(StandardCharsets.UTF_8));
             } else {
                 BUTTON.set(how);
-                fromGive(обмен, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
+                fromGive(exchange, 200, "text/plain; charset=utf-8", "ок".getBytes(StandardCharsets.UTF_8));
             }
         }
     }
 
-    private static void fromGive(HttpExchange обмен, int status, String type, byte[] body) throws IOException {
-        обмен.getResponseHeaders().add("Content-Type", type);
-        обмен.getResponseHeaders().add("Cache-Control", "no-store");
-        обмен.sendResponseHeaders(status, body.length);
+    private static void fromGive(HttpExchange exchange, int status, String type, byte[] body) throws IOException {
+        exchange.getResponseHeaders().add("Content-Type", type);
+        exchange.getResponseHeaders().add("Cache-Control", "no-store");
+        exchange.sendResponseHeaders(status, body.length);
 
-        try (OutputStream out = обмен.getResponseBody()) {
+        try (OutputStream out = exchange.getResponseBody()) {
             out.write(body);
         }
     }

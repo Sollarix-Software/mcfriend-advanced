@@ -55,13 +55,13 @@ public final class PlayerTrace {
             );
         Platform.get().events().serverTickEnd(PlayerTrace::tick);
         Platform.get().events().serverStopping(server -> closesAll());
-        Platform.get().events().playerJoin((связь, server) -> {
-            if (!WRITER.containsKey(связь.getUUID())) {
-                began2(связь);
+        Platform.get().events().playerJoin((connection, server) -> {
+            if (!WRITER.containsKey(connection.getUUID())) {
+                began2(connection);
             }
         });
-        Platform.get().events().playerDisconnect((связь, server) -> {
-            BufferedWriter wasThere = WRITER.remove(связь.getUUID());
+        Platform.get().events().playerDisconnect((connection, server) -> {
+            BufferedWriter wasThere = WRITER.remove(connection.getUUID());
             if (wasThere != null) {
                 closes2(wasThere);
             }
@@ -139,8 +139,8 @@ public final class PlayerTrace {
             WRITER.put(who2.getUUID(), in);
             McFriend.LOGGER.info("Запись игрока: {}", file);
             return file.getFileName().toString();
-        } catch (IOException ошибка) {
-            return "Не вышло завести файл записи: " + ошибка.getMessage();
+        } catch (IOException failure) {
+            return "Не вышло завести файл записи: " + failure.getMessage();
         }
     }
 
@@ -184,7 +184,7 @@ public final class PlayerTrace {
                 in.write(text);
                 in.write(10);
                 in.flush();
-            } catch (IOException ошибка) {
+            } catch (IOException failure) {
                 WRITER.remove(who2.getUUID());
                 closes2(in);
             }

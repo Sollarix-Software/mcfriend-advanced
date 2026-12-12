@@ -81,18 +81,18 @@ public final class BoryaWindowServer {
     }
 
     static Set<Integer> inHand(BoryaEntity borya) {
-        Set<Integer> заняты = new HashSet<>();
-        int правая = BoryaSack.own2(borya.getMainHandItem());
-        if (правая >= 0 && правая != 35) {
-            заняты.add(правая);
+        Set<Integer> occupiedTiles = new HashSet<>();
+        int rightSide = BoryaSack.own2(borya.getMainHandItem());
+        if (rightSide >= 0 && rightSide != 35) {
+            occupiedTiles.add(rightSide);
         }
 
         Task task2 = borya.tasks().current();
         if (borya.getOffhandItem().is(Items.SHIELD) && !(task2 instanceof Received) && !(task2 instanceof BringBack)) {
-            заняты.add(34);
+            occupiedTiles.add(34);
         }
 
-        return заняты;
+        return occupiedTiles;
     }
 
     static void tick(MinecraftServer server) {

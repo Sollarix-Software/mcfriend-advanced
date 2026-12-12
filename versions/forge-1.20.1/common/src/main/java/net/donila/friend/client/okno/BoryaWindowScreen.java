@@ -664,7 +664,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             this.thing2(g, with.icon(), x, y, 1.0F);
         } else {
             RenderSystem.enableBlend();
-            Sprites.блит(            g, with.iconSpecial() == 1 ? HEART : LIGHTNING, x - 1, y - 1, 18, 18);
+            Sprites.blitImage(            g, with.iconSpecial() == 1 ? HEART : LIGHTNING, x - 1, y - 1, 18, 18);
         }
     }
 
@@ -675,7 +675,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private void stripe(GuiGraphics g, ResourceLocation icon, int y, float share2, int color2, int lightN, int shadow) {
         int x = 208;
         RenderSystem.enableBlend();
-        Sprites.блит(        g, icon, x, y, 18, 18);
+        Sprites.blitImage(        g, icon, x, y, 18, 18);
         int full = share2 <= 0.0F ? 0 : Math.max(1, Math.round(share2 * 10.0F));
         int px = x + 24;
         int py = y + 4;
@@ -709,13 +709,13 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 Math.round(this.y0 + 175.0F * this.k)
             );
         } else if (whomGen != null) {
-            if (BoryaCamera.may() && !BoryaWindowScreen.картинкаУпала) {
+            if (BoryaCamera.may() && !BoryaWindowScreen.imageDropped) {
                 try {
-                    BoryaWindowScreen.живаяКартинка(this, g, whomGen);
+                    BoryaWindowScreen.liveImage(this, g, whomGen);
                     return;
-                } catch (RuntimeException сбой) {
-                    BoryaWindowScreen.картинкаУпала = true;
-                    McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", сбой);
+                } catch (RuntimeException fault) {
+                    BoryaWindowScreen.imageDropped = true;
+                    McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
                 }
             }
 
@@ -732,13 +732,13 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             int cy = (y1 + y2) / 2;
             // 1.21 центрировал фигуру в прямоугольнике, 1.20.1 ставит её ступнями на y: чтобы фигура
             // стояла там же, ступни опускаются на половину роста в пикселях.
-            int ступни = cy + Math.round(whomGen.getBbHeight() * scale / 2.0F);
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, ступни, scale, (float)(cx - mouseX), (float)(cy - mouseY), whomGen);
+            int feetPos = cy + Math.round(whomGen.getBbHeight() * scale / 2.0F);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feetPos, scale, (float)(cx - mouseX), (float)(cy - mouseY), whomGen);
         }
     }
 
     /** Один раз упавшая картинка мира больше не пытается рисоваться — окно живёт дальше. */
-    private static boolean картинкаУпала;
+    private static boolean imageDropped;
 
     /**
      * Живая картинка мира внутри окна.
@@ -747,7 +747,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
      * картинка — самая хрупкая часть окна (свой рендер мира, свой шейдер, свой буфер), и её
      * падение не должно закрывать игру.
      */
-    private static void живаяКартинка(BoryaWindowScreen SCREEN_N, GuiGraphics g, LivingEntity whomGen) {
+    private static void liveImage(BoryaWindowScreen SCREEN_N, GuiGraphics g, LivingEntity whomGen) {
         double gs = SCREEN_N.minecraft.getWindow().getGuiScale();
         try {
             BoryaCamera.drawPic(

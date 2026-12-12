@@ -126,8 +126,8 @@ public class McFriendClient {
                     if (SkillsScreen.mineAtOnceNow && client.player != null) {
                         if (client.screen == null) {
                             client.setScreen(new SkillsScreen());
-                        } else if (client.screen instanceof SkillsScreen главный) {
-                            главный.mineIfMay();
+                        } else if (client.screen instanceof SkillsScreen primary) {
+                            primary.mineIfMay();
                         }
                     }
 

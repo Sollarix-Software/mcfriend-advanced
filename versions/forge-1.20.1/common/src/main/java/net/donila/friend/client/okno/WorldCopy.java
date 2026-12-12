@@ -144,7 +144,7 @@ public final class WorldCopy implements BlockAndTintGetter {
             }
         }
 
-        int ответx = lower == Integer.MAX_VALUE ? Integer.MIN_VALUE : lower << 4;
+        int answerValue = lower == Integer.MAX_VALUE ? Integer.MIN_VALUE : lower << 4;
 
         label51:
         for (int sy = top; sy >= lower && lower != Integer.MAX_VALUE; sy--) {
@@ -153,15 +153,15 @@ public final class WorldCopy implements BlockAndTintGetter {
                 for (int ly = 15; ly >= 0; ly--) {
                     BlockState block = toward.block2.getBlockState(x & 15, ly, z & 15);
                     if (block.blocksMotion() || !block.getFluidState().isEmpty()) {
-                        ответx = (sy << 4) + ly + 1;
+                        answerValue = (sy << 4) + ly + 1;
                         break label51;
                     }
                 }
             }
         }
 
-        this.top2.put(key, ответx);
-        return ответx;
+        this.top2.put(key, answerValue);
+        return answerValue;
     }
 
     Biome place3(int x, int y, int z) {

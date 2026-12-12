@@ -112,8 +112,8 @@ public final class CavePlots {
                 break;
             default:
                 p.bed = r.nextDouble() < 0.6;
-                double сн = r.nextDouble();
-                p.chest = сн < 0.35 ? -1 : (сн < 0.55 ? 0 : 1);
+                double captureValue = r.nextDouble();
+                p.chest = captureValue < 0.35 ? -1 : (captureValue < 0.55 ? 0 : 1);
                 p.craftingTable = r.nextDouble() < 0.35;
                 p.furnace2 = r.nextDouble() < 0.3;
                 p.lightN = r.nextDouble() < 0.65;

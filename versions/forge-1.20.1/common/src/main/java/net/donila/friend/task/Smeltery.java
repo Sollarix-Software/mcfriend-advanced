@@ -152,8 +152,8 @@ final class Smeltery {
                         return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "огонь погас, топить нечем");
                     }
 
-                    IronThings.Spread рВторой = emph.spread(who, world3);
-                    boolean grip = рВторой.firstWait > 0 && ready + рВторой.ingotUnderHerAcc >= рВторой.firstWait;
+                    IronThings.Spread secondResult = emph.spread(who, world3);
+                    boolean grip = secondResult.firstWait > 0 && ready + secondResult.ingotUnderHerAcc >= secondResult.firstWait;
                     boolean all = ore <= 0 || emph.myInFurnace() <= ready;
                     if (ready > 0 && (grip || all)) {
                         int take = Furnace.takeIngot(who, furnace2, ready);
@@ -169,7 +169,7 @@ final class Smeltery {
                         return this.ended(who, Smeltery.Step.READY, "в печке моего нет");
                     }
 
-                    if (рВторой.existsNow()) {
+                    if (secondResult.existsNow()) {
                         return this.ended(who, Smeltery.Step.READY, "");
                     }
             }

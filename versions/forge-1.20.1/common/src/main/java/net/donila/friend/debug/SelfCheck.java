@@ -293,9 +293,9 @@ public final class SelfCheck {
             b -> {
                 BlockPos floor2 = b.blockPosition().below();
                 SceneRecording.began2(with.world3, b);
-                BlockPos нижняя = b.ownMine().step().get(tier[0] + 1);
+                BlockPos lowerPart = b.ownMine().step().get(tier[0] + 1);
                 with.world3.setBlock(floor2, Blocks.AIR.defaultBlockState(), 3);
-                with.world3.setBlock(нижняя.below(), Blocks.AIR.defaultBlockState(), 3);
+                with.world3.setBlock(lowerPart.below(), Blocks.AIR.defaultBlockState(), 3);
                 long with0 = with.world3.getGameTime();
                 int k = tier[0];
                 int[] best = new int[]{k};
@@ -527,14 +527,14 @@ public final class SelfCheck {
         String kind = twoKind();
         TWO_RESULT = "два зомби в пещере, вид «" + kind + "»: в пещеру он не выглянул, зомби не появились";
         int[] tally = new int[]{0};
-        boolean[] заУглом = new boolean[]{false};
+        boolean[] aroundCorner = new boolean[]{false};
         AtomicReference<List<BlockPos>> place2 = new AtomicReference<>();
         McFriend.LOGGER.info("ПРОВЕРКА | два зомби в пещере: вид «{}»", kind);
         Check.wait2(
             b -> {
                 OwnMine sh = b.ownMine();
                 if (sh.inTrip() && sh.window() != null && tally[0]++ % 10 == 0) {
-                    List<BlockPos> where = angryInCave(with.world3, b, 2, заУглом);
+                    List<BlockPos> where = angryInCave(with.world3, b, 2, aroundCorner);
                     if (where.size() < 2) {
                         return false;
                     }
@@ -547,14 +547,14 @@ public final class SelfCheck {
             },
             b -> {
                 BlockPos window = b.ownMine().window();
-                BlockPos окноБыло = window == null ? b.blockPosition() : window.immutable();
+                BlockPos previousWindow = window == null ? b.blockPosition() : window.immutable();
                 SceneRecording.began2(with.world3, b);
 
                 for (BlockPos toward : place2.get()) {
                     twoZombieIn(with.world3, toward);
                 }
 
-                twoBegan(with.world3, b, окноБыло);
+                twoBegan(with.world3, b, previousWindow);
                 McFriend.LOGGER
                     .info(
                         "ПРОВЕРКА | два зомби в пещере: вид «{}», появились в {} и {} ({}); Боря {}, окно {}, от окна {} бл, здоровье {}",
@@ -562,15 +562,15 @@ public final class SelfCheck {
                             kind,
                             place2.get().get(0).toShortString(),
                             place2.get().get(1).toShortString(),
-                            заУглом[0] ? "за углом, его не видят" : "его видят: за углом места не нашлось",
+                            aroundCorner[0] ? "за углом, его не видят" : "его видят: за углом места не нашлось",
                             b.blockPosition().toShortString(),
-                            окноБыло.toShortString(),
+                            previousWindow.toShortString(),
                             String.format(Locale.ROOT, "%.1f", twoOffFromWindow),
                             (int)b.getHealth()
                         }
                     );
                 Check.wait2(who2 -> {
-                    twoTick(with.world3, who2, окноБыло, kind);
+                    twoTick(with.world3, who2, previousWindow, kind);
                     return false;
                 }, who2 -> {});
             }
@@ -580,17 +580,17 @@ public final class SelfCheck {
     private static void twoTick(ServerLevel world3, BoryaEntity b, BlockPos window, String kind) {
         long t = world3.getGameTime() - twoWith;
         BlockPos ya = b.blockPosition();
-        double отОкна = Math.sqrt(ya.distSqr(window));
+        double fromWindow = Math.sqrt(ya.distSqr(window));
         twoHealth = Math.min(twoHealth, b.getHealth());
         if (twoWallOnPrep < 0L && !b.ownMine().place3(ya) && !b.ownMine().place3(ya.below())) {
-            twoFar = Math.max(twoFar, отОкна);
+            twoFar = Math.max(twoFar, fromWindow);
         }
 
-        double доЗлого = Double.MAX_VALUE;
+        double distanceToEnemy = Double.MAX_VALUE;
 
         for (Mob m : TWO) {
             if (m.isAlive()) {
-                доЗлого = Math.min(доЗлого, m.distanceTo(b));
+                distanceToEnemy = Math.min(distanceToEnemy, m.distanceTo(b));
                 if (twoOnPrepHimOnPrep < 0L && m.getTarget() == b) {
                     twoOnPrepHimOnPrep = t;
                     McFriend.LOGGER
@@ -607,14 +607,14 @@ public final class SelfCheck {
             }
         }
 
-        twoNearest = Math.min(twoNearest, доЗлого);
+        twoNearest = Math.min(twoNearest, distanceToEnemy);
         if (twoWallOnPrep < 0L && b.ownMine().wall2().size() > twoWallWas) {
             twoWallOnPrep = t;
-            twoToAngryAtWall = доЗлого;
+            twoToAngryAtWall = distanceToEnemy;
             McFriend.LOGGER
                 .info(
                     "ПРОВЕРКА | два зомби: на {}-й секунде заложил ход, до ближнего зомби {} бл, Боря {}",
-                    new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", доЗлого), ya.toShortString()}
+                    new Object[]{t / 20L, String.format(Locale.ROOT, "%.1f", distanceToEnemy), ya.toShortString()}
                 );
         }
 
@@ -626,8 +626,8 @@ public final class SelfCheck {
                         t / 20L,
                         ya.toShortString(),
                         b.ownMine().place3(ya),
-                        String.format(Locale.ROOT, "%.1f", отОкна),
-                        доЗлого == Double.MAX_VALUE ? "—" : String.format(Locale.ROOT, "%.1f", доЗлого),
+                        String.format(Locale.ROOT, "%.1f", fromWindow),
+                        distanceToEnemy == Double.MAX_VALUE ? "—" : String.format(Locale.ROOT, "%.1f", distanceToEnemy),
                         AngryInMine.angryNearby(b),
                         (int)b.getHealth(),
                         b.tasks().now()
@@ -638,15 +638,15 @@ public final class SelfCheck {
         if (!twoWillSay && (t >= 1200L || !b.isAlive() || b.perished())) {
             twoWillSay = true;
             double inDeeper = Math.max(0.0, twoFar - twoOffFromWindow);
-            boolean жив = b.isAlive() && !b.perished();
+            boolean alive = b.isAlive() && !b.perished();
             boolean withoutDamage = twoHealth >= twoHealthWas - 0.01F;
-            boolean раньше = twoWallOnPrep >= 0L && (twoOnPrepHimOnPrep < 0L || twoWallOnPrep <= twoOnPrepHimOnPrep);
-            TWO_FIT = жив && withoutDamage && раньше;
+            boolean earlier = twoWallOnPrep >= 0L && (twoOnPrepHimOnPrep < 0L || twoWallOnPrep <= twoOnPrepHimOnPrep);
+            TWO_FIT = alive && withoutDamage && earlier;
             TWO_RESULT = String.format(
                 Locale.ROOT,
                 "два зомби в пещере, вид «%s»: %s; ход %s; зомби %s; здоровье было %.0f, не ниже %.0f; до стены ушёл в пещеру от окна ещё на %.1f бл; ближе всего зомби был в %.1f бл; в конце в %s, дело «%s»",
                 kind,
-                жив ? "жив" : "погиб",
+                alive ? "жив" : "погиб",
                 twoWallOnPrep < 0L
                     ? "не заложил"
                     : "заложил на "
@@ -668,13 +668,13 @@ public final class SelfCheck {
         }
     }
 
-    private static List<BlockPos> angryInCave(ServerLevel world3, BoryaEntity b, int howMany, boolean[] заУглом) {
+    private static List<BlockPos> angryInCave(ServerLevel world3, BoryaEntity b, int howMany, boolean[] aroundCorner) {
         OwnMine sh = b.ownMine();
         BlockPos ya = b.blockPosition();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Map<BlockPos, Integer> step = new HashMap<>();
         List<BlockPos> saw22 = new ArrayList<>();
-        List<BlockPos> неВидно = new ArrayList<>();
+        List<BlockPos> invisibleHere = new ArrayList<>();
         queue.add(ya);
         step.put(ya, 0);
 
@@ -685,7 +685,7 @@ public final class SelfCheck {
             if (far >= 11.0 && far <= 14.0 && !sh.place3(toward)) {
                 Vec3 eye2 = new Vec3(toward.getX() + 0.5, toward.getY() + 1.74, toward.getZ() + 0.5);
                 boolean kind = world3.clip(new ClipContext(eye2, b.getEyePosition(), Block.COLLIDER, Fluid.NONE, b)).getType() == Type.MISS;
-                (kind ? saw22 : неВидно).add(toward);
+                (kind ? saw22 : invisibleHere).add(toward);
             }
 
             if (!(far > 16.0) && step2 < 30) {
@@ -703,9 +703,9 @@ public final class SelfCheck {
         }
 
         List<BlockPos> result = new ArrayList<>();
-        заУглом[0] = true;
+        aroundCorner[0] = true;
 
-        for (List<BlockPos> fromWhere : List.of(неВидно, saw22)) {
+        for (List<BlockPos> fromWhere : List.of(invisibleHere, saw22)) {
             for (BlockPos toward : fromWhere) {
                 boolean apart = true;
 
@@ -715,7 +715,7 @@ public final class SelfCheck {
 
                 if (apart && result.size() < howMany) {
                     result.add(toward);
-                    заУглом[0] &= fromWhere == неВидно;
+                    aroundCorner[0] &= fromWhere == invisibleHere;
                 }
             }
         }
@@ -761,17 +761,17 @@ public final class SelfCheck {
             },
             b -> {
                 BlockPos door = place3.get()[0];
-                BlockPos колодец = place3.get()[1];
+                BlockPos well = place3.get()[1];
                 SceneRecording.began2(with.world3, b);
                 BlockState empty = Blocks.AIR.defaultBlockState();
                 with.world3.setBlock(door, empty, 3);
                 with.world3.setBlock(door.above(), empty, 3);
 
                 for (int dy = 1; dy >= -7; dy--) {
-                    with.world3.setBlock(колодец.above(dy), empty, 3);
+                    with.world3.setBlock(well.above(dy), empty, 3);
                 }
 
-                BlockPos floor2 = колодец.below(9);
+                BlockPos floor2 = well.below(9);
 
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {
@@ -789,7 +789,7 @@ public final class SelfCheck {
                         new Object[]{
                             kind,
                             door.toShortString(),
-                            колодец.toShortString(),
+                            well.toShortString(),
                             floor2.toShortString(),
                             b.blockPosition().toShortString(),
                             b.ownMine().whereI(b),
@@ -817,16 +817,16 @@ public final class SelfCheck {
             label52:
             for (Direction aside : new Direction[]{AHEAD.getClockWise(), AHEAD.getCounterClockWise()}) {
                 BlockPos door = tier.relative(aside);
-                BlockPos колодец = tier.relative(aside, 2);
-                BlockPos floor2 = колодец.below(9);
+                BlockPos well = tier.relative(aside, 2);
+                BlockPos floor2 = well.below(9);
 
                 for (int a = -1; a <= 2; a++) {
                     for (int b = -2; b <= 2; b++) {
-                        for (int y = floor2.getY() - 1; y <= колодец.getY() + 2; y++) {
+                        for (int y = floor2.getY() - 1; y <= well.getY() + 2; y++) {
                             BlockPos toward = new BlockPos(
-                                колодец.getX() + aside.getStepX() * a + AHEAD.getStepX() * b,
+                                well.getX() + aside.getStepX() * a + AHEAD.getStepX() * b,
                                 y,
-                                колодец.getZ() + aside.getStepZ() * a + AHEAD.getStepZ() * b
+                                well.getZ() + aside.getStepZ() * a + AHEAD.getStepZ() * b
                             );
                             if (world3.getBlockState(toward).getCollisionShape(world3, toward).isEmpty() || !world3.getFluidState(toward).isEmpty()) {
                                 continue label52;
@@ -835,7 +835,7 @@ public final class SelfCheck {
                     }
                 }
 
-                return new BlockPos[]{door, колодец};
+                return new BlockPos[]{door, well};
             }
 
             return null;
@@ -871,15 +871,15 @@ public final class SelfCheck {
 
         if (!twoWillSay && (t >= 1200L || !b.isAlive() || b.perished())) {
             twoWillSay = true;
-            boolean жив = b.isAlive() && !b.perished();
+            boolean alive = b.isAlive() && !b.perished();
             boolean withoutDamage = twoHealth >= twoHealthWas - 0.01F;
             int step = b.ownMine().step().size() - twoStepWas;
-            TWO_FIT = жив && withoutDamage && twoWallOnPrep < 0L && step >= 5;
+            TWO_FIT = alive && withoutDamage && twoWallOnPrep < 0L && step >= 5;
             TWO_RESULT = String.format(
                 Locale.ROOT,
                 "два зомби в яме, вид «%s»: %s; стену %s; лестница за минуту выросла на %d ступеней; здоровье было %.0f, не ниже %.0f; в конце в %s, дело «%s»",
                 kind,
-                жив ? "жив" : "погиб",
+                alive ? "жив" : "погиб",
                 twoWallOnPrep < 0L ? "не ставил" : "поставил на " + twoWallOnPrep / 20L + "-й секунде",
                 step,
                 twoHealthWas,
@@ -924,19 +924,19 @@ public final class SelfCheck {
     }
 
     static void forgets(Mob angry) {
-        int[] неВидит = new int[]{0};
+        int[] cannotSee = new int[]{0};
         Check.wait2(
             b -> {
                 if (angry.isAlive() && !angry.isRemoved()) {
                     if (angry.getTarget() != b) {
-                        неВидит[0] = 0;
+                        cannotSee[0] = 0;
                         return false;
                     }
 
-                    неВидит[0] = angry.getSensing().hasLineOfSight(b) ? 0 : неВидит[0] + 1;
-                    if (неВидит[0] > 60) {
+                    cannotSee[0] = angry.getSensing().hasLineOfSight(b) ? 0 : cannotSee[0] + 1;
+                    if (cannotSee[0] > 60) {
                         angry.setTarget(null);
-                        неВидит[0] = 0;
+                        cannotSee[0] = 0;
                         McFriend.LOGGER
                             .info(
                                 "ПРОВЕРКА | сам в шахту: зомби не видит Борю {} тиков — забыл его, как в игре; зомби {}, Боря {}",
@@ -954,11 +954,11 @@ public final class SelfCheck {
     }
 
     private static void zombieOnPrepLadder(Check.Scene with) {
-        int неВыше = tierWall();
+        int noHigher = tierWall();
         Check.wait2(b -> {
             OwnMine sh = b.ownMine();
             int ya = sh.inTrip() && sh.window() == null ? sh.whereI(b) : -1;
-            return ya >= неВыше && closesMove(with.world3, sh.step(), ya - 8, ya);
+            return ya >= noHigher && closesMove(with.world3, sh.step(), ya - 8, ya);
         }, b -> zombie(with, b, 8));
     }
 
@@ -1078,14 +1078,14 @@ public final class SelfCheck {
         return new BlockPos(x, ground(world3, x, z), z);
     }
 
-    private static Check.Scene home2(Check.Scene with, SelfCheck.Mine mine, boolean кирки, boolean asked, boolean self) {
+    private static Check.Scene home2(Check.Scene with, SelfCheck.Mine mine, boolean pickaxes, boolean asked, boolean self) {
         return home2(with, HOME, mine, asked, b -> {
             skill(self);
-            sack(b, кирки);
+            sack(b, pickaxes);
         });
     }
 
-    static Check.Scene home2(Check.Scene with, BlockPos home, SelfCheck.Mine mine, boolean asked, Consumer<BoryaEntity> настроить) {
+    static Check.Scene home2(Check.Scene with, BlockPos home, SelfCheck.Mine mine, boolean asked, Consumer<BoryaEntity> configure) {
         ServerLevel world3 = with.world3;
         HimselfIntoMine.UP_ALONG_OLD = System.getenv("SAM_STARO") != null;
         int x = home.getX();
@@ -1093,10 +1093,10 @@ public final class SelfCheck {
         int y = terrain(world3, x, z);
         BlockPos chest = new BlockPos(x + 1, y, z - 1);
         BlockPos headboard = new BlockPos(x - 1, y, z - 1);
-        CompoundTag прежняя = formerMine(world3);
-        if (mine == SelfCheck.Mine.ANEW && !прежняя.isEmpty()) {
+        CompoundTag previousValue = formerMine(world3);
+        if (mine == SelfCheck.Mine.ANEW && !previousValue.isEmpty()) {
             OwnMine old = new OwnMine();
-            old.load(прежняя, world3.getGameTime());
+            old.load(previousValue, world3.getGameTime());
             McFriend.LOGGER.info("ПРОВЕРКА | сам в шахту: прежнюю шахту засыпаю (ступеней {})", old.step().size());
             old.fallsAsleepAndForget(world3);
             remember(world3, new CompoundTag());
@@ -1123,26 +1123,26 @@ public final class SelfCheck {
             boxN.clearContent();
         }
 
-        int тыZ = z + 2 + 4;
-        BlockPos youWhere = gettingUp(world3, x + 1, тыZ, null);
+        int playerZ = z + 2 + 4;
+        BlockPos youWhere = gettingUp(world3, x + 1, playerZ, null);
         with.onPrepPlace(youWhere, 180.0F);
         track(world3.getServer());
         return with.then(b -> {
             if (mine == SelfCheck.Mine.FORMER) {
-                if (прежняя.isEmpty()) {
+                if (previousValue.isEmpty()) {
                     with.you.displayClientMessage(Component.literal("Шахты ещё нет: сначала пройди сцену «Сам в шахту: первый поход»."), false);
                 } else {
-                    b.ownMine().load(прежняя, world3.getGameTime());
+                    b.ownMine().load(previousValue, world3.getGameTime());
                     b.ownMine().ended(false);
                 }
             }
 
-            настроить.accept(b);
+            configure.accept(b);
             with.you.getInventory().add(new ItemStack(Items.TORCH, 64));
             with.you.getInventory().add(new ItemStack(Items.IRON_PICKAXE));
             b.flip("ходить за мной", false);
-            BlockPos боряГде = gettingUp(world3, x - 1, тыZ, youWhere);
-            b.teleportTo(боряГде.getX() + 0.5, боряГде.getY(), боряГде.getZ() + 0.5);
+            BlockPos boryaPosition = gettingUp(world3, x - 1, playerZ, youWhere);
+            b.teleportTo(boryaPosition.getX() + 0.5, boryaPosition.getY(), boryaPosition.getZ() + 0.5);
             b.bed().assigned2(b, headboard);
             if (asked) {
                 Check.acrossPrep(40, who2 -> Wheel.choice(with.you, new WheelPick("в_шахту", Long.MIN_VALUE)));
@@ -1165,13 +1165,13 @@ public final class SelfCheck {
         }
     }
 
-    static void sack(BoryaEntity b, boolean кирки) {
+    static void sack(BoryaEntity b, boolean pickaxes) {
         for (int i = 0; i < b.bag().getContainerSize(); i++) {
             b.bag().setItem(i, ItemStack.EMPTY);
         }
 
         b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        if (кирки) {
+        if (pickaxes) {
             b.bag().setItem(27, new ItemStack(Items.IRON_PICKAXE));
             b.bag().setItem(0, new ItemStack(Items.IRON_PICKAXE));
         }

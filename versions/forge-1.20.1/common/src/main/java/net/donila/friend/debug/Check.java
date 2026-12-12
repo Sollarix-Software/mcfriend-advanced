@@ -299,12 +299,12 @@ public final class Check {
     private Check() {
     }
 
-    private static List<Check.InCircle> inCircle(String entry, List<Check.Entry> сцены, Set<Integer> checked) {
+    private static List<Check.InCircle> inCircle(String entry, List<Check.Entry> scenes, Set<Integer> checked) {
         List<Check.InCircle> all = new ArrayList<>();
 
-        for (int i = 0; i < сцены.size(); i++) {
+        for (int i = 0; i < scenes.size(); i++) {
             if (!checked.contains(i + 1)) {
-                all.add(new Check.InCircle(entry + "." + (i + 1), сцены.get(i).name()));
+                all.add(new Check.InCircle(entry + "." + (i + 1), scenes.get(i).name()));
             }
         }
 
@@ -437,10 +437,10 @@ public final class Check {
                 if (!trash && Departure.leave2(world3)) {
                     you.displayClientMessage(Component.literal("Боря ушёл из этого мира навсегда: сцены его тут больше не ставят.").withStyle(ChatFormatting.YELLOW), false);
                 } else {
-                    List<Check.Entry> сцены = trash ? BetaCheck.DEPARTURE : ITEM;
+                    List<Check.Entry> scenes = trash ? BetaCheck.DEPARTURE : ITEM;
                     List<Check.InCircle> circle = (trash ? NOW_DEPARTURE : NOW)
                         .stream()
-                        .filter(inX -> сцены.stream().anyMatch(x -> x.name().equals(inX.scene())))
+                        .filter(inX -> scenes.stream().anyMatch(x -> x.name().equals(inX.scene())))
                         .toList();
                     if (circle.isEmpty()) {
                         you.displayClientMessage(Component.literal("Проверять клавишей пока нечего: в тест-листе нет сцен для неё.").withStyle(ChatFormatting.YELLOW), false);
@@ -453,7 +453,7 @@ public final class Check {
 
                         written2(file, circle, number);
                         Check.InCircle in = circle.get(number);
-                        Check.Entry entry = сцены.stream().filter(x -> x.name().equals(in.scene())).findFirst().orElseThrow();
+                        Check.Entry entry = scenes.stream().filter(x -> x.name().equals(in.scene())).findFirst().orElseThrow();
                         if (trash) {
                             Departure.forgetsForCheck(world3);
                         }
@@ -766,15 +766,15 @@ public final class Check {
                 }
             }
 
-            int листьев = 0;
+            int leafCount = 0;
 
             for (BlockPos p : BlockPos.betweenClosed(lower.offset(-3, 2, -3), lower.offset(3, 9, 3))) {
                 if (Trees.aliveLeaf(this.world3.getBlockState(p))) {
-                    листьев++;
+                    leafCount++;
                 }
             }
 
-            return листьев >= 10;
+            return leafCount >= 10;
         }
 
         public Check.Scene onPrepPlace(BlockPos where, float turns) {
@@ -851,10 +851,10 @@ public final class Check {
 
             for (int dx = -22; dx <= 22; dx++) {
                 for (int dz = -22; dz <= 22; dz++) {
-                    boolean озеро = Math.max(Math.abs(dx), Math.abs(dz)) <= 18;
+                    boolean lake = Math.max(Math.abs(dx), Math.abs(dz)) <= 18;
 
                     for (int h = y - 6; h <= y + 10; h++) {
-                        boolean water = озеро && h >= y - 5 && h < y;
+                        boolean water = lake && h >= y - 5 && h < y;
                         this.world3
                             .setBlock(
                                 new BlockPos(x + dx, h, z + dz),
@@ -997,8 +997,8 @@ public final class Check {
                     this.world3.setBlock(new BlockPos(x + dx, y + 4, z + dz), plank, 2);
 
                     for (int h = 0; h < 4 && (Math.abs(dx) == r || Math.abs(dz) == r); h++) {
-                        boolean стекло = window && (h == 1 || h == 2) && (Math.abs(dx) != r || Math.abs(dz) != r);
-                        this.world3.setBlock(new BlockPos(x + dx, y + h, z + dz), стекло ? Blocks.GLASS.defaultBlockState() : plank, 2);
+                        boolean glass = window && (h == 1 || h == 2) && (Math.abs(dx) != r || Math.abs(dz) != r);
+                        this.world3.setBlock(new BlockPos(x + dx, y + h, z + dz), glass ? Blocks.GLASS.defaultBlockState() : plank, 2);
                     }
                 }
             }
@@ -1044,8 +1044,8 @@ public final class Check {
             // После появления убираем всех прочих Борь: заход в мир тоже мог поставить своего,
             // и тогда в сцене оказывались две штуки, которые обе тикали.
             for (ServerLevel levelN : this.world3.getServer().getAllLevels()) {
-                for (BoryaEntity лишний : levelN.getEntities(ModEntities.BORYA, who2 -> who2 != this.borya)) {
-                    лишний.discard();
+                for (BoryaEntity excessItem : levelN.getEntities(ModEntities.BORYA, who2 -> who2 != this.borya)) {
+                    excessItem.discard();
                 }
             }
 

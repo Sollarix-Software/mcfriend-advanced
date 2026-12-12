@@ -76,10 +76,10 @@ public final class TrashGiftCheck {
     }
 
     private static void youDat(Check.Scene with, ItemStack... what) {
-        Inventory инв = with.you.getInventory();
+        Inventory inventoryRef = with.you.getInventory();
 
         for (int i = 0; i < what.length; i++) {
-            инв.setItem((инв.selected + i) % 9, what[i]);
+            inventoryRef.setItem((inventoryRef.selected + i) % 9, what[i]);
         }
     }
 }

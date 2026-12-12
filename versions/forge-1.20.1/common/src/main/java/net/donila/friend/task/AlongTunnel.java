@@ -121,16 +121,16 @@ final class AlongTunnel {
             return List.of();
         }
 
-        LinkedList<BlockPos> путьx = new LinkedList<>();
+        LinkedList<BlockPos> pathValue = new LinkedList<>();
         long toward = best;
 
         for (int step2 = 0; toward != this.you.asLong() && step2 <= 13; step2++) {
-            путьx.addFirst(BlockPos.of(toward));
+            pathValue.addFirst(BlockPos.of(toward));
             toward = this.fromWhere.get(toward);
         }
 
-        путьx.addFirst(this.you);
-        return new ArrayList<>(путьx);
+        pathValue.addFirst(this.you);
+        return new ArrayList<>(pathValue);
     }
 
     BlockPos fromTheSide(List<BlockPos> path, int he, int AHEAD) {

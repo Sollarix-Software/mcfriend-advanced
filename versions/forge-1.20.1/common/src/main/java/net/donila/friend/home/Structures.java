@@ -72,17 +72,17 @@ public final class Structures {
     }
 
     public static StructureStart setDown2(ServerLevel world3, ResourceLocation name, BlockPos where) {
-        Registry<Structure> реестр = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        Structure building2 = (Structure)реестр.get(name);
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Structure building2 = (Structure)registryRef.get(name);
         if (building2 == null) {
             return null;
         }
 
-        ChunkGenerator генератор = world3.getChunkSource().getGenerator();
+        ChunkGenerator generator = world3.getChunkSource().getGenerator();
         StructureStart began = building2.generate(
             world3.registryAccess(),
-            генератор,
-            генератор.getBiomeSource(),
+            generator,
+            generator.getBiomeSource(),
             world3.getChunkSource().randomState(),
             world3.getStructureManager(),
             world3.getSeed(),
@@ -98,19 +98,19 @@ public final class Structures {
         BoundingBox frameBox = began.getBoundingBox();
         ChunkPos offFrom = new ChunkPos(frameBox.minX() >> 4, frameBox.minZ() >> 4);
         ChunkPos to = new ChunkPos(frameBox.maxX() >> 4, frameBox.maxZ() >> 4);
-        long домашний = began.getChunkPos().toLong();
+        long domestic = began.getChunkPos().toLong();
         ChunkPos.rangeClosed(offFrom, to)
             .forEach(
                 piece3 -> {
                     began.placeInChunk(
                         world3,
                         world3.structureManager(),
-                        генератор,
+                        generator,
                         world3.getRandom(),
                         new BoundingBox(piece3.getMinBlockX(), world3.getMinBuildHeight(), piece3.getMinBlockZ(), piece3.getMaxBlockX(), world3.getMaxBuildHeight(), piece3.getMaxBlockZ()),
                         piece3
                     );
-                    world3.getChunk(piece3.x, piece3.z).addReferenceForStructure(building2, домашний);
+                    world3.getChunk(piece3.x, piece3.z).addReferenceForStructure(building2, domestic);
                 }
             );
         world3.getChunk(began.getChunkPos().x, began.getChunkPos().z).setStartForStructure(building2, began);
@@ -143,12 +143,12 @@ public final class Structures {
     }
 
     public static Structures.Building which(ServerLevel world3, BlockPos where) {
-        Registry<Structure> реестр = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
         for (Structure building2 : world3.structureManager().getAllStructuresAt(where).keySet()) {
             StructureStart began = world3.structureManager().getStructureWithPieceAt(where, building2);
             if (began != null && began.isValid()) {
-                ResourceLocation name = реестр.getKey(building2);
+                ResourceLocation name = registryRef.getKey(building2);
                 String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
                 String parts2 = parts2(began, where);
                 if (m == null) {
@@ -163,7 +163,7 @@ public final class Structures {
     }
 
     public static boolean byVillage(ServerLevel world3, BlockPos where, int block) {
-        Registry<Structure> реестр = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registryRef = world3.registryAccess().registryOrThrow(Registries.STRUCTURE);
         int cx = where.getX() >> 4;
         int cz = where.getZ() >> 4;
         int around = (block >> 4) + 1;
@@ -173,7 +173,7 @@ public final class Structures {
             for (int dz = -around; dz <= around; dz++) {
                 if (world3.hasChunk(cx + dx, cz + dz)) {
                     for (StructureStart began : world3.structureManager()
-                        .startsForStructure(new ChunkPos(cx + dx, cz + dz), building2 -> village(реестр, building2))) {
+                        .startsForStructure(new ChunkPos(cx + dx, cz + dz), building2 -> village(registryRef, building2))) {
                         if (began.isValid()) {
                             for (StructurePiece piece3 : began.getPieces()) {
                                 BoundingBox r2 = piece3.getBoundingBox();
@@ -192,8 +192,8 @@ public final class Structures {
         return false;
     }
 
-    private static boolean village(Registry<Structure> реестр, Structure building2) {
-        ResourceLocation name = реестр.getKey(building2);
+    private static boolean village(Registry<Structure> registryRef, Structure building2) {
+        ResourceLocation name = registryRef.getKey(building2);
         String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
         if (m == null) {
             return false;

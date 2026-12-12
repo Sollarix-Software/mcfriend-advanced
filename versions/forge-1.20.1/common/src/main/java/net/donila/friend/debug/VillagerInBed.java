@@ -47,7 +47,7 @@ public final class VillagerInBed {
         ServerPlayer you = fromWhere.getPlayerOrException();
         ServerLevel world3 = you.serverLevel();
         BlockPos bed = underSight(world3, you);
-        boolean смотришь = bed != null;
+        boolean lookingAt = bed != null;
         if (bed == null) {
             BoryaEntity borya = world3.getEntitiesOfClass(BoryaEntity.class, you.getBoundingBox().inflate(64.0), LivingEntity::isAlive)
                 .stream()
@@ -78,13 +78,13 @@ public final class VillagerInBed {
             world3.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, where) -> where.equals(place3), place3, 1);
             villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(world3.dimension(), bed));
             villager.startSleeping(bed);
-            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", смотришь ? "кровать под прицелом" : "кровать Бори", bed.toShortString());
+            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", lookingAt ? "кровать под прицелом" : "кровать Бори", bed.toShortString());
             fromWhere.sendSuccess(
-                () -> Component.literal(tr(fromWhere, смотришь ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
+                () -> Component.literal(tr(fromWhere, lookingAt ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
             );
             return 1;
         } else {
-            fromWhere.sendFailure(Component.literal(tr(fromWhere, смотришь ? "Эта кровать занята" : "Кровать Бори занята или её нет")));
+            fromWhere.sendFailure(Component.literal(tr(fromWhere, lookingAt ? "Эта кровать занята" : "Кровать Бори занята или её нет")));
             return 0;
         }
     }

@@ -49,7 +49,7 @@ public final class Tools {
     private final List<ItemStack> afterLoaded = new ArrayList<>();
     private ListTag raw;
     private final Map<Tools.Genus, Long> phraseIn = new EnumMap<>(Tools.Genus.class);
-    private boolean реестрыГотовы;
+    private boolean registriesReady;
     static final int OCCUPIED_RECENTLY = 200;
     private long occupiedIn = -4611686018427387904L;
     public static volatile String lastHintText;
@@ -134,7 +134,7 @@ public final class Tools {
     }
 
     public void tick(BoryaEntity who) {
-        this.реестрыГотовы = true;
+        this.registriesReady = true;
         if (this.raw != null) {
             for (int i = 0; i < this.raw.size(); i++) {
                 ItemStack st = ItemStack.of(this.raw.getCompound(i));
@@ -565,7 +565,7 @@ public final class Tools {
 
         i2.put("Фраза", whenName);
         ListTag thing = this.raw != null ? this.raw.copy() : new ListTag();
-        if (this.реестрыГотовы) {
+        if (this.registriesReady) {
             for (ItemStack s : this.nowhere) {
                 if (!s.isEmpty()) {
                     thing.add(s.save(new CompoundTag()));

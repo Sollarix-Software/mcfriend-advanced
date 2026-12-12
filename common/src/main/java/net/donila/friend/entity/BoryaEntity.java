@@ -296,10 +296,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private boolean inBed;
     private long angryRefusalTo = -1L;
     private boolean perished;
-    private UUID оживляет;
-    private int оживлениеТик = -1;
-    private static final int ОЖИВЛЕНИЕ_ТИКОВ = 30;
-    private static final String[] ФРАЗЫ_ОЖИЛ = new String[]{
+    private UUID reviving;
+    private int revivalTick = -1;
+    private static final int REVIVAL_TICKS = 30;
+    private static final String[] REVIVAL_LINES = new String[]{
         "Ох… спасибо… я думал, всё… Есть хочется ужасно.",
         "Уф… живой… Спасибо, что поднял. Я еле стою.",
         "Голова кружится… Спасибо. Не найдётся чего-нибудь поесть?",
@@ -429,11 +429,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int circleWithoutSense;
     private long circleNearestTick;
     private static final int SPACE = 64;
-    private UUID ведуДомойКого;
-    private boolean ведуДомойСтарт;
-    private final ArrayDeque<BlockPos> крошкиПути = new ArrayDeque<>();
-    private net.minecraft.resources.ResourceKey<Level> крошкиМир;
-    private static final int КРОШЕК_МАКС = 120;
+    private UUID guidedPlayer;
+    private boolean guideStart;
+    private final ArrayDeque<BlockPos> pathCrumbs = new ArrayDeque<>();
+    private net.minecraft.resources.ResourceKey<Level> crumbWorld;
+    private static final int MAX_CRUMBS = 120;
 
     public BoryaEntity(EntityType<? extends BoryaEntity> type, Level level) {
         super(type, level);
@@ -649,7 +649,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             }
 
             if (!this.level().isClientSide) {
-                this.тикОживления();
+                this.tickRevival();
                 long now2 = this.level().getGameTime();
                 boolean angry = now2 < this.hurtTo && this.isAlive() && !this.isSleeping() && !this.inFaint();
                 Task task2 = this.tasks.current();
@@ -660,7 +660,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             if (!this.level().isClientSide && this.isAlive()) {
                 OwnLoading.hold(this);
                 if (this.tickCount % 10 == 0) {
-                    this.записатьКрошку();
+                    this.recordCrumb();
                 }
             }
 
@@ -1926,21 +1926,21 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.throwName = was;
     }
 
-    private static final String[] НАВЫК_НОВЫЙ = new String[]{
+    private static final String[] NEW_SKILL = new String[]{
         "О! Кажется, я чему-то новому научился!",
         "Эй, у меня новое очко навыка! Посмотри, чему меня научить.",
         "Чувствую себя умнее. Глянь навыки, когда сможешь!",
         "Ого, я стал опытнее! Можешь открыть мне новый навык.",
         "У меня очко навыка появилось! Не забудь заглянуть."
     };
-    private static final String[] НАВЫК_НАПОМНИТЬ = new String[]{
+    private static final String[] SKILL_REMINDER = new String[]{
         "Кстати, у меня всё ещё лежит очко навыка…",
         "Если что, я готов чему-нибудь научиться. Очко навыка ещё есть.",
         "Я тут подумал… может, прокачаешь мне навык?",
         "У меня очко навыка пылится, между прочим.",
         "Когда будет время — загляни в мои навыки, ладно?"
     };
-    private long навыкНапомнитьПосле = -1L;
+    private long remindSkillAfter = -1L;
 
     private void waitAnswer() {
         if (this.tickCount % 40 == 0) {
@@ -1956,28 +1956,28 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 }
             }
 
-            this.напомнитьНавык();
+            this.remindSkill();
         }
     }
 
-    private void напомнитьНавык() {
-        boolean естьОчки = FightProgress.existsOnPrepWhatSpend()
+    private void remindSkill() {
+        boolean hasPoints = FightProgress.existsOnPrepWhatSpend()
             || BoryaProgress.existsOnPrepWhatSpend()
             || MineProgress.existsOnPrepWhatSpend()
             || BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN)
             || BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD);
-        if (!естьОчки) {
-            this.навыкНапомнитьПосле = -1L;
+        if (!hasPoints) {
+            this.remindSkillAfter = -1L;
             return;
         }
 
         long now2 = this.level().getGameTime();
-        if (this.навыкНапомнитьПосле < 0L) {
-            this.навыкНапомнитьПосле = now2 + 2400L;
+        if (this.remindSkillAfter < 0L) {
+            this.remindSkillAfter = now2 + 2400L;
             return;
         }
 
-        if (now2 < this.навыкНапомнитьПосле) {
+        if (now2 < this.remindSkillAfter) {
             return;
         }
 
@@ -1987,15 +1987,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         if (this.level()
             .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) != null) {
-            this.bubble.say2(НАВЫК_НАПОМНИТЬ[this.random.nextInt(НАВЫК_НАПОМНИТЬ.length)]);
-            this.навыкНапомнитьПосле = now2 + 7200L + this.random.nextInt(4800);
+            this.bubble.say2(SKILL_REMINDER[this.random.nextInt(SKILL_REMINDER.length)]);
+            this.remindSkillAfter = now2 + 7200L + this.random.nextInt(4800);
         }
     }
 
     private void pointsBorya() {
         if (this.level() instanceof ServerLevel world3) {
             BoryaProgress.boryaExists(world3);
-            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(игрокx -> игрокx.distanceTo(this) <= 32.0)) {
+            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(playerEntity -> playerEntity.distanceTo(this) <= 32.0)) {
                 int point = BoryaProgress.newPoints();
                 if (point > 0) {
                     if (!BoryaProgress.existsOnPrepWhatSpend()) {
@@ -2028,9 +2028,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void showLevelN() {
         this.levelNShowTo = this.tickCount + 60;
         long now2 = this.level().getGameTime();
-        this.навыкНапомнитьПосле = now2 + 7200L + this.random.nextInt(2400);
+        this.remindSkillAfter = now2 + 7200L + this.random.nextInt(2400);
         if (!this.level().isClientSide && this.isAlive() && !this.isSleeping() && !this.inFaint() && !this.bubble.say()) {
-            this.bubble.say2(НАВЫК_НОВЫЙ[this.random.nextInt(НАВЫК_НОВЫЙ.length)]);
+            this.bubble.say2(NEW_SKILL[this.random.nextInt(NEW_SKILL.length)]);
         }
     }
 
@@ -2094,16 +2094,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void wakeUp() {
         if (this.perished) {
             this.perished = false;
-            this.оживляет = null;
-            this.оживлениеТик = -1;
+            this.reviving = null;
+            this.revivalTick = -1;
             this.setHealth(this.getMaxHealth());
             this.sufferedIn = -4611686018427387904L;
             McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
         }
     }
 
-    public boolean начатьОживление(Player player) {
-        if (!this.perished || this.оживлениеТик >= 0) {
+    public boolean startRevival(Player player) {
+        if (!this.perished || this.revivalTick >= 0) {
             return false;
         }
         if (player.distanceTo(this) > 4.5) {
@@ -2114,66 +2114,66 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Слишком мало здоровья, чтобы поднять Борю")), true);
             return false;
         }
-        this.оживляет = player.getUUID();
-        this.оживлениеТик = 0;
+        this.reviving = player.getUUID();
+        this.revivalTick = 0;
         if (this.level() instanceof ServerLevel world3) {
             world3.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 0.7F);
         }
         return true;
     }
 
-    private void тикОживления() {
-        if (this.оживлениеТик < 0 || !this.perished || !(this.level() instanceof ServerLevel world3)) {
-            this.оживляет = null;
-            this.оживлениеТик = -1;
+    private void tickRevival() {
+        if (this.revivalTick < 0 || !this.perished || !(this.level() instanceof ServerLevel world3)) {
+            this.reviving = null;
+            this.revivalTick = -1;
             return;
         }
 
-        Player who2 = this.оживляет == null ? null : world3.getPlayerByUUID(this.оживляет);
+        Player who2 = this.reviving == null ? null : world3.getPlayerByUUID(this.reviving);
         if (who2 == null || !who2.isAlive() || who2.distanceTo(this) > 6.0) {
-            this.оживляет = null;
-            this.оживлениеТик = -1;
+            this.reviving = null;
+            this.revivalTick = -1;
             return;
         }
 
         Vec3 offFrom = who2.position().add(0.0, 1.1, 0.0);
         Vec3 toward = this.position().add(0.0, 0.45, 0.0);
-        DustParticleOptions красный = new DustParticleOptions(new Vector3f(0.95F, 0.1F, 0.15F), 1.35F);
+        DustParticleOptions redColor = new DustParticleOptions(new Vector3f(0.95F, 0.1F, 0.15F), 1.35F);
 
-        double step2 = (double)this.оживлениеТик / ОЖИВЛЕНИЕ_ТИКОВ;
+        double step2 = (double)this.revivalTick / REVIVAL_TICKS;
         for (int s = 0; s < 3; s++) {
             double t = Math.max(0.0, Math.min(1.0, step2 - s * 0.08));
             double px = Mth.lerp(t, offFrom.x, toward.x) + (this.random.nextDouble() - 0.5) * 0.18;
             double py = Mth.lerp(t, offFrom.y, toward.y) + Math.sin(t * Math.PI) * 0.55 + (this.random.nextDouble() - 0.5) * 0.12;
             double pz = Mth.lerp(t, offFrom.z, toward.z) + (this.random.nextDouble() - 0.5) * 0.18;
-            world3.sendParticles(красный, px, py, pz, 2, 0.03, 0.03, 0.03, 0.0);
+            world3.sendParticles(redColor, px, py, pz, 2, 0.03, 0.03, 0.03, 0.0);
         }
 
-        if (this.оживлениеТик % 6 == 0) {
+        if (this.revivalTick % 6 == 0) {
             double px = Mth.lerp(step2, offFrom.x, toward.x);
             double py = Mth.lerp(step2, offFrom.y, toward.y) + Math.sin(step2 * Math.PI) * 0.55;
             double pz = Mth.lerp(step2, offFrom.z, toward.z);
             world3.sendParticles(ParticleTypes.HEART, px, py, pz, 1, 0.05, 0.05, 0.05, 0.0);
         }
 
-        this.оживлениеТик++;
-        if (this.оживлениеТик >= ОЖИВЛЕНИЕ_ТИКОВ) {
-            this.оживляет = null;
-            this.оживлениеТик = -1;
+        this.revivalTick++;
+        if (this.revivalTick >= REVIVAL_TICKS) {
+            this.reviving = null;
+            this.revivalTick = -1;
             if (!who2.getAbilities().instabuild && !who2.isInvulnerable()) {
-                float новоеХп = Math.max(1.0F, who2.getHealth() - 2.0F);
+                float newHealth = Math.max(1.0F, who2.getHealth() - 2.0F);
                 who2.hurt(world3.damageSources().magic(), 0.01F);
-                who2.setHealth(новоеХп);
+                who2.setHealth(newHealth);
             }
 
             this.perished = false;
             this.setHealth(4.0F);
             this.meters.set("сытость", 2.0);
             this.sufferedIn = world3.getGameTime();
-            world3.sendParticles(красный, this.getX(), this.getY() + 0.8, this.getZ(), 28, 0.4, 0.5, 0.4, 0.02);
+            world3.sendParticles(redColor, this.getX(), this.getY() + 0.8, this.getZ(), 28, 0.4, 0.5, 0.4, 0.02);
             world3.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 1.2, this.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
             world3.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
-            this.bubble.say2(ФРАЗЫ_ОЖИЛ[this.random.nextInt(ФРАЗЫ_ОЖИЛ.length)]);
+            this.bubble.say2(REVIVAL_LINES[this.random.nextInt(REVIVAL_LINES.length)]);
             McFriend.LOGGER.info("Боря: ожил от игрока {} (4 HP, сытость 2.0)", who2.getName().getString());
         }
     }
@@ -2359,7 +2359,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.perished && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) {
-                this.начатьОживление(player);
+                this.startRevival(player);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
@@ -2420,7 +2420,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean wantsLifts(ItemEntity lying) {
         long now2 = this.level().getGameTime();
-        this.wants.values().removeIf(хx -> хx.to() < now2);
+        this.wants.values().removeIf(xValue -> xValue.to() < now2);
 
         for (BoryaEntity.Wants x : this.wants.values()) {
             if (x.what().test(lying)) {
@@ -3346,58 +3346,58 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
-    public void вестиДомой(Player player) {
+    public void leadHome(Player player) {
         if (player == null) {
             return;
         }
-        this.ведуДомойКого = player.getUUID();
-        this.ведуДомойСтарт = true;
+        this.guidedPlayer = player.getUUID();
+        this.guideStart = true;
     }
 
-    public boolean ведётДомой() {
-        return this.ведуДомойКого != null;
+    public boolean guidingHome() {
+        return this.guidedPlayer != null;
     }
 
-    public UUID когоВедётДомой() {
-        return this.ведуДомойКого;
+    public UUID guidedHomePlayer() {
+        return this.guidedPlayer;
     }
 
-    public boolean ведётДомойПервыйРаз() {
-        if (this.ведуДомойСтарт) {
-            this.ведуДомойСтарт = false;
+    public boolean firstTimeGuidingHome() {
+        if (this.guideStart) {
+            this.guideStart = false;
             return true;
         }
         return false;
     }
 
-    public void отменитьВестиДомой() {
-        this.ведуДомойКого = null;
-        this.ведуДомойСтарт = false;
+    public void cancelGuideHome() {
+        this.guidedPlayer = null;
+        this.guideStart = false;
     }
 
-    public List<BlockPos> крошкиПути() {
-        return new ArrayList<>(this.крошкиПути);
+    public List<BlockPos> pathCrumbs() {
+        return new ArrayList<>(this.pathCrumbs);
     }
 
-    private void записатьКрошку() {
+    private void recordCrumb() {
         net.minecraft.resources.ResourceKey<Level> dim = this.level().dimension();
-        if (this.крошкиМир != dim) {
-            this.крошкиМир = dim;
-            this.крошкиПути.clear();
+        if (this.crumbWorld != dim) {
+            this.crumbWorld = dim;
+            this.pathCrumbs.clear();
         }
         BlockPos there = this.blockPosition();
-        BlockPos last2 = this.крошкиПути.peekLast();
+        BlockPos last2 = this.pathCrumbs.peekLast();
         if (last2 == null || last2.distSqr(there) >= 16.0) {
-            this.крошкиПути.addLast(there.immutable());
-            while (this.крошкиПути.size() > КРОШЕК_МАКС) {
-                this.крошкиПути.pollFirst();
+            this.pathCrumbs.addLast(there.immutable());
+            while (this.pathCrumbs.size() > MAX_CRUMBS) {
+                this.pathCrumbs.pollFirst();
             }
         }
     }
 
     @Override
     protected boolean upWithoutPickaxe(BlockPos from) {
-        if (this.ведётДомой()) {
+        if (this.guidingHome()) {
             return false;
         }
         if (!this.existsPickaxe() && this.level() instanceof ServerLevel world3) {

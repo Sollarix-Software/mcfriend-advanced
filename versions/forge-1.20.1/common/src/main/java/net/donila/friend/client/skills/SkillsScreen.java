@@ -468,11 +468,11 @@ public class SkillsScreen extends Screen {
         pose.pushPose();
         pose.scale((float)this.f, (float)this.f, 1.0F);
         int lightN = (int)Math.round(46.0 * L.K());
-        Sprites.блит(        context, McFriend.id("skills/glow"), L.cx() - lightN, (int)Math.round(L.footY() - 14.0 * L.K()) - lightN, 2 * lightN, 2 * lightN);
+        Sprites.blitImage(        context, McFriend.id("skills/glow"), L.cx() - lightN, (int)Math.round(L.footY() - 14.0 * L.K()) - lightN, 2 * lightN, 2 * lightN);
         int trW = (int)Math.round(20.0 * L.K() * growthBorya);
         int trH = Math.max(2, (int)Math.round(4.4 * L.K() * growthBorya));
         if (trW >= 2) {
-            Sprites.блит(            context, McFriend.id("skills/shadow"), L.cx() - trW / 2, L.footY() - trH / 2, trW, trH);
+            Sprites.blitImage(            context, McFriend.id("skills/shadow"), L.cx() - trW / 2, L.footY() - trH / 2, trW, trH);
         }
 
         for (SkillsScreen.Place m : L.place2()) {
@@ -509,7 +509,7 @@ public class SkillsScreen extends Screen {
         int by = this.H - 27;
         boolean onPrepButton = mouse[0] >= bx && mouse[0] < bx + 200 && mouse[1] >= by && mouse[1] < by + 20;
         boolean locked2 = this.locked2();
-        Sprites.блит(        context, locked2 ? BUTTON_CANNOT : (onPrepButton ? BUTTON_ABOVE : BUTTON), bx, by, 200, 20);
+        Sprites.blitImage(        context, locked2 ? BUTTON_CANNOT : (onPrepButton ? BUTTON_ABOVE : BUTTON), bx, by, 200, 20);
         context.drawCenteredString(this.font, CommonComponents.GUI_DONE, bx + 100, by + 6, locked2 ? 10526880 : 16777215);
         pose.popPose();
         pose.popPose();
@@ -615,7 +615,7 @@ public class SkillsScreen extends Screen {
         boolean darker = this.darker(h);
         String locket = in.id() + "_" + h.saw() + "_" + growth;
         if (!darker && !this.breaks(h, now)) {
-            Sprites.блит(            g, McFriend.id("skills/" + locket), x0, y0, 48, 48);
+            Sprites.blitImage(            g, McFriend.id("skills/" + locket), x0, y0, 48, 48);
         } else {
             this.locketFear(g, locket, x0, y0, darker, pop(h, now), white(h, now));
         }
@@ -656,7 +656,7 @@ public class SkillsScreen extends Screen {
             g.drawString(this.font, ls, bx + 3, by + 1, 8453920, true);
             if (points(in) > 0) {
                 int hop = Math.sin(now / 260.0) > 0.0 ? -1 : 0;
-                Sprites.блит(                g, McFriend.id("skills/plus"), m.x() - 4, m.y() - 15 - 13 - h.growth(this.above.get(in.id())) + hop, 8, 8);
+                Sprites.blitImage(                g, McFriend.id("skills/plus"), m.x() - 4, m.y() - 15 - 13 - h.growth(this.above.get(in.id())) + hop, 8, 8);
             }
         }
     }
@@ -1356,15 +1356,15 @@ public class SkillsScreen extends Screen {
                 }
 
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 0.7F);
-                Sprites.блит(                g, LOCK, cx - 4 + dx, cy - 6 + dy, 10, 14);
+                Sprites.blitImage(                g, LOCK, cx - 4 + dx, cy - 6 + dy, 10, 14);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                Sprites.блит(                g, LOCK, cx - 5 + dx, cy - 7 + dy, 10, 14);
+                Sprites.blitImage(                g, LOCK, cx - 5 + dx, cy - 7 + dy, 10, 14);
             }
 
             if (breaks) {
-                double τв = now - h.broke;
-                double τ = τв / 1000.0;
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)(τв < 600.0 ? 1.0 : Math.max(0.0, 1.0 - (τв - 600.0) / 300.0)));
+                double timeOffset = now - h.broke;
+                double τ = timeOffset / 1000.0;
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)(timeOffset < 600.0 ? 1.0 : Math.max(0.0, 1.0 - (timeOffset - 600.0) / 300.0)));
 
                 for (double[] o : SHARD_LOCK) {
                     pose.pushPose();
@@ -1377,8 +1377,8 @@ public class SkillsScreen extends Screen {
                 SkillArt.Texture white2 = this.white2();
 
                 for (double[] i2 : SPARK_LOCK) {
-                    if (!(τв > i2[4])) {
-                        double q = τв / i2[4];
+                    if (!(timeOffset > i2[4])) {
+                        double q = timeOffset / i2[4];
                         float a = (float)(q < 0.7 ? 1.0 : Math.max(0.0, 1.0 - (q - 0.7) / 0.3));
                         float x = this.alongPoint(cx + i2[0] + i2[2] * τ);
                         float y = this.alongPoint(cy + i2[1] + i2[3] * τ + 450.0 * τ * τ);
@@ -1501,7 +1501,7 @@ public class SkillsScreen extends Screen {
 
             g.flush();
             Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
-            VertexSorting сортировка = RenderSystem.getVertexSorting();
+            VertexSorting sorting = RenderSystem.getVertexSorting();
             this.layer2.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             this.layer2.clear(Minecraft.ON_OSX);
             this.layer2.bindWrite(true);
@@ -1519,7 +1519,7 @@ public class SkillsScreen extends Screen {
                 g.pose().popPose();
             } finally {
                 this.minecraft.getMainRenderTarget().bindWrite(true);
-                RenderSystem.setProjectionMatrix(projection, сортировка);
+                RenderSystem.setProjectionMatrix(projection, sorting);
             }
 
             RenderSystem.bindTexture(this.layer2.getColorTextureId());

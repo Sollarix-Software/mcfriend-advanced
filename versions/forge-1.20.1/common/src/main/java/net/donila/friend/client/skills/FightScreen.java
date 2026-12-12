@@ -1025,7 +1025,7 @@ public class FightScreen extends Screen {
             return;
         }
         mix();
-        Sprites.блит(g, s, x, y, w, h);
+        Sprites.blitImage(g, s, x, y, w, h);
     }
 
     private static void spriteFromTheLeft(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h, int parts2) {

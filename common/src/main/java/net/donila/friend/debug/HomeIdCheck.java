@@ -200,14 +200,14 @@ final class HomeIdCheck {
         ),
         new Check.Entry(
             "Иди домой: зомби бьёт, есть меч", "Ночь. Нажми R, потом «Иди домой».", "Зомби бьёт Борю. У Бори меч: он отбивается и идёт домой.", with -> {
-                Check.Scene сц = far(with, 5);
+                Check.Scene sceneRef = far(with, 5);
                 OpenSkills.opens2("borya", "бой");
 
                 for (String n2 : List.of("м1", "м2", "м3", "м4", "б1", "б2", "б3")) {
                     OpenSkills.opens2("fight", n2);
                 }
 
-                сц.nights().acrossPrep(1, HomeIdCheck::arm).acrossPrep(20, afterButton(40, HomeIdCheck::beat2));
+                sceneRef.nights().acrossPrep(1, HomeIdCheck::arm).acrossPrep(20, afterButton(40, HomeIdCheck::beat2));
             }
         ),
         new Check.Entry(
@@ -233,8 +233,8 @@ final class HomeIdCheck {
             "Стой на месте и смотри вниз по ручью.",
             "Ты в пещере у истока ручья, Боря внизу. Примерно за 20 секунд он поднимается к тебе по ручью, против течения.",
             with -> {
-                Check.Scene сц = clean(with).home(HOME).floor(4650, -3100, 5).behindByYou();
-                сц.acrossPrep(1, b -> inStream(сц, b));
+                Check.Scene sceneRef = clean(with).home(HOME).floor(4650, -3100, 5).behindByYou();
+                sceneRef.acrossPrep(1, b -> inStream(sceneRef, b));
             }
         ),
         new Check.Entry(
@@ -242,10 +242,10 @@ final class HomeIdCheck {
             "Ты стоишь спиной к Боре, он в пещере под землёй. Подожди 5 секунд и повернись назад.",
             "Боря уже наверху и бежит на запад, к дому. На месте не стоит.",
             with -> {
-                Check.Scene сц = far(with, 8);
-                сц.acrossPrep(1, b -> {
-                    сц.you.teleportTo((ServerLevel)b.level(), сц.you.getX(), сц.you.getY(), сц.you.getZ(), -90.0F, 0.0F);
-                    сц.you.setYHeadRot(-90.0F);
+                Check.Scene sceneRef = far(with, 8);
+                sceneRef.acrossPrep(1, b -> {
+                    sceneRef.you.teleportTo((ServerLevel)b.level(), sceneRef.you.getX(), sceneRef.you.getY(), sceneRef.you.getZ(), -90.0F, 0.0F);
+                    sceneRef.you.setYHeadRot(-90.0F);
                     inCave(b);
                     b.flip("ходить за мной", false);
                     b.home2();

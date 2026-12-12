@@ -43,14 +43,14 @@ final class LyingCheck {
 
         with.you.getInventory().setItem(with.you.getInventory().selected, new ItemStack(Items.DIAMOND, 3));
         with.you.getInventory().add(new ItemStack(Items.OAK_PLANKS, 16));
-        Husk[] кадавры = new Husk[]{null};
-        return with.then(b -> b.teleportTo(-47.5, ground(world3, -48, -240), -239.5)).whenName(b -> кадавры[0] != null && !b.perished(), b -> {
-            кадавры[0].discard();
+        Husk[] corpses = new Husk[]{null};
+        return with.then(b -> b.teleportTo(-47.5, ground(world3, -48, -240), -239.5)).whenName(b -> corpses[0] != null && !b.perished(), b -> {
+            corpses[0].discard();
             McFriend.LOGGER.info("ПРОВЕРКА | лёжа: очнулся — кадавр прочь");
         }).acrossPrep(20, b -> {
             Husk cadaver = (Husk)EntityType.HUSK.create(world3);
             if (cadaver != null) {
-                кадавры[0] = cadaver;
+                corpses[0] = cadaver;
                 cadaver.moveTo(-57.5, ground(world3, -58, -240), -239.5, 270.0F, 0.0F);
                 cadaver.setNoAi(true);
                 cadaver.setSilent(true);

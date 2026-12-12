@@ -36,19 +36,19 @@ public final class BetaLog {
     }
 
     private static void entered(MinecraftServer server) {
-        String версия = Platform.get().modVersion();
-        McFriend.LOGGER.info("ВЕРСИЯ | мод {}; сборка для ребят: {}", версия, assembly());
+        String version = Platform.get().modVersion();
+        McFriend.LOGGER.info("ВЕРСИЯ | мод {}; сборка для ребят: {}", version, assembly());
         ServerLevel top = server.overworld();
-        long играли = top.getGameTime();
+        long played = top.getGameTime();
         McFriend.LOGGER
             .info(
                 "МИР | «{}», зерно {}; в нём уже играли {} мин (день {}); {}",
                 new Object[]{
                     server.getWorldData().getLevelName(),
                     top.getSeed(),
-                    играли / 1200L,
+                    played / 1200L,
                     top.getDayTime() / 24000L + 1L,
-                    играли < 1200L ? "новый мир" : "старый мир"
+                    played < 1200L ? "новый мир" : "старый мир"
                 }
             );
     }
@@ -65,10 +65,10 @@ public final class BetaLog {
 
     public static String lines(ServerLevel world3, BoryaEntity borya) {
         HomeMemory.Home home = borya.home().home();
-        StringBuilder показатели = new StringBuilder();
+        StringBuilder metrics = new StringBuilder();
 
-        for (Meter показатель : borya.meters().all()) {
-            показатели.append(String.format(Locale.ROOT, " %s %.0f", показатель.name(), показатель.value()));
+        for (Meter metric : borya.meters().all()) {
+            metrics.append(String.format(Locale.ROOT, " %s %.0f", metric.name(), metric.value()));
         }
 
         Player you = world3.getNearestPlayer(borya, 512.0);
@@ -83,7 +83,7 @@ public final class BetaLog {
             home == null
                 ? "нет"
                 : String.format(Locale.ROOT, "%s, %.0f %%, середина %.0f %.0f", home.tier().word2, 100.0 * home.chance(), home.x(), home.z()),
-            показатели,
+            metrics,
             borya.bubble().silent() / 20L,
             you == null ? "далеко" : String.format(Locale.ROOT, "в %.0f бл", borya.distanceTo(you))
         );

@@ -219,24 +219,24 @@ public final class HomeEvents {
         Set<String> mark2;
         while (true) {
             if (!var7.hasNext()) {
-                for (HomeGuess.Score оx : nearby) {
-                    if (this.place3(оx) == null && !otherHome(who, оx)) {
+                for (HomeGuess.Score objectValue : nearby) {
+                    if (this.place3(objectValue) == null && !otherHome(who, objectValue)) {
                         int fresh2 = 0;
 
                         for (BlockPos p : fresh) {
-                            if (inside(оx, p)) {
+                            if (inside(objectValue, p)) {
                                 fresh2++;
                             }
                         }
 
-                        if (fresh2 >= 20 && fresh2 * 2 >= оx.zones().cell2()) {
+                        if (fresh2 >= 20 && fresh2 * 2 >= objectValue.zones().cell2()) {
                             this.event(
                                 who,
-                                оx,
+                                objectValue,
                                 HomeEvents.Manner.BUILDING,
-                                own(world3, оx),
+                                own(world3, objectValue),
                                 now2,
-                                String.format(Locale.ROOT, "%d свежих из %d", fresh2, оx.zones().cell2())
+                                String.format(Locale.ROOT, "%d свежих из %d", fresh2, objectValue.zones().cell2())
                             );
                             return true;
                         }

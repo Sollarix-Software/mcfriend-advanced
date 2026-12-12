@@ -475,11 +475,11 @@ public final class Fight implements Task {
             }
         }
 
-        Set<String> общие = new HashSet<>(mark2);
-        общие.removeAll(Enemies.GROUP);
-        общие.removeAll(Enemies.LANDMARK);
-        общие.remove("много");
-        Remark.say2(who, Lines.FIGHT_HELP, this, общие);
+        Set<String> sharedValues = new HashSet<>(mark2);
+        sharedValues.removeAll(Enemies.GROUP);
+        sharedValues.removeAll(Enemies.LANDMARK);
+        sharedValues.remove("много");
+        Remark.say2(who, Lines.FIGHT_HELP, this, sharedValues);
     }
 
     static float strengthHunt(BoryaEntity who, Mob m) {

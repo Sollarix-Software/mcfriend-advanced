@@ -709,8 +709,8 @@ public final class HungerCheck {
             }
         }
 
-        int yз = where.equals("выше") ? y + 4 : (where.equals("ниже") ? y - 5 : y);
-        Animal beast = (Animal)who2.spawn(world3, new BlockPos(x0, yз, z0), MobSpawnType.COMMAND);
+        int markerY = where.equals("выше") ? y + 4 : (where.equals("ниже") ? y - 5 : y);
+        Animal beast = (Animal)who2.spawn(world3, new BlockPos(x0, markerY, z0), MobSpawnType.COMMAND);
         if (beast != null && where.equals("за преградой")) {
             beast.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12000, 9, false, false));
         }

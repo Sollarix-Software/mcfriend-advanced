@@ -46,12 +46,12 @@ final class GiftsCheck {
     private GiftsCheck() {
     }
 
-    private static Check.Entry bestEnchant(String name, String whomGen, String ofWhat, Item алмазная, Item iron) {
+    private static Check.Entry bestEnchant(String name, String whomGen, String ofWhat, Item diamondPick, Item iron) {
         return new Check.Entry(
             "Подарок: " + name + " с «Эффективностью» лучше алмазных",
             "У Бори две алмазные " + ofWhat + ". В руке у тебя железная " + name + " с «Эффективностью V». Брось её Боре (Q), глядя на него.",
             "Вытягивает руку с железной, смотрит на неё, потом, глядя на тебя, говорит, что она лучше его. Договорил: кидает тебе одну алмазную. У него железная и одна алмазная, в ячейке окна Бори (H) — железная: копает она быстрее.",
-            with -> floor(with, 5, thing(алмазная, алмазная), efficiency(with, iron))
+            with -> floor(with, 5, thing(diamondPick, diamondPick), efficiency(with, iron))
         );
     }
 
@@ -87,9 +87,9 @@ final class GiftsCheck {
                 with -> with.tree(Check.NEARBY).tree(Check.NEARBY_NEIGHBOR).gettingUp(Check.NEARBY).acrossPrep(1, b -> {
                     skill(5);
                     sack(b);
-                    Inventory инв = with.you.getInventory();
-                    инв.setItem(инв.selected, ItemStack.EMPTY);
-                    инв.setItem((инв.selected + 1) % 9, new ItemStack(Items.IRON_PICKAXE));
+                    Inventory inventoryRef = with.you.getInventory();
+                    inventoryRef.setItem(inventoryRef.selected, ItemStack.EMPTY);
+                    inventoryRef.setItem((inventoryRef.selected + 1) % 9, new ItemStack(Items.IRON_PICKAXE));
                 })
             )
         );
@@ -171,11 +171,11 @@ final class GiftsCheck {
     private static List<Check.Entry> place2(GiftsCheck.Genus r2) {
         String he = r2.emph("его", "её");
         String onPrepHim = r2.emph("на него", "на неё");
-        String брось = ". Брось " + he + " Боре (Q), глядя на него.";
+        String tossIt = ". Брось " + he + " Боре (Q), глядя на него.";
         return List.of(
             new Check.Entry(
                 "Подарок: " + r2.name + ", спасибо",
-                "У Бори " + r2.ofWhat + " нет. В руке у тебя " + r2.which2("железный", "железная") + брось,
+                "У Бори " + r2.ofWhat + " нет. В руке у тебя " + r2.which2("железный", "железная") + tossIt,
                 "Поднимает, вытягивает руку "
                     + r2.emph("с ним", "с ней")
                     + " перед собой, полсекунды смотрит "
@@ -187,7 +187,7 @@ final class GiftsCheck {
             ),
             new Check.Entry(
                 "Подарок: " + r2.name + " про запас",
-                "У Бори " + r2.which2("железный", "железная") + ". В руке у тебя " + r2.which2("каменный", "каменная") + брось,
+                "У Бори " + r2.which2("железный", "железная") + ". В руке у тебя " + r2.which2("каменный", "каменная") + tossIt,
                 "Вытягивает руку "
                     + r2.emph("с каменным", "с каменной")
                     + " "
@@ -211,7 +211,7 @@ final class GiftsCheck {
                     + r2.emph("каменный", "каменная")
                     + ". В руке у тебя "
                     + r2.which2("деревянный", "деревянная")
-                    + брось,
+                    + tossIt,
                 "Держит "
                     + r2.which("деревянный", "деревянную")
                     + ", глядит "
@@ -233,7 +233,7 @@ final class GiftsCheck {
                     + r2.emph("деревянный", "деревянная")
                     + ". В руке у тебя "
                     + r2.which2("каменный", "каменная")
-                    + брось,
+                    + tossIt,
                 "Вытягивает руку "
                     + r2.emph("с твоим каменным", "с твоей каменной")
                     + ", смотрит "
@@ -257,7 +257,7 @@ final class GiftsCheck {
                     + r2.emph("деревянный", "деревянная")
                     + ". В руке у тебя "
                     + r2.which2("алмазный", "алмазная")
-                    + брось,
+                    + tossIt,
                 "Вытягивает руку "
                     + r2.emph("с алмазным", "с алмазной")
                     + " "
@@ -291,14 +291,14 @@ final class GiftsCheck {
         );
     }
 
-    private static Check.Scene floor(Check.Scene with, int tier, ItemStack[] уБори, ItemStack... youDat) {
+    private static Check.Scene floor(Check.Scene with, int tier, ItemStack[] nearBorya, ItemStack... youDat) {
         return HungerCheck.hunger(with, 10.0, b -> {
             skill(tier);
-            sack(b, уБори);
-            Inventory инв = with.you.getInventory();
+            sack(b, nearBorya);
+            Inventory inventoryRef = with.you.getInventory();
 
             for (int i = 0; i < youDat.length; i++) {
-                инв.setItem((инв.selected + i) % 9, youDat[i]);
+                inventoryRef.setItem((inventoryRef.selected + i) % 9, youDat[i]);
             }
         });
     }
@@ -374,16 +374,16 @@ final class GiftsCheck {
     }
 
     private record Genus(String name, String whomGen, String ofWhat, boolean he, Item wooden, Item stone, Item iron, Item diamond) {
-        String emph(String муж, String жен) {
-            return this.he ? муж : жен;
+        String emph(String male, String female) {
+            return this.he ? male : female;
         }
 
-        String which2(String муж, String жен) {
-            return this.emph(муж, жен) + " " + this.name;
+        String which2(String male, String female) {
+            return this.emph(male, female) + " " + this.name;
         }
 
-        String which(String муж, String жен) {
-            return this.emph(муж, жен) + " " + this.whomGen;
+        String which(String male, String female) {
+            return this.emph(male, female) + " " + this.whomGen;
         }
 
         String whom() {

@@ -277,15 +277,15 @@ public final class FoodCheck {
         pond(b, 3);
     }
 
-    private static void pond(BoryaEntity b, int полу) {
+    private static void pond(BoryaEntity b, int floorLevel) {
         ServerLevel world3 = (ServerLevel)b.level();
         int x0 = pondX(b);
         int z0 = b.getBlockZ();
         int y = b.getBlockY();
 
-        for (int dx = -полу - 2; dx <= полу + 2; dx++) {
-            for (int dz = -полу - 2; dz <= полу + 2; dz++) {
-                boolean water = Math.abs(dx) <= полу && Math.abs(dz) <= полу;
+        for (int dx = -floorLevel - 2; dx <= floorLevel + 2; dx++) {
+            for (int dz = -floorLevel - 2; dz <= floorLevel + 2; dz++) {
+                boolean water = Math.abs(dx) <= floorLevel && Math.abs(dz) <= floorLevel;
 
                 for (int h = -3; h <= 6; h++) {
                     BlockPos where = new BlockPos(x0 + dx, y + h, z0 + dz);
@@ -317,8 +317,8 @@ public final class FoodCheck {
         return cow;
     }
 
-    private static Animal cowOnPrepShoal(BoryaEntity b, int полу) {
-        return standsInWater(b, new BlockPos(pondX(b) + полу, b.getBlockY() - 1, b.getBlockZ()));
+    private static Animal cowOnPrepShoal(BoryaEntity b, int floorLevel) {
+        return standsInWater(b, new BlockPos(pondX(b) + floorLevel, b.getBlockY() - 1, b.getBlockZ()));
     }
 
     private static void sailOff(BoryaEntity b, Vec3 where, double speed, int delay) {
@@ -337,7 +337,7 @@ public final class FoodCheck {
         int x0 = pondX(b);
         int z0 = b.getBlockZ();
         int y = b.getBlockY();
-        int убрано = 0;
+        int removedCount = 0;
 
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
@@ -345,14 +345,14 @@ public final class FoodCheck {
                     BlockPos where = new BlockPos(x0 + dx, y + h, z0 + dz);
                     if (world3.getBlockState(where).is(Blocks.WATER)) {
                         world3.setBlock(where, (h == -1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2);
-                        убрано++;
+                        removedCount++;
                     }
                 }
             }
         }
 
-        if (убрано > 0) {
-            McFriend.LOGGER.info("ПРОВЕРКА | убрал воду прудов прошлых сцен: {} блоков", убрано);
+        if (removedCount > 0) {
+            McFriend.LOGGER.info("ПРОВЕРКА | убрал воду прудов прошлых сцен: {} блоков", removedCount);
         }
     }
 
@@ -369,10 +369,10 @@ public final class FoodCheck {
     }
 
     private static void inHand(Check.Scene with, ItemStack... what) {
-        Inventory инв = with.you.getInventory();
+        Inventory inventoryRef = with.you.getInventory();
 
         for (int i = 0; i < what.length; i++) {
-            инв.setItem((инв.selected + i) % 9, what[i]);
+            inventoryRef.setItem((inventoryRef.selected + i) % 9, what[i]);
         }
     }
 

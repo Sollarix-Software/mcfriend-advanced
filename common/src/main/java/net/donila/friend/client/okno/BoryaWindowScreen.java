@@ -131,8 +131,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private float x0;
     private float y0;
     private boolean pulls;
-    private int прошлыйТикЖивого = -1;
-    private int застылЖивой;
+    private int previousLiveTick = -1;
+    private int liveFrozen;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
@@ -425,22 +425,22 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             if (f != null) {
                 doll.accepted2(f);
             } else {
-                doll.замереть();
+                doll.freeze();
             }
         }
 
         BoryaWindowState with = state;
         int whose = with != null ? with.borya() : (doll != null ? dollWhose : -1);
         if (whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity alive) {
-            if (alive.tickCount == this.прошлыйТикЖивого) {
-                this.застылЖивой = Math.min(10, this.застылЖивой + 1);
+            if (alive.tickCount == this.previousLiveTick) {
+                this.liveFrozen = Math.min(10, this.liveFrozen + 1);
             } else {
-                this.прошлыйТикЖивого = alive.tickCount;
-                this.застылЖивой = 0;
+                this.previousLiveTick = alive.tickCount;
+                this.liveFrozen = 0;
             }
         } else {
-            this.прошлыйТикЖивого = -1;
-            this.застылЖивой = 0;
+            this.previousLiveTick = -1;
+            this.liveFrozen = 0;
         }
 
         if (this.close >= 0L && this.moment() <= 0.0 && this.minecraft.player != null) {
@@ -718,7 +718,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         BoryaDoll copies = doll;
         int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
         LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
-        LivingEntity whomGen = alive != null && (copies == null || this.застылЖивой < 2) ? alive : copies;
+        LivingEntity whomGen = alive != null && (copies == null || this.liveFrozen < 2) ? alive : copies;
         if (this.inEdge()) {
             this.noise(
                 g,

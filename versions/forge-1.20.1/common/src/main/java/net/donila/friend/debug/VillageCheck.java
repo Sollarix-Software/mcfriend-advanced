@@ -132,15 +132,15 @@ public final class VillageCheck {
             return null;
         }
 
-        Pair<BlockPos, Holder<Structure>> нашлось = world3.getChunkSource()
+        Pair<BlockPos, Holder<Structure>> foundMatch = world3.getChunkSource()
             .getGenerator()
             .findNearestMapStructure(world3, which, new BlockPos(4650, 64, -3100), 100, false);
-        if (нашлось == null) {
+        if (foundMatch == null) {
             McFriend.LOGGER.info("ПРОВЕРКА | деревни у поля голода не нашлось");
             return null;
         }
 
-        BlockPos ts = (BlockPos)нашлось.getFirst();
+        BlockPos ts = (BlockPos)foundMatch.getFirst();
         BlockPos best2 = null;
         double nearest = Double.MAX_VALUE;
 
@@ -193,7 +193,7 @@ public final class VillageCheck {
         return whose != null && "деревня".equals(whose.group());
     }
 
-    private static BlockPos dry(ServerLevel world3, BlockPos offFrom, int radius, int y, int перепад) {
+    private static BlockPos dry(ServerLevel world3, BlockPos offFrom, int radius, int y, int elevationChange) {
         for (int i = 0; i < 36; i++) {
             double corner2 = i * Math.PI / 18.0;
             int x = offFrom.getX() + (int)Math.round(Math.cos(corner2) * radius);
@@ -202,7 +202,7 @@ public final class VillageCheck {
             int h = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, h, z);
             BlockPos under = feet.below();
-            if (Math.abs(h - y) <= перепад
+            if (Math.abs(h - y) <= elevationChange
                 && world3.getFluidState(under).isEmpty()
                 && world3.getFluidState(feet).isEmpty()
                 && world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP)
@@ -242,7 +242,7 @@ public final class VillageCheck {
         }
     }
 
-    private static void food(ServerLevel world3, VillageCheck.Village d3, int хлеба) {
+    private static void food(ServerLevel world3, VillageCheck.Village d3, int breadCount) {
         BlockPos with = d3.chest();
 
         for (int cx = with.getX() - 72 >> 4; cx <= with.getX() + 72 >> 4; cx++) {
@@ -269,21 +269,21 @@ public final class VillageCheck {
         }
 
         Container boxN = Box.at(world3, with);
-        if (boxN != null && хлеба > 0) {
+        if (boxN != null && breadCount > 0) {
             for (int i = 0; i < boxN.getContainerSize(); i++) {
                 if (boxN.getItem(i).isEmpty()) {
-                    boxN.setItem(i, new ItemStack(Items.BREAD, хлеба));
+                    boxN.setItem(i, new ItemStack(Items.BREAD, breadCount));
                     break;
                 }
             }
         }
     }
 
-    private static Check.Scene inVillage(Check.Scene with, boolean button, double sated, int хлеба, boolean youFar, Consumer<BoryaEntity> more) {
+    private static Check.Scene inVillage(Check.Scene with, boolean button, double sated, int breadCount, boolean youFar, Consumer<BoryaEntity> more) {
         VillageCheck.Village d3 = village(with.world3);
         if (d3 != null && (!youFar || d3.far() != null)) {
             byTake(with.world3);
-            food(with.world3, d3, хлеба);
+            food(with.world3, d3, breadCount);
             BlockPos you = youFar ? d3.far() : d3.you();
             with.onPrepPlace(you, youFar ? look2(you, d3.chest()) : d3.look2());
             if (button) {

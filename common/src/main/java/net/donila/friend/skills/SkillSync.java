@@ -8,10 +8,10 @@ import net.minecraft.server.level.ServerPlayer;
 
 public final class SkillSync {
     private static int tick2;
-    private static CompoundTag послано;
-    private static volatile boolean грязноКлиент;
-    private static int клиентТиков;
-    private static CompoundTag последнийСнимок;
+    private static CompoundTag sent;
+    private static volatile boolean clientDirty;
+    private static int clientTicks;
+    private static CompoundTag lastSnapshot;
 
     private SkillSync() {}
 
@@ -22,30 +22,30 @@ public final class SkillSync {
         Platform.get().network().onServer(SkillEdit.TYPE, (p, context) ->
                 context.server().execute(() -> {
                     merge(p.data(), context.server().registryAccess());
-                    разослать(context.server(), true);
+                    broadcast(context.server(), true);
                 }));
 
-        Platform.get().events().playerJoin((player, server) -> отправить(player, server));
+        Platform.get().events().playerJoin((player, server) -> send(player, server));
         Platform.get().events().serverTickEnd(server -> {
-            if (++tick2 % 20 == 0) разослать(server, false);
+            if (++tick2 % 20 == 0) broadcast(server, false);
         });
-        Platform.get().events().serverStopped(server -> послано = null);
+        Platform.get().events().serverStopped(server -> sent = null);
     }
 
     private static CompoundTag snapshot(MinecraftServer with) {
         return WorldSkills.get().save(new CompoundTag(), with.registryAccess());
     }
 
-    private static void отправить(ServerPlayer player, MinecraftServer with) {
+    private static void send(ServerPlayer player, MinecraftServer with) {
         if (Platform.get().canSend(player, SkillSnapshot.TYPE)) {
             Platform.get().sendToPlayer(player, new SkillSnapshot(snapshot(with)));
         }
     }
 
-    static void разослать(MinecraftServer with, boolean форс) {
+    static void broadcast(MinecraftServer with, boolean forceValue) {
         CompoundTag tr = snapshot(with);
-        if (!форс && tr.equals(послано)) return;
-        послано = tr;
+        if (!forceValue && tr.equals(sent)) return;
+        sent = tr;
         for (ServerPlayer player : with.getPlayerList().getPlayers()) {
             if (Platform.get().canSend(player, SkillSnapshot.TYPE)) {
                 Platform.get().sendToPlayer(player, new SkillSnapshot(tr));
@@ -88,39 +88,39 @@ public final class SkillSync {
 
     public static void accepted2(CompoundTag data, HolderLookup.Provider r2) {
         // В одиночной игре клиент и сервер делят одну JVM и один WorldSkills: подменять нечего.
-        if (!WorldSkills.клиентУдалённого()) return;
+        if (!WorldSkills.remoteClient()) return;
         WorldSkills OLD = WorldSkills.get();
         WorldSkills n2 = WorldSkills.load(data, r2);
         n2.windowMineOpensMs = OLD.windowMineOpensMs;
         n2.returnWiggle = OLD.returnWiggle;
         n2.firstDigWaitSms = OLD.firstDigWaitSms;
-        WorldSkills.подменить(n2);
-        последнийСнимок = data;
-        грязноКлиент = false;
+        WorldSkills.substitute(n2);
+        lastSnapshot = data;
+        clientDirty = false;
     }
 
     public static void forgets() {
-        if (WorldSkills.клиентУдалённого()) WorldSkills.сбросКлиента();
-        последнийСнимок = null;
-        грязноКлиент = false;
+        if (WorldSkills.remoteClient()) WorldSkills.resetClient();
+        lastSnapshot = null;
+        clientDirty = false;
     }
 
-    static void клиентИзменил() {
-        грязноКлиент = true;
+    static void clientChanged() {
+        clientDirty = true;
     }
 
-    public static boolean пораСлать() {
-        if (!грязноКлиент) return false;
-        if (++клиентТиков < 5) return false;
-        клиентТиков = 0;
+    public static boolean shouldSend() {
+        if (!clientDirty) return false;
+        if (++clientTicks < 5) return false;
+        clientTicks = 0;
         return Platform.get().canSendToServer(SkillEdit.TYPE);
     }
 
-    public static void слатьСнимок(HolderLookup.Provider r2) {
-        грязноКлиент = false;
+    public static void sendSnapshot(HolderLookup.Provider r2) {
+        clientDirty = false;
         CompoundTag tr = WorldSkills.get().save(new CompoundTag(), r2);
-        if (tr.equals(последнийСнимок)) return;
-        последнийСнимок = tr;
+        if (tr.equals(lastSnapshot)) return;
+        lastSnapshot = tr;
         Platform.get().sendToServer(new SkillEdit(tr));
     }
 }

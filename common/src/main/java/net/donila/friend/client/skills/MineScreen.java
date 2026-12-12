@@ -1174,12 +1174,12 @@ public class MineScreen extends Screen {
             double RSH = 632.0;
             double RV = 506.0;
             double B = 14.0;
-            double Бт = B + 2.0;
+            double bt = B + 2.0;
             double dW = Math.min(w + 2.0, RSH + 2.0);
             double dH = Math.min(h + 2.0, RV + 2.0);
-            this.stripe(g, 1.0, 2.0 + RV / 2.0 - dH / 2.0, Бт, dH, X - 1.0, 125.0 - dH / 2.0);
+            this.stripe(g, 1.0, 2.0 + RV / 2.0 - dH / 2.0, bt, dH, X - 1.0, 125.0 - dH / 2.0);
             this.stripe(g, 2.0 + RSH - 12.0 - 1.0, 2.0 + RV / 2.0 - dH / 2.0, B, dH, X + w - 12.0 - 1.0, 125.0 - dH / 2.0);
-            this.stripe(g, 2.0 + RSH / 2.0 - dW / 2.0, 1.0, dW, Бт, 188.0 - dW / 2.0, Y - 1.0);
+            this.stripe(g, 2.0 + RSH / 2.0 - dW / 2.0, 1.0, dW, bt, 188.0 - dW / 2.0, Y - 1.0);
             this.stripe(g, 2.0 + RSH / 2.0 - dW / 2.0, 2.0 + RV - 12.0 - 1.0, dW, B, 188.0 - dW / 2.0, Y + h - 12.0 - 1.0);
         }
 

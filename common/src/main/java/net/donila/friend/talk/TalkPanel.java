@@ -211,7 +211,7 @@ public final class TalkPanel {
                 boolean alive = !Lines.notBeast(kind);
                 boolean sky = Lines.SUN.equals(kind) || Lines.MOON.equals(kind);
                 String called = water ? "Вода — у края, плюхнулся, вылез" : beast.getValue();
-                int реплик = water ? Lines.howMany(Lines.BEFORE_WATER) + Lines.howMany(Lines.SPLASH_IN) + Lines.howMany(Lines.CLIMBED_OUT) : Lines.howMany(kind);
+                int lineCount = water ? Lines.howMany(Lines.BEFORE_WATER) + Lines.howMany(Lines.SPLASH_IN) + Lines.howMany(Lines.CLIMBED_OUT) : Lines.howMany(kind);
                 if (!first) {
                     json.append(',');
                 }
@@ -228,7 +228,7 @@ public final class TalkPanel {
                     .append(",\"сброс\":")
                     .append(alive || sky)
                     .append(",\"реплик\":")
-                    .append(реплик)
+                    .append(lineCount)
                     .append(",\"встреч\":")
                     .append(MET.getOrDefault(kind, 0))
                     .append(",\"молчит\":")

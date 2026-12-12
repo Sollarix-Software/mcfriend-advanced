@@ -451,7 +451,7 @@ public final class WalkCheck {
         with.then(b -> b.teleportTo(4648.5, y, -3299.5));
     }
 
-    private static Check.Scene rock(Check.Scene with, Block from, float turns, int boryaX, int боряВысота) {
+    private static Check.Scene rock(Check.Scene with, Block from, float turns, int boryaX, int boryaHeight) {
         withoutSkill();
         int y = platform(with, 4650, -3300);
 
@@ -465,7 +465,7 @@ public final class WalkCheck {
 
         with.onPrepPlace(new BlockPos(4650, y + 5, -3300), turns);
         return with.then(b -> {
-            b.teleportTo(boryaX + 0.5, y + боряВысота, -3299.5);
+            b.teleportTo(boryaX + 0.5, y + boryaHeight, -3299.5);
             b.addTag("mcfriend.без_драки");
         });
     }
@@ -527,14 +527,14 @@ public final class WalkCheck {
                 for (int y = -12; y <= 6; y++) {
                     boolean hall = x >= -14 && x <= 8 && z >= -6 && z <= 6 && y >= 0 && y <= 4;
                     boolean pit = x >= 3 && x <= 7 && z >= -6 && z <= -2 && y >= -9 && y <= -1;
-                    boolean подПолом = x >= 4 && x <= 8 && z >= 1 && z <= 4 && y >= -9 && y <= -7;
+                    boolean underFloor = x >= 4 && x <= 8 && z >= 1 && z <= 4 && y >= -9 && y <= -7;
                     boolean behindWall = x >= 2 && x <= 8 && z >= 9 && z <= 10 && y >= 0 && y <= 2;
                     boolean niche = x == 9 && (z == 0 || z == 1) && (y == 0 || y == 1);
-                    boolean канава = (x == -8 || x == -7) && z == 3 && y == -1;
+                    boolean ditch = (x == -8 || x == -7) && z == 3 && y == -1;
                     with.world3
                         .setBlock(
                             HALL.offset(x, y, z),
-                            !hall && !pit && !подПолом && !behindWall && !niche && !канава ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(),
+                            !hall && !pit && !underFloor && !behindWall && !niche && !ditch ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(),
                             2
                         );
                 }
@@ -609,11 +609,11 @@ public final class WalkCheck {
                 with.onPrepPlace(HALL.offset(-6, 0, 0), -90.0F).then(borya -> {
                     borya.addTag("mcfriend.без_драки");
                     borya.moveTo(HALL.getX() - 3.5, HALL.getY(), HALL.getZ() + 0.5, 90.0F, 0.0F);
-                    List<Lines.Phrase> фразы = Lines.all(kind);
+                    List<Lines.Phrase> remarks = Lines.all(kind);
 
-                    for (int n2 = 0; n2 < фразы.size(); n2++) {
-                        Lines.Phrase phrase = фразы.get(n2);
-                        String lines = n2 + 1 + " из " + фразы.size() + ": " + phrase.text();
+                    for (int n2 = 0; n2 < remarks.size(); n2++) {
+                        Lines.Phrase phrase = remarks.get(n2);
+                        String lines = n2 + 1 + " из " + remarks.size() + ": " + phrase.text();
                         with.acrossPrep(40 + n2 * 60, who2 -> {
                             who2.bubble().sayWithFaceSkin(phrase, WalkCheck.class, kind.getPath());
                             with.you.displayClientMessage(Component.literal(lines).withStyle(ChatFormatting.AQUA), false);
@@ -634,16 +634,16 @@ public final class WalkCheck {
         return with.acrossPrep(0, b -> b.addTag("mcfriend.без_драки"));
     }
 
-    private static Check.Entry special2(String name, Item what, String фразы, String faceSkin) {
+    private static Check.Entry special2(String name, Item what, String remarks, String faceSkin) {
         return new Check.Entry(
             name,
             "В руке 4 таких цветка. Кинь один Боре, дождись, пока договорит, и кинь следующий. Минуту ждать не надо. Так все четыре.",
-            "Первые три раза рука с цветком и фразы по порядку: " + фразы + ". Четвёртый: без руки и без фразы, только " + faceSkin + ".",
+            "Первые три раза рука с цветком и фразы по порядку: " + remarks + ". Четвёртый: без руки и без фразы, только " + faceSkin + ".",
             with -> {
                 flowers(with, new ItemStack(what, 4));
 
-                for (int с_ = 1; с_ <= 300; с_++) {
-                    with.acrossPrep(с_ * 20, b -> b.flowers().withoutPause());
+                for (int fromValue = 1; fromValue <= 300; fromValue++) {
+                    with.acrossPrep(fromValue * 20, b -> b.flowers().withoutPause());
                 }
             }
         );
@@ -662,11 +662,11 @@ public final class WalkCheck {
     }
 
     private static void linesFlower(List<WalkCheck.FlowerRow> all, ResourceLocation kind, String called, int first, String object) {
-        List<Lines.Phrase> фразы = Lines.all(kind);
+        List<Lines.Phrase> remarks = Lines.all(kind);
         ItemStack inHand = new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(object)));
 
-        for (int n2 = 0; n2 < фразы.size(); n2++) {
-            all.add(new WalkCheck.FlowerRow(фразы.get(n2), kind, inHand, called + ", " + (first + n2) + ": " + фразы.get(n2).text()));
+        for (int n2 = 0; n2 < remarks.size(); n2++) {
+            all.add(new WalkCheck.FlowerRow(remarks.get(n2), kind, inHand, called + ", " + (first + n2) + ": " + remarks.get(n2).text()));
         }
     }
 

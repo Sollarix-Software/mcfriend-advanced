@@ -74,18 +74,18 @@ public final class BoryaCommand {
             );
     }
 
-    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean сЧислом) {
-        return (T)node.executes(c -> mob(c, сЧислом, BoryaCommand.Where.BEFORE, false))
-            .then(Commands.literal("шлем").executes(c -> mob(c, сЧислом, BoryaCommand.Where.BEFORE, true)))
-            .then(word2("сзади", сЧислом, BoryaCommand.Where.BEHIND_US))
-            .then(Commands.literal("от").then(word2("тебя", сЧислом, BoryaCommand.Where.OFF_FROM_YOU_DAT)))
-            .then(Commands.literal("за").then(word2("тобой", сЧислом, BoryaCommand.Where.BEHIND_BY_YOU)))
-            .then(Commands.literal("у").then(word2("тебя", сЧислом, BoryaCommand.Where.BY_YOU_DAT)));
+    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean withNumber) {
+        return (T)node.executes(c -> mob(c, withNumber, BoryaCommand.Where.BEFORE, false))
+            .then(Commands.literal("шлем").executes(c -> mob(c, withNumber, BoryaCommand.Where.BEFORE, true)))
+            .then(word2("сзади", withNumber, BoryaCommand.Where.BEHIND_US))
+            .then(Commands.literal("от").then(word2("тебя", withNumber, BoryaCommand.Where.OFF_FROM_YOU_DAT)))
+            .then(Commands.literal("за").then(word2("тобой", withNumber, BoryaCommand.Where.BEHIND_BY_YOU)))
+            .then(Commands.literal("у").then(word2("тебя", withNumber, BoryaCommand.Where.BY_YOU_DAT)));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> word2(String word2, boolean сЧислом, BoryaCommand.Where where) {
-        return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(word2).executes(c -> mob(c, сЧислом, where, false)))
-            .then(Commands.literal("шлем").executes(c -> mob(c, сЧислом, where, true)));
+    private static LiteralArgumentBuilder<CommandSourceStack> word2(String word2, boolean withNumber, BoryaCommand.Where where) {
+        return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(word2).executes(c -> mob(c, withNumber, where, false)))
+            .then(Commands.literal("шлем").executes(c -> mob(c, withNumber, where, true)));
     }
 
     private static int wakeUp(CommandSourceStack fromWhere) {
@@ -103,15 +103,15 @@ public final class BoryaCommand {
         return all2;
     }
 
-    private static int mob(CommandContext<CommandSourceStack> c, boolean сЧислом, BoryaCommand.Where where, boolean шлем) throws CommandSyntaxException {
+    private static int mob(CommandContext<CommandSourceStack> c, boolean withNumber, BoryaCommand.Where where, boolean helmet) throws CommandSyntaxException {
         CommandSourceStack fromWhere = (CommandSourceStack)c.getSource();
         Reference<EntityType<?>> who2 = ResourceArgument.getSummonableEntityType(c, "кто");
-        int block = сЧислом ? IntegerArgumentType.getInteger(c, "блоков") : where.far;
+        int block = withNumber ? IntegerArgumentType.getInteger(c, "блоков") : where.far;
         ServerLevel world3 = fromWhere.getLevel();
         Vec3 ya = fromWhere.getPosition();
         BoryaEntity borya = null;
 
-        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, всякий -> true)) {
+        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, anyOne -> true)) {
             if (borya == null || any.distanceToSqr(ya) < borya.distanceToSqr(ya)) {
                 borya = any;
             }
@@ -136,17 +136,17 @@ public final class BoryaCommand {
         }
 
         Entity mob = SummonCommand.createEntity(fromWhere, who2, Vec3.atBottomCenterOf(feet), new CompoundTag(), true);
-        boolean вШлеме = шлем && mob instanceof Mob;
-        if (вШлеме) {
-            ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
-            каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-            ((Mob)mob).setItemSlot(EquipmentSlot.HEAD, каска);
+        boolean wearingHelmet = helmet && mob instanceof Mob;
+        if (wearingHelmet) {
+            ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
+            helmetItem.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+            ((Mob)mob).setItemSlot(EquipmentSlot.HEAD, helmetItem);
             ((Mob)mob).setDropChance(EquipmentSlot.HEAD, 0.0F);
         }
 
         Vec3 offFrom = where.offFromYouDat() ? ya : borya.position();
         long cameOut = Math.round(Math.hypot(mob.getX() - offFrom.x, mob.getZ() - offFrom.z));
-        String say2 = (where == BoryaCommand.Where.HOME ? ", " : ", " + cameOut + tr(fromWhere, " бл. ")) + tr(fromWhere, where.word) + (вШлеме ? tr(fromWhere, ", в шлеме") : "");
+        String say2 = (where == BoryaCommand.Where.HOME ? ", " : ", " + cameOut + tr(fromWhere, " бл. ")) + tr(fromWhere, where.word) + (wearingHelmet ? tr(fromWhere, ", в шлеме") : "");
         fromWhere.sendSuccess(() -> Component.literal(tr(fromWhere, "Поставил: ")).append(mob.getDisplayName()).append(say2), false);
         return 1;
     }

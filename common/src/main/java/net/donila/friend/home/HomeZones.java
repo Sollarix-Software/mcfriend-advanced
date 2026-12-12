@@ -11,9 +11,9 @@ public record HomeZones(List<HomeZones.Zone> zones2) implements CustomPacketPayl
     public static final Type<HomeZones> TYPE = new Type(McFriend.id("home_zones"));
     public static final StreamCodec<FriendlyByteBuf, HomeZones> CODEC = CustomPacketPayload.codec(HomeZones::write, HomeZones::read);
 
-    public static final int РОЛЬ_ДОМ = 10;
-    public static final int РОЛЬ_ВРЕМЯНКА = 11;
-    public static final int РОЛЬ_СТАРЫЙ = 12;
+    public static final int HOME_ROLE = 10;
+    public static final int CAMP_ROLE = 11;
+    public static final int OLD_HOME_ROLE = 12;
 
     public static HomeZones from(List<HomeGuess.Score> scores) {
         return from(scores, (HomeMemory.Home)null);
@@ -24,19 +24,19 @@ public record HomeZones(List<HomeZones.Zone> zones2) implements CustomPacketPayl
             return new HomeZones(List.of());
         }
         List<HomeZones.Zone> zones2 = new ArrayList<>();
-        float[] пустоДоли = new float[HomeGuess.Material.values().length];
-        HomeMemory.Home главный = memory.главныйДом();
-        if (главный != null && главный.cornerX().length >= 3) {
+        float[] emptyFraction = new float[HomeGuess.Material.values().length];
+        HomeMemory.Home primary = memory.primaryHome();
+        if (primary != null && primary.cornerX().length >= 3) {
             zones2.add(new HomeZones.Zone(
-                главный.cornerX(), главный.cornerZ(), главный.lower(), главный.top(),
-                1.0F, 0, пустоДоли, 0.0F, 0.0F, РОЛЬ_ДОМ
+                primary.cornerX(), primary.cornerZ(), primary.lower(), primary.top(),
+                1.0F, 0, emptyFraction, 0.0F, 0.0F, HOME_ROLE
             ));
         }
-        HomeMemory.Home time = memory.времянка();
+        HomeMemory.Home time = memory.temporaryHome();
         if (time != null && time.cornerX().length >= 3) {
             zones2.add(new HomeZones.Zone(
                 time.cornerX(), time.cornerZ(), time.lower(), time.top(),
-                0.5F, 0, пустоДоли, 0.0F, 0.0F, РОЛЬ_ВРЕМЯНКА
+                0.5F, 0, emptyFraction, 0.0F, 0.0F, CAMP_ROLE
             ));
         }
         for (HomeMemory.OldHome st : memory.old()) {
@@ -44,10 +44,10 @@ public record HomeZones(List<HomeZones.Zone> zones2) implements CustomPacketPayl
             float x1 = (float)(st.x() + 10.0);
             float z0 = (float)(st.z() - 10.0);
             float z1 = (float)(st.z() + 10.0);
-            int y = главный != null ? главный.lower() : 62;
+            int y = primary != null ? primary.lower() : 62;
             zones2.add(new HomeZones.Zone(
                 new float[]{x0, x1, x1, x0}, new float[]{z0, z0, z1, z1}, y, y + 6,
-                0.0F, 0, пустоДоли, 0.0F, 0.0F, РОЛЬ_СТАРЫЙ
+                0.0F, 0, emptyFraction, 0.0F, 0.0F, OLD_HOME_ROLE
             ));
         }
         return new HomeZones(zones2);

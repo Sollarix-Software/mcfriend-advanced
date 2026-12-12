@@ -100,8 +100,8 @@ public final class WorldSkills extends SavedData {
 
     void changed() {
         this.setDirty();
-        if (клиентУдалённого() && this == now2) {
-            SkillSync.клиентИзменил();
+        if (remoteClient() && this == now2) {
+            SkillSync.clientChanged();
         }
     }
 
@@ -253,15 +253,15 @@ public final class WorldSkills extends SavedData {
     private static volatile net.minecraft.server.MinecraftServer masterN;
 
     /** True, если эта JVM — только клиент: настоящие очки хранит удалённый сервер. */
-    static boolean клиентУдалённого() {
+    static boolean remoteClient() {
         return masterN == null;
     }
 
-    static void подменить(WorldSkills n2) {
+    static void substitute(WorldSkills n2) {
         now2 = n2;
     }
 
-    static void сбросКлиента() {
+    static void resetClient() {
         now2 = new WorldSkills();
     }
 }

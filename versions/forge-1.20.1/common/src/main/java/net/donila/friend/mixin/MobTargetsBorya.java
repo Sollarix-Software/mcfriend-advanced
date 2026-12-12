@@ -41,7 +41,7 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Goal
         if (this.mcfriend$onPrepPlayer() && !this.mob.level().isClientSide) {
             List<BoryaEntity> BORYA = this.mob
                 .level()
-                .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), боряx -> Foe.hidBehind(боряx) == null);
+                .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), boryaX -> Foe.hidBehind(boryaX) == null);
             if (!BORYA.isEmpty()) {
                 double x = this.mob.getX();
                 double y = this.mob.getEyeY();

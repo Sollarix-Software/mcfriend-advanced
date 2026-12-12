@@ -1358,9 +1358,9 @@ public class SkillsScreen extends Screen {
             }
 
             if (breaks) {
-                double τв = now - h.broke;
-                double τ = τв / 1000.0;
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)(τв < 600.0 ? 1.0 : Math.max(0.0, 1.0 - (τв - 600.0) / 300.0)));
+                double timeOffset = now - h.broke;
+                double τ = timeOffset / 1000.0;
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)(timeOffset < 600.0 ? 1.0 : Math.max(0.0, 1.0 - (timeOffset - 600.0) / 300.0)));
 
                 for (double[] o : SHARD_LOCK) {
                     pose.pushPose();
@@ -1373,8 +1373,8 @@ public class SkillsScreen extends Screen {
                 SkillArt.Texture white2 = this.white2();
 
                 for (double[] i2 : SPARK_LOCK) {
-                    if (!(τв > i2[4])) {
-                        double q = τв / i2[4];
+                    if (!(timeOffset > i2[4])) {
+                        double q = timeOffset / i2[4];
                         float a = (float)(q < 0.7 ? 1.0 : Math.max(0.0, 1.0 - (q - 0.7) / 0.3));
                         float x = this.alongPoint(cx + i2[0] + i2[2] * τ);
                         float y = this.alongPoint(cy + i2[1] + i2[3] * τ + 450.0 * τ * τ);
@@ -1497,7 +1497,7 @@ public class SkillsScreen extends Screen {
 
             g.flush();
             Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
-            VertexSorting сортировка = RenderSystem.getVertexSorting();
+            VertexSorting sorting = RenderSystem.getVertexSorting();
             this.layer2.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             this.layer2.clear(Minecraft.ON_OSX);
             this.layer2.bindWrite(true);
@@ -1513,7 +1513,7 @@ public class SkillsScreen extends Screen {
                 g.pose().popPose();
             } finally {
                 this.minecraft.getMainRenderTarget().bindWrite(true);
-                RenderSystem.setProjectionMatrix(projection, сортировка);
+                RenderSystem.setProjectionMatrix(projection, sorting);
             }
 
             RenderSystem.bindTexture(this.layer2.getColorTextureId());

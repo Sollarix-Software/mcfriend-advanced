@@ -327,13 +327,13 @@ final class FightCheck {
             }).acrossPrep(100, b -> {
                 List<Mob> all = List.of(bandit(b, -12, -3), bandit(b, -13, 0), bandit(b, -12, 4));
                 Check.wait2(who2 -> {
-                    boolean всеУмерли = true;
+                    boolean allDied = true;
 
                     for (Mob r2 : all) {
-                        всеУмерли &= finishedOff(r2, who2, false);
+                        allDied &= finishedOff(r2, who2, false);
                     }
 
-                    return всеУмерли;
+                    return allDied;
                 }, who2 -> {});
             })
         )
@@ -761,19 +761,19 @@ final class FightCheck {
                 .acrossPrep(0, b -> b.bag().setItem(0, enchant((ServerLevel)b.level(), new ItemStack(Items.DIAMOND_SWORD), Enchantments.SHARPNESS, 5)))
                 .acrossPrep(0, b -> withoutDamage(with))
                 .acrossPrep(100, b -> {
-                    List<Husk> кадавры = new ArrayList<>();
+                    List<Husk> corpses = new ArrayList<>();
 
                     for (int i = 0; i < 4; i++) {
-                        кадавры.add(angry(b, CADAVER, -12, i - 2, b));
+                        corpses.add(angry(b, CADAVER, -12, i - 2, b));
                     }
 
                     Check.wait2(who2 -> {
-                        boolean живы = кадавры.stream().anyMatch(LivingEntity::isAlive);
-                        if (живы && who2.getHealth() < who2.getMaxHealth()) {
+                        boolean aliveCount = corpses.stream().anyMatch(LivingEntity::isAlive);
+                        if (aliveCount && who2.getHealth() < who2.getMaxHealth()) {
                             who2.setHealth(who2.getMaxHealth());
                         }
 
-                        return !живы;
+                        return !aliveCount;
                     }, who2 -> {});
                 })
         ),
@@ -809,9 +809,9 @@ final class FightCheck {
             "Ничего не делай, смотри. На Боре железный нагрудник, ему остался один удар. В мешке кожаный нагрудник, меча нет. Через 5 секунд к нему пойдёт кадавр. Как только драка начнётся, кадавр ударит Борю: этот удар ставит сцена, сам он по Боре почти не попадает.",
             "Железный нагрудник ломается со звуком, и сразу на Боре кожаный из мешка. Фразу про броню посреди драки он может не сказать: в драке лишние фразы выкидываются.",
             with -> brawl(with, "б1", "б2").acrossPrep(0, b -> {
-                ItemStack нагрудник = new ItemStack(Items.IRON_CHESTPLATE);
-                нагрудник.setDamageValue(нагрудник.getMaxDamage() - 1);
-                b.setItemSlot(EquipmentSlot.CHEST, нагрудник);
+                ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+                chestplate.setDamageValue(chestplate.getMaxDamage() - 1);
+                b.setItemSlot(EquipmentSlot.CHEST, chestplate);
                 b.bag().setItem(0, new ItemStack(Items.LEATHER_CHESTPLATE));
             }).acrossPrep(100, b -> {
                 Husk cadaver = angry(b, CADAVER, -12, 0, b);
@@ -1029,11 +1029,11 @@ final class FightCheck {
         });
     }
 
-    private static void wearIt(BoryaEntity b, Item head, Item torso, Item feet, Item ступни) {
+    private static void wearIt(BoryaEntity b, Item head, Item torso, Item feet, Item feetPos) {
         b.setItemSlot(EquipmentSlot.HEAD, new ItemStack(head));
         b.setItemSlot(EquipmentSlot.CHEST, new ItemStack(torso));
         b.setItemSlot(EquipmentSlot.LEGS, new ItemStack(feet));
-        b.setItemSlot(EquipmentSlot.FEET, new ItemStack(ступни));
+        b.setItemSlot(EquipmentSlot.FEET, new ItemStack(feetPos));
     }
 
     private static <T extends Mob> T dressed(BoryaEntity borya, T angry) {
@@ -1080,13 +1080,13 @@ final class FightCheck {
         return angry;
     }
 
-    private static Drowned drowned(BoryaEntity borya, int dx, int dz, boolean трезубец) {
+    private static Drowned drowned(BoryaEntity borya, int dx, int dz, boolean trident) {
         Drowned he = angry(borya, EntityType.DROWNED, dx, dz, borya);
-        ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
-        каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-        he.setItemSlot(EquipmentSlot.HEAD, каска);
+        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
+        helmetItem.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+        he.setItemSlot(EquipmentSlot.HEAD, helmetItem);
         he.setDropChance(EquipmentSlot.HEAD, 0.0F);
-        he.setItemSlot(EquipmentSlot.MAINHAND, трезубец ? new ItemStack(Items.TRIDENT) : ItemStack.EMPTY);
+        he.setItemSlot(EquipmentSlot.MAINHAND, trident ? new ItemStack(Items.TRIDENT) : ItemStack.EMPTY);
         he.setTarget(borya);
         return he;
     }
@@ -1097,16 +1097,16 @@ final class FightCheck {
         int z0 = b.getBlockZ() + dz;
         int y = b.getBlockY();
         BlockState ground = Blocks.DIRT.defaultBlockState();
-        BlockState трава = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
         BlockState water = Blocks.WATER.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
         for (int x = x0 - 4; x <= x0 + 4; x++) {
             for (int z = z0 - 4; z <= z0 + 4; z++) {
-                boolean вПруду = Math.abs(x - x0) <= 2 && Math.abs(z - z0) <= 2;
+                boolean inPond = Math.abs(x - x0) <= 2 && Math.abs(z - z0) <= 2;
 
                 for (int h = y - 4; h <= y + 3; h++) {
-                    world3.setBlockAndUpdate(new BlockPos(x, h, z), h < y - 1 ? ground : (h == y - 1 ? (вПруду ? water : трава) : air));
+                    world3.setBlockAndUpdate(new BlockPos(x, h, z), h < y - 1 ? ground : (h == y - 1 ? (inPond ? water : grass) : air));
                 }
             }
         }
@@ -1138,7 +1138,7 @@ final class FightCheck {
     }
 
     private static void evenly(ServerLevel world3) {
-        BlockState трава = Blocks.GRASS_BLOCK.defaultBlockState();
+        BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState();
         BlockState ground = Blocks.DIRT.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
@@ -1147,7 +1147,7 @@ final class FightCheck {
                 int y = Where.terrain(world3, x, z, Types.OCEAN_FLOOR_WG);
 
                 for (int h = y - 5; h < y + 10; h++) {
-                    world3.setBlock(new BlockPos(x, h, z), h < y - 1 ? ground : (h == y - 1 ? трава : air), 2);
+                    world3.setBlock(new BlockPos(x, h, z), h < y - 1 ? ground : (h == y - 1 ? grass : air), 2);
                 }
             }
         }
@@ -1220,9 +1220,9 @@ final class FightCheck {
         ServerLevel world3 = (ServerLevel)borya.level();
         Skeleton skeleton = angry(borya, EntityType.SKELETON, dx, dz, borya);
         skeleton.finalizeSpawn(world3, world3.getCurrentDifficultyAt(skeleton.blockPosition()), MobSpawnType.COMMAND, null);
-        ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
-        каска.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-        skeleton.setItemSlot(EquipmentSlot.HEAD, каска);
+        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
+        helmetItem.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+        skeleton.setItemSlot(EquipmentSlot.HEAD, helmetItem);
         skeleton.setDropChance(EquipmentSlot.HEAD, 0.0F);
         skeleton.setTarget(borya);
         return skeleton;

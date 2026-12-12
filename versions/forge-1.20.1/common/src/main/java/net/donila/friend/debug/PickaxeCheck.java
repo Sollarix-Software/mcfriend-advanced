@@ -1366,15 +1366,15 @@ public final class PickaxeCheck {
             }
         }
 
-        int снял = notYour(world3, oreVein);
-        McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков, вернул углём {}, снял «твоё» {}", new Object[]{oreVein.size(), setDown, снял});
+        int removedItem = notYour(world3, oreVein);
+        McFriend.LOGGER.info("ПРОВЕРКА | кирки: жила {} блоков, вернул углём {}, снял «твоё» {}", new Object[]{oreVein.size(), setDown, removedItem});
     }
 
     static int notYour(ServerLevel world3, List<BlockPos> fromWhere) {
         Placed mark = Placed.of(world3);
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> were = new HashSet<>();
-        int снял = 0;
+        int removedItem = 0;
 
         for (BlockPos toward : fromWhere) {
             if (were.add(toward.immutable())) {
@@ -1386,7 +1386,7 @@ public final class PickaxeCheck {
             BlockPos toward = queue.poll();
             if (mark.exists(toward)) {
                 mark.tookOff(toward);
-                снял++;
+                removedItem++;
             }
 
             for (Direction d : Direction.values()) {
@@ -1397,15 +1397,15 @@ public final class PickaxeCheck {
             }
         }
 
-        return снял;
+        return removedItem;
     }
 
-    static Check.Scene byOreThere(Check.Scene with, BlockPos ore, BlockPos youThere, BlockPos боряТут, Consumer<BoryaEntity> more) {
+    static Check.Scene byOreThere(Check.Scene with, BlockPos ore, BlockPos youThere, BlockPos boryaHere, Consumer<BoryaEntity> more) {
         MineCheck.loadThrough(with.world3, ore);
         withoutBed(with.world3, ore);
         float faceSkin = (float)(Math.atan2(ore.getZ() - youThere.getZ(), ore.getX() - youThere.getX()) * 180.0 / Math.PI) - 90.0F;
         return MineCheck.gettingUp(with, youThere, faceSkin).behindByYou().then(b -> {
-            MineCheck.borya(b, боряТут, with.you.getYRot());
+            MineCheck.borya(b, boryaHere, with.you.getYRot());
             b.flip("ходить за мной", true);
             b.mine().calledOver(b);
             more.accept(b);
@@ -1507,16 +1507,16 @@ public final class PickaxeCheck {
         return byOreThere(with, ROOM_ORE, ROOM_YOU_BY_ORE, ROOM_BORYA_BY_ORE, more);
     }
 
-    static void stone(boolean взята) {
-        if (MineProgress.take("к2") != взята) {
+    static void stone(boolean taken) {
+        if (MineProgress.take("к2") != taken) {
             OpenSkills.againKey("mine", "к2");
         }
     }
 
-    static void canStone(boolean первоеЖелезоБыло, boolean первыйЛазуритБыл) {
+    static void canStone(boolean hadFirstIron, boolean hadFirstLapis) {
         can(true);
         stone(true);
-        MineProgress.firstOre(первоеЖелезоБыло, первыйЛазуритБыл);
+        MineProgress.firstOre(hadFirstIron, hadFirstLapis);
     }
 
     static void take(String... skill) {
@@ -1541,7 +1541,7 @@ public final class PickaxeCheck {
     static void aboveWall(ServerLevel world3) {
         Placed mark = Placed.of(world3);
         int i = 0;
-        int сменил = 0;
+        int switched = 0;
 
         for (int y = 43; y <= 53; y++) {
             for (int z = -3106; z <= -3098; z++) {
@@ -1561,7 +1561,7 @@ public final class PickaxeCheck {
                     };
                     if (!world3.getBlockState(toward).is(what)) {
                         world3.setBlock(toward, what.defaultBlockState(), 2);
-                        сменил++;
+                        switched++;
                     }
 
                     mark.tookOff(toward);
@@ -1579,7 +1579,7 @@ public final class PickaxeCheck {
             in.discard();
         }
 
-        McFriend.LOGGER.info("ПРОВЕРКА | кирки: место над стеной с углём, сменил блоков {}", сменил);
+        McFriend.LOGGER.info("ПРОВЕРКА | кирки: место над стеной с углём, сменил блоков {}", switched);
     }
 
     static void aboveWallWithoutCorner(ServerLevel world3) {
@@ -1641,9 +1641,9 @@ public final class PickaxeCheck {
         skeleton.moveTo(x + 0.5, ground(world3, x, z), z + 0.5, -90.0F, 0.0F);
         skeleton.finalizeSpawn(world3, world3.getCurrentDifficultyAt(skeleton.blockPosition()), MobSpawnType.COMMAND, null, null);
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-        ItemStack каска = new ItemStack(Items.LEATHER_HELMET);
-        каска.getOrCreateTag().putBoolean("Unbreakable", false);
-        skeleton.setItemSlot(EquipmentSlot.HEAD, каска);
+        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
+        helmetItem.getOrCreateTag().putBoolean("Unbreakable", false);
+        skeleton.setItemSlot(EquipmentSlot.HEAD, helmetItem);
         skeleton.setDropChance(EquipmentSlot.HEAD, 0.0F);
         skeleton.setPersistenceRequired();
         skeleton.setNoAi(true);
@@ -1664,12 +1664,12 @@ public final class PickaxeCheck {
         }
     }
 
-    static void runTally(BoryaEntity b, int секундБега, int секундНеВСчёт, boolean second) {
-        b.longRun().setDown2(секундБега * 20L, секундНеВСчёт * 20L, second);
+    static void runTally(BoryaEntity b, int runningSeconds, int excludedSeconds, boolean second) {
+        b.longRun().setDown2(runningSeconds * 20L, excludedSeconds * 20L, second);
         McFriend.LOGGER
             .info(
                 "ПРОВЕРКА | долгий бег: в счёт {} с бега, подряд не в счёт {} с, {}",
-                new Object[]{секундБега, секундНеВСчёт, second ? "первая фраза уже была" : "первой фразы ещё не было"}
+                new Object[]{runningSeconds, excludedSeconds, second ? "первая фраза уже была" : "первой фразы ещё не было"}
             );
     }
 
@@ -1713,7 +1713,7 @@ public final class PickaxeCheck {
         world3.setBlock(new BlockPos(x, y, z - 1), (BlockState)bed.setValue(BedBlock.PART, BedPart.HEAD), 2);
     }
 
-    static void longRun(Check.Scene with, int AHEAD, double behindUs, int секундБега, int секундНеВСчёт, boolean second, boolean byHome) {
+    static void longRun(Check.Scene with, int AHEAD, double behindUs, int runningSeconds, int excludedSeconds, boolean second, boolean byHome) {
         int x = 4712 + AHEAD;
         int z = -3169;
         with.world3.getChunk(x >> 4, z >> 4);
@@ -1724,7 +1724,7 @@ public final class PickaxeCheck {
             b.teleportTo(x + 0.5 - behindUs, ground(with.world3, bX, z), z + 0.5);
             MineProgress.reset();
             sack(b, 0, 10.0);
-            runTally(b, секундБега, секундНеВСчёт, second);
+            runTally(b, runningSeconds, excludedSeconds, second);
         });
     }
 
@@ -1732,8 +1732,8 @@ public final class PickaxeCheck {
         MineCheck.loadThrough(with.world3, SUMMARY_ORE);
         withoutBed(with.world3, SUMMARY_ORE);
         aboveWallWithoutCorner(with.world3);
-        Check.Scene сц = MineCheck.gettingUp(with, SUMMARY_POCKET, 90.0F);
-        return (behindByYou ? сц.behindByYou() : сц).then(b -> {
+        Check.Scene sceneRef = MineCheck.gettingUp(with, SUMMARY_POCKET, 90.0F);
+        return (behindByYou ? sceneRef.behindByYou() : sceneRef).then(b -> {
             aboveWallWithoutCorner(with.world3);
             MineCheck.borya(b, ABOVE_WALL_BORYA, 90.0F);
             b.flip("ходить за мной", behindByYou);
@@ -1750,7 +1750,7 @@ public final class PickaxeCheck {
 
     static void ledgeStep(ServerLevel world3) {
         Placed mark = Placed.of(world3);
-        int сменил = 0;
+        int switched = 0;
 
         for (int z = -3104; z <= -3084; z++) {
             for (int x = 4646; x <= 4661; x++) {
@@ -1761,7 +1761,7 @@ public final class PickaxeCheck {
                     BlockState what = (y < top ? Blocks.DIRT : (y == top ? Blocks.GRASS_BLOCK : Blocks.AIR)).defaultBlockState();
                     if (!world3.getBlockState(toward).equals(what)) {
                         world3.setBlock(toward, what, 2);
-                        сменил++;
+                        switched++;
                     }
 
                     mark.tookOff(toward);
@@ -1773,10 +1773,10 @@ public final class PickaxeCheck {
             in.discard();
         }
 
-        McFriend.LOGGER.info("ПРОВЕРКА | уступ в 2 блока у {}, {}: сменил блоков {}", new Object[]{4653, -3094, сменил});
+        McFriend.LOGGER.info("ПРОВЕРКА | уступ в 2 блока у {}, {}: сменил блоков {}", new Object[]{4653, -3094, switched});
     }
 
-    static void stair(Check.Scene with, int земли) {
+    static void stair(Check.Scene with, int soilCount) {
         with.world3.getChunk(290, -194);
         ledgeStep(with.world3);
         with.world3.getServer().overworld().setDayTime(121500L);
@@ -1786,7 +1786,7 @@ public final class PickaxeCheck {
             b.teleportTo(4650.5, 62.0, -3093.5);
             MineProgress.reset();
             sack(b, 0, 10.0);
-            b.bag().setItem(35, new ItemStack(Items.DIRT, земли));
+            b.bag().setItem(35, new ItemStack(Items.DIRT, soilCount));
         });
     }
 
@@ -1847,12 +1847,12 @@ public final class PickaxeCheck {
         b.bag().setItem(0, new ItemStack(Items.WOODEN_AXE));
     }
 
-    static Check.Scene underRoof(Check.Scene with, boolean земляная, Consumer<BoryaEntity> more) {
+    static Check.Scene underRoof(Check.Scene with, boolean dirtBased, Consumer<BoryaEntity> more) {
         BlockPos where = HomeIdCheck.HOME;
         int x = where.getX();
         int z = where.getZ();
         with.home(where).bed().treeOnPrepGround(x, z + 14);
-        if (земляная) {
+        if (dirtBased) {
             int y = with.world3.getChunkSource().getGenerator().getBaseHeight(x, z, Types.OCEAN_FLOOR_WG, with.world3, with.world3.getChunkSource().randomState());
 
             for (int dx = -2; dx <= 2; dx++) {
@@ -1895,13 +1895,13 @@ public final class PickaxeCheck {
         });
     }
 
-    static void byWallWithPickaxes(ServerLevel world3, BoryaEntity b, String[] ещёВзяты, Item... кирки) {
+    static void byWallWithPickaxes(ServerLevel world3, BoryaEntity b, String[] stillTaken, Item... pickaxes) {
         coal(world3, WALL);
         canIron("золото", "красная", "алмаз", "изумруд");
-        take(ещёВзяты);
+        take(stillTaken);
         sack(b, 0, 10.0);
 
-        for (Item pickaxe : кирки) {
+        for (Item pickaxe : pickaxes) {
             ((SimpleContainer)b.bag()).addItem(new ItemStack(pickaxe));
         }
     }
@@ -1983,11 +1983,11 @@ public final class PickaxeCheck {
                         BlockPos floor2 = DEEPER2.offset(dx, -1, dz);
                         if (opensFloor(world3, floor2)) {
                             for (Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-                                BlockPos ям = floor2.relative(d);
-                                if (opensFloor(world3, ям) && Math.max(Math.abs(ям.getX() - DEEPER2.getX()), Math.abs(ям.getZ() - DEEPER2.getZ())) >= 3) {
+                                BlockPos pitCount = floor2.relative(d);
+                                if (opensFloor(world3, pitCount) && Math.max(Math.abs(pitCount.getX() - DEEPER2.getX()), Math.abs(pitCount.getZ() - DEEPER2.getZ())) >= 3) {
                                     world3.setBlock(floor2, Blocks.COAL_ORE.defaultBlockState(), 2);
-                                    pitLava(world3, ям);
-                                    McFriend.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", floor2.toShortString(), ям.toShortString());
+                                    pitLava(world3, pitCount);
+                                    McFriend.LOGGER.info("ПРОВЕРКА | кирки: уголь в полу {}, ямка лавы вплотную {}", floor2.toShortString(), pitCount.toShortString());
                                     return floor2;
                                 }
                             }
@@ -2053,17 +2053,17 @@ public final class PickaxeCheck {
     }
 
     static void withoutBed(ServerLevel world3, BlockPos center) {
-        int убрал = 0;
+        int removedValue = 0;
 
         for (BlockPos toward : BlockPos.betweenClosed(center.offset(-16, -6, -16), center.offset(16, 6, 16))) {
             if (world3.getBlockState(toward).getBlock() instanceof BedBlock) {
                 world3.setBlock(toward, Blocks.AIR.defaultBlockState(), 18);
-                убрал++;
+                removedValue++;
             }
         }
 
-        if (убрал > 0) {
-            McFriend.LOGGER.info("ПРОВЕРКА | кирки: убрал кроватей прошлых проб {}", убрал / 2);
+        if (removedValue > 0) {
+            McFriend.LOGGER.info("ПРОВЕРКА | кирки: убрал кроватей прошлых проб {}", removedValue / 2);
         }
     }
 
@@ -2127,26 +2127,26 @@ public final class PickaxeCheck {
         MineProgress.reset();
     }
 
-    static void can(boolean первыйУгольБыл) {
+    static void can(boolean hadFirstCoal) {
         MineProgress.reset();
         stone(false);
         Underground.hintNow = false;
         MineProgress.plusLevelN();
         MineProgress.showPickaxe();
-        if (первыйУгольБыл) {
+        if (hadFirstCoal) {
             MineProgress.firstCoalWillSay();
         }
     }
 
-    static void sack(BoryaEntity b, int блоковВКирке, double strength) {
+    static void sack(BoryaEntity b, int blocksPerPickaxe, double strength) {
         for (int i = 0; i < b.bag().getContainerSize(); i++) {
             b.bag().setItem(i, ItemStack.EMPTY);
         }
 
         b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        if (блоковВКирке > 0) {
+        if (blocksPerPickaxe > 0) {
             ItemStack pickaxe = FormerOwnerPickaxe.newName();
-            pickaxe.setDamageValue(Math.max(0, pickaxe.getMaxDamage() - блоковВКирке));
+            pickaxe.setDamageValue(Math.max(0, pickaxe.getMaxDamage() - blocksPerPickaxe));
             b.bag().setItem(27, pickaxe);
         }
 

@@ -173,8 +173,8 @@ public final class SecondCheck {
 
     private static Check.Scene byHome(Check.Scene with, boolean building3) {
         withoutFence(with.you);
-        Check.Scene сДомом = building3 ? with.home(HOME) : with;
-        return сДомом.floor(HOME.getX() + 1, HOME.getZ() + 4, 2).acrossPrep(1, b -> HungerCheck.satiety(b, 10.0));
+        Check.Scene withHome = building3 ? with.home(HOME) : with;
+        return withHome.floor(HOME.getX() + 1, HOME.getZ() + 4, 2).acrossPrep(1, b -> HungerCheck.satiety(b, 10.0));
     }
 
     static void block2(BoryaEntity b, int howMany) {
@@ -196,7 +196,7 @@ public final class SecondCheck {
         }
     }
 
-    private static void chest(BoryaEntity b, int земли) {
+    private static void chest(BoryaEntity b, int soilCount) {
         ServerLevel world3 = (ServerLevel)b.level();
         HomeMemory.Home home = b.home().home();
         if (home != null) {
@@ -206,10 +206,10 @@ public final class SecondCheck {
             if (boxN != null) {
                 boxN.clearContent();
 
-                for (int i = 0; земли > 0; i++) {
-                    int n = Math.min(64, земли);
+                for (int i = 0; soilCount > 0; i++) {
+                    int n = Math.min(64, soilCount);
                     boxN.setItem(i, new ItemStack(Items.DIRT, n));
-                    земли -= n;
+                    soilCount -= n;
                 }
             }
         }

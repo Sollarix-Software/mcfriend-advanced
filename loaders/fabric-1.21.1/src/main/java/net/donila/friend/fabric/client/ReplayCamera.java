@@ -26,7 +26,7 @@ public final class ReplayCamera {
 
     public static void init(Client client) {
         ClientCommandRegistrationCallback.EVENT.register(
-                (ClientCommandRegistrationCallback)(команды, среда) -> команды.register(
+                (ClientCommandRegistrationCallback)(commands, environment) -> commands.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)ClientCommandManager.literal("камера")
                             .executes(
                                 with -> {

@@ -348,7 +348,7 @@ public final class Bubble {
                 }
             }
 
-            this.wait.removeIf(жx -> жx.whose() == whose);
+            this.wait.removeIf(yellowValue -> yellowValue.whose() == whose);
             this.place2.remove(whose);
             if (this.youDatWait != null && this.youDatWait.whose() == whose) {
                 this.inLogBook("выброшена, ждала тебя (дело кончилось)", this.youDatWait.phrase(), whose, this.youDatWait.place3());

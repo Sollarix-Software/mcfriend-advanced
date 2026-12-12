@@ -78,9 +78,9 @@ public final class WorldMark {
                 for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, who2 -> true)) {
                     struggle++;
                     around(piece2, world3, borya.chunkPosition());
-                    CompoundTag весь = borya.saveWithoutId(new CompoundTag());
-                    весь.putString("id", EntityType.getKey(borya.getType()).toString());
-                    NbtIo.writeCompressed(весь, whereTo.resolve("боря-" + struggle + ".nbt"));
+                    CompoundTag entire = borya.saveWithoutId(new CompoundTag());
+                    entire.putString("id", EntityType.getKey(borya.getType()).toString());
+                    NbtIo.writeCompressed(entire, whereTo.resolve("боря-" + struggle + ".nbt"));
                     what.append(
                         String.format(
                             Locale.ROOT,
@@ -119,13 +119,13 @@ public final class WorldMark {
 
             top.getDataStorage().save();
             Path data = server.getWorldPath(LevelResource.ROOT).resolve("data");
-            Path данныеКуда = whereTo.resolve("данные");
-            Files.createDirectories(данныеКуда);
+            Path destinationData = whereTo.resolve("данные");
+            Files.createDirectories(destinationData);
             if (Files.isDirectory(data)) {
                 try (Stream<Path> file = Files.list(data)) {
                     for (Path f : (Iterable<Path>)file::iterator) {
                         if (f.getFileName().toString().startsWith("mcfriend_")) {
-                            Files.copy(f, данныеКуда.resolve(f.getFileName()));
+                            Files.copy(f, destinationData.resolve(f.getFileName()));
                         }
                     }
                 }

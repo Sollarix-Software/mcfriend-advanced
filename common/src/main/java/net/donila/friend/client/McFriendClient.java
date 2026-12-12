@@ -130,8 +130,8 @@ public class McFriendClient {
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
         Platform.get().client().tickEnd(client -> {
-            if (client.getConnection() != null && SkillSync.пораСлать()) {
-                SkillSync.слатьСнимок(client.getConnection().registryAccess());
+            if (client.getConnection() != null && SkillSync.shouldSend()) {
+                SkillSync.sendSnapshot(client.getConnection().registryAccess());
             }
         });
         Platform.get().client().hud((canvas, share2) -> {
@@ -157,8 +157,8 @@ public class McFriendClient {
                     if (SkillsScreen.mineAtOnceNow && client.player != null) {
                         if (client.screen == null) {
                             client.setScreen(new SkillsScreen());
-                        } else if (client.screen instanceof SkillsScreen главный) {
-                            главный.mineIfMay();
+                        } else if (client.screen instanceof SkillsScreen primary) {
+                            primary.mineIfMay();
                         }
                     }
 

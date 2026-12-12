@@ -1792,7 +1792,7 @@ public final class Lines {
         }
 
         if (who2 != null
-            && may.stream().anyMatch(рx -> рx.condition().contains("тебе"))
+            && may.stream().anyMatch(resultValue -> resultValue.condition().contains("тебе"))
             && (!youNearby(who2) || who2 instanceof BoryaEntity borya && borya.youDatNotSaw(null))) {
             List<Lines.SpokenLine> withoutYouDat = new ArrayList<>();
 
@@ -1845,11 +1845,11 @@ public final class Lines {
         }
 
         Lines.SpokenLine chosen = fresh.get(lot.nextInt(fresh.size()));
-        String взята = chosen.text();
-        was.add(взята);
-        MET.pastTense(kind, взята);
+        String taken = chosen.text();
+        was.add(taken);
+        MET.pastTense(kind, taken);
         if (chosen.condition().contains("один раз")) {
-            MET.willSayTimeN(kind, взята);
+            MET.willSayTimeN(kind, taken);
         }
 
         return withTake(chosen, kind);

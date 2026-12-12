@@ -267,13 +267,13 @@ public class BranchScreen extends Screen {
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Sprites.блит(        g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
+        Sprites.blitImage(        g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
         Branches.Kind in = this.kind(n);
         if (in == Branches.Kind.EXISTS) {
-            Sprites.блит(            g, McFriend.id("skills/branch_gold_" + growth), cx - 24, cy - 24, 48, 48);
+            Sprites.blitImage(            g, McFriend.id("skills/branch_gold_" + growth), cx - 24, cy - 24, 48, 48);
         }
 
-        Sprites.блит(        g, McFriend.id(in == Branches.Kind.EMPTY ? "skills/branch_empty_" + growth : "skills/borya_3_" + growth), cx - 24, cy - 24, 48, 48);
+        Sprites.blitImage(        g, McFriend.id(in == Branches.Kind.EMPTY ? "skills/branch_empty_" + growth : "skills/borya_3_" + growth), cx - 24, cy - 24, 48, 48);
     }
 
     private void icon(GuiGraphics g, Branches.Node n, double f) {
@@ -347,7 +347,7 @@ public class BranchScreen extends Screen {
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Sprites.блит(        g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
+        Sprites.blitImage(        g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
         boolean own2 = BranchPoints.own2(this.branch.id());
         int earned = own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
         float share2 = own2 ? (float)earned / 5.0F : BoryaProgress.share2();
