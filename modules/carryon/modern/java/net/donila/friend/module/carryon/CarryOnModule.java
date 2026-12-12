@@ -2,7 +2,8 @@ package net.donila.friend.module.carryon;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.network.chat.Component;
+import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.CarrySpeech;
 import net.donila.friend.talk.PlayerLanguage;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
@@ -22,7 +23,7 @@ public final class CarryOnModule implements FriendModule {
     @Override
     public boolean canPickUp(BoryaEntity borya, UUID player) {
         if (!FriendModules.option("carryon.ownerOnly", true)) return true;
-        return borya.home().home() != null && player.equals(borya.home().home().whose());
+        return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }
 
     // Only the copy owned by Carry On receives the marker.
@@ -34,6 +35,8 @@ public final class CarryOnModule implements FriendModule {
         if (!FriendModules.option("carryon.remarks", true) || !(borya.level() instanceof ServerLevel)) return;
         ServerLevel level = (ServerLevel) borya.level();
         Lines.Phrase phrase = Lines.aboutIt(Lines.CARRY_PICKUP, borya, borya.met(), borya.getRandom());
+        if (phrase.piece2().isEmpty()) return;
+        String mood = phrase.piece2().get(0).voice();
         for (ServerPlayer listener : level.players()) {
             if (listener.distanceToSqr(borya) > 64) continue;
             StringBuilder message = new StringBuilder();
@@ -44,7 +47,9 @@ public final class CarryOnModule implements FriendModule {
                     message.append(text);
                 }
             }
-            if (message.length() != 0) listener.displayClientMessage(Component.literal(message.toString()), true);
+            if (message.length() != 0) {
+                Platform.get().sendToPlayer(listener, new CarrySpeech(message.toString(), mood == null ? "спокойно" : mood));
+            }
         }
     }
 

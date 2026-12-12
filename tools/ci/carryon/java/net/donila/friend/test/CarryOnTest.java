@@ -39,6 +39,7 @@ public final class CarryOnTest {
             BoryaEntity original = ModEntities.BORYA.create(world);
             require(original != null && FriendModules.enabled("carryon"), "module initialization");
             UUID owner = UUID.randomUUID();
+            require(FriendModules.canPickUp(original, owner), "new Borya may be carried before assigning a home");
             CompoundTag ownerTag = new CompoundTag();
             ownerTag.putUUID("чей", owner);
             CompoundTag home = new CompoundTag();

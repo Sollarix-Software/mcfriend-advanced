@@ -5,6 +5,7 @@ import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
+import net.donila.friend.talk.CarrySpeech;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
@@ -108,6 +109,7 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(RouteReport.class, RouteReport.ID, RouteReport::read));
         Platform.get().network().s2c(new Network.Type<>(HoldKeys.class, HoldKeys.ID, HoldKeys::read));
         Platform.get().network().s2c(new Network.Type<>(ChiselMode.class, ChiselMode.ID, ChiselMode::read));
+        Platform.get().network().s2c(new Network.Type<>(CarrySpeech.class, CarrySpeech.ID, CarrySpeech::read));
         Platform.get().network().s2c(new Network.Type<>(TraceMode.class, TraceMode.ID, TraceMode::read));
         Platform.get().network().s2c(new Network.Type<>(BoxReport.class, BoxReport.ID, BoxReport::read));
         Platform.get().network().s2c(new Network.Type<>(CraftingTableShow.class, CraftingTableShow.ID, CraftingTableShow::read));

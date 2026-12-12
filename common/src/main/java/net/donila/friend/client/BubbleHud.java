@@ -6,6 +6,9 @@ import net.donila.friend.settings.SettingsFile;
 import java.util.List;
 import net.donila.friend.client.mixin.GuiTexts;
 import net.donila.friend.talk.Bubble;
+import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.Sounds;
+import java.lang.ref.WeakReference;
 import net.donila.friend.talk.Speaks;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -30,15 +33,31 @@ public final class BubbleHud {
     private static double lifts;
     private static long liftsIn;
 
-    private static SettingsFile preferences;
-
     public static void loadSettings() {
-        preferences = SettingsFile.client();
         try {
-            where = Where.valueOf(preferences.get("speech.position", Where.ABOVE_INVENTORY.name()));
+            where = Where.valueOf(SettingsFile.client().get("speech.position", Where.ABOVE_INVENTORY.name()));
         } catch (IllegalArgumentException ignored) {
             where = Where.ABOVE_INVENTORY;
         }
+    }
+
+    private static WeakReference<Player> listener = new WeakReference<>(null);
+    private static String carryText = "";
+    private static int carryUntil;
+
+    public static void showCarrySpeech(CarrySpeech speech) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+        listener = new WeakReference<>(player);
+        carryText = speech.text();
+        carryUntil = player.tickCount + Math.max(24, Math.min(240, 10 + Math.round(carryText.length() * 3.2F)));
+        Sounds.meow(player, speech.mood());
+    }
+
+    private static String visibleText(Player player) {
+        if (listener.get() == player && player.tickCount < carryUntil) return carryText;
+        Entity speaker = found(player);
+        return speaker == null ? "" : ((Speaks)speaker).bubble().textForClient();
     }
 
     private BubbleHud() {
@@ -60,9 +79,8 @@ public final class BubbleHud {
     public static void draw(GuiGraphics canvas) {
         Minecraft game = Minecraft.getInstance();
         if (game.player != null && game.level != null && !game.options.hideGui) {
-            Entity speaker = found(game.player);
-            if (speaker != null) {
-                String text = ((Speaks)speaker).bubble().textForClient();
+            String text = visibleText(game.player);
+            if (!text.isEmpty()) {
                 Font font = game.font;
                 List<FormattedCharSequence> lines2 = font.split(Component.literal(text), 220);
                 if (!lines2.isEmpty()) {
