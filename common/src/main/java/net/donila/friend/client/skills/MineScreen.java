@@ -30,6 +30,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.skills.MineProgress;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.opengl.GL11;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiSpriteManager;
 import net.minecraft.client.gui.screens.Screen;
@@ -944,6 +945,9 @@ public class MineScreen extends Screen {
     private void background(GuiGraphics g, float partialTick, double af) {
         this.parent.render(g, -10000, -10000, partialTick);
         g.flush();
+        // Keep the parent as a backdrop, including its model, but discard its depth.
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
         boolean melt = af < 1.0;
         if (melt) {
@@ -1349,7 +1353,12 @@ public class MineScreen extends Screen {
     private void table(GuiGraphics g, double x, double y) {
         picture2(g, TABLE, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
         picture2(g, TABLE_SHADOW, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
-        picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+        if (Language.isRussian()) {
+            picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+        } else {
+            g.drawCenteredString(this.font, this.title, (int)Math.round(x + 72), (int)Math.round(y + 9), 0xFFFFFFFF);
+            g.flush();
+        }
     }
 
     private void experience(GuiGraphics g, double a) {
