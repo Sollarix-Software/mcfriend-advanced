@@ -84,6 +84,10 @@ implements Task {
     private boolean notWillReachSurely;
     private boolean byYourFeet;
     private PlayerEntity player;
+
+    public PlayerEntity boatCompanion() {
+        return this.player;
+    }
     private boolean caughtUp;
     private BlockPos aim;
     private Vec3d aimedFrom;

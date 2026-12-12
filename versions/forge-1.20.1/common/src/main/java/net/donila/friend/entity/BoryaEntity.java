@@ -2755,7 +2755,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.waitAnswer();
         Teleport.tick(this);
         this.longRun.tick(this);
-        this.tasks.tick(this);
+        if (!FriendModules.ridingWithPlayer(this)) this.tasks.tick(this);
         this.gear.tick(this);
         this.stockBlock.tick(this);
         this.stockTree.tick(this);

@@ -90,5 +90,11 @@
   "mcfriend.garden.point": "Боря: новое очко садовничества",
   "mcfriend.garden.point_chat": "Боря: новое очко садовничества. Открой окно навыков (%1$s).",
   "mcfriend.herd.point": "Боря: новое очко животноводства",
-  "mcfriend.herd.point_chat": "Боря: новое очко животноводства. Открой окно навыков (%1$s)."
+  "mcfriend.herd.point_chat": "Боря: новое очко животноводства. Открой окно навыков (%1$s).",
+  "key.mcfriend.settings": "Настройки Бори",
+  "mcfriend.settings.title": "Настройки Бори",
+  "mcfriend.settings.speech.head": "Реплики: над головой",
+  "mcfriend.settings.speech.inventory": "Реплики: над инвентарём",
+  "mcfriend.settings.speech.both": "Реплики: в обоих местах",
+  "mcfriend.settings.glow": "Подсветка"
 }

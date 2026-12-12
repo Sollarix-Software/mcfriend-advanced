@@ -4,6 +4,7 @@
 package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.settings.SettingsFile;
 
 
 import net.minecraft.text.LiteralText;
@@ -40,6 +41,14 @@ public final class BubbleHud {
     private static double lifts;
     private static long liftsIn;
 
+    public static void loadSettings() {
+        try {
+            where = Where.valueOf(SettingsFile.client().get("speech.position", Where.ABOVE_INVENTORY.name()));
+        } catch (IllegalArgumentException ignored) {
+            where = Where.ABOVE_INVENTORY;
+        }
+    }
+
     private static WeakReference<PlayerEntity> listener = new WeakReference<>(null);
     private static String carryText = "";
     private static int carryUntil;
@@ -68,6 +77,7 @@ public final class BubbleHud {
 
     public static void where(Where choice) {
         where = choice;
+        SettingsFile.client().set("speech.position", choice.name());
     }
 
     public static boolean aboveHead() {

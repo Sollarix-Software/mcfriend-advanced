@@ -3,6 +3,8 @@
  */
 package net.donila.friend.task;
 
+import net.minecraft.entity.player.PlayerEntity;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -104,6 +106,10 @@ public final class Tasks {
 
     public boolean behindByYou() {
         return this.current instanceof Follow;
+    }
+
+    public PlayerEntity boatCompanion() {
+        return this.current instanceof Follow ? ((Follow)this.current).boatCompanion() : null;
     }
 
     public Task current() {
