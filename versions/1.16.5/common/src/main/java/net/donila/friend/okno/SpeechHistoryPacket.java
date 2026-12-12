@@ -11,11 +11,11 @@ public record SpeechHistoryPacket(NbtCompound data) implements CustomPayload {
     public static final PacketCodec<PacketByteBuf, SpeechHistoryPacket> CODEC = CustomPayload.codecOf(SpeechHistoryPacket::writePacket, SpeechHistoryPacket::readPacket);
 
     private void writePacket(PacketByteBuf buf) {
-        buf.writeCompoundTag(data);
+        buf.writeNbt(data);
     }
 
     public static SpeechHistoryPacket readPacket(PacketByteBuf buf) {
-        return new SpeechHistoryPacket(buf.readCompoundTag());
+        return new SpeechHistoryPacket(buf.readNbt());
     }
 
     @Override
