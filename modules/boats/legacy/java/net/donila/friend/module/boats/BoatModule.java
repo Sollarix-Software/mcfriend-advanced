@@ -32,8 +32,8 @@ public final class BoatModule implements FriendModule {
     public void tick(BoryaEntity borya) {
         String tag = pilotTag(borya);
         if (tag != null) {
-            if (borya.getVehicle() instanceof BoatEntity boat) {
-                tryLeave(borya, boat, tag);
+            if (borya.getVehicle() instanceof BoatEntity) {
+                tryLeave(borya, (BoatEntity)borya.getVehicle(), tag);
                 return;
             }
             borya.removeScoreboardTag(tag);
@@ -41,8 +41,9 @@ public final class BoatModule implements FriendModule {
 
         if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
         PlayerEntity player = borya.tasks().boatCompanion();
-        if (player == null || player.getEntityWorld() != borya.getEntityWorld() || !(player.getVehicle() instanceof BoatEntity boat)
-                || boat.getPassengerList().size() != 1 || boat.getPassengerList().get(0) != player
+        if (player == null || player.getEntityWorld() != borya.getEntityWorld() || !(player.getVehicle() instanceof BoatEntity)) return;
+        BoatEntity boat = (BoatEntity)player.getVehicle();
+        if (boat.getPassengerList().size() != 1 || boat.getPassengerList().get(0) != player
                 || borya.distanceTo(player) > FriendModules.integer("boats.boardDistance", 1, 5)
                 || !borya.canSee(player)) return;
         if (borya.startRiding(boat)) {

@@ -26,12 +26,14 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private static Text speechLabel() {
-        String key = switch (BubbleHud.where()) {
-            case ABOVE_HEAD -> "mcfriend.settings.speech.head";
-            case ABOVE_INVENTORY -> "mcfriend.settings.speech.inventory";
-            case AND_THERE_AND_THERE -> "mcfriend.settings.speech.both";
-        };
-        return new TranslatableText(key);
+        switch (BubbleHud.where()) {
+            case ABOVE_HEAD:
+                return new TranslatableText("mcfriend.settings.speech.head");
+            case AND_THERE_AND_THERE:
+                return new TranslatableText("mcfriend.settings.speech.both");
+            default:
+                return new TranslatableText("mcfriend.settings.speech.inventory");
+        }
     }
 
     @Override

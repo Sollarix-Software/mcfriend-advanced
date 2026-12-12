@@ -109,7 +109,7 @@ public final class Tasks {
     }
 
     public PlayerEntity boatCompanion() {
-        return this.current instanceof Follow follow ? follow.boatCompanion() : null;
+        return this.current instanceof Follow ? ((Follow)this.current).boatCompanion() : null;
     }
 
     public Task current() {
