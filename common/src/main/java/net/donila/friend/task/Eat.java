@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.FriendModules;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -251,6 +252,9 @@ public final class Eat implements Task {
     public boolean claims(BoryaEntity who) {
         if (who.level() instanceof ServerLevel world3 && !who.perished() && !who.inFaint() && !who.isSleeping()) {
             double sated = satiety(who);
+            if (FriendModules.ridingWithPlayer(who)) {
+                return sated < FOOD_LOWER && !choice(who, sated).isEmpty();
+            }
             this.deferred(who);
             this.alongTheWay(who, world3, sated);
             if (who.hunger().pieceFar() != null) {
@@ -318,6 +322,15 @@ public final class Eat implements Task {
         this.sentOff = null;
         this.leaveWithButton = false;
         double sated = satiety(who);
+        if (FriendModules.ridingWithPlayer(who)) {
+            ItemStack meal = choice(who, sated);
+            if (meal.isEmpty()) {
+                this.ended = true;
+            } else {
+                this.beganExists(who, meal);
+            }
+            return;
+        }
         BoryaEntity.PickedUp piece = who.hunger().takePiece();
         if (piece != null) {
             ItemStack inSack = inSack(who, piece.what());
@@ -546,6 +559,14 @@ public final class Eat implements Task {
         } else {
             return false;
         }
+    }
+
+    void eatInPlace(BoryaEntity who) {
+        if (!this.ended) this.exists(who);
+    }
+
+    boolean eatingInPlace() {
+        return this.step2 == Step.FOOD && !this.hunt2;
     }
 
     @Override

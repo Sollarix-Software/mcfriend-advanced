@@ -176,6 +176,7 @@ import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -622,6 +623,49 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         builder.define(HUNT, 0.0F);
         builder.define(LOOKS, false);
         builder.define(TIGHT, false);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 motion) {
+        if (type == MoverType.SELF && (motion.x != 0.0 || motion.z != 0.0) && this.staysDry()
+                && this.entersRain(motion)) {
+            Vec3 velocity = this.getDeltaMovement();
+            if (motion.x != 0.0 && !this.entersRain(new Vec3(motion.x, motion.y, 0.0))) {
+                motion = new Vec3(motion.x, motion.y, 0.0);
+                this.setDeltaMovement(velocity.x, velocity.y, 0.0);
+            } else if (motion.z != 0.0 && !this.entersRain(new Vec3(0.0, motion.y, motion.z))) {
+                motion = new Vec3(0.0, motion.y, motion.z);
+                this.setDeltaMovement(0.0, velocity.y, velocity.z);
+            } else {
+                motion = new Vec3(0.0, motion.y, 0.0);
+                this.setDeltaMovement(0.0, velocity.y, 0.0);
+            }
+        }
+        super.move(type, motion);
+    }
+
+    private boolean staysDry() {
+        return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
+            && !this.fleeing() && !this.getsOut()
+            && !this.inRain(this.blockPosition(), Weather.head(this));
+    }
+
+    private boolean entersRain(Vec3 motion) {
+        int samples = Math.max(1, (int)Math.ceil(Math.max(Math.abs(motion.x), Math.abs(motion.z)) * 4.0));
+        for (int step = 1; step <= samples; step++) {
+            double progress = (double)step / samples;
+            double x = this.getX() + motion.x * progress;
+            double y = this.getY() + motion.y * progress;
+            double z = this.getZ() + motion.z * progress;
+            BlockPos feet = BlockPos.containing(x, y, z);
+            BlockPos head = BlockPos.containing(x, y + this.getBbHeight(), z);
+            if (this.inRain(feet, head)) return true;
+        }
+        return false;
+    }
+
+    private boolean inRain(BlockPos feet, BlockPos head) {
+        return this.level().isRainingAt(feet) || this.level().isRainingAt(head);
     }
 
     @Override
@@ -2886,7 +2930,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.waitAnswer();
         Teleport.tick(this);
         this.longRun.tick(this);
-        if (!FriendModules.ridingWithPlayer(this) && !net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this)) this.tasks.tick(this);
+        if (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this) || FriendModules.ridingWithPlayer(this)) {
+            this.tasks.tick(this);
+        }
         this.gear.tick(this);
         this.stockBlock.tick(this);
         this.stockTree.tick(this);
@@ -3118,6 +3164,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, Player owner) {
+        if (this.staysDry() && this.inRain(destination, destination.offset(0, Weather.head(this).getY() - this.blockPosition().getY(), 0))) {
+            return false;
+        }
         if (owner != null && this.perished) {
             return false;
         } else if (owner == null || !Tiredness.withoutStrength(this) && !this.inFaint()) {
