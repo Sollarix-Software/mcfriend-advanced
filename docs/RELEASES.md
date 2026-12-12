@@ -1,9 +1,11 @@
 # Сборки и что проверено
 
-Один мод, шесть сборок под разные версии игры и лоадеры. Файлы НЕ взаимозаменяемы:
+Один мод, семь сборок под разные версии игры и лоадеры. Файлы НЕ взаимозаменяемы:
 не та связка «версия + лоадер» — мод не загрузится.
 
-## Матрица сборок
+С версии 1.0.5 добавлена сборка NeoForge 1.20.1 (47.1.106). Контрольные суммы каждого выпуска приведены в GitHub Releases.
+
+## Матрица сборок 1.0.0
 
 | MC | Лоадер | Файл | Размер | SHA-256 |
 |---|---|---|---|---|
@@ -60,6 +62,7 @@ Fabric указывается обязательная зависимость Fa
 | Forge 1.21.1 | `loaders/forge-1.21.1/` | `gradlew build` |
 | NeoForge 1.21.1 | `loaders/neoforge-1.21.1/` | `gradlew build` |
 | Forge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build` |
+| NeoForge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build -Ploader=neoforge` |
 | Fabric 1.16.5 | `versions/1.16.5/fabric/` | `gradlew build` |
 | Forge 1.16.5 | `versions/1.16.5/forge/` | `versions/1.16.5/build.ps1 -Targets forge` |
 

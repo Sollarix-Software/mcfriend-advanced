@@ -385,7 +385,7 @@ publish_all() {
     fi
   done < <(publish_targets)
   if [ "$missing" -ne 0 ]; then
-    echo "На CurseForge ничего не публикую: нет полного комплекта из пяти jar." >&2
+    echo "На CurseForge ничего не публикую: нет полного комплекта jar." >&2
     return 1
   fi
 
