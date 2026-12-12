@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.FriendModules;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Afar;
 import net.donila.friend.task.Ashore;
@@ -142,7 +143,11 @@ public final class Tasks {
             return;
         }
         try {
-            this.step(who);
+            if (FriendModules.ridingWithPlayer(who)) {
+                this.stepInBoat(who);
+            } else {
+                this.step(who);
+            }
         }
         catch (RuntimeException fault) {
             this.fault(who, fault);
@@ -152,6 +157,27 @@ public final class Tasks {
     /*
      * WARNING - Removed try catching itself - possible behaviour change.
      */
+    private void stepInBoat(BoryaEntity who) {
+        if (this.current instanceof Eat && ((Eat)this.current).eatingInPlace()) {
+            if (this.current.done(who)) {
+                this.drop(who, "закончил есть в лодке", false);
+            } else {
+                ((Eat)this.current).eatInPlace(who);
+            }
+            return;
+        }
+
+        this.drop(who, "едет в лодке", true);
+        for (Task task : this.all) {
+            if (task instanceof Eat && task.claims(who)) {
+                this.current = task;
+                task.begin(who);
+                ((Eat)task).eatInPlace(who);
+                return;
+            }
+        }
+    }
+
     private void step(BoryaEntity who) {
         if (who.ordered()) {
             this.drop(who, "приказ человека", true);
