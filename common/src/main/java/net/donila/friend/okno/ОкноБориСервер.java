@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
+import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.МешокБори;
@@ -33,6 +34,7 @@ public final class ОкноБориСервер {
         ОкноБори.ТИП.getClass();
         Platform.get().network().c2s(ОкноБориОткрыть.TYPE, ОкноБориОткрыть.CODEC);
         Platform.get().network().s2c(ОкноБориСостояние.TYPE, ОкноБориСостояние.CODEC);
+        Platform.get().network().s2c(SpeechHistoryPacket.TYPE, SpeechHistoryPacket.CODEC);
         Platform.get().network().s2c(ОкноБориФигура.TYPE, ОкноБориФигура.CODEC);
         Platform.get().network().s2c(ОкноБориМир.TYPE, ОкноБориМир.CODEC);
         Platform.get().network().s2c(ОкноБориСущества.TYPE, ОкноБориСущества.CODEC);
@@ -64,6 +66,9 @@ public final class ОкноБориСервер {
         } else {
             игрок.openMenu(new SimpleMenuProvider((id, твой, кто) -> new ОкноБори(id, твой, боря), Component.literal(ЯзыкИгрока.т(игрок, "Боря"))));
             Platform.get().sendToPlayer(игрок, ОкноБориСостояние.из(боря));
+            CompoundTag snapshot = new CompoundTag();
+            snapshot.put("entries", боря.bubble().historySnapshot());
+            Platform.get().sendToPlayer(игрок, new SpeechHistoryPacket(snapshot));
             Platform.get().sendToPlayer(игрок, ОкноБориФигура.из(боря));
             Platform.get().sendToPlayer(игрок, ОкноБориСущества.из(боря));
             if (игрок.containerMenu instanceof ОкноБори окно) {

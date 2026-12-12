@@ -5,6 +5,8 @@
 	"mixins": [
 		"ExampleMixin",
 		"LegacyJukeboxPlayback",
+		"SplashPotionReaction",
+		"CloudPotionReaction",
 		"LookAtPlayerGoalAccess",
 		"GoalSelectorAccess",
 		"MobHearsBorya",

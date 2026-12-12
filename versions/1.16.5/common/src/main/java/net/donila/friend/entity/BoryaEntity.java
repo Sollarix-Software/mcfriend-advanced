@@ -830,6 +830,25 @@ Speaks {
         return this.blastIn;
     }
 
+    private long nextPotionRemark;
+
+    public void reactToPotion(StatusEffect effect) {
+        long now = getEntityWorld().getTime();
+        if (now < nextPotionRemark || isSleeping() || inFaint()) return;
+        String id = net.minecraft.util.registry.Registry.STATUS_EFFECT.getId(effect).getPath();
+        Identifier kind;
+        switch (id) {
+            case "instant_health":
+            case "regeneration": kind = Lines.POTION_HEAL; break;
+            case "instant_damage": kind = Lines.POTION_HARM; break;
+            case "poison":
+            case "wither": kind = Lines.POTION_POISON; break;
+            case "invisibility": kind = Lines.POTION_INVISIBILITY; break;
+            default: kind = effect.isBeneficial() ? Lines.POTION_GOOD : Lines.POTION_SLOW;
+        }
+        if (Remark.say2(this, kind, this)) nextPotionRemark = now + 200;
+    }
+
     public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
         return super.addStatusEffect(BoryaEntity.weaker(effect));
     }
@@ -3150,6 +3169,7 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.bubble.readHistory(nbt);
         this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
         this.foundFoodBehindMe = nbt.getBoolean("НайдиЕдыЗаМной");
@@ -3236,6 +3256,7 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
         this.fish.save(nbt);
         this.meters.save(nbt);

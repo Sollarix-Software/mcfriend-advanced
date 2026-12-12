@@ -794,6 +794,25 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.взрывомВ;
     }
 
+    private long nextPotionRemark;
+
+    public void reactToPotion(MobEffect effect) {
+        long now = level().getGameTime();
+        if (now < nextPotionRemark || isSleeping() || вОбмороке()) return;
+        String id = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect).getPath();
+        ResourceLocation kind;
+        switch (id) {
+            case "instant_health":
+            case "regeneration": kind = Lines.POTION_HEAL; break;
+            case "instant_damage": kind = Lines.POTION_HARM; break;
+            case "poison":
+            case "wither": kind = Lines.POTION_POISON; break;
+            case "invisibility": kind = Lines.POTION_INVISIBILITY; break;
+            default: kind = effect.isBeneficial() ? Lines.POTION_GOOD : Lines.POTION_SLOW;
+        }
+        if (Remark.сказать(this, kind, this)) nextPotionRemark = now + 200;
+    }
+
     public boolean addEffect(MobEffectInstance effect, Entity source) {
         return super.addEffect(слабее(effect), source);
     }
@@ -3401,6 +3420,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.bubble.readHistory(nbt);
         this.найдиЕды = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
         this.найдиЕдыС = nbt.getLong("НайдиЕдыС");
         this.найдиЕдыЗаМной = nbt.getBoolean("НайдиЕдыЗаМной");
@@ -3493,6 +3513,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.цветы.save(nbt);
         this.рыба.save(nbt);
         this.meters.save(nbt);
