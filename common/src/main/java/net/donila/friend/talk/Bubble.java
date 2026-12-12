@@ -99,6 +99,10 @@ public final class Bubble {
         return сложить("", Map.of(), "спокойно", 0);
     }
 
+    public void sayStareQuestion(Lines.Фраза phrase, Object owner) {
+        this.сказать(phrase, owner, false, "stare");
+    }
+
     public void сказать(Lines.Фраза фраза, Object чья) {
         this.сказать(фраза, чья, false);
     }
@@ -222,6 +226,9 @@ public final class Bubble {
                 this.лицоСейчас = 0;
                 this.вЛог("говорит", фраза, чья, место);
                 this.remember(фраза);
+                if ("stare".equals(место) && this.who instanceof BoryaEntity) {
+                    ((BoryaEntity) this.who).watched().awaitAnswer(фраза.текст());
+                }
                 this.прозвучали.addFirst(new Bubble.Прозвучала(фраза.текст(), this.who.level().getGameTime(), место));
 
                 while (this.прозвучали.size() > 3) {
