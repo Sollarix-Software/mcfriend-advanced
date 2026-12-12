@@ -176,7 +176,7 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
 
     private void drawHistory(GuiGraphics g) {
         g.fill(16, 212, 354, 230, 0xff303030);
-        g.drawString(this.font, Язык.т("История реплик"), 22, 217, -1, true);
+        g.drawString(this.font, historyOpen ? Язык.т("‹ назад") : Язык.т("История реплик"), 22, 217, -1, true);
         if (!this.historyOpen) return;
 
         g.fill(14, 28, 356, 208, 0xff171717);
@@ -188,7 +188,9 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
             if (text.isEmpty()) text = translations.getString("en");
             if (text.isEmpty() || "ru".equals(Язык.lang())) text = entry.getString("text");
             long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
-            String prefix = String.format(java.util.Locale.ROOT, "%d:%02d · ", seconds / 60, seconds % 60);
+            String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+            String prefix = Язык.т("%s назад").replace("%s", elapsed) + " · ";
+            if (entry.getBoolean("addressed")) prefix += Язык.т("говорит тебе") + " · ";
             for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
                 if (row >= historyOffset && row < historyOffset + 15) {
                     g.drawString(this.font, line, 21, 34 + (row - historyOffset) * 11, -1, true);
@@ -233,10 +235,12 @@ public final class ОкноБориScreen extends Screen implements MenuAccess<�
             RenderSystem.enableBlend();
             if (раскрыта) {
                 context.blit(РАМКА, -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
-                this.ящик(context, 53, 30, 197, 176);
-                this.броня(context);
-                this.инструменты(context, с);
-                this.справа(context, с);
+                if (!historyOpen) {
+                    this.ящик(context, 53, 30, 197, 176);
+                    this.броня(context);
+                    this.инструменты(context, с);
+                    this.справа(context, с);
+                }
                 this.drawHistory(context);
             } else {
                 this.рамка(context, t);

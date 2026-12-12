@@ -196,7 +196,7 @@ extends HandledScreen<BoryaWindow> {
 
     private void drawHistory(MatrixStack g) {
         DrawableHelper.fill(g, 16, 212, 354, 230, 0xff303030);
-        this.textRenderer.drawWithShadow(g, Language.tr("История реплик"), 22, 217, -1);
+        this.textRenderer.drawWithShadow(g, historyOpen ? Language.tr("‹ назад") : Language.tr("История реплик"), 22, 217, -1);
         if (!this.historyOpen) return;
 
         DrawableHelper.fill(g, 14, 28, 356, 208, 0xff171717);
@@ -208,7 +208,9 @@ extends HandledScreen<BoryaWindow> {
             if (text.isEmpty()) text = translations.getString("en");
             if (text.isEmpty() || "ru".equals(Language.lang())) text = entry.getString("text");
             long seconds = Math.max(0L, (this.client.world.getTime() - entry.getLong("tick")) / 20L);
-            String prefix = String.format(java.util.Locale.ROOT, "%d:%02d · ", seconds / 60, seconds % 60);
+            String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+            String prefix = Language.tr("%s назад").replace("%s", elapsed) + " · ";
+            if (entry.getBoolean("addressed")) prefix += Language.tr("говорит тебе") + " · ";
             for (net.minecraft.text.OrderedText line : this.textRenderer.wrapLines(new net.minecraft.text.LiteralText(prefix + text), 326)) {
                 if (row >= historyOffset && row < historyOffset + 15) {
                     this.textRenderer.drawWithShadow(g, line, 21, 34 + (row - historyOffset) * 11, -1);
@@ -256,10 +258,12 @@ extends HandledScreen<BoryaWindow> {
         RenderSystem.enableBlend();
         if (opened) {
             this.texture2(g, FRAME_BOX, -2, -7, 0.0f, 0.0f, 374, 253, 374, 253);
-            this.boxN(g, 53, 30, 197, 176);
-            this.armor(g);
-            this.tool(g, with);
-            this.right(g, with);
+            if (!historyOpen) {
+                this.boxN(g, 53, 30, 197, 176);
+                this.armor(g);
+                this.tool(g, with);
+                this.right(g, with);
+            }
             this.drawHistory(g);
         } else {
             this.frameBox(g, t);
