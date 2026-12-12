@@ -14,5 +14,6 @@ public final class McFriendFabric implements ModInitializer {
     public void onInitialize() {
         Platform.install(new FabricPlatform());
         McFriend.init();
+        net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
     }
 }

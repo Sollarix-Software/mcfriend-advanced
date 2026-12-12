@@ -35,11 +35,11 @@ public final class Trees {
     }
 
     public static boolean log(BlockState s) {
-        return s.is(BlockTags.LOGS);
+        return s.is(BlockTags.LOGS) || net.donila.friend.module.dynamictrees.DynamicTreesModule.branch(s);
     }
 
     public static boolean aliveLeaf(BlockState s) {
-        return s.getBlock() instanceof LeavesBlock && s.hasProperty(LeavesBlock.PERSISTENT) && !(Boolean)s.getValue(LeavesBlock.PERSISTENT);
+        return net.donila.friend.module.dynamictrees.DynamicTreesModule.leaves(s) || s.getBlock() instanceof LeavesBlock && s.hasProperty(LeavesBlock.PERSISTENT) && !(Boolean)s.getValue(LeavesBlock.PERSISTENT);
     }
 
     public static Trees.Tree lookOver(ServerLevel world3, BlockPos log, StringBuilder whySo) {

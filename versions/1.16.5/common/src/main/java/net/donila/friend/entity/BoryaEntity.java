@@ -2642,7 +2642,9 @@ Speaks {
         this.waitAnswer();
         Teleport.tick(this);
         this.longRun.tick(this);
-        this.tasks.tick(this);
+        if (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this) || FriendModules.ridingWithPlayer(this)) {
+            this.tasks.tick(this);
+        }
         this.gear.tick(this);
         this.stockBlock.tick(this);
         this.stockTree.tick(this);

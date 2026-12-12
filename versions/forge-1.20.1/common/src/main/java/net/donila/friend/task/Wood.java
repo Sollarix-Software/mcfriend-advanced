@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -1595,7 +1596,7 @@ public final class Wood implements Task {
     }
 
     static boolean fallenWithTree(ItemStack s) {
-        return s.is(ItemTags.LOGS) || s.is(ItemTags.SAPLINGS) || s.is(Items.APPLE) || s.is(Items.STICK);
+        return DynamicTreesModule.seed(s.getItem()) || s.is(ItemTags.LOGS) || s.is(ItemTags.SAPLINGS) || s.is(Items.APPLE) || s.is(Items.STICK);
     }
 
     private void choppedWood(BoryaEntity who, ServerLevel world3, Request r2) {
@@ -1871,7 +1872,15 @@ public final class Wood implements Task {
         }
 
         world3.destroyBlockProgress(who.getId(), where, -1);
-        world3.destroyBlock(where, true, who);
+        if (DynamicTreesModule.branch(s)) {
+            if (!DynamicTreesModule.fell(who, world3, where, s)) {
+                this.cannotReach2.add(where);
+                this.choppedWood2 = null;
+                return false;
+            }
+        } else {
+            world3.destroyBlock(where, true, who);
+        }
         who.underBack(where);
         this.beat2 = null;
         return true;
@@ -1889,7 +1898,7 @@ public final class Wood implements Task {
         }
 
         ItemStack axe = who.getMainHandItem();
-        if (Axes.tier(axe) > 0) {
+        if (!DynamicTreesModule.branch(this.tree.species().defaultBlockState()) && Axes.tier(axe) > 0) {
             axe.hurtAndBreak(1, who, e -> {});
             if (who.getMainHandItem().isEmpty() && Axes.best2(who).isEmpty()) {
                 r2.howMany = Math.min(r2.howMany, 16);

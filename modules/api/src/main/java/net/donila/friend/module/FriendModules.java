@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Properties;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.module.boats.BoatModule;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.donila.friend.entity.BoryaEntity;
@@ -37,6 +38,18 @@ public final class FriendModules {
         BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);
         register("boats", null, BoatModule::new);
+        define("dynamictrees.felling", "true");
+        define("dynamictrees.planting", "true");
+        define("exposure", "true");
+        define("exposure.captions", "true");
+        define("exposure.diary", "true");
+        define("exposure.remarks", "true");
+        define("exposure.pose", "true");
+        define("farmersdelight", "true");
+        define("farmersdelight.tomatoes", "true");
+        define("farmersdelight.wildCrops", "true");
+        define("farmersdelight.food", "true");
+        register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();

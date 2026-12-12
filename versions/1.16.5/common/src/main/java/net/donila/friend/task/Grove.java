@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -262,7 +263,7 @@ public final class Grove {
     }
 
     static boolean sapling(ItemStack s) {
-        return !s.isEmpty() && s.getItem().isIn(ItemTags.SAPLINGS) && s.getItem() instanceof BlockItem;
+        return !s.isEmpty() && (DynamicTreesModule.seed(s.getItem()) || s.getItem().isIn(ItemTags.SAPLINGS) && s.getItem() instanceof BlockItem);
     }
 
     static int inChest(ServerWorld world3, HomeMemory.Home home) {
@@ -532,7 +533,7 @@ public final class Grove {
                 --quad;
                 continue;
             }
-            if (singles.isEmpty() || (p = this.seedHole(world3, toward[0], toward[1], false, ((BlockItem)(what = (Item)singles.get(singles.size() - 1))).getBlock().getDefaultState(), caseName)) == null) continue;
+            if (singles.isEmpty() || (p = this.seedHole(world3, toward[0], toward[1], false, saplingState(what = singles.get(singles.size() - 1)), caseName)) == null) continue;
             plan.add(new SeedHole(List.of(p), what));
             singles.remove(singles.size() - 1);
         }
@@ -589,8 +590,14 @@ public final class Grove {
         return world3.canSetBlock(p) && BlockStock.Pit.withTopMay(world3.getBlockState(p)) && world3.getFluidState(p).isEmpty() && sapling.canPlaceAt((WorldView)world3, p) && world3.getBlockState(p.up()).getCollisionShape((BlockView)world3, p.up()).isEmpty();
     }
 
+    private static BlockState saplingState(Item item) {
+        return DynamicTreesModule.seed(item) ? DynamicTreesModule.sapling(item)
+            : ((BlockItem)item).getBlock().getDefaultState();
+    }
+
     boolean planted(ServerWorld world3, BoryaEntity who, SeedHole l) {
-        BlockState s = ((BlockItem)l.what()).getBlock().getDefaultState();
+        BlockState s = saplingState(l.what());
+        if (s.isAir()) return false;
         for (BlockPos p : l.where()) {
             if (Grove.fit(world3, p, s)) continue;
             return false;
@@ -598,6 +605,16 @@ public final class Grove {
         if (net.donila.friend.box.Box.count(who.bag(), x -> x.getItem() == l.what()) < l.where().size()) {
             return false;
         }
+        if (DynamicTreesModule.seed(l.what())) {
+            if (l.where().size() != 1 || !DynamicTreesModule.plant(who, world3, l.where().get(0), new ItemStack(l.what()))) {
+                return false;
+            }
+            Toss.take(who.bag(), new ItemStack(l.what()), 1);
+            who.bag().markDirty();
+            this.planted2 = true;
+            return true;
+        }
+
         Toss.take(who.bag(), new ItemStack((ItemConvertible)l.what()), l.where().size());
         who.bag().markDirty();
         for (BlockPos p : l.where()) {

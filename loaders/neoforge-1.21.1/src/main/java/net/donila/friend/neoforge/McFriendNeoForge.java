@@ -41,6 +41,10 @@ public final class McFriendNeoForge {
         // на открытом реестре, а настоящие записи проигрываются на RegisterEvent.
         NeoRegistry.openRegistries();
         McFriend.init();
+        net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept), "neoforge");
+        DelightInteraction.register();
 
         // Обработчики клиентских пакетов объявляются здесь, поэтому канал закрывается после них.
         if (client) {
