@@ -196,6 +196,7 @@ jobs:
           wait_for_condition 'if loaded 5 101 5' 'CI_CHUNK_READY'
           printf '%s\n' \
             'fill 0 100 0 15 100 15 minecraft:stone' \
+            'fill 0 101 0 15 116 15 minecraft:air' \
             'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' >&3
           wait_for_condition 'if entity @e[tag=ci_borya]' 'CI_BORYA_READY'
           printf '%s\n' \
