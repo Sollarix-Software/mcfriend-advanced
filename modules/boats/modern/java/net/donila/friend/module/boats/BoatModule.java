@@ -4,14 +4,17 @@ import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.task.Follow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.ChestBoat;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class BoatModule implements FriendModule {
     private static final String PILOT = "mcfriend.boat.pilot:";
@@ -37,10 +40,9 @@ public final class BoatModule implements FriendModule {
             borya.removeTag(tag);
         }
 
-        if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null
-                || !(borya.tasks().current() instanceof Follow follow)) return;
-        Player player = follow.boatCompanion();
-        if (player == null || !(player.getVehicle() instanceof Boat boat)
+        if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
+        Player player = borya.tasks().boatCompanion();
+        if (player == null || player.level() != borya.level() || !(player.getVehicle() instanceof Boat boat)
                 || boat instanceof ChestBoat || boat.getVariant() == Boat.Type.BAMBOO
                 || boat.getPassengers().size() != 1 || boat.getPassengers().get(0) != player
                 || borya.distanceTo(player) > FriendModules.integer("boats.boardDistance", 1, 5)
@@ -83,7 +85,7 @@ public final class BoatModule implements FriendModule {
             double distance = pos.distSqr(origin);
             if (distance >= nearest || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) continue;
             BlockPos floor = pos.below();
-            var ground = level.getBlockState(floor);
+            BlockState ground = level.getBlockState(floor);
             if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
                     || !ground.getFluidState().isEmpty() || ground.is(Blocks.MAGMA_BLOCK)
                     || !ground.isFaceSturdy(level, floor, Direction.UP)) continue;
@@ -91,6 +93,9 @@ public final class BoatModule implements FriendModule {
             double y = pos.getY();
             double z = pos.getZ() + 0.5;
             if (!level.noCollision(borya, borya.getBoundingBox().move(x - borya.getX(), y - borya.getY(), z - borya.getZ()))) continue;
+            Vec3 landingHead = new Vec3(x, y + borya.getEyeHeight(), z);
+            if (level.clip(new ClipContext(borya.getEyePosition(), landingHead,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, borya)).getType() != HitResult.Type.MISS) continue;
             landing = pos.immutable();
             nearest = distance;
         }

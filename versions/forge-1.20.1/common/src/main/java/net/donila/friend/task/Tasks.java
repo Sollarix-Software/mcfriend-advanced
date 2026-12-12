@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.entity.player.Player;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -116,6 +118,10 @@ public final class Tasks {
 
     public boolean behindByYou() {
         return this.current instanceof Follow;
+    }
+
+    public Player boatCompanion() {
+        return this.current instanceof Follow follow ? follow.boatCompanion() : null;
     }
 
     public Task current() {

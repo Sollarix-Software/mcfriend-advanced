@@ -7,6 +7,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Map;
 import java.util.Properties;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.Platform;
@@ -46,8 +47,18 @@ public final class SettingsFile {
         return values.getProperty(key, fallback);
     }
 
-    public boolean set(String key, String value) {
+    public void createIfMissing(Map<String, String> defaults) {
+        if (Files.exists(path)) return;
+        defaults.forEach((key, fallback) -> values.setProperty(key, get(key, fallback)));
+        save();
+    }
+
+    public void set(String key, String value) {
         values.setProperty(key, value);
+        save();
+    }
+
+    private void save() {
         try {
             Files.createDirectories(path.getParent());
             Path temporary = Files.createTempFile(path.getParent(), "mcfriend-", ".tmp");
@@ -63,10 +74,8 @@ public final class SettingsFile {
             } finally {
                 Files.deleteIfExists(temporary);
             }
-            return true;
         } catch (IOException e) {
             McFriend.LOGGER.warn("Could not save settings to {}", path, e);
-            return false;
         }
     }
 }

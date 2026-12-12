@@ -4,14 +4,16 @@ import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.task.Follow;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.BlockState;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
 
 public final class BoatModule implements FriendModule {
     private static final String PILOT = "mcfriend.boat.pilot:";
@@ -37,10 +39,9 @@ public final class BoatModule implements FriendModule {
             borya.removeScoreboardTag(tag);
         }
 
-        if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null
-                || !(borya.tasks().current() instanceof Follow follow)) return;
-        PlayerEntity player = follow.boatCompanion();
-        if (player == null || !(player.getVehicle() instanceof BoatEntity boat)
+        if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
+        PlayerEntity player = borya.tasks().boatCompanion();
+        if (player == null || player.getEntityWorld() != borya.getEntityWorld() || !(player.getVehicle() instanceof BoatEntity boat)
                 || boat.getPassengerList().size() != 1 || boat.getPassengerList().get(0) != player
                 || borya.distanceTo(player) > FriendModules.integer("boats.boardDistance", 1, 5)
                 || !borya.canSee(player)) return;
@@ -90,12 +91,15 @@ public final class BoatModule implements FriendModule {
             double y = pos.getY();
             double z = pos.getZ() + 0.5;
             if (!level.isSpaceEmpty(borya, borya.getBoundingBox().offset(x - borya.getX(), y - borya.getY(), z - borya.getZ()))) continue;
+            Vec3d landingHead = new Vec3d(x, y + borya.getEyeY() - borya.getY(), z);
+            if (level.raycast(new RaycastContext(new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()), landingHead,
+                    RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, borya)).getType() != HitResult.Type.MISS) continue;
             landing = pos.toImmutable();
             nearest = distance;
         }
         if (landing != null) {
             borya.stopRiding();
-            borya.setPos(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
+            borya.refreshPositionAndAngles(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, borya.getYaw(0.0F), borya.getPitch(0.0F));
             borya.removeScoreboardTag(tag);
         }
     }

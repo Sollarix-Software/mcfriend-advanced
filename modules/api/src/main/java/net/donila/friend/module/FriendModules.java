@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Properties;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.module.boats.BoatModule;
 import java.util.UUID;
@@ -25,7 +26,7 @@ public final class FriendModules {
         defaults.clear();
         Path directory = Platform.get().configDir();
         SettingsFile legacy = new SettingsFile(directory.resolve("mcfriend-modules.properties"));
-        java.util.Properties migrated = new java.util.Properties();
+        Properties migrated = new Properties();
         for (String key : new String[]{"carryon", "carryon.ownerOnly", "carryon.remarks"}) {
             String value = legacy.get(key, null);
             if (value != null) migrated.setProperty(key, value);
@@ -36,6 +37,7 @@ public final class FriendModules {
         BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);
         register("boats", null, BoatModule::new);
+        settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
         });
