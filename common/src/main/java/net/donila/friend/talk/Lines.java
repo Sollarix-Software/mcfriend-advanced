@@ -90,6 +90,9 @@ public final class Lines {
     public static final ResourceLocation СОЛНЦЕ = McFriend.id("sun");
     public static final ResourceLocation ЛУНА = McFriend.id("moon");
     public static final ResourceLocation МЫСЛЬ = McFriend.id("thought");
+    public static final ResourceLocation MUSIC = McFriend.id("music");
+    public static final ResourceLocation MUSIC_CREEPY = McFriend.id("music_creepy");
+    public static final ResourceLocation MUSIC_SPECIAL = McFriend.id("music_special");
     public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
     public static final ResourceLocation РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
     public static final ResourceLocation ВЗРЫВ = McFriend.id("boom");
@@ -788,6 +791,9 @@ public final class Lines {
         НАЙДИ_ЗА_МНОЙ_ПУСТО,
         СОЛНЦЕ,
         ЛУНА,
+        MUSIC,
+        MUSIC_CREEPY,
+        MUSIC_SPECIAL,
         УСТАВИЛСЯ,
         ВЗРЫВ,
         МОЛНИЯ,

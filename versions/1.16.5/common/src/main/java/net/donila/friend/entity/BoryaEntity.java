@@ -201,6 +201,7 @@ Speaks {
     private int faultTick = -1000;
     private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
+    private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble((MobEntity)this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
@@ -655,6 +656,10 @@ Speaks {
         }
         this.eyes.tick();
         this.bubble.tick();
+        if (!this.getEntityWorld().isClient && this.age % 10 == 0 && this.withoutDoes() && !this.isSleeping()
+                && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
+                this.music.listen(this);
+            }
         if (!this.getEntityWorld().isClient && this.angry() && this.age % 100 == 0 && !this.bubble.say() && !this.isSleeping()) {
             this.vein(1.2f);
         }

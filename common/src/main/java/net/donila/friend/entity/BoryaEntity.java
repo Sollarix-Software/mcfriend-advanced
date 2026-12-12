@@ -192,6 +192,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int теснотаДо;
     private int осматриваетсяДо;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
+    private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
@@ -644,6 +645,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.eyes.tick();
             this.bubble.tick();
+            if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.безДела() && !this.isSleeping()
+                && !this.вОбмороке() && !this.опасно() && this.getTarget() == null) {
+                this.music.listen(this);
+            }
             if (!this.level().isClientSide && this.злится() && this.tickCount % 100 == 0 && !this.bubble.говорит() && !this.isSleeping()) {
                 this.вена(1.2F);
             }
