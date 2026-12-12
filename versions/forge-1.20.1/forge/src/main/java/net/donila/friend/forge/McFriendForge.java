@@ -40,6 +40,10 @@ public final class McFriendForge {
         // with the registry open, and the real entries are replayed during RegisterEvent.
         ForgeRegistry.openRegistries();
         McFriend.init();
+        net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept), "forge");
+        DelightInteraction.register();
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

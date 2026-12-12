@@ -18,6 +18,8 @@ public final class McFriendClientFabric implements ClientModInitializer {
     public void onInitializeClient() {
         Client client = Platform.get().client();
         McFriendClient.init();
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) ->
+            net.donila.friend.module.exposure.ExposureModule.tooltip(stack, lines));
         ReplayCamera.init(client);
     }
 }

@@ -1,0 +1,173 @@
+package net.donila.friend.module.exposure;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.donila.friend.McFriend;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.FriendModule;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.Remark;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.item.ItemStack;
+
+public final class ExposureModule implements FriendModule {
+    private static final String ID = "exposure";
+    private static final String SOURCE = "io.github.mortuusars.exposure.";
+    private static final String SUBJECTS = "mcfriend_subjects";
+    private static final String RECORDED = "mcfriend.exposure.last:";
+
+    @Override public String id() { return ID; }
+
+    public static void register(BiConsumer<Class<?>, Consumer<Object>> subscribe, String loader) {
+        FriendModules.register(ID, ID, () -> {
+            try {
+                if (subscribe == null) {
+                    fabric("ModifyFrameExtraDataCallback", args -> addMetadata((List<?>)args[4], (CompoundTag)args[5]));
+                    fabric("FrameAddedCallback", args -> record(args[0], args[2], (List<?>)args[4]));
+                } else {
+                    String prefix = SOURCE + loader + ".api.event.";
+                    Class<?> metadata = Class.forName(prefix + "ModifyFrameExtraDataEvent");
+                    Class<?> added = Class.forName(prefix + "FrameAddedEvent");
+                    subscribe.accept(metadata, ExposureModule::metadataEvent);
+                    subscribe.accept(added, ExposureModule::addedEvent);
+                }
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                McFriend.LOGGER.warn("Could not register the Exposure integration", e);
+            }
+            return new ExposureModule();
+        });
+    }
+
+    private static void fabric(String name, Consumer<Object[]> callback) throws ReflectiveOperationException {
+        Class<?> type = Class.forName(SOURCE + "fabric.api.event." + name);
+        Object event = type.getField("EVENT").get(null);
+        Class<?> eventType = type.getField("EVENT").getType();
+        Method register = eventType.getMethod("register", Object.class);
+        Object listener = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) {
+                return switch (method.getName()) {
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> "McFriend " + name;
+                };
+            }
+            callback.accept(args);
+            return null;
+        });
+        register.invoke(event, listener);
+    }
+
+    private static void metadataEvent(Object event) {
+        try {
+            addMetadata((List<?>)call(event, "getEntitiesInFrame"), (CompoundTag)call(event, "getData"));
+        } catch (ReflectiveOperationException e) {
+            McFriend.LOGGER.debug("Could not write Borya's exposure metadata", e);
+        }
+    }
+
+    private static void addedEvent(Object event) {
+        try {
+            record(call(event, "getCameraHolder"), call(event, "getFrame"), (List<?>)call(event, "getEntitiesInFrame"));
+        } catch (ReflectiveOperationException e) {
+            McFriend.LOGGER.debug("Could not record Borya's exposure", e);
+        }
+    }
+
+    private static void addMetadata(List<?> entities, CompoundTag data) {
+        if (!FriendModules.option(ID + ".captions", true)) return;
+        ListTag subjects = new ListTag();
+        for (Object entity : entities) {
+            if (entity instanceof BoryaEntity borya) {
+                CompoundTag entry = new CompoundTag();
+                entry.putString("name", borya.getName().getString());
+                entry.putString("scene", scene(borya));
+                entry.putString("mood", borya.bubble().mood());
+                entry.putBoolean("blink", borya.eyes().blinkAmount() >= 0.8F);
+                subjects.add(entry);
+            }
+        }
+        if (!subjects.isEmpty()) data.put(SUBJECTS, subjects);
+    }
+
+    private static void record(Object holder, Object frame, List<?> entities) {
+        try {
+            Object photographer = call(holder, "asHolderEntity");
+            String photographerName = photographer instanceof ServerPlayer player ? player.getName().getString() : "";
+            String frameId = call(frame, "identifier").toString();
+            for (Object entity : entities) {
+                if (!(entity instanceof BoryaEntity borya) || borya.level().isClientSide) continue;
+                String marker = RECORDED + frameId;
+                if (borya.getTags().contains(marker)) continue;
+                for (String tag : List.copyOf(borya.getTags())) {
+                    if (tag.startsWith(RECORDED)) borya.removeTag(tag);
+                }
+                borya.addTag(marker);
+                if (FriendModules.option(ID + ".diary", true)) {
+                    String location = borya.level().dimension().location() + " " + borya.blockPosition().toShortString();
+                    String place = switch (scene(borya)) {
+                        case "home" -> "у дома";
+                        case "river" -> "у реки";
+                        default -> location;
+                    };
+                    String detail = photographerName.isEmpty() ? "Я попал в кадр " + place
+                        : photographerName + " сфотографировал меня " + place;
+                    borya.diary().write(borya.level().getGameTime(), "попал в кадр", detail, location, 1, "Exposure",
+                        Long.toString(Math.floorMod(borya.level().getDayTime(), 24000L)), photographerName);
+                }
+                if (available(borya) && FriendModules.option(ID + ".remarks", true)) {
+                    Remark.say2(borya, McFriend.id(borya.eyes().blinkAmount() >= 0.8F ? "exposure_blink" : "exposure_after"), null);
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            McFriend.LOGGER.debug("Could not read the recorded exposure", e);
+        }
+    }
+
+    private static boolean available(BoryaEntity borya) {
+        return borya.isAlive() && !borya.isSleeping() && !borya.inFaint() && !borya.fightHimNow()
+            && !borya.runsAwayNow() && borya.tasks().withoutDoes();
+    }
+
+    private static String scene(BoryaEntity borya) {
+        var home = borya.home().home();
+        if (home != null && Math.hypot(home.x() - borya.getX(), home.z() - borya.getZ()) <= 16) return "home";
+        for (BlockPos pos : BlockPos.betweenClosed(borya.blockPosition().offset(-3, -1, -3),
+                borya.blockPosition().offset(3, 0, 3))) {
+            if (borya.level().hasChunkAt(pos) && borya.level().getBiome(pos).is(BiomeTags.IS_RIVER)) return "river";
+        }
+        return "plain";
+    }
+
+    public static void tooltip(ItemStack item, List<Component> lines) {
+        if (!Platform.get().isModLoaded(ID)
+                || !item.getItem().getClass().getName().startsWith(SOURCE)) return;
+        try {
+            Object frame = item.getItem().getClass().getMethod("getFrame", ItemStack.class).invoke(item.getItem(), item);
+            if (!(call(frame, "getExtraDataForReading") instanceof CompoundTag data)) return;
+            ListTag subjects = data.getList(SUBJECTS, 10);
+            if (subjects.isEmpty()) return;
+            List<String> names = new ArrayList<>();
+            for (int i = 0; i < subjects.size(); i++) names.add(subjects.getCompound(i).getString("name"));
+            String scene = subjects.getCompound(0).getString("scene");
+            lines.add(Component.translatable("mcfriend.exposure.caption." + scene, String.join(", ", names)));
+        } catch (NoSuchMethodException ignored) {
+            // Other Exposure items have no frame.
+        } catch (ReflectiveOperationException e) {
+            McFriend.LOGGER.debug("Could not read the Exposure caption", e);
+        }
+    }
+
+    private static Object call(Object target, String method) throws ReflectiveOperationException {
+        return target.getClass().getMethod(method).invoke(target);
+    }
+}

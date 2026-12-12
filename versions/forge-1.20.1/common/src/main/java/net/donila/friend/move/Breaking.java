@@ -55,7 +55,7 @@ public final class Breaking {
             return 0.0;
         }
 
-        if (state.getBlock() instanceof LiquidBlock) {
+        if (net.donila.friend.module.delight.DelightModule.protectedFood(state) || state.getBlock() instanceof LiquidBlock) {
             return 1000000.0;
         }
 
