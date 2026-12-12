@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.delight.DelightModule;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPerks;
@@ -53,6 +54,8 @@ public final class Farming implements Task {
 
     private enum Task {
         WITH_TAKE,
+        PICK_TOMATO,
+        GATHER_WILD,
         FRUIT,
         REEDS,
         PLANTED,
@@ -67,6 +70,8 @@ public final class Farming implements Task {
     private Goal goals2;
     private int wait;
     private int made;
+    private int tomatoes;
+    private final java.util.Set<BlockPos> rejected = new java.util.HashSet<>();
     private int onPrepPoints;
     private long trackTimeN;
     private long noChestTo;
@@ -122,6 +127,8 @@ public final class Farming implements Task {
     @Override
     public void begin(BoryaEntity who) {
         this.made = 0;
+        this.tomatoes = 0;
+        this.rejected.clear();
         this.wait = 0;
         this.willSay = false;
         this.parcel.reset();
@@ -178,7 +185,15 @@ public final class Farming implements Task {
             return;
         }
 
-        this.done(world3, who, this.goals2);
+        if (this.goals2.task2() == Task.PICK_TOMATO || this.goals2.task2() == Task.GATHER_WILD) {
+            if (!this.harvestDelight(world3, who, this.goals2)) {
+                this.rejected.add(p.immutable());
+                this.nextGoals(world3, who);
+                return;
+            }
+        } else {
+            this.done(world3, who, this.goals2);
+        }
         this.made++;
         this.onPrepPoints++;
         if (this.onPrepPoints >= 2) {
@@ -198,6 +213,10 @@ public final class Farming implements Task {
     public void end(BoryaEntity who) {
         if (who.level() instanceof ServerLevel world3) {
             this.toChest.closes2(world3);
+            if (this.tomatoes > 0) {
+                who.diary().write(world3.getGameTime(), "собрал помидоры", "Кусты оставил расти", "", this.tomatoes, "Farmer’s Delight");
+            }
+            this.rejected.clear();
             int lvl = SkillTiers.tier(OpenSkills.GARDEN);
             long pause = Math.max(40L, 140L - lvl * 20L);
             if (BranchPerks.exists(OpenSkills.GARDEN, BranchPerks.HOE_IRON)) {
@@ -236,6 +255,8 @@ public final class Farming implements Task {
         boolean canDig2 = BranchPerks.exists(OpenSkills.GARDEN, BranchPerks.HOE_STONE);
         boolean existsHOE = canDig2 && HouseholdChests.existsInSack(who, THIS_HOE);
 
+        Goal delight = null;
+        double delightDistance = Double.MAX_VALUE;
         BlockPos ripe = null;
         BlockPos FRUIT = null;
         BlockPos REEDS = null;
@@ -257,6 +278,17 @@ public final class Farming implements Task {
             }
             BlockState st = world3.getBlockState(toward);
             double d = who.distanceToSqr(Vec3.atCenterOf(toward));
+
+            if (d < delightDistance && !this.rejected.contains(toward)) {
+                if (DelightModule.ripeTomato(st)) {
+                    delight = new Goal(toward.immutable(), Task.PICK_TOMATO);
+                    delightDistance = d;
+                } else if (DelightModule.wild(st) && (!DelightModule.knifeRequired(st)
+                        || HouseholdChests.existsInSack(who, DelightModule::knife))) {
+                    delight = new Goal(toward.immutable(), Task.GATHER_WILD);
+                    delightDistance = d;
+                }
+            }
 
             if (st.is(Blocks.FARMLAND)) {
                 BlockPos above = toward.above();
@@ -286,6 +318,7 @@ public final class Farming implements Task {
             }
         }
 
+        if (delight != null && delightDistance <= dRipe) return delight;
         if (ripe != null) {
             return new Goal(ripe, Task.WITH_TAKE);
         }
@@ -382,6 +415,8 @@ public final class Farming implements Task {
         }
         BlockState st = world3.getBlockState(p);
         return switch (ts.task2()) {
+            case PICK_TOMATO -> DelightModule.ripeTomato(st);
+            case GATHER_WILD -> DelightModule.wild(st);
             case WITH_TAKE -> world3.getBlockState(p.below()).is(Blocks.FARMLAND) && ripeHarvest(st);
             case FRUIT -> (st.is(Blocks.MELON) || st.is(Blocks.PUMPKIN)) && nearbyStem(world3, p);
             case REEDS -> st.is(Blocks.SUGAR_CANE) && world3.getBlockState(p.below()).is(Blocks.SUGAR_CANE);
@@ -395,6 +430,56 @@ public final class Farming implements Task {
         };
     }
 
+    private boolean harvestDelight(ServerLevel level, BoryaEntity who, Goal goal) {
+        BlockPos pos = goal.where();
+        BlockState before = level.getBlockState(pos);
+        ItemStack knife = goal.task2() == Task.GATHER_WILD && DelightModule.knifeRequired(before)
+            ? HouseholdChests.firstInSack(who, DelightModule::knife) : ItemStack.EMPTY;
+        if (goal.task2() == Task.GATHER_WILD && DelightModule.knifeRequired(before) && knife.isEmpty()) return false;
+        if (goal.task2() == Task.PICK_TOMATO && this.tomatoes == 0) {
+            DelightModule.say(who, "delight_tomato_ready");
+        }
+        var bounds = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+        var existingDrops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds);
+        if (!DelightModule.act(who, level, pos, knife) || level.getBlockState(pos) == before) return false;
+        int gathered = 0;
+        var home = who.home().home();
+        var owner = goal.task2() == Task.GATHER_WILD && home != null && home.whose() != null
+            ? level.getPlayerByUUID(home.whose()) : null;
+        boolean delivered = false;
+        for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds)) {
+            if (existingDrops.contains(drop)) continue;
+            gathered += drop.getItem().getCount();
+            ItemStack collected = drop.getItem().copy();
+            if (owner != null && !owner.isSpectator() && owner.distanceToSqr(who) <= 16) {
+                int count = collected.getCount();
+                owner.getInventory().add(collected);
+                delivered |= collected.getCount() < count;
+            }
+            HouseholdChests.placedThing(who, collected);
+            drop.discard();
+        }
+        who.swing(InteractionHand.MAIN_HAND);
+        if (goal.task2() == Task.PICK_TOMATO) {
+            this.tomatoes += gathered;
+            DelightModule.say(who, "delight_tomatoes");
+        } else {
+            who.diary().write(level.getGameTime(), "собрал дикое растение", "", before.getBlock().getName().getString(), gathered,
+                "Farmer’s Delight");
+            if (delivered) {
+                DelightModule.say(who, "delight_delivered");
+            } else {
+                String kind = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(before.getBlock()).getPath();
+                DelightModule.say(who, switch (kind) {
+                    case "wild_rice" -> "delight_rice";
+                    case "wild_onions" -> "delight_onion";
+                    default -> "delight_wild";
+                });
+            }
+        }
+        return true;
+    }
+
     private void sayNotGrip(BoryaEntity who, ServerLevel world3) {
         if (world3.getGameTime() >= this.sayNoAfter && Remark.say2(who, Lines.FARMING_NO, this)) {
             this.sayNoAfter = world3.getGameTime() + 1200L;
@@ -402,6 +487,7 @@ public final class Farming implements Task {
     }
 
     private static boolean ripeHarvest(BlockState st) {
+        if (DelightModule.tomato(st)) return false;
         if (st.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(st);
         }

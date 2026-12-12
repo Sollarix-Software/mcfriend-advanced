@@ -24,7 +24,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java']
+            srcDirs = ['../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java']
         }
     }
 }

@@ -1,7 +1,7 @@
 package net.donila.friend.module;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
@@ -13,18 +13,30 @@ import org.spongepowered.asm.service.MixinService;
 public final class OptionalMixins implements IMixinConfigPlugin {
     @Override
     public List<String> getMixins() {
+        List<String> mixins = new ArrayList<>();
         for (String handler : Arrays.asList("carry", "handler")) {
-            String type = "tschipp.carryon.common." + handler + ".PickupHandler";
-            try {
-                MixinService.getService().getBytecodeProvider().getClassNode(type);
-                return Arrays.asList("CarryOnPickup", "CarryOnCapture");
-            } catch (ClassNotFoundException absent) {
-                // Carry On uses different packages on the legacy and modern ports.
-            } catch (java.io.IOException failure) {
-                throw new IllegalStateException("Cannot read " + type, failure);
+            if (present("tschipp.carryon.common." + handler + ".PickupHandler")) {
+                mixins.add("CarryOnPickup");
+                mixins.add("CarryOnCapture");
+                break;
             }
         }
-        return Collections.emptyList();
+        if (present("io.github.mortuusars.exposure.world.item.camera.Shutter")
+                && present("net.donila.friend.mixin.ExposureShutter")) {
+            mixins.add("ExposureShutter");
+        }
+        return mixins;
+    }
+
+    private static boolean present(String type) {
+        try {
+            MixinService.getService().getBytecodeProvider().getClassNode(type);
+            return true;
+        } catch (ClassNotFoundException absent) {
+            return false;
+        } catch (java.io.IOException failure) {
+            throw new IllegalStateException("Cannot read " + type, failure);
+        }
     }
 
     @Override public void onLoad(String mixinPackage) {}

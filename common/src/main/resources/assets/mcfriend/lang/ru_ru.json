@@ -96,5 +96,8 @@
   "mcfriend.settings.speech.head": "Реплики: над головой",
   "mcfriend.settings.speech.inventory": "Реплики: над инвентарём",
   "mcfriend.settings.speech.both": "Реплики: в обоих местах",
-  "mcfriend.settings.glow": "Подсветка"
+  "mcfriend.settings.glow": "Подсветка",
+  "mcfriend.exposure.caption.plain": "С %s",
+  "mcfriend.exposure.caption.home": "С %s у дома",
+  "mcfriend.exposure.caption.river": "С %s у реки"
 }

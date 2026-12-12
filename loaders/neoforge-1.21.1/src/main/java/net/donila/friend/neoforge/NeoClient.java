@@ -209,6 +209,8 @@ public final class NeoClient implements Client {
      */
     static void initSharedClient() {
         net.donila.friend.client.McFriendClient.init();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) ->
+            net.donila.friend.module.exposure.ExposureModule.tooltip(event.getItemStack(), event.getToolTip()));
     }
 
     /** Кадр, который сейчас рисуется, в нейтральных к загрузчику терминах. */

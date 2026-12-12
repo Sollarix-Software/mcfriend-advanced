@@ -96,5 +96,8 @@
   "mcfriend.settings.speech.head": "Speech: Above Head",
   "mcfriend.settings.speech.inventory": "Speech: Above Hotbar",
   "mcfriend.settings.speech.both": "Speech: Both",
-  "mcfriend.settings.glow": "Glow Colors"
+  "mcfriend.settings.glow": "Glow Colors",
+  "mcfriend.exposure.caption.plain": "With %s",
+  "mcfriend.exposure.caption.home": "With %s by the house",
+  "mcfriend.exposure.caption.river": "With %s by the river"
 }

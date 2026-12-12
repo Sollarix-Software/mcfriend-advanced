@@ -209,6 +209,8 @@ public final class ForgeClient implements Client {
      */
     static void initSharedClient() {
         net.donila.friend.client.McFriendClient.init();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.ItemTooltipEvent event) ->
+            net.donila.friend.module.exposure.ExposureModule.tooltip(event.getItemStack(), event.getToolTip()));
     }
 
     /** The frame being rendered, in loader-neutral terms. */

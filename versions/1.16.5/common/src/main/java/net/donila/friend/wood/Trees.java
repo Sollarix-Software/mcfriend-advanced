@@ -40,11 +40,11 @@ public final class Trees {
     }
 
     public static boolean log(BlockState s) {
-        return s.getBlock().isIn(BlockTags.LOGS);
+        return s.getBlock().isIn(BlockTags.LOGS) || net.donila.friend.module.dynamictrees.DynamicTreesModule.branch(s);
     }
 
     public static boolean aliveLeaf(BlockState s) {
-        return s.getBlock() instanceof LeavesBlock && s.contains((Property)LeavesBlock.PERSISTENT) && (Boolean)s.get((Property)LeavesBlock.PERSISTENT) == false;
+        return net.donila.friend.module.dynamictrees.DynamicTreesModule.leaves(s) || s.getBlock() instanceof LeavesBlock && s.contains((Property)LeavesBlock.PERSISTENT) && (Boolean)s.get((Property)LeavesBlock.PERSISTENT) == false;
     }
 
     public static Tree lookOver(ServerWorld world3, BlockPos log, StringBuilder whySo) {

@@ -4,6 +4,8 @@ import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.donila.friend.McFriend;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.entity.WalkerEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -37,7 +39,24 @@ public class BoryaRenderer extends WalkerRenderer {
 
     public void render(WalkerEntity who, float turns, float share2Frame, PoseStack pose, MultiBufferSource buffers, int lightN) {
         ((PlayerModel)this.getModel()).crouching = who.isCrouching();
-        super.render(who, turns, share2Frame, pose, buffers, lightN);
+        Vec3 camera = who instanceof BoryaEntity borya ? ExposurePose.toward(borya) : null;
+        if (camera != null && who instanceof BoryaEntity borya) {
+            float head = who.yHeadRot;
+            float lastHead = who.yHeadRotO;
+            float pitch = who.getXRot();
+            float lastPitch = who.xRotO;
+            try {
+                ExposurePose.face(borya, camera);
+                super.render(who, turns, share2Frame, pose, buffers, lightN);
+            } finally {
+                who.yHeadRot = head;
+                who.yHeadRotO = lastHead;
+                who.setXRot(pitch);
+                who.xRotO = lastPitch;
+            }
+        } else {
+            super.render(who, turns, share2Frame, pose, buffers, lightN);
+        }
         if (BubbleHud.aboveHead()) {
             Bubbles.draw(who, pose, buffers, lightN);
         }
