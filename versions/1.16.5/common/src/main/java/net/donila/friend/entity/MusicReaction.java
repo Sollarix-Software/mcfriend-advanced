@@ -24,7 +24,8 @@ final class MusicReaction {
                 WorldChunk chunk = world.getChunkManager().getWorldChunk(x, z);
                 if (chunk == null) continue;
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
-                    if (!(entity instanceof JukeboxBlockEntity box) || !((PlayingRecord) box).mcfriend$isPlaying()) continue;
+                    if (!(entity instanceof JukeboxBlockEntity) || !((PlayingRecord) entity).mcfriend$isPlaying()) continue;
+                    JukeboxBlockEntity box = (JukeboxBlockEntity) entity;
                     BlockPos pos = box.getPos();
                     double d = who.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                     if (d <= distance) {
