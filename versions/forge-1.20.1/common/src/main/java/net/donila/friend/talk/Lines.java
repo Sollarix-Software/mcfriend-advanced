@@ -96,6 +96,8 @@ public final class Lines {
     public static final ResourceLocation POTION_SLOW = McFriend.id("potion_slow");
     public static final ResourceLocation POTION_INVISIBILITY = McFriend.id("potion_invisibility");
     public static final ResourceLocation POTION_GOOD = McFriend.id("potion_good");
+    public static final ResourceLocation STARE_YES = McFriend.id("stare_yes");
+    public static final ResourceLocation STARE_NO = McFriend.id("stare_no");
     public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
     public static final ResourceLocation РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
     public static final ResourceLocation ВЗРЫВ = McFriend.id("boom");
@@ -799,6 +801,8 @@ public final class Lines {
         POTION_SLOW,
         POTION_INVISIBILITY,
         POTION_GOOD,
+        STARE_YES,
+        STARE_NO,
         УСТАВИЛСЯ,
         ВЗРЫВ,
         МОЛНИЯ,

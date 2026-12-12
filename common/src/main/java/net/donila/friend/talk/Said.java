@@ -131,7 +131,7 @@ public final class Said {
                 } else {
                     return Lines.СНЕГ.equals(вид) ? 6000L : 2400L;
                 }
-            } else if (Lines.УСТАВИЛСЯ.equals(вид) || вид.getPath().startsWith("potion_")) {
+            } else if (Lines.УСТАВИЛСЯ.equals(вид) || вид.getPath().startsWith("potion_") || Lines.STARE_YES.equals(вид) || Lines.STARE_NO.equals(вид)) {
                 return 1200L;
             } else if (Lines.УСТАЛ.equals(вид)) {
                 return 3600L;
