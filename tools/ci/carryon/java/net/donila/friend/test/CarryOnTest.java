@@ -19,7 +19,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -98,20 +97,9 @@ public final class CarryOnTest {
         float previousRain = world.getRainLevel(1.0F);
         world.setRainLevel(1.0F);
         try {
-            BlockPos spawn = world.getSharedSpawnPos();
-            BlockPos start = null;
-            for (BlockPos column : BlockPos.betweenClosed(spawn.offset(-16, 0, -16), spawn.offset(16, 0, 16))) {
-                if (!world.hasChunkAt(column) || !world.hasChunkAt(column.east())) continue;
-                int height = Math.max(world.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()),
-                    world.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX() + 1, column.getZ()));
-                BlockPos feet = column.atY(height + 3);
-                if (world.isRainingAt(feet) && world.isRainingAt(feet.east())) {
-                    start = feet;
-                    break;
-                }
-            }
-
-            require(start != null, "found a rainy column for the roof fixture");
+            // The CI command sets this platform's biome to plains.
+            BlockPos start = new BlockPos(10, 110, 10);
+            require(world.isRainingAt(start) && world.isRainingAt(start.east()), "rain reaches the plains fixture");
             BlockPos roof = start.above(3);
             BlockState previousRoof = world.getBlockState(roof);
             world.setBlock(roof, Blocks.STONE.defaultBlockState(), 3);
