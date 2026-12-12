@@ -16,6 +16,8 @@
  */
 package net.donila.friend.client.okno;
 
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtCompound;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -142,6 +144,10 @@ extends HandledScreen<BoryaWindow> {
     private static final int HAND = -1522361;
     private static final Identifier[] STRENGTH;
     private final BoryaWindow menu;
+    NbtList history = new NbtList();
+    private boolean historyOpen;
+    private int historyOffset;
+    private int historyRows;
     private float k = 1.0f;
     private float x0;
     private float y0;
@@ -188,6 +194,42 @@ extends HandledScreen<BoryaWindow> {
     protected void drawBackground(MatrixStack g, float delta, int mouseX, int mouseY) {
     }
 
+    private void drawHistory(MatrixStack g) {
+        DrawableHelper.fill(g, 16, 212, 354, 230, 0xff303030);
+        this.textRenderer.drawWithShadow(g, Language.tr("История реплик"), 22, 217, -1);
+        if (!this.historyOpen) return;
+
+        DrawableHelper.fill(g, 14, 28, 356, 208, 0xff171717);
+        int row = 0;
+        for (int i = 0; i < history.size(); i++) {
+            NbtCompound entry = history.getCompound(i);
+            NbtCompound translations = entry.getCompound("tr");
+            String text = translations.getString(Language.lang());
+            if (text.isEmpty()) text = translations.getString("en");
+            if (text.isEmpty() || "ru".equals(Language.lang())) text = entry.getString("text");
+            long seconds = Math.max(0L, (this.client.world.getTime() - entry.getLong("tick")) / 20L);
+            String prefix = String.format(java.util.Locale.ROOT, "%d:%02d · ", seconds / 60, seconds % 60);
+            for (net.minecraft.text.OrderedText line : this.textRenderer.wrapLines(new net.minecraft.text.LiteralText(prefix + text), 326)) {
+                if (row >= historyOffset && row < historyOffset + 15) {
+                    this.textRenderer.drawWithShadow(g, line, 21, 34 + (row - historyOffset) * 11, -1);
+                }
+                row++;
+            }
+            row++;
+        }
+        historyRows = row;
+        if (history.isEmpty()) {
+            this.textRenderer.drawWithShadow(g, Language.tr("Боря пока ничего не сказал"), 21, 34, -1);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (!historyOpen) return super.mouseScrolled(mouseX, mouseY, amount);
+        historyOffset = Math.max(0, Math.min(Math.max(0, historyRows - 15), historyOffset - (int)Math.signum(amount) * 3));
+        return true;
+    }
+
     private void arrangement() {
         Window window = this.client.getWindow();
         int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * (double)window.getFramebufferWidth() / 370.0, 0.75 * (double)window.getFramebufferHeight() / 244.0)));
@@ -218,12 +260,13 @@ extends HandledScreen<BoryaWindow> {
             this.armor(g);
             this.tool(g, with);
             this.right(g, with);
+            this.drawHistory(g);
         } else {
             this.frameBox(g, t);
         }
         pose.pop();
         if (opened) {
-            this.borya(g, with, mouseX, mouseY);
+            if (!historyOpen) this.borya(g, with, mouseX, mouseY);
             double a = 1.0 - BoryaWindowScreen.smooth(BoryaWindowScreen.heldDown((t - 165.0) / 150.0, 0.0, 1.0));
             if (a > 0.002) {
                 pose.push();
@@ -235,7 +278,7 @@ extends HandledScreen<BoryaWindow> {
         }
         this.table(g, t);
         if (t >= END && this.close < 0L) {
-            this.hintText(g, mouseX, mouseY);
+            if (!historyOpen) this.hintText(g, mouseX, mouseY);
         }
     }
 
@@ -800,6 +843,15 @@ extends HandledScreen<BoryaWindow> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double tabX = (mouseX - x0) / k;
+        double tabY = (mouseY - y0) / k;
+        if (button == 0 && tabX >= 16 && tabX < 354 && tabY >= 212 && tabY < 230) {
+            historyOpen = !historyOpen;
+            historyOffset = 0;
+            return true;
+        }
+        if (historyOpen) return true;
+
         if (this.close >= 0L) {
             return true;
         }
