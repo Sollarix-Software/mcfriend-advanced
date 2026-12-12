@@ -70,7 +70,7 @@ public final class Watched {
 
     // Three alternating excursions give two reversals; unwrap yaw across +/-180.
     private static int swings(float[] angles, int count) {
-        float value = 0, peak = 0;
+        double value = 0, peak = 0;
         int direction = 0, swings = 0;
         for (int i = 1; i < count; i++) {
             float delta = angles[i] - angles[i - 1];
