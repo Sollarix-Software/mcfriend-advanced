@@ -7,14 +7,20 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -31,6 +37,7 @@ public final class CarryOnTest {
             .executes(context -> {
                 run(context.getSource().getLevel());
                 eatsInBoat(context.getSource().getLevel());
+                staysUnderRoof(context.getSource().getLevel());
                 context.getSource().sendSuccess(() -> Component.literal("CI_CARRYON_ROUNDTRIP_OK"), false);
                 return 1;
             }));
@@ -85,6 +92,50 @@ public final class CarryOnTest {
         require(passenger.getVehicle() == boat, "eating keeps the seat in the boat");
         require(borya.bag().getItem(0).isEmpty() && borya.meters().value("сытость") > 0, "passenger eats carried food");
         passenger.stopRiding();
+    }
+
+    private static void staysUnderRoof(ServerLevel world) throws CommandSyntaxException {
+        float previousRain = world.getRainLevel(1.0F);
+        world.setRainLevel(1.0F);
+        try {
+            BlockPos spawn = world.getSharedSpawnPos();
+            BlockPos start = null;
+            for (BlockPos column : BlockPos.betweenClosed(spawn.offset(-16, 0, -16), spawn.offset(16, 0, 16))) {
+                if (!world.hasChunkAt(column) || !world.hasChunkAt(column.east())) continue;
+                int height = Math.max(world.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()),
+                    world.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX() + 1, column.getZ()));
+                BlockPos feet = column.atY(height + 3);
+                if (world.isRainingAt(feet) && world.isRainingAt(feet.east())) {
+                    start = feet;
+                    break;
+                }
+            }
+
+            require(start != null, "found a rainy column for the roof fixture");
+            BlockPos roof = start.above(3);
+            BlockState previousRoof = world.getBlockState(roof);
+            world.setBlock(roof, Blocks.STONE.defaultBlockState(), 3);
+            try {
+                Entity borya = ModEntities.BORYA.create(world);
+                require(borya != null && !world.isRainingAt(start) && world.isRainingAt(start.east()), "dry and exposed columns");
+                double x = start.getX() + 0.5;
+                borya.setPos(x, start.getY(), start.getZ() + 0.5);
+                borya.move(MoverType.SELF, new Vec3(1.0, 0.0, 0.0));
+                require(borya.getX() < start.getX() + 1.0, "does not leave the roof in rain");
+
+                borya.setPos(x + 1.0, start.getY(), start.getZ() + 0.5);
+                borya.move(MoverType.SELF, new Vec3(-1.0, 0.0, 0.0));
+                require(borya.getX() < start.getX() + 1.0, "can enter shelter while already wet");
+
+                world.setRainLevel(0.0F);
+                borya.move(MoverType.SELF, new Vec3(1.0, 0.0, 0.0));
+                require(borya.getX() >= start.getX() + 1.0, "can leave once the rain ends");
+            } finally {
+                world.setBlock(roof, previousRoof, 3);
+            }
+        } finally {
+            world.setRainLevel(previousRain);
+        }
     }
 
     private static void require(boolean passed, String stage) throws CommandSyntaxException {
