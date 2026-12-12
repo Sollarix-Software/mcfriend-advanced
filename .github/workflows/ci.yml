@@ -127,6 +127,19 @@ jobs:
           LOADER: ${{ matrix.loader || 'forge' }}
         run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
 
+      - name: Fetch the last pre-rename sources for the world upgrade test
+        if: matrix.target == 'neoforge-1.20.1'
+        uses: actions/checkout@v4
+        with:
+          ref: d4d463ae1560f72328f91027ec8b7d1f7ee57b35
+          path: before-rename
+          persist-credentials: false
+
+      - name: Build pre-rename NeoForge mod
+        if: matrix.target == 'neoforge-1.20.1'
+        working-directory: before-rename/versions/forge-1.20.1/forge
+        run: bash gradlew build --no-daemon -Ploader=neoforge -Pmod_version=1.0.0-legacy
+
       - uses: actions/setup-java@v4
         if: matrix.target == 'neoforge-1.20.1'
         with:
@@ -147,7 +160,7 @@ jobs:
           cd "$RUNNER_TEMP/neo-server"
           curl --fail --retry 3 -sSLO https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar
           java -jar forge-1.20.1-47.1.106-installer.jar --installServer
-          cp "$mod_jar" mods/
+          cp "$GITHUB_WORKSPACE"/before-rename/versions/forge-1.20.1/forge/build/libs/mcfriend-neoforge-1.20.1-*.jar mods/baseline.jar
           printf 'eula=true\n' > eula.txt
           printf 'online-mode=false\nserver-ip=127.0.0.1\n' > server.properties
           mkfifo commands
@@ -188,8 +201,25 @@ jobs:
           wait_for_condition 'if loaded 5 101 5' 'CI_CHUNK_READY'
           printf '%s\n' \
             'fill 0 100 0 15 100 15 minecraft:stone' \
-            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' >&3
+            'fill 0 101 0 15 116 15 minecraft:air' \
+            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"],"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110,"углыX":[I;0,1097859072,1097859072,0],"углыZ":[I;0,0,1097859072,1097859072]}}' >&3
           wait_for_condition 'if entity @e[tag=ci_borya]' 'CI_BORYA_READY'
+          saved_home='if entity @e[tag=ci_borya,nbt={"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4]}}]'
+          wait_for_condition "$saved_home" 'CI_LEGACY_HOME_SAVED'
+          printf 'stop\n' >&3
+          wait "$server_pid"
+          mv mods/baseline.jar ../baseline.jar
+          mv server.log baseline.log
+          cp "$mod_jar" mods/
+          timeout 240 bash run.sh nogui <commands >server.log 2>&1 &
+          server_pid=$!
+          until grep -Fq 'For help, type "help"' server.log; do
+            kill -0 "$server_pid"
+            sleep 2
+          done
+          grep -E 'mcfriend .* ready on Forge .*DEDICATED_SERVER' server.log
+          wait_for_condition "$saved_home" 'CI_LEGACY_HOME_RESTORED'
+
           printf '%s\n' \
             'say CI_FIREWORK_START' \
             'summon minecraft:firework_rocket 6.5 102 5.5 {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
