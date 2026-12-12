@@ -585,7 +585,7 @@ public final class HomeEvents {
             List<HomeEvents.Thing> thing = new ArrayList<>();
             Set<Long> take = new HashSet<>();
 
-            for (Entry<Long, BlockState> toward : cell2.entrySet()) {
+            for (java.util.Map.Entry<Long, BlockState> toward : cell2.entrySet()) {
                 if (take.add(toward.getKey())) {
                     Block block = toward.getValue().getBlock();
                     List<Long> own2 = new ArrayList<>();
@@ -674,7 +674,7 @@ public final class HomeEvents {
             int[] sign = new int[cell2.length];
             int k = 0;
 
-            for (Entry<Long, Integer> o : m.inspects.entrySet()) {
+            for (java.util.Map.Entry<Long, Integer> o : m.inspects.entrySet()) {
                 cell2[k] = o.getKey();
                 sign[k] = o.getValue();
                 k++;

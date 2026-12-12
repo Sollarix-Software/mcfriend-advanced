@@ -27,7 +27,7 @@ final class NewPickaxe implements Task, Crafts {
 
     @Override
     public String doing() {
-        return (this.which == null ? "" : this.which.name()) + (this.craftingTable == null ? "" : ", верстак " + this.craftingTable.toShortString());
+        return (this.which == null ? "" : this.which.displayName()) + (this.craftingTable == null ? "" : ", верстак " + this.craftingTable.toShortString());
     }
 
     @Override
@@ -105,7 +105,7 @@ final class NewPickaxe implements Task, Crafts {
                     Remark.say2(who, Lines.STONE_PICKAXE_THERE, this);
                 }
 
-                McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", where.toShortString(), this.which.name());
+                McFriend.LOGGER.info("Боря: кирка сломалась — ставлю верстак {} и делаю {} на месте", where.toShortString(), this.which.displayName());
             } else {
                 McFriend.LOGGER.info("Боря: кирка сломалась — верстак поставить негде, новую на месте не делаю");
                 this.ended = true;

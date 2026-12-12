@@ -1126,8 +1126,8 @@ final class FightCheck {
         FightProgress.reset();
         OpenSkills.opens2("borya", "бой");
 
-        for (String skill : skill) {
-            OpenSkills.opens2("fight", skill);
+        for (String skillName : skill) {
+            OpenSkills.opens2("fight", skillName);
         }
 
         Check.Scene scene = with.floor(FLOOR.getX(), FLOOR.getZ(), 6);

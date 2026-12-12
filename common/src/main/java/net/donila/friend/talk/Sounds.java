@@ -55,7 +55,7 @@ public final class Sounds {
         if ("урон".equals(mood)) {
             ow(who);
         } else {
-            List<SoundEvent> VOICE = VOICE.get(which(mood));
+            List<SoundEvent> VOICE = Sounds.VOICE.get(which(mood));
             if (VOICE != null && !VOICE.isEmpty()) {
                 who.level()
                     .playSound(null, who, VOICE.get(who.getRandom().nextInt(VOICE.size())), SoundSource.NEUTRAL, Buildings.quiet(who), 1.0F);
@@ -75,7 +75,7 @@ public final class Sounds {
             VOICE.add((SoundEvent)Platform.get().registry().register(BuiltInRegistries.SOUND_EVENT, name, SoundEvent.createVariableRangeEvent(name)));
         }
 
-        VOICE.put(mood, VOICE);
+        Sounds.VOICE.put(mood, VOICE);
     }
 
     public static void meow(Entity who, String mood) {
@@ -86,7 +86,7 @@ public final class Sounds {
             who.level().playLocalSound(who, SoundEvents.CAT_PURR, SoundSource.NEUTRAL, thunder, 1.0F);
         } else {
             String which = which(mood);
-            List<SoundEvent> VOICE = VOICE.get(which);
+            List<SoundEvent> VOICE = Sounds.VOICE.get(which);
             if (VOICE != null && !VOICE.isEmpty()) {
                 who.level().playLocalSound(who, choice(which, VOICE), SoundSource.NEUTRAL, thunder, 1.0F);
             }
@@ -98,13 +98,13 @@ public final class Sounds {
             return VOICE.get(0);
         }
 
-        Integer PAST_TENSE = PAST_TENSE.get(mood);
+        Integer PAST_TENSE = Sounds.PAST_TENSE.get(mood);
         int take = (int)(Math.random() * (VOICE.size() - (PAST_TENSE == null ? 0 : 1)));
         if (PAST_TENSE != null && take >= PAST_TENSE) {
             take++;
         }
 
-        PAST_TENSE.put(mood, take);
+        Sounds.PAST_TENSE.put(mood, take);
         return VOICE.get(take);
     }
 }

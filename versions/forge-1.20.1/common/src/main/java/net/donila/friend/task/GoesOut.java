@@ -96,7 +96,7 @@ public final class GoesOut implements Task {
                         if (dx != 0 || dz != 0) {
                             boolean DIAGONALLY = dx != 0 && dz != 0;
                             if (!DIAGONALLY || free(world3, where.offset(dx, 0, 0)) && free(world3, where.offset(0, 0, dz))) {
-                                double block = p.block() + (DIAGONALLY ? DIAGONALLY : 1.0);
+                                double block = p.block() + (DIAGONALLY ? GoesOut.DIAGONALLY : 1.0);
                                 BlockPos nearby = block <= 8.0 ? next(world3, where.offset(dx, 0, dz), growth) : null;
                                 if (nearby != null && block < better.getOrDefault(nearby, Double.MAX_VALUE)) {
                                     better.put(nearby, block);

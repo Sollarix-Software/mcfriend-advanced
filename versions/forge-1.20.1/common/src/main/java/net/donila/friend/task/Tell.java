@@ -674,7 +674,7 @@ final class Tell implements Task {
     }
 
     private void towardYouDat(BoryaEntity who) {
-        Gaze.eye3(who, this.player);
+        net.donila.friend.task.Gaze.eye3(who, this.player);
         this.eye2 = true;
         if (this.rest > 0) {
             this.rest--;

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class Weather {
-    public static volatile Precipitation imposed;
+    public static volatile Biome.Precipitation imposed;
     public static final int FAR = 32;
     static final int INSPECTS = 20;
     private Weather.Summary now2 = Weather.Summary.CLEARLY;
@@ -62,19 +62,19 @@ public final class Weather {
 
     private static Weather.Summary rate(Level world3, BlockPos feet, BlockPos head, Weather.Pillar around) {
         if (happensWeather(world3) && world3.isRaining()) {
-            Precipitation onPrepFeet = falls(world3, feet);
-            Precipitation onPrepHead = falls(world3, head);
-            Precipitation onPrepHim = onPrepFeet != Precipitation.RAIN && onPrepHead != Precipitation.RAIN
-                ? (onPrepFeet != Precipitation.NONE ? onPrepFeet : onPrepHead)
-                : Precipitation.RAIN;
-            if (onPrepHim != Precipitation.NONE) {
+            Biome.Precipitation onPrepFeet = falls(world3, feet);
+            Biome.Precipitation onPrepHead = falls(world3, head);
+            Biome.Precipitation onPrepHim = onPrepFeet != Biome.Precipitation.RAIN && onPrepHead != Biome.Precipitation.RAIN
+                ? (onPrepFeet != Biome.Precipitation.NONE ? onPrepFeet : onPrepHead)
+                : Biome.Precipitation.RAIN;
+            if (onPrepHim != Biome.Precipitation.NONE) {
                 return new Weather.Summary(precipitation(world3, onPrepHim), Weather.Where.ON_PREP_HIM_LOC, Weather.Roof.NO, 0.0);
             } else {
                 BlockPos top = world3.getHeightmapPos(Types.MOTION_BLOCKING, feet);
-                Precipitation there = top.getY() > feet.getY() ? ((Biome)world3.getBiome(top).value()).getPrecipitationAt(top) : Precipitation.NONE;
+                Biome.Precipitation there = top.getY() > feet.getY() ? ((Biome)world3.getBiome(top).value()).getPrecipitationAt(top) : Biome.Precipitation.NONE;
                 double toTop = top.getY() - feet.getY();
-                if (there == Precipitation.NONE || !(toTop <= 32.0) && around == null) {
-                    return there == Precipitation.NONE && around != null
+                if (there == Biome.Precipitation.NONE || !(toTop <= 32.0) && around == null) {
+                    return there == Biome.Precipitation.NONE && around != null
                         ? new Weather.Summary(precipitation(world3, around.precipitation()), Weather.Where.NEARBY, Weather.Roof.NO, around.far())
                         : Weather.Summary.CLEARLY;
                 } else {
@@ -90,14 +90,14 @@ public final class Weather {
         return world3.dimensionType().hasSkyLight() && !world3.dimensionType().hasCeiling();
     }
 
-    public static Precipitation falls(Level world3, BlockPos where) {
+    public static Biome.Precipitation falls(Level world3, BlockPos where) {
         return world3.isRaining() && world3.canSeeSky(where) && world3.getHeightmapPos(Types.MOTION_BLOCKING, where).getY() <= where.getY()
             ? ((Biome)world3.getBiome(where).value()).getPrecipitationAt(where)
-            : Precipitation.NONE;
+            : Biome.Precipitation.NONE;
     }
 
-    private static Weather.Precipitation precipitation(Level world3, Precipitation what) {
-        if (what == Precipitation.SNOW) {
+    private static Weather.Precipitation precipitation(Level world3, Biome.Precipitation what) {
+        if (what == Biome.Precipitation.SNOW) {
             return Weather.Precipitation.SNOW;
         } else {
             return world3.isThundering() ? Weather.Precipitation.STORM : Weather.Precipitation.RAIN;
@@ -129,7 +129,7 @@ public final class Weather {
         if (happensWeather(world3) && world3.isRaining()) {
             Weather.Pillar best2 = null;
             MutableBlockPos where = new MutableBlockPos();
-            Map<Long, Precipitation> pieces = new HashMap<>();
+            Map<Long, Biome.Precipitation> pieces = new HashMap<>();
 
             for (int dx = -32; dx <= 32; dx++) {
                 for (int dz = -32; dz <= 32; dz++) {
@@ -142,11 +142,11 @@ public final class Weather {
                             double far = Math.sqrt(dx * dx + dz * dz + dy * dy);
                             if (!(far > 32.0) && (best2 == null || !(far >= best2.far()))) {
                                 where.set(x, y, z);
-                                Precipitation what = pieces.computeIfAbsent(
+                                Biome.Precipitation what = pieces.computeIfAbsent(
                                     BlockPos.asLong(x >> 2, y >> 2, z >> 2),
                                     toward -> ((Biome)world3.getNoiseBiome(x >> 2, y >> 2, z >> 2).value()).getPrecipitationAt(where)
                                 );
-                                if (what != Precipitation.NONE) {
+                                if (what != Biome.Precipitation.NONE) {
                                     best2 = new Weather.Pillar(where.immutable(), what, far);
                                 }
                             }
@@ -217,6 +217,6 @@ public final class Weather {
         }
     }
 
-    record Pillar(BlockPos top, Precipitation precipitation, double far) {
+    record Pillar(BlockPos top, Biome.Precipitation precipitation, double far) {
     }
 }

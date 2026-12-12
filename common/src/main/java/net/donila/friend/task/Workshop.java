@@ -130,7 +130,7 @@ final class Workshop {
                                             ? "не хватило слитков, палок или досок на "
                                             : (in.tier() == WoodenThings.Tier.STONE ? "не хватило камня или палок на " : "не хватило дерева на ")
                                     )
-                                    + in.name()
+                                    + in.displayName()
                             );
                         }
 
@@ -143,7 +143,7 @@ final class Workshop {
                         }
 
                         world3.playSound(null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.5F);
-                        McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", in.name(), this.craftingTable.toShortString());
+                        McFriend.LOGGER.info("Боря: добыча — сделал {} у верстака {}", in.displayName(), this.craftingTable.toShortString());
                         this.phrase = null;
                         this.phraseWait = 0;
                         if (!this.withoutPhrase && WoodenThings.youNearby(who) != null) {
@@ -154,7 +154,7 @@ final class Workshop {
                                 : (in.tier() == WoodenThings.Tier.STONE ? Lines.STONE_MADE : Lines.TOOL_SHORT_MADE);
                             long t = world3.getGameTime();
                             boolean may = all.stream().allMatch(dX -> dX.equals(kind) || who.said().may(dX, t));
-                            if (may && Remark.say2(who, kind, sign, Set.of(), Set.of(), Map.of("вещь", in.name()))) {
+                            if (may && Remark.say2(who, kind, sign, Set.of(), Set.of(), Map.of("вещь", in.displayName()))) {
                                 this.phrase = sign;
 
                                 for (ResourceLocation d3 : all) {
@@ -175,7 +175,7 @@ final class Workshop {
                     this.tick2++;
                     boolean say = this.phrase != null && who.bubble().my(this.phrase);
                     if (say && who.bubble().whose() != this.phrase && ++this.phraseWait >= 200) {
-                        McFriend.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", this.queue.peek().name(), 10);
+                        McFriend.LOGGER.info("Боря: добыча — фраза про {} не дождалась очереди за {} с: не говорю", this.queue.peek().displayName(), 10);
                         this.phraseAway(who);
                         say = false;
                     }

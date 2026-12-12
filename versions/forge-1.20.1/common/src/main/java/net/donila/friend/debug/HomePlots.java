@@ -820,8 +820,8 @@ public final class HomePlots {
         };
         closeUp(world3, with.own);
 
-        for (BlockPos p : with.own) {
-            if (world3.getBlockState(p).isAir()) {
+        for (BlockPos occupied : with.own) {
+            if (world3.getBlockState(occupied).isAir()) {
                 with.notGettingUp++;
             }
         }

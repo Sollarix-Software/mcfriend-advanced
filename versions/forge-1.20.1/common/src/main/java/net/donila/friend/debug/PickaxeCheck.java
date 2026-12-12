@@ -1806,8 +1806,8 @@ public final class PickaxeCheck {
         FightProgress.reset();
         OpenSkills.opens2("borya", "бой");
 
-        for (String skill : skill) {
-            OpenSkills.opens2("fight", skill);
+        for (String skillName : skill) {
+            OpenSkills.opens2("fight", skillName);
         }
 
         ServerLevel top = with.world3.getServer().overworld();

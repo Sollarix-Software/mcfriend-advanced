@@ -67,7 +67,7 @@ import org.joml.Vector3f;
 
 public final class Replay {
     public static final String MARK = "mcfriend_povtor";
-    static final Path FOLDER = Path.of(System.getProperty("mcfriend.replays", "Z:\\стенд-сервер\\отчёты\\повторы"));
+    static final java.nio.file.Path FOLDER = java.nio.file.Path.of(System.getProperty("mcfriend.replays", "Z:\\стенд-сервер\\отчёты\\повторы"));
     private static final int TO_TROUBLE = 400;
     private static final int PARTICLE_EVERY = 10;
     private static final int FLAGS = 50;
@@ -77,9 +77,9 @@ public final class Replay {
     private Replay() {
     }
 
-    private static Replay.Recording readIt(Path file) throws IOException {
+    private static Replay.Recording readIt(java.nio.file.Path file) throws IOException {
         Replay.Recording z2 = new Replay.Recording();
-        RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
+        RegistryLookup<net.minecraft.world.level.block.Block> реестр = BuiltInRegistries.BLOCK.asLookup();
 
         for (String lines : Files.readAllLines(file, StandardCharsets.UTF_8)) {
             if (!lines.isEmpty() && !lines.startsWith("#")) {
@@ -206,7 +206,7 @@ public final class Replay {
     }
 
     public static String began2(ServerLevel world3, int number, ServerPlayer who2) {
-        Path file = FOLDER.resolve("поход-" + number + ".txt");
+        java.nio.file.Path file = FOLDER.resolve("поход-" + number + ".txt");
         if (!Files.exists(file)) {
             return "Нет записи " + file + ". Прогони походы на стенде.";
         }
@@ -229,7 +229,7 @@ public final class Replay {
                 Locale.ROOT, "Повтор похода %d: %s%s, %.0f с.", z2.number, z2.result, "-".equals(z2.whySo) ? "" : " (" + z2.whySo + ")", z2.frame.size() / 20.0
             )
         );
-        Path мирФайл = FOLDER.resolve("поход-" + number + ".мир");
+        java.nio.file.Path мирФайл = FOLDER.resolve("поход-" + number + ".мир");
         if (Files.exists(мирФайл)) {
             try {
                 int поменяли = 0;
@@ -290,8 +290,8 @@ public final class Replay {
         }
     }
 
-    private static List<Replay.Cell> around(Path file) throws IOException, CommandSyntaxException {
-        RegistryLookup<Block> реестр = BuiltInRegistries.BLOCK.asLookup();
+    private static List<Replay.Cell> around(java.nio.file.Path file) throws IOException, CommandSyntaxException {
+        RegistryLookup<net.minecraft.world.level.block.Block> реестр = BuiltInRegistries.BLOCK.asLookup();
         List<BlockState> палитра = new ArrayList<>();
         List<Replay.Cell> cell2 = new ArrayList<>();
 
@@ -513,7 +513,7 @@ public final class Replay {
 
     private static void effect(ServerLevel world3, Replay.Block b) {
         if (!empty(b.was()) && empty(b.became())) {
-            world3.levelEvent(2001, b.where(), Block.getId(b.was()));
+            world3.levelEvent(2001, b.where(), net.minecraft.world.level.block.Block.getId(b.was()));
         } else if (empty(b.was()) && !empty(b.became())) {
             SoundType sound = b.became().getSoundType();
             world3.playSound(null, b.where(), sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
@@ -778,8 +778,8 @@ public final class Replay {
     private static int list2(CommandSourceStack who2) {
         TreeMap<Integer, String> all = new TreeMap<>();
 
-        try (DirectoryStream<Path> file = Files.newDirectoryStream(FOLDER, "поход-*.txt")) {
-            for (Path file : file) {
+        try (DirectoryStream<java.nio.file.Path> files = Files.newDirectoryStream(FOLDER, "поход-*.txt")) {
+            for (java.nio.file.Path file : files) {
                 String name = file.getFileName().toString();
                 int number = Integer.parseInt(name.substring("поход-".length(), name.length() - ".txt".length()));
                 String result = "не дописан";

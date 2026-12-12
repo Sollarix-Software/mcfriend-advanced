@@ -245,7 +245,7 @@ public final class BlockStock {
                     this.nearby = this.countsNearby(world3, who, now2);
                     this.byEntrance = this.countsEntrance(world3, who);
                     this.there = this.countsThere(world3, who);
-                    if (this.there || Blocks.digThere(who)) {
+                    if (this.there || net.donila.friend.task.Blocks.digThere(who)) {
                         this.thereIn = now2;
                     }
 

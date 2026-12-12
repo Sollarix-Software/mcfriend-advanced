@@ -576,7 +576,7 @@ public final class DigsStone implements Task {
                     }
                 }
 
-                if (who.onGround() && Blocks.tookOut(world3, who.position(), who.getEyePosition(), b)) {
+                if (who.onGround() && net.donila.friend.task.Blocks.tookOut(world3, who.position(), who.getEyePosition(), b)) {
                     if (this.trip >= 0 && who.trip() == this.trip) {
                         who.stop();
                     }
