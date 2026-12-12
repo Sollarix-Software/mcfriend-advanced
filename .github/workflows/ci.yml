@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           roots=(
+            modules
             common/src/main/java
             versions/forge-1.20.1/common/src/main/java
             versions/1.16.5/common/src/main/java
@@ -230,6 +231,26 @@ jobs:
           sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'
           printf 'stop\n' >&3
           wait "$server_pid"
+
+      - name: Test Carry On capture and placement with the packaged mod
+        if: matrix.target == 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          cd "${{ matrix.dir }}"
+          ./gradlew reobfCarryOnTestJar -Ploader=neoforge -PcarryOnTest --console=plain
+          cp build/ci-mods/mcfriend-carryon-test-*.jar "$RUNNER_TEMP/neo-server/mods/"
+          cd "$RUNNER_TEMP/neo-server"
+          curl -fsSL --retry 3 https://api.modrinth.com/v2/version/edGQD16r > carryon.json
+          curl -fsSL --retry 3 "$(jq -r '.files[0].url' carryon.json)" -o mods/carryon.jar
+          printf '%s  mods/carryon.jar\n' "$(jq -r '.files[0].hashes.sha512' carryon.json)" | sha512sum -c -
+          exec 3<>commands
+          timeout 180 bash run.sh nogui <commands >carryon.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; tail -100 carryon.log' EXIT
+          until grep -Fq 'For help, type "help"' carryon.log; do kill -0 "$server_pid"; sleep 1; done
+          printf '%s\n' 'mcfriend_carryon_test' 'stop' >&3
+          wait "$server_pid"
+          grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
       - name: jar
         uses: actions/upload-artifact@v4

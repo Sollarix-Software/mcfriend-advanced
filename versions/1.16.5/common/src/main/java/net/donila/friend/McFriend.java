@@ -2,6 +2,7 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend;
+import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.Platform;
 
 import java.util.Comparator;
@@ -90,6 +91,7 @@ public class McFriend {
 
     public void onInitialize() {
         ModEntities.register();
+        FriendModules.init();
         BoryaBag.register();
         Peepers.register();
         Sounds.register();

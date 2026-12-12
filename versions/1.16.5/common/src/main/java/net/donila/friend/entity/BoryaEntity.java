@@ -2,6 +2,7 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.entity;
+import net.donila.friend.module.FriendModules;
 import net.minecraft.util.Util;
 import net.minecraft.network.MessageType;
 import net.donila.friend.shim.ItemOwner;
@@ -656,6 +657,7 @@ Speaks {
         }
         this.eyes.tick();
         this.bubble.tick();
+        if (!this.getEntityWorld().isClient) FriendModules.tick(this);
         if (!this.getEntityWorld().isClient && this.age % 10 == 0 && this.withoutDoes() && !this.isSleeping()
                 && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
                 this.music.listen(this);
