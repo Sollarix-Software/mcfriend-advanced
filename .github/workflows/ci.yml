@@ -30,6 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate dialogue and interface translations
+        run: python3 tools/check_lang.py
+
       - name: Проверить, что common/ не знает про лоадеры
         shell: bash
         run: |
