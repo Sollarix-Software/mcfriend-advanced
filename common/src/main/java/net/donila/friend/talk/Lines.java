@@ -93,6 +93,8 @@ public final class Lines {
     public static final ResourceLocation MUSIC = McFriend.id("music");
     public static final ResourceLocation MUSIC_CREEPY = McFriend.id("music_creepy");
     public static final ResourceLocation MUSIC_SPECIAL = McFriend.id("music_special");
+    public static final ResourceLocation STARE_YES = McFriend.id("stare_yes");
+    public static final ResourceLocation STARE_NO = McFriend.id("stare_no");
     public static final ResourceLocation УСТАВИЛСЯ = McFriend.id("stare");
     public static final ResourceLocation РЫБА_В_ДЕЛЕ = McFriend.id("fish_in");
     public static final ResourceLocation ВЗРЫВ = McFriend.id("boom");
@@ -794,6 +796,8 @@ public final class Lines {
         MUSIC,
         MUSIC_CREEPY,
         MUSIC_SPECIAL,
+        STARE_YES,
+        STARE_NO,
         УСТАВИЛСЯ,
         ВЗРЫВ,
         МОЛНИЯ,

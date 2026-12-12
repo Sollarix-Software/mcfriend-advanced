@@ -986,7 +986,7 @@ public class NothingToDo implements Task {
                 who.said().сказал(Lines.УСТАВИЛСЯ, сейчас);
                 who.met().встретил(Lines.УСТАВИЛСЯ);
                 who.eyes().выходка(this.взгляд, фраза.прогон(0));
-                who.bubble().сказать(фраза, this.хозяин);
+                who.bubble().sayStareQuestion(фраза, this.хозяин);
                 who.рыба().сказал(who, фраза);
                 who.diary().write(сейчас, "сказал игроку", "«" + фраза.текст() + "»", "", 1, this.name(), "игрок смотрел на меня долго не отрываясь");
                 this.началоФразы(who, фраза);
