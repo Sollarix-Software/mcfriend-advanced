@@ -55,8 +55,8 @@ public final class BoryaWindowClient {
             }
         });
         Platform.get().network().onClient(SpeechHistoryPacket.TYPE, (packet, context) -> context.client().execute(() -> {
-            if (context.client().currentScreen instanceof BoryaWindowScreen window && packet.data() != null) {
-                window.history = packet.data().getList("entries", 10);
+            if (context.client().currentScreen instanceof BoryaWindowScreen && packet.data() != null) {
+                ((BoryaWindowScreen) context.client().currentScreen).history = packet.data().getList("entries", 10);
             }
         }));
         Platform.get().network().onClient(BoryaWindowState.TYPE, (state, context) -> context.client().execute(() -> {
