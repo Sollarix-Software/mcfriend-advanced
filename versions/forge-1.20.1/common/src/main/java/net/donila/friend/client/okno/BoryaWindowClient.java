@@ -12,6 +12,7 @@ import net.donila.friend.okno.BoryaWindow;
 import net.donila.friend.okno.BoryaWindowWorld;
 import net.donila.friend.okno.BoryaWindowOpen;
 import net.donila.friend.okno.BoryaWindowState;
+import net.donila.friend.okno.SpeechHistoryPacket;
 import net.donila.friend.okno.BoryaWindowBeings;
 import net.donila.friend.okno.BoryaWindowFigure;
 
@@ -52,6 +53,11 @@ public final class BoryaWindowClient {
                 Platform.get().sendToServer(new BoryaWindowOpen());
             }
         });
+        Platform.get().network().onClient(SpeechHistoryPacket.class, (packet, context) -> context.client().execute(() -> {
+            if (context.client().screen instanceof BoryaWindowScreen window && packet.data() != null) {
+                window.history = packet.data().getList("entries", 10);
+            }
+        }));
         Platform.get().network().onClient(
             BoryaWindowState.class, (state, context) -> context.client().execute(() -> BoryaWindowScreen.state = state)
         );

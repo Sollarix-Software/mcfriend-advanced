@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.module.FriendModules;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -192,6 +193,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int crampedTo;
     private int inspectsTo;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
+    private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
@@ -644,6 +646,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.eyes.tick();
             this.bubble.tick();
+            if (!this.level().isClientSide) FriendModules.tick(this);
+            if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.withoutDoes() && !this.isSleeping()
+                && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
+                this.music.listen(this);
+            }
             if (!this.level().isClientSide && this.angry() && this.tickCount % 100 == 0 && !this.bubble.say() && !this.isSleeping()) {
                 this.vein(1.2F);
             }
@@ -810,6 +817,25 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public long blastIn() {
         return this.blastIn;
+    }
+
+    private long nextPotionRemark;
+
+    public void reactToPotion(MobEffect effect) {
+        long now = level().getGameTime();
+        if (now < nextPotionRemark || isSleeping() || inFaint()) return;
+        String id = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect).getPath();
+        ResourceLocation kind;
+        switch (id) {
+            case "instant_health":
+            case "regeneration": kind = Lines.POTION_HEAL; break;
+            case "instant_damage": kind = Lines.POTION_HARM; break;
+            case "poison":
+            case "wither": kind = Lines.POTION_POISON; break;
+            case "invisibility": kind = Lines.POTION_INVISIBILITY; break;
+            default: kind = effect.isBeneficial() ? Lines.POTION_GOOD : Lines.POTION_SLOW;
+        }
+        if (Remark.say2(this, kind, this)) nextPotionRemark = now + 200;
     }
 
     public boolean addEffect(MobEffectInstance effect, Entity source) {
@@ -3579,6 +3605,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
         this.foundFoodBehindMe = nbt.getBoolean("НайдиЕдыЗаМной");
@@ -3671,6 +3698,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
         this.fish.save(nbt);
         this.meters.save(nbt);

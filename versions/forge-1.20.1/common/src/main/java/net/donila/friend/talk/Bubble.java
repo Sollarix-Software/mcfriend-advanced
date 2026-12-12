@@ -14,6 +14,7 @@ import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.FromWhere;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.world.entity.Mob;
@@ -51,6 +52,43 @@ public final class Bubble {
     private Map<String, String> translations = Map.of();
     private String howNow = "спокойно";
     private int numberNow;
+
+    private static final int HISTORY_LIMIT = 32;
+    private final ListTag history = new ListTag();
+
+    private void remember(Lines.Phrase phrase) {
+        CompoundTag entry = new CompoundTag();
+        entry.putString("text", phrase.text());
+        entry.putLong("tick", this.who.level().getGameTime());
+        entry.putBoolean("addressed", phrase.youDat());
+        CompoundTag translations = new CompoundTag();
+        for (String language : Language.LANGUAGES) {
+            StringBuilder line = new StringBuilder();
+            for (Lines.Piece piece : phrase.piece2()) {
+                String part = piece.translations().get(language);
+                if (part != null && !part.isBlank()) {
+                    if (line.length() > 0) line.append(' ');
+                    line.append(part);
+                }
+            }
+            if (line.length() > 0) translations.putString(language, line.toString());
+        }
+        entry.put("tr", translations);
+        this.history.add(0, entry);
+        if (this.history.size() > HISTORY_LIMIT) this.history.remove(HISTORY_LIMIT);
+    }
+
+    public ListTag historySnapshot() {
+        return this.history.copy();
+    }
+
+    public void readHistory(CompoundTag nbt) {
+        this.history.clear();
+        ListTag entries = nbt.getList("SpeechHistory", 10);
+        for (int i = 0; i < Math.min(entries.size(), HISTORY_LIMIT); i++) {
+            this.history.add(entries.getCompound(i).copy());
+        }
+    }
 
     public Bubble(Mob who, EntityDataAccessor<CompoundTag> key) {
         this.who = who;
@@ -187,6 +225,7 @@ public final class Bubble {
                 this.phraseNow = phrase;
                 this.faceSkinNow = 0;
                 this.inLogBook("говорит", phrase, whose, place3);
+                this.remember(phrase);
                 if ("stare".equals(place3) && this.who instanceof BoryaEntity) {
                     ((BoryaEntity) this.who).watched().awaitAnswer(phrase.text());
                 }

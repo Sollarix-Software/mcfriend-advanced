@@ -75,7 +75,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java']
+            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java']
         }
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']
@@ -149,4 +149,19 @@ tasks.register('checkCommonPurity') {
 
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
+}
+
+// Build the separate server acceptance mod only when explicitly requested by CI.
+if (providers.gradleProperty('carryOnTest').isPresent()) {
+    sourceSets.create('carryOnTest') {
+        java.srcDir '../../../tools/ci/carryon/java'
+        resources.srcDir '../../../tools/ci/carryon/resources'
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+    tasks.register('carryOnTestJar', Jar) {
+        archiveBaseName = 'mcfriend-carryon-test'
+        destinationDirectory = layout.buildDirectory.dir('ci-mods')
+        from sourceSets.carryOnTest.output
+    }
+    reobf { carryOnTestJar {} }
 }

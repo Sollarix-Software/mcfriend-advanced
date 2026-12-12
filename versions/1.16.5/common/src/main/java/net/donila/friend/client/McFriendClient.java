@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.Language;
@@ -45,6 +46,7 @@ public class McFriendClient {
     private static KeyBinding openMark;
 
     public static void init() {
+        FriendModules.clientStarted();
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.BORYA, BoryaRenderer::new);

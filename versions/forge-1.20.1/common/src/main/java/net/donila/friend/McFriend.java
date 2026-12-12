@@ -1,5 +1,6 @@
 package net.donila.friend;
 
+import net.donila.friend.module.FriendModules;
 import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
@@ -87,6 +88,7 @@ public class McFriend {
 
     public static void init() {
         ModEntities.register();
+        FriendModules.init();
         BoryaBag.register();
         Peepers.register();
         Sounds.register();

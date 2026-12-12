@@ -1,6 +1,8 @@
 package net.donila.friend.client.okno;
 
 
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -128,6 +130,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS
     };
     private final BoryaWindow menu;
+    ListTag history = new ListTag();
+    private boolean historyOpen;
+    private int historyOffset;
+    private int historyRows;
     private float k = 1.0F;
     private float x0;
     private float y0;
@@ -168,6 +174,44 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         return false;
     }
 
+    private void drawHistory(GuiGraphics g) {
+        g.fill(16, 212, 354, 230, 0xff303030);
+        g.drawString(this.font, historyOpen ? Language.tr("‹ назад") : Language.tr("История реплик"), 22, 217, -1, true);
+        if (!this.historyOpen) return;
+
+        g.fill(14, 28, 356, 208, 0xff171717);
+        int row = 0;
+        for (int i = 0; i < history.size(); i++) {
+            CompoundTag entry = history.getCompound(i);
+            CompoundTag translations = entry.getCompound("tr");
+            String text = translations.getString(Language.lang());
+            if (text.isEmpty()) text = translations.getString("en");
+            if (text.isEmpty() || "ru".equals(Language.lang())) text = entry.getString("text");
+            long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
+            String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+            String prefix = Language.tr("%s назад").replace("%s", elapsed) + " · ";
+            if (entry.getBoolean("addressed")) prefix += Language.tr("говорит тебе") + " · ";
+            for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
+                if (row >= historyOffset && row < historyOffset + 15) {
+                    g.drawString(this.font, line, 21, 34 + (row - historyOffset) * 11, -1, true);
+                }
+                row++;
+            }
+            row++;
+        }
+        historyRows = row;
+        if (history.isEmpty()) {
+            g.drawString(this.font, Language.tr("Боря пока ничего не сказал"), 21, 34, -1, true);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (!historyOpen) return super.mouseScrolled(mouseX, mouseY, amount);
+        historyOffset = Math.max(0, Math.min(Math.max(0, historyRows - 15), historyOffset - (int)Math.signum(amount) * 3));
+        return true;
+    }
+
     private void arrangement() {
         Window window = this.minecraft.getWindow();
         int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * window.getWidth() / 370.0, 0.75 * window.getHeight() / 244.0)));
@@ -191,17 +235,20 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             RenderSystem.enableBlend();
             if (opened) {
                 context.blit(FRAME_BOX, -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
-                this.boxN(context, 53, 30, 197, 176);
-                this.armor(context);
-                this.tool(context, with);
-                this.right(context, with);
+                if (!historyOpen) {
+                    this.boxN(context, 53, 30, 197, 176);
+                    this.armor(context);
+                    this.tool(context, with);
+                    this.right(context, with);
+                }
+                this.drawHistory(context);
             } else {
                 this.frameBox(context, t);
             }
 
             pose.popPose();
             if (opened) {
-                this.borya(context, with, mouseX, mouseY);
+                if (!historyOpen) this.borya(context, with, mouseX, mouseY);
                 double a = 1.0 - smooth(heldDown((t - 165.0) / 150.0, 0.0, 1.0));
                 if (a > 0.002) {
                     pose.pushPose();
@@ -214,7 +261,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
 
             this.table(context, t);
             if (t >= END && this.close < 0L) {
-                this.hintText(context, mouseX, mouseY);
+                if (!historyOpen) this.hintText(context, mouseX, mouseY);
             }
         }
     }
@@ -803,6 +850,15 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        double tabX = (mouseX - x0) / k;
+        double tabY = (mouseY - y0) / k;
+        if (button == 0 && tabX >= 16 && tabX < 354 && tabY >= 212 && tabY < 230) {
+            historyOpen = !historyOpen;
+            historyOffset = 0;
+            return true;
+        }
+        if (historyOpen) return true;
+
         if (this.close >= 0L) {
             return true;
         } else if (button == 0 && BoryaCamera.may() && this.inCamera(mouseX, mouseY)) {

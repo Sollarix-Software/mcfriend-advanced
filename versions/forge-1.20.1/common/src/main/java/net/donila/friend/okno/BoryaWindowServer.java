@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
+import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.platform.Network;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
@@ -34,6 +35,7 @@ public final class BoryaWindowServer {
         BoryaWindow.TYPE.getClass();
         Platform.get().network().c2s(new Network.Type<>(BoryaWindowOpen.class, BoryaWindowOpen.ID, BoryaWindowOpen::read));
         Platform.get().network().s2c(new Network.Type<>(BoryaWindowState.class, BoryaWindowState.ID, BoryaWindowState::readIt));
+        Platform.get().network().s2c(new Network.Type<>(SpeechHistoryPacket.class, SpeechHistoryPacket.ID, SpeechHistoryPacket::readPacket));
         Platform.get().network().s2c(new Network.Type<>(BoryaWindowFigure.class, BoryaWindowFigure.ID, BoryaWindowFigure::readIt));
         Platform.get().network().s2c(new Network.Type<>(BoryaWindowWorld.class, BoryaWindowWorld.ID, BoryaWindowWorld::readIt));
         Platform.get().network().s2c(new Network.Type<>(BoryaWindowBeings.class, BoryaWindowBeings.ID, BoryaWindowBeings::readIt));
@@ -65,6 +67,9 @@ public final class BoryaWindowServer {
         } else {
             player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaWindow(id, your, borya), Component.literal(PlayerLanguage.tr(player, "Боря"))));
             Platform.get().sendToPlayer(player, BoryaWindowState.from(borya));
+            CompoundTag snapshot = new CompoundTag();
+            snapshot.put("entries", borya.bubble().historySnapshot());
+            Platform.get().sendToPlayer(player, new SpeechHistoryPacket(snapshot));
             Platform.get().sendToPlayer(player, BoryaWindowFigure.from(borya));
             Platform.get().sendToPlayer(player, BoryaWindowBeings.from(borya));
             if (player.containerMenu instanceof BoryaWindow window) {
