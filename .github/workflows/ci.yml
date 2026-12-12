@@ -128,12 +128,57 @@ jobs:
         run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
 
       - name: Fetch the last pre-rename sources for the world upgrade test
-        if: matrix.target == 'neoforge-1.20.1'
+        if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
         uses: actions/checkout@v4
         with:
           ref: d4d463ae1560f72328f91027ec8b7d1f7ee57b35
           path: before-rename
           persist-credentials: false
+
+      - name: Upgrade a Fabric 1.21.1 world across the rename
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/loaders/fabric-1.21.1"
+          previous="$GITHUB_WORKSPACE/before-rename/loaders/fabric-1.21.1"
+          bash "$previous/gradlew" -p "$previous" build --no-daemon -Pmod_version=1.0.0-legacy
+          mkdir -p "$RUNNER_TEMP/fabric-upgrade/mods"
+          cd "$RUNNER_TEMP/fabric-upgrade"
+          curl -fsSL --retry 3 https://meta.fabricmc.net/v2/versions/loader/1.21.1/0.16.14/1.0.3/server/jar -o launcher.jar
+          api=0.116.15+1.21.1
+          curl -fsSL --retry 3 "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$api/fabric-api-$api.jar" -o mods/fabric-api.jar
+          printf 'eula=true\n' > eula.txt
+          printf 'online-mode=false\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\n' > server.properties
+          mkfifo commands
+          exec 3<>commands
+          for phase in before after; do
+            project="$previous"
+            if [ "$phase" = after ]; then project="$root"; fi
+            cp "$project"/build/libs/mcfriend-*.jar mods/borya.jar
+            timeout 240 java -Dmixin.debug.verbose=true -jar launcher.jar nogui <commands >"$phase.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; tail -100 "$phase.log"' EXIT
+            until grep -Fq 'For help, type "help"' "$phase.log"; do kill -0 "$pid"; sleep 2; done
+            if [ "$phase" = before ]; then
+              printf '%s\n' 'forceload add 0 0' >&3
+              until grep -Fq 'CI_LOADED' "$phase.log"; do
+                kill -0 "$pid"
+                printf '%s\n' 'execute if loaded 5 101 5 run say CI_LOADED' >&3
+                sleep 1
+              done
+              printf '%s\n' 'fill 0 100 0 15 100 15 minecraft:stone' 'summon mcfriend:borya 5 101 5 {Tags:["ci_friend"],"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110}}' >&3
+            fi
+            until grep -Fq 'CI_HOME_OK' "$phase.log"; do
+              kill -0 "$pid"
+              printf '%s\n' 'execute if entity @e[tag=ci_friend,nbt={"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4]}}] run say CI_HOME_OK' >&3
+              sleep 1
+            done
+            printf 'stop\n' >&3
+            wait "$pid"
+            grep -F 'CI_HOME_OK' "$phase.log"
+            grep -m5 -E 'Mixing .*mcfriend.* into ' logs/debug.log || grep -m5 -E 'Mixing .*mcfriend.* into ' "$phase.log"
+            trap - EXIT
+          done
 
       - name: Build pre-rename NeoForge mod
         if: matrix.target == 'neoforge-1.20.1'
