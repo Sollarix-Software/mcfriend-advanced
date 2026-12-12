@@ -267,7 +267,7 @@ jobs:
 
           printf '%s\n' \
             'say CI_FIREWORK_START' \
-            'summon minecraft:firework_rocket 6.5 102 5.5 {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
+            'execute at @e[tag=ci_borya,limit=1] run summon minecraft:firework_rocket ~1 ~1 ~ {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
             'execute if entity @e[tag=ci_firework] run say CI_FIREWORK_SPAWNED' >&3
           wait_for_log 'CI_FIREWORK_SPAWNED'
           sleep 3
@@ -279,7 +279,7 @@ jobs:
           fi
           printf '%s\n' \
             'say CI_EXPLOSION_START' \
-            'summon minecraft:creeper 8.5 101 5.5 {ignited:1b,Fuse:3s,ExplosionRadius:1b}' >&3
+            'execute at @e[tag=ci_borya,limit=1] run summon minecraft:creeper ~3 ~ ~ {ignited:1b,Fuse:3s,ExplosionRadius:1b}' >&3
           for ((attempt=0; attempt<30; attempt++)); do
             if sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'; then
               break
