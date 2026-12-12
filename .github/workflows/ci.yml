@@ -30,6 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate dialogue and interface translations
+        run: python3 tools/check_lang.py
+
       - name: Проверить, что common/ не знает про лоадеры
         shell: bash
         run: |
@@ -180,13 +183,28 @@ jobs:
             echo "Server did not log: $pattern" >&2
             return 1
           }
+          wait_for_condition() {
+            local condition="$1" marker="$2"
+            for ((attempt=0; attempt<60; attempt++)); do
+              printf 'execute %s run say %s\n' "$condition" "$marker" >&3
+              sleep 1
+              if grep -Fq "$marker" server.log; then return 0; fi
+              kill -0 "$server_pid"
+            done
+            echo "Server condition timed out: $condition" >&2
+            return 1
+          }
           printf '%s\n' 'forceload add 0 0' >&3
-          wait_for_log 'Marked chunk'
+          wait_for_condition 'if loaded 5 101 5' 'CI_CHUNK_READY'
           printf '%s\n' \
             'fill 0 100 0 15 100 15 minecraft:stone' \
-            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' \
-            'execute if entity @e[tag=ci_borya] run say CI_BORYA_READY' >&3
-          wait_for_log 'CI_BORYA_READY'
+            'fill 0 101 0 15 116 15 minecraft:air' \
+            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"]}' >&3
+          wait_for_condition 'if entity @e[tag=ci_borya]' 'CI_BORYA_READY'
+          # Exercise the entity NBT read/write path with one entry beyond the limit.
+          history="$(python3 -c 'import json; print(json.dumps([dict(text="line"+str(i),tick=i,tr=dict(en="translation"+str(i))) for i in range(33)]))')"
+          printf 'data merge entity @e[tag=ci_borya,limit=1] {SpeechHistory:%s}\n' "$history" >&3
+          wait_for_condition 'if data entity @e[tag=ci_borya,limit=1] SpeechHistory[31].tr.en if data entity @e[tag=ci_borya,limit=1] SpeechHistory[{text:"line31",tr:{en:"translation31"}}] unless data entity @e[tag=ci_borya,limit=1] SpeechHistory[32]' 'CI_HISTORY_LIMIT_OK'
           printf '%s\n' \
             'say CI_FIREWORK_START' \
             'summon minecraft:firework_rocket 6.5 102 5.5 {Life:0,LifeTime:4,Tags:["ci_firework"]}' \

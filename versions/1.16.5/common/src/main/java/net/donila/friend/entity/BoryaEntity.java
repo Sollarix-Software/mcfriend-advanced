@@ -3145,6 +3145,7 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.bubble.readHistory(nbt);
         this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
         this.foundFoodBehindMe = nbt.getBoolean("НайдиЕдыЗаМной");
@@ -3231,6 +3232,7 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
         this.fish.save(nbt);
         this.meters.save(nbt);

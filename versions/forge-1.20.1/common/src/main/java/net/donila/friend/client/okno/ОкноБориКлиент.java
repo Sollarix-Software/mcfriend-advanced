@@ -12,6 +12,7 @@ import net.donila.friend.okno.ОкноБори;
 import net.donila.friend.okno.ОкноБориМир;
 import net.donila.friend.okno.ОкноБориОткрыть;
 import net.donila.friend.okno.ОкноБориСостояние;
+import net.donila.friend.okno.SpeechHistoryPacket;
 import net.donila.friend.okno.ОкноБориСущества;
 import net.donila.friend.okno.ОкноБориФигура;
 
@@ -52,6 +53,11 @@ public final class ОкноБориКлиент {
                 Platform.get().sendToServer(new ОкноБориОткрыть());
             }
         });
+        Platform.get().network().onClient(SpeechHistoryPacket.class, (packet, context) -> context.client().execute(() -> {
+            if (context.client().screen instanceof ОкноБориScreen window && packet.data() != null) {
+                window.history = packet.data().getList("entries", 10);
+            }
+        }));
         Platform.get().network().onClient(
             ОкноБориСостояние.class, (состояние, context) -> context.client().execute(() -> ОкноБориScreen.состояние = состояние)
         );
