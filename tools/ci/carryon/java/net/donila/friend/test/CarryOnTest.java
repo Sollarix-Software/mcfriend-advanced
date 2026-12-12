@@ -46,15 +46,18 @@ public final class CarryOnTest {
             original.дом().load(home);
             require(FriendModules.canPickUp(original, owner), "owner may carry");
             require(!FriendModules.canPickUp(original, UUID.randomUUID()), "stranger may not carry");
-            original.addTag("ci_original_tag");
+            // The test jar is reobfuscated separately, so bind inherited calls to Entity.
+            Entity source = original;
+            source.addTag("ci_original_tag");
             Object carried = data.getConstructor(CompoundTag.class).newInstance(new CompoundTag());
             data.getMethod("setEntity", Entity.class).invoke(carried, original);
             BoryaEntity placed = (BoryaEntity)data.getMethod("getEntity", Level.class).invoke(carried, world);
-            require(placed != null && placed.getTags().contains("ci_original_tag"), "original data");
+            Entity restored = placed;
+            require(restored != null && restored.getTags().contains("ci_original_tag"), "original data");
             require(FriendModules.canPickUp(placed, owner), "home ownership survives placement");
-            require(placed.getTags().contains("mcfriend.carryon.placed"), "capture mixin marked the copy");
+            require(restored.getTags().contains("mcfriend.carryon.placed"), "capture mixin marked the copy");
             FriendModules.tick(placed);
-            require(!placed.getTags().contains("mcfriend.carryon.placed"), "placement acknowledged");
+            require(!restored.getTags().contains("mcfriend.carryon.placed"), "placement acknowledged");
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Carry On runtime API failed", e);
         }
