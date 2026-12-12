@@ -1432,13 +1432,24 @@ public final class Underground {
     }
 
     public enum Ore {
-        COAL("уголь", 1, "уголь", "обычный", "спокойно"),
-        IRON("железо", 3, "железо", "радость", "радость"),
-        RED("красная пыль", 4, "красная руда", "обычный", "спокойно"),
-        LAPIS("лазурит", 4, "лазурит", "обычный", "спокойно"),
-        GOLD("золото", 5, "золото", "радость", "радость"),
-        EMERALD("изумруд", 8, "изумруд", "удивление", "радость"),
-        DIAMOND("алмаз", 9, "алмазы", "удивление", "радость");
+        COAL("УГОЛЬ", "уголь", 1, "уголь", "обычный", "спокойно"),
+        IRON("ЖЕЛЕЗО", "железо", 3, "железо", "радость", "радость"),
+        RED("КРАСНАЯ", "красная пыль", 4, "красная руда", "обычный", "спокойно"),
+        LAPIS("ЛАЗУРИТ", "лазурит", 4, "лазурит", "обычный", "спокойно"),
+        GOLD("ЗОЛОТО", "золото", 5, "золото", "радость", "радость"),
+        EMERALD("ИЗУМРУД", "изумруд", 8, "изумруд", "удивление", "радость"),
+        DIAMOND("АЛМАЗ", "алмаз", 9, "алмазы", "удивление", "радость");
+
+        public final String savedName;
+
+        public static Ore fromSavedName(String name) {
+            for (Ore value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
 
         public final String mark;
         final int price;
@@ -1446,7 +1457,8 @@ public final class Underground {
         public final String gaze;
         public final String voice;
 
-        Ore(String mark, int price, String name, String gaze, String voice) {
+        Ore(String savedName, String mark, int price, String name, String gaze, String voice) {
+            this.savedName = savedName;
             this.mark = mark;
             this.price = price;
             this.name = name;

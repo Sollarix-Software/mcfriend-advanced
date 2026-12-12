@@ -852,15 +852,27 @@ public final class HomeGuess {
     }
 
     public enum Tier {
-        BUILDING("просто постройка", 0.0),
-        SHACK("времянка", 0.2),
-        ALMOST_HOME("почти дом", 0.5),
-        HOME("дом", 0.8);
+        BUILDING("ПОСТРОЙКА", "просто постройка", 0.0),
+        SHACK("ВРЕМЯНКА", "времянка", 0.2),
+        ALMOST_HOME("ПОЧТИ_ДОМ", "почти дом", 0.5),
+        HOME("ДОМ", "дом", 0.8);
+
+        public final String savedName;
+
+        public static Tier fromSavedName(String name) {
+            for (Tier value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
 
         public final String word2;
         public final double offFrom;
 
-        Tier(String word2, double offFrom) {
+        Tier(String savedName, String word2, double offFrom) {
+            this.savedName = savedName;
             this.word2 = word2;
             this.offFrom = offFrom;
         }

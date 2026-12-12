@@ -1327,7 +1327,7 @@ public final class Pickaxe {
         for (Pickaxe.Shown p : this.show) {
             CompoundTag tr = new CompoundTag();
             tr.putLong("где", p.where().asLong());
-            tr.putString("руда", p.which().name());
+            tr.putString("руда", p.which().savedName);
             tr.putLong("когда", p.whenName());
             show.add(tr);
         }
@@ -1363,7 +1363,7 @@ public final class Pickaxe {
             CompoundTag toward = (CompoundTag)tr;
 
             try {
-                this.show.add(new Pickaxe.Shown(BlockPos.of(toward.getLong("где")), Underground.Ore.valueOf(toward.getString("руда")), toward.getLong("когда")));
+                this.show.add(new Pickaxe.Shown(BlockPos.of(toward.getLong("где")), Underground.Ore.fromSavedName(toward.getString("руда")), toward.getLong("когда")));
             } catch (IllegalArgumentException var6) {
             }
         }

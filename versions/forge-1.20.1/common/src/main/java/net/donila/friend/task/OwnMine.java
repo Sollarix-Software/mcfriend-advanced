@@ -565,7 +565,7 @@ public final class OwnMine {
             p.putIntArray("share", this.trip.share2);
             p.putIntArray("got", this.trip.mines);
             p.putIntArray("kinds", this.trip.kind2);
-            p.putString("step", this.trip.step2.name());
+            p.putString("step", this.trip.step2.savedName);
             p.putBoolean("follow", this.trip.behindMe);
             p.putString("quit", this.trip.throwName);
             p.putLong("notBefore", this.trip.notEarly);
@@ -657,7 +657,7 @@ public final class OwnMine {
                 }
 
                 try {
-                    trip.step2 = OwnMine.Step.valueOf(p.getString("step"));
+                    trip.step2 = OwnMine.Step.fromSavedName(p.getString("step"));
                 } catch (IllegalArgumentException unknown) {
                     trip.step2 = OwnMine.Step.UP;
                 }
@@ -765,11 +765,26 @@ public final class OwnMine {
     }
 
     public enum Step {
-        PLACE,
-        DOWN,
-        UP,
-        FROM_GIVE,
-        AT_MET;
+        PLACE("МЕСТО"),
+        DOWN("ВНИЗ"),
+        UP("НАВЕРХ"),
+        FROM_GIVE("ОТДАТЬ"),
+        AT_MET("ПРИ_ВСТРЕЧЕ");
+
+        public final String savedName;
+
+        Step(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Step fromSavedName(String name) {
+            for (Step value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
     }
 
     public static final class Storey {

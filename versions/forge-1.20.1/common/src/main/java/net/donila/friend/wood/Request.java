@@ -85,7 +85,7 @@ public final class Request {
         t.putLong("from", this.fromWhere.asLong());
         t.putInt("want", this.howMany);
         t.putInt("have", this.chopped);
-        t.putString("step", this.step2.name());
+        t.putString("step", this.step2.savedName);
         if (this.tree != null) {
             t.putLong("tree", this.tree.asLong());
         }
@@ -140,7 +140,7 @@ public final class Request {
         r2.chopped = t.getInt("have");
 
         try {
-            r2.step2 = Request.Step.valueOf(t.getString("step"));
+            r2.step2 = Request.Step.fromSavedName(t.getString("step"));
         } catch (IllegalArgumentException trouble) {
             r2.step2 = Request.Step.SEARCH;
         }
@@ -208,19 +208,34 @@ public final class Request {
     }
 
     public enum Step {
-        AXE,
-        SEARCH,
-        ASKED_QUESTION,
-        GO,
-        CHOPPED_WOOD,
-        DESCENT,
-        FROM_GIVE,
-        CHEST,
-        HID,
-        REPORT,
-        AT_MET,
-        PLACE,
-        WAIT,
-        CRAFT;
+        AXE("ТОПОР"),
+        SEARCH("ИСКАТЬ"),
+        ASKED_QUESTION("СПРОСИТЬ"),
+        GO("ИДТИ"),
+        CHOPPED_WOOD("РУБИТЬ"),
+        DESCENT("СПУСК"),
+        FROM_GIVE("ОТДАТЬ"),
+        CHEST("СУНДУК"),
+        HID("ПРЯТАТЬСЯ"),
+        REPORT("ДОЛОЖИТЬ"),
+        AT_MET("ПРИ_ВСТРЕЧЕ"),
+        PLACE("МЕСТО"),
+        WAIT("ЖДАТЬ"),
+        CRAFT("КРАФТ");
+
+        public final String savedName;
+
+        Step(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Step fromSavedName(String name) {
+            for (Step value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
     }
 }

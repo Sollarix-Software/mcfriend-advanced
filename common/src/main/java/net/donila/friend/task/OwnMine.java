@@ -1061,8 +1061,8 @@ public final class OwnMine {
             p.putIntArray("share", this.trip.share2);
             p.putIntArray("got", this.trip.mines);
             p.putIntArray("kinds", this.trip.kind2);
-            p.putString("step", this.trip.step2.name());
-            p.putString("goal", this.trip.goals2.name());
+            p.putString("step", this.trip.step2.savedName);
+            p.putString("goal", this.trip.goals2.savedName);
             p.putBoolean("follow", this.trip.behindMe);
             p.putString("quit", this.trip.throwName);
             p.putLong("notBefore", this.trip.notEarly);
@@ -1154,13 +1154,13 @@ public final class OwnMine {
                 }
 
                 try {
-                    trip.step2 = OwnMine.Step.valueOf(p.getString("step"));
+                    trip.step2 = OwnMine.Step.fromSavedName(p.getString("step"));
                 } catch (IllegalArgumentException unknown) {
                     trip.step2 = OwnMine.Step.UP;
                 }
 
                 try {
-                    trip.goals2 = p.contains("goal") ? OwnMine.Goal.valueOf(p.getString("goal")) : OwnMine.Goal.ALL;
+                    trip.goals2 = p.contains("goal") ? OwnMine.Goal.fromSavedName(p.getString("goal")) : OwnMine.Goal.ALL;
                 } catch (IllegalArgumentException unknown) {
                     trip.goals2 = OwnMine.Goal.ALL;
                 }
@@ -1184,9 +1184,24 @@ public final class OwnMine {
     }
 
     public enum Goal {
-        ALL,
-        TOP,
-        DIAMOND;
+        ALL("ВСЁ"),
+        TOP("ВЕРХ"),
+        DIAMOND("АЛМАЗЫ");
+
+        public final String savedName;
+
+        Goal(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Goal fromSavedName(String name) {
+            for (Goal value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
     }
 
     public static final class Expedition {
@@ -1275,11 +1290,26 @@ public final class OwnMine {
     }
 
     public enum Step {
-        PLACE,
-        DOWN,
-        UP,
-        FROM_GIVE,
-        AT_MET;
+        PLACE("МЕСТО"),
+        DOWN("ВНИЗ"),
+        UP("НАВЕРХ"),
+        FROM_GIVE("ОТДАТЬ"),
+        AT_MET("ПРИ_ВСТРЕЧЕ");
+
+        public final String savedName;
+
+        Step(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Step fromSavedName(String name) {
+            for (Step value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
     }
 
     public static final class Storey {

@@ -544,7 +544,7 @@ public final class HomeMemory {
         d3.putInt("верх", homeMarker.top());
         d3.put("углыX", new IntArrayTag(bit(homeMarker.cornerX())));
         d3.put("углыZ", new IntArrayTag(bit(homeMarker.cornerZ())));
-        d3.putString("ступень", homeMarker.tier().name());
+        d3.putString("ступень", homeMarker.tier().savedName);
         d3.putDouble("вероятность", homeMarker.chance());
         d3.putBoolean("ночует", homeMarker.spendsNight());
         d3.putLong("с", homeMarker.with());
@@ -557,7 +557,7 @@ public final class HomeMemory {
     private static HomeMemory.Home loadHome(CompoundTag d3) {
         HomeGuess.Tier tier;
         try {
-            tier = HomeGuess.Tier.valueOf(d3.getString("ступень"));
+            tier = HomeGuess.Tier.fromSavedName(d3.getString("ступень"));
         } catch (IllegalArgumentException trouble) {
             tier = HomeGuess.Tier.BUILDING;
         }
