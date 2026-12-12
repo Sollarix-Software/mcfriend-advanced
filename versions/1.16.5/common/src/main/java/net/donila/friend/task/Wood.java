@@ -1786,7 +1786,7 @@ implements Task {
             r2.tree = b;
             break;
         }
-        if (Axes.tier(axe = who.getMainHandStack()) > 0) {
+        if (!DynamicTreesModule.branch(this.tree.species().getDefaultState()) && Axes.tier(axe = who.getMainHandStack()) > 0) {
             axe.damage(1, who.getEntityWorld().random, null);
             if (who.getMainHandStack().isEmpty() && Axes.best2(who).isEmpty()) {
                 r2.howMany = Math.min(r2.howMany, 16);

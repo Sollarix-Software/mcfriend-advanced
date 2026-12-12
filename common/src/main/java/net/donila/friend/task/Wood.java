@@ -1895,7 +1895,7 @@ public final class Wood implements Task {
         }
 
         ItemStack axe = who.getMainHandItem();
-        if (Axes.tier(axe) > 0) {
+        if (!DynamicTreesModule.branch(this.tree.species().defaultBlockState()) && Axes.tier(axe) > 0) {
             axe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
             if (who.getMainHandItem().isEmpty() && Axes.best2(who).isEmpty()) {
                 r2.howMany = Math.min(r2.howMany, 16);

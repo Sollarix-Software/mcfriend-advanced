@@ -436,14 +436,27 @@ public final class Farming implements Task {
         ItemStack knife = goal.task2() == Task.GATHER_WILD && DelightModule.knifeRequired(before)
             ? HouseholdChests.firstInSack(who, DelightModule::knife) : ItemStack.EMPTY;
         if (goal.task2() == Task.GATHER_WILD && DelightModule.knifeRequired(before) && knife.isEmpty()) return false;
+        if (goal.task2() == Task.PICK_TOMATO && this.tomatoes == 0) {
+            DelightModule.say(who, "delight_tomato_ready");
+        }
         var bounds = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
         var existingDrops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds);
         if (!DelightModule.act(who, level, pos, knife) || level.getBlockState(pos) == before) return false;
         int gathered = 0;
+        var home = who.home().home();
+        var owner = goal.task2() == Task.GATHER_WILD && home != null && home.whose() != null
+            ? level.getPlayerByUUID(home.whose()) : null;
+        boolean delivered = false;
         for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds)) {
             if (existingDrops.contains(drop)) continue;
             gathered += drop.getItem().getCount();
-            HouseholdChests.placedThing(who, drop.getItem());
+            ItemStack collected = drop.getItem().copy();
+            if (owner != null && !owner.isSpectator() && owner.distanceToSqr(who) <= 16) {
+                int count = collected.getCount();
+                owner.getInventory().add(collected);
+                delivered |= collected.getCount() < count;
+            }
+            HouseholdChests.placedThing(who, collected);
             drop.discard();
         }
         who.swing(InteractionHand.MAIN_HAND);
@@ -451,9 +464,18 @@ public final class Farming implements Task {
             this.tomatoes += gathered;
             DelightModule.say(who, "delight_tomatoes");
         } else {
-            who.diary().write(level.getGameTime(), "собрал дикое растение", "", before.getBlock().getName().getString(), 1,
+            who.diary().write(level.getGameTime(), "собрал дикое растение", "", before.getBlock().getName().getString(), gathered,
                 "Farmer’s Delight");
-            DelightModule.say(who, "delight_wild");
+            if (delivered) {
+                DelightModule.say(who, "delight_delivered");
+            } else {
+                String kind = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(before.getBlock()).getPath();
+                DelightModule.say(who, switch (kind) {
+                    case "wild_rice" -> "delight_rice";
+                    case "wild_onions" -> "delight_onion";
+                    default -> "delight_wild";
+                });
+            }
         }
         return true;
     }

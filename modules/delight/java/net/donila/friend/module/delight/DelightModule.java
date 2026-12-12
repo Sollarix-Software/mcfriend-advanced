@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public final class DelightModule implements FriendModule {
     private static final String ID = "farmersdelight";
@@ -78,13 +79,33 @@ public final class DelightModule implements FriendModule {
         return interaction.perform(who, level, pos, tool);
     }
 
-    public static void ate(BoryaEntity who, ItemStack portion) {
+    @Override
+    public void tick(BoryaEntity who) {
+        if (who.tickCount % 100 != 0 || !who.tasks().withoutDoes() || who.bubble().say()
+                || who.getTarget() != null || who.isSleeping() || who.inFaint() || who.runsAwayNow()) return;
+        BlockPos origin = who.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-2, -1, -2), origin.offset(2, 1, 2))) {
+            if (!who.level().hasChunkAt(pos)) continue;
+            BlockState frame = who.level().getBlockState(pos);
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(frame.getBlock());
+            if (!ID.equals(id.getNamespace())) continue;
+            String line = frame.is(PIE) ? "delight_pie" : frame.is(FEAST) ? "delight_feast" :
+                ("stove".equals(id.getPath()) || "cooking_pot".equals(id.getPath())) ? "delight_pot" : null;
+            if (line != null && Remark.say2(who, McFriend.id(line), null)) {
+                who.eyes().feet(Vec3.atCenterOf(pos), true);
+                return;
+            }
+        }
+    }
+
+    public static boolean ate(BoryaEntity who, ItemStack portion) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(portion.getItem());
-        if (!FriendModules.enabled(ID) || !FriendModules.option(ID + ".food", true) || !ID.equals(id.getNamespace())) return;
+        if (!FriendModules.enabled(ID) || !FriendModules.option(ID + ".food", true) || !ID.equals(id.getNamespace())) return false;
         String line = id.getPath().contains("stew") ? "delight_stew"
             : id.getPath().contains("soup") ? "delight_soup" : "delight_meal";
         say(who, line);
         who.diary().write(who.level().getGameTime(), "поел", "", portion.getHoverName().getString(), 1, "Farmer’s Delight");
+        return true;
     }
 
     public static void say(BoryaEntity who, String line) {

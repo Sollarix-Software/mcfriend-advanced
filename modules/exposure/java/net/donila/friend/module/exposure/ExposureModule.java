@@ -17,8 +17,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 public final class ExposureModule implements FriendModule {
     private static final String ID = "exposure";
@@ -90,6 +93,7 @@ public final class ExposureModule implements FriendModule {
             if (entity instanceof BoryaEntity borya) {
                 CompoundTag entry = new CompoundTag();
                 entry.putString("name", borya.getName().getString());
+                entry.putUUID("uuid", borya.getUUID());
                 entry.putString("scene", scene(borya));
                 entry.putString("mood", borya.bubble().mood());
                 entry.putBoolean("blink", borya.eyes().blinkAmount() >= 0.8F);
@@ -102,8 +106,12 @@ public final class ExposureModule implements FriendModule {
     private static void record(Object holder, Object frame, List<?> entities) {
         try {
             Object photographer = call(holder, "asHolderEntity");
+            Object executor = call(holder, "getServerPlayerExecutingExposure");
+            if (executor instanceof java.util.Optional<?> player && player.isPresent()) photographer = player.get();
             String photographerName = photographer instanceof ServerPlayer player ? player.getName().getString() : "";
             String frameId = call(frame, "identifier").toString();
+            CompoundTag exposure = (CompoundTag)call(frame, "getExtraDataForReading");
+            ListTag subjects = exposure.getList(SUBJECTS, 10);
             for (Object entity : entities) {
                 if (!(entity instanceof BoryaEntity borya) || borya.level().isClientSide) continue;
                 String marker = RECORDED + frameId;
@@ -125,7 +133,15 @@ public final class ExposureModule implements FriendModule {
                         Long.toString(Math.floorMod(borya.level().getDayTime(), 24000L)), photographerName);
                 }
                 if (available(borya) && FriendModules.option(ID + ".remarks", true)) {
-                    Remark.say2(borya, McFriend.id(borya.eyes().blinkAmount() >= 0.8F ? "exposure_blink" : "exposure_after"), null);
+                    boolean blink = false;
+                    for (int i = 0; i < subjects.size(); i++) {
+                        CompoundTag subject = subjects.getCompound(i);
+                        if (subject.hasUUID("uuid") && borya.getUUID().equals(subject.getUUID("uuid"))) {
+                            blink = subject.getBoolean("blink");
+                            break;
+                        }
+                    }
+                    Remark.say2(borya, McFriend.id(blink ? "exposure_blink" : "exposure_after"), null);
                 }
             }
         } catch (ReflectiveOperationException e) {
@@ -133,9 +149,46 @@ public final class ExposureModule implements FriendModule {
         }
     }
 
-    private static boolean available(BoryaEntity borya) {
+    public static void shutter(Object holder, ServerLevel level) {
+        if (!FriendModules.enabled(ID) || !FriendModules.option(ID + ".remarks", true)) return;
+        try {
+            if (!(call(holder, "asHolderEntity") instanceof Entity camera)) return;
+            Vec3 sight = camera.getViewVector(1.0F);
+            for (BoryaEntity borya : level.getEntitiesOfClass(BoryaEntity.class, camera.getBoundingBox().inflate(12))) {
+                Vec3 toward = borya.getEyePosition().subtract(camera.getEyePosition()).normalize();
+                if (sight.dot(toward) >= 0.97 && available(borya)
+                        && (!(camera instanceof ServerPlayer player) || player.hasLineOfSight(borya))) {
+                    Remark.say2(borya, McFriend.id("exposure_shutter"), null);
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            McFriend.LOGGER.debug("Could not read the Exposure shutter holder", e);
+        }
+    }
+
+    public static boolean available(BoryaEntity borya) {
         return borya.isAlive() && !borya.isSleeping() && !borya.inFaint() && !borya.fightHimNow()
             && !borya.runsAwayNow() && borya.tasks().withoutDoes();
+    }
+
+    @Override
+    public void tick(BoryaEntity borya) {
+        if (borya.tickCount % 10 != 0 || !available(borya) || borya.bubble().say()
+                || !FriendModules.option(ID + ".remarks", true) || !FriendModules.option(ID + ".pose", true)) return;
+        for (var player : borya.level().players()) {
+            if (player.distanceToSqr(borya) > 144 || !player.hasLineOfSight(borya)) continue;
+            Vec3 sight = borya.getEyePosition().subtract(player.getEyePosition()).normalize();
+            if (sight.dot(player.getLookAngle()) < 0.97) continue;
+            try {
+                Object camera = call(player, "getActiveExposureCamera");
+                if (camera != null && Boolean.TRUE.equals(call(camera, "isActive"))) {
+                    Remark.say2(borya, McFriend.id("exposure_pose"), null);
+                    return;
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // A player without Exposure's camera operator cannot aim a camera.
+            }
+        }
     }
 
     private static String scene(BoryaEntity borya) {

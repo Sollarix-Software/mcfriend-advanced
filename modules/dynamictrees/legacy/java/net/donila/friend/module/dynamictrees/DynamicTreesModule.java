@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -79,9 +80,17 @@ public final class DynamicTreesModule implements FriendModule {
         }
     }
 
+    public static boolean leaves(BlockState state) {
+        return FriendModules.enabled(ID) && type(state, "DynamicLeavesBlock");
+    }
+
     private static boolean root(BlockState state) {
+        return type(state, "RootyBlock");
+    }
+
+    private static boolean type(BlockState state, String simpleName) {
         for (Class<?> type = state.getBlock().getClass(); type != null; type = type.getSuperclass()) {
-            if (type.getSimpleName().equals("RootyBlock") && type.getName().contains(".dynamictrees.")) return true;
+            if (type.getSimpleName().equals(simpleName) && type.getName().contains(".dynamictrees.")) return true;
         }
         return false;
     }
@@ -128,6 +137,35 @@ public final class DynamicTreesModule implements FriendModule {
         } catch (ReflectiveOperationException e) {
             McFriend.LOGGER.debug("Could not fell the dynamic tree at {}", cut, e);
             return false;
+        }
+    }
+
+    @Override
+    public void tick(BoryaEntity borya) {
+        if (!(borya.getEntityWorld() instanceof ServerWorld)) return;
+        ServerWorld level = (ServerWorld)borya.getEntityWorld();
+        if (borya.age % 5 != 0 || !FriendModules.option(ID + ".felling", true) || waiting(borya)
+                || borya.inFaint() || borya.isSleeping() || borya.hasVehicle()) return;
+        for (Entity tree : level.getOtherEntities(borya, borya.getBoundingBox().expand(20),
+                entity -> entity.getClass().getName().endsWith("dynamictrees.entities.FallingTreeEntity"))) {
+            try {
+                Object data = tree.getClass().getMethod("getDestroyData").invoke(tree);
+                Direction side = (Direction)data.getClass().getField("toolDir").get(data);
+                if (side == null || side.getAxis() == Direction.Axis.Y) continue;
+                double x = borya.getX() - tree.getX();
+                double z = borya.getZ() - tree.getZ();
+                double along = -x * side.getOffsetX() - z * side.getOffsetZ();
+                double across = Math.abs(x * side.getOffsetZ() - z * side.getOffsetX());
+                if (along < -1 || across > 3) continue;
+                BlockPos safe = escape(level, borya.getBlockPos(), side);
+                if (safe != null && borya.sendTo(safe)) {
+                    CLEARING.put(borya, level.getTime() + 60);
+                    Remark.say2(borya, McFriend.id("dynamic_tree_falls"), null);
+                    return;
+                }
+            } catch (ReflectiveOperationException e) {
+                McFriend.LOGGER.debug("Could not read the falling tree direction", e);
+            }
         }
     }
 
