@@ -628,14 +628,6 @@ Speaks {
     }
 
     @Override
-    public boolean sendTo(BlockPos destination, PlayerEntity owner) {
-        if (this.staysDry() && this.inRain(destination, destination.add(0, Weather.head(this).getY() - this.getBlockPos().getY(), 0))) {
-            return false;
-        }
-        return super.sendTo(destination, owner);
-    }
-
-    @Override
     public void move(MovementType type, Vec3d motion) {
         if (type == MovementType.SELF && (motion.x != 0.0 || motion.z != 0.0) && this.staysDry()
                 && this.entersRain(motion)) {
@@ -2817,6 +2809,9 @@ Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, PlayerEntity owner) {
+        if (this.staysDry() && this.inRain(destination, destination.add(0, Weather.head(this).getY() - this.getBlockPos().getY(), 0))) {
+            return false;
+        }
         if (owner != null && this.perished) {
             return false;
         }

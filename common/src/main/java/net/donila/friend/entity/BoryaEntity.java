@@ -626,14 +626,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     @Override
-    public boolean sendTo(BlockPos destination, Player owner) {
-        if (this.staysDry() && this.inRain(destination, destination.offset(0, Weather.head(this).getY() - this.blockPosition().getY(), 0))) {
-            return false;
-        }
-        return super.sendTo(destination, owner);
-    }
-
-    @Override
     public void move(MoverType type, Vec3 motion) {
         if (type == MoverType.SELF && (motion.x != 0.0 || motion.z != 0.0) && this.staysDry()
                 && this.entersRain(motion)) {
@@ -3170,6 +3162,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, Player owner) {
+        if (this.staysDry() && this.inRain(destination, destination.offset(0, Weather.head(this).getY() - this.blockPosition().getY(), 0))) {
+            return false;
+        }
         if (owner != null && this.perished) {
             return false;
         } else if (owner == null || !Tiredness.withoutStrength(this) && !this.inFaint()) {
