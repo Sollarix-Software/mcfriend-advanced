@@ -39,7 +39,7 @@ public final class BoatModule implements FriendModule {
             borya.removeScoreboardTag(tag);
         }
 
-        if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
+        if (borya.hasVehicle() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
         PlayerEntity player = borya.tasks().boatCompanion();
         if (player == null || player.getEntityWorld() != borya.getEntityWorld() || !(player.getVehicle() instanceof BoatEntity)) return;
         BoatEntity boat = (BoatEntity)player.getVehicle();
