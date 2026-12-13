@@ -21,10 +21,7 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.registries.RegisterEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Forge implementation of the loader-side registrations.
@@ -34,12 +31,9 @@ import org.slf4j.LoggerFactory;
  */
 public final class ForgeRegistry implements Registry {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
-
     private static final Map<EntityType<? extends LivingEntity>, Supplier<AttributeSupplier.Builder>> ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<ResourceKey<CreativeModeTab>, TabEntries> TABS = new LinkedHashMap<>();
     private static final List<Pending<?>> PENDING = new ArrayList<>();
-    private static final Map<ResourceKey<?>, MappedRegistry<?>> OPENED = new LinkedHashMap<>();
 
     private record Pending<T>(net.minecraft.core.Registry<T> registry, ResourceLocation id, T value) {
 
@@ -59,10 +53,10 @@ public final class ForgeRegistry implements Registry {
     }
 
     static void init(IEventBus modBus) {
-        // Priority is scoped to this mod bus. Other mods may still register entries after us.
-        // Keep the registries opened for eager construction until the loader has finished.
+        // Forge dispatches each registry event to every mod bus before freezing its registries.
+        // Replaying on our bus must leave the registry writable for mods that load after us.
         modBus.addListener(EventPriority.LOWEST, (RegisterEvent event) ->
-            PENDING.forEach(pending -> pending.apply(event)));
+                PENDING.forEach(pending -> pending.apply(event)));
 
         modBus.addListener((EntityAttributeCreationEvent event) ->
                 ATTRIBUTES.forEach((type, attributes) -> event.put(type, attributes.get().build())));
@@ -73,19 +67,13 @@ public final class ForgeRegistry implements Registry {
                 callback.modify(entry -> event.accept(() -> entry));
             }
         });
-
-        // Refreeze only after all mods have had their register events.
-        modBus.addListener((FMLLoadCompleteEvent event) -> {
-            OPENED.values().forEach(ForgeRegistry::freeze);
-            OPENED.clear();
-        });
     }
 
     /**
      * Forge freezes the vanilla registries before mods are constructed, but several vanilla
      * constructors ({@code EntityType}, {@code Item}) attach an intrusive holder to their registry,
      * and the shared code builds those objects eagerly. The affected registries are therefore
-     * opened for the length of the shared init and closed once the entries have been replayed.
+     * opened before shared init. Forge freezes them at its normal lifecycle stage.
      */
     // BuiltInRegistries is deprecated for adding entries; reading the registry object is the only
     // way to reach the instance the vanilla constructors hold, so the warning is unavoidable.
@@ -98,29 +86,11 @@ public final class ForgeRegistry implements Registry {
         open(BuiltInRegistries.SOUND_EVENT);
     }
 
-    // unfreeze is deprecated for mods; it is exactly the freeze control this class has to undo and
-    // redo around the shared init, and Forge itself does the same around its register stage.
+    // Eager construction needs the vanilla registry open before Forge's registration stage.
     @SuppressWarnings("deprecation")
     private static void open(net.minecraft.core.Registry<?> registry) {
         if (registry instanceof MappedRegistry<?> mapped) {
             mapped.unfreeze();
-            OPENED.put(mapped.key(), mapped);
-        }
-    }
-
-    /**
-     * Closes a registry that was opened for eager construction.
-     *
-     * <p>1.20.1 wraps vanilla registries in its own delegate, and freezing it validates that no
-     * holder was left unbound. A failed validation means the registry simply stays open, which is
-     * the state it was in before this class touched it, so it is reported instead of thrown: the
-     * game keeps loading and the log names the registry.
-     */
-    private static void freeze(MappedRegistry<?> mapped) {
-        try {
-            mapped.freeze();
-        } catch (RuntimeException failure) {
-            LOGGER.warn("mcfriend: could not close registry {} again, it stays open", mapped.key(), failure);
         }
     }
 
