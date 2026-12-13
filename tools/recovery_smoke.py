@@ -97,7 +97,7 @@ def old_skills_file(directory, data_version):
     (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content))
 
 
-def boot(root, jar, addons, preference, expected, scenario, mask, mode):
+def boot(root, jar, addons, settings, expected, scenario, mask, mode):
     mods = root / "mods"
     config = root / "config"
     config.mkdir(exist_ok=True)
@@ -106,7 +106,7 @@ def boot(root, jar, addons, preference, expected, scenario, mask, mode):
         previous.unlink()
     for source in [jar, *addons]:
         shutil.copy2(source, mods / source.name)
-    (config / "mcfriend-server.properties").write_text(f"recovery.provider={preference}\n")
+    (config / "mcfriend-server.properties").write_text("".join(f"{key}={value}\n" for key, value in settings.items()))
     (root / "eula.txt").write_text("eula=true\n")
     (root / "user_jvm_args.txt").write_text("-Xmx2G\n")
     (root / "server.properties").write_text(
@@ -173,9 +173,14 @@ def main():
         old_skills_file(root / f"smoke-{index}" / "data", 3465 if args.loader == "forge" else 3955)
         jars = [probe, *(addons[name] for name in names)]
         expected = f"Borya recovery: {flags}, provider={provider}"
-        boot(root, args.jar.resolve(), jars, preference, expected, index, int(revive) | (2 if provider != "none" else 0), "buy")
-    boot(root, args.jar.resolve(), [probe, *addons.values()], "corpse",
+        boot(root, args.jar.resolve(), jars, {"recovery.provider": preference}, expected,
+             index, int(revive) | (2 if provider != "none" else 0), "buy")
+    boot(root, args.jar.resolve(), [probe, *addons.values()], {"recovery.provider": "corpse"},
          "Borya recovery: playerrevive=true, gravestone=true, corpse=true, provider=corpse", len(scenarios) - 1, 3, "persist")
+    old_skills_file(root / f"smoke-{len(scenarios)}" / "data", 3465 if args.loader == "forge" else 3955)
+    boot(root, args.jar.resolve(), [probe, *addons.values()],
+         {"recovery.provider": "auto", "gravestone.guide": "false", "gravestone.marker": "false"},
+         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, provider=corpse", len(scenarios), 3, "buy")
 
 
 if __name__ == "__main__":

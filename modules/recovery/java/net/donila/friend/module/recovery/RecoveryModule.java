@@ -80,8 +80,11 @@ public final class RecoveryModule {
         FriendModules.register(CORPSE, CORPSE, () -> new Provider(CORPSE));
         String preference = FriendModules.text("recovery.provider", "auto").trim().toLowerCase(java.util.Locale.ROOT);
         selected = switch (preference) {
-            case "auto" -> providers.getOrDefault(GRAVESTONE, providers.get(CORPSE));
-            case GRAVESTONE, CORPSE -> providers.get(preference);
+            case "auto" -> {
+                Provider grave = enabledProvider(GRAVESTONE);
+                yield grave != null ? grave : enabledProvider(CORPSE);
+            }
+            case GRAVESTONE, CORPSE -> enabledProvider(preference);
             default -> null;
         };
         if (selected == null && !preference.equals("auto")) {
@@ -108,6 +111,11 @@ public final class RecoveryModule {
             routes.values().removeIf(route -> route.owner.equals(owner));
             missingCorpse.remove(owner);
         });
+    }
+
+    private static Provider enabledProvider(String id) {
+        Provider provider = providers.get(id);
+        return provider != null && provider.enabled() ? provider : null;
     }
 
     public static boolean available(String skill) {
@@ -316,9 +324,14 @@ public final class RecoveryModule {
         if (player == null || !ownedBy(borya, player)) return null;
         RecoveryTarget target = current(player);
         if (target == null || !route.death.equals(target.death()) || !target.dimension().equals(level.dimension().location())
-                || !level.hasChunkAt(target.pos()) || !valid(target, find(level, target)) || danger(borya, target.pos())) return null;
+                || danger(borya, borya.blockPosition())) return null;
         boolean grave = target.provider().equals(GRAVESTONE);
         if (grave && (!player.isAlive() || player.level() != level)) return null;
+        if (!level.hasChunkAt(target.pos())) {
+            route.arrived = false;
+            return grave && player.distanceToSqr(borya) > 144 ? borya.blockPosition() : target.pos();
+        }
+        if (!valid(target, find(level, target)) || danger(borya, target.pos())) return null;
         if (borya.distanceToSqr(Vec3.atCenterOf(target.pos())) <= 16) {
             if (!route.arrived) {
                 route.arrived = true;
