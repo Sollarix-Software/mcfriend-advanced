@@ -89,9 +89,10 @@ public final class SeasonalWork implements FriendModule {
         if (now < memory.nextStockCheck) return;
         memory.nextStockCheck = now + 200;
         if (!(option("behavior") && who.firewood() == null) && !(lateAutumn && !memory.warning && option("remarks"))) return;
-        int missingLogs = RESERVE - WoodenThings.own(who, world, 0).log();
+        Reserves reserves = reserves(who, world);
+        int missingLogs = RESERVE - reserves.logs;
         if (lateAutumn && !memory.warning && option("remarks")) {
-            int food = foodReserves(who, world);
+            int food = reserves.food;
             if (missingLogs > 0 || food < RESERVE) {
                 String kind = missingLogs > 0 ? (food < RESERVE ? "supplies" : "wood") : "food";
                 memory.warning = Remark.say2(who, McFriend.id("season_low_" + kind), null);
@@ -114,21 +115,24 @@ public final class SeasonalWork implements FriendModule {
         who.firewood(request);
     }
 
-    private static int foodReserves(BoryaEntity who, ServerWorld world) {
-        int count = HouseholdChests.howManyInSack(who, Food::edible);
-        if (count >= RESERVE) return count;
+    private static Reserves reserves(BoryaEntity who, ServerWorld world) {
+        Reserves result = new Reserves();
+        result.logs = HouseholdChests.howManyInSack(who, WoodenThings::log);
+        result.food = HouseholdChests.howManyInSack(who, Food::edible);
+        if (result.full()) return result;
         for (BlockPos pos : WoodenThings.chestHome(who, world)) {
             // Read each block entity once, including the two separate halves of large chests.
             Object contents = world.getBlockEntity(pos);
             if (!(contents instanceof Inventory)) continue;
             Inventory box = (Inventory)contents;
-            for (int i = 0; i < box.size() && count < RESERVE; i++) {
+            for (int i = 0; i < box.size() && !result.full(); i++) {
                 ItemStack stack = box.getStack(i);
-                if (Food.edible(stack)) count += stack.getCount();
+                if (Food.edible(stack)) result.food += stack.getCount();
+                if (WoodenThings.log(stack)) result.logs += stack.getCount();
             }
-            if (count >= RESERVE) break;
+            if (result.full()) break;
         }
-        return count;
+        return result;
     }
 
     public static boolean season(BoryaEntity who, String season) {
@@ -208,6 +212,15 @@ public final class SeasonalWork implements FriendModule {
             memory.snow = entry.getBoolean("Snow");
             memory.warning = entry.getBoolean("Warning");
             minds.computeIfAbsent(who, ignored -> new Mind()).dimensions.put(dimension, memory);
+        }
+    }
+
+    private static final class Reserves {
+        int logs;
+        int food;
+
+        boolean full() {
+            return logs >= RESERVE && food >= RESERVE;
         }
     }
 

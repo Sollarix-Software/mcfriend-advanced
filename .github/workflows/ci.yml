@@ -391,7 +391,12 @@ jobs:
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
           test -n "$jar"
-          python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            (cd versions/forge-1.20.1/forge && ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain)
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
       - name: jar
         uses: actions/upload-artifact@v4

@@ -129,7 +129,7 @@ def running(directory, command, phase):
                 process.wait()
 
 
-def supported_scenarios(directory, command, legacy):
+def supported_scenarios(directory, command, legacy, probe):
     def set_season(server, season):
         server.send("season set " + season)
         if legacy:
@@ -142,14 +142,20 @@ def supported_scenarios(directory, command, legacy):
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_seasons"]}')
         server.condition(f"if entity {TAG}", "CI_SEASONS_ENTITY")
         server.memory('{Season:"SPRING"}', "CI_SEASONS_BASELINE")
-        set_season(server, "late_autumn")
+        set_season(server, "mid_autumn")
         server.memory('{Season:"AUTUMN"}', "CI_SEASONS_AUTUMN")
         diary = '{Журнал:[{что:"смена сезона",дело:"Serene Seasons"}]}'
         # Quote the two localized NBT keys for the legacy SNBT parser.
         diary = diary.replace("Журнал:", '"Журнал":').replace("что:", '"что":').replace("дело:", '"дело":')
         server.condition(f"if entity {TAG[:-1]},nbt={diary}]", "CI_SEASONS_DIARY")
+        if probe:
+            server.send("mcfriend_seasons_stock_test")
+            server.await_log("CI_SEASONS_RESERVES_OK", 12)
         set_season(server, "late_winter")
         server.memory('{Season:"WINTER"}', "CI_SEASONS_WINTER")
+        if probe:
+            server.send("mcfriend_seasons_test")
+            server.await_log("CI_SEASONS_CROPS_OK", 12)
 
     with running(directory, command, "restart") as server:
         server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED")
@@ -169,6 +175,7 @@ def main():
     parser.add_argument("target", choices=SERENE)
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--probe", type=Path)
     args = parser.parse_args()
     directory = args.directory.resolve()
     (directory / "mods").mkdir(parents=True, exist_ok=True)
@@ -179,6 +186,8 @@ def main():
         encoding="ascii",
     )
     shutil.copyfile(args.jar, directory / "mods" / "mcfriend.jar")
+    if args.probe:
+        shutil.copyfile(args.probe, directory / "mods" / "seasons-probe.jar")
     loader, minecraft = args.target.split("-", 1)
     legacy = minecraft == "1.16.5"
     java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if legacy else "java"
@@ -191,7 +200,20 @@ def main():
         version = "0.116.12+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  directory / "mods" / "fabric-api.jar")
-    supported_scenarios(directory, command, legacy)
+    supported_scenarios(directory, command, legacy, args.probe)
+    if args.target == "neoforge-1.21.1":
+        for project, version in (
+            ("dynamictrees", "1.7.1"),
+            ("farmers-delight", "1.21.1-1.2.9"),
+            ("coroutil", "1.21.0-1.3.8"),
+            ("zombie-awareness", "1.21.0-1.13.2"),
+        ):
+            install_mod(directory, project, version, loader, minecraft)
+        (directory / "config" / "mcfriend-server.properties").write_text("sereneseasons=true\n", encoding="utf-8")
+        with running(directory, command, "combined") as server:
+            server.condition(f"if entity {TAG}", "CI_SEASONS_COMBINED_ENTITY")
+            server.send("season set early_spring")
+            server.memory('{Season:"SPRING"}', "CI_SEASONS_COMBINED_TRANSITION")
 
 
 if __name__ == "__main__":

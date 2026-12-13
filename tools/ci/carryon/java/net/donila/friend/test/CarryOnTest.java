@@ -31,6 +31,7 @@ public final class CarryOnTest {
     }
 
     private void register(RegisterCommandsEvent event) {
+        SeasonsTest.register(event);
         event.getDispatcher().register(Commands.literal("mcfriend_carryon_test")
             .requires(source -> source.hasPermission(4))
             .executes(context -> {

@@ -1,0 +1,82 @@
+package net.donila.friend.test;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.lang.reflect.Method;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.task.SeasonalWork;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.RegisterCommandsEvent;
+
+final class SeasonsTest {
+    private SeasonsTest() {}
+
+    static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("mcfriend_seasons_test")
+            .requires(source -> source.hasPermission(4))
+            .executes(context -> {
+                crops(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_CROPS_OK"), false);
+                return 1;
+            }));
+        event.getDispatcher().register(Commands.literal("mcfriend_seasons_stock_test")
+            .requires(source -> source.hasPermission(4))
+            .executes(context -> {
+                reserves(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_RESERVES_OK"), false);
+                return 1;
+            }));
+    }
+
+    private static void crops(ServerLevel world) throws CommandSyntaxException {
+        require(FriendModules.enabled("sereneseasons"), "installed seasonal module");
+        BlockPos open = new BlockPos(5, 100, 5);
+        BlockPos glass = open.east(3).above(3);
+        BlockPos underground = new BlockPos(5, -12, 8);
+        BlockState glassBefore = world.getBlockState(glass);
+        BlockState roofBefore = world.getBlockState(underground.above());
+        try {
+            world.setBlock(glass, Blocks.GLASS.defaultBlockState(), 3);
+            world.setBlock(underground.above(), Blocks.STONE.defaultBlockState(), 3);
+            Method canPlant = SeasonalWork.class.getDeclaredMethod("canPlant", ServerLevel.class, BlockPos.class, Block.class);
+            canPlant.setAccessible(true);
+            require(!(Boolean)canPlant.invoke(null, world, open, Blocks.WHEAT), "winter wheat in open air");
+            require((Boolean)canPlant.invoke(null, world, glass.below(3), Blocks.WHEAT), "winter wheat in a greenhouse");
+            require((Boolean)canPlant.invoke(null, world, underground, Blocks.WHEAT), "winter wheat below a solid roof");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not call the farming integration", e);
+        } finally {
+            world.setBlock(glass, glassBefore, 3);
+            world.setBlock(underground.above(), roofBefore, 3);
+        }
+    }
+
+    private static void reserves(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity empty = ModEntities.BORYA.create(world);
+        BoryaEntity stocked = ModEntities.BORYA.create(world);
+        require(empty != null && stocked != null, "two autumn companions");
+        ((Entity)empty).setPos(5, 100, 5);
+        ((Entity)stocked).setPos(5, 100, 5);
+        stocked.bag().setItem(0, new ItemStack(Items.OAK_LOG, 8));
+        stocked.bag().setItem(1, new ItemStack(Items.BREAD, 8));
+        new SeasonalWork().tick(empty);
+        new SeasonalWork().tick(stocked);
+        require(empty.firewood() != null && empty.firewood().howMany == 8, "eight logs requested for empty reserves");
+        require(stocked.firewood() == null, "full reserves skip lumber task");
+    }
+
+    private static void require(boolean passed, String stage) throws CommandSyntaxException {
+        if (!passed) throw new SimpleCommandExceptionType(Component.literal(stage)).create();
+    }
+}
