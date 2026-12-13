@@ -152,6 +152,8 @@ def supported_scenarios(directory, command, legacy, probe):
         if probe:
             server.send("mcfriend_seasons_stock_test")
             server.await_log("CI_SEASONS_RESERVES_OK", 12)
+            server.send("mcfriend_seasons_messages_test")
+            server.await_log("CI_SEASONS_MESSAGES_OK", 12)
         set_season(server, "late_winter")
         server.memory('{Season:"WINTER"}', "CI_SEASONS_WINTER")
         if probe:
@@ -220,8 +222,10 @@ def main():
     legacy = args.target == "forge-1.16.5"
     java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if legacy else "java"
     command = install_loader(directory, args.target, java)
-    if loader == "fabric":
-        version = "0.42.0+1.16" if minecraft == "1.16.5" else "0.116.15+1.21.1"
+    if args.target == "fabric-1.16.5":
+        install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
+    elif loader == "fabric":
+        version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  directory / "mods" / "fabric-api.jar")
     if args.target not in SERENE:

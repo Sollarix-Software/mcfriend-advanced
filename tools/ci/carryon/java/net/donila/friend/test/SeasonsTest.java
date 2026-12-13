@@ -2,12 +2,17 @@ package net.donila.friend.test;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
+import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.SeasonAccess;
 import net.donila.friend.task.Farming;
 import net.donila.friend.task.SeasonalWork;
+import net.donila.friend.talk.Remark;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -63,10 +68,26 @@ final class SeasonsTest {
             require((Boolean)canPlant.invoke(null, world, open, Blocks.WHEAT) != crops, "winter wheat in open air");
             require((Boolean)canPlant.invoke(null, world, glass.below(3), Blocks.WHEAT), "winter wheat in a greenhouse");
             require((Boolean)canPlant.invoke(null, world, underground, Blocks.WHEAT), "winter wheat below a solid roof");
+            checkDisabledDimension(world, canPlant, open);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not call the farming integration", e);
         } finally {
             world.setBlock(glass, glassBefore, 3);
+        }
+    }
+
+    private static void checkDisabledDimension(ServerLevel world, Method canPlant, BlockPos pos)
+            throws ReflectiveOperationException, CommandSyntaxException {
+        Object config = Class.forName("sereneseasons.init.ModConfig").getField("seasons").get(null);
+        Field allowed = config.getClass().getField("whitelistedDimensions");
+        Object original = allowed.get(config);
+        try {
+            allowed.set(config, List.of());
+            SeasonAccess.reset();
+            require((Boolean)canPlant.invoke(null, world, pos, Blocks.WHEAT), "winter wheat in excluded dimension");
+        } finally {
+            allowed.set(config, original);
+            SeasonAccess.reset();
         }
     }
 
@@ -117,6 +138,16 @@ final class SeasonsTest {
         require(diary.contains("Журнал") == FriendModules.option("sereneseasons.diary", true), "seasonal diary toggle");
         if (!FriendModules.option("sereneseasons.remarks", true)) {
             require(!borya.bubble().say(), "disabled seasonal remarks leave Borya quiet");
+        }
+        for (String line : List.of("patpat_admire", "exposure_after")) {
+            BoryaEntity busy = ModEntities.BORYA.create(world);
+            require(busy != null, "active integration dialogue fixture");
+            ((Entity)busy).setPos(5, 100, 5);
+            SeasonalWork.load(busy, previous);
+            require(Remark.say2(busy, McFriend.id(line), null), "start " + line);
+            new SeasonalWork().tick(busy);
+            require(busy.bubble().say() && busy.said().may(McFriend.id("season_autumn"), world.getGameTime()),
+                "seasonal dialogue waits for " + line);
         }
     }
 
