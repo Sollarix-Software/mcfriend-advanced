@@ -439,7 +439,9 @@ public class BranchScreen extends Screen {
 
         FightScreen.TextRow how;
         if (this.recovery(n) && !RecoveryNetwork.available(n.id())) {
-            how = new FightScreen.TextRow(Component.translatable("mcfriend.recovery.unavailable." + n.id()).getString(), 9079434);
+            String key = BoryaSkills.FIRST_AID.equals(n.id())
+                ? "mcfriend.recovery.unavailable.first_aid" : "mcfriend.recovery.unavailable.return_items";
+            how = new FightScreen.TextRow(Component.translatable(key).getString(), 9079434);
         } else if (this.kind(n) == Branches.Kind.EXISTS) {
             how = new FightScreen.TextRow("Взято", 5635925);
         } else if (!this.may(n)) {

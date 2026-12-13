@@ -59,18 +59,10 @@ public final class ForgeRegistry implements Registry {
     }
 
     static void init(IEventBus modBus) {
-        // 1.20.1 fires one event per registry, so lowest priority is what puts the replay after
-        // every other listener of that registry - the same moment the single 1.21 event had.
-        modBus.addListener(EventPriority.LOWEST, (RegisterEvent event) -> {
-            PENDING.forEach(pending -> pending.apply(event));
-
-            // Entries are in place by now, so a registry opened for eager construction can be
-            // closed again without leaving unregistered holders behind.
-            MappedRegistry<?> opened = OPENED.remove(event.getRegistryKey());
-            if (opened != null) {
-                freeze(opened);
-            }
-        });
+        // Priority is scoped to this mod bus. Other mods may still register entries after us.
+        // Keep the registries opened for eager construction until the loader has finished.
+        modBus.addListener(EventPriority.LOWEST, (RegisterEvent event) ->
+            PENDING.forEach(pending -> pending.apply(event)));
 
         modBus.addListener((EntityAttributeCreationEvent event) ->
                 ATTRIBUTES.forEach((type, attributes) -> event.put(type, attributes.get().build())));
@@ -82,8 +74,7 @@ public final class ForgeRegistry implements Registry {
             }
         });
 
-        // Safety net: every registry opened for eager construction has to end up frozen again,
-        // even if Forge never fired its own register event for that registry.
+        // Refreeze only after all mods have had their register events.
         modBus.addListener((FMLLoadCompleteEvent event) -> {
             OPENED.values().forEach(ForgeRegistry::freeze);
             OPENED.clear();
