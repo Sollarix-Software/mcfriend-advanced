@@ -35,12 +35,17 @@ public final class DynamicTreesModule implements FriendModule {
 
     @Override public String id() { return ID; }
 
+    public static boolean active() {
+        return FriendModules.enabled(ID);
+    }
+
     public static boolean branch(BlockState state) {
-        if (!FriendModules.enabled(ID) || !FriendModules.option(ID + ".felling", true)) return false;
-        for (Class<?> type = state.getBlock().getClass(); type != null; type = type.getSuperclass()) {
-            if (type.getName().contains(".dynamictrees.") && type.getSimpleName().equals("BranchBlock")) return true;
-        }
-        return false;
+        return type(state, "BranchBlock");
+    }
+
+    public static boolean trunkBase(ServerLevel level, BlockPos pos, BlockState state) {
+        return active() && FriendModules.option(ID + ".felling", true)
+            && branch(state) && root(level.getBlockState(pos.below()));
     }
 
     public static boolean seed(Item item) {
@@ -101,7 +106,7 @@ public final class DynamicTreesModule implements FriendModule {
     }
 
     public static boolean fell(BoryaEntity borya, ServerLevel level, BlockPos cut, BlockState branch) {
-        if (!root(level.getBlockState(cut.below())) || borya.getMainHandItem().isEmpty()
+        if (!trunkBase(level, cut, branch) || borya.getMainHandItem().isEmpty()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
         Vec3 aim = new Vec3(cut.getX() + 0.5, cut.getY() + 0.7, cut.getZ() + 0.5);
         BlockHitResult hit = level.clip(new ClipContext(borya.getEyePosition(), aim,

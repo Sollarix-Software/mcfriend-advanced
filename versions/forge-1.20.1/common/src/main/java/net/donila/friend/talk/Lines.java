@@ -814,6 +814,7 @@ public final class Lines {
         McFriend.id("delight_meal"),
         McFriend.id("exposure_blink"),
         McFriend.id("exposure_after"),
+        McFriend.id("exposure_displayed"),
         McFriend.id("exposure_pose"),
         McFriend.id("exposure_shutter"),
         McFriend.id("dynamic_tree_planted"),

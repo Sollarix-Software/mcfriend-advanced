@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import net.donila.friend.home.Placed;
 import net.donila.friend.home.Structures;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -40,11 +41,20 @@ public final class Trees {
     }
 
     public static boolean log(BlockState s) {
-        return s.getBlock().isIn(BlockTags.LOGS) || net.donila.friend.module.dynamictrees.DynamicTreesModule.branch(s);
+        return s.getBlock().isIn(BlockTags.LOGS) || DynamicTreesModule.active() && DynamicTreesModule.branch(s);
+    }
+
+    private static boolean harvestLog(BlockState state) {
+        return DynamicTreesModule.active() ? DynamicTreesModule.branch(state) : log(state);
+    }
+
+    private static boolean harvestBase(ServerWorld level, BlockPos pos, BlockState state) {
+        return DynamicTreesModule.active() ? DynamicTreesModule.trunkBase(level, pos, state)
+            : !level.getBlockState(pos.down()).isOf(state.getBlock());
     }
 
     public static boolean aliveLeaf(BlockState s) {
-        return net.donila.friend.module.dynamictrees.DynamicTreesModule.leaves(s) || s.getBlock() instanceof LeavesBlock && s.contains((Property)LeavesBlock.PERSISTENT) && (Boolean)s.get((Property)LeavesBlock.PERSISTENT) == false;
+        return DynamicTreesModule.leaves(s) || s.getBlock() instanceof LeavesBlock && s.contains((Property)LeavesBlock.PERSISTENT) && (Boolean)s.get((Property)LeavesBlock.PERSISTENT) == false;
     }
 
     public static Tree lookOver(ServerWorld world3, BlockPos log, StringBuilder whySo) {
@@ -54,6 +64,23 @@ public final class Trees {
     public static Tree lookOver(ServerWorld world3, BlockPos log, StringBuilder whySo, boolean begun) {
         BlockPos b2;
         BlockState first = world3.getBlockState(log);
+        if (DynamicTreesModule.active()) {
+            if (!DynamicTreesModule.trunkBase(world3, log, first)) {
+                return refusal(whySo, "не основание Dynamic Trees");
+            }
+            List<BlockPos> base = List.of(log.toImmutable());
+            Placed mark = Placed.of(world3);
+            if (mark.exists(log) || inBuilding(world3, base) || hiveNearby(world3, base)) {
+                return refusal(whySo, "основание дерева защищено");
+            }
+            for (Direction side : Direction.values()) {
+                BlockPos neighbor = log.offset(side);
+                if (mark.exists(neighbor) && !torch(world3.getBlockState(neighbor))) {
+                    return refusal(whySo, "к основанию прижат блок игрока");
+                }
+            }
+            return new Tree(base.get(0), first.getBlock(), base, false, mark.grow(log));
+        }
         if (!Trees.log(first)) {
             return Trees.refusal(whySo, "не бревно");
         }
@@ -303,14 +330,14 @@ public final class Trees {
             ChunkSection[] sections = piece3.getSectionArray();
             for (int i = 0; i < sections.length; ++i) {
                 ChunkSection section = sections[i];
-                if (section == null || section.isEmpty() || !section.hasAny(Trees::log)) continue;
+                if (section == null || section.isEmpty() || !section.hasAny(Trees::harvestLog)) continue;
                 int y0 = ChunkSectionPos.getBlockCoord(i);
                 for (int y = 0; y < 16; ++y) {
                     for (int z = 0; z < 16; ++z) {
                         for (int x = 0; x < 16; ++x) {
                             BlockPos where;
                             BlockState s = section.getBlockState(x, y, z);
-                            if (!Trees.log(s) || Math.hypot((where = new BlockPos(ch.getStartX() + x, y0 + y, ch.getStartZ() + z)).getX() - this.center.getX(), where.getZ() - this.center.getZ()) > (double)this.radius || world3.getBlockState(where.down()).isOf(s.getBlock())) continue;
+                            if (!harvestLog(s) || Math.hypot((where = new BlockPos(ch.getStartX() + x, y0 + y, ch.getStartZ() + z)).getX() - this.center.getX(), where.getZ() - this.center.getZ()) > (double)this.radius || !harvestBase(world3, where, s)) continue;
                             this.trunk(world3, where);
                         }
                     }

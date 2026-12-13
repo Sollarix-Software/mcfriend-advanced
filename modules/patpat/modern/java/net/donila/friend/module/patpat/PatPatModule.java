@@ -19,8 +19,7 @@ public final class PatPatModule implements FriendModule {
     public static void patted(BoryaEntity borya, ServerPlayer player) {
         if (!FriendModules.enabled(ID) || borya.level() != player.level()
                 || !player.isAlive() || player.isSpectator() || player.distanceTo(borya) > 5
-                || !borya.isAlive() || borya.perished() || borya.isInvisible() || borya.isSleeping()
-                || borya.inFaint() || borya.fightHimNow() || borya.runsAwayNow()) return;
+                || !canReact(borya)) return;
 
         long now = borya.level().getGameTime();
         Reaction reaction = reactions.computeIfAbsent(borya, ignored -> new Reaction());
@@ -33,8 +32,9 @@ public final class PatPatModule implements FriendModule {
         }
 
         reaction.nextPat = now + 100;
-        if (FriendModules.option("patpat.remarks", true) && !borya.bubble().say()) {
-            Remark.say2(borya, McFriend.id("patpat_admire"), null);
+        if (FriendModules.option("patpat.remarks", true)) {
+            reaction.pendingUntil = now + 80;
+            admire(borya, reaction);
         }
         if (FriendModules.option("patpat.diary", true) && now >= reaction.nextDiary
                 && borya.getRandom().nextInt(5) == 0) {
@@ -43,7 +43,30 @@ public final class PatPatModule implements FriendModule {
         }
     }
 
+    @Override
+    public void tick(BoryaEntity borya) {
+        Reaction reaction = reactions.get(borya);
+        if (reaction == null || reaction.pendingUntil == 0) return;
+        if (borya.level().getGameTime() >= reaction.pendingUntil || !canReact(borya)) {
+            reaction.pendingUntil = 0;
+        } else if (borya.tickCount % 5 == 0) {
+            admire(borya, reaction);
+        }
+    }
+
+    private static boolean canReact(BoryaEntity borya) {
+        return borya.isAlive() && !borya.perished() && !borya.isInvisible() && !borya.isSleeping()
+            && !borya.inFaint() && !borya.fightHimNow() && !borya.runsAwayNow();
+    }
+
+    private static void admire(BoryaEntity borya, Reaction reaction) {
+        if (!borya.bubble().say() && Remark.say2(borya, McFriend.id("patpat_admire"), null)) {
+            reaction.pendingUntil = 0;
+        }
+    }
+
     private static final class Reaction {
+        long pendingUntil;
         long nextPat;
         long nextGrumble;
         long nextDiary;
