@@ -44,7 +44,12 @@ def install_mod(directory, project, version, loader, minecraft):
     release = next((v for v in versions if v["version_number"] == version), None)
     if release is None:
         raise RuntimeError(f"No {project} {version} release for {loader} {minecraft}")
-    primary = next(file for file in release["files"] if file["primary"])
+    files = release["files"]
+    primary = next((file for file in files if file["primary"]), None)
+    if primary is None and len(files) == 1:
+        primary = files[0]
+    if primary is None:
+        raise RuntimeError(f"No primary file for {project} {version}")
     jar = directory / "mods" / f"{project}.jar"
     download(primary["url"], jar)
     if hashlib.sha512(jar.read_bytes()).hexdigest() != primary["hashes"]["sha512"]:
