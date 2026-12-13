@@ -12,6 +12,7 @@ import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.task.SeasonalWork;
 import net.donila.friend.module.carryon.CarryOnModule;
 import net.donila.friend.module.handlight.HandLightModule;
 import net.donila.friend.module.patpat.PatPatModule;
@@ -68,6 +69,7 @@ public final class FriendModules {
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
         WildlifeModule.register();
         ZombieAwarenessModule.register();
+        SeasonalWork.register();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();

@@ -296,7 +296,7 @@ public final class Farming implements Task {
                 if (ripeHarvest(up) && d < dRipe) {
                     dRipe = d;
                     ripe = above.immutable();
-                } else if (up.isAir() && d < dEmpty) {
+                } else if (up.isAir() && d < dEmpty && (!existsSeeds || !plantableSeed(who, world3, above).isEmpty())) {
                     dEmpty = d;
                     empty = above.immutable();
                 }
@@ -379,7 +379,7 @@ public final class Farming implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 5, 0.25, 0.2, 0.25, 0.02);
             }
             case PLANTED -> {
-                ItemStack seed = HouseholdChests.firstInSack(who, THIS_SEEDS);
+                ItemStack seed = plantableSeed(who, world3, p);
                 if (seed.isEmpty()) {
                     return;
                 }
@@ -408,6 +408,14 @@ public final class Farming implements Task {
         }
     }
 
+    private static ItemStack plantableSeed(BoryaEntity who, ServerLevel level, BlockPos pos) {
+        return HouseholdChests.firstInSack(who, stack -> {
+            if (stack.isEmpty()) return false;
+            Block crop = SOWING.get(stack.getItem());
+            return crop != null && SeasonalWork.canPlant(level, pos, crop);
+        });
+    }
+
     private boolean goalsCurrent(ServerLevel world3, BoryaEntity who, Goal ts) {
         BlockPos p = ts.where();
         if (!world3.isLoaded(p)) {
@@ -422,7 +430,7 @@ public final class Farming implements Task {
             case REEDS -> st.is(Blocks.SUGAR_CANE) && world3.getBlockState(p.below()).is(Blocks.SUGAR_CANE);
             case PLANTED -> world3.getBlockState(p.below()).is(Blocks.FARMLAND)
                 && st.isAir()
-                && HouseholdChests.existsInSack(who, THIS_SEEDS);
+                && !plantableSeed(who, world3, p).isEmpty();
             case TILL -> (st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK))
                 && world3.getBlockState(p.above()).isAir()
                 && HouseholdChests.existsInSack(who, THIS_HOE);

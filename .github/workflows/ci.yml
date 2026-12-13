@@ -385,6 +385,19 @@ jobs:
           wait "$server_pid"
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
+      - name: Exercise packaged Serene Seasons integration
+        if: matrix.target != 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          test -n "$jar"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            (cd versions/forge-1.20.1/forge && ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain)
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
+
       - name: jar
         uses: actions/upload-artifact@v4
         with:
@@ -457,3 +470,8 @@ jobs:
           path: versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
           if-no-files-found: error
           retention-days: 14
+
+      - name: Exercise packaged Serene Seasons integration on Forge 1.16.5
+        run: |
+          python3 -u tools/ci/serene_seasons.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/serene-seasons"

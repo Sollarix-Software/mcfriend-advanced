@@ -257,7 +257,7 @@ public final class Farming implements Task {
                 if (ripeHarvest(up) && d < dRipe) {
                     dRipe = d;
                     ripe = above.toImmutable();
-                } else if (up.isAir() && d < dEmpty) {
+                } else if (up.isAir() && d < dEmpty && (!existsSeeds || !plantableSeed(who, world3, toward.up()).isEmpty())) {
                     dEmpty = d;
                     empty = above.toImmutable();
                 }
@@ -349,7 +349,7 @@ public final class Farming implements Task {
             HouseholdChests.placedDrop(who, loot);
             world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, (double)p.getX() + 0.5, (double)p.getY() + 0.4, (double)p.getZ() + 0.5, 5, 0.25, 0.2, 0.25, 0.02);
         } else if (task2 == TASK_PLANTED) {
-            ItemStack seed = HouseholdChests.firstInSack(who, THIS_SEEDS);
+            ItemStack seed = plantableSeed(who, world3, p);
             if (seed.isEmpty()) {
                 return;
             }
@@ -375,6 +375,14 @@ public final class Farming implements Task {
         }
     }
 
+    private static ItemStack plantableSeed(BoryaEntity who, ServerWorld level, BlockPos pos) {
+        return HouseholdChests.firstInSack(who, stack -> {
+            if (stack.isEmpty()) return false;
+            Block crop = culture(stack.getItem());
+            return crop != null && SeasonalWork.canPlant(level, pos, crop);
+        });
+    }
+
     private boolean goalsCurrent(ServerWorld world3, BoryaEntity who, BlockPos p, int task2) {
         if (!world3.isChunkLoaded(p)) {
             return false;
@@ -392,7 +400,7 @@ public final class Farming implements Task {
         if (task2 == TASK_PLANTED) {
             return world3.getBlockState(p.down()).getBlock() instanceof FarmlandBlock
                 && st.isAir()
-                && HouseholdChests.existsInSack(who, THIS_SEEDS);
+                && !plantableSeed(who, world3, p).isEmpty();
         }
         if (task2 == TASK_TILL) {
             return (st.isOf(Blocks.DIRT) || st.isOf(Blocks.GRASS_BLOCK))

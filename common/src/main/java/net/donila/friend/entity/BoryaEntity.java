@@ -72,6 +72,7 @@ import net.donila.friend.task.RainTalk;
 import net.donila.friend.task.Shelter;
 import net.donila.friend.task.Sights;
 import net.donila.friend.task.Sleep;
+import net.donila.friend.task.SeasonalWork;
 import net.donila.friend.task.Spots;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Tasks;
@@ -2753,7 +2754,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", !homeExists ? "дома нет" : (this.switched("ходить за мной") ? "«Иди за мной»" : "ты пришёл"));
         }
 
-        if ((this.wasOccupied || watch || this.mine.timeToHome(this))
+        if ((this.wasOccupied || watch || this.mine.timeToHome(this) || SeasonalWork.earlyHome(this))
             && !occupied
             && !nearby
             && homeExists
@@ -3701,6 +3702,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
@@ -3794,6 +3796,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
         this.fish.save(nbt);

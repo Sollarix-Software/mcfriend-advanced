@@ -1187,7 +1187,7 @@ implements Task {
             return;
         }
         this.towardLandmark = null;
-        if (who.getEntityWorld().random.nextDouble() < 0.4 && this.towardLandmark2(who)) {
+        if (who.getEntityWorld().random.nextDouble() < landmarkChance(who) && this.towardLandmark2(who)) {
             return;
         }
         boolean small = Appearance.firstBottom(who.getEntityWorld()) || who.mine().self().trainingNights(who) || who.getEntityWorld().random.nextDouble() < Settings.get().idleShortWalkChance();
@@ -1206,11 +1206,20 @@ implements Task {
         this.go(who, spot, Phase.WANDER);
     }
 
+    private static double landmarkChance(BoryaEntity who) {
+        return SeasonalWork.season(who, "SPRING") || SeasonalWork.season(who, "SUMMER") ? 0.65 : 0.4;
+    }
+
+    private static boolean landmarkAllowed(BoryaEntity who, Sights.Landmark landmark) {
+        return landmark == Sights.Landmark.FLOWER || landmark == Sights.Landmark.LIGHT_N || landmark == Sights.Landmark.ORE
+            || landmark == Sights.Landmark.WATER && SeasonalWork.season(who, "SUMMER");
+    }
+
     private boolean towardLandmark2(BoryaEntity who) {
         ArrayList<Sights.Notable> nearby = new ArrayList<Sights.Notable>();
         Vec3d byHome = this.home2 ? this.anchor(who) : null;
         for (Sights.Notable p : Sights.landmark2(who.getEntityWorld(), (Entity)who, 12, 3, who.getEntityWorld().random)) {
-            if (p.kind() != Sights.Landmark.FLOWER && p.kind() != Sights.Landmark.LIGHT_N && p.kind() != Sights.Landmark.ORE || !who.mine().mayThereTo(who, p.where()) || byHome != null && p.where().getSquaredDistance(byHome.x, byHome.y, byHome.z, false) > this.room() * this.room() || this.youUnderGround && this.player != null && p.where().getSquaredDistance(this.player.getBlockPos()) > 36.0) continue;
+            if (!landmarkAllowed(who, p.kind()) || !who.mine().mayThereTo(who, p.where()) || byHome != null && p.where().getSquaredDistance(byHome.x, byHome.y, byHome.z, false) > this.room() * this.room() || this.youUnderGround && this.player != null && p.where().getSquaredDistance(this.player.getBlockPos()) > 36.0) continue;
             double far = Math.hypot((double)p.where().getX() + 0.5 - who.getX(), (double)p.where().getZ() + 0.5 - who.getZ());
             Integer to = this.seen.get(p.where());
             if (far < 3.0 || far > 12.0 || to != null && who.age < to || !Sights.sawCell((Entity)who, p.where())) continue;
@@ -1218,6 +1227,16 @@ implements Task {
         }
         while (!nearby.isEmpty()) {
             Sights.Notable p = (Sights.Notable)nearby.remove(who.getEntityWorld().random.nextInt(nearby.size()));
+            Sights.Landmark preferred = SeasonalWork.season(who, "SPRING") ? Sights.Landmark.FLOWER
+                : SeasonalWork.season(who, "SUMMER") ? Sights.Landmark.WATER : null;
+            if (preferred != null && p.kind() != preferred) {
+                for (int i = 0; i < nearby.size(); i++) {
+                    if (nearby.get(i).kind() == preferred) {
+                        p = nearby.set(i, p);
+                        break;
+                    }
+                }
+            }
             BlockPos gettingUp = this.standsBy(who, p.where());
             if (gettingUp == null) continue;
             this.towardLandmark = p;
