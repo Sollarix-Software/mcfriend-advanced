@@ -45,10 +45,9 @@ final class SeasonsTest {
         BlockPos glass = open.east(3).above(3);
         BlockPos underground = new BlockPos(5, -12, 8);
         BlockState glassBefore = world.getBlockState(glass);
-        BlockState roofBefore = world.getBlockState(underground.above());
         try {
             world.setBlock(glass, Blocks.GLASS.defaultBlockState(), 3);
-            world.setBlock(underground.above(), Blocks.STONE.defaultBlockState(), 3);
+            require(!world.canSeeSky(underground), "underground fixture is shielded from skylight");
             Method canPlant = SeasonalWork.class.getDeclaredMethod("canPlant", ServerLevel.class, BlockPos.class, Block.class);
             canPlant.setAccessible(true);
             require(!(Boolean)canPlant.invoke(null, world, open, Blocks.WHEAT), "winter wheat in open air");
@@ -58,7 +57,6 @@ final class SeasonsTest {
             throw new IllegalStateException("Could not call the farming integration", e);
         } finally {
             world.setBlock(glass, glassBefore, 3);
-            world.setBlock(underground.above(), roofBefore, 3);
         }
     }
 

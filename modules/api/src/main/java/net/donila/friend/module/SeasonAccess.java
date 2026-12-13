@@ -75,6 +75,28 @@ public final class SeasonAccess {
         }
     }
 
+    public static String precipitation(Object level, Object biome, Object biomeKey, Object pos, String vanilla, boolean legacy) {
+        if (unavailable) return vanilla;
+        try {
+            Api a = api(legacy);
+            Object config = a.seasons == null ? null : a.seasons.get(null);
+            Object snow = a.snow.get(config);
+            boolean seasonalSnow = legacy ? Boolean.TRUE.equals(snow.getClass().getMethod("get").invoke(snow))
+                : Boolean.TRUE.equals(snow);
+            if (!legacy) {
+                String seasonal = name(a.precipitation.invoke(null, level, biome, pos));
+                return seasonalSnow || "NONE".equals(seasonal) || "NONE".equals(vanilla) ? seasonal : vanilla;
+            }
+            if (!"SNOW".equals(vanilla)
+                    && (biomeKey == null || !Boolean.TRUE.equals(a.rain.invoke(null, level, biomeKey)))) return "NONE";
+            if (!seasonalSnow) return "SNOW".equals(vanilla) ? "SNOW" : "RAIN";
+            return ((Float)a.precipitation.invoke(null, biome, pos, level)) < 0.15F ? "SNOW" : "RAIN";
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            fail(e);
+            return vanilla;
+        }
+    }
+
     private static Api api(boolean legacy) throws ReflectiveOperationException {
         if (api == null) api = new Api(legacy);
         return api;
@@ -101,7 +123,8 @@ public final class SeasonAccess {
 
     private static final class Api {
         final Method state, season, subSeason, tropicalSeason, clock, dimension, crop, fertile, enabledBiome, tropicalBiome;
-        final Field seasons, greenhouse;
+        final Method precipitation, rain;
+        final Field seasons, greenhouse, snow;
 
         Api(boolean legacy) throws ReflectiveOperationException {
             Class<?> helper = Class.forName(PREFIX + "api.season.SeasonHelper");
@@ -119,6 +142,10 @@ public final class SeasonAccess {
             crop = legacy ? null : method(fertility, "isCrop", 1, true);
             fertile = method(fertility, "isCropFertile", 3, true);
             greenhouse = blocks.getField(legacy ? "greenhouse_glass" : "GREENHOUSE_GLASS");
+            snow = config.getField("generateSnowAndIce");
+            Class<?> weather = Class.forName(PREFIX + "season.SeasonHooks");
+            precipitation = method(weather, legacy ? "getBiomeTemperatureHook" : "getPrecipitationAtSeasonal", 3, true);
+            rain = legacy ? method(weather, "shouldRainInBiomeInSeason", 2, true) : null;
             Class<?> biomes = legacy ? Class.forName(PREFIX + "config.BiomeConfig") : null;
             enabledBiome = legacy ? method(biomes, "enablesSeasonalEffects", 1, true) : null;
             tropicalBiome = legacy ? method(biomes, "usesTropicalSeasons", 1, true) : null;

@@ -333,7 +333,7 @@ def process(path, members, member_desc, tiny, supers, dry):
             report.append("  ! no @At mapping for %s.%s%s" % (owner_part, member, desc))
             return match.group(0)
         report.append("  @At %s.%s%s -> %s" % (owner_part, member, desc, srg))
-        return 'target="L%s;%s%s' % (tiny.get(owner_part, owner_part), srg, desc)
+        return 'target="L%s;%s%s' % (tiny.get(owner_part, owner_part), srg, descriptor_to_mcp(desc, tiny))
 
     text = re.sub(r'target\s*=\s*"L([\w/$]+);([\w$]+)(\([^"]*)?', fix_at_target, text)
 

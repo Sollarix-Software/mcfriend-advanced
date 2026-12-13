@@ -154,8 +154,17 @@ def supported_scenarios(directory, command, legacy, probe):
         set_season(server, "late_winter")
         server.memory('{Season:"WINTER"}', "CI_SEASONS_WINTER")
         if probe:
+            server.send("fill 2 -11 5 8 -11 11 minecraft:stone")
+            server.condition("if block 5 -11 8 minecraft:stone", "CI_SEASONS_ROOF_READY")
+            time.sleep(2)
             server.send("mcfriend_seasons_test")
             server.await_log("CI_SEASONS_CROPS_OK", 12)
+        server.send("setblock 5 99 5 minecraft:stone")
+        server.send("weather rain 120")
+        server.send(f"data merge entity {TAG} {{NoAI:0b}}")
+        server.memory('{Season:"WINTER",Snow:1b}', "CI_SEASONS_FIRST_SNOW")
+        server.send(f"data merge entity {TAG} {{NoAI:1b}}")
+        server.send("weather clear 120")
 
     with running(directory, command, "restart") as server:
         server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED")

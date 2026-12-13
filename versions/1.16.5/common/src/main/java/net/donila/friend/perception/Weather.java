@@ -6,9 +6,12 @@ package net.donila.friend.perception;
 import java.util.HashMap;
 import java.util.Locale;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.SeasonAccess;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -70,7 +73,7 @@ public final class Weather {
             return new Summary(Weather.precipitation(world3, onPrepHim), Where.ON_PREP_HIM_LOC, Roof.NO, 0.0);
         }
         BlockPos top = world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, feet);
-        Biome.Precipitation there = top.getY() > feet.getY() ? ((Biome)world3.getBiome(top)).getPrecipitation() : Biome.Precipitation.NONE;
+        Biome.Precipitation there = top.getY() > feet.getY() ? precipitationAt(world3, top) : Biome.Precipitation.NONE;
         double toTop = top.getY() - feet.getY();
         if (there != Biome.Precipitation.NONE && (toTop <= 32.0 || around != null)) {
             return new Summary(Weather.precipitation(world3, there), Where.SHELTERED, Weather.roof(world3, feet, head, top), toTop);
@@ -89,7 +92,16 @@ public final class Weather {
         if (!world3.isRaining() || !world3.isSkyVisible(where) || world3.getTopPosition(Heightmap.Type.MOTION_BLOCKING, where).getY() > where.getY()) {
             return Biome.Precipitation.NONE;
         }
-        return ((Biome)world3.getBiome(where)).getPrecipitation();
+        return precipitationAt(world3, where);
+    }
+
+    private static Biome.Precipitation precipitationAt(World world, BlockPos pos) {
+        Biome biome = world.getBiome(pos);
+        Biome.Precipitation vanilla = biome.getPrecipitation();
+        if (world.isClient || !FriendModules.enabled("sereneseasons")
+                || SeasonAccess.calendar(world, world.getRegistryKey(), world.getTime(), true) == null) return vanilla;
+        Object key = world.getRegistryManager().get(Registry.BIOME_KEY).getKey(biome).orElse(null);
+        return Biome.Precipitation.valueOf(SeasonAccess.precipitation(world, biome, key, pos, vanilla.name(), true));
     }
 
     private static Precipitation precipitation(World world3, Biome.Precipitation what) {

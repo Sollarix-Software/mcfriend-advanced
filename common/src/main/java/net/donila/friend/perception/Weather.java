@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.SeasonAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.world.level.Level;
@@ -71,7 +73,7 @@ public final class Weather {
                 return new Weather.Summary(precipitation(world3, onPrepHim), Weather.Where.ON_PREP_HIM_LOC, Weather.Roof.NO, 0.0);
             } else {
                 BlockPos top = world3.getHeightmapPos(Types.MOTION_BLOCKING, feet);
-                Biome.Precipitation there = top.getY() > feet.getY() ? ((Biome)world3.getBiome(top).value()).getPrecipitationAt(top) : Biome.Precipitation.NONE;
+                Biome.Precipitation there = top.getY() > feet.getY() ? precipitationAt(world3, top) : Biome.Precipitation.NONE;
                 double toTop = top.getY() - feet.getY();
                 if (there == Biome.Precipitation.NONE || !(toTop <= 32.0) && around == null) {
                     return there == Biome.Precipitation.NONE && around != null
@@ -92,8 +94,16 @@ public final class Weather {
 
     public static Biome.Precipitation falls(Level world3, BlockPos where) {
         return world3.isRaining() && world3.canSeeSky(where) && world3.getHeightmapPos(Types.MOTION_BLOCKING, where).getY() <= where.getY()
-            ? ((Biome)world3.getBiome(where).value()).getPrecipitationAt(where)
+            ? precipitationAt(world3, where)
             : Biome.Precipitation.NONE;
+    }
+
+    private static Biome.Precipitation precipitationAt(Level world, BlockPos pos) {
+        var biome = world.getBiome(pos);
+        Biome.Precipitation vanilla = biome.value().getPrecipitationAt(pos);
+        if (world.isClientSide || !FriendModules.enabled("sereneseasons")
+                || SeasonAccess.calendar(world, world.dimension(), world.getGameTime(), false) == null) return vanilla;
+        return Biome.Precipitation.valueOf(SeasonAccess.precipitation(world, biome, null, pos, vanilla.name(), false));
     }
 
     private static Weather.Precipitation precipitation(Level world3, Biome.Precipitation what) {
