@@ -25,17 +25,28 @@ public final class ExposurePose {
         Vec3 eye = camera.getEyePosition();
         Vec3 toBorya = borya.getEyePosition().subtract(eye);
         if (toBorya.lengthSqr() < 0.01 || toBorya.normalize().dot(camera.getViewVector(1.0F)) < 0.97) return null;
+        return isLookingThrough() ? eye.subtract(borya.getEyePosition()) : null;
+    }
+
+    public static boolean isLookingThrough() {
+        if (unavailable || !FriendModules.enabled("exposure")) return false;
         try {
-            if (viewfinder == null) {
-                Class<?> cameraClient = Class.forName("io.github.mortuusars.exposure.client.camera.CameraClient");
-                viewfinder = cameraClient.getMethod("viewfinder");
-                looking = viewfinder.getReturnType().getMethod("isLookingThrough");
+            if (looking == null) {
+                try {
+                    Class<?> cameraClient = Class.forName("io.github.mortuusars.exposure.client.camera.CameraClient");
+                    viewfinder = cameraClient.getMethod("viewfinder");
+                    looking = viewfinder.getReturnType().getMethod("isLookingThrough");
+                } catch (ClassNotFoundException legacy) {
+                    Class<?> finder = Class.forName("io.github.mortuusars.exposure.camera.viewfinder.Viewfinder");
+                    looking = finder.getMethod("isLookingThrough");
+                }
             }
+            if (viewfinder == null) return Boolean.TRUE.equals(looking.invoke(null));
             Object finder = viewfinder.invoke(null);
-            return finder != null && Boolean.TRUE.equals(looking.invoke(finder)) ? eye.subtract(borya.getEyePosition()) : null;
+            return finder != null && Boolean.TRUE.equals(looking.invoke(finder));
         } catch (ReflectiveOperationException | LinkageError e) {
             unavailable = true;
-            return null;
+            return false;
         }
     }
 

@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ExampleClientMixin",
+		"ExposureViewfinderSpeech",
 		"GuiTexts",
 		"ModelHeads",
 		"ParticleLightFromWindow"

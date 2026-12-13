@@ -5,6 +5,7 @@ import net.donila.friend.settings.SettingsFile;
 
 import java.util.List;
 import net.donila.friend.client.mixin.GuiTexts;
+import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.CarrySpeech;
 import net.donila.friend.talk.Sounds;
@@ -54,9 +55,9 @@ public final class BubbleHud {
         Sounds.meow(player, speech.mood());
     }
 
-    private static String visibleText(Player player) {
+    private static String visibleText(Player player, boolean inViewfinder) {
         if (listener.get() == player && player.tickCount < carryUntil) return carryText;
-        Entity speaker = found(player);
+        Entity speaker = found(player, inViewfinder);
         return speaker == null ? "" : ((Speaks)speaker).bubble().textForClient();
     }
 
@@ -73,19 +74,30 @@ public final class BubbleHud {
     }
 
     public static boolean aboveHead() {
-        return where != BubbleHud.Where.ABOVE_INVENTORY;
+        return where != BubbleHud.Where.ABOVE_INVENTORY
+                && (Minecraft.getInstance().options.hideGui || !ExposurePose.isLookingThrough());
     }
 
     public static void draw(GuiGraphics canvas) {
+        if (!ExposurePose.isLookingThrough()) draw(canvas, false);
+    }
+
+    public static void drawInViewfinder(GuiGraphics canvas) {
+        if (ExposurePose.isLookingThrough()) draw(canvas, true);
+    }
+
+    private static void draw(GuiGraphics canvas, boolean inViewfinder) {
         Minecraft game = Minecraft.getInstance();
         if (game.player != null && game.level != null && !game.options.hideGui) {
-            String text = visibleText(game.player);
+            String text = visibleText(game.player, inViewfinder);
             if (!text.isEmpty()) {
                 Font font = game.font;
                 List<FormattedCharSequence> lines2 = font.split(Component.literal(text), 220);
                 if (!lines2.isEmpty()) {
                     int middle = canvas.guiWidth() / 2;
-                    int lower = canvas.guiHeight() - 62 - (int)Math.round(lifts2(game, canvas.guiHeight(), 9));
+                    int lower = inViewfinder
+                            ? 16 + (lines2.size() - 1) * 11
+                            : canvas.guiHeight() - 62 - (int)Math.round(lifts2(game, canvas.guiHeight(), 9));
 
                     for (int i = lines2.size() - 1; i >= 0; i--) {
                         FormattedCharSequence lines = lines2.get(i);
@@ -130,7 +142,7 @@ public final class BubbleHud {
         return lifts;
     }
 
-    private static Entity found(Player player) {
+    private static Entity found(Player player, boolean inViewfinder) {
         Entity best2 = null;
         double nearest = 576.0;
 
@@ -138,7 +150,8 @@ public final class BubbleHud {
             if (nearby instanceof Speaks say && nearby instanceof LivingEntity) {
                 Bubble cloud = say.bubble();
                 String text = cloud.textForClient();
-                if (text != null && !text.isEmpty() && (where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby))) {
+                if (text != null && !text.isEmpty()
+                        && (inViewfinder || where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby))) {
                     double far = player.distanceToSqr(nearby);
                     if (far < nearest) {
                         nearest = far;
