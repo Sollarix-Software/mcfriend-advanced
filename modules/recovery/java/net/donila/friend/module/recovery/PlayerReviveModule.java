@@ -61,6 +61,17 @@ final class PlayerReviveModule implements FriendModule {
         return active != null && active.ready && FriendModules.option(ID + ".assist", true);
     }
 
+    static boolean downed(Player player) {
+        if (!(player instanceof ServerPlayer) || active == null || !active.ready) return false;
+        try {
+            Object status = active.getBleeding.invoke(null, player);
+            return status != null && (boolean) active.isBleeding.invoke(status);
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            active.disable(failure);
+            return false;
+        }
+    }
+
     static BlockPos destination(BoryaEntity borya) {
         if (!available() || !(borya.level() instanceof ServerLevel level)) return null;
         Companion companion = active.companions.get(borya);

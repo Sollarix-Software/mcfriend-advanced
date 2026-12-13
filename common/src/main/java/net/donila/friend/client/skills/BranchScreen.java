@@ -358,7 +358,7 @@ public class BranchScreen extends Screen {
             g.blitSprite(EXPERIENCE, 182, 5, 0, 0, ox - 91, oy, pW, 5);
         }
 
-        int points = own2 ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+        int points = own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(BoryaProgress.points());
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             g.drawString(this.font, so, 353 - this.font.width(so), oy - 2, 8453920, true);

@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -119,6 +120,12 @@ public final class RecoveryModule {
 
     public static int availability() {
         return (available(BoryaSkills.FIRST_AID) ? 1 : 0) | (available(BoryaSkills.RETURN_ITEMS) ? 2 : 0);
+    }
+
+    public static String revivalBlock(Player player) {
+        if (!PlayerReviveModule.downed(player)) return "";
+        return PlayerLanguage.code(player).equals("ru_ru")
+            ? "Сначала тебя должны поднять" : "You need to be revived first";
     }
 
     public static void gravePlaced(BlockEntity grave) {

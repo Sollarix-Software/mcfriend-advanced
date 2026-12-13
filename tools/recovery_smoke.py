@@ -1,9 +1,12 @@
 """Boot the built mod with each optional recovery backend on a CI server."""
 
 import argparse
+import gzip
 import hashlib
 import json
+import os
 import shutil
+import struct
 import subprocess
 import time
 import urllib.parse
@@ -12,8 +15,10 @@ from pathlib import Path
 
 
 MODS = {
-    "neoforge": {"playerrevive": "2.1.3", "gravestone-mod": "neoforge-1.21.1-1.0.40", "corpse": "neoforge-1.21.1-1.1.22"},
-    "forge": {"playerrevive": "2.0.31", "gravestone-mod": "forge-1.20.1-1.0.35", "corpse": "forge-1.20.1-1.0.23"},
+    "neoforge": {"playerrevive": "2.1.3", "creativecore": "2.13.54",
+                 "gravestone-mod": "neoforge-1.21.1-1.0.40", "corpse": "neoforge-1.21.1-1.1.22"},
+    "forge": {"playerrevive": "2.0.31", "creativecore": "2.12.42",
+              "gravestone-mod": "forge-1.20.1-1.0.35", "corpse": "forge-1.20.1-1.0.23"},
 }
 
 
@@ -38,11 +43,9 @@ def install(loader, game, version, root):
 def download_mod(slug, wanted, loader, game, cache):
     filters = urllib.parse.urlencode({"loaders": json.dumps([loader]), "game_versions": json.dumps([game])})
     versions = json.loads(fetch(f"https://api.modrinth.com/v2/project/{slug}/version?{filters}"))
-    version = next((entry for entry in versions if entry["version_number"] == wanted), None) if wanted else next(
-        (entry for entry in versions if entry["version_type"] == "release"), None
-    )
+    version = next((entry for entry in versions if entry["version_number"] == wanted), None)
     if version is None:
-        raise RuntimeError(f"No {slug} {wanted or 'release'} for {loader} {game}")
+        raise RuntimeError(f"No {slug} {wanted} for {loader} {game}")
     primary = next(file for file in version["files"] if file["primary"])
     data = fetch(primary["url"])
     if hashlib.sha512(data).hexdigest() != primary["hashes"]["sha512"]:
@@ -53,7 +56,48 @@ def download_mod(slug, wanted, loader, game, cache):
     return path
 
 
-def boot(root, jar, addons, preference, expected, scenario):
+def compile_probe(loader, root, cache):
+    template = Path(__file__).with_name("ci") / "recovery" / "RecoveryProbe.java.in"
+    source = template.read_text(encoding="utf-8")
+    legacy = loader == "forge"
+    source = source.replace("@LOADER@", "net.minecraftforge" if legacy else "net.neoforged")
+    source = source.replace("@LOADER_BUS@", "net.minecraftforge.eventbus.api" if legacy else "net.neoforged.bus.api")
+    source = source.replace("@LEGACY_IMPORT@", "import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;" if legacy else "")
+    constructor = ("public RecoveryProbe(FMLJavaModLoadingContext context) { context.getModEventBus().addListener(this::setup); }"
+                   if legacy else "public RecoveryProbe(IEventBus modBus) { modBus.addListener(this::setup); }")
+    source = source.replace("@CONSTRUCTOR@", constructor)
+    java = cache / "RecoveryProbe.java"
+    java.write_text(source, encoding="utf-8")
+    classes = cache / "probe"
+    classes.mkdir()
+    classpath = os.pathsep.join(str(jar) for jar in (root / "libraries").rglob("*.jar"))
+    subprocess.run(["javac", "--release", "17" if legacy else "21", "-classpath", classpath,
+                    "-d", str(classes), str(java)], check=True)
+    metadata = classes / "META-INF" / ("mods.toml" if legacy else "neoforge.mods.toml")
+    metadata.parent.mkdir()
+    metadata.write_text('modLoader="javafml"\nloaderVersion="[1,)"\nlicense="MIT"\n'
+                        '[[mods]]\nmodId="mcfriend_recovery_test"\nversion="1"\ndisplayName="McFriend Recovery CI"\n')
+    jar = cache / "recovery-probe.jar"
+    subprocess.run(["jar", "--create", "--file", str(jar), "-C", str(classes), "."], check=True)
+    return jar
+
+
+def old_skills_file(directory, data_version):
+    def nbt_string(value):
+        data = value.encode("utf-8")
+        return struct.pack(">H", len(data)) + data
+
+    # Data used by worlds created before recovery skills existed.
+    content = (b"\x0a\x00\x00" + b"\x03" + nbt_string("DataVersion") + struct.pack(">i", data_version)
+               + b"\x0a" + nbt_string("data")
+               + b"\x09" + nbt_string("открытые") + b"\x08" + struct.pack(">i", 1) + nbt_string("borya.и1")
+               + b"\x04" + nbt_string("прожито") + struct.pack(">q", 18000)
+               + b"\x00\x00")
+    directory.mkdir(parents=True)
+    (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content))
+
+
+def boot(root, jar, addons, preference, expected, scenario, mask, mode):
     mods = root / "mods"
     config = root / "config"
     config.mkdir(exist_ok=True)
@@ -70,15 +114,16 @@ def boot(root, jar, addons, preference, expected, scenario):
         f"level-name=smoke-{scenario}\nlevel-type=minecraft:flat\nview-distance=3\nsimulation-distance=3\n"
     )
     log = root / "smoke.log"
+    env = dict(os.environ, MCFRIEND_RECOVERY_TEST_MODE=mode, MCFRIEND_RECOVERY_TEST_MASK=str(mask))
     with log.open("wb") as output:
         server = subprocess.Popen(
-            ["bash", "run.sh", "nogui"], cwd=root, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT
+            ["bash", "run.sh", "nogui"], cwd=root, env=env, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT
         )
         try:
             deadline = time.monotonic() + 150
             while time.monotonic() < deadline and server.poll() is None:
                 status = log.read_text(encoding="utf-8", errors="replace")
-                if 'For help, type "help"' in status and expected in status:
+                if 'For help, type "help"' in status and expected in status and f"CI_RECOVERY_SKILLS_OK {mode}" in status:
                     server.communicate(b"stop\n", timeout=35)
                     if server.returncode == 0:
                         print(expected, flush=True)
@@ -108,11 +153,11 @@ def main():
     cache = root / "jars"
     cache.mkdir()
     install(args.loader, args.game, args.loader_version, root)
+    probe = compile_probe(args.loader, root, cache)
     addons = {
         name: download_mod(name, version, args.loader, args.game, cache)
         for name, version in MODS[args.loader].items()
     }
-    addons["creativecore"] = download_mod("creativecore", None, args.loader, args.game, cache)
 
     scenarios = [
         ([], "auto", False, False, False, "none"),
@@ -125,8 +170,12 @@ def main():
     ]
     for index, (names, preference, revive, grave, corpse, provider) in enumerate(scenarios):
         flags = f"playerrevive={str(revive).lower()}, gravestone={str(grave).lower()}, corpse={str(corpse).lower()}"
-        boot(root, args.jar.resolve(), [addons[name] for name in names], preference,
-             f"Borya recovery: {flags}, provider={provider}", index)
+        old_skills_file(root / f"smoke-{index}" / "data", 3465 if args.loader == "forge" else 3955)
+        jars = [probe, *(addons[name] for name in names)]
+        expected = f"Borya recovery: {flags}, provider={provider}"
+        boot(root, args.jar.resolve(), jars, preference, expected, index, int(revive) | (2 if provider != "none" else 0), "buy")
+    boot(root, args.jar.resolve(), [probe, *addons.values()], "corpse",
+         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, provider=corpse", len(scenarios) - 1, 3, "persist")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 package net.donila.friend.entity;
 
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.recovery.RecoveryModule;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -2224,6 +2225,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (!this.perished || this.revivalTick >= 0) {
             return false;
         }
+        String recoveryBlock = RecoveryModule.revivalBlock(player);
+        if (!recoveryBlock.isEmpty()) {
+            player.displayClientMessage(Component.literal(recoveryBlock), true);
+            return false;
+        }
         if (player.distanceTo(this) > 4.5) {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Подойди ближе к Боре")), true);
             return false;
@@ -2248,7 +2254,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         Player who2 = this.reviving == null ? null : world3.getPlayerByUUID(this.reviving);
-        if (who2 == null || !who2.isAlive() || who2.distanceTo(this) > 6.0) {
+        if (who2 == null || !who2.isAlive() || who2.distanceTo(this) > 6.0 || !RecoveryModule.revivalBlock(who2).isEmpty()) {
             this.reviving = null;
             this.revivalTick = -1;
             return;

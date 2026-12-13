@@ -61,6 +61,11 @@ public final class RecoveryNetwork {
     }
 
     @ClientOnly
+    public static int points(int fallback) {
+        return state.availability != 0 || state.learned != 0 ? state.points : fallback;
+    }
+
+    @ClientOnly
     public static boolean buy(String id) {
         if (!available(id) || learned(id) || state.points <= 0 || !Platform.get().canSendToServer(Buy.ID)) return false;
         Platform.get().sendToServer(new Buy(BoryaSkills.bit(id)));
