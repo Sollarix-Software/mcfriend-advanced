@@ -14,7 +14,8 @@
      (%s, %d, %.1f) совпадают с ключом. Ключ, которого нет в коде как строки-литерала, — предупреждение
      («мёртвый перевод»). Для языков кроме en: строка из ui_en.json без перевода — предупреждение
      (покажется английская).
-  3. lines_<код>/*.md: у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик,
+  3. В русском наборе с репликами должно быть не меньше трёх вариантов. Для lines_<код>/*.md:
+     у каждого файла есть русский двойник в lines/, совпадают число пронумерованных реплик,
      метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики, а также служебные
      строки («взгляд …», «голос …»). Русский файл без перевода — предупреждение (покажется английский или
      русский). Папка lines_<код> для языка, которого нет в Language.LANGUAGES, — ошибка: сервер её не прочитает.
@@ -34,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common" / "src" / "main"
+PORTS = sorted((ROOT / "versions").glob("*/common/src/main"))
 RES = COMMON / "resources" / "assets" / "mcfriend"
 LANG = RES / "lang"
 SOURCE, FALLBACK = "ru", "en"
@@ -67,7 +69,12 @@ def lang_of(locale):
 
 
 code = "\n".join(p.read_text(encoding="utf-8") for p in (COMMON / "java").rglob("*.java"))
-literals = {java_unescape(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', code)}
+ui_code = "\n".join(
+    p.read_text(encoding="utf-8")
+    for root in [*(port / "java" for port in PORTS), ROOT / "modules"]
+    for p in root.rglob("*.java")
+)
+literals = {java_unescape(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', code + "\n" + ui_code)}
 declared = re.search(r"LANGUAGES\s*=\s*List\.of\(([^)]*)\)", (COMMON / "java" / "net" / "donila" / "friend" / "talk" / "Language.java").read_text(encoding="utf-8"))
 LANGUAGES = re.findall(r'"([a-z]+)"', declared.group(1)) if declared else []
 if not LANGUAGES:
@@ -111,6 +118,16 @@ PLACEHOLDERS = {"где": "where", "вещь": "item", "руда": "ore", "ки�
 ru_dir = RES / "lines"
 ru_files = {p.name for p in ru_dir.glob("*.md")}
 ui_en = load(LANG / "ui_en.json") if (LANG / "ui_en.json").is_file() else {}
+ui_keys = set(ui_en)
+for port in PORTS:
+    fallback = port / "resources" / "assets" / "mcfriend" / "lang" / "ui_en.json"
+    if fallback.is_file():
+        ui_keys.update(load(fallback))
+
+for name in sorted(ru_files):
+    phrases = sum(bool(num.match(line)) for line in (ru_dir / name).read_text(encoding="utf-8").splitlines())
+    if 0 < phrases < 3:
+        errors.append(f"lines/{name}: реплик {phrases}, нужно не меньше 3")
 
 
 def check_ui(lang, ui, rel):
@@ -122,7 +139,7 @@ def check_ui(lang, ui, rel):
         if k not in literals and not args.quiet_dead:
             warnings.append(f"{rel}: ключ «{k}» не найден в коде как литерал (мёртвый перевод)")
     if lang != FALLBACK:
-        missing = [k for k in ui_en if k not in ui]
+        missing = sorted(ui_keys - ui.keys())
         if missing:
             warnings.append(f"{rel}: нет перевода у {len(missing)} строк из ui_en.json (покажутся по-английски), например «{missing[0]}»")
 
@@ -185,7 +202,7 @@ for lang in languages:
     if ui_path.is_file():
         ui = load(ui_path)
         check_ui(lang, ui, f"ui_{lang}.json")
-        parts.append(f"ui_{lang}: {len(ui)} строк" if lang == FALLBACK else f"ui_{lang}: {len([k for k in ui_en if k in ui])}/{len(ui_en)} строк")
+        parts.append(f"ui_{lang}: {len(ui_keys)} строк с учётом портов" if lang == FALLBACK else f"ui_{lang}: {len(ui_keys & ui.keys())}/{len(ui_keys)} строк")
     elif lang == FALLBACK:
         errors.append("lang/ui_en.json: нет файла")
     else:
