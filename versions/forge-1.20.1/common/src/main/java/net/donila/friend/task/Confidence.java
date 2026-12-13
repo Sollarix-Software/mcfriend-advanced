@@ -138,6 +138,7 @@ final class Confidence {
     }
 
     static boolean canManage(BoryaEntity who, Mob goals2) {
+        if (IntegrationWorld.dangerous(goals2)) return false;
         return sum(who, goals2) <= stock(who, arrowOnAccount(who, goals2), goals2);
     }
 

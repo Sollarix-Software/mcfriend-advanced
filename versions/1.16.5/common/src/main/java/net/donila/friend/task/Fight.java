@@ -321,6 +321,12 @@ implements Task {
     }
 
     private MobEntity whomGen(BoryaEntity who) {
+        MobEntity target = fightTarget(who);
+        return IntegrationWorld.dangerous(target)
+            || target != null && net.donila.friend.module.ZombieAwarenessModule.retreat(who, target) ? null : target;
+    }
+
+    private MobEntity fightTarget(BoryaEntity who) {
         MobEntity beat;
         MobEntity hit;
         MobEntity onPrepBorya2;

@@ -329,6 +329,8 @@ public final class Foe implements Task {
             return arrow2;
         }
 
+        Mob integrationThreat = IntegrationWorld.retreatFrom(who);
+        if (integrationThreat != null) return integrationThreat;
         Mob aim = enemy.aim(who);
         return aim != null
                 && (aim.distanceTo(who) <= 10.0 || who.hurtTime > 0 || nearbyWithYou(who))
@@ -1920,6 +1922,16 @@ public final class Foe implements Task {
         this.home = Set.of();
         this.homeNotTrustsTo = who.level().getGameTime() + 1200L;
         return false;
+    }
+
+    boolean inClosedShelter(BoryaEntity who) {
+        if (this.step2 != Step.HOME || !this.home.contains(who.blockPosition())
+                || !(who.level() instanceof ServerLevel level)) return false;
+
+        Search search = new Search(who, Set.of());
+        if (this.mob != null && this.mob.isAlive()) search.accountFor(this.mob);
+        return Breach.found(level, who.blockPosition(), this.home, search.where, search.falls, Set.of()).kind()
+            == Breach.Kind.CLOSES;
     }
 
     boolean sheltered() {

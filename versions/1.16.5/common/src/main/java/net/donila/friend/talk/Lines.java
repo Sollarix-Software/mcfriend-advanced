@@ -703,7 +703,8 @@ public final class Lines {
             }
             Lines.takesApart(group, lines2, Lines.readTranslations(group.getPath()));
         }
-        for (Identifier what : NOT_BEAST) {
+        for (Identifier what : inPlace(new LinkedHashSet<>(NOT_BEAST), McFriend.id("wildlife_spotted"),
+                McFriend.id("wildlife_danger"), McFriend.id("za_night_work"), McFriend.id("za_blood"), McFriend.id("za_crowd"))) {
             lines2 = Lines.readIt(what.getPath());
             if (lines2 == null) continue;
             Lines.takesApart(what, lines2, Lines.readTranslations(what.getPath()));

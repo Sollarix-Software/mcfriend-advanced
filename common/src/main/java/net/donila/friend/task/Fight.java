@@ -326,6 +326,12 @@ public final class Fight implements Task {
     }
 
     private Mob whomGen(BoryaEntity who) {
+        Mob target = fightTarget(who);
+        return IntegrationWorld.dangerous(target)
+            || target != null && net.donila.friend.module.ZombieAwarenessModule.retreat(who, target) ? null : target;
+    }
+
+    private Mob fightTarget(BoryaEntity who) {
         Enemies enemy = who.enemy();
         if (this.goals2 != null && this.goals2.isAlive() && this.goals2.level() == who.level() && this.goals2.distanceTo(who) <= 40.0) {
             long now2 = who.level().getGameTime();

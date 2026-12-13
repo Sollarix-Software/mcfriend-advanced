@@ -385,6 +385,8 @@ implements Task {
         if (arrow2 != null && !AngryInMine.behindWall(who, arrow2)) {
             return arrow2;
         }
+        MobEntity integrationThreat = IntegrationWorld.retreatFrom(who);
+        if (integrationThreat != null) return integrationThreat;
         MobEntity aim = enemy.aim(who);
         if (aim != null && ((double)aim.distanceTo((Entity)who) <= 10.0 || who.hurtTime > 0 || Foe.nearbyWithYou(who)) && !Fight.willTake(who, aim) && !AngryInMine.behindWall(who, aim)) {
             return aim;
@@ -1899,6 +1901,16 @@ implements Task {
         this.home = Set.of();
         this.homeNotTrustsTo = who.getEntityWorld().getTime() + 1200L;
         return false;
+    }
+
+    boolean inClosedShelter(BoryaEntity who) {
+        if (this.step2 != Step.HOME || !this.home.contains(who.getBlockPos())
+                || !(who.getEntityWorld() instanceof ServerWorld)) return false;
+
+        Search search = new Search(who, Set.of());
+        if (this.mob != null && this.mob.isAlive()) search.accountFor(this.mob);
+        return Breach.found((ServerWorld) who.getEntityWorld(), who.getBlockPos(), this.home, search.where,
+            search.falls, Set.of()).kind() == Breach.Kind.CLOSES;
     }
 
     boolean sheltered() {

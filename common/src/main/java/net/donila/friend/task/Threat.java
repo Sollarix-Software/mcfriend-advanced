@@ -21,6 +21,7 @@ public final class Threat {
     }
 
     public static boolean threat(Entity who2) {
+        if (who2 instanceof Mob && who2.isAlive() && IntegrationWorld.dangerous((Mob) who2)) return true;
         if (!(who2 instanceof Mob mob && mob.isAlive())) {
             return false;
         } else {

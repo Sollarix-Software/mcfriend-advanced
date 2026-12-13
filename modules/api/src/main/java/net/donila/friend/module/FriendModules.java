@@ -66,6 +66,8 @@ public final class FriendModules {
         register("patpat", "patpat", PatPatModule::new);
         register("handlight", null, HandLightModule::new);
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
+        WildlifeModule.register();
+        ZombieAwarenessModule.register();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
@@ -88,10 +90,14 @@ public final class FriendModules {
     }
 
     public static boolean option(String key, boolean fallback) {
-        String value = settings.get(key, defaults.get(key));
+        String value = value(key);
         if ("true".equalsIgnoreCase(value)) return true;
         if ("false".equalsIgnoreCase(value)) return false;
         return fallback;
+    }
+
+    static String value(String key) {
+        return settings.get(key, defaults.get(key));
     }
 
     public static int integer(String key, int minimum, int maximum) {
