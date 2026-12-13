@@ -10,19 +10,27 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.SeasonAccess;
+import net.donila.friend.module.delight.DelightModule;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.task.Farming;
 import net.donila.friend.task.SeasonalWork;
 import net.donila.friend.talk.Remark;
+import net.donila.friend.wood.Trees;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
@@ -30,6 +38,20 @@ final class SeasonsTest {
     private SeasonsTest() {}
 
     static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("mcfriend_seasons_felling_test")
+            .requires(source -> source.hasPermission(4))
+            .executes(context -> {
+                dynamicTree(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_DYNAMIC_TREE_OK"), false);
+                return 1;
+            }));
+        event.getDispatcher().register(Commands.literal("mcfriend_seasons_harvest_test")
+            .requires(source -> source.hasPermission(4))
+            .executes(context -> {
+                harvest(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_HARVEST_OK"), false);
+                return 1;
+            }));
         event.getDispatcher().register(Commands.literal("mcfriend_seasons_test")
             .requires(source -> source.hasPermission(4))
             .executes(context -> {
@@ -51,6 +73,38 @@ final class SeasonsTest {
                 context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_RESERVES_OK"), false);
                 return 1;
             }));
+    }
+
+    private static void dynamicTree(ServerLevel world) throws CommandSyntaxException {
+        BlockPos base = new BlockPos(25, 100, 8);
+        BoryaEntity borya = ModEntities.BORYA.create(world);
+        require(borya != null && FriendModules.enabled("dynamictrees"), "Dynamic Trees autumn fixture");
+        Entity walker = borya;
+        walker.setPos(23.0, 100.0, 8.5);
+        new SeasonalWork().tick(borya);
+        require(borya.firewood() != null, "autumn wood request with Dynamic Trees enabled");
+        Trees.Tree tree = Trees.lookOver(world, base, null);
+        require(tree != null && tree.lower().equals(base), "use the base of the Dynamic Trees trunk");
+        require(Trees.lookOver(world, base.above(), null) == null, "do not target the upper branch");
+        ((LivingEntity)borya).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+        BlockState branch = world.getBlockState(base);
+        require(DynamicTreesModule.fell(borya, world, base, branch), "fell using the Dynamic Trees API");
+        require(world.getBlockState(base) != branch, "lower trunk block was felled");
+    }
+
+    private static void harvest(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity borya = ModEntities.BORYA.create(world);
+        Block tomato = BuiltInRegistries.BLOCK.get(new ResourceLocation("farmersdelight", "tomatoes"));
+        require(borya != null && tomato instanceof CropBlock && FriendModules.enabled("farmersdelight"),
+            "Farmer's Delight tomato fixture");
+        CropBlock crop = (CropBlock)tomato;
+        BlockPos pos = new BlockPos(27, 100, 12);
+        world.setBlock(pos.below(), Blocks.FARMLAND.defaultBlockState(), 3);
+        world.setBlock(pos, crop.getStateForAge(crop.getMaxAge()), 3);
+        ((Entity)borya).setPos(26.0, 100.0, 12.5);
+        require(DelightModule.ripeTomato(world.getBlockState(pos)), "mature tomato remains harvestable in winter");
+        require(DelightModule.act(borya, world, pos, ItemStack.EMPTY), "harvest using the Farmer's Delight interaction");
+        require(!DelightModule.ripeTomato(world.getBlockState(pos)), "tomato returned to a growth stage");
     }
 
     private static void crops(ServerLevel world) throws CommandSyntaxException {

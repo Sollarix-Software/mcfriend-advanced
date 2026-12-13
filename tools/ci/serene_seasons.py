@@ -205,6 +205,26 @@ def run_component_switches(directory, command):
             server.await_log(marker, 12)
 
 
+def run_harvest_and_felling(directory, command):
+    for project, version in (("dynamictrees", "1.20.1-1.4.11"), ("farmers-delight", "1.20.1-1.2.9")):
+        install_mod(directory, project, version, "forge", "1.20.1")
+    (directory / "config" / "mcfriend-server.properties").write_text("sereneseasons=true\n", encoding="utf-8")
+    with running(directory, command, "combined-harvest") as server:
+        server.send("forceload add 16 0")
+        server.condition("if loaded 25 100 8", "CI_SEASONS_WORKSITE_LOADED")
+        server.send("fill 16 99 0 31 99 15 minecraft:dirt")
+        server.send("gamerule mobGriefing true")
+        server.send("dt settree 25 99 8 dynamictrees:oak JP 0 15")
+        server.send("season set mid_autumn")
+        server.memory('{Season:"AUTUMN"}', "CI_SEASONS_WORKSITE_AUTUMN")
+        server.send("mcfriend_seasons_felling_test")
+        server.await_log("CI_SEASONS_DYNAMIC_TREE_OK", 12)
+        server.send("season set late_winter")
+        server.memory('{Season:"WINTER"}', "CI_SEASONS_WORKSITE_WINTER")
+        server.send("mcfriend_seasons_harvest_test")
+        server.await_log("CI_SEASONS_HARVEST_OK", 12)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", choices=[*SERENE, "fabric-1.16.5"])
@@ -247,6 +267,7 @@ def main():
     supported_scenarios(directory, command, legacy, args.probe)
     if args.probe:
         run_component_switches(directory, command)
+        run_harvest_and_felling(directory, command)
     if args.target == "neoforge-1.21.1":
         for project, version in (
             ("dynamictrees", "1.7.1"),
