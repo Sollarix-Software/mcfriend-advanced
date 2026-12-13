@@ -1,6 +1,8 @@
 package net.donila.friend.client;
 
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.recovery.RecoveryHud;
+import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.InputConstants.Type;
@@ -51,6 +53,7 @@ public class McFriendClient {
     private static KeyMapping openMark;
 
     public static void init() {
+        RecoveryNetwork.registerClient();
         FriendModules.clientStarted();
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
@@ -142,6 +145,7 @@ public class McFriendClient {
         Platform.get().client().hud((canvas, share2) -> {
             BubbleHud.draw(canvas);
             PointerHud.render(canvas, share2.getGameTimeDeltaPartialTick(false));
+            RecoveryHud.render(canvas);
         });
         Platform.get().client().tickEnd(
                 client -> {

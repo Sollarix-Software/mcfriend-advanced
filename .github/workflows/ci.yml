@@ -131,6 +131,21 @@ jobs:
           LOADER: ${{ matrix.loader || 'forge' }}
         run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
 
+      - name: Boot the server with recovery integrations
+        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.target }}" in
+            neoforge-1.21.1) loader=neoforge; game=1.21.1 ;;
+            forge-1.20.1) loader=forge; game=1.20.1 ;;
+          esac
+          dir="${{ matrix.dir }}"
+          version="$(sed -n "s/^${loader}_version=//p" "$dir/gradle.properties")"
+          jar="$(find "$dir/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 tools/recovery_smoke.py --loader "$loader" --game "$game" --loader-version "$version" \
+            --jar "$jar" --directory "$RUNNER_TEMP/recovery"
+
       - name: Fetch the last pre-rename sources for the world upgrade test
         if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
         uses: actions/checkout@v4

@@ -1,6 +1,7 @@
 package net.donila.friend;
 
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.recovery.RecoveryModule;
 import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
@@ -89,7 +90,7 @@ public class McFriend {
 
     public static void init() {
         ModEntities.register();
-        FriendModules.init();
+        FriendModules.init(RecoveryModule::register);
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
         BoryaBag.register();
         Peepers.register();

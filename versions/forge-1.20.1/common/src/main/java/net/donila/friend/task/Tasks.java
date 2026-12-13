@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.module.recovery.RecoveryTask;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -38,6 +39,7 @@ public final class Tasks {
                 new Foe(),
                 new WalledIn(),
                 new Unload(),
+                new RecoveryTask(),
                 new WalkHome(),
                 new LearnsToDig(),
                 new PickaxeGrief(),

@@ -33,6 +33,14 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 && present("net.donila.friend.mixin.PingWheelReceiver")) {
             mixins.add("PingWheelReceiver");
         }
+        if (present("de.maxhenkel.gravestone.tileentity.GraveStoneTileEntity")
+                && present("net.donila.friend.mixin.RecoveryGravePlaced")) {
+            mixins.add("RecoveryGravePlaced");
+        }
+        if (present("de.maxhenkel.corpse.entities.CorpseEntity")
+                && present("net.donila.friend.mixin.RecoveryCorpseCreated")) {
+            mixins.add("RecoveryCorpseCreated");
+        }
         return mixins;
     }
 

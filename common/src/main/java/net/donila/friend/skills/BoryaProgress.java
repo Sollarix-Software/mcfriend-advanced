@@ -1,12 +1,14 @@
 package net.donila.friend.skills;
 
+import net.donila.friend.module.recovery.RecoveryModule;
 import net.minecraft.server.level.ServerLevel;
 
 public final class BoryaProgress {
     static final long STEP2 = 6000L;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final String[] BEHIND_POINTS = new String[]{
-        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST
+        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST,
+        BoryaSkills.FIRST_AID, BoryaSkills.RETURN_ITEMS
     };
 
     private BoryaProgress() {
@@ -86,6 +88,7 @@ public final class BoryaProgress {
     }
 
     public static boolean reachable(String id) {
+        if (BoryaSkills.bit(id) != 0 && !RecoveryModule.available(id)) return false;
         if (OpenSkills.opens("borya", id)) {
             return false;
         } else if (id.length() == 2 && id.charAt(0) == 1080 && Character.isDigit(id.charAt(1))) {
