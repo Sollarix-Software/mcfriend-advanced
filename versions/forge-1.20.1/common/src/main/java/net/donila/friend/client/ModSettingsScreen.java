@@ -8,8 +8,16 @@ import net.minecraft.network.chat.Component;
 
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
-    public ModSettingsScreen() {
+    private final Screen parent;
+
+    public ModSettingsScreen(Screen parent) {
         super(Component.translatable("mcfriend.settings.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
     }
 
     @Override

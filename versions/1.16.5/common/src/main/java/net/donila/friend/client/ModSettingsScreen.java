@@ -9,8 +9,16 @@ import net.minecraft.text.TranslatableText;
 
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
-    public ModSettingsScreen() {
+    private final Screen parent;
+
+    public ModSettingsScreen(Screen parent) {
         super(new TranslatableText("mcfriend.settings.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void onClose() {
+        client.openScreen(parent);
     }
 
     @Override
