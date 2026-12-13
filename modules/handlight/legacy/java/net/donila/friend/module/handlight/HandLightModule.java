@@ -16,12 +16,12 @@ public final class HandLightModule implements FriendModule {
 
     @Override
     public void tick(BoryaEntity borya) {
-        if (borya.tickCount % 10 != 0) return;
+        if (borya.age % 10 != 0) return;
         ItemStack held = borya.getOffHandStack();
         int light = borya.getEntityWorld().getLightLevel(borya.getBlockPos());
         boolean needsHand = !borya.isAlive() || borya.perished() || borya.isSleeping()
                 || borya.inFaint() || borya.fightHimNow() || borya.getTarget() != null
-                || borya.runsAwayNow() || borya.isTouchingWater() || borya.isPassenger();
+                || borya.runsAwayNow() || borya.isTouchingWater() || borya.hasVehicle();
         if (borya.getScoreboardTags().contains(TAG)) {
             if (!lightItem(held)) {
                 borya.removeScoreboardTag(TAG);
