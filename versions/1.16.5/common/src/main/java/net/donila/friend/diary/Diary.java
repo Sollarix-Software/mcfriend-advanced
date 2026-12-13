@@ -18,6 +18,15 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 
 public final class Diary {
+    private final java.util.Set<String> wildlife = new java.util.HashSet<>();
+
+    public boolean remembersWildlife(String key) {
+        return wildlife.contains(key);
+    }
+
+    public boolean rememberWildlife(String key) {
+        return wildlife.add(key);
+    }
     public static final long DAY_LENGTH = 24000L;
     private static final Map<String, Category> CATEGORY = new ConcurrentHashMap<String, Category>();
     private Supplier<Situation> situation = () -> Situation.NOT_KNOW;
@@ -154,6 +163,7 @@ public final class Diary {
     }
 
     public void save(NbtCompound tag) {
+        if (!wildlife.isEmpty()) tag.putString("mcfriendWildlife", String.join(",", wildlife));
         if (this.entries.isEmpty()) {
             return;
         }
@@ -193,6 +203,9 @@ public final class Diary {
     }
 
     public void load(NbtCompound tag) {
+        wildlife.clear();
+        String observations = tag.getString("mcfriendWildlife");
+        if (!observations.isEmpty()) java.util.Collections.addAll(wildlife, observations.split(","));
         this.entries.clear();
         if (!tag.contains("Журнал")) {
             return;

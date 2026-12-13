@@ -184,6 +184,70 @@ jobs:
             trap - EXIT
           done
 
+      - name: Exercise Zombie Awareness and Naturalist on Fabric 1.21.1
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/fabric-upgrade"
+          mkdir -p "$RUNNER_TEMP/fabric-wildlife/mods"
+          cd "$RUNNER_TEMP/fabric-wildlife"
+          cp "$baseline/launcher.jar" "$baseline/server.properties" "$baseline/eula.txt" .
+          cp "$baseline"/mods/*.jar mods/
+          download_mod() {
+            local slug="$1" version="$2" release metadata url hash
+            metadata="$(curl -fsSG --retry 3 "https://api.modrinth.com/v2/project/$slug/version" \
+              --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.1"]')"
+            release="$(jq -ec --arg version "$version" \
+              'first(.[] | select(.version_number == $version) | .files[] | select(.primary))' <<< "$metadata")"
+            url="$(jq -er .url <<< "$release")"
+            hash="$(jq -er .hashes.sha512 <<< "$release")"
+            curl -fsSL --retry 3 "$url" -o "mods/$slug.jar"
+            printf '%s  mods/%s.jar\n' "$hash" "$slug" | sha512sum -c -
+          }
+          download_mod coroutil '1.21.1-1.3.8'
+          download_mod zombie-awareness '1.21.0-1.13.2'
+          download_mod naturalist '2.0.7+1.21.1-fabric'
+          mkfifo commands
+          exec 3<>commands
+          wait_for_condition() {
+            local condition="$1" marker="$2"
+            for ((attempt=0; attempt<35; attempt++)); do
+              printf 'execute %s run say %s\n' "$condition" "$marker" >&3
+              sleep 1
+              if grep -Fq "$marker" "$phase.log"; then return 0; fi
+              kill -0 "$pid"
+            done
+            echo "Server condition timed out: $condition" >&2
+            return 1
+          }
+          for phase in enabled disabled; do
+            mkdir -p config
+            printf 'zombieawareness.blood=%s\n' "$([[ "$phase" == enabled ]] && echo true || echo false)" > config/mcfriend-server.properties
+            timeout 240 java -jar launcher.jar --world "$phase" nogui <commands >"$phase.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; tail -100 "$phase.log"' EXIT
+            until grep -Fq 'For help, type "help"' "$phase.log"; do kill -0 "$pid"; sleep 2; done
+            printf '%s\n' 'forceload add 0 0' >&3
+            wait_for_condition 'if loaded 5 101 5' 'CI_WILDLIFE_CHUNK_READY'
+            printf '%s\n' \
+              'gamerule doMobSpawning false' \
+              'fill 2 100 2 12 100 12 minecraft:stone' \
+              'summon naturalist:bear 8 101 8 {NoAI:1b,Tags:["ci_bear"]}' \
+              'summon mcfriend:borya 5 101 5 {Health:8.0f,Tags:["ci_wounded"],mcfriendWildlife:"diary:naturalist:deer"}' >&3
+            wait_for_condition 'if entity @e[type=naturalist:bear,tag=ci_bear]' 'CI_NATURALIST_LOADED'
+            wait_for_condition 'if entity @e[tag=ci_wounded,nbt={mcfriendWildlife:"diary:naturalist:deer"}]' 'CI_WILDLIFE_MEMORY_ROUNDTRIP'
+            if [[ "$phase" == enabled ]]; then
+              wait_for_condition 'if entity @e[type=zombieawareness:scent]' 'CI_BLOOD_SCENT_CREATED'
+            else
+              sleep 7
+              wait_for_condition 'if entity @e[tag=ci_wounded] unless entity @e[type=zombieawareness:scent]' 'CI_BLOOD_SCENT_DISABLED'
+            fi
+            if grep -Fq 'Zombie Awareness integration disabled:' "$phase.log"; then exit 1; fi
+            printf 'stop\n' >&3
+            wait "$pid"
+            trap - EXIT
+          done
+
       - name: Build pre-rename NeoForge mod
         if: matrix.target == 'neoforge-1.20.1'
         working-directory: before-rename/versions/forge-1.20.1/forge

@@ -13,6 +13,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
 public final class Diary {
+    private final java.util.Set<String> wildlife = new java.util.HashSet<>();
+
+    public boolean remembersWildlife(String key) {
+        return wildlife.contains(key);
+    }
+
+    public boolean rememberWildlife(String key) {
+        return wildlife.add(key);
+    }
     public static final long DAY_LENGTH = 24000L;
     private static final Map<String, Diary.Category> CATEGORY = new ConcurrentHashMap<>();
     private Supplier<Diary.Situation> situation = () -> Diary.Situation.NOT_KNOW;
@@ -180,6 +189,7 @@ public final class Diary {
     }
 
     public void save(CompoundTag tag) {
+        if (!wildlife.isEmpty()) tag.putString("mcfriendWildlife", String.join(",", wildlife));
         if (!this.entries.isEmpty()) {
             ListTag list = new ListTag();
 
@@ -228,6 +238,9 @@ public final class Diary {
     }
 
     public void load(CompoundTag tag) {
+        wildlife.clear();
+        String observations = tag.getString("mcfriendWildlife");
+        if (!observations.isEmpty()) java.util.Collections.addAll(wildlife, observations.split(","));
         this.entries.clear();
         if (tag.contains("Журнал")) {
             ListTag list = tag.getList("Журнал", 10);

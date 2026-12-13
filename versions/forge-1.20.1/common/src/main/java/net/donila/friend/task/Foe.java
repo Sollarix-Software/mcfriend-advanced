@@ -329,6 +329,8 @@ public final class Foe implements Task {
             return arrow2;
         }
 
+        Mob integrationThreat = IntegrationWorld.retreatFrom(who);
+        if (integrationThreat != null) return integrationThreat;
         Mob aim = enemy.aim(who);
         return aim != null
                 && (aim.distanceTo(who) <= 10.0 || who.hurtTime > 0 || nearbyWithYou(who))

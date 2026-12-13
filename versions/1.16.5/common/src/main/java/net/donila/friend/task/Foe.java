@@ -385,6 +385,8 @@ implements Task {
         if (arrow2 != null && !AngryInMine.behindWall(who, arrow2)) {
             return arrow2;
         }
+        MobEntity integrationThreat = IntegrationWorld.retreatFrom(who);
+        if (integrationThreat != null) return integrationThreat;
         MobEntity aim = enemy.aim(who);
         if (aim != null && ((double)aim.distanceTo((Entity)who) <= 10.0 || who.hurtTime > 0 || Foe.nearbyWithYou(who)) && !Fight.willTake(who, aim) && !AngryInMine.behindWall(who, aim)) {
             return aim;
