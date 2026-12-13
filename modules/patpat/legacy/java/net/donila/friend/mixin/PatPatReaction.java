@@ -16,7 +16,8 @@ public abstract class PatPatReaction {
     // PatPat has applied its allowlist and rate limit before resolving this entity.
     @ModifyVariable(method = "handlePacket", at = @At("STORE"), ordinal = 0, require = 0, remap = false)
     private static Entity mcfriend$onPat(Entity entity, ServerPlayerEntity player, @Coerce Object packet) {
-        if (entity instanceof BoryaEntity borya) {
+        if (entity instanceof BoryaEntity) {
+            BoryaEntity borya = (BoryaEntity) entity;
             player.getServer().execute(() -> PatPatModule.patted(borya, player));
         }
         return entity;
