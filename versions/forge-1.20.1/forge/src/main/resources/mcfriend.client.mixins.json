@@ -6,7 +6,9 @@
 	"refmap": "mcfriend.refmap.json",
 	"client": [
 		"ExampleClientMixin",
+		"ExposureViewfinderSpeech",
 		"GuiTexts",
+		"LegacyExposureViewfinderSpeech",
 		"ModelHeads",
 		"ParticleLightFromWindow"
 	],
