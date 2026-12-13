@@ -6,9 +6,11 @@ import java.lang.reflect.Method;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.task.Farming;
 import net.donila.friend.task.SeasonalWork;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -28,6 +30,13 @@ final class SeasonsTest {
             .executes(context -> {
                 crops(context.getSource().getLevel());
                 context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_CROPS_OK"), false);
+                return 1;
+            }));
+        event.getDispatcher().register(Commands.literal("mcfriend_seasons_messages_test")
+            .requires(source -> source.hasPermission(4))
+            .executes(context -> {
+                messages(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_SEASONS_MESSAGES_OK"), false);
                 return 1;
             }));
         event.getDispatcher().register(Commands.literal("mcfriend_seasons_stock_test")
@@ -50,7 +59,8 @@ final class SeasonsTest {
             require(!world.canSeeSky(underground), "underground fixture is shielded from skylight");
             Method canPlant = SeasonalWork.class.getDeclaredMethod("canPlant", ServerLevel.class, BlockPos.class, Block.class);
             canPlant.setAccessible(true);
-            require(!(Boolean)canPlant.invoke(null, world, open, Blocks.WHEAT), "winter wheat in open air");
+            boolean crops = FriendModules.option("sereneseasons.crops", true);
+            require((Boolean)canPlant.invoke(null, world, open, Blocks.WHEAT) != crops, "winter wheat in open air");
             require((Boolean)canPlant.invoke(null, world, glass.below(3), Blocks.WHEAT), "winter wheat in a greenhouse");
             require((Boolean)canPlant.invoke(null, world, underground, Blocks.WHEAT), "winter wheat below a solid roof");
         } catch (ReflectiveOperationException e) {
@@ -70,8 +80,44 @@ final class SeasonsTest {
         stocked.bag().setItem(1, new ItemStack(Items.BREAD, 8));
         new SeasonalWork().tick(empty);
         new SeasonalWork().tick(stocked);
-        require(empty.firewood() != null && empty.firewood().howMany == 8, "eight logs requested for empty reserves");
+        if (FriendModules.option("sereneseasons.behavior", true)) {
+            require(empty.firewood() != null && empty.firewood().howMany == 8, "eight logs requested for empty reserves");
+        } else {
+            require(empty.firewood() == null, "disabled behavior skips the wood request");
+        }
         require(stocked.firewood() == null, "full reserves skip lumber task");
+        stocked.bag().setItem(0, new ItemStack(Items.MELON_SEEDS));
+        stocked.bag().setItem(1, new ItemStack(Items.WHEAT_SEEDS));
+        try {
+            Method seed = Farming.class.getDeclaredMethod("plantableSeed", BoryaEntity.class, ServerLevel.class, BlockPos.class);
+            seed.setAccessible(true);
+            ItemStack choice = (ItemStack)seed.invoke(null, stocked, world, new BlockPos(5, 100, 5));
+            require(choice.is(Items.WHEAT_SEEDS), "autumn planting skips melon seeds and chooses wheat");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not call the seed selection", e);
+        }
+    }
+
+    private static void messages(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity borya = ModEntities.BORYA.create(world);
+        require(borya != null, "seasonal dialogue fixture");
+        ((Entity)borya).setPos(5, 100, 5);
+        borya.bag().setItem(0, new ItemStack(Items.OAK_LOG, 8));
+        borya.bag().setItem(1, new ItemStack(Items.BREAD, 8));
+        CompoundTag entry = new CompoundTag();
+        entry.putString("Season", "SUMMER");
+        CompoundTag memories = new CompoundTag();
+        memories.put("minecraft:overworld", entry);
+        CompoundTag previous = new CompoundTag();
+        previous.put("McFriendSeasons", memories);
+        SeasonalWork.load(borya, previous);
+        new SeasonalWork().tick(borya);
+        CompoundTag diary = new CompoundTag();
+        borya.diary().save(diary);
+        require(diary.contains("Журнал") == FriendModules.option("sereneseasons.diary", true), "seasonal diary toggle");
+        if (!FriendModules.option("sereneseasons.remarks", true)) {
+            require(!borya.bubble().say(), "disabled seasonal remarks leave Borya quiet");
+        }
     }
 
     private static void require(boolean passed, String stage) throws CommandSyntaxException {

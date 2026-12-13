@@ -68,7 +68,8 @@ public final class SeasonAccess {
     public static Object greenhouseTag(boolean legacy) {
         if (unavailable) return null;
         try {
-            return api(legacy).greenhouse.get(null);
+            Field greenhouse = api(legacy).greenhouse;
+            return greenhouse == null ? null : greenhouse.get(null);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             fail(e);
             return null;
@@ -126,12 +127,21 @@ public final class SeasonAccess {
         final Method precipitation, rain;
         final Field seasons, greenhouse, snow;
 
+        private static Field greenhouseField(boolean legacy) throws ReflectiveOperationException {
+            try {
+                return Class.forName(PREFIX + "init.ModTags$Blocks")
+                    .getField(legacy ? "greenhouse_glass" : "GREENHOUSE_GLASS");
+            } catch (ClassNotFoundException | NoSuchFieldException e) {
+                if (legacy) return null;
+                throw e;
+            }
+        }
+
         Api(boolean legacy) throws ReflectiveOperationException {
             Class<?> helper = Class.forName(PREFIX + "api.season.SeasonHelper");
             Class<?> calendar = Class.forName(PREFIX + "api.season.ISeasonState");
             Class<?> fertility = Class.forName(PREFIX + "init.ModFertility");
             Class<?> config = Class.forName(PREFIX + "config.SeasonsConfig");
-            Class<?> blocks = Class.forName(PREFIX + "init.ModTags$Blocks");
             state = method(helper, "getSeasonState", 1, true);
             season = calendar.getMethod("getSeason");
             subSeason = calendar.getMethod("getSubSeason");
@@ -141,7 +151,7 @@ public final class SeasonAccess {
             seasons = legacy ? null : Class.forName(PREFIX + "init.ModConfig").getField("seasons");
             crop = legacy ? null : method(fertility, "isCrop", 1, true);
             fertile = method(fertility, "isCropFertile", 3, true);
-            greenhouse = blocks.getField(legacy ? "greenhouse_glass" : "GREENHOUSE_GLASS");
+            greenhouse = greenhouseField(legacy);
             snow = config.getField("generateSnowAndIce");
             Class<?> weather = Class.forName(PREFIX + "season.SeasonHooks");
             precipitation = method(weather, legacy ? "getBiomeTemperatureHook" : "getPrecipitationAtSeasonal", 3, true);

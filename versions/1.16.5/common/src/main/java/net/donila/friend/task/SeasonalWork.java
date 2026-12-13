@@ -12,6 +12,7 @@ import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.SeasonAccess;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Request;
+import net.minecraft.block.AbstractGlassBlock;
 import net.minecraft.block.Block;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -159,9 +160,10 @@ public final class SeasonalWork implements FriendModule {
                 || SeasonAccess.calendar(world, world.getRegistryKey(), world.getTime(), true) == null
                 || SeasonAccess.fertile(Registry.BLOCK.getId(crop).toString(), crop.getDefaultState(), world, pos, true)) return true;
         Object tag = SeasonAccess.greenhouseTag(true);
-        if (tag == null) return false;
         for (int height = 1; height <= 16; height++) {
-            if (world.getBlockState(pos.up(height)).getBlock().isIn((Tag<Block>)tag)) return true;
+            Block cover = world.getBlockState(pos.up(height)).getBlock();
+            // The older Forge release detects glass by class. Newer builds provide a tag.
+            if (tag == null ? cover instanceof AbstractGlassBlock : cover.isIn((Tag<Block>)tag)) return true;
         }
         return false;
     }

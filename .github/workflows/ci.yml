@@ -386,7 +386,7 @@ jobs:
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
       - name: Exercise packaged Serene Seasons integration
-        if: endsWith(matrix.target, '1.21.1') || matrix.target == 'forge-1.20.1'
+        if: matrix.target != 'neoforge-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"

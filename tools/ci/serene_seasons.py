@@ -85,6 +85,7 @@ class Server:
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline and self.process.poll() is None:
             if marker in self.log.read_text(encoding="utf-8", errors="replace"):
+                print(marker)
                 return
             time.sleep(0.5)
         raise RuntimeError(f"Server did not report {marker}")
@@ -168,7 +169,7 @@ def supported_scenarios(directory, command, legacy, probe):
 
     with running(directory, command, "restart") as server:
         server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED")
-        server.memory('{Season:"WINTER"}', "CI_SEASONS_PERSISTED")
+        server.memory('{Season:"WINTER",Snow:1b}', "CI_SEASONS_PERSISTED")
 
     config = directory / "config" / "mcfriend-server.properties"
     config.write_text("sereneseasons=false\n", encoding="utf-8")
@@ -179,9 +180,27 @@ def supported_scenarios(directory, command, legacy, probe):
         server.memory('{Season:"WINTER"}', "CI_SEASONS_DISABLED")
 
 
+def run_component_switches(directory, command):
+    cases = (
+        ("behavior", "mid_autumn", "AUTUMN", "mcfriend_seasons_stock_test", "CI_SEASONS_RESERVES_OK"),
+        ("diary", "mid_autumn", "AUTUMN", "mcfriend_seasons_messages_test", "CI_SEASONS_MESSAGES_OK"),
+        ("remarks", "mid_autumn", "AUTUMN", "mcfriend_seasons_messages_test", "CI_SEASONS_MESSAGES_OK"),
+        ("crops", "late_winter", "WINTER", "mcfriend_seasons_test", "CI_SEASONS_CROPS_OK"),
+    )
+    config = directory / "config" / "mcfriend-server.properties"
+    for part, sub_season, season, test, marker in cases:
+        config.write_text(f"sereneseasons.{part}=false\n", encoding="utf-8")
+        with running(directory, command, f"disabled-{part}") as server:
+            server.condition(f"if entity {TAG}", "CI_SEASONS_SWITCH_READY")
+            server.send(f"season set {sub_season}")
+            server.memory(f'{{Season:"{season}"}}', "CI_SEASONS_SWITCH_PHASE")
+            server.send(test)
+            server.await_log(marker, 12)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=SERENE)
+    parser.add_argument("target", choices=[*SERENE, "fabric-1.16.5"])
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--probe", type=Path)
@@ -198,18 +217,27 @@ def main():
     if args.probe:
         shutil.copyfile(args.probe, directory / "mods" / "seasons-probe.jar")
     loader, minecraft = args.target.split("-", 1)
-    legacy = minecraft == "1.16.5"
+    legacy = args.target == "forge-1.16.5"
     java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if legacy else "java"
     command = install_loader(directory, args.target, java)
+    if loader == "fabric":
+        version = "0.42.0+1.16" if minecraft == "1.16.5" else "0.116.15+1.21.1"
+        download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
+                 directory / "mods" / "fabric-api.jar")
+    if args.target not in SERENE:
+        with running(directory, command, "without-mod") as server:
+            server.send("forceload add 0 0")
+            server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,Tags:["ci_seasons"]}')
+            server.condition(f"if entity {TAG}", "CI_SEASONS_BASE_GAME")
+        return
+
     serene, glitchcore = SERENE[args.target]
     install_mod(directory, "serene-seasons", serene, loader, minecraft)
     if glitchcore is not None:
         install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
-    if loader == "fabric":
-        version = "0.116.12+1.21.1"
-        download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
-                 directory / "mods" / "fabric-api.jar")
     supported_scenarios(directory, command, legacy, args.probe)
+    if args.probe:
+        run_component_switches(directory, command)
     if args.target == "neoforge-1.21.1":
         for project, version in (
             ("dynamictrees", "1.7.1"),
@@ -223,6 +251,14 @@ def main():
             server.condition(f"if entity {TAG}", "CI_SEASONS_COMBINED_ENTITY")
             server.send("season set early_spring")
             server.memory('{Season:"SPRING"}', "CI_SEASONS_COMBINED_TRANSITION")
+            server.send("fillbiome 0 96 0 15 112 15 minecraft:jungle")
+            server.send("season set early_summer")
+            server.memory('{Season:"SUMMER",Tropical:"DRY"}', "CI_SEASONS_TROPICAL_CALENDAR")
+            dry = '{"Журнал":[{"с":"Начался сухой сезон","дело":"Serene Seasons"}]}'
+            server.condition(f"if entity {TAG[:-1]},nbt={dry}]", "CI_SEASONS_TROPICAL_DIARY")
+            server.send("fillbiome 0 96 0 15 112 15 minecraft:plains")
+            server.send('summon mcfriend:borya 8 100 8 {NoAI:1b,NoGravity:1b,Health:8.0f}')
+            server.condition("if entity @e[type=zombieawareness:scent]", "CI_SEASONS_ZOMBIE_SCENT")
 
 
 if __name__ == "__main__":
