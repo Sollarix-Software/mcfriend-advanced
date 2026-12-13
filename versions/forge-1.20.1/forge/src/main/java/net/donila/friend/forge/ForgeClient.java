@@ -14,6 +14,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -32,6 +33,8 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,6 +85,29 @@ public final class ForgeClient implements Client {
 
     static Client install(IEventBus modBus) {
         ForgeClient client = new ForgeClient();
+
+        if (Boolean.getBoolean("mcfriend.ci.webdisplays")) {
+            MinecraftForge.EVENT_BUS.addListener(new Consumer<ScreenEvent.Render.Post>() {
+                private boolean reported;
+
+                @Override
+                public void accept(ScreenEvent.Render.Post event) {
+                    if (!reported && event.getScreen() instanceof TitleScreen) {
+                        if (!ModList.get().isLoaded("webdisplays") || !ModList.get().isLoaded("mcef")) {
+                            throw new IllegalStateException("Expected WebDisplays and MCEF in the CI client");
+                        }
+                        var items = ForgeRegistries.ITEMS.getKeys().stream()
+                                .filter(key -> key.getNamespace().equals("webdisplays"))
+                                .sorted().toList();
+                        if (items.isEmpty()) {
+                            throw new IllegalStateException("WebDisplays did not register any items");
+                        }
+                        reported = true;
+                        LOGGER.info("CI_WEBDISPLAYS_TITLE_SCREEN {}", items);
+                    }
+                }
+            });
+        }
 
         modBus.addListener((RegisterKeyMappingsEvent event) -> KEY_MAPPINGS.forEach(event::register));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RENDERERS.forEach(registration -> registration.register(event)));

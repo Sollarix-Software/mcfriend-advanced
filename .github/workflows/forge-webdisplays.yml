@@ -40,13 +40,14 @@ jobs:
       - name: Install client test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth imagemagick tesseract-ocr tesseract-ocr-eng libgl1-mesa-dri
+          sudo apt-get install -y xvfb xauth imagemagick libgl1-mesa-dri
           python3 -m venv "$RUNNER_TEMP/forge-launcher"
           "$RUNNER_TEMP/forge-launcher/bin/python" -m pip install minecraft-launcher-lib==8.0
 
       - name: Start the packaged mod with WebDisplays and reach the main menu
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
         run: |
           set -euo pipefail
           shopt -s nullglob

@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -53,16 +52,13 @@ def wait_for_menu(client, instance):
         log = latest.read_text(errors="replace") if latest.exists() else ""
         if "Registry is already frozen" in log or "Caught exception during event RegisterEvent dispatch" in log:
             raise RuntimeError("Forge failed to dispatch RegisterEvent; see latest.log")
-        if "MinecraftForge v47.4.29 Initialized" in log and re.search(r"mcfriend .* ready on Forge \(CLIENT\)", log):
+        if "MinecraftForge v47.4.29 Initialized" in log and "CI_WEBDISPLAYS_TITLE_SCREEN" in log:
+            time.sleep(2)
+            if client.poll() is not None:
+                raise RuntimeError(f"Minecraft exited after startup with status {client.returncode}")
             subprocess.run(["import", "-window", "root", str(screen)], check=True, timeout=15)
-            ocr = subprocess.run(
-                ["tesseract", str(screen), "stdout", "--psm", "11"],
-                check=True, capture_output=True, text=True, timeout=15,
-            ).stdout
-            labels = re.sub(r"[^a-z]", "", ocr.lower())
-            if all(label in labels for label in ("singleplayer", "multiplayer", "quitgame")):
-                print("Forge 47.4.29 reached the Minecraft main menu with MCFriend and WebDisplays.")
-                return
+            print("Forge 47.4.29 reached the Minecraft main menu with MCFriend and WebDisplays.")
+            return
         time.sleep(3)
     raise RuntimeError("Minecraft did not reach the main menu within 5 minutes")
 
@@ -84,7 +80,7 @@ def main():
         "uuid": "f84c6a790a4e45e095bc03a2f6e1dbae",
         "token": "",
         "executablePath": shutil.which("java"),
-        "jvmArguments": ["-Xmx3G"],
+        "jvmArguments": ["-Xmx3G", "-Dmcfriend.ci.webdisplays=true"],
         "customResolution": True,
         "resolutionWidth": "960",
         "resolutionHeight": "640",
