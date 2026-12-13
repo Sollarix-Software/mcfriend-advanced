@@ -1764,6 +1764,13 @@ public final class Wood implements Task {
     }
 
     private Trees.Tree fromMemory(ServerLevel world3, Request r2) {
+        if (DynamicTreesModule.active()) {
+            Trees.Tree base = r2.tree == null ? null : Trees.lookOver(world3, r2.tree, null);
+            if (base != null) {
+                this.remember(r2, base);
+            }
+            return base;
+        }
         if (r2.logTree.isEmpty()) {
             Trees.Tree d3 = r2.tree == null ? null : Trees.lookOver(world3, r2.tree, null, r2.chopped > 0);
             if (d3 != null) {
@@ -1839,6 +1846,13 @@ public final class Wood implements Task {
     }
 
     private boolean hit(BoryaEntity who, ServerLevel world3, BlockPos where, BlockState s) {
+        boolean dynamicBranch = DynamicTreesModule.branch(s);
+        if ((dynamicBranch || DynamicTreesModule.active() && Trees.log(s))
+                && !DynamicTreesModule.trunkBase(world3, where, s)) {
+            this.cannotReach2.add(where);
+            this.choppedWood2 = null;
+            return false;
+        }
         if (!where.equals(this.beat2)) {
             this.beat2 = where.immutable();
             this.made = 0.0;
@@ -1869,7 +1883,7 @@ public final class Wood implements Task {
         }
 
         world3.destroyBlockProgress(who.getId(), where, -1);
-        if (DynamicTreesModule.branch(s)) {
+        if (dynamicBranch) {
             if (!DynamicTreesModule.fell(who, world3, where, s)) {
                 this.cannotReach2.add(where);
                 this.choppedWood2 = null;
