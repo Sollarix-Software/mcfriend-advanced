@@ -266,8 +266,8 @@ def main():
         install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
     supported_scenarios(directory, command, legacy, args.probe)
     if args.probe:
-        run_component_switches(directory, command)
         run_harvest_and_felling(directory, command)
+        run_component_switches(directory, command)
     if args.target == "neoforge-1.21.1":
         for project, version in (
             ("dynamictrees", "1.7.1"),
