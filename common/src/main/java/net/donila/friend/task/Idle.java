@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class Idle {
     private final boolean head;
+    private final float turnRange;
     private static final double LOOK_DISTANCE = 8.0;
     private static final float TURN_MOST = 135.0F;
     private static final float PITCH_MOST = 35.0F;
@@ -34,7 +35,12 @@ final class Idle {
     }
 
     Idle(boolean head) {
+        this(head, TURN_MOST);
+    }
+
+    Idle(boolean head, float turnRange) {
         this.head = head;
+        this.turnRange = turnRange;
     }
 
     void reset(BoryaEntity who, Spots.Columns columns) {
@@ -88,7 +94,7 @@ final class Idle {
     }
 
     private void turn(BoryaEntity who) {
-        this.yaw = who.yBodyRot + (who.getRandom().nextFloat() * 2.0F - 1.0F) * 135.0F;
+        this.yaw = who.yBodyRot + (who.getRandom().nextFloat() * 2.0F - 1.0F) * this.turnRange;
         this.pitch = (who.getRandom().nextFloat() - who.getRandom().nextFloat()) * 35.0F;
         if (!this.looking) {
             this.shownPitch = who.getXRot();

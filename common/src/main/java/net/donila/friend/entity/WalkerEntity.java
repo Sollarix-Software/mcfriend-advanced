@@ -1795,7 +1795,7 @@ public class WalkerEntity extends PathfinderMob {
 
     private void swimLook() {
         if (!this.level().isClientSide && !this.isSleeping() && !this.withoutConsciousness()) {
-            boolean afloat = this.deepWater() && this.rows();
+            boolean afloat = !this.isPassenger() && this.deepWater() && this.rows();
             if (afloat != this.isSwimming()) {
                 this.setSwimming(afloat);
             }

@@ -1683,7 +1683,7 @@ extends PathAwareEntity {
         if (this.getEntityWorld().isClient || this.isSleeping() || this.withoutConsciousness()) {
             return;
         }
-        boolean bl = afloat = this.deepWater() && this.rows();
+        boolean bl = afloat = !this.hasVehicle() && this.deepWater() && this.rows();
         if (afloat != this.isSwimming()) {
             this.setSwimming(afloat);
         }
