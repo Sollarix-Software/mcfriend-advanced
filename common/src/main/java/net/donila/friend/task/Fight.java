@@ -357,6 +357,9 @@ public final class Fight implements Task {
             return hit;
         }
 
+        Mob pinged = net.donila.friend.module.pingwheel.PingWheelModule.hostileTarget(who);
+        if (pinged != null && willTake(who, pinged)) return pinged;
+
         Player you = who.level().getNearestPlayer(who, 32.0);
         if (you != null && !you.isSpectator()) {
             Mob onPrepYouDat = enemy.onPrepYouDat(you);

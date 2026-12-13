@@ -13,6 +13,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.carryon.CarryOnModule;
+import net.donila.friend.module.handlight.HandLightModule;
+import net.donila.friend.module.patpat.PatPatModule;
 import net.donila.friend.platform.Platform;
 
 public final class FriendModules {
@@ -49,6 +51,20 @@ public final class FriendModules {
         define("farmersdelight.tomatoes", "true");
         define("farmersdelight.wildCrops", "true");
         define("farmersdelight.food", "true");
+        define("patpat.remarks", "true");
+        define("patpat.grumble", "true");
+        define("patpat.diary", "true");
+        define("handlight.remarks", "true");
+        define("handlight.diary", "true");
+        define("pingwheel", "true");
+        define("pingwheel.commands", "true");
+        define("pingwheel.range", "16");
+        define("pingwheel.oreOffers", "true");
+        define("pingwheel.hostileMobs", "true");
+        define("pingwheel.remarks", "true");
+        define("pingwheel.diary", "true");
+        register("patpat", "patpat", PatPatModule::new);
+        register("handlight", null, HandLightModule::new);
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {

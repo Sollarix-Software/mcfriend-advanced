@@ -25,6 +25,14 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 && present("net.donila.friend.mixin.ExposureShutter")) {
             mixins.add("ExposureShutter");
         }
+        if (present("net.lopymine.patpat.server.packet.PatPatServerPacketManager")
+                && present("net.donila.friend.mixin.PatPatReaction")) {
+            mixins.add("PatPatReaction");
+        }
+        if (present("nx.pingwheel.common.core.ServerCore")
+                && present("net.donila.friend.mixin.PingWheelReceiver")) {
+            mixins.add("PingWheelReceiver");
+        }
         return mixins;
     }
 
