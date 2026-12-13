@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -147,7 +148,9 @@ final class Branches {
                 "Боря разводит и стрижёт зверей. Открывает ветку животноводства."
             )
         );
-        int[][] empty = new int[][]{{1, 5}, {2, 5}, {3, 2}, {3, 3}, {3, 5}};
+        node.add(recoveryNode(BoryaSkills.FIRST_AID, 2, Items.GHAST_TEAR));
+        node.add(recoveryNode(BoryaSkills.RETURN_ITEMS, 3, Items.RECOVERY_COMPASS));
+        int[][] empty = new int[][]{{1, 5}, {2, 5}, {3, 5}};
 
         for (int[] p : empty) {
             node.add(
@@ -165,6 +168,11 @@ final class Branches {
             List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"),
             Set.of()
         );
+    }
+
+    private static Node recoveryNode(String id, int column, Item icon) {
+        return new Node(id, 3, column, Kind.MAY, new ItemStack(icon), -1.0F, -2.0F, -11.0F,
+            13.0F, List.of(), true, Sign.NOTHING, "mcfriend.recovery.skill." + id, "mcfriend.recovery.skill." + id + ".desc");
     }
 
     @ClientOnly
@@ -210,11 +218,11 @@ final class Branches {
         String what
     ) {
         public String name() {
-            return Language.tr(this.name);
+            return BoryaSkills.bit(this.id) != 0 ? Component.translatable(this.name).getString() : Language.tr(this.name);
         }
 
         public String what() {
-            return Language.tr(this.what);
+            return BoryaSkills.bit(this.id) != 0 ? Component.translatable(this.what).getString() : Language.tr(this.what);
         }
     }
 }

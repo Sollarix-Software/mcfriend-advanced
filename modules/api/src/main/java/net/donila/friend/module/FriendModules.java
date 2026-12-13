@@ -26,6 +26,10 @@ public final class FriendModules {
     private FriendModules() {}
 
     public static void init() {
+        init(() -> {});
+    }
+
+    public static void init(Runnable optionalModules) {
         active.clear();
         defaults.clear();
         Path directory = Platform.get().configDir();
@@ -70,6 +74,7 @@ public final class FriendModules {
         WildlifeModule.register();
         ZombieAwarenessModule.register();
         SeasonalWork.register();
+        optionalModules.run();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
@@ -96,6 +101,10 @@ public final class FriendModules {
         if ("true".equalsIgnoreCase(value)) return true;
         if ("false".equalsIgnoreCase(value)) return false;
         return fallback;
+    }
+
+    public static String text(String key, String fallback) {
+        return settings.get(key, fallback);
     }
 
     static String value(String key) {

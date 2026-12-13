@@ -1,5 +1,7 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.donila.friend.platform.Platform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -56,10 +58,15 @@ public final class SkillSync {
     static void merge(CompoundTag data, HolderLookup.Provider r2) {
         WorldSkills toward = WorldSkills.load(data, r2);
         WorldSkills with = WorldSkills.get();
-        with.opens2 = toward.opens2;
+        List<String> recovery = with.opens2.stream().filter(SkillSync::recoverySkill).toList();
+        int knownRecovery = (int) toward.opens2.stream().distinct().filter(recovery::contains).count();
+        List<String> unlocks = new ArrayList<>(toward.opens2);
+        unlocks.removeIf(SkillSync::recoverySkill);
+        unlocks.addAll(recovery);
+        with.opens2 = List.copyOf(unlocks);
         with.pointsFear = Math.min(with.pointsFear, toward.pointsFear);
         with.pointsMine = Math.min(with.pointsMine, toward.pointsMine);
-        with.pointsBoryaTake = Math.max(with.pointsBoryaTake, toward.pointsBoryaTake);
+        with.pointsBoryaTake = Math.max(with.pointsBoryaTake, toward.pointsBoryaTake - knownRecovery + recovery.size());
         with.pointsBoryaShow = Math.max(with.pointsBoryaShow, toward.pointsBoryaShow);
         with.wallShow = toward.wallShow;
         with.nodeShow = toward.nodeShow;
@@ -84,6 +91,10 @@ public final class SkillSync {
             with.tierHerdShow = toward.tierHerdShow;
         }
         with.changed();
+    }
+
+    private static boolean recoverySkill(String key) {
+        return key.equals("borya." + BoryaSkills.FIRST_AID) || key.equals("borya." + BoryaSkills.RETURN_ITEMS);
     }
 
     public static void accepted2(CompoundTag data, HolderLookup.Provider r2) {

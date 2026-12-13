@@ -13,7 +13,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.Util;
@@ -69,13 +71,14 @@ public class BranchScreen extends Screen {
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         } else {
-            return OpenSkills.opens(this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
+            boolean learned = this.recovery(n) ? RecoveryNetwork.learned(n.id()) : OpenSkills.opens(this.branch.id(), n.id());
+            return learned ? Branches.Kind.EXISTS : Branches.Kind.MAY;
         }
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
-            boolean take = BranchPoints.own2(this.branch.id())
+            boolean take = this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
                 ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
                 : BoryaProgress.take2(this.under.id());
             if (take) {
@@ -393,7 +396,12 @@ public class BranchScreen extends Screen {
         return false;
     }
 
+    private boolean recovery(Branches.Node n) {
+        return OpenSkills.BORYA.equals(this.branch.id()) && BoryaSkills.bit(n.id()) != 0;
+    }
+
     private boolean may(Branches.Node n) {
+        if (this.recovery(n)) return RecoveryNetwork.available(n.id());
         if (BranchPoints.own2(this.branch.id())) {
             return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
         }
@@ -430,7 +438,9 @@ public class BranchScreen extends Screen {
         }
 
         FightScreen.TextRow how;
-        if (this.kind(n) == Branches.Kind.EXISTS) {
+        if (this.recovery(n) && !RecoveryNetwork.available(n.id())) {
+            how = new FightScreen.TextRow(Component.translatable("mcfriend.recovery.unavailable." + n.id()).getString(), 9079434);
+        } else if (this.kind(n) == Branches.Kind.EXISTS) {
             how = new FightScreen.TextRow("Взято", 5635925);
         } else if (!this.may(n)) {
             how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 9079434);

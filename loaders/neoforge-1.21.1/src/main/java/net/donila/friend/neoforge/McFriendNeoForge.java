@@ -40,6 +40,7 @@ public final class McFriendNeoForge {
         // Общий код строит свои типы сущностей во время инициализации; NeoForge терпит это только
         // на открытом реестре, а настоящие записи проигрываются на RegisterEvent.
         NeoRegistry.openRegistries();
+        net.donila.friend.module.recovery.RecoveryModule.enablePlatform();
         McFriend.init();
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,

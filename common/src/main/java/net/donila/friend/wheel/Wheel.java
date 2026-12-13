@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.entity.Appearance;
@@ -354,6 +355,7 @@ public final class Wheel {
         }
 
         firewood(borya, answer, wait);
+        RecoveryModule.answers(player, borya, answer);
         return answer;
     }
 
@@ -827,6 +829,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {
