@@ -187,6 +187,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int crampedTo;
     private int inspectsTo;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<ItemStack> HAND_LIGHT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.ITEM_STACK);
     private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
@@ -603,6 +604,32 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.entityData.define(HUNT, 0.0F);
         this.entityData.define(LOOKS, false);
         this.entityData.define(TIGHT, false);
+        this.entityData.define(HAND_LIGHT, ItemStack.EMPTY);
+    }
+
+    /** Synchronizes the appearance of an item held from the bag. */
+    public boolean setHandLight(ItemStack light) {
+        ItemStack previous = this.entityData.get(HAND_LIGHT);
+        if (previous.getItem() == light.getItem()) return false;
+        this.entityData.set(HAND_LIGHT, light);
+        return previous.isEmpty() && !light.isEmpty();
+    }
+
+    @Override
+    public ItemStack getItemBySlot(EquipmentSlot slot) {
+        ItemStack equipped = super.getItemBySlot(slot);
+        if (slot == EquipmentSlot.OFFHAND && equipped.isEmpty() && this.level().isClientSide() && this.isAlive()) {
+            return this.entityData.get(HAND_LIGHT);
+        }
+        return equipped;
+    }
+
+    @Override
+    public Iterable<ItemStack> getHandSlots() {
+        if (this.level().isClientSide() && !this.entityData.get(HAND_LIGHT).isEmpty()) {
+            return java.util.Arrays.asList(this.getItemBySlot(EquipmentSlot.MAINHAND), this.getItemBySlot(EquipmentSlot.OFFHAND));
+        }
+        return super.getHandSlots();
     }
 
     @Override
