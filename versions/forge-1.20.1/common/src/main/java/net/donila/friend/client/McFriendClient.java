@@ -43,7 +43,6 @@ public class McFriendClient {
     private static KeyMapping togglePlaced;
     private static KeyMapping openSkills;
     private static KeyMapping openWheel;
-    private static KeyMapping openSettings;
     private static KeyMapping openMark;
 
     public static void init() {
@@ -63,7 +62,6 @@ public class McFriendClient {
         openSkills = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.skills", Type.KEYSYM, 75, "category.mcfriend"));
         SkillsScreen.key = openSkills;
         openWheel = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.wheel", Type.KEYSYM, 82, "category.mcfriend"));
-        openSettings = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.settings", Type.KEYSYM, -1, "category.mcfriend"));
         BubbleHud.loadSettings();
         WheelScreen.key = openWheel;
         ClientCheck.register();
@@ -146,9 +144,6 @@ public class McFriendClient {
 
                     boolean wheelMay = WheelScreen.mayOpens(client);
 
-                    while (openSettings.consumeClick()) {
-                        if (client.screen == null) client.setScreen(new ModSettingsScreen());
-                    }
                     while (openWheel.consumeClick()) {
                         if (wheelMay && client.screen == null && client.player != null) {
                             long look = client.hitResult instanceof BlockHitResult block

@@ -5,8 +5,11 @@
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "mcfriend.refmap.json",
 	"client": [
+		"BoryaOptions",
 		"ExampleClientMixin",
+		"ExposureViewfinderSpeech",
 		"GuiTexts",
+		"LegacyExposureViewfinderSpeech",
 		"ModelHeads",
 		"ParticleLightFromWindow"
 	],
