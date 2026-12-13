@@ -90,5 +90,14 @@
   "mcfriend.garden.point": "ボリャ：新しい園芸ポイント",
   "mcfriend.garden.point_chat": "ボリャ：新しい園芸ポイント。スキルウィンドウ（%1$s）を開いて。",
   "mcfriend.herd.point": "ボリャ：新しい畜産ポイント",
-  "mcfriend.herd.point_chat": "ボリャ：新しい畜産ポイント。スキルウィンドウ（%1$s）を開いて。"
+  "mcfriend.herd.point_chat": "ボリャ：新しい畜産ポイント。スキルウィンドウ（%1$s）を開いて。",
+  "key.mcfriend.settings": "ボリャの設定",
+  "mcfriend.settings.title": "ボリャの設定",
+  "mcfriend.settings.speech.head": "セリフ：頭上",
+  "mcfriend.settings.speech.inventory": "セリフ：ホットバーの上",
+  "mcfriend.settings.speech.both": "セリフ：両方",
+  "mcfriend.settings.glow": "発光色",
+  "mcfriend.exposure.caption.plain": "%sと一緒に",
+  "mcfriend.exposure.caption.home": "家のそばで%sと一緒に",
+  "mcfriend.exposure.caption.river": "川のそばで%sと一緒に"
 }

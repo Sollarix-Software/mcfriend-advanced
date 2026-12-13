@@ -626,5 +626,11 @@
   "это не еда": "Ça, ce n'est pas à manger",
   "это_тебе": "Tiens, voilà",
   "этот разговор уже кончился": "cette conversation est déjà terminée",
-  "‹ назад": "‹ retour"
+  "‹ назад": "‹ retour",
+  "Пойдём к руде": "Allons voir le minerai",
+  "Пропустим руду": "Laissons le minerai",
+  "[дом] поставленное игроком": "[maison] placé par le joueur",
+  "[дом] примерная зона": "[maison] zone approximative",
+  "[дом] скрыто": "[maison] masqué",
+  "Место в древе — не решено": "Place dans l’arbre de compétences à déterminer"
 }
