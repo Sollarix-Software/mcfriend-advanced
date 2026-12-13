@@ -203,6 +203,7 @@ Speaks {
     private int faultTick = -1000;
     private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<ItemStack> HAND_LIGHT = DataTracker.registerData(BoryaEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
     private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble((MobEntity)this, SAYS);
     private final Said said = new Said();
@@ -625,6 +626,32 @@ Speaks {
         this.dataTracker.startTracking(HUNT, Float.valueOf(0.0f));
         this.dataTracker.startTracking(LOOKS, false);
         this.dataTracker.startTracking(TIGHT, false);
+        this.dataTracker.startTracking(HAND_LIGHT, ItemStack.EMPTY);
+    }
+
+    /** Synchronizes the appearance of an item held from the bag. */
+    public boolean setHandLight(ItemStack light) {
+        ItemStack previous = this.dataTracker.get(HAND_LIGHT);
+        if (previous.getItem() == light.getItem()) return false;
+        this.dataTracker.set(HAND_LIGHT, light);
+        return previous.isEmpty() && !light.isEmpty();
+    }
+
+    @Override
+    public ItemStack getEquippedStack(EquipmentSlot slot) {
+        ItemStack equipped = super.getEquippedStack(slot);
+        if (slot == EquipmentSlot.OFFHAND && equipped.isEmpty() && this.getEntityWorld().isClient() && this.isAlive()) {
+            return this.dataTracker.get(HAND_LIGHT);
+        }
+        return equipped;
+    }
+
+    @Override
+    public Iterable<ItemStack> getItemsHand() {
+        if (this.getEntityWorld().isClient() && !this.dataTracker.get(HAND_LIGHT).isEmpty()) {
+            return java.util.Arrays.asList(this.getEquippedStack(EquipmentSlot.MAINHAND), this.getEquippedStack(EquipmentSlot.OFFHAND));
+        }
+        return super.getItemsHand();
     }
 
     @Override

@@ -320,6 +320,10 @@ public final class Wheel {
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
+        if (net.donila.friend.module.pingwheel.PingWheelModule.hasOreOffer(borya, player)) {
+            answer.add(new WheelShow.Answer("pingwheel_ore_yes", net.donila.friend.talk.PlayerLanguage.tr(player, "Пойдём к руде"), true, ""));
+            answer.add(new WheelShow.Answer("pingwheel_ore_no", net.donila.friend.talk.PlayerLanguage.tr(player, "Пропустим руду"), true, ""));
+        }
         if (borya.mine().waitAnswer()) {
             answer.add(new WheelShow.Answer("шахта_пошли", "Пошли", true, ""));
             answer.add(new WheelShow.Answer("шахта_нет", "Нет", true, ""));
@@ -964,6 +968,10 @@ public final class Wheel {
                 case "провожу":
                 case "не_провожу":
                     borya.answerConduct(answer.id());
+                    break;
+                case "pingwheel_ore_yes":
+                case "pingwheel_ore_no":
+                    net.donila.friend.module.pingwheel.PingWheelModule.answerOre(borya, player, "pingwheel_ore_yes".equals(answer.id()));
                     break;
                 case "шахта_пошли":
                     borya.mine().answer(borya, true);
