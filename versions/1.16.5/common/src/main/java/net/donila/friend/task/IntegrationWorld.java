@@ -17,7 +17,11 @@ public final class IntegrationWorld {
     public static long time(BoryaEntity who) { return who.getEntityWorld().getTime(); }
     public static boolean interval(BoryaEntity who, int ticks) { return who.age % ticks == 0; }
     public static boolean night(BoryaEntity who) { return who.getEntityWorld().isNight(); }
-    public static boolean sheltered(BoryaEntity who) { return !who.burrowOpens().isEmpty(); }
+    public static boolean sheltered(BoryaEntity who) {
+        if (!who.burrowOpens().isEmpty()) return true;
+        return who.tasks().current() instanceof Foe && interval(who, 20)
+            && ((Foe) who.tasks().current()).inClosedShelter(who);
+    }
 
     public static boolean noisyWork(BoryaEntity who) {
         Task work = who.tasks().current();

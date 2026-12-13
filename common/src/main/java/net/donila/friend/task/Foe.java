@@ -1924,6 +1924,16 @@ public final class Foe implements Task {
         return false;
     }
 
+    boolean inClosedShelter(BoryaEntity who) {
+        if (this.step2 != Step.HOME || !this.home.contains(who.blockPosition())
+                || !(who.level() instanceof ServerLevel level)) return false;
+
+        Search search = new Search(who, Set.of());
+        if (this.mob != null && this.mob.isAlive()) search.accountFor(this.mob);
+        return Breach.found(level, who.blockPosition(), this.home, search.where, search.falls, Set.of()).kind()
+            == Breach.Kind.CLOSES;
+    }
+
     boolean sheltered() {
         return switch (this.step2) {
             case BURROW, PILLAR, ON_PREP_PILLAR, CLIMBED_DOWN, BOX, IN_BOX, IN_BURROW, EXIT, DIGGING_OUT -> true;

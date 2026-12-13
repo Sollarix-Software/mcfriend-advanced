@@ -1903,6 +1903,16 @@ implements Task {
         return false;
     }
 
+    boolean inClosedShelter(BoryaEntity who) {
+        if (this.step2 != Step.HOME || !this.home.contains(who.getBlockPos())
+                || !(who.getEntityWorld() instanceof ServerWorld)) return false;
+
+        Search search = new Search(who, Set.of());
+        if (this.mob != null && this.mob.isAlive()) search.accountFor(this.mob);
+        return Breach.found((ServerWorld) who.getEntityWorld(), who.getBlockPos(), this.home, search.where,
+            search.falls, Set.of()).kind() == Breach.Kind.CLOSES;
+    }
+
     boolean sheltered() {
         return switch (this.step2.ordinal()) {
             case 9, 10, 11, 12, 13, 14, 15, 16, 20 -> true;
