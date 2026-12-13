@@ -1,0 +1,198 @@
+"""Packaged-server integration scenarios for GitHub Actions only."""
+
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+from urllib.parse import urlencode
+
+
+API = "https://api.modrinth.com/v2"
+SERENE = {
+    "fabric-1.21.1": ("10.1.0.9", "2.1.0.0"),
+    "forge-1.21.1": ("10.1.0.9", "2.1.0.0"),
+    "neoforge-1.21.1": ("10.1.0.9", "2.1.0.0"),
+    "forge-1.20.1": ("9.1.0.3", "0.0.1.1"),
+    "forge-1.16.5": ("4.0.1.91", None),
+}
+FORGE = {
+    "forge-1.21.1": "1.21.1-52.1.20",
+    "forge-1.20.1": "1.20.1-47.4.28",
+    "forge-1.16.5": "1.16.5-36.2.39",
+}
+TAG = "@e[tag=ci_seasons,limit=1]"
+WORLD_PREFIX = '{McFriendSeasons:{"minecraft:overworld":'
+
+
+def download(url, output=None):
+    command = ["curl", "-fsSL", "--retry", "4", "--max-time", "120",
+               "-A", "McFriend-Advanced-CI/1.0", url]
+    if output is not None:
+        subprocess.run(command + ["-o", str(output)], check=True)
+        return None
+    return json.loads(subprocess.check_output(command))
+
+
+def install_mod(directory, project, version, loader, minecraft):
+    query = urlencode({"loaders": json.dumps([loader]), "game_versions": json.dumps([minecraft])})
+    versions = download(f"{API}/project/{project}/version?{query}")
+    release = next((v for v in versions if v["version_number"] == version), None)
+    if release is None:
+        raise RuntimeError(f"No {project} {version} release for {loader} {minecraft}")
+    primary = next(file for file in release["files"] if file["primary"])
+    jar = directory / "mods" / f"{project}.jar"
+    download(primary["url"], jar)
+    if hashlib.sha512(jar.read_bytes()).hexdigest() != primary["hashes"]["sha512"]:
+        raise RuntimeError(f"SHA-512 mismatch for {project}")
+    print(f"Installed {project} {version} ({release['id']})")
+    return release
+
+
+def install_loader(directory, target, java):
+    loader, minecraft = target.split("-", 1)
+    if loader == "fabric":
+        download(f"https://meta.fabricmc.net/v2/versions/loader/{minecraft}/0.19.3/1.0.3/server/jar",
+                 directory / "launcher.jar")
+        return [java, "-Xmx2G", "-jar", "launcher.jar", "nogui"]
+    if loader == "forge":
+        version = FORGE[target]
+        installer = f"https://maven.minecraftforge.net/net/minecraftforge/forge/{version}/forge-{version}-installer.jar"
+    else:
+        version = "21.1.209"
+        installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
+    download(installer, directory / "installer.jar")
+    subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+    if minecraft == "1.16.5":
+        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
+    return ["bash", "run.sh", "nogui"]
+
+
+class Server:
+    def __init__(self, process, log):
+        self.process = process
+        self.log = log
+
+    def send(self, line):
+        self.process.stdin.write(line + "\n")
+        self.process.stdin.flush()
+
+    def await_log(self, marker, seconds=100):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline and self.process.poll() is None:
+            if marker in self.log.read_text(encoding="utf-8", errors="replace"):
+                return
+            time.sleep(0.5)
+        raise RuntimeError(f"Server did not report {marker}")
+
+    def condition(self, expr, marker):
+        for _ in range(35):
+            self.send(f"execute {expr} run say {marker}")
+            try:
+                self.await_log(marker, 1)
+                return
+            except RuntimeError:
+                if self.process.poll() is not None:
+                    raise
+        raise RuntimeError(f"Scenario did not reach {marker}: {expr}")
+
+    def memory(self, value, marker):
+        nbt = WORLD_PREFIX + value + "}}"
+        self.condition(f"if entity {TAG[:-1]},nbt={nbt}]", marker)
+
+
+@contextmanager
+def running(directory, command, phase):
+    log = directory / f"{phase}.log"
+    with log.open("w", encoding="utf-8") as output:
+        process = subprocess.Popen(command, cwd=directory, stdin=subprocess.PIPE, stdout=output,
+                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+        server = Server(process, log)
+        try:
+            server.await_log('For help, type "help"', 200)
+            yield server
+            server.send("stop")
+            if process.wait(timeout=45):
+                raise RuntimeError("Server exited with an error")
+            if "Serene Seasons API unavailable" in log.read_text(encoding="utf-8"):
+                raise RuntimeError("The installed Serene Seasons API was not usable")
+        except Exception:
+            print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-120:]))
+            raise
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+
+
+def supported_scenarios(directory, command, legacy):
+    def set_season(server, season):
+        server.send("season set " + season)
+        if legacy:
+            server.send("season set " + season.upper())
+
+    with running(directory, command, "enabled") as server:
+        server.send("forceload add 0 0")
+        server.send("gamerule doMobSpawning false")
+        set_season(server, "early_spring")
+        server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_seasons"]}')
+        server.condition(f"if entity {TAG}", "CI_SEASONS_ENTITY")
+        server.memory('{Season:"SPRING"}', "CI_SEASONS_BASELINE")
+        set_season(server, "late_autumn")
+        server.memory('{Season:"AUTUMN"}', "CI_SEASONS_AUTUMN")
+        diary = '{Журнал:[{что:"смена сезона",дело:"Serene Seasons"}]}'
+        # Quote the two localized NBT keys for the legacy SNBT parser.
+        diary = diary.replace("Журнал:", '"Журнал":').replace("что:", '"что":').replace("дело:", '"дело":')
+        server.condition(f"if entity {TAG[:-1]},nbt={diary}]", "CI_SEASONS_DIARY")
+        set_season(server, "late_winter")
+        server.memory('{Season:"WINTER"}', "CI_SEASONS_WINTER")
+
+    with running(directory, command, "restart") as server:
+        server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED")
+        server.memory('{Season:"WINTER"}', "CI_SEASONS_PERSISTED")
+
+    config = directory / "config" / "mcfriend-server.properties"
+    config.write_text("sereneseasons=false\n", encoding="utf-8")
+    with running(directory, command, "disabled") as server:
+        server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED_DISABLED")
+        set_season(server, "early_summer")
+        time.sleep(6)
+        server.memory('{Season:"WINTER"}', "CI_SEASONS_DISABLED")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", choices=SERENE)
+    parser.add_argument("jar", type=Path)
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    directory = args.directory.resolve()
+    (directory / "mods").mkdir(parents=True, exist_ok=True)
+    (directory / "config").mkdir(exist_ok=True)
+    (directory / "eula.txt").write_text("eula=true\n", encoding="ascii")
+    (directory / "server.properties").write_text(
+        "online-mode=false\nserver-ip=127.0.0.1\nlevel-type=flat\nview-distance=4\n",
+        encoding="ascii",
+    )
+    shutil.copyfile(args.jar, directory / "mods" / "mcfriend.jar")
+    loader, minecraft = args.target.split("-", 1)
+    legacy = minecraft == "1.16.5"
+    java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if legacy else "java"
+    command = install_loader(directory, args.target, java)
+    serene, glitchcore = SERENE[args.target]
+    install_mod(directory, "serene-seasons", serene, loader, minecraft)
+    if glitchcore is not None:
+        install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
+    if loader == "fabric":
+        version = "0.116.12+1.21.1"
+        download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
+                 directory / "mods" / "fabric-api.jar")
+    supported_scenarios(directory, command, legacy)
+
+
+if __name__ == "__main__":
+    main()

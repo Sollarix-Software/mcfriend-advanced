@@ -98,7 +98,7 @@ public final class SeasonalWork implements FriendModule {
             }
         }
         if (missingLogs > 0 && option("behavior") && now >= memory.nextWood && who.firewood() == null
-                && who.home().home() != null && !who.bubble().say()) {
+                && !who.bubble().say()) {
             requestWood(who, missingLogs);
             memory.nextWood = now + 2400;
         }
@@ -106,7 +106,7 @@ public final class SeasonalWork implements FriendModule {
 
     private static void requestWood(BoryaEntity who, int missingLogs) {
         net.donila.friend.home.HomeMemory.Home home = who.home().home();
-        Request request = new Request(who.getUuid(), new BlockPos(home.x(), home.lower(), home.z()));
+        Request request = new Request(who.getUuid(), home == null ? who.getBlockPos() : new BlockPos(home.x(), home.lower(), home.z()));
         request.oneself = true;
         request.howMany = missingLogs;
         request.changesWas = who.stockTree().changes();
@@ -152,6 +152,7 @@ public final class SeasonalWork implements FriendModule {
 
     static boolean canPlant(ServerWorld world, BlockPos pos, Block crop) {
         if (!FriendModules.enabled(ID) || !option("crops")
+                || SeasonAccess.calendar(world, world.getRegistryKey(), world.getTime(), true) == null
                 || SeasonAccess.fertile(Registry.BLOCK.getId(crop).toString(), crop.getDefaultState(), world, pos, true)) return true;
         Object tag = SeasonAccess.greenhouseTag(true);
         if (tag == null) return false;
