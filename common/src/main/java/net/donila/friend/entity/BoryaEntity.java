@@ -147,6 +147,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -695,6 +696,24 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.level().isRainingAt(feet) || this.level().isRainingAt(head);
     }
 
+    private float headBeforeBoatPosition;
+
+    @Override
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        return vehicle instanceof Boat ? Player.DEFAULT_VEHICLE_ATTACHMENT : super.getVehicleAttachmentPoint(vehicle);
+    }
+
+    // Vanilla repositions the rider after tick() and aligns the head with the hull.
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        if (this.getVehicle() instanceof Boat boat) {
+            float yaw = boat.getYRot();
+            float limit = this.getMaxHeadYRot();
+            this.setYHeadRot(yaw + Mth.clamp(Mth.wrapDegrees(this.headBeforeBoatPosition - yaw), -limit, limit));
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -768,6 +787,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 ActionLog.tickClient(this);
             }
         }
+        this.headBeforeBoatPosition = this.getYHeadRot();
     }
 
     protected SoundEvent getHurtSound(DamageSource source) {

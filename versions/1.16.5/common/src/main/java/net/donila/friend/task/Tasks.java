@@ -11,6 +11,8 @@ import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 import net.donila.friend.task.Afar;
 import net.donila.friend.task.Ashore;
 import net.donila.friend.task.BedCarry;
@@ -79,6 +81,8 @@ public final class Tasks {
     private Task current;
     private Task pushesOut;
     private int broken;
+    private final Idle boatIdle = new Idle(true, 50.0F);
+    private int boatTalkIn = -1;
 
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<Task>(tasks);
@@ -146,6 +150,7 @@ public final class Tasks {
             if (FriendModules.ridingWithPlayer(who)) {
                 this.stepInBoat(who);
             } else {
+                this.boatTalkIn = -1;
                 this.step(who);
             }
         }
@@ -158,6 +163,10 @@ public final class Tasks {
      * WARNING - Removed try catching itself - possible behaviour change.
      */
     private void stepInBoat(BoryaEntity who) {
+        if (this.boatTalkIn < 0) {
+            this.boatIdle.halt();
+            this.boatTalkIn = 40;
+        }
         if (this.current instanceof Eat && ((Eat)this.current).eatingInPlace()) {
             if (this.current.done(who)) {
                 this.drop(who, "закончил есть в лодке", false);
@@ -175,6 +184,18 @@ public final class Tasks {
                 ((Eat)task).eatInPlace(who);
                 return;
             }
+        }
+
+        if (who.inFaint() || who.isSleeping() || who.bubble().say()) return;
+        this.boatIdle.tick(who, false);
+        if (--this.boatTalkIn > 0) return;
+
+        this.boatTalkIn = 20;
+        if (!who.angry() && !who.enemy().alert()
+                && who.getVehicle() != null
+                && who.getVehicle().getPassengerList().stream().anyMatch(passenger -> passenger instanceof PlayerEntity)
+                && Remark.say2(who, Lines.THOUGHT, null)) {
+            this.boatTalkIn = 3600;
         }
     }
 

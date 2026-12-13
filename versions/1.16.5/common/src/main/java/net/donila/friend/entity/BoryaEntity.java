@@ -123,6 +123,7 @@ import net.donila.friend.wood.Request;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -697,6 +698,25 @@ Speaks {
         return this.getEntityWorld().hasRain(feet) || this.getEntityWorld().hasRain(head);
     }
 
+    private float headBeforeBoatPosition;
+
+    @Override
+    public double getHeightOffset() {
+        return this.getVehicle() instanceof BoatEntity ? -0.35 : super.getHeightOffset();
+    }
+
+    // Vanilla repositions the rider after tick() and aligns the head with the hull.
+    @Override
+    public void tickRiding() {
+        super.tickRiding();
+        Entity vehicle = this.getVehicle();
+        if (vehicle instanceof BoatEntity) {
+            float yaw = vehicle.getYaw(0.0F);
+            float limit = this.getMaxHeadRotation();
+            this.setHeadYaw(yaw + MathHelper.clamp(MathHelper.wrapDegrees(this.headBeforeBoatPosition - yaw), -limit, limit));
+        }
+    }
+
     @Override
     public void tick() {
         try {
@@ -705,6 +725,7 @@ Speaks {
         catch (RuntimeException fault) {
             this.faultInTick(fault);
         }
+        this.headBeforeBoatPosition = this.getHeadYaw();
     }
 
     private void tickSelf() {

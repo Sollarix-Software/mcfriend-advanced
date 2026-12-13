@@ -1,11 +1,13 @@
 package net.donila.friend.test;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.talk.Lines;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +15,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -36,6 +40,7 @@ public final class CarryOnTest {
             .executes(context -> {
                 run(context.getSource().getLevel());
                 eatsInBoat(context.getSource().getLevel());
+                sitsAndTalksInBoat(context.getSource().getLevel());
                 staysUnderRoof(context.getSource().getLevel());
                 context.getSource().sendSuccess(() -> Component.literal("CI_CARRYON_ROUNDTRIP_OK"), false);
                 return 1;
@@ -91,6 +96,45 @@ public final class CarryOnTest {
         require(passenger.getVehicle() == boat, "eating keeps the seat in the boat");
         require(borya.bag().getItem(0).isEmpty() && borya.meters().value("сытость") > 0, "passenger eats carried food");
         passenger.stopRiding();
+    }
+
+    private static void sitsAndTalksInBoat(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity borya = ModEntities.BORYA.create(world);
+        Entity boat = EntityType.BOAT.create(world);
+        require(borya != null && boat != null, "boat companion fixture");
+        Player pilot = new Player(world, BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "BoatPilot")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+        };
+        Entity passenger = borya;
+        passenger.addTag("mcfriend.boat.pilot:" + pilot.getUUID());
+        require(pilot.startRiding(boat, true) && passenger.startRiding(boat, true), "pilot and Borya board");
+        try {
+            boat.setPos(10.0, 110.0, 10.0);
+            ((Mob)borya).setNoAi(true);
+            passenger.setYHeadRot(35.0F);
+            passenger.rideTick();
+            boat.positionRider(pilot);
+            require(Math.abs(passenger.getY() - pilot.getY()) < 0.0001, "Borya sits at the same height as the pilot");
+            require(Math.abs(passenger.getYHeadRot() - boat.getYRot()) > 10.0F, "boat positioning preserves Borya's head turn");
+
+            borya.bubble().fallSilent();
+            for (int tick = 0; tick < 60 && !borya.bubble().say(); tick++) {
+                borya.tasks().tick(borya);
+            }
+            require(borya.bubble().say() && !borya.said().may(Lines.THOUGHT, world.getGameTime()),
+                "Borya speaks while riding with a pilot");
+        } finally {
+            passenger.stopRiding();
+            pilot.stopRiding();
+        }
     }
 
     private static void staysUnderRoof(ServerLevel world) throws CommandSyntaxException {
