@@ -116,20 +116,30 @@ final class SeasonsTest {
         require(!worker.getMainHandItem().isEmpty() && world.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
             && DynamicTreesModule.trunkBase(world, base, branch), "tool, rules and root are ready");
         Vec3 aim = new Vec3(base.getX() + 0.5, base.getY() + 0.7, base.getZ() + 0.5);
-        BlockHitResult hit = world.clip(new ClipContext(worker.getEyePosition(), aim,
-            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, worker));
-        require(hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(base) && hit.getDirection().getAxis().isHorizontal(),
-            "need clear lateral view of trunk, got " + hit.getType() + " at " + hit.getBlockPos() + " " + hit.getDirection());
-        Direction direction = hit.getDirection().getOpposite();
-        AABB fallArea = new AABB(base).expandTowards(direction.getStepX() * 32, 12, direction.getStepZ() * 32).inflate(5);
-        require(world.getEntitiesOfClass(LivingEntity.class, fallArea, entity -> entity != who).isEmpty(), "empty falling area");
         try {
             Method escape = DynamicTreesModule.class.getDeclaredMethod("escape", ServerLevel.class, BlockPos.class, Direction.class);
             escape.setAccessible(true);
-            require(escape.invoke(null, world, worker.blockPosition(), hit.getDirection()) != null, "clear four-block escape path");
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int distance = 1; distance <= 4; distance++) {
+                    BlockPos feet = base.relative(side, distance);
+                    if (!world.isEmptyBlock(feet) || !world.isEmptyBlock(feet.above())) continue;
+                    Vec3 standing = Vec3.atBottomCenterOf(feet);
+                    worker.setPos(standing.x, standing.y, standing.z);
+                    BlockHitResult hit = world.clip(new ClipContext(worker.getEyePosition(), aim,
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, worker));
+                    if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(base)
+                            || !hit.getDirection().getAxis().isHorizontal()) continue;
+                    Direction direction = hit.getDirection().getOpposite();
+                    AABB fallArea = new AABB(base)
+                        .expandTowards(direction.getStepX() * 32, 12, direction.getStepZ() * 32).inflate(5);
+                    if (world.getEntitiesOfClass(LivingEntity.class, fallArea, entity -> entity != who).isEmpty()
+                            && escape.invoke(null, world, feet, hit.getDirection()) != null) return;
+                }
+            }
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not check the escape route", e);
         }
+        require(false, "generated tree must have a clear approach and no living entities in the falling area");
     }
 
     private static void harvest(ServerLevel world) throws CommandSyntaxException {
