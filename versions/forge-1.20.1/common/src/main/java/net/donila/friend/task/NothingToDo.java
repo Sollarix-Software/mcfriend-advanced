@@ -1195,7 +1195,7 @@ public class NothingToDo implements Task {
         Vec3 anchor = this.anchor(who);
         if (anchor != null && !this.track.occupied()) {
             this.towardLandmark = null;
-            if (!(who.getRandom().nextDouble() < 0.4) || !this.towardLandmark2(who)) {
+            if (!(who.getRandom().nextDouble() < landmarkChance(who)) || !this.towardLandmark2(who)) {
                 boolean small = Appearance.firstBottom(who.level())
                     || who.mine().self().trainingNights(who)
                     || who.getRandom().nextDouble() < Settings.get().idleShortWalkChance();
@@ -1221,12 +1221,21 @@ public class NothingToDo implements Task {
         }
     }
 
+    private static double landmarkChance(BoryaEntity who) {
+        return SeasonalWork.season(who, "SPRING") || SeasonalWork.season(who, "SUMMER") ? 0.65 : 0.4;
+    }
+
+    private static boolean landmarkAllowed(BoryaEntity who, Sights.Landmark landmark) {
+        return landmark == Sights.Landmark.FLOWER || landmark == Sights.Landmark.LIGHT_N || landmark == Sights.Landmark.ORE
+            || landmark == Sights.Landmark.WATER && SeasonalWork.season(who, "SUMMER");
+    }
+
     private boolean towardLandmark2(BoryaEntity who) {
         List<Sights.Notable> nearby = new ArrayList<>();
         Vec3 byHome = this.home2 ? this.anchor(who) : null;
 
         for (Sights.Notable p : Sights.landmark2(who.level(), who, 12, 3, who.getRandom())) {
-            if ((p.kind() == Sights.Landmark.FLOWER || p.kind() == Sights.Landmark.LIGHT_N || p.kind() == Sights.Landmark.ORE)
+            if (landmarkAllowed(who, p.kind())
                 && who.mine().mayThereTo(who, p.where())
                 && (byHome == null || !(p.where().distToCenterSqr(byHome) > this.room() * this.room()))
                 && (!this.youUnderGround || this.player == null || !(p.where().distToCenterSqr(this.player.position()) > 36.0))) {
@@ -1240,6 +1249,16 @@ public class NothingToDo implements Task {
 
         while (!nearby.isEmpty()) {
             Sights.Notable p = nearby.remove(who.getRandom().nextInt(nearby.size()));
+            Sights.Landmark preferred = SeasonalWork.season(who, "SPRING") ? Sights.Landmark.FLOWER
+                : SeasonalWork.season(who, "SUMMER") ? Sights.Landmark.WATER : null;
+            if (preferred != null && p.kind() != preferred) {
+                for (int i = 0; i < nearby.size(); i++) {
+                    if (nearby.get(i).kind() == preferred) {
+                        p = nearby.set(i, p);
+                        break;
+                    }
+                }
+            }
             BlockPos gettingUp = this.standsBy(who, p.where());
             if (gettingUp != null) {
                 this.towardLandmark = p;

@@ -81,6 +81,7 @@ import net.donila.friend.task.RainTalk;
 import net.donila.friend.task.Shelter;
 import net.donila.friend.task.Sights;
 import net.donila.friend.task.Sleep;
+import net.donila.friend.task.SeasonalWork;
 import net.donila.friend.task.Spots;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Tasks;
@@ -2491,7 +2492,7 @@ Speaks {
             this.homeParted = false;
             McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", (homeExists == false ? "дома нет" : (this.switched("ходить за мной") != false ? "«Иди за мной»" : "ты пришёл")));
         }
-        if (!(!this.wasOccupied && !watch && !this.mine.timeToHome(this) || occupied || nearby || !homeExists || this.switched("ходить за мной") || this.byHome || died || this.onFootAfterDeaths || this.ownMine.inTrip())) {
+        if (!(!this.wasOccupied && !watch && !this.mine.timeToHome(this) && !SeasonalWork.earlyHome(this) || occupied || nearby || !homeExists || this.switched("ходить за мной") || this.byHome || died || this.onFootAfterDeaths || this.ownMine.inTrip())) {
             this.byHome = true;
             McFriend.LOGGER.info("Боря: освободился без тебя — буду у дома");
         }
@@ -3247,6 +3248,7 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
@@ -3334,6 +3336,7 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
         this.fish.save(nbt);

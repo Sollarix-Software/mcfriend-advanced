@@ -276,6 +276,7 @@ public final class RainTalk {
         Weather.Summary with = who.weather().now2();
         boolean bl = onPrepHim = with.what() == Weather.Precipitation.SNOW && with.where() == Weather.Where.ON_PREP_HIM_LOC;
         if (onPrepHim) {
+            SeasonalWork.firstSnow(who, now2);
             if (this.snowWas < 0L || now2 - this.snowWas > 600L) {
                 this.snowWait = true;
             }
