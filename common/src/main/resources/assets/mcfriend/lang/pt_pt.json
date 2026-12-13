@@ -90,5 +90,14 @@
   "mcfriend.garden.point": "Borya: novo ponto de habilidade de jardinagem",
   "mcfriend.garden.point_chat": "Borya: novo ponto de habilidade de jardinagem. Abra a janela de habilidades (%1$s).",
   "mcfriend.herd.point": "Borya: novo ponto de habilidade de pecuária",
-  "mcfriend.herd.point_chat": "Borya: novo ponto de habilidade de pecuária. Abra a janela de habilidades (%1$s)."
+  "mcfriend.herd.point_chat": "Borya: novo ponto de habilidade de pecuária. Abra a janela de habilidades (%1$s).",
+  "key.mcfriend.settings": "Definições do Borya",
+  "mcfriend.settings.title": "Definições do Borya",
+  "mcfriend.settings.speech.head": "Fala: por cima da cabeça",
+  "mcfriend.settings.speech.inventory": "Fala: por cima da barra de acesso rápido",
+  "mcfriend.settings.speech.both": "Fala: em ambos os locais",
+  "mcfriend.settings.glow": "Cores do brilho",
+  "mcfriend.exposure.caption.plain": "Com %s",
+  "mcfriend.exposure.caption.home": "Com %s junto à casa",
+  "mcfriend.exposure.caption.river": "Com %s junto ao rio"
 }

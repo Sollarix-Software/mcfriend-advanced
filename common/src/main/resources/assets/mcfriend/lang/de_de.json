@@ -90,5 +90,14 @@
   "mcfriend.garden.point": "Borja: neuer Fähigkeitspunkt Gartenarbeit",
   "mcfriend.garden.point_chat": "Borja: neuer Fähigkeitspunkt Gartenarbeit. Öffne das Fähigkeitenfenster (%1$s).",
   "mcfriend.herd.point": "Borja: neuer Fähigkeitspunkt Tierzucht",
-  "mcfriend.herd.point_chat": "Borja: neuer Fähigkeitspunkt Tierzucht. Öffne das Fähigkeitenfenster (%1$s)."
+  "mcfriend.herd.point_chat": "Borja: neuer Fähigkeitspunkt Tierzucht. Öffne das Fähigkeitenfenster (%1$s).",
+  "key.mcfriend.settings": "Borjas Einstellungen",
+  "mcfriend.settings.title": "Borjas Einstellungen",
+  "mcfriend.settings.speech.head": "Sprache: Über dem Kopf",
+  "mcfriend.settings.speech.inventory": "Sprache: Über der Schnellleiste",
+  "mcfriend.settings.speech.both": "Sprache: An beiden Stellen",
+  "mcfriend.settings.glow": "Leuchtfarben",
+  "mcfriend.exposure.caption.plain": "Mit %s",
+  "mcfriend.exposure.caption.home": "Mit %s am Haus",
+  "mcfriend.exposure.caption.river": "Mit %s am Fluss"
 }
