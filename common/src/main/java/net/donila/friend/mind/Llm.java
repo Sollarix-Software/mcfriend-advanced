@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import net.donila.friend.settings.Secrets;
 
 public final class Llm {
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor(runnable -> {
@@ -38,6 +39,10 @@ public final class Llm {
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(settings.timeoutSeconds() * 1000);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            String apiKey = settings.apiKey();
+            if (apiKey != null && !apiKey.isBlank()) {
+                connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+            }
             connection.setFixedLengthStreamingMode(body.length);
 
             try (OutputStream out = connection.getOutputStream()) {
@@ -46,14 +51,14 @@ public final class Llm {
 
             int code = connection.getResponseCode();
             if (code != 200) {
-                throw new Llm.LlmUnavailable("модель ответила кодом " + code + ": " + shorten(read(connection.getErrorStream())));
+                throw new Llm.LlmUnavailable("модель ответила кодом " + code + ": " + Secrets.redact(shorten(read(connection.getErrorStream()))));
             } else {
                 return extractText(read(connection.getInputStream()));
             }
         } catch (Llm.LlmUnavailable e) {
             throw e;
         } catch (Exception e) {
-            throw new Llm.LlmUnavailable("не достучался до модели: " + e, e);
+            throw new Llm.LlmUnavailable("не достучался до модели: " + Secrets.redact(e.getMessage()), e);
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -106,7 +111,7 @@ public final class Llm {
         } catch (Llm.LlmUnavailable e) {
             throw e;
         } catch (Exception e) {
-            throw new Llm.LlmUnavailable("не разобрал ответ модели: " + shorten(json), e);
+            throw new Llm.LlmUnavailable("не разобрал ответ модели: " + Secrets.redact(shorten(json)), e);
         }
     }
 
@@ -142,6 +147,6 @@ public final class Llm {
         }
     }
 
-    public record Settings(String url, String model, double temperature, int maxTokens, int timeoutSeconds) {
+    public record Settings(String url, String model, double temperature, int maxTokens, int timeoutSeconds, String apiKey) {
     }
 }
