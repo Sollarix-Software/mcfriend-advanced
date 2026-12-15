@@ -91,6 +91,14 @@ public final class BoryaSkins {
         SettingsFile.client().set(CONFIG_KEY, get().key());
     }
 
+    /** Следующий окрас по кругу и сразу запись в клиентский файл. */
+    public static Skin cycle() {
+        Skin next = byId(get().id() + 1);
+        set(next);
+        save();
+        return next;
+    }
+
     private static Skin stored() {
         String raw = SettingsFile.client().get(CONFIG_KEY, SKINS.get(DEFAULT_ID).key());
         Skin found = raw == null ? null : BY_KEY.get(raw);
