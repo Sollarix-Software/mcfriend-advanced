@@ -90,7 +90,9 @@ public final class DynamicTreesModule implements FriendModule {
     }
 
     private static boolean root(BlockState state) {
-        return type(state, "RootyBlock");
+        // До Dynamic Trees 1.5 (1.20.1 и старше) корневой блок называется RootyBlock,
+        // в версиях для 1.21.1 он переименован в SoilBlock (com.dtteam.dynamictrees.block.soil).
+        return type(state, "RootyBlock") || type(state, "SoilBlock");
     }
 
     private static boolean type(BlockState state, String simpleName) {
