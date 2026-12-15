@@ -29,6 +29,9 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
+            if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+                args '--width', '960', '--height', '540'
+            }
             mods {
                 mcfriend {
                     source sourceSets.main
@@ -83,6 +86,10 @@ sourceSets {
     }
 }
 
+if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/forge-client/java'
+}
+
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
     it.options.release = 17
@@ -106,7 +113,7 @@ def sharedResources = file('../../../common/src/main/resources')
 def versionResources = file('../common/src/main/resources')
 processResources {
     from(sharedResources) {
-        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**'
+        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**', 'assets/mcfriend/textures/entity/skins/**'
         exclude { element -> !element.directory && new File(versionResources, element.relativePath.pathString).exists() }
     }
 }

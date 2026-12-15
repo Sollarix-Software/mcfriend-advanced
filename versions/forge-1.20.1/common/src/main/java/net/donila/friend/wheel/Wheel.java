@@ -129,6 +129,10 @@ public final class Wheel {
 
     public static List<WheelShow.Answer> answer(ServerPlayer player, BoryaEntity borya, BlockPos bed) {
         List<WheelShow.Answer> answer = new ArrayList<>();
+        if (borya.perished()) {
+            String unavailable = borya.revivalUnavailable(player);
+            return List.of(new WheelShow.Answer("оживить", "Воскресить", unavailable.isEmpty(), unavailable));
+        }
         String wait = wait(borya);
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();
@@ -759,6 +763,9 @@ public final class Wheel {
                     break;
                 case "разбудить":
                     Sleep.wokeHim(borya, player);
+                    break;
+                case "оживить":
+                    borya.startRevival(player);
                     break;
                 case "провожу":
                 case "не_провожу":

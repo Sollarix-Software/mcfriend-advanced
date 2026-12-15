@@ -699,7 +699,7 @@ extends Screen {
 
     private SkillArt.Picture muzzle(int tier, boolean onlyCollar) {
         return this.muzzle2.computeIfAbsent(tier + (onlyCollar ? "о" : ""), k -> {
-            SkillArt.Picture hide = this.art.picture2(McFriend.id("textures/entity/borya2.png"));
+            SkillArt.Picture hide = this.art.picture2(McFriend.id("textures/entity/borya/black.png"));
             if (hide == null) {
                 return null;
             }
@@ -957,7 +957,7 @@ extends Screen {
     private boolean aliveMuzzle(int tier, double[][] zr, double eyelid) {
         String key = BoryaFace.key(tier, zr, eyelid);
         if (!key.equals(this.aliveKey)) {
-            SkillArt.Picture hide = this.art.picture2(McFriend.id("textures/entity/borya2.png"));
+            SkillArt.Picture hide = this.art.picture2(McFriend.id("textures/entity/borya/black.png"));
             if (hide == null) {
                 return false;
             }

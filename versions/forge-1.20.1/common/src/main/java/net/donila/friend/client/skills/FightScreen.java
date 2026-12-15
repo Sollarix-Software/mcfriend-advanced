@@ -36,6 +36,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import org.joml.Matrix4f;
@@ -928,6 +929,10 @@ public class FightScreen extends Screen {
         double sight = this.unlock != null && this.unlock.t0 >= 0L ? now - this.unlock.t0 : -1.0;
         double af = Double.isInfinite(t) ? 1.0 : smooth(heldDown(t / 300.0, 0.0, 1.0));
         this.background(context, delta, af);
+        // The backdrop and its model should leave only color for the foreground GUI.
+        context.flush();
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate(this.x0, this.y0, 0.0F);
@@ -1036,7 +1041,7 @@ public class FightScreen extends Screen {
         mix();
         double du = 0.5 / w;
         double dv = 0.5 / h;
-        piece3(g, s, x, y, x + sh, y + h, du, dv, (double)sh / w - du, 1.0 - dv, 1, 1);
+        piece3(g, Sprites.texture2(s), x, y, x + sh, y + h, du, dv, (double)sh / w - du, 1.0 - dv, 1, 1);
     }
 
     private static void flood(GuiGraphics g, double x0, double y0, double x1, double y1, int argb) {

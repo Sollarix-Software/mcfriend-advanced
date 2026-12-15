@@ -1,0 +1,291 @@
+package net.donila.friend.client.skills;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import net.donila.friend.client.wheel.WheelScreen;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.MineProgress;
+import net.donila.friend.wheel.WheelShow;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+/** Runs only in the Forge 1.20.1 client launched by the acceptance job. */
+@Mod.EventBusSubscriber(modid = "mcfriend", value = Dist.CLIENT)
+public final class ForgeClientAcceptance {
+    private static final Path OUTPUT = Path.of("ci-screenshots");
+    private static Stage stage = Stage.TITLE;
+    private static long enteredAt = System.nanoTime();
+    private static volatile BoryaEntity fixture;
+    private static volatile RuntimeException fixtureFailure;
+    private static SkillsScreen skills;
+    private static int window;
+
+    private enum Stage {
+        TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
+        AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL, DONE
+    }
+
+    private ForgeClientAcceptance() {}
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || stage == Stage.DONE) return;
+        Minecraft game = Minecraft.getInstance();
+        try {
+            long elapsed = (System.nanoTime() - enteredAt) / 1_000_000;
+            long deadline = stage == Stage.LOAD_WORLD ? 180_000 : 25_000;
+            require(elapsed < deadline, "timed out in " + stage + ", screen=" + game.screen);
+            advance(game, elapsed);
+        } catch (Exception failure) {
+            System.err.println("CI_FORGE_CLIENT_FAILED " + stage);
+            failure.printStackTrace();
+            try {
+                if (game.level != null) {
+                    Files.createDirectories(OUTPUT);
+                    try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+                        image.writeToFile(OUTPUT.resolve("failure.png"));
+                    }
+                }
+            } catch (Exception screenshotFailure) {
+                failure.addSuppressed(screenshotFailure);
+            }
+            next(Stage.DONE);
+            game.stop();
+        }
+    }
+
+    private static void advance(Minecraft game, long elapsed) throws Exception {
+        switch (stage) {
+            case TITLE -> {
+                if (game.screen instanceof TitleScreen) {
+                    game.setScreen(new SelectWorldScreen(game.screen));
+                    next(Stage.SELECT_WORLD);
+                }
+            }
+            case SELECT_WORLD -> {
+                if (game.screen instanceof CreateWorldScreen) {
+                    next(Stage.CREATE_WORLD);
+                } else if (game.screen instanceof SelectWorldScreen) {
+                    press(game.screen, "selectWorld.create");
+                }
+            }
+            case CREATE_WORLD -> {
+                if (press(game.screen, "selectWorld.create")) next(Stage.LOAD_WORLD);
+            }
+            case LOAD_WORLD -> {
+                if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {
+                    prepareWorld(game);
+                    next(Stage.OPEN_SKILL);
+                }
+            }
+            case OPEN_SKILL -> {
+                if (fixtureFailure != null) throw fixtureFailure;
+                if (clientBorya(game) != null && FightProgress.share2() >= 0.4F && MineProgress.share2() >= 0.4F) {
+                    if (skills == null) {
+                        skills = new SkillsScreen();
+                        game.setScreen(skills);
+                        return;
+                    }
+                    if (elapsed < 1500) return;
+                    field(skills, "behindUs").setBoolean(skills, window < 2);
+                    Screen screen = switch (window) {
+                        case 0 -> new FightScreen(skills);
+                        case 1 -> new MineScreen(skills);
+                        default -> new BranchScreen(skills, Branches.BORYA);
+                    };
+                    game.setScreen(screen);
+                    next(Stage.CHECK_SKILL);
+                }
+            }
+            case CHECK_SKILL -> {
+                if (elapsed < 1900) return;
+                checkSkillScreenshot(game);
+                if (++window < 3) {
+                    game.setScreen(skills);
+                    next(Stage.OPEN_SKILL);
+                } else {
+                    game.setScreen(null);
+                    downBorya(game);
+                    next(Stage.AIM);
+                }
+            }
+            case AIM -> {
+                BoryaEntity borya = clientBorya(game);
+                if (borya == null || !borya.perished()) return;
+                Vec3 toward = borya.getBoundingBox().getCenter().subtract(game.player.getEyePosition());
+                game.player.setXRot((float) -Math.toDegrees(Math.atan2(toward.y, toward.horizontalDistance())));
+                game.player.setYRot((float) Math.toDegrees(Math.atan2(toward.z, toward.x)) - 90);
+                if (game.hitResult instanceof EntityHitResult hit && hit.getEntity() == borya) {
+                    KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(GLFW.GLFW_MOUSE_BUTTON_RIGHT));
+                    next(Stage.RIGHT_CLICK);
+                }
+            }
+            case RIGHT_CLICK -> {
+                if (!revived(game, 18.0F)) return;
+                System.out.println("CI_FORGE_REVIVE_RIGHT_CLICK_OK");
+                downBorya(game);
+                next(Stage.SECOND_FALL);
+            }
+            case SECOND_FALL -> {
+                BoryaEntity borya = clientBorya(game);
+                if (borya != null && borya.perished()) {
+                    KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_R));
+                    next(Stage.OPEN_WHEEL);
+                }
+            }
+            case OPEN_WHEEL -> {
+                if (game.screen instanceof WheelScreen) next(Stage.CHOOSE_REVIVE);
+            }
+            case CHOOSE_REVIVE -> {
+                if (elapsed < 700) return;
+                require(game.screen instanceof WheelScreen, "R menu closed before selecting Revive");
+                WheelScreen wheel = (WheelScreen) game.screen;
+                List<?> buttons = (List<?>) field(wheel, "button").get(wheel);
+                require(buttons.size() == 1, "expected the fallen Borya's Revive action");
+                Object button = buttons.get(0);
+                WheelShow.Answer answer = (WheelShow.Answer) field(button, "answer").get(button);
+                require(answer.id().equals("оживить") && answer.may(), "Revive action is missing or disabled: " + answer);
+                wheel.mouseClicked(field(button, "placeX").getFloat(button), field(button, "placeY").getFloat(button), 0);
+                next(Stage.WHEEL_REVIVAL);
+            }
+            case WHEEL_REVIVAL -> {
+                if (!revived(game, 16.0F)) return;
+                System.out.println("CI_FORGE_REVIVE_R_WHEEL_OK");
+                next(Stage.DONE);
+                game.stop();
+            }
+            case DONE -> {}
+        }
+    }
+
+    private static boolean press(Screen screen, String translation) {
+        for (var widget : screen.children()) {
+            if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(translation))) {
+                button.onPress();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void prepareWorld(Minecraft game) {
+        UUID playerId = game.player.getUUID();
+        var server = game.getSingleplayerServer();
+        server.execute(() -> {
+            try {
+                ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+                ServerLevel level = player.serverLevel();
+                BlockPos origin = player.blockPosition().atY(Math.min(player.blockPosition().getY() + 16, level.getMaxBuildHeight() - 6));
+                for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-4, 0, -4), origin.offset(4, 0, 4))) {
+                    level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+                }
+                player.connection.teleport(origin.getX() + 0.5D, origin.getY() + 1, origin.getZ() + 0.5D, 0, 30);
+                player.getFoodData().setFoodLevel(6);
+                player.setHealth(20.0F);
+                FightProgress.addExperience(FightProgress.needExperience() / 2);
+                MineProgress.addExperience(MineProgress.needExperience() / 2);
+                BoryaEntity borya = ModEntities.BORYA.create(level);
+                borya.setNoAi(true);
+                borya.moveTo(origin.getX() + 0.5D, origin.getY() + 1, origin.getZ() + 2.5D, 180, 0);
+                require(level.addFreshEntity(borya), "could not spawn Borya");
+                fixture = borya;
+            } catch (RuntimeException failure) {
+                fixtureFailure = failure;
+            }
+        });
+    }
+
+    private static void downBorya(Minecraft game) {
+        game.getSingleplayerServer().execute(() -> fixture.die(fixture.damageSources().generic()));
+    }
+
+    private static BoryaEntity clientBorya(Minecraft game) {
+        if (fixture == null || game.level == null) return null;
+        return game.level.getEntity(fixture.getId()) instanceof BoryaEntity borya ? borya : null;
+    }
+
+    private static boolean revived(Minecraft game, float playerHealth) {
+        BoryaEntity borya = clientBorya(game);
+        return borya != null && !borya.perished() && borya.getHealth() == 4.0F && game.player.getHealth() == playerHealth;
+    }
+
+    private static void checkSkillScreenshot(Minecraft game) throws Exception {
+        String name = game.screen.getClass().getSimpleName();
+        Files.createDirectories(OUTPUT);
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(OUTPUT.resolve(name + ".png"));
+            int matching;
+            if (game.screen instanceof BranchScreen) {
+                matching = countPixels(image, 0, 0, image.getWidth(), image.getHeight(), true);
+            } else {
+                float k = field(game.screen, "k").getFloat(game.screen);
+                float x = field(game.screen, "x0").getFloat(game.screen);
+                float y = field(game.screen, "y0").getFloat(game.screen);
+                double scale = game.getWindow().getGuiScale();
+                int barX = window == 0 ? 94 : 97;
+                int barY = window == 0 ? 40 : 43;
+                matching = countPixels(image, (int) ((x + (barX + 4) * k) * scale),
+                        (int) ((y + barY * k) * scale), (int) ((x + (barX + 60) * k) * scale),
+                        (int) ((y + (barY + 5) * k) * scale), false);
+            }
+            require(matching > 30, name + " foreground pixels were missing, count=" + matching);
+            System.out.println("CI_FORGE_SKILL_VISIBLE " + name + " pixels=" + matching);
+        }
+    }
+
+    private static int countPixels(NativeImage image, int x0, int y0, int x1, int y1, boolean gold) {
+        int matches = 0;
+        for (int y = Math.max(0, y0); y < Math.min(y1, image.getHeight()); y++) {
+            for (int x = Math.max(0, x0); x < Math.min(x1, image.getWidth()); x++) {
+                int pixel = image.getPixelRGBA(x, y);
+                int red = pixel & 255;
+                int green = (pixel >>> 8) & 255;
+                int blue = (pixel >>> 16) & 255;
+                if (gold ? red == 201 && green == 162 && blue == 74 : green > 125 && green > red + 45 && green > blue + 45) {
+                    matches++;
+                }
+            }
+        }
+        return matches;
+    }
+
+    private static Field field(Object target, String name) throws ReflectiveOperationException {
+        Field field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
+    }
+
+    private static void next(Stage next) {
+        stage = next;
+        enteredAt = System.nanoTime();
+    }
+
+    private static void require(boolean valid, String message) {
+        if (!valid) throw new IllegalStateException(message);
+    }
+}

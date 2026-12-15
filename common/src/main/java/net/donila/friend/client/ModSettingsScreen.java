@@ -10,7 +10,6 @@ import net.donila.friend.settings.BoryaPreferences;
 import net.donila.friend.settings.HitReactions;
 import net.donila.friend.settings.IntegrationOptions;
 import net.donila.friend.settings.Onboarding;
-import net.donila.friend.settings.PreferredSkin;
 import net.donila.friend.settings.Secrets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -437,29 +436,16 @@ public final class ModSettingsScreen extends Screen {
         };
     }
 
-    /** Coat cycle. Saves {@code borya.skin} at once. Replace {@code PreferredSkin} with {@code BoryaSkins} (#154). */
+    /** Same coat cycle as the button #154 added: {@code BoryaSkins.cycle()} writes {@code borya.skin} at once. */
     private void addCoatButton(int x, int y) {
         addRenderableWidget(Button.builder(skinLabel(), button -> {
-            PreferredSkin.set(PreferredSkin.get() + 1);
-            PreferredSkin.save();
+            BoryaSkins.cycle();
             button.setMessage(skinLabel());
         }).bounds(x, y, 200, 20).build());
     }
 
     private static Component skinLabel() {
-        return Component.translatable("mcfriend.settings.skin", skinName(PreferredSkin.get()));
-    }
-
-    private static Component skinName(int id) {
-        return switch (id) {
-            case 0 -> Component.translatable("mcfriend.skin.black");
-            case 1 -> Component.translatable("mcfriend.skin.ginger");
-            case 2 -> Component.translatable("mcfriend.skin.silver");
-            case 3 -> Component.translatable("mcfriend.skin.calico");
-            case 4 -> Component.translatable("mcfriend.skin.siamese");
-            case 5 -> Component.translatable("mcfriend.skin.tuxedo");
-            default -> Component.translatable("mcfriend.skin.black");
-        };
+        return Component.translatable("mcfriend.settings.skin", BoryaSkins.get().name());
     }
 
     private static Component speechLabel() {

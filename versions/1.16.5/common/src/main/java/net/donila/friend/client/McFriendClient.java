@@ -64,6 +64,7 @@ public class McFriendClient {
         SkillsScreen.key = openSkills;
         openWheel = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.wheel", InputUtil.Type.KEYSYM, 82, "category.mcfriend"));
         BubbleHud.loadSettings();
+        BoryaSkin.load();
         Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
         Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
         WheelScreen.key = openWheel;
