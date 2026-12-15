@@ -29,6 +29,7 @@ public class Settings {
     public int talkPause = 30;
     public double pickupReach = 1.5;
     public boolean panelOpen = true;
+    public boolean reactToHits = true;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Settings current;
     public double idleStandMinSeconds = 4.0;
@@ -89,6 +90,7 @@ public class Settings {
                 String json = Files.readString(path, StandardCharsets.UTF_8);
                 Settings loaded = (Settings)GSON.fromJson(json, Settings.class);
                 if (loaded != null) {
+                    if (json == null || !json.contains("\"reactToHits\"")) loaded.reactToHits = true;
                     McFriend.LOGGER.info("Настройки прочитаны: {}", path);
                     return loaded;
                 }

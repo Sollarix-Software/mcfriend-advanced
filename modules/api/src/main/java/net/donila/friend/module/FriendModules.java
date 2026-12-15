@@ -96,6 +96,15 @@ public final class FriendModules {
         defaults.putIfAbsent(key, fallback);
     }
 
+    public static boolean defined(String key) {
+        return defaults.containsKey(key);
+    }
+
+    public static void setOption(String key, boolean value) {
+        if (settings == null || !defined(key)) return;
+        settings.set(key, Boolean.toString(value));
+    }
+
     public static boolean option(String key, boolean fallback) {
         String value = value(key);
         if ("true".equalsIgnoreCase(value)) return true;

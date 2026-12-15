@@ -96,6 +96,8 @@ public class McFriendClient {
         );
         Platform.get().network().onClient(HomeZones.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         GlowSettings.load();
+        Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
+        Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
         Platform.get().network().onClient(TrackPayload.TYPE, (payload, context) -> context.client().execute(() -> {
             switch (payload.action()) {
                 case TrackPayload.PASSIVE -> PointerHud.toggle();
