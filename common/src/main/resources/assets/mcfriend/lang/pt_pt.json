@@ -95,8 +95,15 @@
   "mcfriend.settings.speech.head": "Fala: por cima da cabeça",
   "mcfriend.settings.speech.inventory": "Fala: por cima da barra de acesso rápido",
   "mcfriend.settings.speech.both": "Fala: em ambos os locais",
+  "mcfriend.settings.skin": "Pelagem: %s",
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.exposure.caption.plain": "Com %s",
   "mcfriend.exposure.caption.home": "Com %s junto à casa",
-  "mcfriend.exposure.caption.river": "Com %s junto ao rio"
+  "mcfriend.exposure.caption.river": "Com %s junto ao rio",
+  "mcfriend.skin.black": "Preto",
+  "mcfriend.skin.ginger": "Laranja tigrado",
+  "mcfriend.skin.silver": "Cinzento tigrado",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siamês",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }

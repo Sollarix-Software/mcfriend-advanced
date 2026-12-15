@@ -114,6 +114,10 @@ public class WalkerEntity extends PathfinderMob {
     public static final double DEFAULT_SPEED = 0.27738461538461534;
     public static final double WALK_SPEED = 0.3163;
     private boolean running;
+    /** 0 — хвост качается, 1 — прижат к телу. tailTuckO — значение на прошлом тике, для кадра. */
+    private float tailTuck;
+    private float tailTuckO;
+    private static final float TAIL_TUCK_STEP = 0.2F;
     private static final double ARRIVED = 0.45;
     private static final int STUCK_TICKS = 40;
     private static final double BRAKE_FROM = 0.9;
@@ -1787,6 +1791,18 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         this.attackAnim = this.swingTime / 6.0F;
+        this.tickTail();
+    }
+
+    /** Сон и плавание прижимают хвост примерно за 0.25 с, обратно так же. Считается и на клиенте, и на сервере. */
+    public float tailTuckAmount(float partialTick) {
+        return Mth.lerp(partialTick, this.tailTuckO, this.tailTuck);
+    }
+
+    private void tickTail() {
+        this.tailTuckO = this.tailTuck;
+        float target = this.getPose() == Pose.SLEEPING || this.getPose() == Pose.SWIMMING ? 1.0F : 0.0F;
+        this.tailTuck = Mth.approach(this.tailTuck, target, TAIL_TUCK_STEP);
     }
 
     protected boolean crouch() {

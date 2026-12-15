@@ -95,8 +95,15 @@
   "mcfriend.settings.speech.head": "セリフ：頭上",
   "mcfriend.settings.speech.inventory": "セリフ：ホットバーの上",
   "mcfriend.settings.speech.both": "セリフ：両方",
+  "mcfriend.settings.skin": "毛色: %s",
   "mcfriend.settings.glow": "発光色",
   "mcfriend.exposure.caption.plain": "%sと一緒に",
   "mcfriend.exposure.caption.home": "家のそばで%sと一緒に",
-  "mcfriend.exposure.caption.river": "川のそばで%sと一緒に"
+  "mcfriend.exposure.caption.river": "川のそばで%sと一緒に",
+  "mcfriend.skin.black": "黒",
+  "mcfriend.skin.ginger": "茶トラ",
+  "mcfriend.skin.silver": "サバトラ",
+  "mcfriend.skin.calico": "三毛",
+  "mcfriend.skin.siamese": "シャム",
+  "mcfriend.skin.tuxedo": "タキシード"
 }

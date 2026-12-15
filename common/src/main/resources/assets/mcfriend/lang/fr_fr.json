@@ -95,8 +95,15 @@
   "mcfriend.settings.speech.head": "Paroles : au-dessus de la tête",
   "mcfriend.settings.speech.inventory": "Paroles : au-dessus de la barre d’accès rapide",
   "mcfriend.settings.speech.both": "Paroles : aux deux endroits",
+  "mcfriend.settings.skin": "Pelage : %s",
   "mcfriend.settings.glow": "Couleurs de surbrillance",
   "mcfriend.exposure.caption.plain": "Avec %s",
   "mcfriend.exposure.caption.home": "Avec %s près de la maison",
-  "mcfriend.exposure.caption.river": "Avec %s au bord de la rivière"
+  "mcfriend.exposure.caption.river": "Avec %s au bord de la rivière",
+  "mcfriend.skin.black": "Noir",
+  "mcfriend.skin.ginger": "Tigré roux",
+  "mcfriend.skin.silver": "Tigré argenté",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siamois",
+  "mcfriend.skin.tuxedo": "Smoking"
 }

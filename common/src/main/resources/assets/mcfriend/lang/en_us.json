@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Speech: Above Head",
   "mcfriend.settings.speech.inventory": "Speech: Above Hotbar",
   "mcfriend.settings.speech.both": "Speech: Both",
+  "mcfriend.settings.skin": "Skin: %s",
   "mcfriend.settings.glow": "Glow Colors",
   "mcfriend.exposure.caption.plain": "With %s",
   "mcfriend.exposure.caption.home": "With %s by the house",
@@ -118,5 +119,11 @@
   "mcfriend.recovery.corpse_bag_full": "Borya: My bag is full. Your items are still on your body.",
   "mcfriend.recovery.corpse_transfer_failed": "Borya: I couldn’t move the items.",
   "mcfriend.recovery.other_dimension": "Borya: Your items are in %s.",
-  "mcfriend.recovery.marker": "Grave · %s m"
+  "mcfriend.recovery.marker": "Grave · %s m",
+  "mcfriend.skin.black": "Black",
+  "mcfriend.skin.ginger": "Ginger tabby",
+  "mcfriend.skin.silver": "Silver tabby",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siamese",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }
