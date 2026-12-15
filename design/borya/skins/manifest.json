@@ -1,0 +1,54 @@
+{
+  "_note": "Built-in Borya skins only (decision of Ilya Vilesov): fixed list of cat colourings, no clothing, no external skin loading. Order = numeric id stored in Borya's data; 0 is the default.",
+  "texture_format": "64x64 RGBA PNG, slim (3 px) arms, vanilla 1.8+ layout; tail uv strip x56..63 y16..47; hat-layer front rows 2..6 x1..6 must stay empty (FaceLayer eyes)",
+  "skins": [
+    {
+      "id": 0,
+      "key": "black",
+      "file": "borya_black.png",
+      "ru": "Чёрный",
+      "en": "Black",
+      "note": "refined from borya2.png; burgundy paws/nose kept as Borya's identity (open question)"
+    },
+    {
+      "id": 1,
+      "key": "ginger",
+      "file": "borya_ginger.png",
+      "ru": "Рыжий табби",
+      "en": "Ginger tabby",
+      "note": "dark-orange stripes, cream chest"
+    },
+    {
+      "id": 2,
+      "key": "silver",
+      "file": "borya_silver.png",
+      "ru": "Серебристый табби",
+      "en": "Silver tabby",
+      "note": "grey with charcoal stripes"
+    },
+    {
+      "id": 3,
+      "key": "calico",
+      "file": "borya_calico.png",
+      "ru": "Трёхцветный (калико)",
+      "en": "Calico",
+      "note": "white with orange and black patches"
+    },
+    {
+      "id": 4,
+      "key": "siamese",
+      "file": "borya_siamese.png",
+      "ru": "Сиамский",
+      "en": "Siamese",
+      "note": "cream body, dark seal points"
+    },
+    {
+      "id": 5,
+      "key": "tuxedo",
+      "file": "borya_tuxedo.png",
+      "ru": "Смокинг (чёрно-белый)",
+      "en": "Tuxedo",
+      "note": "black with white bib, socks, muzzle, tail tip"
+    }
+  ]
+}
