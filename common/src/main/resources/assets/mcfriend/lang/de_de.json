@@ -98,5 +98,11 @@
   "mcfriend.settings.glow": "Leuchtfarben",
   "mcfriend.exposure.caption.plain": "Mit %s",
   "mcfriend.exposure.caption.home": "Mit %s am Haus",
-  "mcfriend.exposure.caption.river": "Mit %s am Fluss"
+  "mcfriend.exposure.caption.river": "Mit %s am Fluss",
+  "mcfriend.skin.black": "Schwarz",
+  "mcfriend.skin.ginger": "Roter Tabby",
+  "mcfriend.skin.silver": "Silberner Tabby",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siam",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }

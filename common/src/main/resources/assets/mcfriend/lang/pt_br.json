@@ -98,5 +98,11 @@
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.exposure.caption.plain": "Com %s",
   "mcfriend.exposure.caption.home": "Com %s perto da casa",
-  "mcfriend.exposure.caption.river": "Com %s à beira do rio"
+  "mcfriend.exposure.caption.river": "Com %s à beira do rio",
+  "mcfriend.skin.black": "Preto",
+  "mcfriend.skin.ginger": "Laranja tigrado",
+  "mcfriend.skin.silver": "Cinza tigrado",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siamês",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }

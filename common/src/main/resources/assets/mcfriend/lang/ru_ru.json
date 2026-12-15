@@ -118,5 +118,11 @@
   "mcfriend.recovery.corpse_bag_full": "Боря: В рюкзаке не хватило места. Вещи остались в теле.",
   "mcfriend.recovery.corpse_transfer_failed": "Боря: Не получилось переложить вещи.",
   "mcfriend.recovery.other_dimension": "Боря: Твои вещи в измерении %s.",
-  "mcfriend.recovery.marker": "Могила · %s м"
+  "mcfriend.recovery.marker": "Могила · %s м",
+  "mcfriend.skin.black": "Чёрный",
+  "mcfriend.skin.ginger": "Рыжий табби",
+  "mcfriend.skin.silver": "Серебристый табби",
+  "mcfriend.skin.calico": "Трёхцветный (калико)",
+  "mcfriend.skin.siamese": "Сиамский",
+  "mcfriend.skin.tuxedo": "Смокинг (чёрно-белый)"
 }

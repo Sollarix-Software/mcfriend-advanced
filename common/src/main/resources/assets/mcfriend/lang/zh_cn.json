@@ -98,5 +98,11 @@
   "mcfriend.settings.glow": "发光颜色",
   "mcfriend.exposure.caption.plain": "和%s在一起",
   "mcfriend.exposure.caption.home": "和%s在屋旁",
-  "mcfriend.exposure.caption.river": "和%s在河边"
+  "mcfriend.exposure.caption.river": "和%s在河边",
+  "mcfriend.skin.black": "黑色",
+  "mcfriend.skin.ginger": "橘色虎斑",
+  "mcfriend.skin.silver": "银色虎斑",
+  "mcfriend.skin.calico": "三花",
+  "mcfriend.skin.siamese": "暹罗",
+  "mcfriend.skin.tuxedo": "燕尾服"
 }
