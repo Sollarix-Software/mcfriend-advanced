@@ -491,6 +491,7 @@ extends Screen {
                 }
                 if (window != null) {
                     this.client.getSoundManager().play((SoundInstance)PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
+                    this.behindUs = true;
                     this.client.openScreen((Screen)new BranchScreen(this, window));
                     return true;
                 }

@@ -21,6 +21,7 @@ import net.donila.friend.client.skills.SkillSounds;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -50,7 +51,8 @@ extends Screen {
     private static final Identifier SWING = new Identifier((String)"textures/particle/sweep_3.png");
     private static final Identifier EXPERIENCE_BACKGROUND = DrawableHelper.GUI_ICONS_TEXTURE;
     private static final Identifier EXPERIENCE = DrawableHelper.GUI_ICONS_TEXTURE;
-    private final Screen parent;
+    private final SkillsScreen parent;
+    private boolean back;
     private final Branches.Branch branch;
     private static final int DEPARTURE = 160;
     private static final int RETURN = 120;
@@ -60,14 +62,26 @@ extends Screen {
     private Branches.Node under;
     private long hintTextWith;
 
-    public BranchScreen(Screen parent, Branches.Branch branch) {
+    public BranchScreen(SkillsScreen parent, Branches.Branch branch) {
         super((Text)new LiteralText((String)branch.name()));
         this.parent = parent;
         this.branch = branch;
     }
 
+    public void resize(MinecraftClient client, int width, int height) {
+        this.parent.resize(client, width, height);
+        super.resize(client, width, height);
+    }
+
     public void onClose() {
-        this.client.openScreen(this.parent);
+        this.back = true;
+        this.client.openScreen((Screen)this.parent);
+    }
+
+    public void removed() {
+        if (!this.back) {
+            this.parent.release2();
+        }
     }
 
     public boolean isPauseScreen() {

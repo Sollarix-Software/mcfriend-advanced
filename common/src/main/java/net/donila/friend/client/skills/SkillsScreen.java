@@ -563,6 +563,7 @@ public class SkillsScreen extends Screen {
                 }
                 if (window != null) {
                     this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.behindUs = true;
                     this.minecraft.setScreen(new BranchScreen(this, window));
                     return true;
                 }

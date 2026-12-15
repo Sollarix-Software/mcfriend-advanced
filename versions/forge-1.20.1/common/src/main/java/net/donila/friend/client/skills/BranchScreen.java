@@ -47,7 +47,8 @@ public class BranchScreen extends Screen {
     private static final ResourceLocation SWING = new ResourceLocation("minecraft", "textures/particle/sweep_3.png");
     private static final ResourceLocation EXPERIENCE_BACKGROUND = new ResourceLocation("minecraft", "hud/experience_bar_background");
     private static final ResourceLocation EXPERIENCE = new ResourceLocation("minecraft", "hud/experience_bar_progress");
-    private final Screen parent;
+    private final SkillsScreen parent;
+    private boolean back;
     private final Branches.Branch branch;
     private static final int DEPARTURE = 160;
     private static final int RETURN = 120;
@@ -57,14 +58,26 @@ public class BranchScreen extends Screen {
     private Branches.Node under;
     private long hintTextWith;
 
-    public BranchScreen(Screen parent, Branches.Branch branch) {
+    public BranchScreen(SkillsScreen parent, Branches.Branch branch) {
         super(Component.literal(branch.name()));
         this.parent = parent;
         this.branch = branch;
     }
 
+    public void resize(Minecraft client, int width, int height) {
+        this.parent.resize(client, width, height);
+        super.resize(client, width, height);
+    }
+
     public void onClose() {
+        this.back = true;
         this.minecraft.setScreen(this.parent);
+    }
+
+    public void removed() {
+        if (!this.back) {
+            this.parent.release2();
+        }
     }
 
     public boolean isPauseScreen() {

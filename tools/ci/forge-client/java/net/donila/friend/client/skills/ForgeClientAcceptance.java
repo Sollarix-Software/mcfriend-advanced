@@ -112,7 +112,7 @@ public final class ForgeClientAcceptance {
                         return;
                     }
                     if (elapsed < 1500) return;
-                    field(skills, "behindUs").setBoolean(skills, window < 2);
+                    field(skills, "behindUs").setBoolean(skills, true);
                     Screen screen = switch (window) {
                         case 0 -> new FightScreen(skills);
                         case 1 -> new MineScreen(skills);
@@ -241,7 +241,7 @@ public final class ForgeClientAcceptance {
             image.writeToFile(OUTPUT.resolve(name + ".png"));
             int matching;
             if (game.screen instanceof BranchScreen) {
-                matching = countPixels(image, 0, 0, image.getWidth(), image.getHeight(), true);
+                matching = countFrameRed(image);
             } else {
                 float k = field(game.screen, "k").getFloat(game.screen);
                 float x = field(game.screen, "x0").getFloat(game.screen);
@@ -256,6 +256,22 @@ public final class ForgeClientAcceptance {
             require(matching > 30, name + " foreground pixels were missing, count=" + matching);
             System.out.println("CI_FORGE_SKILL_VISIBLE " + name + " pixels=" + matching);
         }
+    }
+
+    private static int countFrameRed(NativeImage image) {
+        int matches = 0;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int pixel = image.getPixelRGBA(x, y);
+                int red = pixel & 255;
+                int green = (pixel >>> 8) & 255;
+                int blue = (pixel >>> 16) & 255;
+                if (red > 150 && green < 100 && blue < 100 && red > green + 70 && red > blue + 70) {
+                    matches++;
+                }
+            }
+        }
+        return matches;
     }
 
     private static int countPixels(NativeImage image, int x0, int y0, int x1, int y1, boolean gold) {
