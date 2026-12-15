@@ -20,6 +20,7 @@ import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
