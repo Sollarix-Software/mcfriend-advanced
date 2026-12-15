@@ -5,6 +5,7 @@
 Usage: python tools/build-forge.py [--skip-mixin]
 """
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -68,7 +69,31 @@ def stage_shared_resources(own):
                 shutil.copy2(src, dst)
                 copied += 1
     print("shared resources: %d copied, %d overridden by 1.16.5" % (copied, skipped))
+    merge_lang_extra(stage)
     return stage
+
+
+def merge_lang_extra(stage):
+    """Вливает common/lang-extra/*.json в уже скопированные общие lang/, не заменяя файл целиком."""
+    extra_dir = os.path.join(ROOT, "common", "lang-extra")
+    lang_dir = os.path.join(stage, "assets", "mcfriend", "lang")
+    if not os.path.isdir(extra_dir):
+        return
+    for name in sorted(os.listdir(extra_dir)):
+        if not name.endswith(".json"):
+            continue
+        with io.open(os.path.join(extra_dir, name), encoding="utf-8") as fh:
+            extra = json.load(fh)
+        target = os.path.join(lang_dir, name)
+        if not os.path.isfile(target):
+            sys.exit("lang file missing before skin-key merge: " + target)
+        with io.open(target, encoding="utf-8") as fh:
+            base = json.load(fh)
+        base.update(extra)
+        with io.open(target, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(base, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        print("lang extra: %s (%d keys)" % (name, len(extra)))
 
 
 def dump_hierarchy():

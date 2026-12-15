@@ -229,11 +229,11 @@ public final class FacePanel {
     }
 
     private static Path skinSource() {
-        return Platform.get().gameDir().getParent().resolve("src/main/resources/assets/mcfriend/textures/entity/borya2.png");
+        return Platform.get().gameDir().getParent().resolve("../common/src/main/resources/assets/mcfriend/textures/entity/borya/black.png");
     }
 
     private static Path skinBuilt() {
-        return Platform.get().gameDir().getParent().resolve("build/resources/main/assets/mcfriend/textures/entity/borya2.png");
+        return Platform.get().gameDir().getParent().resolve("build/resources/main/assets/mcfriend/textures/entity/borya/black.png");
     }
 
     private static void skinPage(HttpExchange exchange) throws IOException {

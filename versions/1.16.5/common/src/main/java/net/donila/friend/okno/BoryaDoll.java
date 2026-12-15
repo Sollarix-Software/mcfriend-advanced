@@ -106,6 +106,7 @@ public class BoryaDoll extends BoryaEntity {
         if (this.getEntityWorld().isClient) {
             this.eyes().tick();
         }
+        this.snapTailTuck();
     }
 
     /* calculateEntityAnimation(false) 1.21 == LivingEntity.method_29242(this, false) 1.16.5 (байткод сверен). */
