@@ -29,11 +29,19 @@ public final class ModSettingsScreen extends Screen {
             BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
             button.setMessage(speechLabel());
         }).bounds(left, top, 200, 20).build());
+        addRenderableWidget(Button.builder(skinLabel(), button -> {
+            BoryaSkins.cycle();
+            button.setMessage(skinLabel());
+        }).bounds(left, top + 24, 200, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.glow"),
             button -> minecraft.setScreen(new net.donila.friend.client.glow.GlowConfigScreen(this)))
-            .bounds(left, top + 24, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
             .bounds(left, top + 48, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
+            .bounds(left, top + 72, 200, 20).build());
+    }
+
+    private static Component skinLabel() {
+        return Component.translatable("mcfriend.settings.skin", BoryaSkins.get().name());
     }
 
     private static Component speechLabel() {

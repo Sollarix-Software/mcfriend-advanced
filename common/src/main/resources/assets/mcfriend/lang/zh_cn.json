@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "对白：头顶上方",
   "mcfriend.settings.speech.inventory": "对白：快捷栏上方",
   "mcfriend.settings.speech.both": "对白：两处都显示",
+  "mcfriend.settings.skin": "毛色：%s",
   "mcfriend.settings.glow": "发光颜色",
   "mcfriend.exposure.caption.plain": "和%s在一起",
   "mcfriend.exposure.caption.home": "和%s在屋旁",
@@ -118,5 +119,11 @@
   "mcfriend.recovery.corpse_bag_full": "鲍里亚：背包里地方不够。东西还留在遗体里。",
   "mcfriend.recovery.corpse_transfer_failed": "鲍里亚：没能把东西挪过去。",
   "mcfriend.recovery.other_dimension": "鲍里亚：你的东西在维度 %s。",
-  "mcfriend.recovery.marker": "墓 · %s米"
+  "mcfriend.recovery.marker": "墓 · %s米",
+  "mcfriend.skin.black": "黑色",
+  "mcfriend.skin.ginger": "橘色虎斑",
+  "mcfriend.skin.silver": "银色虎斑",
+  "mcfriend.skin.calico": "三花",
+  "mcfriend.skin.siamese": "暹罗",
+  "mcfriend.skin.tuxedo": "燕尾服"
 }

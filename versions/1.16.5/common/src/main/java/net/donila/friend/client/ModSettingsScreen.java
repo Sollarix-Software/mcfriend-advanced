@@ -24,13 +24,21 @@ public final class ModSettingsScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 100;
-        int top = height / 2 - 23;
+        int top = height / 2 - 36;
         addButton(new ButtonWidget(left, top, 200, 20, speechLabel(), button -> {
             BubbleHud.Where[] choices = BubbleHud.Where.values();
             BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
             button.setMessage(speechLabel());
         }));
-        addButton(new ButtonWidget(left, top + 24, 200, 20, new TranslatableText("gui.done"), button -> onClose()));
+        addButton(new ButtonWidget(left, top + 24, 200, 20, skinLabel(), button -> {
+            BoryaSkin.cycle();
+            button.setMessage(skinLabel());
+        }));
+        addButton(new ButtonWidget(left, top + 48, 200, 20, new TranslatableText("gui.done"), button -> onClose()));
+    }
+
+    private static Text skinLabel() {
+        return new TranslatableText("mcfriend.settings.skin", new TranslatableText(BoryaSkin.selected().translationKey()));
     }
 
     private static Text speechLabel() {
@@ -48,6 +56,6 @@ public final class ModSettingsScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         super.render(matrices, mouseX, mouseY, delta);
-        drawCenteredText(matrices, textRenderer, title, width / 2, height / 2 - 45, 0xFFFFFF);
+        drawCenteredText(matrices, textRenderer, title, width / 2, height / 2 - 58, 0xFFFFFF);
     }
 }

@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Fala: acima da cabeça",
   "mcfriend.settings.speech.inventory": "Fala: acima da barra de atalhos",
   "mcfriend.settings.speech.both": "Fala: nos dois lugares",
+  "mcfriend.settings.skin": "Pelagem: %s",
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.exposure.caption.plain": "Com %s",
   "mcfriend.exposure.caption.home": "Com %s perto da casa",
@@ -118,5 +119,11 @@
   "mcfriend.recovery.corpse_bag_full": "Borya: Não tinha espaço na mochila. As coisas ficaram no corpo.",
   "mcfriend.recovery.corpse_transfer_failed": "Borya: Não consegui passar as coisas.",
   "mcfriend.recovery.other_dimension": "Borya: As suas coisas estão na dimensão %s.",
-  "mcfriend.recovery.marker": "Cova · %s m"
+  "mcfriend.recovery.marker": "Cova · %s m",
+  "mcfriend.skin.black": "Preto",
+  "mcfriend.skin.ginger": "Laranja tigrado",
+  "mcfriend.skin.silver": "Cinza tigrado",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siamês",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }

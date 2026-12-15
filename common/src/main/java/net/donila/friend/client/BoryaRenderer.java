@@ -3,7 +3,6 @@ package net.donila.friend.client;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.entity.WalkerEntity;
@@ -18,10 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 @ClientOnly
 public class BoryaRenderer extends WalkerRenderer {
-    private static final ResourceLocation SKIN = McFriend.id("textures/entity/borya2.png");
-
     public BoryaRenderer(Context context) {
-        super(context, SKIN, new BoryaModel(context.bakeLayer(ModelLayers.PLAYER_SLIM)));
+        super(context, BoryaSkins.byId(BoryaSkins.DEFAULT_ID).texture(), new BoryaModel(BoryaModel.createBodyLayer().bakeRoot()));
         this.addLayer(new FaceLayer(this));
         this.addLayer(
             new HumanoidArmorLayer(
@@ -31,6 +28,10 @@ public class BoryaRenderer extends WalkerRenderer {
                 context.getModelManager()
             )
         );
+    }
+
+    public ResourceLocation getTextureLocation(WalkerEntity who) {
+        return BoryaSkins.get().texture();
     }
 
     public Vec3 getRenderOffset(WalkerEntity who, float share2Frame) {

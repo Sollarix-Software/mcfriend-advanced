@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Sprache: Über dem Kopf",
   "mcfriend.settings.speech.inventory": "Sprache: Über der Schnellleiste",
   "mcfriend.settings.speech.both": "Sprache: An beiden Stellen",
+  "mcfriend.settings.skin": "Fell: %s",
   "mcfriend.settings.glow": "Leuchtfarben",
   "mcfriend.exposure.caption.plain": "Mit %s",
   "mcfriend.exposure.caption.home": "Mit %s am Haus",
@@ -118,5 +119,11 @@
   "mcfriend.recovery.corpse_bag_full": "Borja: In der Tasche war nicht genug Platz. Die Sachen sind im Körper geblieben.",
   "mcfriend.recovery.corpse_transfer_failed": "Borja: Ich konnte die Sachen nicht umpacken.",
   "mcfriend.recovery.other_dimension": "Borja: Deine Sachen sind in der Dimension %s.",
-  "mcfriend.recovery.marker": "Grab · %s m"
+  "mcfriend.recovery.marker": "Grab · %s m",
+  "mcfriend.skin.black": "Schwarz",
+  "mcfriend.skin.ginger": "Roter Tabby",
+  "mcfriend.skin.silver": "Silberner Tabby",
+  "mcfriend.skin.calico": "Calico",
+  "mcfriend.skin.siamese": "Siam",
+  "mcfriend.skin.tuxedo": "Tuxedo"
 }
