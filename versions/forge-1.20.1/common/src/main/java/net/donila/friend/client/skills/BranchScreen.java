@@ -20,12 +20,14 @@ import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
@@ -166,6 +168,10 @@ public class BranchScreen extends Screen {
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context);
+        // The backdrop and its model should leave only color for the foreground GUI.
+        context.flush();
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         long now = Util.getMillis();
         float k = this.scale();
         Window window = this.minecraft.getWindow();
@@ -356,7 +362,7 @@ public class BranchScreen extends Screen {
         float share2 = own2 ? (float)earned / 5.0F : BoryaProgress.share2();
         int pW = (int)Math.floor(182.0F * share2);
         if (pW > 0) {
-            g.blit(Sprites.texture2(EXPERIENCE), 0, 0, pW, 5, (float)(ox - 91), (float)(oy), pW, 5, 182, 5);
+            Sprites.blitImage(g, EXPERIENCE, 182, 5, ox - 91, oy, 0, 0, pW, 5);
         }
 
         int points = own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(BoryaProgress.points());

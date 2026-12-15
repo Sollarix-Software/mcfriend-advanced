@@ -29,6 +29,9 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
+            if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+                args '--width', '960', '--height', '540'
+            }
             mods {
                 mcfriend {
                     source sourceSets.main
@@ -81,6 +84,10 @@ sourceSets {
             srcDirs = ['src/main/resources', '../common/src/main/resources']
         }
     }
+}
+
+if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/forge-client/java'
 }
 
 tasks.withType(JavaCompile).configureEach {
