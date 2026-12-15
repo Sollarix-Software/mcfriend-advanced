@@ -2,6 +2,7 @@ package net.donila.friend.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.AiProvider;
 import net.donila.friend.settings.AiSettings;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -24,6 +26,8 @@ import net.minecraft.util.FormattedCharSequence;
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
     private static final int STEPS = 6;
+    private static final int HEADER = 24;
+    private static final int PAD = 14;
     private static boolean pending;
 
     private final Screen parent;
@@ -36,6 +40,14 @@ public final class ModSettingsScreen extends Screen {
     private EditBox temperatureBox;
     private EditBox tokensBox;
     private EditBox timeoutBox;
+    private int panelX;
+    private int panelY;
+    private int panelW;
+    private int panelH;
+    private int contentY;
+    private int footerY;
+    private int ruleY = -1;
+    private int row = 26;
     private int statusY;
     private int noteY = -1;
     private String statusKey = "mcfriend.settings.ai.ok";
@@ -95,6 +107,8 @@ public final class ModSettingsScreen extends Screen {
         tokensBox = null;
         timeoutBox = null;
         noteY = -1;
+        ruleY = -1;
+        row = this.height < 280 ? 22 : 26;
         switch (view) {
             case HUB -> initHub();
             case WELCOME -> initWelcome();
@@ -107,136 +121,143 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initHub() {
-        int left = this.width / 2 - 100;
-        int top = this.height / 2 - 84;
-        addCoatButton(left, top);
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.group.appearance"),
-            button -> open(View.APPEARANCE)).bounds(left, top + 24, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.group.ai"),
-            button -> open(View.AI)).bounds(left, top + 48, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.group.behavior"),
-            button -> open(View.BEHAVIOR)).bounds(left, top + 72, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.group.integrations"),
-            button -> open(View.INTEGRATIONS)).bounds(left, top + 96, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.onboarding"),
-            button -> {
-                if (this.minecraft != null) this.minecraft.setScreen(new ModSettingsScreen(this, true));
-            }).bounds(left, top + 120, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> closeToParent())
-            .bounds(left, top + 144, 200, 20).build());
+        int body = 4 * row + 16 + 2 * row;
+        place(body, false);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        y = link(x, y, w, "mcfriend.settings.group.appearance", View.APPEARANCE);
+        y = link(x, y, w, "mcfriend.settings.group.ai", View.AI);
+        y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
+        y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        ruleY = y + 2;
+        y += 16;
+        addPress(Component.translatable("mcfriend.settings.onboarding"), button -> {
+            if (this.minecraft != null) this.minecraft.setScreen(new ModSettingsScreen(this, true));
+        }, x, y, w);
+        y += row;
+        addPress(Component.translatable("gui.done"), button -> closeToParent(), x, y, w);
     }
 
     private void initWelcome() {
+        place(64, true);
         nav(false, true, false);
     }
 
     private void initFinish() {
+        place(64, true);
         nav(true, false, true);
     }
 
     private void initAppearance() {
-        int left = this.width / 2 - 100;
-        int y = contentTop();
-        addCoatButton(left, y);
-        y += 24;
-        addRenderableWidget(Button.builder(speechLabel(), button -> {
+        place(2 * row, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        addCoatButton(x, y, w);
+        y += row;
+        addPress(speechLabel(), button -> {
             BubbleHud.Where[] choices = BubbleHud.Where.values();
             BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
             button.setMessage(speechLabel());
-        }).bounds(left, y, 200, 20).build());
+        }, x, y, w);
         nav(true, onboarding, false);
     }
 
     private void initBehavior() {
-        int left = this.width / 2 - 100;
-        int y = contentTop();
-        addRenderableWidget(Button.builder(hearingLine(), button -> {
+        place(5 * row, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        addHint(hearingLine(), button -> {
             BoryaPreferences.cycleHearing();
             button.setMessage(hearingLine());
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        addRenderableWidget(Button.builder(line("mcfriend.settings.behavior.explain", BoryaPreferences.explain()), button -> {
-            BoryaPreferences.toggleExplain();
-            button.setMessage(line("mcfriend.settings.behavior.explain", BoryaPreferences.explain()));
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        addRenderableWidget(Button.builder(line("mcfriend.settings.behavior.paths", BoryaPreferences.showPaths()), button -> {
-            BoryaPreferences.togglePaths();
-            button.setMessage(line("mcfriend.settings.behavior.paths", BoryaPreferences.showPaths()));
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        addRenderableWidget(Button.builder(line("mcfriend.settings.behavior.lay", BoryaPreferences.lay()), button -> {
-            BoryaPreferences.toggleLay();
-            button.setMessage(line("mcfriend.settings.behavior.lay", BoryaPreferences.lay()));
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        addRenderableWidget(Button.builder(line("mcfriend.settings.behavior.hits", HitReactions.enabled()), button -> {
-            HitReactions.toggle();
-            button.setMessage(line("mcfriend.settings.behavior.hits", HitReactions.enabled()));
-        }).bounds(left, y, 200, 20).build());
+        }, x, y, w, "mcfriend.settings.behavior.hearing.hint");
+        y += row;
+        y = toggle(x, y, w, "mcfriend.settings.behavior.explain", "mcfriend.settings.behavior.explain.hint",
+            BoryaPreferences::explain, BoryaPreferences::toggleExplain);
+        y = toggle(x, y, w, "mcfriend.settings.behavior.paths", "mcfriend.settings.behavior.paths.hint",
+            BoryaPreferences::showPaths, BoryaPreferences::togglePaths);
+        y = toggle(x, y, w, "mcfriend.settings.behavior.lay", "mcfriend.settings.behavior.lay.hint",
+            BoryaPreferences::lay, BoryaPreferences::toggleLay);
+        toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
+            HitReactions::enabled, HitReactions::toggle);
         nav(true, onboarding, false);
     }
 
     private void initIntegrations() {
         List<String> ids = IntegrationOptions.available();
-        int y = contentTop();
+        int columns = ids.size() > 1 ? 2 : 1;
+        int gridRows = ids.isEmpty() ? 0 : (ids.size() + columns - 1) / columns;
+        place(ids.isEmpty() ? 36 : gridRows * row + 28, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
         if (ids.isEmpty()) {
             noteY = y;
         } else {
+            int gap = 8;
+            int colW = columns == 2 ? (w - gap) / 2 : w;
             for (int i = 0; i < ids.size(); i++) {
                 String id = ids.get(i);
-                int col = i % 2;
-                int row = i / 2;
-                int x = this.width / 2 - 154 + col * 158;
-                int rowY = y + row * 24;
-                addRenderableWidget(Button.builder(integrationLine(id), button -> {
+                int col = i % columns;
+                int gridRow = i / columns;
+                int buttonX = x + col * (colW + gap);
+                int buttonW = col == columns - 1 ? w - col * (colW + gap) : colW;
+                addPress(integrationLine(id), button -> {
                     IntegrationOptions.toggle(id);
                     button.setMessage(integrationLine(id));
-                }).bounds(x, rowY, 150, 20).build());
-                noteY = rowY + 26;
+                }, buttonX, y + gridRow * row, buttonW);
             }
+            noteY = y + gridRows * row + 4;
         }
         nav(true, onboarding, false);
     }
 
     private void initAi() {
-        int left = this.width / 2 - 100;
-        int labelX = Math.max(4, this.width / 2 - 155);
-        int boxX = labelX + 86;
-        int boxW = Math.min(190, this.width - boxX - 4);
-        int y = contentTop();
-        addRenderableWidget(Button.builder(providerLine(), button -> {
+        AiProvider shown = AiSettings.displayed();
+        boolean urlEdit = shown != null && shown.editsUrl();
+        boolean urlFixed = shown != null && !urlEdit && shown.fixedUrl() != null;
+        boolean key = shown != null && shown.usesKey();
+        int body = row * 2 + 22 + (urlEdit || urlFixed ? 22 : 0) + (key ? 22 : 0) + 46;
+        place(body, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        addPress(providerLine(), button -> {
             AiSettings.cycle();
             rebuildWidgets();
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        addRenderableWidget(Button.builder(line("mcfriend.settings.ai.enabled", AiSettings.enabled()), button -> {
+        }, x, y, w);
+        y += row;
+        addPress(line("mcfriend.settings.ai.enabled", AiSettings.enabled()), button -> {
             AiSettings.toggleEnabled();
             button.setMessage(line("mcfriend.settings.ai.enabled", AiSettings.enabled()));
             refreshStatus();
-        }).bounds(left, y, 200, 20).build());
-        y += 24;
-        modelBox = sideBox(labelX, boxX, y, boxW, "mcfriend.settings.ai.model", AiSettings.model(), 128);
+        }, x, y, w);
+        y += row;
+        int labelW = labelWidth("mcfriend.settings.ai.model", "mcfriend.settings.ai.url", "mcfriend.settings.ai.key");
+        int boxX = x + labelW;
+        int boxW = Math.max(40, w - labelW);
+        modelBox = sideBox(x, boxX, y, boxW, "mcfriend.settings.ai.model", AiSettings.model(), 128);
         modelBox.setResponder(value -> {
             AiSettings.tryModel(value);
             refreshStatus();
         });
         y += 22;
-        AiProvider shown = AiSettings.displayed();
-        if (shown != null && shown.editsUrl()) {
-            urlBox = sideBox(labelX, boxX, y, boxW, "mcfriend.settings.ai.url", AiSettings.url(), 512);
+        if (urlEdit) {
+            urlBox = sideBox(x, boxX, y, boxW, "mcfriend.settings.ai.url", AiSettings.url(), 512);
             urlBox.setResponder(value -> {
                 AiSettings.tryUrl(value);
                 refreshStatus();
             });
             y += 22;
-        } else if (shown != null && shown.fixedUrl() != null) {
-            captions.add(new Caption(labelX, y + 6, Component.translatable("mcfriend.settings.line",
+        } else if (urlFixed) {
+            captions.add(new Caption(x, y + 6, Component.translatable("mcfriend.settings.line",
                 Component.translatable("mcfriend.settings.ai.url"), Component.literal(shown.fixedUrl()))));
-            y += 18;
+            y += 22;
         }
-        if (shown != null && shown.usesKey()) {
-            captions.add(new Caption(labelX, y + 6, Component.translatable("mcfriend.settings.ai.key")));
+        if (key) {
+            captions.add(new Caption(x, y + 6, Component.translatable("mcfriend.settings.ai.key")));
             keyBox = new SecretBox(this.font, boxX, y, boxW, 20);
             keyBox.setValue(AiSettings.apiKey());
             keyBox.setResponder(value -> {
@@ -247,11 +268,12 @@ public final class ModSettingsScreen extends Screen {
             y += 22;
         }
         y += 12;
-        int column = Math.max(4, this.width / 2 - 154);
-        int numberW = Math.min(96, (this.width - column - 8) / 3);
-        temperatureBox = aboveBox(column, y, numberW, "mcfriend.settings.ai.temperature", AiSettings.temperatureText());
-        tokensBox = aboveBox(column + numberW + 4, y, numberW, "mcfriend.settings.ai.tokens", AiSettings.tokensText());
-        timeoutBox = aboveBox(column + (numberW + 4) * 2, y, numberW, "mcfriend.settings.ai.timeout", AiSettings.timeoutText());
+        int gap = 6;
+        int column = (w - gap * 2) / 3;
+        int last = w - column * 2 - gap * 2;
+        temperatureBox = aboveBox(x, y, column, "mcfriend.settings.ai.temperature", AiSettings.temperatureText());
+        tokensBox = aboveBox(x + column + gap, y, column, "mcfriend.settings.ai.tokens", AiSettings.tokensText());
+        timeoutBox = aboveBox(x + (column + gap) * 2, y, last, "mcfriend.settings.ai.timeout", AiSettings.timeoutText());
         temperatureBox.setResponder(value -> {
             AiSettings.tryTemperature(value);
             refreshStatus();
@@ -269,13 +291,67 @@ public final class ModSettingsScreen extends Screen {
         nav(true, onboarding, false);
     }
 
+    private void place(int body, boolean footer) {
+        int top = HEADER + 6;
+        int bottom = footer ? 32 : 10;
+        panelW = Math.min(348, this.width - 16);
+        if (panelW < 160) panelW = Math.max(120, this.width - 8);
+        int wanted = top + body + bottom;
+        int limit = Math.max(120, this.height - 16);
+        panelH = Math.min(wanted, limit);
+        panelX = (this.width - panelW) / 2;
+        panelY = Math.max(8, (this.height - panelH) / 2);
+        contentY = panelY + top;
+        footerY = panelY + panelH - 26;
+    }
+
+    private int innerX() {
+        return panelX + PAD;
+    }
+
+    private int innerW() {
+        return panelW - PAD * 2;
+    }
+
+    private int link(int x, int y, int w, String key, View next) {
+        addPress(Component.translatable(key), button -> open(next), x, y, w);
+        return y + row;
+    }
+
+    private int toggle(int x, int y, int w, String nameKey, String hintKey, BooleanSupplier read, Runnable flip) {
+        addHint(line(nameKey, read.getAsBoolean()), button -> {
+            flip.run();
+            button.setMessage(line(nameKey, read.getAsBoolean()));
+        }, x, y, w, hintKey);
+        return y + row;
+    }
+
+    private void addPress(Component label, Button.OnPress press, int x, int y, int w) {
+        addRenderableWidget(Button.builder(label, press).bounds(x, y, w, 20).build());
+    }
+
+    private void addHint(Component label, Button.OnPress press, int x, int y, int w, String hintKey) {
+        addRenderableWidget(Button.builder(label, press)
+            .bounds(x, y, w, 20)
+            .tooltip(Tooltip.create(Component.translatable(hintKey)))
+            .build());
+    }
+
+    private int labelWidth(String... keys) {
+        int width = 48;
+        for (String key : keys) {
+            width = Math.max(width, this.font.width(Component.translatable(key)) + 8);
+        }
+        return Math.min(width, Math.max(48, innerW() / 2));
+    }
+
     private EditBox sideBox(int labelX, int boxX, int y, int width, String labelKey, String value, int max) {
         captions.add(new Caption(labelX, y + 6, Component.translatable(labelKey)));
         return input(boxX, y, width, labelKey, value, max);
     }
 
     private EditBox aboveBox(int x, int y, int width, String labelKey, String value) {
-        captions.add(new Caption(x, y - 10, Component.translatable(labelKey)));
+        captions.add(new Caption(x, y - 11, Component.translatable(labelKey)));
         return input(x, y, width, labelKey, value, 8);
     }
 
@@ -288,30 +364,30 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void nav(boolean back, boolean next, boolean finish) {
-        int y = this.height - 28;
+        int y = footerY;
+        int x = innerX();
+        int w = innerW();
         if (back && (next || finish)) {
-            addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.back"), button -> back())
-                .bounds(this.width / 2 - 154, y, 150, 20).build());
+            int half = (w - 8) / 2;
+            int right = w - half - 8;
+            addPress(Component.translatable("mcfriend.settings.back"), button -> back(), x, y, half);
             if (finish) {
-                addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.onboarding.finish"), button -> {
+                addPress(Component.translatable("mcfriend.settings.onboarding.finish"), button -> {
                     Onboarding.markDone();
                     pending = false;
                     closeToParent();
-                }).bounds(this.width / 2 + 4, y, 150, 20).build());
+                }, x + half + 8, y, right);
             } else {
-                addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.next"), button -> next())
-                    .bounds(this.width / 2 + 4, y, 150, 20).build());
+                addPress(Component.translatable("mcfriend.settings.next"), button -> next(), x + half + 8, y, right);
             }
             return;
         }
         if (next) {
-            addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.next"), button -> next())
-                .bounds(this.width / 2 - 100, y, 200, 20).build());
+            addPress(Component.translatable("mcfriend.settings.next"), button -> next(), x, y, w);
             return;
         }
         if (back) {
-            addRenderableWidget(Button.builder(Component.translatable("mcfriend.settings.back"), button -> back())
-                .bounds(this.width / 2 - 100, y, 200, 20).build());
+            addPress(Component.translatable("mcfriend.settings.back"), button -> back(), x, y, w);
         }
     }
 
@@ -353,10 +429,6 @@ public final class ModSettingsScreen extends Screen {
         if (this.minecraft != null) this.minecraft.setScreen(parent);
     }
 
-    private int contentTop() {
-        return onboarding ? 48 : 40;
-    }
-
     private void refreshStatus() {
         statusKey = AiSettings.status(
             urlBox != null ? urlBox.getValue() : AiSettings.url(),
@@ -370,51 +442,84 @@ public final class ModSettingsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         this.renderBackground(graphics);
+        drawPanel(graphics);
+        if (ruleY >= 0) {
+            graphics.fill(innerX(), ruleY, innerX() + innerW(), ruleY + 1, 0xFF5A4520);
+        }
+        drawHeader(graphics);
         super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFF);
-        if (onboarding) {
-            graphics.drawCenteredString(this.font, Component.translatable("mcfriend.settings.step", stepNumber(), STEPS),
-                this.width / 2, 18, 0xA0A0A0);
+        for (Caption caption : captions) {
+            graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xFFC8B48A);
         }
         switch (view) {
-            case HUB -> {
+            case WELCOME -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
+            case FINISH -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.done"), contentY, 0xFFE6D7B8);
+            case AI -> {
+                if (!"mcfriend.settings.ai.off".equals(statusKey)) {
+                    drawWrapped(graphics, statusText(statusKey), statusY, statusColor(statusKey));
+                }
             }
-            case WELCOME -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.welcome"), 40, 0xFFFFFF);
-            case FINISH -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.done"), 40, 0xFFFFFF);
-            case APPEARANCE, AI, BEHAVIOR, INTEGRATIONS -> graphics.drawCenteredString(this.font, pageTitle(), this.width / 2, 30, 0xFFFFFF);
+            case INTEGRATIONS -> {
+                if (noteY >= 0) {
+                    Component note = IntegrationOptions.available().isEmpty()
+                        ? Component.translatable("mcfriend.settings.integration.none")
+                        : Component.translatable("mcfriend.settings.integration.restart");
+                    drawWrapped(graphics, note, Math.min(noteY, footerY - 24), 0xFFC8B48A);
+                }
+            }
+            case HUB, APPEARANCE, BEHAVIOR -> {
+            }
         }
-        for (Caption caption : captions) {
-            graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xA0A0A0);
+    }
+
+    private void drawPanel(GuiGraphics graphics) {
+        int x1 = panelX;
+        int y1 = panelY;
+        int x2 = panelX + panelW;
+        int y2 = panelY + panelH;
+        graphics.fill(x1, y1, x2, y2, 0xF01B1409);
+        graphics.fill(x1 + 1, y1 + 1, x2 - 1, y1 + HEADER, 0xFF24180C);
+        graphics.fill(x1, y1, x2, y1 + 1, 0xFFC9A24A);
+        graphics.fill(x1, y2 - 1, x2, y2, 0xFFC9A24A);
+        graphics.fill(x1, y1, x1 + 1, y2, 0xFFC9A24A);
+        graphics.fill(x2 - 1, y1, x2, y2, 0xFFC9A24A);
+        graphics.fill(x1 + 1, y1 + 1, x2 - 1, y1 + 2, 0xFF5A4520);
+        graphics.fill(x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
+        graphics.fill(x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
+        graphics.fill(x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
+        graphics.fill(x1 + 2, y1 + HEADER, x2 - 2, y1 + HEADER + 1, 0xFF5A4520);
+    }
+
+    private void drawHeader(GuiGraphics graphics) {
+        int titleY = panelY + 8;
+        int stepW = 0;
+        if (onboarding) {
+            Component step = Component.translatable("mcfriend.settings.step", stepNumber(), STEPS);
+            stepW = this.font.width(step);
+            graphics.drawString(this.font, step, panelX + panelW - PAD - stepW, titleY, 0xFFC8B48A);
         }
-        if (view == View.AI) {
-            graphics.drawCenteredString(this.font, statusText(statusKey), this.width / 2, statusY, statusColor(statusKey));
-        }
-        if (view == View.INTEGRATIONS && noteY >= 0) {
-            Component note = IntegrationOptions.available().isEmpty()
-                ? Component.translatable("mcfriend.settings.integration.none")
-                : Component.translatable("mcfriend.settings.integration.restart");
-            drawWrapped(graphics, note, Math.min(noteY, this.height - 52), 0xA0A0A0);
-        }
+        graphics.drawString(this.font, header(), panelX + PAD, titleY, 0xFFFFD966);
     }
 
     private int drawWrapped(GuiGraphics graphics, Component text, int y, int color) {
         int shown = y;
-        for (FormattedCharSequence line : this.font.split(text, this.width - 40)) {
-            graphics.drawCenteredString(this.font, line, this.width / 2, shown, color);
-            shown += 10;
+        int center = panelX + panelW / 2;
+        for (FormattedCharSequence line : this.font.split(text, Math.max(40, innerW()))) {
+            graphics.drawCenteredString(this.font, line, center, shown, color);
+            shown += 11;
         }
         return shown;
     }
 
-    private Component pageTitle() {
+    private Component header() {
         return switch (view) {
+            case HUB -> Component.translatable("mcfriend.settings.title");
+            case WELCOME -> Component.translatable("mcfriend.settings.onboarding.title");
+            case FINISH -> Component.translatable("mcfriend.settings.onboarding.ready");
             case APPEARANCE -> Component.translatable("mcfriend.settings.group.appearance");
             case AI -> Component.translatable("mcfriend.settings.group.ai");
             case BEHAVIOR -> Component.translatable("mcfriend.settings.group.behavior");
             case INTEGRATIONS -> Component.translatable("mcfriend.settings.group.integrations");
-            case HUB -> Component.translatable("mcfriend.settings.title");
-            case WELCOME -> Component.translatable("mcfriend.settings.onboarding");
-            case FINISH -> Component.translatable("mcfriend.settings.onboarding.finish");
         };
     }
 
@@ -431,11 +536,11 @@ public final class ModSettingsScreen extends Screen {
     }
 
     /** Same coat cycle as the button #154 added: {@code BoryaSkins.cycle()} writes {@code borya.skin} at once. */
-    private void addCoatButton(int x, int y) {
-        addRenderableWidget(Button.builder(skinLabel(), button -> {
+    private void addCoatButton(int x, int y, int w) {
+        addPress(skinLabel(), button -> {
             BoryaSkins.cycle();
             button.setMessage(skinLabel());
-        }).bounds(x, y, 200, 20).build());
+        }, x, y, w);
     }
 
     private static Component skinLabel() {
@@ -487,7 +592,6 @@ public final class ModSettingsScreen extends Screen {
 
     private static Component integrationName(String id) {
         return switch (id) {
-            case "boats" -> Component.translatable("mcfriend.settings.integration.boats");
             case "carryon" -> Component.translatable("mcfriend.settings.integration.carryon");
             case "farmersdelight" -> Component.translatable("mcfriend.settings.integration.delight");
             case "dynamictrees" -> Component.translatable("mcfriend.settings.integration.dynamictrees");
