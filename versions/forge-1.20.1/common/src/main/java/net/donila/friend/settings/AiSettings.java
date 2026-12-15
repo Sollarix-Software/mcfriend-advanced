@@ -1,5 +1,7 @@
 package net.donila.friend.settings;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.donila.friend.mind.Settings;
 
 /** Reads and writes the AI block of mcfriend.json without logging the API key. */
@@ -30,12 +32,14 @@ public final class AiSettings {
         Settings settings = Settings.get();
         AiProvider previous = AiProvider.fromId(settings.provider);
         String previousFixed = previous == null ? null : previous.fixedUrl();
+        keepKey(settings);
         settings.provider = next.id();
         if (next.fixedUrl() != null) {
             settings.url = next.fixedUrl();
         } else if (previousFixed != null || settings.url == null || settings.url.isEmpty()) {
             settings.url = next.suggestedUrl();
         }
+        settings.apiKey = next.usesKey() ? storedKey(settings, next) : "";
         settings.save();
     }
 
@@ -119,7 +123,27 @@ public final class AiSettings {
     public static void setApiKey(String text) {
         Settings settings = Settings.get();
         settings.apiKey = text == null ? "" : text;
+        keepKey(settings);
         settings.save();
+    }
+
+    /** Remembers the live key under the provider that owns it. Empty provider counts as custom. */
+    private static void keepKey(Settings settings) {
+        if (settings.apiKey == null) settings.apiKey = "";
+        AiProvider owner = AiProvider.fromId(settings.provider);
+        if (owner == null) owner = AiProvider.COMPATIBLE;
+        if (!owner.usesKey()) return;
+        keys(settings).put(owner.id(), settings.apiKey);
+    }
+
+    private static String storedKey(Settings settings, AiProvider provider) {
+        String saved = keys(settings).get(provider.id());
+        return saved == null ? "" : saved;
+    }
+
+    private static Map<String, String> keys(Settings settings) {
+        if (settings.providerKeys == null) settings.providerKeys = new LinkedHashMap<String, String>();
+        return settings.providerKeys;
     }
 
     public static String status(String url, String model, String apiKey, String temperature, String tokens, String timeout) {

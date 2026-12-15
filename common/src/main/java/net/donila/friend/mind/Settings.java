@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.donila.friend.McFriend;
 
 public class Settings {
@@ -21,6 +23,8 @@ public class Settings {
     public boolean enabled = true;
     public String provider = "";
     public String apiKey = "";
+    /** Keys kept per provider so a switch does not send one service's secret to another. */
+    public Map<String, String> providerKeys = new LinkedHashMap<String, String>();
     public boolean reactToHits = true;
     public double hearingRange = 16.0;
     public boolean explain = true;
