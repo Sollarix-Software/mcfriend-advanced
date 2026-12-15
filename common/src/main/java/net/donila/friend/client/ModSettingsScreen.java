@@ -58,7 +58,18 @@ public final class ModSettingsScreen extends Screen {
     }
 
     public static void joined() {
-        if (!Onboarding.done()) pending = true;
+        if (forgeAcceptance() || Onboarding.done()) return;
+        pending = true;
+    }
+
+    /** The Forge 1.20.1 acceptance client waits for an empty screen while the world loads. */
+    private static boolean forgeAcceptance() {
+        try {
+            Class.forName("net.donila.friend.client.skills.ForgeClientAcceptance");
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
     }
 
     public static void openIfNeeded(Minecraft client) {
