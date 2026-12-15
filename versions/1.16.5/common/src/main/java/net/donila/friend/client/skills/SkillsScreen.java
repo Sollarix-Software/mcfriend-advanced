@@ -49,7 +49,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.option.KeyBinding;
@@ -85,10 +84,6 @@ extends Screen {
     private static final int C = 24;
     private static final int GROWTH = 33;
     private static final int SMOOTH_OUT = 3;
-    private static final Identifier WIDGETS = new Identifier((String)"textures/gui/widgets.png");
-    private static final int BUTTON;
-    private static final int BUTTON_ABOVE;
-    private static final int BUTTON_CANNOT;
     private static final float GROWTH_ICON = 0.3f;
     private static final float WIGGLE_SHIFT = 1.2f;
     private static final double WIGGLE_TURNS;
@@ -310,6 +305,14 @@ extends Screen {
         return new double[]{Math.floor(px / (double)this.s), Math.floor(py / (double)this.s)};
     }
 
+    private int doneX() {
+        return (this.W - SkillPanel.PLAQUE_W) / 2;
+    }
+
+    private int doneY() {
+        return this.H - 8 - SkillPanel.PLAQUE_H;
+    }
+
     private float alongPoint(double v) {
         return (float)(Math.floor(v * (double)this.s + 0.5) / (double)this.s);
     }
@@ -432,16 +435,15 @@ extends Screen {
         for (Place m : L.place2()) {
             this.label(context, m, now);
         }
-        drawCenteredText(context, this.textRenderer, this.title, this.W / 2, 6, 0xFFFFFF);
-        int bx = (this.W - 200) / 2;
-        int by = this.H - 27;
-        boolean onPrepButton = mouse[0] >= (double)bx && mouse[0] < (double)(bx + 200) && mouse[1] >= (double)by && mouse[1] < (double)(by + 20);
+        int titleX = (this.W - SkillPanel.PLAQUE_W) / 2;
+        SkillPanel.plaque(context, titleX, 4, 1.0f);
+        drawCenteredText(context, this.textRenderer, this.title, titleX + SkillPanel.PLAQUE_W / 2, 13, 0xFFFFFF);
+        int bx = this.doneX();
+        int by = this.doneY();
         boolean locked2 = this.locked2();
         RenderSystem.enableTexture();
-        int v = locked2 ? BUTTON_CANNOT : (onPrepButton ? BUTTON_ABOVE : BUTTON);
-        this.client.getTextureManager().bindTexture(WIDGETS);
-        DrawableHelper.drawTexture(context, bx, by, 200, 20, 0.0f, (float)v, 200, 20, 256, 256);
-        drawCenteredText(context, this.textRenderer, ScreenTexts.DONE, bx + 100, by + 6, locked2 ? 0xA0A0A0 : 0xFFFFFF);
+        SkillPanel.plaque(context, bx, by, locked2 ? 0.55f : 1.0f);
+        drawCenteredText(context, this.textRenderer, ScreenTexts.DONE, bx + SkillPanel.PLAQUE_W / 2, by + 9, locked2 ? 0xA0A0A0 : 0xFFFFFF);
         pose.pop();
         pose.pop();
         this.borya(context, L, growthBorya);
@@ -453,9 +455,9 @@ extends Screen {
         if (button == 0) {
             this.scale();
             double[] mouse = this.mouse();
-            int bx = (this.W - 200) / 2;
-            int by = this.H - 27;
-            if (mouse[0] >= (double)bx && mouse[0] < (double)(bx + 200) && mouse[1] >= (double)by && mouse[1] < (double)(by + 20)) {
+            int bx = this.doneX();
+            int by = this.doneY();
+            if (mouse[0] >= (double)bx && mouse[0] < (double)(bx + SkillPanel.PLAQUE_W) && mouse[1] >= (double)by && mouse[1] < (double)(by + SkillPanel.PLAQUE_H)) {
                 if (this.locked2()) {
                     return true;
                 }
@@ -1388,9 +1390,6 @@ extends Screen {
 
     static {
         int i;
-        BUTTON = 66;
-        BUTTON_ABOVE = 86;
-        BUTTON_CANNOT = 46;
         WIGGLE_TURNS = Math.toRadians(6.0);
         GOLD_SHINE = new float[]{1.25f, 1.05f, 0.5f};
         RING_SHAPE = List.of(SkillsScreen.ringShape2(0), SkillsScreen.ringShape2(1), SkillsScreen.ringShape2(2));

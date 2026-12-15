@@ -186,9 +186,11 @@ extends Screen {
         pose.scale(k, k, 1.0f);
         RenderSystem.enableBlend();
         RenderSystem.enableTexture();
-        this.client.getTextureManager().bindTexture(this.branch.window());
-        DrawableHelper.drawTexture(context, -2, -7, 0.0f, 0.0f, 374, 253, 374, 253);
-        this.hat(context);
+        SkillPanel.window(context);
+        SkillPanel.plaque(context, SkillPanel.PLAQUE_X, SkillPanel.PLAQUE_Y, 1.0f);
+        drawCenteredText(
+            context, this.textRenderer, this.branch.name(), SkillPanel.PLAQUE_X + SkillPanel.PLAQUE_W / 2, SkillPanel.PLAQUE_Y + 9, 0xFFFFFF
+        );
         this.linkN(context);
         for (Branches.Node n : this.branch.node()) {
             this.mug(context, n, BranchScreen.growth(this.move2((Branches.Node)n).v));
@@ -203,24 +205,6 @@ extends Screen {
             this.hintText(context, this.under, now, ((float)this.width - x0) / k);
         }
         pose.pop();
-    }
-
-    private void hat(MatrixStack g) {
-        int x1 = 137;
-        int x2 = 233;
-        int y1 = -5;
-        int y2 = 17;
-        fill(g, x1, y1, x2, y2, 0xFF1B1409);
-        fill(g, x1, y1, x2, y1 + 1, 0xFFC9A24A);
-        fill(g, x1, y2 - 1, x2, y2, 0xFFC9A24A);
-        fill(g, x1, y1, x1 + 1, y2, 0xFFC9A24A);
-        fill(g, x2 - 1, y1, x2, y2, 0xFFC9A24A);
-        fill(g, x1 + 1, y1 + 1, x2 - 1, y1 + 2, 0xFF5A4520);
-        fill(g, x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
-        fill(g, x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
-        fill(g, x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
-        String name = this.branch.name();
-        drawCenteredText(g, this.textRenderer, name, (x1 + x2) / 2, (y1 + y2) / 2 - 4, 0xFFFFD966);
     }
 
     private void linkN(MatrixStack g) {
@@ -258,10 +242,11 @@ extends Screen {
         RenderSystem.defaultBlendFunc();
         SkillArt.sprite(g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
         Branches.Kind in = this.kind(n);
-        if (in == Branches.Kind.EXISTS) {
-            SkillArt.sprite(g, McFriend.id("skills/branch_gold_" + growth), cx - 24, cy - 24, 48, 48);
+        if (in == Branches.Kind.EMPTY) {
+            SkillArt.sprite(g, McFriend.id("skills/branch_empty_" + growth), cx - 24, cy - 24, 48, 48);
+        } else {
+            SkillArt.sprite(g, SkillPanel.ring(n.st(), growth, in == Branches.Kind.EXISTS), cx - 24, cy - 24, 48, 48);
         }
-        SkillArt.sprite(g, McFriend.id(in == Branches.Kind.EMPTY ? "skills/branch_empty_" + growth : "skills/borya_3_" + growth), cx - 24, cy - 24, 48, 48);
     }
 
     private void icon(MatrixStack g, Branches.Node n, double f) {
@@ -277,6 +262,7 @@ extends Screen {
         float shift = 2.0f + (float)Math.max(0.0, f);
         float al = (float)Math.min(1.0, Math.max(0.0, f * 4.0));
         float shadow = 0.6f - 0.1f * (float)Math.max(0.0, f);
+        float tone = this.kind(n) == Branches.Kind.EXISTS ? 1.0f : 0.45f;
         boolean bl = fan = !n.fan().isEmpty() && f > 0.001;
         if (fan) {
             for (Branches.Fan in : n.fan()) {
@@ -286,13 +272,13 @@ extends Screen {
         this.object(g, n.icon(), cx + shift, cy + shift, kt, 0.0f, n.handX(), n.handY(), 1.0f, 0.0f, 0.0f, 0.0f, shadow);
         if (fan) {
             for (Branches.Fan in : n.fan()) {
-                this.object(g, in.what(), cx, cy, toward, in.corner2() * (float)f, n.handX(), n.handY(), 2.0f, 1.0f, 1.0f, 1.0f, al);
+                this.object(g, in.what(), cx, cy, toward, in.corner2() * (float)f, n.handX(), n.handY(), 2.0f, tone, tone, tone, al);
             }
         }
         if (n.sign() == Branches.Sign.SWING) {
             this.alongTop(g, SWING, cx, cy, toward, 0, 0, 16, 32, 3.0f, 0.75f);
         }
-        this.object(g, n.icon(), cx, cy, toward, 0.0f, n.handX(), n.handY(), 4.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+        this.object(g, n.icon(), cx, cy, toward, 0.0f, n.handX(), n.handY(), 4.0f, tone, tone, tone, 1.0f);
         if (n.sign() == Branches.Sign.CRIT) {
             this.alongTop(g, CRIT, cx, cy, toward, 8, 0, 8, 8, 400.0f, 1.0f);
         }

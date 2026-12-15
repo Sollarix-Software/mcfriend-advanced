@@ -70,9 +70,6 @@ public class SkillsScreen extends Screen {
     private static final int C = 24;
     private static final int GROWTH = 33;
     private static final int SMOOTH_OUT = 3;
-    private static final ResourceLocation BUTTON = new ResourceLocation("minecraft", "widget/button");
-    private static final ResourceLocation BUTTON_ABOVE = new ResourceLocation("minecraft", "widget/button_highlighted");
-    private static final ResourceLocation BUTTON_CANNOT = new ResourceLocation("minecraft", "widget/button_disabled");
     private static final float GROWTH_ICON = 0.3F;
     private static final float WIGGLE_SHIFT = 1.2F;
     private static final double WIGGLE_TURNS = Math.toRadians(6.0);
@@ -316,6 +313,14 @@ public class SkillsScreen extends Screen {
         return new double[]{Math.floor(px / this.s), Math.floor(py / this.s)};
     }
 
+    private int doneX() {
+        return (this.W - SkillPanel.PLAQUE_W) / 2;
+    }
+
+    private int doneY() {
+        return this.H - 8 - SkillPanel.PLAQUE_H;
+    }
+
     private float alongPoint(double v) {
         return (float)(Math.floor(v * this.s + 0.5) / this.s);
     }
@@ -406,18 +411,16 @@ public class SkillsScreen extends Screen {
             bb.vertex(m, this.width, this.height, 0.0F).uv(1.0F, 0.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
             bb.vertex(m, this.width, 0.0F, 0.0F).uv(1.0F, 1.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
             BufferUploader.drawWithShader(bb.end());
-            context.setColor(1.0F, 1.0F, 1.0F, (float)q);
-            // В 1.20.1 renderMenuBackground нет: ровно это делает сам renderBackground —
-            // при загруженном мире заливает кадр градиентом (мы как раз в ветке minecraft.level != null).
-            super.renderBackground(context);
-            context.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)q);
+            SkillPanel.backdrop(context, this.width, this.height);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else {
             if (this.sharp != null) {
                 this.sharp.destroyBuffers();
                 this.sharp = null;
             }
 
-            super.renderBackground(context);
+            SkillPanel.backdrop(context, this.width, this.height);
         }
     }
 
@@ -504,13 +507,14 @@ public class SkillsScreen extends Screen {
             this.label(context, m, now);
         }
 
-        context.drawCenteredString(this.font, this.title, this.W / 2, 6, 16777215);
-        int bx = (this.W - 200) / 2;
-        int by = this.H - 27;
-        boolean onPrepButton = mouse[0] >= bx && mouse[0] < bx + 200 && mouse[1] >= by && mouse[1] < by + 20;
+        int titleX = (this.W - SkillPanel.PLAQUE_W) / 2;
+        SkillPanel.plaque(context, titleX, 4, 1.0F);
+        context.drawCenteredString(this.font, this.title, titleX + SkillPanel.PLAQUE_W / 2, 13, 16777215);
+        int bx = this.doneX();
+        int by = this.doneY();
         boolean locked2 = this.locked2();
-        Sprites.blitImage(        context, locked2 ? BUTTON_CANNOT : (onPrepButton ? BUTTON_ABOVE : BUTTON), bx, by, 200, 20);
-        context.drawCenteredString(this.font, CommonComponents.GUI_DONE, bx + 100, by + 6, locked2 ? 10526880 : 16777215);
+        SkillPanel.plaque(context, bx, by, locked2 ? 0.55F : 1.0F);
+        context.drawCenteredString(this.font, CommonComponents.GUI_DONE, bx + SkillPanel.PLAQUE_W / 2, by + 9, locked2 ? 10526880 : 16777215);
         pose.popPose();
         pose.popPose();
         this.borya(context, L, growthBorya);
@@ -522,9 +526,9 @@ public class SkillsScreen extends Screen {
         if (button == 0) {
             this.scale();
             double[] mouse = this.mouse();
-            int bx = (this.W - 200) / 2;
-            int by = this.H - 27;
-            if (mouse[0] >= bx && mouse[0] < bx + 200 && mouse[1] >= by && mouse[1] < by + 20) {
+            int bx = this.doneX();
+            int by = this.doneY();
+            if (mouse[0] >= bx && mouse[0] < bx + SkillPanel.PLAQUE_W && mouse[1] >= by && mouse[1] < by + SkillPanel.PLAQUE_H) {
                 if (this.locked2()) {
                     return true;
                 }
