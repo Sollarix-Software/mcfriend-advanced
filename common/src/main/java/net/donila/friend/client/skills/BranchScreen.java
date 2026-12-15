@@ -152,12 +152,12 @@ public class BranchScreen extends Screen {
     }
 
     private Branches.Node found(double x, double y) {
-        if (this.under != null && Math.hypot(x + 0.5 - ch(this.under), y + 0.5 - tsu(this.under)) <= 19.0) {
+        if (this.under != null && this.shown(this.under) && Math.hypot(x + 0.5 - ch(this.under), y + 0.5 - tsu(this.under)) <= 19.0) {
             return this.under;
         }
 
         for (Branches.Node n : this.branch.node()) {
-            if (Math.hypot(x + 0.5 - ch(n), y + 0.5 - tsu(n)) <= 16.0) {
+            if (this.shown(n) && Math.hypot(x + 0.5 - ch(n), y + 0.5 - tsu(n)) <= 16.0) {
                 return n;
             }
         }
@@ -198,10 +198,17 @@ public class BranchScreen extends Screen {
         this.linkN(context);
 
         for (Branches.Node n : this.branch.node()) {
-            this.mug(context, n, growth(this.move2(n).v));
+            if (this.shown(n)) {
+                this.mug(context, n, growth(this.move2(n).v));
+            }
         }
 
-        List<Branches.Node> alongOrder = new ArrayList<>(this.branch.node());
+        List<Branches.Node> alongOrder = new ArrayList<>();
+        for (Branches.Node n : this.branch.node()) {
+            if (this.shown(n)) {
+                alongOrder.add(n);
+            }
+        }
         alongOrder.sort((a, b) -> Double.compare(this.move2(a).v, this.move2(b).v));
 
         for (Branches.Node n : alongOrder) {
@@ -237,7 +244,7 @@ public class BranchScreen extends Screen {
 
                 for (int st = 1; st <= 5; st++) {
                     Branches.Node n = this.node(r, st);
-                    if (n != null) {
+                    if (n != null && this.shown(n)) {
                         if (item != null) {
                             int x1 = ch(item);
                             int x2 = ch(n);
@@ -400,6 +407,11 @@ public class BranchScreen extends Screen {
 
     private boolean recovery(Branches.Node n) {
         return OpenSkills.BORYA.equals(this.branch.id()) && BoryaSkills.bit(n.id()) != 0;
+    }
+
+    /** Без Corpse, GraveStone и PlayerRevive узлы помощи не рисуются. Очки и сохранения не трогаем. */
+    private boolean shown(Branches.Node n) {
+        return !this.recovery(n) || RecoveryNetwork.modsPresent();
     }
 
     private boolean may(Branches.Node n) {
