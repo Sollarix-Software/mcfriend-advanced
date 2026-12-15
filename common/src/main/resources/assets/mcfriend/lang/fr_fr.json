@@ -109,7 +109,7 @@
   "mcfriend.recovery.revive_start": "Borya : Je te relève tout de suite.",
   "mcfriend.recovery.revive_call": "Borya : À l'aide ! Un joueur est blessé !",
   "mcfriend.recovery.revive_done": "Borya : Voilà, maintenant reste debout.",
-  "mcfriend.recovery.revive_failed": "Borya : Pardon, je n'ai pas été à temps.",
+  "mcfriend.recovery.revive_failed": "Borya : Pardon, je suis arrivé trop tard.",
   "mcfriend.recovery.grave_offer": "Borya : J'ai retenu l'endroit. Je peux t'accompagner jusqu'à la tombe.",
   "mcfriend.recovery.grave_arrived": "Borya : On est à la tombe. Ici, tu peux reprendre tes affaires.",
   "mcfriend.recovery.corpse_offer": "Borya : Je sais où est ton corps. Je peux t'aider à revenir.",
