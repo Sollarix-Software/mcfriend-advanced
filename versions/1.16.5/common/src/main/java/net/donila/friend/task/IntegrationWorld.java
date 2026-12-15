@@ -23,6 +23,11 @@ public final class IntegrationWorld {
             && ((Foe) who.tasks().current()).inClosedShelter(who);
     }
 
+    /** Weather2 does not exist for 1.16.5, so there is no upstream position to measure. */
+    public static double flatDistance(BoryaEntity who, Object point) {
+        return Double.NaN;
+    }
+
     public static boolean noisyWork(BoryaEntity who) {
         Task work = who.tasks().current();
         return work instanceof Mines || work instanceof DigsStone || work instanceof Wood

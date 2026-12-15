@@ -180,6 +180,14 @@ jobs:
           python3 tools/recovery_smoke.py --loader "$loader" --game "$game" --loader-version "$version" \
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
 
+      - name: Exercise the optional Weather2 integration on Forge 1.20.1
+        if: matrix.target == 'forge-1.20.1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 -u tools/ci/weather2.py "$jar" "$RUNNER_TEMP/weather2"
+
       - name: Fetch the last pre-rename sources for the world upgrade test
         if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
         uses: actions/checkout@v4
