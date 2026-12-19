@@ -172,7 +172,7 @@
   "mcfriend.settings.behavior.paths": "Линии пути",
   "mcfriend.settings.behavior.paths.hint": "Боря передаёт маршрут и руду, к которой идёт, чтобы рисовать линии пути.",
   "mcfriend.settings.behavior.lay": "Лежать",
-  "mcfriend.settings.behavior.lay.hint": "По приказу на стройку кладёт по пути блоки из сумки.",
+  "mcfriend.settings.behavior.lay.hint": "Когда ты отправляешь Борю куда-то, он может класть блоки из сумки, чтобы туда добраться.",
   "mcfriend.settings.behavior.hits": "Реакция на удар",
   "mcfriend.settings.behavior.hits.hint": "Боря реагирует, когда игрок его бьёт.",
   "mcfriend.settings.integration.carryon": "Carry On",

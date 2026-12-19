@@ -152,7 +152,7 @@
   "mcfriend.settings.behavior.paths": "路径线",
   "mcfriend.settings.behavior.paths.hint": "鲍里亚上报正在走的路线和要去的矿，用来画路径线。",
   "mcfriend.settings.behavior.lay": "躺下",
-  "mcfriend.settings.behavior.lay.hint": "接到建造吩咐时，鲍里亚会沿路放下背包里的方块。",
+  "mcfriend.settings.behavior.lay.hint": "你让鲍里亚去某个地方时，他可以沿途放置背包里的方块来抵达目的地。",
   "mcfriend.settings.behavior.hits": "受击反应",
   "mcfriend.settings.behavior.hits.hint": "玩家打到鲍里亚时，他会有反应。",
   "mcfriend.settings.integration.carryon": "Carry On",

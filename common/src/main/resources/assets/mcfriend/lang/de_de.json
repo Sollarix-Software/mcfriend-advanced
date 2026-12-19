@@ -152,7 +152,7 @@
   "mcfriend.settings.behavior.paths": "Pfadlinien",
   "mcfriend.settings.behavior.paths.hint": "Borja meldet seinen Weg und das Erz, zu dem er läuft, für die Pfadlinien.",
   "mcfriend.settings.behavior.lay": "Hinlegen",
-  "mcfriend.settings.behavior.lay.hint": "Bei einem Bauauftrag legt Borja Blöcke aus seiner Tasche auf den Weg.",
+  "mcfriend.settings.behavior.lay.hint": "Wenn Borja auf deinen Befehl losgeht, kann er unterwegs Blöcke aus seiner Tasche platzieren.",
   "mcfriend.settings.behavior.hits": "Reaktion auf Treffer",
   "mcfriend.settings.behavior.hits.hint": "Borja reagiert, wenn ein Spieler ihn trifft.",
   "mcfriend.settings.integration.carryon": "Carry On",

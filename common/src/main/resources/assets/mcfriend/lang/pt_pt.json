@@ -152,7 +152,7 @@
   "mcfriend.settings.behavior.paths": "Linhas do caminho",
   "mcfriend.settings.behavior.paths.hint": "O Borya envia a rota e o minério para onde vai, para desenhar as linhas.",
   "mcfriend.settings.behavior.lay": "Deitar-se",
-  "mcfriend.settings.behavior.lay.hint": "Numa ordem de construção, o Borya coloca blocos da mala pelo caminho.",
+  "mcfriend.settings.behavior.lay.hint": "Quando mandas o Borya ir a um sítio, ele pode usar blocos da mala para lá chegar.",
   "mcfriend.settings.behavior.hits": "Reação a golpes",
   "mcfriend.settings.behavior.hits.hint": "O Borya reage quando um jogador lhe acerta.",
   "mcfriend.settings.integration.carryon": "Carry On",

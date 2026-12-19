@@ -152,7 +152,7 @@
   "mcfriend.settings.behavior.paths": "経路の線",
   "mcfriend.settings.behavior.paths.hint": "歩いている経路と向かう鉱石を送り、経路の線を描けるようにします。",
   "mcfriend.settings.behavior.lay": "横になる",
-  "mcfriend.settings.behavior.lay.hint": "建築の指示があると、歩きながらカバンのブロックを置きます。",
+  "mcfriend.settings.behavior.lay.hint": "移動を指示すると、ボーリャは目的地までの道にカバンのブロックを置くことがあります。",
   "mcfriend.settings.behavior.hits": "攻撃への反応",
   "mcfriend.settings.behavior.hits.hint": "プレイヤーに殴られると、ボリャが反応します。",
   "mcfriend.settings.integration.carryon": "Carry On",

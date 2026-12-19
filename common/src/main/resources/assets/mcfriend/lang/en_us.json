@@ -172,7 +172,7 @@
   "mcfriend.settings.behavior.paths": "Path lines",
   "mcfriend.settings.behavior.paths.hint": "Borya reports his route and the ore he is walking toward, for the path lines.",
   "mcfriend.settings.behavior.lay": "Lying down",
-  "mcfriend.settings.behavior.lay.hint": "On a build order, Borya places blocks from his bag along the way.",
+  "mcfriend.settings.behavior.lay.hint": "When you tell Borya to go somewhere, he can place blocks from his bag to get there.",
   "mcfriend.settings.behavior.hits": "Hit reactions",
   "mcfriend.settings.behavior.hits.hint": "Borya reacts when a player hits him.",
   "mcfriend.settings.integration.carryon": "Carry On",
