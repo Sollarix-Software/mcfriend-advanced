@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
+import net.donila.friend.client.Blur;
 import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BoryaSkills;
@@ -46,7 +47,8 @@ public class BranchScreen extends Screen {
     private static final ResourceLocation SWING = new ResourceLocation("minecraft", "textures/particle/sweep_3.png");
     private static final ResourceLocation EXPERIENCE_BACKGROUND = new ResourceLocation("minecraft", "hud/experience_bar_background");
     private static final ResourceLocation EXPERIENCE = new ResourceLocation("minecraft", "hud/experience_bar_progress");
-    private final Screen parent;
+    private final SkillsScreen parent;
+    private boolean back;
     private final Branches.Branch branch;
     private static final int DEPARTURE = 160;
     private static final int RETURN = 120;
@@ -56,14 +58,26 @@ public class BranchScreen extends Screen {
     private Branches.Node under;
     private long hintTextWith;
 
-    public BranchScreen(Screen parent, Branches.Branch branch) {
+    public BranchScreen(SkillsScreen parent, Branches.Branch branch) {
         super(Component.literal(branch.name()));
         this.parent = parent;
         this.branch = branch;
     }
 
+    public void resize(Minecraft client, int width, int height) {
+        this.parent.resize(client, width, height);
+        super.resize(client, width, height);
+    }
+
     public void onClose() {
+        this.back = true;
         this.minecraft.setScreen(this.parent);
+    }
+
+    public void removed() {
+        if (!this.back) {
+            this.parent.release2();
+        }
     }
 
     public boolean isPauseScreen() {
@@ -153,12 +167,12 @@ public class BranchScreen extends Screen {
     }
 
     private Branches.Node found(double x, double y) {
-        if (this.under != null && Math.hypot(x + 0.5 - ch(this.under), y + 0.5 - tsu(this.under)) <= 19.0) {
+        if (this.under != null && this.shown(this.under) && Math.hypot(x + 0.5 - ch(this.under), y + 0.5 - tsu(this.under)) <= 19.0) {
             return this.under;
         }
 
         for (Branches.Node n : this.branch.node()) {
-            if (Math.hypot(x + 0.5 - ch(n), y + 0.5 - tsu(n)) <= 16.0) {
+            if (this.shown(n) && Math.hypot(x + 0.5 - ch(n), y + 0.5 - tsu(n)) <= 16.0) {
                 return n;
             }
         }
@@ -167,8 +181,7 @@ public class BranchScreen extends Screen {
     }
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
-        // The backdrop and its model should leave only color for the foreground GUI.
+        this.backdrop(context, delta);
         context.flush();
         RenderSystem.depthMask(true);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -195,15 +208,25 @@ public class BranchScreen extends Screen {
         pose.translate(x0, y0, 0.0F);
         pose.scale(k, k, 1.0F);
         RenderSystem.enableBlend();
-        context.blit(this.branch.window(), -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
-        this.hat(context);
+        SkillPanel.window(context);
+        SkillPanel.plaque(context, SkillPanel.PLAQUE_X, SkillPanel.PLAQUE_Y, 1.0F);
+        context.drawCenteredString(
+            this.font, this.branch.name(), SkillPanel.PLAQUE_X + SkillPanel.PLAQUE_W / 2, SkillPanel.PLAQUE_Y + 9, 0xFFFFFFFF
+        );
         this.linkN(context);
 
         for (Branches.Node n : this.branch.node()) {
-            this.mug(context, n, growth(this.move2(n).v));
+            if (this.shown(n)) {
+                this.mug(context, n, growth(this.move2(n).v));
+            }
         }
 
-        List<Branches.Node> alongOrder = new ArrayList<>(this.branch.node());
+        List<Branches.Node> alongOrder = new ArrayList<>();
+        for (Branches.Node n : this.branch.node()) {
+            if (this.shown(n)) {
+                alongOrder.add(n);
+            }
+        }
         alongOrder.sort((a, b) -> Double.compare(this.move2(a).v, this.move2(b).v));
 
         for (Branches.Node n : alongOrder) {
@@ -218,22 +241,16 @@ public class BranchScreen extends Screen {
         pose.popPose();
     }
 
-    private void hat(GuiGraphics g) {
-        int x1 = 137;
-        int x2 = 233;
-        int y1 = -5;
-        int y2 = 17;
-        g.fill(x1, y1, x2, y2, 0xFF1B1409);
-        g.fill(x1, y1, x2, y1 + 1, 0xFFC9A24A);
-        g.fill(x1, y2 - 1, x2, y2, 0xFFC9A24A);
-        g.fill(x1, y1, x1 + 1, y2, 0xFFC9A24A);
-        g.fill(x2 - 1, y1, x2, y2, 0xFFC9A24A);
-        g.fill(x1 + 1, y1 + 1, x2 - 1, y1 + 2, 0xFF5A4520);
-        g.fill(x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
-        g.fill(x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
-        g.fill(x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
-        String name = this.branch.name();
-        g.drawCenteredString(this.font, name, (x1 + x2) / 2, (y1 + y2) / 2 - 4, 0xFFFFD966);
+    private void backdrop(GuiGraphics g, float partialTick) {
+        if (this.parent != null) {
+            this.parent.render(g, -10000, -10000, partialTick);
+        }
+        g.flush();
+        if (this.minecraft.level != null) {
+            Blur.applied(partialTick);
+            this.minecraft.getMainRenderTarget().bindWrite(false);
+        }
+        SkillPanel.backdrop(g, this.width, this.height);
     }
 
     private void linkN(GuiGraphics g) {
@@ -243,7 +260,7 @@ public class BranchScreen extends Screen {
 
                 for (int st = 1; st <= 5; st++) {
                     Branches.Node n = this.node(r, st);
-                    if (n != null) {
+                    if (n != null && this.shown(n)) {
                         if (item != null) {
                             int x1 = ch(item);
                             int x2 = ch(n);
@@ -276,13 +293,13 @@ public class BranchScreen extends Screen {
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Sprites.blitImage(        g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
+        Sprites.blitImage(g, McFriend.id("skills/branch_shadow"), cx - 26, cy - 24, 52, 52);
         Branches.Kind in = this.kind(n);
-        if (in == Branches.Kind.EXISTS) {
-            Sprites.blitImage(            g, McFriend.id("skills/branch_gold_" + growth), cx - 24, cy - 24, 48, 48);
+        if (in == Branches.Kind.EMPTY) {
+            Sprites.blitImage(g, McFriend.id("skills/branch_empty_" + growth), cx - 24, cy - 24, 48, 48);
+        } else {
+            Sprites.blitImage(g, SkillPanel.ring(n.st(), growth, in == Branches.Kind.EXISTS), cx - 24, cy - 24, 48, 48);
         }
-
-        Sprites.blitImage(        g, McFriend.id(in == Branches.Kind.EMPTY ? "skills/branch_empty_" + growth : "skills/borya_3_" + growth), cx - 24, cy - 24, 48, 48);
     }
 
     private void icon(GuiGraphics g, Branches.Node n, double f) {
@@ -296,6 +313,7 @@ public class BranchScreen extends Screen {
             float shift = 2.0F + (float)Math.max(0.0, f);
             float al = (float)Math.min(1.0, Math.max(0.0, f * 4.0));
             float shadow = 0.6F - 0.1F * (float)Math.max(0.0, f);
+            float tone = this.kind(n) == Branches.Kind.EXISTS ? 1.0F : 0.45F;
             boolean fan = !n.fan().isEmpty() && f > 0.001;
             if (fan) {
                 for (Branches.Fan in : n.fan()) {
@@ -306,7 +324,7 @@ public class BranchScreen extends Screen {
             this.object(g, n.icon(), cx + shift, cy + shift, kt, 0.0F, n.handX(), n.handY(), 1.0F, 0.0F, 0.0F, 0.0F, shadow);
             if (fan) {
                 for (Branches.Fan in : n.fan()) {
-                    this.object(g, in.what(), cx, cy, toward, in.corner2() * (float)f, n.handX(), n.handY(), 2.0F, 1.0F, 1.0F, 1.0F, al);
+                    this.object(g, in.what(), cx, cy, toward, in.corner2() * (float)f, n.handX(), n.handY(), 2.0F, tone, tone, tone, al);
                 }
             }
 
@@ -314,7 +332,7 @@ public class BranchScreen extends Screen {
                 this.alongTop(g, SWING, cx, cy, toward, 0, 0, 16, 32, 3.0F, 0.75F);
             }
 
-            this.object(g, n.icon(), cx, cy, toward, 0.0F, n.handX(), n.handY(), 4.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.object(g, n.icon(), cx, cy, toward, 0.0F, n.handX(), n.handY(), 4.0F, tone, tone, tone, 1.0F);
             if (n.sign() == Branches.Sign.CRIT) {
                 this.alongTop(g, CRIT, cx, cy, toward, 8, 0, 8, 8, 400.0F, 1.0F);
             }
@@ -405,6 +423,11 @@ public class BranchScreen extends Screen {
 
     private boolean recovery(Branches.Node n) {
         return OpenSkills.BORYA.equals(this.branch.id()) && BoryaSkills.bit(n.id()) != 0;
+    }
+
+    /** Без Corpse, GraveStone и PlayerRevive узлы помощи не рисуются. Очки и сохранения не трогаем. */
+    private boolean shown(Branches.Node n) {
+        return !this.recovery(n) || RecoveryNetwork.modsPresent();
     }
 
     private boolean may(Branches.Node n) {

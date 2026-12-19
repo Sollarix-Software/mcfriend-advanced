@@ -10,7 +10,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import net.donila.friend.client.glow.GlowConfigScreen;
 import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.entity.BoryaEntity;
@@ -123,7 +122,7 @@ public class WheelScreen extends Screen {
         if (firstTime) {
             this.wheel.answer().removeIf(answer -> {
                 String id = answer.id();
-                return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id) || "настройки_подсветки".equals(id);
+                return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id);
             });
             boolean hasAction = this.wheel.answer().stream().anyMatch(a -> a.folder().startsWith("Действие…"));
             String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
@@ -137,13 +136,6 @@ public class WheelScreen extends Screen {
             this.wheel.answer().add(new WheelShow.Answer(
                 "актив",
                 PointerHud.searching() ? "Активный поиск · вкл" : "Активный поиск",
-                true,
-                "",
-                searchFolder
-            ));
-            this.wheel.answer().add(new WheelShow.Answer(
-                "настройки_подсветки",
-                "Настройка подсветки",
                 true,
                 "",
                 searchFolder
@@ -696,10 +688,6 @@ public class WheelScreen extends Screen {
 
     private void choice(WheelScreen.Button toward) {
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-        if ("настройки_подсветки".equals(toward.answer.id())) {
-            this.minecraft.setScreen(new GlowConfigScreen(null));
-            return;
-        }
         if ("навыки".equals(toward.answer.id())) {
             this.minecraft.setScreen(new SkillsScreen());
             return;
