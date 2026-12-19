@@ -2,6 +2,7 @@ package net.donila.friend.test;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
@@ -12,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -50,9 +52,10 @@ final class InventoryTest {
     }
 
     private static BoryaEntity subject(ServerLevel world) throws CommandSyntaxException {
-        require(!world.getEntities(ModEntities.BORYA, who -> who.getTags().contains("ci_inventory")).isEmpty(),
-            "Borya was loaded");
-        return world.getEntities(ModEntities.BORYA, who -> who.getTags().contains("ci_inventory")).get(0);
+        // The probe jar is reobfuscated separately. Inherited vanilla methods need a vanilla owner.
+        List<BoryaEntity> loaded = world.getEntities(ModEntities.BORYA, who -> ((Entity) who).getTags().contains("ci_inventory"));
+        require(!loaded.isEmpty(), "Borya was loaded");
+        return loaded.get(0);
     }
 
     private static void require(boolean condition, String detail) throws CommandSyntaxException {
