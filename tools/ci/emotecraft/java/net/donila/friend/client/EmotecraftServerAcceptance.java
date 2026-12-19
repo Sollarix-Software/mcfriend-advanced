@@ -5,10 +5,8 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.talk.Lines;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.fabricmc.api.ModInitializer;
@@ -19,7 +17,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class EmotecraftServerAcceptance implements ModInitializer {
-    private static final ResourceLocation NOTICE = McFriend.id("emotecraft_notice");
     private BoryaEntity near;
     private BoryaEntity far;
     private boolean noticedUnknown;
@@ -42,8 +39,8 @@ public final class EmotecraftServerAcceptance implements ModInitializer {
             this.far = spawn(level, 19.5, "EmoteFar");
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (this.near != null && Lines.all(NOTICE).stream()
-                    .anyMatch(phrase -> phrase.text().equals(this.near.bubble().text()))) {
+            if (this.near != null && !this.noticedUnknown && this.near.bubble().sounded2().stream()
+                    .anyMatch(phrase -> "emotecraft_notice".equals(phrase.place3()))) {
                 this.noticedUnknown = true;
             }
         });
