@@ -158,6 +158,9 @@ extends PathAwareEntity {
     private double closest;
     private int fruitless;
     private int sinceSearch;
+    /** Вес позы «хвост прижат»: 0 — стойка, 1 — сон или плавание. В сохранения не пишется. */
+    private float tailTuck;
+    private float prevTailTuck;
     private static final double SUNK = 0.3;
     private static final float TILT_EASE = 0.25f;
     public static boolean tracing;
@@ -914,6 +917,7 @@ extends PathAwareEntity {
     }
 
     private void pickUp(BlockPos cell) {
+        if (this instanceof BoryaEntity && ((BoryaEntity) this).hasBagOverflow()) return;
         Drops.gather((LivingEntity)this, new Box(cell).expand(0.5), this::stow, lying -> !(ItemOwner.of(lying) instanceof PlayerEntity));
     }
 
@@ -1671,6 +1675,37 @@ extends PathAwareEntity {
             this.handSwingTicks = 0;
         }
         this.handSwingProgress = (float)this.handSwingTicks / 6.0f;
+        this.advanceTailTuck();
+    }
+
+    public float tailTuck() {
+        return this.tailTuck;
+    }
+
+    public float prevTailTuck() {
+        return this.prevTailTuck;
+    }
+
+    /** Кукла окна не тикает: сразу поставить вес по снимку позы. */
+    public void snapTailTuck() {
+        float target = this.tailTuckTarget();
+        this.prevTailTuck = target;
+        this.tailTuck = target;
+    }
+
+    public void advanceTailTuck() {
+        this.prevTailTuck = this.tailTuck;
+        float target = this.tailTuckTarget();
+        if (this.tailTuck < target) {
+            this.tailTuck = Math.min(target, this.tailTuck + 0.2f);
+        } else if (this.tailTuck > target) {
+            this.tailTuck = Math.max(target, this.tailTuck - 0.2f);
+        }
+    }
+
+    private float tailTuckTarget() {
+        EntityPose pose = this.getPose();
+        return pose == EntityPose.SLEEPING || pose == EntityPose.SWIMMING ? 1.0f : 0.0f;
     }
 
     protected boolean crouch() {

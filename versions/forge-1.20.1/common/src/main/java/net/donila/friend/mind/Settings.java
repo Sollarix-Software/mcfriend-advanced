@@ -1,6 +1,8 @@
 package net.donila.friend.mind;
 
 import net.donila.friend.platform.Platform;
+import net.donila.friend.settings.MindFiles;
+import net.donila.friend.settings.Secrets;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -8,6 +10,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.donila.friend.McFriend;
 
 public class Settings {
@@ -17,6 +21,11 @@ public class Settings {
     public int maxTokens = 120;
     public int timeoutSeconds = 60;
     public boolean enabled = true;
+    public String provider = "";
+    public String apiKey = "";
+    /** Keys kept per provider so a switch does not send one service's secret to another. */
+    public Map<String, String> providerKeys = new LinkedHashMap<String, String>();
+    public boolean reactToHits = true;
     public double hearingRange = 16.0;
     public boolean explain = true;
     public boolean showPaths = true;
@@ -81,7 +90,7 @@ public class Settings {
     }
 
     public Llm.Settings forRequest() {
-        return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds);
+        return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds, this.apiKey);
     }
 
     private static Path file() {
@@ -95,11 +104,12 @@ public class Settings {
                 String json = Files.readString(path, StandardCharsets.UTF_8);
                 Settings loaded = (Settings)GSON.fromJson(json, Settings.class);
                 if (loaded != null) {
+                    MindFiles.afterLoad(loaded, json);
                     McFriend.LOGGER.info("Настройки прочитаны: {}", path);
                     return loaded;
                 }
             } catch (Exception e) {
-                McFriend.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, e.getMessage());
+                McFriend.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, Secrets.redact(e.getMessage()));
             }
         }
 

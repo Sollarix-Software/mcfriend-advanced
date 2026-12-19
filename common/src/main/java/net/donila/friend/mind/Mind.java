@@ -4,6 +4,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.donila.friend.McFriend;
+import net.donila.friend.settings.Secrets;
 
 public class Mind {
     private final Queue<String> ready = new ConcurrentLinkedQueue<>();
@@ -57,6 +58,6 @@ public class Mind {
             t = t.getCause();
         }
 
-        return t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+        return Secrets.redact(t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
     }
 }

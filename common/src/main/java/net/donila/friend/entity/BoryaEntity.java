@@ -1238,11 +1238,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean refusesHelp(Player player) {
-        return this.playerHits.refuses(player.getUUID(), this.level().getGameTime());
+        return net.donila.friend.settings.HitReactions.enabled() && this.playerHits.refuses(player.getUUID(), this.level().getGameTime());
     }
 
     private void reactToPlayerHit(Player player) {
-        if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
+        if (!net.donila.friend.settings.HitReactions.enabled() || player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.level().getGameTime();
         int hits = this.playerHits.hit(player.getUUID(), now);
         if (hits >= 3) {

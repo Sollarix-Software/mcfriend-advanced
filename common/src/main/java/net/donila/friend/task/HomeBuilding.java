@@ -98,11 +98,12 @@ public final class HomeBuilding implements Task {
     private static Plan survey(ServerLevel world, BlockPos center, HomeMemory.Home home) {
         boolean walls = BoryaSkills.learned(BoryaSkills.BUILD_II);
         int limit = walls ? 8 : 4;
+        Plan continuation = null;
         for (BlockPos anchor : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
             if (!world.isLoaded(anchor) || !BoryaBed.inHome(home, anchor)) continue;
             Block block = world.getBlockState(anchor).getBlock();
             if (!(block instanceof FenceBlock) && !(walls && masonry(block))) continue;
-            for (Direction direction : List.of(Direction.EAST, Direction.SOUTH)) {
+            for (Direction direction : List.of(Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH)) {
                 List<BlockPos> gap = new ArrayList<>();
                 for (int step = 1; step <= limit + 1; step++) {
                     BlockPos next = anchor.relative(direction, step);
@@ -111,9 +112,15 @@ public final class HomeBuilding implements Task {
                     if (step > limit || !world.isEmptyBlock(next) || world.isEmptyBlock(next.below())) break;
                     gap.add(next);
                 }
+                if (continuation == null && walls && masonry(block) && gap.size() >= 3) {
+                    BlockPos previous = anchor.relative(direction.getOpposite());
+                    if (inside(world, home, previous) && world.getBlockState(previous).is(block)) {
+                        continuation = new Plan(previous, anchor.immutable(), block, new ArrayList<>(gap.subList(0, 3)));
+                    }
+                }
             }
         }
-        return null;
+        return continuation;
     }
 
     private static boolean masonry(Block block) {
@@ -143,7 +150,7 @@ public final class HomeBuilding implements Task {
 
     private static boolean eligible(BoryaEntity who, Player player) {
         return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
-            && who.distanceToSqr(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert()
+            && who.distanceToSqr(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
             && who.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 

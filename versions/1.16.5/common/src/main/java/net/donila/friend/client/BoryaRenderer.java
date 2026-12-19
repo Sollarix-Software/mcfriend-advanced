@@ -6,7 +6,6 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
 
-import net.donila.friend.McFriend;
 import net.donila.friend.entity.WalkerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -21,12 +20,15 @@ import net.minecraft.util.math.Vec3d;
 @ClientOnly
 public class BoryaRenderer
 extends WalkerRenderer {
-    private static final Identifier SKIN = McFriend.id("textures/entity/borya2.png");
-
     public BoryaRenderer(EntityRenderDispatcher dispatcher) {
-        super(dispatcher, SKIN, new BoryaModel(0.0f));
+        super(dispatcher, BoryaSkin.BLACK.texture(), new BoryaModel(0.0f));
         this.addFeature(new FaceLayer<>(this));
         this.addFeature(new ArmorFeatureRenderer<>(this, new BipedEntityModel<>(0.5f), new BipedEntityModel<>(1.0f)));
+    }
+
+    @Override
+    public Identifier getTexture(WalkerEntity entity) {
+        return BoryaSkin.selected().texture();
     }
 
     @Override

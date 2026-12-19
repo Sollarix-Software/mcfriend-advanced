@@ -56,7 +56,7 @@ final class Branches {
         BUILDING = new Branch("building", "Строительство",
             McFriend.id("textures/gui/skills/branch_borya.png"),
             List.of(new Node(BoryaSkills.BUILD_I, 1, 2, Kind.MAY, new ItemStack(Items.OAK_FENCE), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Строительство I", "Предлагает заполнить разрывы в заборах дома, до 4 блоков."),
-                new Node(BoryaSkills.BUILD_II, 1, 3, Kind.MAY, new ItemStack(Items.BRICKS), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Строительство II", "Заполняет разрывы в стенах и заборах дома, до 8 блоков.")),
+                new Node(BoryaSkills.BUILD_II, 1, 3, Kind.MAY, new ItemStack(Items.BRICKS), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Строительство II", "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.")),
             List.of("", "Строительство", "", ""), Set.of());
     }
 

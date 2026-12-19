@@ -100,11 +100,12 @@ public final class HomeBuilding implements Task {
     private static Plan survey(ServerWorld world, BlockPos center, HomeMemory.Home home) {
         boolean walls = BoryaSkills.learned(BoryaSkills.BUILD_II);
         int limit = walls ? 8 : 4;
+        Plan continuation = null;
         for (BlockPos anchor : BlockPos.iterate(center.add(-4, -2, -4), center.add(4, 2, 4))) {
             if (!world.isChunkLoaded(anchor) || !BoryaBed.inHome(home, anchor)) continue;
             Block block = world.getBlockState(anchor).getBlock();
             if (!(block instanceof FenceBlock) && !(walls && masonry(block))) continue;
-            for (Direction direction : java.util.Arrays.asList(Direction.EAST, Direction.SOUTH)) {
+            for (Direction direction : java.util.Arrays.asList(Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH)) {
                 List<BlockPos> gap = new ArrayList<>();
                 for (int step = 1; step <= limit + 1; step++) {
                     BlockPos next = anchor.offset(direction, step);
@@ -113,9 +114,15 @@ public final class HomeBuilding implements Task {
                     if (step > limit || !world.isAir(next) || world.isAir(next.below())) break;
                     gap.add(next);
                 }
+                if (continuation == null && walls && masonry(block) && gap.size() >= 3) {
+                    BlockPos previous = anchor.offset(direction.getOpposite());
+                    if (inside(world, home, previous) && world.getBlockState(previous).isOf(block)) {
+                        continuation = new Plan(previous, anchor.toImmutable(), block, new ArrayList<>(gap.subList(0, 3)));
+                    }
+                }
             }
         }
-        return null;
+        return continuation;
     }
 
     private static boolean masonry(Block block) {
@@ -145,7 +152,7 @@ public final class HomeBuilding implements Task {
 
     private static boolean eligible(BoryaEntity who, PlayerEntity player) {
         return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
-            && who.squaredDistanceTo(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert()
+            && who.squaredDistanceTo(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
             && who.getEntityWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
     }
 

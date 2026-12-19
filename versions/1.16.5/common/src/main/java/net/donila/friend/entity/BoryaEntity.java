@@ -1211,11 +1211,11 @@ Speaks {
     }
 
     public boolean refusesHelp(PlayerEntity player) {
-        return this.playerHits.refuses(player.getUuid(), this.getEntityWorld().getTime());
+        return net.donila.friend.settings.HitReactions.enabled() && this.playerHits.refuses(player.getUuid(), this.getEntityWorld().getTime());
     }
 
     private void reactToPlayerHit(PlayerEntity player) {
-        if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
+        if (!net.donila.friend.settings.HitReactions.enabled() || player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.getEntityWorld().getTime();
         int hits = this.playerHits.hit(player.getUuid(), now);
         if (hits >= 3) {

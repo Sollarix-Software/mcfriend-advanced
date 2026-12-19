@@ -31,7 +31,7 @@ public final class ToughAsNails implements FriendModule {
 
     @Override
     public void tick(BoryaEntity who) {
-        if (who.tickCount % 40 != 0 || !who.isAlive() || who.perished() || who.isSleeping()
+        if (!FriendModules.option(ID, true) || who.tickCount % 40 != 0 || !who.isAlive() || who.perished() || who.isSleeping()
                 || who.inFaint() || who.bubble().say() || who.enemy().alert()) return;
 
         Player player = HouseholdChests.playerNearby(who, 8.0);

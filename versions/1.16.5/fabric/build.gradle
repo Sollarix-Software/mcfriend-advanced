@@ -66,6 +66,25 @@ processResources {
     }
 }
 
+// Ключи скина лежат в common/lang-extra и вливаются в общие lang/, не заменяя файл целиком (#70).
+def langExtra = file('../common/lang-extra')
+tasks.named('processResources').configure {
+    inputs.dir(langExtra)
+    doLast {
+        def langDir = new File(sourceSets.main.output.resourcesDir, 'assets/mcfriend/lang')
+        langExtra.eachFileMatch(~/.*\.json/) { extraFile ->
+            def target = new File(langDir, extraFile.name)
+            if (!target.isFile()) {
+                throw new GradleException("lang file missing before skin-key merge: ${target}")
+            }
+            def base = new groovy.json.JsonSlurper().parse(target)
+            def extra = new groovy.json.JsonSlurper().parse(extraFile)
+            base.putAll(extra)
+            target.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(base)) + '\n', 'UTF-8')
+        }
+    }
+}
+
 loom {
     runs {
         client { vmArgs('-Xmx2g') }
