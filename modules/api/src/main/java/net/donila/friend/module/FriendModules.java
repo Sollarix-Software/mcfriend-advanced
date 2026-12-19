@@ -73,6 +73,7 @@ public final class FriendModules {
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
         WildlifeModule.register();
         ZombieAwarenessModule.register();
+        Weather2Module.register();
         SeasonalWork.register();
         optionalModules.run();
         settings.createIfMissing(defaults);

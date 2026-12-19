@@ -4,6 +4,7 @@ import java.util.Locale;
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.Weather2Module;
 import net.donila.friend.perception.Weather;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -124,7 +125,7 @@ public final class Hide implements Task {
     @Override
     public void tick(BoryaEntity who) {
         if (!this.ended && this.place3 != null) {
-            if (!who.level().isRaining()) {
+            if (!who.level().isRaining() && !Weather2Module.sheltering(who)) {
                 if (this.go2(who)) {
                     who.stop();
                 }

@@ -10,6 +10,7 @@
 | Farmer’s Delight | NeoForge 1.21.1 и Forge 1.20.1 | Собрать помидоры с куста и верёвки, дождаться повторного созревания, собрать дикую культуру, съесть порцию |
 | Все три | NeoForge 1.21.1, Forge 1.20.1 | Снять Борю во время работы и убедиться, что он не отвлекается от опасности |
 | Zombie Awareness + CoroUtil | Fabric, Forge и NeoForge 1.21.1, Forge 1.20.1 и 1.16.5 | Поработать ночью, создать шум рядом с несколькими усиленными мобами, ранить Борю и проследить за укрытием |
+| Weather2 + CoroUtil | Forge 1.20.1 | Вызвать грозу и торнадо рядом, проверить одно предупреждение на бурю, укрытие и запись в дневнике; далёкая буря не должна вызывать реакцию |
 | Naturalist | Fabric и NeoForge 1.21.1, Forge 1.20.1 | Встретить новый вид, вернуться к нему после перезапуска, обойти хищника, подойти к приручённому животному |
 | Alex’s Mobs + Citadel | Forge 1.20.1 и 1.16.5 | Увидеть дружелюбное животное, гризли, крокодила и босса, проверить отход и дневник |
 
@@ -34,6 +35,7 @@ Zombie Awareness отсутствует на Fabric 1.16.5. Naturalist отсу�
 | Dynamic Trees | `dynamictrees` | `dynamictrees.felling`, `dynamictrees.planting` |
 | Farmer’s Delight | `farmersdelight` | `farmersdelight.tomatoes`, `farmersdelight.wildCrops`, `farmersdelight.food` |
 | Zombie Awareness | `zombieawareness` | `zombieawareness.noise`, `zombieawareness.blood`, `zombieawareness.warnings`, `zombieawareness.diary` |
+| Weather2 | `weather2` | `weather2.warnings`, `weather2.shelter`, `weather2.diary`, `weather2.stormRadius` (48), `weather2.tornadoRadius` (160), `weather2.shelterRadius` (80) |
 | Naturalist | `naturalist` | `naturalist.avoidance`, `naturalist.remarks`, `naturalist.diary`, `naturalist.dangerousSpecies` |
 | Alex’s Mobs | `alexsmobs` | `alexsmobs.avoidance`, `alexsmobs.remarks`, `alexsmobs.diary`, `alexsmobs.dangerousSpecies` |
 
