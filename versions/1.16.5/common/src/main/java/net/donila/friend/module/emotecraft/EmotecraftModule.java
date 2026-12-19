@@ -65,8 +65,9 @@ public final class EmotecraftModule implements FriendModule {
 
     @Override
     public void tick(BoryaEntity borya) {
-        if (!(borya.getEntityWorld() instanceof ServerWorld level)
+        if (!(borya.getEntityWorld() instanceof ServerWorld)
                 || borya.age % 10 != 0 || !FriendModules.option(ANIMATIONS, true)) return;
+        ServerWorld level = (ServerWorld) borya.getEntityWorld();
         HomeMemory.Home home = borya.home().home();
         Reaction reaction = this.reactions.computeIfAbsent(borya, ignored -> new Reaction());
         if (home == null || home.whose() == null) {

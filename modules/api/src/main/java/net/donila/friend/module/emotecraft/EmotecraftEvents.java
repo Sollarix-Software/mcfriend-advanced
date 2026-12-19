@@ -1,6 +1,7 @@
 package net.donila.friend.module.emotecraft;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -27,23 +28,23 @@ final class EmotecraftEvents {
         Class<?> animationType = Class.forName("dev.kosmx.playerAnim.core.data.KeyframeAnimation");
         Method callback = listenerType.getMethod("onEmotePlay", animationType, UUID.class);
         Method emoteId = animationType.getMethod("getUuid");
-        var field = Class.forName(EVENTS).getField("EMOTE_PLAY");
+        Field field = Class.forName(EVENTS).getField("EMOTE_PLAY");
         Object event = field.get(null);
         Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[]{listenerType},
             (proxy, method, args) -> {
                 if (method.equals(callback)) {
-                    if (args[0] != null && args[1] instanceof UUID player
-                            && emoteId.invoke(args[0]) instanceof UUID emote) {
-                        onEmote.accept(player, emote);
+                    if (args[0] != null && args[1] instanceof UUID) {
+                        Object emote = emoteId.invoke(args[0]);
+                        if (emote instanceof UUID) onEmote.accept((UUID) args[1], (UUID) emote);
                     }
                     return null;
                 }
-                return switch (method.getName()) {
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    case "toString" -> "McFriend Emotecraft listener";
-                    default -> throw new UnsupportedOperationException(method.getName());
-                };
+                switch (method.getName()) {
+                    case "hashCode": return System.identityHashCode(proxy);
+                    case "equals": return proxy == args[0];
+                    case "toString": return "McFriend Emotecraft listener";
+                    default: throw new UnsupportedOperationException(method.getName());
+                }
             });
         field.getType().getMethod("register", Object.class).invoke(event, listener);
     }

@@ -100,9 +100,9 @@ extends PlayerEntityModel<WalkerEntity> {
                 this.leftSleeve.copyTransform(this.leftArm);
             }
         }
-        if (who instanceof BoryaEntity companion && !who.isSleeping() && !who.isUsingItem()
+        if (who instanceof BoryaEntity && !who.isSleeping() && !who.isUsingItem()
                 && !who.isTouchingWater() && !who.hasVehicle()) {
-            this.animateGesture(companion, time);
+            this.animateGesture((BoryaEntity) who, time);
         }
         this.poseTail(who, step2, span, time);
     }
@@ -113,11 +113,11 @@ extends PlayerEntityModel<WalkerEntity> {
         float elapsed = MathHelper.clamp(time - borya.gestureStartedAt(), 0.0F, gesture.duration());
         float weight = MathHelper.clamp(Math.min(elapsed, gesture.duration() - elapsed) / 5.0F, 0.0F, 1.0F);
         switch (gesture) {
-            case WAVE -> {
+            case WAVE:
                 this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.35F);
                 this.rightArm.roll += weight * (-0.55F + 0.3F * MathHelper.sin(elapsed * 0.75F));
-            }
-            case DANCE -> {
+                break;
+            case DANCE:
                 float swing = MathHelper.sin(elapsed * 0.44F);
                 this.rightArm.pitch += weight * (-0.7F + 0.7F * swing);
                 this.leftArm.pitch += weight * (-0.7F - 0.7F * swing);
@@ -125,17 +125,17 @@ extends PlayerEntityModel<WalkerEntity> {
                 this.leftArm.roll += weight * 0.45F;
                 this.rightLeg.pitch += weight * 0.24F * swing;
                 this.leftLeg.pitch -= weight * 0.24F * swing;
-            }
-            case CHEER -> {
+                break;
+            case CHEER:
                 this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.75F);
                 this.leftArm.pitch = MathHelper.lerp(weight, this.leftArm.pitch, -2.75F);
-            }
-            case STRETCH -> {
+                break;
+            case STRETCH:
                 this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.25F);
                 this.leftArm.pitch = MathHelper.lerp(weight, this.leftArm.pitch, -2.25F);
                 this.rightArm.roll -= weight * 0.5F;
                 this.leftArm.roll += weight * 0.5F;
-            }
+                break;
         }
         this.rightSleeve.copyTransform(this.rightArm);
         this.leftSleeve.copyTransform(this.leftArm);

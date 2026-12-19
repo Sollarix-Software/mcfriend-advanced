@@ -24,12 +24,12 @@ public enum BoryaGesture {
     }
 
     public static BoryaGesture fromEvent(byte event) {
-        return switch (event) {
-            case 90 -> WAVE;
-            case 91 -> DANCE;
-            case 92 -> CHEER;
-            case 93 -> STRETCH;
-            default -> null;
-        };
+        switch (event) {
+            case 90: return WAVE;
+            case 91: return DANCE;
+            case 92: return CHEER;
+            case 93: return STRETCH;
+            default: return null;
+        }
     }
 }
