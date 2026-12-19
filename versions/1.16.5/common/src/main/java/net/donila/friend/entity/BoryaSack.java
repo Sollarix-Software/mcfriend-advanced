@@ -183,8 +183,19 @@ extends SimpleInventory {
         return whose == (genus >= 0 ? genus : place3);
     }
 
+    public static boolean availableSlot(int slot) {
+        return slot >= USUALLY2 || slot < net.donila.friend.skills.BoryaSkills.bagSlots();
+    }
+
+    public boolean hasOverflow() {
+        for (int slot = net.donila.friend.skills.BoryaSkills.bagSlots(); slot < USUALLY2; slot++) {
+            if (!this.getStack(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
     public boolean isValid(int slot, ItemStack stack) {
-        return BoryaSack.fit(slot, stack);
+        return availableSlot(slot) && BoryaSack.fit(slot, stack);
     }
 
     public void setStack(int slot, ItemStack stack) {
@@ -211,6 +222,7 @@ extends SimpleInventory {
 
     public boolean canInsert(ItemStack stack) {
         for (int i = 0; i < 44; ++i) {
+            if (!availableSlot(i)) continue;
             ItemStack there2 = this.getStack(i);
             if (!(there2.isEmpty() ? BoryaSack.fit(i, stack) : ItemStack.areEqual((ItemStack)there2, (ItemStack)stack) && there2.getCount() < there2.getMaxCount())) continue;
             return true;
@@ -228,6 +240,7 @@ extends SimpleInventory {
 
     private ItemStack in(int[] place2, ItemStack s) {
         for (int i : place2) {
+            if (!availableSlot(i)) continue;
             int fits;
             if (s.isEmpty()) {
                 return ItemStack.EMPTY;
@@ -239,6 +252,7 @@ extends SimpleInventory {
             s.decrement(n);
         }
         for (int i : place2) {
+            if (!availableSlot(i)) continue;
             if (s.isEmpty()) {
                 return ItemStack.EMPTY;
             }
@@ -295,7 +309,7 @@ extends SimpleInventory {
             was |= this.bestIn(cellN, cellN, USUALLY);
             was |= this.bestIn(stock, cellN, USUALLY);
         }
-        for (i = 0; i < 27; ++i) {
+        for (i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); ++i) {
             ItemStack s = (ItemStack)this.getStack(i);
             if (BoryaSack.own2(s) != 33) continue;
             int was2 = s.getCount();
@@ -313,6 +327,7 @@ extends SimpleInventory {
         int best = -1;
         int bestWeight = BoryaSack.weight(genus, (ItemStack)this.getStack(whereTo));
         for (int i : fromWhere) {
+            if (!availableSlot(i)) continue;
             int in;
             ItemStack s;
             if (i == whereTo || BoryaSack.own2(s = (ItemStack)this.getStack(i)) != genus || (in = BoryaSack.weight(genus, s)) <= bestWeight) continue;
@@ -333,7 +348,7 @@ extends SimpleInventory {
             return false;
         }
         boolean movedOver = false;
-        for (int i = 0; i < 27; ++i) {
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); ++i) {
             ItemStack s = (ItemStack)this.getStack(i);
             if (!BoryaSack.block(s)) continue;
             int was = s.getCount();
@@ -352,7 +367,7 @@ extends SimpleInventory {
         for (Item what : new Item[]{Items.DIRT, Items.COBBLESTONE}) {
             block1: for (int ya : BLOCK) {
                 if (!((ItemStack)this.getStack(ya)).isEmpty()) continue;
-                for (int i = 0; i < 27; ++i) {
+                for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); ++i) {
                     ItemStack s = (ItemStack)this.getStack(i);
                     if (!((s.getItem() == what))) continue;
                     this.setStack(ya, s);

@@ -186,5 +186,12 @@
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.restart": "Applies after the game is restarted.",
-  "mcfriend.settings.integration.none": "No integration settings on this version."
+  "mcfriend.settings.integration.none": "No integration settings on this version.",
+  "mcfriend.build.branch": "Building",
+  "mcfriend.build.offer": "Borya marked %s blocks. Right-click him with an empty hand to accept. Sneak and right-click to decline or stop.",
+  "mcfriend.build.stopped": "Borya stopped building.",
+  "mcfriend.build.changed": "Borya can no longer build this proposal.",
+  "mcfriend.build.materials": "Borya needs %s × %s.",
+  "mcfriend.bag.capacity": "Borya’s bag (%s slots)",
+  "mcfriend.settings.integration.toughasnails": "Tough As Nails"
 }

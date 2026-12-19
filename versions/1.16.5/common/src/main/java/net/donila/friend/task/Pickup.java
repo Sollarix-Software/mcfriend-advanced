@@ -38,6 +38,7 @@ implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (who.hasBagOverflow()) return false;
         ItemEntity e = who.throwMe();
         return e != null && Pickup.lying(e) && !Pickup.tookOut2(who, e) && (double)e.distanceTo((Entity)who) <= 8.0 && !who.isSleeping() && !who.flowerTrash(e);
     }

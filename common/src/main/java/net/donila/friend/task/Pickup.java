@@ -30,6 +30,7 @@ public final class Pickup implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (who.hasBagOverflow()) return false;
         ItemEntity e = who.throwMe();
         return e != null && lying(e) && !tookOut2(who, e) && e.distanceTo(who) <= 8.0 && !who.isSleeping() && !who.flowerTrash(e);
     }

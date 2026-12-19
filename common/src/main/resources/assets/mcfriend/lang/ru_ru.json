@@ -186,5 +186,12 @@
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.restart": "Заработает после перезапуска игры.",
-  "mcfriend.settings.integration.none": "На этой версии нет настроек интеграций."
+  "mcfriend.settings.integration.none": "На этой версии нет настроек интеграций.",
+  "mcfriend.build.branch": "Строительство",
+  "mcfriend.build.offer": "Боря отметил %s блоков. ПКМ пустой рукой — принять, присесть + ПКМ — отклонить или остановить.",
+  "mcfriend.build.stopped": "Боря отменил строительство.",
+  "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
+  "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
+  "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
+  "mcfriend.settings.integration.toughasnails": "Tough As Nails"
 }

@@ -89,8 +89,10 @@ public final class Tasks {
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
-    public static Tasks forBorya() {
-        return new Tasks(TaskRegistry.all());
+    public static Tasks forBorya(HomeBuilding building) {
+        List<Task> tasks = new ArrayList<>(TaskRegistry.all());
+        tasks.add(building);
+        return new Tasks(tasks);
     }
 
     public boolean withoutDoes() {

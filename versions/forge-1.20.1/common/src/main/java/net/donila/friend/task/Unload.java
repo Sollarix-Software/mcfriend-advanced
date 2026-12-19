@@ -48,6 +48,13 @@ public final class Unload implements Task {
         if (!who.ordered() && !who.isSleeping() && !who.isInWater() && !who.inFaint() && who.level() instanceof ServerLevel world3) {
             Task var8 = who.tasks().current();
             long t = world3.getGameTime();
+            if (who.hasBagOverflow()) {
+                if (t - this.lookIn < 100L) return false;
+                this.lookIn = t;
+                this.decision = who.inventory().chest(who, world3, 64.0);
+                this.decisionRequest = null;
+                return this.decision != null;
+            }
             Inventory.Request z2 = who.inventory().request();
             if (z2 != null && t - z2.whenName() <= 40L && interrupted(var8)) {
                 BlockPos chest = who.inventory().chest(who, world3, z2.far());
@@ -108,7 +115,7 @@ public final class Unload implements Task {
             this.behindMe = z2 == null;
             this.button = z2 == null || z2.button();
             this.thing2 = z2 == null ? null : z2.thing2();
-            this.trip = new TowardTheChest(z2 == null ? 32.0 : z2.far());
+            this.trip = new TowardTheChest(who.hasBagOverflow() ? 64.0 : z2 == null ? 32.0 : z2.far());
             this.trip.began2(who, this.decision, now2);
             who.inventory().tookOffRequest();
             who.hurry(this.button);
@@ -144,7 +151,7 @@ public final class Unload implements Task {
                         this.back(who, var5);
                         break;
                     case NOT_STEPPED_TO:
-                        who.inventory().notSteppedTo(var5);
+                        who.inventory().chestUnreachable(who, this.trip.chest(), var5);
                         this.ended = true;
                 }
             } else if (this.thing2 != null && this.thing2.isAlive()) {

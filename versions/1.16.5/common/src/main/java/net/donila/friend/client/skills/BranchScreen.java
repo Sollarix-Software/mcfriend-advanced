@@ -19,6 +19,8 @@ import net.donila.friend.client.skills.Branches;
 import net.donila.friend.client.skills.FightScreen;
 import net.donila.friend.client.skills.SkillSounds;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.client.MinecraftClient;
@@ -73,9 +75,22 @@ extends Screen {
         super.resize(client, width, height);
     }
 
+    @Override
+    protected void init() {
+        if (this.branch == Branches.BORYA) {
+            this.addButton(new net.minecraft.client.gui.widget.ButtonWidget(this.width - 132, 4, 128, 20,
+                new net.minecraft.text.TranslatableText("mcfriend.build.branch"), button -> openBuilding()));
+        }
+    }
+
+    private void openBuilding() {
+        this.back = true;
+        this.client.openScreen(new BranchScreen(this.parent, Branches.BUILDING));
+    }
+
     public void onClose() {
         this.back = true;
-        this.client.openScreen((Screen)this.parent);
+        this.client.openScreen(this.branch == Branches.BUILDING ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
     }
 
     public void removed() {
@@ -89,15 +104,19 @@ extends Screen {
     }
 
     private Branches.Kind kind(Branches.Node n) {
+        if (BoryaSkills.homeSkillIndex(n.id()) >= 0) {
+            return HomeSkillNetwork.learned(n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
+        }
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         }
-        return OpenSkills.opens(this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
+        return OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
-            boolean take = BranchPoints.own2(this.branch.id())
+            boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
+                : BranchPoints.own2(this.branch.id())
                 ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
                 : BoryaProgress.take2(this.under.id());
             if (take) {
@@ -219,6 +238,7 @@ extends Screen {
             this.hintText(context, this.under, now, ((float)this.width - x0) / k);
         }
         pose.pop();
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void linkN(MatrixStack g) {
@@ -346,7 +366,7 @@ extends Screen {
         if (pW > 0) {
             DrawableHelper.drawTexture(g, ox - 91, oy, 0, 0.0f, 69.0f, pW, 5, 256, 256);
         }
-        int points = own2 ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+        int points = own2 ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             drawStringWithShadow(g, this.textRenderer, so, 353 - this.textRenderer.getWidth(so), oy - 2, 8453920);
@@ -376,7 +396,7 @@ extends Screen {
 
     private boolean alreadyFar(Branches.Node n) {
         for (Branches.Node m : this.branch.node()) {
-            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
+            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), m.id())) {
                 return true;
             }
         }
@@ -384,6 +404,7 @@ extends Screen {
     }
 
     private boolean may(Branches.Node n) {
+        if (BoryaSkills.homeSkillIndex(n.id()) >= 0) return HomeSkillNetwork.reachable(n.id());
         if (BranchPoints.own2(this.branch.id())) {
             return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
         }
@@ -421,7 +442,7 @@ extends Screen {
         } else if (!this.may(n)) {
             how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 0x8A8A8A);
         } else {
-            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
             if (points <= 0 && BranchPoints.own2(this.branch.id())) {
                 String than = OpenSkills.GARDEN.equals(this.branch.id())
                     ? Language.tr("поработай на грядках")

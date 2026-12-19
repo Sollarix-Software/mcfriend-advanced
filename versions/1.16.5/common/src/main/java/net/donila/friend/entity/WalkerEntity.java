@@ -917,6 +917,7 @@ extends PathAwareEntity {
     }
 
     private void pickUp(BlockPos cell) {
+        if (this instanceof BoryaEntity && ((BoryaEntity) this).hasBagOverflow()) return;
         Drops.gather((LivingEntity)this, new Box(cell).expand(0.5), this::stow, lying -> !(ItemOwner.of(lying) instanceof PlayerEntity));
     }
 

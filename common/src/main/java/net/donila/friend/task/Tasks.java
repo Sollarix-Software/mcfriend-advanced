@@ -29,7 +29,7 @@ public final class Tasks {
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
-    public static Tasks forBorya() {
+    public static Tasks forBorya(HomeBuilding building) {
         List<Task> tasks = new ArrayList<>(
             List.of(
                 new Fallen(),
@@ -41,6 +41,7 @@ public final class Tasks {
                 new LeadHome(),
                 new RecoveryTask(),
                 new MinePrep(),
+                building,
                 new Unload(),
                 new WalkHome(),
                 new LearnsToDig(),
