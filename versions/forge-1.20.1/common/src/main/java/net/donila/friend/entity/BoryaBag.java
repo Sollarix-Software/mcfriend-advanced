@@ -87,7 +87,8 @@ public final class BoryaBag extends AbstractContainerMenu {
                 int slot = i + row * 9;
                 this.addSlot(new Slot(sack, slot, 8 + i * 18, 18 + row * 18) {
                     @Override public boolean mayPlace(ItemStack stack) {
-                        return BoryaSack.availableSlot(slot);
+                        return slot < (borya == null ? net.donila.friend.skills.HomeSkillNetwork.slots()
+                            : net.donila.friend.skills.BoryaSkills.bagSlots());
                     }
                 });
             }

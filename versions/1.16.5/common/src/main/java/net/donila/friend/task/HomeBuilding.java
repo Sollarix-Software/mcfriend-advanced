@@ -22,7 +22,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.WallBlock;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.block.BlockState;
 import net.minecraft.util.math.Box;
 
 public final class HomeBuilding implements Task {
@@ -111,7 +111,7 @@ public final class HomeBuilding implements Task {
                     BlockPos next = anchor.offset(direction, step);
                     if (!world.isChunkLoaded(next) || !BoryaBed.inHome(home, next)) break;
                     if (!gap.isEmpty() && world.getBlockState(next).isOf(block)) return new Plan(anchor.toImmutable(), next, block, gap);
-                    if (step > limit || !world.isAir(next) || world.isAir(next.below())) break;
+                    if (step > limit || !world.isAir(next) || world.isAir(next.down())) break;
                     gap.add(next);
                 }
                 if (continuation == null && walls && masonry(block) && gap.size() >= 3) {
@@ -141,7 +141,7 @@ public final class HomeBuilding implements Task {
         for (int i = from; i < plan.blocks.size(); i++) {
             BlockPos pos = plan.blocks.get(i);
             if (!inside(world, home, pos) || !world.canPlayerModifyAt(player, pos)
-                    || !world.isAir(pos) || world.isAir(pos.below())) return false;
+                    || !world.isAir(pos) || world.isAir(pos.down())) return false;
         }
         return true;
     }
@@ -191,7 +191,7 @@ public final class HomeBuilding implements Task {
             return;
         }
         who.bag().removeStack(slot, 1);
-        who.swing(Hand.MAIN_HAND);
+        who.swingHand(Hand.MAIN_HAND);
         nextPlacement = now + 12;
         if (++index == plan.blocks.size()) clear(now);
         else walk.anew(now);

@@ -7,6 +7,23 @@ public final class BoryaSkills {
     public static final String BUILD_I = "build_fence";
     public static final String BUILD_II = "build_wall";
 
+    private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II};
+
+    static int homeSkillCount() {
+        return HOME.length;
+    }
+
+    static String homeSkill(int index) {
+        return index >= 0 && index < HOME.length ? HOME[index] : null;
+    }
+
+    public static int homeSkillIndex(String id) {
+        for (int i = 0; i < HOME.length; i++) {
+            if (HOME[i].equals(id)) return i;
+        }
+        return -1;
+    }
+
     public static int bagSlots() {
         if (learned(BAG_III)) return 27;
         return learned(BAG_II) ? 18 : 9;

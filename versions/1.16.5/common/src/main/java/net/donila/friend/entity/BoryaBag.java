@@ -92,7 +92,8 @@ extends ScreenHandler {
                 int slot = i2 + row * 9;
                 this.addSlot(new Slot(sack, slot, 8 + i2 * 18, 18 + row * 18) {
                     @Override public boolean canInsert(ItemStack stack) {
-                        return BoryaSack.availableSlot(slot);
+                        return slot < (borya == null ? net.donila.friend.skills.HomeSkillNetwork.slots()
+                            : net.donila.friend.skills.BoryaSkills.bagSlots());
                     }
                 });
             }

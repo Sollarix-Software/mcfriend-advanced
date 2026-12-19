@@ -15,6 +15,7 @@ import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
@@ -96,6 +97,9 @@ public class BranchScreen extends Screen {
     }
 
     private Branches.Kind kind(Branches.Node n) {
+        if (BoryaSkills.homeSkillIndex(n.id()) >= 0) {
+            return HomeSkillNetwork.learned(n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
+        }
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         } else {
@@ -106,7 +110,8 @@ public class BranchScreen extends Screen {
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
-            boolean take = this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
+            boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
+                : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
                 ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
                 : BoryaProgress.take2(this.under.id());
             if (take) {
@@ -394,7 +399,7 @@ public class BranchScreen extends Screen {
             g.blitSprite(EXPERIENCE, 182, 5, 0, 0, ox - 91, oy, pW, 5);
         }
 
-        int points = own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(BoryaProgress.points());
+        int points = own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(HomeSkillNetwork.points(BoryaProgress.points()));
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             g.drawString(this.font, so, 353 - this.font.width(so), oy - 2, 8453920, true);
@@ -442,6 +447,7 @@ public class BranchScreen extends Screen {
     }
 
     private boolean may(Branches.Node n) {
+        if (BoryaSkills.homeSkillIndex(n.id()) >= 0) return HomeSkillNetwork.reachable(n.id());
         if (this.recovery(n)) return RecoveryNetwork.available(n.id());
         if (BranchPoints.own2(this.branch.id())) {
             return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
@@ -488,7 +494,7 @@ public class BranchScreen extends Screen {
         } else if (!this.may(n)) {
             how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 9079434);
         } else {
-            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
+            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
             if (points <= 0 && BranchPoints.own2(this.branch.id())) {
                 String than = Language.tr(switch (this.branch.id()) {
                     case OpenSkills.GARDEN -> "поработай на грядках";
