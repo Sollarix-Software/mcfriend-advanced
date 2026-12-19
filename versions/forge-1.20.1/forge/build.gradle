@@ -80,6 +80,7 @@ sourceSets {
         java {
             srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java', '../../../modules/recovery/java']
         }
+        java.srcDir '../../../modules/adastra/modern/java'
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']
         }
