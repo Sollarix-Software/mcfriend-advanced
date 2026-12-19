@@ -193,6 +193,14 @@ jobs:
           python3 tools/recovery_smoke.py --loader "$loader" --game "$game" --loader-version "$version" \
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
 
+      - name: Exercise Create block collision and kinetic hazards
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/create_terrain.py "$jar" "${probe[0]}" "$RUNNER_TEMP/create"
+
       - name: Exercise the optional Weather2 integration on Forge 1.20.1
         if: matrix.target == 'forge-1.20.1'
         shell: bash
