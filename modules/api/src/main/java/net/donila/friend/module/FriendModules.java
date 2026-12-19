@@ -78,6 +78,7 @@ public final class FriendModules {
         Weather2Module.register();
         SeasonalWork.register();
         ToughAsNails.register();
+        SecurityCraftProtection.register();
         optionalModules.run();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
