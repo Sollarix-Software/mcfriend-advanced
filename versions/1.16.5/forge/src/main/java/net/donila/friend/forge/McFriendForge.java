@@ -27,6 +27,9 @@ public final class McFriendForge {
         // Forge locks its registries before common setup, so the shared init has to run here;
         // everything it registers goes through DeferredRegister from this point on.
         new McFriend().onInitialize();
+        net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));
 
         // Container types sit in lazily initialised classes: their deferred entries must exist
         // before Forge fires the registry events, so pull those classes in now.
