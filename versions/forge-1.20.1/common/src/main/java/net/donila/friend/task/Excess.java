@@ -93,7 +93,7 @@ public final class Excess {
     }
 
     public static boolean packed(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
             if (who.bag().getItem(i).isEmpty()) {
                 return false;
             }
@@ -201,10 +201,12 @@ public final class Excess {
         int[] own = own(who);
         List<ItemStack> all = new ArrayList<>();
 
-        for (int i = 0; i < 27; i++) {
+        boolean overflow = ((BoryaSack) who.bag()).hasOverflow();
+        int slots = net.donila.friend.skills.BoryaSkills.bagSlots();
+        for (int i = overflow ? slots : 0; i < (overflow ? 27 : slots); i++) {
             ItemStack s = sack.getItem(i);
-            if (s.getCount() > own[i]) {
-                all.add(s.copyWithCount(s.getCount() - own[i]));
+            if (s.getCount() > (overflow ? 0 : own[i])) {
+                all.add(s.copyWithCount(s.getCount() - (overflow ? 0 : own[i])));
             }
         }
 
@@ -232,9 +234,11 @@ public final class Excess {
         int[] own = own(who);
         int placed = 0;
 
-        for (int i = 0; i < 27; i++) {
+        boolean overflow = ((BoryaSack) who.bag()).hasOverflow();
+        int slots = net.donila.friend.skills.BoryaSkills.bagSlots();
+        for (int i = overflow ? slots : 0; i < (overflow ? 27 : slots); i++) {
             ItemStack s = sack.getItem(i);
-            int excess = s.getCount() - own[i];
+            int excess = s.getCount() - (overflow ? 0 : own[i]);
             if (excess > 0) {
                 ItemStack parts2 = s.copyWithCount(excess);
                 int lay = excess - inBoxN(boxN, parts2).getCount();

@@ -118,5 +118,11 @@
   "mcfriend.recovery.corpse_bag_full": "Боря: В рюкзаке не хватило места. Вещи остались в теле.",
   "mcfriend.recovery.corpse_transfer_failed": "Боря: Не получилось переложить вещи.",
   "mcfriend.recovery.other_dimension": "Боря: Твои вещи в измерении %s.",
-  "mcfriend.recovery.marker": "Могила · %s м"
+  "mcfriend.recovery.marker": "Могила · %s м",
+  "mcfriend.build.branch": "Строительство",
+  "mcfriend.build.offer": "Боря отметил %s блоков. ПКМ пустой рукой — принять, присесть + ПКМ — отклонить или остановить.",
+  "mcfriend.build.stopped": "Боря отменил строительство.",
+  "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
+  "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
+  "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)"
 }

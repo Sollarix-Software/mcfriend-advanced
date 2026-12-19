@@ -332,7 +332,7 @@ final class Follow implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         this.look(who);
-        if (this.player == null) {
+        if (this.player == null || who.refusesHelp(this.player)) {
             return false;
         }
 
@@ -409,7 +409,7 @@ final class Follow implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        if (this.player == null || who.mine().cannotBehindByYou()) {
+        if (this.player == null || who.refusesHelp(this.player) || who.mine().cannotBehindByYou()) {
             return true;
         } else if (this.behindByYou(who)) {
             return Sleep.timeToSleep(who)

@@ -161,8 +161,19 @@ public final class BoryaSack extends SimpleContainer {
         }
     }
 
+    public static boolean availableSlot(int slot) {
+        return slot >= USUALLY2 || slot < net.donila.friend.skills.BoryaSkills.bagSlots();
+    }
+
+    public boolean hasOverflow() {
+        for (int slot = net.donila.friend.skills.BoryaSkills.bagSlots(); slot < USUALLY2; slot++) {
+            if (!this.getItem(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return fit(slot, stack);
+        return availableSlot(slot) && fit(slot, stack);
     }
 
     public void setItem(int slot, ItemStack stack) {
@@ -191,6 +202,7 @@ public final class BoryaSack extends SimpleContainer {
 
     public boolean canAddItem(ItemStack stack) {
         for (int i = 0; i < 44; i++) {
+            if (!availableSlot(i)) continue;
             ItemStack there2 = this.getItem(i);
             if (there2.isEmpty() ? fit(i, stack) : ItemStack.isSameItemSameComponents(there2, stack) && there2.getCount() < there2.getMaxStackSize()) {
                 return true;
@@ -211,6 +223,7 @@ public final class BoryaSack extends SimpleContainer {
 
     private ItemStack in(int[] place2, ItemStack s) {
         for (int i : place2) {
+            if (!availableSlot(i)) continue;
             if (s.isEmpty()) {
                 return ItemStack.EMPTY;
             }
@@ -227,6 +240,7 @@ public final class BoryaSack extends SimpleContainer {
         }
 
         for (int i : place2) {
+            if (!availableSlot(i)) continue;
             if (s.isEmpty()) {
                 return ItemStack.EMPTY;
             }
@@ -292,7 +306,7 @@ public final class BoryaSack extends SimpleContainer {
             }
         }
 
-        for (int i = 0; i < 27; i++) {
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
             ItemStack s = (ItemStack)this.getItems().get(i);
             if (own2(s) == 33) {
                 int was2 = s.getCount();
@@ -315,6 +329,7 @@ public final class BoryaSack extends SimpleContainer {
         int bestWeight = weight(genus, (ItemStack)this.getItems().get(whereTo));
 
         for (int i : fromWhere) {
+            if (!availableSlot(i)) continue;
             if (i != whereTo) {
                 ItemStack s = (ItemStack)this.getItems().get(i);
                 if (own2(s) == genus) {
@@ -341,7 +356,7 @@ public final class BoryaSack extends SimpleContainer {
         if (((ItemStack)this.getItems().get(35)).isEmpty() && ((ItemStack)this.getItems().get(36)).isEmpty()) {
             boolean movedOver = false;
 
-            for (int i = 0; i < 27; i++) {
+            for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
                 ItemStack s = (ItemStack)this.getItems().get(i);
                 if (block(s)) {
                     int was = s.getCount();
@@ -367,7 +382,7 @@ public final class BoryaSack extends SimpleContainer {
         for (Item what : new Item[]{Items.DIRT, Items.COBBLESTONE}) {
             for (int ya : BLOCK) {
                 if (((ItemStack)this.getItems().get(ya)).isEmpty()) {
-                    for (int i = 0; i < 27; i++) {
+                    for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
                         ItemStack s = (ItemStack)this.getItems().get(i);
                         if (s.is(what)) {
                             this.getItems().set(ya, s);

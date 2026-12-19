@@ -1,0 +1,55 @@
+package net.donila.friend.test;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.OpenSkills;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.event.RegisterCommandsEvent;
+
+final class InventoryTest {
+    private InventoryTest() {}
+
+    static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("mcfriend_inventory_test")
+            .requires(source -> source.hasPermission(4))
+            .then(Commands.literal("prepare").executes(context -> {
+                BoryaEntity who = subject(context.getSource().getLevel());
+                require(BoryaSkills.bagSlots() == 9 && !BoryaSack.availableSlot(9), "initial capacity");
+                who.bag().setItem(22, new ItemStack(Items.DIAMOND, 7));
+                require(who.hasBagOverflow(), "legacy slot is still occupied");
+                OpenSkills.opens2("borya", BoryaSkills.BAG_II);
+                require(BoryaSkills.bagSlots() == 18 && who.hasBagOverflow(), "second level preserves overflow");
+                context.getSource().sendSuccess(() -> Component.literal("CI_INVENTORY_PREPARED"), false);
+                return 1;
+            }))
+            .then(Commands.literal("verify").executes(context -> {
+                BoryaEntity who = subject(context.getSource().getLevel());
+                ItemStack stored = who.bag().getItem(22);
+                require(stored.is(Items.DIAMOND) && stored.getCount() == 7, "legacy items survived restart");
+                require(BoryaSkills.bagSlots() == 18 && who.hasBagOverflow(), "level and overflow survived restart");
+                OpenSkills.opens2("borya", BoryaSkills.BAG_III);
+                require(BoryaSkills.bagSlots() == 27 && !who.hasBagOverflow() && who.bag().getItem(22).getCount() == 7,
+                    "third level unlocks the occupied slot");
+                context.getSource().sendSuccess(() -> Component.literal("CI_INVENTORY_RELOADED"), false);
+                return 1;
+            })));
+    }
+
+    private static BoryaEntity subject(ServerLevel world) throws CommandSyntaxException {
+        require(!world.getEntities(ModEntities.BORYA, who -> who.getTags().contains("ci_inventory")).isEmpty(),
+            "Borya was loaded");
+        return world.getEntities(ModEntities.BORYA, who -> who.getTags().contains("ci_inventory")).get(0);
+    }
+
+    private static void require(boolean condition, String detail) throws CommandSyntaxException {
+        if (!condition) throw new SimpleCommandExceptionType(Component.literal("Inventory: " + detail)).create();
+    }
+}

@@ -69,7 +69,7 @@ extends ScreenHandler {
     }
 
     public static void opens2(PlayerEntity player, BoryaEntity borya) {
-        player.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, your, who2) -> new BoryaBag(id, your, borya), (Text)new LiteralText(PlayerLanguage.tr(player, "Мешок Бори"))));
+        player.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, your, who2) -> new BoryaBag(id, your, borya), (Text)new net.minecraft.text.TranslatableText("mcfriend.bag.capacity", net.donila.friend.skills.BoryaSkills.bagSlots())));
     }
 
     public BoryaBag(int id, PlayerInventory your) {
@@ -89,7 +89,12 @@ extends ScreenHandler {
         sack.onOpen(your.player);
         for (int row = 0; row < 3; ++row) {
             for (i2 = 0; i2 < 9; ++i2) {
-                this.addSlot(new Slot(sack, i2 + row * 9, 8 + i2 * 18, 18 + row * 18));
+                int slot = i2 + row * 9;
+                this.addSlot(new Slot(sack, slot, 8 + i2 * 18, 18 + row * 18) {
+                    @Override public boolean canInsert(ItemStack stack) {
+                        return BoryaSack.availableSlot(slot);
+                    }
+                });
             }
         }
         this.addSlot(new Slot(hand, 0, -30, 18));
@@ -122,7 +127,7 @@ extends ScreenHandler {
         }
         ItemStack s = slot2.getStack();
         ItemStack was = s.copy();
-        if (slot < BORYA ? !this.insertItem(s, BORYA, this.slots.size(), true) : !this.insertItem(s, 0, 27, false)) {
+        if (slot < BORYA ? !this.insertItem(s, BORYA, this.slots.size(), true) : !this.insertItem(s, 0, net.donila.friend.skills.BoryaSkills.bagSlots(), false)) {
             return ItemStack.EMPTY;
         }
         if (s.isEmpty()) {

@@ -66,6 +66,15 @@ extends Screen {
         this.branch = branch;
     }
 
+    @Override
+    protected void init() {
+        if (this.branch == Branches.BORYA) {
+            this.addButton(new net.minecraft.client.gui.widget.ButtonWidget(this.width - 132, 4, 128, 20,
+                new net.minecraft.text.TranslatableText("mcfriend.build.branch"),
+                button -> this.client.openScreen(new BranchScreen(this, Branches.BUILDING))));
+        }
+    }
+
     public void onClose() {
         this.client.openScreen(this.parent);
     }
@@ -78,7 +87,7 @@ extends Screen {
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         }
-        return OpenSkills.opens(this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
+        return OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), n.id()) ? Branches.Kind.EXISTS : Branches.Kind.MAY;
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -203,6 +212,7 @@ extends Screen {
             this.hintText(context, this.under, now, ((float)this.width - x0) / k);
         }
         pose.pop();
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void hat(MatrixStack g) {
@@ -376,7 +386,7 @@ extends Screen {
 
     private boolean alreadyFar(Branches.Node n) {
         for (Branches.Node m : this.branch.node()) {
-            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
+            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), m.id())) {
                 return true;
             }
         }

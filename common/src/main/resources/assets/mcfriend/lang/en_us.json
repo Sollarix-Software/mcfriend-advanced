@@ -118,5 +118,11 @@
   "mcfriend.recovery.corpse_bag_full": "Borya: My bag is full. Your items are still on your body.",
   "mcfriend.recovery.corpse_transfer_failed": "Borya: I couldn’t move the items.",
   "mcfriend.recovery.other_dimension": "Borya: Your items are in %s.",
-  "mcfriend.recovery.marker": "Grave · %s m"
+  "mcfriend.recovery.marker": "Grave · %s m",
+  "mcfriend.build.branch": "Building",
+  "mcfriend.build.offer": "Borya marked %s blocks. Right-click him with an empty hand to accept. Sneak and right-click to decline or stop.",
+  "mcfriend.build.stopped": "Borya stopped building.",
+  "mcfriend.build.changed": "Borya can no longer build this proposal.",
+  "mcfriend.build.materials": "Borya needs %s × %s.",
+  "mcfriend.bag.capacity": "Borya’s bag (%s slots)"
 }

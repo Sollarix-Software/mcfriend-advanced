@@ -100,6 +100,7 @@ import net.donila.friend.task.BlockStock;
 import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.IronStock;
 import net.donila.friend.task.Inventory;
+import net.donila.friend.task.HomeBuilding;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.Underground;
 import net.donila.friend.task.Eat;
@@ -248,6 +249,8 @@ Speaks {
     private long hitInSleepWith = -1L;
     private long hurtTo = -1L;
     public static final long HIT_WINDOW = 2400L;
+    private final net.donila.friend.module.PlayerHits playerHits = new net.donila.friend.module.PlayerHits();
+    private long nextHitRemark;
     private UUID poutsOnPrep;
     private long poutsTo = -1L;
     private long hurtBehindWallTo = -1L;
@@ -405,6 +408,7 @@ Speaks {
     private final Map<String, Boolean> switches;
     private BlockPos behindMePlace;
     private long behindMeWith;
+    private final HomeBuilding homeBuilding = new HomeBuilding();
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
@@ -459,7 +463,7 @@ Speaks {
         this.switches.put(BEHIND_ME, false);
         this.switches.put(FROM_CHEST, false);
         this.switches.put(LLM, false);
-        this.tasks = Tasks.forBorya();
+        this.tasks = Tasks.forBorya(this.homeBuilding);
         this.aimedWhen = -1L;
         this.brokeWhen = -1L;
         this.standsOnPrepSoundTo = -1073741824;
@@ -1020,6 +1024,7 @@ Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.getEntityWorld().isClient && (this.isBlocking() && !source.isUnblockable());
         float was = this.getHealth();
+        float absorption = this.getAbsorptionAmount();
         Vec3d move2To = this.getVelocity();
         this.inShieldNow = inShield && amount > 0.0f;
         try {
@@ -1058,7 +1063,12 @@ Speaks {
             Fight.dashedGrazes(this);
         }
         if (painful && !this.getEntityWorld().isClient) {
-            this.sayAboutDamage(source);
+            if ((this.getHealth() < was || this.getAbsorptionAmount() < absorption)
+                    && source.getAttacker() instanceof PlayerEntity) {
+                this.reactToPlayerHit((PlayerEntity)source.getAttacker());
+            } else {
+                this.sayAboutDamage(source);
+            }
         }
         return painful;
     }
@@ -1198,6 +1208,27 @@ Speaks {
 
     public void hurtTo(long whenName) {
         this.hurtTo = whenName;
+    }
+
+    public boolean refusesHelp(PlayerEntity player) {
+        return this.playerHits.refuses(player.getUuid(), this.getEntityWorld().getTime());
+    }
+
+    private void reactToPlayerHit(PlayerEntity player) {
+        if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
+        long now = this.getEntityWorld().getTime();
+        int hits = this.playerHits.hit(player.getUuid(), now);
+        if (hits >= 3) {
+            this.pouts(player, now + 1200L);
+            if (hits == 3 && this.ordered) {
+                this.ordered = false;
+                this.getNavigation().stop();
+            }
+        }
+        if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
+            String line = hits >= 3 ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+            if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
+        }
     }
 
     public void pouts(PlayerEntity onPrep, long to) {
@@ -2257,10 +2288,27 @@ Speaks {
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
+                && this.homeBuilding.interact(this, player)) return ActionResult.SUCCESS;
         return ActionResult.PASS;
     }
 
+    private long nextOverflowRemark;
+
+    public boolean hasBagOverflow() {
+        return ((BoryaSack) this.bag()).hasOverflow();
+    }
+
     private void gather() {
+        if (this.hasBagOverflow()) {
+            long now = this.getEntityWorld().getTime();
+            if (now >= this.nextOverflowRemark && !this.isSleeping() && !this.inFaint()) {
+                this.nextOverflowRemark = now + 600L;
+                PlayerEntity nearby = Inventory.you(this);
+                if (nearby != null) this.answer2(McFriend.id("inventory_overflow"), nearby);
+            }
+            return;
+        }
         if (this.getPose() == EntityPose.SLEEPING) {
             return;
         }
@@ -2293,6 +2341,7 @@ Speaks {
     }
 
     public boolean pull(ItemEntity lying) {
+        if (this.hasBagOverflow()) return false;
         boolean take = false;
         for (Drops.Taken taken : Drops.gather((LivingEntity)this, lying.getBoundingBox(), this::stow, Drops.AGED.and(e -> e == lying))) {
             this.take(taken);
@@ -2610,6 +2659,7 @@ Speaks {
         super.mobTick();
         this.notes.tidy(this.getEntityWorld().getTime());
         this.gather();
+        this.homeBuilding.offer(this);
         for (Panel.Flip flip : Panel.flips(this.getEntityId())) {
             this.flip(flip.name(), flip.on());
         }
@@ -2860,6 +2910,10 @@ Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, PlayerEntity owner) {
+        if (owner != null && this.refusesHelp(owner)) {
+            this.answer2(McFriend.id("player_hit_refuse"), owner);
+            return false;
+        }
         if (this.staysDry() && this.inRain(destination, destination.add(0, Weather.head(this).getY() - this.getBlockPos().getY(), 0))) {
             return false;
         }

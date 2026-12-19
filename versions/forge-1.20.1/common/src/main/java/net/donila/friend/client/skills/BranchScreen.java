@@ -62,6 +62,15 @@ public class BranchScreen extends Screen {
         this.branch = branch;
     }
 
+    @Override
+    protected void init() {
+        if (this.branch == Branches.BORYA) {
+            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.build.branch"),
+                button -> this.minecraft.setScreen(new BranchScreen(this, Branches.BUILDING)))
+                .bounds(this.width - 132, 4, 128, 20).build());
+        }
+    }
+
     public void onClose() {
         this.minecraft.setScreen(this.parent);
     }
@@ -74,7 +83,7 @@ public class BranchScreen extends Screen {
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         } else {
-            boolean learned = this.recovery(n) ? RecoveryNetwork.learned(n.id()) : OpenSkills.opens(this.branch.id(), n.id());
+            boolean learned = this.recovery(n) ? RecoveryNetwork.learned(n.id()) : OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), n.id());
             return learned ? Branches.Kind.EXISTS : Branches.Kind.MAY;
         }
     }
@@ -216,6 +225,7 @@ public class BranchScreen extends Screen {
         }
 
         pose.popPose();
+        super.render(context, mouseX, mouseY, delta);
     }
 
     private void hat(GuiGraphics g) {
@@ -396,7 +406,7 @@ public class BranchScreen extends Screen {
 
     private boolean alreadyFar(Branches.Node n) {
         for (Branches.Node m : this.branch.node()) {
-            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
+            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), m.id())) {
                 return true;
             }
         }
