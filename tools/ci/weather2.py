@@ -92,6 +92,7 @@ def main():
     fresh_world(directory)
     with running(directory, command, "switched-off") as server:
         server.send("forceload add 0 0")
+        server.send(SUMMON)
         server.condition(f"if entity {TAG}", "CI_WEATHER2_OFF_BORYA")
         storm(server, "tornado_f1", 5)
         time.sleep(8)

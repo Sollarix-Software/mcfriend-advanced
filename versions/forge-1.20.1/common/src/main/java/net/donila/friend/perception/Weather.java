@@ -34,7 +34,7 @@ public final class Weather {
         }
 
         this.now2 = rate(world3, feet, head(who), this.around);
-        this.stormImposed = this.now2.what() == Weather.Precipitation.CLEARLY && Weather2Module.sheltering(who);
+        this.stormImposed = !this.outsideRain() && Weather2Module.sheltering(who);
         if (this.stormImposed) {
             this.now2 = stormCover(world3, feet, head(who));
         }
