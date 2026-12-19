@@ -152,7 +152,7 @@ implements Task {
                     break;
                 }
                 case NOT_STEPPED_TO: {
-                    who.inventory().notSteppedTo(now2);
+                    who.inventory().chestUnreachable(who, this.trip.chest(), now2);
                     this.ended = true;
                 }
             }

@@ -154,6 +154,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.PickaxeItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -1063,7 +1064,8 @@ Speaks {
             Fight.dashedGrazes(this);
         }
         if (painful && !this.getEntityWorld().isClient) {
-            if ((this.getHealth() < was || this.getAbsorptionAmount() < absorption)
+            if (net.donila.friend.settings.HitReactions.enabled()
+                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getAttacker() instanceof PlayerEntity) {
                 this.reactToPlayerHit((PlayerEntity)source.getAttacker());
             } else {
@@ -1215,7 +1217,7 @@ Speaks {
     }
 
     private void reactToPlayerHit(PlayerEntity player) {
-        if (!net.donila.friend.settings.HitReactions.enabled() || player.isSpectator() || !this.isAlive() || this.inFaint()) return;
+        if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.getEntityWorld().getTime();
         int hits = this.playerHits.hit(player.getUuid(), now);
         if (hits >= 3) {
@@ -3396,6 +3398,13 @@ Speaks {
         this.fromWritten = true;
         this.hunger.load(nbt, this.getEntityWorld().getTime());
         this.building2.load(nbt);
+        java.util.Map<UUID, Long> hitRefusals = new java.util.HashMap<>();
+        NbtList refusals = nbt.getList("PlayerHitRefusals", 10);
+        for (int i = 0; i < refusals.size(); i++) {
+            NbtCompound entry = refusals.getCompound(i);
+            if (entry.containsUuid("Player")) hitRefusals.put(entry.getUuid("Player"), entry.getLong("Until"));
+        }
+        this.playerHits.restore(hitRefusals, this.getEntityWorld().getTime());
         this.poutsOnPrep = nbt.containsUuid("ДуетсяНа") ? nbt.getUuid("ДуетсяНа") : null;
         this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.getEntityWorld().getTime() + 1200L) : -1L;
         this.firewoodRefusal = nbt.getString("ДроваОтказ");
@@ -3481,6 +3490,14 @@ Speaks {
         this.otherWorld.save(nbt);
         this.hunger.save(nbt);
         this.building2.save(nbt);
+        NbtList hitRefusals = new NbtList();
+        this.playerHits.activeRefusals(this.getEntityWorld().getTime()).forEach((player, until) -> {
+            NbtCompound entry = new NbtCompound();
+            entry.putUuid("Player", player);
+            entry.putLong("Until", until);
+            hitRefusals.add(entry);
+        });
+        if (!hitRefusals.isEmpty()) nbt.put("PlayerHitRefusals", hitRefusals);
         if (this.poutsOnPrep != null) {
             nbt.putUuid("ДуетсяНа", this.poutsOnPrep);
             nbt.putLong("ДуетсяДо", this.poutsTo);

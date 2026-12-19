@@ -151,7 +151,7 @@ public final class Unload implements Task {
                         this.back(who, var5);
                         break;
                     case NOT_STEPPED_TO:
-                        who.inventory().notSteppedTo(var5);
+                        who.inventory().chestUnreachable(who, this.trip.chest(), var5);
                         this.ended = true;
                 }
             } else if (this.thing2 != null && this.thing2.isAlive()) {

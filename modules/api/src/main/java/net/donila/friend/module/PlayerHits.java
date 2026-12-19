@@ -24,6 +24,24 @@ public final class PlayerHits {
         return entry != null && now < entry.refusesUntil;
     }
 
+    public Map<UUID, Long> activeRefusals(long now) {
+        Map<UUID, Long> active = new HashMap<>();
+        players.forEach((player, entry) -> {
+            if (entry.refusesUntil > now) active.put(player, entry.refusesUntil);
+        });
+        return active;
+    }
+
+    public void restore(Map<UUID, Long> active, long now) {
+        players.clear();
+        active.forEach((player, until) -> {
+            if (until <= now) return;
+            Entry entry = new Entry();
+            entry.refusesUntil = Math.min(until, now + BREAK);
+            players.put(player, entry);
+        });
+    }
+
     private static final class Entry {
         long hitAt;
         long refusesUntil;

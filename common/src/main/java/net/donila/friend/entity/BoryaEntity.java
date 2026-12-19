@@ -124,6 +124,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -1074,7 +1075,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (painful && !this.level().isClientSide) {
-            if ((this.getHealth() < was || this.getAbsorptionAmount() < absorption)
+            if (net.donila.friend.settings.HitReactions.enabled()
+                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getEntity() instanceof Player hitter) {
                 this.reactToPlayerHit(hitter);
             } else {
@@ -1242,7 +1244,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void reactToPlayerHit(Player player) {
-        if (!net.donila.friend.settings.HitReactions.enabled() || player.isSpectator() || !this.isAlive() || this.inFaint()) return;
+        if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.level().getGameTime();
         int hits = this.playerHits.hit(player.getUUID(), now);
         if (hits >= 3) {
@@ -3839,6 +3841,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fromWritten = true;
         this.hunger.load(nbt, this.level().getGameTime());
         this.building2.load(nbt);
+        java.util.Map<UUID, Long> hitRefusals = new java.util.HashMap<>();
+        ListTag refusals = nbt.getList("PlayerHitRefusals", 10);
+        for (int i = 0; i < refusals.size(); i++) {
+            CompoundTag entry = refusals.getCompound(i);
+            if (entry.hasUUID("Player")) hitRefusals.put(entry.getUUID("Player"), entry.getLong("Until"));
+        }
+        this.playerHits.restore(hitRefusals, this.level().getGameTime());
         this.poutsOnPrep = nbt.hasUUID("ДуетсяНа") ? nbt.getUUID("ДуетсяНа") : null;
         this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.level().getGameTime() + 1200L) : -1L;
         this.firewoodRefusal = nbt.getString("ДроваОтказ");
@@ -3931,6 +3940,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.otherWorld.save(nbt);
         this.hunger.save(nbt);
         this.building2.save(nbt);
+        ListTag hitRefusals = new ListTag();
+        this.playerHits.activeRefusals(this.level().getGameTime()).forEach((player, until) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("Player", player);
+            entry.putLong("Until", until);
+            hitRefusals.add(entry);
+        });
+        if (!hitRefusals.isEmpty()) nbt.put("PlayerHitRefusals", hitRefusals);
         if (this.poutsOnPrep != null) {
             nbt.putUUID("ДуетсяНа", this.poutsOnPrep);
             nbt.putLong("ДуетсяДо", this.poutsTo);

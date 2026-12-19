@@ -167,6 +167,10 @@ public final class Excess {
     }
 
     public static BlockPos chest(BoryaEntity who, ServerLevel world3, double far) {
+        return chest(who, world3, far, pos -> true);
+    }
+
+    static BlockPos chest(BoryaEntity who, ServerLevel world3, double far, java.util.function.Predicate<BlockPos> candidate) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24.0)) {
             List<ItemStack> excess = excess(who);
@@ -180,6 +184,7 @@ public final class Excess {
             double nearest = far * far;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
+                if (!candidate.test(p)) continue;
                 if (world3.isLoaded(p) && (world3.getBlockState(p).getBlock() instanceof ChestBlock || !who.hasBagOverflow() && world3.getBlockState(p).getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {

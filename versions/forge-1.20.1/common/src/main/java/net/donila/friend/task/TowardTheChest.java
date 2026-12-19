@@ -101,7 +101,7 @@ final class TowardTheChest {
 
     private boolean next(BoryaEntity who, ServerLevel world3, long now2) {
         if (this.chest2 < 4 && Excess.place(who) != 0) {
-            BlockPos other = Excess.chest(who, world3, this.far);
+            BlockPos other = this.overflowOnly ? who.inventory().chest(who, world3, this.far) : Excess.chest(who, world3, this.far);
             if (other == null) {
                 return false;
             }

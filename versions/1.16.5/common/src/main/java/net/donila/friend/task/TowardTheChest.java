@@ -102,7 +102,7 @@ final class TowardTheChest {
         if (this.chest2 >= 4 || Excess.place(who) == 0) {
             return false;
         }
-        BlockPos other = Excess.chest(who, world3, this.far);
+        BlockPos other = this.overflowOnly ? who.inventory().chest(who, world3, this.far) : Excess.chest(who, world3, this.far);
         if (other == null) {
             return false;
         }

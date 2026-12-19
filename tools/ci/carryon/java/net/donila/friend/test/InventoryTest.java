@@ -7,9 +7,11 @@ import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.task.Excess;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -35,8 +37,12 @@ final class InventoryTest {
                 ItemStack stored = who.bag().getItem(22);
                 require(stored.is(Items.DIAMOND) && stored.getCount() == 7, "legacy items survived restart");
                 require(BoryaSkills.bagSlots() == 18 && who.hasBagOverflow(), "level and overflow survived restart");
+                SimpleContainer chest = new SimpleContainer(new ItemStack(Items.DIAMOND, 63));
+                require(Excess.placed2(who, chest) == 1 && chest.getItem(0).getCount() == 64
+                        && who.bag().getItem(22).getCount() == 6 && who.hasBagOverflow(),
+                    "a nearly full chest receives only the items that fit");
                 OpenSkills.opens2("borya", BoryaSkills.BAG_III);
-                require(BoryaSkills.bagSlots() == 27 && !who.hasBagOverflow() && who.bag().getItem(22).getCount() == 7,
+                require(BoryaSkills.bagSlots() == 27 && !who.hasBagOverflow() && who.bag().getItem(22).getCount() == 6,
                     "third level unlocks the occupied slot");
                 context.getSource().sendSuccess(() -> Component.literal("CI_INVENTORY_RELOADED"), false);
                 return 1;

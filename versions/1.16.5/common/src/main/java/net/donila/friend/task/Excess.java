@@ -150,6 +150,10 @@ public final class Excess {
     }
 
     public static BlockPos chest(BoryaEntity who, ServerWorld world3, double far) {
+        return chest(who, world3, far, pos -> true);
+    }
+
+    static BlockPos chest(BoryaEntity who, ServerWorld world3, double far, java.util.function.Predicate<BlockPos> candidate) {
         HomeMemory.Home home = who.home().home();
         if (home == null || Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24.0) {
             return null;
@@ -163,6 +167,7 @@ public final class Excess {
         BlockPos best2 = null;
         double nearest = far * far;
         for (BlockPos p : BlockPos.iterate((int)(cx - 24), (int)(home.lower() - 1), (int)(cz - 24), (int)(cx + 24), (int)(home.top() + 1), (int)(cz + 24))) {
+            if (!candidate.test(p)) continue;
             Inventory boxN;
             double d;
             if (!world3.canSetBlock(p) || !(world3.getBlockState(p).getBlock() instanceof ChestBlock) || Box.trapped((World)world3, p) || !BoryaBed.inHome(home, p) || (d = who.squaredDistanceTo(Vec3d.ofCenter((Vec3i)p))) > nearest || (boxN = Box.at((World)world3, p)) == null || !Excess.placeExists(boxN, excess)) continue;
