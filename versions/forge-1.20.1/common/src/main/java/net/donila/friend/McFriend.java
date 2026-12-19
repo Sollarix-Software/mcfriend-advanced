@@ -90,7 +90,10 @@ public class McFriend {
 
     public static void init() {
         ModEntities.register();
-        FriendModules.init(RecoveryModule::register);
+        FriendModules.init(() -> {
+            RecoveryModule.register();
+            net.donila.friend.task.Tasks.registerIntegrations();
+        });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
         BoryaBag.register();
         Peepers.register();
