@@ -12,10 +12,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"net.donila.friend.fabric.McFriendFabric"${emoteServerEntrypoint}
+			"net.donila.friend.fabric.McFriendFabric"
 		],
 		"client": [
-			"net.donila.friend.fabric.McFriendClientFabric"${emoteClientEntrypoint}
+			"net.donila.friend.fabric.McFriendClientFabric"
 		]
 	},
 	"mixins": [

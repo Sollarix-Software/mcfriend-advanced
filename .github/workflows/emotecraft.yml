@@ -40,9 +40,13 @@ jobs:
       - name: Fetch pinned Emotecraft release
         if: matrix.scenario != 'absent'
         run: |
+          mkdir -p build/emotecraft-acceptance
+          cd build/emotecraft-acceptance
           curl --fail --location --retry 3 --output emotecraft-acceptance.jar \
             https://github.com/KosmX/emotes/releases/download/2.4.12/emotecraft-for-MC1.21.1-2.4.12-fabric.jar
           printf '%s\n' '633a77711f650dbf0bd071a43c086b7946d6e117b28ac1a414d038ea7b339f7c  emotecraft-acceptance.jar' | sha256sum --check
+          unzip -p emotecraft-acceptance.jar META-INF/jars/player-animation-lib-fabric-2.0.1+1.21.1.jar > playeranimator.jar
+          unzip -p emotecraft-acceptance.jar META-INF/jars/bendy-lib-fabric-5.1.jar > bendy-lib.jar
 
       - name: Start dedicated server and join with a rendered client
         run: |
