@@ -6,6 +6,9 @@ plugins {
 apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
+def emoteJar = rootProject.file('emotecraft-acceptance.jar')
+
 base {
     archivesName = project.archives_base_name
 }
@@ -19,6 +22,9 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    if (emoteAcceptance && emoteJar.exists()) {
+        modRuntimeOnly files(emoteJar)
+    }
 }
 
 // Multiloader layout: the platform-independent code lives in ../common and is
@@ -34,6 +40,16 @@ sourceSets {
     }
 }
 
+if (emoteAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/emotecraft/java'
+    loom.runs.named('client') {
+        programArgs '--quickPlayMultiplayer', '127.0.0.1:25569'
+    }
+    loom.runs.named('server') {
+        runDir 'run/emotecraft-server'
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
     it.options.encoding = 'UTF-8'
@@ -46,8 +62,11 @@ java {
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'emoteAcceptance', emoteAcceptance
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
-        expand 'version': project.version
+        expand 'version': project.version,
+            'emoteServerEntrypoint': emoteAcceptance ? ', "net.donila.friend.client.EmotecraftServerAcceptance"' : '',
+            'emoteClientEntrypoint': emoteAcceptance ? ', "net.donila.friend.client.EmotecraftClientAcceptance"' : ''
     }
 }
 

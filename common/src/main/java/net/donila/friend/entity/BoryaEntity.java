@@ -133,6 +133,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.donila.friend.module.emotecraft.BoryaGesture;
+import net.donila.friend.module.emotecraft.EmotecraftModule;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -198,6 +200,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int inspectsTo;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<ItemStack> HAND_LIGHT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.ITEM_STACK);
+    private BoryaGesture gesture;
+    private int gestureStartedAt;
+    private int gestureUntil;
     private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
@@ -2875,7 +2880,42 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                     now == null ? "" : now.name()
                 );
             Talk.gift(this, from, what);
+            EmotecraftModule.play(this, BoryaGesture.CHEER);
         }
+    }
+
+    @Override
+    public void stopSleeping() {
+        boolean wasSleeping = this.isSleeping();
+        super.stopSleeping();
+        if (wasSleeping && !this.isSleeping()) EmotecraftModule.play(this, BoryaGesture.STRETCH);
+    }
+
+    public boolean startGesture(BoryaGesture gesture) {
+        if (this.level().isClientSide || this.tickCount < this.gestureUntil) return false;
+        this.gestureUntil = this.tickCount + gesture.duration();
+        this.level().broadcastEntityEvent(this, gesture.event());
+        return true;
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        BoryaGesture received = BoryaGesture.fromEvent(event);
+        if (received == null) {
+            super.handleEntityEvent(event);
+            return;
+        }
+        this.gesture = received;
+        this.gestureStartedAt = this.tickCount;
+        this.gestureUntil = this.tickCount + received.duration();
+    }
+
+    public BoryaGesture currentGesture() {
+        return this.tickCount < this.gestureUntil ? this.gesture : null;
+    }
+
+    public int gestureStartedAt() {
+        return this.gestureStartedAt;
     }
 
     @Override

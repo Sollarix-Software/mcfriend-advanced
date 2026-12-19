@@ -1,0 +1,92 @@
+name: Emotecraft acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'common/src/main/**'
+      - 'modules/api/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'tools/ci/emotecraft/**'
+      - '.github/workflows/emotecraft.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fabric:
+    name: Fabric 1.21.1 (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [enabled, disabled, absent]
+    defaults:
+      run:
+        working-directory: loaders/fabric-1.21.1
+        shell: bash
+    env:
+      EMOTE_CASE: ${{ matrix.scenario }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Fetch pinned Emotecraft release
+        if: matrix.scenario != 'absent'
+        run: |
+          curl --fail --location --retry 3 --output emotecraft-acceptance.jar \
+            https://github.com/KosmX/emotes/releases/download/2.4.12/emotecraft-for-MC1.21.1-2.4.12-fabric.jar
+          printf '%s\n' '633a77711f650dbf0bd071a43c086b7946d6e117b28ac1a414d038ea7b339f7c  emotecraft-acceptance.jar' | sha256sum --check
+
+      - name: Start dedicated server and join with a rendered client
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          server_dir=run/emotecraft-server
+          mkdir -p "$server_dir/config"
+          printf '%s\n' 'eula=true' > "$server_dir/eula.txt"
+          printf '%s\n' 'server-ip=127.0.0.1' 'server-port=25569' 'online-mode=false' \
+            'level-type=minecraft:flat' 'spawn-monsters=false' 'spawn-animals=false' \
+            'view-distance=4' 'simulation-distance=5' > "$server_dir/server.properties"
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
+          if [[ "$EMOTE_CASE" == disabled ]]; then
+            printf '%s\n' 'emotecraft=false' > "$server_dir/config/mcfriend-server.properties"
+          fi
+          chmod +x gradlew
+          gradle_args=(--console=plain --no-daemon -PemotecraftAcceptance)
+          ./gradlew runServer "${gradle_args[@]}" > emotecraft-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..300}; do
+            if grep -F 'For help, type "help"' emotecraft-server.log; then
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null || [[ "$attempt" == 300 ]]; then
+              tail -100 emotecraft-server.log
+              exit 1
+            fi
+            sleep 2
+          done
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient "${gradle_args[@]}" 2>&1 | tee emotecraft-client.log
+          grep -F 'CI_EMOTECRAFT_CLIENT_OK' emotecraft-client.log
+          grep -F 'CI_EMOTECRAFT_SERVER_OK' emotecraft-server.log
+          if grep -E 'CI_EMOTECRAFT_FAILED|Could not register the Emotecraft' emotecraft-{client,server}.log; then
+            exit 1
+          fi
+
+      - name: Upload acceptance logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emotecraft-fabric-${{ matrix.scenario }}
+          path: |
+            loaders/fabric-1.21.1/emotecraft-*.log
+            loaders/fabric-1.21.1/run/**/latest.log

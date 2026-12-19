@@ -13,7 +13,7 @@ public final class McFriendFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.install(new FabricPlatform());
-        McFriend.init();
+        McFriend.init(EmotecraftFabric::register);
         net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
     }
 }
