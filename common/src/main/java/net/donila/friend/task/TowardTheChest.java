@@ -17,6 +17,7 @@ final class TowardTheChest {
     private BlockPos chest;
     private BlockPos opens;
     private boolean byChest;
+    private boolean overflowOnly;
     private boolean movedOver;
     private long pauseTo;
     private long stepWith;
@@ -33,6 +34,7 @@ final class TowardTheChest {
     }
 
     void began2(BoryaEntity who, BlockPos chest, long now2) {
+        this.overflowOnly = who.hasBagOverflow();
         this.chest = chest;
         this.stepWith = now2;
         this.byChest = false;
@@ -51,6 +53,7 @@ final class TowardTheChest {
     }
 
     TowardTheChest.Result tick(BoryaEntity who, ServerLevel world3, long now2) {
+        if (this.overflowOnly && !who.hasBagOverflow()) return Result.READY;
         if (!Excess.whole(world3, this.chest)) {
             return this.next(who, world3, now2) ? TowardTheChest.Result.GO : TowardTheChest.Result.READY;
         }
@@ -98,7 +101,7 @@ final class TowardTheChest {
 
     private boolean next(BoryaEntity who, ServerLevel world3, long now2) {
         if (this.chest2 < 4 && Excess.place(who) != 0) {
-            BlockPos other = Excess.chest(who, world3, this.far);
+            BlockPos other = this.overflowOnly ? who.inventory().chest(who, world3, this.far) : Excess.chest(who, world3, this.far);
             if (other == null) {
                 return false;
             }

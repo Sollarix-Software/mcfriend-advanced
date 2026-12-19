@@ -29,6 +29,7 @@ final class Branches {
         {Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE}
     };
     static final Branches.Branch BORYA;
+    static final Branches.Branch BUILDING;
 
     private Branches() {
     }
@@ -150,7 +151,9 @@ final class Branches {
         );
         node.add(recoveryNode(BoryaSkills.FIRST_AID, 2, Items.GHAST_TEAR));
         node.add(recoveryNode(BoryaSkills.RETURN_ITEMS, 3, Items.RECOVERY_COMPASS));
-        int[][] empty = new int[][]{{1, 5}, {2, 5}, {3, 5}};
+        node.add(new Branches.Node(BoryaSkills.BAG_II, 3, 1, Branches.Kind.MAY, new ItemStack(Items.CHEST), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Мешок II", "Уровень II — 18 обычных ячеек вместо 9."));
+        node.add(new Branches.Node(BoryaSkills.BAG_III, 3, 4, Branches.Kind.MAY, new ItemStack(Items.BARREL), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Мешок III", "Уровень III — 27 обычных ячеек вместо 18."));
+        int[][] empty = new int[][]{{1, 5}, {3, 5}};
 
         for (int[] p : empty) {
             node.add(
@@ -168,6 +171,11 @@ final class Branches {
             List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"),
             Set.of()
         );
+        BUILDING = new Branches.Branch("building", "Строительство",
+            McFriend.id("textures/gui/skills/branch_borya.png"),
+            List.of(new Branches.Node(BoryaSkills.BUILD_I, 1, 2, Branches.Kind.MAY, new ItemStack(Items.OAK_FENCE), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Строительство I", "Предлагает заполнить разрывы в заборах дома, до 4 блоков."),
+                new Branches.Node(BoryaSkills.BUILD_II, 1, 3, Branches.Kind.MAY, new ItemStack(Items.BRICKS), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Строительство II", "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.")),
+            List.of("", "Строительство", "", ""), Set.of());
     }
 
     private static Node recoveryNode(String id, int column, Item icon) {

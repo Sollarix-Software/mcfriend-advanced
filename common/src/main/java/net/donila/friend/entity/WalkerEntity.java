@@ -898,6 +898,7 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     private void pickUp(BlockPos cell) {
+        if (this instanceof BoryaEntity borya && borya.hasBagOverflow()) return;
         Drops.gather(this, new AABB(cell).inflate(0.5), this::stow, lying -> !(lying.getOwner() instanceof Player));
     }
 

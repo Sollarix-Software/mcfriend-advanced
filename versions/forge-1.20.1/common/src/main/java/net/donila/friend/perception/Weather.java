@@ -6,6 +6,7 @@ import java.util.Map;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.SeasonAccess;
+import net.donila.friend.module.Weather2Module;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.world.level.Level;
@@ -22,6 +23,7 @@ public final class Weather {
     private Weather.Summary now2 = Weather.Summary.CLEARLY;
     private Weather.Pillar around;
     private int toInspects;
+    private boolean stormImposed;
 
     public void tick(BoryaEntity who) {
         Level world3 = who.level();
@@ -32,10 +34,28 @@ public final class Weather {
         }
 
         this.now2 = rate(world3, feet, head(who), this.around);
+        this.stormImposed = !this.outsideRain() && Weather2Module.sheltering(who);
+        if (this.stormImposed) {
+            this.now2 = stormCover(world3, feet, head(who));
+        }
     }
 
     public Weather.Summary now2() {
         return this.now2;
+    }
+
+    /** True while the summary comes from a Weather2 tornado rather than from vanilla rain. */
+    public boolean stormImposed() {
+        return this.stormImposed;
+    }
+
+    private static Weather.Summary stormCover(Level world3, BlockPos feet, BlockPos head) {
+        BlockPos top = world3.getHeightmapPos(Types.MOTION_BLOCKING, feet);
+        double toTop = top.getY() - feet.getY();
+        if (toTop > 0.0 && toTop <= 32.0) {
+            return new Weather.Summary(Weather.Precipitation.STORM, Weather.Where.SHELTERED, roof(world3, feet, head, top), toTop);
+        }
+        return new Weather.Summary(Weather.Precipitation.STORM, Weather.Where.ON_PREP_HIM_LOC, Weather.Roof.NO, 0.0);
     }
 
     public boolean outsideRain() {

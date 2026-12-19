@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.SeasonalWork;
+import net.donila.friend.task.ToughAsNails;
 import net.donila.friend.module.carryon.CarryOnModule;
 import net.donila.friend.module.handlight.HandLightModule;
 import net.donila.friend.module.patpat.PatPatModule;
@@ -44,6 +45,7 @@ public final class FriendModules {
         define("carryon.remarks", "true");
         BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);
+        ensureOn("boats");
         register("boats", null, BoatModule::new);
         define("dynamictrees.felling", "true");
         define("dynamictrees.planting", "true");
@@ -73,12 +75,22 @@ public final class FriendModules {
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
         WildlifeModule.register();
         ZombieAwarenessModule.register();
+        Weather2Module.register();
         SeasonalWork.register();
+        ToughAsNails.register();
         optionalModules.run();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
         });
+    }
+
+    /**
+     * Boats have no menu toggle. A saved {@code boats=false} from the old one must not leave them off.
+     */
+    private static void ensureOn(String id) {
+        define(id, "true");
+        if (!option(id, true)) settings.set(id, "true");
     }
 
     public static void register(String id, String requiredMod, Supplier<FriendModule> create) {

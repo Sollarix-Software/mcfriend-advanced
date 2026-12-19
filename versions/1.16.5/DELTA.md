@@ -93,7 +93,7 @@ Fabric это позволяет, Forge — нет: к моменту общег
 (`Llm`, `Mind`, `Prompt`, `Transcript`), поэтому страницы провайдера ИИ нет — переключать нечего.
 Окрас пишется в `mcfriend-client.properties` ключом `borya.skin`. Реакция на удар — `reactToHits`
 в прежнем `mcfriend.json`, старые ключи этого файла не меняются. Модули в меню только те,
-у которых уже есть флаг (`boats`, `carryon`, `dynamictrees`, `handlight`, `patpat`).
+у которых уже есть флаг (`carryon`, `dynamictrees`, `handlight`, `patpat`). Лодки всегда включены, пункта в меню нет.
 
 ## Что не проверено
 

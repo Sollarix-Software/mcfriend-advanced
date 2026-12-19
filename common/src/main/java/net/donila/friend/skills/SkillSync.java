@@ -58,10 +58,10 @@ public final class SkillSync {
     static void merge(CompoundTag data, HolderLookup.Provider r2) {
         WorldSkills toward = WorldSkills.load(data, r2);
         WorldSkills with = WorldSkills.get();
-        List<String> recovery = with.opens2.stream().filter(SkillSync::recoverySkill).toList();
+        List<String> recovery = with.opens2.stream().filter(SkillSync::authoritativeSkill).toList();
         int knownRecovery = (int) toward.opens2.stream().distinct().filter(recovery::contains).count();
         List<String> unlocks = new ArrayList<>(toward.opens2);
-        unlocks.removeIf(SkillSync::recoverySkill);
+        unlocks.removeIf(SkillSync::authoritativeSkill);
         unlocks.addAll(recovery);
         with.opens2 = List.copyOf(unlocks);
         with.pointsFear = Math.min(with.pointsFear, toward.pointsFear);
@@ -93,8 +93,10 @@ public final class SkillSync {
         with.changed();
     }
 
-    private static boolean recoverySkill(String key) {
-        return key.equals("borya." + BoryaSkills.FIRST_AID) || key.equals("borya." + BoryaSkills.RETURN_ITEMS);
+    private static boolean authoritativeSkill(String key) {
+        if (!key.startsWith("borya.")) return false;
+        String id = key.substring("borya.".length());
+        return BoryaSkills.bit(id) != 0 || BoryaSkills.homeSkillIndex(id) >= 0;
     }
 
     public static void accepted2(CompoundTag data, HolderLookup.Provider r2) {

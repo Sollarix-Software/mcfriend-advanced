@@ -86,7 +86,7 @@ public final class RainTalk {
             }
 
             Weather weather = who.weather();
-            boolean outside = weather.outsideRain();
+            boolean outside = weather.outsideRain() && !weather.stormImposed();
             boolean onPrepHim = outside && weather.now2().where() == Weather.Where.ON_PREP_HIM_LOC;
             boolean hid = who.tasks().current() instanceof Hide;
             if (outside) {

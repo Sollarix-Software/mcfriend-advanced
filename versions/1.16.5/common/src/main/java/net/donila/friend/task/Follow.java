@@ -377,7 +377,7 @@ implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         this.look(who);
-        if (this.player == null) {
+        if (this.player == null || who.refusesHelp(this.player)) {
             return false;
         }
         if (who.mine().cannotBehindByYou()) {
@@ -445,7 +445,7 @@ implements Task {
      */
     @Override
     public boolean done(BoryaEntity who) {
-        if (this.player == null) return true;
+        if (this.player == null || who.refusesHelp(this.player)) return true;
         if (who.mine().cannotBehindByYou()) {
             return true;
         }

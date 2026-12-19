@@ -31,6 +31,7 @@ public final class Inventory {
     static final int LOOK_EVERY = 40;
     private Request request;
     private boolean warned;
+    private final java.util.Map<BlockPos, Long> blockedOverflowChests = new java.util.HashMap<>();
     private long tossedPhraseIn = -4611686018427387904L;
     private long notSteppedToTo = -4611686018427387904L;
     private long lookIn = -4611686018427387904L;
@@ -54,8 +55,21 @@ public final class Inventory {
         this.notSteppedToTo = now2 + 2400L;
     }
 
+    void chestUnreachable(BoryaEntity who, BlockPos chest, long now) {
+        if (who.hasBagOverflow() && chest != null) {
+            this.blockedOverflowChests.put(chest, now + NOT_STEPPED_TO_BREAK_TIME);
+        } else {
+            this.notSteppedTo(now);
+        }
+    }
+
     BlockPos chest(BoryaEntity who, ServerWorld world3, double far) {
-        return world3.getTime() < this.notSteppedToTo ? null : Excess.chest(who, world3, far);
+        long now = world3.getTime();
+        if (who.hasBagOverflow()) {
+            this.blockedOverflowChests.values().removeIf(until -> until <= now);
+            return Excess.chest(who, world3, far, pos -> !this.blockedOverflowChests.containsKey(pos));
+        }
+        return now < this.notSteppedToTo ? null : Excess.chest(who, world3, far);
     }
 
     public static PlayerEntity you(BoryaEntity who) {

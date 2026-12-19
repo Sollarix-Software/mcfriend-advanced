@@ -148,6 +148,7 @@ public class McFriend {
         );
         Platform.get().network().onServer(WheelPick.class, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
         BoryaWindowServer.register();
+        net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().playerDisconnect((handler, server) -> BoryaBedSync.forgets(handler));

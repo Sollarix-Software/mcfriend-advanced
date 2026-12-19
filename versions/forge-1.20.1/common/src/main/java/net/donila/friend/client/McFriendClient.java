@@ -72,6 +72,7 @@ public class McFriendClient {
         ClientCheck.register();
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         BoryaWindowClient.register();
+        net.donila.friend.skills.HomeSkillNetwork.registerClient();
         Platform.get().network().onClient(MineWindow.class, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.class, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {

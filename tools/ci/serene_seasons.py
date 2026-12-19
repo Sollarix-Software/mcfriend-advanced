@@ -20,6 +20,13 @@ SERENE = {
     "forge-1.20.1": ("9.1.0.3", "0.0.1.1"),
     "forge-1.16.5": ("4.0.1.91", None),
 }
+TOUGH_AS_NAILS = {
+    "fabric-1.21.1": "10.1.0.13",
+    "forge-1.21.1": "10.1.0.5",
+    "neoforge-1.21.1": "10.1.0.13",
+    "forge-1.20.1": "9.2.0.171",
+    "forge-1.16.5": "4.1.0.9",
+}
 FORGE = {
     "forge-1.21.1": "1.21.1-52.1.20",
     "forge-1.20.1": "1.20.1-47.4.28",
@@ -205,6 +212,31 @@ def run_component_switches(directory, command):
             server.await_log(marker, 12)
 
 
+def run_inventory_and_tough_as_nails(directory, command, target, probe):
+    loader, minecraft = target.split("-", 1)
+    test_borya = "@e[tag=ci_inventory,limit=1]"
+    with running(directory, command, "without-tough-as-nails") as server:
+        server.send("forceload add 0 0")
+        server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
+        server.condition(f"if entity {test_borya}", "CI_WITHOUT_TAN")
+        if probe:
+            server.send("mcfriend_inventory_test prepare")
+            server.await_log("CI_INVENTORY_PREPARED", 15)
+
+    install_mod(directory, "tough-as-nails", TOUGH_AS_NAILS[target], loader, minecraft)
+    with running(directory, command, "with-tough-as-nails") as server:
+        server.await_log("Tough As Nails thirst API ready")
+        if minecraft != "1.16.5":
+            server.await_log("Tough As Nails temperature API ready")
+        server.condition(f"if entity {test_borya}", "CI_WITH_TAN")
+        if probe:
+            server.send("mcfriend_inventory_test verify")
+            server.await_log("CI_INVENTORY_RELOADED", 15)
+            server.send("mcfriend_tough_as_nails_test")
+            server.await_log("CI_TAN_PLAYER_STATUS_OK", 15)
+    (directory / "mods" / "tough-as-nails.jar").unlink()
+
+
 def run_harvest_and_felling(directory, command):
     for project, version in (("dynamictrees", "1.20.1-1.4.11"), ("farmers-delight", "1.20.1-1.2.9")):
         install_mod(directory, project, version, "forge", "1.20.1")
@@ -261,9 +293,12 @@ def main():
         return
 
     serene, glitchcore = SERENE[args.target]
-    install_mod(directory, "serene-seasons", serene, loader, minecraft)
     if glitchcore is not None:
         install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
+    run_inventory_and_tough_as_nails(directory, command, args.target, args.probe)
+    with (directory / "server.properties").open("a", encoding="ascii") as properties:
+        properties.write("\nlevel-name=seasons\n")
+    install_mod(directory, "serene-seasons", serene, loader, minecraft)
     supported_scenarios(directory, command, legacy, args.probe)
     if args.probe:
         run_harvest_and_felling(directory, command)

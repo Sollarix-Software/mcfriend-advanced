@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.phys.Vec3;
 
 public final class IntegrationWorld {
     private IntegrationWorld() {}
@@ -20,6 +21,11 @@ public final class IntegrationWorld {
     public static boolean sheltered(BoryaEntity who) {
         if (!who.burrowOpens().isEmpty()) return true;
         return who.tasks().current() instanceof Foe foe && interval(who, 20) && foe.inClosedShelter(who);
+    }
+
+    /** Horizontal distance from Borya to an upstream Vec3, or NaN when it is not one. */
+    public static double flatDistance(BoryaEntity who, Object point) {
+        return point instanceof Vec3 at ? Math.hypot(at.x - who.getX(), at.z - who.getZ()) : Double.NaN;
     }
 
     public static boolean noisyWork(BoryaEntity who) {

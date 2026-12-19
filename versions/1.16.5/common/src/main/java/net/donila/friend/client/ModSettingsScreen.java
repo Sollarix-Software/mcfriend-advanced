@@ -1,6 +1,8 @@
 package net.donila.friend.client;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.BoryaPreferences;
 import net.donila.friend.settings.HitReactions;
@@ -21,11 +23,23 @@ import net.minecraft.text.TranslatableText;
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
     private static final int STEPS = 5;
+    private static final int HEADER = 24;
+    private static final int PAD = 14;
     private static boolean pending;
 
     private final Screen parent;
     private final boolean onboarding;
     private View view;
+    private final List<ButtonWidget> hinted = new ArrayList<ButtonWidget>();
+    private final List<Text> hintText = new ArrayList<Text>();
+    private int panelX;
+    private int panelY;
+    private int panelW;
+    private int panelH;
+    private int contentY;
+    private int footerY;
+    private int ruleY = -1;
+    private int row = 26;
     private int noteY = -1;
 
     public ModSettingsScreen(Screen parent) {
@@ -75,12 +89,17 @@ public final class ModSettingsScreen extends Screen {
 
     @Override
     protected void init() {
+        hinted.clear();
+        hintText.clear();
         noteY = -1;
+        ruleY = -1;
+        row = this.height < 280 ? 22 : 26;
         switch (view) {
             case HUB:
                 initHub();
                 break;
             case WELCOME:
+                place(64, true);
                 nav(false, true, false);
                 break;
             case APPEARANCE:
@@ -93,6 +112,7 @@ public final class ModSettingsScreen extends Screen {
                 initIntegrations();
                 break;
             case FINISH:
+                place(64, true);
                 nav(true, false, true);
                 break;
             default:
@@ -101,28 +121,31 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initHub() {
-        int left = this.width / 2 - 100;
-        int top = this.height / 2 - 72;
-        addCoatButton(left, top);
-        addButton(new ButtonWidget(left, top + 24, 200, 20, new TranslatableText("mcfriend.settings.group.appearance"),
-            button -> open(View.APPEARANCE)));
-        addButton(new ButtonWidget(left, top + 48, 200, 20, new TranslatableText("mcfriend.settings.group.behavior"),
-            button -> open(View.BEHAVIOR)));
-        addButton(new ButtonWidget(left, top + 72, 200, 20, new TranslatableText("mcfriend.settings.group.integrations"),
-            button -> open(View.INTEGRATIONS)));
-        addButton(new ButtonWidget(left, top + 96, 200, 20, new TranslatableText("mcfriend.settings.onboarding"),
-            button -> {
-                if (this.client != null) this.client.openScreen(new ModSettingsScreen(this, true));
-            }));
-        addButton(new ButtonWidget(left, top + 120, 200, 20, new TranslatableText("gui.done"), button -> closeToParent()));
+        int body = 3 * row + 16 + 2 * row;
+        place(body, false);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        y = link(x, y, w, "mcfriend.settings.group.appearance", View.APPEARANCE);
+        y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
+        y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        ruleY = y + 2;
+        y += 16;
+        addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("mcfriend.settings.onboarding"), button -> {
+            if (this.client != null) this.client.openScreen(new ModSettingsScreen(this, true));
+        }));
+        y += row;
+        addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("gui.done"), button -> closeToParent()));
     }
 
     private void initAppearance() {
-        int left = this.width / 2 - 100;
-        int y = contentTop();
-        addCoatButton(left, y);
-        y += 24;
-        addButton(new ButtonWidget(left, y, 200, 20, speechLabel(), button -> {
+        place(2 * row, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        addCoatButton(x, y, w);
+        y += row;
+        addButton(new ButtonWidget(x, y, w, 20, speechLabel(), button -> {
             BubbleHud.Where[] choices = BubbleHud.Where.values();
             BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
             button.setMessage(speechLabel());
@@ -131,78 +154,121 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initBehavior() {
-        int left = this.width / 2 - 100;
-        int y = contentTop();
-        addButton(new ButtonWidget(left, y, 200, 20, hearingLine(), button -> {
+        place(5 * row, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
+        rememberHint(new ButtonWidget(x, y, w, 20, hearingLine(), button -> {
             BoryaPreferences.cycleHearing();
             button.setMessage(hearingLine());
-        }));
-        y += 24;
-        addButton(new ButtonWidget(left, y, 200, 20, line("mcfriend.settings.behavior.explain", BoryaPreferences.explain()), button -> {
-            BoryaPreferences.toggleExplain();
-            button.setMessage(line("mcfriend.settings.behavior.explain", BoryaPreferences.explain()));
-        }));
-        y += 24;
-        addButton(new ButtonWidget(left, y, 200, 20, line("mcfriend.settings.behavior.paths", BoryaPreferences.showPaths()), button -> {
-            BoryaPreferences.togglePaths();
-            button.setMessage(line("mcfriend.settings.behavior.paths", BoryaPreferences.showPaths()));
-        }));
-        y += 24;
-        addButton(new ButtonWidget(left, y, 200, 20, line("mcfriend.settings.behavior.lay", BoryaPreferences.lay()), button -> {
-            BoryaPreferences.toggleLay();
-            button.setMessage(line("mcfriend.settings.behavior.lay", BoryaPreferences.lay()));
-        }));
-        y += 24;
-        addButton(new ButtonWidget(left, y, 200, 20, line("mcfriend.settings.behavior.hits", HitReactions.enabled()), button -> {
-            HitReactions.toggle();
-            button.setMessage(line("mcfriend.settings.behavior.hits", HitReactions.enabled()));
-        }));
+        }), "mcfriend.settings.behavior.hearing.hint");
+        y += row;
+        y = toggle(x, y, w, "mcfriend.settings.behavior.explain", "mcfriend.settings.behavior.explain.hint",
+            BoryaPreferences::explain, BoryaPreferences::toggleExplain);
+        y = toggle(x, y, w, "mcfriend.settings.behavior.paths", "mcfriend.settings.behavior.paths.hint",
+            BoryaPreferences::showPaths, BoryaPreferences::togglePaths);
+        y = toggle(x, y, w, "mcfriend.settings.behavior.lay", "mcfriend.settings.behavior.lay.hint",
+            BoryaPreferences::lay, BoryaPreferences::toggleLay);
+        toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
+            HitReactions::enabled, HitReactions::toggle);
         nav(true, onboarding, false);
     }
 
     private void initIntegrations() {
         List<String> ids = IntegrationOptions.available();
-        int y = contentTop();
+        int columns = ids.size() > 1 ? 2 : 1;
+        int gridRows = ids.isEmpty() ? 0 : (ids.size() + columns - 1) / columns;
+        place(ids.isEmpty() ? 36 : gridRows * row + 28, true);
+        int x = innerX();
+        int w = innerW();
+        int y = contentY;
         if (ids.isEmpty()) {
             noteY = y;
         } else {
+            int gap = 8;
+            int colW = columns == 2 ? (w - gap) / 2 : w;
             for (int i = 0; i < ids.size(); i++) {
                 String id = ids.get(i);
-                int col = i % 2;
-                int row = i / 2;
-                int x = this.width / 2 - 154 + col * 158;
-                int rowY = y + row * 24;
-                addButton(new ButtonWidget(x, rowY, 150, 20, integrationLine(id), button -> {
+                int col = i % columns;
+                int gridRow = i / columns;
+                int buttonX = x + col * (colW + gap);
+                int buttonW = col == columns - 1 ? w - col * (colW + gap) : colW;
+                addButton(new ButtonWidget(buttonX, y + gridRow * row, buttonW, 20, integrationLine(id), button -> {
                     IntegrationOptions.toggle(id);
                     button.setMessage(integrationLine(id));
                 }));
-                noteY = rowY + 26;
             }
+            noteY = y + gridRows * row + 4;
         }
         nav(true, onboarding, false);
     }
 
+    private void place(int body, boolean footer) {
+        int top = HEADER + 6;
+        int bottom = footer ? 32 : 10;
+        panelW = Math.min(348, this.width - 16);
+        if (panelW < 160) panelW = Math.max(120, this.width - 8);
+        int wanted = top + body + bottom;
+        int limit = Math.max(120, this.height - 16);
+        panelH = Math.min(wanted, limit);
+        panelX = (this.width - panelW) / 2;
+        panelY = Math.max(8, (this.height - panelH) / 2);
+        contentY = panelY + top;
+        footerY = panelY + panelH - 26;
+    }
+
+    private int innerX() {
+        return panelX + PAD;
+    }
+
+    private int innerW() {
+        return panelW - PAD * 2;
+    }
+
+    private int link(int x, int y, int w, String key, View nextView) {
+        addButton(new ButtonWidget(x, y, w, 20, new TranslatableText(key), button -> open(nextView)));
+        return y + row;
+    }
+
+    private int toggle(int x, int y, int w, String nameKey, String hintKey, BooleanSupplier read, Runnable flip) {
+        rememberHint(new ButtonWidget(x, y, w, 20, line(nameKey, read.getAsBoolean()), button -> {
+            flip.run();
+            button.setMessage(line(nameKey, read.getAsBoolean()));
+        }), hintKey);
+        return y + row;
+    }
+
+    private void rememberHint(ButtonWidget button, String hintKey) {
+        hinted.add(button);
+        hintText.add(new TranslatableText(hintKey));
+        addButton(button);
+    }
+
     private void nav(boolean back, boolean next, boolean finish) {
-        int y = this.height - 28;
+        int y = footerY;
+        int x = innerX();
+        int w = innerW();
         if (back && (next || finish)) {
-            addButton(new ButtonWidget(this.width / 2 - 154, y, 150, 20, new TranslatableText("mcfriend.settings.back"), button -> back()));
+            int half = (w - 8) / 2;
+            int right = w - half - 8;
+            addButton(new ButtonWidget(x, y, half, 20, new TranslatableText("mcfriend.settings.back"), button -> back()));
             if (finish) {
-                addButton(new ButtonWidget(this.width / 2 + 4, y, 150, 20, new TranslatableText("mcfriend.settings.onboarding.finish"), button -> {
+                addButton(new ButtonWidget(x + half + 8, y, right, 20, new TranslatableText("mcfriend.settings.onboarding.finish"), button -> {
                     Onboarding.markDone();
                     pending = false;
                     closeToParent();
                 }));
             } else {
-                addButton(new ButtonWidget(this.width / 2 + 4, y, 150, 20, new TranslatableText("mcfriend.settings.next"), button -> next()));
+                addButton(new ButtonWidget(x + half + 8, y, right, 20, new TranslatableText("mcfriend.settings.next"), button -> next()));
             }
             return;
         }
         if (next) {
-            addButton(new ButtonWidget(this.width / 2 - 100, y, 200, 20, new TranslatableText("mcfriend.settings.next"), button -> next()));
+            addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("mcfriend.settings.next"), button -> next()));
             return;
         }
         if (back) {
-            addButton(new ButtonWidget(this.width / 2 - 100, y, 200, 20, new TranslatableText("mcfriend.settings.back"), button -> back()));
+            addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("mcfriend.settings.back"), button -> back()));
         }
     }
 
@@ -264,64 +330,94 @@ public final class ModSettingsScreen extends Screen {
         if (this.client != null) this.client.openScreen(parent);
     }
 
-    private int contentTop() {
-        return onboarding ? 48 : 40;
-    }
-
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
-        super.render(matrices, mouseX, mouseY, delta);
-        drawCenteredText(matrices, this.textRenderer, this.title, this.width / 2, 6, 0xFFFFFF);
-        if (onboarding) {
-            drawCenteredText(matrices, this.textRenderer, new TranslatableText("mcfriend.settings.step", stepNumber(), STEPS),
-                this.width / 2, 18, 0xA0A0A0);
+        drawPanel(matrices);
+        if (ruleY >= 0) {
+            fill(matrices, innerX(), ruleY, innerX() + innerW(), ruleY + 1, 0xFF5A4520);
         }
+        drawHeader(matrices);
+        super.render(matrices, mouseX, mouseY, delta);
         switch (view) {
             case WELCOME:
-                drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.welcome"), 40, 0xFFFFFF);
+                drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
                 break;
             case FINISH:
-                drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.done"), 40, 0xFFFFFF);
+                drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.done"), contentY, 0xFFE6D7B8);
                 break;
-            case APPEARANCE:
-            case BEHAVIOR:
             case INTEGRATIONS:
-                drawCenteredText(matrices, this.textRenderer, pageTitle(), this.width / 2, 30, 0xFFFFFF);
+                if (noteY >= 0) {
+                    Text note = IntegrationOptions.available().isEmpty()
+                        ? new TranslatableText("mcfriend.settings.integration.none")
+                        : new TranslatableText("mcfriend.settings.integration.restart");
+                    drawWrapped(matrices, note, Math.min(noteY, footerY - 24), 0xFFC8B48A);
+                }
                 break;
             case HUB:
+            case APPEARANCE:
+            case BEHAVIOR:
             default:
                 break;
         }
-        if (view == View.INTEGRATIONS && noteY >= 0) {
-            Text note = IntegrationOptions.available().isEmpty()
-                ? new TranslatableText("mcfriend.settings.integration.none")
-                : new TranslatableText("mcfriend.settings.integration.restart");
-            drawWrapped(matrices, note, Math.min(noteY, this.height - 52), 0xA0A0A0);
+        for (int i = 0; i < hinted.size(); i++) {
+            if (hinted.get(i).isHovered()) {
+                this.renderOrderedTooltip(matrices, this.textRenderer.wrapLines(hintText.get(i), 200), mouseX, mouseY);
+                break;
+            }
         }
+    }
+
+    private void drawPanel(MatrixStack matrices) {
+        int x1 = panelX;
+        int y1 = panelY;
+        int x2 = panelX + panelW;
+        int y2 = panelY + panelH;
+        fill(matrices, x1, y1, x2, y2, 0xF01B1409);
+        fill(matrices, x1 + 1, y1 + 1, x2 - 1, y1 + HEADER, 0xFF24180C);
+        fill(matrices, x1, y1, x2, y1 + 1, 0xFFC9A24A);
+        fill(matrices, x1, y2 - 1, x2, y2, 0xFFC9A24A);
+        fill(matrices, x1, y1, x1 + 1, y2, 0xFFC9A24A);
+        fill(matrices, x2 - 1, y1, x2, y2, 0xFFC9A24A);
+        fill(matrices, x1 + 1, y1 + 1, x2 - 1, y1 + 2, 0xFF5A4520);
+        fill(matrices, x1 + 1, y2 - 2, x2 - 1, y2 - 1, 0xFF5A4520);
+        fill(matrices, x1 + 1, y1 + 1, x1 + 2, y2 - 1, 0xFF5A4520);
+        fill(matrices, x2 - 2, y1 + 1, x2 - 1, y2 - 1, 0xFF5A4520);
+        fill(matrices, x1 + 2, y1 + HEADER, x2 - 2, y1 + HEADER + 1, 0xFF5A4520);
+    }
+
+    private void drawHeader(MatrixStack matrices) {
+        int titleY = panelY + 8;
+        if (onboarding) {
+            Text step = new TranslatableText("mcfriend.settings.step", stepNumber(), STEPS);
+            int stepW = this.textRenderer.getWidth(step);
+            this.textRenderer.draw(matrices, step, panelX + panelW - PAD - stepW, titleY, 0xFFC8B48A);
+        }
+        this.textRenderer.draw(matrices, header(), panelX + PAD, titleY, 0xFFFFD966);
     }
 
     private void drawWrapped(MatrixStack matrices, Text text, int y, int color) {
         int shown = y;
-        for (OrderedText line : this.textRenderer.wrapLines(text, this.width - 40)) {
-            int x = this.width / 2 - this.textRenderer.getWidth(line) / 2;
+        int center = panelX + panelW / 2;
+        for (OrderedText line : this.textRenderer.wrapLines(text, Math.max(40, innerW()))) {
+            int x = center - this.textRenderer.getWidth(line) / 2;
             this.textRenderer.draw(matrices, line, x, shown, color);
-            shown += 10;
+            shown += 11;
         }
     }
 
-    private Text pageTitle() {
+    private Text header() {
         switch (view) {
+            case WELCOME:
+                return new TranslatableText("mcfriend.settings.onboarding.title");
+            case FINISH:
+                return new TranslatableText("mcfriend.settings.onboarding.ready");
             case APPEARANCE:
                 return new TranslatableText("mcfriend.settings.group.appearance");
             case BEHAVIOR:
                 return new TranslatableText("mcfriend.settings.group.behavior");
             case INTEGRATIONS:
                 return new TranslatableText("mcfriend.settings.group.integrations");
-            case WELCOME:
-                return new TranslatableText("mcfriend.settings.onboarding");
-            case FINISH:
-                return new TranslatableText("mcfriend.settings.onboarding.finish");
             case HUB:
             default:
                 return new TranslatableText("mcfriend.settings.title");
@@ -347,8 +443,8 @@ public final class ModSettingsScreen extends Screen {
     }
 
     /** Same coat cycle as #153: {@code BoryaSkin.cycle()} writes {@code borya.skin} at once. */
-    private void addCoatButton(int x, int y) {
-        addButton(new ButtonWidget(x, y, 200, 20, skinLabel(), button -> {
+    private void addCoatButton(int x, int y, int w) {
+        addButton(new ButtonWidget(x, y, w, 20, skinLabel(), button -> {
             BoryaSkin.cycle();
             button.setMessage(skinLabel());
         }));
@@ -388,8 +484,6 @@ public final class ModSettingsScreen extends Screen {
 
     private static Text integrationName(String id) {
         switch (id) {
-            case "boats":
-                return new TranslatableText("mcfriend.settings.integration.boats");
             case "carryon":
                 return new TranslatableText("mcfriend.settings.integration.carryon");
             case "farmersdelight":
@@ -410,6 +504,8 @@ public final class ModSettingsScreen extends Screen {
                 return new TranslatableText("mcfriend.settings.integration.gravestone");
             case "corpse":
                 return new TranslatableText("mcfriend.settings.integration.corpse");
+            case "toughasnails":
+                return new TranslatableText("mcfriend.settings.integration.toughasnails");
             default:
                 return new TranslatableText("mcfriend.settings.integration.none");
         }
