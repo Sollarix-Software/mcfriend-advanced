@@ -1,6 +1,6 @@
 package net.donila.friend.module.emotecraft;
 
-/** Short gestures sent as vanilla entity events to tracking clients. */
+/** Short gestures sent as entity events to tracking clients. */
 public enum BoryaGesture {
     WAVE(90, 24),
     DANCE(91, 40),

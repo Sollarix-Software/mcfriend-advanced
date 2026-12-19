@@ -1,40 +1,28 @@
-package net.donila.friend.fabric;
+package net.donila.friend.module.emotecraft;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import net.donila.friend.McFriend;
-import net.donila.friend.module.FriendModules;
-import net.donila.friend.module.emotecraft.EmotecraftModule;
-import net.donila.friend.platform.Platform;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 
-final class EmotecraftFabric {
+final class EmotecraftEvents {
     private static final String EVENTS = "io.github.kosmx.emotes.api.events.server.ServerEmoteEvents";
 
-    private final EmotecraftModule module = new EmotecraftModule();
-    private volatile MinecraftServer server;
+    private EmotecraftEvents() {}
 
-    static void register() {
-        if (!Platform.get().isModLoaded(EmotecraftModule.ID)) return;
-        EmotecraftModule.registerOptions();
-        if (!FriendModules.option(EmotecraftModule.ID, true)) return;
-
-        EmotecraftFabric integration = new EmotecraftFabric();
+    static boolean subscribe(BiConsumer<UUID, UUID> onEmote) {
         try {
-            integration.subscribe();
+            register(onEmote);
+            McFriend.LOGGER.info("Emotecraft server integration ready");
+            return true;
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             McFriend.LOGGER.warn("Could not register the Emotecraft server integration", error);
-            return;
+            return false;
         }
-        Platform.get().events().serverStarted(server -> integration.server = server);
-        Platform.get().events().serverStopping(server -> integration.server = null);
-        FriendModules.register(EmotecraftModule.ID, EmotecraftModule.ID, () -> integration.module);
     }
 
-    private void subscribe() throws ReflectiveOperationException {
-        // The published 1.21.1 JAR uses PlayerAnimator and a two-argument event.
+    private static void register(BiConsumer<UUID, UUID> onEmote) throws ReflectiveOperationException {
         Class<?> listenerType = Class.forName(EVENTS + "$EmotePlayEvent");
         Class<?> animationType = Class.forName("dev.kosmx.playerAnim.core.data.KeyframeAnimation");
         Method callback = listenerType.getMethod("onEmotePlay", animationType, UUID.class);
@@ -46,7 +34,7 @@ final class EmotecraftFabric {
                 if (method.equals(callback)) {
                     if (args[0] != null && args[1] instanceof UUID player
                             && emoteId.invoke(args[0]) instanceof UUID emote) {
-                        this.onEmote(player, emote);
+                        onEmote.accept(player, emote);
                     }
                     return null;
                 }
@@ -58,15 +46,5 @@ final class EmotecraftFabric {
                 };
             });
         field.getType().getMethod("register", Object.class).invoke(event, listener);
-    }
-
-    private void onEmote(UUID playerId, UUID emote) {
-        MinecraftServer current = this.server;
-        if (current == null) return;
-        current.execute(() -> {
-            if (current != this.server) return;
-            ServerPlayer player = current.getPlayerList().getPlayer(playerId);
-            if (player != null) this.module.playerEmoted(player, emote);
-        });
     }
 }

@@ -494,6 +494,8 @@ public final class ModSettingsScreen extends Screen {
                 return new TranslatableText("mcfriend.settings.integration.exposure");
             case "handlight":
                 return new TranslatableText("mcfriend.settings.integration.handlight");
+            case "emotecraft":
+                return new TranslatableText("mcfriend.settings.integration.emotecraft");
             case "patpat":
                 return new TranslatableText("mcfriend.settings.integration.patpat");
             case "pingwheel":

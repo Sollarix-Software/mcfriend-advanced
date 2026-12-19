@@ -89,8 +89,15 @@ public class McFriend {
     public static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
     public static void init() {
+        init(() -> {});
+    }
+
+    public static void init(Runnable optionalModules) {
         ModEntities.register();
-        FriendModules.init(RecoveryModule::register);
+        FriendModules.init(() -> {
+            RecoveryModule.register();
+            optionalModules.run();
+        });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
         BoryaBag.register();
         Peepers.register();
