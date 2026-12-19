@@ -40,6 +40,9 @@ public final class McFriendForge {
         // with the registry open, and the real entries are replayed during RegisterEvent.
         ForgeRegistry.openRegistries();
         McFriend.init();
+        net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept), "forge", net.minecraft.world.item.ItemStack::getTag);
