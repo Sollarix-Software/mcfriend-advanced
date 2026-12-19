@@ -53,7 +53,7 @@ final class InventoryTest {
 
     private static BoryaEntity subject(ServerLevel world) throws CommandSyntaxException {
         // The probe jar is reobfuscated separately. Inherited vanilla methods need a vanilla owner.
-        List<BoryaEntity> loaded = world.getEntities(ModEntities.BORYA, who -> ((Entity) who).getTags().contains("ci_inventory"));
+        List<? extends BoryaEntity> loaded = world.getEntities(ModEntities.BORYA, who -> ((Entity) who).getTags().contains("ci_inventory"));
         require(!loaded.isEmpty(), "Borya was loaded");
         return loaded.get(0);
     }
