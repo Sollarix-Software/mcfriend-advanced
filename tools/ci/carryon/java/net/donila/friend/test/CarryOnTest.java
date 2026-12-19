@@ -38,6 +38,7 @@ public final class CarryOnTest {
         SeasonsTest.register(event);
         InventoryTest.register(event);
         ToughAsNailsTest.register(event);
+        AdAstraTest.register(event);
         event.getDispatcher().register(Commands.literal("mcfriend_carryon_test")
             .requires(source -> source.hasPermission(4))
             .executes(context -> {
