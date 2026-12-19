@@ -4,10 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.module.FriendModules;
 
-/** Enable flags already defined by modules. Missing modules are omitted. */
+/** Enable flags already defined by modules. Missing modules are omitted. Boats stay on and are not listed. */
 public final class IntegrationOptions {
     private static final String[] IDS = {
-        "boats",
         "carryon",
         "farmersdelight",
         "dynamictrees",

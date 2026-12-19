@@ -44,6 +44,7 @@ public final class FriendModules {
         define("carryon.remarks", "true");
         BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);
+        ensureOn("boats");
         register("boats", null, BoatModule::new);
         define("dynamictrees.felling", "true");
         define("dynamictrees.planting", "true");
@@ -80,6 +81,14 @@ public final class FriendModules {
         Platform.get().events().serverStarted(server -> {
             for (FriendModule module : active) module.serverStarted();
         });
+    }
+
+    /**
+     * Boats have no menu toggle. A saved {@code boats=false} from the old one must not leave them off.
+     */
+    private static void ensureOn(String id) {
+        define(id, "true");
+        if (!option(id, true)) settings.set(id, "true");
     }
 
     public static void register(String id, String requiredMod, Supplier<FriendModule> create) {
