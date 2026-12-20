@@ -234,3 +234,16 @@ GitHub Actions запускает выделенные серверы без з�
 Для Fabric 1.16.5 и NeoForge 1.20.1 отдельные сборки Tough As Nails не заявлены.
 На современных целях JAR Tough As Nails устанавливается вместе с GlitchCore.
 
+
+## Simple Voice Chat (#40)
+
+На Fabric 1.21.1 Боря поворачивается к говорящему игроку в том же мире. После паузы
+он может ответить коротким синтезированным звуком из своей позиции. Дальность — до
+12 блоков для обычной речи и 4 для шёпота. Разговоры в группах не вызывают реакции.
+На сервере кратковременно хранится только признак речевой активности. Звук
+ответа создаётся самим McFriend.
+
+У звука Бори отдельная громкость `Borya` в меню Simple Voice Chat.
+В `mcfriend-server.properties` доступны `boryaVoice`, `boryaVoice.reactions`,
+`boryaVoice.whispers`, `boryaVoice.playback` и `boryaVoice.provider`.
+Приёмка запуска сервера использует Simple Voice Chat `fabric-1.21.1-2.6.27`.
