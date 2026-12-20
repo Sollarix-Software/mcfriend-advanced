@@ -178,6 +178,13 @@ jobs:
           fi
           python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
+      - name: Boot the server with TaCZ
+        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          python3 -u tools/ci/tacz.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/tacz"
+
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         shell: bash
