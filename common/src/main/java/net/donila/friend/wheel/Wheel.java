@@ -553,7 +553,7 @@ public final class Wheel {
             return true;
         }
         if (Wood.rain(world3, borya)) {
-            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime());
+            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime(), goals2);
             borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
             McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
             return true;

@@ -9,7 +9,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
@@ -68,6 +70,7 @@ public final class OwnMine {
     private static final long WAIT_RAIN = 24000L;
     private UUID afterRainWhose;
     private long afterRainWith = -1L;
+    private OwnMine.Goal afterRainGoal = OwnMine.Goal.ALL;
     private UUID pickaxeRequester;
     private long waitingForPickaxeSince = -1L;
     private OwnMine.Goal pickaxeWaitTarget = OwnMine.Goal.DIAMOND;
@@ -448,9 +451,10 @@ public final class OwnMine {
         return 8 + Math.round((float)(24 * (by - 1)) / (last - 1));
     }
 
-    public void afterRain(UUID whose, long now2) {
+    public void afterRain(UUID whose, long now2, OwnMine.Goal goal) {
         this.afterRainWhose = whose;
         this.afterRainWith = now2;
+        this.afterRainGoal = goal;
     }
 
     public boolean waitRain() {
@@ -478,7 +482,7 @@ public final class OwnMine {
     }
 
     public OwnMine.Expedition began2(UUID whose, long now2, int norm, boolean behindMe, OwnMine.Goal goals2) {
-        this.afterRainWhose = null;
+        this.cancelAfterRain();
         this.pickaxeRequester = null;
         this.torchRequester = null;
         this.torchChest = null;
@@ -539,11 +543,11 @@ public final class OwnMine {
         if (this.afterRainWhose != null) {
             long now2 = world3.getGameTime();
             if (this.trip != null || now2 - this.afterRainWith > 24000L) {
-                this.afterRainWhose = null;
+                this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;
                 McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-                Wheel.inMineIWillGo(who, whose, now2);
+                Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
                 if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
                     who.answer2(Lines.SELF_IN_MINE_GO, player);
                 }
@@ -658,35 +662,8 @@ public final class OwnMine {
         // 2. Ищем готовые факелы или ресурсы для них в сундуках/бочках дома
         if (who.level() instanceof ServerLevel world3) {
             net.donila.friend.home.HomeMemory.Home home = who.home().home();
-            if (home != null && who.bag() instanceof net.donila.friend.entity.BoryaSack sack) {
-                int cx = (int)Math.floor(home.x());
-                int cy = home.lower();
-                int cz = (int)Math.floor(home.z());
-                int must = 16 - carriedTorchCount(who);
-                for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
-                    if (must <= 0) {
-                        break;
-                    }
-                    if (!world3.isLoaded(toward)) {
-                        continue;
-                    }
-                    BlockEntity be = world3.getBlockEntity(toward);
-                    if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
-                        for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
-                            ItemStack s = cont.getItem(i);
-                            if (s.is(Items.TORCH)) {
-                                int take2 = Math.min(must, s.getCount());
-                                ItemStack take = s.split(take2);
-                                if (s.isEmpty()) {
-                                    cont.setItem(i, ItemStack.EMPTY);
-                                }
-                                cont.setChanged();
-                                sack.addItem(take);
-                                must -= take2;
-                            }
-                        }
-                    }
-                }
+            if (home != null && who.bag() instanceof BoryaSack sack) {
+                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
                 if (carriedTorchCount(who) < 8) {
                     // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
                     collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
@@ -706,7 +683,7 @@ public final class OwnMine {
     private static void collectFromHome(
         ServerLevel world3,
         net.donila.friend.home.HomeMemory.Home home,
-        net.donila.friend.entity.BoryaSack sack,
+        BoryaSack sack,
         java.util.function.Predicate<ItemStack> filter,
         int maximum
     ) {
@@ -726,22 +703,35 @@ public final class OwnMine {
                 for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
                     ItemStack s = cont.getItem(i);
                     if (!s.isEmpty() && filter.test(s)) {
-                        int take2 = Math.min(must, s.getCount());
-                        ItemStack take = s.split(take2);
-                        if (s.isEmpty()) {
-                            cont.setItem(i, ItemStack.EMPTY);
-                        }
-                        cont.setChanged();
-                        sack.addItem(take);
-                        must -= take2;
+                        must -= transferToSack(cont, i, sack, must);
                     }
                 }
             }
         }
     }
 
+    private static int transferToSack(Container source, int slot, BoryaSack sack, int maximum) {
+        ItemStack stack = source.getItem(slot);
+        int offered = Math.min(maximum, stack.getCount());
+        int moved = offered - sack.addItem(stack.copyWithCount(offered)).getCount();
+        if (moved > 0) {
+            source.removeItem(slot, moved);
+            source.setChanged();
+        }
+        return moved;
+    }
+
+    private static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
+        ItemStack remainder = sack.addItem(output);
+        if (remainder.isEmpty()) {
+            return true;
+        }
+        Toss.underFeet(who, remainder, who.position());
+        return false;
+    }
+
     private static void craftTorchesFromBag(BoryaEntity who, int torchTarget) {
-        if (!(who.bag() instanceof net.donila.friend.entity.BoryaSack sack)) {
+        if (!(who.bag() instanceof BoryaSack sack)) {
             return;
         }
         while (carriedTorchCount(who) < torchTarget) {
@@ -780,7 +770,7 @@ public final class OwnMine {
                             if (s.isEmpty()) {
                                 sack.setItem(i, ItemStack.EMPTY);
                             }
-                            sack.addItem(new ItemStack(Items.OAK_PLANKS, 4));
+                            if (!storeCrafted(who, sack, new ItemStack(Items.OAK_PLANKS, 4))) return;
                             for (int j = 0; j < 27; j++) {
                                 if (sack.getItem(j).is(ItemTags.PLANKS) && sack.getItem(j).getCount() >= 2) {
                                     planksSlot = j;
@@ -797,7 +787,7 @@ public final class OwnMine {
                     if (d3.isEmpty()) {
                         sack.setItem(planksSlot, ItemStack.EMPTY);
                     }
-                    sack.addItem(new ItemStack(Items.STICK, 4));
+                    if (!storeCrafted(who, sack, new ItemStack(Items.STICK, 4))) return;
                     for (int i = 0; i < 27; i++) {
                         if (sack.getItem(i).is(Items.STICK)) {
                             stickSlot = i;
@@ -819,8 +809,7 @@ public final class OwnMine {
             if (p.isEmpty()) {
                 sack.setItem(stickSlot, ItemStack.EMPTY);
             }
-            sack.addItem(new ItemStack(Items.TORCH, 4));
-            sack.setChanged();
+            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
         }
     }
 
@@ -835,6 +824,7 @@ public final class OwnMine {
     public void cancelAfterRain() {
         this.afterRainWhose = null;
         this.afterRainWith = -1L;
+        this.afterRainGoal = OwnMine.Goal.ALL;
     }
 
     public boolean fetchingTorches() {
@@ -942,29 +932,25 @@ public final class OwnMine {
     }
 
     public void answerTorchRequest(BoryaEntity who, ServerPlayer player, boolean gave) {
-        if (this.torchRequester == null) {
+        if (!player.getUUID().equals(this.torchRequester)) {
             return;
         }
         OwnMine.Goal goals2 = this.torchRequestTarget;
         this.torchRequester = null;
         this.torchRequestSince = -1L;
 
-        if (gave && who.bag() instanceof net.donila.friend.entity.BoryaSack sack) {
+        if (gave && who.bag() instanceof BoryaSack sack) {
             int must = 16;
             for (int i = 0; i < player.getInventory().getContainerSize() && must > 0; i++) {
-                ItemStack s = player.getInventory().getItem(i);
-                if (s.is(Items.TORCH)) {
-                    int take2 = Math.min(must, s.getCount());
-                    ItemStack take = s.split(take2);
-                    if (s.isEmpty()) {
-                        player.getInventory().setItem(i, ItemStack.EMPTY);
-                    }
-                    sack.addItem(take);
-                    must -= take2;
+                if (player.getInventory().getItem(i).is(Items.TORCH)) {
+                    must -= transferToSack(player.getInventory(), i, sack, must);
                 }
             }
-            player.getInventory().setChanged();
-            who.bubble().say2("О, спасибо! Теперь светло будет. Пошёл в шахту!");
+            if (must < 16) {
+                who.bubble().say2("О, спасибо! Теперь светло будет. Пошёл в шахту!");
+            } else {
+                who.bubble().say2("Не вышло взять факелы. Пойду с тем, что есть.");
+            }
             McFriend.LOGGER.info("Боря: своя шахта — получил {} факелов от игрока, иду в шахту", 16 - must);
         } else {
             String[] grumbling3 = new String[]{
@@ -1051,6 +1037,7 @@ public final class OwnMine {
         if (this.afterRainWhose != null) {
             tr.putUUID("rainOwner", this.afterRainWhose);
             tr.putLong("rainSince", this.afterRainWith);
+            tr.putString("rainGoal", this.afterRainGoal.savedName);
         }
 
         if (this.trip != null) {
@@ -1084,8 +1071,7 @@ public final class OwnMine {
         this.forgetsFloorN();
         this.trip = null;
         this.returnButton = false;
-        this.afterRainWhose = null;
-        this.afterRainWith = -1L;
+        this.cancelAfterRain();
         this.crumbs2.clear();
         this.droveAway2 = null;
         this.upSelf = false;
@@ -1096,6 +1082,7 @@ public final class OwnMine {
             if (tr.hasUUID("rainOwner")) {
                 this.afterRainWhose = tr.getUUID("rainOwner");
                 this.afterRainWith = Math.min(tr.getLong("rainSince"), now2);
+                this.afterRainGoal = readGoal(tr, "rainGoal");
             }
 
             if (tr.contains("entry")) {
@@ -1159,11 +1146,7 @@ public final class OwnMine {
                     trip.step2 = OwnMine.Step.UP;
                 }
 
-                try {
-                    trip.goals2 = p.contains("goal") ? OwnMine.Goal.fromSavedName(p.getString("goal")) : OwnMine.Goal.ALL;
-                } catch (IllegalArgumentException unknown) {
-                    trip.goals2 = OwnMine.Goal.ALL;
-                }
+                trip.goals2 = readGoal(p, "goal");
 
                 trip.behindMe = p.getBoolean("follow");
                 trip.throwName = p.getString("quit");
@@ -1181,6 +1164,14 @@ public final class OwnMine {
     }
 
     public record WorkingFace(BlockPos offFrom, BlockPos toward, int corridor, int branch) {
+    }
+
+    private static OwnMine.Goal readGoal(CompoundTag tag, String key) {
+        try {
+            return OwnMine.Goal.fromSavedName(tag.getString(key));
+        } catch (IllegalArgumentException unknown) {
+            return OwnMine.Goal.ALL;
+        }
     }
 
     public enum Goal {

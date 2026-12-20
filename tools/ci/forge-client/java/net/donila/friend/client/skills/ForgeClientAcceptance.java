@@ -7,11 +7,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
+import net.donila.friend.task.OwnMine;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -23,8 +25,11 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -197,12 +202,15 @@ public final class ForgeClientAcceptance {
     }
 
     private static void prepareWorld(Minecraft game) {
+        checkTrackingReset();
         UUID playerId = game.player.getUUID();
         var server = game.getSingleplayerServer();
         server.execute(() -> {
             try {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerId);
                 ServerLevel level = player.serverLevel();
+                checkTorchTransfer(player, level);
+                checkRainGoal(player);
                 BlockPos origin = player.blockPosition().atY(Math.min(player.blockPosition().getY() + 16, level.getMaxBuildHeight() - 6));
                 for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-4, 0, -4), origin.offset(4, 0, 4))) {
                     level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
@@ -221,6 +229,68 @@ public final class ForgeClientAcceptance {
                 fixtureFailure = failure;
             }
         });
+    }
+
+    private static void checkTrackingReset() {
+        PointerHud.reset();
+        PointerHud.onSearchStart();
+        require(PointerHud.searching() && !PointerHud.passiveOn(), "active search must not enable the passive subscription");
+        PointerHud.toggle();
+        PointerHud.onSearchStop();
+        require(PointerHud.passiveOn(), "ending active search must keep a separately enabled passive subscription");
+        PointerHud.reset();
+        require(!PointerHud.passiveOn() && !PointerHud.searching(), "tracking state survives logout");
+        System.out.println("CI_FORGE_TRACKING_RESET_OK");
+    }
+
+    private static void checkTorchTransfer(ServerPlayer player, ServerLevel level) {
+        BoryaEntity miner = ModEntities.BORYA.create(level);
+        require(miner != null, "could not create the torch transfer fixture");
+        miner.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
+        for (int slot = 0; slot < 27; slot++) {
+            miner.bag().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        var inventory = player.getInventory();
+        ItemStack original = inventory.getItem(0);
+        try {
+            inventory.setItem(0, new ItemStack(Items.TORCH, 16));
+            miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
+            miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 16 && OwnMine.carriedTorchCount(miner) == 0,
+                "a full bag must leave all torches with the player");
+
+            miner.bag().setItem(0, new ItemStack(Items.TORCH, 60));
+            miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
+            miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 12 && OwnMine.carriedTorchCount(miner) == 64,
+                "a nearly full bag must transfer only the four torches that fit");
+        } finally {
+            inventory.setItem(0, original);
+        }
+        System.out.println("CI_FORGE_TORCH_TRANSFER_OK");
+    }
+
+    private static void checkRainGoal(ServerPlayer player) {
+        OwnMine original = new OwnMine();
+        long now = player.serverLevel().getGameTime();
+        original.afterRain(player.getUUID(), now, OwnMine.Goal.DIAMOND);
+        CompoundTag stored = new CompoundTag();
+        original.save(stored);
+
+        OwnMine restored = new OwnMine();
+        restored.load(stored, now);
+        CompoundTag resaved = new CompoundTag();
+        restored.save(resaved);
+        require(restored.waitRain() && resaved.getCompound("СвояШахта").getString("rainGoal").equals(OwnMine.Goal.DIAMOND.savedName),
+            "diamond expedition must keep its goal after reloading the rain wait");
+
+        stored.getCompound("СвояШахта").remove("rainGoal");
+        restored.load(stored, now);
+        resaved = new CompoundTag();
+        restored.save(resaved);
+        require(restored.waitRain() && resaved.getCompound("СвояШахта").getString("rainGoal").equals(OwnMine.Goal.ALL.savedName),
+            "legacy rain waits must keep the original mixed-ore default");
+        System.out.println("CI_FORGE_RAIN_GOAL_OK");
     }
 
     private static void downBorya(Minecraft game) {

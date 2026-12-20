@@ -31,7 +31,6 @@ public final class PointerHud {
         McFriend.id("textures/gui/glow/dot_3.png")
     };
     private static boolean enabled;
-    private static boolean borrowed;
     private static boolean searching;
     private static boolean remoteValid;
     private static double remoteX;
@@ -60,29 +59,19 @@ public final class PointerHud {
 
     public static void toggle() {
         enabled = !enabled;
-        borrowed = false;
         tell(Language.tr(enabled ? "Пассивное отслеживание включено" : "Пассивное отслеживание выключено"));
     }
 
     public static void onSearchStart() {
-        borrowed = !enabled;
-        enabled = true;
         searching = true;
     }
 
     public static void onSearchStop() {
-        if (borrowed) {
-            enabled = false;
-        }
-        borrowed = false;
         searching = false;
     }
 
     public static void reset() {
-        if (borrowed) {
-            enabled = false;
-        }
-        borrowed = false;
+        enabled = false;
         searching = false;
         remoteValid = false;
     }
@@ -95,7 +84,7 @@ public final class PointerHud {
     }
 
     public static void render(GuiGraphics graphics, float partialTick) {
-        if (!enabled) {
+        if (!enabled && !searching) {
             return;
         }
 
