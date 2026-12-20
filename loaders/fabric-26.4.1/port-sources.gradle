@@ -4,6 +4,26 @@ def overlay = layout.projectDirectory.dir('src/main/java')
 def shared = ['../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java']
 def names = [
     'ResourceLocation': 'Identifier',
+    'net.minecraft.world.InteractionResultHolder': 'net.minecraft.world.InteractionResult',
+    'InteractionResultHolder<ItemStack>': 'InteractionResult',
+    'InteractionResultHolder.success(held)': 'InteractionResult.SUCCESS.heldItemTransformedTo(held)',
+    'InteractionResultHolder.consume(held)': 'InteractionResult.CONSUME.heldItemTransformedTo(held)',
+    'InteractionResultHolder.pass(held)': 'InteractionResult.PASS',
+    'InteractionResultHolder.fail(held)': 'InteractionResult.FAIL',
+    'InteractionResultHolder.pass(player.getItemInHand(hand))': 'InteractionResult.PASS',
+    'InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide)': '(world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME).heldItemTransformedTo(user.getItemInHand(hand))',
+    'RelativeMovement': 'Relative',
+    'DimensionTransition': 'TeleportTransition',
+    'changeDimension(TeleportTransition teleportTarget)': 'teleport(TeleportTransition teleportTarget)',
+    'changeDimension(teleportTarget)': 'teleport(teleportTarget)',
+    'this.changeDimension(': 'this.teleport(',
+    'Set<Relative> flags, float yaw, float pitch)': 'Set<Relative> flags, float yaw, float pitch, boolean resetCamera)',
+    'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch)': 'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch, resetCamera)',
+    'net.minecraft.world.level.GameRules': 'net.minecraft.world.level.gamerules.GameRules',
+    'who.level().getGameRules()': 'who.level() instanceof ServerLevel workLevel && workLevel.getGameRules()',
+    'getGameRules().getBoolean': 'getGameRules().get',
+    'GameRules.RULE_MOBGRIEFING': 'GameRules.MOB_GRIEFING',
+    'GameRules.RULE_DOMOBSPAWNING': 'GameRules.SPAWN_MOBS',
     'ServerEntityWorldChangeEvents': 'ServerEntityLevelChangeEvents',
     'ServerWorldEvents': 'ServerLevelEvents',
     'AFTER_PLAYER_CHANGE_WORLD': 'AFTER_PLAYER_CHANGE_LEVEL',
@@ -40,7 +60,11 @@ def names = [
     'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
 ]
 def patterns = names.collectEntries { old, replacement ->
-    [java.util.regex.Pattern.compile('(?<![\\w$])' + java.util.regex.Pattern.quote(old) + '(?![\\w$])'), replacement]
+    [java.util.regex.Pattern.compile(
+        (Character.isJavaIdentifierPart(old.charAt(0)) ? '(?<![\\w$])' : '') +
+            java.util.regex.Pattern.quote(old) +
+            (Character.isJavaIdentifierPart(old.charAt(old.length() - 1)) ? '(?![\\w$])' : '')
+    ), replacement]
 }
 
 tasks.register('preparePortSources', Sync) {
