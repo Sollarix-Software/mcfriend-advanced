@@ -81,7 +81,7 @@ final class TowardTheChest {
                 return TowardTheChest.Result.GO;
             } else if (!this.movedOver) {
                 Container boxN = Box.at(world3, this.chest);
-                int n = boxN == null ? 0 : Excess.placed2(who, boxN);
+                int n = boxN == null ? 0 : Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest));
                 this.placed += n;
                 McFriend.LOGGER
                     .info(

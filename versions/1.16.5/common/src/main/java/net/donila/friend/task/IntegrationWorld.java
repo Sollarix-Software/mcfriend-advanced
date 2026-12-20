@@ -1,6 +1,11 @@
 package net.donila.friend.task;
 
+import net.minecraft.util.math.Box;
+import net.donila.friend.module.FriendModules;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.SecurityCraftProtection;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.donila.friend.module.WildlifeModule;
 import net.donila.friend.module.ZombieAwarenessModule;
 import net.minecraft.util.registry.Registry;
@@ -28,6 +33,15 @@ public final class IntegrationWorld {
         return Double.NaN;
     }
 
+    public static boolean nearSecurityTrap(BoryaEntity who) {
+        World world = who.getEntityWorld();
+        BlockPos feet = who.getBlockPos();
+        for (BlockPos cell : BlockPos.iterate(feet.add(-2, -1, -2), feet.add(2, 1, 2))) {
+            if (world.isChunkLoaded(cell) && SecurityCraftProtection.trap(world.getBlockState(cell).getBlock())) return true;
+        }
+        return false;
+    }
+
     public static boolean noisyWork(BoryaEntity who) {
         Task work = who.tasks().current();
         return work instanceof Mines || work instanceof DigsStone || work instanceof Wood
@@ -50,8 +64,13 @@ public final class IntegrationWorld {
 
     static MobEntity retreatFrom(BoryaEntity who) {
         if (!WildlifeModule.enabled() && !ZombieAwarenessModule.alarmed(who)) return null;
-        MobEntity nearest = null;
-        double range = 12.0;
+        Object fireThreat = WildlifeModule.fireThreat(who);
+        if (fireThreat instanceof MobEntity) {
+            MobEntity dragon = (MobEntity) fireThreat;
+            if (dragon.isAlive() && dragon.getEntityWorld() == who.getEntityWorld()) return dragon;
+        }
+        MobEntity nearest = nearbyDragon(who);
+        double range = nearest == null ? 12.0 : Math.min(12.0, nearest.distanceTo(who));
         for (MobEntity mob : who.enemy().angry2()) {
             double distance = mob.distanceTo(who);
             if (!mob.isAlive() || mob.isInvisible() || distance >= range) continue;
@@ -62,6 +81,35 @@ public final class IntegrationWorld {
             }
         }
         return nearest;
+    }
+
+    private static MobEntity nearbyDragon(BoryaEntity who) {
+        if (!FriendModules.enabled(WildlifeModule.ICE_AND_FIRE)
+                || !FriendModules.option(WildlifeModule.ICE_AND_FIRE + ".avoidance", true)) return null;
+        MobEntity nearest = null;
+        double distance = 18.0;
+        for (MobEntity mob : who.getEntityWorld().getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(18),
+                candidate -> candidate.isAlive() && !candidate.isInvisible() && !tamed(candidate))) {
+            Identifier id = species(mob);
+            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
+            double nearby = mob.distanceTo(who);
+            if (nearby < distance && who.canSee(mob)) {
+                nearest = mob;
+                distance = nearby;
+            }
+        }
+        return nearest;
+    }
+
+    public static void dragonFire(Object source, double x, double y, double z) {
+        if (!(source instanceof MobEntity)) return;
+        MobEntity dragon = (MobEntity) source;
+        if (dragon.getEntityWorld().isClient) return;
+        Box area = new Box(x - 6, y - 4, z - 6, x + 6, y + 4, z + 6);
+        for (BoryaEntity who : dragon.getEntityWorld().getEntitiesByClass(BoryaEntity.class, area,
+                candidate -> candidate.isAlive() && !candidate.perished())) {
+            WildlifeModule.rememberFire(who, dragon);
+        }
     }
 
     public static void observeWildlife(BoryaEntity who, WildlifeModule module) {

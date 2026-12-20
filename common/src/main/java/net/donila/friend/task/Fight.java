@@ -564,12 +564,15 @@ public final class Fight implements Task {
                     Fear.stepBack(who, m);
                 } else {
                     double far = this.jumpIn >= 0L && !who.onGround() ? alongGround(who, m) : who.distanceTo(m);
+                    if (CombatIntegrations.avoidSwing(who) || CombatIntegrations.dodge(who, m)) return;
+                    if (TaczCombat.attack(who, m, now2)) return;
                     if (!this.bow(who, m, far, now2)) {
                         if (!(m instanceof Creeper creeper && this.withCreeper(who, creeper, far, now2))) {
                             if (!this.dodges(who, m, now2)) {
                                 if (!this.holdAhead(who, m, now2)) {
                                     if (!this.inCrowd(who, m, far, now2)) {
-                                        if (!(far > (this.jumpIn >= 0L && !who.onGround() ? 3.0 : 2.6)) && who.hasLineOfSight(m)) {
+                                        double meleeReach = CombatIntegrations.reach(who, this.jumpIn >= 0L && !who.onGround() ? 3.0 : 2.6);
+                                        if (far <= meleeReach && who.hasLineOfSight(m)) {
                                             this.tookOutWith = -1L;
                                             if (who.getRoute() != null && !who.getRoute().moves().isEmpty()) {
                                                 who.stop();

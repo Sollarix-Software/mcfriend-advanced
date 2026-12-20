@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class McFriendEntrypoint {
     public McFriendEntrypoint(FMLJavaModLoadingContext context) {
         net.donila.friend.module.recovery.RecoveryModule.enablePlatform();
+        net.donila.friend.task.TaczCombat.enableMagazineAccess();
         McFriendForge.initialize(context.getModEventBus());
     }
 }

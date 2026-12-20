@@ -3,6 +3,7 @@
  */
 package net.donila.friend.move;
 
+import net.donila.friend.module.SecurityCraftProtection;
 import net.donila.friend.move.Moves;
 import net.minecraft.block.AbstractPressurePlateBlock;
 import net.minecraft.block.BlockState;
@@ -46,6 +47,7 @@ public final class Terrain {
     }
 
     public static boolean passable(BlockView level, BlockPos pos, BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return false;
         if (state.isAir()) {
             return true;
         }
@@ -184,6 +186,7 @@ public final class Terrain {
 
     public static boolean intrudes(BlockView level, BlockPos cell, double low, double high) {
         BlockState state = level.getBlockState(cell);
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         if (state.isAir()) {
             return false;
         }
@@ -478,6 +481,7 @@ public final class Terrain {
     }
 
     public static boolean openableDoor(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof DoorBlock && DoorBlock.isWoodenDoor(state);
     }
 
@@ -486,6 +490,7 @@ public final class Terrain {
     }
 
     public static boolean openableGate(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof FenceGateBlock;
     }
 
@@ -633,11 +638,13 @@ public final class Terrain {
     }
 
     private static boolean hurts(BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return state.isOf(Blocks.COBWEB) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state) || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.NETHER_PORTAL) || state.isOf(Blocks.BUBBLE_COLUMN);
     }
 
     public static boolean wounded(BlockView level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return !state.isAir() && (Terrain.hurts(state) || Terrain.burning(level, cell));
     }
 
