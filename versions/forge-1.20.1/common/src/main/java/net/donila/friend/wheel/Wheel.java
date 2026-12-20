@@ -360,6 +360,10 @@ public final class Wheel {
 
     public static boolean waitAnswer(BoryaEntity borya) {
         Request r2 = borya.firewood();
+        if (r2 != null && !r2.question.isEmpty() && r2.answer.isEmpty() && r2.waitTo > 0L && borya.level().getGameTime() >= r2.waitTo) {
+            r2.question = "";
+            r2.waitTo = -1L;
+        }
         return borya.conduct() == BoryaEntity.SeeOff.ASKED
             || r2 != null && !r2.question.isEmpty() && r2.answer.isEmpty()
             || borya.gear().wait2()
@@ -393,11 +397,6 @@ public final class Wheel {
             inMine(borya, answer, conduct(borya), wait);
             household(borya, answer, conduct(borya), wait);
         } else {
-            if (r2 != null && "сундук".equals(r2.question)) {
-                answer.add(new WheelShow.Answer("дрова_отдай", "Отдай", true, ""));
-                answer.add(new WheelShow.Answer("дрова_пусть", "Пусть лежит", true, ""));
-            }
-
             String refusal = borya.firewoodRefusal();
             String conduct = conduct(borya);
             String cannot = !early(borya, 0).isEmpty()

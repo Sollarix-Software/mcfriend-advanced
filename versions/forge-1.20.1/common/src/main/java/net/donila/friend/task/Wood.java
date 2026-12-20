@@ -3390,10 +3390,10 @@ public final class Wood implements Task {
                 }
             } else if (this.sawYouDat(who, you)) {
                 who.stop();
-                this.lyingAtQuestion = logIntoChest(world3, r2);
-                r2.question = "сундук";
-                r2.waitTo = world3.getGameTime() + 1200L;
                 Remark.say2(who, Lines.FIREWOOD_IN_CHEST, this);
+                McFriend.LOGGER.info("Боря: дрова — сообщил, что сложил в сундук, и закончил");
+                who.firewood(null);
+                this.ended = true;
             }
         } else if (this.glanceIn != 0) {
             this.glanceIn(who, world3, r2, you);

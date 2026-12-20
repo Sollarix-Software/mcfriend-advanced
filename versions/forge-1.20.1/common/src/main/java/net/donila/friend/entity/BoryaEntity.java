@@ -2209,6 +2209,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         Component reason = this.getCombatTracker().getDeathMessage();
         BlockPos where = this.blockPosition();
         this.bubble.fallSilent();
+        if (this.firewood != null && !this.firewood.question.isEmpty() && this.firewood.answer.isEmpty()) {
+            this.firewood.question = "";
+            this.firewood.waitTo = -1L;
+        }
         this.tasks.interrupted(this, "здоровье кончилось");
         this.stop();
         this.diary.write(this.level().getGameTime(), "без сознания", "упал без сознания", "", 1, "без сознания", reason.getString());
