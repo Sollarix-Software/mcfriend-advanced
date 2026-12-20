@@ -29,6 +29,10 @@ public final class Tasks {
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
+    public static void registerIntegrations() {
+        FogRetreat.register();
+    }
+
     public static Tasks forBorya(HomeBuilding building) {
         List<Task> tasks = new ArrayList<>(
             List.of(
@@ -44,6 +48,7 @@ public final class Tasks {
                 building,
                 new Unload(),
                 new WalkHome(),
+                new FogRetreat(),
                 new LearnsToDig(),
                 new PickaxeGrief(),
                 new NewPickaxe(),
