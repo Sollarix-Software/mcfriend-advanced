@@ -107,6 +107,8 @@
   "mcfriend.settings.onboarding": "重新查看引导",
   "mcfriend.settings.onboarding.title": "相识",
   "mcfriend.settings.onboarding.welcome": "鲍里亚第一次和你一起进入世界。接下来是他的设置。",
+  "mcfriend.settings.onboarding.welcome.server": "在这个服务器上，鲍里亚是大家共有的，他的行为由服务器决定。接下来是你看到的鲍里亚的样子。",
+  "mcfriend.settings.server": "在这个服务器上，鲍里亚的其他设置由服务器决定。",
   "mcfriend.settings.onboarding.ready": "可以出发",
   "mcfriend.settings.onboarding.done": "已保存在这台电脑上。之后可以在鲍里亚的设置里修改。",
   "mcfriend.settings.onboarding.finish": "完成",
