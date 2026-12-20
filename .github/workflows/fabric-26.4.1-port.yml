@@ -24,6 +24,7 @@ jobs:
           manifest=$(curl --fail --silent --show-error --retry 3 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
           pinned=$(sed -n 's/^minecraft_version=//p' loaders/fabric-26.4.1/gradle.properties)
           latest=$(jq -er '.latest.release' <<< "$manifest")
+          printf 'Mojang latest.release is %s\n' "$latest"
           jq -e --arg version "$pinned" '.versions[] | select(.id == $version and .type == "release")' <<< "$manifest"
           printf 'Fabric port targets %s. Mojang latest.release is %s.\n' "$pinned" "$latest" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
