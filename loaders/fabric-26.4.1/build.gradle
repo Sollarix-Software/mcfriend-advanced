@@ -20,12 +20,14 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+apply from: 'port-sources.gradle'
+
 // Multiloader layout: the platform-independent code lives in ../common and is
 // compiled by every loader project. Nothing in common may reference a loader API.
 sourceSets {
     main {
         java {
-            srcDirs = ['../fabric-1.21.1/src/main/java', 'src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java']
+            srcDir tasks.named('preparePortSources')
         }
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']

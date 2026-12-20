@@ -1,0 +1,58 @@
+// Apply mechanical API renames in the 26.4.1 source set. Keep behavioural changes
+// in the port's own source tree, with the original relative path.
+def overlay = layout.projectDirectory.dir('src/main/java')
+def shared = ['../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java']
+def names = [
+    'ResourceLocation': 'Identifier',
+    'ServerEntityWorldChangeEvents': 'ServerEntityLevelChangeEvents',
+    'ServerWorldEvents': 'ServerLevelEvents',
+    'AFTER_PLAYER_CHANGE_WORLD': 'AFTER_PLAYER_CHANGE_LEVEL',
+    'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper': 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper',
+    'KeyBindingHelper': 'KeyMappingHelper',
+    'KeyMappingHelper.registerKeyBinding': 'KeyMappingHelper.registerKeyMapping',
+    'net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents': 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents',
+    'ItemGroupEvents': 'CreativeModeTabEvents',
+    'modifyEntriesEvent': 'modifyOutputEvent',
+    'ClientCommandManager': 'ClientCommands',
+    'net.minecraft.world.entity.animal.Sheep': 'net.minecraft.world.entity.animal.sheep.Sheep',
+    'net.minecraft.world.entity.animal.Cow': 'net.minecraft.world.entity.animal.cow.Cow',
+    'net.minecraft.world.entity.animal.Pig': 'net.minecraft.world.entity.animal.pig.Pig',
+    'net.minecraft.world.entity.animal.Chicken': 'net.minecraft.world.entity.animal.chicken.Chicken',
+    'net.minecraft.world.entity.animal.Goat': 'net.minecraft.world.entity.animal.goat.Goat',
+    'net.minecraft.world.entity.animal.Rabbit': 'net.minecraft.world.entity.animal.rabbit.Rabbit',
+    'net.minecraft.world.entity.animal.Fox': 'net.minecraft.world.entity.animal.fox.Fox',
+    'net.minecraft.world.entity.animal.Turtle': 'net.minecraft.world.entity.animal.turtle.Turtle',
+    'net.minecraft.world.entity.animal.Frog': 'net.minecraft.world.entity.animal.frog.Frog',
+    'net.minecraft.world.entity.animal.horse': 'net.minecraft.world.entity.animal.equine',
+    'net.minecraft.world.entity.monster.Zombie': 'net.minecraft.world.entity.monster.zombie.Zombie',
+    'net.minecraft.world.entity.monster.Husk': 'net.minecraft.world.entity.monster.zombie.Husk',
+    'net.minecraft.world.entity.monster.Drowned': 'net.minecraft.world.entity.monster.zombie.Drowned',
+    'net.minecraft.world.entity.monster.AbstractSkeleton': 'net.minecraft.world.entity.monster.skeleton.AbstractSkeleton',
+    'net.minecraft.world.entity.monster.Spider': 'net.minecraft.world.entity.monster.spider.Spider',
+    'net.minecraft.world.entity.monster.Evoker': 'net.minecraft.world.entity.monster.illager.Evoker',
+    'net.minecraft.world.entity.monster.Pillager': 'net.minecraft.world.entity.monster.illager.Pillager',
+    'net.minecraft.world.entity.monster.Vindicator': 'net.minecraft.world.entity.monster.illager.Vindicator',
+    'net.minecraft.world.entity.npc.WanderingTrader': 'net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader',
+    'net.minecraft.world.entity.vehicle.Boat': 'net.minecraft.world.entity.vehicle.boat.Boat',
+    'net.minecraft.world.entity.vehicle.ChestBoat': 'net.minecraft.world.entity.vehicle.boat.ChestBoat',
+    'net.minecraft.world.entity.vehicle.AbstractMinecartContainer': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer',
+    'net.minecraft.world.entity.vehicle.AbstractMinecart': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecart',
+    'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
+]
+def patterns = names.collectEntries { old, replacement ->
+    [java.util.regex.Pattern.compile('(?<![\\w$])' + java.util.regex.Pattern.quote(old) + '(?![\\w$])'), replacement]
+}
+
+tasks.register('preparePortSources', Sync) {
+    inputs.property('apiRenames', names)
+    filteringCharset = 'UTF-8'
+    from(shared) {
+        include '**/*.java'
+        exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
+        filter { String line ->
+            patterns.inject(line) { current, match -> match.key.matcher(current).replaceAll(match.value) }
+        }
+    }
+    from(overlay)
+    into layout.buildDirectory.dir('generated/sources/fabric-port')
+}
