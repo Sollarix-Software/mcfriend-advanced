@@ -445,7 +445,7 @@ public final class Wheel {
             int tier = Axes.tierBy(borya);
             if (cannot.isEmpty() && tier >= 4) {
                 for (int howMany : tier >= 5 ? new int[]{16, 32, 64, 128} : new int[]{16, 32, 64}) {
-                    answer.add(new WheelShow.Answer("дерево:" + howMany, String.valueOf(howMany), true, "", "Попросить…/Добудь дерева"));
+                    answer.add(new WheelShow.Answer("дерево:" + howMany, String.valueOf(howMany), true, "", "Поручения…/Добудь дерева"));
                 }
 
                 answer.add(food2(borya, conduct, wait));
