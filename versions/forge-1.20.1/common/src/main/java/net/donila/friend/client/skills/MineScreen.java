@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.skills.MineProgress;
+import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillSync;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -409,6 +411,7 @@ public class MineScreen extends Screen {
 
     private void rememberShow() {
         MineProgress.show2(new ArrayList<>(this.showWall), new ArrayList<>(this.showNode));
+        SkillSync.showTree(OpenSkills.MINE, MineProgress.showWall(), MineProgress.showNode());
     }
 
     private static double heldDown(double x, double a, double b) {
@@ -574,6 +577,7 @@ public class MineScreen extends Screen {
 
         this.pickaxeFlared = MineProgress.take("к1") && !MineProgress.pickaxeShow();
         MineProgress.windowMineOpens();
+        SkillSync.notice(SkillSync.MINE_WINDOW_OPENED);
     }
 
     public void resize(Minecraft client, int width, int height) {
@@ -618,7 +622,9 @@ public class MineScreen extends Screen {
         this.unlock = null;
         this.rememberShow();
         if (MineProgress.take("к1")) {
-            MineProgress.showPickaxe();
+            if (MineProgress.showPickaxe()) {
+                SkillSync.notice(SkillSync.MINE_PICKAXE_SHOWN);
+            }
             this.pickaxeFlared = false;
         }
     }
@@ -736,6 +742,7 @@ public class MineScreen extends Screen {
     private void take2(MineScreen.Node n) {
         if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == MineScreen.Kind.MAY) {
             if (!pickaxe(n) && MineProgress.take2(n.id())) {
+                SkillSync.buy(OpenSkills.MINE, n.id());
                 this.take = new MineScreen.Taking(n, Util.getMillis());
             } else {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
@@ -873,7 +880,9 @@ public class MineScreen extends Screen {
                 this.openShort = -1L;
                 if (this.pickaxeFlared) {
                     this.pickaxeFlared = false;
-                    MineProgress.showPickaxe();
+                    if (MineProgress.showPickaxe()) {
+                        SkillSync.notice(SkillSync.MINE_PICKAXE_SHOWN);
+                    }
                     this.take = new MineScreen.Taking(node("к1"), now);
                 } else {
                     this.next();
