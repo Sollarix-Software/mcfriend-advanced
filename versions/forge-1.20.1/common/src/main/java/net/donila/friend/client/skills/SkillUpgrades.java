@@ -38,6 +38,7 @@ final class SkillUpgrades {
             int st = SkillTiers.tier(id);
             if (st > SkillTiers.show2(id)) {
                 SkillTiers.show2(id, st);
+                SkillSync.showTier(id, st);
             }
             h.tookOffPromotion();
         }
