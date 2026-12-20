@@ -1,4 +1,6 @@
 {
+  "mcfriend.ae2.received": "Borya retrieved %s from the ME network.",
+  "mcfriend.ae2.unavailable": "Borya could not retrieve the item from the ME network.",
   "entity.mcfriend.friend": "Friend",
   "entity.mcfriend.walker": "Walker",
   "entity.mcfriend.borya": "Borya",
