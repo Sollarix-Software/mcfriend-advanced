@@ -105,6 +105,7 @@ public class McFriend {
             CreateTerrain.register();
             CombatIntegrations.register();
             net.donila.friend.task.Butchercraft.register();
+            net.donila.friend.task.Ae2Module.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
