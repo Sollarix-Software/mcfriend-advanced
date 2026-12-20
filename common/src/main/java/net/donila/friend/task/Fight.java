@@ -565,6 +565,7 @@ public final class Fight implements Task {
                 } else {
                     double far = this.jumpIn >= 0L && !who.onGround() ? alongGround(who, m) : who.distanceTo(m);
                     if (CombatIntegrations.avoidSwing(who) || CombatIntegrations.dodge(who, m)) return;
+                    if (TaczCombat.attack(who, m, now2)) return;
                     if (!this.bow(who, m, far, now2)) {
                         if (!(m instanceof Creeper creeper && this.withCreeper(who, creeper, far, now2))) {
                             if (!this.dodges(who, m, now2)) {
