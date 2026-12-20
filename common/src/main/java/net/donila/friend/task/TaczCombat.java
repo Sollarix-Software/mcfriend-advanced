@@ -24,6 +24,7 @@ public final class TaczCombat implements FriendModule {
     private static final String ID = "tacz";
     private static final double MAX_RANGE = 16;
     private static TaczCombat active;
+    private static boolean magazineAccess;
     private final Map<BoryaEntity, Firing> firing = new WeakHashMap<>();
     private GunApi api;
 
@@ -49,18 +50,70 @@ public final class TaczCombat implements FriendModule {
         }
     }
 
+    public static void enableMagazineAccess() {
+        magazineAccess = true;
+    }
+
+    public static boolean exposesAmmo(BoryaEntity who) {
+        TaczCombat module = active;
+        return magazineAccess && module != null && FriendModules.option(ID, false)
+            && module.firing.containsKey(who) && !who.level().isClientSide && who.isAlive()
+            && module.firing.get(who).gun == who.getMainHandItem();
+    }
+
+    public static boolean compatibleAmmo(BoryaEntity who, ItemStack stack) {
+        if (!exposesAmmo(who) || stack.isEmpty()) return false;
+        try {
+            return active.api.matches(who.getMainHandItem(), stack);
+        } catch (ReflectiveOperationException | LinkageError error) {
+            active = null;
+            McFriend.LOGGER.warn("TaCZ ammo bridge disabled after API failure", error);
+            return false;
+        }
+    }
+
     static boolean attack(BoryaEntity who, Mob target, long now) {
         TaczCombat module = active;
         int level = FightProgress.levelN();
         if (module == null || !FriendModules.option(ID, false) || level < 1
-            || who.isInWater() || !who.onGround() || !safeShot(who, target)) return false;
+            || who.isInWater() || !who.onGround() || !(target instanceof Enemy) || !target.isAlive()
+            || target.isAlliedTo(who)) return false;
         try {
-            return module.tryShot(who, target, now, level);
+            if (safeShot(who, target)) {
+                if (magazineAccess && module.api.reloading(who)) module.api.cancelReload.invoke(who);
+                return module.tryShot(who, target, now, level);
+            }
+            return magazineAccess && level >= 3 && !who.hasLineOfSight(target)
+                && who.distanceTo(target) >= 5 && who.distanceTo(target) <= MAX_RANGE
+                && module.reloadInCover(who, now);
         } catch (ReflectiveOperationException | LinkageError error) {
             active = null;
             McFriend.LOGGER.warn("TaCZ combat disabled after API failure", error);
             return false;
         }
+    }
+
+    private boolean reloadInCover(BoryaEntity who, long now) throws ReflectiveOperationException {
+        ItemStack held = who.getMainHandItem();
+        if (!api.operator.isInstance(who) || who.hasBagOverflow() || !api.supports(held) || api.hasRounds(held)) return false;
+        Firing state = firing.computeIfAbsent(who, unused -> new Firing());
+        if (state.gun != held) {
+            api.draw.invoke(who, (Supplier<ItemStack>) who::getMainHandItem);
+            state.gun = held;
+            state.shots = 0;
+            state.next = now + 12;
+        }
+        if (api.reloading(who)) {
+            who.stop();
+            return true;
+        }
+        if (!(boolean) api.canReload.invoke(held.getItem(), who, held)) return false;
+        who.stop();
+        if (now >= state.next) {
+            api.reload.invoke(who);
+            state.next = now + 10;
+        }
+        return true;
     }
 
     private boolean tryShot(BoryaEntity who, Mob target, long now, int level) throws ReflectiveOperationException {
@@ -148,6 +201,18 @@ public final class TaczCombat implements FriendModule {
         private final Class<?> gun = Class.forName("com.tacz.guns.api.item.gun.AbstractGunItem");
         private final Method draw = operator.getMethod("draw", Supplier.class);
         private final Method bolt = operator.getMethod("bolt");
+        private final Method reload = operator.getMethod("reload");
+        private final Method cancelReload = operator.getMethod("cancelReload");
+        private final Method reloadState = operator.getMethod("getSynReloadState");
+        private final Method reloadStateType = reloadState.getReturnType().getMethod("getStateType");
+        private final Method reloading = reloadStateType.getReturnType().getMethod("isReloading");
+        private final Method canReload = gun.getMethod("canReload", LivingEntity.class, ItemStack.class);
+        private final Class<?> cartridge = Class.forName("com.tacz.guns.api.item.IAmmo");
+        private final Class<?> ammoBox = Class.forName("com.tacz.guns.api.item.IAmmoBox");
+        private final Method matchesCartridge = cartridge.getMethod("isAmmoOfGun", ItemStack.class, ItemStack.class);
+        private final Method matchesBox = ammoBox.getMethod("isAmmoBoxOfGun", ItemStack.class, ItemStack.class);
+        private final Method boxCreative = ammoBox.getMethod("isCreative", ItemStack.class);
+        private final Method boxCount = ammoBox.getMethod("getAmmoCount", ItemStack.class);
         private final Method shoot = operator.getMethod("shoot", Supplier.class, Supplier.class);
         private final Method gunId = gun.getMethod("getGunId", ItemStack.class);
         private final Method ammo = gun.getMethod("getCurrentAmmoCount", ItemStack.class);
@@ -159,6 +224,18 @@ public final class TaczCombat implements FriendModule {
             .getMethod("getCommonGunIndex", ResourceLocation.class);
 
         private GunApi() throws ReflectiveOperationException {}
+
+        private boolean reloading(BoryaEntity borya) throws ReflectiveOperationException {
+            return operator.isInstance(borya)
+                && (boolean) reloading.invoke(reloadStateType.invoke(reloadState.invoke(borya)));
+        }
+
+        private boolean matches(ItemStack gunStack, ItemStack possibleAmmo) throws ReflectiveOperationException {
+            Object item = possibleAmmo.getItem();
+            if (cartridge.isInstance(item)) return (boolean) matchesCartridge.invoke(item, gunStack, possibleAmmo);
+            return ammoBox.isInstance(item) && !(boolean) boxCreative.invoke(item, possibleAmmo)
+                && (int) boxCount.invoke(item, possibleAmmo) > 0 && (boolean) matchesBox.invoke(item, gunStack, possibleAmmo);
+        }
 
         private boolean supports(ItemStack stack) throws ReflectiveOperationException {
             if (stack.isEmpty() || !gun.isInstance(stack.getItem())) return false;
