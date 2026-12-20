@@ -559,7 +559,10 @@ public final class OwnMine {
 
         if (this.trip != null) {
             CompoundTag p = new CompoundTag();
-            p.putUUID("owner", this.trip.whose);
+            if (this.trip.whose != null) {
+                p.putUUID("owner", this.trip.whose);
+            }
+
             p.putLong("start", this.trip.began);
             p.putInt("quota", this.trip.norm);
             p.putIntArray("share", this.trip.share2);
