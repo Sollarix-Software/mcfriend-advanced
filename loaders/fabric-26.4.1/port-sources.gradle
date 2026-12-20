@@ -1,8 +1,41 @@
 // Apply mechanical API renames in the 26.4.1 source set. Keep behavioural changes
 // in the port's own source tree, with the original relative path.
 def overlay = layout.projectDirectory.dir('src/main/java')
-def shared = ['../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java']
+def shared = ['../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java', '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java']
 def names = [
+    'net.minecraft.Util': 'net.minecraft.util.Util',
+    'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
+    'GuiGraphics': 'GuiGraphicsExtractor',
+    'net.minecraft.client.model.PlayerModel': 'net.minecraft.client.model.player.PlayerModel',
+    'net.minecraft.client.renderer.RenderType': 'net.minecraft.client.renderer.rendertype.RenderType',
+    'net.minecraft.client.resources.PlayerSkin': 'net.minecraft.world.entity.player.PlayerSkin',
+    'net.minecraft.commands.synchronization.SuggestionProviders': 'net.minecraft.commands.suggestions.SuggestionProviders',
+    'net.minecraft.world.entity.animal.IronGolem': 'net.minecraft.world.entity.animal.golem.IronGolem',
+    'net.minecraft.world.entity.MobSpawnType': 'net.minecraft.world.entity.EntitySpawnReason',
+    'MobSpawnType': 'EntitySpawnReason',
+    'net.minecraft.world.entity.monster.EnderMan': 'net.minecraft.world.entity.monster.Enderman',
+    'EnderMan': 'Enderman',
+    'net.minecraft.world.entity.monster.MagmaCube': 'net.minecraft.world.entity.monster.cubemob.MagmaCube',
+    'net.minecraft.world.entity.monster.Skeleton': 'net.minecraft.world.entity.monster.skeleton.Skeleton',
+    'net.minecraft.world.entity.monster.Slime': 'net.minecraft.world.entity.monster.cubemob.Slime',
+    'net.minecraft.world.entity.npc.Villager': 'net.minecraft.world.entity.npc.villager.Villager',
+    'net.minecraft.world.entity.projectile.AbstractArrow': 'net.minecraft.world.entity.projectile.arrow.AbstractArrow',
+    'net.minecraft.world.entity.projectile.Arrow': 'net.minecraft.world.entity.projectile.arrow.Arrow',
+    'net.minecraft.world.entity.projectile.ThrownPotion': 'net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion',
+    'ThrownPotion': 'AbstractThrownPotion',
+    'net.minecraft.world.inventory.ClickType': 'net.minecraft.world.inventory.ContainerInput',
+    'ClickType': 'ContainerInput',
+    'net.minecraft.world.item.ArmorMaterial': 'net.minecraft.world.item.equipment.ArmorMaterial',
+    'net.minecraft.world.item.ArmorMaterials': 'net.minecraft.world.item.equipment.ArmorMaterials',
+    'net.minecraft.world.item.component.Unbreakable': 'net.minecraft.util.Unit',
+    'new Unbreakable(false)': 'Unit.INSTANCE',
+    'net.minecraft.world.level.block.state.properties.DripstoneThickness': 'net.minecraft.world.level.block.state.properties.SpeleothemThickness',
+    'DripstoneThickness': 'SpeleothemThickness',
+    'net.minecraft.world.level.BlockAndTintGetter': 'net.minecraft.client.renderer.block.BlockAndTintGetter',
+    'net.minecraft.world.level.levelgen.feature.ConfiguredFeature': 'net.minecraft.world.level.levelgen.feature.Feature',
+    'ConfiguredFeature<?, ?>': 'Feature',
+    'ConfiguredFeature': 'Feature',
+    'Registries.CONFIGURED_FEATURE': 'Registries.FEATURE',
     'ResourceLocation': 'Identifier',
     'net.minecraft.world.InteractionResultHolder': 'net.minecraft.world.InteractionResult',
     'InteractionResultHolder<ItemStack>': 'InteractionResult',
@@ -57,6 +90,7 @@ def names = [
     'net.minecraft.world.entity.vehicle.ChestBoat': 'net.minecraft.world.entity.vehicle.boat.ChestBoat',
     'net.minecraft.world.entity.vehicle.AbstractMinecartContainer': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer',
     'net.minecraft.world.entity.vehicle.AbstractMinecart': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecart',
+    'net.minecraft.world.entity.vehicle.Minecart': 'net.minecraft.world.entity.vehicle.minecart.Minecart',
     'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
 ]
 def patterns = names.collectEntries { old, replacement ->
