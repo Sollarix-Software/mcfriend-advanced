@@ -49,7 +49,7 @@ def main():
             "emotecraft=" + str(enabled).lower() + "\n", encoding="ascii")
         with running(directory, command, phase) as server:
             server.send("forceload add 0 0")
-            server.condition("if loaded 8 100 8", "CI_EMOTECRAFT_CHUNK_READY")
+            server.condition("if block 8 100 8 minecraft:air", "CI_EMOTECRAFT_CHUNK_READY")
             server.send('summon mcfriend:borya 8 100 8 {NoAI:1b,NoGravity:1b,Tags:["ci_emote"]}')
             server.condition("if entity @e[tag=ci_emote]", "CI_EMOTECRAFT_BORYA_READY")
         log = (directory / f"{phase}.log").read_text(encoding="utf-8", errors="replace")
