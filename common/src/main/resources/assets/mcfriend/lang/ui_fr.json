@@ -632,5 +632,8 @@
   "[дом] поставленное игроком": "[maison] placé par le joueur",
   "[дом] примерная зона": "[maison] zone approximative",
   "[дом] скрыто": "[maison] masqué",
-  "Место в древе — не решено": "Place dans l’arbre de compétences à déterminer"
+  "Место в древе — не решено": "Place dans l’arbre de compétences à déterminer",
+  "Активный поиск включён": "Recherche active activée",
+  "Активный поиск выключен": "Recherche active désactivée",
+  "Боря найден": "Borya trouvé"
 }

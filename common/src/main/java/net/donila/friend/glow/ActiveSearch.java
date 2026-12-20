@@ -10,6 +10,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -198,8 +199,9 @@ public final class ActiveSearch {
         return false;
     }
 
+    /** Текст — русская строка-ключ: игрок видит её на своём языке. */
     private static void tell(ServerPlayer player, String text) {
-        player.displayClientMessage(Component.literal(text), true);
+        player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, text)), true);
     }
 
     private static final class State {
