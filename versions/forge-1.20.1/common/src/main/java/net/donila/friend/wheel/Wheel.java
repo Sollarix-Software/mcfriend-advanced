@@ -18,6 +18,7 @@ import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
@@ -784,7 +785,19 @@ public final class Wheel {
     public static void opens2(ServerPlayer player, WheelAsk requestWord) {
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори рядом нет")), true);
+            BoryaEntity far = BoryaWindowServer.whose(player);
+            if (far == null) {
+                player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
+            } else {
+                List<WheelShow.Answer> answer = new ArrayList<>();
+                int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
+                    + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
+                    + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+                answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
+                Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
+            }
         } else {
             BlockPos bed = bed(player, requestWord.look());
             Platform.get().sendToPlayer(
