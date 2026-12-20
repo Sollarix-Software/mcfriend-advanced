@@ -245,6 +245,10 @@ public final class Excess {
         return Butchercraft.option("meatStock") && excess(who).stream().anyMatch(Butchercraft::meat);
     }
 
+    public static int placed2(BoryaEntity who, Container boxN) {
+        return placed2(who, boxN, false);
+    }
+
     static int placed2(BoryaEntity who, Container boxN, boolean meatStock) {
         Container sack = who.bag();
         int[] own = own(who);
