@@ -13,6 +13,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.client.glow.PointerHud;
+import net.donila.friend.client.skills.SkillsScreen;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.okno.BoryaWindowOpen;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
@@ -21,6 +25,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -75,6 +80,7 @@ public class WheelScreen extends Screen {
     private float cy;
     private boolean leave2;
     private long choiceIn = -1L;
+    private BoryaEntity dollCenter;
 
     public static boolean mayOpens(Minecraft game) {
         if (waitRelease && !keyPressed(game)) {
@@ -187,6 +193,10 @@ public class WheelScreen extends Screen {
         }
 
         this.centerH = this.linesQuestion.size() * 15 + (this.backSaw ? 10 : 0);
+        if (this.folder.isEmpty()) {
+            this.centerW = Math.max(this.centerW, 56.0F);
+            this.centerH = Math.max(this.centerH, 68.0F);
+        }
         this.radius = Math.max(this.centerW, this.centerH) / 2.0F + 6.0F;
         float ban = 2.0F * this.radius;
         int n = this.button.size();
@@ -301,7 +311,7 @@ public class WheelScreen extends Screen {
             this.drawPicButton(context, toward);
         }
 
-        this.drawPicQuestion(context);
+        this.drawPicQuestion(context, mouseX, mouseY);
         if (!this.leave2) {
             for (WheelScreen.Button toward : this.button) {
                 if (!toward.answer.may() && !toward.answer.whySo().isEmpty() && this.under(toward, mouseX, mouseY)) {
@@ -360,9 +370,34 @@ public class WheelScreen extends Screen {
         }
     }
 
-    private void drawPicQuestion(GuiGraphics g) {
+    private BoryaEntity centeredBorya() {
+        if (this.minecraft == null || this.minecraft.level == null) {
+            return null;
+        }
+        if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
+            this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
+        }
+        return this.dollCenter;
+    }
+
+    private void drawPicQuestion(GuiGraphics g, int mouseX, int mouseY) {
         float o = Math.max(0.0F, Math.min(1.0F, this.question.o));
         if (!(o < 0.1F)) {
+            if (this.folder.isEmpty()) {
+                BoryaEntity borya = this.centeredBorya();
+                if (borya != null) {
+                    int scale = Math.max(12, Math.round(25.0F * this.question.m * this.share2));
+                    // 1.20.1 ставит фигуру ступнями на точку, а не в прямоугольник, как 1.21 (см. BoryaWindowScreen):
+                    // ступни опускаются на полроста от центра, углы взгляда считаются от центра.
+                    int centerX = Math.round(this.cx);
+                    int centerY = Math.round(this.cy);
+                    int feetPos = centerY + Math.round(borya.getBbHeight() * scale / 2.0F);
+                    InventoryScreen.renderEntityInInventoryFollowsMouse(
+                        g, centerX, feetPos, scale, (float)(centerX - mouseX), (float)(centerY - mouseY), borya
+                    );
+                    return;
+                }
+            }
             float lifts2 = this.backSaw ? 5.0F * this.question.m * this.share2 : 0.0F;
             float s = 1.3333334F * this.question.m * this.share2;
             g.pose().pushPose();
@@ -589,8 +624,14 @@ public class WheelScreen extends Screen {
                     }
                 }
 
-                if (!this.folder.isEmpty() && Math.hypot(mouseX - this.cx, mouseY - this.cy) <= this.radius * this.share2) {
-                    this.opensFolder(WheelShow.higher(this.folder));
+                if (Math.hypot(mouseX - this.cx, mouseY - this.cy) <= this.radius * this.share2) {
+                    if (!this.folder.isEmpty()) {
+                        this.opensFolder(WheelShow.higher(this.folder));
+                    } else {
+                        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        this.minecraft.setScreen(null);
+                        Platform.get().sendToServer(new BoryaWindowOpen());
+                    }
                 }
 
                 return true;
@@ -646,6 +687,10 @@ public class WheelScreen extends Screen {
 
     private void choice(WheelScreen.Button toward) {
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        if ("навыки".equals(toward.answer.id())) {
+            this.minecraft.setScreen(new SkillsScreen());
+            return;
+        }
         toward.pressed = true;
         this.choiceIn = Util.getMillis();
         Platform.get().sendToServer(new WheelPick(toward.answer.id(), this.wheel.bed()));
