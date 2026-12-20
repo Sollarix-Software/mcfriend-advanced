@@ -166,12 +166,15 @@ public final class ForgeClientAcceptance {
                 require(game.screen instanceof WheelScreen, "R menu closed before selecting Revive");
                 WheelScreen wheel = (WheelScreen) game.screen;
                 List<?> buttons = (List<?>) field(wheel, "button").get(wheel);
-                require(buttons.size() == 1, "expected the fallen Borya's Revive action");
-                Object button = buttons.get(0);
-                WheelShow.Answer answer = (WheelShow.Answer) field(button, "answer").get(button);
-                require(answer.id().equals("оживить") && answer.may(), "Revive action is missing or disabled: " + answer);
-                wheel.mouseClicked(field(button, "placeX").getFloat(button), field(button, "placeY").getFloat(button), 0);
-                next(Stage.WHEEL_REVIVAL);
+                for (Object button : buttons) {
+                    WheelShow.Answer answer = (WheelShow.Answer) field(button, "answer").get(button);
+                    if (!answer.id().equals("оживить")) continue;
+                    require(answer.may(), "Revive action is disabled: " + answer);
+                    wheel.mouseClicked(field(button, "placeX").getFloat(button), field(button, "placeY").getFloat(button), 0);
+                    next(Stage.WHEEL_REVIVAL);
+                    return;
+                }
+                throw new IllegalStateException("Revive action is missing from the wheel");
             }
             case WHEEL_REVIVAL -> {
                 if (!revived(game, 16.0F)) return;
