@@ -40,7 +40,7 @@ public final class Appearance extends SavedData {
     private static final Set<UUID> LOADED = ConcurrentHashMap.newKeySet();
 
     public static boolean firstBottom(Level world3) {
-        return (!WALL || firstBottomOnPrepWall) && world3.getDayTime() / 24000L < 1L;
+        return (!WALL || firstBottomOnPrepWall) && world3.getGameTime() / 24000L < 1L && world3.getDayTime() / 24000L < 1L;
     }
 
     private Appearance() {
