@@ -38,6 +38,7 @@ public final class CarryOnTest {
         SeasonsTest.register(event);
         InventoryTest.register(event);
         ButchercraftTest.register(event);
+        Ae2Test.register(event);
         ToughAsNailsTest.register(event);
         AdAstraTest.register(event);
         SecurityCraftTest.register(event);
