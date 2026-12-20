@@ -6,6 +6,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
