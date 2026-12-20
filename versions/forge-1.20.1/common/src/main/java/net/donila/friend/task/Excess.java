@@ -186,8 +186,7 @@ public final class Excess {
                 if (!candidate.test(p)) continue;
                 if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Box.trapped(world3, p)) continue;
                 boolean meatStock = Butchercraft.meatStock(world3, p);
-                var block = world3.getBlockState(p).getBlock();
-                if (meatStock || block instanceof ChestBlock || !who.hasBagOverflow() && block instanceof BarrelBlock) {
+                if (storage(who, world3, p, meatStock)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
                         Container boxN = Box.at(world3, p);
@@ -300,9 +299,17 @@ public final class Excess {
         return s;
     }
 
-    static boolean whole(ServerLevel world3, BlockPos p) {
-        return p != null && world3.isLoaded(p)
-            && (world3.getBlockState(p).getBlock() instanceof ChestBlock || Butchercraft.meatStock(world3, p));
+    // Куда можно разгрузиться: сундук, мясной склад Butchercraft или бочка, но бочка - только когда мешок
+    // не переполнен. chest() выбирает, а whole() проверяет выбранное по этому одному правилу: раньше whole()
+    // бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с полным мешком не брал еду.
+    static boolean storage(BoryaEntity who, ServerLevel world3, BlockPos p, boolean meatStock) {
+        return meatStock
+            || world3.getBlockState(p).getBlock() instanceof ChestBlock
+            || !who.hasBagOverflow() && world3.getBlockState(p).getBlock() instanceof BarrelBlock;
+    }
+
+    static boolean whole(BoryaEntity who, ServerLevel world3, BlockPos p) {
+        return p != null && world3.isLoaded(p) && storage(who, world3, p, Butchercraft.meatStock(world3, p));
     }
 
     static boolean needDoes(BoryaEntity who, ItemEntity e) {
