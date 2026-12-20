@@ -249,4 +249,4 @@ GitHub Actions запускает выделенные серверы без з�
 
 Серверные настройки в `mcfriend-server.properties` — `ae2`, `ae2.deposit`,
 `ae2.requests` и `ae2.diary`. Все включены по умолчанию.
-Целевые версии AE2 — Forge 1.20.1 (15.4.12) и NeoForge 1.21.1 (19.2.20 с GuideME).
+Целевые версии AE2 — Forge 1.20.1 (15.4.12) и NeoForge 1.21.1 (19.2.20 с GuideME 21.1.22).
