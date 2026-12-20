@@ -92,7 +92,7 @@ public class McFriend {
 
     public void onInitialize() {
         ModEntities.register();
-        FriendModules.init();
+        FriendModules.init(net.donila.friend.module.emotecraft.EmotecraftBridge::register);
         BoryaBag.register();
         Peepers.register();
         Sounds.register();

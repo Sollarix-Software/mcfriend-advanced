@@ -140,7 +140,9 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-一次构建全部目标并得到包含 jar 和 SHA-256 的表格：`.\tools\build-all.ps1`。
+一次构建四个默认 Gradle 目标并得到包含 jar 和 SHA-256 的表格：`.\tools\build-all.ps1`。
+NeoForge 1.20.1 和 Fabric 1.16.5 也是 Gradle 目标，但不在默认列表中；Forge 1.16.5 使用
+`.\versions\1.16.5\build.ps1 -Targets forge` 单独构建。
 
 在游戏中运行（开发）：
 

@@ -9,6 +9,7 @@ import net.donila.friend.platform.ClientOnly;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
+import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -99,7 +100,47 @@ extends PlayerEntityModel<WalkerEntity> {
                 this.leftSleeve.copyTransform(this.leftArm);
             }
         }
+        if (who instanceof BoryaEntity && !who.isSleeping() && !who.isUsingItem()
+                && !who.isTouchingWater() && !who.hasVehicle()) {
+            this.animateGesture((BoryaEntity) who, time);
+        }
         this.poseTail(who, step2, span, time);
+    }
+
+    private void animateGesture(BoryaEntity borya, float time) {
+        BoryaGesture gesture = borya.currentGesture();
+        if (gesture == null) return;
+        float elapsed = MathHelper.clamp(time - borya.gestureStartedAt(), 0.0F, gesture.duration());
+        float weight = MathHelper.clamp(Math.min(elapsed, gesture.duration() - elapsed) / 5.0F, 0.0F, 1.0F);
+        switch (gesture) {
+            case WAVE:
+                this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.35F);
+                this.rightArm.roll += weight * (-0.55F + 0.3F * MathHelper.sin(elapsed * 0.75F));
+                break;
+            case DANCE:
+                float swing = MathHelper.sin(elapsed * 0.44F);
+                this.rightArm.pitch += weight * (-0.7F + 0.7F * swing);
+                this.leftArm.pitch += weight * (-0.7F - 0.7F * swing);
+                this.rightArm.roll -= weight * 0.45F;
+                this.leftArm.roll += weight * 0.45F;
+                this.rightLeg.pitch += weight * 0.24F * swing;
+                this.leftLeg.pitch -= weight * 0.24F * swing;
+                break;
+            case CHEER:
+                this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.75F);
+                this.leftArm.pitch = MathHelper.lerp(weight, this.leftArm.pitch, -2.75F);
+                break;
+            case STRETCH:
+                this.rightArm.pitch = MathHelper.lerp(weight, this.rightArm.pitch, -2.25F);
+                this.leftArm.pitch = MathHelper.lerp(weight, this.leftArm.pitch, -2.25F);
+                this.rightArm.roll -= weight * 0.5F;
+                this.leftArm.roll += weight * 0.5F;
+                break;
+        }
+        this.rightSleeve.copyTransform(this.rightArm);
+        this.leftSleeve.copyTransform(this.leftArm);
+        this.rightPants.copyTransform(this.rightLeg);
+        this.leftPants.copyTransform(this.leftLeg);
     }
 
     /**
