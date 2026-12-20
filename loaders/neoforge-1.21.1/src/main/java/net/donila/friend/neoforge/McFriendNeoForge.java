@@ -42,7 +42,7 @@ public final class McFriendNeoForge {
         NeoRegistry.openRegistries();
         net.donila.friend.module.recovery.RecoveryModule.enablePlatform();
         McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
-        if (Platform.get().isModLoaded("plasmovoice")) {
+        if (platform.isModLoaded("plasmovoice")) {
             net.donila.friend.module.voice.McFriendPlasmoVoice.load();
         }
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
