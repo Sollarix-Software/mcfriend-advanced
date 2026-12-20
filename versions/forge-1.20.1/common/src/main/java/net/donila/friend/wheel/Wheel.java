@@ -201,9 +201,11 @@ public final class Wheel {
         if (bed != null) {
             HomeMemory.Home home = borya.home().home();
             String cannot = "";
+            boolean nearHome = home != null
+                && Math.hypot(bed.getX() + 0.5 - home.x(), bed.getZ() + 0.5 - home.z()) <= 28.0;
             if (home == null) {
                 cannot = "Дома нет";
-            } else if (!BoryaBed.inHome(home, bed)) {
+            } else if (!BoryaBed.inHome(home, bed) && !nearHome) {
                 cannot = "Кровать не в доме";
             } else if (bed.equals(borya.bed().where())) {
                 cannot = "Она и так его";
@@ -212,6 +214,13 @@ public final class Wheel {
             }
 
             answer.add(new WheelShow.Answer("кровать", "Это твоя кровать", cannot.isEmpty(), cannot));
+        }
+
+        HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
+        if (homeQuestion != HomeMemory.Question.NO) {
+            boolean relocation = homeQuestion == HomeMemory.Question.MOVE_HOUSE;
+            answer.add(new WheelShow.Answer("дом_да", relocation ? "Да, теперь живём тут" : "Насовсем, это наш дом", true, ""));
+            answer.add(new WheelShow.Answer("дом_времянка", relocation ? "Нет, это времянка" : "Просто времянка", true, ""));
         }
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -766,11 +775,18 @@ public final class Wheel {
                     borya.stockBlock().release();
                     break;
                 case "кровать":
+                    borya.home().enablePoint(bed);
                     boolean newName = !bed.equals(borya.bed().where());
                     borya.bed().assigned2(borya, bed);
                     if (newName) {
                         Remark.say2(borya, Lines.NEW_BED, null, Set.of("колесом"));
                     }
+                    break;
+                case "дом_да":
+                    borya.home().answerQuestion(borya, true, player.serverLevel().getGameTime());
+                    break;
+                case "дом_времянка":
+                    borya.home().answerQuestion(borya, false, player.serverLevel().getGameTime());
                     break;
                 case "разбудить":
                     Sleep.wokeHim(borya, player);

@@ -15,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -121,7 +122,7 @@ public final class OreIntoChest implements Task {
             double nearest = 4096.0;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-                if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                if (world3.isLoaded(p) && (world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > 4096.0)) {
                         Container boxN = Box.at(world3, p);

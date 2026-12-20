@@ -130,13 +130,13 @@ public class McFriend {
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
                         BoryaEntity borya = player.serverLevel()
-                            .getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(64.0))
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
                             .stream()
                             .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
                         Platform.get().sendToPlayer(
                             player,
-                            HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home().home())
+                            HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home())
                         );
                     }
                 )
