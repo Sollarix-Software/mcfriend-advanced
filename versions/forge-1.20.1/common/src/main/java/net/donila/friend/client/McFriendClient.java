@@ -62,8 +62,8 @@ public class McFriendClient {
             toggleEyes = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_eyes", Type.KEYSYM, 295, "category.mcfriend"));
             togglePaths = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_paths", Type.KEYSYM, 296, "category.mcfriend"));
             toggleRoute = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_route", Type.KEYSYM, 297, "category.mcfriend"));
-            togglePlaced = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_placed", Type.KEYSYM, 298, "category.mcfriend"));
         }
+        togglePlaced = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_placed", Type.KEYSYM, 298, "category.mcfriend"));
 
         openSkills = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.skills", Type.KEYSYM, 75, "category.mcfriend"));
         SkillsScreen.key = openSkills;
@@ -181,13 +181,11 @@ public class McFriendClient {
                     }
 
                     while (togglePlaced != null && togglePlaced.consumeClick()) {
-                        int mode2 = PlacedRenderer.toggle();
+                        boolean on = PlacedRenderer.toggleZones();
                         if (client.player != null) {
-                            client.player.displayClientMessage(Component.literal(switch (mode2) {
-                                case 1 -> Language.tr("[дом] поставленное игроком");
-                                case 2 -> Language.tr("[дом] примерная зона");
-                                default -> Language.tr("[дом] скрыто");
-                            }), true);
+                            client.player.displayClientMessage(Component.literal(
+                                Language.tr(on ? "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)" : "[дом] зоны СКРЫТЫ")
+                            ), true);
                         }
                     }
 
