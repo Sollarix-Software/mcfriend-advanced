@@ -32,6 +32,11 @@ def main():
         if phase == "disabled":
             settings = directory / "config" / "mcfriend-server.properties"
             settings.write_text("butchercraft=false\n", encoding="ascii")
+        (directory / "server.properties").write_text(
+            "online-mode=false\nserver-ip=127.0.0.1\nlevel-type=flat\nview-distance=4\n"
+            + "level-name=" + ("without-butchercraft" if phase == "absent" else "with-butchercraft") + "\n",
+            encoding="ascii",
+        )
         with running(directory, command, "butchercraft-" + phase) as server:
             server.send("mcfriend_butchercraft_test " + str(phase == "enabled").lower())
             server.await_log("CI_BUTCHERCRAFT_OK", 25)

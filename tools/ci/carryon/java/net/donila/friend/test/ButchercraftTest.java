@@ -26,8 +26,13 @@ final class ButchercraftTest {
             .then(Commands.argument("expected", BoolArgumentType.bool()).executes(context -> {
                 var source = context.getSource();
                 boolean expected = BoolArgumentType.getBool(context, "expected");
-                require(FriendModules.enabled("butchercraft") == expected, "activation");
-                if (expected) checkStorage(source.getLevel());
+                try {
+                    require(FriendModules.enabled("butchercraft") == expected, "activation");
+                    if (expected) checkStorage(source.getLevel());
+                } catch (RuntimeException | LinkageError error) {
+                    net.donila.friend.McFriend.LOGGER.error("Butchercraft acceptance failed", error);
+                    throw error;
+                }
                 source.sendSuccess(() -> Component.literal("CI_BUTCHERCRAFT_OK"), false);
                 return 1;
             })));
