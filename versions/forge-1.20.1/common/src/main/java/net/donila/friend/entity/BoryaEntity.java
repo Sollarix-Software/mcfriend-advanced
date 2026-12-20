@@ -2524,7 +2524,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.sinceGathered = 0;
                 double reach = Settings.get().pickupReach();
                 AABB box = this.getBoundingBox().inflate(reach, 0.5, reach);
-                Predicate<ItemEntity> TAKE = Drops.AGED
+                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()))
                     .and(
                         lying -> this.askedTask(lying)
                             || Drops.notFrom(this).test(lying)
@@ -3725,6 +3725,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
@@ -3826,6 +3827,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
