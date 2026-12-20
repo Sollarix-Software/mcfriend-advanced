@@ -361,3 +361,16 @@ GitHub Actions запускает выделенные серверы без з�
 Серверные настройки в `mcfriend-server.properties` — `ae2`, `ae2.deposit`,
 `ae2.requests` и `ae2.diary`. Все включены по умолчанию.
 Целевые версии AE2 — Forge 1.20.1 (15.4.12 с GuideME 20.1.7) и NeoForge 1.21.1 (19.2.20 с GuideME 21.1.22).
+
+## Simple Voice Chat (#40)
+
+На поддерживаемых целях Боря поворачивается к говорящему игроку в том же мире. После паузы
+он может ответить коротким синтезированным звуком из своей позиции. Дальность — до
+12 блоков для обычной речи и 4 для шёпота. Разговоры в группах не вызывают реакции.
+На сервере кратковременно хранится только признак речевой активности. Звук
+ответа создаётся самим McFriend.
+
+У звука Бори отдельная громкость `Borya` в меню Simple Voice Chat.
+В `mcfriend-server.properties` доступны `boryaVoice`, `boryaVoice.reactions`,
+`boryaVoice.whispers`, `boryaVoice.playback` и `boryaVoice.provider`.
+Приёмка запуска сервера использует Simple Voice Chat 2.6.27 на Fabric, Forge и NeoForge 1.21.1, а также на Forge 1.20.1.
