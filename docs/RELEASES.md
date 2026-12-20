@@ -66,8 +66,10 @@ Fabric указывается обязательная зависимость Fa
 | Fabric 1.16.5 | `versions/1.16.5/fabric/` | `gradlew build` |
 | Forge 1.16.5 | `versions/1.16.5/forge/` | `versions/1.16.5/build.ps1 -Targets forge` |
 
-Все цели разом — `tools/build-all.ps1` (1.16.5 Forge идёт отдельным скриптом: у него свой
-конвейер из Java 8 и ремапа, см. `versions/1.16.5/DELTA.md`).
+Четыре Gradle-цели по умолчанию разом — `tools/build-all.ps1`.
+NeoForge 1.20.1 и Fabric 1.16.5 имеют отдельные команды из таблицы выше;
+1.16.5 Forge идёт отдельным скриптом: у него свой конвейер из Java 8 и ремапа,
+см. `versions/1.16.5/DELTA.md`.
 
 ## Что проверено в игре
 

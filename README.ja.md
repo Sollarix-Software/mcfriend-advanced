@@ -141,7 +141,10 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-すべてを一度にビルドして、jar と SHA-256 の表を得るには：`.\tools\build-all.ps1`。
+デフォルトの4つの Gradle ターゲットを一度にビルドして、jar と SHA-256 の表を得るには：
+`.\tools\build-all.ps1`。NeoForge 1.20.1 と Fabric 1.16.5 も Gradle ターゲットですが、
+デフォルトリストには含まれません。Forge 1.16.5 は
+`.\versions\1.16.5\build.ps1 -Targets forge` で別途ビルドします。
 
 ゲーム内での実行（開発用）：
 

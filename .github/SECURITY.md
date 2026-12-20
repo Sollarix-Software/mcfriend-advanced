@@ -7,7 +7,7 @@
 | Minecraft | Загрузчики |
 |---|---|
 | 1.21.1 | Fabric, Forge, NeoForge |
-| 1.20.1 | Forge |
+| 1.20.1 | Forge, NeoForge |
 | 1.16.5 | Fabric, Forge |
 
 Старые релизы не исправляются, обновитесь до последнего со страницы [Releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases).
