@@ -24,6 +24,7 @@ def main():
     )
     shutil.copyfile(args.jar, mods / "mcfriend.jar")
     if args.target == "forge-1.20.1":
+        install_mod(directory, "guideme", "20.1.7", "forge", "1.20.1")
         install_mod(directory, "ae2", "15.4.12", "forge", "1.20.1")
     else:
         install_mod(directory, "guideme", "21.1.22", "neoforge", "1.21.1")
