@@ -42,6 +42,7 @@ public final class CarryOnTest {
         SecurityCraftTest.register(event);
         IceAndFireTest.register(event);
         FogTest.register(event);
+        CreateTest.register(event);
         event.getDispatcher().register(Commands.literal("mcfriend_carryon_test")
             .requires(source -> source.hasPermission(4))
             .executes(context -> {
