@@ -47,16 +47,56 @@ public final class AdAstraConditions implements FriendModule {
 
     public static boolean breathableStep(Level world, Vec3 origin, BlockPos target, double eyeHeight) {
         if (oxygen == null || !FriendModules.option(ID + ".oxygen", true)) return true;
-        Vec3 destination = Vec3.atBottomCenterOf(target);
-        boolean originBreathable = hasOxygen(world, BlockPos.containing(origin.add(0, eyeHeight, 0)));
-        int samples = Math.max(1, (int) Math.ceil(origin.distanceTo(destination) * 2));
-        for (int step = 1; step <= samples; ++step) {
-            BlockPos eye = BlockPos.containing(origin.lerp(destination, (double) step / samples).add(0, eyeHeight, 0));
-            boolean hasOxygen = hasOxygen(world, eye);
-            if (!hasOxygen && (originBreathable || step == samples)) return false;
-            if (hasOxygen) originBreathable = true;
+        Vec3 start = origin.add(0, eyeHeight, 0);
+        Vec3 end = Vec3.atBottomCenterOf(target).add(0, eyeHeight, 0);
+        double dx = end.x - start.x;
+        double dy = end.y - start.y;
+        double dz = end.z - start.z;
+        int stepX = Double.compare(dx, 0.0);
+        int stepY = Double.compare(dy, 0.0);
+        int stepZ = Double.compare(dz, 0.0);
+        double deltaX = stepX == 0 ? Double.POSITIVE_INFINITY : Math.abs(1.0 / dx);
+        double deltaY = stepY == 0 ? Double.POSITIVE_INFINITY : Math.abs(1.0 / dy);
+        double deltaZ = stepZ == 0 ? Double.POSITIVE_INFINITY : Math.abs(1.0 / dz);
+        BlockPos cell = BlockPos.containing(start);
+        int x = cell.getX();
+        int y = cell.getY();
+        int z = cell.getZ();
+        double maxX = boundaryTime(start.x, x, dx, stepX);
+        double maxY = boundaryTime(start.y, y, dy, stepY);
+        double maxZ = boundaryTime(start.z, z, dz, stepZ);
+        boolean oxygenSeen = hasOxygen(world, cell);
+
+        while (true) {
+            double next = Math.min(maxX, Math.min(maxY, maxZ));
+            if (next > 1.0 || Double.isInfinite(next)) break;
+            boolean crossX = Math.abs(maxX - next) < 1.0E-10;
+            boolean crossY = Math.abs(maxY - next) < 1.0E-10;
+            boolean crossZ = Math.abs(maxZ - next) < 1.0E-10;
+            int crossedAxes = (crossX ? 1 : 0) | (crossY ? 2 : 0) | (crossZ ? 4 : 0);
+            for (int axes = 1; axes < 8; ++axes) {
+                if ((axes & crossedAxes) != axes) continue;
+                BlockPos crossed = cell.offset(
+                    (axes & 1) == 0 ? 0 : stepX,
+                    (axes & 2) == 0 ? 0 : stepY,
+                    (axes & 4) == 0 ? 0 : stepZ
+                );
+                boolean hasOxygen = hasOxygen(world, crossed);
+                if (!hasOxygen && oxygenSeen) return false;
+                oxygenSeen |= hasOxygen;
+            }
+            cell = cell.offset(crossX ? stepX : 0, crossY ? stepY : 0, crossZ ? stepZ : 0);
+            if (crossX) maxX += deltaX;
+            if (crossY) maxY += deltaY;
+            if (crossZ) maxZ += deltaZ;
         }
-        return true;
+        return oxygenSeen;
+    }
+
+    private static double boundaryTime(double coordinate, int block, double delta, int step) {
+        if (step == 0) return Double.POSITIVE_INFINITY;
+        double boundary = step > 0 ? block + 1.0 : block;
+        return (boundary - coordinate) / delta;
     }
 
     private static boolean hasOxygen(Level world, BlockPos eye) {
