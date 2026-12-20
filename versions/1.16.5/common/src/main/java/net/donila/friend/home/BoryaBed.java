@@ -172,12 +172,12 @@ public final class BoryaBed {
         Set<BlockPos> player = BoryaBed.bedPlayer(world3);
         HomeMemory.Home home = who.home().home();
         if (this.where != null) {
-            if (!BoryaBed.headboard(world3, this.where)) {
+            if (!this.assigned && (home == null || !BoryaBed.inHome(home, this.where))) {
+                this.lost(who, null, "она не в главном доме");
+            } else if (!BoryaBed.headboard(world3, this.where)) {
                 if (BoryaBed.noticedWillVanish(who, this.where, this.wholeSaw)) {
                     this.lost(who, BROKE, "сломали");
                 }
-            } else if (!(this.assigned || home != null && BoryaBed.inHome(home, this.where))) {
-                this.lost(who, null, "она не в главном доме");
             } else if (!this.assigned && BoryaBed.bedInHome(world3, home) < 2) {
                 this.lost(who, null, "кровать в доме одна — твоя");
             }
