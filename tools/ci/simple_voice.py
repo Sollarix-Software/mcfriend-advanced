@@ -30,6 +30,11 @@ def main():
     with running(directory, command, "simple-voice-active") as server:
         server.await_log("Borya Simple Voice Chat adapter ready", 25)
 
+    install_mod(directory, "plasmo-voice", "fabric-1.21.1-2.2.1", "fabric", "1.21.1")
+    with running(directory, command, "both-voice-mods") as server:
+        server.await_log("Borya Simple Voice Chat adapter ready", 25)
+        server.await_log("Borya Plasmo Voice adapter ready", 25)
+
     settings = directory / "config" / "mcfriend-server.properties"
     settings.write_text("boryaVoice=false\n", encoding="ascii")
     with running(directory, command, "simple-voice-disabled") as server:

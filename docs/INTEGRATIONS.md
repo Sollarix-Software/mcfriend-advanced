@@ -247,3 +247,14 @@ GitHub Actions запускает выделенные серверы без з�
 В `mcfriend-server.properties` доступны `boryaVoice`, `boryaVoice.reactions`,
 `boryaVoice.whispers`, `boryaVoice.playback` и `boryaVoice.provider`.
 Приёмка запуска сервера использует Simple Voice Chat `fabric-1.21.1-2.6.27`.
+
+## Plasmo Voice (#41)
+
+На Fabric 1.21.1 Plasmo Voice использует тот же слой реакций и отдельную линию
+громкости Бори. Боря реагирует на голос поблизости и, при наличии
+`pv-addon-whisper`, на его канал шёпота. Другие каналы голосовых аддонов не
+вызывают реакции.
+
+Если установлены оба мода, `boryaVoice.provider=auto` выбирает Simple Voice
+Chat. Значение `plasmovoice` выбирает Plasmo Voice. Приёмка запуска
+использует Plasmo Voice `fabric-1.21.1-2.2.1`.

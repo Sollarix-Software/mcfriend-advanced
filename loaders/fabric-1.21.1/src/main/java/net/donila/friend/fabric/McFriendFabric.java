@@ -14,6 +14,9 @@ public final class McFriendFabric implements ModInitializer {
     public void onInitialize() {
         Platform.install(new FabricPlatform());
         McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
+        if (Platform.get().isModLoaded("plasmovoice")) {
+            McFriendPlasmoVoice.load();
+        }
         net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
     }
 }
