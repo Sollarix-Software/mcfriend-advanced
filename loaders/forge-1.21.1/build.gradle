@@ -53,6 +53,7 @@ sourceSets {
         }
         java.srcDir '../../modules/adastra/modern/java'
         java.srcDir '../../modules/emotecraft/modern/java'
+        java.srcDir '../../modules/create/java'
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
