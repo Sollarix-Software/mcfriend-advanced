@@ -107,6 +107,8 @@
   "mcfriend.settings.onboarding": "Rever a introdução",
   "mcfriend.settings.onboarding.title": "Apresentação",
   "mcfriend.settings.onboarding.welcome": "O Borya entra num mundo contigo pela primeira vez. As páginas seguintes são as definições dele.",
+  "mcfriend.settings.onboarding.welcome.server": "Neste servidor, o Borya é partilhado e o servidor define o comportamento dele. As páginas seguintes são sobre como tu o vês.",
+  "mcfriend.settings.server": "Neste servidor, as outras definições do Borya são definidas pelo servidor.",
   "mcfriend.settings.onboarding.ready": "Pronto",
   "mcfriend.settings.onboarding.done": "Guardado neste computador. Podes mudar isto depois nas definições do Borya.",
   "mcfriend.settings.onboarding.finish": "Concluir",
