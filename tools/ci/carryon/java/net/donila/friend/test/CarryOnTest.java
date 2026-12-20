@@ -37,6 +37,7 @@ public final class CarryOnTest {
     private void register(RegisterCommandsEvent event) {
         SeasonsTest.register(event);
         InventoryTest.register(event);
+        ButchercraftTest.register(event);
         ToughAsNailsTest.register(event);
         AdAstraTest.register(event);
         SecurityCraftTest.register(event);
@@ -147,6 +148,9 @@ public final class CarryOnTest {
 
     private static void staysUnderRoof(ServerLevel world) throws CommandSyntaxException {
         float previousRain = world.getRainLevel(1.0F);
+        boolean previousRaining = world.isRaining();
+        boolean previousThundering = world.isThundering();
+        world.setWeatherParameters(0, 12000, true, false);
         world.setRainLevel(1.0F);
         try {
             // The CI command sets this platform's biome to plains.
@@ -167,6 +171,7 @@ public final class CarryOnTest {
                 borya.move(MoverType.SELF, new Vec3(-1.0, 0.0, 0.0));
                 require(borya.getX() < start.getX() + 1.0, "can enter shelter while already wet");
 
+                world.setWeatherParameters(12000, 0, false, false);
                 world.setRainLevel(0.0F);
                 borya.move(MoverType.SELF, new Vec3(1.0, 0.0, 0.0));
                 require(borya.getX() >= start.getX() + 1.0, "can leave once the rain ends");
@@ -174,6 +179,7 @@ public final class CarryOnTest {
                 world.setBlock(roof, previousRoof, 3);
             }
         } finally {
+            world.setWeatherParameters(12000, 0, previousRaining, previousThundering);
             world.setRainLevel(previousRain);
         }
     }
