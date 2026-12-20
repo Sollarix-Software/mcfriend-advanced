@@ -7,7 +7,11 @@ public final class BoryaSkills {
     public static final String BUILD_I = "build_fence";
     public static final String BUILD_II = "build_wall";
 
-    private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II};
+    public static final String TACZ_SINGLE = "tacz_single";
+    public static final String TACZ_RELOAD = "tacz_reload";
+    public static final String TACZ_SEQUENCE = "tacz_sequence";
+
+    private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II, TACZ_SINGLE, TACZ_RELOAD, TACZ_SEQUENCE};
 
     static int homeSkillCount() {
         return HOME.length;

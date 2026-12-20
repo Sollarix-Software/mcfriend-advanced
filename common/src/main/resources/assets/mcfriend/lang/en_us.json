@@ -1,4 +1,11 @@
 {
+  "mcfriend.tacz.branch": "TaCZ",
+  "mcfriend.tacz.skill.tacz_single": "Single shot",
+  "mcfriend.tacz.skill.tacz_single.desc": "Borya fires a loaded TaCZ weapon one shot at a time.",
+  "mcfriend.tacz.skill.tacz_reload": "Reload in cover",
+  "mcfriend.tacz.skill.tacz_reload.desc": "Borya reloads from compatible cartridges and boxes while the enemy is out of sight.",
+  "mcfriend.tacz.skill.tacz_sequence": "Short sequence",
+  "mcfriend.tacz.skill.tacz_sequence.desc": "Borya fires up to three shots and checks the target before each one.",
   "entity.mcfriend.friend": "Friend",
   "entity.mcfriend.walker": "Walker",
   "entity.mcfriend.borya": "Borya",

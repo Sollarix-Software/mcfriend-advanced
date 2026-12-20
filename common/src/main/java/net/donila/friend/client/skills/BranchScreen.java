@@ -73,6 +73,13 @@ public class BranchScreen extends Screen {
         if (this.branch == Branches.BORYA) {
             this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.build.branch"),
                 button -> openBuilding()).bounds(this.width - 132, 4, 128, 20).build());
+            if (HomeSkillNetwork.taczAvailable()) {
+                this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.tacz.branch"),
+                    button -> {
+                        this.back = true;
+                        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
+                    }).bounds(this.width - 132, 28, 128, 20).build());
+            }
         }
     }
 
@@ -83,7 +90,7 @@ public class BranchScreen extends Screen {
 
     public void onClose() {
         this.back = true;
-        this.minecraft.setScreen(this.branch == Branches.BUILDING ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
+        this.minecraft.setScreen(this.branch == Branches.BUILDING || this.branch == Branches.TACZ ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
     }
 
     public void removed() {

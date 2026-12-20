@@ -9,7 +9,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.BoryaSkills;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -50,6 +50,10 @@ public final class TaczCombat implements FriendModule {
         }
     }
 
+    public static boolean available() {
+        return active != null && FriendModules.option(ID, false);
+    }
+
     public static void enableMagazineAccess() {
         magazineAccess = true;
     }
@@ -74,16 +78,15 @@ public final class TaczCombat implements FriendModule {
 
     static boolean attack(BoryaEntity who, Mob target, long now) {
         TaczCombat module = active;
-        int level = FightProgress.levelN();
-        if (module == null || !FriendModules.option(ID, false) || level < 1
+        if (!available() || !BoryaSkills.learned(BoryaSkills.TACZ_SINGLE)
             || who.isInWater() || !who.onGround() || !(target instanceof Enemy) || !target.isAlive()
             || target.isAlliedTo(who)) return false;
         try {
             if (safeShot(who, target)) {
                 if (magazineAccess && module.api.reloading(who)) module.api.cancelReload.invoke(who);
-                return module.tryShot(who, target, now, level);
+                return module.tryShot(who, target, now, BoryaSkills.learned(BoryaSkills.TACZ_SEQUENCE));
             }
-            return magazineAccess && level >= 3 && !who.hasLineOfSight(target)
+            return magazineAccess && BoryaSkills.learned(BoryaSkills.TACZ_RELOAD) && !who.hasLineOfSight(target)
                 && who.distanceTo(target) >= 5 && who.distanceTo(target) <= MAX_RANGE
                 && module.reloadInCover(who, now);
         } catch (ReflectiveOperationException | LinkageError error) {
@@ -116,7 +119,7 @@ public final class TaczCombat implements FriendModule {
         return true;
     }
 
-    private boolean tryShot(BoryaEntity who, Mob target, long now, int level) throws ReflectiveOperationException {
+    private boolean tryShot(BoryaEntity who, Mob target, long now, boolean sequence) throws ReflectiveOperationException {
         if (!api.operator.isInstance(who)) return false;
         ItemStack held = who.getMainHandItem();
         if (!api.supports(held)) {
@@ -164,7 +167,7 @@ public final class TaczCombat implements FriendModule {
             state.next = now + 20;
             return false;
         }
-        if (level >= 5 && ++state.shots < 3) {
+        if (sequence && ++state.shots < 3) {
             state.next = now + 5;
         } else {
             state.shots = 0;

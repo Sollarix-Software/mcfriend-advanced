@@ -1,4 +1,11 @@
 {
+  "mcfriend.tacz.branch": "TaCZ",
+  "mcfriend.tacz.skill.tacz_single": "Одиночный выстрел",
+  "mcfriend.tacz.skill.tacz_single.desc": "Боря использует заряженное оружие TaCZ по одному выстрелу.",
+  "mcfriend.tacz.skill.tacz_reload": "Перезарядка в укрытии",
+  "mcfriend.tacz.skill.tacz_reload.desc": "Боря использует совместимые патроны и ящики из мешка, когда противник скрыт.",
+  "mcfriend.tacz.skill.tacz_sequence": "Короткая серия",
+  "mcfriend.tacz.skill.tacz_sequence.desc": "Боря делает до трёх выстрелов, проверяя цель перед каждым.",
   "entity.mcfriend.friend": "Друг",
   "entity.mcfriend.walker": "Ходок",
   "entity.mcfriend.borya": "Боря",
