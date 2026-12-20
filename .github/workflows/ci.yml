@@ -194,6 +194,14 @@ jobs:
           probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
           python3 -u tools/ci/ice_and_fire.py "$jar" "${probe[0]}" "$RUNNER_TEMP/ice-and-fire"
 
+      - name: Verify observable From The Fog signals
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/from_the_fog.py "$jar" "${probe[0]}" "$RUNNER_TEMP/from-the-fog"
+
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         shell: bash

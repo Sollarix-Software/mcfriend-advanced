@@ -100,6 +100,7 @@ public class McFriend {
         FriendModules.init(() -> {
             RecoveryModule.register();
             AdAstraConditions.register();
+            net.donila.friend.task.Tasks.registerIntegrations();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
