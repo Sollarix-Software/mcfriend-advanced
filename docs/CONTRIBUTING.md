@@ -26,7 +26,7 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 - `build/`, `run/`, `*.log`, `*.jar`, `.bak` в репозиторий не попадают (см. `.gitignore`).
 - Перед PR соберите цели, которые затрагивает правка. Полностью всё проверит CI:
   он прогоняет проверки и собирает все цели на каждый коммит и каждый PR.
-  Локально собрать всё сразу: `.\tools\build-all.ps1`, отчёт по ветке:
+  Локально собрать четыре Gradle-цели по умолчанию: `.\tools\build-all.ps1`, отчёт по ветке:
   `.\tools\review.ps1 -Branch <ветка>`.
 - Никаких платных функций, рекламы и закрытых сборок: так поставил условие автор
   (см. [`docs/AUTHOR_PERMISSION.md`](AUTHOR_PERMISSION.md)).
@@ -118,7 +118,7 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 
 Области: `common`, `fabric`, `forge`, `neoforge`, `forge-1.20.1`, `1.16.5`, `docs`, `tools`, `ci`.
 
-Шаблон PR лежит в `.github/pull_request_template.md`: разделы «что», «зачем», «как проверено»,
+Шаблон PR лежит в `.github/PULL_REQUEST_TEMPLATE.md`: разделы «что», «зачем», «как проверено»,
 «что не проверено», «влияние на другие цели».
 
 **Changelog пишется на английском.** Заметки релиза (GitHub, Modrinth, CurseForge) собирает Release Drafter

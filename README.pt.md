@@ -141,7 +141,10 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Para compilar tudo de uma vez e obter uma tabela com os jars e os SHA-256: `.\tools\build-all.ps1`.
+Para compilar de uma vez os quatro alvos Gradle padrão e obter uma tabela com os jars e
+os SHA-256: `.\tools\build-all.ps1`. NeoForge 1.20.1 e Fabric 1.16.5 também são alvos
+Gradle, mas não estão na lista padrão; Forge 1.16.5 é compilado separadamente com
+`.\versions\1.16.5\build.ps1 -Targets forge`.
 
 Execução no jogo (dev):
 

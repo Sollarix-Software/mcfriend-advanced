@@ -28,6 +28,7 @@ import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedMarks;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.MineWindow;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.talk.Language;
 import net.donila.friend.wheel.WheelAsk;
@@ -76,6 +77,7 @@ public class McFriendClient {
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
+        SkillSync.registerClient();
         Platform.get().network().onClient(MineWindow.class, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.class, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
@@ -150,8 +152,8 @@ public class McFriendClient {
                         }
                     }
 
-                    if (client.screen == null && client.player != null) {
-                        MineProgress.inGame();
+                    if (client.screen == null && client.player != null && MineProgress.inGame()) {
+                        SkillSync.notice(SkillSync.MINE_BACK_IN_GAME);
                     }
 
                     if (SkillsScreen.mineAtOnceNow && client.player != null) {
