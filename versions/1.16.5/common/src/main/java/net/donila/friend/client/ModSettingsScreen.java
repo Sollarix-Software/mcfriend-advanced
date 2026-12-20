@@ -23,12 +23,15 @@ import net.minecraft.text.TranslatableText;
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
     private static final int STEPS = 5;
+    /** Welcome, appearance, finish. */
+    private static final int REMOTE_STEPS = 3;
     private static final int HEADER = 24;
     private static final int PAD = 14;
     private static boolean pending;
 
     private final Screen parent;
     private final boolean onboarding;
+    private final boolean remote;
     private View view;
     private final List<ButtonWidget> hinted = new ArrayList<ButtonWidget>();
     private final List<Text> hintText = new ArrayList<Text>();
@@ -54,7 +57,17 @@ public final class ModSettingsScreen extends Screen {
         super(new TranslatableText("mcfriend.settings.title"));
         this.parent = parent;
         this.onboarding = onboarding;
+        this.remote = onRemoteServer();
         this.view = view;
+    }
+
+    /**
+     * On someone else's server Borya reads the behavior and integration settings from the server's own config,
+     * so here only this computer's pages are shown.
+     */
+    private static boolean onRemoteServer() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client.world != null && !client.isInSingleplayer();
     }
 
     public static void joined() {
@@ -121,14 +134,19 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initHub() {
-        int body = 3 * row + 16 + 2 * row;
+        int body = remote ? row + 26 + 16 + 2 * row : 3 * row + 16 + 2 * row;
         place(body, false);
         int x = innerX();
         int w = innerW();
         int y = contentY;
         y = link(x, y, w, "mcfriend.settings.group.appearance", View.APPEARANCE);
-        y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
-        y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        if (remote) {
+            noteY = y + 2;
+            y += 26;
+        } else {
+            y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
+            y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        }
         ruleY = y + 2;
         y += 16;
         addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("mcfriend.settings.onboarding"), button -> {
@@ -294,7 +312,7 @@ public final class ModSettingsScreen extends Screen {
                 view = View.BEHAVIOR;
                 break;
             case FINISH:
-                view = View.INTEGRATIONS;
+                view = remote ? View.APPEARANCE : View.INTEGRATIONS;
                 break;
             case WELCOME:
             case HUB:
@@ -310,7 +328,7 @@ public final class ModSettingsScreen extends Screen {
                 view = View.APPEARANCE;
                 break;
             case APPEARANCE:
-                view = View.BEHAVIOR;
+                view = remote ? View.FINISH : View.BEHAVIOR;
                 break;
             case BEHAVIOR:
                 view = View.INTEGRATIONS;
@@ -341,7 +359,9 @@ public final class ModSettingsScreen extends Screen {
         super.render(matrices, mouseX, mouseY, delta);
         switch (view) {
             case WELCOME:
-                drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
+                drawWrapped(matrices, new TranslatableText(remote
+                    ? "mcfriend.settings.onboarding.welcome.server"
+                    : "mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
                 break;
             case FINISH:
                 drawWrapped(matrices, new TranslatableText("mcfriend.settings.onboarding.done"), contentY, 0xFFE6D7B8);
@@ -355,6 +375,10 @@ public final class ModSettingsScreen extends Screen {
                 }
                 break;
             case HUB:
+                if (noteY >= 0) {
+                    drawWrapped(matrices, new TranslatableText("mcfriend.settings.server"), noteY, 0xFFC8B48A);
+                }
+                break;
             case APPEARANCE:
             case BEHAVIOR:
             default:
@@ -389,7 +413,7 @@ public final class ModSettingsScreen extends Screen {
     private void drawHeader(MatrixStack matrices) {
         int titleY = panelY + 8;
         if (onboarding) {
-            Text step = new TranslatableText("mcfriend.settings.step", stepNumber(), STEPS);
+            Text step = new TranslatableText("mcfriend.settings.step", stepNumber(), remote ? REMOTE_STEPS : STEPS);
             int stepW = this.textRenderer.getWidth(step);
             this.textRenderer.draw(matrices, step, panelX + panelW - PAD - stepW, titleY, 0xFFC8B48A);
         }
@@ -435,7 +459,7 @@ public final class ModSettingsScreen extends Screen {
             case INTEGRATIONS:
                 return 4;
             case FINISH:
-                return 5;
+                return remote ? REMOTE_STEPS : STEPS;
             case HUB:
             default:
                 return 1;

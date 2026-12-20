@@ -1,5 +1,7 @@
 package net.donila.friend.move;
 
+import net.donila.friend.module.SecurityCraftProtection;
+import net.donila.friend.module.CreateTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -44,6 +46,8 @@ public final class Terrain {
     }
 
     public static boolean passable(BlockGetter level, BlockPos pos, BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return false;
+        if (CreateTerrain.dangerous(level, pos, state)) return false;
         if (state.isAir()) {
             return true;
         } else if (state.is(BlockTags.CLIMBABLE)) {
@@ -88,7 +92,7 @@ public final class Terrain {
         for (int y = feet.getY() + 1; y < headEnd; y++) {
             BlockPos cell = new BlockPos(feet.getX(), y, feet.getZ());
             BlockState state = level.getBlockState(cell);
-            if (hurts(state) || burning(level, cell)) {
+            if (hurts(state) || burning(level, cell) || CreateTerrain.dangerous(level, cell, state)) {
                 return false;
             }
 
@@ -143,7 +147,7 @@ public final class Terrain {
     }
 
     private static boolean holds(BlockGetter level, BlockPos pos, BlockState state) {
-        if (unknown(state)) {
+        if (unknown(state) || CreateTerrain.dangerous(level, pos, state)) {
             return false;
         } else if (state.isAir() || hurts(state) || burns(state)) {
             return false;
@@ -166,6 +170,8 @@ public final class Terrain {
 
     public static boolean intrudes(BlockGetter level, BlockPos cell, double low, double high) {
         BlockState state = level.getBlockState(cell);
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
+        if (CreateTerrain.dangerous(level, cell, state)) return true;
         if (state.isAir()) {
             return false;
         } else if (hurts(state) || burning(level, cell)) {
@@ -462,6 +468,13 @@ public final class Terrain {
         }
 
         VoxelShape shape = state.getCollisionShape(level, pos);
+        if (CreateTerrain.partial(state)) {
+            double highest = 0.0;
+            for (AABB part : shape.toAabbs()) {
+                if (CreateTerrain.coversCenter(part)) highest = Math.max(highest, part.maxY);
+            }
+            return highest;
+        }
         return shape.isEmpty() ? 0.0 : shape.max(Axis.Y);
     }
 
@@ -471,10 +484,18 @@ public final class Terrain {
         }
 
         VoxelShape shape = state.getCollisionShape(level, pos);
+        if (CreateTerrain.partial(state)) {
+            double lowest = Double.MAX_VALUE;
+            for (AABB part : shape.toAabbs()) {
+                if (CreateTerrain.coversCenter(part)) lowest = Math.min(lowest, part.minY);
+            }
+            return lowest;
+        }
         return shape.isEmpty() ? Double.MAX_VALUE : shape.min(Axis.Y);
     }
 
     public static boolean openableDoor(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof DoorBlock && DoorBlock.isWoodenDoor(state);
     }
 
@@ -483,6 +504,7 @@ public final class Terrain {
     }
 
     public static boolean openableGate(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof FenceGateBlock;
     }
 
@@ -651,6 +673,7 @@ public final class Terrain {
     }
 
     private static boolean hurts(BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return state.is(Blocks.COBWEB)
             || state.is(Blocks.BIG_DRIPLEAF)
             || state.is(Blocks.SWEET_BERRY_BUSH)
@@ -668,7 +691,8 @@ public final class Terrain {
 
     public static boolean wounded(BlockGetter level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
-        return !state.isAir() && (hurts(state) || burning(level, cell));
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
+        return CreateTerrain.dangerous(level, cell, state) || !state.isAir() && (hurts(state) || burning(level, cell));
     }
 
     public static boolean painIn(BlockGetter level, BlockPos cell) {
@@ -676,7 +700,7 @@ public final class Terrain {
             return true;
         } else {
             BlockState state = level.getBlockState(cell);
-            return state.is(Blocks.FIRE)
+            return CreateTerrain.dangerous(level, cell, state) || state.is(Blocks.FIRE)
                 || state.is(Blocks.SOUL_FIRE)
                 || state.is(Blocks.CACTUS)
                 || state.is(Blocks.SWEET_BERRY_BUSH)
@@ -692,7 +716,7 @@ public final class Terrain {
             return true;
         } else {
             BlockState state = level.getBlockState(under);
-            return state.is(Blocks.MAGMA_BLOCK)
+            return CreateTerrain.dangerous(level, under, state) || state.is(Blocks.MAGMA_BLOCK)
                 || state.is(Blocks.CACTUS)
                 || state.is(Blocks.POINTED_DRIPSTONE)
                 || litCampfire(state);

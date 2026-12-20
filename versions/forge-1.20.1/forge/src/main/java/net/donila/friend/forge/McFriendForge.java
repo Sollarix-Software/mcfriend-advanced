@@ -40,7 +40,13 @@ public final class McFriendForge {
         // The shared code builds its entity types while initialising; Forge only tolerates that
         // with the registry open, and the real entries are replayed during RegisterEvent.
         ForgeRegistry.openRegistries();
-        McFriend.init(EmotecraftBridge::register);
+        McFriend.init(() -> {
+            EmotecraftBridge.register();
+            net.donila.friend.module.voice.BoryaVoice.register();
+        });
+        net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept), "forge", net.minecraft.world.item.ItemStack::getTag);

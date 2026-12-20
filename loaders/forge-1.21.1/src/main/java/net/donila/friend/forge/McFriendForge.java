@@ -41,7 +41,7 @@ public final class McFriendForge {
         // The shared code builds its entity types while initialising; Forge only tolerates that
         // with the registry open, and the real entries are replayed during RegisterEvent.
         ForgeRegistry.openRegistries();
-        McFriend.init();
+        McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

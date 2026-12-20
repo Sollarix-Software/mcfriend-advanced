@@ -2,6 +2,9 @@ package net.donila.friend;
 
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.recovery.RecoveryModule;
+import net.donila.friend.module.AdAstraConditions;
+import net.donila.friend.module.CreateTerrain;
+import net.donila.friend.task.CombatIntegrations;
 import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
@@ -98,6 +101,12 @@ public class McFriend {
         ModEntities.register();
         FriendModules.init(() -> {
             RecoveryModule.register();
+            AdAstraConditions.register();
+            net.donila.friend.task.Tasks.registerIntegrations();
+            CreateTerrain.register();
+            CombatIntegrations.register();
+            net.donila.friend.task.Butchercraft.register();
+            net.donila.friend.task.Ae2Module.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);

@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import net.donila.friend.module.AdAstraConditions;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -480,6 +481,12 @@ final class Follow implements Task {
 
         this.look(who);
         if (this.player != null) {
+            if (!AdAstraConditions.breathable(who.level(), BlockPos.containing(
+                    this.player.getX(), this.player.getEyeY(), this.player.getZ()))) {
+                who.stop();
+                AdAstraConditions.warnAboutOxygen(who);
+                return;
+            }
             if (this.caughtUp && this.behindByYou(who)) {
                 this.caughtUp = false;
             }
