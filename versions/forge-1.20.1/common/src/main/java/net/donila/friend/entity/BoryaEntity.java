@@ -439,6 +439,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int circleWithoutSense;
     private long circleNearestTick;
     private static final int SPACE = 64;
+    private UUID guidedPlayer;
+    private boolean guideStart;
+    private final ArrayDeque<BlockPos> pathCrumbs = new ArrayDeque<>();
+    private net.minecraft.resources.ResourceKey<Level> crumbWorld;
+    private static final int MAX_CRUMBS = 120;
 
     public BoryaEntity(EntityType<? extends BoryaEntity> type, Level level) {
         super(type, level);
@@ -757,6 +762,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             if (!this.level().isClientSide && this.isAlive()) {
                 OwnLoading.hold(this);
+                if (this.tickCount % 10 == 0) {
+                    this.recordCrumb();
+                }
             }
 
             if (!this.level().isClientSide && this.isLeashed()) {
@@ -3505,8 +3513,60 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    public void leadHome(Player player) {
+        if (player == null) {
+            return;
+        }
+        this.guidedPlayer = player.getUUID();
+        this.guideStart = true;
+    }
+
+    public boolean guidingHome() {
+        return this.guidedPlayer != null;
+    }
+
+    public UUID guidedHomePlayer() {
+        return this.guidedPlayer;
+    }
+
+    public boolean firstTimeGuidingHome() {
+        if (this.guideStart) {
+            this.guideStart = false;
+            return true;
+        }
+        return false;
+    }
+
+    public void cancelGuideHome() {
+        this.guidedPlayer = null;
+        this.guideStart = false;
+    }
+
+    public List<BlockPos> pathCrumbs() {
+        return new ArrayList<>(this.pathCrumbs);
+    }
+
+    private void recordCrumb() {
+        net.minecraft.resources.ResourceKey<Level> dim = this.level().dimension();
+        if (this.crumbWorld != dim) {
+            this.crumbWorld = dim;
+            this.pathCrumbs.clear();
+        }
+        BlockPos there = this.blockPosition();
+        BlockPos last2 = this.pathCrumbs.peekLast();
+        if (last2 == null || last2.distSqr(there) >= 16.0) {
+            this.pathCrumbs.addLast(there.immutable());
+            while (this.pathCrumbs.size() > MAX_CRUMBS) {
+                this.pathCrumbs.pollFirst();
+            }
+        }
+    }
+
     @Override
     protected boolean upWithoutPickaxe(BlockPos from) {
+        if (this.guidingHome()) {
+            return false;
+        }
         if (!this.existsPickaxe() && this.level() instanceof ServerLevel world3) {
             long var8 = world3.getGameTime();
             if (this.upWaitWith >= 0L && var8 - this.upWaitWith > 600L) {

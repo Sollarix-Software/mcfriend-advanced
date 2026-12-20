@@ -38,6 +38,7 @@ public final class Tasks {
                 new Fight(),
                 new Foe(),
                 new WalledIn(),
+                new LeadHome(),
                 building,
                 new Unload(),
                 new RecoveryTask(),

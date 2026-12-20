@@ -11,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.entity.Appearance;
 import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.home.BoryaBed;
@@ -28,6 +29,7 @@ import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
+import net.donila.friend.task.LeadHome;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.OreForYou;
 import net.donila.friend.task.OwnMine;
@@ -50,6 +52,8 @@ public final class Wheel {
     public static final String GO = "иди";
     public static final String NOT_MOVE = "не_ходи";
     public static final String HOME2 = "домой";
+    public static final String LEAD_HOME = "вести_домой";
+    public static final String STOP_GUIDING = "хватит_вести";
     public static final String OUR_HOME = "наш_дом";
     public static final String BED = "кровать";
     private static final int CRAFTING_TABLE_RADIUS = 20;
@@ -205,6 +209,30 @@ public final class Wheel {
                     INTERACTION
                 )
             );
+        }
+
+        if (borya.guidingHome()) {
+            answer.add(new WheelShow.Answer(STOP_GUIDING, "Хватит вести", true, ""));
+        } else {
+            HomeMemory.Home homeTarget = LeadHome.homeTarget(borya);
+            if (homeTarget != null) {
+                boolean farOffFromHome = Math.hypot(player.getX() - homeTarget.x(), player.getZ() - homeTarget.z()) > 16.0
+                    || !WalkerEntity.choice(player.level(), player.blockPosition());
+                if (farOffFromHome) {
+                    boolean sleep = borya.isSleeping();
+                    boolean FAINT = borya.inFaint();
+                    boolean WALLED = borya.walled() != null;
+                    answer.add(
+                        new WheelShow.Answer(
+                            LEAD_HOME,
+                            "Выведи нас домой",
+                            !sleep && !FAINT && !WALLED && wait.isEmpty(),
+                            WALLED ? "Боря замурован" : (FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : wait)),
+                            INTERACTION
+                        )
+                    );
+                }
+            }
         }
 
         if (Pickaxe.can() && borya.mine().locked()) {
@@ -804,11 +832,13 @@ public final class Wheel {
                         return true;
                     }
 
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", true);
                     borya.mine().calledOver(borya);
                     Remark.say2(borya, borya.bed().carry2() ? Lines.CARRY_A_YOU_CALLED : Lines.GO_BEHIND_BY_YOU, null);
                     break;
                 case "домой":
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", false);
                     borya.stockBlock().release();
                     borya.home2();
@@ -824,8 +854,19 @@ public final class Wheel {
                     McFriend.LOGGER.info("Боря: колесо — «Иди домой»");
                     break;
                 case "не_ходи":
+                    borya.cancelGuideHome();
                     borya.flip("ходить за мной", false);
                     borya.stockBlock().release();
+                    break;
+                case "вести_домой":
+                    borya.flip("ходить за мной", false);
+                    borya.leadHome(player);
+                    McFriend.LOGGER.info("Боря: колесо — «Выведи нас домой»");
+                    break;
+                case "хватит_вести":
+                    borya.cancelGuideHome();
+                    borya.bubble().say2("Ладно, дальше сам!");
+                    McFriend.LOGGER.info("Боря: колесо — «Хватит вести»");
                     break;
                 case "кровать":
                     borya.home().enablePoint(bed);
