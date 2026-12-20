@@ -31,6 +31,17 @@ final class SkillUpgrades {
         return false;
     }
 
+    void counted() {
+        for (SkillHover h : this.alongHourly) {
+            String id = h.branch.id();
+            int st = SkillTiers.tier(id);
+            if (st > SkillTiers.show2(id)) {
+                SkillTiers.show2(id, st);
+            }
+            h.tookOffPromotion();
+        }
+    }
+
     private static boolean wait2(SkillHover h) {
         return SkillTiers.tier(h.branch.id()) > SkillTiers.show2(h.branch.id());
     }

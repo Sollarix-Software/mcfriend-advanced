@@ -159,7 +159,7 @@ public class SkillsScreen extends Screen {
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (key != null && key.matches(keyCode, scanCode)) {
-            if (this.keyRelease && !this.locked2()) {
+            if (this.keyRelease) {
                 waitRelease = true;
                 this.onClose();
             }
@@ -183,7 +183,7 @@ public class SkillsScreen extends Screen {
     }
 
     public boolean shouldCloseOnEsc() {
-        return !this.locked2();
+        return true;
     }
 
     private boolean locked2() {
@@ -1561,6 +1561,10 @@ public class SkillsScreen extends Screen {
 
     public void removed() {
         if (!this.behindUs) {
+            mineAtOnceNow = false;
+            if (this.promotion != null) {
+                this.promotion.counted();
+            }
             if (this.layer2 != null) {
                 this.layer2.destroyBuffers();
                 this.layer2 = null;
