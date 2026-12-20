@@ -1,0 +1,50 @@
+name: Fabric 26.4.1 port
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/fabric-26.4.1-port.yml'
+      - 'loaders/fabric-26.4.1/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'common/**'
+      - 'modules/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fabric-26-4-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the current Java Edition release
+        run: |
+          set -euo pipefail
+          manifest=$(curl --fail --silent --show-error --retry 3 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+          pinned=$(sed -n 's/^minecraft_version=//p' loaders/fabric-26.4.1/gradle.properties)
+          latest=$(jq -er '.latest.release' <<< "$manifest")
+          jq -e --arg version "$pinned" '.versions[] | select(.id == $version and .type == "release")' <<< "$manifest"
+          printf 'Fabric port targets %s. Mojang latest.release is %s.\n' "$pinned" "$latest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - name: Build McFriend against Fabric 26.4.1
+        run: |
+          set -o pipefail
+          gradle -p loaders/fabric-26.4.1 build --console=plain 2>&1 | tee fabric-port.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-26.4.1-port-log
+          path: fabric-port.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.4.1-port
+          path: loaders/fabric-26.4.1/build/libs/mcfriend-*-26.4.1-fabric.jar
+          if-no-files-found: error

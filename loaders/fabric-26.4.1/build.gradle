@@ -1,0 +1,79 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.1'
+    id 'maven-publish'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+
+base {
+    archivesName = 'mcfriend'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Multiloader layout: the platform-independent code lives in ../common and is
+// compiled by every loader project. Nothing in common may reference a loader API.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['../fabric-1.21.1/src/main/java', 'src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+    from('../fabric-1.21.1/src/main/resources') {
+        exclude 'fabric.mod.json', 'LICENSE_mcfriend'
+    }
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    archiveClassifier = '26.4.1-fabric'
+    from('../../LICENSE') {
+        rename { "LICENSE_${project.base.archivesName.get()}" }
+    }
+}
+
+// The shared sources must stay loader-neutral: they are compiled by every loader project,
+// so a stray Fabric import would make the Forge build fail for no visible reason.
+tasks.register('checkCommonPurity') {
+    group = 'verification'
+    description = 'Fails if anything under common/ references a loader API.'
+    doLast {
+        def offenders = fileTree('../../common/src/main/java') {
+            include '**/*.java'
+        }.findAll { it.getText('UTF-8').contains('net.fabricmc') }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must not reference the Fabric API:\n" + offenders.collect { it.path }.join('\n'))
+        }
+        println "common/ is loader-neutral (${fileTree('../../common/src/main/java').matching { include '**/*.java' }.files.size()} files)"
+    }
+}
+
+check.dependsOn 'checkCommonPurity'
