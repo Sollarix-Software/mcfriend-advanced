@@ -56,6 +56,20 @@ public final class BeingsInWindow {
         BoryaWindowBeings packet = WAIT.poll();
         if (packet != null) {
             appliedPacket(packet);
+        } else {
+            for (Entity copies : COPIES.values()) {
+                copies.xo = copies.getX();
+                copies.yo = copies.getY();
+                copies.zo = copies.getZ();
+                copies.yRotO = copies.getYRot();
+                copies.xRotO = copies.getXRot();
+                if (copies instanceof LivingEntity alive) {
+                    alive.yBodyRotO = alive.yBodyRot;
+                    alive.yHeadRotO = alive.yHeadRot;
+                    alive.oAttackAnim = alive.attackAnim;
+                    alive.calculateEntityAnimation(false);
+                }
+            }
         }
     }
 

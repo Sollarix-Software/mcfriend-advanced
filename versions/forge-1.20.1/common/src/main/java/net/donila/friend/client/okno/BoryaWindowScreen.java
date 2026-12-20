@@ -138,6 +138,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private float x0;
     private float y0;
     private boolean pulls;
+    private int previousLiveTick = -1;
+    private int liveFrozen;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
@@ -157,6 +159,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
 
     static void forgetsDoll() {
         waitDoll.clear();
+        doll = null;
+        dollWhose = -1;
     }
 
     public BoryaWindowScreen(BoryaWindow menu, Inventory your, Component title) {
@@ -466,8 +470,26 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         super.tick();
         BeingsInWindow.tick();
         BoryaWindowFigure f = waitDoll.poll();
-        if (f != null && doll != null && doll.level() == this.minecraft.level) {
-            doll.accepted2(f);
+        if (doll != null && doll.level() == this.minecraft.level) {
+            if (f != null) {
+                doll.accepted2(f);
+            } else {
+                doll.freeze();
+            }
+        }
+
+        BoryaWindowState with = state;
+        int whose = with != null ? with.borya() : (doll != null ? dollWhose : -1);
+        if (whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity alive) {
+            if (alive.tickCount == this.previousLiveTick) {
+                this.liveFrozen = Math.min(10, this.liveFrozen + 1);
+            } else {
+                this.previousLiveTick = alive.tickCount;
+                this.liveFrozen = 0;
+            }
+        } else {
+            this.previousLiveTick = -1;
+            this.liveFrozen = 0;
         }
 
         if (this.close >= 0L && this.moment() <= 0.0 && this.minecraft.player != null) {
@@ -744,9 +766,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private void borya(GuiGraphics g, BoryaWindowState with, int mouseX, int mouseY) {
         BoryaDoll copies = doll;
         int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
-        LivingEntity whomGen = (LivingEntity)((whose >= 0 && this.minecraft.level != null ? this.minecraft.level.getEntity(whose) : null) instanceof LivingEntity alive
-            ? alive
-            : copies);
+        LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
+        LivingEntity whomGen = alive != null && (copies == null || this.liveFrozen < 2) ? alive : copies;
         if (this.inEdge()) {
             this.noise(
                 g,

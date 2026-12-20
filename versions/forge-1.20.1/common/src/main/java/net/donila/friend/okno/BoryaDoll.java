@@ -91,6 +91,21 @@ public class BoryaDoll extends BoryaEntity {
         }
     }
 
+    public void freeze() {
+        if (this.accepted) {
+            this.xo = this.getX();
+            this.yo = this.getY();
+            this.zo = this.getZ();
+            this.yRotO = this.getYRot();
+            this.xRotO = this.getXRot();
+            this.yBodyRotO = this.yBodyRot;
+            this.yHeadRotO = this.yHeadRot;
+            this.oAttackAnim = this.attackAnim;
+            this.swimAbout = this.swim;
+            this.calculateEntityAnimation(false);
+        }
+    }
+
     private static boolean equal(Object was, Object arrived) {
         return was instanceof ItemStack a && arrived instanceof ItemStack b ? ItemStack.matches(a, b) : Objects.equals(was, arrived);
     }
