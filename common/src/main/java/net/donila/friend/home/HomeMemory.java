@@ -892,11 +892,14 @@ public final class HomeMemory {
     }
 
     private void checkOldHome(BoryaEntity who, ServerPlayer player, long now2) {
-        if (this.old.isEmpty() || now2 < this.nostalgiaUntil) {
+        // Вспоминает старый дом сам Боря, когда он там вместе с игроком: игрок, возродившийся у старого дома,
+        // пока Боря спит в новом, не должен ни слышать реплику издалека, ни тратить на неё перерыв.
+        if (this.old.isEmpty() || now2 < this.nostalgiaUntil || who.isSleeping() || who.distanceTo(player) > 16.0) {
             return;
         }
         for (HomeMemory.OldHome st : this.old) {
-            if (Math.hypot(player.getX() - st.x(), player.getZ() - st.z()) <= 16.0) {
+            if (Math.hypot(who.getX() - st.x(), who.getZ() - st.z()) <= 16.0
+                && Math.hypot(player.getX() - st.x(), player.getZ() - st.z()) <= 16.0) {
                 this.nostalgiaUntil = now2 + 12000L;
                 who.bubble().say2(OLD_HOME_LINES[who.getRandom().nextInt(OLD_HOME_LINES.length)]);
                 return;
