@@ -41,7 +41,10 @@ public final class McFriendNeoForge {
         // на открытом реестре, а настоящие записи проигрываются на RegisterEvent.
         NeoRegistry.openRegistries();
         net.donila.friend.module.recovery.RecoveryModule.enablePlatform();
-        McFriend.init();
+        McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
+        if (Platform.get().isModLoaded("plasmovoice")) {
+            net.donila.friend.module.voice.McFriendPlasmoVoice.load();
+        }
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept), "neoforge");

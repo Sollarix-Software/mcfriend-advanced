@@ -1,9 +1,8 @@
-package net.donila.friend.fabric;
+package net.donila.friend.module.voice;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.module.voice.BoryaVoice;
 import su.plo.voice.api.addon.AddonInitializer;
 import su.plo.voice.api.addon.InjectPlasmoVoice;
 import su.plo.voice.api.addon.annotation.Addon;
@@ -22,7 +21,7 @@ public final class McFriendPlasmoVoice implements AddonInitializer {
 
     private ServerSourceLine line;
 
-    static void load() {
+    public static void load() {
         if (!FriendModules.enabled("boryaVoice")) return;
         try {
             PlasmoVoiceServer.getAddonsLoader().load(new McFriendPlasmoVoice());

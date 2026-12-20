@@ -10,6 +10,7 @@ from serene_seasons import download, install_loader, install_mod, running
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("target", choices=("fabric-1.21.1", "forge-1.21.1", "neoforge-1.21.1", "forge-1.20.1"))
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
@@ -22,18 +23,21 @@ def main():
         encoding="ascii",
     )
     shutil.copyfile(args.jar, mods / "mcfriend.jar")
-    version = "0.116.15+1.21.1"
-    download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
-             mods / "fabric-api.jar")
-    install_mod(directory, "simple-voice-chat", "fabric-1.21.1-2.6.27", "fabric", "1.21.1")
-    command = install_loader(directory, "fabric-1.21.1", os.environ.get("JAVA", "java"))
+    loader, minecraft = args.target.split("-", 1)
+    if loader == "fabric":
+        version = "0.116.15+1.21.1"
+        download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
+                 mods / "fabric-api.jar")
+    install_mod(directory, "simple-voice-chat", f"{args.target}-2.6.27", loader, minecraft)
+    command = install_loader(directory, args.target, os.environ.get("JAVA", "java"))
     with running(directory, command, "simple-voice-active") as server:
         server.await_log("Borya Simple Voice Chat adapter ready", 25)
 
-    install_mod(directory, "plasmo-voice", "fabric-1.21.1-2.2.1", "fabric", "1.21.1")
-    with running(directory, command, "both-voice-mods") as server:
-        server.await_log("Borya Simple Voice Chat adapter ready", 25)
-        server.await_log("Borya Plasmo Voice adapter ready", 25)
+    if loader in ("fabric", "neoforge") and minecraft == "1.21.1":
+        install_mod(directory, "plasmo-voice", f"{args.target}-2.2.1", loader, minecraft)
+        with running(directory, command, "both-voice-mods") as server:
+            server.await_log("Borya Simple Voice Chat adapter ready", 25)
+            server.await_log("Borya Plasmo Voice adapter ready", 25)
 
     settings = directory / "config" / "mcfriend-server.properties"
     settings.write_text("boryaVoice=false\n", encoding="ascii")
