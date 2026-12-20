@@ -127,6 +127,8 @@
   "mcfriend.settings.onboarding": "Пройти знакомство",
   "mcfriend.settings.onboarding.title": "Знакомство",
   "mcfriend.settings.onboarding.welcome": "Боря впервые заходит в мир вместе с тобой. Дальше — его настройки.",
+  "mcfriend.settings.onboarding.welcome.server": "На этом сервере Боря общий, его поведение задаёт сервер. Дальше — то, каким Борю видишь ты.",
+  "mcfriend.settings.server": "Остальные настройки Бори на этом сервере задаёт сервер.",
   "mcfriend.settings.onboarding.ready": "Можно играть",
   "mcfriend.settings.onboarding.done": "Записано на этом компьютере. Потом это меняется в настройках Бори.",
   "mcfriend.settings.onboarding.finish": "Готово",
