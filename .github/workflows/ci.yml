@@ -370,7 +370,7 @@ jobs:
           java -jar forge-1.20.1-47.1.106-installer.jar --installServer
           cp "$GITHUB_WORKSPACE"/before-rename/versions/forge-1.20.1/forge/build/libs/mcfriend-neoforge-1.20.1-*.jar mods/baseline.jar
           printf 'eula=true\n' > eula.txt
-          printf 'online-mode=false\nserver-ip=127.0.0.1\n' > server.properties
+          printf 'online-mode=false\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\n' > server.properties
           mkfifo commands
           exec 3<>commands
           timeout 240 bash run.sh nogui <commands >server.log 2>&1 &
