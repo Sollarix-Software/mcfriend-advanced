@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -17,6 +18,8 @@ public final class WorldSkills extends SavedData {
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final List<String> TOOL_ON_PREP_WALL = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
     private static volatile WorldSkills now2 = new WorldSkills();
+    /** Сервер этой JVM, чьи навыки лежат в {@link #now2}; у клиента выделенного сервера всегда null. */
+    private static volatile MinecraftServer host;
     volatile List<String> opens2 = List.of();
     volatile int pointsFear;
     volatile int levelNFear;
@@ -80,19 +83,40 @@ public final class WorldSkills extends SavedData {
                 opens(world3);
             }
         });
-        Platform.get().events().serverStopped(server -> now2 = new WorldSkills());
+        Platform.get().events().serverStopped(server -> {
+            now2 = new WorldSkills();
+            host = null;
+        });
         Platform.get().events().serverTickEnd(server -> BoryaProgress.tick(server.overworld()));
     }
 
     private static void opens(ServerLevel world3) {
         now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(WorldSkills::load, WorldSkills::new, "mcfriend_skills");
+        host = world3.getServer();
     }
 
     void changed() {
         this.setDirty();
     }
 
-    private static WorldSkills load(CompoundTag TAG) {
+    /**
+     * True, если эта JVM только клиент: настоящие навыки хранит удалённый сервер. В одиночной игре и у
+     * хозяина LAN клиент и сервер делят один объект, и снимок подменять нечего.
+     */
+    static boolean remoteClient() {
+        return host == null;
+    }
+
+    /** Клиент выделенного сервера: навыки из снимка сервера. */
+    static void substitute(WorldSkills skills) {
+        now2 = skills;
+    }
+
+    static void resetClient() {
+        now2 = new WorldSkills();
+    }
+
+    static WorldSkills load(CompoundTag TAG) {
         WorldSkills p = new WorldSkills();
         p.opens2 = lines2(TAG, "открытые");
         p.pointsFear = TAG.getInt("очкиБоя");

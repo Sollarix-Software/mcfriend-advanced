@@ -142,7 +142,10 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Собрать всё сразу и получить таблицу с jar-ами и SHA-256: `.\tools\build-all.ps1`.
+Собрать четыре Gradle-цели по умолчанию сразу и получить таблицу с jar-ами и SHA-256:
+`.\tools\build-all.ps1`. NeoForge 1.20.1 и Fabric 1.16.5 тоже собираются Gradle, но не входят
+в набор целей по умолчанию; Forge 1.16.5 собирается отдельно:
+`.\versions\1.16.5\build.ps1 -Targets forge`.
 
 Запуск в игре (dev):
 

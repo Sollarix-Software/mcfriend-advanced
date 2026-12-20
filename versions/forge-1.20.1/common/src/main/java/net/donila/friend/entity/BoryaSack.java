@@ -178,10 +178,11 @@ public final class BoryaSack extends SimpleContainer {
 
     public void setItem(int slot, ItemStack stack) {
         if (slot >= 0 && slot < 44 && !fit(slot, stack)) {
-            this.setItem(slot, ItemStack.EMPTY);
+            super.setItem(slot, ItemStack.EMPTY);
             ItemStack nowhere = this.layOut(stack);
             if (!nowhere.isEmpty()) {
-                this.setItem(slot, nowhere);
+                // No room elsewhere: keep the rest in this slot, as common/ does. this.setItem would recurse.
+                super.setItem(slot, nowhere);
             }
 
             this.setChanged();
