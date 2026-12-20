@@ -49,6 +49,7 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.platform.Network;
 import net.donila.friend.skills.WorldSkills;
 import net.donila.friend.skills.MineWindow;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.tab.BoryaTab;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.PlayerLanguage;
@@ -208,6 +209,8 @@ public class McFriend {
         OtherWorld.underKey();
         Pickaxe.underKey();
         Platform.get().network().s2c(new Network.Type<>(MineWindow.class, MineWindow.ID, MineWindow::read));
+        // Последним: на Forge 1.20.1 номер сообщения в канале — порядок объявления, старые номера не сдвигаются.
+        SkillSync.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
