@@ -42,14 +42,18 @@ public final class Butchercraft implements FriendModule {
     static boolean meat(ItemStack stack) {
         if (stack.isEmpty() || carcass(stack)) return false;
         String path = itemPath(stack);
+        if (path.isEmpty()) return false;
         return stack.getTags().anyMatch(tag -> {
-                String name = tag.location().getPath();
-                String namespace = tag.location().getNamespace();
-                return (namespace.equals("forge") || namespace.equals("c") || namespace.equals(ID))
+            String name = tag.location().getPath();
+            String namespace = tag.location().getNamespace();
+            return namespace.equals(ID) && name.equals("any_meat_raw")
+                || (namespace.equals("forge") || namespace.equals("c") || namespace.equals(ID))
                     && (name.equals("raw_meat") || name.startsWith("raw_meat/")
-                    || name.equals("raw_meats") || name.startsWith("raw_meats/"));
-            })
-            || path.startsWith("raw_");
+                    || name.equals("raw_meats") || name.startsWith("raw_meats/"))
+                || namespace.equals("c") && name.startsWith("item/") && name.endsWith("/raw");
+        }) || path.startsWith("raw_") || path.equals("beef_ribs") || path.equals("beef_roast")
+            || path.equals("beef_scraps") || path.equals("beef_stewmeat") || path.equals("chicken_breast")
+            || path.equals("pork_rib");
     }
 
     static boolean knife(ItemStack stack) {
