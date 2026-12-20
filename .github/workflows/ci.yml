@@ -224,6 +224,14 @@ jobs:
           path: before-rename
           persist-credentials: false
 
+      - name: Exercise SecurityCraft block protection
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/securitycraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/securitycraft"
+
       - name: Upgrade a Fabric 1.21.1 world across the rename
         if: matrix.target == 'fabric-1.21.1'
         run: |

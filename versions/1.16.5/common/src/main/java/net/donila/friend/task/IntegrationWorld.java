@@ -1,6 +1,9 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.SecurityCraftProtection;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.donila.friend.module.WildlifeModule;
 import net.donila.friend.module.ZombieAwarenessModule;
 import net.minecraft.util.registry.Registry;
@@ -26,6 +29,15 @@ public final class IntegrationWorld {
     /** Weather2 does not exist for 1.16.5, so there is no upstream position to measure. */
     public static double flatDistance(BoryaEntity who, Object point) {
         return Double.NaN;
+    }
+
+    public static boolean nearSecurityTrap(BoryaEntity who) {
+        World world = who.getEntityWorld();
+        BlockPos feet = who.getBlockPos();
+        for (BlockPos cell : BlockPos.iterate(feet.add(-2, -1, -2), feet.add(2, 1, 2))) {
+            if (world.isChunkLoaded(cell) && SecurityCraftProtection.trap(world.getBlockState(cell).getBlock())) return true;
+        }
+        return false;
     }
 
     public static boolean noisyWork(BoryaEntity who) {
