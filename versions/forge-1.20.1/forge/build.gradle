@@ -113,7 +113,8 @@ def sharedResources = file('../../../common/src/main/resources')
 def versionResources = file('../common/src/main/resources')
 processResources {
     from(sharedResources) {
-        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**', 'assets/mcfriend/textures/entity/skins/**'
+        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**', 'assets/mcfriend/textures/entity/skins/**',
+                'assets/mcfriend/textures/gui/glow/**'
         exclude { element -> !element.directory && new File(versionResources, element.relativePath.pathString).exists() }
     }
 }

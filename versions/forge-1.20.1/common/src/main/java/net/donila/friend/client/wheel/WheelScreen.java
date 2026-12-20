@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
+import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.wheel.WheelPick;
 import net.donila.friend.wheel.WheelShow;
@@ -114,6 +115,28 @@ public class WheelScreen extends Screen {
 
     protected void init() {
         boolean firstTime = !this.began;
+        if (firstTime) {
+            this.wheel.answer().removeIf(answer -> {
+                String id = answer.id();
+                return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id);
+            });
+            boolean hasAction = this.wheel.answer().stream().anyMatch(a -> a.folder().startsWith("Действие…"));
+            String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
+            this.wheel.answer().add(new WheelShow.Answer(
+                "пассив",
+                PointerHud.passiveOn() ? "Пассивное отслеживание · вкл" : "Пассивное отслеживание",
+                true,
+                "",
+                searchFolder
+            ));
+            this.wheel.answer().add(new WheelShow.Answer(
+                "актив",
+                PointerHud.searching() ? "Активный поиск · вкл" : "Активный поиск",
+                true,
+                "",
+                searchFolder
+            ));
+        }
         this.began = true;
         this.cx = this.width / 2.0F;
         this.cy = this.height / 2.0F;

@@ -11,6 +11,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.Appearance;
+import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
@@ -645,6 +646,16 @@ public final class Wheel {
     }
 
     public static boolean choice(ServerPlayer player, WheelPick choice) {
+        String id = choice.choice();
+        if ("пассив".equals(id)) {
+            ActiveSearch.togglePassive(player);
+            return true;
+        }
+        if ("актив".equals(id)) {
+            ActiveSearch.toggle(player);
+            return true;
+        }
+
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
             return false;

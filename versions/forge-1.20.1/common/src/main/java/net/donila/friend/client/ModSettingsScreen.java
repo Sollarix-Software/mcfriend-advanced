@@ -3,6 +3,7 @@ package net.donila.friend.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import net.donila.friend.client.glow.GlowConfigScreen;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.AiProvider;
 import net.donila.friend.settings.AiSettings;
@@ -150,7 +151,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initAppearance() {
-        place(2 * row, true);
+        place(3 * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -160,6 +161,10 @@ public final class ModSettingsScreen extends Screen {
             BubbleHud.Where[] choices = BubbleHud.Where.values();
             BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
             button.setMessage(speechLabel());
+        }, x, y, w);
+        y += row;
+        addPress(Component.translatable("mcfriend.settings.glow"), button -> {
+            if (this.minecraft != null) this.minecraft.setScreen(new GlowConfigScreen(this));
         }, x, y, w);
         nav(true, onboarding, false);
     }
