@@ -1,6 +1,7 @@
-package net.donila.friend.fabric;
+package net.donila.friend.module.voice;
 
 import java.util.UUID;
+import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
@@ -9,8 +10,8 @@ import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.module.voice.BoryaVoice;
 
+@ForgeVoicechatPlugin
 public final class McFriendSimpleVoice implements VoicechatPlugin {
     private static final String PROVIDER = "voicechat";
     private static final String CATEGORY = "mcfriend_borya";
