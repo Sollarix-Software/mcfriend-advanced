@@ -33,6 +33,18 @@ public final class IronThings {
         WoodenThings.Thing.SHOVEL,
         WoodenThings.Thing.HOE
     };
+    private static final Object[] PICKAXE_ORDER = new Object[]{
+        WoodenThings.Thing.PICKAXE,
+        WoodenThings.Thing.SWORD,
+        WoodenThings.Thing.AXE,
+        IronThings.ArmorPiece.CHESTPLATE,
+        IronThings.ArmorPiece.LEGGINGS,
+        IronThings.ArmorPiece.BOOTS,
+        IronThings.ArmorPiece.HELMET,
+        IronThings.ArmorPiece.SHIELD,
+        WoodenThings.Thing.SHOVEL,
+        WoodenThings.Thing.HOE
+    };
     public static final int TICK_ON_PREP_ITEM_PIECE = 200;
 
     private IronThings() {
@@ -136,7 +148,7 @@ public final class IronThings {
         int ingot = r2.ingot;
         boolean grip = true;
 
-        for (Object o : ORDERLY) {
+        for (Object o : who.ownMine().awaitingPickaxe() ? PICKAXE_ORDER : ORDERLY) {
             int must;
             if (o instanceof WoodenThings.Thing in) {
                 if (!needIron(who, in)) {

@@ -80,6 +80,7 @@ public final class TaskLine {
         Map.entry("идёт домой", thing2("Идёт домой", Items.OAK_DOOR)),
         Map.entry("ждёт у входа", thing2("Ждёт тебя у входа", Items.TORCH)),
         Map.entry("в своей шахте", thing2("В своей шахте", Items.IRON_PICKAXE)),
+        Map.entry("подготовка к шахте", thing2("Готовится к шахте", Items.TORCH)),
         Map.entry("обморок", new TaskLine.Manner("В обмороке", b -> ItemStack.EMPTY, 2)),
         Map.entry("без сознания", new TaskLine.Manner("Без сознания", b -> ItemStack.EMPTY, 1)),
         Map.entry("грустит о кирке хозяйки", withoutIcon("Грустит о кирке хозяйки")),
