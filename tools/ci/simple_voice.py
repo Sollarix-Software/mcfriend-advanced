@@ -40,8 +40,10 @@ def main():
     with running(directory, command, "simple-voice-disabled") as server:
         server.send("say CI_SIMPLE_VOICE_DISABLED_SERVER_READY")
         server.await_log("CI_SIMPLE_VOICE_DISABLED_SERVER_READY", 20)
-        if "Borya Simple Voice Chat adapter ready" in server.log.read_text(encoding="utf-8", errors="replace"):
-            raise RuntimeError("The disabled voice adapter was initialized")
+        log = server.log.read_text(encoding="utf-8", errors="replace")
+        for marker in ("Borya Simple Voice Chat adapter ready", "Borya Plasmo Voice adapter ready"):
+            if marker in log:
+                raise RuntimeError("A disabled voice adapter was initialized: " + marker)
 
 
 if __name__ == "__main__":
