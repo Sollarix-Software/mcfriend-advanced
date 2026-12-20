@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.module.AdAstraConditions;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -1913,6 +1914,7 @@ public class WalkerEntity extends PathfinderMob {
         } else if (!this.pressUp() && !this.leaving() && !this.closeUp() && !this.thresholdCloses()) {
             if (!this.route.isEmpty() && this.step < this.route.size()) {
                 Move move = this.route.move(this.step);
+                if (!this.oxygenAllows(move)) return;
                 if (!this.leaping
                     && this.onGround()
                     && !this.isInWater()
@@ -1997,6 +1999,7 @@ public class WalkerEntity extends PathfinderMob {
                                             }
 
                                             move = this.route.move(this.step);
+                                            if (!this.oxygenAllows(move)) return;
                                             this.hold(move);
                                             if (this.lay(move)) {
                                                 return;
@@ -2031,6 +2034,16 @@ public class WalkerEntity extends PathfinderMob {
                 }
             }
         }
+    }
+
+    private boolean oxygenAllows(Move move) {
+        if (!(this instanceof BoryaEntity borya)
+                || AdAstraConditions.breathableStep(this.level(), this.position(), move.to(), this.getEyeHeight())) {
+            return true;
+        }
+        this.stop();
+        AdAstraConditions.warnAboutOxygen(borya);
+        return false;
     }
 
     private void open(Move move) {

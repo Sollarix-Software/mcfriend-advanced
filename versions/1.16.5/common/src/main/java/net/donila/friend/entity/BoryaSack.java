@@ -203,10 +203,11 @@ extends SimpleInventory {
             super.setStack(slot, stack);
             return;
         }
-        this.setStack(slot, ItemStack.EMPTY);
+        super.setStack(slot, ItemStack.EMPTY);
         ItemStack nowhere = this.layOut(stack);
         if (!nowhere.isEmpty()) {
-            this.setStack(slot, nowhere);
+            // No room elsewhere: keep the rest in this slot, as common/ does. this.setStack would recurse.
+            super.setStack(slot, nowhere);
         }
         this.markDirty();
     }

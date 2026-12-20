@@ -27,12 +27,15 @@ import net.minecraft.util.FormattedCharSequence;
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
     private static final int STEPS = 6;
+    /** Welcome, appearance, finish. */
+    private static final int REMOTE_STEPS = 3;
     private static final int HEADER = 24;
     private static final int PAD = 14;
     private static boolean pending;
 
     private final Screen parent;
     private final boolean onboarding;
+    private final boolean remote;
     private View view;
     private final List<Caption> captions = new ArrayList<>();
     private EditBox modelBox;
@@ -65,7 +68,17 @@ public final class ModSettingsScreen extends Screen {
         super(Component.translatable("mcfriend.settings.title"));
         this.parent = parent;
         this.onboarding = onboarding;
+        this.remote = onRemoteServer();
         this.view = view;
+    }
+
+    /**
+     * On someone else's server Borya reads the AI, behavior and integration settings from the server's own config,
+     * so here only this computer's pages are shown.
+     */
+    private static boolean onRemoteServer() {
+        Minecraft client = Minecraft.getInstance();
+        return client.level != null && !client.hasSingleplayerServer();
     }
 
     public static void joined() {
@@ -122,15 +135,20 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initHub() {
-        int body = 4 * row + 16 + 2 * row;
+        int body = remote ? row + 26 + 16 + 2 * row : 4 * row + 16 + 2 * row;
         place(body, false);
         int x = innerX();
         int w = innerW();
         int y = contentY;
         y = link(x, y, w, "mcfriend.settings.group.appearance", View.APPEARANCE);
-        y = link(x, y, w, "mcfriend.settings.group.ai", View.AI);
-        y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
-        y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        if (remote) {
+            noteY = y + 2;
+            y += 26;
+        } else {
+            y = link(x, y, w, "mcfriend.settings.group.ai", View.AI);
+            y = link(x, y, w, "mcfriend.settings.group.behavior", View.BEHAVIOR);
+            y = link(x, y, w, "mcfriend.settings.group.integrations", View.INTEGRATIONS);
+        }
         ruleY = y + 2;
         y += 16;
         addPress(Component.translatable("mcfriend.settings.onboarding"), button -> {
@@ -412,7 +430,7 @@ public final class ModSettingsScreen extends Screen {
             case AI -> View.APPEARANCE;
             case BEHAVIOR -> View.AI;
             case INTEGRATIONS -> View.BEHAVIOR;
-            case FINISH -> View.INTEGRATIONS;
+            case FINISH -> remote ? View.APPEARANCE : View.INTEGRATIONS;
             case WELCOME, HUB -> view;
         };
         rebuildWidgets();
@@ -421,7 +439,7 @@ public final class ModSettingsScreen extends Screen {
     private void next() {
         view = switch (view) {
             case WELCOME -> View.APPEARANCE;
-            case APPEARANCE -> View.AI;
+            case APPEARANCE -> remote ? View.FINISH : View.AI;
             case AI -> View.BEHAVIOR;
             case BEHAVIOR -> View.INTEGRATIONS;
             case INTEGRATIONS -> View.FINISH;
@@ -457,7 +475,9 @@ public final class ModSettingsScreen extends Screen {
             graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xFFC8B48A);
         }
         switch (view) {
-            case WELCOME -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
+            case WELCOME -> drawWrapped(graphics, Component.translatable(remote
+                ? "mcfriend.settings.onboarding.welcome.server"
+                : "mcfriend.settings.onboarding.welcome"), contentY, 0xFFE6D7B8);
             case FINISH -> drawWrapped(graphics, Component.translatable("mcfriend.settings.onboarding.done"), contentY, 0xFFE6D7B8);
             case AI -> {
                 if (!"mcfriend.settings.ai.off".equals(statusKey)) {
@@ -472,7 +492,12 @@ public final class ModSettingsScreen extends Screen {
                     drawWrapped(graphics, note, Math.min(noteY, footerY - 24), 0xFFC8B48A);
                 }
             }
-            case HUB, APPEARANCE, BEHAVIOR -> {
+            case HUB -> {
+                if (noteY >= 0) {
+                    drawWrapped(graphics, Component.translatable("mcfriend.settings.server"), noteY, 0xFFC8B48A);
+                }
+            }
+            case APPEARANCE, BEHAVIOR -> {
             }
         }
     }
@@ -499,7 +524,7 @@ public final class ModSettingsScreen extends Screen {
         int titleY = panelY + 8;
         int stepW = 0;
         if (onboarding) {
-            Component step = Component.translatable("mcfriend.settings.step", stepNumber(), STEPS);
+            Component step = Component.translatable("mcfriend.settings.step", stepNumber(), remote ? REMOTE_STEPS : STEPS);
             stepW = this.font.width(step);
             graphics.drawString(this.font, step, panelX + panelW - PAD - stepW, titleY, 0xFFC8B48A);
         }
@@ -535,7 +560,7 @@ public final class ModSettingsScreen extends Screen {
             case AI -> 3;
             case BEHAVIOR -> 4;
             case INTEGRATIONS -> 5;
-            case FINISH -> 6;
+            case FINISH -> remote ? REMOTE_STEPS : STEPS;
             case HUB -> 1;
         };
     }
@@ -600,6 +625,7 @@ public final class ModSettingsScreen extends Screen {
             case "carryon" -> Component.translatable("mcfriend.settings.integration.carryon");
             case "farmersdelight" -> Component.translatable("mcfriend.settings.integration.delight");
             case "dynamictrees" -> Component.translatable("mcfriend.settings.integration.dynamictrees");
+            case "emotecraft" -> Component.translatable("mcfriend.settings.integration.emotecraft");
             case "exposure" -> Component.translatable("mcfriend.settings.integration.exposure");
             case "handlight" -> Component.translatable("mcfriend.settings.integration.handlight");
             case "patpat" -> Component.translatable("mcfriend.settings.integration.patpat");

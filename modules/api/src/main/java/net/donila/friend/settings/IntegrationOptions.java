@@ -10,6 +10,7 @@ public final class IntegrationOptions {
         "carryon",
         "farmersdelight",
         "dynamictrees",
+        "emotecraft",
         "exposure",
         "handlight",
         "patpat",

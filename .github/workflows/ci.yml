@@ -178,6 +178,14 @@ jobs:
           fi
           python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
+      - name: Verify the Ad Astra oxygen boundary
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/adastra.py "$jar" "${probe[0]}" "$RUNNER_TEMP/adastra"
+
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         shell: bash
@@ -192,6 +200,13 @@ jobs:
           jar="$(find "$dir/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
           python3 tools/recovery_smoke.py --loader "$loader" --game "$game" --loader-version "$version" \
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
+
+      - name: Verify the packaged Emotecraft adapter
+        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 -u tools/ci/emotecraft_server.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/emotecraft"
 
       - name: Exercise the optional Weather2 integration on Forge 1.20.1
         if: matrix.target == 'forge-1.20.1'
@@ -532,3 +547,8 @@ jobs:
         run: |
           python3 -u tools/ci/serene_seasons.py forge-1.16.5 \
             versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/serene-seasons"
+
+      - name: Verify the packaged Emotecraft adapter on Forge 1.16.5
+        run: |
+          python3 -u tools/ci/emotecraft_server.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/emotecraft"

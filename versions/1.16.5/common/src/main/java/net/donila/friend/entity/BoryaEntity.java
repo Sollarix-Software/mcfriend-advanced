@@ -2,6 +2,9 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.entity;
+
+import net.donila.friend.module.emotecraft.BoryaGesture;
+import net.donila.friend.module.emotecraft.EmotecraftModule;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.util.Util;
 import net.minecraft.network.MessageType;
@@ -208,6 +211,9 @@ Speaks {
     private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<ItemStack> HAND_LIGHT = DataTracker.registerData(BoryaEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    private BoryaGesture gesture;
+    private int gestureStartedAt;
+    private int gestureUntil;
     private final MusicReaction music = new MusicReaction();
     private final Bubble bubble = new Bubble((MobEntity)this, SAYS);
     private final Said said = new Said();
@@ -2113,6 +2119,10 @@ Speaks {
 
     public void wakeUp() {
         if (!this.perished) {
+            if (this.isSleeping()) {
+                super.wakeUp();
+                EmotecraftModule.play(this, BoryaGesture.STRETCH);
+            }
             return;
         }
         this.perished = false;
@@ -2654,6 +2664,34 @@ Speaks {
         Task now = this.tasks.current();
         this.diary.write(this.getEntityWorld().getTime(), GAVE, what.getName().getString(), Registry.ITEM.getId(what.getItem()).toString(), what.getCount(), now == null ? "" : now.name());
         Talk.gift(this, from, what);
+        EmotecraftModule.play(this, BoryaGesture.CHEER);
+    }
+
+    public boolean startGesture(BoryaGesture gesture) {
+        if (this.getEntityWorld().isClient || this.age < this.gestureUntil) return false;
+        this.gestureUntil = this.age + gesture.duration();
+        this.getEntityWorld().sendEntityStatus(this, gesture.event());
+        return true;
+    }
+
+    @Override
+    public void handleStatus(byte event) {
+        BoryaGesture received = BoryaGesture.fromEvent(event);
+        if (received == null) {
+            super.handleStatus(event);
+            return;
+        }
+        this.gesture = received;
+        this.gestureStartedAt = this.age;
+        this.gestureUntil = this.age + received.duration();
+    }
+
+    public BoryaGesture currentGesture() {
+        return this.age < this.gestureUntil ? this.gesture : null;
+    }
+
+    public int gestureStartedAt() {
+        return this.gestureStartedAt;
     }
 
     @Override

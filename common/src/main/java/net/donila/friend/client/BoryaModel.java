@@ -5,6 +5,7 @@ import net.donila.friend.platform.ClientOnly;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
+import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -110,7 +111,47 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
                 this.leftSleeve.copyFrom(this.leftArm);
             }
         }
+        if (who instanceof BoryaEntity borya && !who.isSleeping() && !who.isUsingItem()
+                && !who.isInWater() && !who.isPassenger()) {
+            this.animateGesture(borya, time);
+        }
         this.swayTail(who, step2, span, time);
+    }
+
+    private void animateGesture(BoryaEntity borya, float time) {
+        BoryaGesture gesture = borya.currentGesture();
+        if (gesture == null) return;
+        float elapsed = Mth.clamp(time - borya.gestureStartedAt(), 0.0F, gesture.duration());
+        float weight = Mth.clamp(Math.min(elapsed, gesture.duration() - elapsed) / 5.0F, 0.0F, 1.0F);
+        switch (gesture) {
+            case WAVE -> {
+                this.rightArm.xRot = Mth.lerp(weight, this.rightArm.xRot, -2.35F);
+                this.rightArm.zRot += weight * (-0.55F + 0.3F * Mth.sin(elapsed * 0.75F));
+            }
+            case DANCE -> {
+                float swing = Mth.sin(elapsed * 0.44F);
+                this.rightArm.xRot += weight * (-0.7F + 0.7F * swing);
+                this.leftArm.xRot += weight * (-0.7F - 0.7F * swing);
+                this.rightArm.zRot -= weight * 0.45F;
+                this.leftArm.zRot += weight * 0.45F;
+                this.rightLeg.xRot += weight * 0.24F * swing;
+                this.leftLeg.xRot -= weight * 0.24F * swing;
+            }
+            case CHEER -> {
+                this.rightArm.xRot = Mth.lerp(weight, this.rightArm.xRot, -2.75F);
+                this.leftArm.xRot = Mth.lerp(weight, this.leftArm.xRot, -2.75F);
+            }
+            case STRETCH -> {
+                this.rightArm.xRot = Mth.lerp(weight, this.rightArm.xRot, -2.25F);
+                this.leftArm.xRot = Mth.lerp(weight, this.leftArm.xRot, -2.25F);
+                this.rightArm.zRot -= weight * 0.5F;
+                this.leftArm.zRot += weight * 0.5F;
+            }
+        }
+        this.rightSleeve.copyFrom(this.rightArm);
+        this.leftSleeve.copyFrom(this.leftArm);
+        this.rightPants.copyFrom(this.rightLeg);
+        this.leftPants.copyFrom(this.leftLeg);
     }
 
     /**
