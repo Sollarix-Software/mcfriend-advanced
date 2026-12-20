@@ -107,6 +107,8 @@
   "mcfriend.settings.onboarding": "Einführung starten",
   "mcfriend.settings.onboarding.title": "Einführung",
   "mcfriend.settings.onboarding.welcome": "Borja betritt zum ersten Mal mit dir eine Welt. Als Nächstes kommen seine Einstellungen.",
+  "mcfriend.settings.onboarding.welcome.server": "Auf diesem Server ist Borja für alle derselbe, sein Verhalten legt der Server fest. Die nächsten Seiten betreffen, wie du ihn siehst.",
+  "mcfriend.settings.server": "Borjas übrige Einstellungen legt auf diesem Server der Server fest.",
   "mcfriend.settings.onboarding.ready": "Bereit",
   "mcfriend.settings.onboarding.done": "Auf diesem Computer gespeichert. Später änderst du das in Borjas Einstellungen.",
   "mcfriend.settings.onboarding.finish": "Fertig",
