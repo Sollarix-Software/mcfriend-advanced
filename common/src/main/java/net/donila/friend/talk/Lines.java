@@ -845,6 +845,8 @@ public final class Lines {
         McFriend.id("tan_player_cold"),
         McFriend.id("tan_ambient_hot"),
         McFriend.id("tan_ambient_cold"),
+        McFriend.id("adastra_no_oxygen"),
+        McFriend.id("adastra_climate"),
         McFriend.id("season_low_food"),
         McFriend.id("patpat_admire"),
         McFriend.id("emotecraft_notice"),

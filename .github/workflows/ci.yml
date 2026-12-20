@@ -178,6 +178,14 @@ jobs:
           fi
           python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
+      - name: Verify the Ad Astra oxygen boundary
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/adastra.py "$jar" "${probe[0]}" "$RUNNER_TEMP/adastra"
+
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         shell: bash
