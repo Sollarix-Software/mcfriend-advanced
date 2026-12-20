@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.SecurityCraftProtection;
+import net.minecraft.core.BlockPos;
 import net.donila.friend.module.WildlifeModule;
 import net.donila.friend.module.ZombieAwarenessModule;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,6 +28,15 @@ public final class IntegrationWorld {
     /** Horizontal distance from Borya to an upstream Vec3, or NaN when it is not one. */
     public static double flatDistance(BoryaEntity who, Object point) {
         return point instanceof Vec3 at ? Math.hypot(at.x - who.getX(), at.z - who.getZ()) : Double.NaN;
+    }
+
+    public static boolean nearSecurityTrap(BoryaEntity who) {
+        var world = who.level();
+        var feet = who.blockPosition();
+        for (BlockPos cell : BlockPos.betweenClosed(feet.offset(-2, -1, -2), feet.offset(2, 1, 2))) {
+            if (world.hasChunkAt(cell) && SecurityCraftProtection.trap(world.getBlockState(cell).getBlock())) return true;
+        }
+        return false;
     }
 
     public static boolean noisyWork(BoryaEntity who) {

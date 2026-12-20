@@ -1,5 +1,6 @@
 package net.donila.friend.move;
 
+import net.donila.friend.module.SecurityCraftProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -44,6 +45,7 @@ public final class Terrain {
     }
 
     public static boolean passable(BlockGetter level, BlockPos pos, BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return false;
         if (state.isAir()) {
             return true;
         } else if (state.is(BlockTags.CLIMBABLE)) {
@@ -166,6 +168,7 @@ public final class Terrain {
 
     public static boolean intrudes(BlockGetter level, BlockPos cell, double low, double high) {
         BlockState state = level.getBlockState(cell);
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         if (state.isAir()) {
             return false;
         } else if (hurts(state) || burning(level, cell)) {
@@ -475,6 +478,7 @@ public final class Terrain {
     }
 
     public static boolean openableDoor(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof DoorBlock && DoorBlock.isWoodenDoor(state);
     }
 
@@ -483,6 +487,7 @@ public final class Terrain {
     }
 
     public static boolean openableGate(BlockState state) {
+        if (SecurityCraftProtection.protectedObject(state.getBlock())) return false;
         return state.getBlock() instanceof FenceGateBlock;
     }
 
@@ -651,6 +656,7 @@ public final class Terrain {
     }
 
     private static boolean hurts(BlockState state) {
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return state.is(Blocks.COBWEB)
             || state.is(Blocks.BIG_DRIPLEAF)
             || state.is(Blocks.SWEET_BERRY_BUSH)
@@ -668,6 +674,7 @@ public final class Terrain {
 
     public static boolean wounded(BlockGetter level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
+        if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return !state.isAir() && (hurts(state) || burning(level, cell));
     }
 

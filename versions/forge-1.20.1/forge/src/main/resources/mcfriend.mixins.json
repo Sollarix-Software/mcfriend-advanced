@@ -14,6 +14,7 @@
 		"BlockItemPlacing",
 		"FireworkGameEvent",
 		"ChunkBlockChange",
+		"SecurityCraftBreakGuard",
 		"BiomeForced",
 		"SkipNightWithBorya",
 		"MobTargetsBorya",
