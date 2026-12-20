@@ -4,6 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+import time
 
 from serene_seasons import install_loader, install_mod, running
 
@@ -13,6 +14,7 @@ def main():
     parser.add_argument("target", choices=("forge-1.20.1", "neoforge-1.21.1"))
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--probe", type=Path)
     args = parser.parse_args()
     directory = args.directory.resolve()
     mods = directory / "mods"
@@ -23,6 +25,8 @@ def main():
         encoding="ascii",
     )
     shutil.copyfile(args.jar, mods / "mcfriend.jar")
+    if args.probe:
+        shutil.copyfile(args.probe, mods / "test-probe.jar")
     if args.target == "forge-1.20.1":
         install_mod(directory, "guideme", "20.1.7", "forge", "1.20.1")
         install_mod(directory, "ae2", "15.4.12", "forge", "1.20.1")
@@ -34,6 +38,23 @@ def main():
         server.await_log("AE2 storage API ready", 20)
         server.send("help mcfriend_ae2")
         server.await_log("/mcfriend_ae2 take", 20)
+        if args.probe:
+            server.send("forceload add 0 0")
+            server.condition("if loaded 4 100 4", "CI_AE2_CHUNK_READY")
+            server.send("mcfriend_ae2_test prepare")
+            server.await_log("CI_AE2_OK_prepare", 20)
+            time.sleep(3)
+            server.send("mcfriend_ae2_test transfer")
+            server.await_log("CI_AE2_OK_transfer", 20)
+
+    if args.probe:
+        with running(directory, command, "ae2-restarted") as server:
+            server.condition("if loaded 4 100 4", "CI_AE2_CHUNK_READY")
+            server.send("mcfriend_ae2_test restart")
+            server.await_log("CI_AE2_OK_restart", 20)
+            time.sleep(3)
+            server.send("mcfriend_ae2_test recover")
+            server.await_log("CI_AE2_OK_recover", 20)
 
     settings = directory / "config" / "mcfriend-server.properties"
     settings.write_text("ae2=false\n", encoding="ascii")

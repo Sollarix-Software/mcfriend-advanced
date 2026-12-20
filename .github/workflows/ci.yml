@@ -183,7 +183,11 @@ jobs:
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
-          python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2" "${probe[@]}"
 
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
