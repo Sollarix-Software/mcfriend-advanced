@@ -189,6 +189,17 @@ public final class HimselfIntoMine implements Task {
     private int withoutLifts;
     private Direction straightSide;
     private int straightFailures;
+    private static final int STRAIGHT_FAILURES = 8;
+    // Ступень прямой лестницы держим, пока не встанем на неё или она не станет невозможной:
+    // пересчёт от blockPosition() в прыжке давал новую цель каждые полсекунды.
+    private BlockPos straightStep;
+    private BlockPos straightFrom;
+    private static final int STRAIGHT_STALL = 600;
+    private static final int STRAIGHT_STALLS = 3;
+    private int straightTop;
+    private int straightGainedAt;
+    private int straightCalledAt = -1;
+    private int straightStalls;
     private int torchAt = -100;
     private static final int NOT_LIFTS = 600;
     public static volatile boolean WITHOUT_GUARDS_LIFTS;
@@ -270,7 +281,14 @@ public final class HimselfIntoMine implements Task {
         if (who.ownMine().trip() == null || who.ownMine().trip().step2 != OwnMine.Step.UP) {
             this.withoutPassage = false;
             this.passageNo = 0;
+            this.straightSide = null;
+            this.straightFailures = 0;
+            this.straightStalls = 0;
         }
+
+        this.straightStep = null;
+        this.straightFrom = null;
+        this.straightCalledAt = -1;
 
         this.withoutRoute = 0;
         this.candidate = null;
@@ -3089,11 +3107,93 @@ public final class HimselfIntoMine implements Task {
     }
 
     private boolean straightStairs(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
-        if (!who.existsPickaxe() || this.straightFailures >= 8) {
+        if (!who.existsPickaxe() || this.straightFailures >= STRAIGHT_FAILURES) {
             return false;
         }
 
         BlockPos there = who.blockPosition();
+        // В прыжке и в падении blockPosition() не клетка, с которой строится ступень: считаем только с земли.
+        boolean onGround = who.onGround() || who.isInWater() || who.onClimbable();
+        if (this.straightCalledAt < 0 || who.tickCount < this.straightCalledAt || who.tickCount - this.straightCalledAt > 20) {
+            this.straightStep = null;
+            this.straightFrom = null;
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+        }
+
+        this.straightCalledAt = who.tickCount;
+        if (onGround && there.getY() > this.straightTop) {
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+        }
+
+        if (who.tickCount - this.straightGainedAt > STRAIGHT_STALL) {
+            this.straightStalls++;
+            boolean giveUp = this.straightStalls >= STRAIGHT_STALLS;
+            McFriend.LOGGER
+                .info(
+                    "Боря: своя шахта — прямая лестница: {} с не поднялся выше y {} (ступень {}, сторона {}), раз {} из {}: {}; я в {}",
+                    new Object[]{
+                        STRAIGHT_STALL / 20,
+                        this.straightTop,
+                        this.straightStep == null ? "—" : this.straightStep.toShortString(),
+                        this.straightSide,
+                        this.straightStalls,
+                        STRAIGHT_STALLS,
+                        giveUp ? "бросаю, выбираюсь как получится" : "пробую другую сторону",
+                        there.toShortString()
+                    }
+                );
+            this.stands2(who);
+            this.straightStep = null;
+            this.straightFrom = null;
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+            if (giveUp) {
+                this.straightFailures = STRAIGHT_FAILURES;
+                return false;
+            }
+
+            if (this.straightSide != null) {
+                this.straightSide = this.straightSide.getClockWise();
+            }
+        }
+
+        if (this.straightStep != null && onGround) {
+            if (there.equals(this.straightStep) || who.whereStands().equals(this.straightStep)) {
+                this.straightStep = null;
+                this.straightFrom = null;
+            } else if (!there.closerThan(this.straightFrom, 1.5)) {
+                McFriend.LOGGER
+                    .info(
+                        "Боря: своя шахта — прямая лестница: сошёл со ступени {}, не встав на {}: считаю ступень заново; я в {}",
+                        new Object[]{this.straightFrom.toShortString(), this.straightStep.toShortString(), there.toShortString()}
+                    );
+                this.straightStep = null;
+                this.straightFrom = null;
+            }
+        }
+
+        if (this.straightStep != null) {
+            HimselfIntoMine.Tier resultCode = this.ready(who, world3, sh, p, this.straightFrom, this.straightStep, true);
+            if (resultCode != HimselfIntoMine.Tier.CANNOT) {
+                return this.straightGoes(who, this.straightStep, resultCode);
+            }
+
+            McFriend.LOGGER
+                .info(
+                    "Боря: своя шахта — прямая лестница: ступень {} не сделать, {} в {}: ищу другую",
+                    new Object[]{this.straightStep.toShortString(), this.badWhySo, this.badWhere.toShortString()}
+                );
+            this.straightStep = null;
+            this.straightFrom = null;
+        }
+
+        if (!onGround) {
+            // Ступени нет, а он в воздухе: ждём приземления, иначе ступень считается на блок выше.
+            return true;
+        }
+
         if (this.straightSide == null) {
             HomeMemory.Home home = who.home().home();
             if (home != null) {
@@ -3117,30 +3217,39 @@ public final class HimselfIntoMine implements Task {
         for (Direction d3 : orderly) {
             BlockPos TRACK = there.relative(d3).above();
             HimselfIntoMine.Tier resultCode = this.ready(who, world3, sh, p, there, TRACK, true);
-            if (resultCode == HimselfIntoMine.Tier.WORK) {
+            if (resultCode != HimselfIntoMine.Tier.CANNOT) {
                 this.straightSide = d3;
-                this.straightFailures = 0;
-                this.what = "копает прямую лестницу наверх";
-                return true;
-            }
-            if (resultCode == HimselfIntoMine.Tier.READY) {
-                this.straightSide = d3;
-                this.straightFailures = 0;
-                this.what = "поднимается по лестнице наверх";
-                if (who.trip() != this.trip || who.goalsMove() == null || !TRACK.equals(who.goalsMove())) {
-                    who.onFoot(true);
-                    who.building3(true);
-                    who.swimming(true);
-                    who.sendToExact(TRACK);
-                    this.trip = who.trip();
-                    this.sentOffIn = who.tickCount;
-                }
-                return true;
+                this.straightStep = TRACK.immutable();
+                this.straightFrom = there.immutable();
+                return this.straightGoes(who, TRACK, resultCode);
             }
         }
 
         this.straightFailures++;
         return false;
+    }
+
+    private boolean straightGoes(BoryaEntity who, BlockPos TRACK, HimselfIntoMine.Tier resultCode) {
+        this.straightFailures = 0;
+        if (resultCode == HimselfIntoMine.Tier.WORK) {
+            this.what = "копает прямую лестницу наверх";
+            return true;
+        }
+
+        this.what = "поднимается по лестнице наверх";
+        // Ходок мог сказать «дошёл», а на ступень не встал: шлём снова, но не каждый тик.
+        boolean goesThere = who.trip() == this.trip && TRACK.equals(who.goalsMove());
+        boolean justStopped = who.goalsMove() == null && who.tickCount - this.sentOffIn < 10;
+        if (!goesThere && !justStopped) {
+            who.onFoot(true);
+            who.building3(true);
+            who.swimming(true);
+            who.sendToExact(TRACK);
+            this.trip = who.trip();
+            this.sentOffIn = who.tickCount;
+        }
+
+        return true;
     }
 
     private enum Tier {
