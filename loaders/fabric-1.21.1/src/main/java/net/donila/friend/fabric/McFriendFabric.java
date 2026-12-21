@@ -18,6 +18,9 @@ public final class McFriendFabric implements ModInitializer {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
         });
+        if (Platform.get().isModLoaded("plasmovoice")) {
+            net.donila.friend.module.voice.McFriendPlasmoVoice.load();
+        }
         net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
     }
 }
