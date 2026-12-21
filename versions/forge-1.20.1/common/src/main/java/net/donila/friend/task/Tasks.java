@@ -44,6 +44,8 @@ public final class Tasks {
                 new Fight(),
                 new Foe(),
                 new WalledIn(),
+                new LeadHome(),
+                new MinePrep(),
                 building,
                 new Unload(),
                 new RecoveryTask(),

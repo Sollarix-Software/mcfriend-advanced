@@ -729,5 +729,10 @@
   "Строительство I": "Building I",
   "Строительство II": "Building II",
   "Предлагает заполнить разрывы в заборах дома, до 4 блоков.": "Offers to fill gaps up to 4 blocks long in fences at home.",
-  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Repairs gaps up to 8 blocks long and offers 3-block wall extensions."
+  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Repairs gaps up to 8 blocks long and offers 3-block wall extensions.",
+  "Активный поиск включён": "Active search enabled",
+  "Активный поиск выключен": "Active search disabled",
+  "Боря найден": "Borya found",
+  "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Oh, thanks! Now it'll be bright. Off to the mine!",
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Couldn't take the torches. I'll go with what I have."
 }

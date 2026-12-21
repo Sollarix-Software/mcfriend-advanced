@@ -7,6 +7,7 @@ import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.client.okno.BoryaWindowClient;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
@@ -20,6 +21,8 @@ import net.donila.friend.debug.TraceMode;
 import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Peepers;
+import net.donila.friend.glow.GlowSettings;
+import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedMarks;
@@ -60,8 +63,8 @@ public class McFriendClient {
             toggleEyes = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_eyes", Type.KEYSYM, 295, "category.mcfriend"));
             togglePaths = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_paths", Type.KEYSYM, 296, "category.mcfriend"));
             toggleRoute = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_route", Type.KEYSYM, 297, "category.mcfriend"));
-            togglePlaced = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_placed", Type.KEYSYM, 298, "category.mcfriend"));
         }
+        togglePlaced = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_placed", Type.KEYSYM, 298, "category.mcfriend"));
 
         openSkills = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.skills", Type.KEYSYM, 75, "category.mcfriend"));
         SkillsScreen.key = openSkills;
@@ -95,6 +98,17 @@ public class McFriendClient {
             CraftingTableShow.class, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
         Platform.get().network().onClient(HomeZones.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        GlowSettings.load();
+        Platform.get().network().onClient(TrackPayload.class, (payload, context) -> context.client().execute(() -> {
+            switch (payload.action()) {
+                case TrackPayload.PASSIVE -> PointerHud.toggle();
+                case TrackPayload.SEARCH_ON -> PointerHud.onSearchStart();
+                case TrackPayload.SEARCH_OFF, TrackPayload.SEARCH_FOUND -> PointerHud.onSearchStop();
+                case TrackPayload.POS -> PointerHud.updateRemote(payload.valid(), payload.x(), payload.y(), payload.z());
+                default -> {
+                }
+            }
+        }));
         Platform.get().network().onClient(HoldKeys.class, (payload, context) -> {
             Minecraft client = Minecraft.getInstance();
             client.options.keyUp.setDown(payload.forward());
@@ -111,6 +125,7 @@ public class McFriendClient {
             PlacedRenderer.forget();
             BedPawRenderer.forget();
             CraftingTableGhost.forget();
+            PointerHud.reset();
             client.options.keyUp.setDown(false);
             client.options.keySprint.setDown(false);
             client.options.keyJump.setDown(false);
@@ -119,8 +134,12 @@ public class McFriendClient {
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
-        Platform.get().client().hud(BubbleHud::draw);
-        Platform.get().client().hud(RecoveryHud::render);
+        // 1.20.1 hands the HUD hook no DeltaTracker: the partial tick comes from the game itself.
+        Platform.get().client().hud(canvas -> {
+            BubbleHud.draw(canvas);
+            PointerHud.render(canvas, Minecraft.getInstance().getFrameTime());
+            RecoveryHud.render(canvas);
+        });
         Platform.get().client().tickEnd(
                 client -> {
                     WalkerWatch.tick(client);
@@ -164,13 +183,11 @@ public class McFriendClient {
                     }
 
                     while (togglePlaced != null && togglePlaced.consumeClick()) {
-                        int mode2 = PlacedRenderer.toggle();
+                        boolean on = PlacedRenderer.toggleZones();
                         if (client.player != null) {
-                            client.player.displayClientMessage(Component.literal(switch (mode2) {
-                                case 1 -> Language.tr("[дом] поставленное игроком");
-                                case 2 -> Language.tr("[дом] примерная зона");
-                                default -> Language.tr("[дом] скрыто");
-                            }), true);
+                            client.player.displayClientMessage(Component.literal(
+                                Language.tr(on ? "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)" : "[дом] зоны СКРЫТЫ")
+                            ), true);
                         }
                     }
 

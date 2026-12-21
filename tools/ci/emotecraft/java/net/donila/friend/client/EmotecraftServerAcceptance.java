@@ -36,7 +36,8 @@ public final class EmotecraftServerAcceptance implements ModInitializer {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
             player.teleportTo(level, 0.5, y, 0.5, 0.0F, 0.0F);
             this.near = spawn(level, 3.5, "EmoteNear");
-            this.far = spawn(level, 19.5, "EmoteFar");
+            // Track the distant entity behind the camera so its shared renderer cannot overwrite the near pose.
+            this.far = spawn(level, -19.5, "EmoteFar");
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (this.near != null && !this.noticedUnknown && this.near.bubble().sounded2().stream()

@@ -138,6 +138,18 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private float x0;
     private float y0;
     private boolean pulls;
+    private int previousLiveTick = -1;
+    private int liveFrozen;
+    /** Сколько тиков окна подряд живой Боря тикал сам. */
+    private int liveSteady;
+    /**
+     * Окно рисует снимок с сервера вместо живого Бори. Переключение с гистерезисом: моды вроде Entity Culling
+     * тикают сущность вне поля зрения лишь изредка, и без него окно мигало бы между живым Борей и снимком,
+     * а голова прыгала бы между их поворотами.
+     */
+    private boolean onDoll;
+    /** Столько тиков подряд живой Боря должен тикать, чтобы окно вернулось к нему со снимка. */
+    private static final int LIVE_STEADY_TICKS = 20;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
@@ -157,6 +169,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
 
     static void forgetsDoll() {
         waitDoll.clear();
+        doll = null;
+        dollWhose = -1;
     }
 
     public BoryaWindowScreen(BoryaWindow menu, Inventory your, Component title) {
@@ -466,8 +480,36 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         super.tick();
         BeingsInWindow.tick();
         BoryaWindowFigure f = waitDoll.poll();
-        if (f != null && doll != null && doll.level() == this.minecraft.level) {
-            doll.accepted2(f);
+        if (doll != null && doll.level() == this.minecraft.level) {
+            if (f != null) {
+                doll.accepted2(f);
+            } else {
+                doll.freeze();
+            }
+        }
+
+        BoryaWindowState with = state;
+        int whose = with != null ? with.borya() : (doll != null ? dollWhose : -1);
+        if (whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity alive) {
+            if (alive.tickCount == this.previousLiveTick) {
+                this.liveFrozen = Math.min(10, this.liveFrozen + 1);
+                this.liveSteady = 0;
+            } else {
+                this.previousLiveTick = alive.tickCount;
+                this.liveFrozen = 0;
+                this.liveSteady = Math.min(LIVE_STEADY_TICKS, this.liveSteady + 1);
+            }
+
+            if (this.liveFrozen >= 2) {
+                this.onDoll = true;
+            } else if (this.liveSteady >= LIVE_STEADY_TICKS) {
+                this.onDoll = false;
+            }
+        } else {
+            this.previousLiveTick = -1;
+            this.liveFrozen = 0;
+            this.liveSteady = 0;
+            this.onDoll = false;
         }
 
         if (this.close >= 0L && this.moment() <= 0.0 && this.minecraft.player != null) {
@@ -744,9 +786,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private void borya(GuiGraphics g, BoryaWindowState with, int mouseX, int mouseY) {
         BoryaDoll copies = doll;
         int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
-        LivingEntity whomGen = (LivingEntity)((whose >= 0 && this.minecraft.level != null ? this.minecraft.level.getEntity(whose) : null) instanceof LivingEntity alive
-            ? alive
-            : copies);
+        LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
+        LivingEntity whomGen = alive != null && (copies == null || !this.onDoll) ? alive : copies;
         if (this.inEdge()) {
             this.noise(
                 g,

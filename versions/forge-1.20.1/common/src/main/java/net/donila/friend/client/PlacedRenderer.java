@@ -54,6 +54,16 @@ public final class PlacedRenderer {
         return mode2;
     }
 
+    public static boolean toggleZones() {
+        mode2 = mode2 == 2 ? 0 : 2;
+        wait2 = 0;
+        if (mode2 == 0) {
+            forget();
+        }
+
+        return mode2 == 2;
+    }
+
     public static void forget() {
         cell2 = new LongOpenHashSet();
         rib = new int[0];
@@ -84,33 +94,55 @@ public final class PlacedRenderer {
             zones2 = scores.zones2();
             Minecraft client = Minecraft.getInstance();
             if (mode2 == 2 && client.player != null) {
-                HomeZones.Zone here = where(client.player.getX(), client.player.getZ());
-                client.player
-                    .displayClientMessage(
-                        Component.literal(
-                            here == null
-                                ? "[дом] зон рядом нет"
-                                : String.format(
-                                        Locale.ROOT,
-                                        "[дом] %.0f%%, %s — %s%s",
-                                        here.chance() * 100.0,
-                                        HomeGuess.tier(here.chance()).word2,
-                                        HomeGuess.word(here.clue()),
-                                        HomeGuess.material2(here.share()).isEmpty() ? "" : "; " + HomeGuess.material2(here.share())
-                                    )
-                                    + (here.nature() < 0.05F ? "" : String.format(Locale.ROOT, "; стены природные %.0f%%", here.nature() * 100.0F))
-                                    + (here.livedIn() < 0.05F ? "" : String.format(Locale.ROOT, "; обжито %.0f%%", here.livedIn() * 100.0F))
-                                    + (here.borya() < 0 ? "" : "; Боря: «" + HomeGuess.Tier.values()[here.borya()].word2 + "»")
-                        ),
-                        true
-                    );
+                HomeZones.Zone here = insideWhich(client.player.getX(), client.player.getZ());
+                String text;
+                if (here == null) {
+                    boolean hasHome = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.HOME_ROLE);
+                    boolean hasCamp = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.CAMP_ROLE);
+                    text = "[дом] Вне зон (дом: " + (hasHome ? "есть" : "нет") + ", времянка: " + (hasCamp ? "есть" : "нет") + ")";
+                } else if (here.borya() == HomeZones.HOME_ROLE) {
+                    text = "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)";
+                } else if (here.borya() == HomeZones.CAMP_ROLE) {
+                    text = "[дом] Ты в: ВРЕМЯНКА (оранжевый)";
+                } else if (here.borya() == HomeZones.OLD_HOME_ROLE) {
+                    text = "[дом] Ты в: СТАРЫЙ ДОМ (красный)";
+                } else {
+                    text = "[дом] Вне зон";
+                }
+                client.player.displayClientMessage(Component.literal(text), true);
             }
         }
+    }
+
+    private static HomeZones.Zone insideWhich(double px, double pz) {
+        HomeZones.Zone special = null;
+        for (HomeZones.Zone z2 : zones2) {
+            if (inside(z2, px, pz)) {
+                special = z2;
+                if (z2.borya() == HomeZones.HOME_ROLE) {
+                    return z2;
+                }
+            }
+        }
+        return special;
     }
 
     private static HomeZones.Zone where(double px, double pz) {
         HomeZones.Zone nearest = null;
         double better = Double.MAX_VALUE;
+
+        HomeZones.Zone special = null;
+        for (HomeZones.Zone z2 : zones2) {
+            if (z2.borya() >= HomeZones.HOME_ROLE && inside(z2, px, pz)) {
+                special = z2;
+                if (z2.borya() == HomeZones.HOME_ROLE) {
+                    return z2;
+                }
+            }
+        }
+        if (special != null) {
+            return special;
+        }
 
         for (HomeZones.Zone z2 : zones2) {
             if (inside(z2, px, pz)) {
@@ -235,7 +267,7 @@ public final class PlacedRenderer {
             }
         } else {
             for (HomeZones.Zone z2 : zones2) {
-                float[] color2 = color2(z2.chance());
+                float[] color2 = color2(z2);
                 int n = z2.x().length;
 
                 for (int i = 0; i < n; i++) {
@@ -250,8 +282,17 @@ public final class PlacedRenderer {
         BufferUploader.drawWithShader(buffer.end());
     }
 
-    private static float[] color2(float p) {
-        return switch (HomeGuess.tier(p)) {
+    private static float[] color2(HomeZones.Zone z2) {
+        if (z2.borya() == HomeZones.HOME_ROLE) {
+            return new float[]{0.15F, 1.0F, 0.35F};
+        }
+        if (z2.borya() == HomeZones.CAMP_ROLE) {
+            return new float[]{1.0F, 0.72F, 0.15F};
+        }
+        if (z2.borya() == HomeZones.OLD_HOME_ROLE) {
+            return new float[]{0.95F, 0.3F, 0.3F};
+        }
+        return switch (HomeGuess.tier(z2.chance())) {
             case BUILDING -> new float[]{0.6F, 0.6F, 0.6F};
             case SHACK -> new float[]{1.0F, 0.65F, 0.2F};
             case ALMOST_HOME -> new float[]{0.75F, 0.95F, 0.3F};

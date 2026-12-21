@@ -54,8 +54,8 @@ final class TowardTheChest {
 
     TowardTheChest.Result tick(BoryaEntity who, ServerLevel world3, long now2) {
         if (this.overflowOnly && !who.hasBagOverflow()) return Result.READY;
-        if (!Excess.whole(world3, this.chest)) {
-            return this.next(who, world3, now2) ? TowardTheChest.Result.GO : TowardTheChest.Result.READY;
+        if (!Excess.whole(who, world3, this.chest)) {
+            return this.next(who, world3, now2) ? TowardTheChest.Result.GO : this.finished(who);
         }
 
         if (!this.byChest) {
@@ -94,7 +94,7 @@ final class TowardTheChest {
                 return TowardTheChest.Result.GO;
             } else {
                 this.closes2(world3);
-                return this.next(who, world3, now2) ? TowardTheChest.Result.GO : TowardTheChest.Result.READY;
+                return this.next(who, world3, now2) ? TowardTheChest.Result.GO : this.finished(who);
             }
         }
     }
@@ -115,6 +115,18 @@ final class TowardTheChest {
         } else {
             return false;
         }
+    }
+
+    // Ничего не положил, а лишнее осталось: выбранное место не приняло (или в нём не нашлось места).
+    // Для зовущего это то же, что «не дошёл»: пауза на этот сундук, иначе разгрузка берётся заново
+    // каждые пару секунд, а забитый Боря не выкидывает хлам и не берёт еду.
+    private TowardTheChest.Result finished(BoryaEntity who) {
+        if (this.placed == 0 && !Excess.excess(who).isEmpty()) {
+            McFriend.LOGGER.info("Боря: инвентарь — в сундук {} ничего не положил, лишнее осталось", this.chest == null ? "-" : this.chest.toShortString());
+            return TowardTheChest.Result.NOT_STEPPED_TO;
+        }
+
+        return TowardTheChest.Result.READY;
     }
 
     boolean alongWillReach(BoryaEntity who, BlockPos whereTo, double nearest) {

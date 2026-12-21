@@ -34,6 +34,8 @@ import net.donila.friend.entity.OwnLoading;
 import net.donila.friend.entity.HostilesAroundBorya;
 import net.donila.friend.entity.Appearance;
 import net.donila.friend.face.Peepers;
+import net.donila.friend.glow.ActiveSearch;
+import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBedSync;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeGuess;
@@ -146,13 +148,13 @@ public class McFriend {
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
                         BoryaEntity borya = player.serverLevel()
-                            .getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(64.0))
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
                             .stream()
                             .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
                         Platform.get().sendToPlayer(
                             player,
-                            HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home().home())
+                            HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home())
                         );
                     }
                 )
@@ -169,7 +171,11 @@ public class McFriend {
         net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
-        Platform.get().events().playerDisconnect((handler, server) -> BoryaBedSync.forgets(handler));
+        Platform.get().events().serverTickEnd(ActiveSearch::tick);
+        Platform.get().events().playerDisconnect((handler, server) -> {
+            BoryaBedSync.forgets(handler);
+            ActiveSearch.disconnect(handler);
+        });
         Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
             if (!world3.isClientSide && world3 instanceof ServerLevel server) {
                 BlockPos where = whereTo.getBlockPos();
@@ -228,6 +234,8 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(MineWindow.class, MineWindow.ID, MineWindow::read));
         // Последним: на Forge 1.20.1 номер сообщения в канале — порядок объявления, старые номера не сдвигаются.
         SkillSync.register();
+        // Forge 1.20.1 numbers messages in declaration order: new ones go last, so the old ones keep their index.
+        Platform.get().network().s2c(TrackPayload.TYPE);
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

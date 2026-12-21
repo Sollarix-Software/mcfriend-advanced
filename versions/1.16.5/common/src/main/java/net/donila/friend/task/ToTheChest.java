@@ -8,6 +8,7 @@ import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Gaze;
 import net.donila.friend.task.Parcel;
+import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.server.world.ServerWorld;
@@ -50,7 +51,9 @@ final class ToTheChest {
             double dx = who.getX() - ((double)this.chest.getX() + 0.5);
             if (Math.hypot(dx, dz = who.getZ() - ((double)this.chest.getZ() + 0.5)) <= 1.8 && Math.abs(who.getY() - (double)this.chest.getY()) < 2.5) {
                 this.stop(who);
-                if (!(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock) || Box.at((World)world3, this.chest) == null) {
+                // Бочку тоже: HouseholdChests.foundChest (семена, мотыга, корм, ножницы) выбирает и сундук, и бочку.
+                if (!(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock) && !(world3.getBlockState(this.chest).getBlock() instanceof BarrelBlock)
+                    || Box.at((World)world3, this.chest) == null) {
                     return Result.NOT_STEPPED_TO;
                 }
                 Box.open((World)world3, this.chest);

@@ -60,6 +60,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -3320,7 +3321,7 @@ public final class Wood implements Task {
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
             BlockState s = world3.getBlockState(p);
-            if (s.getBlock() instanceof ChestBlock && !Box.trapped(world3, p)) {
+            if ((s.getBlock() instanceof ChestBlock || s.getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p)) {
                 saw++;
                 if (!BoryaBed.inHome(home, p)) {
                     out++;
@@ -3389,10 +3390,10 @@ public final class Wood implements Task {
                 }
             } else if (this.sawYouDat(who, you)) {
                 who.stop();
-                this.lyingAtQuestion = logIntoChest(world3, r2);
-                r2.question = "сундук";
-                r2.waitTo = world3.getGameTime() + 1200L;
                 Remark.say2(who, Lines.FIREWOOD_IN_CHEST, this);
+                McFriend.LOGGER.info("Боря: дрова — сообщил, что сложил в сундук, и закончил");
+                who.firewood(null);
+                this.ended = true;
             }
         } else if (this.glanceIn != 0) {
             this.glanceIn(who, world3, r2, you);

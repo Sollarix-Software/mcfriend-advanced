@@ -9,15 +9,24 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
@@ -61,6 +70,18 @@ public final class OwnMine {
     private static final long WAIT_RAIN = 24000L;
     private UUID afterRainWhose;
     private long afterRainWith = -1L;
+    private OwnMine.Goal afterRainGoal = OwnMine.Goal.ALL;
+    private UUID pickaxeRequester;
+    private long waitingForPickaxeSince = -1L;
+    private OwnMine.Goal pickaxeWaitTarget = OwnMine.Goal.DIAMOND;
+    private UUID torchRequester;
+    private long torchRequestSince = -1L;
+    private OwnMine.Goal torchRequestTarget = OwnMine.Goal.ALL;
+    private int previousTorchRequest;
+    private BlockPos torchChest;
+    private UUID torchChestOwner;
+    private long torchChestSince = -1L;
+    private OwnMine.Goal torchChestTarget = OwnMine.Goal.ALL;
 
     public static int belt(int y) {
         return y >= 0 ? 0 : (y >= -32 ? 1 : 2);
@@ -430,9 +451,10 @@ public final class OwnMine {
         return 8 + Math.round((float)(24 * (by - 1)) / (last - 1));
     }
 
-    public void afterRain(UUID whose, long now2) {
+    public void afterRain(UUID whose, long now2, OwnMine.Goal goal) {
         this.afterRainWhose = whose;
         this.afterRainWith = now2;
+        this.afterRainGoal = goal;
     }
 
     public boolean waitRain() {
@@ -456,16 +478,35 @@ public final class OwnMine {
     }
 
     public OwnMine.Expedition began2(UUID whose, long now2, int norm, boolean behindMe) {
-        this.afterRainWhose = null;
+        return this.began2(whose, now2, norm, behindMe, OwnMine.Goal.ALL);
+    }
+
+    public OwnMine.Expedition began2(UUID whose, long now2, int norm, boolean behindMe, OwnMine.Goal goals2) {
+        this.cancelAfterRain();
+        this.pickaxeRequester = null;
+        this.torchRequester = null;
+        this.torchChest = null;
+        this.torchChestOwner = null;
         OwnMine.Expedition p = new OwnMine.Expedition();
         p.whose = whose;
         p.began = now2;
         p.norm = Math.max(1, norm);
         p.behindMe = behindMe;
+        p.goals2 = goals2 == null ? OwnMine.Goal.ALL : goals2;
         p.step2 = this.exists() ? OwnMine.Step.DOWN : OwnMine.Step.PLACE;
 
-        for (int i = 0; i < 3; i++) {
-            p.share2[i] = p.norm / 3 + (i < p.norm % 3 ? 1 : 0);
+        if (p.goals2 == OwnMine.Goal.TOP) {
+            p.share2[0] = p.norm / 2;
+            p.share2[1] = p.norm - p.share2[0];
+            p.share2[2] = 0;
+        } else if (p.goals2 == OwnMine.Goal.DIAMOND) {
+            p.share2[0] = 0;
+            p.share2[1] = 0;
+            p.share2[2] = p.norm;
+        } else {
+            for (int i = 0; i < 3; i++) {
+                p.share2[i] = p.norm / 3 + (i < p.norm % 3 ? 1 : 0);
+            }
         }
 
         this.trip = p;
@@ -484,6 +525,8 @@ public final class OwnMine {
     public void tick(BoryaEntity who) {
         if (who.tickCount % 20 == 0 && who.level() instanceof ServerLevel world3) {
             this.afterRainCheck(who, world3);
+            this.checkPickaxeWait(who, world3);
+            this.checkTorchRequest(who, world3);
             if (this.returnButton) {
                 Player you = world3.getNearestPlayer(who, 16.0);
                 if (OreIntoChest.carry(who).isEmpty() || you != null && you.isAlive() && !you.isSpectator()) {
@@ -500,15 +543,454 @@ public final class OwnMine {
         if (this.afterRainWhose != null) {
             long now2 = world3.getGameTime();
             if (this.trip != null || now2 - this.afterRainWith > 24000L) {
-                this.afterRainWhose = null;
+                this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;
                 McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-                Wheel.inMineIWillGo(who, whose, now2);
+                Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
                 if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
                     who.answer2(Lines.SELF_IN_MINE_GO, player);
                 }
             }
+        }
+    }
+
+    public static boolean hasDiamondMiningPick(BoryaEntity who) {
+        return Pickaxe.existsThan(who, Blocks.DIAMOND_ORE.defaultBlockState());
+    }
+
+    public static boolean canCraftIronPickaxe(BoryaEntity who) {
+        int ingot = IronThings.ingotByHim(who);
+        if (ingot >= 3) {
+            return true;
+        }
+        if (!(who.level() instanceof ServerLevel world3)) {
+            return false;
+        }
+        net.donila.friend.home.HomeMemory.Home home = who.home().home();
+        if (home == null) {
+            return false;
+        }
+        int cx = (int)Math.floor(home.x());
+        int cy = home.lower();
+        int cz = (int)Math.floor(home.z());
+        for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
+            if (!world3.isLoaded(toward)) {
+                continue;
+            }
+            BlockEntity be = world3.getBlockEntity(toward);
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+                for (int i = 0; i < cont.getContainerSize(); i++) {
+                    ItemStack s = cont.getItem(i);
+                    if (s.is(Items.IRON_INGOT)) {
+                        ingot += s.getCount();
+                        if (ingot >= 3) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean awaitingPickaxe() {
+        return this.pickaxeRequester != null;
+    }
+
+    public void waitForPickaxe(UUID whose, long now2, OwnMine.Goal goals2) {
+        this.pickaxeRequester = whose;
+        this.waitingForPickaxeSince = now2;
+        this.pickaxeWaitTarget = goals2 == null ? OwnMine.Goal.DIAMOND : goals2;
+    }
+
+    public void cancelPickaxeWait() {
+        this.pickaxeRequester = null;
+        this.waitingForPickaxeSince = -1L;
+    }
+
+    private void checkPickaxeWait(BoryaEntity who, ServerLevel world3) {
+        if (this.pickaxeRequester == null) {
+            return;
+        }
+        long now2 = world3.getGameTime();
+        if (this.trip != null) {
+            this.pickaxeRequester = null;
+            return;
+        }
+        if (now2 - this.waitingForPickaxeSince > 6000L) {
+            UUID whose = this.pickaxeRequester;
+            this.pickaxeRequester = null;
+            McFriend.LOGGER.info("Боря: своя шахта — не удалось сделать железную кирку за 5 минут, отменяю поход за алмазами");
+            if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 32.0) {
+                who.bubble().say2("Не вышло сделать железную кирку… За алмазами пока не пойду.");
+            }
+            return;
+        }
+        if (hasDiamondMiningPick(who) && Wheel.inMineCannot(who).isEmpty()) {
+            UUID whose = this.pickaxeRequester;
+            OwnMine.Goal goals2 = this.pickaxeWaitTarget;
+            this.pickaxeRequester = null;
+            McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
+            Wheel.inMineIWillGo(who, whose, now2, goals2);
+            if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
+                who.bubble().say2("Кирка готова! Пошёл за алмазами.");
+            }
+        }
+    }
+
+    public static int carriedTorchCount(BoryaEntity who) {
+        int n = 0;
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (s.is(Items.TORCH)) {
+                n += s.getCount();
+            }
+        }
+        return n;
+    }
+
+    public static boolean prepareTorches(BoryaEntity who) {
+        if (carriedTorchCount(who) >= 8) {
+            return true;
+        }
+        // 1. Пробуем скрафтить из своей сумки (до 16 факелов)
+        craftTorchesFromBag(who, 16);
+        if (carriedTorchCount(who) >= 8) {
+            return true;
+        }
+        // 2. Ищем готовые факелы или ресурсы для них в сундуках/бочках дома
+        if (who.level() instanceof ServerLevel world3) {
+            net.donila.friend.home.HomeMemory.Home home = who.home().home();
+            if (home != null && who.bag() instanceof BoryaSack sack) {
+                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
+                if (carriedTorchCount(who) < 8) {
+                    // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
+                    collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
+                    collectFromHome(world3, home, sack, s -> s.is(Items.STICK), 4);
+                    craftTorchesFromBag(who, 16);
+                }
+            }
+        }
+        int became = carriedTorchCount(who);
+        if (became >= 4) {
+            McFriend.LOGGER.info("Боря: своя шахта — подготовил {} факелов перед походом", became);
+            return true;
+        }
+        return false;
+    }
+
+    private static void collectFromHome(
+        ServerLevel world3,
+        net.donila.friend.home.HomeMemory.Home home,
+        BoryaSack sack,
+        java.util.function.Predicate<ItemStack> filter,
+        int maximum
+    ) {
+        int must = maximum;
+        int cx = (int)Math.floor(home.x());
+        int cy = home.lower();
+        int cz = (int)Math.floor(home.z());
+        for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
+            if (must <= 0) {
+                return;
+            }
+            if (!world3.isLoaded(toward)) {
+                continue;
+            }
+            BlockEntity be = world3.getBlockEntity(toward);
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+                for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
+                    ItemStack s = cont.getItem(i);
+                    if (!s.isEmpty() && filter.test(s)) {
+                        must -= transferToSack(cont, i, sack, must);
+                    }
+                }
+            }
+        }
+    }
+
+    private static int transferToSack(Container source, int slot, BoryaSack sack, int maximum) {
+        ItemStack stack = source.getItem(slot);
+        int offered = Math.min(maximum, stack.getCount());
+        int moved = offered - sack.addItem(stack.copyWithCount(offered)).getCount();
+        if (moved > 0) {
+            source.removeItem(slot, moved);
+            source.setChanged();
+        }
+        return moved;
+    }
+
+    private static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
+        ItemStack remainder = sack.addItem(output);
+        if (remainder.isEmpty()) {
+            return true;
+        }
+        Toss.underFeet(who, remainder, who.position());
+        return false;
+    }
+
+    private static void craftTorchesFromBag(BoryaEntity who, int torchTarget) {
+        if (!(who.bag() instanceof BoryaSack sack)) {
+            return;
+        }
+        while (carriedTorchCount(who) < torchTarget) {
+            int coalSlot = -1;
+            for (int i = 0; i < 27; i++) {
+                ItemStack s = sack.getItem(i);
+                if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                    coalSlot = i;
+                    break;
+                }
+            }
+            if (coalSlot < 0) {
+                return;
+            }
+            int stickSlot = -1;
+            for (int i = 0; i < 27; i++) {
+                if (sack.getItem(i).is(Items.STICK)) {
+                    stickSlot = i;
+                    break;
+                }
+            }
+            if (stickSlot < 0) {
+                int planksSlot = -1;
+                for (int i = 0; i < 27; i++) {
+                    ItemStack s = sack.getItem(i);
+                    if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
+                        planksSlot = i;
+                        break;
+                    }
+                }
+                if (planksSlot < 0) {
+                    for (int i = 0; i < 27; i++) {
+                        ItemStack s = sack.getItem(i);
+                        if (s.is(ItemTags.LOGS)) {
+                            s.shrink(1);
+                            if (s.isEmpty()) {
+                                sack.setItem(i, ItemStack.EMPTY);
+                            }
+                            if (!storeCrafted(who, sack, new ItemStack(Items.OAK_PLANKS, 4))) return;
+                            for (int j = 0; j < 27; j++) {
+                                if (sack.getItem(j).is(ItemTags.PLANKS) && sack.getItem(j).getCount() >= 2) {
+                                    planksSlot = j;
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (planksSlot >= 0) {
+                    ItemStack d3 = sack.getItem(planksSlot);
+                    d3.shrink(2);
+                    if (d3.isEmpty()) {
+                        sack.setItem(planksSlot, ItemStack.EMPTY);
+                    }
+                    if (!storeCrafted(who, sack, new ItemStack(Items.STICK, 4))) return;
+                    for (int i = 0; i < 27; i++) {
+                        if (sack.getItem(i).is(Items.STICK)) {
+                            stickSlot = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (stickSlot < 0) {
+                return;
+            }
+            ItemStack by = sack.getItem(coalSlot);
+            by.shrink(1);
+            if (by.isEmpty()) {
+                sack.setItem(coalSlot, ItemStack.EMPTY);
+            }
+            ItemStack p = sack.getItem(stickSlot);
+            p.shrink(1);
+            if (p.isEmpty()) {
+                sack.setItem(stickSlot, ItemStack.EMPTY);
+            }
+            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
+        }
+    }
+
+    public boolean requestingTorches() {
+        return this.torchRequester != null;
+    }
+
+    public UUID torchRequester() {
+        return this.torchRequester;
+    }
+
+    public void cancelAfterRain() {
+        this.afterRainWhose = null;
+        this.afterRainWith = -1L;
+        this.afterRainGoal = OwnMine.Goal.ALL;
+    }
+
+    public boolean fetchingTorches() {
+        return this.torchChest != null && this.torchChestOwner != null;
+    }
+
+    public BlockPos torchChest() {
+        return this.torchChest;
+    }
+
+    public long torchChestSince() {
+        return this.torchChestSince;
+    }
+
+    public void fetchTorches(UUID whose, long now2, BlockPos chest, OwnMine.Goal goals2) {
+        this.torchChestOwner = whose;
+        this.torchChestSince = now2;
+        this.torchChest = chest.immutable();
+        this.torchChestTarget = goals2 == null ? OwnMine.Goal.ALL : goals2;
+    }
+
+    public static boolean prepareTorchesFromBag(BoryaEntity who) {
+        if (carriedTorchCount(who) >= 8) {
+            return true;
+        }
+        craftTorchesFromBag(who, 16);
+        return carriedTorchCount(who) >= 4;
+    }
+
+    public static BlockPos findTorchChest(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world3)) {
+            return null;
+        }
+        net.donila.friend.home.HomeMemory.Home home = who.home().home();
+        if (home == null) {
+            return null;
+        }
+        int cx = (int)Math.floor(home.x());
+        int cy = home.lower();
+        int cz = (int)Math.floor(home.z());
+        BlockPos withTorches = null;
+        double torchDistance = Double.MAX_VALUE;
+        BlockPos withCoal = null;
+        double coalDistance = Double.MAX_VALUE;
+        for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
+            if (!world3.isLoaded(toward)) {
+                continue;
+            }
+            BlockEntity be = world3.getBlockEntity(toward);
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+                boolean hasTorch = false;
+                boolean hasCoal = false;
+                for (int i = 0; i < cont.getContainerSize(); i++) {
+                    ItemStack s = cont.getItem(i);
+                    if (s.is(Items.TORCH)) {
+                        hasTorch = true;
+                        break;
+                    }
+                    if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                        hasCoal = true;
+                    }
+                }
+                double d = toward.distToCenterSqr(who.position());
+                if (hasTorch && d < torchDistance) {
+                    torchDistance = d;
+                    withTorches = toward.immutable();
+                } else if (hasCoal && d < coalDistance) {
+                    coalDistance = d;
+                    withCoal = toward.immutable();
+                }
+            }
+        }
+        return withTorches != null ? withTorches : withCoal;
+    }
+
+    public void finishTorchChest(BoryaEntity who, ServerLevel world3) {
+        UUID whose = this.torchChestOwner;
+        OwnMine.Goal goals2 = this.torchChestTarget;
+        this.torchChest = null;
+        this.torchChestOwner = null;
+        this.torchChestSince = -1L;
+        if (whose == null) {
+            return;
+        }
+        boolean enough = prepareTorches(who);
+        ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
+        if (!enough && player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
+            this.requestTorches(who, player, goals2);
+        } else {
+            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
+            if (player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
+                who.answer2(Lines.SELF_IN_MINE_GO, player);
+            }
+        }
+    }
+
+    public void requestTorches(BoryaEntity who, ServerPlayer player, OwnMine.Goal goals2) {
+        this.torchRequester = player.getUUID();
+        this.torchRequestSince = who.level().getGameTime();
+        this.torchRequestTarget = goals2 == null ? OwnMine.Goal.ALL : goals2;
+        this.previousTorchRequest = carriedTorchCount(who);
+        who.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        who.bubble().say2("В шахте темно, а факелов нет ни у меня, ни дома… Поделишься факелами?");
+        McFriend.LOGGER.info("Боря: своя шахта — прошу у игрока факелы перед походом ({})", this.torchRequestTarget);
+    }
+
+    public void answerTorchRequest(BoryaEntity who, ServerPlayer player, boolean gave) {
+        if (!player.getUUID().equals(this.torchRequester)) {
+            return;
+        }
+        OwnMine.Goal goals2 = this.torchRequestTarget;
+        this.torchRequester = null;
+        this.torchRequestSince = -1L;
+
+        if (gave && who.bag() instanceof BoryaSack sack) {
+            int must = 16;
+            for (int i = 0; i < player.getInventory().getContainerSize() && must > 0; i++) {
+                if (player.getInventory().getItem(i).is(Items.TORCH)) {
+                    must -= transferToSack(player.getInventory(), i, sack, must);
+                }
+            }
+            if (must < 16) {
+                who.bubble().say2("О, спасибо! Теперь светло будет. Пошёл в шахту!");
+            } else {
+                who.bubble().say2("Не вышло взять факелы. Пойду с тем, что есть.");
+            }
+            McFriend.LOGGER.info("Боря: своя шахта — получил {} факелов от игрока, иду в шахту", 16 - must);
+        } else {
+            String[] grumbling3 = new String[]{
+                "Ну и ладно, в темноте покопаюсь… Потом не удивляйся, если мобы набегут!",
+                "Жадина… Ладно, пойду без факелов, сам как-нибудь разберусь.",
+                "Понятно, придётся на ощупь. Иду уж в шахту."
+            };
+            who.bubble().say2(grumbling3[who.getRandom().nextInt(grumbling3.length)]);
+            McFriend.LOGGER.info("Боря: своя шахта — игрок отказал в факелах, ворчу и иду без них");
+        }
+
+        Wheel.inMineIWillGo(who, player.getUUID(), who.level().getGameTime(), goals2);
+    }
+
+    private void checkTorchRequest(BoryaEntity who, ServerLevel world3) {
+        if (this.torchRequester == null) {
+            return;
+        }
+        if (this.trip != null) {
+            this.torchRequester = null;
+            return;
+        }
+        UUID whose = this.torchRequester;
+        OwnMine.Goal goals2 = this.torchRequestTarget;
+        // Если игрок просто бросил факелы на землю и Боря их подобрал
+        if (carriedTorchCount(who) > this.previousTorchRequest) {
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            who.bubble().say2("О, спасибо за факелы! Пошёл в шахту!");
+            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
+            return;
+        }
+        ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
+        boolean leave2 = player == null || !player.isAlive() || player.distanceTo(who) > 24.0;
+        if (leave2 || world3.getGameTime() - this.torchRequestSince >= 500L) {
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            who.bubble().say2("Ладно, понял, факелов нет… Пойду так.");
+            McFriend.LOGGER.info("Боря: своя шахта — не дождался ответа про факелы, иду без них");
+            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
         }
     }
 
@@ -555,6 +1037,7 @@ public final class OwnMine {
         if (this.afterRainWhose != null) {
             tr.putUUID("rainOwner", this.afterRainWhose);
             tr.putLong("rainSince", this.afterRainWith);
+            tr.putString("rainGoal", this.afterRainGoal.savedName);
         }
 
         if (this.trip != null) {
@@ -569,6 +1052,7 @@ public final class OwnMine {
             p.putIntArray("got", this.trip.mines);
             p.putIntArray("kinds", this.trip.kind2);
             p.putString("step", this.trip.step2.savedName);
+            p.putString("goal", this.trip.goals2.savedName);
             p.putBoolean("follow", this.trip.behindMe);
             p.putString("quit", this.trip.throwName);
             p.putLong("notBefore", this.trip.notEarly);
@@ -590,8 +1074,7 @@ public final class OwnMine {
         this.forgetsFloorN();
         this.trip = null;
         this.returnButton = false;
-        this.afterRainWhose = null;
-        this.afterRainWith = -1L;
+        this.cancelAfterRain();
         this.crumbs2.clear();
         this.droveAway2 = null;
         this.upSelf = false;
@@ -602,6 +1085,7 @@ public final class OwnMine {
             if (tr.hasUUID("rainOwner")) {
                 this.afterRainWhose = tr.getUUID("rainOwner");
                 this.afterRainWith = Math.min(tr.getLong("rainSince"), now2);
+                this.afterRainGoal = readGoal(tr, "rainGoal");
             }
 
             if (tr.contains("entry")) {
@@ -665,6 +1149,8 @@ public final class OwnMine {
                     trip.step2 = OwnMine.Step.UP;
                 }
 
+                trip.goals2 = readGoal(p, "goal");
+
                 trip.behindMe = p.getBoolean("follow");
                 trip.throwName = p.getString("quit");
                 trip.notEarly = p.contains("notBefore") ? Math.min(p.getLong("notBefore"), now2 + 1200L) : -1L;
@@ -683,6 +1169,35 @@ public final class OwnMine {
     public record WorkingFace(BlockPos offFrom, BlockPos toward, int corridor, int branch) {
     }
 
+    private static OwnMine.Goal readGoal(CompoundTag tag, String key) {
+        try {
+            return OwnMine.Goal.fromSavedName(tag.getString(key));
+        } catch (IllegalArgumentException unknown) {
+            return OwnMine.Goal.ALL;
+        }
+    }
+
+    public enum Goal {
+        ALL("ВСЁ"),
+        TOP("ВЕРХ"),
+        DIAMOND("АЛМАЗЫ");
+
+        public final String savedName;
+
+        Goal(String savedName) {
+            this.savedName = savedName;
+        }
+
+        public static Goal fromSavedName(String name) {
+            for (Goal value : values()) {
+                if (value.savedName.equals(name)) {
+                    return value;
+                }
+            }
+            return valueOf(name);
+        }
+    }
+
     public static final class Expedition {
         public UUID whose;
         public long began;
@@ -690,6 +1205,7 @@ public final class OwnMine {
         public final int[] share2 = new int[3];
         public final int[] mines = new int[3];
         public OwnMine.Step step2 = OwnMine.Step.DOWN;
+        public OwnMine.Goal goals2 = OwnMine.Goal.ALL;
         public boolean behindMe;
         public String throwName = "";
         public long notEarly = -1L;
@@ -716,7 +1232,7 @@ public final class OwnMine {
                 return false;
             }
 
-            if (belt == 2) {
+            if (belt == 2 || this.goals2 == OwnMine.Goal.TOP) {
                 return true;
             }
 
