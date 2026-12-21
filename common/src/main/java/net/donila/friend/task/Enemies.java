@@ -625,6 +625,16 @@ public final class Enemies {
         return false;
     }
 
+    public boolean reaches(BoryaEntity who, double radius) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && m.distanceToSqr(who) < radius * radius && (Threat.onPrepWhomGen(m) == who || m.hasLineOfSight(who))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public boolean killedLast() {
         return this.killed > this.lastTimeN;
     }

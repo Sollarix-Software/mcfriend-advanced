@@ -243,6 +243,7 @@ implements Task {
     private int sidesInBurrowTo;
     private int inBurrowWas = -1000;
     static final int BURROW_AGAIN = 100;
+    static final int UNREACHED_IN_BURROW = 900;
     static final double ANGRY_ON_PREP_APPROACH = 8.0;
     static final double DRIVEN_NEAREST = 4.0;
     static final double SUMMONER_TOOK_OUT = 22.0;
@@ -2319,7 +2320,7 @@ implements Task {
     }
 
     private static boolean angryByBox(BoryaEntity who) {
-        return who.enemy().nearby(who, 16.0);
+        return who.enemy().reaches(who, 16.0);
     }
 
     private boolean pierced(BoryaEntity who, ServerWorld world3) {
@@ -2497,6 +2498,10 @@ implements Task {
             return;
         }
         boolean quiet = this.tick2 >= 10 && Foe.quietByBurrow(who) && (!inBox || !Foe.angryByBox(who) && this.tick2 >= 100);
+        boolean unreached = !quiet && this.tick2 >= UNREACHED_IN_BURROW && !who.enemy().reaches(who, 16.0);
+        if (unreached) {
+            quiet = true;
+        }
         this.shoutedFromBurrow(who, quiet);
         inNiche = !inBox && (this.burrow != null ? this.burrow.niche() : Burrow.inGrowth(who));
         if ((inBox || inNiche) && AngryInMine.fromBoxUp(who, world3, quiet)) {
@@ -2522,8 +2527,11 @@ implements Task {
             }
             return;
         }
-        if (inBox ? !quiet : !quiet || who.enemy().quiet() < 200L && Foe.player(who, 4.0) == null) {
+        if (inBox ? !quiet : !quiet || !unreached && who.enemy().quiet() < 200L && Foe.player(who, 4.0) == null) {
             return;
+        }
+        if (unreached) {
+            McFriend.LOGGER.info("Боря: в норе {} с — злые рядом, но до меня не достают, вылезаю", this.tick2 / 20);
         }
         this.onPrepStep(Step.EXIT);
         this.tick2 = 0;
