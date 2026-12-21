@@ -33,13 +33,21 @@ def main():
     with running(directory, command, "simple-voice-active") as server:
         server.await_log("Borya Simple Voice Chat adapter ready", 25)
 
+    if loader in ("fabric", "neoforge") and minecraft == "1.21.1":
+        install_mod(directory, "plasmo-voice", f"{args.target}-2.2.1", loader, minecraft)
+        with running(directory, command, "both-voice-mods") as server:
+            server.await_log("Borya Simple Voice Chat adapter ready", 25)
+            server.await_log("Borya Plasmo Voice adapter ready", 25)
+
     settings = directory / "config" / "mcfriend-server.properties"
     settings.write_text("boryaVoice=false\n", encoding="ascii")
     with running(directory, command, "simple-voice-disabled") as server:
         server.send("say CI_SIMPLE_VOICE_DISABLED_SERVER_READY")
         server.await_log("CI_SIMPLE_VOICE_DISABLED_SERVER_READY", 20)
-        if "Borya Simple Voice Chat adapter ready" in server.log.read_text(encoding="utf-8", errors="replace"):
-            raise RuntimeError("The disabled voice adapter was initialized")
+        log = server.log.read_text(encoding="utf-8", errors="replace")
+        for marker in ("Borya Simple Voice Chat adapter ready", "Borya Plasmo Voice adapter ready"):
+            if marker in log:
+                raise RuntimeError("A disabled voice adapter was initialized: " + marker)
 
 
 if __name__ == "__main__":
