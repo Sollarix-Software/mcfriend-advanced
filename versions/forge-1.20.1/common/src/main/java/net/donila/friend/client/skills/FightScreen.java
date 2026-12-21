@@ -1299,7 +1299,12 @@ public class FightScreen extends Screen {
     private void table(GuiGraphics g, double x, double y) {
         picture2(g, TABLE, x, y, 72.0, 26.0, 0, 0, 72, 26, 72, 26);
         picture2(g, TABLE_SHADOW, x, y, 72.0, 26.0, 0, 0, 288, 104, 288, 104);
-        picture2(g, TABLE_LETTERS, x, y, 72.0, 26.0, 0, 0, 72, 26, 72, 26);
+        if (Language.isRussian()) {
+            picture2(g, TABLE_LETTERS, x, y, 72.0, 26.0, 0, 0, 72, 26, 72, 26);
+        } else {
+            g.drawCenteredString(this.font, this.title, (int)Math.round(x + 36), (int)Math.round(y + 9), 0xFFFFFFFF);
+            g.flush();
+        }
     }
 
     private void experience(GuiGraphics g, double a) {

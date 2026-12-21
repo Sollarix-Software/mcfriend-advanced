@@ -1362,7 +1362,12 @@ public class MineScreen extends Screen {
     private void table(GuiGraphics g, double x, double y) {
         picture2(g, TABLE, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
         picture2(g, TABLE_SHADOW, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
-        picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+        if (Language.isRussian()) {
+            picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
+        } else {
+            g.drawCenteredString(this.font, this.title, (int)Math.round(x + 72), (int)Math.round(y + 9), 0xFFFFFFFF);
+            g.flush();
+        }
     }
 
     private void experience(GuiGraphics g, double a) {
