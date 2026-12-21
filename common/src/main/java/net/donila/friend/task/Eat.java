@@ -873,6 +873,12 @@ public final class Eat implements Task {
         return maySelf(s) || s.is(Items.GOLDEN_CARROT);
     }
 
+    // Голоден, а съесть из мешка нечего: ради еды можно разгрузиться или выкинуть лишнее.
+    static boolean hungryWithoutFood(BoryaEntity who) {
+        double sated = satiety(who);
+        return sated < FOOD_LOWER && choice(who, sated).isEmpty();
+    }
+
     public static ItemStack choice(BoryaEntity who, double sated) {
         Meter satiety = who.meters().get("сытость");
         double place3 = (satiety == null ? 10.0 : satiety.max()) - sated;

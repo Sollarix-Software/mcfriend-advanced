@@ -91,7 +91,10 @@ public final class Inventory {
         double far = button ? 32.0 : 64.0;
         BlockPos chest = this.chest(who, world3, far);
         String what = e.getItem().getHoverName().getString();
-        if (chest == null || !button && gift2) {
+        // Подарок обычно не повод идти к сундуку. Но голодному без своей еды еда нужнее лишнего в мешке:
+        // иначе Боря с забитым мешком стоял голодный рядом с куском, который ему кинули.
+        boolean food = Eat.mayFromHand(e.getItem()) && Eat.hungryWithoutFood(who);
+        if (chest == null || !button && gift2 && !food) {
             if (chest != null) {
                 this.nowhereAboutIt = e;
                 this.nowhereTo = now2 + 100L;
@@ -118,8 +121,8 @@ public final class Inventory {
             this.request = new Inventory.Request(e, now2, far, button);
             McFriend.LOGGER
                 .info(
-                    "Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}",
-                    new Object[]{what, chest.toShortString(), button ? " (с «Иди за мной», догоню)" : ""}
+                    "Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}{}",
+                    new Object[]{what, chest.toShortString(), food ? " (голоден, это еда)" : "", button ? " (с «Иди за мной», догоню)" : ""}
                 );
         }
     }
