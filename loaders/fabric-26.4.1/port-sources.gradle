@@ -14,11 +14,36 @@ def names = [
     'Mth.clamp': 'Math.clamp',
     'serverLevel()': 'level()',
     'getMinBuildHeight()': 'getMinY()',
+    'getBaseHeight(': 'getFirstFreeHeight(',
+    'getGameProfile().getName()': 'getGameProfile().name()',
+    'ResourceKey::location': 'ResourceKey::identifier',
+    'getAllKeys()': 'keySet()',
+    'new ChunkPos(center)': 'ChunkPos.containing(center)',
+    'new ChunkPos(where)': 'ChunkPos.containing(where)',
+    'new ChunkPos(e.getValue())': 'ChunkPos.unpack(e.getValue())',
+    'ChunkPos.asLong': 'ChunkPos.pack',
+    'getChunkPos().toLong()': 'getChunkPos().pack()',
+    'here.toLong()': 'here.pack()',
+    'toward.toLong()': 'toward.pack()',
+    'this.chunkPosition().x, this.chunkPosition().z': 'this.chunkPosition().x(), this.chunkPosition().z()',
+    'ts.x + dx, ts.z + dz': 'ts.x() + dx, ts.z() + dz',
+    'middle.x + dx, middle.z + dz': 'middle.x() + dx, middle.z() + dz',
+    'getChunkNow(ch.x, ch.z)': 'getChunkNow(ch.x(), ch.z())',
+    'getChunkNow(p.x, p.z)': 'getChunkNow(p.x(), p.z())',
+    'getChunk(piece3.x + dx, piece3.z + dz)': 'getChunk(piece3.x() + dx, piece3.z() + dz)',
+    'getChunk(piece3.x, piece3.z)': 'getChunk(piece3.x(), piece3.z())',
+    'getChunk(began.getChunkPos().x, began.getChunkPos().z)': 'getChunk(began.getChunkPos().x(), began.getChunkPos().z())',
+    'who2 -> who2.hasPermission(2)': 'Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)',
+    'who2 -> FOR_KIDS || who2.hasPermission(2)': 'Commands.hasPermission(FOR_KIDS ? Commands.LEVEL_ALL : Commands.LEVEL_GAMEMASTERS)',
     'getInventory().selected': 'getInventory().getSelectedSlot()',
     'inventoryRef.selected': 'inventoryRef.getSelectedSlot()',
     'level.random': 'level.getRandom()',
     'level().random': 'level().getRandom()',
     'world3.random': 'world3.getRandom()',
+    'b.getServer()': 'b.level().getServer()',
+    '.isDay()': '.isBrightOutside()',
+    '.isNight()': '.isDarkOutside()',
+    'b.level().dimensionType().timeOfDay(b.level().getDayTime())': 'net.donila.friend.platform.FabricPortWorld.skyAngle(b.level(), b.blockPosition())',
     'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
     'GuiGraphics': 'GuiGraphicsExtractor',
     'net.minecraft.client.model.PlayerModel': 'net.minecraft.client.model.player.PlayerModel',
@@ -124,11 +149,14 @@ def nbtKey = /"(?:[^"\\]|\\.)*"|[a-zA-Z_$][a-zA-Z0-9_$]*/
 def nbtLiteralKey = /"(?:[^"\\]|\\.)*"/
 def nbtScalarRead = ~/\.(get)(Boolean|Byte|Short|Int|Long|Float|Double|String)\(\s*(${nbtLiteralKey})\s*\)/
 def nbtArrayRead = ~/\.(get)(Byte|Int|Long)Array\(\s*(${nbtLiteralKey})\s*\)/
-def nbtReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
-def playerMessage = ~/(${nbtReceiver})\.displayClientMessage\(/
+def receiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
+def playerMessage = ~/(${receiver})\.displayClientMessage\(/
 def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
-def nbtListRead = ~/(${nbtReceiver})\.getList\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
-def nbtTypedContains = ~/(${nbtReceiver})\.contains\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def worldTimeRead = ~/(${receiver})\.getDayTime\(\)/
+def worldTimeWrite = ~/(${receiver})\.setDayTime\(/
+def maxBuildHeight = ~/(${receiver})\.getMaxBuildHeight\(\)/
+def nbtListRead = ~/(${receiver})\.getList\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def nbtTypedContains = ~/(${receiver})\.contains\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
 def nbtUuidRead = ~/\.(has|get)UUID\(\s*(${nbtKey})\s*\)/
 def nbtUuidWrite = ~/\.putUUID\(\s*(${nbtKey})\s*,/
 def nbtCompoundRead = ~/\.getCompound\(\s*(${nbtKey})\s*\)/
@@ -167,6 +195,7 @@ tasks.register('preparePortSources', Sync) {
                 String adapted = patterns.inject(line) { current, match -> match.key.matcher(current).replaceAll(match.value) }
                 adapted = adapted.replaceAll(/\.isClientSide\b(?!\s*\()/, '.isClientSide()')
                 adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
+                adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
                 adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
                 adapted = adapted.replaceAll(playerMessage) { match, player ->
                     "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
@@ -174,6 +203,16 @@ tasks.register('preparePortSources', Sync) {
                 adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
                     "net.minecraft.world.entity.EntityTypes.${constant}"
                 }
+                adapted = adapted.replaceAll(worldTimeRead) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
+                }
+                adapted = adapted.replaceAll(worldTimeWrite) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.setDayTime(${level}, "
+                }
+                adapted = adapted.replaceAll(maxBuildHeight) { match, level ->
+                    "(${level}.getMaxY() + 1)"
+                }
+                adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
                 usesNbt ? adaptTagReads(adapted) : adapted
             }
         }
