@@ -18,6 +18,7 @@ public final class Tasks {
     private static final int BROKEN_TICKS = 600;
     static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
+    private final DeliverCarcass carcasses = new DeliverCarcass();
     private Task current;
     private Task pushesOut;
     private int broken;
@@ -26,7 +27,12 @@ public final class Tasks {
 
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
+        this.all.add(0, this.carcasses);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
+    }
+
+    public static void registerIntegrations() {
+        FogRetreat.register();
     }
 
     public static Tasks forBorya(HomeBuilding building) {
@@ -38,10 +44,13 @@ public final class Tasks {
                 new Fight(),
                 new Foe(),
                 new WalledIn(),
+                new LeadHome(),
+                new MinePrep(),
                 building,
                 new Unload(),
                 new RecoveryTask(),
                 new WalkHome(),
+                new FogRetreat(),
                 new LearnsToDig(),
                 new PickaxeGrief(),
                 new NewPickaxe(),
@@ -126,6 +135,18 @@ public final class Tasks {
 
     public boolean behindByYou() {
         return this.current instanceof Follow;
+    }
+
+    public boolean reservesCarcass(net.minecraft.world.item.ItemStack stack) {
+        return this.carcasses.reserves(stack);
+    }
+
+    public void saveCarcasses(net.minecraft.nbt.CompoundTag tag) {
+        this.carcasses.save(tag);
+    }
+
+    public void loadCarcasses(net.minecraft.nbt.CompoundTag tag) {
+        this.carcasses.load(tag);
     }
 
     public Player boatCompanion() {

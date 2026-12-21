@@ -15,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -121,7 +122,7 @@ public final class OreIntoChest implements Task {
             double nearest = 4096.0;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-                if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                if (world3.isLoaded(p) && storage(world3, p) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > 4096.0)) {
                         Container boxN = Box.at(world3, p);
@@ -141,6 +142,12 @@ public final class OreIntoChest implements Task {
         } else {
             return null;
         }
+    }
+
+    // Куда класть руду: сундук или бочка. chest() выбирает, а tick() проверяет выбранное по одному правилу:
+    // раньше chest() брал и бочку, а tick() пускал только сундук, и дело кончалось, ничего не положив.
+    static boolean storage(ServerLevel world3, BlockPos p) {
+        return world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock;
     }
 
     static int genus(Container boxN, Map<Item, Integer> ore) {
@@ -193,7 +200,7 @@ public final class OreIntoChest implements Task {
     public void tick(BoryaEntity who) {
         if (!this.ended && who.level() instanceof ServerLevel world3) {
             long var9 = world3.getGameTime();
-            if (this.chest == null || !(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock)) {
+            if (this.chest == null || !storage(world3, this.chest)) {
                 this.far2(who, world3);
             } else if (this.step2 == 0) {
                 double dx = who.getX() - (this.chest.getX() + 0.5);
@@ -310,6 +317,8 @@ public final class OreIntoChest implements Task {
         }
 
         this.chest = null;
-        this.lookIn = who.level().getGameTime();
+        // Ничего не положил (место не приняло, не дошёл, прервали) - смотреть снова не через 40 тиков, а как
+        // при «сундука нет», иначе дело берётся заново каждые две секунды, а руда так и лежит в мешке.
+        this.lookIn = who.level().getGameTime() + (this.placed == 0 ? 200L : 0L);
     }
 }

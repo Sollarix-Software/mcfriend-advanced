@@ -97,6 +97,10 @@ public final class Box {
             return;
         }
         if (state.getBlock() instanceof BarrelBlock) {
+            // У бочки крышка - свойство OPEN блока, а не blockEvent, как у сундука; ставим его так же, как сама бочка, когда её открывает игрок.
+            if (state.get(BarrelBlock.OPEN) != open) {
+                level.setBlockState(where, (BlockState)state.with((Property)BarrelBlock.OPEN, (Comparable)Boolean.valueOf(open)), 3);
+            }
             Box.sound(level, where, open ? SoundEvents.BLOCK_BARREL_OPEN : SoundEvents.BLOCK_BARREL_CLOSE);
         }
     }

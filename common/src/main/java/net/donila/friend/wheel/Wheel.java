@@ -445,7 +445,7 @@ public final class Wheel {
             int tier = Axes.tierBy(borya);
             if (cannot.isEmpty() && tier >= 4) {
                 for (int howMany : tier >= 5 ? new int[]{16, 32, 64, 128} : new int[]{16, 32, 64}) {
-                    answer.add(new WheelShow.Answer("дерево:" + howMany, String.valueOf(howMany), true, "", "Попросить…/Добудь дерева"));
+                    answer.add(new WheelShow.Answer("дерево:" + howMany, String.valueOf(howMany), true, "", "Поручения…/Добудь дерева"));
                 }
 
                 answer.add(food2(borya, conduct, wait));
@@ -553,7 +553,7 @@ public final class Wheel {
             return true;
         }
         if (Wood.rain(world3, borya)) {
-            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime());
+            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime(), goals2);
             borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
             McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
             return true;

@@ -31,6 +31,7 @@ import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.face.Faced;
+import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeMemory;
@@ -50,6 +51,8 @@ import net.donila.friend.perception.Weather;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.MineProgress;
+import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Met;
@@ -443,6 +446,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int circleWithoutSense;
     private long circleNearestTick;
     private static final int SPACE = 64;
+    private UUID guidedPlayer;
+    private boolean guideStart;
+    private final ArrayDeque<BlockPos> pathCrumbs = new ArrayDeque<>();
+    private net.minecraft.resources.ResourceKey<Level> crumbWorld;
+    private static final int MAX_CRUMBS = 120;
 
     public BoryaEntity(EntityType<? extends BoryaEntity> type, Level level) {
         super(type, level);
@@ -761,6 +769,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             if (!this.level().isClientSide && this.isAlive()) {
                 OwnLoading.hold(this);
+                if (this.tickCount % 10 == 0) {
+                    this.recordCrumb();
+                }
             }
 
             if (!this.level().isClientSide && this.isLeashed()) {
@@ -2106,22 +2117,69 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.throwName = was;
     }
 
+    private static final String[] NEW_SKILL = new String[]{
+        "О! Кажется, я чему-то новому научился!",
+        "Эй, у меня новое очко навыка! Посмотри, чему меня научить.",
+        "Чувствую себя умнее. Глянь навыки, когда сможешь!",
+        "Ого, я стал опытнее! Можешь открыть мне новый навык.",
+        "У меня очко навыка появилось! Не забудь заглянуть."
+    };
+    private static final String[] SKILL_REMINDER = new String[]{
+        "Кстати, у меня всё ещё лежит очко навыка…",
+        "Если что, я готов чему-нибудь научиться. Очко навыка ещё есть.",
+        "Я тут подумал… может, прокачаешь мне навык?",
+        "У меня очко навыка пылится, между прочим.",
+        "Когда будет время — загляни в мои навыки, ладно?"
+    };
+    private long remindSkillAfter = -1L;
+
     private void waitAnswer() {
         if (this.tickCount % 40 == 0) {
-            boolean wait2 = Wheel.waitAnswer(this);
-            if (wait2 || (FightProgress.existsOnPrepWhatSpend() || BoryaProgress.existsOnPrepWhatSpend()) && this.tickCount >= this.levelNShowTo) {
+            if (Wheel.waitAnswer(this)) {
                 if (this.level()
                     .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 32.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) instanceof ServerPlayer player
                     )
                  {
                     player.displayClientMessage(
-                        wait2
-                            ? Component.translatable("mcfriend.wheel.waiting", new Object[]{Component.keybind("key.mcfriend.wheel")})
-                            : Component.translatable("mcfriend.fight.points"),
+                        Component.translatable("mcfriend.wheel.waiting", new Object[]{Component.keybind("key.mcfriend.wheel")}),
                         true
                     );
                 }
             }
+
+            this.remindSkill();
+        }
+    }
+
+    private void remindSkill() {
+        boolean hasPoints = FightProgress.existsOnPrepWhatSpend()
+            || BoryaProgress.existsOnPrepWhatSpend()
+            || MineProgress.existsOnPrepWhatSpend()
+            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN)
+            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD);
+        if (!hasPoints) {
+            this.remindSkillAfter = -1L;
+            return;
+        }
+
+        long now2 = this.level().getGameTime();
+        if (this.remindSkillAfter < 0L) {
+            this.remindSkillAfter = now2 + 2400L;
+            return;
+        }
+
+        if (now2 < this.remindSkillAfter) {
+            return;
+        }
+
+        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()) {
+            return;
+        }
+
+        if (this.level()
+            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) != null) {
+            this.bubble.say2(SKILL_REMINDER[this.random.nextInt(SKILL_REMINDER.length)]);
+            this.remindSkillAfter = now2 + 7200L + this.random.nextInt(4800);
         }
     }
 
@@ -2160,6 +2218,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void showLevelN() {
         this.levelNShowTo = this.tickCount + 60;
+        long now2 = this.level().getGameTime();
+        this.remindSkillAfter = now2 + 7200L + this.random.nextInt(2400);
+        if (!this.level().isClientSide && this.isAlive() && !this.isSleeping() && !this.inFaint() && !this.bubble.say()) {
+            this.bubble.say2(NEW_SKILL[this.random.nextInt(NEW_SKILL.length)]);
+        }
     }
 
     public boolean wounded() {
@@ -2205,6 +2268,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         Component reason = this.getCombatTracker().getDeathMessage();
         BlockPos where = this.blockPosition();
         this.bubble.fallSilent();
+        if (this.firewood != null && !this.firewood.question.isEmpty() && this.firewood.answer.isEmpty()) {
+            this.firewood.question = "";
+            this.firewood.waitTo = -1L;
+        }
         this.tasks.interrupted(this, "здоровье кончилось");
         this.stop();
         this.diary.write(this.level().getGameTime(), "без сознания", "упал без сознания", "", 1, "без сознания", reason.getString());
@@ -2524,7 +2591,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.sinceGathered = 0;
                 double reach = Settings.get().pickupReach();
                 AABB box = this.getBoundingBox().inflate(reach, 0.5, reach);
-                Predicate<ItemEntity> TAKE = Drops.AGED
+                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()))
                     .and(
                         lying -> this.askedTask(lying)
                             || Drops.notFrom(this).test(lying)
@@ -3544,8 +3611,60 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    public void leadHome(Player player) {
+        if (player == null) {
+            return;
+        }
+        this.guidedPlayer = player.getUUID();
+        this.guideStart = true;
+    }
+
+    public boolean guidingHome() {
+        return this.guidedPlayer != null;
+    }
+
+    public UUID guidedHomePlayer() {
+        return this.guidedPlayer;
+    }
+
+    public boolean firstTimeGuidingHome() {
+        if (this.guideStart) {
+            this.guideStart = false;
+            return true;
+        }
+        return false;
+    }
+
+    public void cancelGuideHome() {
+        this.guidedPlayer = null;
+        this.guideStart = false;
+    }
+
+    public List<BlockPos> pathCrumbs() {
+        return new ArrayList<>(this.pathCrumbs);
+    }
+
+    private void recordCrumb() {
+        net.minecraft.resources.ResourceKey<Level> dim = this.level().dimension();
+        if (this.crumbWorld != dim) {
+            this.crumbWorld = dim;
+            this.pathCrumbs.clear();
+        }
+        BlockPos there = this.blockPosition();
+        BlockPos last2 = this.pathCrumbs.peekLast();
+        if (last2 == null || last2.distSqr(there) >= 16.0) {
+            this.pathCrumbs.addLast(there.immutable());
+            while (this.pathCrumbs.size() > MAX_CRUMBS) {
+                this.pathCrumbs.pollFirst();
+            }
+        }
+    }
+
     @Override
     protected boolean upWithoutPickaxe(BlockPos from) {
+        if (this.guidingHome()) {
+            return false;
+        }
         if (!this.existsPickaxe() && this.level() instanceof ServerLevel world3) {
             long var8 = world3.getGameTime();
             if (this.upWaitWith >= 0L && var8 - this.upWaitWith > 600L) {
@@ -3725,6 +3844,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
@@ -3826,6 +3946,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
@@ -3922,6 +4043,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         nbt.put("Выключатели", mine);
+    }
+
+    @Override
+    public int getTeamColor() {
+        if (this.level().isClientSide && this.isCurrentlyGlowing()) {
+            return 0xFF000000 | GlowSettings.glow();
+        }
+        return super.getTeamColor();
     }
 
     static {

@@ -47,7 +47,7 @@ extends PersistentState {
     private static final Set<UUID> LOADED;
 
     public static boolean firstBottom(World world3) {
-        return (!WALL || firstBottomOnPrepWall) && world3.getTimeOfDay() / 24000L < 1L;
+        return (!WALL || firstBottomOnPrepWall) && world3.getTime() / 24000L < 1L && world3.getTimeOfDay() / 24000L < 1L;
     }
 
     public void fromTag(NbtCompound TAG) {

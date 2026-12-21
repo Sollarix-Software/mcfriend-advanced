@@ -229,7 +229,7 @@ public final class BoryaCamera {
         float yar = 0.18F + 0.82F * Mth.clamp(Mth.cos(sun * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
         float r = (color2 >> 16 & 0xFF) / 255.0F * yar;
         float g = (color2 >> 8 & 0xFF) / 255.0F * yar;
-        float b = (color2) / 255.0F * yar;
+        float b = (color2 & 0xFF) / 255.0F * yar;
         if (rain > 0.0F) {
             float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.6F;
             float k = 1.0F - rain * 0.75F;
@@ -272,7 +272,7 @@ public final class BoryaCamera {
         int color2 = place3 != null ? place3.getWaterFogColor() : 329011;
         float r = (color2 >> 16 & 0xFF) / 255.0F;
         float g = (color2 >> 8 & 0xFF) / 255.0F;
-        float b = (color2) / 255.0F;
+        float b = (color2 & 0xFF) / 255.0F;
         if (r > 0.0F && g > 0.0F && b > 0.0F) {
             float w = Math.min(1.0F / r, Math.min(1.0F / g, 1.0F / b));
             r = r * (1.0F - vision) + r * w * vision;
@@ -811,7 +811,7 @@ public final class BoryaCamera {
         int lightN = lightN(world3, BlockPos.containing(he.x, he.y + whomGen.getEyeHeight(), he.z), 11);
         RenderSystem.runAsFancy(
             () -> drawsEntity.render(
-                whomGen, he.x - camera.x, he.y - camera.y, he.z - camera.z, Mth.lerp(share2, whomGen.yRotO, whomGen.getYRot()), share2, pose, buffer, lightN
+                whomGen, he.x - camera.x, he.y - camera.y, he.z - camera.z, Mth.rotLerp(share2, whomGen.yRotO, whomGen.getYRot()), share2, pose, buffer, lightN
             )
         );
         buffer.endBatch();

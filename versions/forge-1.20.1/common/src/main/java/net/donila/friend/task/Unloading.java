@@ -49,7 +49,7 @@ public final class Unloading implements Task {
 
             this.lookIn = t;
             this.decision = null;
-            if (who.home().home() != null && who.stockBlock().byOwnHome(who) && Excess.place(who) >= 9) {
+            if (who.home().home() != null && who.stockBlock().byOwnHome(who) && (Excess.place(who) >= 9 || Excess.hasMeatToStore(who))) {
                 this.decision = who.inventory().chest(who, world3, 64.0);
                 if (this.decision == null) {
                     this.lookIn = t + 180L;

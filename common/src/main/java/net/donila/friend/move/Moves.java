@@ -1,5 +1,6 @@
 package net.donila.friend.move;
 
+import net.donila.friend.module.CreateTerrain;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -1591,8 +1592,11 @@ public final class Moves {
     }
 
     private static boolean headroom(BlockGetter level, BlockPos from, BlockPos to, Moves.Body body) {
-        return Terrain.enters(level, to, Terrain.footHeight(level, from) + body.height())
-            && Terrain.enters(level, from, Terrain.footHeight(level, to) + body.height());
+        double fromFloor = Terrain.footHeight(level, from);
+        double toFloor = Terrain.footHeight(level, to);
+        return Terrain.enters(level, to, fromFloor + body.height())
+            && Terrain.enters(level, from, toFloor + body.height())
+            && CreateTerrain.clearStep(level, from, to, Math.max(fromFloor, toFloor), body.height(), body.width());
     }
 
     private static Move classify(BlockGetter level, BlockPos from, BlockPos to, Direction side, Moves.Body body, double base, Move.Kind flat) {

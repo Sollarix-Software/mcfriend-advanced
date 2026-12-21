@@ -98,6 +98,11 @@ public final class AsksHimself {
                 McFriend.LOGGER.info("Боря: жребий ночи {} — тренироваться драться {}", nights, this.wantsBrawl ? "попрошусь" : "не прошусь");
             }
 
+            if (this.nightsBrawl > nights) {
+                McFriend.LOGGER.info("Боря: ночь драки {} позже сегодняшней {} — время мира отмотали назад, забываю её", this.nightsBrawl, nights);
+                this.nightsBrawl = -1L;
+            }
+
             if (!this.wantsBrawl || this.nightsBrawl >= 0L && this.nightsBrawl >= nights - 1L) {
                 return false;
             } else if (!who.isSleeping()
@@ -196,6 +201,11 @@ public final class AsksHimself {
                 this.dayLot = today;
                 this.wantsInMine = !ON_PREP_WALL && who.getRandom().nextBoolean();
                 McFriend.LOGGER.info("Боря: жребий дня {} — в шахту сегодня {}", today, this.wantsInMine ? "попрошусь" : "не прошусь");
+            }
+
+            if (this.dayInMine > today) {
+                McFriend.LOGGER.info("Боря: день в шахте {} позже сегодняшнего {} — время мира отмотали назад, забываю его", this.dayInMine, today);
+                this.dayInMine = -1L;
             }
 
             if (!this.wantsInMine) {

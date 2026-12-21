@@ -96,7 +96,11 @@ public final class AngryInMine {
         }
 
         for (Mob m : who.enemy().angry2()) {
-            if (m.isAlive() && who.enemy().know(m) && !Fight.willTake(who, m) && m.blockPosition().closerThan(where, r)) {
+            if (m.isAlive()
+                && who.enemy().know(m)
+                && !Fight.willTake(who, m)
+                && m.blockPosition().closerThan(where, r)
+                && (who.level() instanceof ServerLevel world3 ? willReach(who, world3, m) : !behindWall(who, m))) {
                 return m;
             }
         }
@@ -644,8 +648,8 @@ public final class AngryInMine {
             return true;
         }
 
-        if (m instanceof Spider) {
-            return !behindWall(who, m);
+        if (m instanceof Spider && m.hasLineOfSight(who)) {
+            return true;
         }
 
         long[] was = ON_FOOT.get(m.getUUID());

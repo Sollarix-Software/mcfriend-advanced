@@ -34,8 +34,10 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -45,10 +47,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -184,6 +188,20 @@ public final class HimselfIntoMine implements Task {
     private int steppedToTo = -1;
     private int higherAll = Integer.MAX_VALUE;
     private int withoutLifts;
+    private Direction straightSide;
+    private int straightFailures;
+    private static final int STRAIGHT_FAILURES = 8;
+    // Ступень прямой лестницы держим, пока не встанем на неё или она не станет невозможной:
+    // пересчёт от blockPosition() в прыжке давал новую цель каждые полсекунды.
+    private BlockPos straightStep;
+    private BlockPos straightFrom;
+    private static final int STRAIGHT_STALL = 600;
+    private static final int STRAIGHT_STALLS = 3;
+    private int straightTop;
+    private int straightGainedAt;
+    private int straightCalledAt = -1;
+    private int straightStalls;
+    private int torchAt = -100;
     private static final int NOT_LIFTS = 600;
     public static volatile boolean WITHOUT_GUARDS_LIFTS;
     private BlockPos notRepairs;
@@ -264,7 +282,14 @@ public final class HimselfIntoMine implements Task {
         if (who.ownMine().trip() == null || who.ownMine().trip().step2 != OwnMine.Step.UP) {
             this.withoutPassage = false;
             this.passageNo = 0;
+            this.straightSide = null;
+            this.straightFailures = 0;
+            this.straightStalls = 0;
         }
+
+        this.straightStep = null;
+        this.straightFrom = null;
+        this.straightCalledAt = -1;
 
         this.withoutRoute = 0;
         this.candidate = null;
@@ -367,6 +392,7 @@ public final class HimselfIntoMine implements Task {
 
                 if (!this.listen(who, world3)) {
                     if (p.step2 == OwnMine.Step.DOWN) {
+                        this.illuminate(who, world3, sh);
                         this.guest(who, world3, p);
                         this.guards(who, world3, sh, p);
                     }
@@ -751,6 +777,10 @@ public final class HimselfIntoMine implements Task {
         }
 
         if (!who.existsPickaxe()) {
+            return "нет кирки";
+        }
+
+        if (p.goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(who)) {
             return "нет кирки";
         }
 
@@ -2472,7 +2502,7 @@ public final class HimselfIntoMine implements Task {
                                     this.towardEdgeFromWhere = null;
                                     this.towardEdgeStands = 0;
                                     this.pitWillSay = false;
-                                    if (!climbs && who.tickCount - this.sentOffIn >= 20) {
+                                    if (!this.straightStairs(who, world3, sh, p) && !climbs && who.tickCount - this.sentOffIn >= 20) {
                                         who.onFoot(false);
                                         if (who.choiceUp()) {
                                             this.trip = who.trip();
@@ -2944,6 +2974,337 @@ public final class HimselfIntoMine implements Task {
                 }
             }
         }
+    }
+
+    private void illuminate(BoryaEntity who, ServerLevel world3, OwnMine sh) {
+        if (who.tickCount - this.torchAt < 20) {
+            return;
+        }
+        BlockPos there = who.blockPosition();
+        if (!Where.underGround(world3, there) || !world3.getBlockState(there).isAir() || !world3.getFluidState(there).isEmpty()) {
+            return;
+        }
+        // В Minecraft 1.18+ враждебные мобы спавнятся только при block light == 0.
+        // Ставим факел при block light <= 1 (раз в ~12-13 блоков в тоннеле), освещая и вход от ночного спавна.
+        if (world3.getBrightness(LightLayer.BLOCK, there) > 1 || world3.getBrightness(LightLayer.SKY, there) >= 14) {
+            return;
+        }
+        // Не ставим на месте, где моб не может заспавниться (например, низкий потолок < 2 блоков)
+        if (!world3.getBlockState(there.above()).getCollisionShape(world3, there.above()).isEmpty()) {
+            return;
+        }
+        BlockPos torchWhere = there;
+        BlockState torch = Blocks.TORCH.defaultBlockState();
+        if (sh.place3(there)) {
+            // С нижней ступени лестница ещё пойдёт дальше, и трасса может свернуть в любую стену: ждём следующей ступени
+            if (there.equals(sh.lower()) && sh.lower().getY() > OwnMine.BOTTOM && !this.springy) {
+                return;
+            }
+            // На ступени факел на полу лежит на пути: вешаем его на стену тоннеля, на полу - только если стены нет
+            torchWhere = null;
+            search:
+            for (int i = 1; i >= 0; i--) {
+                BlockPos cell = there.above(i);
+                if (!world3.getBlockState(cell).isAir() || !world3.getFluidState(cell).isEmpty()) {
+                    continue;
+                }
+                for (Direction sides : Plane.HORIZONTAL) {
+                    BlockPos wall = cell.relative(sides);
+                    if (!this.keepsWall(world3, sh, wall)) {
+                        continue;
+                    }
+                    BlockState onWall = Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, sides.getOpposite());
+                    if (onWall.canSurvive(world3, cell)) {
+                        torchWhere = cell;
+                        torch = onWall;
+                        break search;
+                    }
+                }
+            }
+        }
+        if (torchWhere == null) {
+            torchWhere = there;
+        }
+        if (torch.is(Blocks.TORCH)) {
+            BlockPos floor2 = there.below();
+            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
+                return;
+            }
+        }
+        if (!this.takeTorch(who)) {
+            return;
+        }
+        world3.setBlock(torchWhere, torch, 3);
+        world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+        who.swing(InteractionHand.MAIN_HAND);
+        this.torchAt = who.tickCount;
+        McFriend.LOGGER
+            .info(
+                "Боря: своя шахта — поставил факел в {} {} (свет был <= 1)",
+                torchWhere.toShortString(),
+                torch.is(Blocks.WALL_TORCH) ? "на стену" : "на пол"
+            );
+    }
+
+    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы), не руда и не песок/гравий,
+    // иначе Боря сам его выкопает или он осыплется, и факел упадёт
+    private boolean keepsWall(ServerLevel world3, OwnMine sh, BlockPos wall) {
+        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall)) {
+            return false;
+        }
+        for (BlockPos TRACK : this.plan) {
+            if (wall.getX() == TRACK.getX() && wall.getZ() == TRACK.getZ() && wall.getY() >= TRACK.getY() - 1 && wall.getY() <= TRACK.getY() + 2) {
+                return false;
+            }
+        }
+        BlockState s = world3.getBlockState(wall);
+        return Underground.ore(s) == null && !(s.getBlock() instanceof FallingBlock);
+    }
+
+    private boolean takeTorch(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (s.is(Items.TORCH)) {
+                s.shrink(1);
+                if (s.isEmpty()) {
+                    who.bag().setItem(i, ItemStack.EMPTY);
+                }
+                who.bag().setChanged();
+                return true;
+            }
+        }
+
+        // Пробуем скрафтить 4 факела из угля + палки (при необходимости делаем палки из досок/брёвен)
+        int coalSlot = -1;
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                coalSlot = i;
+                break;
+            }
+        }
+        if (coalSlot < 0) {
+            return false;
+        }
+
+        int stickSlot = findStick(who);
+        if (stickSlot < 0) {
+            int planksSlot = -1;
+            for (int i = 0; i < 27; i++) {
+                ItemStack s = who.bag().getItem(i);
+                if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
+                    planksSlot = i;
+                    break;
+                }
+            }
+            if (planksSlot < 0) {
+                for (int i = 0; i < 27; i++) {
+                    ItemStack s = who.bag().getItem(i);
+                    if (s.is(ItemTags.LOGS)) {
+                        s.shrink(1);
+                        if (s.isEmpty()) {
+                            who.bag().setItem(i, ItemStack.EMPTY);
+                        }
+                        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
+                            m.addItem(new ItemStack(Items.OAK_PLANKS, 4));
+                        }
+                        for (int j = 0; j < 27; j++) {
+                            if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
+                                planksSlot = j;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            if (planksSlot >= 0) {
+                ItemStack d3 = who.bag().getItem(planksSlot);
+                d3.shrink(2);
+                if (d3.isEmpty()) {
+                    who.bag().setItem(planksSlot, ItemStack.EMPTY);
+                }
+                if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
+                    m.addItem(new ItemStack(Items.STICK, 4));
+                }
+                stickSlot = findStick(who);
+            }
+        }
+
+        if (stickSlot < 0) {
+            return false;
+        }
+
+        ItemStack coal = who.bag().getItem(coalSlot);
+        coal.shrink(1);
+        if (coal.isEmpty()) {
+            who.bag().setItem(coalSlot, ItemStack.EMPTY);
+        }
+        ItemStack stick = who.bag().getItem(stickSlot);
+        stick.shrink(1);
+        if (stick.isEmpty()) {
+            who.bag().setItem(stickSlot, ItemStack.EMPTY);
+        }
+        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
+            m.addItem(new ItemStack(Items.TORCH, 3));
+        }
+        who.bag().setChanged();
+        return true;
+    }
+
+    private static int findStick(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            if (who.bag().getItem(i).is(Items.STICK)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean straightStairs(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
+        if (!who.existsPickaxe() || this.straightFailures >= STRAIGHT_FAILURES) {
+            return false;
+        }
+
+        BlockPos there = who.blockPosition();
+        // В прыжке и в падении blockPosition() не клетка, с которой строится ступень: считаем только с земли.
+        boolean onGround = who.onGround() || who.isInWater() || who.onClimbable();
+        if (this.straightCalledAt < 0 || who.tickCount < this.straightCalledAt || who.tickCount - this.straightCalledAt > 20) {
+            this.straightStep = null;
+            this.straightFrom = null;
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+        }
+
+        this.straightCalledAt = who.tickCount;
+        if (onGround && there.getY() > this.straightTop) {
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+        }
+
+        if (who.tickCount - this.straightGainedAt > STRAIGHT_STALL) {
+            this.straightStalls++;
+            boolean giveUp = this.straightStalls >= STRAIGHT_STALLS;
+            McFriend.LOGGER
+                .info(
+                    "Боря: своя шахта — прямая лестница: {} с не поднялся выше y {} (ступень {}, сторона {}), раз {} из {}: {}; я в {}",
+                    new Object[]{
+                        STRAIGHT_STALL / 20,
+                        this.straightTop,
+                        this.straightStep == null ? "—" : this.straightStep.toShortString(),
+                        this.straightSide,
+                        this.straightStalls,
+                        STRAIGHT_STALLS,
+                        giveUp ? "бросаю, выбираюсь как получится" : "пробую другую сторону",
+                        there.toShortString()
+                    }
+                );
+            this.stands2(who);
+            this.straightStep = null;
+            this.straightFrom = null;
+            this.straightTop = there.getY();
+            this.straightGainedAt = who.tickCount;
+            if (giveUp) {
+                this.straightFailures = STRAIGHT_FAILURES;
+                return false;
+            }
+
+            if (this.straightSide != null) {
+                this.straightSide = this.straightSide.getClockWise();
+            }
+        }
+
+        if (this.straightStep != null && onGround) {
+            if (there.equals(this.straightStep) || who.whereStands().equals(this.straightStep)) {
+                this.straightStep = null;
+                this.straightFrom = null;
+            } else if (!there.closerThan(this.straightFrom, 1.5)) {
+                McFriend.LOGGER
+                    .info(
+                        "Боря: своя шахта — прямая лестница: сошёл со ступени {}, не встав на {}: считаю ступень заново; я в {}",
+                        new Object[]{this.straightFrom.toShortString(), this.straightStep.toShortString(), there.toShortString()}
+                    );
+                this.straightStep = null;
+                this.straightFrom = null;
+            }
+        }
+
+        if (this.straightStep != null) {
+            HimselfIntoMine.Tier resultCode = this.ready(who, world3, sh, p, this.straightFrom, this.straightStep, true);
+            if (resultCode != HimselfIntoMine.Tier.CANNOT) {
+                return this.straightGoes(who, this.straightStep, resultCode);
+            }
+
+            McFriend.LOGGER
+                .info(
+                    "Боря: своя шахта — прямая лестница: ступень {} не сделать, {} в {}: ищу другую",
+                    new Object[]{this.straightStep.toShortString(), this.badWhySo, this.badWhere.toShortString()}
+                );
+            this.straightStep = null;
+            this.straightFrom = null;
+        }
+
+        if (!onGround) {
+            // Ступени нет, а он в воздухе: ждём приземления, иначе ступень считается на блок выше.
+            return true;
+        }
+
+        if (this.straightSide == null) {
+            HomeMemory.Home home = who.home().home();
+            if (home != null) {
+                double dx = home.x() - who.getX();
+                double dz = home.z() - who.getZ();
+                this.straightSide = Math.abs(dx) >= Math.abs(dz)
+                    ? (dx >= 0.0 ? Direction.EAST : Direction.WEST)
+                    : (dz >= 0.0 ? Direction.SOUTH : Direction.NORTH);
+            } else {
+                this.straightSide = who.getDirection();
+            }
+        }
+
+        Direction[] orderly = new Direction[]{
+            this.straightSide,
+            this.straightSide.getClockWise(),
+            this.straightSide.getCounterClockWise(),
+            this.straightSide.getOpposite()
+        };
+
+        for (Direction d3 : orderly) {
+            BlockPos TRACK = there.relative(d3).above();
+            HimselfIntoMine.Tier resultCode = this.ready(who, world3, sh, p, there, TRACK, true);
+            if (resultCode != HimselfIntoMine.Tier.CANNOT) {
+                this.straightSide = d3;
+                this.straightStep = TRACK.immutable();
+                this.straightFrom = there.immutable();
+                return this.straightGoes(who, TRACK, resultCode);
+            }
+        }
+
+        this.straightFailures++;
+        return false;
+    }
+
+    private boolean straightGoes(BoryaEntity who, BlockPos TRACK, HimselfIntoMine.Tier resultCode) {
+        this.straightFailures = 0;
+        if (resultCode == HimselfIntoMine.Tier.WORK) {
+            this.what = "копает прямую лестницу наверх";
+            return true;
+        }
+
+        this.what = "поднимается по лестнице наверх";
+        // Ходок мог сказать «дошёл», а на ступень не встал: шлём снова, но не каждый тик.
+        boolean goesThere = who.trip() == this.trip && TRACK.equals(who.goalsMove());
+        boolean justStopped = who.goalsMove() == null && who.tickCount - this.sentOffIn < 10;
+        if (!goesThere && !justStopped) {
+            who.onFoot(true);
+            who.building3(true);
+            who.swimming(true);
+            who.sendToExact(TRACK);
+            this.trip = who.trip();
+            this.sentOffIn = who.tickCount;
+        }
+
+        return true;
     }
 
     private enum Tier {

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.Vec3;
 
@@ -141,7 +142,7 @@ public final class Excess {
 
         for (int i = 0; i < 27; i++) {
             ItemStack s = sack.getItem(i);
-            if (!s.isEmpty() && own[i] <= 0) {
+            if (!s.isEmpty() && own[i] <= 0 && !who.tasks().reservesCarcass(s)) {
                 int with = tier(s);
                 if (with != -1 && (with < tierBest || with == tierBest && s.getCount() < sack.getItem(best).getCount())) {
                     best = i;
@@ -183,11 +184,13 @@ public final class Excess {
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (!candidate.test(p)) continue;
-                if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Box.trapped(world3, p)) continue;
+                boolean meatStock = Butchercraft.meatStock(world3, p);
+                if (storage(who, world3, p, meatStock)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
                         Container boxN = Box.at(world3, p);
-                        if (boxN != null && placeExists(boxN, excess)) {
+                        if (boxN != null && placeExists(boxN, excess, meatStock)) {
                             best2 = p.immutable();
                             nearest = d;
                         }
@@ -210,7 +213,7 @@ public final class Excess {
         int slots = net.donila.friend.skills.BoryaSkills.bagSlots();
         for (int i = overflow ? slots : 0; i < (overflow ? 27 : slots); i++) {
             ItemStack s = sack.getItem(i);
-            if (s.getCount() > (overflow ? 0 : own[i])) {
+            if (s.getCount() > (overflow ? 0 : own[i]) && !who.tasks().reservesCarcass(s)) {
                 all.add(s.copyWithCount(s.getCount() - (overflow ? 0 : own[i])));
             }
         }
@@ -218,11 +221,12 @@ public final class Excess {
         return all;
     }
 
-    static boolean placeExists(Container boxN, List<ItemStack> what) {
+    static boolean placeExists(Container boxN, List<ItemStack> what, boolean meatStock) {
         for (int i = 0; i < boxN.getContainerSize(); i++) {
             ItemStack there2 = boxN.getItem(i);
 
             for (ItemStack s : what) {
+                if (!accepts(s, meatStock)) continue;
                 if (there2.isEmpty()
                     ? boxN.canPlaceItem(i, s)
                     : ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
@@ -234,7 +238,19 @@ public final class Excess {
         return false;
     }
 
+    private static boolean accepts(ItemStack stack, boolean meatStock) {
+        return !Butchercraft.option("meatStock") || meatStock == Butchercraft.meat(stack);
+    }
+
+    static boolean hasMeatToStore(BoryaEntity who) {
+        return Butchercraft.option("meatStock") && excess(who).stream().anyMatch(Butchercraft::meat);
+    }
+
     public static int placed2(BoryaEntity who, Container boxN) {
+        return placed2(who, boxN, false);
+    }
+
+    static int placed2(BoryaEntity who, Container boxN, boolean meatStock) {
         Container sack = who.bag();
         int[] own = own(who);
         int placed = 0;
@@ -244,7 +260,7 @@ public final class Excess {
         for (int i = overflow ? slots : 0; i < (overflow ? 27 : slots); i++) {
             ItemStack s = sack.getItem(i);
             int excess = s.getCount() - (overflow ? 0 : own[i]);
-            if (excess > 0) {
+            if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock)) {
                 ItemStack parts2 = s.copyWithCount(excess);
                 int lay = excess - inBoxN(boxN, parts2).getCount();
                 if (lay > 0) {
@@ -283,8 +299,17 @@ public final class Excess {
         return s;
     }
 
-    static boolean whole(ServerLevel world3, BlockPos p) {
-        return p != null && world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock;
+    // Куда можно разгрузиться: сундук, мясной склад Butchercraft или бочка, но бочка - только когда мешок
+    // не переполнен. chest() выбирает, а whole() проверяет выбранное по этому одному правилу: раньше whole()
+    // бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с полным мешком не брал еду.
+    static boolean storage(BoryaEntity who, ServerLevel world3, BlockPos p, boolean meatStock) {
+        return meatStock
+            || world3.getBlockState(p).getBlock() instanceof ChestBlock
+            || !who.hasBagOverflow() && world3.getBlockState(p).getBlock() instanceof BarrelBlock;
+    }
+
+    static boolean whole(BoryaEntity who, ServerLevel world3, BlockPos p) {
+        return p != null && world3.isLoaded(p) && storage(who, world3, p, Butchercraft.meatStock(world3, p));
     }
 
     static boolean needDoes(BoryaEntity who, ItemEntity e) {

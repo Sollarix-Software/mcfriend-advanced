@@ -847,9 +847,13 @@ public final class Lines {
         McFriend.id("tan_ambient_cold"),
         McFriend.id("adastra_no_oxygen"),
         McFriend.id("adastra_climate"),
+        McFriend.id("create_moving"),
+        McFriend.id("combat_roll_notice"),
         McFriend.id("season_low_food"),
         McFriend.id("patpat_admire"),
         McFriend.id("emotecraft_notice"),
+        McFriend.id("securitycraft_trap"),
+        McFriend.id("fog_encounter"),
         McFriend.id("patpat_enough"),
         McFriend.id("handlight_torch"),
         McFriend.id("pingwheel_ack"),
@@ -1381,6 +1385,8 @@ public final class Lines {
         all.addAll(List.of("дом", "первый взгляд", "зазвенел"));
         all.addAll(List.of("роща есть", "рощи нет"));
         all.add("железа нет");
+        // Ad Astra: климат планеты (AdAstraConditions передаёт метку в exists и need).
+        all.addAll(List.of("холод", "жара", "легко"));
         all.addAll(Structures.mark2());
 
         for (HomeGuess.Tier with : HomeGuess.Tier.values()) {

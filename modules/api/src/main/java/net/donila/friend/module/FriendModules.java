@@ -22,6 +22,7 @@ import net.donila.friend.platform.Platform;
 public final class FriendModules {
     private static final List<FriendModule> active = new ArrayList<>();
     private static final Map<String, String> defaults = new LinkedHashMap<>();
+    private static final Map<String, String> requiredMods = new LinkedHashMap<>();
     private static SettingsFile settings;
 
     private FriendModules() {}
@@ -33,6 +34,7 @@ public final class FriendModules {
     public static void init(Runnable optionalModules) {
         active.clear();
         defaults.clear();
+        requiredMods.clear();
         Path directory = Platform.get().configDir();
         SettingsFile legacy = new SettingsFile(directory.resolve("mcfriend-modules.properties"));
         Properties migrated = new Properties();
@@ -78,6 +80,7 @@ public final class FriendModules {
         Weather2Module.register();
         SeasonalWork.register();
         ToughAsNails.register();
+        SecurityCraftProtection.register();
         optionalModules.run();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
@@ -95,6 +98,7 @@ public final class FriendModules {
 
     public static void register(String id, String requiredMod, Supplier<FriendModule> create) {
         define(id, "true");
+        requiredMods.put(id, requiredMod);
         if (!option(id, true) || (requiredMod != null && !Platform.get().isModLoaded(requiredMod))) return;
         for (FriendModule existing : active) {
             if (existing.id().equals(id)) return;
@@ -102,6 +106,16 @@ public final class FriendModules {
         FriendModule module = create.get();
         module.init();
         active.add(module);
+    }
+
+    /**
+     * The module was registered and the mod it needs, if any, is loaded, so switching it on can take effect.
+     * Unlike {@link #enabled}, this stays true while the module is switched off.
+     */
+    public static boolean supported(String id) {
+        if (!requiredMods.containsKey(id)) return false;
+        String requiredMod = requiredMods.get(id);
+        return requiredMod == null || Platform.get().isModLoaded(requiredMod);
     }
 
     public static void define(String key, String fallback) {

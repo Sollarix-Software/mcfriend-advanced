@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class HomeSkillNetwork {
+    private static final int TACZ_AVAILABLE = 1 << 7;
     private static volatile State client;
     private static State sent;
     private static int ticks;
@@ -46,7 +47,13 @@ public final class HomeSkillNetwork {
             if (BoryaSkills.learned(id)) learned |= 1 << i;
             if (BoryaProgress.reachable(id)) reachable |= 1 << i;
         }
+        if (net.donila.friend.task.TaczCombat.available()) reachable |= TACZ_AVAILABLE;
         return new State(learned, reachable, BoryaProgress.points());
+    }
+
+    public static boolean taczAvailable() {
+        State state = client;
+        return state == null ? net.donila.friend.task.TaczCombat.available() : (state.reachable & TACZ_AVAILABLE) != 0;
     }
 
     private static void broadcast(MinecraftServer server) {
