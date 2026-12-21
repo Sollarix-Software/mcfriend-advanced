@@ -42,8 +42,11 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
                 case 140, 148 -> this.play(DANCE);
                 case 250 -> this.play(null);
                 case 315 -> {
-                    require(!this.enabled || (this.waved && this.danceStarted >= 0 && this.modelAnimated),
-                        "expected both gestures and the animated renderer pose");
+                    if (this.enabled) {
+                        require(this.waved, "expected the wave gesture");
+                        require(this.danceStarted >= 0, "expected the dance gesture");
+                        require(this.modelAnimated, "expected the near Borya renderer to show the wave pose");
+                    }
                     client.player.connection.sendCommand("emotecraft_acceptance_finish");
                 }
                 case 345 -> {
