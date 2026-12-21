@@ -729,5 +729,15 @@
   "Активный поиск выключен": "Busca ativa desligada",
   "Боря найден": "Borya encontrado",
   "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Ah, valeu! Agora vai ficar claro. Tô indo pra mina!",
-  "Не вышло взять факелы. Пойду с тем, что есть.": "Não deu pra pegar as tochas. Vou com o que tenho."
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Não deu pra pegar as tochas. Vou com o que tenho.",
+  "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)": "[casa] zonas LIGADAS (verde = casa, laranja = lugar temporário, vermelho = antiga)",
+  "[дом] зоны СКРЫТЫ": "[casa] zonas OCULTAS",
+  "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)": "[casa] Você está em: CASA PRINCIPAL (verde)",
+  "[дом] Ты в: ВРЕМЯНКА (оранжевый)": "[casa] Você está em: LUGAR TEMPORÁRIO (laranja)",
+  "[дом] Ты в: СТАРЫЙ ДОМ (красный)": "[casa] Você está em: CASA ANTIGA (vermelho)",
+  "[дом] Вне зон": "[casa] Fora das zonas",
+  "[дом] Вне зон (дом: есть, времянка: есть)": "[casa] Fora das zonas (casa: sim, lugar temporário: sim)",
+  "[дом] Вне зон (дом: есть, времянка: нет)": "[casa] Fora das zonas (casa: sim, lugar temporário: não)",
+  "[дом] Вне зон (дом: нет, времянка: есть)": "[casa] Fora das zonas (casa: não, lugar temporário: sim)",
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[casa] Fora das zonas (casa: não, lugar temporário: não)"
 }

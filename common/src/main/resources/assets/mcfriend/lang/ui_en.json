@@ -734,5 +734,15 @@
   "Активный поиск выключен": "Active search disabled",
   "Боря найден": "Borya found",
   "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Oh, thanks! Now it'll be bright. Off to the mine!",
-  "Не вышло взять факелы. Пойду с тем, что есть.": "Couldn't take the torches. I'll go with what I have."
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Couldn't take the torches. I'll go with what I have.",
+  "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)": "[home] zones ON (green = home, orange = temporary place, red = old)",
+  "[дом] зоны СКРЫТЫ": "[home] zones HIDDEN",
+  "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)": "[home] You're in: MAIN HOME (green)",
+  "[дом] Ты в: ВРЕМЯНКА (оранжевый)": "[home] You're in: TEMPORARY PLACE (orange)",
+  "[дом] Ты в: СТАРЫЙ ДОМ (красный)": "[home] You're in: OLD HOME (red)",
+  "[дом] Вне зон": "[home] Outside the zones",
+  "[дом] Вне зон (дом: есть, времянка: есть)": "[home] Outside the zones (home: yes, temporary place: yes)",
+  "[дом] Вне зон (дом: есть, времянка: нет)": "[home] Outside the zones (home: yes, temporary place: no)",
+  "[дом] Вне зон (дом: нет, времянка: есть)": "[home] Outside the zones (home: no, temporary place: yes)",
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)"
 }

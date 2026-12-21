@@ -20,6 +20,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
 import java.util.Locale;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.Language;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedAsk;
@@ -99,15 +100,19 @@ public final class PlacedRenderer {
                 if (here == null) {
                     boolean hasHome = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.HOME_ROLE);
                     boolean hasCamp = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.CAMP_ROLE);
-                    text = "[дом] Вне зон (дом: " + (hasHome ? "есть" : "нет") + ", времянка: " + (hasCamp ? "есть" : "нет") + ")";
+                    if (hasHome) {
+                        text = Language.tr(hasCamp ? "[дом] Вне зон (дом: есть, времянка: есть)" : "[дом] Вне зон (дом: есть, времянка: нет)");
+                    } else {
+                        text = Language.tr(hasCamp ? "[дом] Вне зон (дом: нет, времянка: есть)" : "[дом] Вне зон (дом: нет, времянка: нет)");
+                    }
                 } else if (here.borya() == HomeZones.HOME_ROLE) {
-                    text = "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)";
+                    text = Language.tr("[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)");
                 } else if (here.borya() == HomeZones.CAMP_ROLE) {
-                    text = "[дом] Ты в: ВРЕМЯНКА (оранжевый)";
+                    text = Language.tr("[дом] Ты в: ВРЕМЯНКА (оранжевый)");
                 } else if (here.borya() == HomeZones.OLD_HOME_ROLE) {
-                    text = "[дом] Ты в: СТАРЫЙ ДОМ (красный)";
+                    text = Language.tr("[дом] Ты в: СТАРЫЙ ДОМ (красный)");
                 } else {
-                    text = "[дом] Вне зон";
+                    text = Language.tr("[дом] Вне зон");
                 }
                 client.player.displayClientMessage(Component.literal(text), true);
             }
