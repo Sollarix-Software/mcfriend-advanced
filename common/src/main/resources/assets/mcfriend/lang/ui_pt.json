@@ -632,5 +632,10 @@
   "[дом] поставленное игроком": "[casa] colocado pelo jogador",
   "[дом] примерная зона": "[casa] área aproximada",
   "[дом] скрыто": "[casa] oculto",
-  "Место в древе — не решено": "Posição na árvore de habilidades ainda indefinida"
+  "Место в древе — не решено": "Posição na árvore de habilidades ainda indefinida",
+  "Активный поиск включён": "Busca ativa ligada",
+  "Активный поиск выключен": "Busca ativa desligada",
+  "Боря найден": "Borya encontrado",
+  "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Ah, valeu! Agora vai ficar claro. Tô indo pra mina!",
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Não deu pra pegar as tochas. Vou com o que tenho."
 }
