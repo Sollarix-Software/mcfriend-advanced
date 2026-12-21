@@ -1361,10 +1361,15 @@ public class MineScreen extends Screen {
 
     private void table(GuiGraphics g, double x, double y) {
         picture2(g, TABLE, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
-        picture2(g, TABLE_SHADOW, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
         if (Language.isRussian()) {
+            picture2(g, TABLE_SHADOW, x, y, 144.0, 26.0, 0, 0, 576, 104, 576, 104);
             picture2(g, TABLE_LETTERS, x, y, 144.0, 26.0, 0, 0, 144, 26, 144, 26);
         } else {
+            // The shadow and letters pictures spell "Шахта" between x 39 and 108: keep only the pickaxes at the ends.
+            picture2(g, TABLE_SHADOW, x, y, 39.0, 26.0, 0, 0, 156, 104, 576, 104);
+            picture2(g, TABLE_SHADOW, x + 108.0, y, 36.0, 26.0, 432, 0, 144, 104, 576, 104);
+            picture2(g, TABLE_LETTERS, x, y, 39.0, 26.0, 0, 0, 39, 26, 144, 26);
+            picture2(g, TABLE_LETTERS, x + 108.0, y, 36.0, 26.0, 108, 0, 36, 26, 144, 26);
             g.drawCenteredString(this.font, this.title, (int)Math.round(x + 72), (int)Math.round(y + 9), 0xFFFFFFFF);
             g.flush();
         }
