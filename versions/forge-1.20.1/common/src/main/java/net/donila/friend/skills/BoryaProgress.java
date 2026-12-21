@@ -33,6 +33,16 @@ public final class BoryaProgress {
             long clock = world3.getDayTime();
             long pastTense = clock - p.clockWas;
             p.clockWas = clock;
+            long gameClock = world3.getGameTime();
+            long ticksPassed = p.gameClockWas >= 0L ? gameClock - p.gameClockWas : 0L;
+            p.gameClockWas = gameClock;
+            // Ночь, пропущенная сном, прожита. Прочий скачок часов дня (/time set, /time add) Боря не прожил:
+            // засчитываем не больше тиков, чем прошло по времени мира, которое команды не двигают.
+            boolean nightSlept = p.sleptWas && pastTense <= 24000L;
+            p.sleptWas = world3.players().stream().anyMatch(player -> player.isSleeping());
+            if (!nightSlept) {
+                pastTense = Math.min(pastTense, ticksPassed);
+            }
             if (pastTense > 0L) {
                 p.livedThrough += pastTense;
                 p.changed();

@@ -30,6 +30,10 @@ public final class WorldSkills extends SavedData {
     volatile boolean lockFearBroke;
     volatile long livedThrough = -1L;
     volatile long clockWas = -1L;
+    /** Время мира на прошлом тике {@link BoryaProgress#tick}; не сохраняется, после загрузки -1. */
+    volatile long gameClockWas = -1L;
+    /** На прошлом тике в верхнем мире кто-то из игроков спал; не сохраняется. */
+    volatile boolean sleptWas;
     volatile int pointsBoryaTake;
     volatile int pointsBoryaShow;
     volatile Integer tierBoryaShow;
