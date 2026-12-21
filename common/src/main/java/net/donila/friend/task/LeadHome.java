@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -8,10 +9,15 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.home.Placed;
+import net.donila.friend.move.Heat;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class LeadHome implements Task {
@@ -26,6 +32,12 @@ public final class LeadHome implements Task {
     private static final int LOST_TICKS = 200;
     private static final int STUCK_TICKS = 80;
     private static final int CALL_INTERVAL = 180;
+    // Лестница наверх: на одну ступень (копать + подложить пол + шагнуть) и отдельно на сам шаг
+    private static final int STAIR_STEP_TICKS = 600;
+    private static final int STAIR_WALK_TICKS = 80;
+    // Запасной путь — ходок сам ищет выход наверх; столько тиков без сдвига на 2 бл — и бросаем
+    private static final int WALKER_UP_TICKS = 600;
+    private static final int WALKER_UP_TRIES = 3;
 
     private static final String[] START_ABOVE = new String[]{
         "Пошли, я знаю дорогу к дому! Держись за мной.",
@@ -70,6 +82,16 @@ public final class LeadHome implements Task {
     private Vec3 progressPoint;
     private BlockPos currentCrumb;
     private final Set<BlockPos> passedCrumbs = new HashSet<>();
+    // Прямая лестница наверх, по которой пройдёт и игрок: ступень на 1 бл выше и на 1 бл вбок
+    private Direction stairSide;
+    private BlockPos stairFrom;
+    private BlockPos stairStep;
+    private int stairSteps;
+    private int stairTicks;
+    private int stairWalkTicks;
+    private final Set<Direction> stairBanned = EnumSet.noneOf(Direction.class);
+    private boolean walkerUp;
+    private int walkerUpTries;
 
     @Override
     public String name() {
@@ -113,6 +135,8 @@ public final class LeadHome implements Task {
         this.progressPoint = who.position();
         this.currentCrumb = null;
         this.passedCrumbs.clear();
+        this.resetStairs();
+        this.walkerUpTries = 0;
         this.wasUnderground = !WalkerEntity.choice(who.level(), who.blockPosition());
 
         if (who.level() instanceof ServerLevel world3) {
@@ -180,6 +204,7 @@ public final class LeadHome implements Task {
             this.wasUnderground = false;
             boolean wasDigging = this.diggingExit;
             this.diggingExit = false;
+            this.resetStairs();
             this.currentCrumb = null;
             this.stationaryTicks = 0;
             this.progressTicks = 0;
@@ -262,6 +287,7 @@ public final class LeadHome implements Task {
 
             if (Pickaxe.can() && who.existsPickaxe()) {
                 this.diggingExit = true;
+                this.resetStairs();
                 this.stationaryTicks = 0;
                 this.progressTicks = 0;
                 this.progressPoint = who.position();
@@ -296,6 +322,13 @@ public final class LeadHome implements Task {
             return;
         }
 
+        // Копаем выход наверх сами, лестницей: ходок тут только шагает на готовую ступень.
+        // Его перепланировка ниже не годится — пока у ходка есть цель, stationaryTicks не растёт.
+        if (this.diggingExit) {
+            this.digExit(who, world3, player);
+            return;
+        }
+
         // Перепланировка, если остановился
         if (this.stationaryTicks >= 40) {
             this.stationaryTicks = 0;
@@ -316,12 +349,12 @@ public final class LeadHome implements Task {
         boolean underGround = !WalkerEntity.choice(world3, who.blockPosition());
         if (underGround) {
             if (this.diggingExit) {
-                who.onFoot(false);
-                who.hurry(false);
-                who.swimming(true);
-                who.building3(true);
-                who.choiceUp();
-                this.trip = who.trip();
+                // Лестницу копает digExit() каждый тик; после ожидания игрока продолжаем ту же ступень
+                this.stairTicks = 0;
+                this.stairWalkTicks = 0;
+                if (this.walkerUp) {
+                    this.sendWalkerUp(who);
+                }
                 return;
             }
 
@@ -355,6 +388,281 @@ public final class LeadHome implements Task {
         who.building3(true);
         who.sendTo(homePoint(world3, home));
         this.trip = who.trip();
+    }
+
+    // Выход наверх для игрока: прямая лестница в камне, ступень на 1 бл выше и на 1 бл вбок.
+    // Столб из блоков (choiceUp ходка) игроку без своих блоков не пройти, а поиск ходка
+    // на десятки блоков вверх считается долго — поэтому копаем сами, по одной ступени.
+    private void digExit(BoryaEntity who, ServerLevel world3, ServerPlayer player) {
+        if (this.walkerUp) {
+            this.watchWalkerUp(who);
+            return;
+        }
+
+        if (this.stairStep == null) {
+            // Следующую ступень выбираем только стоя на земле: в прыжке клетка под ногами не та
+            if (!who.onGround() || who.inJump()) {
+                return;
+            }
+
+            String why = this.chooseStair(who, world3);
+            if (why != null) {
+                this.toWalkerUp(who, player, "лестницу наверх из " + who.blockPosition().toShortString() + " не прокопать: " + why);
+                return;
+            }
+        }
+
+        BlockPos track = this.stairStep;
+        if (who.onGround() && who.blockPosition().equals(track)) {
+            this.stairSteps++;
+            this.stairBanned.clear();
+            this.stairStep = null;
+            if (this.trip >= 0 && who.trip() == this.trip) {
+                who.stop();
+            }
+            this.trip = -1;
+            return;
+        }
+
+        if (++this.stairTicks > STAIR_STEP_TICKS) {
+            this.stairFailed(who, "не готова за " + STAIR_STEP_TICKS / 20 + " с");
+            return;
+        }
+
+        for (BlockPos cell : stairCells(this.stairFrom, track)) {
+            BlockState s = world3.getBlockState(cell);
+            if (!s.getFluidState().isEmpty()) {
+                this.stairFailed(who, "вода или лава в " + cell.toShortString());
+                return;
+            }
+
+            if (!Route.empty(world3, cell, s)) {
+                if (!Route.breaks(world3, who, who.ownMine(), Placed.of(world3), cell, s)) {
+                    this.stairFailed(who, "нельзя ломать " + cell.toShortString());
+                    return;
+                }
+
+                this.standStill(who);
+                Burrow.diggingOut(who, world3, cell, this);
+                return;
+            }
+        }
+
+        BlockPos floor2 = track.below();
+        BlockState underFeet = world3.getBlockState(floor2);
+        if (!underFeet.isFaceSturdy(world3, floor2, Direction.UP)) {
+            if (!underFeet.getFluidState().isEmpty() || !Route.empty(world3, floor2, underFeet)) {
+                this.stairFailed(who, "под ступенью не пол");
+                return;
+            }
+
+            this.standStill(who);
+            if (who.getBoundingBox().intersects(new AABB(floor2))) {
+                // Стоит на краю своей ступени, боком над будущим полом — встаём на середину
+                Vec3 v = who.getDeltaMovement();
+                who.setDeltaMovement(0.0, v.y, 0.0);
+                who.moveTo(this.stairFrom.getX() + 0.5, who.getY(), this.stairFrom.getZ() + 0.5, who.getYRot(), who.getXRot());
+                return;
+            }
+
+            if (!Burrow.setDown2(who, world3, floor2)) {
+                this.stairFailed(who, "под ступень нечего подложить");
+            }
+            return;
+        }
+
+        // Ступень готова — шагаем на неё. Цель держим до прихода, заново не пересчитываем
+        if (this.trip < 0 || who.trip() != this.trip || who.goalsMove() == null) {
+            who.onFoot(true);
+            who.hurry(false);
+            who.swimming(true);
+            who.building3(true);
+            who.sendToExact(track);
+            this.trip = who.trip();
+        }
+
+        if (++this.stairWalkTicks > STAIR_WALK_TICKS) {
+            this.stairFailed(who, "не шагнул на неё за " + STAIR_WALK_TICKS / 20 + " с");
+        }
+    }
+
+    private String chooseStair(BoryaEntity who, ServerLevel world3) {
+        BlockPos there = who.blockPosition();
+        if (!there.equals(this.stairFrom)) {
+            this.stairBanned.clear();
+        }
+
+        if (this.stairSide == null) {
+            HomeMemory.Home home = homeTarget(who);
+            if (home != null) {
+                double dx = home.x() - who.getX();
+                double dz = home.z() - who.getZ();
+                this.stairSide = Math.abs(dx) >= Math.abs(dz)
+                    ? (dx >= 0.0 ? Direction.EAST : Direction.WEST)
+                    : (dz >= 0.0 ? Direction.SOUTH : Direction.NORTH);
+            } else {
+                this.stairSide = who.getDirection();
+            }
+        }
+
+        // Назад не поворачиваем: там своя же лестница, её пол стал бы чужим потолком
+        Direction[] orderly = this.stairSteps > 0
+            ? new Direction[]{this.stairSide, this.stairSide.getClockWise(), this.stairSide.getCounterClockWise()}
+            : new Direction[]{this.stairSide, this.stairSide.getClockWise(), this.stairSide.getCounterClockWise(), this.stairSide.getOpposite()};
+
+        String why = "все стороны уже пробовал";
+        for (Direction side : orderly) {
+            if (this.stairBanned.contains(side)) {
+                continue;
+            }
+
+            BlockPos track = there.relative(side).above();
+            String blocked = stairBlocked(who, world3, there, track);
+            if (blocked == null) {
+                if (this.stairFrom == null || side != this.stairSide) {
+                    McFriend.LOGGER.info(
+                        "Боря: ведёт домой — копаю прямую лестницу наверх от {} на {}, ступеней уже {}",
+                        there.toShortString(),
+                        side.getName(),
+                        this.stairSteps
+                    );
+                }
+                this.stairSide = side;
+                this.stairFrom = there;
+                this.stairStep = track;
+                this.stairTicks = 0;
+                this.stairWalkTicks = 0;
+                return null;
+            }
+            why = side.getName() + ": " + blocked;
+        }
+
+        return why;
+    }
+
+    private static String stairBlocked(BoryaEntity who, ServerLevel world3, BlockPos from, BlockPos track) {
+        Heat heat = Heat.of(world3);
+        if (Math.min(Route.heatAfter(world3, heat, track), Route.heatAfter(world3, heat, track.above())) <= Heat.REACH) {
+            return "лава ближе трёх клеток";
+        }
+
+        Placed your = Placed.of(world3);
+        for (BlockPos cell : stairCells(from, track)) {
+            BlockState s = world3.getBlockState(cell);
+            if (!s.getFluidState().isEmpty()) {
+                return "вода или лава в " + cell.toShortString();
+            }
+            if (Route.harms(s)) {
+                return "опасное в " + cell.toShortString();
+            }
+            if (!Route.empty(world3, cell, s) && !Route.breaks(world3, who, who.ownMine(), your, cell, s)) {
+                return "нельзя ломать " + cell.toShortString();
+            }
+        }
+
+        BlockPos floor2 = track.below();
+        BlockState underFeet = world3.getBlockState(floor2);
+        if (!underFeet.getFluidState().isEmpty()) {
+            return "под ступенью вода или лава";
+        }
+        if (!underFeet.isFaceSturdy(world3, floor2, Direction.UP)) {
+            if (!Route.empty(world3, floor2, underFeet)) {
+                return "под ступенью не пол";
+            }
+            if (Burrow.block(who) <= 0) {
+                return "под ступень нечего подложить";
+            }
+        }
+
+        return null;
+    }
+
+    // Что освободить для шага с from на track: над головой на from (прыжок) и три клетки на ступени
+    private static List<BlockPos> stairCells(BlockPos from, BlockPos track) {
+        return List.of(from.above(2), track.above(2), track.above(), track);
+    }
+
+    private void stairFailed(BoryaEntity who, String why) {
+        McFriend.LOGGER.info(
+            "Боря: ведёт домой — ступень {} с {} не вышла: {}",
+            this.stairStep.toShortString(),
+            this.stairFrom.toShortString(),
+            why
+        );
+        this.standStill(who);
+        this.stairBanned.add(this.stairSide);
+        this.stairStep = null;
+        this.stairTicks = 0;
+        this.stairWalkTicks = 0;
+    }
+
+    private void standStill(BoryaEntity who) {
+        if (this.trip >= 0 && who.trip() == this.trip) {
+            who.stop();
+        }
+        this.trip = -1;
+    }
+
+    // Запасной путь: лестницу не прокопать — пусть ходок сам ищет выход наверх (столбом или как найдёт)
+    private void toWalkerUp(BoryaEntity who, ServerPlayer player, String why) {
+        this.standStill(who);
+        if (++this.walkerUpTries > WALKER_UP_TRIES) {
+            McFriend.LOGGER.info("Боря: отменил «Выведи нас домой» — {}, и ходок уже {} раз не вывел", why, WALKER_UP_TRIES);
+            who.getLookControl().setLookAt(player, 30.0F, 30.0F);
+            who.bubble().say2("Не выходит прокопать нам отсюда выход… Попробуй сам, а я за тобой.");
+            who.cancelGuideHome();
+            return;
+        }
+
+        McFriend.LOGGER.info("Боря: ведёт домой — {}; пусть ходок сам ищет выход наверх (попытка {})", why, this.walkerUpTries);
+        this.walkerUp = true;
+        this.progressTicks = 0;
+        this.progressPoint = who.position();
+        this.sendWalkerUp(who);
+    }
+
+    private void sendWalkerUp(BoryaEntity who) {
+        who.onFoot(false);
+        who.hurry(false);
+        who.swimming(true);
+        who.building3(true);
+        who.choiceUp();
+        this.trip = who.trip();
+    }
+
+    private void watchWalkerUp(BoryaEntity who) {
+        // Пока ходок считает дорогу или топчется, цель у него есть — смотрим на сдвиг, а не на цель
+        if (this.progressTicks >= WALKER_UP_TICKS) {
+            McFriend.LOGGER.info(
+                "Боря: ведёт домой — ходок за {} с не сдвинулся с {}, снова пробую лестницу",
+                WALKER_UP_TICKS / 20,
+                who.blockPosition().toShortString()
+            );
+            this.standStill(who);
+            this.walkerUp = false;
+            this.resetStairs();
+            this.progressTicks = 0;
+            this.progressPoint = who.position();
+            return;
+        }
+
+        if ((this.trip < 0 || who.trip() != this.trip || who.goalsMove() == null) && who.onGround()) {
+            McFriend.LOGGER.info("Боря: ведёт домой — ходок бросил путь наверх в {}, снова пробую лестницу", who.blockPosition().toShortString());
+            this.trip = -1;
+            this.walkerUp = false;
+            this.resetStairs();
+        }
+    }
+
+    private void resetStairs() {
+        this.stairSide = null;
+        this.stairFrom = null;
+        this.stairStep = null;
+        this.stairSteps = 0;
+        this.stairTicks = 0;
+        this.stairWalkTicks = 0;
+        this.stairBanned.clear();
+        this.walkerUp = false;
     }
 
     private BlockPos chooseUpperCrumb(BoryaEntity who) {
