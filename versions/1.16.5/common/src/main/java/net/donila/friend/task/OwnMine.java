@@ -527,7 +527,9 @@ public final class OwnMine {
         }
         if (this.trip != null) {
             NbtCompound p = new NbtCompound();
-            p.putUuid("owner", this.trip.whose);
+            if (this.trip.whose != null) {
+                p.putUuid("owner", this.trip.whose);
+            }
             p.putLong("start", this.trip.began);
             p.putInt("quota", this.trip.norm);
             p.putIntArray("share", this.trip.share2);
