@@ -127,6 +127,33 @@ public final class Inventory {
         }
     }
 
+    // Голодный Боря у сундука с едой, а мешок забит: еду некуда взять. Место делаем как для невлезающей вещи:
+    // лишнее в сундук дома, если до него дойти, иначе выкинуть самое дешёвое. false - места не сделать.
+    boolean roomForFood(BoryaEntity who, ServerLevel world3, long now2) {
+        boolean button = who.switched("ходить за мной");
+        double far = button ? 32.0 : 64.0;
+        BlockPos chest = this.chest(who, world3, far);
+        if (chest != null) {
+            this.request = new Inventory.Request(null, now2, far, button);
+            McFriend.LOGGER.info("Боря: голоден, мешок забит — еду некуда взять, схожу разгрузиться в сундук {}", chest.toShortString());
+            return true;
+        }
+
+        ItemStack threwOut = Excess.tossed(who);
+        if (threwOut.isEmpty()) {
+            McFriend.LOGGER.info("Боря: голоден, мешок забит — сундука с местом нет, выкинуть нечего");
+            return false;
+        }
+
+        McFriend.LOGGER.info("Боря: голоден, мешок забит — сундука с местом нет, выкинул {} ×{}", threwOut.getHoverName().getString(), threwOut.getCount());
+        Player you = you(who);
+        if (you != null && now2 - this.tossedPhraseIn >= 1200L && !who.angry() && who.answer2(Lines.INV_TOSSED, you)) {
+            this.tossedPhraseIn = now2;
+        }
+
+        return true;
+    }
+
     private void warned2(BoryaEntity who, ServerLevel world3, long now2) {
         if (!this.warned && who.switched("ходить за мной") && now2 - this.lookIn >= 40L && !who.angry()) {
             Task task2 = who.tasks().current();

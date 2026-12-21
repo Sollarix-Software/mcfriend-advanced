@@ -90,6 +90,8 @@ public final class Eat implements Task {
     static final int PEN_FAR = 16;
     static final int PEN_CELL = 400;
     static final int BY_CHEST = 10;
+    static final long NO_ROOM_BREAK_TIME = 1200L;
+    private long chestNoRoomTo;
     static final String WANTED = "голод: охота";
     private VillagerHome.Chest foreign;
     private long foreignWith;
@@ -660,7 +662,7 @@ public final class Eat implements Task {
         } else {
             boolean button = who.switched("ходить за мной");
             long now2 = world3.getGameTime();
-            this.chest = chestGreyHaired(who, world3, button ? 32 : 64);
+            this.chest = now2 < this.chestNoRoomTo ? null : chestGreyHaired(who, world3, button ? 32 : 64);
             if (this.chest != null) {
                 return Eat.Plan.CHEST;
             }
@@ -1121,6 +1123,7 @@ public final class Eat implements Task {
 
             place2.sort(Comparator.comparingDouble(ix -> Food.restores(boxN.getItem(ix))));
             int take = 0;
+            boolean noRoom = false;
 
             for (int i : place2) {
                 ItemStack stack;
@@ -1129,6 +1132,7 @@ public final class Eat implements Task {
                     if (!who.stow(one).isEmpty()) {
                         stack.grow(1);
                         exists = 10.0;
+                        noRoom = true;
                         break;
                     }
 
@@ -1143,6 +1147,20 @@ public final class Eat implements Task {
 
             boxN.setChanged();
             McFriend.LOGGER.info("Боря: голоден — взял из сундука {} шт. еды, в кармане на {} сытости", take, String.format(Locale.ROOT, "%.1f", stock(who)));
+            if (take == 0 && noRoom) {
+                this.noRoomForFood(who, world3);
+            }
+        }
+    }
+
+    // Еда в сундуке есть, а взять некуда: мешок забит. Без этого Боря раз в секунду брал «0 шт.» и шёл снова.
+    // Сначала место (лишнее в сундук или выкинуть дешёвое); не выходит - минуту к сундукам за едой не хожу,
+    // пусть просит или охотится.
+    private void noRoomForFood(BoryaEntity who, ServerLevel world3) {
+        long now2 = world3.getGameTime();
+        if (!who.inventory().roomForFood(who, world3, now2)) {
+            this.chestNoRoomTo = now2 + NO_ROOM_BREAK_TIME;
+            McFriend.LOGGER.info("Боря: голоден — к сундукам за едой {} с не хожу, места в мешке не сделать", NO_ROOM_BREAK_TIME / 20L);
         }
     }
 
