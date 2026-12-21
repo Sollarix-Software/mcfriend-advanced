@@ -576,7 +576,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             if (format != null) {
                 return String.format(Locale.ROOT, format, n);
             }
-            return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
+            return n + (n == 1L ? " block" : " blocks") + " away";
         }
 
         boolean one = n % 10L == 1L && n % 100L != 11L;
