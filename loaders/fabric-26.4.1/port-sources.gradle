@@ -1,9 +1,24 @@
 // Apply mechanical API renames in the 26.4.1 source set. Keep behavioural changes
 // in the port's own source tree, with the original relative path.
 def overlay = layout.projectDirectory.dir('src/main/java')
-def shared = ['../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java', '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java']
+def shared = [
+    '../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java',
+    '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java',
+    '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java',
+    '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java',
+    '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java', '../../modules/create/java',
+    '../../modules/combat/modern/java', '../../modules/simplevoice/modern/java', '../../modules/plasmovoice/modern/java'
+]
 def names = [
     'net.minecraft.Util': 'net.minecraft.util.Util',
+    'Mth.clamp': 'Math.clamp',
+    'serverLevel()': 'level()',
+    'getMinBuildHeight()': 'getMinY()',
+    'getInventory().selected': 'getInventory().getSelectedSlot()',
+    'inventoryRef.selected': 'inventoryRef.getSelectedSlot()',
+    'level.random': 'level.getRandom()',
+    'level().random': 'level().getRandom()',
+    'world3.random': 'world3.getRandom()',
     'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
     'GuiGraphics': 'GuiGraphicsExtractor',
     'net.minecraft.client.model.PlayerModel': 'net.minecraft.client.model.player.PlayerModel',
@@ -110,6 +125,8 @@ def nbtLiteralKey = /"(?:[^"\\]|\\.)*"/
 def nbtScalarRead = ~/\.(get)(Boolean|Byte|Short|Int|Long|Float|Double|String)\(\s*(${nbtLiteralKey})\s*\)/
 def nbtArrayRead = ~/\.(get)(Byte|Int|Long)Array\(\s*(${nbtLiteralKey})\s*\)/
 def nbtReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
+def playerMessage = ~/(${nbtReceiver})\.displayClientMessage\(/
+def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
 def nbtListRead = ~/(${nbtReceiver})\.getList\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
 def nbtTypedContains = ~/(${nbtReceiver})\.contains\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
 def nbtUuidRead = ~/\.(has|get)UUID\(\s*(${nbtKey})\s*\)/
@@ -149,7 +166,14 @@ tasks.register('preparePortSources', Sync) {
             details.filter { String line ->
                 String adapted = patterns.inject(line) { current, match -> match.key.matcher(current).replaceAll(match.value) }
                 adapted = adapted.replaceAll(/\.isClientSide\b(?!\s*\()/, '.isClientSide()')
+                adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
                 adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
+                adapted = adapted.replaceAll(playerMessage) { match, player ->
+                    "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
+                }
+                adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
+                    "net.minecraft.world.entity.EntityTypes.${constant}"
+                }
                 usesNbt ? adaptTagReads(adapted) : adapted
             }
         }

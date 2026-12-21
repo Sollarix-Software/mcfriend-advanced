@@ -14,6 +14,9 @@
 		"main": [
 			"net.donila.friend.fabric.McFriendFabric"
 		],
+		"voicechat": [
+			"net.donila.friend.module.voice.McFriendSimpleVoice"
+		],
 		"client": [
 			"net.donila.friend.fabric.McFriendClientFabric"
 		]
