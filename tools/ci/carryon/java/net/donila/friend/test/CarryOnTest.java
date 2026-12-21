@@ -39,6 +39,7 @@ public final class CarryOnTest {
         InventoryTest.register(event);
         ButchercraftTest.register(event);
         Ae2Test.register(event);
+        TaczTest.register(event);
         ToughAsNailsTest.register(event);
         AdAstraTest.register(event);
         SecurityCraftTest.register(event);
