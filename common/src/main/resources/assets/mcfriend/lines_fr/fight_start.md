@@ -5,7 +5,7 @@
 3. Bon. Bon-bon-bon. [взгляд испуг] [неуверенный]
 4. Surtout pas au visage ! [взгляд испуг] [неуверенный]
 5. J'ai pas peur de toi. Presque. [взгляд не испугался] [неуверенный]
-6. Oups. Bon... allons-y. [пауза 1] [взгляд испуг] [неуверенный] [пятится]
+6. Oups. [пауза 1] Bon... allons-y. [взгляд испуг] [неуверенный] [пятится]
 7. C'est juste un zombie. Juste un zombie... [взгляд настороженный] [неуверенный] [зомби]
 8. Ils sont nombreux ! Mais je vais essayer. [взгляд испуг] [неуверенный] [много]
 9. Vas-y, approche. [взгляд настороженный] [нейтральный]

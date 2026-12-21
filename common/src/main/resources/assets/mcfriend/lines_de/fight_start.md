@@ -5,7 +5,7 @@
 3. Okay. Okay-okay-okay. [взгляд испуг] [неуверенный]
 4. Bloß nicht ins Gesicht! [взгляд испуг] [неуверенный]
 5. Ich hab keine Angst vor dir. Fast. [взгляд не испугался] [неуверенный]
-6. Hoppla. Na ja... los geht's. [пауза 1] [взгляд испуг] [неуверенный] [пятится]
+6. Hoppla. [пауза 1] Na ja... los geht's. [взгляд испуг] [неуверенный] [пятится]
 7. Ist nur ein Zombie. Nur ein Zombie... [взгляд настороженный] [неуверенный] [зомби]
 8. Das sind viele! Aber ich versuch's. [взгляд испуг] [неуверенный] [много]
 9. Na komm schon. [взгляд настороженный] [нейтральный]
