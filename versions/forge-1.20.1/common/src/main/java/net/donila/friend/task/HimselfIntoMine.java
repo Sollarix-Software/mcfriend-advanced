@@ -52,6 +52,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -2992,18 +2993,72 @@ public final class HimselfIntoMine implements Task {
         if (!world3.getBlockState(there.above()).getCollisionShape(world3, there.above()).isEmpty()) {
             return;
         }
-        BlockPos floor2 = there.below();
-        if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
-            return;
+        BlockPos torchWhere = there;
+        BlockState torch = Blocks.TORCH.defaultBlockState();
+        if (sh.place3(there)) {
+            // С нижней ступени лестница ещё пойдёт дальше, и трасса может свернуть в любую стену: ждём следующей ступени
+            if (there.equals(sh.lower()) && sh.lower().getY() > OwnMine.BOTTOM && !this.springy) {
+                return;
+            }
+            // На ступени факел на полу лежит на пути: вешаем его на стену тоннеля, на полу - только если стены нет
+            torchWhere = null;
+            search:
+            for (int i = 1; i >= 0; i--) {
+                BlockPos cell = there.above(i);
+                if (!world3.getBlockState(cell).isAir() || !world3.getFluidState(cell).isEmpty()) {
+                    continue;
+                }
+                for (Direction sides : Plane.HORIZONTAL) {
+                    BlockPos wall = cell.relative(sides);
+                    if (!this.keepsWall(world3, sh, wall)) {
+                        continue;
+                    }
+                    BlockState onWall = Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, sides.getOpposite());
+                    if (onWall.canSurvive(world3, cell)) {
+                        torchWhere = cell;
+                        torch = onWall;
+                        break search;
+                    }
+                }
+            }
+        }
+        if (torchWhere == null) {
+            torchWhere = there;
+        }
+        if (torch.is(Blocks.TORCH)) {
+            BlockPos floor2 = there.below();
+            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
+                return;
+            }
         }
         if (!this.takeTorch(who)) {
             return;
         }
-        world3.setBlock(there, Blocks.TORCH.defaultBlockState(), 3);
-        world3.playSound(null, there, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+        world3.setBlock(torchWhere, torch, 3);
+        world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
         this.torchAt = who.tickCount;
-        McFriend.LOGGER.info("Боря: своя шахта — поставил факел в {} (свет был <= 1)", there.toShortString());
+        McFriend.LOGGER
+            .info(
+                "Боря: своя шахта — поставил факел в {} {} (свет был <= 1)",
+                torchWhere.toShortString(),
+                torch.is(Blocks.WALL_TORCH) ? "на стену" : "на пол"
+            );
+    }
+
+    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы), не руда и не песок/гравий,
+    // иначе Боря сам его выкопает или он осыплется, и факел упадёт
+    private boolean keepsWall(ServerLevel world3, OwnMine sh, BlockPos wall) {
+        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall)) {
+            return false;
+        }
+        for (BlockPos TRACK : this.plan) {
+            if (wall.getX() == TRACK.getX() && wall.getZ() == TRACK.getZ() && wall.getY() >= TRACK.getY() - 1 && wall.getY() <= TRACK.getY() + 2) {
+                return false;
+            }
+        }
+        BlockState s = world3.getBlockState(wall);
+        return Underground.ore(s) == null && !(s.getBlock() instanceof FallingBlock);
     }
 
     private boolean takeTorch(BoryaEntity who) {
