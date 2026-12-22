@@ -6,6 +6,7 @@ plugins {
 apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
 def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
 def emoteJars = fileTree('build/emotecraft-acceptance') { include '*.jar' }
 
@@ -61,6 +62,10 @@ if (emoteAcceptance) {
     }
 }
 
+if (addressedChatAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/chat/fabric'
+}
+
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
     it.options.encoding = 'UTF-8'
@@ -74,6 +79,7 @@ java {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'emoteAcceptance', emoteAcceptance
+    inputs.property 'addressedChatAcceptance', addressedChatAcceptance
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version
     }
@@ -83,6 +89,14 @@ processResources {
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
             metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
             metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (addressedChatAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.BoryaChatAcceptance')
             metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
         }
     }

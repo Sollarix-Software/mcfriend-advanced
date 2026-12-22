@@ -3027,7 +3027,7 @@ public final class HimselfIntoMine implements Task {
         }
         if (torch.is(Blocks.TORCH)) {
             BlockPos floor2 = there.below();
-            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
+            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP) || this.willDig(sh, floor2)) {
                 return;
             }
         }
@@ -3046,19 +3046,27 @@ public final class HimselfIntoMine implements Task {
             );
     }
 
-    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы), не руда и не песок/гравий,
-    // иначе Боря сам его выкопает или он осыплется, и факел упадёт
+    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы) и не коридор или ветка этажа,
+    // не руда и не песок/гравий, иначе Боря сам его выкопает или он осыплется, и факел упадёт
     private boolean keepsWall(ServerLevel world3, OwnMine sh, BlockPos wall) {
-        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall)) {
+        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall) || this.willDig(sh, wall)) {
             return false;
-        }
-        for (BlockPos TRACK : this.plan) {
-            if (wall.getX() == TRACK.getX() && wall.getZ() == TRACK.getZ() && wall.getY() >= TRACK.getY() - 1 && wall.getY() <= TRACK.getY() + 2) {
-                return false;
-            }
         }
         BlockState s = world3.getBlockState(wall);
         return Underground.ore(s) == null && !(s.getBlock() instanceof FallingBlock);
+    }
+
+    // Блок, который Боря ещё выкопает: на намеченной трассе лестницы или в разметке коридоров и веток этажа
+    private boolean willDig(OwnMine sh, BlockPos where) {
+        if (sh.storeyPlanned(where)) {
+            return true;
+        }
+        for (BlockPos TRACK : this.plan) {
+            if (where.getX() == TRACK.getX() && where.getZ() == TRACK.getZ() && where.getY() >= TRACK.getY() - 1 && where.getY() <= TRACK.getY() + 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean takeTorch(BoryaEntity who) {
