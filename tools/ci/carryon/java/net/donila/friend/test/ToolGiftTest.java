@@ -8,8 +8,10 @@ import java.util.Arrays;
 import java.util.UUID;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Tools;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -50,8 +52,8 @@ final class ToolGiftTest {
         for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
             who.bag().setItem(i, new ItemStack(Items.STONE, 64));
         }
-        who.bag().setItem(28, new ItemStack(Items.STONE_AXE));
-        who.bag().setItem(38, new ItemStack(Items.WOODEN_AXE));
+        who.bag().setItem(BoryaSack.AXE, new ItemStack(Items.STONE_AXE));
+        who.bag().setItem(BoryaSack.STOCK_AXE, new ItemStack(Items.WOODEN_AXE));
 
         FakePlayer first = player(world, "FirstToolDonor");
         FakePlayer second = player(world, "SecondToolDonor");
@@ -96,13 +98,22 @@ final class ToolGiftTest {
             reloaded.saved(delivered);
             require(pending(delivered) == 0, "delivered stack removed from persistence");
 
-            // A normal gift already placed in the bag still follows the tool choice.
-            ItemStack usable = new ItemStack(Items.WOODEN_AXE);
-            who.bag().setItem(28, usable);
-            who.bag().setItem(38, ItemStack.EMPTY);
-            reloaded.pickedUp(who, new Drops.Taken(usable, first, 0));
-            decideWithoutHand(reloaded, who);
-            require(who.bag().getItem(28).is(Items.WOODEN_AXE), "ordinary usable gift stayed in the bag");
+            // The server starts with zero tool skill. Give the fixture the wooden-tool skill.
+            boolean addedSkill = !OpenSkills.opens(OpenSkills.BORYA, "и1");
+            if (addedSkill) OpenSkills.opens2(OpenSkills.BORYA, "и1");
+            try {
+                ItemStack usable = new ItemStack(Items.WOODEN_AXE);
+                require(BoryaSack.alongStrength(usable), "ordinary gift is usable");
+                who.bag().setItem(0, ItemStack.EMPTY);
+                who.bag().setItem(BoryaSack.AXE, usable);
+                who.bag().setItem(BoryaSack.STOCK_AXE, ItemStack.EMPTY);
+                Tools ordinary = new Tools();
+                ordinary.pickedUp(who, new Drops.Taken(usable, first, 0));
+                decideWithoutHand(ordinary, who);
+                require(who.bag().getItem(BoryaSack.AXE).is(Items.WOODEN_AXE), "ordinary usable gift stayed in the bag");
+            } finally {
+                if (addedSkill) OpenSkills.againKey(OpenSkills.BORYA, "и1");
+            }
         } finally {
             world.players().remove(first);
             world.players().remove(second);
