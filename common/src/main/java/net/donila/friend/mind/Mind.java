@@ -1,7 +1,9 @@
 package net.donila.friend.mind;
 
 import java.util.Queue;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.donila.friend.McFriend;
 import net.donila.friend.settings.Secrets;
@@ -31,18 +33,28 @@ public class Mind {
         String system = Prompt.system(playerName, memory, english);
         Transcript.rememberSystem(system);
         long started = System.currentTimeMillis();
-        Llm.ask(settings.forRequest(), system, situation).whenComplete((answer, error) -> {
-            long millis = System.currentTimeMillis() - started;
-            if (error != null) {
-                String why = rootMessage(error);
-                McFriend.LOGGER.warn("Мозг молчит: {}", why);
-                Transcript.add(situation, why, millis, true);
-            } else if (answer != null && !answer.isBlank()) {
-                this.ready.add(answer);
-                Transcript.add(situation, answer, millis, false);
-            }
-
+        CompletableFuture<String> request;
+        try {
+            request = Llm.ask(settings.forRequest(), system, situation);
+        } catch (RejectedExecutionException e) {
             this.thinking.set(false);
+            return false;
+        }
+
+        request.whenComplete((answer, error) -> {
+            try {
+                long millis = System.currentTimeMillis() - started;
+                if (error != null) {
+                    String why = rootMessage(error);
+                    McFriend.LOGGER.warn("Мозг молчит: {}", why);
+                    Transcript.add(situation, why, millis, true);
+                } else if (answer != null && !answer.isBlank()) {
+                    this.ready.add(answer);
+                    Transcript.add(situation, answer, millis, false);
+                }
+            } finally {
+                this.thinking.set(false);
+            }
         });
         return true;
     }
