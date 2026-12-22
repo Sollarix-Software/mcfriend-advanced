@@ -4,6 +4,7 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.wood.Axes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -96,6 +97,13 @@ public final class Inventory {
                 this.nowhereAboutIt = e;
                 this.nowhereTo = now2 + 100L;
             } else {
+                ItemStack offered = e.getItem();
+                // У Tools есть отдельный возврат подарка при полном мешке.
+                if (gift2 && Tools.genus(offered) != null && !(Tools.waitAxe(who) && Axes.fit(offered))) {
+                    this.nowhereAboutIt = e;
+                    this.nowhereTo = now2 + NOWHERE_BREAK_TIME;
+                    return;
+                }
                 ItemStack threwOut = Excess.tossed(who);
                 if (threwOut.isEmpty()) {
                     McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — лежит", what);

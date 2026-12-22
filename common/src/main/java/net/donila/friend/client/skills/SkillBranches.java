@@ -4,6 +4,7 @@ import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
 import java.util.List;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.SkillTiers;
 
 @ClientOnly
@@ -49,7 +50,7 @@ public final class SkillBranches {
             "mine",
             "Шахта",
             5430502,
-            -60,
+            -50,
             3,
             0.6F,
             1,
@@ -107,7 +108,7 @@ public final class SkillBranches {
             "herd",
             "Животноводство",
             15451722,
-            60,
+            50,
             1,
             0.2F,
             0,
@@ -208,7 +209,7 @@ public final class SkillBranches {
             "garden",
             "Садовничество",
             9163349,
-            -120,
+            -100,
             0,
             0.7F,
             0,
@@ -256,7 +257,7 @@ public final class SkillBranches {
             "fight",
             "Бой",
             15749183,
-            120,
+            100,
             2,
             0.35F,
             0,
@@ -269,10 +270,20 @@ public final class SkillBranches {
             )
         ),
         new SkillBranches.Branch(
+            BuildingProgress.BRANCH,
+            "Строительство",
+            13074505,
+            150,
+            0,
+            0.0F,
+            0,
+            List.of(object("brick", 0.0F, -1.0F, List.of()))
+        ),
+        new SkillBranches.Branch(
             "friend",
             "Дружба",
             16093882,
-            180,
+            -150,
             2,
             0.5F,
             0,
