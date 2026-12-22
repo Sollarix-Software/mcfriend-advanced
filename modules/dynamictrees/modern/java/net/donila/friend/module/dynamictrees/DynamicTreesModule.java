@@ -111,7 +111,7 @@ public final class DynamicTreesModule implements FriendModule {
         double eyeHeight = borya.getEyeY() - borya.getY();
         Vec3 eye = new Vec3(feet.getX() + 0.5, feet.getY() + eyeHeight, feet.getZ() + 0.5);
         Direction side = cutSide(borya, level, cut, eye, cuttingPoint(cut));
-        return side != null && escape(level, feet, side) != null;
+        return side != null && escape(level, feet, side) != null && safeFall(borya, level, cut, side);
     }
 
     public static boolean canStartFelling(BoryaEntity borya, ServerLevel level, BlockPos cut) {
