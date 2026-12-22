@@ -11,6 +11,14 @@ jobs:
   release-jar:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Inspect the v1.0.8 Fabric release JAR
         shell: bash
         run: |
@@ -43,3 +51,94 @@ jobs:
                   print(f"{marker}: {len(matches)}", *matches, sep="\n  ")
               print("CI_220_RELEASE_CHAT_INVENTORY_OK")
           PY
+
+      - name: Send an addressed Minecraft chat message to the release
+        env:
+          PYTHONPATH: tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chat-client"
+          npm --prefix "$RUNNER_TEMP/chat-client" install --no-audit --no-fund --ignore-scripts minecraft-protocol@1.61.0
+          cat >"$RUNNER_TEMP/chat-client/chat.cjs" <<'JS'
+          const {createClient} = require('minecraft-protocol')
+          const client = createClient({
+            host: '127.0.0.1', port: 25565, version: '1.21.1', auth: 'offline', username: 'CIBoryaChat'
+          })
+          const timer = setTimeout(() => { console.error('No spawn position'); process.exit(1) }, 20000)
+          client.on('error', error => { console.error(error); process.exit(1) })
+          client.on('position', packet => {
+            if (Number.isInteger(packet.teleportId)) client.write('teleport_confirm', { teleportId: packet.teleportId })
+          })
+          client.once('position', () => {
+            clearTimeout(timer)
+            setTimeout(() => client.chat('Боря, расскажи историю!'), 1500)
+            setTimeout(() => client.chat('Боря, расскажи ещё историю!'), 3500)
+            setTimeout(() => { client.end('CI finished'); process.exit(0) }, 7000)
+          })
+          JS
+          python3 -u <<'PY'
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          import json, os, shutil, subprocess, threading
+          from pathlib import Path
+          from ci.serene_seasons import download, install_loader, running
+
+          requests = []
+          class OllamaStub(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  requests.append(self.rfile.read(int(self.headers["Content-Length"])))
+                  payload = b'{"choices":[{"message":{"content":"CI_BORYA_OLLAMA_REPLY"}}]}'
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.send_header("Content-Length", str(len(payload)))
+                  self.end_headers()
+                  self.wfile.write(payload)
+
+          directory = Path(os.environ["RUNNER_TEMP"]) / "fabric-chat"
+          mods = directory / "mods"
+          mods.mkdir(parents=True)
+          config = directory / "config"
+          config.mkdir()
+          shutil.copy2("mcfriend-1.0.8-1.21.1-fabric.jar", mods / "mcfriend.jar")
+          version = "0.116.19+1.21.1"
+          download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
+                   mods / "fabric-api.jar")
+          (directory / "eula.txt").write_text("eula=true\n", encoding="ascii")
+          (directory / "server.properties").write_text(
+              "online-mode=false\nenforce-secure-profile=false\nserver-ip=127.0.0.1\nlevel-type=flat\n"
+              "view-distance=4\nsimulation-distance=5\nspawn-monsters=false\n", encoding="ascii")
+          with ThreadingHTTPServer(("127.0.0.1", 0), OllamaStub) as ollama:
+              worker = threading.Thread(target=ollama.serve_forever, daemon=True)
+              worker.start()
+              (config / "mcfriend.json").write_text(json.dumps({
+                  "enabled": True, "provider": "custom", "model": "qwen2.5:3b",
+                  "url": f"http://127.0.0.1:{ollama.server_port}/v1/chat/completions",
+              }), encoding="utf-8")
+              command = install_loader(directory, "fabric-1.21.1", "java")
+              try:
+                  with running(directory, command, "released") as server:
+                      server.send("forceload add 0 0")
+                      server.condition("if loaded 5 101 5", "CI_220_CHAT_AREA_READY")
+                      server.send("fill 0 100 0 15 100 15 minecraft:stone")
+                      server.send("setworldspawn 5 101 5")
+                      server.send("gamerule spawnRadius 0")
+                      server.send("gamerule doMobSpawning false")
+                      server.send('summon mcfriend:borya 7.5 101 5.5 {NoAI:1b,NoGravity:1b,Tags:["ci_chat"]}')
+                      server.condition("if entity @e[type=mcfriend:borya,tag=ci_chat]", "CI_220_CHAT_COMPANION_READY")
+                      subprocess.run(["node", str(Path(os.environ["RUNNER_TEMP"]) / "chat-client/chat.cjs")],
+                                     check=True, timeout=40)
+                      server.await_log("<CIBoryaChat> Боря, расскажи историю!", 5)
+                      server.await_log("<CIBoryaChat> Боря, расскажи ещё историю!", 5)
+                      print("CI_220_ACCEPTED_BOTH_CHAT_MESSAGES", flush=True)
+                      print(f"CI_220_OLLAMA_REQUESTS={len(requests)}", flush=True)
+              finally:
+                  ollama.shutdown()
+                  worker.join(timeout=5)
+          PY
+
+      - name: Upload release runtime log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.0.8-chat
+          path: ${{ runner.temp }}/fabric-chat/released.log
