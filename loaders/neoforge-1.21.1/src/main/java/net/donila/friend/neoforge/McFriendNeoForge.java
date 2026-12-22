@@ -2,6 +2,10 @@ package net.donila.friend.neoforge;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.module.emotecraft.EmotecraftBridge;
+import net.donila.friend.talk.BoryaChat;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -47,6 +51,8 @@ public final class McFriendNeoForge {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
+            BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
         if (platform.isModLoaded("plasmovoice")) {
             net.donila.friend.module.voice.McFriendPlasmoVoice.load();
         }

@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Sprache: Über dem Kopf",
   "mcfriend.settings.speech.inventory": "Sprache: Über der Schnellleiste",
   "mcfriend.settings.speech.both": "Sprache: An beiden Stellen",
+  "mcfriend.settings.speech.chat": "KI-Antworten: Im Chat",
   "mcfriend.settings.skin": "Fell: %s",
   "mcfriend.settings.glow": "Leuchtfarben",
   "mcfriend.exposure.caption.plain": "Mit %s",

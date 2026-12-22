@@ -729,5 +729,15 @@
   "Активный поиск выключен": "Recherche active désactivée",
   "Боря найден": "Borya trouvé",
   "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Oh, merci ! Maintenant, il fera clair. Je file à la mine !",
-  "Не вышло взять факелы. Пойду с тем, что есть.": "Je n'ai pas pu prendre les torches. J'y vais avec ce que j'ai."
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Je n'ai pas pu prendre les torches. J'y vais avec ce que j'ai.",
+  "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)": "[maison] zones ACTIVÉES (vert = maison, orange = endroit temporaire, rouge = ancienne)",
+  "[дом] зоны СКРЫТЫ": "[maison] zones MASQUÉES",
+  "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)": "[maison] Tu es dans : MAISON PRINCIPALE (vert)",
+  "[дом] Ты в: ВРЕМЯНКА (оранжевый)": "[maison] Tu es dans : ENDROIT TEMPORAIRE (orange)",
+  "[дом] Ты в: СТАРЫЙ ДОМ (красный)": "[maison] Tu es dans : ANCIENNE MAISON (rouge)",
+  "[дом] Вне зон": "[maison] Hors des zones",
+  "[дом] Вне зон (дом: есть, времянка: есть)": "[maison] Hors des zones (maison : oui, endroit temporaire : oui)",
+  "[дом] Вне зон (дом: есть, времянка: нет)": "[maison] Hors des zones (maison : oui, endroit temporaire : non)",
+  "[дом] Вне зон (дом: нет, времянка: есть)": "[maison] Hors des zones (maison : non, endroit temporaire : oui)",
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[maison] Hors des zones (maison : non, endroit temporaire : non)"
 }
