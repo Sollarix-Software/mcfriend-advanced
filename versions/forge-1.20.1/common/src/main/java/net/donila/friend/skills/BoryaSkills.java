@@ -4,6 +4,7 @@ package net.donila.friend.skills;
 public final class BoryaSkills {
     public static final String BAG_II = "bag_2";
     public static final String BAG_III = "bag_3";
+    public static final String BUILD_UNLOCK = "build_unlock";
     public static final String BUILD_I = "build_fence";
     public static final String BUILD_II = "build_wall";
 
@@ -11,7 +12,7 @@ public final class BoryaSkills {
     public static final String TACZ_RELOAD = "tacz_reload";
     public static final String TACZ_SEQUENCE = "tacz_sequence";
 
-    private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II, TACZ_SINGLE, TACZ_RELOAD, TACZ_SEQUENCE};
+    private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II, TACZ_SINGLE, TACZ_RELOAD, TACZ_SEQUENCE, BUILD_UNLOCK};
 
     static int homeSkillCount() {
         return HOME.length;

@@ -30,6 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify default URLs when switching AI providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for root in common versions/forge-1.20.1/common; do
+            output="$(mktemp -d)"
+            javac -encoding UTF-8 -d "$output" "$root/src/main/java/net/donila/friend/settings/AiProvider.java" \
+              tools/ci/AiProviderAcceptance.java
+            java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
+          done
+
       - name: Validate dialogue and interface translations
         run: python3 tools/check_lang.py
 
@@ -124,6 +135,17 @@ jobs:
           echo "version=${base}-dev+${sha}" >> "$GITHUB_OUTPUT"
           echo "Сборка: ${base}-dev+${sha}"
 
+      - name: Exercise settings migration and recovery
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        working-directory: ${{ matrix.dir }}
+        env:
+          PROBE: ${{ github.workspace }}/tools/ci/SettingsAcceptance.java
+          VERSION: ${{ steps.ver.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          ./gradlew settingsAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
+            -I "$GITHUB_WORKSPACE/tools/ci/settings-acceptance.gradle"
+
       - name: build
         working-directory: ${{ matrix.dir }}
         env:
@@ -138,6 +160,16 @@ jobs:
           (cd loaders/fabric-1.21.1 && ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
           probe=(loaders/fabric-1.21.1/build/ci-mods/mcfriend-*.jar)
           python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
+
+      - name: Exercise LLM queue, response limits and recovery
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1'
+        working-directory: ${{ matrix.dir }}
+        env:
+          PROBE: ${{ github.workspace }}/tools/ci/LlmAcceptance.java
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          ./gradlew llmAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
+            -I "${GITHUB_WORKSPACE}/tools/ci/llm-acceptance.gradle"
 
       - name: Verify skill rendering and Borya revival in the Forge client
         if: matrix.target == 'forge-1.20.1'
@@ -154,9 +186,10 @@ jobs:
             'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
           timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient \
             --console=plain --no-daemon -PforgeClientAcceptance -Pforge_version=47.4.29 2>&1 | tee forge-client.log
-          for screen in FightScreen MineScreen BranchScreen; do
+          for screen in FightScreen MineScreen BranchScreen BuildingScreen; do
             grep -F "CI_FORGE_SKILL_VISIBLE $screen " forge-client.log
           done
+          grep -F 'CI_FORGE_BUILDING_BRANCH_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_RIGHT_CLICK_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_R_WHEEL_OK' forge-client.log
           if grep -E 'CI_FORGE_CLIENT_FAILED|Failed to load texture: minecraft:hud/experience_bar_' forge-client.log; then

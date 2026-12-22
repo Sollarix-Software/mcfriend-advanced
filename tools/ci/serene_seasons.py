@@ -220,6 +220,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
         server.condition(f"if entity {test_borya}", "CI_WITHOUT_TAN")
         if probe:
+            server.send("mcfriend_inventory_test gift")
+            server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")
             server.await_log("CI_INVENTORY_PREPARED", 15)
 
@@ -232,6 +234,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         if probe:
             server.send("mcfriend_inventory_test verify")
             server.await_log("CI_INVENTORY_RELOADED", 15)
+            server.send("mcfriend_tool_gift_test")
+            server.await_log("CI_TOOL_GIFT_RETURNS_TO_DONOR", 15)
             server.send("mcfriend_tough_as_nails_test")
             server.await_log("CI_TAN_PLAYER_STATUS_OK", 15)
     (directory / "mods" / "tough-as-nails.jar").unlink()

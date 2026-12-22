@@ -37,6 +37,7 @@ public final class CarryOnTest {
     private void register(RegisterCommandsEvent event) {
         SeasonsTest.register(event);
         InventoryTest.register(event);
+        ToolGiftTest.register(event);
         ButchercraftTest.register(event);
         Ae2Test.register(event);
         TaczTest.register(event);

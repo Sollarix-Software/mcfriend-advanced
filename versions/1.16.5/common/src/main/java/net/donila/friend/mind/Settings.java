@@ -3,6 +3,7 @@
  */
 package net.donila.friend.mind;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.settings.MindConfigFile;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -10,9 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
-import java.nio.file.OpenOption;
 import java.nio.file.Path;
-import java.nio.file.attribute.FileAttribute;
 import net.donila.friend.McFriend;
 
 public class Settings {
@@ -32,6 +31,7 @@ public class Settings {
     public boolean reactToHits = true;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Settings current;
+    private transient boolean preserveOriginal;
     public double idleStandMinSeconds = 4.0;
     public double idleStandMaxSeconds = 15.0;
     public double idleStandAgainChance = 0.4;
@@ -72,7 +72,7 @@ public class Settings {
         return Math.max(0.0, Math.min(8.0, this.pickupReach));
     }
 
-    public static Settings get() {
+    public static synchronized Settings get() {
         if (current == null) {
             current = Settings.load();
         }
@@ -84,34 +84,40 @@ public class Settings {
     }
 
     private static Settings load() {
-        Path path = Settings.file();
-        if (Files.exists(path, new LinkOption[0])) {
-            try {
-                String json = Files.readString(path, StandardCharsets.UTF_8);
-                Settings loaded = (Settings)GSON.fromJson(json, Settings.class);
-                if (loaded != null) {
-                    if (json == null || !json.contains("\"reactToHits\"")) loaded.reactToHits = true;
-                    McFriend.LOGGER.info("Настройки прочитаны: {}", path);
-                    return loaded;
-                }
-            }
-            catch (Exception e) {
-                McFriend.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, e.getMessage());
-            }
+        Path path = file();
+        if (Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) {
+            Settings fresh = new Settings();
+            fresh.save();
+            return fresh;
         }
-        Settings fresh = new Settings();
-        fresh.save();
-        return fresh;
+
+        try {
+            String json = Files.readString(path, StandardCharsets.UTF_8);
+            Settings loaded = GSON.fromJson(json, Settings.class);
+            if (loaded == null) {
+                throw new IOException("пустой файл настроек");
+            }
+            if (!json.contains("\"reactToHits\"")) loaded.reactToHits = true;
+            McFriend.LOGGER.info("Настройки прочитаны: {}", path);
+            return loaded;
+        } catch (Exception e) {
+            McFriend.LOGGER.warn("Не смог прочитать {}, беру значения по умолчанию: {}", path, e.getClass().getSimpleName());
+            Settings fresh = new Settings();
+            fresh.preserveOriginal = true;
+            return fresh;
+        }
     }
 
-    public void save() {
-        Path path = Settings.file();
+    public synchronized void save() {
+        Path path = file();
         try {
-            Files.createDirectories(path.getParent(), new FileAttribute[0]);
-            Files.writeString(path, (CharSequence)GSON.toJson(this), StandardCharsets.UTF_8, new OpenOption[0]);
+            Path backup = MindConfigFile.replace(path, GSON.toJson(this), this.preserveOriginal);
+            this.preserveOriginal = false;
+            if (backup != null) {
+                McFriend.LOGGER.warn("Прежний файл настроек сохранён для восстановления: {}", backup);
+            }
             McFriend.LOGGER.info("Настройки записаны: {}", path);
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             McFriend.LOGGER.warn("Не смог записать настройки: {}", e.getMessage());
         }
     }

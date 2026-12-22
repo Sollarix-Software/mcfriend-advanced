@@ -7,7 +7,7 @@ public final class BoryaProgress {
     static final long STEP2 = 6000L;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final String[] BEHIND_POINTS = new String[]{
-        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_I, BoryaSkills.BUILD_II,
+        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_UNLOCK,
         BoryaSkills.FIRST_AID, BoryaSkills.RETURN_ITEMS, BoryaSkills.TACZ_SINGLE, BoryaSkills.TACZ_RELOAD, BoryaSkills.TACZ_SEQUENCE
     };
 
@@ -100,7 +100,7 @@ public final class BoryaProgress {
 
     public static boolean reachable(String id) {
         if (BoryaSkills.BAG_III.equals(id) && !BoryaSkills.learned(BoryaSkills.BAG_II)) return false;
-        if (BoryaSkills.BUILD_II.equals(id) && !BoryaSkills.learned(BoryaSkills.BUILD_I)) return false;
+        if (BuildingProgress.upgrade(id)) return false;
         if (BoryaSkills.bit(id) != 0 && !RecoveryModule.available(id)) return false;
         if (BoryaSkills.TACZ_SINGLE.equals(id)
             && (!net.donila.friend.task.TaczCombat.available() || FightProgress.levelN() < 1)) return false;
