@@ -1,7 +1,7 @@
 package net.donila.friend.mind;
 
 import net.donila.friend.platform.Platform;
-import net.donila.friend.settings.SettingsFile;
+import net.donila.friend.settings.MindConfigFile;
 import net.donila.friend.settings.MindFiles;
 
 import com.google.gson.Gson;
@@ -127,7 +127,7 @@ public class Settings {
     public synchronized void save() {
         Path path = file();
         try {
-            Path backup = SettingsFile.replace(path, GSON.toJson(this), this.preserveOriginal);
+            Path backup = MindConfigFile.replace(path, GSON.toJson(this), this.preserveOriginal);
             this.preserveOriginal = false;
             if (backup != null) {
                 McFriend.LOGGER.warn("Прежний файл настроек сохранён для восстановления: {}", backup);
