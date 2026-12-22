@@ -95,6 +95,12 @@ public final class BoryaCamera {
     static final float MOUSE_UP = 120.0F;
     private static final float HAIL = (float) (Math.PI / 180.0);
     private static final Long2ObjectOpenHashMap<BoryaCamera.Grid> GRID;
+    // По одному построителю на слой отрисовки, создаются один раз и переиспользуются для каждой секции (как пул
+    // ByteBufferBuilder в common/). В 1.20.1 BufferBuilder берёт память прямым malloc LWJGL (MemoryTracker.create)
+    // и освободить её не умеет, поэтому новый построитель на каждую секцию терял нативную память при каждом
+    // открытии окна. Пул намеренно живёт до конца сеанса игры: это несколько МБ, а освобождение потребовало бы
+    // доступа к его закрытому буферу.
+    private static BufferBuilder[] builders;
     private static TextureTarget picture2;
     private static TextureTarget mask;
     private static float base;
@@ -336,11 +342,58 @@ public final class BoryaCamera {
     }
 
     private static BoryaCamera.Grid building(WorldCopy world3, long where, Vec3 camera) {
+        try {
+            return buildingSection(world3, where, camera);
+        } finally {
+            if (builders != null) {
+                for (int i = 0; i < builders.length; i++) {
+                    readyForNext(i);
+                }
+            }
+        }
+    }
+
+    // Готовит построитель из пула к следующему begin(). После исключения он может остаться в состоянии building
+    // (следующий begin() бросил бы "Already building!") или держать незагруженную партию. После обычной сборки он уже
+    // завершён и освобождён, и discard() только сбрасывает позицию записи.
+    private static void readyForNext(int i) {
+        BufferBuilder builder = builders[i];
+        if (builder.building()) {
+            try {
+                BufferBuilder.RenderedBuffer rest = builder.endOrDiscardIfEmpty();
+                if (rest != null) {
+                    rest.release();
+                }
+            } catch (RuntimeException e) {
+                // Партию не удаётся даже завершить: бросаем этот построитель (его память теряется) и берём новый.
+                builders[i] = newBuilder(RenderType.chunkBufferLayers().get(i));
+                return;
+            }
+        }
+
+        builder.discard();
+    }
+
+    private static BufferBuilder newBuilder(RenderType layer2) {
+        // 1.20.1: BufferBuilder(int) выделяет ёмкость * 6 байт; / 6 даёт начальные RenderType.bufferSize() байт, как
+        // ByteBufferBuilder в common/. Если секции нужно больше, построитель сам растёт.
+        return new BufferBuilder(layer2.bufferSize() / 6);
+    }
+
+    private static BoryaCamera.Grid buildingSection(WorldCopy world3, long where, Vec3 camera) {
         LevelChunkSection section = world3.section(where);
         if (section != null && !section.hasOnlyAir()) {
             Minecraft game = Minecraft.getInstance();
             BlockRenderDispatcher block2 = game.getBlockRenderer();
             List<RenderType> layer = RenderType.chunkBufferLayers();
+            if (builders == null) {
+                builders = new BufferBuilder[layer.size()];
+
+                for (int i = 0; i < layer.size(); i++) {
+                    builders[i] = newBuilder(layer.get(i));
+                }
+            }
+
             BufferBuilder[] build = new BufferBuilder[layer.size()];
             PoseStack pose = new PoseStack();
             RandomSource caseName = RandomSource.create();
@@ -420,8 +473,8 @@ public final class BoryaCamera {
 
     private static BufferBuilder building2(BufferBuilder[] build, int i) {
         if (build[i] == null) {
-            // 1.20.1: внешнего ByteBufferBuilder нет — ёмкость задаётся конструктору, begin() отдельным вызовом.
-            build[i] = new BufferBuilder(786432);
+            // 1.20.1: внешнего ByteBufferBuilder нет — берём построитель слоя из пула, begin() отдельным вызовом.
+            build[i] = builders[i];
             build[i].begin(Mode.QUADS, DefaultVertexFormat.BLOCK);
         }
 
