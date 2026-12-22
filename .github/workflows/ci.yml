@@ -178,9 +178,10 @@ jobs:
             'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
           timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient \
             --console=plain --no-daemon -PforgeClientAcceptance -Pforge_version=47.4.29 2>&1 | tee forge-client.log
-          for screen in FightScreen MineScreen BranchScreen; do
+          for screen in FightScreen MineScreen BranchScreen BuildingScreen; do
             grep -F "CI_FORGE_SKILL_VISIBLE $screen " forge-client.log
           done
+          grep -F 'CI_FORGE_BUILDING_BRANCH_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_RIGHT_CLICK_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_R_WHEEL_OK' forge-client.log
           if grep -E 'CI_FORGE_CLIENT_FAILED|Failed to load texture: minecraft:hud/experience_bar_' forge-client.log; then
