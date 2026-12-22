@@ -1,0 +1,45 @@
+name: Inspect released Fabric chat hooks
+
+on:
+  push:
+    branches: [agent/220-release-chat-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  release-jar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect the v1.0.8 Fabric release JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=mcfriend-1.0.8-1.21.1-fabric.jar
+          curl -fsSL --retry 4 "https://github.com/Sollarix-Software/mcfriend-advanced/releases/download/v1.0.8/$jar" -o "$jar"
+          echo "5f2750026ac1ffbd83f7ac428c3a6dff789a69616d01a6e19c1ad4420a1aa53d  $jar" | sha256sum -c -
+          python3 - "$jar" <<'PY'
+          import json
+          import sys
+          import zipfile
+
+          markers = [
+              "ServerMessageEvents", "ALLOW_CHAT_MESSAGE", "CHAT_MESSAGE",
+              "ClientSendMessageEvents", "ServerPlayNetworkHandler",
+              "ServerGamePacketListener", "class_3244", "class_2797",
+              "Llm", "слышу, да", "я бегаю рядом",
+          ]
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              metadata = json.loads(jar.read("fabric.mod.json"))
+              print("Fabric version:", metadata["version"])
+              print("Entrypoints:", json.dumps(metadata["entrypoints"]))
+              for mixin in metadata["mixins"]:
+                  config = mixin if isinstance(mixin, str) else mixin["config"]
+                  data = json.loads(jar.read(config))
+                  print(config, data.get("mixins", []), data.get("client", []))
+              classes = [name for name in jar.namelist() if name.endswith(".class")]
+              for marker in markers:
+                  matches = [name for name in classes if marker.encode() in jar.read(name)]
+                  print(f"{marker}: {len(matches)}", *matches, sep="\n  ")
+              print("CI_220_RELEASE_CHAT_INVENTORY_OK")
+          PY
