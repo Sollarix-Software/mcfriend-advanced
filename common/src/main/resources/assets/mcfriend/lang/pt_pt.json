@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Fala: por cima da cabeça",
   "mcfriend.settings.speech.inventory": "Fala: por cima da barra de acesso rápido",
   "mcfriend.settings.speech.both": "Fala: em ambos os locais",
+  "mcfriend.settings.speech.chat": "Respostas da IA: no chat",
   "mcfriend.settings.skin": "Pelagem: %s",
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.exposure.caption.plain": "Com %s",

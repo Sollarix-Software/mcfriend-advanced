@@ -336,6 +336,16 @@ public final class OwnMine {
         return this.place2.contains(feet.asLong());
     }
 
+    public boolean storeyPlanned(BlockPos where) {
+        for (OwnMine.Storey eh : this.floorN) {
+            if (eh.planned(where)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public void foundOn(BlockPos entrance) {
         this.entrance = entrance.immutable();
         this.step.clear();
@@ -1421,6 +1431,35 @@ public final class OwnMine {
             }
 
             return -1;
+        }
+
+        // Клетка (ноги или голова) коридора или ветки этого этажа по разметке: Боря её выкопает или уже выкопал
+        boolean planned(BlockPos where) {
+            if (this.platform == null) {
+                return false;
+            }
+
+            int dy = where.getY() - this.platform.getY();
+            if (dy < 0 || dy > 1) {
+                return false;
+            }
+
+            int dx = where.getX() - this.platform.getX();
+            int dz = where.getZ() - this.platform.getZ();
+            int across = dx * OwnMine.SIDES[this.along][0] + dz * OwnMine.SIDES[this.along][1];
+            for (int toward = 0; toward < 2; toward++) {
+                int d = this.aside(toward);
+                int by = dx * OwnMine.SIDES[d][0] + dz * OwnMine.SIDES[d][1];
+                if (by < 1 || by > 64) {
+                    continue;
+                }
+
+                if (across == 0 || by % 4 == 0 && Math.abs(across) <= 16) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         List<BlockPos> cell2() {
