@@ -73,7 +73,8 @@ public final class ForgeClientAcceptance {
         try {
             long elapsed = (System.nanoTime() - enteredAt) / 1_000_000;
             long deadline = stage == Stage.LOAD_WORLD ? 180_000 : 25_000;
-            require(elapsed < deadline, "timed out in " + stage + ", screen=" + game.screen);
+            require(elapsed < deadline, "timed out in " + stage + ", screen=" + game.screen
+                + ", building points=" + HomeSkillNetwork.buildingPoints());
             advance(game, elapsed);
         } catch (Exception failure) {
             System.err.println("CI_FORGE_CLIENT_FAILED " + stage);
@@ -382,7 +383,9 @@ public final class ForgeClientAcceptance {
             int scale = field(skills, "s").getInt(skills);
             double x = field(place, "x").getInt(place) * scale * display.getScreenWidth() / (double) display.getWidth();
             double y = field(place, "y").getInt(place) * scale * display.getScreenHeight() / (double) display.getHeight();
-            GLFW.glfwSetCursorPos(display.getWindow(), x, y);
+            // Xvfb does not always focus the window. Set the coordinates that the screen reads.
+            field(game.mouseHandler, "xpos").setDouble(game.mouseHandler, x);
+            field(game.mouseHandler, "ypos").setDouble(game.mouseHandler, y);
             return false;
         }
         throw new IllegalStateException("Building is missing from the main skills screen");
