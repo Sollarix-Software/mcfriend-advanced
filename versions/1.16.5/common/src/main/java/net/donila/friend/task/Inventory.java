@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.wood.Axes;
 import net.donila.friend.task.Follow;
 import net.donila.friend.task.Task;
 import net.donila.friend.task.Excess;
@@ -118,6 +119,13 @@ public final class Inventory {
         if (chest != null) {
             this.nowhereAboutIt = e;
             this.nowhereTo = now2 + 100L;
+            return;
+        }
+        ItemStack offered = e.getStack();
+        // У Tools есть отдельный возврат подарка при полном мешке.
+        if (gift2 && Tools.genus(offered) != null && !(Tools.waitAxe(who) && Axes.fit(offered))) {
+            this.nowhereAboutIt = e;
+            this.nowhereTo = now2 + NOWHERE_BREAK_TIME;
             return;
         }
         ItemStack threwOut = Excess.tossed(who);

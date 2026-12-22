@@ -201,6 +201,7 @@
   "mcfriend.settings.integration.restart": "Заработает после перезапуска игры.",
   "mcfriend.settings.integration.none": "На этой версии нет настроек интеграций.",
   "mcfriend.build.branch": "Строительство",
+  "mcfriend.build.point": "Боря закончил ремонт. Получено очко строительства!",
   "mcfriend.build.offer": "Боря отметил %s блоков. ПКМ пустой рукой — принять, присесть + ПКМ — отклонить или остановить.",
   "mcfriend.build.stopped": "Боря отменил строительство.",
   "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
