@@ -29,7 +29,7 @@ LIVED = 36000
 SPENT = 2
 WORLD = "ci-upgrade"
 ENTITY = "@e[type=mcfriend:borya,tag=ci_upgrade,limit=1]"
-HOME = '{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110}'
+HOME = '"чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110'
 
 
 def fixture(minecraft):
@@ -39,9 +39,12 @@ def fixture(minecraft):
             return f"{base},count:{count}" if count != 1 else base
         return f"{base},Count:{count}b"
 
-    bag = f'[{{"Место":12b,{item("diamond", 7)}}},{{"Место":28b,{item("wooden_axe", 1)}}}]'
+    tier = "HOME" if minecraft == "1.16.5" else "ДОМ"
+    home = f'{{"ступень":"{tier}",{HOME}}}'
+    # A duplicate of the held tool is intentionally moved to the spare slot in live ticks.
+    bag = f'[{{"Место":12b,{item("diamond", 7)}}},{{"Место":33b,{item("arrow", 13)}}}]'
     hand_items = f'[{{{item("wooden_axe", 1)}}},{{}}]'
-    return {"HOME": f'"Дом":{HOME}', "BAG": f'"Мешок":{bag}', "HELD_TOOL": f"HandItems:{hand_items}"}
+    return {"HOME": f'"Дом":{home}', "BAG": f'"Мешок":{bag}', "HELD_TOOL": f"HandItems:{hand_items}"}
 
 
 def skills_checkpoint(path):

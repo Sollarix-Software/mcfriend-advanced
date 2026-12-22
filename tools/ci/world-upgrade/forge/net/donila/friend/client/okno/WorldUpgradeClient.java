@@ -44,8 +44,8 @@ public final class WorldUpgradeClient {
                 if (state == null || elapsed < 750) return;
                 require(state.x() == 5 && state.y() == 101 && state.z() == 5, "read the saved companion position");
                 require(state.inHand().is(Items.WOODEN_AXE), "read the saved main-hand equipment");
-                require(window.getMenu().getSlot(1).getItem().is(Items.WOODEN_AXE),
-                    "read the saved special equipment slot");
+                var arrows = window.getMenu().getSlot(6).getItem();
+                require(arrows.is(Items.ARROW) && arrows.getCount() == 13, "read the saved ammunition slot");
                 require(BoryaSkills.bagSlots() == 18, "read the saved bag skill");
                 System.out.println("CI_WORLD_UPGRADE_CLIENT_OK");
                 next(Stage.DONE);

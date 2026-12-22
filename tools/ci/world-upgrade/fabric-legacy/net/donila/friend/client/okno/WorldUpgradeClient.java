@@ -38,8 +38,8 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 if (state == null || elapsed < 750) return;
                 require(state.x() == 5 && state.y() == 101 && state.z() == 5, "read the saved companion position");
                 require(state.inHand().getItem() == Items.WOODEN_AXE, "read the saved main-hand equipment");
-                require(window.getScreenHandler().getSlot(1).getStack().getItem() == Items.WOODEN_AXE,
-                    "read the saved special equipment slot");
+                var arrows = window.getScreenHandler().getSlot(6).getStack();
+                require(arrows.getItem() == Items.ARROW && arrows.getCount() == 13, "read the saved ammunition slot");
                 require(BoryaSkills.bagSlots() == 18, "read the saved bag skill");
                 System.out.println("CI_WORLD_UPGRADE_CLIENT_OK");
                 next(Stage.DONE);
