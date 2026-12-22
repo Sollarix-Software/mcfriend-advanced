@@ -124,6 +124,17 @@ jobs:
           echo "version=${base}-dev+${sha}" >> "$GITHUB_OUTPUT"
           echo "Сборка: ${base}-dev+${sha}"
 
+      - name: Exercise settings migration and recovery
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        working-directory: ${{ matrix.dir }}
+        env:
+          PROBE: ${{ github.workspace }}/tools/ci/SettingsAcceptance.java
+          VERSION: ${{ steps.ver.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          ./gradlew settingsAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
+            -I "$GITHUB_WORKSPACE/tools/ci/settings-acceptance.gradle"
+
       - name: build
         working-directory: ${{ matrix.dir }}
         env:
