@@ -39,6 +39,8 @@ jobs:
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
@@ -50,8 +52,8 @@ jobs:
       - name: Собрать эталон Fabric 1.21.1
         working-directory: loaders/fabric-1.21.1
         run: |
-          chmod +x ./gradlew
-          ./gradlew build --console=plain --no-daemon
+          chmod +x ./gradlew "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew classes --console=plain
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
