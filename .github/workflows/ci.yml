@@ -171,6 +171,32 @@ jobs:
           ./gradlew llmAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
             -I "${GITHUB_WORKSPACE}/tools/ci/llm-acceptance.gradle"
 
+      - name: Verify Fabric skill screen with menu blur enabled
+        if: matrix.target == 'fabric-1.21.1'
+        working-directory: ${{ matrix.dir }}
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p run
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' 'menuBackgroundBlurriness:10' > run/options.txt
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient \
+            --console=plain --no-daemon -PskillScreenAcceptance 2>&1 | tee fabric-skills.log
+          grep -F 'CI_FABRIC_SKILL_PANEL_OK' fabric-skills.log
+
+      - name: Upload Fabric skill screen evidence
+        if: always() && matrix.target == 'fabric-1.21.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.21.1-skill-screen
+          path: |
+            ${{ matrix.dir }}/run/ci-screenshots/*.png
+            ${{ matrix.dir }}/fabric-skills.log
+
       - name: Verify addressed Borya chat in the Fabric client
         if: matrix.target == 'fabric-1.21.1'
         env:

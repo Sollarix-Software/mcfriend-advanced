@@ -23,6 +23,7 @@ import net.donila.friend.skills.OpenSkills;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -57,6 +58,9 @@ public class BranchScreen extends Screen {
     private final Map<String, BranchScreen.Move> move2 = new HashMap<>();
     private Branches.Node under;
     private long hintTextWith;
+    private float frameX;
+    private float frameY;
+    private float frameScale;
 
     public BranchScreen(SkillsScreen parent, Branches.Branch branch) {
         super(Component.literal(branch.name()));
@@ -71,13 +75,37 @@ public class BranchScreen extends Screen {
 
     @Override
     protected void init() {
-        if (this.branch == Branches.BORYA && HomeSkillNetwork.taczAvailable()) {
-            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.tacz.branch"),
-                button -> {
+        Window window = this.minecraft.getWindow();
+        int pixels = FightScreen.pixelsOnPrepPoint(window, WIDTH, HEIGHT);
+        double guiScale = window.getGuiScale();
+        this.frameScale = (float)(pixels / guiScale);
+        this.frameX = (float)(Math.floor((window.getWidth() - WIDTH * pixels) / 2.0) / guiScale);
+        this.frameY = (float)(Math.floor((window.getHeight() - HEIGHT * pixels) / 2.0 + 3.0 * pixels) / guiScale);
+
+        if (this.branch == Branches.BORYA) {
+            addBranchButton("mcfriend.build.branch", this::openBuilding, true);
+            if (HomeSkillNetwork.taczAvailable()) {
+                addBranchButton("mcfriend.tacz.branch", () -> {
                     this.back = true;
                     this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
-                }).bounds(this.width - 132, 4, 128, 20).build());
+                }, false);
+            }
         }
+    }
+
+    private void addBranchButton(String key, Runnable action, boolean right) {
+        Component label = Component.translatable(key);
+        int width = Math.max(this.font.width(label) + 10, Math.round(120 * this.frameScale));
+        int height = Math.max(14, Math.round(20 * this.frameScale));
+        int x = right ? Math.round(this.frameX + (WIDTH - 16) * this.frameScale) - width
+            : Math.round(this.frameX + 16 * this.frameScale);
+        int y = Math.round(this.frameY + 13 * this.frameScale);
+        this.addRenderableWidget(Button.builder(label, button -> action.run()).bounds(x, y, width, height).build());
+    }
+
+    private void openBuilding() {
+        this.back = true;
+        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BUILDING));
     }
 
     public void onClose() {
@@ -133,11 +161,6 @@ public class BranchScreen extends Screen {
 
     private static int tsu(Branches.Node n) {
         return 72 + n.row() * 46;
-    }
-
-    private float scale() {
-        Window window = this.minecraft.getWindow();
-        return (float)(FightScreen.pixelsOnPrepPoint(window, 370, 244) / window.getGuiScale());
     }
 
     private BranchScreen.Move move2(Branches.Node n) {
@@ -198,12 +221,9 @@ public class BranchScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         this.backdrop(context, delta);
         long now = Util.getMillis();
-        float k = this.scale();
-        Window window = this.minecraft.getWindow();
-        double gs = window.getGuiScale();
-        double p = k * gs;
-        float x0 = (float)(Math.floor((window.getWidth() - 370.0 * p) / 2.0) / gs);
-        float y0 = (float)(Math.floor((window.getHeight() - 244.0 * p) / 2.0 + 3.0 * p) / gs);
+        float k = this.frameScale;
+        float x0 = this.frameX;
+        float y0 = this.frameY;
         Branches.Node above = this.found((mouseX - x0) / k, (mouseY - y0) / k);
         if (above != this.under) {
             this.under = above;
@@ -254,6 +274,11 @@ public class BranchScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
+    @Override
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        // The tree is drawn and dimmed in backdrop without the vanilla menu effect.
+    }
+
     private void backdrop(GuiGraphics g, float partialTick) {
         if (this.parent != null) {
             this.parent.render(g, -10000, -10000, partialTick);
@@ -261,10 +286,6 @@ public class BranchScreen extends Screen {
         g.flush();
         RenderSystem.depthMask(true);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        if (this.minecraft.level != null) {
-            this.minecraft.gameRenderer.processBlurEffect(partialTick);
-            this.minecraft.getMainRenderTarget().bindWrite(false);
-        }
         SkillPanel.backdrop(g, this.width, this.height);
     }
 
