@@ -1497,8 +1497,9 @@ public final class Wood implements Task {
 
     static BlockPos whereStands(ServerLevel world3, Trees.Tree d3, BoryaEntity who, LongOpenHashSet bad) {
         BlockPos lower = d3.lower();
+        boolean dynamic = DynamicTreesModule.branch(d3.species().defaultBlockState());
 
-        while (lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
+        while (!dynamic && lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
             lower = lower.below();
         }
 
@@ -1514,9 +1515,10 @@ public final class Wood implements Task {
         BlockPos best = null;
         double better = Double.MAX_VALUE;
 
+        int range = dynamic ? 4 : 3;
         for (BlockPos b : trunk) {
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
+            for (int dx = -range; dx <= range; dx++) {
+                for (int dz = -range; dz <= range; dz++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         BlockPos feet = b.offset(dx, dy, dz);
                         if (!trunk.contains(feet.atY(b.getY())) && !bad.contains(feet.asLong()) && mayStands(world3, feet, growth)) {
@@ -1527,7 +1529,8 @@ public final class Wood implements Task {
                             }
 
                             double rate = toTrunk * 100.0 + Math.sqrt(feet.distSqr(who.blockPosition()));
-                            if (rate < better) {
+                            if (rate < better
+                                && (!dynamic || DynamicTreesModule.canApproach(who, world3, d3.lower(), feet))) {
                                 best = feet;
                                 better = rate;
                             }
@@ -1854,6 +1857,11 @@ public final class Wood implements Task {
             return false;
         }
         if (!where.equals(this.beat2)) {
+            if (dynamicBranch && !DynamicTreesModule.canStartFelling(who, world3, where)) {
+                this.cannotReach2.add(where);
+                this.choppedWood2 = null;
+                return false;
+            }
             this.beat2 = where.immutable();
             this.made = 0.0;
             this.swing = 0;
@@ -1885,6 +1893,7 @@ public final class Wood implements Task {
         world3.destroyBlockProgress(who.getId(), where, -1);
         if (dynamicBranch) {
             if (!DynamicTreesModule.fell(who, world3, where, s)) {
+                this.beat2 = null;
                 this.cannotReach2.add(where);
                 this.choppedWood2 = null;
                 return false;

@@ -63,6 +63,14 @@ if (emoteAcceptance) {
     }
 }
 
+def dynamicTreesAcceptance = providers.gradleProperty('dynamicTreesAcceptance').isPresent()
+if (dynamicTreesAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/dynamic-trees/fabric'
+    tasks.named('remapJar') {
+        destinationDirectory.set(layout.buildDirectory.dir('ci-mods'))
+    }
+}
+
 if (skillScreenAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/fabric-client/java'
 }
@@ -84,6 +92,7 @@ java {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'emoteAcceptance', emoteAcceptance
+    inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
     inputs.property 'skillScreenAcceptance', skillScreenAcceptance
     inputs.property 'addressedChatAcceptance', addressedChatAcceptance
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
@@ -100,6 +109,14 @@ processResources {
             if (skillScreenAcceptance) {
                 metadata.entrypoints.client.add('net.donila.friend.client.skills.FabricSkillScreenAcceptance')
             }
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (dynamicTreesAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.main.add('net.donila.friend.task.DynamicTreesAcceptance')
             metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
         }
     }
