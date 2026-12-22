@@ -19,6 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
@@ -64,14 +65,14 @@ import net.minecraft.util.math.Vec3d;
 
 public final class Tools {
     public static final long BREAK_TIME = 1200L;
+    private static final double RETURN_DISTANCE_SQUARED = 32.0 * 32.0;
     static final int IN_PLACE = 30;
     static final int WITH_TAKE = 12;
     static final int WAIT_HAND = 60;
     static final double ALMOST = 0.1;
     static final double ANGRY_NEAREST = 16.0;
     private final List<Gift> wait = new ArrayList<Gift>();
-    private final List<ItemStack> nowhere = new ArrayList<ItemStack>();
-    private final List<ItemStack> afterLoaded = new ArrayList<ItemStack>();
+    private final Map<ItemStack, UUID> temporaryGifts = new IdentityHashMap<>();
     private NbtList raw;
     private final Map<Genus, Long> phraseIn = new EnumMap<Genus, Long>(Genus.class);
     static final int OCCUPIED_RECENTLY = 200;
@@ -153,18 +154,21 @@ public final class Tools {
 
     public void tick(BoryaEntity who) {
         if (this.raw != null) {
-            for (int i = 0; i < this.raw.size(); ++i) {
-                this.afterLoaded.add(ItemStack.fromNbt(this.raw.getCompound(i)));
+            for (int i = 0; i < this.raw.size(); i++) {
+                NbtCompound entry = this.raw.getCompound(i);
+                NbtCompound stored = entry.contains("Предмет", 10) ? entry.getCompound("Предмет") : entry;
+                ItemStack stack = ItemStack.fromNbt(stored);
+                if (!stack.isEmpty()) {
+                    UUID giver = entry.containsUuid("Даритель") ? entry.getUuid("Даритель") : null;
+                    this.temporaryGifts.put(stack, giver);
+                }
             }
             this.raw = null;
         }
-        if (!this.afterLoaded.isEmpty()) {
-            PlayerEntity you = who.getEntityWorld().getClosestPlayer((Entity)who, 32.0);
-            for (ItemStack s : this.afterLoaded) {
-                Toss.underFeet((LivingEntity)who, s, you != null ? you.getPos() : who.getPos());
-            }
-            McFriend.LOGGER.info("Боря: инструменты — вышел из игры, не кинув {} шт., кинул сейчас", this.afterLoaded.size());
-            this.afterLoaded.clear();
+        if (!this.temporaryGifts.isEmpty() && who.age % 20 == 0 && !(who.tasks().current() instanceof Tool)) {
+            this.temporaryGifts.entrySet().removeIf(entry ->
+                this.wait.stream().noneMatch(gift -> gift.nowhere() && gift.what() == entry.getKey())
+                    && this.returnTemporary(who, entry.getKey(), entry.getValue()));
         }
         this.taskRemember(who);
         if (who.age % 10 == 5) {
@@ -251,7 +255,7 @@ public final class Tools {
             ItemStack take = lying.copy();
             who.sendPickup((Entity)e, take.getCount());
             e.remove();
-            this.nowhere.add(take);
+            this.temporaryGifts.put(take, offFrom.getUuid());
             this.wait.add(new Gift(take, genus, offFrom, now2 - (long)e.getItemAge(), now2, true));
             McFriend.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", take.getItem());
         }
@@ -289,37 +293,9 @@ public final class Tools {
         Set lifted = Collections.newSetFromMap(new IdentityHashMap());
         block0: for (Gift p : batch) {
             if (p.nowhere()) {
-                for (ItemStack s : this.nowhere) {
-                    if (s != p.what()) continue;
-                    whose.put(p, s);
+                if (this.temporaryGifts.containsKey(p.what())) {
+                    whose.put(p, p.what());
                 }
-                continue;
-            }
-            for (ItemStack s : was.computeIfAbsent(p.genus(), r2 -> Tools.exists(who, r2))) {
-                if (lifted.contains(s) || !ItemStack.areEqual((ItemStack)s, (ItemStack)p.what())) continue;
-                lifted.add(s);
-                whose.put(p, s);
-                continue block0;
-            }
-        }
-        for (List all : was.values()) {
-            all.removeIf(lifted::contains);
-        }
-        IdentityHashMap<Gift, Result> result2 = new IdentityHashMap<Gift, Result>();
-        ArrayList<GiveBack> back = new ArrayList<GiveBack>();
-        ArrayList<ItemStack> notAlongStrength = new ArrayList<ItemStack>();
-        StringBuilder word = new StringBuilder();
-        for (Gift p : batch) {
-            Result result;
-            ItemStack s = (ItemStack)whose.get(p);
-            if (s == null) continue;
-            if (p.genus() == Genus.ROD_N) {
-                result = Result.ROD_N;
-            } else if (!BoryaSack.alongStrength(s)) {
-                result = Result.NOT_ALONG_STRENGTH;
-                notAlongStrength.add(s);
-            } else if (p.nowhere()) {
-                result = Result.NOWHERE;
             } else {
                 List own = (List)was.get(p.genus());
                 own.sort(Comparator.comparingInt(Tools::weight).reversed());
@@ -442,9 +418,7 @@ public final class Tools {
         ItemStack s = in.what();
         Vec3d vec3d = whereTo = offFrom != null ? offFrom.getPos() : who.getPos();
         if (in.nowhere()) {
-            if (this.nowhere.removeIf(x -> x == s)) {
-                Toss.underFeet((LivingEntity)who, s, whereTo);
-            }
+            this.returnTemporary(who, s);
             return;
         }
         ItemStack take = this.takeOut(who, s, true);
@@ -454,6 +428,36 @@ public final class Tools {
         if (!take.isEmpty()) {
             Toss.underFeet((LivingEntity)who, take, whereTo);
         }
+    }
+
+    private void returnTemporary(BoryaEntity who, ItemStack stack) {
+        if (this.temporaryGifts.containsKey(stack)
+            && this.returnTemporary(who, stack, this.temporaryGifts.get(stack))) {
+            this.temporaryGifts.remove(stack);
+        }
+    }
+
+    private boolean returnTemporary(BoryaEntity who, ItemStack stack, UUID giver) {
+        if (giver == null) {
+            // Старые сохранения содержат только стек, без UUID дарителя.
+            ItemEntity returned = new ItemEntity(who.getEntityWorld(), who.getX(), who.getY(), who.getZ(), stack.copy());
+            returned.setThrower(who.getUuid());
+            returned.setPickupDelay(10);
+            return who.getEntityWorld().spawnEntity(returned);
+        }
+
+        PlayerEntity player = who.getEntityWorld().getPlayerByUuid(giver);
+        if (player == null || !player.isAlive() || player.isSpectator() || who.squaredDistanceTo(player) > RETURN_DISTANCE_SQUARED) {
+            return false;
+        }
+        int slot = player.inventory.getEmptySlot();
+        if (slot < 0) {
+            return false;
+        }
+
+        player.inventory.setStack(slot, stack);
+        player.inventory.markDirty();
+        return true;
     }
 
     private ItemStack takeOut(BoryaEntity who, ItemStack s, boolean that) {
@@ -472,23 +476,20 @@ public final class Tools {
     }
 
     public void saved(NbtCompound TAG) {
-        NbtList thing;
         NbtCompound i2 = new NbtCompound();
         NbtCompound whenName = new NbtCompound();
         for (Map.Entry<Genus, Long> one : this.phraseIn.entrySet()) {
             whenName.putLong(one.getKey().name, one.getValue().longValue());
         }
         i2.put("Фраза", (NbtElement)whenName);
-        NbtList nbtList = thing = this.raw != null ? this.raw.copy() : new NbtList();
-        if (true) { // 1.16.5: encode без RegistryWrapper
-            for (ItemStack s : this.nowhere) {
-                if (s.isEmpty()) continue;
-                thing.add(s.writeNbt(new NbtCompound()));
+        NbtList thing = this.raw != null ? this.raw.copy() : new NbtList();
+        for (Map.Entry<ItemStack, UUID> entry : this.temporaryGifts.entrySet()) {
+            NbtCompound stored = new NbtCompound();
+            if (entry.getValue() != null) {
+                stored.putUuid("Даритель", entry.getValue());
             }
-            for (ItemStack s : this.afterLoaded) {
-                if (s.isEmpty()) continue;
-                thing.add(s.writeNbt(new NbtCompound()));
-            }
+            stored.put("Предмет", entry.getKey().writeNbt(new NbtCompound()));
+            thing.add(stored);
         }
         if (!thing.isEmpty()) {
             i2.put("Некуда", (NbtElement)thing);
@@ -505,8 +506,7 @@ public final class Tools {
             this.phraseIn.put(r2, whenName.getLong(r2.name));
         }
         this.wait.clear();
-        this.nowhere.clear();
-        this.afterLoaded.clear();
+        this.temporaryGifts.clear();
         this.raw = i2.contains("Некуда") ? i2.getList("Некуда", 10).copy() : null;
     }
 

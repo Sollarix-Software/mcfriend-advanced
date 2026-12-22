@@ -232,6 +232,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         if probe:
             server.send("mcfriend_inventory_test verify")
             server.await_log("CI_INVENTORY_RELOADED", 15)
+            server.send("mcfriend_tool_gift_test")
+            server.await_log("CI_TOOL_GIFT_RETURNS_TO_DONOR", 15)
             server.send("mcfriend_tough_as_nails_test")
             server.await_log("CI_TAN_PLAYER_STATUS_OK", 15)
     (directory / "mods" / "tough-as-nails.jar").unlink()
