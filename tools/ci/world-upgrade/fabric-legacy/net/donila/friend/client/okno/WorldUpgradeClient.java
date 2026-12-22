@@ -3,6 +3,7 @@ package net.donila.friend.client.okno;
 import net.donila.friend.okno.BoryaWindowOpen;
 import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.settings.Onboarding;
 import net.donila.friend.skills.BoryaSkills;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -28,6 +29,7 @@ public final class WorldUpgradeClient implements ClientModInitializer {
             require(elapsed < (this.stage == Stage.WORLD ? 180_000 : 25_000),
                 "timed out in " + this.stage + ", screen=" + game.currentScreen);
             if (this.stage == Stage.TITLE && game.currentScreen instanceof TitleScreen) {
+                Onboarding.markDone();
                 game.startIntegratedServer("ci-upgrade");
                 next(Stage.WORLD);
             } else if (this.stage == Stage.WORLD && game.player != null && game.currentScreen == null) {
