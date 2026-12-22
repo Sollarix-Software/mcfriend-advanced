@@ -74,6 +74,9 @@ def install_loader(directory, target, java):
     if loader == "forge":
         version = FORGE[target]
         installer = f"https://maven.minecraftforge.net/net/minecraftforge/forge/{version}/forge-{version}-installer.jar"
+    elif target == "neoforge-1.20.1":
+        version = "1.20.1-47.1.106"
+        installer = f"https://maven.neoforged.net/releases/net/neoforged/forge/{version}/forge-{version}-installer.jar"
     else:
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"

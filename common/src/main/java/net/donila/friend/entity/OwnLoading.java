@@ -31,6 +31,10 @@ public final class OwnLoading extends SavedData {
         return (OwnLoading)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_own_loading");
     }
 
+    boolean hasSavedCompanion() {
+        return !this.where.isEmpty();
+    }
+
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }

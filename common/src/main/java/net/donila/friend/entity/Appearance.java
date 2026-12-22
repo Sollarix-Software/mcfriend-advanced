@@ -101,7 +101,7 @@ public final class Appearance extends SavedData {
             if (!memory.decision) {
                 memory.decision = true;
                 memory.setDirty();
-                if (world3.getGameTime() < 1200L && player.serverLevel() == world3) {
+                if (world3.getGameTime() < 1200L && player.serverLevel() == world3 && !hasCompanion(server)) {
                     BoryaEntity borya = appeared(player);
                     if (borya != null) {
                         borya.greet(true);
@@ -109,6 +109,16 @@ public final class Appearance extends SavedData {
                 }
             }
         }
+    }
+
+    private static boolean hasCompanion(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (OwnLoading.of(level).hasSavedCompanion()
+                || !level.getEntities(ModEntities.BORYA, borya -> borya.isAlive()).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static BoryaEntity appeared(ServerPlayer player) {

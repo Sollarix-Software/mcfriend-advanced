@@ -153,3 +153,19 @@ tasks.register('checkCommonPurity') {
 }
 
 check.dependsOn 'checkCommonPurity'
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../tools/ci/world-upgrade/fabric-modern'
+}
+tasks.named('processResources').configure {
+    def worldUpgrade = providers.gradleProperty('worldUpgradeClient').isPresent()
+    inputs.property 'worldUpgradeClient', worldUpgrade
+    if (worldUpgrade) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.okno.WorldUpgradeClient')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+}
