@@ -418,14 +418,19 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 pose.translate(this.x0, this.y0, 500.0F);
                 pose.scale(this.k, this.k, 1.0F);
                 RenderSystem.enableBlend();
-                if (m == 1.0) {
-                    g.blit(TABLE, 143, trY, 0.0F, 0.0F, 84, 26, 84, 26);
-                } else {
-                    pose.translate(185.0, trY + 13.0, 0.0);
-                    pose.scale((float)m, (float)m, 1.0F);
+                pose.translate(185.0, trY + 13.0, 0.0);
+                pose.scale((float)m, (float)m, 1.0F);
+                if (Language.isRussian()) {
                     g.blit(TABLE, -42, -13, 0.0F, 0.0F, 84, 26, 84, 26);
+                } else {
+                    // Repeat the unlettered panel between the original end caps.
+                    g.blit(TABLE, -42, -13, 0.0F, 0.0F, 16, 26, 84, 26);
+                    for (int x = -26; x < 26; x += 8) {
+                        g.blit(TABLE, x, -13, 6.0F, 0.0F, Math.min(8, 26 - x), 26, 84, 26);
+                    }
+                    g.blit(TABLE, 26, -13, 68.0F, 0.0F, 16, 26, 84, 26);
+                    g.drawCenteredString(this.font, Language.tr("Боря"), 0, -4, 0xFFFFFFFF);
                 }
-
                 pose.popPose();
             }
         }
@@ -571,7 +576,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             if (format != null) {
                 return String.format(Locale.ROOT, format, n);
             }
-            return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
+            return n + (n == 1L ? " block" : " blocks") + " away";
         }
 
         boolean one = n % 10L == 1L && n % 100L != 11L;
