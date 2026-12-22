@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
@@ -14,6 +15,7 @@ import net.donila.friend.module.delight.DelightModule;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.task.Farming;
 import net.donila.friend.task.SeasonalWork;
+import net.donila.friend.task.Wood;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Trees;
 import net.minecraft.commands.Commands;
@@ -21,23 +23,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -96,7 +93,7 @@ final class SeasonsTest {
         require(Trees.lookOver(world, base.above(), null) == null, "do not target the upper branch");
         ((LivingEntity)borya).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         BlockState branch = world.getBlockState(base);
-        checkFellingConditions(borya, world, base, branch);
+        checkFellingConditions(borya, world, tree, branch);
         if (!DynamicTreesModule.fell(borya, world, base, branch)) {
             try {
                 Method cut = branch.getBlock().getClass().getMethod("futureBreak",
@@ -110,36 +107,38 @@ final class SeasonsTest {
         require(world.getBlockState(base) != branch, "lower trunk block was felled");
     }
 
-    private static void checkFellingConditions(BoryaEntity who, ServerLevel world, BlockPos base, BlockState branch)
+    private static void checkFellingConditions(BoryaEntity who, ServerLevel world, Trees.Tree tree, BlockState branch)
             throws CommandSyntaxException {
+        BlockPos base = tree.lower();
         LivingEntity worker = who;
         require(!worker.getMainHandItem().isEmpty() && world.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
             && DynamicTreesModule.trunkBase(world, base, branch), "tool, rules and root are ready");
-        Vec3 aim = new Vec3(base.getX() + 0.5, base.getY() + 0.7, base.getZ() + 0.5);
+        BlockPos blocked = base.west();
+        Vec3 standing = Vec3.atBottomCenterOf(blocked);
+        worker.setPos(standing.x, standing.y, standing.z);
+        require(DynamicTreesModule.canApproach(who, world, base, blocked), "west position starts with a clear escape");
+        BlockPos north = blocked.north();
+        BlockPos south = blocked.south();
+        BlockState northBefore = world.getBlockState(north);
+        BlockState southBefore = world.getBlockState(south);
+        world.setBlock(north, Blocks.STONE.defaultBlockState(), 3);
+        world.setBlock(south, Blocks.STONE.defaultBlockState(), 3);
         try {
-            Method escape = DynamicTreesModule.class.getDeclaredMethod("escape", ServerLevel.class, BlockPos.class, Direction.class);
-            escape.setAccessible(true);
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                for (int distance = 1; distance <= 4; distance++) {
-                    BlockPos feet = base.relative(side, distance);
-                    if (!world.isEmptyBlock(feet) || !world.isEmptyBlock(feet.above())) continue;
-                    Vec3 standing = Vec3.atBottomCenterOf(feet);
-                    worker.setPos(standing.x, standing.y, standing.z);
-                    BlockHitResult hit = world.clip(new ClipContext(worker.getEyePosition(), aim,
-                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, worker));
-                    if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(base)
-                            || !hit.getDirection().getAxis().isHorizontal()) continue;
-                    Direction direction = hit.getDirection().getOpposite();
-                    AABB fallArea = new AABB(base)
-                        .expandTowards(direction.getStepX() * 32, 12, direction.getStepZ() * 32).inflate(5);
-                    if (world.getEntitiesOfClass(LivingEntity.class, fallArea, entity -> entity != who).isEmpty()
-                            && escape.invoke(null, world, feet, hit.getDirection()) != null) return;
-                }
-            }
+            require(!DynamicTreesModule.canStartFelling(who, world, base), "blocked sideways route fails before swinging");
+            Method choose = Wood.class.getDeclaredMethod("whereStands", ServerLevel.class, Trees.Tree.class,
+                BoryaEntity.class, LongOpenHashSet.class);
+            choose.setAccessible(true);
+            BlockPos alternate = (BlockPos)choose.invoke(null, world, tree, who, new LongOpenHashSet());
+            require(alternate != null && !alternate.equals(blocked), "wood task selects another position for the same tree");
+            Vec3 feet = Vec3.atBottomCenterOf(alternate);
+            worker.setPos(feet.x, feet.y, feet.z);
+            require(DynamicTreesModule.canStartFelling(who, world, base), "alternative has a clear escape and safe fall area");
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not check the escape route", e);
+            throw new IllegalStateException("Could not check the wood task's felling position", e);
+        } finally {
+            world.setBlock(north, northBefore, 3);
+            world.setBlock(south, southBefore, 3);
         }
-        require(false, "generated tree must have a clear approach and no living entities in the falling area");
     }
 
     private static void harvest(ServerLevel world) throws CommandSyntaxException {
