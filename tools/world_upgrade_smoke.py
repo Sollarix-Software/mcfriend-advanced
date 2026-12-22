@@ -34,8 +34,10 @@ HOME = '{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":1
 
 def fixture(minecraft):
     def item(name, count):
-        quantity = f"count:{count}" if minecraft == "1.21.1" else f"Count:{count}b"
-        return f'id:"minecraft:{name}",{quantity}'
+        base = f'id:"minecraft:{name}"'
+        if minecraft == "1.21.1":
+            return f"{base},count:{count}" if count != 1 else base
+        return f"{base},Count:{count}b"
 
     bag = f'[{{"Место":12b,{item("diamond", 7)}}},{{"Место":28b,{item("wooden_axe", 1)}}}]'
     hand_items = f'[{{{item("wooden_axe", 1)}}},{{}}]'
@@ -86,8 +88,10 @@ def main():
         os.environ["PATH"] = str(java_bin) + os.pathsep + os.environ["PATH"]
         java = str(java_bin / "java")
     command = install_loader(directory, target, java)
-    if loader == "fabric":
-        version = "0.42.0+1.16" if minecraft == "1.16.5" else "0.116.15+1.21.1"
+    if target == "fabric-1.16.5":
+        install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
+    elif loader == "fabric":
+        version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  mods / "fabric-api.jar")
 
@@ -115,6 +119,8 @@ def main():
                 attributes = 'NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_upgrade"]'
                 state = ",".join(fixture(minecraft).values())
                 server.send(f"summon mcfriend:borya 5.5 101 5.5 {{{attributes},{state}}}")
+            server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
+            server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")
 
