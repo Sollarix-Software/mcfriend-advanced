@@ -161,6 +161,10 @@ jobs:
           timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient \
             --console=plain --no-daemon -PworldUpgradeClient 2>&1 | tee "$RUNNER_TEMP/world-upgrade-client.log"
           grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then
+            echo "First join spawned a duplicate companion"
+            exit 1
+          fi
 
       - name: Upload world update evidence
         if: always()
