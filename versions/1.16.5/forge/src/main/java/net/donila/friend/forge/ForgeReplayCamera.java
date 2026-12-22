@@ -11,7 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /**
  * Forge-часть КамераПовтора (1.16.5). Fabric регистрирует клиентскую команду через
  * ClientCommandManager; в Forge 1.16.5 такого API нет, поэтому перехватываем сообщение
- * "/камера ..." в клиентском чате и обрабатываем его локально.
+ * "/camera ..." в клиентском чате и обрабатываем его локально.
  */
 public final class ForgeReplayCamera {
 
@@ -25,7 +25,7 @@ public final class ForgeReplayCamera {
     @SubscribeEvent
     public void onChat(ClientChatEvent event) {
         String message = event.getMessage();
-        if (message == null || !message.startsWith("/камера")) {
+        if (message == null || !message.startsWith("/camera")) {
             return;
         }
         event.setCanceled(true);
@@ -35,7 +35,7 @@ public final class ForgeReplayCamera {
             try {
                 reply = ReplayCamera.installFar(Double.parseDouble(parts[1]));
             } catch (NumberFormatException e) {
-                reply = "камера: даль должна быть числом";
+                reply = "камера: дистанция должна быть числом";
             }
         } else {
             reply = ReplayCamera.againKey();

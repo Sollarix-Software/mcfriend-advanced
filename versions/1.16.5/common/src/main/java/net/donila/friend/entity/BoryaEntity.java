@@ -2128,7 +2128,7 @@ Speaks {
         this.perished = false;
         this.setHealth(this.getMaxHealth());
         this.sufferedIn = -4611686018427387904L;
-        McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
+        McFriend.LOGGER.info("Боря: очнулся (/borya wakeup)");
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {

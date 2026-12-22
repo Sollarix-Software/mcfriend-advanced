@@ -2255,7 +2255,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.revivalTick = -1;
             this.setHealth(this.getMaxHealth());
             this.sufferedIn = -4611686018427387904L;
-            McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
+            McFriend.LOGGER.info("Боря: очнулся (/borya wakeup)");
         }
     }
 
