@@ -87,7 +87,8 @@ Run workflow, в поле `tag` укажите тот же тег. Gradle не �
 | Первый запуск Actions у внешнего контрибьютора | Settings → Actions: требуется одобрение workflow из форка |
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
 
-Workflows: `.github/workflows/ci.yml`, `codeql.yml`, `release.yml`, `release-drafter.yml`.
+Workflows: `.github/workflows/ci.yml`, `live.yml`, `emotecraft.yml`, `codeql.yml`, `release.yml`, `release-drafter.yml`.
+`ci.yml` на каждый PR гоняет обязательные сборки; тяжёлые живые тесты — в `live.yml`.
 В `ci.yml` у job `checkCommonPurity` есть шаг «Нет кириллицы в идентификаторах».
 Он выключен (`if: false`) до слияния #25, #26 и #27; после них `if` меняют на `true`
 (словарь — [`NAMING.md`](NAMING.md)).
