@@ -185,3 +185,7 @@ if (providers.gradleProperty('carryOnTest').isPresent()) {
     }
     reobf { carryOnTestJar {} }
 }
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/world-upgrade/forge'
+}

@@ -86,19 +86,22 @@ def compile_probe(loader, root, cache):
     return jar
 
 
-def old_skills_file(directory, data_version):
-    def nbt_string(value):
-        data = value.encode("utf-8")
-        return struct.pack(">H", len(data)) + data
+def nbt_string(value):
+    data = value.encode("utf-8")
+    return struct.pack(">H", len(data)) + data
 
+
+def old_skills_file(directory, data_version, opened=("borya.и1",), lived=18000, spent=None):
     # Data used by worlds created before recovery skills existed.
     content = (b"\x0a\x00\x00" + b"\x03" + nbt_string("DataVersion") + struct.pack(">i", data_version)
                + b"\x0a" + nbt_string("data")
-               + b"\x09" + nbt_string("открытые") + b"\x08" + struct.pack(">i", 1) + nbt_string("borya.и1")
-               + b"\x04" + nbt_string("прожито") + struct.pack(">q", 18000)
-               + b"\x00\x00")
+               + b"\x09" + nbt_string("открытые") + b"\x08" + struct.pack(">i", len(opened))
+               + b"".join(nbt_string(skill) for skill in opened)
+               + b"\x04" + nbt_string("прожито") + struct.pack(">q", lived))
+    if spent is not None:
+        content += b"\x03" + nbt_string("очкиБориВзято") + struct.pack(">i", spent)
     directory.mkdir(parents=True)
-    (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content))
+    (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content + b"\x00\x00"))
 
 
 def boot(root, jar, addons, settings, expected, scenario, mask, mode):

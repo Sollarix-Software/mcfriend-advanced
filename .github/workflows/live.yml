@@ -18,6 +18,7 @@ on:
       - '.github/workflows/live.yml'
       - 'tools/ci/**'
       - 'tools/recovery_smoke.py'
+      - 'tools/world_upgrade_smoke.py'
       - 'modules/**'
       - 'loaders/**'
       - 'versions/**'
@@ -37,7 +38,7 @@ jobs:
   live:
     name: live-${{ matrix.target }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -83,7 +84,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
             mcfriend-ci-downloads-${{ runner.os }}-
 
@@ -149,6 +150,54 @@ jobs:
           path: |
             ${{ runner.temp }}/addressed-chat/fabric-client.log
             loaders/fabric-1.21.1/run/logs/latest.log
+
+      - name: Save and reopen a world from the previous release
+        env:
+          TARGET: ${{ matrix.target }}
+          PROJECT: ${{ matrix.dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$(find "$PROJECT/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' -print -quit)"
+          test -n "$jar"
+          python3 -u tools/world_upgrade_smoke.py "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+
+      - name: Read the upgraded world in the client
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        working-directory: ${{ matrix.dir }}
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p run/saves
+          cp -a "$RUNNER_TEMP/world-upgrade/ci-upgrade" run/saves/
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'pauseOnLostFocus:false' 'maxFps:45' > run/options.txt
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+            --console=plain -PworldUpgradeClient 2>&1 | tee "$RUNNER_TEMP/world-upgrade-client.log"
+          grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then
+            echo "First join spawned a duplicate companion"
+            exit 1
+          fi
+
+      - name: Upload world update evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-upgrade-${{ matrix.target }}
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/world-upgrade.log
+            ${{ runner.temp }}/world-upgrade/before.log
+            ${{ runner.temp }}/world-upgrade/after.log
+            ${{ runner.temp }}/world-upgrade-client.log
 
       - name: Verify skill rendering and Borya revival in the Forge client
         if: matrix.target == 'forge-1.20.1'
@@ -586,7 +635,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
             mcfriend-ci-downloads-${{ runner.os }}-
       - name: Build Forge 1.16.5
@@ -606,6 +655,22 @@ jobs:
             fi
             sleep "$((attempt * 15))"
           done
+      - name: Save and reopen a Forge 1.16.5 world from the previous release
+        run: |
+          set -euo pipefail
+          python3 -u tools/world_upgrade_smoke.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+      - name: Upload Forge 1.16.5 world update evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-upgrade-forge-1.16.5
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/world-upgrade.log
+            ${{ runner.temp }}/world-upgrade/before.log
+            ${{ runner.temp }}/world-upgrade/after.log
       - name: Exercise packaged integrations on Forge 1.16.5
         run: |
           python3 -u tools/ci/serene_seasons.py forge-1.16.5 \
