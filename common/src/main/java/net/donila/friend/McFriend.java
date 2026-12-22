@@ -10,6 +10,7 @@ import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
@@ -131,6 +132,7 @@ public class McFriend {
         Platform.get().network().s2c(HoldKeys.TYPE, HoldKeys.CODEC);
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(CarrySpeech.TYPE, CarrySpeech.CODEC);
+        Platform.get().network().s2c(ChatReply.TYPE, ChatReply.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
         Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);
         Platform.get().network().s2c(CraftingTableShow.TYPE, CraftingTableShow.CODEC);

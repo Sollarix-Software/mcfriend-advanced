@@ -163,6 +163,27 @@ jobs:
           ./gradlew llmAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
             -I "${GITHUB_WORKSPACE}/tools/ci/llm-acceptance.gradle"
 
+      - name: Verify addressed Borya chat in the Fabric client
+        if: matrix.target == 'fabric-1.21.1'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          jar="$(find loaders/fabric-1.21.1/build/libs -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -print -quit)"
+          test -n "$jar"
+          python3 -u tools/ci/addressed_chat.py "$jar" "$RUNNER_TEMP/addressed-chat"
+
+      - name: Upload Fabric chat evidence
+        if: always() && matrix.target == 'fabric-1.21.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.21.1-addressed-chat
+          path: |
+            ${{ runner.temp }}/addressed-chat/fabric-client.log
+            loaders/fabric-1.21.1/run/logs/latest.log
+
       - name: Verify skill rendering and Borya revival in the Forge client
         if: matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}

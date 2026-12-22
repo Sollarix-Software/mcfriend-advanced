@@ -90,6 +90,8 @@ public final class Eat implements Task {
     static final int PEN_FAR = 16;
     static final int PEN_CELL = 400;
     static final int BY_CHEST = 10;
+    static final long NO_ROOM_BREAK_TIME = 1200L;
+    private long chestNoRoomTo;
     static final String WANTED = "голод: охота";
     private VillagerHome.Chest foreign;
     private long foreignWith;
@@ -167,6 +169,11 @@ public final class Eat implements Task {
     private int chew2;
     private boolean towardThrowWent;
     private long towardThrowSentOff;
+    static final long CANNOT_TAKE = 200L;
+    static final long CANNOT_TAKE_BREAK_TIME = 1200L;
+    private final Map<UUID, Long> cannotTake = new HashMap<>();
+    private UUID reaches;
+    private long reachesWith;
     private boolean leaveWithButton;
     private long goldIn;
     private long fromGaveOwnIn;
@@ -234,6 +241,10 @@ public final class Eat implements Task {
 
     @Override
     public String doing() {
+        if (this.towardThrowWent) {
+            return "берёт еду, что ты кинул";
+        }
+
         return switch (this.step2) {
             case FOOD -> "ест";
             case TOWARD_CHEST, CHEST -> this.foreign != null ? "ворует еду в доме жителя" : "за едой в сундук";
@@ -321,6 +332,10 @@ public final class Eat implements Task {
         this.trip = -1;
         this.sentOff = null;
         this.leaveWithButton = false;
+        this.towardThrowWent = false;
+        this.reaches = null;
+        long now = world3.getGameTime();
+        this.cannotTake.values().removeIf(to -> to <= now);
         double sated = satiety(who);
         if (FriendModules.ridingWithPlayer(who)) {
             ItemStack meal = choice(who, sated);
@@ -496,6 +511,7 @@ public final class Eat implements Task {
             ItemEntity.class,
             who.getBoundingBox().inflate(8.0),
             ex -> ex.isAlive() && ex.getOwner() instanceof ServerPlayer && Pickup.lying(ex) && !who.flowerTrash(ex) && mayFromHand(ex.getItem())
+                && this.mayTake(ex, now2)
         )) {
             if (thing2 == null || e.distanceToSqr(who) < thing2.distanceToSqr(who)) {
                 thing2 = e;
@@ -529,7 +545,11 @@ public final class Eat implements Task {
                     thing2.setNoPickUpDelay();
                 }
 
-                who.pull(thing2);
+                if (!who.pull(thing2) && this.cannotTake(who, thing2, now2)) {
+                    this.towardThrowWent = false;
+                    return false;
+                }
+
                 return true;
             } else {
                 if (now2 - this.towardThrowSentOff >= 20L || who.goalsMove() == null) {
@@ -542,6 +562,34 @@ public final class Eat implements Task {
                 return true;
             }
         }
+    }
+
+    // Кинутую вещь рукой достать, а поднять не выходит: мешок забит, и место сделать не вышло. Раньше Боря
+    // молча стоял над едой, пока не оголодает. Через 10 с бросаю эту вещь на минуту и решаю, как быть, заново.
+    private boolean cannotTake(BoryaEntity who, ItemEntity thing2, long now2) {
+        if (!thing2.getUUID().equals(this.reaches)) {
+            this.reaches = thing2.getUUID();
+            this.reachesWith = now2;
+            return false;
+        }
+
+        if (now2 - this.reachesWith < CANNOT_TAKE) {
+            return false;
+        }
+
+        this.reaches = null;
+        this.cannotTake.put(thing2.getUUID(), now2 + CANNOT_TAKE_BREAK_TIME);
+        McFriend.LOGGER
+            .info(
+                "Боря: голоден — {} рядом, а поднять не могу {} с (мешок {}), минуту её не жду",
+                new Object[]{thing2.getItem().getHoverName().getString(), CANNOT_TAKE / 20L, Excess.packed(who) ? "забит" : "не берёт"}
+            );
+        return true;
+    }
+
+    private boolean mayTake(ItemEntity e, long now2) {
+        Long to = this.cannotTake.get(e.getUUID());
+        return to == null || now2 >= to;
     }
 
     private boolean fromVillage(BoryaEntity who, ServerLevel world3, long now2) {
@@ -660,7 +708,7 @@ public final class Eat implements Task {
         } else {
             boolean button = who.switched("ходить за мной");
             long now2 = world3.getGameTime();
-            this.chest = chestGreyHaired(who, world3, button ? 32 : 64);
+            this.chest = now2 < this.chestNoRoomTo ? null : chestGreyHaired(who, world3, button ? 32 : 64);
             if (this.chest != null) {
                 return Eat.Plan.CHEST;
             }
@@ -871,6 +919,12 @@ public final class Eat implements Task {
 
     static boolean mayFromHand(ItemStack s) {
         return maySelf(s) || s.is(Items.GOLDEN_CARROT);
+    }
+
+    // Голоден, а съесть из мешка нечего: ради еды можно разгрузиться или выкинуть лишнее.
+    static boolean hungryWithoutFood(BoryaEntity who) {
+        double sated = satiety(who);
+        return sated < FOOD_LOWER && choice(who, sated).isEmpty();
     }
 
     public static ItemStack choice(BoryaEntity who, double sated) {
@@ -1115,6 +1169,7 @@ public final class Eat implements Task {
 
             place2.sort(Comparator.comparingDouble(ix -> Food.restores(boxN.getItem(ix))));
             int take = 0;
+            boolean noRoom = false;
 
             for (int i : place2) {
                 ItemStack stack;
@@ -1123,6 +1178,7 @@ public final class Eat implements Task {
                     if (!who.stow(one).isEmpty()) {
                         stack.grow(1);
                         exists = 10.0;
+                        noRoom = true;
                         break;
                     }
 
@@ -1137,6 +1193,20 @@ public final class Eat implements Task {
 
             boxN.setChanged();
             McFriend.LOGGER.info("Боря: голоден — взял из сундука {} шт. еды, в кармане на {} сытости", take, String.format(Locale.ROOT, "%.1f", stock(who)));
+            if (take == 0 && noRoom) {
+                this.noRoomForFood(who, world3);
+            }
+        }
+    }
+
+    // Еда в сундуке есть, а взять некуда: мешок забит. Без этого Боря раз в секунду брал «0 шт.» и шёл снова.
+    // Сначала место (лишнее в сундук или выкинуть дешёвое); не выходит - минуту к сундукам за едой не хожу,
+    // пусть просит или охотится.
+    private void noRoomForFood(BoryaEntity who, ServerLevel world3) {
+        long now2 = world3.getGameTime();
+        if (!who.inventory().roomForFood(who, world3, now2)) {
+            this.chestNoRoomTo = now2 + NO_ROOM_BREAK_TIME;
+            McFriend.LOGGER.info("Боря: голоден — к сундукам за едой {} с не хожу, места в мешке не сделать", NO_ROOM_BREAK_TIME / 20L);
         }
     }
 
@@ -1840,7 +1910,7 @@ public final class Eat implements Task {
     }
 
     private void wait2(BoryaEntity who, ServerLevel world3, ServerPlayer you, long now2) {
-        ItemEntity thing2 = throwName3(who, world3, you);
+        ItemEntity thing2 = this.throwName3(who, world3, you, now2);
         if (thing2 == null) {
             this.look2(who, you);
             if (who.switched("ходить за мной")) {
@@ -1862,6 +1932,9 @@ public final class Eat implements Task {
                     who.stop();
                     this.trip = -1;
                 }
+
+                // Поднимает сам сбор вещей; если не выходит, ожидание ответа больше не продлеваю.
+                this.cannotTake(who, thing2, now2);
             } else {
                 if (now2 - this.sentOffIn >= 20L && (who.goalsMove() == null || this.whereTo == null || thing2.blockPosition().distSqr(this.whereTo) > 2.25)) {
                     this.sentOffIn = now2;
@@ -1874,11 +1947,13 @@ public final class Eat implements Task {
         }
     }
 
-    private static ItemEntity throwName3(BoryaEntity who, ServerLevel world3, ServerPlayer you) {
+    private ItemEntity throwName3(BoryaEntity who, ServerLevel world3, ServerPlayer you, long now2) {
         ItemEntity nearest2 = null;
 
         for (ItemEntity e : world3.getEntitiesOfClass(
-            ItemEntity.class, who.getBoundingBox().inflate(8.0), ex -> ex.isAlive() && ex.getOwner() == you && Pickup.lying(ex) && !who.flowerTrash(ex)
+            ItemEntity.class,
+            who.getBoundingBox().inflate(8.0),
+            ex -> ex.isAlive() && ex.getOwner() == you && Pickup.lying(ex) && !who.flowerTrash(ex) && this.mayTake(ex, now2)
         )) {
             if (nearest2 == null || e.distanceToSqr(who) < nearest2.distanceToSqr(who)) {
                 nearest2 = e;

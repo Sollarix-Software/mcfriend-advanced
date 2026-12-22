@@ -95,6 +95,7 @@
   "mcfriend.settings.speech.head": "Paroles : au-dessus de la tête",
   "mcfriend.settings.speech.inventory": "Paroles : au-dessus de la barre d’accès rapide",
   "mcfriend.settings.speech.both": "Paroles : aux deux endroits",
+  "mcfriend.settings.speech.chat": "Réponses de l’IA : dans le chat",
   "mcfriend.settings.skin": "Pelage : %s",
   "mcfriend.settings.glow": "Couleurs de surbrillance",
   "mcfriend.exposure.caption.plain": "Avec %s",
