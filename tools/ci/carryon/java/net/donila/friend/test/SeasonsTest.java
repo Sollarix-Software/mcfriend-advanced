@@ -121,7 +121,20 @@ final class SeasonsTest {
                 BoryaEntity.class, LongOpenHashSet.class);
             choose.setAccessible(true);
             BlockPos blocked = (BlockPos)choose.invoke(null, world, tree, who, new LongOpenHashSet());
-            require(blocked != null, "wood task finds an initial position");
+            if (blocked == null) {
+                StringBuilder diagnostic = new StringBuilder("wood task finds an initial position; real approach:");
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    for (int distance = 1; distance <= 4; distance++) {
+                        BlockPos feet = base.relative(side, distance);
+                        Vec3 candidate = Vec3.atBottomCenterOf(feet);
+                        worker.setPos(candidate.x, candidate.y, candidate.z);
+                        if (DynamicTreesModule.canStartFelling(who, world, base)) {
+                            diagnostic.append(' ').append(feet.toShortString());
+                        }
+                    }
+                }
+                require(false, diagnostic.toString());
+            }
             Vec3 standing = Vec3.atBottomCenterOf(blocked);
             worker.setPos(standing.x, standing.y, standing.z);
             require(DynamicTreesModule.canStartFelling(who, world, base), "initial position has a clear escape");

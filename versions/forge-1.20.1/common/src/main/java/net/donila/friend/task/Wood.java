@@ -1503,7 +1503,7 @@ public final class Wood implements Task {
         BlockPos lower = d3.lower();
         boolean dynamic = DynamicTreesModule.branch(d3.species().defaultBlockState());
 
-        while (lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
+        while (!dynamic && lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
             lower = lower.below();
         }
 
@@ -1519,9 +1519,10 @@ public final class Wood implements Task {
         BlockPos best = null;
         double better = Double.MAX_VALUE;
 
+        int range = dynamic ? 4 : 3;
         for (BlockPos b : trunk) {
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
+            for (int dx = -range; dx <= range; dx++) {
+                for (int dz = -range; dz <= range; dz++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         BlockPos feet = b.offset(dx, dy, dz);
                         if (!trunk.contains(feet.atY(b.getY())) && !bad.contains(feet.asLong()) && mayStands(world3, feet, growth)) {

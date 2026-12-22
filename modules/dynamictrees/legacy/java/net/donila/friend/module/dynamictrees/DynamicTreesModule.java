@@ -108,6 +108,7 @@ public final class DynamicTreesModule implements FriendModule {
     public static boolean canApproach(BoryaEntity borya, ServerWorld level, BlockPos cut, BlockPos feet) {
         double eyeHeight = borya.getEyeY() - borya.getY();
         Vec3d eye = new Vec3d(feet.getX() + 0.5, feet.getY() + eyeHeight, feet.getZ() + 0.5);
+        if (eye.distanceTo(new Vec3d(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5)) > 4.5) return false;
         Direction side = cutSide(borya, level, cut, eye, cuttingPoint(cut));
         return side != null && escape(level, feet, side) != null && safeFall(borya, level, cut, side);
     }
