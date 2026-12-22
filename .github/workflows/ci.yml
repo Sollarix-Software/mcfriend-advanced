@@ -131,6 +131,14 @@ jobs:
           LOADER: ${{ matrix.loader || 'forge' }}
         run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
 
+      - name: Verify Dynamic Trees felling on Fabric 1.21.1
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          (cd loaders/fabric-1.21.1 && ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
+          probe=(loaders/fabric-1.21.1/build/ci-mods/mcfriend-*.jar)
+          python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
+
       - name: Verify skill rendering and Borya revival in the Forge client
         if: matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}

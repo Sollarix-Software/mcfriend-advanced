@@ -257,13 +257,31 @@ def run_harvest_and_felling(directory, command):
         server.await_log("CI_SEASONS_HARVEST_OK", 12)
 
 
+def run_fabric_felling(directory, command):
+    install_mod(directory, "dynamictrees", "1.7.2-BETA", "fabric", "1.21.1")
+    with running(directory, command, "fabric-dynamic-trees") as server:
+        server.send("forceload add 16 0 47 15")
+        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
+        server.send("gamerule doMobSpawning false")
+        server.send("gamerule mobGriefing true")
+        server.send("fill 16 99 0 31 99 15 minecraft:dirt")
+        server.send("dt settree 25 99 8 dynamictrees:oak JP 0 15")
+        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+        server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", "CI_FABRIC_DYNAMIC_TREES_ENTITY")
+        server.send("mcfriend_test_dynamic_trees")
+        server.await_log("CI_FABRIC_DYNAMIC_TREES_OK", 12)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", choices=[*SERENE, "fabric-1.16.5"])
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--probe", type=Path)
+    parser.add_argument("--dynamic-trees-only", action="store_true")
     args = parser.parse_args()
+    if args.dynamic_trees_only and args.target != "fabric-1.21.1":
+        parser.error("--dynamic-trees-only requires fabric-1.21.1")
     directory = args.directory.resolve()
     (directory / "mods").mkdir(parents=True, exist_ok=True)
     (directory / "config").mkdir(exist_ok=True)
@@ -285,6 +303,9 @@ def main():
         version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  directory / "mods" / "fabric-api.jar")
+    if args.dynamic_trees_only:
+        run_fabric_felling(directory, command)
+        return
     if args.target not in SERENE:
         with running(directory, command, "without-mod") as server:
             server.send("forceload add 0 0")
