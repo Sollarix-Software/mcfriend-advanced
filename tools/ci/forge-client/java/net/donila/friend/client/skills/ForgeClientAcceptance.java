@@ -3,16 +3,23 @@ package net.donila.friend.client.skills;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
+import net.donila.friend.skills.WorldSkills;
 import net.donila.friend.task.OwnMine;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.client.KeyMapping;
@@ -49,9 +56,11 @@ public final class ForgeClientAcceptance {
     private static volatile RuntimeException fixtureFailure;
     private static SkillsScreen skills;
     private static int window;
+    private static int boryaPointsAfterUnlock;
 
     private enum Stage {
         TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
+        OPEN_BUILDING, AWARD_BUILDING_POINTS, BUY_BUILDING_I, BUY_BUILDING_II, CLOSE_BUILDING,
         AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL, DONE
     }
 
@@ -134,10 +143,59 @@ public final class ForgeClientAcceptance {
                     game.setScreen(skills);
                     next(Stage.OPEN_SKILL);
                 } else {
-                    game.setScreen(null);
-                    downBorya(game);
-                    next(Stage.AIM);
+                    require(Branches.BORYA.node().stream().anyMatch(node -> node.id().equals(BoryaSkills.BUILD_UNLOCK)),
+                        "missing building unlock in Borya's skill branch");
+                    game.screen.onClose();
+                    next(Stage.OPEN_BUILDING);
                 }
+            }
+            case OPEN_BUILDING -> {
+                if (!HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK)) {
+                    if (elapsed < 500 || HomeSkillNetwork.points(BoryaProgress.points()) == 0) return;
+                    require(SkillsScreen.locked(BuildingProgress.BRANCH), "Building opens before the unlock");
+                    require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "Building I is available while locked");
+                    boryaPointsAfterUnlock = HomeSkillNetwork.points(BoryaProgress.points()) - 1;
+                    require(HomeSkillNetwork.buy(BoryaSkills.BUILD_UNLOCK), "could not buy the building unlock");
+                    next(Stage.AWARD_BUILDING_POINTS);
+                }
+            }
+            case AWARD_BUILDING_POINTS -> {
+                if (SkillsScreen.locked(BuildingProgress.BRANCH)) return;
+                require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "Building I accepts Borya points");
+                game.getSingleplayerServer().execute(() -> {
+                    require(BuildingProgress.completedProject(), "first project gave no building point");
+                    require(BuildingProgress.completedProject(), "second project gave no building point");
+                    require(!BuildingProgress.completedProject(), "building points exceed the upgrade count");
+                });
+                next(Stage.BUY_BUILDING_I);
+            }
+            case BUY_BUILDING_I -> {
+                if (HomeSkillNetwork.buildingPoints() != 2 || !hoverBuilding(game)) return;
+                require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_II), "Building II bypasses Building I");
+                skills.mouseClicked(0, 0, 0);
+                require(game.screen instanceof BranchScreen && field(game.screen, "branch").get(game.screen) == Branches.BUILDING,
+                    "the Building icon did not open its skill branch");
+                require(HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "could not buy Building I");
+                next(Stage.BUY_BUILDING_II);
+            }
+            case BUY_BUILDING_II -> {
+                if (!HomeSkillNetwork.learned(BoryaSkills.BUILD_I)) return;
+                require(HomeSkillNetwork.buildingPoints() == 1, "Building I did not spend one building point");
+                require(HomeSkillNetwork.buy(BoryaSkills.BUILD_II), "could not buy Building II");
+                next(Stage.CLOSE_BUILDING);
+            }
+            case CLOSE_BUILDING -> {
+                if (elapsed < 1900 || !HomeSkillNetwork.learned(BoryaSkills.BUILD_II)) return;
+                require(HomeSkillNetwork.buildingPoints() == 0, "Building II did not spend one building point");
+                require(HomeSkillNetwork.points(BoryaProgress.points()) == boryaPointsAfterUnlock,
+                    "a building upgrade spent Borya points");
+                checkSkillScreenshot(game);
+                game.screen.onClose();
+                require(game.screen == skills, "Building should return to the main skills screen");
+                System.out.println("CI_FORGE_BUILDING_BRANCH_OK");
+                game.setScreen(null);
+                downBorya(game);
+                next(Stage.AIM);
             }
             case AIM -> {
                 BoryaEntity borya = clientBorya(game);
@@ -224,9 +282,12 @@ public final class ForgeClientAcceptance {
                 borya.setNoAi(true);
                 borya.moveTo(origin.getX() + 0.5D, origin.getY() + 1, origin.getZ() + 2.5D, 180, 0);
                 require(level.addFreshEntity(borya), "could not spawn Borya");
+                WorldSkills progression = WorldSkills.get();
+                field(progression, "livedThrough").setLong(progression, 18000L);
+                field(progression, "clockWas").setLong(progression, level.getDayTime());
                 fixture = borya;
-            } catch (RuntimeException failure) {
-                fixtureFailure = failure;
+            } catch (Exception failure) {
+                fixtureFailure = new IllegalStateException("could not prepare the client acceptance world", failure);
             }
         });
     }
@@ -307,8 +368,28 @@ public final class ForgeClientAcceptance {
         return borya != null && !borya.perished() && borya.getHealth() == 4.0F && game.player.getHealth() == playerHealth;
     }
 
+    private static boolean hoverBuilding(Minecraft game) throws Exception {
+        Map<?, ?> above = (Map<?, ?>) field(skills, "above").get(skills);
+        if (Boolean.TRUE.equals(above.get(BuildingProgress.BRANCH))) return true;
+        Method arrangement = SkillsScreen.class.getDeclaredMethod("arrangement");
+        arrangement.setAccessible(true);
+        Object layout = arrangement.invoke(skills);
+        List<?> places = (List<?>) field(layout, "place2").get(layout);
+        for (Object place : places) {
+            SkillBranches.Branch branch = (SkillBranches.Branch) field(place, "branch").get(place);
+            if (!BuildingProgress.BRANCH.equals(branch.id())) continue;
+            var display = game.getWindow();
+            int scale = field(skills, "s").getInt(skills);
+            double x = field(place, "x").getInt(place) * scale * display.getScreenWidth() / (double) display.getWidth();
+            double y = field(place, "y").getInt(place) * scale * display.getScreenHeight() / (double) display.getHeight();
+            GLFW.glfwSetCursorPos(display.getWindow(), x, y);
+            return false;
+        }
+        throw new IllegalStateException("Building is missing from the main skills screen");
+    }
+
     private static void checkSkillScreenshot(Minecraft game) throws Exception {
-        String name = game.screen.getClass().getSimpleName();
+        String name = window == 3 ? "BuildingScreen" : game.screen.getClass().getSimpleName();
         Files.createDirectories(OUTPUT);
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
             image.writeToFile(OUTPUT.resolve(name + ".png"));
