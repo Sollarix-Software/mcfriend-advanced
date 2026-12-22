@@ -74,6 +74,8 @@ final class InventoryTest {
         for (int slot = 0; slot < slots; slot++) {
             who.bag().setItem(slot, new ItemStack(Items.STONE, 64));
         }
+        who.bag().setItem(BoryaSack.AXE, new ItemStack(Items.STONE_AXE));
+        who.bag().setItem(BoryaSack.STOCK_AXE, new ItemStack(Items.WOODEN_AXE));
         try {
             for (var item : List.of(Items.IRON_AXE, Items.WOODEN_AXE)) {
                 ItemStack stack = new ItemStack(item);
@@ -102,6 +104,8 @@ final class InventoryTest {
             for (int slot = 0; slot < slots; slot++) {
                 who.bag().setItem(slot, ItemStack.EMPTY);
             }
+            who.bag().setItem(BoryaSack.AXE, ItemStack.EMPTY);
+            who.bag().setItem(BoryaSack.STOCK_AXE, ItemStack.EMPTY);
         }
     }
 
