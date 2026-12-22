@@ -258,6 +258,7 @@ def run_harvest_and_felling(directory, command):
 
 
 def run_fabric_felling(directory, command):
+    install_mod(directory, "forge-config-api-port", "v21.1.6-1.21.1-Fabric", "fabric", "1.21.1")
     install_mod(directory, "dynamictrees", "1.7.2-BETA", "fabric", "1.21.1")
     with running(directory, command, "fabric-dynamic-trees") as server:
         server.send("forceload add 16 0 47 15")
