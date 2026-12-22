@@ -220,6 +220,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
         server.condition(f"if entity {test_borya}", "CI_WITHOUT_TAN")
         if probe:
+            server.send("mcfriend_inventory_test gift")
+            server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")
             server.await_log("CI_INVENTORY_PREPARED", 15)
 
