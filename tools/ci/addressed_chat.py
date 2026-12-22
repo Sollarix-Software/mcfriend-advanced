@@ -91,7 +91,9 @@ def run_client(loader, directory):
             raise RuntimeError(f"Unexpected chat count for {marker}")
     if received != list(RESPONSES):
         raise RuntimeError(f"Unexpected Ollama requests: {received!r}")
-    if "это сообщение при выключенном ИИ!" not in game_log or "это не обращение." not in game_log:
+    if not all(sample in game_log for sample in (
+        "Боря сейчас рядом.", "это не обращение.", "это сообщение при выключенном ИИ!",
+    )):
         raise RuntimeError("The negative chat samples were not delivered to Minecraft")
     print("CI_BORYA_CHAT_ROUTING_OK")
 

@@ -64,7 +64,7 @@ public final class BoryaChatAcceptance implements ClientModInitializer {
         switch (this.stage) {
             case 1 -> {
                 BubbleHud.where(BubbleHud.Where.CHAT);
-                game.getConnection().sendChat("Проверка обычного чата: Боря сейчас рядом.");
+                game.getConnection().sendChat("Боря сейчас рядом.");
                 game.getConnection().sendChat("Боряня, это не обращение.");
                 game.getConnection().sendChat("Боря, расскажи короткую историю!");
                 this.stage++;
