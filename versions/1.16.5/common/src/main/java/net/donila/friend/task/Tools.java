@@ -296,6 +296,33 @@ public final class Tools {
                 if (this.temporaryGifts.containsKey(p.what())) {
                     whose.put(p, p.what());
                 }
+                continue;
+            }
+            for (ItemStack s : was.computeIfAbsent(p.genus(), r2 -> Tools.exists(who, r2))) {
+                if (lifted.contains(s) || !ItemStack.areEqual((ItemStack)s, (ItemStack)p.what())) continue;
+                lifted.add(s);
+                whose.put(p, s);
+                continue block0;
+            }
+        }
+        for (List all : was.values()) {
+            all.removeIf(lifted::contains);
+        }
+        IdentityHashMap<Gift, Result> result2 = new IdentityHashMap<Gift, Result>();
+        ArrayList<GiveBack> back = new ArrayList<GiveBack>();
+        ArrayList<ItemStack> notAlongStrength = new ArrayList<ItemStack>();
+        StringBuilder word = new StringBuilder();
+        for (Gift p : batch) {
+            Result result;
+            ItemStack s = (ItemStack)whose.get(p);
+            if (s == null) continue;
+            if (p.genus() == Genus.ROD_N) {
+                result = Result.ROD_N;
+            } else if (!BoryaSack.alongStrength(s)) {
+                result = Result.NOT_ALONG_STRENGTH;
+                notAlongStrength.add(s);
+            } else if (p.nowhere()) {
+                result = Result.NOWHERE;
             } else {
                 List own = (List)was.get(p.genus());
                 own.sort(Comparator.comparingInt(Tools::weight).reversed());
