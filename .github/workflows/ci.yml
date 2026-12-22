@@ -131,6 +131,16 @@ jobs:
           LOADER: ${{ matrix.loader || 'forge' }}
         run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader="$LOADER"
 
+      - name: Exercise LLM queue, response limits and recovery
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1'
+        working-directory: ${{ matrix.dir }}
+        env:
+          PROBE: ${{ github.workspace }}/tools/ci/LlmAcceptance.java
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          ./gradlew llmAcceptance --console=plain --no-daemon -Pmod_version="$VERSION" -Ploader=forge \
+            -I "${GITHUB_WORKSPACE}/tools/ci/llm-acceptance.gradle"
+
       - name: Verify skill rendering and Borya revival in the Forge client
         if: matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}
