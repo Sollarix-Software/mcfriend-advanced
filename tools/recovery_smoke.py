@@ -8,10 +8,16 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
+
+_CI_DIR = str(Path(__file__).resolve().parent / "ci")
+if _CI_DIR not in sys.path:
+    sys.path.insert(0, _CI_DIR)
+
+from cached_download import download_bytes
 
 
 MODS = {
@@ -23,9 +29,7 @@ MODS = {
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "Sollarix-Software/mcfriend-advanced CI"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+    return download_bytes(url)
 
 
 def install(loader, game, version, root):
