@@ -105,6 +105,7 @@
   "mcfriend.settings.speech.head": "Speech: Above Head",
   "mcfriend.settings.speech.inventory": "Speech: Above Hotbar",
   "mcfriend.settings.speech.both": "Speech: Both",
+  "mcfriend.settings.speech.chat": "AI replies: In Chat",
   "mcfriend.settings.skin": "Skin: %s",
   "mcfriend.settings.glow": "Glow Colors",
   "mcfriend.exposure.caption.plain": "With %s",
