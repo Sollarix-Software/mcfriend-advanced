@@ -35,9 +35,12 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPerks;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
@@ -323,7 +326,7 @@ extends Screen {
         double yB = this.H - 63;
         double cx = Math.floor((double)this.W / 2.0);
         double cy = (yT + yB) / 2.0;
-        double rx = ry = Math.min((yB - yT) / 2.0, (Math.floor((double)this.W / 2.0) - 58.0) / Math.sin(1.0471975511965976));
+        double rx = ry = Math.min((yB - yT) / 2.0, cx - 58.0);
         double withTop = cy - ry + 15.0 + 16.0;
         double fromBelow = cy + ry - 15.0 - 8.0;
         double K = Math.max(1.5, Math.min((fromBelow - withTop) / 33.0, (rx * Math.sin(1.0471975511965976) - 15.0 - 12.0) / 7.0));
@@ -480,11 +483,11 @@ extends Screen {
                 Branches.Branch branch = window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
-                        if (BranchPoints.own2(in.id())
+                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
                             && Boolean.TRUE.equals(this.above.get(in.id()))
                             && !SkillsScreen.locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
-                            window = SkillsScreen.branchFor(in);
+                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : SkillsScreen.branchFor(in);
                             break;
                         }
                     }
@@ -543,7 +546,8 @@ extends Screen {
             fill(g, x0 + tr2.x(), y0 + tr2.y(), x0 + tr2.x() + 1, y0 + tr2.y() + 1, color2);
         }
         boolean darker = this.darker(h);
-        String locket = in.id() + "_" + h.saw() + "_" + growth;
+        String background = BuildingProgress.BRANCH.equals(in.id()) ? "borya" : in.id();
+        String locket = background + "_" + h.saw() + "_" + growth;
         if (darker || this.breaks(h, now)) {
             this.locketFear(g, locket, x0, y0, darker, SkillsScreen.pop(h, now), SkillsScreen.white(h, now));
         } else {
@@ -597,6 +601,9 @@ extends Screen {
         }
         if ("herd".equals(id)) {
             return !OpenSkills.husbandry();
+        }
+        if (BuildingProgress.BRANCH.equals(id)) {
+            return !HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK);
         }
         if ("friend".equals(id)) {
             return true;
@@ -667,6 +674,7 @@ extends Screen {
     }
 
     private static int levelN(SkillBranches.Branch in) {
+        if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingEarned();
         if ("fight".equals(in.id())) return FightProgress.levelN();
         if ("mine".equals(in.id())) return MineProgress.levelN();
         if ("borya".equals(in.id())) return BoryaProgress.earned();
@@ -675,6 +683,7 @@ extends Screen {
     }
 
     private static float experience(SkillBranches.Branch in) {
+        if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingEarned() / (float)BuildingProgress.MAX_POINTS;
         if ("fight".equals(in.id())) return FightProgress.share2();
         if ("mine".equals(in.id())) return MineProgress.share2();
         if ("borya".equals(in.id())) return BoryaProgress.share2();
@@ -683,6 +692,7 @@ extends Screen {
     }
 
     private static int points(SkillBranches.Branch in) {
+        if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingPoints();
         if ("fight".equals(in.id())) return FightProgress.points();
         if ("mine".equals(in.id())) return MineProgress.points();
         if ("borya".equals(in.id())) return BoryaProgress.points();

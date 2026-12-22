@@ -3,23 +3,31 @@ package net.donila.friend.mind;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import net.donila.friend.settings.Secrets;
 
 public final class Llm {
-    private static final ExecutorService POOL = Executors.newSingleThreadExecutor(runnable -> {
-        Thread t = new Thread(runnable, "mcfriend-mind");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final int MAX_PENDING_REQUESTS = 8;
+    private static final int MAX_RESPONSE_BYTES = 256 * 1024;
+
+    private static final ExecutorService POOL = new ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(MAX_PENDING_REQUESTS),
+        runnable -> {
+            Thread thread = new Thread(runnable, "mcfriend-mind");
+            thread.setDaemon(true);
+            return thread;
+        },
+        new ThreadPoolExecutor.AbortPolicy()
+    );
 
     private Llm() {
     }
@@ -72,9 +80,11 @@ public final class Llm {
         }
 
         try (InputStream stream = in) {
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            stream.transferTo(buffer);
-            return buffer.toString(StandardCharsets.UTF_8);
+            byte[] body = stream.readNBytes(MAX_RESPONSE_BYTES + 1);
+            if (body.length > MAX_RESPONSE_BYTES) {
+                throw new Llm.LlmUnavailable("ответ модели больше " + MAX_RESPONSE_BYTES + " байт");
+            }
+            return new String(body, StandardCharsets.UTF_8);
         }
     }
 

@@ -59,14 +59,15 @@ public final class SkillSync {
         WorldSkills toward = WorldSkills.load(data, r2);
         WorldSkills with = WorldSkills.get();
         List<String> recovery = with.opens2.stream().filter(SkillSync::authoritativeSkill).toList();
-        int knownRecovery = (int) toward.opens2.stream().distinct().filter(recovery::contains).count();
+        int knownRecovery = (int) toward.opens2.stream().distinct().filter(key -> key.startsWith("borya.")).filter(recovery::contains).count();
+        int knownBoryaSkills = (int) recovery.stream().filter(key -> key.startsWith("borya.")).count();
         List<String> unlocks = new ArrayList<>(toward.opens2);
         unlocks.removeIf(SkillSync::authoritativeSkill);
         unlocks.addAll(recovery);
         with.opens2 = List.copyOf(unlocks);
         with.pointsFear = Math.min(with.pointsFear, toward.pointsFear);
         with.pointsMine = Math.min(with.pointsMine, toward.pointsMine);
-        with.pointsBoryaTake = Math.max(with.pointsBoryaTake, toward.pointsBoryaTake - knownRecovery + recovery.size());
+        with.pointsBoryaTake = Math.max(with.pointsBoryaTake, toward.pointsBoryaTake - knownRecovery + knownBoryaSkills);
         with.pointsBoryaShow = Math.max(with.pointsBoryaShow, toward.pointsBoryaShow);
         with.wallShow = toward.wallShow;
         with.nodeShow = toward.nodeShow;
@@ -94,6 +95,7 @@ public final class SkillSync {
     }
 
     private static boolean authoritativeSkill(String key) {
+        if (key.startsWith(BuildingProgress.BRANCH + ".")) return true;
         if (!key.startsWith("borya.")) return false;
         String id = key.substring("borya.".length());
         return BoryaSkills.bit(id) != 0 || BoryaSkills.homeSkillIndex(id) >= 0;

@@ -19,6 +19,7 @@ import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillSync;
@@ -73,27 +74,18 @@ public class BranchScreen extends Screen {
 
     @Override
     protected void init() {
-        if (this.branch == Branches.BORYA) {
-            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.build.branch"),
-                button -> openBuilding()).bounds(this.width - 132, 4, 128, 20).build());
-            if (HomeSkillNetwork.taczAvailable()) {
-                this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.tacz.branch"),
-                    button -> {
-                        this.back = true;
-                        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
-                    }).bounds(this.width - 132, 28, 128, 20).build());
-            }
+        if (this.branch == Branches.BORYA && HomeSkillNetwork.taczAvailable()) {
+            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("mcfriend.tacz.branch"),
+                button -> {
+                    this.back = true;
+                    this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
+                }).bounds(this.width - 132, 4, 128, 20).build());
         }
-    }
-
-    private void openBuilding() {
-        this.back = true;
-        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BUILDING));
     }
 
     public void onClose() {
         this.back = true;
-        this.minecraft.setScreen(this.branch == Branches.BUILDING || this.branch == Branches.TACZ ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
+        this.minecraft.setScreen(this.branch == Branches.TACZ ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
     }
 
     public void removed() {
@@ -113,7 +105,7 @@ public class BranchScreen extends Screen {
         if (n.kind() == Branches.Kind.EMPTY) {
             return Branches.Kind.EMPTY;
         } else {
-            boolean learned = this.recovery(n) ? RecoveryNetwork.learned(n.id()) : OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), n.id());
+            boolean learned = this.recovery(n) ? RecoveryNetwork.learned(n.id()) : OpenSkills.opens(this.branch.id(), n.id());
             return learned ? Branches.Kind.EXISTS : Branches.Kind.MAY;
         }
     }
@@ -290,7 +282,7 @@ public class BranchScreen extends Screen {
 
                 for (int st = 1; st <= 5; st++) {
                     Branches.Node n = this.node(r, st);
-                    if (n != null && this.shown(n)) {
+                    if (n != null && this.shown(n) && !BoryaSkills.BUILD_UNLOCK.equals(n.id())) {
                         if (item != null) {
                             int x1 = ch(item);
                             int x2 = ch(n);
@@ -406,14 +398,15 @@ public class BranchScreen extends Screen {
         RenderSystem.defaultBlendFunc();
         Sprites.blitImage(        g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
         boolean own2 = BranchPoints.own2(this.branch.id());
-        int earned = own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
-        float share2 = own2 ? (float)earned / 5.0F : BoryaProgress.share2();
+        boolean building = this.branch == Branches.BUILDING;
+        int earned = building ? HomeSkillNetwork.buildingEarned() : own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
+        float share2 = building ? earned / (float)BuildingProgress.MAX_POINTS : own2 ? (float)earned / 5.0F : BoryaProgress.share2();
         int pW = (int)Math.floor(182.0F * share2);
         if (pW > 0) {
             Sprites.blitImage(g, EXPERIENCE, 182, 5, ox - 91, oy, 0, 0, pW, 5);
         }
 
-        int points = own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(HomeSkillNetwork.points(BoryaProgress.points()));
+        int points = building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(HomeSkillNetwork.points(BoryaProgress.points()));
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             g.drawString(this.font, so, 353 - this.font.width(so), oy - 2, 8453920, true);
@@ -444,7 +437,7 @@ public class BranchScreen extends Screen {
 
     private boolean alreadyFar(Branches.Node n) {
         for (Branches.Node m : this.branch.node()) {
-            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch == Branches.BUILDING ? "borya" : this.branch.id(), m.id())) {
+            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
                 return true;
             }
         }
@@ -508,9 +501,11 @@ public class BranchScreen extends Screen {
         } else if (!this.may(n)) {
             how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 9079434);
         } else {
-            int points = BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
-            if (points <= 0 && BranchPoints.own2(this.branch.id())) {
+            boolean building = this.branch == Branches.BUILDING;
+            int points = building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
+            if (points <= 0 && (building || BranchPoints.own2(this.branch.id()))) {
                 String than = Language.tr(switch (this.branch.id()) {
+                    case BuildingProgress.BRANCH -> "дай Боре закончить ремонт";
                     case OpenSkills.GARDEN -> "поработай на грядках";
                     case OpenSkills.HERD -> "покорми зверей";
                     default -> "заработай его делом ветки";
