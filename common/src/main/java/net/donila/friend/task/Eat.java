@@ -59,6 +59,7 @@ import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -1082,6 +1083,7 @@ public final class Eat implements Task {
         }
     }
 
+    // Еда дома - в сундуке или в бочке: разгружается Боря и в бочки (Excess.storage), значит и еду там ищет.
     static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24)) {
@@ -1091,7 +1093,10 @@ public final class Eat implements Task {
             double nearest = (double)far * far;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-                if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                if (world3.isLoaded(p)
+                    && (world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock)
+                    && !Box.trapped(world3, p)
+                    && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
                         Container boxN = Box.at(world3, p);

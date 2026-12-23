@@ -105,24 +105,51 @@ public final class DynamicTreesModule implements FriendModule {
         return until != null && until > borya.getEntityWorld().getTime();
     }
 
+    public static boolean canApproach(BoryaEntity borya, ServerWorld level, BlockPos cut, BlockPos feet) {
+        double eyeHeight = borya.getEyeY() - borya.getY();
+        Vec3d eye = new Vec3d(feet.getX() + 0.5, feet.getY() + eyeHeight, feet.getZ() + 0.5);
+        if (eye.distanceTo(new Vec3d(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5)) > 4.5) return false;
+        Direction side = cutSide(borya, level, cut, eye, cuttingPoint(cut));
+        return side != null && escape(level, feet, side) != null && safeFall(borya, level, cut, side);
+    }
+
+    public static boolean canStartFelling(BoryaEntity borya, ServerWorld level, BlockPos cut) {
+        if (borya.getMainHandStack().isEmpty() || !level.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) return false;
+        Direction side = cutSide(borya, level, cut, new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()), cuttingPoint(cut));
+        return side != null && escape(level, borya.getBlockPos(), side) != null && safeFall(borya, level, cut, side);
+    }
+
+    private static Vec3d cuttingPoint(BlockPos cut) {
+        return new Vec3d(cut.getX() + 0.5, cut.getY() + 0.7, cut.getZ() + 0.5);
+    }
+
+    private static Direction cutSide(BoryaEntity borya, ServerWorld level, BlockPos cut, Vec3d eye, Vec3d aim) {
+        BlockHitResult hit = level.raycast(new RaycastContext(eye, aim,
+            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, borya));
+        if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(cut)
+                || !hit.getSide().getAxis().isHorizontal()) return null;
+        return hit.getSide();
+    }
+
+    private static boolean safeFall(BoryaEntity borya, ServerWorld level, BlockPos cut, Direction side) {
+        // A tree can be tall, and the mod can vary its crown. Yield to nearby players and mobs.
+        Box fallArea = new Box(cut).stretch(side.getOpposite().getOffsetX() * 32, 12,
+            side.getOpposite().getOffsetZ() * 32).expand(5);
+        return level.getEntitiesByClass(LivingEntity.class, fallArea, entity -> entity != borya).isEmpty();
+    }
+
     public static boolean fell(BoryaEntity borya, ServerWorld level, BlockPos cut, BlockState branch) {
         if (!trunkBase(level, cut, branch) || borya.getMainHandStack().isEmpty()
                 || !level.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) return false;
-        Vec3d aim = new Vec3d(cut.getX() + 0.5, cut.getY() + 0.7, cut.getZ() + 0.5);
-        BlockHitResult hit = level.raycast(new RaycastContext(new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()), aim,
-            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, borya));
-        if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(cut)
-                || hit.getSide().getAxis() == Direction.Axis.Y) return false;
-        Direction side = hit.getSide();
+        Vec3d aim = cuttingPoint(cut);
+        Direction side = cutSide(borya, level, cut, new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()), aim);
+        if (side == null) return false;
         BlockPos escape = escape(level, borya.getBlockPos(), side);
         if (escape == null) {
             Remark.say2(borya, McFriend.id("dynamic_tree_blocked"), null);
             return false;
         }
-        // A tree can be tall, and the mod can vary its crown. Yield to nearby players and mobs.
-        Box fallArea = new Box(cut).stretch(side.getOpposite().getOffsetX() * 32, 12,
-            side.getOpposite().getOffsetZ() * 32).expand(5);
-        if (!level.getEntitiesByClass(LivingEntity.class, fallArea, entity -> entity != borya).isEmpty()) return false;
+        if (!safeFall(borya, level, cut, side)) return false;
 
         try {
             Method fell = branch.getBlock().getClass().getMethod("futureBreak",

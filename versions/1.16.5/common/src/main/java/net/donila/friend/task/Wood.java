@@ -1460,7 +1460,8 @@ implements Task {
 
     static BlockPos whereStands(ServerWorld world3, Trees.Tree d3, BoryaEntity who, LongOpenHashSet bad) {
         BlockPos lower = d3.lower();
-        while (lower.getY() > 0 && world3.getBlockState(lower.down()).getCollisionShape((BlockView)world3, lower.down()).isEmpty()) {
+        boolean dynamic = DynamicTreesModule.branch(d3.species().getDefaultState());
+        while (!dynamic && lower.getY() > 0 && world3.getBlockState(lower.down()).getCollisionShape((BlockView)world3, lower.down()).isEmpty()) {
             lower = lower.down();
         }
         ArrayList<BlockPos> trunk = new ArrayList<BlockPos>();
@@ -1473,9 +1474,10 @@ implements Task {
         int growth = (int)Math.ceil(who.getHeight());
         BlockPos best = null;
         double better = Double.MAX_VALUE;
+        int range = dynamic ? 4 : 3;
         for (BlockPos b : trunk) {
-            for (int dx = -3; dx <= 3; ++dx) {
-                for (int dz = -3; dz <= 3; ++dz) {
+            for (int dx = -range; dx <= range; ++dx) {
+                for (int dz = -range; dz <= range; ++dz) {
                     for (int dy = -1; dy <= 1; ++dy) {
                         BlockPos feet = b.add(dx, dy, dz);
                         if (trunk.contains(new BlockPos(feet.getX(), b.getY(), feet.getZ())) || bad.contains(feet.asLong()) || !Wood.mayStands(world3, feet, growth)) continue;
@@ -1484,7 +1486,8 @@ implements Task {
                             toTrunk = Math.min(toTrunk, Math.hypot(feet.getX() - with.getX(), feet.getZ() - with.getZ()));
                         }
                         double rate = toTrunk * 100.0 + Math.sqrt(feet.getSquaredDistance((Vec3i)who.getBlockPos()));
-                        if (!(rate < better)) continue;
+                        if (!(rate < better)
+                            || dynamic && !DynamicTreesModule.canApproach(who, world3, d3.lower(), feet)) continue;
                         best = feet;
                         better = rate;
                     }
@@ -1753,6 +1756,11 @@ implements Task {
         }
         Vec3d middle;
         if (!where.equals(this.beat2)) {
+            if (dynamicBranch && !DynamicTreesModule.canStartFelling(who, world3, where)) {
+                this.cannotReach2.add(where);
+                this.choppedWood2 = null;
+                return false;
+            }
             this.beat2 = where.toImmutable();
             this.made = 0.0;
             this.swing = 0;
@@ -1779,6 +1787,7 @@ implements Task {
         world3.setBlockBreakingInfo(who.getEntityId(), where, -1);
         if (dynamicBranch) {
             if (!DynamicTreesModule.fell(who, world3, where, s)) {
+                this.beat2 = null;
                 this.cannotReach2.add(where);
                 this.choppedWood2 = null;
                 return false;

@@ -103,6 +103,14 @@ jobs:
           LOADER: ${{ matrix.loader || 'forge' }}
         run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER"
 
+      - name: Verify Dynamic Trees felling on Fabric 1.21.1
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          (cd loaders/fabric-1.21.1 && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
+          probe=(loaders/fabric-1.21.1/build/ci-mods/mcfriend-*.jar)
+          python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
+
       - name: Verify Fabric skill screen with menu blur enabled
         if: matrix.target == 'fabric-1.21.1'
         working-directory: ${{ matrix.dir }}

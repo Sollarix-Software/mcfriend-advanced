@@ -686,8 +686,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean staysDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
-            && !this.fleeing() && !this.getsOut()
+            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine()
             && !this.inRain(this.blockPosition(), Weather.head(this));
+    }
+
+    // Из своей шахты он выбирается в любую погоду: дождь кончится нескоро, а поход уже окончен.
+    private boolean climbsOutOfOwnMine() {
+        OwnMine.Expedition trip = this.ownMine.trip();
+        return trip != null && trip.step2 == OwnMine.Step.UP;
     }
 
     private boolean entersRain(Vec3 motion) {
@@ -2255,7 +2261,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.revivalTick = -1;
             this.setHealth(this.getMaxHealth());
             this.sufferedIn = -4611686018427387904L;
-            McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
+            McFriend.LOGGER.info("Боря: очнулся (/borya wakeup)");
         }
     }
 
