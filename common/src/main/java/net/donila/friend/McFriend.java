@@ -149,7 +149,7 @@ public class McFriend {
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
                         BoryaEntity borya = player.serverLevel()
-                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
                             .stream()
                             .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
@@ -189,7 +189,7 @@ public class McFriend {
                 BlockPos head = s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
 
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0))) {
-                    if (Sleep.yields3(borya, head, player)) {
+                    if (borya.allowsControl(player) && Sleep.yields3(borya, head, player)) {
                         return InteractionResult.SUCCESS;
                     }
                 }

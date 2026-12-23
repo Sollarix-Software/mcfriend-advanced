@@ -142,11 +142,6 @@ public class McFriendClient {
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
-        Platform.get().client().tickEnd(client -> {
-            if (client.getConnection() != null && SkillSync.shouldSend()) {
-                SkillSync.sendSnapshot(client.getConnection().registryAccess());
-            }
-        });
         Platform.get().client().hud((canvas, share2) -> {
             BubbleHud.draw(canvas);
             PointerHud.render(canvas, share2.getGameTimeDeltaPartialTick(false));

@@ -11,6 +11,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.Companions;
+import net.minecraft.commands.arguments.GameProfileArgument;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Burrow;
@@ -55,7 +57,10 @@ public final class BoryaCommand {
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
-                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                            .then(Commands.literal("wakeup").executes(c -> wakeUp(c.getSource())))
+                            .then(Commands.literal("assign_legacy").requires(source -> source.hasPermission(2))
+                                .then(Commands.argument("owner", GameProfileArgument.gameProfile())
+                                    .executes(c -> assignLegacy(c.getSource(), GameProfileArgument.getGameProfiles(c, "owner"))))))
                         .then(
                             ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(
@@ -88,11 +93,20 @@ public final class BoryaCommand {
             .then(Commands.literal("helmet").executes(c -> mob(c, withNumber, where, true)));
     }
 
+    private static int assignLegacy(CommandSourceStack source, java.util.Collection<com.mojang.authlib.GameProfile> owners) {
+        if (owners.size() != 1 || !Companions.assignLegacy(source.getServer(), owners.iterator().next().getId())) {
+            source.sendFailure(Component.translatable("mcfriend.companion.legacy_unavailable"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("mcfriend.companion.legacy_assigned"), true);
+        return 1;
+    }
+
     private static int wakeUp(CommandSourceStack fromWhere) {
         int howMany = 0;
 
         for (ServerLevel world3 : fromWhere.getServer().getAllLevels()) {
-            for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, BoryaEntity::perished)) {
+            for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.perished() && b.allowsControl(fromWhere.getPlayer()))) {
                 borya.wakeUp();
                 howMany++;
             }
@@ -111,7 +125,7 @@ public final class BoryaCommand {
         Vec3 ya = fromWhere.getPosition();
         BoryaEntity borya = null;
 
-        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, anyOne -> true)) {
+        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, b -> b.allowsControl(fromWhere.getPlayer()))) {
             if (borya == null || any.distanceToSqr(ya) < borya.distanceToSqr(ya)) {
                 borya = any;
             }

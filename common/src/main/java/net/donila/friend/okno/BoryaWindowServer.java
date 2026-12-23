@@ -44,14 +44,14 @@ public final class BoryaWindowServer {
 
     public static BoryaEntity whose(ServerPlayer player) {
         BoryaEntity there = player.serverLevel()
-            .getEntities(ModEntities.BORYA, b -> b.isAlive())
+            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
             .stream()
             .min(Comparator.comparingDouble(player::distanceToSqr))
             .orElse(null);
         if (there == null && !OtherWorld.top(player.serverLevel())) {
             for (ServerLevel world3 : player.server.getAllLevels()) {
                 if (there == null && OtherWorld.top(world3)) {
-                    there = (BoryaEntity)world3.getEntities(ModEntities.BORYA, b -> b.isAlive()).stream().findFirst().orElse(null);
+                    there = (BoryaEntity)world3.getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player)).stream().findFirst().orElse(null);
                 }
             }
         }
@@ -64,7 +64,7 @@ public final class BoryaWindowServer {
         if (borya == null) {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
         } else {
-            player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaWindow(id, your, borya), Component.literal(PlayerLanguage.tr(player, "Боря"))));
+            player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaWindow(id, your, borya), borya.getName()));
             Platform.get().sendToPlayer(player, BoryaWindowState.from(borya));
             CompoundTag snapshot = new CompoundTag();
             snapshot.put("entries", borya.bubble().historySnapshot());
@@ -119,7 +119,9 @@ public final class BoryaWindowServer {
             for (ServerLevel world3 : server.getAllLevels()) {
                 for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
                     if (borya.bag() instanceof BoryaSack sack) {
-                        sack.atTake(inHand(borya));
+                        try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+                            sack.atTake(inHand(borya));
+                        }
                     }
                 }
             }

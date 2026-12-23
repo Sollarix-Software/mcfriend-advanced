@@ -962,10 +962,10 @@ final class Follow implements Task {
         if (who.tickCount >= this.nextLook) {
             this.nextLook = who.tickCount + 10;
             this.player = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> who.allowsControl((Player)entity) && EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
             if (this.player == null && !who.wasNearby()) {
                 this.player = who.level()
-                    .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+                    .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> who.allowsControl((Player)entity) && EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
             }
 
             this.youOnPrepWater = this.player != null && this.waterAboveByYou(who) != null;

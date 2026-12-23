@@ -201,8 +201,10 @@ public final class Pickaxe {
 
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, you.getBoundingBox().inflate(24.0))) {
                     borya.pickaxe().youBrokeBlock(server, where);
-                    if (ore) {
-                        borya.pickaxe().youMines(server, borya, you, where, what);
+                    if (ore && borya.allowsControl(you)) {
+                        try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+                            borya.pickaxe().youMines(server, borya, you, where, what);
+                        }
                     }
                 }
             }

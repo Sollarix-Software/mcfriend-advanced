@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.donila.friend.skills.WorldSkills;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -626,8 +627,28 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return kind != null && this.level().getGameTime() - this.orderedWhen > 100L ? null : kind;
     }
 
+    private static final EntityDataAccessor<java.util.Optional<UUID>> OWNER =
+        SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+
+    public java.util.Optional<UUID> ownerId() {
+        return this.entityData.get(OWNER);
+    }
+
+    public void setOwnerId(UUID owner) {
+        this.entityData.set(OWNER, java.util.Optional.of(owner));
+    }
+
+    public boolean isOwnedBy(Player player) {
+        return player != null && ownerId().filter(player.getUUID()::equals).isPresent();
+    }
+
+    public boolean allowsControl(Player player) {
+        return isOwnedBy(player) || Appearance.testWorld() && ownerId().isEmpty();
+    }
+
     protected void defineSynchedData(Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(OWNER, java.util.Optional.empty());
         builder.define(FACE, Eyes.began());
         builder.define(SAYS, Bubble.began());
         builder.define(VEIN, 0);
@@ -735,6 +756,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public void tick() {
+        try (var scope = WorldSkills.activate(this)) {
+            if (this.level() instanceof ServerLevel level && ownerId().isPresent()) {
+                BoryaProgress.tick(level.getServer().overworld());
+            }
+            tickCompanion();
+        }
+    }
+
+    private void tickCompanion() {
         if (!this.level().isClientSide) {
             this.notInOwnWorld();
             if (this.isRemoved()) {
@@ -1025,6 +1055,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        try (var scope = WorldSkills.activate(this)) {
+            return hurtCompanion(source, amount);
+        }
+    }
+
+    private boolean hurtCompanion(DamageSource source, float amount) {
         if (source.is(DamageTypes.MAGIC) && source.getEntity() == null && amount > 1.0F
             || source.is(DamageTypes.INDIRECT_MAGIC) && (source.getDirectEntity() instanceof ThrownPotion || source.getDirectEntity() instanceof AreaEffectCloud)) {
             amount /= 2.5F;
@@ -2277,6 +2313,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean startRevival(Player player) {
+        if (!allowsControl(player)) return false;
         if (!this.perished || this.revivalTick >= 0) {
             return false;
         }
@@ -2538,6 +2575,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!allowsControl(player)) return InteractionResult.PASS;
         if (this.perished && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) {
                 this.startRevival(player);
@@ -3343,6 +3381,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public boolean sendTo(BlockPos destination, Player owner) {
+        if (owner != null && !allowsControl(owner)) return false;
         if (owner != null && this.refusesHelp(owner)) {
             this.answer2(McFriend.id("player_hit_refuse"), owner);
             return false;
@@ -3837,6 +3876,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        if (nbt.hasUUID("CompanionOwner")) setOwnerId(nbt.getUUID("CompanionOwner"));
         this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
@@ -3939,6 +3979,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        ownerId().ifPresent(owner -> nbt.putUUID("CompanionOwner", owner));
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());

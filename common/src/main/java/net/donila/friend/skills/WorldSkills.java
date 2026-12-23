@@ -3,6 +3,11 @@ package net.donila.friend.skills;
 import net.donila.friend.platform.Platform;
 
 import java.util.ArrayList;
+import java.util.UUID;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.Companions;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 
 
@@ -22,7 +27,10 @@ public final class WorldSkills extends SavedData {
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final List<String> TOOL_ON_PREP_WALL = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
     private static final Factory<WorldSkills> FACTORY = new Factory<>(WorldSkills::newName, WorldSkills::load, null);
-    private static volatile WorldSkills now2 = new WorldSkills();
+    private static final ThreadLocal<WorldSkills> ACTIVE = new ThreadLocal<>();
+    private static final ThreadLocal<WorldSkills> UNSCOPED = ThreadLocal.withInitial(WorldSkills::new);
+    private static volatile WorldSkills client = new WorldSkills();
+    private static volatile MinecraftServer server;
     volatile List<String> opens2 = List.of();
     volatile int pointsFear;
     volatile int levelNFear;
@@ -84,32 +92,62 @@ public final class WorldSkills extends SavedData {
     }
 
     public static WorldSkills get() {
-        return now2;
+        WorldSkills active = ACTIVE.get();
+        if (active != null) return active;
+        MinecraftServer running = server;
+        if (running == null || !running.isSameThread()) return client;
+        return WALL ? legacy(running) : UNSCOPED.get();
+    }
+
+    private static WorldSkills legacy(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    public static WorldSkills forOwner(MinecraftServer server, UUID owner) {
+        // Keep the original NBT record as the migrated owner's record. The saved assignment is
+        // the only migration operation, so a restart cannot repeat a copy or reset progress.
+        if (owner.equals(Companions.legacyOwner(server))) return legacy(server);
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME + "_" + owner);
+    }
+
+    public static Scope activate(ServerPlayer player) {
+        return new Scope(forOwner(player.serverLevel().getServer(), player.getUUID()));
+    }
+
+    public static Scope activate(BoryaEntity borya) {
+        if (borya.level() instanceof ServerLevel level && borya.ownerId().isPresent()) {
+            return new Scope(forOwner(level.getServer(), borya.ownerId().orElseThrow()));
+        }
+        return new Scope(get());
+    }
+
+    public static final class Scope implements AutoCloseable {
+        private final WorldSkills previous = ACTIVE.get();
+
+        private Scope(WorldSkills active) {
+            ACTIVE.set(active);
+        }
+
+        @Override
+        public void close() {
+            if (previous == null) ACTIVE.remove();
+            else ACTIVE.set(previous);
+        }
     }
 
     public static void register() {
-        Platform.get().events().worldLoad((server, world3) -> {
-            if (world3.dimension() == Level.OVERWORLD) {
-                masterN = server;
-                opens(world3);
-            }
+        Platform.get().events().worldLoad((running, level) -> {
+            if (level.dimension() == Level.OVERWORLD) server = running;
         });
-        Platform.get().events().serverStopped(server -> {
-            now2 = new WorldSkills();
-            masterN = null;
+        Platform.get().events().serverStopped(running -> {
+            server = null;
+            UNSCOPED.remove();
         });
-        Platform.get().events().serverTickEnd(server -> BoryaProgress.tick(server.overworld()));
-    }
-
-    private static void opens(ServerLevel world3) {
-        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_skills");
+        if (WALL) Platform.get().events().serverTickEnd(running -> BoryaProgress.tick(running.overworld()));
     }
 
     void changed() {
-        this.setDirty();
-        if (remoteClient() && this == now2) {
-            SkillSync.clientChanged();
-        }
+        setDirty();
     }
 
     static WorldSkills load(CompoundTag TAG, Provider registries) {
@@ -259,19 +297,11 @@ public final class WorldSkills extends SavedData {
         return List.copyOf(with);
     }
 
-    /** Сервер, на котором идёт игра в этой JVM; на клиенте выделенного сервера он всегда null. */
-    private static volatile net.minecraft.server.MinecraftServer masterN;
-
-    /** True, если эта JVM — только клиент: настоящие очки хранит удалённый сервер. */
-    static boolean remoteClient() {
-        return masterN == null;
-    }
-
-    static void substitute(WorldSkills n2) {
-        now2 = n2;
+    static void substitute(WorldSkills snapshot) {
+        client = snapshot;
     }
 
     static void resetClient() {
-        now2 = new WorldSkills();
+        client = new WorldSkills();
     }
 }

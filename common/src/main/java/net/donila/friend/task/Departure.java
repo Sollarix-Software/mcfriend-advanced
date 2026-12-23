@@ -1,6 +1,10 @@
 package net.donila.friend.task;
 
 import java.util.Set;
+import java.util.HashSet;
+import java.util.UUID;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -30,6 +34,7 @@ public final class Departure extends SavedData {
     private static final String NAME = "mcfriend_borya_left";
     private static final Factory<Departure> FACTORY = new Factory<>(Departure::new, Departure::load, null);
     private boolean leave2;
+    private final Set<UUID> departed = new HashSet<>();
 
     private Departure() {
     }
@@ -37,11 +42,15 @@ public final class Departure extends SavedData {
     private static Departure load(CompoundTag TAG, Provider registries) {
         Departure by = new Departure();
         by.leave2 = TAG.getBoolean("ушёл");
+        for (var entry : TAG.getList("Owners", 11)) by.departed.add(NbtUtils.loadUUID(entry));
         return by;
     }
 
     public CompoundTag save(CompoundTag nbt, Provider registryLookup) {
         nbt.putBoolean("ушёл", this.leave2);
+        ListTag owners = new ListTag();
+        departed.forEach(id -> owners.add(NbtUtils.createUUID(id)));
+        nbt.put("Owners", owners);
         return nbt;
     }
 
@@ -53,6 +62,12 @@ public final class Departure extends SavedData {
         return world3 instanceof ServerLevel with && of(with.getServer()).leave2;
     }
 
+    public static boolean left(ServerPlayer player) {
+        Departure data = of(player.serverLevel().getServer());
+        return data.departed.contains(player.getUUID())
+            || data.leave2 && player.serverLevel().getServer().isSingleplayerOwner(player.getGameProfile());
+    }
+
     public static void forgetsForCheck(ServerLevel world3) {
         Departure by = of(world3.getServer());
         by.leave2 = false;
@@ -61,7 +76,7 @@ public final class Departure extends SavedData {
 
     public static void register() {
         Platform.get().events().entityLoad((entity, world3) -> {
-            if (entity instanceof BoryaEntity && leave2(world3)) {
+            if (entity instanceof BoryaEntity borya && borya.ownerId().isEmpty() && leave2(world3)) {
                 McFriend.LOGGER.info("Боря: он ушёл из этого мира навсегда — не появляется");
                 entity.discard();
             }
@@ -99,12 +114,15 @@ public final class Departure extends SavedData {
                 world3.addFreshEntity(lightning);
             }
 
-            for (ServerPlayer player : world3.getServer().getPlayerList().getPlayers()) {
-                player.sendSystemMessage(Component.translatable("mcfriend.walled.left").withStyle(ChatFormatting.RED));
-            }
-
             Departure by = of(world3.getServer());
-            by.leave2 = true;
+            UUID owner = who.ownerId().orElse(null);
+            if (owner == null) {
+                by.leave2 = true;
+            } else {
+                by.departed.add(owner);
+                ServerPlayer player = world3.getServer().getPlayerList().getPlayer(owner);
+                if (player != null) player.sendSystemMessage(Component.translatable("mcfriend.walled.left").withStyle(ChatFormatting.RED));
+            }
             by.setDirty();
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда, у {} {} {}", new Object[]{Math.round(where.x), Math.round(where.y), Math.round(where.z)});
             who.discard();

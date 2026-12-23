@@ -86,7 +86,7 @@ public final class BoryaChat {
     }
 
     private static boolean canAnswer(ServerPlayer from, BoryaEntity borya, double maxDistance) {
-        return from.isAlive() && !from.isSpectator() && borya.isAlive() && !borya.isSleeping() && !borya.inFaint()
+        return from.isAlive() && !from.isSpectator() && borya.allowsControl(from) && borya.isAlive() && !borya.isSleeping() && !borya.inFaint()
             && borya.level() == from.level() && borya.distanceToSqr(from) <= maxDistance;
     }
 }
