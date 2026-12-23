@@ -40,6 +40,12 @@ public final class RecoveryModule {
     private static final String NO = "recovery_no/";
     private static boolean supported;
     private static Provider selected;
+    private static java.util.function.Predicate<ServerPlayer> returnItems =
+        player -> BoryaSkills.learned(BoryaSkills.RETURN_ITEMS);
+
+    public static void setReturnItemsLookup(java.util.function.Predicate<ServerPlayer> lookup) {
+        returnItems = lookup;
+    }
     private static final Map<String, Provider> providers = new HashMap<>();
     private static final Map<UUID, Route> routes = new HashMap<>();
     private static final Map<UUID, UUID> announced = new HashMap<>();
@@ -157,8 +163,8 @@ public final class RecoveryModule {
             level.dimension().location(), pos.immutable(), entity, false));
         data.setDirty();
         missingCorpse.remove(identity.owner());
-        if (entity == null || !option(CORPSE, "guard") || !BoryaSkills.learned(BoryaSkills.RETURN_ITEMS)
-                || !(level.getPlayerByUUID(identity.owner()) instanceof ServerPlayer player)) return;
+        if (entity == null || !option(CORPSE, "guard")
+                || !(level.getPlayerByUUID(identity.owner()) instanceof ServerPlayer player) || !returnItems.test(player)) return;
         BoryaEntity guard = level.getEntitiesOfClass(BoryaEntity.class, new AABB(pos).inflate(24),
                 borya -> able(borya) && !routes.containsKey(borya.getUUID()) && accompanies(borya, player))
             .stream().min(Comparator.comparingDouble(borya -> borya.distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
@@ -198,7 +204,7 @@ public final class RecoveryModule {
     }
 
     private static RecoveryTarget current(ServerPlayer player) {
-        if (!available(BoryaSkills.RETURN_ITEMS) || !BoryaSkills.learned(BoryaSkills.RETURN_ITEMS)) return null;
+        if (!available(BoryaSkills.RETURN_ITEMS) || !returnItems.test(player)) return null;
         RecoveryVersion data = RecoveryVersion.get(player.serverLevel().getServer());
         RecoveryTarget target = data.targets.get(player.getUUID());
         if (target == null || !target.provider().equals(selected.id)) return null;
@@ -360,11 +366,17 @@ public final class RecoveryModule {
     }
 
     private static boolean ownedBy(BoryaEntity borya, ServerPlayer player) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+            return companion.ownerId().filter(player.getUUID()::equals).isPresent();
+        }
         var home = borya.home().home();
         return home == null || home.whose() == null || home.whose().equals(player.getUUID());
     }
 
     private static boolean accompanies(BoryaEntity borya, ServerPlayer player) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+            return companion.ownerId().filter(player.getUUID()::equals).isPresent();
+        }
         var home = borya.home().home();
         if (home != null && home.whose() != null) return home.whose().equals(player.getUUID());
         return borya.tasks().boatCompanion() == player;

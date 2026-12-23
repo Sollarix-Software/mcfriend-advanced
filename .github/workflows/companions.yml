@@ -1,0 +1,61 @@
+name: Personal companions acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'common/**'
+      - 'modules/api/**'
+      - 'modules/recovery/**'
+      - 'loaders/**'
+      - 'tools/ci/companions/**'
+      - '.github/workflows/companions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  multiplayer:
+    name: ${{ matrix.loader }} 1.21.1 · ${{ matrix.scenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, forge, neoforge]
+        scenario: [dedicated, lan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install software rendering and Xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+      - name: Compile the development game and acceptance probe
+        working-directory: loaders/${{ matrix.loader }}-1.21.1
+        run: |
+          chmod +x ./gradlew
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew classes -PcompanionAcceptance --console=plain
+      - name: Run the two-player scenario
+        run: |
+          python3 -u tools/ci/companions/run.py "loaders/${{ matrix.loader }}-1.21.1" \
+            "$RUNNER_TEMP/companions" "${{ matrix.scenario }}"
+      - name: Upload multiplayer logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: companions-${{ matrix.loader }}-${{ matrix.scenario }}
+          path: |
+            ${{ runner.temp }}/companions/**
+            loaders/${{ matrix.loader }}-1.21.1/run/companions-*/logs/latest.log
+            loaders/${{ matrix.loader }}-1.21.1/run/companions-*/crash-reports/*.txt
+          retention-days: 14

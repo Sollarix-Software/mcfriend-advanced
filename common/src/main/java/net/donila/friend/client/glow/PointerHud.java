@@ -207,7 +207,7 @@ public final class PointerHud {
         BoryaEntity best = null;
         double bestDistance = RANGE * RANGE;
         for (BoryaEntity borya : player.level().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(RANGE))) {
-            if (!borya.isAlive()) {
+            if (!borya.isAlive() || !borya.allowsControl(player)) {
                 continue;
             }
             double distance = player.distanceToSqr(borya);

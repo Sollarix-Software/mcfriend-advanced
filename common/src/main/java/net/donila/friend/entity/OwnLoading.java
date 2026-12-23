@@ -31,8 +31,8 @@ public final class OwnLoading extends SavedData {
         return (OwnLoading)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_own_loading");
     }
 
-    boolean hasSavedCompanion() {
-        return !this.where.isEmpty();
+    boolean hasUnregisteredCompanion(java.util.Collection<UUID> registered) {
+        return this.where.keySet().stream().anyMatch(id -> !registered.contains(id));
     }
 
     public static void register() {

@@ -119,3 +119,25 @@ tasks.register('checkCommonPurity') {
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
 }
+
+
+if (providers.gradleProperty('companionAcceptance').isPresent()) {
+    apply from: '../../tools/ci/companions/probe.gradle'
+    def instance = providers.gradleProperty('companionInstance').orElse('probe').get()
+    def address = providers.gradleProperty('companionAddress').orNull
+    def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
+    neoForge.runs.named('client') {
+        gameDirectory = project.file("run/companions-$instance")
+        programArgument '--username'
+        programArgument username
+        if (address != null) {
+            programArgument '--quickPlayMultiplayer'
+            programArgument address
+        }
+        jvmArgument '-Xmx1G'
+    }
+    neoForge.runs.named('server') {
+        gameDirectory = project.file('run/companions-server')
+        jvmArgument '-Xmx1G'
+    }
+}

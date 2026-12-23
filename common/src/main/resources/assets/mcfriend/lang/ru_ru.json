@@ -208,5 +208,12 @@
   "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
   "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
   "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
-  "mcfriend.settings.integration.toughasnails": "Tough As Nails"
+  "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.companion.name": "Имя спутника",
+  "mcfriend.companion.save": "Сохранить имя и скин спутника",
+  "mcfriend.companion.skills": "Навыки · %s",
+  "mcfriend.companion.legacy_assigned": "Боря из старого сохранения и его прогресс закреплены за игроком.",
+  "mcfriend.companion.legacy_unavailable": "Не удалось назначить Борю из старого сохранения.",
+  "mcfriend.companion.ai_enabled": "Внешний ИИ в этом мире включён.",
+  "mcfriend.companion.ai_disabled": "Внешний ИИ в этом мире выключен."
 }

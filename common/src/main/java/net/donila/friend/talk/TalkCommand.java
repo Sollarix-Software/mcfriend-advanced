@@ -52,7 +52,7 @@ public final class TalkCommand {
 
         for (BoryaEntity one : player.serverLevel().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(32.0))) {
             double distance = one.distanceToSqr(player);
-            if (distance < best) {
+            if (distance < best && one.allowsControl(player)) {
                 best = distance;
                 who = one;
             }

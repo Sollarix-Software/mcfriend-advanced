@@ -22,10 +22,6 @@ public class Mind {
 
     public boolean ask(String playerName, String memory, String situation, boolean english) {
         Settings settings = Settings.get();
-        if (!settings.enabled) {
-            return false;
-        }
-
         if (!this.thinking.compareAndSet(false, true)) {
             return false;
         }

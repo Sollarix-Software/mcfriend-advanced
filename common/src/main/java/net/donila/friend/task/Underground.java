@@ -235,7 +235,7 @@ public final class Underground {
                     Set<BlockPos> oreVein = oreVein(world3, where, which);
 
                     for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(where).inflate(18.0))) {
-                        borya.underGround().youBreaks(borya, where, oreVein);
+                        if (borya.allowsControl(you)) borya.underGround().youBreaks(borya, where, oreVein);
                     }
                 }
             }
@@ -245,6 +245,7 @@ public final class Underground {
         Platform.get().events().blockBroken((world3, you, where, what, block) -> {
             if (world3 instanceof ServerLevel server && !you.isSpectator()) {
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, you.getBoundingBox().inflate(16.0))) {
+                    if (!borya.allowsControl(you)) continue;
                     borya.underGround().youBroke(borya, you, where);
                     borya.underGround().youDiggingOut(server, where, what);
                 }

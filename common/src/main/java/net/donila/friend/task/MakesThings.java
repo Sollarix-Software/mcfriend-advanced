@@ -922,7 +922,7 @@ public final class MakesThings implements Task, Crafts {
     public static InteractionResult click(Player player, Level level, InteractionHand hand, BlockHitResult whereTo) {
         if (!level.isClientSide() && level instanceof ServerLevel world3 && hand == InteractionHand.MAIN_HAND) {
             for (BoryaEntity b : world3.getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(64.0))) {
-                if (b.stockTree().waitShow2(player.getUUID())) {
+                if (b.allowsControl(player) && b.stockTree().waitShow2(player.getUUID())) {
                     BlockPos cell = world3.getBlockState(whereTo.getBlockPos()).canBeReplaced() ? whereTo.getBlockPos() : whereTo.getBlockPos().relative(whereTo.getDirection());
                     if (!WoodenThings.maySetDown(world3, b, cell)) {
                         player.displayClientMessage(Component.translatable(b.stockIron().placesFurnace ? "mcfriend.furnace.cant" : "mcfriend.table.cant"), true);

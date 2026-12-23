@@ -118,7 +118,7 @@ public final class Pickaxe {
     private boolean willSayNoSecond;
 
     static Player you(ServerLevel world3, BoryaEntity who, double nearest) {
-        return world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), nearest, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+        return who.nearbyOwner(nearest);
     }
 
     static boolean inPlace(ServerLevel world3, BoryaEntity who, Player you) {
@@ -201,8 +201,10 @@ public final class Pickaxe {
 
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, you.getBoundingBox().inflate(24.0))) {
                     borya.pickaxe().youBrokeBlock(server, where);
-                    if (ore) {
-                        borya.pickaxe().youMines(server, borya, you, where, what);
+                    if (ore && borya.allowsControl(you)) {
+                        try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+                            borya.pickaxe().youMines(server, borya, you, where, what);
+                        }
                     }
                 }
             }

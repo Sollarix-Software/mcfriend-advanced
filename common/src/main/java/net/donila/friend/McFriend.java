@@ -101,6 +101,11 @@ public class McFriend {
     public static void init(Runnable optionalModules) {
         ModEntities.register();
         FriendModules.init(() -> {
+            RecoveryModule.setReturnItemsLookup(player -> {
+                try (var scope = WorldSkills.activate(player)) {
+                    return net.donila.friend.skills.BoryaSkills.learned(net.donila.friend.skills.BoryaSkills.RETURN_ITEMS);
+                }
+            });
             RecoveryModule.register();
             AdAstraConditions.register();
             net.donila.friend.task.Tasks.registerIntegrations();
@@ -132,6 +137,7 @@ public class McFriend {
         Platform.get().network().s2c(HoldKeys.TYPE, HoldKeys.CODEC);
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(CarrySpeech.TYPE, CarrySpeech.CODEC);
+        Platform.get().network().s2c(net.donila.friend.talk.PrivateSpeech.TYPE, net.donila.friend.talk.PrivateSpeech.CODEC);
         Platform.get().network().s2c(ChatReply.TYPE, ChatReply.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
         Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);
@@ -149,7 +155,7 @@ public class McFriend {
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
                         BoryaEntity borya = player.serverLevel()
-                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
                             .stream()
                             .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
@@ -189,7 +195,7 @@ public class McFriend {
                 BlockPos head = s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
 
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0))) {
-                    if (Sleep.yields3(borya, head, player)) {
+                    if (borya.allowsControl(player) && Sleep.yields3(borya, head, player)) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -207,6 +213,8 @@ public class McFriend {
         Fight.register();
         WorldSkills.register();
         Appearance.register();
+        net.donila.friend.entity.CompanionStyle.register();
+        net.donila.friend.entity.CompanionAi.register();
         Departure.register();
         BoryaTab.register();
         Replay.register();

@@ -66,7 +66,7 @@ public final class Inventory {
     }
 
     public static Player you(BoryaEntity who) {
-        return who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), 10.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+        return who.nearbyOwner(10.0);
     }
 
     public void picksUp(BoryaEntity who, AABB box, Predicate<ItemEntity> TAKE) {

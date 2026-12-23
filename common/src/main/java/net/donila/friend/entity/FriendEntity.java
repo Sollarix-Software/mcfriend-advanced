@@ -251,7 +251,7 @@ public class FriendEntity extends PathfinderMob {
             this.miningTarget = this.pickMiningTarget();
             this.explain(seen, this.miningTarget);
             if (fresh != null && nearby != null && !this.mind.isThinking()) {
-                if (Settings.get().enabled) {
+                if (this.level() instanceof net.minecraft.server.level.ServerLevel level && CompanionAi.enabled(level.getServer())) {
                     this.known.add(fresh.block());
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
                     boolean english = !Language.isRussian(PlayerLanguage.code(nearby));

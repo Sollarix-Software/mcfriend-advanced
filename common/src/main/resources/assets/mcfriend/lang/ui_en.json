@@ -749,5 +749,11 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[home] Outside the zones (home: yes, temporary place: yes)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[home] Outside the zones (home: yes, temporary place: no)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[home] Outside the zones (home: no, temporary place: yes)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)",
+  "О, привет! Ты к нам в гости?": "Oh, hi! Are you here to visit?",
+  "Привет, поиграем?": "Hi, want to play?",
+  "Давай, только недолго.": "Sure, just for a bit.",
+  "Смотри, какой танец!": "Look at this dance!",
+  "Догоняй!": "Catch me!",
+  "Я спрячусь, а ты ищи!": "I'll hide, you seek!"
 }

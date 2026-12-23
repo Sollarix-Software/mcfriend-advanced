@@ -136,7 +136,7 @@ public final class Wheel {
 
     public static BoryaEntity nearest2(ServerPlayer player) {
         return player.serverLevel()
-            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.distanceToSqr(player) <= 16384.0)
+            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player) && b.distanceToSqr(player) <= 16384.0)
             .stream()
             .min(Comparator.comparingDouble(player::distanceToSqr))
             .orElse(null);
@@ -790,6 +790,12 @@ public final class Wheel {
     }
 
     public static void opens2(ServerPlayer player, WheelAsk requestWord) {
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            openForOwner(player, requestWord);
+        }
+    }
+
+    private static void openForOwner(ServerPlayer player, WheelAsk requestWord) {
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
             BoryaEntity far = BoryaWindowServer.whose(player);
@@ -814,6 +820,12 @@ public final class Wheel {
     }
 
     public static boolean choice(ServerPlayer player, WheelPick choice) {
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            return chooseForOwner(player, choice);
+        }
+    }
+
+    private static boolean chooseForOwner(ServerPlayer player, WheelPick choice) {
         String id = choice.id();
         if ("пассив".equals(id)) {
             ActiveSearch.togglePassive(player);
@@ -832,6 +844,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            borya.cancelMeeting();
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":

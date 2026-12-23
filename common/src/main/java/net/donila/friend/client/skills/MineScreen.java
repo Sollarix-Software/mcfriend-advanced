@@ -365,17 +365,7 @@ public class MineScreen extends Screen {
     }
 
     private static boolean reachable(MineScreen.Node n) {
-        if (MineProgress.take(n.id())) {
-            return false;
-        }
-
-        for (int with = 1; with < n.st(); with++) {
-            if (!wallOpens(with)) {
-                return false;
-            }
-        }
-
-        return onlyWall(n);
+        return net.donila.friend.skills.SkillPurchases.mineReachable(n.id());
     }
 
     private boolean closes(int after) {
@@ -736,7 +726,7 @@ public class MineScreen extends Screen {
 
     private void take2(MineScreen.Node n) {
         if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == MineScreen.Kind.MAY) {
-            if (!pickaxe(n) && MineProgress.take2(n.id())) {
+            if (!pickaxe(n) && net.donila.friend.skills.SkillSync.request("mine", n.id())) {
                 this.take = new MineScreen.Taking(n, Util.getMillis());
             } else {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);

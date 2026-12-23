@@ -32,6 +32,10 @@ public final class ModSettingsScreen extends Screen {
     private static final int HEADER = 24;
     private static final int PAD = 14;
     private static boolean pending;
+    private static boolean pendingName;
+    private static boolean promptedName;
+    private EditBox companionName;
+    private int selectedSkin;
 
     private final Screen parent;
     private final boolean onboarding;
@@ -96,10 +100,28 @@ public final class ModSettingsScreen extends Screen {
         }
     }
 
-    public static void openIfNeeded(Minecraft client) {
-        if (!pending || Onboarding.done() || client.player == null || client.screen != null) return;
+    static void companionAvailable(boolean unnamed) {
+        pendingName = unnamed && !promptedName;
+    }
+
+    static void companionDisconnected() {
         pending = false;
-        client.setScreen(new ModSettingsScreen(null, true));
+        pendingName = false;
+        promptedName = false;
+    }
+
+    public static void openIfNeeded(Minecraft client) {
+        if (client.player == null || client.screen != null) return;
+        if (pending && !Onboarding.done() && CompanionProfile.available()) {
+            pending = false;
+            promptedName = true;
+            pendingName = false;
+            client.setScreen(new ModSettingsScreen(null, true));
+        } else if (pendingName) {
+            promptedName = true;
+            pendingName = false;
+            client.setScreen(new ModSettingsScreen(null, false, View.APPEARANCE));
+        }
     }
 
     @Override
@@ -114,6 +136,7 @@ public final class ModSettingsScreen extends Screen {
     @Override
     protected void init() {
         captions.clear();
+        companionName = null;
         modelBox = null;
         urlBox = null;
         keyBox = null;
@@ -169,10 +192,19 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initAppearance() {
-        place(3 * row, true);
+        place((CompanionProfile.available() ? 5 : 3) * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
+        selectedSkin = CompanionProfile.skin();
+        if (CompanionProfile.available()) {
+            String key = "mcfriend.companion.name";
+            companionName = input(x, y, w, key, CompanionProfile.name(), 24);
+            companionName.setHint(CompanionProfile.displayName());
+            y += row;
+            addPress(Component.translatable("mcfriend.companion.save"), button -> saveCompanion(), x, y, w);
+            y += row;
+        }
         addCoatButton(x, y, w);
         y += row;
         addPress(speechLabel(), button -> {
@@ -252,9 +284,12 @@ public final class ModSettingsScreen extends Screen {
             rebuildWidgets();
         }, x, y, w);
         y += row;
-        addPress(line("mcfriend.settings.ai.enabled", AiSettings.enabled()), button -> {
-            AiSettings.toggleEnabled();
-            button.setMessage(line("mcfriend.settings.ai.enabled", AiSettings.enabled()));
+        addPress(line("mcfriend.settings.ai.enabled", aiEnabled()), button -> {
+            boolean next = !aiEnabled();
+            var server = this.minecraft.getSingleplayerServer();
+            if (server == null) AiSettings.toggleEnabled();
+            else server.execute(() -> net.donila.friend.entity.CompanionAi.setEnabled(server, next));
+            button.setMessage(line("mcfriend.settings.ai.enabled", next));
             refreshStatus();
         }, x, y, w);
         y += row;
@@ -436,7 +471,12 @@ public final class ModSettingsScreen extends Screen {
         rebuildWidgets();
     }
 
+    private void saveCompanion() {
+        if (companionName != null) CompanionProfile.update(companionName.getValue(), selectedSkin);
+    }
+
     private void next() {
+        if (view == View.APPEARANCE) saveCompanion();
         view = switch (view) {
             case WELCOME -> View.APPEARANCE;
             case APPEARANCE -> remote ? View.FINISH : View.AI;
@@ -450,6 +490,11 @@ public final class ModSettingsScreen extends Screen {
 
     private void closeToParent() {
         if (this.minecraft != null) this.minecraft.setScreen(parent);
+    }
+
+    private boolean aiEnabled() {
+        var server = this.minecraft.getSingleplayerServer();
+        return server == null ? AiSettings.enabled() : net.donila.friend.entity.CompanionAi.enabled(server);
     }
 
     private void refreshStatus() {
@@ -568,13 +613,15 @@ public final class ModSettingsScreen extends Screen {
     /** Same coat cycle as the button #154 added: {@code BoryaSkins.cycle()} writes {@code borya.skin} at once. */
     private void addCoatButton(int x, int y, int w) {
         addPress(skinLabel(), button -> {
-            BoryaSkins.cycle();
+            selectedSkin = (selectedSkin + 1) % BoryaSkins.skins().size();
+            if (CompanionProfile.available()) saveCompanion();
+            else BoryaSkins.cycle();
             button.setMessage(skinLabel());
         }, x, y, w);
     }
 
-    private static Component skinLabel() {
-        return Component.translatable("mcfriend.settings.skin", BoryaSkins.get().name());
+    private Component skinLabel() {
+        return Component.translatable("mcfriend.settings.skin", BoryaSkins.byId(selectedSkin).name());
     }
 
     private static Component speechLabel() {

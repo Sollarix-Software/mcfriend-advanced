@@ -54,6 +54,7 @@ public final class BoryaChatAcceptance implements ClientModInitializer {
             this.stage++;
             return;
         }
+        if (game.screen instanceof ModSettingsScreen) game.setScreen(null);
         if (game.player == null || game.level == null || game.screen != null || game.getConnection() == null) return;
 
         BoryaEntity borya = game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(16),
@@ -63,6 +64,8 @@ public final class BoryaChatAcceptance implements ClientModInitializer {
         String bubble = borya.bubble().textForClient();
         switch (this.stage) {
             case 1 -> {
+                game.getSingleplayerServer().execute(() ->
+                    net.donila.friend.entity.CompanionAi.setEnabled(game.getSingleplayerServer(), true));
                 BubbleHud.where(BubbleHud.Where.CHAT);
                 game.getConnection().sendChat("Боря сейчас рядом.");
                 game.getConnection().sendChat("Боряня, это не обращение.");
@@ -98,7 +101,7 @@ public final class BoryaChatAcceptance implements ClientModInitializer {
                 if (!bubble.contains("CI_REPLY_BOTH") || !borya.bubble().chatReplyForClient()) return;
                 if (!BubbleHud.aboveHead()) throw new IllegalStateException("both mode did not enable the bubble");
                 game.getSingleplayerServer().execute(() -> {
-                    Settings.get().enabled = false;
+                    net.donila.friend.entity.CompanionAi.setEnabled(game.getSingleplayerServer(), false);
                     this.disabled = true;
                 });
                 this.stage++;

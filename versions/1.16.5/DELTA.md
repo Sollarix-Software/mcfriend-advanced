@@ -113,3 +113,5 @@ Fabric — обычный `gradlew build` (JDK 21). Forge — конвейер: 
 → транспайл → `tools/mixin_srg.py` → `tools/build-forge.py` (javac --release 8 + ремап yarn→MCP)
 → `gradlew jar reobfJar` (JDK 8). Таблицы `intermediary.tiny` и `yarn.tiny` лежат в
 `forge/mappings/`, чтобы сборка не зависела от кеша loom.
+
+Персональные компаньоны и встречи из #161 доступны в линии 1.21.1. В этой версии Боря общий для мира.

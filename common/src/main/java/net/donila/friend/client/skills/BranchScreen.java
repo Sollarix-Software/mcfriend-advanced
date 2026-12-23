@@ -138,9 +138,8 @@ public class BranchScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
             boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
-                : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
-                ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
-                : BoryaProgress.take2(this.under.id());
+                : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id())
+                : net.donila.friend.skills.SkillSync.request(this.branch.id(), this.under.id());
             if (take) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 SkillSounds.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
