@@ -18,15 +18,17 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -35,9 +37,9 @@ import org.lwjgl.glfw.GLFW;
 public final class MiningAcceptance implements ClientModInitializer {
     private static final String STOP = "шахта_хватит";
     private static final WheelPick FINISH = new WheelPick(STOP, Long.MIN_VALUE);
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, LOAD, SERVER, WHEEL, FINISHED, DONE }
+    private enum Stage { CREATE_WORLD, LOAD, SERVER, WHEEL, FINISHED, DONE }
 
-    private Stage stage = Stage.TITLE;
+    private Stage stage = Stage.CREATE_WORLD;
     private long started = System.nanoTime();
     private CompletableFuture<BoryaEntity> serverResult;
     private CompletableFuture<Boolean> cancelled;
@@ -51,21 +53,16 @@ public final class MiningAcceptance implements ClientModInitializer {
     private void tick(Minecraft game) {
         if (this.stage == Stage.DONE) return;
         try {
-            require(System.nanoTime() - this.started < 210_000_000_000L, "timeout in " + this.stage);
+            require(System.nanoTime() - this.started < 210_000_000_000L, "timeout in " + this.stage + ", screen=" + game.screen);
             switch (this.stage) {
-                case TITLE -> {
-                    if (game.screen instanceof TitleScreen) {
-                        Onboarding.markDone();
-                        game.setScreen(new SelectWorldScreen(game.screen));
-                        this.stage = Stage.SELECT_WORLD;
-                    }
-                }
-                case SELECT_WORLD -> {
-                    if (game.screen instanceof CreateWorldScreen) this.stage = Stage.CREATE_WORLD;
-                    else if (game.screen instanceof SelectWorldScreen) create(game.screen);
-                }
                 case CREATE_WORLD -> {
-                    if (create(game.screen)) this.stage = Stage.LOAD;
+                    if (game.getOverlay() != null) return;
+                    Onboarding.markDone();
+                    LevelSettings settings = new LevelSettings("Mining acceptance", GameType.SURVIVAL, false,
+                        Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
+                    game.createWorldOpenFlows().createFreshLevel("ci-mining", settings,
+                        new WorldOptions(20261031L, false, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
+                    this.stage = Stage.LOAD;
                 }
                 case LOAD -> {
                     if (game.screen != null || game.player == null || game.getSingleplayerServer() == null) return;
@@ -134,6 +131,7 @@ public final class MiningAcceptance implements ClientModInitializer {
 
     private static BoryaEntity serverScenarios(ServerPlayer player) throws Exception {
         ServerLevel level = player.serverLevel();
+        level.setDayTime(6000L);
         level.setWeatherParameters(12000, 0, false, false);
         OpenSkills.opens2("mine", "к1");
         OpenSkills.opens2("mine", "к2");
@@ -218,17 +216,6 @@ public final class MiningAcceptance implements ClientModInitializer {
 
         mine.requestTorches(borya, player, goal);
         return borya;
-    }
-
-    private static boolean create(Screen screen) {
-        if (screen == null) return false;
-        for (var widget : screen.children()) {
-            if (widget instanceof AbstractButton button && button.active
-                && button.getMessage().getString().equals(I18n.get("selectWorld.create"))) {
-                return screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
-            }
-        }
-        return false;
     }
 
     private static Field field(Class<?> owner, String name) throws ReflectiveOperationException {
