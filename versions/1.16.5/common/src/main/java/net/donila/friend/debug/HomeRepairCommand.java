@@ -106,7 +106,7 @@ public final class HomeRepairCommand {
 
     private static BoryaEntity borya(ServerCommandSource source) {
         ServerWorld world = source.getWorld();
-        return world.getEntitiesByType(ModEntities.BORYA, entity -> entity.isAlive()).stream().findFirst().orElse(null);
+        return (BoryaEntity) world.getEntitiesByType(ModEntities.BORYA, entity -> entity.isAlive()).stream().findFirst().orElse(null);
     }
 
     @FunctionalInterface

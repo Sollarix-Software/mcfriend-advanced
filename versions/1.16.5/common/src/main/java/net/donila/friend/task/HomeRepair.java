@@ -505,7 +505,7 @@ public final class HomeRepair implements Task {
 
     static boolean allowed(ServerWorld world, BlockPos pos, BlockState state) {
         if (state.isAir() || !state.getFluidState().isEmpty()) return false;
-        if (state.hasBlockEntity() || world.getBlockEntity(pos) != null) return false;
+        if (state.getBlock().hasBlockEntity() || world.getBlockEntity(pos) != null) return false;
         if (state.getBlock() instanceof FarmlandBlock || state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock) return false;
         if (state.isOf(Blocks.FARMLAND) || state.isOf(Blocks.CHEST) || state.isOf(Blocks.BARREL) || state.isOf(Blocks.TRAPPED_CHEST)) return false;
         return !state.getCollisionShape(world, pos).isEmpty() || state.isOf(Blocks.DIRT) || state.isOf(Blocks.GRASS_BLOCK);
