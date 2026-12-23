@@ -216,6 +216,7 @@ jobs:
     needs: [verify-version, build, forge-legacy]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
       id-token: write
@@ -392,6 +393,7 @@ jobs:
   publish-modrinth:
     name: publish-modrinth
     runs-on: ubuntu-latest
+    environment: release
     needs: [publish]
     if: >-
       always()
@@ -421,6 +423,7 @@ jobs:
   publish-curseforge:
     name: publish-curseforge
     runs-on: ubuntu-latest
+    environment: release
     needs: [publish, publish-modrinth]
     if: >-
       always()
