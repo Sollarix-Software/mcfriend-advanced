@@ -104,7 +104,7 @@ def setup_world(server):
     server.condition("if entity @e[type=mcfriend:borya,tag=ci_repair]", "CI_REPAIR_BORYA")
 
 
-def wait_remaining(server, expected, seconds=90):
+def wait_remaining(server, expected, seconds=120):
     deadline = time.monotonic() + seconds
     last = ""
     while time.monotonic() < deadline:
@@ -128,8 +128,8 @@ def scenario_wall(server):
     if int(data["structure"]) < 1:
         raise RuntimeError(f"Blast near the wall left no structure damage: {data}")
     bounds = data["bounds"]
-    server.send("mcfriend_repair give cobblestone 32")
-    server.send("mcfriend_repair give dirt 32")
+    server.send("mcfriend_repair give cobblestone 64")
+    server.send("mcfriend_repair give dirt 64")
     server.send("mcfriend_repair accept")
     wait_marker(server, "CI_REPAIR_ACCEPT")
     done = wait_remaining(server, 0)

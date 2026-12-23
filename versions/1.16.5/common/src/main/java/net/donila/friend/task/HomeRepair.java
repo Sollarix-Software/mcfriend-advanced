@@ -313,7 +313,7 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        if (now < nextPlacement || !world.getOtherEntities(null, new net.minecraft.util.math.Box(next.pos)).isEmpty()) return;
+        if (now < nextPlacement || !world.getOtherEntities(who, new net.minecraft.util.math.Box(next.pos)).isEmpty()) return;
         place(who, world, player, next, craterPass);
     }
 

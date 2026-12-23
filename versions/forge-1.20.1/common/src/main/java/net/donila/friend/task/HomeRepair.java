@@ -320,7 +320,7 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        if (now < nextPlacement || !world.getEntities(null, new AABB(next.pos)).isEmpty()) return;
+        if (now < nextPlacement || !world.getEntities(who, new AABB(next.pos)).isEmpty()) return;
         place(who, world, player, next, craterPass);
     }
 
