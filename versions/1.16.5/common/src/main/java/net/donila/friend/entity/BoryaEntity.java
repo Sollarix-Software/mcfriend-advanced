@@ -1031,7 +1031,6 @@ Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.getEntityWorld().isClient && (this.isBlocking() && !source.isUnblockable());
         float was = this.getHealth();
-        float absorption = this.getAbsorptionAmount();
         Vec3d move2To = this.getVelocity();
         this.inShieldNow = inShield && amount > 0.0f;
         try {
@@ -1070,8 +1069,9 @@ Speaks {
             Fight.dashedGrazes(this);
         }
         if (painful && !this.getEntityWorld().isClient) {
+            // Удары игрока здоровье не меняют: applyDamage их пропускает.
+            // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getAttacker() instanceof PlayerEntity) {
                 this.reactToPlayerHit((PlayerEntity)source.getAttacker());
             } else {
