@@ -801,6 +801,10 @@ public final class Pickaxe {
                     lavaWater++;
                 } else {
                     BlockState s = world3.getBlockState(b);
+                    OwnMine.Expedition expedition = self ? who.ownMine().trip() : null;
+                    if (expedition != null && !expedition.goals2.accepts(Underground.ore(s))) {
+                        continue;
+                    }
                     if (!existsThan(who, s)) {
                         notTake++;
                     } else if (!Underground.saw2(world3, who, b)) {
@@ -896,6 +900,7 @@ public final class Pickaxe {
         for (BlockPos b : this.oreVein.block2) {
             double d3 = Vec3.atCenterOf(b).distanceToSqr(eye2);
             if (!(d3 >= nearest)
+                && world3.isLoaded(b)
                 && oreWhether(world3, b, this.oreVein.which)
                 && opens(world3, b)
                 && !this.notTouchesIt.containsKey(b)

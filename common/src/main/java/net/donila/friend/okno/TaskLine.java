@@ -143,6 +143,10 @@ public final class TaskLine {
     }
 
     public static TaskLine.Task from(BoryaEntity b) {
+        String mining = b.ownMine().status();
+        if (!mining.isEmpty()) {
+            return new TaskLine.Task(mining, new ItemStack(Items.IRON_PICKAXE), WITHOUT);
+        }
         net.donila.friend.task.Task task2 = b.tasks().current();
         TaskLine.Manner how = b.ordered() ? COMMAND_ORDER : (task2 == null ? NOTHING : DOES.get(task2.name()));
         if (how == null) {
