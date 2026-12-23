@@ -1006,6 +1006,12 @@ public final class MakesThings implements Task, Crafts {
         return Wood.rain(world3, who) && !BoryaBed.inHome(home, furnace) && world3.canSeeSky(furnace.above());
     }
 
+    // К печке за готовыми слитками идти, только если мешок их примет: с полным мешком он брал «0 слитков»
+    // и через 2 с шёл снова.
+    private static boolean ingotNowhere(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, IronStock emph) {
+        return Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0 && !bagTakes(who, new ItemStack(Items.IRON_INGOT));
+    }
+
     static int smelter3(IronThings.Spread r2) {
         return Math.min(Math.max(0, r2.onPrepGoals - r2.ingot - r2.inFurnace), r2.raw);
     }
@@ -1081,7 +1087,7 @@ public final class MakesThings implements Task, Crafts {
         IronStock emph = who.stockIron();
         if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2())) {
             AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, emph.smelter2());
-            if (furnace2 != null && !underRain(who, world3, home, emph.smelter2())) {
+            if (furnace2 != null && !underRain(who, world3, home, emph.smelter2()) && !ingotNowhere(who, furnace2, emph)) {
                 boolean READY = Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0;
                 if (READY || Furnace.fire(world3, furnace2) > 0 || Furnace.existsThanHeatIt(who) || emph.fuelTookAway() > 0) {
                     this.furnace = emph.smelter2();
