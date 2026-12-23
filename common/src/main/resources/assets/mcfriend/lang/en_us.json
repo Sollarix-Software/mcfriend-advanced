@@ -208,5 +208,12 @@
   "mcfriend.build.changed": "Borya can no longer build this proposal.",
   "mcfriend.build.materials": "Borya needs %s × %s.",
   "mcfriend.bag.capacity": "Borya’s bag (%s slots)",
-  "mcfriend.settings.integration.toughasnails": "Tough As Nails"
+  "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.companion.name": "Companion name",
+  "mcfriend.companion.save": "Save companion name and skin",
+  "mcfriend.companion.skills": "Skills · %s",
+  "mcfriend.companion.legacy_assigned": "Assigned the legacy companion and its progress.",
+  "mcfriend.companion.legacy_unavailable": "The legacy companion could not be assigned.",
+  "mcfriend.companion.ai_enabled": "External AI is enabled for this world.",
+  "mcfriend.companion.ai_disabled": "External AI is disabled for this world."
 }

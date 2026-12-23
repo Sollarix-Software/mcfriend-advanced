@@ -630,6 +630,53 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private static final EntityDataAccessor<java.util.Optional<UUID>> OWNER =
         SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
+    private static final EntityDataAccessor<Integer> COAT =
+        SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BASE_SKIN =
+        SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
+    private static final byte DYED = 94;
+    private boolean named;
+    private boolean chooseCoatOnNaming;
+    private int dyeAnimationStart = Integer.MIN_VALUE / 2;
+
+    void prepareNewCoat() {
+        this.chooseCoatOnNaming = true;
+    }
+
+    public int coat() {
+        return this.entityData.get(COAT);
+    }
+
+    public void previewCoat(int coat, int skin) {
+        if (this.level().isClientSide) {
+            this.entityData.set(COAT, coat);
+            this.entityData.set(BASE_SKIN, skin);
+        }
+    }
+
+    public int baseSkin() {
+        return this.entityData.get(BASE_SKIN);
+    }
+
+    public boolean named() {
+        return this.named || hasCustomName();
+    }
+
+    void setPersonalStyle(String name, int skin) {
+        if (!named() && this.chooseCoatOnNaming && coat() < 0) {
+            this.entityData.set(COAT, getRandom().nextInt(16));
+        }
+        this.chooseCoatOnNaming = false;
+        this.named = true;
+        this.setCustomName(name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
+        this.entityData.set(BASE_SKIN, skin);
+    }
+
+    public float dyeSpin(float partialTick) {
+        float elapsed = this.tickCount - this.dyeAnimationStart + partialTick;
+        return elapsed >= 0.0F && elapsed < 18.0F ? 360.0F * elapsed / 18.0F : 0.0F;
+    }
+
     public java.util.Optional<UUID> ownerId() {
         return this.entityData.get(OWNER);
     }
@@ -649,6 +696,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void defineSynchedData(Builder builder) {
         super.defineSynchedData(builder);
         builder.define(OWNER, java.util.Optional.empty());
+        builder.define(COAT, -1);
+        builder.define(BASE_SKIN, -1);
         builder.define(FACE, Eyes.began());
         builder.define(SAYS, Bubble.began());
         builder.define(VEIN, 0);
@@ -1472,6 +1521,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public boolean answer3() {
         return this.answer4 != null || this.youDatPhrase != null && !this.dangerous();
+    }
+
+    final CompanionMeetings meetings = new CompanionMeetings();
+
+    boolean freeForMeeting() {
+        return this.isAlive() && !this.perished && !this.isSleeping() && !this.inFaint()
+            && !this.isPassenger() && !this.isInWater() && this.onGround()
+            && !this.ordered && !this.dangerous() && this.hurtTime <= 0
+            && this.getTarget() == null && !this.hasBagOverflow() && this.withoutDoes();
+    }
+
+    public void cancelMeeting() {
+        this.meetings.cancel();
     }
 
     private boolean withoutDoes() {
@@ -2576,6 +2638,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!allowsControl(player)) return InteractionResult.PASS;
+        ItemStack held = player.getItemInHand(hand);
+        if (!this.perished && player.isAlive() && !player.isSpectator()
+                && held.getItem() instanceof net.minecraft.world.item.DyeItem dye) {
+            if (dye.getDyeColor().getId() == coat()) return InteractionResult.PASS;
+            if (this.level() instanceof ServerLevel level) {
+                this.entityData.set(COAT, dye.getDyeColor().getId());
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                level.broadcastEntityEvent(this, DYED);
+                level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.6, getZ(), 16, 0.35, 0.3, 0.35, 0.02);
+                if (player instanceof ServerPlayer owner) CompanionStyle.send(owner);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         if (this.perished && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) {
                 this.startRevival(player);
@@ -3014,6 +3089,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public void handleEntityEvent(byte event) {
+        if (event == DYED) {
+            this.dyeAnimationStart = this.tickCount;
+            return;
+        }
         BoryaGesture received = BoryaGesture.fromEvent(event);
         if (received == null) {
             super.handleEntityEvent(event);
@@ -3147,7 +3226,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.waitAnswer();
         Teleport.tick(this);
         this.longRun.tick(this);
-        if (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this) || FriendModules.ridingWithPlayer(this)) {
+        if (!this.meetings.tick(this) && (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this)
+                || FriendModules.ridingWithPlayer(this))) {
             this.tasks.tick(this);
         }
         this.gear.tick(this);
@@ -3293,6 +3373,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public void flip(String name, boolean on) {
+        this.cancelMeeting();
         if (this.switches.containsKey(name)) {
             this.switches.put(name, on);
         }
@@ -3862,6 +3943,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public void remove(RemovalReason reason) {
+        if (this.meetings != null) this.cancelMeeting();
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {
@@ -3877,6 +3959,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         if (nbt.hasUUID("CompanionOwner")) setOwnerId(nbt.getUUID("CompanionOwner"));
+        this.named = nbt.getBoolean("CompanionNamed");
+        this.chooseCoatOnNaming = nbt.getBoolean("CompanionChooseCoat");
+        if (nbt.contains("CompanionCoat")) this.entityData.set(COAT, nbt.getInt("CompanionCoat"));
+        if (nbt.contains("CompanionSkin")) this.entityData.set(BASE_SKIN, nbt.getInt("CompanionSkin"));
         this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
@@ -3980,6 +4066,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         ownerId().ifPresent(owner -> nbt.putUUID("CompanionOwner", owner));
+        nbt.putBoolean("CompanionNamed", this.named);
+        nbt.putBoolean("CompanionChooseCoat", this.chooseCoatOnNaming);
+        nbt.putInt("CompanionCoat", coat());
+        nbt.putInt("CompanionSkin", baseSkin());
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());

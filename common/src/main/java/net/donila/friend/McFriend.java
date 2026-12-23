@@ -207,6 +207,8 @@ public class McFriend {
         Fight.register();
         WorldSkills.register();
         Appearance.register();
+        net.donila.friend.entity.CompanionStyle.register();
+        net.donila.friend.entity.CompanionAi.register();
         Departure.register();
         BoryaTab.register();
         Replay.register();

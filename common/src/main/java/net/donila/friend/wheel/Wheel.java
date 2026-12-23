@@ -844,6 +844,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            borya.cancelMeeting();
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":

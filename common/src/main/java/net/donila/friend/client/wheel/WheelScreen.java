@@ -410,6 +410,7 @@ public class WheelScreen extends Screen {
         if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
             this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
         }
+        net.donila.friend.client.CompanionProfile.applyPreview(this.dollCenter);
         return this.dollCenter;
     }
 

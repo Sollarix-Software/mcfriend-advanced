@@ -72,7 +72,7 @@ public final class Talk {
             line.answer = "";
             return line;
         } else {
-            to.sendSystemMessage(buttons(line, to));
+            if (who.allowsControl(to)) to.sendSystemMessage(who.getName().copy().append(buttons(line, to)));
             open.put(line.id, line);
             return line;
         }

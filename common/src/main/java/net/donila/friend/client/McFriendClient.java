@@ -55,6 +55,7 @@ public class McFriendClient {
 
     public static void init() {
         RecoveryNetwork.registerClient();
+        CompanionProfile.register();
         FriendModules.clientStarted();
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);

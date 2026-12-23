@@ -59,6 +59,7 @@ public final class Bubble {
     private void remember(Lines.Phrase phrase) {
         CompoundTag entry = new CompoundTag();
         entry.putString("text", phrase.text());
+        if (this.who.hasCustomName()) entry.putString("speaker", this.who.getName().getString());
         entry.putLong("tick", this.who.level().getGameTime());
         entry.putBoolean("addressed", phrase.youDat());
         CompoundTag translations = new CompoundTag();
@@ -554,6 +555,7 @@ public final class Bubble {
     private void placed2(String text, Map<String, String> textTranslations) {
         CompoundTag bundle = stackUp(text, textTranslations, this.mood, this.number);
         if (this.whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
+        if (this.whose instanceof net.donila.friend.entity.CompanionMeetings) bundle.putBoolean("social", true);
         this.who.getEntityData().set(this.KEY, bundle);
     }
 
@@ -668,6 +670,12 @@ public final class Bubble {
      */
     public boolean chatReplyForClient() {
         return this.who.getEntityData().get(this.KEY).getBoolean("chatReply");
+    }
+
+    public boolean visibleTo(net.minecraft.world.entity.player.Player player) {
+        return !(this.who instanceof BoryaEntity borya)
+            || borya.allowsControl(player)
+            || this.who.getEntityData().get(this.KEY).getBoolean("social");
     }
 
     public String textForClient() {

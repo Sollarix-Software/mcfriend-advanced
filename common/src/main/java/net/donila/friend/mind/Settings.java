@@ -22,6 +22,7 @@ public class Settings {
     public int maxTokens = 120;
     public int timeoutSeconds = 60;
     public boolean enabled = true;
+    public boolean companionMeetings = true;
     public String provider = "";
     public String apiKey = "";
     /** Keys kept per provider so a switch does not send one service's secret to another. */

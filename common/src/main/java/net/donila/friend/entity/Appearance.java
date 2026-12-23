@@ -139,6 +139,7 @@ public final class Appearance extends SavedData {
         }
 
         borya.setOwnerId(player.getUUID());
+        borya.prepareNewCoat();
         borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(27, FormerOwnerPickaxe.newName());

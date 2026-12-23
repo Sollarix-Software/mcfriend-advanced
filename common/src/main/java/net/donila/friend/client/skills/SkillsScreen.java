@@ -122,7 +122,7 @@ public class SkillsScreen extends Screen {
     private boolean behindUs;
 
     public SkillsScreen() {
-        super(Component.translatable("screen.mcfriend.skills"));
+        super(Component.translatable("mcfriend.companion.skills", net.donila.friend.client.CompanionProfile.displayName()));
         this.keyRelease = key == null || !key.isDown();
     }
 
@@ -1439,6 +1439,7 @@ public class SkillsScreen extends Screen {
         }
 
         if (this.borya != null) {
+            net.donila.friend.client.CompanionProfile.applyPreview(this.borya);
             this.borya.tickCount = (int)(Util.getMillis() / 50L);
             float body = (float)(180.0 - this.gaze.body());
             float head = (float)(180.0 - this.gaze.head());

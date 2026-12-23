@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Companions;
+import net.donila.friend.entity.CompanionAi;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.talk.PlayerLanguage;
@@ -58,6 +60,14 @@ public final class BoryaCommand {
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
                             .then(Commands.literal("wakeup").executes(c -> wakeUp(c.getSource())))
+                            .then(Commands.literal("ai").requires(BoryaCommand::canManageAi)
+                                .then(Commands.argument("enabled", BoolArgumentType.bool()).executes(c -> {
+                                    boolean enabled = BoolArgumentType.getBool(c, "enabled");
+                                    CompanionAi.setEnabled(c.getSource().getServer(), enabled);
+                                    c.getSource().sendSuccess(() -> Component.translatable(enabled
+                                        ? "mcfriend.companion.ai_enabled" : "mcfriend.companion.ai_disabled"), true);
+                                    return 1;
+                                })))
                             .then(Commands.literal("assign_legacy").requires(source -> source.hasPermission(2))
                                 .then(Commands.argument("owner", GameProfileArgument.gameProfile())
                                     .executes(c -> assignLegacy(c.getSource(), GameProfileArgument.getGameProfiles(c, "owner"))))))
@@ -91,6 +101,11 @@ public final class BoryaCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> word2(String word2, boolean withNumber, BoryaCommand.Where where) {
         return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(word2).executes(c -> mob(c, withNumber, where, false)))
             .then(Commands.literal("helmet").executes(c -> mob(c, withNumber, where, true)));
+    }
+
+    private static boolean canManageAi(CommandSourceStack source) {
+        if (source.getServer().isDedicatedServer() || source.getPlayer() == null) return source.hasPermission(2);
+        return source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile());
     }
 
     private static int assignLegacy(CommandSourceStack source, java.util.Collection<com.mojang.authlib.GameProfile> owners) {

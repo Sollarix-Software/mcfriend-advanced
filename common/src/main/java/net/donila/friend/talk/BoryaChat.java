@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.mind.Llm;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.platform.Platform;
@@ -47,7 +48,7 @@ public final class BoryaChat {
     private static void request(MinecraftServer server, ServerPlayer from, String question) {
         Settings settings = Settings.get();
         double range = Math.min(24.0, settings.hearingRange);
-        if (!settings.enabled || !(range > 0) || server.getPlayerList().getPlayer(from.getUUID()) != from) return;
+        if (!CompanionAi.enabled(server) || !(range > 0) || server.getPlayerList().getPlayer(from.getUUID()) != from) return;
 
         double maxDistance = range * range;
         BoryaEntity borya = from.serverLevel().getEntities(ModEntities.BORYA, candidate ->
@@ -72,7 +73,7 @@ public final class BoryaChat {
                     return;
                 }
                 Settings current = Settings.get();
-                if (answer == null || answer.isBlank() || !current.enabled || !provider.equals(current.forRequest())
+                if (answer == null || answer.isBlank() || !CompanionAi.enabled(server) || !provider.equals(current.forRequest())
                         || server.getPlayerList().getPlayer(from.getUUID()) != from || !canAnswer(from, borya, maxDistance)) return;
 
                 String text = answer.strip().replaceAll("\\s+", " ");
