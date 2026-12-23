@@ -52,6 +52,7 @@ public final class HomeRepair implements Task {
     private boolean accepted;
     private boolean paused;
     private boolean ci;
+    private boolean frozen;
     private long reviewUntil;
     private long nextOffer;
     private long nextSnapshot;
@@ -66,7 +67,8 @@ public final class HomeRepair implements Task {
         long now = world.getGameTime();
         HomeMemory.Home home = who.home().home();
         boolean blast = home != null && heardBlast(who, world, home, now);
-        if (home != null && !blast && remaining() == 0 && !offered && !accepted && !paused && now >= nextSnapshot) {
+        if (blast) frozen = true;
+        if (home != null && !frozen && remaining() == 0 && !offered && !accepted && !paused && now >= nextSnapshot) {
             capture(world, home);
             nextSnapshot = now + SNAPSHOT_PERIOD;
         }
@@ -81,10 +83,17 @@ public final class HomeRepair implements Task {
             if (now % 10 == 0) mark(world, player);
             return;
         }
-        if (home == null || now < nextOffer || now % 10 != 0 || !blast) return;
+        if (home == null || now < nextOffer || now % 10 != 0) return;
+        if (remaining() == 0) {
+            if (!frozen) return;
+            if (!detect(world, home, null)) {
+                if (!ci && !blast) frozen = false;
+                return;
+            }
+        }
         Player nearby = HouseholdChests.playerNearby(who, 12);
         if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
-        if (!detect(world, home, player) || !who.answer2(McFriend.id("repair_offer"), player)) return;
+        if (!who.answer2(McFriend.id("repair_offer"), player)) return;
         lastBlast = now;
         beginOffer(player.getUUID(), now);
         player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
@@ -133,6 +142,7 @@ public final class HomeRepair implements Task {
         repair.putBoolean("Accepted", accepted);
         repair.putBoolean("Paused", paused);
         repair.putBoolean("Ci", ci);
+        repair.putBoolean("Frozen", frozen);
         repair.putLong("ReviewUntil", reviewUntil);
         repair.putInt("Spent", spent);
         repair.putIntArray("Bounds", new int[]{minX, minY, minZ, maxX, maxY, maxZ});
@@ -154,7 +164,7 @@ public final class HomeRepair implements Task {
         snapshot.clear();
         crater.clear();
         structure.clear();
-        offered = accepted = paused = ci = false;
+        offered = accepted = paused = ci = frozen = false;
         requester = null;
         spent = 0;
         if (!tag.contains("HomeRepair")) return;
@@ -178,6 +188,7 @@ public final class HomeRepair implements Task {
         }
         readCells(repair.getList("Crater", 10), crater);
         readCells(repair.getList("Structure", 10), structure);
+        frozen = repair.getBoolean("Frozen") || !snapshot.isEmpty();
         if (accepted && reviewUntil <= 0L) {
             accepted = false;
             paused = remaining() > 0;
@@ -186,12 +197,14 @@ public final class HomeRepair implements Task {
         }
     }
 
-    public void captureCi(BoryaEntity who) {
-        if (!(who.level() instanceof ServerLevel world)) return;
+    public boolean captureCi(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world)) return false;
         HomeMemory.Home home = who.home().home();
-        if (home == null) return;
+        if (home == null) return false;
         ci = true;
+        frozen = true;
         capture(world, home);
+        return !snapshot.isEmpty();
     }
 
     public boolean prepareCi(BoryaEntity who, ServerPlayer player) {
@@ -199,6 +212,7 @@ public final class HomeRepair implements Task {
         HomeMemory.Home home = who.home().home();
         if (home == null) return false;
         ci = true;
+        frozen = true;
         if (snapshot.isEmpty()) capture(world, home);
         if (!detect(world, home, player)) return false;
         beginOffer(player == null ? who.getUUID() : player.getUUID(), world.getGameTime());
@@ -471,6 +485,7 @@ public final class HomeRepair implements Task {
         accepted = false;
         offered = false;
         paused = false;
+        frozen = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
         if (player != null) player.displayClientMessage(Component.translatable("mcfriend.repair.done", spent), true);
         McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
@@ -488,6 +503,7 @@ public final class HomeRepair implements Task {
         offered = false;
         accepted = false;
         paused = false;
+        frozen = false;
         crater.clear();
         structure.clear();
         requester = null;

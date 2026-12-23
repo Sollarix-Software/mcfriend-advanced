@@ -52,9 +52,9 @@ public final class HomeRepairCommand {
     }
 
     private static int snapshot(CommandSourceStack source, BoryaEntity borya, HomeRepair repair) {
-        repair.captureCi(borya);
-        say(source, "CI_REPAIR_SNAPSHOT");
-        return 1;
+        boolean ok = repair.captureCi(borya);
+        say(source, ok ? "CI_REPAIR_SNAPSHOT" : "CI_REPAIR_SNAPSHOT_FAIL");
+        return ok ? 1 : 0;
     }
 
     private static int scan(CommandSourceStack source, BoryaEntity borya, HomeRepair repair) {
