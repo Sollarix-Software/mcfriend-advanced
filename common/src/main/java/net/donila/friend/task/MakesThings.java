@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
@@ -961,6 +962,32 @@ public final class MakesThings implements Task, Crafts {
         return who.bag() instanceof BoryaSack sack && sack.canAddItem(s);
     }
 
+    // Примет ли мешок сделанную вещь made, если на неё уйдут howMany штук spent: место есть уже сейчас или
+    // освободится, когда takeOut (тот же порядок клеток) выберет стек целиком.
+    static boolean bagTakesAfter(BoryaEntity who, ItemStack made, Predicate<ItemStack> spent, int howMany) {
+        if (!(who.bag() instanceof BoryaSack sack)) {
+            return false;
+        }
+
+        if (sack.canAddItem(made)) {
+            return true;
+        }
+
+        int remained = howMany;
+        for (int i = 0; i < sack.getContainerSize() && remained > 0; i++) {
+            ItemStack s = sack.getItem(i);
+            if (spent.test(s)) {
+                int take = Math.min(remained, s.getCount());
+                remained -= take;
+                if (take == s.getCount() && BoryaSack.availableSlot(i) && BoryaSack.fit(i, made)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static boolean underRain(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, BlockPos furnace) {
         return Wood.rain(world3, who) && !BoryaBed.inHome(home, furnace) && world3.canSeeSky(furnace.above());
     }
@@ -1015,8 +1042,14 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private MakesThings.Step furnacePlaces(BoryaEntity who, ServerLevel world3) {
+        // Печку делать, только если мешок её примет: с полным мешком она падала на землю, «печку поставить не
+        // вышло», и через минуту он делал новую из следующих 8 булыжников.
+        if (!Furnace.inSack(who) && !bagTakesAfter(who, new ItemStack(Items.FURNACE), WoodenThings::stone2, 8)) {
+            return null;
+        }
+
         if (!Furnace.inSack(who) && WoodenThings.stoneByHim(who) < 8) {
-            BlockPos withStone = WoodenThings.chestWith(who, world3, WoodenThings::stone2);
+            BlockPos withStone = WoodenThings.chestWith(who, world3, s -> WoodenThings.stone2(s) && bagTakes(who, s));
             if (withStone != null) {
                 this.chest = withStone;
                 this.stoneMust = 8 - WoodenThings.stoneByHim(who);
