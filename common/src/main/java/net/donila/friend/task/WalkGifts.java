@@ -5,7 +5,6 @@ import net.donila.friend.skills.FriendshipMind;
 import net.donila.friend.skills.FriendshipOwner;
 import net.donila.friend.skills.FriendshipProgress;
 import net.donila.friend.skills.FriendshipRules;
-import net.donila.friend.skills.WorldSkills;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -35,7 +34,7 @@ final class WalkGifts implements Task {
             return false;
         }
         long day = world.getDayTime() / FriendshipRules.DAY_TICKS;
-        if (WorldSkills.get().lastGiftDay == day) {
+        if (FriendshipProgress.lastGiftDay() == day) {
             return false;
         }
         boolean outing = !who.byHome() && who.distanceTo(player) <= 6.0;
@@ -59,25 +58,20 @@ final class WalkGifts implements Task {
         if (who.distanceTo(this.owner) > 3.0) {
             return;
         }
-        WorldSkills skills = WorldSkills.get();
         long day = world.getDayTime() / FriendshipRules.DAY_TICKS;
-        boolean rareReady = skills.rareGiftActiveTicks >= FriendshipRules.RARE_GIFT_ACTIVE_TICKS;
+        boolean rareReady = FriendshipProgress.rareGiftReady();
         int learned = 0;
         for (String id : FriendshipRules.NODES) {
             if (FriendshipProgress.learned(id)) {
                 learned++;
             }
         }
-        int karma = 70;
-        int tier = FriendshipRules.giftTier(karma, learned, who.getRandom().nextInt(100), rareReady);
+        // Числовой кармы 1.1.5 ещё нет: ступень подарка опирается на число открытых узлов дружбы.
+        int relation = learned >= 7 ? 90 : learned >= 5 ? 80 : 70;
+        int tier = FriendshipRules.giftTier(relation, learned, who.getRandom().nextInt(100), rareReady);
         ItemStack gift = gift(who, tier);
         FriendshipMind.offerGift(who, this.owner, gift);
-        skills.lastGiftDay = day;
-        if (tier == 3) {
-            skills.lastRareGiftDay = day;
-            skills.rareGiftActiveTicks = 0;
-        }
-        skills.changed();
+        FriendshipProgress.recordGift(day, tier == 3);
         this.owner = null;
     }
 

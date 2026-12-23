@@ -21,7 +21,23 @@ public final class FriendshipLoot {
     }
 
     public static void mark(BoryaEntity borya, int slot) {
-        borya.friendshipState().rescuedSlots.add(slot);
+        if (!borya.friendshipState().rescuedSlots.contains(slot)) {
+            borya.friendshipState().rescuedSlots.add(slot);
+        }
+    }
+
+    public static void markChanged(BoryaEntity borya, ItemStack before, ItemStack leftover) {
+        int taken = before.getCount() - leftover.getCount();
+        if (taken <= 0) {
+            return;
+        }
+        for (int slot = 0; slot < borya.bag().getContainerSize() && taken > 0; slot++) {
+            ItemStack there = borya.bag().getItem(slot);
+            if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, before)) {
+                mark(borya, slot);
+                taken -= there.getCount();
+            }
+        }
     }
 
     public static boolean rescued(BoryaEntity borya, int slot) {
@@ -71,10 +87,12 @@ public final class FriendshipLoot {
             if (stack.isEmpty()) {
                 continue;
             }
-            if (putHome(world, borya, stack)) {
-                bag.setItem(slot, ItemStack.EMPTY);
+            ItemStack remain = putHome(world, borya, stack);
+            if (remain.getCount() < stack.getCount()) {
                 storedAny = true;
-            } else {
+            }
+            bag.setItem(slot, remain);
+            if (!remain.isEmpty()) {
                 leftover.add(slot);
             }
         }
@@ -108,12 +126,13 @@ public final class FriendshipLoot {
         return true;
     }
 
-    private static boolean putHome(ServerLevel world, BoryaEntity borya, ItemStack stack) {
+    private static ItemStack putHome(ServerLevel world, BoryaEntity borya, ItemStack stack) {
         var home = borya.home().home();
         if (home == null) {
-            return false;
+            return stack;
         }
         BlockPos center = BlockPos.containing(home.x(), borya.getY(), home.z());
+        ItemStack remaining = stack.copy();
         Container fallback = null;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -4, -16), center.offset(16, 4, 16))) {
             var block = world.getBlockState(pos).getBlock();
@@ -124,14 +143,19 @@ public final class FriendshipLoot {
             if (!(entity instanceof Container container)) {
                 continue;
             }
-            if (empty(container) && insert(container, stack)) {
-                return true;
-            }
-            if (fallback == null && hasSpace(container, stack)) {
+            if (empty(container)) {
+                remaining = insert(container, remaining);
+                if (remaining.isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (fallback == null && hasSpace(container, remaining)) {
                 fallback = container;
             }
         }
-        return fallback != null && insert(fallback, stack);
+        if (fallback != null && !remaining.isEmpty()) {
+            remaining = insert(fallback, remaining);
+        }
+        return remaining;
     }
 
     private static boolean empty(Container container) {
@@ -154,12 +178,12 @@ public final class FriendshipLoot {
         return false;
     }
 
-    private static boolean insert(Container container, ItemStack stack) {
+    private static ItemStack insert(Container container, ItemStack stack) {
         ItemStack remaining = stack.copy();
         for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
             ItemStack there = container.getItem(i);
             if (there.isEmpty()) {
-                container.setItem(i, remaining);
+                container.setItem(i, remaining.copy());
                 remaining = ItemStack.EMPTY;
             } else if (ItemStack.isSameItemSameComponents(there, remaining)
                 && there.getCount() < there.getMaxStackSize()) {
@@ -168,12 +192,8 @@ public final class FriendshipLoot {
                 remaining.shrink(move);
             }
         }
-        if (remaining.isEmpty()) {
-            stack.setCount(0);
-            container.setChanged();
-            return true;
-        }
-        return false;
+        container.setChanged();
+        return remaining;
     }
 
     public static final class State {

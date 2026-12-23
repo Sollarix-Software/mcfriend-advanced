@@ -164,7 +164,9 @@ public final class FriendshipMind {
     }
 
     public static boolean apologize(BoryaEntity borya, Player player) {
-        if (!FriendshipProgress.active(FriendshipRules.QUICK_RECONCILE, borya, player) || !borya.refusesHelp(player)) {
+        if (!FriendshipProgress.learned(FriendshipRules.QUICK_RECONCILE)
+            || !FriendshipOwner.isOwner(borya, player)
+            || !borya.refusesHelp(player)) {
             return false;
         }
         long now = borya.level().getGameTime();
@@ -286,12 +288,10 @@ public final class FriendshipMind {
                 if (!drop.onGround() || drop.getItem().isEmpty()) {
                     continue;
                 }
-                ItemStack leftover = ((net.donila.friend.entity.BoryaSack) borya.bag()).addItem(drop.getItem());
-                if (leftover.getCount() < drop.getItem().getCount()) {
-                    int slot = firstFilled(borya);
-                    if (slot >= 0) {
-                        FriendshipLoot.mark(borya, slot);
-                    }
+                ItemStack before = drop.getItem().copy();
+                ItemStack leftover = ((net.donila.friend.entity.BoryaSack) borya.bag()).addItem(before.copy());
+                if (leftover.getCount() < before.getCount()) {
+                    FriendshipLoot.markChanged(borya, before, leftover);
                     if (leftover.isEmpty()) {
                         drop.discard();
                     } else {
@@ -337,7 +337,7 @@ public final class FriendshipMind {
         borya.friendshipState().pendingLootNotice = "";
     }
 
-    static void offerGift(BoryaEntity borya, Player owner, ItemStack gift) {
+    public static void offerGift(BoryaEntity borya, Player owner, ItemStack gift) {
         borya.friendshipState().pendingGift = gift;
         borya.friendshipState().giftOffered = true;
         borya.friendshipState().giftOfferUntil = borya.level().getGameTime() + 1200;
@@ -363,7 +363,7 @@ public final class FriendshipMind {
         borya.friendshipState().giftOffered = false;
     }
 
-    static boolean nearLitCampfire(ServerLevel world, BlockPos center, int radius) {
+    public static boolean nearLitCampfire(ServerLevel world, BlockPos center, int radius) {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -2, -radius), center.offset(radius, 2, radius))) {
             BlockState state = world.getBlockState(pos);
             if ((state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) && state.getValue(CampfireBlock.LIT)) {
@@ -413,12 +413,4 @@ public final class FriendshipMind {
         return world.getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(range), BoryaEntity::isAlive);
     }
 
-    private static int firstFilled(BoryaEntity borya) {
-        for (int i = 0; i < 27; i++) {
-            if (!borya.bag().getItem(i).isEmpty()) {
-                return i;
-            }
-        }
-        return -1;
-    }
 }

@@ -109,6 +109,24 @@ public final class FriendshipProgress {
         }
     }
 
+    public static long lastGiftDay() {
+        return WorldSkills.get().lastGiftDay;
+    }
+
+    public static boolean rareGiftReady() {
+        return WorldSkills.get().rareGiftActiveTicks >= FriendshipRules.RARE_GIFT_ACTIVE_TICKS;
+    }
+
+    public static synchronized void recordGift(long day, boolean rare) {
+        WorldSkills skills = WorldSkills.get();
+        skills.lastGiftDay = day;
+        if (rare) {
+            skills.lastRareGiftDay = day;
+            skills.rareGiftActiveTicks = 0;
+        }
+        skills.changed();
+    }
+
     static Set<String> learnedNodes() {
         Set<String> learned = new HashSet<>();
         for (String id : FriendshipRules.NODES) {
