@@ -243,13 +243,16 @@ public final class Gear {
         if (who.getMainHandStack() != inHand) {
             return;
         }
-        Inventory sack = who.bag();
-        for (int i = 0; i < sack.size(); ++i) {
-            if (!sack.getStack(i).isEmpty()) continue;
-            sack.setStack(i, inHand);
+        if (Gear.intoSack(who, inHand)) {
             who.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-            return;
         }
+    }
+
+    // Меч, лук или щит из руки - обратно в мешок по его раскладке: в своё место (или в запас), иначе в открытые
+    // ячейки. Раньше клал в первую пустую ячейку подряд, и при забитых открытых ячейках вещь ложилась в закрытую
+    // (сверх навыка мешка), и мешок считался переполненным.
+    private static boolean intoSack(BoryaEntity who, ItemStack thing2) {
+        return who.stow(thing2).isEmpty();
     }
 
     private static boolean canArmor(int tier) {
@@ -462,22 +465,12 @@ public final class Gear {
         ItemStack inHand = who.getMainHandStack();
         if ((Gear.tierSword(inHand) > 0 || inHand.getItem() == Items.BOW) && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight)) {
             this.swordBrawl = ItemStack.EMPTY;
-            Inventory sack = who.bag();
-            for (int i = 0; i < sack.size(); ++i) {
-                if (!sack.getStack(i).isEmpty()) continue;
-                sack.setStack(i, inHand);
+            if (Gear.intoSack(who, inHand)) {
                 who.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-                break;
             }
         }
-        if ((inLeftSide = who.getOffHandStack()).getItem() == Items.SHIELD && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight) && !(who.tasks().current() instanceof BringBack) && !who.shieldLifts()) {
-            Inventory sack = who.bag();
-            for (int i = 0; i < sack.size(); ++i) {
-                if (!sack.getStack(i).isEmpty()) continue;
-                sack.setStack(i, inLeftSide);
-                who.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
-                break;
-            }
+        if ((inLeftSide = who.getOffHandStack()).getItem() == Items.SHIELD && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight) && !(who.tasks().current() instanceof BringBack) && !who.shieldLifts() && Gear.intoSack(who, inLeftSide)) {
+            who.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
         }
         if ((p = who.pickedUp()) != null && p != this.sawGift) {
             this.sawGift = p;
