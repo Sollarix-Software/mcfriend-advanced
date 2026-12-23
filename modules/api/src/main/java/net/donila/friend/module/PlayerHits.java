@@ -11,12 +11,30 @@ public final class PlayerHits {
     private final Map<UUID, Entry> players = new HashMap<>();
 
     public int hit(UUID player, long now) {
+        return hit(player, now, 3);
+    }
+
+    public int hit(UUID player, long now, int threshold) {
         players.values().removeIf(entry -> now - entry.hitAt > WINDOW && entry.refusesUntil <= now);
         Entry entry = players.computeIfAbsent(player, ignored -> new Entry());
-        entry.count = entry.refusesUntil > now ? 4 : now - entry.hitAt <= WINDOW ? entry.count + 1 : 1;
+        entry.count = entry.refusesUntil > now ? threshold + 1 : now - entry.hitAt <= WINDOW ? entry.count + 1 : 1;
         entry.hitAt = now;
-        if (entry.count >= 3) entry.refusesUntil = now + BREAK;
+        if (entry.count >= threshold) entry.refusesUntil = now + BREAK;
         return entry.count;
+    }
+
+    public void shortenRefusal(UUID player, long now, double remainShare) {
+        Entry entry = players.get(player);
+        if (entry == null || entry.refusesUntil <= now) return;
+        long left = entry.refusesUntil - now;
+        entry.refusesUntil = now + Math.max(1L, Math.round(left * remainShare));
+    }
+
+    public void clearRefusal(UUID player) {
+        Entry entry = players.get(player);
+        if (entry == null) return;
+        entry.refusesUntil = 0L;
+        entry.count = 0;
     }
 
     public boolean refuses(UUID player, long now) {

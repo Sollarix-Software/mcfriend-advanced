@@ -220,6 +220,11 @@ public final class Wheel {
             );
         }
 
+        if (borya.refusesHelp(player) && net.donila.friend.skills.FriendshipProgress.learned(net.donila.friend.skills.FriendshipRules.QUICK_RECONCILE)
+            && net.donila.friend.skills.FriendshipOwner.isOwner(borya, player)) {
+            answer.add(new WheelShow.Answer("извиниться", "Извиниться", true, "", INTERACTION));
+        }
+
         if (borya.guidingHome()) {
             answer.add(new WheelShow.Answer(STOP_GUIDING, "Хватит вести", true, ""));
         } else {
@@ -834,6 +839,8 @@ public final class Wheel {
         if (answer != null && answer.may()) {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
+                case "извиниться":
+                    return net.donila.friend.skills.FriendshipMind.apologize(borya, player);
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {
                         borya.said().forgets(Lines.MINE_NOT_USEFUL);
