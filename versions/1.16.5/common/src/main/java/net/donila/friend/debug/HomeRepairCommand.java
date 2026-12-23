@@ -57,7 +57,8 @@ public final class HomeRepairCommand {
     }
 
     private static int scan(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
-        boolean ok = repair.prepareCi(borya, source.getEntity() instanceof ServerPlayerEntity player ? player : null);
+        ServerPlayerEntity player = source.getEntity() instanceof ServerPlayerEntity ? (ServerPlayerEntity) source.getEntity() : null;
+        boolean ok = repair.prepareCi(borya, player);
         source.sendFeedback(new LiteralText(ok ? "CI_REPAIR_SCAN " + repair.status() : "CI_REPAIR_SCAN_EMPTY"), false);
         return ok ? 1 : 0;
     }
@@ -98,7 +99,7 @@ public final class HomeRepairCommand {
             return 0;
         }
         ItemStack stack = new ItemStack(item, count);
-        if (borya.bag() instanceof BoryaSack sack) sack.addStack(stack);
+        if (borya.bag() instanceof BoryaSack) ((BoryaSack) borya.bag()).addStack(stack);
         source.sendFeedback(new LiteralText("CI_REPAIR_GIVE " + itemId + " " + count), false);
         return 1;
     }

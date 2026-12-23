@@ -28,8 +28,8 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.event.GameEvent;
 
@@ -59,7 +59,8 @@ public final class HomeRepair implements Task {
     private BlockPos chestTarget;
 
     public void offer(BoryaEntity who) {
-        if (!(who.getEntityWorld() instanceof ServerWorld world)) return;
+        if (!(who.getEntityWorld() instanceof ServerWorld)) return;
+        ServerWorld world = (ServerWorld) who.getEntityWorld();
         long now = world.getTime();
         HomeMemory.Home home = who.home().home();
         boolean blast = home != null && heardBlast(who, world, home, now);
@@ -79,7 +80,8 @@ public final class HomeRepair implements Task {
         }
         if (home == null || now < nextOffer || now % 10 != 0 || !blast) return;
         PlayerEntity nearby = HouseholdChests.playerNearby(who, 12);
-        if (!(nearby instanceof ServerPlayerEntity player) || !eligible(who, player)) return;
+        if (!(nearby instanceof ServerPlayerEntity) || !eligible(who, (ServerPlayerEntity) nearby)) return;
+        ServerPlayerEntity player = (ServerPlayerEntity) nearby;
         if (!detect(world, home, player) || !who.answer2(McFriend.id("repair_offer"), player)) return;
         lastBlast = now;
         beginOffer(player.getUuid(), now);
@@ -176,7 +178,8 @@ public final class HomeRepair implements Task {
     }
 
     public void captureCi(BoryaEntity who) {
-        if (!(who.getEntityWorld() instanceof ServerWorld world)) return;
+        if (!(who.getEntityWorld() instanceof ServerWorld)) return;
+        ServerWorld world = (ServerWorld) who.getEntityWorld();
         HomeMemory.Home home = who.home().home();
         if (home == null) return;
         ci = true;
@@ -184,7 +187,8 @@ public final class HomeRepair implements Task {
     }
 
     public boolean prepareCi(BoryaEntity who, ServerPlayerEntity player) {
-        if (!(who.getEntityWorld() instanceof ServerWorld world)) return false;
+        if (!(who.getEntityWorld() instanceof ServerWorld)) return false;
+        ServerWorld world = (ServerWorld) who.getEntityWorld();
         HomeMemory.Home home = who.home().home();
         if (home == null) return false;
         ci = true;
