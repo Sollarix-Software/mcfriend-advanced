@@ -29,11 +29,14 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class Sleep implements Task {
@@ -1356,14 +1359,37 @@ public final class Sleep implements Task {
     }
 
     static boolean nearby(BoryaEntity who, BlockPos bed) {
-        if (nearest(who, bed)) {
+        if (nearest(who, bed) && seesBed(who, bed)) {
             return true;
         }
 
         BlockState s = who.level().getBlockState(bed);
-        return s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING)
-            ? nearest(who, bed.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite()))
-            : false;
+        if (s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING)) {
+            BlockPos foot = bed.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite());
+            return nearest(who, foot) && seesBed(who, foot);
+        }
+
+        return false;
+    }
+
+    // Одного расстояния мало: кровать за стеной в 2 блоках тоже «рядом», и Боря ложился сквозь стену.
+    // Луч от глаз до кровати должен упереться в саму кровать (или её вторую половину), а не в стену.
+    private static boolean seesBed(BoryaEntity who, BlockPos cell) {
+        Vec3 eyes = who.getEyePosition();
+        Vec3 toward = Vec3.atCenterOf(cell).add(0.0, -0.2, 0.0);
+        BlockHitResult hit = who.level().clip(new ClipContext(eyes, toward, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+        if (hit.getType() == HitResult.Type.MISS || cell.equals(hit.getBlockPos())) {
+            return true;
+        }
+
+        BlockState s = who.level().getBlockState(cell);
+        if (s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING)) {
+            Direction facing = (Direction)s.getValue(BedBlock.FACING);
+            BlockPos pair = s.getValue(BedBlock.PART) == BedPart.HEAD ? cell.relative(facing.getOpposite()) : cell.relative(facing);
+            return pair.equals(hit.getBlockPos());
+        }
+
+        return false;
     }
 
     private static boolean nearest(BoryaEntity who, BlockPos cell) {
