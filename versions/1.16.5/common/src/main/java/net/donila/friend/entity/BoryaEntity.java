@@ -741,8 +741,14 @@ Speaks {
     }
 
     private void tickSelf() {
+        if (!this.getEntityWorld().isClient) {
+            this.notInOwnWorld();
+            if (this.removed) {
+                return;
+            }
+        }
         super.tick();
-        if (this.notInOwnWorld()) {
+        if (!this.getEntityWorld().isClient && !OtherWorld.top(this.getEntityWorld())) {
             return;
         }
         if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
@@ -1952,10 +1958,15 @@ Speaks {
         ServerWorld top = world3.getServer().getOverworld();
         HomeMemory.Home home = this.home().home();
         BlockPos whereTo = home != null ? new BlockPos((double)home.x(), (double)home.lower(), (double)home.z()) : top.getSpawnPos();
-        top.getChunk(whereTo);
-        int y = top.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+        int y = home != null ? whereTo.getY() : top.getSpawnPos().getY();
+        if (home == null && top.getChunkManager().getWorldChunk(whereTo.getX() >> 4, whereTo.getZ() >> 4) != null) {
+            y = top.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+        }
         McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.getRegistryKey().getValue().getPath(), whereTo.toShortString());
-        this.teleport((double)whereTo.getX() + 0.5, home != null ? (double)whereTo.getY() : (double)y, (double)whereTo.getZ() + 0.5);
+        Entity moved = this.moveToWorld(top);
+        if (moved != null) {
+            moved.refreshPositionAndAngles((double)whereTo.getX() + 0.5, home != null ? (double)whereTo.getY() : (double)y, (double)whereTo.getZ() + 0.5, this.getYaw(0.0f), this.getPitch(0.0f));
+        }
         return true;
     }
 
@@ -2697,6 +2708,9 @@ Speaks {
     @Override
     protected void mobTick() {
         super.mobTick();
+        if (!OtherWorld.top(this.getEntityWorld())) {
+            return;
+        }
         this.notes.tidy(this.getEntityWorld().getTime());
         this.gather();
         this.homeBuilding.offer(this);
@@ -2739,7 +2753,10 @@ Speaks {
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
         if (this.home.tick(this)) {
-            this.eventHome.check(this, this.home.player(), this.home.last());
+            ServerPlayerEntity homePlayer = this.home.player();
+            if (homePlayer != null) {
+                this.eventHome.check(this, homePlayer, this.home.last());
+            }
             this.bed.check(this);
         }
         if (this.age % 20 == 0) {
