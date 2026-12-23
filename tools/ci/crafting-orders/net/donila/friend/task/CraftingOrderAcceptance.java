@@ -93,8 +93,11 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             new float[]{pos.getZ() - 2, pos.getZ() - 2, pos.getZ() + 3, pos.getZ() + 3},
             HomeGuess.Tier.HOME, 1.0, true, level.getGameTime(), OWNER));
         who.home2();
-        level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-        var chest = (ChestBlockEntity) level.getBlockEntity(pos);
+        var chestPos = pos.west();
+        var tablePos = pos.east();
+        level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(tablePos, Blocks.CRAFTING_TABLE.defaultBlockState());
+        var chest = (ChestBlockEntity) level.getBlockEntity(chestPos);
         require(chest != null, "placed home chest");
         chest.setItem(0, new ItemStack(Items.OAK_LOG));
         chest.setItem(1, new ItemStack(Items.COBBLESTONE, 4));
@@ -110,20 +113,23 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         var step = order.plan(level, stock).step();
         require(step != null && !step.target() && step.output().is(Items.OAK_PLANKS)
             && step.output().getCount() == 4, "plan intermediate planks");
-        require(order.commit(stock, step), "commit planks while bag is full");
+        order.work(who, level, owner);
+        require(chest.getItem(0).isEmpty(), "commit planks at workstation while bag is full");
         order.cancel(UUID.randomUUID());
         require(order.active(), "another player cannot cancel");
 
         stock = order.stock(who, level, owner);
         step = order.plan(level, stock).step();
         require(step != null && step.target(), "replan piston");
-        require(order.commit(stock, step), "commit piston while bag is full");
+        order.work(who, level, owner);
+        require(!order.active(), "commit piston at workstation while bag is full");
         require(chest.isEmpty() && bag.getItem(0).getCount() == 63, "chest and bag debited exactly");
         CompoundTag tag = tag(level, order);
         require(stack(level, tag, "Products").is(Items.PISTON), "piston output");
         ItemStack surplus = stack(level, tag, "Supplies");
         require(surplus.is(Items.OAK_PLANKS) && surplus.getCount() == 1, "surplus plank");
-        level.removeBlock(pos, false);
+        level.removeBlock(chestPos, false);
+        level.removeBlock(tablePos, false);
     }
 
     private static void waiting(ServerLevel level) {

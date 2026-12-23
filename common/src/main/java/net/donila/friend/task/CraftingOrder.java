@@ -167,7 +167,11 @@ public final class CraftingOrder implements Task {
         if (!(who.level() instanceof ServerLevel level) || !claims(who) || who.tickCount % RETRY_TICKS != 0) return;
         ServerPlayer player = requester(level, who);
         if (player == null) return;
+        work(who, level, player);
+        if (!active()) player.sendSystemMessage(status());
+    }
 
+    void work(BoryaEntity who, ServerLevel level, ServerPlayer player) {
         List<Slot> slots = stock(who, level, player);
         OrderPlanner.Plan plan = plan(level, slots);
         OrderPlanner.Step step = plan.step();
@@ -230,7 +234,6 @@ public final class CraftingOrder implements Task {
         level.playSound(null, station, smelting ? SoundEvents.FURNACE_FIRE_CRACKLE : SoundEvents.WOOD_HIT,
             SoundSource.BLOCKS, 0.6F, 1.0F);
         Gaze.release2(who, Vec3.atCenterOf(station));
-        if (!active()) player.sendSystemMessage(status());
     }
 
     private void pause(ServerLevel level, Component reason) {
@@ -375,6 +378,7 @@ public final class CraftingOrder implements Task {
         produced = Math.max(0, tag.getInt("Produced"));
         heat = Math.max(0, tag.getInt("Heat"));
         cancelled = item == Items.AIR || tag.getBoolean("Cancelled");
+        wait = Component.translatable("mcfriend.order.working");
         readStacks(tag.getList("Supplies", Tag.TAG_COMPOUND), supplies, registries);
         readStacks(tag.getList("Products", Tag.TAG_COMPOUND), products, registries);
     }

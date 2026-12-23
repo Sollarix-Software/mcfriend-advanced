@@ -35,18 +35,20 @@ jobs:
         run: |
           cd ../../tools/ci/crafting-orders
           bash setup-server.sh
-      - name: Run piston, furnace, shortage, cycle, cancellation and full inventory scenarios
+      - name: Run crafting scenarios and reload datapacks
+        timeout-minutes: 8
         run: |
           set -o pipefail
           bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-start.log
           grep -F 'CI_CRAFTING_ORDER_PHASE_ONE_OK' orders-start.log
-          ! grep -F 'CI_CRAFTING_ORDER_FAILED' orders-start.log
+          if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-start.log; then exit 1; fi
       - name: Restart the server and finish the furnace order
+        timeout-minutes: 5
         run: |
           set -o pipefail
           ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-restart.log
           grep -F 'CI_CRAFTING_ORDER_RESTART_OK' orders-restart.log
-          ! grep -F 'CI_CRAFTING_ORDER_FAILED' orders-restart.log
+          if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-restart.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
