@@ -207,8 +207,8 @@ public final class MakesThings implements Task, Crafts {
             MakesThings.Step iron = jr == null ? null : this.iron(who, world3, jr, home);
             if (iron != null) {
                 return iron;
-            } else if (jr != null && !jr.armorPieceNow.isEmpty()) {
-                this.armorPiece.addAll(jr.armorPieceNow);
+            } else if (jr != null && !madeFits(who, jr.armorPieceNow).isEmpty()) {
+                this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
                 return this.tree(who, world3, z2, home, inSack);
             } else if (!WoodenThings.setFull(who) && setFits(who)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
@@ -266,9 +266,9 @@ public final class MakesThings implements Task, Crafts {
                 return MakesThings.Step.DIG_STONE;
             }
 
-            this.does.addAll(WoodenThings.madeFrom(who, world3, need2, stoneByHim));
+            this.does.addAll(madeFits(who, WoodenThings.madeFrom(who, world3, need2, stoneByHim)));
             if (jr != null) {
-                this.armorPiece.addAll(jr.armorPieceNow);
+                this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
             }
 
             if (!this.empty()) {
@@ -345,6 +345,19 @@ public final class MakesThings implements Task, Crafts {
         return craftingTableFits(who)
             && (Box.count(who.bag(), WoodenThings::stick) >= 2
                 || bagTakesAfter(who, new ItemStack(Items.STICK, 4), WoodenThings::plank, 2));
+    }
+
+    // Вещь за верстаком делать, только если мешок её примет: Workshop кладёт её в мешок, а без места она падала
+    // на землю (доспех надевается уже из мешка), и в следующий раз он делал её снова из нового железа.
+    private static <T extends WoodenThings.Product> List<T> madeFits(BoryaEntity who, List<T> what) {
+        List<T> fits = new ArrayList<>();
+        for (T in : what) {
+            if (bagTakesAfter(who, new ItemStack(in.object()), IronThings::ingot, in.iron())) {
+                fits.add(in);
+            }
+        }
+
+        return fits;
     }
 
     private static int excessTree(BoryaEntity who) {
