@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Hand;
@@ -313,7 +314,7 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        if (now < nextPlacement || !world.getOtherEntities(who, new net.minecraft.util.math.Box(next.pos)).isEmpty()) return;
+        if (now < nextPlacement || !world.getOtherEntities(who, new net.minecraft.util.math.Box(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) return;
         place(who, world, player, next, craterPass);
     }
 

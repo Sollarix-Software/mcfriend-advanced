@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
@@ -320,7 +321,7 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        if (now < nextPlacement || !world.getEntities(who, new AABB(next.pos)).isEmpty()) return;
+        if (now < nextPlacement || !world.getEntities(who, new AABB(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) return;
         place(who, world, player, next, craterPass);
     }
 
