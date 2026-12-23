@@ -12,8 +12,10 @@ import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -38,10 +40,11 @@ public final class HomeRepair implements Task {
     static final int SNAPSHOT_LIMIT = 512;
     static final int SNAPSHOT_PERIOD = 40;
     static final int BLAST_RADIUS = 8;
+    static final int CRATER_DEPTH = 4;
     static final long OFFER_DURATION = 20 * 20L;
     static final long RETRY_DELAY = 20 * 30L;
     private final TowardTheChest walk = new TowardTheChest(16.0);
-    private final Map<Long, String> snapshot = new LinkedHashMap<>();
+    private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
     private final List<Cell> crater = new ArrayList<>();
     private final List<Cell> structure = new ArrayList<>();
     private UUID requester;
@@ -70,6 +73,7 @@ public final class HomeRepair implements Task {
         if (accepted && !paused) return;
         if (offered || paused) {
             ServerPlayer player = requester(world);
+            if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
             if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
                 if (!paused) discard(now);
                 return;
@@ -129,6 +133,7 @@ public final class HomeRepair implements Task {
         repair.putBoolean("Accepted", accepted);
         repair.putBoolean("Paused", paused);
         repair.putBoolean("Ci", ci);
+        repair.putLong("ReviewUntil", reviewUntil);
         repair.putInt("Spent", spent);
         repair.putIntArray("Bounds", new int[]{minX, minY, minZ, maxX, maxY, maxZ});
         if (requester != null) repair.putUUID("Who", requester);
@@ -136,7 +141,7 @@ public final class HomeRepair implements Task {
         snapshot.forEach((pos, id) -> {
             CompoundTag cell = new CompoundTag();
             cell.putLong("P", pos);
-            cell.putString("B", id);
+            cell.put("S", id);
             snap.add(cell);
         });
         repair.put("Snapshot", snap);
@@ -158,6 +163,7 @@ public final class HomeRepair implements Task {
         accepted = repair.getBoolean("Accepted");
         paused = repair.getBoolean("Paused");
         ci = repair.getBoolean("Ci");
+        reviewUntil = repair.getLong("ReviewUntil");
         spent = repair.getInt("Spent");
         int[] bounds = repair.getIntArray("Bounds");
         if (bounds.length == 6) {
@@ -168,11 +174,16 @@ public final class HomeRepair implements Task {
         ListTag snap = repair.getList("Snapshot", 10);
         for (int i = 0; i < snap.size() && snapshot.size() < SNAPSHOT_LIMIT; i++) {
             CompoundTag cell = snap.getCompound(i);
-            snapshot.put(cell.getLong("P"), cell.getString("B"));
+            snapshot.put(cell.getLong("P"), readStateTag(cell));
         }
         readCells(repair.getList("Crater", 10), crater);
         readCells(repair.getList("Structure", 10), structure);
-        if (accepted) paused = false;
+        if (accepted && reviewUntil <= 0L) {
+            accepted = false;
+            paused = remaining() > 0;
+        } else if (accepted) {
+            paused = false;
+        }
     }
 
     public void captureCi(BoryaEntity who) {
@@ -260,6 +271,7 @@ public final class HomeRepair implements Task {
         long now = world.getGameTime();
         HomeMemory.Home home = who.home().home();
         Player player = ci ? null : requester(world);
+        if (accepted && reviewUntil <= 0L) reviewUntil = now + 20 * 180L;
         if (home == null || (!ci && !eligible(who, player)) || now >= reviewUntil) {
             if (!ci) {
                 accepted = false;
@@ -298,7 +310,7 @@ public final class HomeRepair implements Task {
         place(who, world, player, next, craterPass);
     }
 
-    @Override public boolean done(BoryaEntity who) { return !accepted || paused || remaining() == 0; }
+    @Override public boolean done(BoryaEntity who) { return !accepted || paused; }
 
     @Override
     public void end(BoryaEntity who) {
@@ -311,10 +323,10 @@ public final class HomeRepair implements Task {
         int[] box = homeBox(home);
         for (BlockPos pos : BlockPos.betweenClosed(box[0], box[1], box[2], box[3], box[4], box[5])) {
             if (snapshot.size() >= SNAPSHOT_LIMIT) break;
-            if (!world.isLoaded(pos) || !BoryaBed.inHome(home, pos)) continue;
+            if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
             BlockState state = world.getBlockState(pos);
             if (!allowed(world, pos, state)) continue;
-            snapshot.put(pos.asLong(), id(state));
+            snapshot.put(pos.asLong(), NbtUtils.writeBlockState(state));
         }
     }
 
@@ -323,12 +335,13 @@ public final class HomeRepair implements Task {
         structure.clear();
         minX = minY = minZ = Integer.MAX_VALUE;
         maxX = maxY = maxZ = Integer.MIN_VALUE;
-        for (Map.Entry<Long, String> entry : snapshot.entrySet()) {
+        for (Map.Entry<Long, CompoundTag> entry : snapshot.entrySet()) {
             BlockPos pos = BlockPos.of(entry.getKey());
             if (!insideZone(world, home, pos, player)) continue;
             BlockState now = world.getBlockState(pos);
             if (!now.isAir() && !now.canBeReplaced()) continue;
-            Block block = block(entry.getValue());
+            BlockState saved = readState(world, entry.getValue());
+            Block block = saved.getBlock();
             if (block == null || block == Blocks.AIR) continue;
             Cell cell = new Cell(pos.immutable(), entry.getValue());
             if (craterCell(block, pos, home)) crater.add(cell);
@@ -380,8 +393,9 @@ public final class HomeRepair implements Task {
             cell.done = true;
             return;
         }
-        Block block = block(cell.block);
-        if (block == null) {
+        BlockState state = readState(world, cell.state);
+        Block block = state.getBlock();
+        if (block == null || block == Blocks.AIR) {
             cell.done = true;
             return;
         }
@@ -391,7 +405,6 @@ public final class HomeRepair implements Task {
             if (!needsChest(who, world)) cell.skip = true;
             return;
         }
-        BlockState state = Block.updateFromNeighbourShapes(block.defaultBlockState(), world, cell.pos);
         if (state.isAir() || !world.setBlockAndUpdate(cell.pos, state)) {
             cell.skip = true;
             return;
@@ -402,7 +415,8 @@ public final class HomeRepair implements Task {
         spent++;
         nextPlacement = world.getGameTime() + 12;
         walk.anew(world.getGameTime());
-        McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", cell.block, cell.pos.toShortString(), craterPass ? "воронка" : "стена");
+        McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
+        if (remaining() == 0) finish(who, player);
     }
 
     private boolean needsChest(BoryaEntity who, ServerLevel world) {
@@ -417,7 +431,7 @@ public final class HomeRepair implements Task {
 
     private boolean needFetch(BoryaEntity who, ServerLevel world, Cell cell) {
         if (cell.done) return false;
-        Block block = block(cell.block);
+        Block block = blockOf(cell.state);
         if (block == null) return false;
         Item item = itemOf(block);
         if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) return false;
@@ -442,8 +456,8 @@ public final class HomeRepair implements Task {
     }
 
     private boolean needed(Item item) {
-        for (Cell cell : structure) if (!cell.done && itemOf(block(cell.block)) == item) return true;
-        for (Cell cell : crater) if (!cell.done && itemOf(block(cell.block)) == item) return true;
+        for (Cell cell : structure) if (!cell.done && itemOf(blockOf(cell.state)) == item) return true;
+        for (Cell cell : crater) if (!cell.done && itemOf(blockOf(cell.state)) == item) return true;
         return false;
     }
 
@@ -536,7 +550,7 @@ public final class HomeRepair implements Task {
     }
 
     private static boolean insideZone(ServerLevel world, HomeMemory.Home home, BlockPos pos, Player player) {
-        if (!world.isLoaded(pos) || !world.getWorldBorder().isWithinBounds(pos) || !BoryaBed.inHome(home, pos)) return false;
+        if (!world.isLoaded(pos) || !world.getWorldBorder().isWithinBounds(pos) || !inRepairZone(home, pos)) return false;
         return player == null || world.mayInteract(player, pos);
     }
 
@@ -570,7 +584,7 @@ public final class HomeRepair implements Task {
             minZ = (int) Math.floor(home.z()) - 8;
             maxZ = (int) Math.ceil(home.z()) + 8;
         }
-        return new int[]{minX, home.lower() - 4, minZ, maxX, home.top(), maxZ};
+        return new int[]{minX, home.lower() - CRATER_DEPTH, minZ, maxX, home.top(), maxZ};
     }
 
     private static int open(List<Cell> cells) {
@@ -594,14 +608,48 @@ public final class HomeRepair implements Task {
         return item;
     }
 
+    static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
+        if (p.getY() < home.lower() - CRATER_DEPTH || p.getY() > home.top()) return false;
+        float[] x = home.cornerX();
+        float[] z = home.cornerZ();
+        int n = x.length;
+        double px = p.getX() + 0.5;
+        double pz = p.getZ() + 0.5;
+        if (n < 3) return false;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            if ((x[j] - x[i]) * (pz - z[i]) - (z[j] - z[i]) * (px - x[i]) < -1.0E-9) return false;
+        }
+        return true;
+    }
+
     private static String id(BlockState state) {
         ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         return key == null ? "minecraft:air" : key.toString();
     }
 
-    private static Block block(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+    private static Block blockOf(CompoundTag state) {
+        if (state == null) return null;
+        String name = state.getString("Name");
+        if (name.isEmpty()) name = state.getString("B");
+        ResourceLocation key = ResourceLocation.tryParse(name);
         return key == null ? null : BuiltInRegistries.BLOCK.get(key);
+    }
+
+    private static BlockState readState(ServerLevel world, CompoundTag state) {
+        if (state != null && state.contains("Name")) {
+            BlockState restored = NbtUtils.readBlockState(world.registryAccess().lookupOrThrow(Registries.BLOCK), state);
+            if (!restored.isAir()) return restored;
+        }
+        Block block = blockOf(state);
+        return block == null ? Blocks.AIR.defaultBlockState() : block.defaultBlockState();
+    }
+
+    private static CompoundTag readStateTag(CompoundTag cell) {
+        if (cell.contains("S")) return cell.getCompound("S");
+        CompoundTag state = new CompoundTag();
+        state.putString("Name", cell.getString("B"));
+        return state;
     }
 
     private static ListTag writeCells(List<Cell> cells) {
@@ -609,7 +657,7 @@ public final class HomeRepair implements Task {
         for (Cell cell : cells) {
             CompoundTag tag = new CompoundTag();
             tag.putLong("P", cell.pos.asLong());
-            tag.putString("B", cell.block);
+            tag.put("S", cell.state);
             tag.putBoolean("D", cell.done);
             list.add(tag);
         }
@@ -619,7 +667,7 @@ public final class HomeRepair implements Task {
     private static void readCells(ListTag list, List<Cell> cells) {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag tag = list.getCompound(i);
-            Cell cell = new Cell(BlockPos.of(tag.getLong("P")), tag.getString("B"));
+            Cell cell = new Cell(BlockPos.of(tag.getLong("P")), readStateTag(tag));
             cell.done = tag.getBoolean("D");
             cells.add(cell);
         }
@@ -627,13 +675,13 @@ public final class HomeRepair implements Task {
 
     private static final class Cell {
         final BlockPos pos;
-        final String block;
+        final CompoundTag state;
         boolean done;
         boolean skip;
 
-        Cell(BlockPos pos, String block) {
+        Cell(BlockPos pos, CompoundTag state) {
             this.pos = pos;
-            this.block = block;
+            this.state = state;
         }
     }
 }

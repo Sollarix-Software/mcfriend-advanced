@@ -107,6 +107,8 @@ def scenario_wall(server):
     done = wait_remaining(server, 0)
     if int(done["spent"]) < 1:
         raise RuntimeError(f"Repair spent no blocks: {done}")
+    if done.get("accepted") != "false":
+        raise RuntimeError(f"Finished repair stayed accepted: {done}")
     server.condition("if block 8 101 6 minecraft:cobblestone", "CI_REPAIR_WALL_OK")
     print("CI_REPAIR_WALL_SCENARIO", bounds, done)
 
@@ -174,7 +176,9 @@ def scenario_player_block(directory, jar):
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
-        wait_remaining(server, 0, 60)
+        done = wait_remaining(server, 0, 60)
+        if done.get("accepted") != "false":
+            raise RuntimeError(f"Finished repair stayed accepted: {done}")
         server.condition("if block 8 101 6 minecraft:oak_planks", "CI_REPAIR_PLAYER_BLOCK_KEPT")
         server.condition("if block 9 101 6 minecraft:cobblestone", "CI_REPAIR_OTHER_WALL_OK")
         print("CI_REPAIR_PLAYER_BLOCK_OK")
@@ -205,8 +209,64 @@ def scenario_pause_restart(directory, jar):
             raise RuntimeError(f"Restart lost the unfinished repair: {restored}")
         server.send("mcfriend_repair resume")
         wait_marker(server, "CI_REPAIR_RESUME")
-        wait_remaining(server, 0, 60)
+        done = wait_remaining(server, 0, 60)
+        if done.get("accepted") != "false":
+            raise RuntimeError(f"Finished repair stayed accepted: {done}")
         print("CI_REPAIR_PAUSE_RESTART_OK", restored)
+
+
+def scenario_state_and_crater(directory, jar):
+    command = boot(directory, jar)
+    with running(directory, command, "state-crater") as server:
+        setup_world(server)
+        server.send("fill 4 97 4 12 98 12 minecraft:dirt")
+        server.send("setblock 8 101 7 minecraft:oak_stairs[facing=east]")
+        server.send("mcfriend_repair snapshot")
+        wait_marker(server, "CI_REPAIR_SNAPSHOT")
+        server.send("setblock 8 101 7 minecraft:air")
+        server.send("setblock 8 97 8 minecraft:air")
+        server.send("mcfriend_repair scan")
+        wait_marker(server, "CI_REPAIR_SCAN")
+        data = parse_status(status(server))
+        if int(data["crater"]) < 1:
+            raise RuntimeError(f"Deep crater was not captured: {data}")
+        server.send("mcfriend_repair give oak_stairs 4")
+        server.send("mcfriend_repair give dirt 8")
+        server.send("mcfriend_repair accept")
+        wait_marker(server, "CI_REPAIR_ACCEPT")
+        done = wait_remaining(server, 0, 60)
+        if done.get("accepted") != "false":
+            raise RuntimeError(f"Finished repair stayed accepted: {done}")
+        server.condition("if block 8 101 7 minecraft:oak_stairs[facing=east]", "CI_REPAIR_STAIRS_OK")
+        server.condition("if block 8 97 8 minecraft:dirt", "CI_REPAIR_DEEP_CRATER_OK")
+        print("CI_REPAIR_STATE_CRATER_OK", data, done)
+
+
+def scenario_accepted_restart(directory, jar):
+    command = boot(directory, jar)
+    with running(directory, command, "accepted-before") as server:
+        setup_world(server)
+        server.send("mcfriend_repair snapshot")
+        wait_marker(server, "CI_REPAIR_SNAPSHOT")
+        server.send("setblock 7 101 6 minecraft:air")
+        server.send("setblock 8 101 6 minecraft:air")
+        server.send("mcfriend_repair scan")
+        wait_marker(server, "CI_REPAIR_SCAN")
+        server.send("mcfriend_repair give cobblestone 8")
+        server.send("mcfriend_repair accept")
+        wait_marker(server, "CI_REPAIR_ACCEPT")
+        accepted = parse_status(status(server))
+        if accepted.get("accepted") != "true" or int(accepted["remaining"]) < 1:
+            raise RuntimeError(f"Accept did not start the job: {accepted}")
+    with running(directory, command, "accepted-after") as server:
+        server.condition("if entity @e[type=mcfriend:borya,tag=ci_repair]", "CI_REPAIR_ACCEPTED_RELOADED")
+        restored = parse_status(status(server))
+        if restored.get("accepted") != "true" or restored.get("paused") == "true" or int(restored["remaining"]) < 1:
+            raise RuntimeError(f"Restart dropped the accepted repair deadline: {restored}")
+        done = wait_remaining(server, 0, 60)
+        if done.get("accepted") != "false":
+            raise RuntimeError(f"Finished repair stayed accepted: {done}")
+        print("CI_REPAIR_ACCEPTED_RESTART_OK", restored, done)
 
 
 def scenario_bounds(directory, jar):
@@ -233,6 +293,8 @@ def scenario_bounds(directory, jar):
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
         done = wait_remaining(server, 0, 60)
+        if done.get("accepted") != "false":
+            raise RuntimeError(f"Finished repair stayed accepted: {done}")
         if int(done["spent"]) > before:
             raise RuntimeError(f"Repair spent more blocks than given: {done}")
         server.condition("unless block 3 101 6 minecraft:cobblestone", "CI_REPAIR_OUTSIDE_UNTOUCHED")
@@ -252,6 +314,8 @@ def main():
     scenario_crater_blocked(root / "crater", jar)
     scenario_player_block(root / "player-block", jar)
     scenario_pause_restart(root / "pause", jar)
+    scenario_state_and_crater(root / "state-crater", jar)
+    scenario_accepted_restart(root / "accepted-restart", jar)
     scenario_bounds(root / "bounds", jar)
     print("CI_HOME_REPAIR_OK")
 
