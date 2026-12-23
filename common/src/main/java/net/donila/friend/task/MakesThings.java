@@ -210,7 +210,7 @@ public final class MakesThings implements Task, Crafts {
             } else if (jr != null && !jr.armorPieceNow.isEmpty()) {
                 this.armorPiece.addAll(jr.armorPieceNow);
                 return this.tree(who, world3, z2, home, inSack);
-            } else if (!WoodenThings.setFull(who)) {
+            } else if (!WoodenThings.setFull(who) && setFits(who)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
             } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
                 this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree);
@@ -289,7 +289,7 @@ public final class MakesThings implements Task, Crafts {
                     && who.meters().value("энергия") >= 5.0) {
                     this.stoneMust = WoodenThings.stoneOnPrep(wait);
                     return MakesThings.Step.DIG_STONE;
-                } else if (!WoodenThings.setFull(who)) {
+                } else if (!WoodenThings.setFull(who) && setFits(who)) {
                     return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
                 } else {
                     return jr == null ? null : this.ironThen(who, world3, jr, home);
@@ -316,7 +316,7 @@ public final class MakesThings implements Task, Crafts {
                 this.craftingTable = nearby;
                 return MakesThings.Step.MAKES;
             } else {
-                return MakesThings.Step.CRAFTING_TABLE;
+                return craftingTableFits(who) ? MakesThings.Step.CRAFTING_TABLE : null;
             }
         } else if (!z2.treeNo(world3)) {
             if (!BlockStock.day(world3) || Wood.rain(world3, who) || Sleep.youLayDown(world3, who) || who.meters().value("энергия") < 5.0) {
@@ -331,6 +331,20 @@ public final class MakesThings implements Task, Crafts {
 
     private static BlockPos craftingTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home) {
         return WoodenThings.craftingTableNearby(world3, home == null ? who.blockPosition() : BlockPos.containing(home.x(), home.lower(), home.z()));
+    }
+
+    // Верстак из 4 досок делать, только если мешок его примет: с полным мешком верстак падал на землю,
+    // «верстак поставить не вышло», и в следующий раз он делал новый из следующих досок.
+    private static boolean craftingTableFits(BoryaEntity who) {
+        return WoodenThings.craftingTableInSack(who)
+            || bagTakesAfter(who, new ItemStack(Items.CRAFTING_TABLE), WoodenThings::plank, 4);
+    }
+
+    // Набор с собой (верстак и палки) собирать, только если мешок их примет, иначе они тоже падали на землю.
+    private static boolean setFits(BoryaEntity who) {
+        return craftingTableFits(who)
+            && (Box.count(who.bag(), WoodenThings::stick) >= 2
+                || bagTakesAfter(who, new ItemStack(Items.STICK, 4), WoodenThings::plank, 2));
     }
 
     private static int excessTree(BoryaEntity who) {
