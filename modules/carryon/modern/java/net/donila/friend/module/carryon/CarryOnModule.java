@@ -42,6 +42,8 @@ public final class CarryOnModule implements FriendModule {
         String mood = phrase.piece2().get(0).voice();
         for (ServerPlayer listener : level.players()) {
             if (listener.distanceToSqr(borya) > 64) continue;
+            if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion
+                    && companion.ownerId().filter(listener.getUUID()::equals).isEmpty()) continue;
             StringBuilder message = new StringBuilder();
             for (Lines.Piece piece : phrase.piece2()) {
                 String text = piece.textFor(PlayerLanguage.code(listener));

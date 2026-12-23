@@ -14,6 +14,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -32,6 +33,9 @@ public final class CompanionClientProbe {
     private static boolean social;
     private static boolean tab;
     private static int tabTicks;
+    private static boolean privateSeen;
+    private static boolean namedThroughOnboarding;
+    private static int namingTicks;
 
     private CompanionClientProbe() {}
 
@@ -42,7 +46,6 @@ public final class CompanionClientProbe {
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             if ("host".equals(MODE) && game.player == null) {
                 if (game.screen instanceof TitleScreen) {
-                    Onboarding.markDone();
                     game.setScreen(new SelectWorldScreen(game.screen));
                 } else if (game.screen instanceof SelectWorldScreen || game.screen instanceof CreateWorldScreen) {
                     clickCreate(game.screen);
@@ -58,13 +61,25 @@ public final class CompanionClientProbe {
                 published = true;
                 System.out.println("CI_COMPANIONS_LAN_READY");
             }
-            if (game.screen instanceof ModSettingsScreen) {
-                Onboarding.markDone();
-                game.setScreen(null);
-            }
-
             boolean alpha = game.player.getGameProfile().getName().equals("Alpha");
             String name = alpha ? "Maple" : "Spruce";
+            if (game.screen instanceof ModSettingsScreen settings) {
+                for (var widget : settings.children()) {
+                    if (widget instanceof EditBox nameField) {
+                        if (++namingTicks < 3) return;
+                        nameField.setValue(name);
+                        screenshot(game, "naming");
+                        require(click(settings, "mcfriend.companion.save"), "cannot save name from onboarding");
+                        namedThroughOnboarding = true;
+                        Onboarding.markDone();
+                        game.setScreen(null);
+                        return;
+                    }
+                }
+                click(settings, "mcfriend.settings.next");
+                return;
+            }
+
             BoryaEntity own = game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
                 entity -> entity.isOwnedBy(game.player)).stream().findFirst().orElse(null);
             if (own == null || !CompanionProfile.available()) return;
@@ -84,7 +99,7 @@ public final class CompanionClientProbe {
             if (!social && captions.size() == 2 && captions.stream().anyMatch(text -> text.getString().startsWith("Maple:"))
                     && captions.stream().anyMatch(text -> text.getString().startsWith("Spruce:"))) {
                 String spoken = captions.toString();
-                if (spoken.contains(alpha ? "Want to play?" : "Давай поиграем?")) {
+                if (spoken.contains(alpha ? "want to play?" : "Привет, поиграем?")) {
                     if (game.screen == null) {
                         screenshot(game, "subtitles");
                         social = true;
@@ -100,6 +115,7 @@ public final class CompanionClientProbe {
                             "client appearance after restart differs");
                         stage = 5;
                     } else if (FightProgress.points() == 1 && game.screen == null) {
+                        require(namedThroughOnboarding, "the owner did not get first-join naming");
                         CompanionProfile.update(name, alpha ? 1 : 2);
                         SkillSync.request("fight", node);
                         SkillSync.request("fight", node);
@@ -134,12 +150,21 @@ public final class CompanionClientProbe {
                     wait = 0;
                 }
                 case 4 -> {
-                    if (!tab || !social || ++wait < 140) return;
-                    for (var caption : captions) {
-                        String text = caption.getString();
-                        require(alpha || !text.contains("Персональная проверка Альфы"), "a guest sees owner's private line");
+                    String phrase = "Персональная проверка Альфы";
+                    boolean privateCaption = captions.stream().anyMatch(text -> text.getString().contains(phrase));
+                    require(alpha || !privateCaption, "a guest sees owner's private line");
+                    if (!alpha) {
+                        for (BoryaEntity foreign : game.level.getEntitiesOfClass(BoryaEntity.class,
+                                game.player.getBoundingBox().inflate(40), entity -> !entity.isOwnedBy(game.player))) {
+                            require(!foreign.bubble().textForClient().contains(phrase), "private line was synced to the guest");
+                        }
                     }
-                    stage++;
+                    if (alpha && privateCaption && !privateSeen) {
+                        privateSeen = true;
+                        Files.createFile(Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).resolve("private-seen"));
+                    }
+                    if (tab && social && Files.exists(Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT"))
+                            .getParent().resolve("alpha/private-seen"))) stage++;
                 }
                 case 5 -> {
                     if (!tab) return;
@@ -157,13 +182,16 @@ public final class CompanionClientProbe {
     }
 
     private static void clickCreate(Screen screen) {
+        click(screen, "selectWorld.create");
+    }
+
+    private static boolean click(Screen screen, String key) {
         for (var widget : screen.children()) {
-            if (widget instanceof AbstractButton button && button.active
-                    && button.getMessage().getString().equals(I18n.get("selectWorld.create"))) {
-                screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
-                return;
+            if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(key))) {
+                return screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
             }
         }
+        return false;
     }
 
     private static void screenshot(Minecraft game, String name) throws Exception {

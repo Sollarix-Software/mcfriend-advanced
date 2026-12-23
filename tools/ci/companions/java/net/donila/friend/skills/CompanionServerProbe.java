@@ -134,7 +134,7 @@ public final class CompanionServerProbe {
         }
         if (stage == 5) {
             String words = first.bubble().text() + " " + second.bubble().text();
-            if (words.contains("Давай поиграем?")) System.out.println("CI_COMPANIONS_GREETING");
+            if (words.contains("Привет, поиграем?")) System.out.println("CI_COMPANIONS_GREETING");
             if (words.contains("какой танец")) {
                 played = true;
                 if (server.getTickCount() > since + 90) {

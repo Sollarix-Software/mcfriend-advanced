@@ -137,6 +137,7 @@ public class McFriend {
         Platform.get().network().s2c(HoldKeys.TYPE, HoldKeys.CODEC);
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(CarrySpeech.TYPE, CarrySpeech.CODEC);
+        Platform.get().network().s2c(net.donila.friend.talk.PrivateSpeech.TYPE, net.donila.friend.talk.PrivateSpeech.CODEC);
         Platform.get().network().s2c(ChatReply.TYPE, ChatReply.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
         Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);

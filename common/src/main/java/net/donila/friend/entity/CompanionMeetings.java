@@ -6,13 +6,16 @@ import net.donila.friend.task.Spots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** A short scene between idle companions. The regular task remains in place while the scene runs. */
 public final class CompanionMeetings {
     private static final int RANGE = 10;
     private static final int COOLDOWN_TICKS = 1200;
-    private static final int GREETING_TICKS = 35;
-    private static final int SCENE_TICKS = 135;
+    private static final int GREETING_TICKS = 65;
+    private static final int SCENE_TICKS = 174;
     private long next;
     private int nextGame;
     private Scene scene;
@@ -27,12 +30,12 @@ public final class CompanionMeetings {
             if (scene.first == who) scene.play(time);
             return scene != null;
         }
-        if (time < next || who.tickCount % 20 != 0 || !ready(who) || !enabled()) return false;
+        if (time < next || who.tickCount % 20 != 0 || !who.onGround() || !ready(who) || !enabled()) return false;
         BoryaEntity partner = null;
         double best = RANGE * RANGE;
         for (BoryaEntity other : who.level().getEntitiesOfClass(BoryaEntity.class, who.getBoundingBox().inflate(RANGE))) {
             if (other == who || other.meetings.scene != null || other.meetings.next > time
-                    || !ready(other) || other.bubble().say() || !who.hasLineOfSight(other)) continue;
+                    || !other.onGround() || !ready(other) || other.bubble().say() || !who.hasLineOfSight(other)) continue;
             double distance = who.distanceToSqr(other);
             if (distance < best) {
                 best = distance;
@@ -58,8 +61,8 @@ public final class CompanionMeetings {
         partner.meetings.next = time + COOLDOWN_TICKS;
         who.startGesture(BoryaGesture.WAVE);
         partner.startGesture(BoryaGesture.WAVE);
-        who.bubble().say2("О, привет! Давай поиграем?", "спокойно", this);
-        partner.bubble().say2("Давай! Только недолго.", "спокойно", partner.meetings);
+        who.bubble().say2("Привет, поиграем?", "спокойно", this);
+        partner.bubble().say2("Давай, только недолго.", "спокойно", partner.meetings);
         return true;
     }
 
@@ -77,7 +80,9 @@ public final class CompanionMeetings {
 
     private static boolean ready(BoryaEntity who) {
         Player owner = who.ownerId().map(who.level()::getPlayerByUUID).orElse(null);
-        return ownedAndNear(who, owner) && who.freeForMeeting();
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(who)) {
+            return ownedAndNear(who, owner) && who.freeForMeeting();
+        }
     }
 
     private static boolean ownedAndNear(BoryaEntity who, Player owner) {
@@ -119,7 +124,15 @@ public final class CompanionMeetings {
                     move(chaser, runner.blockPosition(), 1, 2);
                 }
                 case HIDE -> {
-                    if (elapsed == GREETING_TICKS) move(first, first.blockPosition(), 4, 7);
+                    if (elapsed == GREETING_TICKS) {
+                        ServerLevel level = (ServerLevel)first.level();
+                        BlockPos hidingPlace = Spots.near(level, Spots.of(level), first.blockPosition(),
+                            4, 7, 1, 1, first.blockPosition(), first.getBbHeight(), pos ->
+                                level.clip(new ClipContext(second.getEyePosition(), Vec3.atBottomCenterOf(pos).add(0, first.getEyeHeight(), 0),
+                                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, second)).getType() == HitResult.Type.BLOCK);
+                        if (hidingPlace != null) first.sendTo(hidingPlace);
+                        else move(first, first.blockPosition(), 4, 7);
+                    }
                     if (elapsed >= GREETING_TICKS + 40) move(second, first.blockPosition(), 1, 2);
                 }
             }

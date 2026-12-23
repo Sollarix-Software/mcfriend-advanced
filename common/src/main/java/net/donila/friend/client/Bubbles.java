@@ -40,8 +40,9 @@ public final class Bubbles {
             Bubble cloud = speaker.bubble();
             Player viewer = Minecraft.getInstance().player;
             if (viewer == null || !cloud.visibleTo(viewer)) return;
-            String text = who.getName().getString() + ": " + cloud.textForClient();
-            if (!cloud.textForClient().isEmpty()) {
+            String words = cloud.textForClient();
+            if (!words.isEmpty()) {
+                String text = who instanceof net.donila.friend.entity.BoryaEntity ? who.getName().getString() + ": " + words : words;
                 Minecraft game = Minecraft.getInstance();
                 EntityRenderDispatcher draws = game.getEntityRenderDispatcher();
                 if (!(draws.distanceToSqr(who) > 576.0)) {

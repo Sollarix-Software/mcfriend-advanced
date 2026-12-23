@@ -1536,7 +1536,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
 
     boolean freeForMeeting() {
         return this.isAlive() && !this.perished && !this.isSleeping() && !this.inFaint()
-            && !this.isPassenger() && !this.isInWater() && this.onGround()
+            && !this.isPassenger() && !this.isInWater() && this.fallDistance < 2.0F
             && !this.ordered && !this.dangerous() && this.hurtTime <= 0
             && this.getTarget() == null && !this.hasBagOverflow() && this.withoutDoes();
     }
