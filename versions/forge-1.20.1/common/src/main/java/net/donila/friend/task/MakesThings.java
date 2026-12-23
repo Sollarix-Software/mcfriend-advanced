@@ -307,7 +307,7 @@ public final class MakesThings implements Task, Crafts {
         int must = WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), all2.stick()) + SET + this.plankWithTop();
         if (all2.inPlank() >= must) {
             if (inSack.inPlank() < WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), inSack.stick()) + SET + this.plankWithTop()) {
-                this.chest = WoodenThings.chestWith(who, world3, WoodenThings::tree);
+                this.chest = WoodenThings.chestWith(who, world3, s -> WoodenThings.tree(s) && bagTakes(who, s));
                 return this.chest != null ? MakesThings.Step.TREE : null;
             } else if (this.empty()) {
                 return MakesThings.Step.SET;
@@ -955,6 +955,12 @@ public final class MakesThings implements Task, Crafts {
         return IronThings.coal(s) || WoodenThings.log(s) || WoodenThings.plank(s);
     }
 
+    // За деревом, железом или топливом к сундуку идти, только если мешок примет такой стек: с полным мешком
+    // он брал из сундука 0 и через 2 с шёл снова.
+    private static boolean bagTakes(BoryaEntity who, ItemStack s) {
+        return who.bag() instanceof BoryaSack sack && sack.canAddItem(s);
+    }
+
     private static boolean underRain(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, BlockPos furnace) {
         return Wood.rain(world3, who) && !BoryaBed.inHome(home, furnace) && world3.canSeeSky(furnace.above());
     }
@@ -970,7 +976,7 @@ public final class MakesThings implements Task, Crafts {
 
         int atHim = r2.ingot + r2.raw + r2.inFurnace;
         if (r2.inChest > 0 && atHim < r2.onPrepGoals) {
-            BlockPos with = WoodenThings.chestWith(who, world3, IronThings::iron);
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> IronThings.iron(s) && bagTakes(who, s));
             if (with != null) {
                 this.chest = with;
                 this.ironMust = r2.onPrepGoals - atHim;
@@ -994,7 +1000,7 @@ public final class MakesThings implements Task, Crafts {
 
         AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, furnace);
         if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
-            BlockPos with = WoodenThings.chestWith(who, world3, MakesThings::fuel);
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
             if (with == null) {
                 return null;
             }
@@ -1035,7 +1041,7 @@ public final class MakesThings implements Task, Crafts {
                     return MakesThings.Step.SMELTER;
                 }
 
-                BlockPos with = WoodenThings.chestWith(who, world3, MakesThings::fuel);
+                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
                 if (with != null) {
                     this.chest = with;
                     this.ironMust = Math.max(1, Furnace.ore(furnace2));
