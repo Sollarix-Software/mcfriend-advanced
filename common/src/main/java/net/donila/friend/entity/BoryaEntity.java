@@ -1043,7 +1043,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.level().isClientSide && this.isDamageSourceBlocked(source);
         float was = this.getHealth();
-        float absorption = this.getAbsorptionAmount();
         Vec3 move2To = this.getDeltaMovement();
         this.inShieldNow = inShield && amount > 0.0F;
 
@@ -1095,8 +1094,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (painful && !this.level().isClientSide) {
+            // Удары игрока здоровье не меняют: actuallyHurt их пропускает.
+            // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getEntity() instanceof Player hitter) {
                 this.reactToPlayerHit(hitter);
             } else {
