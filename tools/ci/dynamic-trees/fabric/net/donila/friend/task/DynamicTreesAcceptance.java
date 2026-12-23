@@ -28,7 +28,12 @@ public final class DynamicTreesAcceptance implements ModInitializer {
             dispatcher.register(Commands.literal("mcfriend_test_dynamic_trees")
                 .requires(source -> source.hasPermission(2))
                 .executes(context -> {
-                    verifyFelling(context.getSource().getLevel());
+                    try {
+                        verifyFelling(context.getSource().getLevel());
+                    } catch (RuntimeException e) {
+                        context.getSource().sendFailure(Component.literal(String.valueOf(e.getMessage())));
+                        throw e;
+                    }
                     context.getSource().sendSuccess(() -> Component.literal("CI_FABRIC_DYNAMIC_TREES_OK"), false);
                     return 1;
                 }))
@@ -52,7 +57,10 @@ public final class DynamicTreesAcceptance implements ModInitializer {
         require(DynamicTreesModule.canStartFelling(borya, level, TRUNK), "initial position must allow felling");
 
         BlockPos close = closeStand(first);
-        if (!close.equals(first)) {
+        int growth = (int) Math.ceil(borya.getBbHeight());
+        // У этой ёлки над соседней клеткой висят листья, поэтому ближняя стойка
+        // бывает занята. Проверяем близкий удар только там, где Боря реально встаёт.
+        if (!close.equals(first) && Wood.mayStands(level, close, growth)) {
             moveTo(borya, close);
             require(DynamicTreesModule.canStartFelling(borya, level, TRUNK),
                 "close stand must allow felling even when the sight ray hits the top of the trunk");
