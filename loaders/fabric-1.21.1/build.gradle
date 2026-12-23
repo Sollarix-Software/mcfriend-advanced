@@ -10,6 +10,9 @@ def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').is
 def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
 def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
 def emoteJars = fileTree('build/emotecraft-acceptance') { include '*.jar' }
+def tooltipAcceptance = providers.gradleProperty('tooltipAcceptance').isPresent()
+def tooltipCase = providers.gradleProperty('tooltipCase').getOrElse('absent')
+def tooltipJars = fileTree('build/tooltip-acceptance') { include '*.jar' }
 
 base {
     archivesName = project.archives_base_name
@@ -22,6 +25,10 @@ repositories {
         url = 'https://maven.maxhenkel.de/repository/public'
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -33,6 +40,12 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     if (emoteAcceptance) {
         modRuntimeOnly emoteJars
+    }
+    // Optional tooltip APIs, never bundled or required at runtime.
+    modCompileOnly('maven.modrinth:jade:adpNvTZS') { transitive = false }
+    modCompileOnly('maven.modrinth:wthit:tXthPZH8') { transitive = false }
+    if (tooltipAcceptance) {
+        modRuntimeOnly tooltipJars
     }
 }
 
@@ -47,6 +60,8 @@ sourceSets {
         java.srcDir '../../modules/emotecraft/modern/java'
         java.srcDir '../../modules/create/java'
         java.srcDir '../../modules/combat/modern/java'
+        java.srcDir '../../modules/jade/java'
+        java.srcDir '../../modules/wthit/java'
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
@@ -79,6 +94,16 @@ if (addressedChatAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/chat/fabric'
 }
 
+if (tooltipAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/tooltip/fabric'
+    loom.runs.named('client') {
+        programArgs '--quickPlayMultiplayer', '127.0.0.1:25570'
+    }
+    loom.runs.named('server') {
+        runDir 'run/tooltip-server'
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
     it.options.encoding = 'UTF-8'
@@ -95,6 +120,8 @@ processResources {
     inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
     inputs.property 'skillScreenAcceptance', skillScreenAcceptance
     inputs.property 'addressedChatAcceptance', addressedChatAcceptance
+    inputs.property 'tooltipAcceptance', tooltipAcceptance
+    inputs.property 'tooltipCase', tooltipCase
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version
     }
@@ -125,6 +152,15 @@ processResources {
             def metadataFile = new File(destinationDir, 'fabric.mod.json')
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
             metadata.entrypoints.client.add('net.donila.friend.client.BoryaChatAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (tooltipAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.main.add('net.donila.friend.tooltip.TooltipServerAcceptance')
+            metadata.entrypoints.client.add('net.donila.friend.client.TooltipClientAcceptance')
             metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
         }
     }

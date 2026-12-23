@@ -1,0 +1,12 @@
+{
+  "mcfriend:companion": {
+    "entrypoints": {
+      "common": "net.donila.friend.module.wthit.WthitCommon",
+      "client": "net.donila.friend.module.wthit.WthitClient"
+    },
+    "side": "*",
+    "required": [
+      "mcfriend"
+    ]
+  }
+}

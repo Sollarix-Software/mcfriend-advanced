@@ -532,6 +532,10 @@ public final class ModSettingsScreen extends Screen {
                 return new TranslatableText("mcfriend.settings.integration.corpse");
             case "toughasnails":
                 return new TranslatableText("mcfriend.settings.integration.toughasnails");
+            case "jade":
+                return new TranslatableText("mcfriend.settings.integration.jade");
+            case "wthit":
+                return new TranslatableText("mcfriend.settings.integration.wthit");
             default:
                 return new TranslatableText("mcfriend.settings.integration.none");
         }

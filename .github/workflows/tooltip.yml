@@ -1,0 +1,131 @@
+name: Jade and WTHIT acceptance
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'common/src/main/java/net/donila/friend/tooltip/**'
+      - 'modules/jade/**'
+      - 'modules/wthit/**'
+      - 'modules/api/src/main/java/net/donila/friend/settings/IntegrationOptions.java'
+      - 'modules/api/src/main/java/net/donila/friend/module/FriendModules.java'
+      - 'tools/ci/tooltip/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'loaders/forge-1.21.1/**'
+      - 'loaders/neoforge-1.21.1/**'
+      - 'common/src/main/resources/waila_plugins.json'
+      - 'common/src/main/resources/assets/mcfriend/lang/**'
+      - '.github/workflows/tooltip.yml'
+
+concurrency:
+  group: tooltip-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
+
+jobs:
+  fabric:
+    name: Fabric 1.21.1 (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [jade, wthit, absent]
+    defaults:
+      run:
+        working-directory: loaders/fabric-1.21.1
+        shell: bash
+    env:
+      TOOLTIP_CASE: ${{ matrix.scenario }}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Cache downloaded CI files
+        uses: actions/cache@v4
+        with:
+          path: .cache/mcfriend-ci
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', '.github/workflows/tooltip.yml') }}
+          restore-keys: |
+            mcfriend-ci-downloads-${{ runner.os }}-
+
+      - name: Fetch pinned tooltip mods
+        if: matrix.scenario != 'absent'
+        run: |
+          mkdir -p build/tooltip-acceptance
+          cd build/tooltip-acceptance
+          if [[ "$TOOLTIP_CASE" == jade ]]; then
+            python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+              https://cdn.modrinth.com/data/nvQzSEkH/versions/adpNvTZS/Jade-1.21.1-Fabric-15.10.6.jar \
+              jade-acceptance.jar
+            printf '%s\n' 'fb834cc77804a6f509690c54b4af56305ce7a7f3171f8616310710f0af1f673a  jade-acceptance.jar' | sha256sum --check
+          else
+            python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+              https://cdn.modrinth.com/data/6AQIaxuO/versions/tXthPZH8/wthit-1.21.1-fabric-12.11.0.jar \
+              wthit-acceptance.jar
+            printf '%s\n' 'fcdefd390854fed56e7e41613c1a3b02e1a97d6341d832f7696406e6d29ca43f  wthit-acceptance.jar' | sha256sum --check
+            python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+              https://cdn.modrinth.com/data/ftdbN0KK/versions/hjhT2sMz/badpackets-fabric-0.8.2.jar \
+              badpackets-acceptance.jar
+            printf '%s\n' '55ea0b01c54ad4fd769963649beb20a1971a6c820c9a258acdf43ca353d904d8  badpackets-acceptance.jar' | sha256sum --check
+          fi
+
+      - name: Start dedicated server and join with a rendered client
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          server_dir=run/tooltip-server
+          mkdir -p "$server_dir/config"
+          printf '%s\n' 'eula=true' > "$server_dir/eula.txt"
+          printf '%s\n' 'server-ip=127.0.0.1' 'server-port=25570' 'online-mode=false' \
+            'level-type=minecraft:flat' 'spawn-monsters=false' 'spawn-animals=false' \
+            'view-distance=4' 'simulation-distance=5' > "$server_dir/server.properties"
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
+          chmod +x gradlew "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh"
+          gradle_args=(--console=plain -PtooltipAcceptance -PtooltipCase="$TOOLTIP_CASE")
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runServer "${gradle_args[@]}" > tooltip-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..300}; do
+            if grep -F 'For help, type "help"' tooltip-server.log; then
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null || [[ "$attempt" == 300 ]]; then
+              tail -100 tooltip-server.log
+              exit 1
+            fi
+            sleep 2
+          done
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient "${gradle_args[@]}" 2>&1 | tee tooltip-client.log
+          grep -E 'CI_TOOLTIP_|tooltip' tooltip-server.log || true
+          grep -F 'CI_TOOLTIP_CLIENT_OK' tooltip-client.log
+          grep -F 'CI_TOOLTIP_SERVER_OK' tooltip-server.log
+          if grep -E 'CI_TOOLTIP_FAILED' tooltip-client.log tooltip-server.log; then
+            exit 1
+          fi
+
+      - name: Upload acceptance logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tooltip-fabric-${{ matrix.scenario }}
+          path: |
+            loaders/fabric-1.21.1/tooltip-*.log
+            loaders/fabric-1.21.1/run/**/latest.log

@@ -19,6 +19,9 @@
 		],
 		"client": [
 			"net.donila.friend.fabric.McFriendClientFabric"
+		],
+		"jade": [
+			"net.donila.friend.module.jade.JadePlugin"
 		]
 	},
 	"mixins": [

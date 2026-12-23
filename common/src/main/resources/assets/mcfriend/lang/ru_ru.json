@@ -208,5 +208,17 @@
   "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
   "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
   "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
-  "mcfriend.settings.integration.toughasnails": "Tough As Nails"
+  "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.tooltip.companion": "Компаньон",
+  "mcfriend.tooltip.sleeping": "Спит",
+  "mcfriend.tooltip.fainted": "В обмороке",
+  "mcfriend.tooltip.unconscious": "Без сознания",
+  "mcfriend.tooltip.health": "Здоровье: %s / %s",
+  "mcfriend.tooltip.task": "Задача: %s",
+  "mcfriend.tooltip.satiety": "Сытость: %s%%",
+  "mcfriend.tooltip.energy": "Энергия: %s%%",
+  "mcfriend.settings.integration.jade": "Jade",
+  "mcfriend.settings.integration.wthit": "WTHIT",
+  "config.jade.plugin_mcfriend.companion": "Информация о Боре",
+  "config.waila.plugin_mcfriend.companion": "Информация о Боре"
 }
