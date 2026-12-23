@@ -94,13 +94,14 @@ def setup_world(server):
     server.condition("if loaded 8 101 8", "CI_REPAIR_CHUNK")
     server.send("gamerule doMobSpawning false")
     server.send("gamerule mobGriefing true")
+    server.send("fill 2 88 2 14 98 14 minecraft:stone")
     server.send("fill 4 99 4 12 99 12 minecraft:dirt")
     server.send("fill 4 100 4 12 100 12 minecraft:dirt")
     server.send("fill 4 101 4 12 105 12 minecraft:air")
     server.send("fill 6 101 6 10 102 6 minecraft:cobblestone")
     server.send("setblock 5 101 8 minecraft:chest")
     server.send("setblock 11 100 8 minecraft:farmland")
-    server.send(f'summon mcfriend:borya 8.5 101 8.5 {HOME}')
+    server.send(f'summon mcfriend:borya 8.5 101 10.5 {HOME}')
     server.condition("if entity @e[type=mcfriend:borya,tag=ci_repair]", "CI_REPAIR_BORYA")
 
 
@@ -122,6 +123,7 @@ def scenario_wall(server):
     wait_snapshot(server)
     server.send("summon minecraft:tnt 8.5 101 5.2 {Fuse:40}")
     time.sleep(5)
+    server.condition("if entity @e[type=mcfriend:borya,tag=ci_repair,y=90,dy=20]", "CI_REPAIR_STANDING")
     server.send("mcfriend_repair scan")
     wait_scan(server)
     data = parse_status(status(server))
