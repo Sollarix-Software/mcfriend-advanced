@@ -1,0 +1,639 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.home.BoryaBed;
+import net.donila.friend.home.HomeMemory;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.particles.ParticleTypes;
+
+/** Restores a confirmed blast site from a bounded pre-explosion snapshot. */
+public final class HomeRepair implements Task {
+    static final int SNAPSHOT_LIMIT = 512;
+    static final int SNAPSHOT_PERIOD = 40;
+    static final int BLAST_RADIUS = 8;
+    static final long OFFER_DURATION = 20 * 20L;
+    static final long RETRY_DELAY = 20 * 30L;
+    private final TowardTheChest walk = new TowardTheChest(16.0);
+    private final Map<Long, String> snapshot = new LinkedHashMap<>();
+    private final List<Cell> crater = new ArrayList<>();
+    private final List<Cell> structure = new ArrayList<>();
+    private UUID requester;
+    private boolean offered;
+    private boolean accepted;
+    private boolean paused;
+    private boolean ci;
+    private long reviewUntil;
+    private long nextOffer;
+    private long nextSnapshot;
+    private long nextPlacement;
+    private long lastBlast = -1L;
+    private int minX, minY, minZ, maxX, maxY, maxZ;
+    private int spent;
+    private BlockPos chestTarget;
+
+    public void offer(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world)) return;
+        long now = world.getGameTime();
+        HomeMemory.Home home = who.home().home();
+        boolean blast = home != null && heardBlast(who, world, home, now);
+        if (home != null && !blast && remaining() == 0 && !offered && !accepted && !paused && now >= nextSnapshot) {
+            capture(world, home);
+            nextSnapshot = now + SNAPSHOT_PERIOD;
+        }
+        if (accepted && !paused) return;
+        if (offered || paused) {
+            ServerPlayer player = requester(world);
+            if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
+                if (!paused) discard(now);
+                return;
+            }
+            if (now % 10 == 0) mark(world, player);
+            return;
+        }
+        if (home == null || now < nextOffer || now % 10 != 0 || !blast) return;
+        Player nearby = HouseholdChests.playerNearby(who, 12);
+        if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
+        if (!detect(world, home, player) || !who.answer2(McFriend.id("repair_offer"), player)) return;
+        lastBlast = now;
+        beginOffer(player.getUUID(), now);
+        player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
+    }
+
+    public boolean interact(BoryaEntity who, Player player) {
+        if ((!offered && !paused && !accepted) || requester == null || !player.getUUID().equals(requester)) return false;
+        ServerLevel world = (ServerLevel) who.level();
+        long now = world.getGameTime();
+        if (player.isShiftKeyDown()) {
+            if (accepted || paused) {
+                paused = true;
+                accepted = false;
+                player.displayClientMessage(Component.translatable("mcfriend.repair.paused", remaining()), true);
+            } else {
+                discard(now);
+                player.displayClientMessage(Component.translatable("mcfriend.repair.declined"), true);
+            }
+            return true;
+        }
+        if (paused) {
+            if (!eligible(who, player)) return true;
+            paused = false;
+            accepted = true;
+            reviewUntil = now + 20 * 180L;
+            player.displayClientMessage(Component.translatable("mcfriend.repair.resumed", remaining()), true);
+            return true;
+        }
+        if (accepted) return true;
+        if (now >= reviewUntil || !eligible(who, player) || remaining() == 0) {
+            discard(now);
+            player.displayClientMessage(Component.translatable("mcfriend.repair.changed"), true);
+        } else {
+            accepted = true;
+            offered = false;
+            reviewUntil = now + 20 * 180L;
+            spent = 0;
+        }
+        return true;
+    }
+
+    public void save(CompoundTag tag) {
+        if (snapshot.isEmpty() && crater.isEmpty() && structure.isEmpty()) return;
+        CompoundTag repair = new CompoundTag();
+        repair.putBoolean("Offered", offered);
+        repair.putBoolean("Accepted", accepted);
+        repair.putBoolean("Paused", paused);
+        repair.putBoolean("Ci", ci);
+        repair.putInt("Spent", spent);
+        repair.putIntArray("Bounds", new int[]{minX, minY, minZ, maxX, maxY, maxZ});
+        if (requester != null) repair.putUUID("Who", requester);
+        ListTag snap = new ListTag();
+        snapshot.forEach((pos, id) -> {
+            CompoundTag cell = new CompoundTag();
+            cell.putLong("P", pos);
+            cell.putString("B", id);
+            snap.add(cell);
+        });
+        repair.put("Snapshot", snap);
+        repair.put("Crater", writeCells(crater));
+        repair.put("Structure", writeCells(structure));
+        tag.put("HomeRepair", repair);
+    }
+
+    public void load(CompoundTag tag) {
+        snapshot.clear();
+        crater.clear();
+        structure.clear();
+        offered = accepted = paused = ci = false;
+        requester = null;
+        spent = 0;
+        if (!tag.contains("HomeRepair")) return;
+        CompoundTag repair = tag.getCompound("HomeRepair");
+        offered = repair.getBoolean("Offered");
+        accepted = repair.getBoolean("Accepted");
+        paused = repair.getBoolean("Paused");
+        ci = repair.getBoolean("Ci");
+        spent = repair.getInt("Spent");
+        int[] bounds = repair.getIntArray("Bounds");
+        if (bounds.length == 6) {
+            minX = bounds[0]; minY = bounds[1]; minZ = bounds[2];
+            maxX = bounds[3]; maxY = bounds[4]; maxZ = bounds[5];
+        }
+        if (repair.hasUUID("Who")) requester = repair.getUUID("Who");
+        ListTag snap = repair.getList("Snapshot", 10);
+        for (int i = 0; i < snap.size() && snapshot.size() < SNAPSHOT_LIMIT; i++) {
+            CompoundTag cell = snap.getCompound(i);
+            snapshot.put(cell.getLong("P"), cell.getString("B"));
+        }
+        readCells(repair.getList("Crater", 10), crater);
+        readCells(repair.getList("Structure", 10), structure);
+        if (accepted) paused = false;
+    }
+
+    public void captureCi(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world)) return;
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return;
+        ci = true;
+        capture(world, home);
+    }
+
+    public boolean prepareCi(BoryaEntity who, ServerPlayer player) {
+        if (!(who.level() instanceof ServerLevel world)) return false;
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return false;
+        ci = true;
+        if (snapshot.isEmpty()) capture(world, home);
+        if (!detect(world, home, player)) return false;
+        beginOffer(player == null ? who.getUUID() : player.getUUID(), world.getGameTime());
+        return true;
+    }
+
+    public boolean acceptCi(BoryaEntity who) {
+        if (remaining() == 0) return false;
+        ci = true;
+        accepted = true;
+        offered = false;
+        paused = false;
+        reviewUntil = who.level().getGameTime() + 20 * 180L;
+        spent = 0;
+        return true;
+    }
+
+    public void pauseCi() {
+        if (accepted || offered) {
+            paused = true;
+            accepted = false;
+        }
+    }
+
+    public boolean resumeCi(BoryaEntity who) {
+        if (!paused || remaining() == 0) return false;
+        paused = false;
+        accepted = true;
+        reviewUntil = who.level().getGameTime() + 20 * 180L;
+        return true;
+    }
+
+    public String status() {
+        return "remaining=" + remaining()
+            + " crater=" + open(crater)
+            + " structure=" + open(structure)
+            + " spent=" + spent
+            + " accepted=" + accepted
+            + " paused=" + paused
+            + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
+    }
+
+    public int remaining() {
+        return open(crater) + open(structure);
+    }
+
+    public int spent() {
+        return spent;
+    }
+
+    public int[] bounds() {
+        return new int[]{minX, minY, minZ, maxX, maxY, maxZ};
+    }
+
+    @Override public String name() { return "чинит дом"; }
+    @Override public int rank() { return 14; }
+    @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0; }
+
+    @Override
+    public void begin(BoryaEntity who) {
+        long now = who.level().getGameTime();
+        walk.anew(now);
+        nextPlacement = now;
+        chestTarget = null;
+    }
+
+    @Override
+    public void tick(BoryaEntity who) {
+        ServerLevel world = (ServerLevel) who.level();
+        long now = world.getGameTime();
+        HomeMemory.Home home = who.home().home();
+        Player player = ci ? null : requester(world);
+        if (home == null || (!ci && !eligible(who, player)) || now >= reviewUntil) {
+            if (!ci) {
+                accepted = false;
+                paused = remaining() > 0;
+            }
+            return;
+        }
+        prune(world);
+        if (remaining() == 0) {
+            finish(who, player);
+            return;
+        }
+        if (chestTarget != null) {
+            fetch(who, world, now);
+            return;
+        }
+        Cell next = pick(world, structure);
+        boolean craterPass = false;
+        if (next == null) {
+            next = pick(world, crater);
+            craterPass = next != null;
+        }
+        if (next == null) {
+            if (needsChest(who, world)) return;
+            reportMissing(player, now);
+            return;
+        }
+        if (!walk.alongWillReach(who, next.pos, 1.8)) {
+            if (walk.notLeftPlace(now)) {
+                next.skip = true;
+            }
+            return;
+        }
+        walk.stop(who);
+        if (now < nextPlacement || !world.getEntities(null, new AABB(next.pos)).isEmpty()) return;
+        place(who, world, player, next, craterPass);
+    }
+
+    @Override public boolean done(BoryaEntity who) { return !accepted || paused || remaining() == 0; }
+
+    @Override
+    public void end(BoryaEntity who) {
+        walk.stop(who);
+        chestTarget = null;
+    }
+
+    private void capture(ServerLevel world, HomeMemory.Home home) {
+        snapshot.clear();
+        int[] box = homeBox(home);
+        for (BlockPos pos : BlockPos.betweenClosed(box[0], box[1], box[2], box[3], box[4], box[5])) {
+            if (snapshot.size() >= SNAPSHOT_LIMIT) break;
+            if (!world.isLoaded(pos) || !BoryaBed.inHome(home, pos)) continue;
+            BlockState state = world.getBlockState(pos);
+            if (!allowed(world, pos, state)) continue;
+            snapshot.put(pos.asLong(), id(state));
+        }
+    }
+
+    private boolean detect(ServerLevel world, HomeMemory.Home home, Player player) {
+        crater.clear();
+        structure.clear();
+        minX = minY = minZ = Integer.MAX_VALUE;
+        maxX = maxY = maxZ = Integer.MIN_VALUE;
+        for (Map.Entry<Long, String> entry : snapshot.entrySet()) {
+            BlockPos pos = BlockPos.of(entry.getKey());
+            if (!insideZone(world, home, pos, player)) continue;
+            BlockState now = world.getBlockState(pos);
+            if (!now.isAir() && !now.canBeReplaced()) continue;
+            Block block = block(entry.getValue());
+            if (block == null || block == Blocks.AIR) continue;
+            Cell cell = new Cell(pos.immutable(), entry.getValue());
+            if (craterCell(block, pos, home)) crater.add(cell);
+            else structure.add(cell);
+            include(pos);
+        }
+        return remaining() > 0;
+    }
+
+    private void prune(ServerLevel world) {
+        pruneList(world, crater);
+        pruneList(world, structure);
+    }
+
+    private void pruneList(ServerLevel world, List<Cell> cells) {
+        for (Cell cell : cells) {
+            if (cell.done) continue;
+            if (!world.isLoaded(cell.pos) || !inBounds(cell.pos)) {
+                cell.done = true;
+                continue;
+            }
+            BlockState now = world.getBlockState(cell.pos);
+            if (!now.isAir() && !now.canBeReplaced()) cell.done = true;
+        }
+    }
+
+    private Cell pick(ServerLevel world, List<Cell> cells) {
+        for (Cell cell : cells) {
+            if (cell.done || cell.skip) continue;
+            BlockState now = world.getBlockState(cell.pos);
+            if (!now.isAir() && !now.canBeReplaced()) {
+                cell.done = true;
+                continue;
+            }
+            return cell;
+        }
+        for (Cell cell : cells) cell.skip = false;
+        return null;
+    }
+
+    private void place(BoryaEntity who, ServerLevel world, Player player, Cell cell, boolean craterPass) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || !insideZone(world, home, cell.pos, player) || !inBounds(cell.pos)) {
+            cell.done = true;
+            return;
+        }
+        BlockState current = world.getBlockState(cell.pos);
+        if (!current.isAir() && !current.canBeReplaced()) {
+            cell.done = true;
+            return;
+        }
+        Block block = block(cell.block);
+        if (block == null) {
+            cell.done = true;
+            return;
+        }
+        Item item = itemOf(block);
+        int slot = materialSlot(who, item);
+        if (slot < 0) {
+            if (!needsChest(who, world)) cell.skip = true;
+            return;
+        }
+        BlockState state = Block.updateFromNeighbourShapes(block.defaultBlockState(), world, cell.pos);
+        if (state.isAir() || !world.setBlockAndUpdate(cell.pos, state)) {
+            cell.skip = true;
+            return;
+        }
+        who.bag().removeItem(slot, 1);
+        who.swing(InteractionHand.MAIN_HAND);
+        cell.done = true;
+        spent++;
+        nextPlacement = world.getGameTime() + 12;
+        walk.anew(world.getGameTime());
+        McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", cell.block, cell.pos.toShortString(), craterPass ? "воронка" : "стена");
+    }
+
+    private boolean needsChest(BoryaEntity who, ServerLevel world) {
+        for (Cell cell : structure) {
+            if (needFetch(who, world, cell)) return true;
+        }
+        for (Cell cell : crater) {
+            if (needFetch(who, world, cell)) return true;
+        }
+        return false;
+    }
+
+    private boolean needFetch(BoryaEntity who, ServerLevel world, Cell cell) {
+        if (cell.done) return false;
+        Block block = block(cell.block);
+        if (block == null) return false;
+        Item item = itemOf(block);
+        if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) return false;
+        BlockPos chest = HouseholdChests.foundChest(who, world, stack -> stack.is(item));
+        if (chest == null) return false;
+        chestTarget = chest;
+        return true;
+    }
+
+    private void fetch(BoryaEntity who, ServerLevel world, long now) {
+        if (!walk.alongWillReach(who, chestTarget, 1.8)) {
+            if (walk.notLeftPlace(now)) chestTarget = null;
+            return;
+        }
+        walk.stop(who);
+        Container box = Box.at(world, chestTarget);
+        if (box != null) {
+            HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
+        }
+        chestTarget = null;
+        walk.anew(now);
+    }
+
+    private boolean needed(Item item) {
+        for (Cell cell : structure) if (!cell.done && itemOf(block(cell.block)) == item) return true;
+        for (Cell cell : crater) if (!cell.done && itemOf(block(cell.block)) == item) return true;
+        return false;
+    }
+
+    private void reportMissing(Player player, long now) {
+        if (player != null && now % 80 == 0) {
+            player.displayClientMessage(Component.translatable("mcfriend.repair.remaining", remaining()), true);
+        }
+    }
+
+    private void finish(BoryaEntity who, Player player) {
+        accepted = false;
+        offered = false;
+        paused = false;
+        nextOffer = who.level().getGameTime() + RETRY_DELAY;
+        if (player != null) player.displayClientMessage(Component.translatable("mcfriend.repair.done", spent), true);
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
+    }
+
+    private void beginOffer(UUID who, long now) {
+        requester = who;
+        offered = true;
+        accepted = false;
+        paused = false;
+        reviewUntil = now + OFFER_DURATION;
+    }
+
+    private void discard(long now) {
+        offered = false;
+        accepted = false;
+        paused = false;
+        crater.clear();
+        structure.clear();
+        requester = null;
+        nextOffer = now + RETRY_DELAY;
+    }
+
+    private boolean heardBlast(BoryaEntity who, ServerLevel world, HomeMemory.Home home, long now) {
+        return who.ears().exists(now, sound -> {
+            if (!sound.thisName(GameEvent.EXPLODE) || now - sound.whenName() > 40L) return false;
+            if (sound.whenName() <= lastBlast) return false;
+            BlockPos at = BlockPos.containing(sound.where());
+            boolean near = BoryaBed.inHome(home, at) || BlockStock.offFromEdgeHome(home, at.getX() + 0.5, at.getZ() + 0.5) <= BLAST_RADIUS;
+            return near;
+        });
+    }
+
+    private void mark(ServerLevel world, ServerPlayer player) {
+        if (player == null) return;
+        for (Cell cell : structure) show(world, player, cell);
+        for (Cell cell : crater) show(world, player, cell);
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, minX, minY + 0.2, minZ, 3, 0.1, 0.1, 0.1, 0);
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, maxX + 1, maxY + 0.2, maxZ + 1, 3, 0.1, 0.1, 0.1, 0);
+    }
+
+    private static void show(ServerLevel world, ServerPlayer player, Cell cell) {
+        if (cell.done) return;
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false,
+            cell.pos.getX() + 0.5, cell.pos.getY() + 0.65, cell.pos.getZ() + 0.5, 4, 0.2, 0.22, 0.2, 0);
+    }
+
+    private ServerPlayer requester(ServerLevel world) {
+        if (requester == null) return null;
+        Player player = world.getPlayerByUUID(requester);
+        return player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+    }
+
+    private static boolean eligible(BoryaEntity who, Player player) {
+        return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
+            && who.distanceToSqr(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
+            && who.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    static boolean allowed(ServerLevel world, BlockPos pos, BlockState state) {
+        if (state.isAir() || !state.getFluidState().isEmpty()) return false;
+        if (state.hasBlockEntity() || world.getBlockEntity(pos) != null) return false;
+        if (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock) return false;
+        if (state.is(Blocks.FARMLAND) || state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.TRAPPED_CHEST)) return false;
+        return !state.getCollisionShape(world, pos).isEmpty() || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
+    }
+
+    static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
+        return terrain(block) && pos.getY() < home.lower();
+    }
+
+    static boolean terrain(Block block) {
+        return block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL
+            || block == Blocks.ROOTED_DIRT || block == Blocks.MUD || block == Blocks.CLAY || block == Blocks.SAND
+            || block == Blocks.RED_SAND || block == Blocks.GRAVEL || block == Blocks.STONE || block == Blocks.DEEPSLATE
+            || block == Blocks.ANDESITE || block == Blocks.DIORITE || block == Blocks.GRANITE || block == Blocks.TUFF;
+    }
+
+    private static boolean insideZone(ServerLevel world, HomeMemory.Home home, BlockPos pos, Player player) {
+        if (!world.isLoaded(pos) || !world.getWorldBorder().isWithinBounds(pos) || !BoryaBed.inHome(home, pos)) return false;
+        return player == null || world.mayInteract(player, pos);
+    }
+
+    private boolean inBounds(BlockPos pos) {
+        return pos.getX() >= minX && pos.getX() <= maxX && pos.getY() >= minY && pos.getY() <= maxY
+            && pos.getZ() >= minZ && pos.getZ() <= maxZ;
+    }
+
+    private void include(BlockPos pos) {
+        minX = Math.min(minX, pos.getX());
+        minY = Math.min(minY, pos.getY());
+        minZ = Math.min(minZ, pos.getZ());
+        maxX = Math.max(maxX, pos.getX());
+        maxY = Math.max(maxY, pos.getY());
+        maxZ = Math.max(maxZ, pos.getZ());
+    }
+
+    private static int[] homeBox(HomeMemory.Home home) {
+        float[] xs = home.cornerX();
+        float[] zs = home.cornerZ();
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int i = 0; i < xs.length; i++) {
+            minX = Math.min(minX, (int) Math.floor(xs[i]));
+            maxX = Math.max(maxX, (int) Math.ceil(xs[i]));
+            minZ = Math.min(minZ, (int) Math.floor(zs[i]));
+            maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]));
+        }
+        if (xs.length < 3) {
+            minX = (int) Math.floor(home.x()) - 8;
+            maxX = (int) Math.ceil(home.x()) + 8;
+            minZ = (int) Math.floor(home.z()) - 8;
+            maxZ = (int) Math.ceil(home.z()) + 8;
+        }
+        return new int[]{minX, home.lower() - 4, minZ, maxX, home.top(), maxZ};
+    }
+
+    private static int open(List<Cell> cells) {
+        int n = 0;
+        for (Cell cell : cells) if (!cell.done) n++;
+        return n;
+    }
+
+    private static int materialSlot(BoryaEntity who, Item item) {
+        if (item == null) return -1;
+        for (int slot = 0; slot < who.bag().getContainerSize(); slot++) {
+            if (who.bag().getItem(slot).is(item)) return slot;
+        }
+        return -1;
+    }
+
+    private static Item itemOf(Block block) {
+        if (block == null) return null;
+        Item item = block.asItem();
+        if (item == null || (item == Blocks.AIR.asItem() && block != Blocks.AIR)) return null;
+        return item;
+    }
+
+    private static String id(BlockState state) {
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return key == null ? "minecraft:air" : key.toString();
+    }
+
+    private static Block block(String id) {
+        ResourceLocation key = ResourceLocation.tryParse(id);
+        return key == null ? null : BuiltInRegistries.BLOCK.get(key);
+    }
+
+    private static ListTag writeCells(List<Cell> cells) {
+        ListTag list = new ListTag();
+        for (Cell cell : cells) {
+            CompoundTag tag = new CompoundTag();
+            tag.putLong("P", cell.pos.asLong());
+            tag.putString("B", cell.block);
+            tag.putBoolean("D", cell.done);
+            list.add(tag);
+        }
+        return list;
+    }
+
+    private static void readCells(ListTag list, List<Cell> cells) {
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag tag = list.getCompound(i);
+            Cell cell = new Cell(BlockPos.of(tag.getLong("P")), tag.getString("B"));
+            cell.done = tag.getBoolean("D");
+            cells.add(cell);
+        }
+    }
+
+    private static final class Cell {
+        final BlockPos pos;
+        final String block;
+        boolean done;
+        boolean skip;
+
+        Cell(BlockPos pos, String block) {
+            this.pos = pos;
+            this.block = block;
+        }
+    }
+}
