@@ -3838,6 +3838,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         this.tasks.loadCarcasses(nbt);
+        this.tasks.loadCraftingOrder(nbt, this.registryAccess());
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
@@ -3940,6 +3941,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         this.tasks.saveCarcasses(nbt);
+        this.tasks.saveCraftingOrder(nbt, this.registryAccess());
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);

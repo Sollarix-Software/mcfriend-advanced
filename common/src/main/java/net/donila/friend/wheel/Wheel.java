@@ -173,6 +173,9 @@ public final class Wheel {
             answer.add(new WheelShow.Answer("оживить", "Воскресить", cannot.isEmpty(), cannot));
             return answer;
         }
+        boolean orderNearby = player.distanceToSqr(borya) <= 64 && !player.isSpectator();
+        answer.add(new WheelShow.Answer("crafting_order", "Заказ на изготовление",
+            orderNearby, orderNearby ? "" : "Подойди к нему", "Поручения…"));
         String wait = wait(borya);
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();
