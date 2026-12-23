@@ -772,6 +772,7 @@ public final class Pickaxe {
             BlockPos center = BlockPos.containing(eye2);
             int r = 16;
             List<BlockPos> fit = new ArrayList<>();
+            OwnMine.Expedition expedition = self ? who.ownMine().trip() : null;
             MutableBlockPos toward = new MutableBlockPos();
 
             for (int dx = -r; dx <= r; dx++) {
@@ -781,6 +782,7 @@ public final class Pickaxe {
                             toward.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                             BlockState s = world3.getBlockState(toward);
                             if (alongSkill(s)
+                                && (expedition == null || expedition.goals2.accepts(Underground.ore(s)))
                                 && !this.notTouchesIt.containsKey(toward)
                                 && (self ? !(toward.distSqr(this.selfOffFrom) > 256.0) : !(Vec3.atCenterOf(toward).distanceTo(you.position()) > 24.0))) {
                                 fit.add(toward.immutable());
@@ -860,7 +862,8 @@ public final class Pickaxe {
     boolean began2(ServerLevel world3, BoryaEntity who, BlockPos began) {
         BlockState s = world3.getBlockState(began);
         Underground.Ore which = Underground.ore(s);
-        if (which == null) {
+        OwnMine.Expedition expedition = this.self() ? who.ownMine().trip() : null;
+        if (which == null || expedition != null && !expedition.goals2.accepts(which)) {
             return false;
         }
 
@@ -896,6 +899,7 @@ public final class Pickaxe {
         for (BlockPos b : this.oreVein.block2) {
             double d3 = Vec3.atCenterOf(b).distanceToSqr(eye2);
             if (!(d3 >= nearest)
+                && world3.isLoaded(b)
                 && oreWhether(world3, b, this.oreVein.which)
                 && opens(world3, b)
                 && !this.notTouchesIt.containsKey(b)
@@ -967,6 +971,13 @@ public final class Pickaxe {
 
         this.deferred2.clear();
         this.oreVein = null;
+    }
+
+    void releaseVein() {
+        this.oreVein = null;
+        this.deferred2.clear();
+        this.found2 = null;
+        this.searchIn = -1073741824;
     }
 
     void cannotReach2(ServerLevel world3, BlockPos b) {

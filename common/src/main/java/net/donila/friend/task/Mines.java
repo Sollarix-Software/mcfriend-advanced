@@ -234,7 +234,10 @@ public final class Mines implements Task {
                             var6.throwName2(world3, "кирки нет");
                             this.ended = true;
                         } else {
-                            if (this.goals2 == null || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
+                            if (this.goals2 == null || !world3.isLoaded(this.goals2) || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
+                                if (this.beat2 != null) {
+                                    world3.destroyBlockProgress(who.getId(), this.beat2, -1);
+                                }
                                 this.goals2 = var6.next(world3, who, this.goals2);
                                 this.place3 = null;
                                 this.building = false;

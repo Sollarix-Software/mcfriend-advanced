@@ -36,6 +36,7 @@ import net.donila.friend.task.LeadHome;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.OreForYou;
 import net.donila.friend.task.OwnMine;
+import net.donila.friend.task.HimselfIntoMine;
 import net.donila.friend.wood.Axes;
 import net.donila.friend.wood.Chops;
 import net.donila.friend.wood.Request;
@@ -244,16 +245,15 @@ public final class Wheel {
             }
         }
 
-        if (borya.ownMine().inTrip()) {
-            OwnMine.Expedition trip = borya.ownMine().trip();
-            if (trip != null && trip.step2 != OwnMine.Step.FROM_GIVE && trip.step2 != OwnMine.Step.AT_MET) {
-                answer.add(new WheelShow.Answer("шахта_хватит", "Хватит копать", true, ""));
-            }
-        } else if (borya.ownMine().awaitingPickaxe()) {
-            answer.add(new WheelShow.Answer("шахта_отмена_кирки", "Не надо за алмазами", true, ""));
-        } else if (borya.ownMine().waitRain()) {
-            answer.add(new WheelShow.Answer("шахта_отмена_дождя", "Не надо в шахту", true, ""));
-        } else if (borya.ownMine().requestingTorches()) {
+        OwnMine expedition = borya.ownMine();
+        String miningStatus = expedition.status();
+        if (!miningStatus.isEmpty()) {
+            answer.add(new WheelShow.Answer("mine_status", miningStatus, false, ""));
+        }
+        if (expedition.canFinish(player.getUUID())) {
+            answer.add(new WheelShow.Answer("шахта_хватит", "Закончить вылазку", true, ""));
+        }
+        if (player.getUUID().equals(expedition.torchRequester())) {
             boolean hasTorches = player.getInventory().countItem(net.minecraft.world.item.Items.TORCH) > 0;
             answer.add(new WheelShow.Answer("шахта_факелы_дам", "Держи факелы", hasTorches, hasTorches ? "" : "У тебя нет факелов"));
             answer.add(new WheelShow.Answer("шахта_факелы_нет", "Нет факелов", true, ""));
@@ -357,7 +357,7 @@ public final class Wheel {
             answer.add(new WheelShow.Answer("это_тебе", "Это тебе", wait.isEmpty(), wait, INTERACTION));
         }
 
-        firewood(borya, answer, wait);
+        firewood(player, borya, answer, wait);
         RecoveryModule.answers(player, borya, answer);
         return answer;
     }
@@ -380,7 +380,7 @@ public final class Wheel {
             || borya.stockTree().waitYourAnswer();
     }
 
-    private static void firewood(BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
+    private static void firewood(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
         Request r2 = borya.firewood();
         if (r2 != null && r2.go2() && !r2.oneself) {
             answer.add(
@@ -402,7 +402,7 @@ public final class Wheel {
                 answer.add(new WheelShow.Answer("дрова_нельзя", "Не трогай", true, ""));
             }
 
-            inMine(borya, answer, conduct(borya), wait);
+            inMine(player, borya, answer, conduct(borya), wait);
             household(borya, answer, conduct(borya), wait);
         } else {
             String refusal = borya.firewoodRefusal();
@@ -449,12 +449,12 @@ public final class Wheel {
                 }
 
                 answer.add(food2(borya, conduct, wait));
-                inMine(borya, answer, conduct, wait);
+                inMine(player, borya, answer, conduct, wait);
                 household(borya, answer, conduct, wait);
             } else {
                 answer.add(new WheelShow.Answer("дерево", "Добудь дерева", cannot.isEmpty(), cannot, "Поручения…"));
                 answer.add(food2(borya, conduct, wait));
-                inMine(borya, answer, conduct, wait);
+                inMine(player, borya, answer, conduct, wait);
                 household(borya, answer, conduct, wait);
             }
         }
@@ -476,17 +476,19 @@ public final class Wheel {
         answer.add(new WheelShow.Answer(HELP_BEAST, "Покорми зверей", cannotBeast.isEmpty(), cannotBeast, ASKED));
     }
 
-    private static void inMine(BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
-        if (MineProgress.take("сам")) {
+    private static void inMine(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
+        if (MineProgress.take("сам") && canOrderMine(player, borya)) {
             String cannot = !conduct.isEmpty() ? conduct : inMineCannot(borya);
             if (cannot.isEmpty()) {
-                cannot = borya.ownMine().waitRain() ? "Пойдёт после дождя" : wait;
+                cannot = borya.ownMine().preparing() ? "Готовится к шахте" : wait;
             }
 
             if (cannot.isEmpty()) {
                 String folder = "Поручения…/Сходи в шахту";
                 answer.add(new WheelShow.Answer("в_шахту:все", "За разной рудой", true, "", folder));
-                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", true, "", folder));
+                boolean takesIron = OwnMine.hasIronMiningPick(borya);
+                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", takesIron,
+                    takesIron ? "" : "Нужна каменная кирка или лучше", folder));
                 String cannotMineDiamonds = "";
                 if (Pickaxe.tierPickaxe() < 3) {
                     cannotMineDiamonds = "Нужен навык железной кирки";
@@ -539,51 +541,72 @@ public final class Wheel {
             );
     }
 
-    private static boolean inMineBegan(ServerPlayer player, BoryaEntity borya, OwnMine.Goal goals2) {
-        ServerLevel world3 = player.serverLevel();
-        if (goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
-            if (OwnMine.canCraftIronPickaxe(borya)) {
-                borya.flip("ходить за мной", false);
-                borya.ownMine().waitForPickaxe(player.getUUID(), world3.getGameTime(), goals2);
-                borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
-                McFriend.LOGGER.info("Боря: колесо — «За алмазами» без железной кирки, но дома/в сумке есть слитки: скрафчу и пойду");
-                return true;
-            }
-            borya.bubble().say2("Для алмазов нужна железная кирка или хотя бы 3 слитка железа дома.");
-            return true;
+    private static boolean canOrderMine(ServerPlayer player, BoryaEntity borya) {
+        var home = borya.home().home();
+        return home == null || home.whose() == null || home.whose().equals(player.getUUID());
+    }
+
+    private static boolean inMineBegan(ServerPlayer player, BoryaEntity borya, OwnMine.Goal goal) {
+        prepareMine(borya, player.getUUID(), player.serverLevel(), goal);
+        return true;
+    }
+
+    public static void prepareMine(BoryaEntity borya, UUID owner, ServerLevel level, OwnMine.Goal goal) {
+        OwnMine mine = borya.ownMine();
+        long now = level.getGameTime();
+        String unavailable = inMineCannot(borya);
+        if (!unavailable.isEmpty()) {
+            borya.bubble().say2(borya.existsPickaxe() ? "Сейчас в шахту не пойду." : "Без кирки в шахту не пойду.");
+            return;
         }
-        if (Wood.rain(world3, borya)) {
-            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime(), goals2);
-            borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
-            McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
-            return true;
-        } else if (!OwnMine.prepareTorchesFromBag(borya)) {
+        if (!HimselfIntoMine.existsFood(borya)) {
+            borya.bubble().say2("Дай еды в дорогу, без неё в шахту не пойду.");
+            return;
+        }
+        if (goal == OwnMine.Goal.TOP && !OwnMine.hasIronMiningPick(borya)) {
+            borya.bubble().say2("Мне нужна каменная кирка, чтобы добыть железо.");
+            return;
+        }
+        if (goal == OwnMine.Goal.DIAMOND && Pickaxe.tierPickaxe() < 3) {
+            borya.bubble().say2("Я ещё не умею работать железной киркой.");
+            return;
+        }
+        if (goal == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
+            if (OwnMine.canCraftIronPickaxe(borya)) {
+                mine.waitForPickaxe(owner, now, goal);
+                borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
+            } else {
+                borya.bubble().say2("Для алмазов нужна железная кирка или хотя бы 3 слитка железа дома.");
+            }
+            return;
+        }
+        ServerPlayer player = level.getPlayerByUUID(owner) instanceof ServerPlayer requester ? requester : null;
+        if (Wood.rain(level, borya)) {
+            mine.afterRain(owner, now, goal);
+            if (player != null) {
+                borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
+            }
+            return;
+        }
+        if (!OwnMine.prepareTorchesFromBag(borya)) {
             BlockPos chest = OwnMine.findTorchChest(borya);
             if (chest != null) {
-                borya.ownMine().fetchTorches(player.getUUID(), world3.getGameTime(), chest, goals2);
+                mine.fetchTorches(owner, now, chest, goal);
                 borya.bubble().say2("Сейчас возьму факелы из сундука и пойду в шахту!");
-                McFriend.LOGGER.info("Боря: колесо — иду к сундуку {} за факелами перед шахтой", chest.toShortString());
-                return true;
+            } else if (player != null && player.isAlive() && player.distanceTo(borya) <= 24.0) {
+                mine.requestTorches(borya, player, goal);
+            } else {
+                borya.bubble().say2(OwnMine.NEED_TORCHES);
             }
-            if (player.distanceTo(borya) <= 24.0) {
-                borya.ownMine().requestTorches(borya, player, goals2);
-                return true;
-            }
-            inMineIWillGo(borya, player.getUUID(), world3.getGameTime(), goals2);
+            return;
+        }
+        inMineIWillGo(borya, owner, now, goal);
+        if (player != null) {
             borya.answer2(Lines.SELF_IN_MINE_GO, player);
-            return true;
-        } else {
-            inMineIWillGo(borya, player.getUUID(), world3.getGameTime(), goals2);
-            borya.answer2(Lines.SELF_IN_MINE_GO, player);
-            return true;
         }
     }
 
-    public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2) {
-        inMineIWillGo(borya, whose, now2, OwnMine.Goal.ALL);
-    }
-
-    public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goals2) {
+    private static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goals2) {
         boolean behindMe = borya.switched("ходить за мной");
         if (behindMe) {
             borya.flip("ходить за мной", false);
@@ -831,6 +854,13 @@ public final class Wheel {
 
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
+        if ("шахта_хватит".equals(id)) {
+            return borya.ownMine().finish(borya, player.getUUID());
+        }
+        if (answer != null && !answer.may() && id.startsWith("в_шахту") && canOrderMine(player, borya)) {
+            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, answer.whySo())), true);
+            return true;
+        }
         if (answer != null && answer.may()) {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
@@ -867,6 +897,7 @@ public final class Wheel {
 
                     if (borya.ownMine().inTrip()) {
                         OwnMine.Expedition trip = borya.ownMine().trip();
+                        if (!player.getUUID().equals(trip.whose)) return false;
                         trip.behindMe = true;
                         if (trip.throwName.isEmpty()) {
                             trip.throwName = "за мной";
@@ -1003,31 +1034,6 @@ public final class Wheel {
                     return inMineBegan(player, borya, OwnMine.Goal.TOP);
                 case "в_шахту:алмазы":
                     return inMineBegan(player, borya, OwnMine.Goal.DIAMOND);
-                case "шахта_хватит": {
-                    OwnMine sh = borya.ownMine();
-                    OwnMine.Expedition trip = sh.trip();
-                    if (trip != null) {
-                        trip.throwName = "хватит";
-                        if (trip.step2 == OwnMine.Step.PLACE || !sh.exists()) {
-                            trip.step2 = OwnMine.Step.FROM_GIVE;
-                        } else if (trip.step2 == OwnMine.Step.DOWN) {
-                            trip.step2 = OwnMine.Step.UP;
-                        }
-                        borya.bubble().say2("Ладно, сворачиваюсь! Поднимаюсь наверх.");
-                        McFriend.LOGGER.info("Боря: колесо — «Хватит копать»: возвращаюсь наверх ({} из {})", trip.all2(), trip.norm);
-                    }
-                    return true;
-                }
-                case "шахта_отмена_кирки":
-                    borya.ownMine().cancelPickaxeWait();
-                    borya.bubble().say2("Хорошо, тогда за алмазами не пойду.");
-                    McFriend.LOGGER.info("Боря: колесо — отмена ожидания железной кирки для похода за алмазами");
-                    return true;
-                case "шахта_отмена_дождя":
-                    borya.ownMine().cancelAfterRain();
-                    borya.bubble().say2("Хорошо, тогда в шахту не пойду.");
-                    McFriend.LOGGER.info("Боря: колесо — отмена ожидания дождя для похода в шахту");
-                    return true;
                 case "шахта_факелы_дам":
                     borya.ownMine().answerTorchRequest(borya, player, true);
                     return true;
