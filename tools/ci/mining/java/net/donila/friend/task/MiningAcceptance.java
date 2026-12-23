@@ -106,6 +106,7 @@ public final class MiningAcceptance implements ClientModInitializer {
                     throw new IllegalStateException("finish action missing from R");
                 }
                 case FINISHED -> {
+                    require(System.nanoTime() - this.wheelOpened < 6_000_000_000L, "R click did not cancel before the torch request timeout");
                     if (this.cancelled == null) {
                         this.cancelled = new CompletableFuture<>();
                         game.getSingleplayerServer().execute(() -> {

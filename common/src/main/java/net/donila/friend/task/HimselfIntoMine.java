@@ -842,7 +842,7 @@ public final class HimselfIntoMine implements Task {
             expedition.step2 = mine.exists() && expedition.step2 == OwnMine.Step.DOWN
                 ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
         }
-        who.pickaxe().dugTo(level);
+        who.pickaxe().releaseVein();
         who.bubble().say2(expedition.step2 == OwnMine.Step.UP
             ? "Сворачиваюсь. Выбираюсь наверх с добычей!"
             : "Ладно, заканчиваю вылазку.");
@@ -2040,7 +2040,9 @@ public final class HimselfIntoMine implements Task {
             }
 
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
+                if (!p.goals2.accepts(toward.oreVein.which)) {
+                    toward.releaseVein();
+                } else if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
                     toward.throwName2(world3, "докапывать нельзя");
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);

@@ -897,6 +897,7 @@ public final class Wheel {
 
                     if (borya.ownMine().inTrip()) {
                         OwnMine.Expedition trip = borya.ownMine().trip();
+                        if (!player.getUUID().equals(trip.whose)) return false;
                         trip.behindMe = true;
                         if (trip.throwName.isEmpty()) {
                             trip.throwName = "за мной";
