@@ -687,8 +687,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean staysDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
-            && !this.fleeing() && !this.getsOut()
+            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine()
             && !this.inRain(this.blockPosition(), Weather.head(this));
+    }
+
+    // Из своей шахты он выбирается в любую погоду: дождь кончится нескоро, а поход уже окончен.
+    private boolean climbsOutOfOwnMine() {
+        OwnMine.Expedition trip = this.ownMine.trip();
+        return trip != null && trip.step2 == OwnMine.Step.UP;
     }
 
     private boolean entersRain(Vec3 motion) {
@@ -730,6 +736,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void tick() {
         super.tick();
+        this.noticeBreakage();
         if (!this.notInOwnWorld()) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
@@ -2058,7 +2065,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
      * Reaction to a piece of equipment that just broke.
      *
      * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook, so the
-     * break is noticed by comparing the equipment between two ticks (see {@link #заметитьСломавшееся}).
+     * break is noticed by comparing the equipment between two ticks (see {@link #noticeBreakage}).
      */
     public void broken(Item item, EquipmentSlot slot) {
         if (!this.level().isClientSide && slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) {
@@ -2078,27 +2085,37 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     };
 
     private ItemStack[] was = null;
+    private Item[] wasItem = null;
+    private int[] wasDamage = null;
 
+    // hurtAndBreak ломает предмет на месте: тот же стек в слоте становится пустым, а его износ сбрасывается в 0.
+    // Так поломка отличается от предмета, который просто убрали из руки в сумку (тот стек не пустеет).
     private void noticeBreakage() {
         if (this.level().isClientSide) {
             return;
         }
 
         ItemStack[] now2 = new ItemStack[TRACKING.length];
+        Item[] nowItem = new Item[TRACKING.length];
+        int[] nowDamage = new int[TRACKING.length];
         for (int i = 0; i < TRACKING.length; i++) {
             now2[i] = this.getItemBySlot(TRACKING[i]);
+            nowItem[i] = now2[i].isDamageableItem() ? now2[i].getItem() : null;
+            nowDamage[i] = now2[i].getDamageValue();
         }
 
         if (this.was != null) {
             for (int i = 0; i < TRACKING.length; i++) {
                 ItemStack previous = this.was[i];
-                if (previous.isDamageableItem() && now2[i].isEmpty()) {
-                    this.broken(previous.getItem(), TRACKING[i]);
+                if (this.wasItem[i] != null && previous.isEmpty() && this.wasDamage[i] > 0 && previous.getDamageValue() == 0) {
+                    this.broken(this.wasItem[i], TRACKING[i]);
                 }
             }
         }
 
         this.was = now2;
+        this.wasItem = nowItem;
+        this.wasDamage = nowDamage;
     }
 
     public boolean fightHimNow() {
