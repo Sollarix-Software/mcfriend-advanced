@@ -41,7 +41,20 @@ def install(loader, game, version, root):
         artifact = f"net/minecraftforge/forge/{game}-{version}/forge-{game}-{version}"
     installer = root / "installer.jar"
     installer.write_bytes(fetch(f"{maven}/{artifact}-installer.jar"))
-    subprocess.run(["java", "-jar", installer.name, "--installServer"], cwd=root, check=True, timeout=300)
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            subprocess.run(["java", "-jar", installer.name, "--installServer"], cwd=root, check=True, timeout=300)
+            last_error = None
+            break
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            last_error = error
+            if attempt == 4:
+                break
+            print(f"Loader installer failed, retry {attempt}/4 after {attempt * 15}s", flush=True)
+            time.sleep(attempt * 15)
+    if last_error is not None:
+        raise last_error
 
 
 def download_mod(slug, wanted, loader, game, cache):

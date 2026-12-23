@@ -81,7 +81,20 @@ def install_loader(directory, target, java):
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
     download(installer, directory / "installer.jar")
-    subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+            last_error = None
+            break
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            last_error = error
+            if attempt == 4:
+                break
+            print(f"Loader installer failed, retry {attempt}/4 after {attempt * 15}s", flush=True)
+            time.sleep(attempt * 15)
+    if last_error is not None:
+        raise last_error
     if minecraft == "1.16.5":
         return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
     return ["bash", "run.sh", "nogui"]

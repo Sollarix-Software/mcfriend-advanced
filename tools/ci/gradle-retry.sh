@@ -10,8 +10,8 @@ fi
 gradlew="$1"
 shift
 attempt=1
-max=4
-delay=20
+max=6
+delay=30
 log="$(mktemp)"
 
 while true; do
