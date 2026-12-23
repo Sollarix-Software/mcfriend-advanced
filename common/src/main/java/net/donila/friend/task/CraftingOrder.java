@@ -25,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -154,6 +155,8 @@ public final class CraftingOrder implements Task {
     }
 
     private ServerPlayer requester(ServerLevel level, BoryaEntity who) {
+        HomeMemory.Home home = who.home().home();
+        if (home != null && home.whose() != null && !owner.equals(home.whose())) return null;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
         return player != null && player.serverLevel() == level && player.isAlive()
             && !player.isSpectator() && who.distanceToSqr(player) <= 64 * 64 ? player : null;
@@ -268,7 +271,7 @@ public final class CraftingOrder implements Task {
         }
     }
 
-    private List<Slot> stock(BoryaEntity who, ServerLevel level, ServerPlayer player) {
+    List<Slot> stock(BoryaEntity who, ServerLevel level, ServerPlayer player) {
         List<Slot> slots = new ArrayList<>();
         addSupplies(slots);
         addSlots(slots, who.bag(), HouseholdChests.SLOT_SACK);
@@ -287,8 +290,9 @@ public final class CraftingOrder implements Task {
                     if (!(entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)) continue;
                     CompoundTag tag = entity.saveWithoutMetadata(level.registryAccess());
                     if (tag.contains("Lock") || tag.contains("LootTable")) continue;
-                    if (entity instanceof ChestBlockEntity
-                        && level.getBlockState(pos.above()).isRedstoneConductor(level, pos.above())) continue;
+                    var state = level.getBlockState(pos);
+                    if (state.getBlock() instanceof ChestBlock chest
+                        && ChestBlock.getContainer(chest, state, level, pos, false) == null) continue;
                     Container container = (Container) entity;
                     addSlots(slots, container, container.getContainerSize());
                 }

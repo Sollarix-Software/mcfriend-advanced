@@ -5,6 +5,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import com.mojang.authlib.GameProfile;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeMemory;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -12,10 +16,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
 
 public final class CraftingOrderAcceptance implements ModInitializer {
@@ -29,42 +38,92 @@ public final class CraftingOrderAcceptance implements ModInitializer {
                 if (Files.exists(restart)) {
                     afterRestart(server.overworld(), NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap()));
                     McFriend.LOGGER.info("CI_CRAFTING_ORDER_RESTART_OK");
+                    server.halt(false);
                 } else {
                     piston(server.overworld());
                     waiting(server.overworld());
-                    NbtIo.writeCompressed(beforeRestart(server.overworld()), restart);
-                    McFriend.LOGGER.info("CI_CRAFTING_ORDER_PHASE_ONE_OK");
+                    reload(server, restart);
                 }
             } catch (Exception failure) {
-                McFriend.LOGGER.error("CI_CRAFTING_ORDER_FAILED", failure);
-            } finally {
-                server.halt(false);
+                fail(server, failure);
             }
         });
     }
 
+    private static void reload(MinecraftServer server, Path restart) {
+        var selected = List.copyOf(server.getPackRepository().getSelectedIds());
+        var withoutFixture = selected.stream().filter(id -> !id.equals("file/orders")).toList();
+        require(selected.size() == withoutFixture.size() + 1, "fixture selected at startup");
+        var order = new CraftingOrder();
+        order.start(OWNER, Items.NAUTILUS_SHELL, 1);
+        var bag = new SimpleContainer(new ItemStack(Items.BLAZE_POWDER));
+        require(order.plan(server.overworld(), slots(order, bag)).step() != null, "custom recipe before reload");
+        server.reloadResources(withoutFixture).thenCompose(ignored -> {
+            require(order.plan(server.overworld(), slots(order, bag)).step() == null, "removed recipe unavailable");
+            require(bag.getItem(0).getCount() == 1, "reload did not debit stock");
+            return server.reloadResources(selected);
+        }).whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                fail(server, failure);
+                return;
+            }
+            try {
+                require(order.plan(server.overworld(), slots(order, bag)).step() != null, "same order sees restored recipe");
+                NbtIo.writeCompressed(beforeRestart(server.overworld()), restart);
+                McFriend.LOGGER.info("CI_CRAFTING_ORDER_PHASE_ONE_OK");
+                server.halt(false);
+            } catch (Exception error) {
+                fail(server, error);
+            }
+        });
+    }
+
+    private static void fail(MinecraftServer server, Throwable failure) {
+        McFriend.LOGGER.error("CI_CRAFTING_ORDER_FAILED", failure);
+        server.halt(false);
+    }
+
     private static void piston(ServerLevel level) {
-        CraftingOrder order = new CraftingOrder();
+        var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Orders"), ClientInformation.createDefault());
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var pos = level.getSharedSpawnPos().above(4);
+        who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        who.home().setDown2(new HomeMemory.Home(pos.getX(), pos.getZ(), pos.getY() - 2, pos.getY() + 2,
+            new float[]{pos.getX() - 2, pos.getX() + 3, pos.getX() + 3, pos.getX() - 2},
+            new float[]{pos.getZ() - 2, pos.getZ() - 2, pos.getZ() + 3, pos.getZ() + 3},
+            HomeGuess.Tier.HOME, 1.0, true, level.getGameTime(), OWNER));
+        who.home2();
+        level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+        var chest = (ChestBlockEntity) level.getBlockEntity(pos);
+        require(chest != null, "placed home chest");
+        chest.setItem(0, new ItemStack(Items.OAK_LOG));
+        chest.setItem(1, new ItemStack(Items.COBBLESTONE, 4));
+        chest.setItem(2, new ItemStack(Items.IRON_INGOT));
+
+        var order = who.tasks().craftingOrder();
         require(order.start(OWNER, Items.PISTON, 1), "start piston");
-        var bag = new SimpleContainer(new ItemStack(Items.OAK_LOG), new ItemStack(Items.COBBLESTONE, 4));
-        var chest = new SimpleContainer(new ItemStack(Items.IRON_INGOT), new ItemStack(Items.REDSTONE));
-        var stock = slots(order, bag, chest);
+        var bag = who.bag();
+        for (int i = 0; i < HouseholdChests.SLOT_SACK; i++) bag.setItem(i, new ItemStack(Items.DIRT, 64));
+        bag.setItem(0, new ItemStack(Items.REDSTONE, 64));
+
+        var stock = order.stock(who, level, owner);
         var step = order.plan(level, stock).step();
         require(step != null && !step.target() && step.output().is(Items.OAK_PLANKS)
             && step.output().getCount() == 4, "plan intermediate planks");
-        require(order.commit(stock, step), "commit planks");
+        require(order.commit(stock, step), "commit planks while bag is full");
         order.cancel(UUID.randomUUID());
         require(order.active(), "another player cannot cancel");
 
-        stock = slots(order, bag, chest);
+        stock = order.stock(who, level, owner);
         step = order.plan(level, stock).step();
         require(step != null && step.target(), "replan piston");
-        require(order.commit(stock, step), "commit piston");
-        require(bag.isEmpty() && chest.isEmpty(), "inputs debited exactly");
+        require(order.commit(stock, step), "commit piston while bag is full");
+        require(chest.isEmpty() && bag.getItem(0).getCount() == 63, "chest and bag debited exactly");
         CompoundTag tag = tag(level, order);
         require(stack(level, tag, "Products").is(Items.PISTON), "piston output");
         ItemStack surplus = stack(level, tag, "Supplies");
         require(surplus.is(Items.OAK_PLANKS) && surplus.getCount() == 1, "surplus plank");
+        level.removeBlock(pos, false);
     }
 
     private static void waiting(ServerLevel level) {

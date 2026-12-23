@@ -32,7 +32,7 @@ final class OrderPlanner {
 
     private record State(List<ItemStack> stock, List<Step> steps, int heat) {
         State copy() {
-            return new State(new ArrayList<>(stock.stream().map(ItemStack::copy).toList()),
+            return new State(new ArrayList<>(stock),
                 new ArrayList<>(steps), heat);
         }
     }
@@ -66,53 +66,74 @@ final class OrderPlanner {
 
     private State make(Item item, State state, boolean target) {
         if (--budget < 0 || path.size() >= MAX_DEPTH || !path.add(item)) {
-            missing = item;
             return null;
         }
         try {
             for (var holder : recipes.getOrDefault(item, List.of())) {
                 if (--budget < 0) break;
-                State next = state.copy();
-                List<Debit> debits = new ArrayList<>();
-                List<ItemStack> inputs = new ArrayList<>();
-                boolean available = true;
-                for (Ingredient ingredient : holder.value().getIngredients()) {
-                    if (ingredient.isEmpty()) {
-                        inputs.add(ItemStack.EMPTY);
-                        continue;
-                    }
-                    int slot = find(next, ingredient);
-                    if (slot < 0) {
-                        for (ItemStack candidate : ingredient.getItems()) {
-                            missing = candidate.getItem();
-                            State made = make(candidate.getItem(), next, false);
-                            if (made != null && find(made, ingredient) >= 0) {
-                                next = made;
-                                slot = find(next, ingredient);
-                                break;
-                            }
-                        }
-                    }
-                    if (slot < 0) {
-                        available = false;
-                        break;
-                    }
-                    inputs.add(take(next, slot, debits));
-                }
-                if (!available) continue;
-
-                Step step = assemble(holder, next, debits, inputs, target);
-                if (step == null || !step.output().is(item)) continue;
-                next.steps().add(step);
-                next.stock().add(step.output().copy());
-                step.remainders().forEach(stack -> next.stock().add(stack.copy()));
-                return new State(next.stock(), next.steps(), step.heat());
+                var ingredients = holder.value().getIngredients();
+                State next = fill(item, holder, ingredients, state, List.of(), List.of(), target);
+                if (next != null) return next;
             }
             if (missing == null) missing = item;
             return null;
         } finally {
             path.remove(item);
         }
+    }
+
+    private State fill(Item item, RecipeHolder<?> holder, List<Ingredient> ingredients,
+                       State state, List<Debit> debits, List<ItemStack> inputs, boolean target) {
+        if (--budget < 0) return null;
+        int index = inputs.size();
+        if (index == ingredients.size()) {
+            State next = state.copy();
+            Step step = assemble(holder, next, new ArrayList<>(debits), new ArrayList<>(inputs), target);
+            if (step == null || !step.output().is(item)) return null;
+            next.steps().add(step);
+            next.stock().add(step.output());
+            for (ItemStack remainder : step.remainders()) next.stock().add(remainder);
+            return new State(next.stock(), next.steps(), step.heat());
+        }
+
+        Ingredient ingredient = ingredients.get(index);
+        if (ingredient.isEmpty()) {
+            List<ItemStack> nextInputs = new ArrayList<>(inputs);
+            nextInputs.add(ItemStack.EMPTY);
+            return fill(item, holder, ingredients, state, debits, nextInputs, target);
+        }
+
+        // Slot order prefers the order's own intermediates, then the bag and then home storage.
+        List<ItemStack> tried = new ArrayList<>();
+        for (int slot = 0; slot < state.stock().size() && budget > 0; slot++) {
+            ItemStack stack = state.stock().get(slot);
+            if (stack.isEmpty() || !ingredient.test(stack)
+                || tried.stream().anyMatch(other -> ItemStack.isSameItemSameComponents(other, stack))) continue;
+            tried.add(stack);
+            State next = withInput(item, holder, ingredients, state, debits, inputs, target, slot);
+            if (next != null) return next;
+        }
+        for (ItemStack candidate : ingredient.getItems()) {
+            if (budget <= 0) break;
+            if (path.contains(candidate.getItem())) continue;
+            if (missing == null) missing = candidate.getItem();
+            State made = make(candidate.getItem(), state, false);
+            if (made == null) continue;
+            int slot = find(made, ingredient, state.stock().size());
+            if (slot < 0) continue;
+            State next = withInput(item, holder, ingredients, made, debits, inputs, target, slot);
+            if (next != null) return next;
+        }
+        return null;
+    }
+
+    private State withInput(Item item, RecipeHolder<?> holder, List<Ingredient> ingredients,
+                            State state, List<Debit> debits, List<ItemStack> inputs, boolean target, int slot) {
+        State next = state.copy();
+        List<Debit> nextDebits = new ArrayList<>(debits);
+        List<ItemStack> nextInputs = new ArrayList<>(inputs);
+        nextInputs.add(take(next, slot, nextDebits));
+        return fill(item, holder, ingredients, next, nextDebits, nextInputs, target);
     }
 
     private Step assemble(RecipeHolder<?> holder, State state, List<Debit> debits,
@@ -163,8 +184,8 @@ final class OrderPlanner {
             0, state.heat(), target);
     }
 
-    private static int find(State state, Ingredient ingredient) {
-        for (int i = 0; i < state.stock().size(); i++) {
+    private static int find(State state, Ingredient ingredient, int firstSlot) {
+        for (int i = firstSlot; i < state.stock().size(); i++) {
             ItemStack stack = state.stock().get(i);
             if (!stack.isEmpty() && ingredient.test(stack)) return i;
         }
@@ -172,7 +193,9 @@ final class OrderPlanner {
     }
 
     private static ItemStack take(State state, int slot, List<Debit> debits) {
-        ItemStack unit = state.stock().get(slot).split(1);
+        ItemStack remaining = state.stock().get(slot).copy();
+        ItemStack unit = remaining.split(1);
+        state.stock().set(slot, remaining);
         debits.add(new Debit(slot, unit.copy()));
         return unit;
     }
