@@ -888,10 +888,31 @@ public final class Sleep implements Task {
 
     private Mob monsterByBed(BoryaEntity who) {
         return who.level()
-            .getEntitiesOfClass(Mob.class, new AABB(this.bed).inflate(8.0, 5.0, 8.0), Enemies::angry)
+            .getEntitiesOfClass(Mob.class, new AABB(this.bed).inflate(8.0, 5.0, 8.0), monster -> Enemies.angry(monster) && exposedToBed(who, this.bed, monster))
             .stream()
             .min(Comparator.comparingDouble(who::distanceToSqr))
             .orElse(null);
+    }
+
+    // Зомби за стеной дома не мешает лечь: мешает только тот, до кого от кровати нет преграды (стекло и дверь - преграда).
+    // С опасностью снаружи разбираются бой и «прислушивается».
+    private static boolean exposedToBed(BoryaEntity who, BlockPos bed, Mob monster) {
+        BlockState s = who.level().getBlockState(bed);
+        BlockPos foot = s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING)
+            ? bed.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite())
+            : bed;
+
+        for (BlockPos half : new BlockPos[]{bed, foot}) {
+            Vec3 overBed = Vec3.atBottomCenterOf(half).add(0.0, 0.85, 0.0);
+            for (Vec3 toward : new Vec3[]{monster.getBoundingBox().getCenter(), monster.getEyePosition()}) {
+                BlockHitResult hit = who.level().clip(new ClipContext(overBed, toward, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+                if (hit.getType() == HitResult.Type.MISS) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void lieDown(BoryaEntity who) {
