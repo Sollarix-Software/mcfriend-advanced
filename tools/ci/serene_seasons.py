@@ -11,6 +11,8 @@ import subprocess
 import time
 from urllib.parse import urlencode
 
+from cached_download import download_file, download_json
+
 
 API = "https://api.modrinth.com/v2"
 SERENE = {
@@ -37,12 +39,10 @@ WORLD_PREFIX = '{McFriendSeasons:{"minecraft:overworld":'
 
 
 def download(url, output=None):
-    command = ["curl", "-fsSL", "--retry", "4", "--max-time", "120",
-               "-A", "McFriend-Advanced-CI/1.0", url]
     if output is not None:
-        subprocess.run(command + ["-o", str(output)], check=True)
+        download_file(url, output)
         return None
-    return json.loads(subprocess.check_output(command))
+    return download_json(url)
 
 
 def install_mod(directory, project, version, loader, minecraft):
@@ -81,7 +81,20 @@ def install_loader(directory, target, java):
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
     download(installer, directory / "installer.jar")
-    subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+            last_error = None
+            break
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            last_error = error
+            if attempt == 4:
+                break
+            print(f"Loader installer failed, retry {attempt}/4 after {attempt * 15}s", flush=True)
+            time.sleep(attempt * 15)
+    if last_error is not None:
+        raise last_error
     if minecraft == "1.16.5":
         return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
     return ["bash", "run.sh", "nogui"]
