@@ -114,3 +114,21 @@ tasks.register('checkCommonPurity') {
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
 }
+
+
+if (providers.gradleProperty('companionAcceptance').isPresent()) {
+    apply from: '../../tools/ci/companions/probe.gradle'
+    def instance = providers.gradleProperty('companionInstance').orElse('probe').get()
+    def address = providers.gradleProperty('companionAddress').orNull
+    def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
+    minecraft.runs.named('client') {
+        workingDirectory project.file("run/companions-$instance")
+        args '--username', username
+        if (address != null) args '--quickPlayMultiplayer', address
+        jvmArgs '-Xmx1G'
+    }
+    minecraft.runs.named('server') {
+        workingDirectory project.file('run/companions-server')
+        jvmArgs '-Xmx1G'
+    }
+}

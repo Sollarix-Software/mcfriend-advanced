@@ -43,6 +43,8 @@ public final class BoryaWindowServer {
     }
 
     public static BoryaEntity whose(ServerPlayer player) {
+        BoryaEntity owned = net.donila.friend.entity.Companions.ownedBy(player);
+        if (owned != null) return owned;
         BoryaEntity there = player.serverLevel()
             .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
             .stream()

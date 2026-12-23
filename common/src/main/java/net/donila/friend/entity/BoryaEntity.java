@@ -685,6 +685,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.entityData.set(OWNER, java.util.Optional.of(owner));
     }
 
+    private Player nearbyOwner(double radius) {
+        if (ownerId().isEmpty()) return this.level().getNearestPlayer(this, radius);
+        Player owner = this.level().getPlayerByUUID(ownerId().orElseThrow());
+        return owner != null && !owner.isSpectator() && owner.isAlive() && owner.distanceToSqr(this) <= radius * radius ? owner : null;
+    }
+
     public boolean isOwnedBy(Player player) {
         return player != null && ownerId().filter(player.getUUID()::equals).isPresent();
     }
@@ -1545,7 +1551,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (!this.level().isClientSide() && phrase != null && !this.isSleeping() && !this.inFaint()) {
             if (!this.ownGaze(whose)) {
                 if (!phrase.onPrepThing() && !phrase.hid() && !phrase.actsBrave() && !phrase.underBed() && !phrase.backsAway()) {
-                    Player you = this.level().getNearestPlayer(this, 12.0);
+                    Player you = this.nearbyOwner(12.0);
                     if (you != null && !you.isSpectator()) {
                         this.youDatPhrase = phrase;
                         this.youDatWho = you;
@@ -1585,7 +1591,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return false;
         }
 
-        Player you = this.level().getNearestPlayer(this, 64.0);
+        Player you = this.nearbyOwner(64.0);
         return you != null && !you.isSpectator() && !Sights.sawYouDat(this, you);
     }
 
@@ -2218,11 +2224,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.tickCount % 40 == 0) {
             if (Wheel.waitAnswer(this)) {
                 if (this.level()
-                    .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 32.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) instanceof ServerPlayer player
+                    .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 32.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) instanceof ServerPlayer player
                     )
                  {
                     player.displayClientMessage(
-                        Component.translatable("mcfriend.wheel.waiting", new Object[]{Component.keybind("key.mcfriend.wheel")}),
+                        this.getName().copy().append(" · ").append(
+                            Component.translatable("mcfriend.wheel.waiting", Component.keybind("key.mcfriend.wheel"))),
                         true
                     );
                 }
@@ -2258,7 +2265,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (this.level()
-            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) != null) {
+            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) != null) {
             this.bubble.say2(SKILL_REMINDER[this.random.nextInt(SKILL_REMINDER.length)]);
             this.remindSkillAfter = now2 + 7200L + this.random.nextInt(4800);
         }
@@ -2267,7 +2274,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private void pointsBorya() {
         if (this.level() instanceof ServerLevel world3) {
             BoryaProgress.boryaExists(world3);
-            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(playerEntity -> playerEntity.distanceTo(this) <= 32.0)) {
+            if (this.tickCount % 20 == 0 && !world3.players().stream().noneMatch(playerEntity -> this.allowsControl(playerEntity) && playerEntity.distanceTo(this) <= 32.0)) {
                 int point = BoryaProgress.newPoints();
                 if (point > 0) {
                     if (!BoryaProgress.existsOnPrepWhatSpend()) {
@@ -2544,7 +2551,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void youWasWritten() {
         Player you = this.level()
-            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
         if (you == null) {
             this.youWas.clear();
             this.youWasWho = null;
@@ -2577,7 +2584,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             HomeMemory.Home var9 = this.home.home();
             boolean button = this.switched("ходить за мной") || this.firewood != null && this.firewood.behindMe || this.foundFood != null && this.foundFoodBehindMe;
             Player you = world3.getNearestPlayer(
-                this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
+                this.getX(), this.getY(), this.getZ(), -1.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
             );
             if (var9 != null && button && you != null) {
                 double you2 = Math.hypot(you.getX() - var9.x(), you.getZ() - var9.z());
@@ -2847,7 +2854,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean silentWithoutYouDat() {
-        return this.byHome && this.level().getNearestPlayer(this, 24.0) == null;
+        return this.byHome && this.nearbyOwner(24.0) == null;
     }
 
     private boolean hitNotKnocksOffRoadHome(DamageSource fromWhere) {
@@ -2925,7 +2932,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             && !(now2 instanceof HomeIdle)
             && !(now2 instanceof AtEntrance);
         Player you = this.level()
-            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+            .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
         boolean inMine = this.mine.cannotBehindByYou();
         boolean nearby = you != null && this.distanceTo(you) <= 60.0 && !inMine;
         boolean homeExists = this.home.home() != null;
@@ -2993,7 +3000,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void afterDeathsCheck() {
         if (this.level() instanceof ServerLevel world3) {
-            if (world3.getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) instanceof ServerPlayer player
+            if (world3.getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()) instanceof ServerPlayer player
                 )
              {
                 int deaths = player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS));
@@ -3029,7 +3036,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (free) {
             if (!this.wasNearby) {
                 Player you = this.level()
-                    .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+                    .getNearestPlayer(this.getX(), this.getY(), this.getZ(), -1.0, who2 -> who2 instanceof Player player && this.allowsControl(player) && EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
                 if (you != null && this.distanceTo(you) <= 60.0) {
                     this.wasNearby = true;
                     McFriend.LOGGER.info("Боря: рядом с тобой — отстану, догоню телепортом");

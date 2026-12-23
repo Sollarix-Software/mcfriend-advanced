@@ -1,0 +1,180 @@
+package net.donila.friend.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.donila.friend.client.okno.BoryaWindowScreen;
+import net.donila.friend.client.wheel.WheelScreen;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.settings.Onboarding;
+import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.SkillSync;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.level.GameType;
+import org.lwjgl.glfw.GLFW;
+
+public final class CompanionClientProbe {
+    private static final String MODE = System.getenv("MCFRIEND_COMPANION_TEST");
+    private static final String PORT = System.getenv("MCFRIEND_COMPANION_PORT");
+    private static final long START = System.nanoTime();
+    private static int stage;
+    private static int wait;
+    private static boolean published;
+    private static boolean social;
+    private static boolean tab;
+    private static int tabTicks;
+
+    private CompanionClientProbe() {}
+
+    public static void tick(Minecraft game) {
+        if (MODE == null || stage == 10) return;
+        try {
+            require((System.nanoTime() - START) / 1_000_000_000L < 235,
+                "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
+            if ("host".equals(MODE) && game.player == null) {
+                if (game.screen instanceof TitleScreen) {
+                    Onboarding.markDone();
+                    game.setScreen(new SelectWorldScreen(game.screen));
+                } else if (game.screen instanceof SelectWorldScreen || game.screen instanceof CreateWorldScreen) {
+                    clickCreate(game.screen);
+                }
+                return;
+            }
+            if (game.player == null || game.level == null) return;
+            if ("host".equals(MODE) && !published) {
+                var server = game.getSingleplayerServer();
+                require(server != null, "LAN server missing");
+                server.setUsesAuthentication(false);
+                require(server.publishServer(GameType.SURVIVAL, false, Integer.parseInt(PORT)), "could not publish LAN");
+                published = true;
+                System.out.println("CI_COMPANIONS_LAN_READY");
+            }
+            if (game.screen instanceof ModSettingsScreen) {
+                Onboarding.markDone();
+                game.setScreen(null);
+            }
+
+            boolean alpha = game.player.getGameProfile().getName().equals("Alpha");
+            String name = alpha ? "Maple" : "Spruce";
+            BoryaEntity own = game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
+                entity -> entity.isOwnedBy(game.player)).stream().findFirst().orElse(null);
+            if (own == null || !CompanionProfile.available()) return;
+            if (game.getConnection().getOnlinePlayers().stream().filter(entry -> entry.getTabListDisplayName() != null
+                    && entry.getTabListDisplayName().getString().equals(name + " · " + (alpha ? "Alpha" : "Beta"))).count() == 1) {
+                if (!tab && game.screen == null) {
+                    game.options.keyPlayerList.setDown(true);
+                    if (++tabTicks >= 3) {
+                        screenshot(game, "tab");
+                        game.options.keyPlayerList.setDown(false);
+                        tab = true;
+                    }
+                }
+            }
+
+            var captions = BubbleHud.captions(game.player, false);
+            if (!social && captions.size() == 2 && captions.stream().anyMatch(text -> text.getString().startsWith("Maple:"))
+                    && captions.stream().anyMatch(text -> text.getString().startsWith("Spruce:"))) {
+                String spoken = captions.toString();
+                if (spoken.contains(alpha ? "Want to play?" : "Давай поиграем?")) {
+                    if (game.screen == null) {
+                        screenshot(game, "subtitles");
+                        social = true;
+                    }
+                }
+            }
+            String node = alpha ? "м1" : "б1";
+            switch (stage) {
+                case 0 -> {
+                    BubbleHud.where(BubbleHud.Where.ABOVE_INVENTORY);
+                    if ("restart-client".equals(MODE)) {
+                        require(name.equals(own.getName().getString()) && own.coat() == (alpha ? 14 : 11),
+                            "client appearance after restart differs");
+                        stage = 5;
+                    } else if (FightProgress.points() == 1 && game.screen == null) {
+                        CompanionProfile.update(name, alpha ? 1 : 2);
+                        SkillSync.request("fight", node);
+                        SkillSync.request("fight", node);
+                        if (!alpha) game.getConnection().sendCommand("borya ai true");
+                        stage++;
+                    }
+                }
+                case 1 -> {
+                    if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != (alpha ? 14 : 11)) return;
+                    require(!FightProgress.take(alpha ? "б1" : "м1") && FightProgress.points() == 0, "client shows foreign or unspent points");
+                    screenshot(game, "dye");
+                    KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_H));
+                    stage++;
+                    wait = 0;
+                }
+                case 2 -> {
+                    if (!(game.screen instanceof BoryaWindowScreen screen) || ++wait < 3) return;
+                    require(name.equals(screen.getTitle().getString()), "H shows wrong title");
+                    screenshot(game, "h-window");
+                    game.setScreen(null);
+                    KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_R));
+                    stage++;
+                    wait = 0;
+                }
+                case 3 -> {
+                    if (!(game.screen instanceof WheelScreen screen) || ++wait < 3) return;
+                    require(name.equals(screen.getTitle().getString()), "R shows wrong title");
+                    screenshot(game, "r-wheel");
+                    Files.createFile(Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).resolve("ui-ready"));
+                    game.setScreen(null);
+                    stage++;
+                    wait = 0;
+                }
+                case 4 -> {
+                    if (!tab || !social || ++wait < 140) return;
+                    for (var caption : captions) {
+                        String text = caption.getString();
+                        require(alpha || !text.contains("Персональная проверка Альфы"), "a guest sees owner's private line");
+                    }
+                    stage++;
+                }
+                case 5 -> {
+                    if (!tab) return;
+                    stage = 10;
+                    System.out.println("CI_COMPANIONS_CLIENT_OK " + name);
+                }
+                default -> { }
+            }
+        } catch (Exception failure) {
+            failure.printStackTrace();
+            System.err.println("CI_COMPANIONS_CLIENT_FAILED");
+            stage = 10;
+            game.stop();
+        }
+    }
+
+    private static void clickCreate(Screen screen) {
+        for (var widget : screen.children()) {
+            if (widget instanceof AbstractButton button && button.active
+                    && button.getMessage().getString().equals(I18n.get("selectWorld.create"))) {
+                screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
+                return;
+            }
+        }
+    }
+
+    private static void screenshot(Minecraft game, String name) throws Exception {
+        Path output = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT"));
+        Files.createDirectories(output);
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(output.resolve(name + ".png"));
+        }
+    }
+
+    private static void require(boolean passed, String reason) {
+        if (!passed) throw new IllegalStateException(reason);
+    }
+}

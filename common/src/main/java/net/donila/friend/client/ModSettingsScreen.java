@@ -620,7 +620,7 @@ public final class ModSettingsScreen extends Screen {
         }, x, y, w);
     }
 
-    private static Component skinLabel() {
+    private Component skinLabel() {
         return Component.translatable("mcfriend.settings.skin", BoryaSkins.byId(selectedSkin).name());
     }
 

@@ -66,7 +66,8 @@ public final class Companions extends SavedData {
             });
             return;
         }
-        if (legacyOwner != null || legacyEntity != null && !legacyEntity.equals(id)) return;
+        if (legacyOwner != null || legacyEntity != null && !legacyEntity.equals(id)
+                || legacyEntity == null && !entities.isEmpty()) return;
         legacyEntity = id;
         setDirty();
         UUID confirmed = borya.home().home() == null ? null : borya.home().home().whose();
