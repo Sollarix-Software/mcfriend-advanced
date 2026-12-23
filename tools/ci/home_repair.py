@@ -123,7 +123,12 @@ def scenario_wall(server):
     wait_snapshot(server)
     server.send("summon minecraft:tnt 8.5 101 5.2 {Fuse:40}")
     time.sleep(5)
-    server.condition("if entity @e[type=mcfriend:borya,tag=ci_repair,y=90,dy=20]", "CI_REPAIR_STANDING")
+    server.condition(
+        "if entity @e[type=mcfriend:borya,tag=ci_repair,x=0,y=88,z=0,dx=16,dy=24,dz=16]",
+        "CI_REPAIR_STANDING",
+    )
+    if "без сознания" in server.log.read_text(encoding="utf-8", errors="replace"):
+        raise RuntimeError("Borya fell unconscious after the blast")
     server.send("mcfriend_repair scan")
     wait_scan(server)
     data = parse_status(status(server))
