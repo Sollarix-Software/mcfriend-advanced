@@ -22,6 +22,9 @@ public final class CarryOnModule implements FriendModule {
 
     @Override
     public boolean canPickUp(BoryaEntity borya, UUID player) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+            return companion.ownerId().filter(player::equals).isPresent();
+        }
         if (!FriendModules.option("carryon.ownerOnly", true)) return true;
         return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }

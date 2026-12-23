@@ -101,6 +101,11 @@ public class McFriend {
     public static void init(Runnable optionalModules) {
         ModEntities.register();
         FriendModules.init(() -> {
+            RecoveryModule.setReturnItemsLookup(player -> {
+                try (var scope = WorldSkills.activate(player)) {
+                    return net.donila.friend.skills.BoryaSkills.learned(net.donila.friend.skills.BoryaSkills.RETURN_ITEMS);
+                }
+            });
             RecoveryModule.register();
             AdAstraConditions.register();
             net.donila.friend.task.Tasks.registerIntegrations();

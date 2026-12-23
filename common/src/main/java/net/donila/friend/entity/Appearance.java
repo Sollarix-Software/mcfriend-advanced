@@ -127,7 +127,7 @@ public final class Appearance extends SavedData {
     }
 
     public static BoryaEntity appeared(ServerPlayer player) {
-        ServerLevel world3 = player.serverLevel();
+        ServerLevel world3 = player.serverLevel().getServer().overworld();
         if (Departure.left(player)) {
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
             return null;
@@ -143,7 +143,7 @@ public final class Appearance extends SavedData {
         borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(27, FormerOwnerPickaxe.newName());
-        BlockPos ya = player.blockPosition();
+        BlockPos ya = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
         BlockPos place3 = Spots.near(world3, Spots.of(world3), ya, 2, 4, 4, 3, ya, borya.getBbHeight());
         Vec3 where = Vec3.atBottomCenterOf(place3 != null ? place3 : ya);
         float turns = (float)(Math.atan2(player.getZ() - where.z, player.getX() - where.x) * 180.0 / Math.PI) - 90.0F;

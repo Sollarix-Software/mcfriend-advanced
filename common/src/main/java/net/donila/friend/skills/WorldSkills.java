@@ -110,6 +110,10 @@ public final class WorldSkills extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME + "_" + owner);
     }
 
+    static boolean clientView() {
+        return ACTIVE.get() == null && (server == null || !server.isSameThread());
+    }
+
     public static Scope activate(ServerPlayer player) {
         return new Scope(forOwner(player.serverLevel().getServer(), player.getUUID()));
     }

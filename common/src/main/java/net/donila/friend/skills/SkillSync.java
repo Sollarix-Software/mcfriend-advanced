@@ -24,6 +24,16 @@ public final class SkillSync {
         var platform = Platform.get();
         platform.network().s2c(SkillSnapshot.TYPE, SkillSnapshot.CODEC);
         platform.network().c2s(Purchase.TYPE, Purchase.CODEC);
+        platform.network().c2s(MineView.TYPE, MineView.CODEC);
+        platform.network().onServer(MineView.TYPE, (notice, context) -> context.execute(() -> {
+            if (!Companions.connected(context.player())) return;
+            try (var scope = WorldSkills.activate(context.player())) {
+                if (MineProgress.take(MineProgress.PICKAXE)) {
+                    if (notice.closed) MineProgress.inGame();
+                    else MineProgress.windowMineOpens();
+                }
+            }
+        }));
         platform.network().onServer(Purchase.TYPE, (request, context) -> context.execute(() ->
             purchase(context.player(), request.branch(), request.skill())));
         platform.events().playerJoin((player, server) -> send(player, true));
@@ -89,6 +99,18 @@ public final class SkillSync {
     public static void forgets() {
         WorldSkills.resetClient();
         received = false;
+    }
+
+    @ClientOnly
+    public static void mineView(boolean closed) {
+        if (Platform.get().canSendToServer(MineView.TYPE)) Platform.get().sendToServer(new MineView(closed));
+    }
+
+    private record MineView(boolean closed) implements CustomPacketPayload {
+        static final Type<MineView> TYPE = new Type<>(McFriend.id("mine_skill_view"));
+        static final StreamCodec<RegistryFriendlyByteBuf, MineView> CODEC = StreamCodec.of(
+            (buf, notice) -> buf.writeBoolean(notice.closed), buf -> new MineView(buf.readBoolean()));
+        @Override public Type<MineView> type() { return TYPE; }
     }
 
     private record Purchase(String branch, String skill) implements CustomPacketPayload {

@@ -118,7 +118,7 @@ public final class Pickaxe {
     private boolean willSayNoSecond;
 
     static Player you(ServerLevel world3, BoryaEntity who, double nearest) {
-        return world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), nearest, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+        return who.nearbyOwner(nearest);
     }
 
     static boolean inPlace(ServerLevel world3, BoryaEntity who, Player you) {

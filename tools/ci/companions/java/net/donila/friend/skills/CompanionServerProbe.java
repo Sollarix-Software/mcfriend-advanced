@@ -17,7 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 
 public final class CompanionServerProbe {
     private static final String MODE = System.getenv("MCFRIEND_COMPANION_TEST");
@@ -61,8 +64,10 @@ public final class CompanionServerProbe {
         if (stage == 1 && legacy != null) {
             require(Companions.ownedBy(alpha) == null && WorldSkills.forOwner(server, alpha.getUUID()).levelNFear == 0,
                 "a login claimed the ambiguous legacy save");
-            require(Companions.assignLegacy(server, alpha.getUUID()), "operator could not assign legacy companion");
-            require(!Companions.assignLegacy(server, beta.getUUID()), "legacy data can be assigned twice");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "borya assign_legacy Alpha");
+            require(alpha.getUUID().equals(Companions.legacyOwner(server)), "operator could not assign legacy companion");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "borya assign_legacy Beta");
+            require(alpha.getUUID().equals(Companions.legacyOwner(server)), "legacy data can be assigned twice");
         }
         BoryaEntity first = Companions.ownedBy(alpha);
         BoryaEntity second = Companions.ownedBy(beta);
@@ -148,6 +153,8 @@ public final class CompanionServerProbe {
             require(played && interrupted, "social episode did not play or cancel");
             require(!CompanionAi.enabled(server), "guest changed external AI");
             require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
+            verifyDimension(server, alpha, first);
+            require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
         }
     }
@@ -165,7 +172,32 @@ public final class CompanionServerProbe {
         second.setNoAi(true);
     }
 
+    private static int countCompanions(MinecraftServer server) {
+        int count = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            count += level.getEntities(ModEntities.BORYA, borya -> borya.ownerId().isPresent()).size();
+        }
+        return count;
+    }
+
+    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion) {
+        ServerLevel nether = server.getLevel(Level.NETHER);
+        require(nether != null, "acceptance world has no Nether");
+        Vec3 returnPos = owner.position();
+        owner.changeDimension(new DimensionTransition(nether, Vec3.atBottomCenterOf(nether.getSharedSpawnPos()),
+            Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
+        require(owner.level() == nether && Companions.ownedBy(owner) == companion
+            && BoryaWindowServer.whose(owner) == companion && Wheel.nearest2(owner) == null, "ownership changed in the Nether");
+        owner.changeDimension(new DimensionTransition(server.overworld(), returnPos, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
+        require(owner.level() == server.overworld(), "owner did not return");
+        System.out.println("CI_COMPANIONS_DIMENSION_OK");
+    }
+
     private static void dye(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, ItemStack dye, int color) {
+        if (own.coat() == color) {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, Items.GREEN_DYE.getDefaultInstance());
+            own.interact(owner, InteractionHand.MAIN_HAND);
+        }
         int previous = foreign.coat();
         owner.setItemInHand(InteractionHand.MAIN_HAND, dye);
         foreign.interact(owner, InteractionHand.MAIN_HAND);

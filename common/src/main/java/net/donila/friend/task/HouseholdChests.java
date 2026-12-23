@@ -42,13 +42,7 @@ final class HouseholdChests {
     }
 
     static Player playerNearby(BoryaEntity who, double far) {
-        return who.level().getNearestPlayer(
-            who.getX(),
-            who.getY(),
-            who.getZ(),
-            far,
-            who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-        );
+        return who.nearbyOwner(far);
     }
 
     static BlockPos center(BoryaEntity who) {

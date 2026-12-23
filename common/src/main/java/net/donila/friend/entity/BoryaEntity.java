@@ -189,7 +189,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
+public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.donila.friend.module.CompanionOwnership {
     private static final EntityDataAccessor<CompoundTag> FACE = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final Eyes eyes = new Eyes(this, FACE).headOwn(false);
     private static final EntityDataAccessor<CompoundTag> SAYS = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.COMPOUND_TAG);
@@ -685,10 +685,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.entityData.set(OWNER, java.util.Optional.of(owner));
     }
 
-    private Player nearbyOwner(double radius) {
-        if (ownerId().isEmpty()) return this.level().getNearestPlayer(this, radius);
+    public Player nearbyOwner(double radius) {
+        if (ownerId().isEmpty()) {
+            return Appearance.testWorld() ? this.level().getNearestPlayer(this, radius) : null;
+        }
         Player owner = this.level().getPlayerByUUID(ownerId().orElseThrow());
-        return owner != null && !owner.isSpectator() && owner.isAlive() && owner.distanceToSqr(this) <= radius * radius ? owner : null;
+        return owner != null && !owner.isSpectator() && owner.isAlive()
+            && (radius < 0 || owner.distanceToSqr(this) <= radius * radius) ? owner : null;
     }
 
     public boolean isOwnedBy(Player player) {
@@ -2286,7 +2289,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                         this.showLevelN();
 
                         for (Player player : world3.players()) {
-                            if (player.distanceTo(this) <= 32.0) {
+                            if (this.allowsControl(player) && player.distanceTo(this) <= 32.0) {
                                 player.displayClientMessage(Component.translatable("mcfriend.borya.point"), true);
                                 player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.0F);
                                 player.playNotifySound((SoundEvent)SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.0F);

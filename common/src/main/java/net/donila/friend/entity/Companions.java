@@ -51,7 +51,10 @@ public final class Companions extends SavedData {
                 UUID owner = borya.ownerId().orElseThrow();
                 UUID registered = data.entities.putIfAbsent(owner, borya.getUUID());
                 if (registered == null) data.setDirty();
-                else if (!registered.equals(borya.getUUID())) borya.discard();
+                else if (!registered.equals(borya.getUUID())) {
+                    borya.discard();
+                    return;
+                }
             } else {
                 data.identifyLegacy(borya, level.getServer());
             }
@@ -82,6 +85,7 @@ public final class Companions extends SavedData {
         if (data.legacyOwner != null) return false;
         UUID entityId = data.legacyEntity;
         if (entityId != null && data.entities.containsKey(owner)) return false;
+        if (entityId == null && data.hasUnidentifiedEntity(server)) return false;
         if (entityId != null) {
             data.entities.put(owner, entityId);
             BoryaEntity borya = loaded(server, entityId);
@@ -105,12 +109,16 @@ public final class Companions extends SavedData {
         if (data.entities.containsKey(player.getUUID())) return false;
         if (data.legacyOwner == null) {
             // The old save contains no owner for an unloaded entity. Wait for OwnLoading to load it.
-            for (ServerLevel level : server.getAllLevels()) {
-                if (OwnLoading.of(level).hasUnregisteredCompanion(data.entities.values())) return false;
-            }
-            if (data.legacyEntity != null) return false;
+            if (data.legacyEntity != null || data.hasUnidentifiedEntity(server)) return false;
         }
         return true;
+    }
+
+    private boolean hasUnidentifiedEntity(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (OwnLoading.of(level).hasUnregisteredCompanion(entities.values())) return true;
+        }
+        return false;
     }
 
     public static BoryaEntity ownedBy(ServerPlayer player) {

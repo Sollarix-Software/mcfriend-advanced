@@ -13,6 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TimeAddLived {
     @Inject(method = "addTime", at = @At("HEAD"))
     private static void mcfriend$timeAdded(CommandSourceStack source, int time, CallbackInfoReturnable<Integer> cir) {
-        BoryaProgress.timeAdded(time);
+        if (System.getProperty("fabric-api.gametest") != null) {
+            BoryaProgress.timeAdded(time);
+            return;
+        }
+        for (var level : source.getServer().getAllLevels()) {
+            for (var borya : level.getEntities(net.donila.friend.entity.ModEntities.BORYA, entity -> entity.ownerId().isPresent())) {
+                try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+                    BoryaProgress.timeAdded(time);
+                }
+            }
+        }
     }
 }
