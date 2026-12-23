@@ -226,7 +226,10 @@ public final class MakesThings implements Task, Crafts {
 
                     for (BlockPos p : WoodenThings.chestHome(who, world3)) {
                         Container boxN = Box.at(world3, p);
-                        if (boxN != null && !WoodenThings.readyIn(boxN, in, my, z1.tier()).isEmpty()) {
+                        ItemStack ready = boxN == null ? ItemStack.EMPTY : WoodenThings.readyIn(boxN, in, my, z1.tier());
+                        // Готовый инструмент брать, только если мешок его примет: иначе takeReady клал его обратно,
+                        // и через 2 с Боря шёл к сундуку снова.
+                        if (!ready.isEmpty() && bagTakes(who, ready)) {
                             this.chest = p;
                             this.thing2 = in;
                             this.tier = z1.tier();
