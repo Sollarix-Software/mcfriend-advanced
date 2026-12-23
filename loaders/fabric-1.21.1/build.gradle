@@ -58,6 +58,7 @@ if (craftingOrderAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/crafting-orders'
     loom.runs.named('server') {
         runDir 'run/crafting-orders'
+        programArgs 'nogui'
     }
 }
 

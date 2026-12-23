@@ -30,15 +30,19 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class CraftingOrderAcceptance implements ModInitializer {
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private int exitCode = 1;
+
     @Override
     public void onInitialize() {
+        // The dev server can retain launcher threads after saving and closing the world.
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Runtime.getRuntime().halt(exitCode));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Path restart = server.getWorldPath(LevelResource.ROOT).resolve("order-acceptance.nbt");
             try {
                 if (Files.exists(restart)) {
                     afterRestart(server.overworld(), NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap()));
                     McFriend.LOGGER.info("CI_CRAFTING_ORDER_RESTART_OK");
-                    server.halt(false);
+                    passed(server);
                 } else {
                     piston(server.overworld());
                     waiting(server.overworld());
@@ -50,7 +54,7 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         });
     }
 
-    private static void reload(MinecraftServer server, Path restart) {
+    private void reload(MinecraftServer server, Path restart) {
         var selected = List.copyOf(server.getPackRepository().getSelectedIds());
         var withoutFixture = selected.stream().filter(id -> !id.equals("file/orders")).toList();
         require(selected.size() == withoutFixture.size() + 1, "fixture selected at startup");
@@ -71,11 +75,16 @@ public final class CraftingOrderAcceptance implements ModInitializer {
                 require(order.plan(server.overworld(), slots(order, bag)).step() != null, "same order sees restored recipe");
                 NbtIo.writeCompressed(beforeRestart(server.overworld()), restart);
                 McFriend.LOGGER.info("CI_CRAFTING_ORDER_PHASE_ONE_OK");
-                server.halt(false);
+                passed(server);
             } catch (Exception error) {
                 fail(server, error);
             }
         });
+    }
+
+    private void passed(MinecraftServer server) {
+        exitCode = 0;
+        server.halt(false);
     }
 
     private static void fail(MinecraftServer server, Throwable failure) {
