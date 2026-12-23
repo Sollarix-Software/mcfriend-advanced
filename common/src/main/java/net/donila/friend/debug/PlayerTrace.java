@@ -46,7 +46,7 @@ public final class PlayerTrace {
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
-                    (LiteralArgumentBuilder)Commands.literal("запись").executes(c -> {
+                    (LiteralArgumentBuilder)Commands.literal("record").executes(c -> {
                         ServerPlayer who2 = ((CommandSourceStack)c.getSource()).getPlayerOrException();
                         ((CommandSourceStack)c.getSource()).sendSuccess(() -> Component.literal(againKey(who2)), false);
                         return 1;
@@ -117,7 +117,7 @@ public final class PlayerTrace {
             return "Запись выключена.";
         } else {
             String file = began2(who2);
-            return file.startsWith("Не вышло") ? file : "Запись включена: " + file + ". Выключить — /запись.";
+            return file.startsWith("Не вышло") ? file : "Запись включена: " + file + ". Выключить — /record.";
         }
     }
 

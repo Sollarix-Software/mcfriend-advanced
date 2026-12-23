@@ -380,7 +380,7 @@ public final class Replay {
                     "Конец записи: "
                         + p.recording.result
                         + ("-".equals(p.recording.whySo) ? "" : " (" + p.recording.whySo + ")")
-                        + ". Назад — /повтор беда или /повтор тик N, убрать — /повтор стоп."
+                        + ". Назад — /replay trouble или /replay tick N, убрать — /replay stop."
                 );
             }
 
@@ -693,35 +693,35 @@ public final class Replay {
             Platform.get().events().registerCommands(
                     (dispatcher, registry, environment) -> dispatcher.register(
                         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
-                                                                "повтор"
+                                                                "replay"
                                                             )
                                                             .requires(who2 -> who2.hasPermission(2)))
                                                         .executes(c -> list2((CommandSourceStack)c.getSource())))
                                                     .then(
-                                                        Commands.argument("номер", IntegerArgumentType.integer(1))
-                                                            .executes(c -> start((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "номер")))
+                                                        Commands.argument("number", IntegerArgumentType.integer(1))
+                                                            .executes(c -> start((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "number")))
                                                     ))
-                                                .then(Commands.literal("пауза").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                                .then(Commands.literal("pause").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
                                                     p.pause = !p.pause;
-                                                    return p.pause ? "Пауза. Ещё раз /повтор пауза — дальше." : "Дальше.";
+                                                    return p.pause ? "Пауза. Ещё раз /replay pause — дальше." : "Дальше.";
                                                 }))))
                                             .then(
-                                                Commands.literal("скорость")
+                                                Commands.literal("speed")
                                                     .then(
-                                                        Commands.argument("во_сколько", DoubleArgumentType.doubleArg(0.05, 4.0))
+                                                        Commands.argument("factor", DoubleArgumentType.doubleArg(0.05, 4.0))
                                                             .executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
-                                                                p.speed = DoubleArgumentType.getDouble(c, "во_сколько");
+                                                                p.speed = DoubleArgumentType.getDouble(c, "factor");
                                                                 return "Скорость ×" + speed(p.speed) + ".";
                                                             }))
                                                     )
                                             ))
-                                        .then(Commands.literal("беда").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                        .then(Commands.literal("trouble").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
                                             cross(p, p.recording.last() - 400);
                                             p.pause = false;
                                             return "За 20 секунд до конца записи.";
                                         }))))
                                     .then(
-                                        Commands.literal("тик")
+                                        Commands.literal("tick")
                                             .then(
                                                 Commands.argument("n", IntegerArgumentType.integer(0))
                                                     .executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
@@ -730,11 +730,11 @@ public final class Replay {
                                                     }))
                                             )
                                     ))
-                                .then(Commands.literal("надписи").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
+                                .then(Commands.literal("labels").executes(c -> withShow((CommandSourceStack)c.getSource(), p -> {
                                     p.label = !p.label;
                                     return p.label ? "Надписи и путь включены." : "Надписи и путь выключены — можно снимать.";
                                 }))))
-                            .then(Commands.literal("стоп").executes(c -> {
+                            .then(Commands.literal("stop").executes(c -> {
                                 boolean wasThere = go2 != null;
                                 stop();
                                 ((CommandSourceStack)c.getSource())
@@ -766,7 +766,7 @@ public final class Replay {
     private static int withShow(CommandSourceStack who2, Function<Replay.Display, String> what) {
         Replay.Display p = go2;
         if (p == null) {
-            who2.sendFailure(Component.literal("Повтора нет. Начать: /повтор <номер>."));
+            who2.sendFailure(Component.literal("Повтора нет. Начать: /replay <number>."));
             return 0;
         } else {
             String answer = what.apply(p);
@@ -811,7 +811,7 @@ public final class Replay {
             text.append("\n  ").append(one.getKey()).append(" — ").append(one.getValue());
         }
 
-        text.append("\nПоказать: /повтор <номер>.");
+        text.append("\nПоказать: /replay <number>.");
         who2.sendSuccess(() -> Component.literal(text.toString()), false);
         return 1;
     }
