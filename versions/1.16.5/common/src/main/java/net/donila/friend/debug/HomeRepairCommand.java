@@ -2,6 +2,7 @@ package net.donila.friend.debug;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
@@ -44,7 +45,7 @@ public final class HomeRepairCommand {
     private static int run(ServerCommandSource source, Action action) {
         BoryaEntity borya = borya(source);
         if (borya == null) {
-            source.sendError(new LiteralText("CI_REPAIR_NO_BORYA"));
+            fail(source, "CI_REPAIR_NO_BORYA");
             return 0;
         }
         return action.run(source, borya, borya.homeRepair());
@@ -52,56 +53,66 @@ public final class HomeRepairCommand {
 
     private static int snapshot(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
         repair.captureCi(borya);
-        source.sendFeedback(new LiteralText("CI_REPAIR_SNAPSHOT"), false);
+        say(source, "CI_REPAIR_SNAPSHOT");
         return 1;
     }
 
     private static int scan(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
         ServerPlayerEntity player = source.getEntity() instanceof ServerPlayerEntity ? (ServerPlayerEntity) source.getEntity() : null;
         boolean ok = repair.prepareCi(borya, player);
-        source.sendFeedback(new LiteralText(ok ? "CI_REPAIR_SCAN " + repair.status() : "CI_REPAIR_SCAN_EMPTY"), false);
+        say(source, ok ? "CI_REPAIR_SCAN " + repair.status() : "CI_REPAIR_SCAN_EMPTY");
         return ok ? 1 : 0;
     }
 
     private static int accept(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
         boolean ok = repair.acceptCi(borya);
-        source.sendFeedback(new LiteralText(ok ? "CI_REPAIR_ACCEPT " + repair.status() : "CI_REPAIR_ACCEPT_FAIL"), false);
+        say(source, ok ? "CI_REPAIR_ACCEPT " + repair.status() : "CI_REPAIR_ACCEPT_FAIL");
         return ok ? 1 : 0;
     }
 
     private static int pause(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
         repair.pauseCi();
-        source.sendFeedback(new LiteralText("CI_REPAIR_PAUSE " + repair.status()), false);
+        say(source, "CI_REPAIR_PAUSE " + repair.status());
         return 1;
     }
 
     private static int resume(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
         boolean ok = repair.resumeCi(borya);
-        source.sendFeedback(new LiteralText(ok ? "CI_REPAIR_RESUME " + repair.status() : "CI_REPAIR_RESUME_FAIL"), false);
+        say(source, ok ? "CI_REPAIR_RESUME " + repair.status() : "CI_REPAIR_RESUME_FAIL");
         return ok ? 1 : 0;
     }
 
     private static int status(ServerCommandSource source, BoryaEntity borya, HomeRepair repair) {
-        source.sendFeedback(new LiteralText("CI_REPAIR_STATUS " + repair.status()), false);
+        say(source, "CI_REPAIR_STATUS " + repair.status());
         return 1;
     }
 
     private static int give(ServerCommandSource source, String itemId, int count) {
         BoryaEntity borya = borya(source);
         if (borya == null) {
-            source.sendError(new LiteralText("CI_REPAIR_NO_BORYA"));
+            fail(source, "CI_REPAIR_NO_BORYA");
             return 0;
         }
         Identifier key = Identifier.tryParse(itemId.contains(":") ? itemId : "minecraft:" + itemId);
         Item item = key == null ? Items.AIR : Registry.ITEM.get(key);
         if (item == Items.AIR) {
-            source.sendError(new LiteralText("CI_REPAIR_BAD_ITEM"));
+            fail(source, "CI_REPAIR_BAD_ITEM");
             return 0;
         }
         ItemStack stack = new ItemStack(item, count);
         if (borya.bag() instanceof BoryaSack) ((BoryaSack) borya.bag()).addStack(stack);
-        source.sendFeedback(new LiteralText("CI_REPAIR_GIVE " + itemId + " " + count), false);
+        say(source, "CI_REPAIR_GIVE " + itemId + " " + count);
         return 1;
+    }
+
+    private static void say(ServerCommandSource source, String text) {
+        McFriend.LOGGER.info(text);
+        source.sendFeedback(new LiteralText(text), false);
+    }
+
+    private static void fail(ServerCommandSource source, String text) {
+        McFriend.LOGGER.info(text);
+        source.sendError(new LiteralText(text));
     }
 
     private static BoryaEntity borya(ServerCommandSource source) {

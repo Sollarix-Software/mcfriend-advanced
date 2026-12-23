@@ -44,12 +44,16 @@ def wait_marker(server, marker, seconds=40):
 
 
 def status(server):
-    marker = f"CI_REPAIR_STATUS_WAIT_{time.time_ns()}"
+    before = server.log.read_text(encoding="utf-8", errors="replace").count("CI_REPAIR_STATUS ")
     server.send("mcfriend_repair status")
-    wait_marker(server, "CI_REPAIR_STATUS", 10)
-    log = server.log.read_text(encoding="utf-8", errors="replace")
-    line = [row for row in log.splitlines() if "CI_REPAIR_STATUS " in row][-1]
-    return line.split("CI_REPAIR_STATUS ", 1)[1]
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and server.process.poll() is None:
+        log = server.log.read_text(encoding="utf-8", errors="replace")
+        if log.count("CI_REPAIR_STATUS ") > before:
+            line = [row for row in log.splitlines() if "CI_REPAIR_STATUS " in row][-1]
+            return line.split("CI_REPAIR_STATUS ", 1)[1]
+        time.sleep(0.5)
+    raise RuntimeError("Server did not report CI_REPAIR_STATUS")
 
 
 def parse_status(line):
@@ -95,7 +99,7 @@ def scenario_wall(server):
     server.send("summon minecraft:tnt 8.5 101 5.2 {Fuse:40}")
     time.sleep(5)
     server.send("mcfriend_repair scan")
-    wait_marker(server, "CI_REPAIR_SCAN")
+    wait_marker(server, "CI_REPAIR_SCAN ")
     data = parse_status(status(server))
     if int(data["structure"]) < 1:
         raise RuntimeError(f"Blast near the wall left no structure damage: {data}")
@@ -123,7 +127,7 @@ def scenario_partial(directory, jar):
         server.send("setblock 8 101 6 minecraft:air")
         server.send("setblock 9 101 6 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         before = parse_status(status(server))
         if int(before["remaining"]) < 3:
             raise RuntimeError(f"Partial setup missed wall holes: {before}")
@@ -146,7 +150,7 @@ def scenario_crater_blocked(directory, jar):
         server.send("setblock 8 101 6 minecraft:air")
         server.send("setblock 8 99 8 minecraft:bedrock")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair give dirt 8")
         server.send("mcfriend_repair accept")
@@ -171,7 +175,7 @@ def scenario_player_block(directory, jar):
         server.send("setblock 8 101 6 minecraft:air")
         server.send("setblock 9 101 6 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         server.send("setblock 8 101 6 minecraft:oak_planks")
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair accept")
@@ -193,7 +197,7 @@ def scenario_pause_restart(directory, jar):
         server.send("setblock 7 101 6 minecraft:air")
         server.send("setblock 8 101 6 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
@@ -226,7 +230,7 @@ def scenario_state_and_crater(directory, jar):
         server.send("setblock 8 101 7 minecraft:air")
         server.send("setblock 8 97 8 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         data = parse_status(status(server))
         if int(data["crater"]) < 1:
             raise RuntimeError(f"Deep crater was not captured: {data}")
@@ -251,7 +255,7 @@ def scenario_accepted_restart(directory, jar):
         server.send("setblock 7 101 6 minecraft:air")
         server.send("setblock 8 101 6 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
@@ -280,7 +284,7 @@ def scenario_bounds(directory, jar):
         server.send("setblock 9 101 6 minecraft:air")
         server.send("setblock 3 101 6 minecraft:air")
         server.send("mcfriend_repair scan")
-        wait_marker(server, "CI_REPAIR_SCAN")
+        wait_marker(server, "CI_REPAIR_SCAN ")
         data = parse_status(status(server))
         bounds = data["bounds"]
         min_x, min_y, min_z, max_x, max_y, max_z = [

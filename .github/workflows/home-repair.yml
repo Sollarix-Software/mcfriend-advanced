@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  fabric-1.21.1:
+  fabric:
     name: home-repair-1.21.1
     runs-on: ubuntu-latest
     timeout-minutes: 40
