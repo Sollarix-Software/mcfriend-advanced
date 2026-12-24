@@ -82,30 +82,21 @@ public class BranchScreen extends Screen {
         this.frameX = (float)(Math.floor((window.getWidth() - WIDTH * pixels) / 2.0) / guiScale);
         this.frameY = (float)(Math.floor((window.getHeight() - HEIGHT * pixels) / 2.0 + 3.0 * pixels) / guiScale);
 
-        if (this.branch == Branches.BORYA) {
-            addBranchButton("mcfriend.build.branch", this::openBuilding, true);
-            if (HomeSkillNetwork.taczAvailable()) {
-                addBranchButton("mcfriend.tacz.branch", () -> {
-                    this.back = true;
-                    this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
-                }, false);
-            }
+        if (this.branch == Branches.BORYA && HomeSkillNetwork.taczAvailable()) {
+            addBranchButton("mcfriend.tacz.branch", () -> {
+                this.back = true;
+                this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
+            });
         }
     }
 
-    private void addBranchButton(String key, Runnable action, boolean right) {
+    private void addBranchButton(String key, Runnable action) {
         Component label = Component.translatable(key);
         int width = Math.max(this.font.width(label) + 10, Math.round(120 * this.frameScale));
         int height = Math.max(14, Math.round(20 * this.frameScale));
-        int x = right ? Math.round(this.frameX + (WIDTH - 16) * this.frameScale) - width
-            : Math.round(this.frameX + 16 * this.frameScale);
+        int x = Math.round(this.frameX + 16 * this.frameScale);
         int y = Math.round(this.frameY + 13 * this.frameScale);
         this.addRenderableWidget(Button.builder(label, button -> action.run()).bounds(x, y, width, height).build());
-    }
-
-    private void openBuilding() {
-        this.back = true;
-        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BUILDING));
     }
 
     public void onClose() {
