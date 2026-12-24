@@ -230,7 +230,7 @@
   "mcfriend.order.nearby": "Come closer to Borya.",
   "mcfriend.order.busy": "Borya cannot take your order right now.",
   "mcfriend.order.invalid": "Choose an existing item and a count from 1 to 64.",
-  "mcfriend.order.collected": "Order items collected."
+  "mcfriend.order.collected": "Order items collected.",
   "mcfriend.friendship.branch": "Friendship",
   "mcfriend.friendship.skill.friendship_unlock": "Friendship",
   "mcfriend.friendship.skill.friendship_unlock.desc": "Opens the friendship branch. Borya grows closer through shared moments, not world time.",

@@ -230,7 +230,7 @@
   "mcfriend.order.nearby": "Подойдите ближе к Боре.",
   "mcfriend.order.busy": "Боря сейчас не может принять ваш заказ.",
   "mcfriend.order.invalid": "Укажите существующий предмет и количество от 1 до 64.",
-  "mcfriend.order.collected": "Предметы из заказа получены."
+  "mcfriend.order.collected": "Предметы из заказа получены.",
   "mcfriend.friendship.branch": "Дружба",
   "mcfriend.friendship.skill.friendship_unlock": "Дружба",
   "mcfriend.friendship.skill.friendship_unlock.desc": "Открывает ветку дружбы. Боря копит тёплые совместные дела, а не время мира.",
