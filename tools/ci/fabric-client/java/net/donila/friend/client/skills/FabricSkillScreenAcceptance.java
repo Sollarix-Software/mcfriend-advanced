@@ -76,20 +76,13 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                 case BRANCH -> {
                     if (elapsed < 1000) return;
                     require(game.screen == this.branch, "Borya branch stayed open");
-                    AbstractButton building = button(this.branch, "mcfriend.build.branch");
-                    require(building != null, "Building button is present");
-                    var window = game.getWindow();
-                    double scale = window.getGuiScale();
-                    int pixels = FightScreen.pixelsOnPrepPoint(window, SkillPanel.WIDTH, SkillPanel.HEIGHT);
-                    int left = (int)Math.floor((window.getWidth() - SkillPanel.WIDTH * pixels) / 2.0 / scale);
-                    int right = (int)Math.ceil(left + SkillPanel.WIDTH * pixels / scale);
-                    int top = (int)Math.floor(((window.getHeight() - SkillPanel.HEIGHT * pixels) / 2.0 + 3 * pixels) / scale);
-                    int headerEnd = (int)Math.ceil(top + 50 * pixels / scale);
-                    require(building.getX() >= left && building.getX() + building.getWidth() <= right
-                        && building.getY() >= top && building.getY() + building.getHeight() <= headerEnd,
-                        "Building button is inside the panel header");
+                    require(button(this.branch, "mcfriend.build.branch") == null,
+                        "Building button is absent from Borya's branch header");
                     screenshot(game, "borya-branch");
-                    require(click(this.branch, building), "Building button receives input");
+                    Field back = BranchScreen.class.getDeclaredField("back");
+                    back.setAccessible(true);
+                    back.setBoolean(this.branch, true);
+                    game.setScreen(new BranchScreen(this.tree, Branches.BUILDING));
                     next(Stage.BUILDING);
                 }
                 case BUILDING -> {

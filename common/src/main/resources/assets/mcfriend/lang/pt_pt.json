@@ -189,5 +189,17 @@
   "mcfriend.recovery.corpse_bag_full": "Borya: Não havia espaço na mochila. As coisas ficaram no corpo.",
   "mcfriend.recovery.corpse_transfer_failed": "Borya: Não consegui transferir as coisas.",
   "mcfriend.recovery.other_dimension": "Borya: As suas coisas estão na dimensão %s.",
-  "mcfriend.recovery.marker": "Campa · %s m"
+  "mcfriend.recovery.marker": "Campa · %s m",
+  "mcfriend.tooltip.companion": "Companheiro",
+  "mcfriend.tooltip.sleeping": "A dormir",
+  "mcfriend.tooltip.fainted": "Desmaiado",
+  "mcfriend.tooltip.unconscious": "Inconsciente",
+  "mcfriend.tooltip.health": "Vida: %s / %s",
+  "mcfriend.tooltip.task": "Tarefa: %s",
+  "mcfriend.tooltip.satiety": "Fome: %s%%",
+  "mcfriend.tooltip.energy": "Energia: %s%%",
+  "mcfriend.settings.integration.jade": "Jade",
+  "mcfriend.settings.integration.wthit": "WTHIT",
+  "config.jade.plugin_mcfriend.companion": "Informações do Borya",
+  "config.waila.plugin_mcfriend.companion": "Informações do Borya"
 }

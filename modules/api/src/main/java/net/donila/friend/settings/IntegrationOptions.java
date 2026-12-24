@@ -20,7 +20,9 @@ public final class IntegrationOptions {
         "playerrevive",
         "gravestone",
         "corpse",
-        "toughasnails"
+        "toughasnails",
+        "jade",
+        "wthit"
     };
 
     private IntegrationOptions() {
@@ -37,7 +39,17 @@ public final class IntegrationOptions {
     private static boolean supported(String id) {
         // EmotecraftBridge skips FriendModules.register while the toggle is off, so its requirement is checked here.
         if (EMOTECRAFT.equals(id)) return FriendModules.defined(id) && Platform.get().isModLoaded(id);
+        if ("jade".equals(id) || "wthit".equals(id)) {
+            return FriendModules.defined(id) && Platform.get().isModLoaded(id) && pluginPresent(id);
+        }
         return FriendModules.supported(id);
+    }
+
+    private static boolean pluginPresent(String id) {
+        String resource = "jade".equals(id)
+            ? "net/donila/friend/module/jade/JadePlugin.class"
+            : "net/donila/friend/module/wthit/WthitCommon.class";
+        return IntegrationOptions.class.getClassLoader().getResource(resource) != null;
     }
 
     public static boolean enabled(String id) {
