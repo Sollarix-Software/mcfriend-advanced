@@ -1,0 +1,222 @@
+// Apply mechanical API renames in the 26.4.1 source set. Keep behavioural changes
+// in the port's own source tree, with the original relative path.
+def overlay = layout.projectDirectory.dir('src/main/java')
+def shared = [
+    '../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java',
+    '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java',
+    '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java',
+    '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java',
+    '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java', '../../modules/create/java',
+    '../../modules/combat/modern/java', '../../modules/simplevoice/modern/java', '../../modules/plasmovoice/modern/java'
+]
+def names = [
+    'net.minecraft.Util': 'net.minecraft.util.Util',
+    'Mth.clamp': 'Math.clamp',
+    'serverLevel()': 'level()',
+    'getMinBuildHeight()': 'getMinY()',
+    'getBaseHeight(': 'getFirstFreeHeight(',
+    'getGameProfile().getName()': 'getGameProfile().name()',
+    'ResourceKey::location': 'ResourceKey::identifier',
+    'getAllKeys()': 'keySet()',
+    'new ChunkPos(center)': 'ChunkPos.containing(center)',
+    'new ChunkPos(where)': 'ChunkPos.containing(where)',
+    'new ChunkPos(e.getValue())': 'ChunkPos.unpack(e.getValue())',
+    'ChunkPos.asLong': 'ChunkPos.pack',
+    'getChunkPos().toLong()': 'getChunkPos().pack()',
+    'here.toLong()': 'here.pack()',
+    'toward.toLong()': 'toward.pack()',
+    'this.chunkPosition().x, this.chunkPosition().z': 'this.chunkPosition().x(), this.chunkPosition().z()',
+    'ts.x + dx, ts.z + dz': 'ts.x() + dx, ts.z() + dz',
+    'middle.x + dx, middle.z + dz': 'middle.x() + dx, middle.z() + dz',
+    'getChunkNow(ch.x, ch.z)': 'getChunkNow(ch.x(), ch.z())',
+    'getChunkNow(p.x, p.z)': 'getChunkNow(p.x(), p.z())',
+    'getChunk(piece3.x + dx, piece3.z + dz)': 'getChunk(piece3.x() + dx, piece3.z() + dz)',
+    'getChunk(piece3.x, piece3.z)': 'getChunk(piece3.x(), piece3.z())',
+    'getChunk(began.getChunkPos().x, began.getChunkPos().z)': 'getChunk(began.getChunkPos().x(), began.getChunkPos().z())',
+    'who2 -> who2.hasPermission(2)': 'Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)',
+    'who2 -> FOR_KIDS || who2.hasPermission(2)': 'Commands.hasPermission(FOR_KIDS ? Commands.LEVEL_ALL : Commands.LEVEL_GAMEMASTERS)',
+    'getInventory().selected': 'getInventory().getSelectedSlot()',
+    'inventoryRef.selected': 'inventoryRef.getSelectedSlot()',
+    'level.random': 'level.getRandom()',
+    'level().random': 'level().getRandom()',
+    'world3.random': 'world3.getRandom()',
+    'b.getServer()': 'b.level().getServer()',
+    '.isDay()': '.isBrightOutside()',
+    '.isNight()': '.isDarkOutside()',
+    'b.level().dimensionType().timeOfDay(b.level().getDayTime())': 'net.donila.friend.platform.FabricPortWorld.skyAngle(b.level(), b.blockPosition())',
+    'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
+    'GuiGraphics': 'GuiGraphicsExtractor',
+    'net.minecraft.client.model.PlayerModel': 'net.minecraft.client.model.player.PlayerModel',
+    'net.minecraft.client.renderer.RenderType': 'net.minecraft.client.renderer.rendertype.RenderType',
+    'net.minecraft.client.resources.PlayerSkin': 'net.minecraft.world.entity.player.PlayerSkin',
+    'net.minecraft.commands.synchronization.SuggestionProviders': 'net.minecraft.commands.suggestions.SuggestionProviders',
+    'net.minecraft.world.entity.animal.IronGolem': 'net.minecraft.world.entity.animal.golem.IronGolem',
+    'net.minecraft.world.entity.MobSpawnType': 'net.minecraft.world.entity.EntitySpawnReason',
+    'MobSpawnType': 'EntitySpawnReason',
+    'net.minecraft.world.entity.monster.EnderMan': 'net.minecraft.world.entity.monster.Enderman',
+    'EnderMan': 'Enderman',
+    'net.minecraft.world.entity.monster.MagmaCube': 'net.minecraft.world.entity.monster.cubemob.MagmaCube',
+    'net.minecraft.world.entity.monster.Skeleton': 'net.minecraft.world.entity.monster.skeleton.Skeleton',
+    'net.minecraft.world.entity.monster.Slime': 'net.minecraft.world.entity.monster.cubemob.Slime',
+    'net.minecraft.world.entity.npc.Villager': 'net.minecraft.world.entity.npc.villager.Villager',
+    'net.minecraft.world.entity.projectile.AbstractArrow': 'net.minecraft.world.entity.projectile.arrow.AbstractArrow',
+    'net.minecraft.world.entity.projectile.Arrow': 'net.minecraft.world.entity.projectile.arrow.Arrow',
+    'net.minecraft.world.entity.projectile.ThrownPotion': 'net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion',
+    'ThrownPotion': 'AbstractThrownPotion',
+    'net.minecraft.world.inventory.ClickType': 'net.minecraft.world.inventory.ContainerInput',
+    'ClickType': 'ContainerInput',
+    'net.minecraft.world.item.ArmorMaterial': 'net.minecraft.world.item.equipment.ArmorMaterial',
+    'net.minecraft.world.item.ArmorMaterials': 'net.minecraft.world.item.equipment.ArmorMaterials',
+    'net.minecraft.world.item.component.Unbreakable': 'net.minecraft.util.Unit',
+    'new Unbreakable(false)': 'Unit.INSTANCE',
+    'net.minecraft.world.level.block.state.properties.DripstoneThickness': 'net.minecraft.world.level.block.state.properties.SpeleothemThickness',
+    'DripstoneThickness': 'SpeleothemThickness',
+    'net.minecraft.world.level.BlockAndTintGetter': 'net.minecraft.client.renderer.block.BlockAndTintGetter',
+    'net.minecraft.world.level.levelgen.feature.ConfiguredFeature': 'net.minecraft.world.level.levelgen.feature.Feature',
+    'ConfiguredFeature<?, ?>': 'Feature',
+    'ConfiguredFeature': 'Feature',
+    'Registries.CONFIGURED_FEATURE': 'Registries.FEATURE',
+    'ResourceLocation': 'Identifier',
+    'net.minecraft.world.InteractionResultHolder': 'net.minecraft.world.InteractionResult',
+    'InteractionResultHolder<ItemStack>': 'InteractionResult',
+    'InteractionResultHolder.success(held)': 'InteractionResult.SUCCESS.heldItemTransformedTo(held)',
+    'InteractionResultHolder.consume(held)': 'InteractionResult.CONSUME.heldItemTransformedTo(held)',
+    'InteractionResultHolder.pass(held)': 'InteractionResult.PASS',
+    'InteractionResultHolder.fail(held)': 'InteractionResult.FAIL',
+    'InteractionResultHolder.pass(player.getItemInHand(hand))': 'InteractionResult.PASS',
+    'InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide)': '(world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME).heldItemTransformedTo(user.getItemInHand(hand))',
+    'RelativeMovement': 'Relative',
+    'DimensionTransition': 'TeleportTransition',
+    'changeDimension(TeleportTransition teleportTarget)': 'teleport(TeleportTransition teleportTarget)',
+    'changeDimension(teleportTarget)': 'teleport(teleportTarget)',
+    'this.changeDimension(': 'this.teleport(',
+    'Set<Relative> flags, float yaw, float pitch)': 'Set<Relative> flags, float yaw, float pitch, boolean resetCamera)',
+    'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch)': 'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch, resetCamera)',
+    'net.minecraft.world.level.GameRules': 'net.minecraft.world.level.gamerules.GameRules',
+    'who.level().getGameRules()': 'who.level() instanceof ServerLevel workLevel && workLevel.getGameRules()',
+    'getGameRules().getBoolean': 'getGameRules().get',
+    'GameRules.RULE_MOBGRIEFING': 'GameRules.MOB_GRIEFING',
+    'GameRules.RULE_DOMOBSPAWNING': 'GameRules.SPAWN_MOBS',
+    'ServerEntityWorldChangeEvents': 'ServerEntityLevelChangeEvents',
+    'ServerWorldEvents': 'ServerLevelEvents',
+    'AFTER_PLAYER_CHANGE_WORLD': 'AFTER_PLAYER_CHANGE_LEVEL',
+    'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper': 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper',
+    'KeyBindingHelper': 'KeyMappingHelper',
+    'KeyMappingHelper.registerKeyBinding': 'KeyMappingHelper.registerKeyMapping',
+    'net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents': 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents',
+    'ItemGroupEvents': 'CreativeModeTabEvents',
+    'modifyEntriesEvent': 'modifyOutputEvent',
+    'ClientCommandManager': 'ClientCommands',
+    'net.minecraft.world.entity.animal.Sheep': 'net.minecraft.world.entity.animal.sheep.Sheep',
+    'net.minecraft.world.entity.animal.Cow': 'net.minecraft.world.entity.animal.cow.Cow',
+    'net.minecraft.world.entity.animal.Pig': 'net.minecraft.world.entity.animal.pig.Pig',
+    'net.minecraft.world.entity.animal.Chicken': 'net.minecraft.world.entity.animal.chicken.Chicken',
+    'net.minecraft.world.entity.animal.Goat': 'net.minecraft.world.entity.animal.goat.Goat',
+    'net.minecraft.world.entity.animal.Rabbit': 'net.minecraft.world.entity.animal.rabbit.Rabbit',
+    'net.minecraft.world.entity.animal.Fox': 'net.minecraft.world.entity.animal.fox.Fox',
+    'net.minecraft.world.entity.animal.Turtle': 'net.minecraft.world.entity.animal.turtle.Turtle',
+    'net.minecraft.world.entity.animal.Frog': 'net.minecraft.world.entity.animal.frog.Frog',
+    'net.minecraft.world.entity.animal.horse': 'net.minecraft.world.entity.animal.equine',
+    'net.minecraft.world.entity.monster.Zombie': 'net.minecraft.world.entity.monster.zombie.Zombie',
+    'net.minecraft.world.entity.monster.Husk': 'net.minecraft.world.entity.monster.zombie.Husk',
+    'net.minecraft.world.entity.monster.Drowned': 'net.minecraft.world.entity.monster.zombie.Drowned',
+    'net.minecraft.world.entity.monster.AbstractSkeleton': 'net.minecraft.world.entity.monster.skeleton.AbstractSkeleton',
+    'net.minecraft.world.entity.monster.Spider': 'net.minecraft.world.entity.monster.spider.Spider',
+    'net.minecraft.world.entity.monster.Evoker': 'net.minecraft.world.entity.monster.illager.Evoker',
+    'net.minecraft.world.entity.monster.Pillager': 'net.minecraft.world.entity.monster.illager.Pillager',
+    'net.minecraft.world.entity.monster.Vindicator': 'net.minecraft.world.entity.monster.illager.Vindicator',
+    'net.minecraft.world.entity.npc.WanderingTrader': 'net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader',
+    'net.minecraft.world.entity.vehicle.Boat': 'net.minecraft.world.entity.vehicle.boat.Boat',
+    'net.minecraft.world.entity.vehicle.ChestBoat': 'net.minecraft.world.entity.vehicle.boat.ChestBoat',
+    'net.minecraft.world.entity.vehicle.AbstractMinecartContainer': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer',
+    'net.minecraft.world.entity.vehicle.AbstractMinecart': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecart',
+    'net.minecraft.world.entity.vehicle.Minecart': 'net.minecraft.world.entity.vehicle.minecart.Minecart',
+    'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
+]
+def patterns = names.collectEntries { old, replacement ->
+    [java.util.regex.Pattern.compile(
+        (Character.isJavaIdentifierPart(old.charAt(0)) ? '(?<![\\w$])' : '') +
+            java.util.regex.Pattern.quote(old) +
+            (Character.isJavaIdentifierPart(old.charAt(old.length() - 1)) ? '(?![\\w$])' : '')
+    ), replacement]
+}
+
+
+// Keep the 1.21.1 defaults for missing tags while using the typed 26.4 NBT readers.
+def nbtFallbacks = [Boolean: 'false', Byte: '(byte)0', Short: '(short)0', Int: '0',
+                    Long: '0L', Float: '0.0F', Double: '0.0', String: '""']
+def nbtKey = /"(?:[^"\\]|\\.)*"|[a-zA-Z_$][a-zA-Z0-9_$]*/
+def nbtLiteralKey = /"(?:[^"\\]|\\.)*"/
+def nbtScalarRead = ~/\.(get)(Boolean|Byte|Short|Int|Long|Float|Double|String)\(\s*(${nbtLiteralKey})\s*\)/
+def nbtArrayRead = ~/\.(get)(Byte|Int|Long)Array\(\s*(${nbtLiteralKey})\s*\)/
+def sourceReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
+def playerMessage = ~/(${sourceReceiver})\.displayClientMessage\(/
+def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
+def worldTimeRead = ~/(${sourceReceiver})\.getDayTime\(\)/
+def worldTimeWrite = ~/(${sourceReceiver})\.setDayTime\(/
+def maxBuildHeight = ~/(${sourceReceiver})\.getMaxBuildHeight\(\)/
+def nbtListRead = ~/(${sourceReceiver})\.getList\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def nbtTypedContains = ~/(${sourceReceiver})\.contains\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def nbtUuidRead = ~/\.(has|get)UUID\(\s*(${nbtKey})\s*\)/
+def nbtUuidWrite = ~/\.putUUID\(\s*(${nbtKey})\s*,/
+def nbtCompoundRead = ~/\.getCompound\(\s*(${nbtKey})\s*\)/
+def adaptTagReads = { String line ->
+    line = line.replaceAll(nbtScalarRead) { match, getter, type, key ->
+        ".${getter}${type}Or(${key}, ${nbtFallbacks[type]})"
+    }
+    line = line.replaceAll(nbtArrayRead) { match, getter, type, key ->
+        ".${getter}${type}Array(${key}).orElseGet(() -> new ${type.toLowerCase(java.util.Locale.ROOT)}[0])"
+    }
+    line = line.replaceAll(nbtListRead) { match, receiver, key, type ->
+        "net.donila.friend.platform.FabricPortTags.list(${receiver}, ${key}, ${type})"
+    }
+    line = line.replaceAll(nbtTypedContains) { match, receiver, key, type ->
+        "net.donila.friend.platform.FabricPortTags.contains(${receiver}, ${key}, ${type})"
+    }
+    line = line.replaceAll(nbtUuidRead) { match, operation, key ->
+        def result = operation == 'has' ? 'isPresent()' : 'orElseThrow()'
+        ".read(${key}, net.minecraft.core.UUIDUtil.CODEC).${result}"
+    }
+    line = line.replaceAll(nbtUuidWrite) { match, key ->
+        ".store(${key}, net.minecraft.core.UUIDUtil.CODEC,"
+    }
+    line.replaceAll(nbtCompoundRead) { match, key -> ".getCompoundOrEmpty(${key})" }
+}
+
+tasks.register('preparePortSources', Sync) {
+    inputs.property('apiRenames', names)
+    filteringCharset = 'UTF-8'
+    from(shared) {
+        include '**/*.java'
+        exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
+        eachFile { details ->
+            boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
+            details.filter { String line ->
+                String adapted = patterns.inject(line) { current, match -> match.key.matcher(current).replaceAll(match.value) }
+                adapted = adapted.replaceAll(/\.isClientSide\b(?!\s*\()/, '.isClientSide()')
+                adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
+                adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
+                adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
+                adapted = adapted.replaceAll(playerMessage) { match, player ->
+                    "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
+                }
+                adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
+                    "net.minecraft.world.entity.EntityTypes.${constant}"
+                }
+                adapted = adapted.replaceAll(worldTimeRead) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
+                }
+                adapted = adapted.replaceAll(worldTimeWrite) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.setDayTime(${level}, "
+                }
+                adapted = adapted.replaceAll(maxBuildHeight) { match, level ->
+                    "(${level}.getMaxY() + 1)"
+                }
+                adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
+                usesNbt ? adaptTagReads(adapted) : adapted
+            }
+        }
+    }
+    from(overlay)
+    into layout.buildDirectory.dir('generated/sources/fabric-port')
+}
