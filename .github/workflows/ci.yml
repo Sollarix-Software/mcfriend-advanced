@@ -42,6 +42,17 @@ jobs:
             java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
           done
 
+      - name: Verify friendship skill rules and NBT defaults
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d)"
+          javac -encoding UTF-8 -d "$output" \
+            common/src/main/java/net/donila/friend/skills/FriendshipRules.java \
+            tools/ci/FriendshipAcceptance.java
+          java -cp "$output" net.donila.friend.skills.FriendshipAcceptance | tee "$RUNNER_TEMP/friendship-rules.log"
+          grep -F 'CI_FRIENDSHIP_RULES_OK' "$RUNNER_TEMP/friendship-rules.log"
+
       - name: Validate dialogue and interface translations
         run: python3 tools/check_lang.py
 

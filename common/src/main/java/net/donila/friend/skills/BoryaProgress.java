@@ -8,7 +8,7 @@ public final class BoryaProgress {
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final String[] BEHIND_POINTS = new String[]{
         "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_UNLOCK,
-        BoryaSkills.FIRST_AID, BoryaSkills.RETURN_ITEMS, BoryaSkills.TACZ_SINGLE, BoryaSkills.TACZ_RELOAD, BoryaSkills.TACZ_SEQUENCE
+        BoryaSkills.FRIENDSHIP_UNLOCK, BoryaSkills.FIRST_AID, BoryaSkills.RETURN_ITEMS, BoryaSkills.TACZ_SINGLE, BoryaSkills.TACZ_RELOAD, BoryaSkills.TACZ_SEQUENCE
     };
 
     private BoryaProgress() {

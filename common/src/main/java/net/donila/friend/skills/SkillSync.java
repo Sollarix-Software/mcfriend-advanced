@@ -96,6 +96,7 @@ public final class SkillSync {
 
     private static boolean authoritativeSkill(String key) {
         if (key.startsWith(BuildingProgress.BRANCH + ".")) return true;
+        if (key.startsWith(FriendshipProgress.BRANCH + ".")) return true;
         if (!key.startsWith("borya.")) return false;
         String id = key.substring("borya.".length());
         return BoryaSkills.bit(id) != 0 || BoryaSkills.homeSkillIndex(id) >= 0;
