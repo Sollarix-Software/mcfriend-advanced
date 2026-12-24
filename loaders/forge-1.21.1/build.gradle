@@ -43,10 +43,16 @@ repositories {
         url = 'https://maven.maxhenkel.de/repository/public'
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    // WTHIT is optional. Jade has no Forge 1.21.1 build.
+    compileOnly('maven.modrinth:wthit:VFhUIkpv') { transitive = false }
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
 }
 
@@ -60,6 +66,7 @@ sourceSets {
         java.srcDir '../../modules/emotecraft/modern/java'
         java.srcDir '../../modules/create/java'
         java.srcDir '../../modules/combat/modern/java'
+        java.srcDir '../../modules/wthit/java'
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
