@@ -169,6 +169,7 @@ public class McFriend {
         );
         Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
         BoryaWindowServer.register();
+        net.donila.friend.task.CraftingOrderRequest.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
         net.donila.friend.skills.FriendshipNetwork.register();
         net.donila.friend.skills.FriendshipMind.register();

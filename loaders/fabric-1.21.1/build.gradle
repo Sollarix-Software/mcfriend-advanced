@@ -6,6 +6,7 @@ plugins {
 apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def craftingOrderAcceptance = providers.gradleProperty('craftingOrderAcceptance').isPresent()
 def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').isPresent()
 def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
 def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
@@ -68,6 +69,14 @@ sourceSets {
     }
 }
 
+if (craftingOrderAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/crafting-orders'
+    loom.runs.named('server') {
+        runDir 'run/crafting-orders'
+        programArgs 'nogui'
+    }
+}
+
 if (emoteAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/emotecraft/java'
     loom.runs.named('client') {
@@ -116,6 +125,7 @@ java {
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'craftingOrderAcceptance', craftingOrderAcceptance
     inputs.property 'emoteAcceptance', emoteAcceptance
     inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
     inputs.property 'skillScreenAcceptance', skillScreenAcceptance
@@ -125,13 +135,16 @@ processResources {
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version
     }
-    if (emoteAcceptance || skillScreenAcceptance) {
+    if (emoteAcceptance || skillScreenAcceptance || craftingOrderAcceptance) {
         doLast {
             def metadataFile = new File(destinationDir, 'fabric.mod.json')
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
             if (emoteAcceptance) {
                 metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
                 metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
+            }
+            if (craftingOrderAcceptance) {
+                metadata.entrypoints.main.add('net.donila.friend.task.CraftingOrderAcceptance')
             }
             if (skillScreenAcceptance) {
                 metadata.entrypoints.client.add('net.donila.friend.client.skills.FabricSkillScreenAcceptance')

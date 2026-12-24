@@ -723,6 +723,10 @@ public class WheelScreen extends Screen {
             this.minecraft.setScreen(new SkillsScreen());
             return;
         }
+        if ("crafting_order".equals(toward.answer.id())) {
+            this.minecraft.setScreen(new CraftingOrderScreen());
+            return;
+        }
         toward.pressed = true;
         this.choiceIn = Util.getMillis();
         Platform.get().sendToServer(new WheelPick(toward.answer.id(), this.wheel.bed()));
