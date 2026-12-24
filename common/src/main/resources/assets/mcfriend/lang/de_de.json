@@ -189,5 +189,17 @@
   "mcfriend.recovery.corpse_bag_full": "Borja: In der Tasche war nicht genug Platz. Die Sachen sind im Körper geblieben.",
   "mcfriend.recovery.corpse_transfer_failed": "Borja: Ich konnte die Sachen nicht umpacken.",
   "mcfriend.recovery.other_dimension": "Borja: Deine Sachen sind in der Dimension %s.",
-  "mcfriend.recovery.marker": "Grab · %s m"
+  "mcfriend.recovery.marker": "Grab · %s m",
+  "mcfriend.tooltip.companion": "Begleiter",
+  "mcfriend.tooltip.sleeping": "Schläft",
+  "mcfriend.tooltip.fainted": "Ohnmächtig",
+  "mcfriend.tooltip.unconscious": "Bewusstlos",
+  "mcfriend.tooltip.health": "Leben: %s / %s",
+  "mcfriend.tooltip.task": "Aufgabe: %s",
+  "mcfriend.tooltip.satiety": "Sättigung: %s%%",
+  "mcfriend.tooltip.energy": "Energie: %s%%",
+  "mcfriend.settings.integration.jade": "Jade",
+  "mcfriend.settings.integration.wthit": "WTHIT",
+  "config.jade.plugin_mcfriend.companion": "Informationen über Borja",
+  "config.waila.plugin_mcfriend.companion": "Informationen über Borja"
 }

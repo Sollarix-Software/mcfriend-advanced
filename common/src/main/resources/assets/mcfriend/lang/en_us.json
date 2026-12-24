@@ -201,7 +201,6 @@
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.restart": "Applies after the game is restarted.",
   "mcfriend.settings.integration.none": "No integration settings on this version.",
-  "mcfriend.build.branch": "Building",
   "mcfriend.build.point": "Borya finished the repair. You earned a building point!",
   "mcfriend.build.offer": "Borya marked %s blocks. Right-click him with an empty hand to accept. Sneak and right-click to decline or stop.",
   "mcfriend.build.stopped": "Borya stopped building.",
@@ -230,4 +229,16 @@
   "mcfriend.friendship.skill.loot_guard.desc": "Works in vanilla. If a grave mod is installed, Borya uses the recovery branch. He watches drops for 10 minutes or saves valuables in his bag.",
   "mcfriend.friendship.skill.walk_gifts": "Walk gifts",
   "mcfriend.friendship.skill.walk_gifts.desc": "Brings flowers, berries, and feathers from walks, and rarely a name tag, music disc, or saddle."
+  "mcfriend.tooltip.companion": "Companion",
+  "mcfriend.tooltip.sleeping": "Sleeping",
+  "mcfriend.tooltip.fainted": "Fainted",
+  "mcfriend.tooltip.unconscious": "Unconscious",
+  "mcfriend.tooltip.health": "Health: %s / %s",
+  "mcfriend.tooltip.task": "Task: %s",
+  "mcfriend.tooltip.satiety": "Hunger: %s%%",
+  "mcfriend.tooltip.energy": "Energy: %s%%",
+  "mcfriend.settings.integration.jade": "Jade",
+  "mcfriend.settings.integration.wthit": "WTHIT",
+  "config.jade.plugin_mcfriend.companion": "Borya information",
+  "config.waila.plugin_mcfriend.companion": "Borya information"
 }

@@ -201,7 +201,6 @@
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.restart": "Заработает после перезапуска игры.",
   "mcfriend.settings.integration.none": "На этой версии нет настроек интеграций.",
-  "mcfriend.build.branch": "Строительство",
   "mcfriend.build.point": "Боря закончил ремонт. Получено очко строительства!",
   "mcfriend.build.offer": "Боря отметил %s блоков. ПКМ пустой рукой — принять, присесть + ПКМ — отклонить или остановить.",
   "mcfriend.build.stopped": "Боря отменил строительство.",
@@ -230,4 +229,16 @@
   "mcfriend.friendship.skill.loot_guard.desc": "Работает в ванилле; если установлен мод на могилы, Боря использует ветку восстановления. Сторожит вещи 10 минут или спасает ценное в мешок.",
   "mcfriend.friendship.skill.walk_gifts": "Подарки с прогулок",
   "mcfriend.friendship.skill.walk_gifts.desc": "Приносит с прогулок цветы, ягоды и перья, а изредка — бирку, пластинку или седло."
+  "mcfriend.tooltip.companion": "Компаньон",
+  "mcfriend.tooltip.sleeping": "Спит",
+  "mcfriend.tooltip.fainted": "В обмороке",
+  "mcfriend.tooltip.unconscious": "Без сознания",
+  "mcfriend.tooltip.health": "Здоровье: %s / %s",
+  "mcfriend.tooltip.task": "Задача: %s",
+  "mcfriend.tooltip.satiety": "Сытость: %s%%",
+  "mcfriend.tooltip.energy": "Энергия: %s%%",
+  "mcfriend.settings.integration.jade": "Jade",
+  "mcfriend.settings.integration.wthit": "WTHIT",
+  "config.jade.plugin_mcfriend.companion": "Информация о Боре",
+  "config.waila.plugin_mcfriend.companion": "Информация о Боре"
 }

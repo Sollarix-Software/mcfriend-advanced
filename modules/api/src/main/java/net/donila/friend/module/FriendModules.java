@@ -72,6 +72,8 @@ public final class FriendModules {
         define("pingwheel.hostileMobs", "true");
         define("pingwheel.remarks", "true");
         define("pingwheel.diary", "true");
+        define("jade", "true");
+        define("wthit", "true");
         register("patpat", "patpat", PatPatModule::new);
         register("handlight", null, HandLightModule::new);
         register("dynamictrees", "dynamictrees", DynamicTreesModule::new);
