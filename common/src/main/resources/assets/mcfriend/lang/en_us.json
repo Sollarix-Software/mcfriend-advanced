@@ -251,7 +251,7 @@
   "mcfriend.friendship.skill.loot_guard": "Loot guard",
   "mcfriend.friendship.skill.loot_guard.desc": "Works in vanilla. If a grave mod is installed, Borya uses the recovery branch. He watches drops for 10 minutes or saves valuables in his bag.",
   "mcfriend.friendship.skill.walk_gifts": "Walk gifts",
-  "mcfriend.friendship.skill.walk_gifts.desc": "Brings flowers, berries, and feathers from walks, and rarely a name tag, music disc, or saddle."
+  "mcfriend.friendship.skill.walk_gifts.desc": "Brings flowers, berries, and feathers from walks, and rarely a name tag, music disc, or saddle.",
   "mcfriend.tooltip.companion": "Companion",
   "mcfriend.tooltip.sleeping": "Sleeping",
   "mcfriend.tooltip.fainted": "Fainted",

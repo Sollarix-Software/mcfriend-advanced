@@ -251,7 +251,7 @@
   "mcfriend.friendship.skill.loot_guard": "Охрана лута",
   "mcfriend.friendship.skill.loot_guard.desc": "Работает в ванилле; если установлен мод на могилы, Боря использует ветку восстановления. Сторожит вещи 10 минут или спасает ценное в мешок.",
   "mcfriend.friendship.skill.walk_gifts": "Подарки с прогулок",
-  "mcfriend.friendship.skill.walk_gifts.desc": "Приносит с прогулок цветы, ягоды и перья, а изредка — бирку, пластинку или седло."
+  "mcfriend.friendship.skill.walk_gifts.desc": "Приносит с прогулок цветы, ягоды и перья, а изредка — бирку, пластинку или седло.",
   "mcfriend.tooltip.companion": "Компаньон",
   "mcfriend.tooltip.sleeping": "Спит",
   "mcfriend.tooltip.fainted": "В обмороке",
