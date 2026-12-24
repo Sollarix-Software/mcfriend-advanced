@@ -230,7 +230,7 @@
   "mcfriend.order.nearby": "Come closer to Borya.",
   "mcfriend.order.busy": "Borya cannot take your order right now.",
   "mcfriend.order.invalid": "Choose an existing item and a count from 1 to 64.",
-  "mcfriend.order.collected": "Order items collected."
+  "mcfriend.order.collected": "Order items collected.",
   "mcfriend.friendship.branch": "Friendship",
   "mcfriend.friendship.skill.friendship_unlock": "Friendship",
   "mcfriend.friendship.skill.friendship_unlock.desc": "Opens the friendship branch. Borya grows closer through shared moments, not world time.",
@@ -251,7 +251,7 @@
   "mcfriend.friendship.skill.loot_guard": "Loot guard",
   "mcfriend.friendship.skill.loot_guard.desc": "Works in vanilla. If a grave mod is installed, Borya uses the recovery branch. He watches drops for 10 minutes or saves valuables in his bag.",
   "mcfriend.friendship.skill.walk_gifts": "Walk gifts",
-  "mcfriend.friendship.skill.walk_gifts.desc": "Brings flowers, berries, and feathers from walks, and rarely a name tag, music disc, or saddle."
+  "mcfriend.friendship.skill.walk_gifts.desc": "Brings flowers, berries, and feathers from walks, and rarely a name tag, music disc, or saddle.",
   "mcfriend.tooltip.companion": "Companion",
   "mcfriend.tooltip.sleeping": "Sleeping",
   "mcfriend.tooltip.fainted": "Fainted",
