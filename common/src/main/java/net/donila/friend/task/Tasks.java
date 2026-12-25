@@ -37,7 +37,7 @@ public final class Tasks {
         FogRetreat.register();
     }
 
-    public static Tasks forBorya(HomeBuilding building) {
+    public static Tasks forBorya(HomeBuilding building, HomeRepair repair) {
         List<Task> tasks = new ArrayList<>(
             List.of(
                 new Fallen(),
@@ -49,6 +49,7 @@ public final class Tasks {
                 new LeadHome(),
                 new RecoveryTask(),
                 new MinePrep(),
+                repair,
                 building,
                 new Unload(),
                 new WalkHome(),
