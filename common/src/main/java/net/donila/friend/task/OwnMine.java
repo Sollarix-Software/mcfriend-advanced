@@ -589,6 +589,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
+            if (be != null && net.donila.friend.box.Box.trapped(world3, toward)) continue;
             if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
@@ -709,6 +710,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
+            if (be != null && net.donila.friend.box.Box.trapped(world3, toward)) continue;
             if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
                 for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
                     ItemStack s = cont.getItem(i);
@@ -884,6 +886,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
+            if (be != null && net.donila.friend.box.Box.trapped(world3, toward)) continue;
             if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
