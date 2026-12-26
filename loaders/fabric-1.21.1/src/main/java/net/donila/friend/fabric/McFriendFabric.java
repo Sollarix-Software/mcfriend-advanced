@@ -22,6 +22,13 @@ public final class McFriendFabric implements ModInitializer {
         });
         ServerMessageEvents.CHAT_MESSAGE.register((message, player, parameters) ->
             BoryaChat.onMessage(player, message.signedContent()));
+        if (Platform.get().isModLoaded("lootr")) {
+            try {
+                LootrPort.install();
+            } catch (LinkageError | RuntimeException incompatible) {
+                McFriend.LOGGER.warn("Cannot load optional Lootr API", incompatible);
+            }
+        }
         if (Platform.get().isModLoaded("plasmovoice")) {
             net.donila.friend.module.voice.McFriendPlasmoVoice.load();
         }

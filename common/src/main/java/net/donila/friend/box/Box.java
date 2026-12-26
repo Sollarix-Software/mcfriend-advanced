@@ -41,7 +41,9 @@ public final class Box {
     }
 
     public static boolean trapped(Level level, BlockPos where) {
-        return level.getBlockState(where).getBlock() instanceof TrappedChestBlock;
+        var block = level.getBlockState(where).getBlock();
+        return block instanceof TrappedChestBlock
+            || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("lootr");
     }
 
     public static boolean visible(Level level, Vec3 eyes, BlockPos where) {
