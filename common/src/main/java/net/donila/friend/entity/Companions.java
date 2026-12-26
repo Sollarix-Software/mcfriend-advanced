@@ -21,11 +21,13 @@ public final class Companions extends SavedData {
     private static Companions of(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(() -> {
             Companions data = new Companions();
-            // The server option only selects a mode for a brand new save.
-            data.personal = Boolean.getBoolean("mcfriend.personalCompanions")
-                && server.overworld().getGameTime() == 0L && !Appearance.legacySave(server)
-                && !Appearance.testWorld();
-            data.setDirty();
+            if (server.getWorldData() instanceof CompanionMode world
+                    && world.mcfriend$choice() != CompanionMode.Choice.EXISTING && !Appearance.testWorld()) {
+                data.personal = server.isDedicatedServer()
+                    ? net.donila.friend.mind.Settings.get().personalCompanions
+                    : world.mcfriend$choice() == CompanionMode.Choice.PERSONAL;
+                data.setDirty();
+            }
             return data;
         }, Companions::load, null), "mcfriend_companions");
     }
