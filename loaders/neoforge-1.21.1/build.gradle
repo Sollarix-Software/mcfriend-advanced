@@ -54,7 +54,6 @@ dependencies {
     compileOnly('maven.modrinth:R2OftAxM:XTVZDOol') { transitive = false }
     if (project.hasProperty('kitchenAcceptance')) {
         runtimeOnly('maven.modrinth:R2OftAxM:XTVZDOol') { transitive = false }
-        sourceSets.main.java.srcDir '../../tools/ci/kitchen'
     }
     compileOnly 'su.plo.voice.api:server:2.2.1'
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
@@ -78,6 +77,10 @@ sourceSets {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
     }
+}
+
+if (project.hasProperty('kitchenAcceptance')) {
+    sourceSets.main.java.srcDir '../../tools/ci/kitchen'
 }
 
 tasks.withType(JavaCompile).configureEach {

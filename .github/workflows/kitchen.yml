@@ -30,6 +30,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Cook with the installed mod
+        timeout-minutes: 12
         run: |
           set -eo pipefail
           mkdir -p run-server
