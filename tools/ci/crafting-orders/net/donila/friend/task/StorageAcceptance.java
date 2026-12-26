@@ -29,7 +29,13 @@ final class StorageAcceptance {
             require(HomeStorage.allowed(level, pos, home(pos, new UUID(169, 2))), "independent profile");
             return;
         }
-        var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Storage"), ClientInformation.createDefault());
+        var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Storage"), ClientInformation.createDefault()) {
+            String mark;
+            @Override public void displayClientMessage(net.minecraft.network.chat.Component message, boolean overlay) {
+                require(overlay, "action bar overlay");
+                mark = message.getString();
+            }
+        };
         owner.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 2.5, 180, 0);
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         who.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 1.5, 0, 0);
@@ -43,6 +49,8 @@ final class StorageAcceptance {
         var visit = new ToTheChest();
         visit.began2(who, pos);
         require(HomeStorage.choose(owner, home, pos, "storage_deny"), "wheel denial");
+        require(net.minecraft.network.chat.Component.translatable("mcfriend.storage.denied").getString().equals(owner.mark),
+                "denied mark sent to owner");
         require(!HomeStorage.allowed(level, pos.east(), home), "other half blocked");
         require(HomeStorage.action(owner, home(pos, UUID.randomUUID()), pos) == null, "foreign owner cannot see mark");
         require(HomeStorage.action(owner, home, pos).id().equals("storage_allow"), "owner sees correct wheel action");
