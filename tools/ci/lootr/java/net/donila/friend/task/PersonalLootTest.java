@@ -71,7 +71,12 @@ public final class PersonalLootTest {
             require(order.collect(who, second, target) == 0, "unauthorized collection");
             require(order.collect(who, first, target) == 3 && mine.getItem(1).getCount() == 4, "partial pickup");
             require(order.choose(first, who, "lootr_cancel"), "stop");
+            first.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 63));
+            who.bag().getItem(0).grow(2);
             order.deliver(who, first);
+            require(first.getInventory().countItem(Items.DIAMOND) == 66
+                && who.bag().getItem(0).getCount() == 2, "partial stack and unrelated pickup");
+            who.bag().setItem(0, ItemStack.EMPTY);
             order.end(who);
             require(order.choose(first, who, "lootr_collect"), "revisit");
             require(order.collect(who, first, target) == 4, "remaining loot");
@@ -79,7 +84,7 @@ public final class PersonalLootTest {
             require(order.collect(who, first, target) == 0, "empty on repeat");
             require(LootrAPI.getInventory(provider, first).isEmpty()
                     && LootrAPI.getInventory(provider, second).countItem(Items.EMERALD) == 9, "no cross-profile changes");
-            require(first.getInventory().countItem(Items.DIAMOND) == 3
+            require(first.getInventory().countItem(Items.DIAMOND) == 66
                     && first.getInventory().countItem(Items.GOLD_INGOT) == 4, "exact delivery");
             order.end(who);
             first.getInventory().clearContent();

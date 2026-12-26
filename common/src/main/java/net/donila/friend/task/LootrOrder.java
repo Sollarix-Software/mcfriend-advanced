@@ -181,17 +181,22 @@ public final class LootrOrder implements Task {
         int received = 0;
         for (Cargo entry : cargo) {
             var stack = who.bag().getItem(entry.slot);
-            if (!ItemStack.matches(stack, entry.stack)) continue;
+            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, entry.stack)) continue;
             var destination = player.getInventory();
-            int slot = destination.getSlotWithRemainingSpace(stack);
-            if (slot < 0) slot = destination.getFreeSlot();
-            if (slot < 0) continue;
-            var there = destination.getItem(slot);
-            int count = Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), destination.getMaxStackSize()) - there.getCount());
-            if (count <= 0) continue;
-            destination.setItem(slot, stack.copyWithCount(there.getCount() + count));
-            who.bag().removeItem(entry.slot, count);
-            received += count;
+            int remaining = Math.min(stack.getCount(), entry.stack.getCount());
+            while (remaining > 0) {
+                int slot = destination.getSlotWithRemainingSpace(stack);
+                if (slot < 0) slot = destination.getFreeSlot();
+                if (slot < 0) break;
+                var there = destination.getItem(slot);
+                int count = Math.min(remaining, Math.min(stack.getMaxStackSize(), destination.getMaxStackSize()) - there.getCount());
+                if (count <= 0) break;
+                destination.setItem(slot, stack.copyWithCount(there.getCount() + count));
+                who.bag().removeItem(entry.slot, count);
+                remaining -= count;
+                received += count;
+            }
+            destination.setChanged();
         }
         player.displayClientMessage(Component.translatable("mcfriend.lootr.return", received), true);
         cargo.clear();
