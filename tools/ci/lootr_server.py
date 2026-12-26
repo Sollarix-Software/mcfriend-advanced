@@ -9,7 +9,7 @@ from serene_seasons import API, download, install_loader, install_mod
 
 root = Path(sys.argv[1]).resolve()
 jar, = Path("loaders/fabric-1.21.1/build/ci-mods").glob("*.jar")
-versions = {"lootr":"cOrO8AXN"}
+versions = {"cloth-config": "HpMb5wGb", "lootr": "cOrO8AXN"}
 for mode in ("absent", "installed"):
     directory = root / mode
     mods = directory / "mods"
