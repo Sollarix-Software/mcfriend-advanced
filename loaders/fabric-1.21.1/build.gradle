@@ -6,6 +6,7 @@ plugins {
 apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def lootrAcceptance = providers.gradleProperty('lootrAcceptance').isPresent()
 def miningAcceptance = providers.gradleProperty('miningAcceptance').isPresent()
 def craftingOrderAcceptance = providers.gradleProperty('craftingOrderAcceptance').isPresent()
 def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').isPresent()
@@ -45,6 +46,7 @@ dependencies {
         modRuntimeOnly emoteJars
     }
     // Optional tooltip APIs, never bundled or required at runtime.
+    modCompileOnly('maven.modrinth:EltpO5cN:cOrO8AXN') { transitive = false }
     modCompileOnly('maven.modrinth:jade:adpNvTZS') { transitive = false }
     modCompileOnly('maven.modrinth:wthit:tXthPZH8') { transitive = false }
     if (tooltipAcceptance) {
@@ -73,6 +75,11 @@ sourceSets {
 
 if (sophisticatedAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/sophisticated/java'
+    tasks.named('remapJar') { destinationDirectory.set(layout.buildDirectory.dir('ci-mods')) }
+}
+
+if (lootrAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/lootr/java'
     tasks.named('remapJar') { destinationDirectory.set(layout.buildDirectory.dir('ci-mods')) }
 }
 
@@ -137,6 +144,7 @@ java {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'sophisticatedAcceptance', sophisticatedAcceptance
+    inputs.property 'lootrAcceptance', lootrAcceptance
     inputs.property 'craftingOrderAcceptance', craftingOrderAcceptance
     inputs.property 'emoteAcceptance', emoteAcceptance
     inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
@@ -156,7 +164,7 @@ processResources {
             metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
         }
     }
-    if (emoteAcceptance || skillScreenAcceptance || miningAcceptance || craftingOrderAcceptance) {
+    if (lootrAcceptance || emoteAcceptance || skillScreenAcceptance || miningAcceptance || craftingOrderAcceptance) {
         doLast {
             def metadataFile = new File(destinationDir, 'fabric.mod.json')
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
@@ -164,6 +172,7 @@ processResources {
                 metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
                 metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
             }
+            if (lootrAcceptance) metadata.entrypoints.main.add('net.donila.friend.fabric.LootrAcceptance')
             if (miningAcceptance) {
                 metadata.entrypoints.client.add('net.donila.friend.task.MiningAcceptance')
             }
