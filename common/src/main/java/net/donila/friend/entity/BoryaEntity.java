@@ -249,6 +249,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private long hurtTo = -1L;
     public static final long HIT_WINDOW = 2400L;
     private final net.donila.friend.module.PlayerHits playerHits = new net.donila.friend.module.PlayerHits();
+    private final net.donila.friend.skills.FriendshipLoot.State friendshipState = new net.donila.friend.skills.FriendshipLoot.State();
     private long nextHitRemark;
     private UUID poutsOnPrep;
     private long poutsTo = -1L;
@@ -766,6 +767,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.eyes.tick();
             this.bubble.tick();
             if (!this.level().isClientSide) FriendModules.tick(this);
+            if (!this.level().isClientSide) net.donila.friend.skills.FriendshipMind.tick(this);
             if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.withoutDoes() && !this.isSleeping()
                 && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
                 this.music.listen(this);
@@ -1261,6 +1263,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.hurtTo = whenName;
     }
 
+    public net.donila.friend.skills.FriendshipLoot.State friendshipState() {
+        return this.friendshipState;
+    }
+
+    public net.donila.friend.module.PlayerHits playerHits() {
+        return this.playerHits;
+    }
+
     public boolean refusesHelp(Player player) {
         return net.donila.friend.settings.HitReactions.enabled() && this.playerHits.refuses(player.getUUID(), this.level().getGameTime());
     }
@@ -1268,16 +1278,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private void reactToPlayerHit(Player player) {
         if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.level().getGameTime();
-        int hits = this.playerHits.hit(player.getUUID(), now);
-        if (hits >= 3) {
+        if (net.donila.friend.skills.FriendshipMind.forgiveCombatHit(this, player)) {
+            return;
+        }
+        int threshold = net.donila.friend.skills.FriendshipMind.hitThreshold(this, player);
+        int hits = this.playerHits.hit(player.getUUID(), now, threshold);
+        if (hits >= threshold) {
             this.pouts(player, now + 1200L);
-            if (hits == 3 && this.ordered) {
+            if (hits == threshold && this.ordered) {
                 this.ordered = false;
                 this.getNavigation().stop();
             }
         }
         if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
-            String line = hits >= 3 ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+            String line = hits >= threshold ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
             if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
         }
     }
@@ -3845,6 +3859,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
         this.tasks.loadCarcasses(nbt);
+        this.tasks.loadCraftingOrder(nbt, this.registryAccess());
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
@@ -3930,6 +3945,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             if (entry.hasUUID("Player")) hitRefusals.put(entry.getUUID("Player"), entry.getLong("Until"));
         }
         this.playerHits.restore(hitRefusals, this.level().getGameTime());
+        net.donila.friend.skills.FriendshipLoot.load(this, nbt);
         this.poutsOnPrep = nbt.hasUUID("ДуетсяНа") ? nbt.getUUID("ДуетсяНа") : null;
         this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.level().getGameTime() + 1200L) : -1L;
         this.firewoodRefusal = nbt.getString("ДроваОтказ");
@@ -3948,6 +3964,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         this.tasks.saveCarcasses(nbt);
+        this.tasks.saveCraftingOrder(nbt, this.registryAccess());
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
@@ -4032,6 +4049,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             hitRefusals.add(entry);
         });
         if (!hitRefusals.isEmpty()) nbt.put("PlayerHitRefusals", hitRefusals);
+        net.donila.friend.skills.FriendshipLoot.save(this, nbt);
         if (this.poutsOnPrep != null) {
             nbt.putUUID("ДуетсяНа", this.poutsOnPrep);
             nbt.putLong("ДуетсяДо", this.poutsTo);

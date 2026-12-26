@@ -119,8 +119,8 @@ def wait_remaining(server, expected, seconds=120):
 
 def scenario_wall(server):
     setup_world(server)
-    server.send("mcfriend_repair snapshot")
-    wait_snapshot(server)
+    # No CI snapshot here. Exercise the explosion hook and exclude a player edit.
+    server.send("setblock 11 100 11 minecraft:air")
     server.send("summon minecraft:tnt 8.5 101 5.2 {Fuse:40}")
     time.sleep(5)
     server.condition(
@@ -137,6 +137,8 @@ def scenario_wall(server):
     bounds = data["bounds"]
     server.send("mcfriend_repair give cobblestone 64")
     server.send("mcfriend_repair give dirt 64")
+    server.send("mcfriend_repair give dirt 64")
+    server.send("mcfriend_repair give stone 64")
     server.send("mcfriend_repair accept")
     wait_marker(server, "CI_REPAIR_ACCEPT")
     done = wait_remaining(server, 0)
@@ -145,6 +147,7 @@ def scenario_wall(server):
     if done.get("accepted") != "false":
         raise RuntimeError(f"Finished repair stayed accepted: {done}")
     server.condition("if block 8 101 6 minecraft:cobblestone", "CI_REPAIR_WALL_OK")
+    server.condition("if block 11 100 11 minecraft:air", "CI_REPAIR_PLAYER_EDIT_KEPT")
     print("CI_REPAIR_WALL_SCENARIO", bounds, done)
 
 
