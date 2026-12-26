@@ -12,7 +12,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
-import net.donila.friend.talk.Lines;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
+    public static final String NEED_TORCHES = "Без факелов в шахту не пойду. Там темно.";
     public static final int BOTTOM = -58;
     public static final int NORM_OFF_FROM = 8;
     public static final int NORM_TO = 32;
@@ -316,6 +316,58 @@ public final class OwnMine {
         return this.step.isEmpty() ? null : this.step.get(this.step.size() - 1);
     }
 
+    public boolean preparing() {
+        return this.preparationGoal() != null;
+    }
+
+    private Goal preparationGoal() {
+        if (this.waitRain()) return this.afterRainGoal;
+        if (this.awaitingPickaxe()) return this.pickaxeWaitTarget;
+        if (this.fetchingTorches()) return this.torchChestTarget;
+        return this.requestingTorches() ? this.torchRequestTarget : null;
+    }
+
+    public String status() {
+        Goal goal = this.trip == null ? this.preparationGoal() : this.trip.goals2;
+        if (goal == null) return "";
+        String phase = this.trip == null ? "Готовится к шахте" : switch (this.trip.step2) {
+            case PLACE -> "Ищет вход в шахту";
+            case DOWN -> "В шахте";
+            case UP, FROM_GIVE, AT_MET -> "Возвращается с вылазки";
+        };
+        return phase + " · " + goal.label();
+    }
+
+    public boolean canFinish(UUID owner) {
+        if (this.trip != null) {
+            return owner.equals(this.trip.whose) && (this.trip.step2 == Step.PLACE || this.trip.step2 == Step.DOWN);
+        }
+        return owner.equals(this.afterRainWhose) || owner.equals(this.pickaxeRequester)
+            || owner.equals(this.torchChestOwner) || owner.equals(this.torchRequester);
+    }
+
+    public boolean finish(BoryaEntity who, UUID owner) {
+        if (!this.canFinish(owner) || !(who.level() instanceof ServerLevel level)) return false;
+        if (this.trip == null) {
+            this.cancelAfterRain();
+            this.cancelPickaxeWait();
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            this.torchChestOwner = null;
+            this.torchChest = null;
+            this.torchChestSince = -1L;
+            if (who.tasks().current() instanceof MinePrep) who.stop();
+            who.bubble().say2("Ладно, в шахту сегодня не пойду.");
+        } else {
+            HimselfIntoMine.finish(who, level, this, this.trip);
+        }
+        return true;
+    }
+
+    public static boolean hasIronMiningPick(BoryaEntity who) {
+        return Pickaxe.existsThan(who, Blocks.IRON_ORE.defaultBlockState());
+    }
+
     public OwnMine.Expedition trip() {
         return this.trip;
     }
@@ -556,11 +608,9 @@ public final class OwnMine {
                 this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;
-                McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-                Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
-                if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                    who.answer2(Lines.SELF_IN_MINE_GO, player);
-                }
+                Goal goal = this.afterRainGoal;
+                this.cancelAfterRain();
+                Wheel.prepareMine(who, whose, world3, goal);
             }
         }
     }
@@ -641,11 +691,7 @@ public final class OwnMine {
             UUID whose = this.pickaxeRequester;
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
-            McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
-            Wheel.inMineIWillGo(who, whose, now2, goals2);
-            if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                who.bubble().say2("Кирка готова! Пошёл за алмазами.");
-            }
+            Wheel.prepareMine(who, whose, world3, goals2);
         }
     }
 
@@ -921,13 +967,12 @@ public final class OwnMine {
         }
         boolean enough = prepareTorches(who);
         ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
-        if (!enough && player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
+        if (enough) {
+            Wheel.prepareMine(who, whose, world3, goals2);
+        } else if (player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
             this.requestTorches(who, player, goals2);
         } else {
-            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
-            if (player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                who.answer2(Lines.SELF_IN_MINE_GO, player);
-            }
+            who.bubble().say2(NEED_TORCHES);
         }
     }
 
@@ -956,23 +1001,12 @@ public final class OwnMine {
                     must -= transferToSack(player.getInventory(), i, sack, must);
                 }
             }
-            if (must < 16) {
-                who.bubble().say2("О, спасибо! Теперь светло будет. Пошёл в шахту!");
-            } else {
-                who.bubble().say2("Не вышло взять факелы. Пойду с тем, что есть.");
-            }
-            McFriend.LOGGER.info("Боря: своя шахта — получил {} факелов от игрока, иду в шахту", 16 - must);
-        } else {
-            String[] grumbling3 = new String[]{
-                "Ну и ладно, в темноте покопаюсь… Потом не удивляйся, если мобы набегут!",
-                "Жадина… Ладно, пойду без факелов, сам как-нибудь разберусь.",
-                "Понятно, придётся на ощупь. Иду уж в шахту."
-            };
-            who.bubble().say2(grumbling3[who.getRandom().nextInt(grumbling3.length)]);
-            McFriend.LOGGER.info("Боря: своя шахта — игрок отказал в факелах, ворчу и иду без них");
         }
-
-        Wheel.inMineIWillGo(who, player.getUUID(), who.level().getGameTime(), goals2);
+        if (gave && prepareTorchesFromBag(who) && who.level() instanceof ServerLevel level) {
+            Wheel.prepareMine(who, player.getUUID(), level, goals2);
+        } else {
+            who.bubble().say2(NEED_TORCHES);
+        }
     }
 
     private void checkTorchRequest(BoryaEntity who, ServerLevel world3) {
@@ -986,11 +1020,10 @@ public final class OwnMine {
         UUID whose = this.torchRequester;
         OwnMine.Goal goals2 = this.torchRequestTarget;
         // Если игрок просто бросил факелы на землю и Боря их подобрал
-        if (carriedTorchCount(who) > this.previousTorchRequest) {
+        if (carriedTorchCount(who) > this.previousTorchRequest && prepareTorchesFromBag(who)) {
             this.torchRequester = null;
             this.torchRequestSince = -1L;
-            who.bubble().say2("О, спасибо за факелы! Пошёл в шахту!");
-            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
+            Wheel.prepareMine(who, whose, world3, goals2);
             return;
         }
         ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
@@ -998,9 +1031,7 @@ public final class OwnMine {
         if (leave2 || world3.getGameTime() - this.torchRequestSince >= 500L) {
             this.torchRequester = null;
             this.torchRequestSince = -1L;
-            who.bubble().say2("Ладно, понял, факелов нет… Пойду так.");
-            McFriend.LOGGER.info("Боря: своя шахта — не дождался ответа про факелы, иду без них");
-            Wheel.inMineIWillGo(who, whose, world3.getGameTime(), goals2);
+            who.bubble().say2(NEED_TORCHES);
         }
     }
 
@@ -1198,6 +1229,22 @@ public final class OwnMine {
             this.savedName = savedName;
         }
 
+        public String label() {
+            return switch (this) {
+                case ALL -> "За разной рудой";
+                case TOP -> "За углём и железом";
+                case DIAMOND -> "За алмазами";
+            };
+        }
+
+        boolean accepts(Underground.Ore ore) {
+            return switch (this) {
+                case ALL -> true;
+                case TOP -> ore == Underground.Ore.COAL || ore == Underground.Ore.IRON;
+                case DIAMOND -> ore == Underground.Ore.DIAMOND;
+            };
+        }
+
         public static Goal fromSavedName(String name) {
             for (Goal value : values()) {
                 if (value.savedName.equals(name)) {
@@ -1220,6 +1267,7 @@ public final class OwnMine {
         public String throwName = "";
         public long notEarly = -1L;
         public boolean guest;
+        boolean reportedBlockedExit;
         public int droveAway2;
         public final int[] kind2 = new int[3 * OwnMine.KIND];
 
@@ -1238,11 +1286,11 @@ public final class OwnMine {
         }
 
         public boolean inTally(int belt, Underground.Ore which) {
-            if (!this.must(belt)) {
+            if (!this.must(belt) || !this.goals2.accepts(which)) {
                 return false;
             }
 
-            if (belt == 2 || this.goals2 == OwnMine.Goal.TOP) {
+            if (belt == 2 || this.goals2 != OwnMine.Goal.ALL) {
                 return true;
             }
 

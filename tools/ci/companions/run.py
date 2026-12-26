@@ -37,6 +37,11 @@ def process(project, log, mode, evidence, port, user=None, address=None):
     ]
     if user:
         instance = user.lower()
+        # Each client extracts its own LWJGL binaries. Loading a shared .so while
+        # the other process overwrites it can crash the native loader with SIGBUS.
+        natives = project / "run" / f"natives-{instance}"
+        natives.mkdir(exist_ok=True)
+        env["JAVA_TOOL_OPTIONS"] += f" -Dorg.lwjgl.system.SharedLibraryExtractPath={natives}"
         command = ["xvfb-run", "-a", "-s", "-screen 0 1024x640x24", *gradle, "runClient",
                    f"-PcompanionUsername={user}", f"-PcompanionInstance={instance}"]
         if address:
@@ -84,6 +89,7 @@ def dedicated(project, output, mode):
         addr = f"127.0.0.1:{port}"
         client_mode = "restart-client" if mode == "restart" else "client"
         with process(project, output / "alpha.log", client_mode, output / "alpha", port, "Alpha", addr) as alpha:
+            wait_for([server, alpha], [(alpha[1], "CI_COMPANIONS_CLIENT_JOINED Alpha")])
             with process(project, output / "beta.log", client_mode, output / "beta", port, "Beta", addr) as beta:
                 wait_for([server, alpha, beta], [(server[1], f"CI_COMPANIONS_SERVER_OK {mode}"),
                     (alpha[1], "CI_COMPANIONS_CLIENT_OK Maple"), (beta[1], "CI_COMPANIONS_CLIENT_OK Spruce")])

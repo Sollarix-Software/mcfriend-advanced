@@ -79,6 +79,12 @@ public final class SkillSync {
     public static void accepted2(CompoundTag data, HolderLookup.Provider registries) {
         WorldSkills previous = WorldSkills.get();
         WorldSkills snapshot = WorldSkills.load(data, registries);
+        if (presentation != null && !snapshot.presentationId.equals(previous.presentationId)) {
+            savePresentation();
+            presentation = null;
+            lastShown = null;
+            previous = snapshot;
+        }
         if (presentation == null && data.hasUUID("Viewer") && data.hasUUID("PresentationId")) {
             presentation = Platform.get().configDir().resolve("mcfriend-views")
                 .resolve(snapshot.presentationId + "-" + data.getUUID("Viewer") + ".dat");

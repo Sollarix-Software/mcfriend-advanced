@@ -28,6 +28,7 @@ public final class CompanionClientProbe {
     private static int stage;
     private static int wait;
     private static boolean creating;
+    private static boolean joined;
     private static boolean published;
     private static boolean social;
     private static boolean tab;
@@ -63,6 +64,10 @@ public final class CompanionClientProbe {
                 require(server.publishServer(GameType.SURVIVAL, false, Integer.parseInt(PORT)), "could not publish LAN");
                 published = true;
                 System.out.println("CI_COMPANIONS_LAN_READY");
+            }
+            if (!joined) {
+                System.out.println("CI_COMPANIONS_CLIENT_JOINED " + game.player.getGameProfile().getName());
+                joined = true;
             }
             boolean alpha = game.player.getGameProfile().getName().equals("Alpha");
             String name = alpha ? "Maple" : "Spruce";
@@ -114,6 +119,9 @@ public final class CompanionClientProbe {
                 case 0 -> {
                     BubbleHud.where(BubbleHud.Where.ABOVE_INVENTORY);
                     if ("restart-client".equals(MODE)) {
+                        require(FightProgress.lockBroke() == alpha && FightProgress.shownTier() == (alpha ? 2 : 3),
+                            "skill presentation was lost on reconnect");
+                        System.out.println("CI_COMPANIONS_PRESENTATION_OK " + name);
                         require(name.equals(own.getName().getString()) && own.coat() == (alpha ? 14 : 11),
                             "client appearance after restart differs");
                         stage = 5;
@@ -131,6 +139,9 @@ public final class CompanionClientProbe {
                 case 1 -> {
                     if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != (alpha ? 14 : 11)) return;
                     require(!FightProgress.take(alpha ? "б1" : "м1") && FightProgress.points() == 0, "client shows foreign or unspent points");
+                    FightProgress.lockBroke(alpha);
+                    FightProgress.showTier(alpha ? 2 : 3);
+                    SkillSync.savePresentation();
                     screenshot(game, "dye");
                     KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_H));
                     stage++;

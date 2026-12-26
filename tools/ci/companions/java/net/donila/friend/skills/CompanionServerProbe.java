@@ -96,6 +96,8 @@ public final class CompanionServerProbe {
             require(first != second && first.isOwnedBy(alpha) && second.isOwnedBy(beta), "wrong companion ownership");
             require(BoryaWindowServer.whose(alpha) == first && BoryaWindowServer.whose(beta) == second, "H uses a foreign companion");
             if ("restart".equals(MODE)) {
+                require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
+                    && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
                 require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
@@ -111,6 +113,10 @@ public final class CompanionServerProbe {
                 "legacy experience wasn't assigned to Alpha");
             require(WorldSkills.forOwner(server, beta.getUUID()).levelNFear == 0, "legacy experience leaked to Beta");
 
+            server.getCommands().performPrefixedCommand(alpha.createCommandSourceStack().withPermission(2), "skills mine xp 3");
+            require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
+                && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "skill command used wrong owner");
+            System.out.println("CI_COMPANIONS_SKILL_COMMAND_OK");
             park(world, alpha, beta, first, second);
             require(Wheel.nearest2(alpha) == first && Wheel.nearest2(beta) == second, "R uses a foreign companion");
             require(!second.startRevival(alpha) && !second.sendTo(first.blockPosition(), alpha),
