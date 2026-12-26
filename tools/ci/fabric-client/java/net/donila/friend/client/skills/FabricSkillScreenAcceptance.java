@@ -4,7 +4,10 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
 import net.donila.friend.settings.Onboarding;
+import net.donila.friend.task.Enemies;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -15,6 +18,10 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
 
 public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private static final Path OUTPUT = Path.of("ci-screenshots");
@@ -56,6 +63,9 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                 }
                 case LOAD_WORLD -> {
                     if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {
+                        var server = game.getSingleplayerServer();
+                        var playerId = game.player.getUUID();
+                        server.submit(() -> verifyMobTargeting(server.getPlayerList().getPlayer(playerId))).join();
                         require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
                         this.tree = new SkillsScreen();
                         game.setScreen(this.tree);
@@ -107,6 +117,31 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private void next(Stage stage) {
         this.stage = stage;
         this.started = System.nanoTime();
+    }
+
+    private static void verifyMobTargeting(ServerPlayer player) {
+        require(player != null, "player joined the integrated server");
+        var level = player.serverLevel();
+        var zombie = EntityType.ZOMBIE.create(level);
+        var borya = (BoryaEntity) ModEntities.BORYA.create(level);
+        require(zombie != null && borya != null, "created targeting test entities");
+        zombie.setPos(player.getX(), player.getY() + 6, player.getZ());
+        borya.setPos(zombie.getX(), zombie.getY(), zombie.getZ() + 2);
+        require(level.addFreshEntity(borya), "added Borya to the server level");
+        try {
+            var area = zombie.getBoundingBox().inflate(4);
+            var normal = TargetingConditions.forNonCombat().ignoreLineOfSight();
+            var playerOnly = normal.copy().selector(candidate -> !((Player) candidate).isSpectator());
+            double x = zombie.getX();
+            double y = zombie.getEyeY();
+            double z = zombie.getZ();
+            require(Enemies.nearestBorya(zombie, normal, area, x, y, z) == borya, "normal goal can target Borya");
+            require(Enemies.nearestBorya(zombie, playerOnly, area, x, y, z) == null, "player-only selector skips Borya");
+            require(!Enemies.nearestOther(zombie, player, playerOnly), "player-only goal keeps its player target");
+            System.out.println("CI_PLAYER_ONLY_TARGET_SELECTOR_OK");
+        } finally {
+            borya.discard();
+        }
     }
 
     private static AbstractButton button(Screen screen, String key) {
