@@ -4,6 +4,7 @@ import java.util.*;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory.Home;
+import net.donila.friend.task.StorageVisit;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
@@ -70,17 +71,20 @@ public final class HomeStorage extends SavedData {
 
     public static BlockPos other(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
-        return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
+        return state.hasProperty(ChestBlock.TYPE) && state.hasProperty(ChestBlock.FACING) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
             ? pos.relative(ChestBlock.getConnectedDirection(state)) : pos;
     }
 
     private static boolean eligible(ServerLevel level, BlockPos pos, Home home) {
         if (home == null || home.whose() == null || !level.isLoaded(pos) || !BoryaBed.inHome(home, pos)) return false;
         var block = level.getBlockState(pos).getBlock();
-        return (block instanceof ChestBlock || block instanceof BarrelBlock) && !Box.trapped(level, pos);
+        return (block instanceof ChestBlock || block instanceof BarrelBlock || StorageVisit.supported(level, pos)) && !Box.trapped(level, pos);
     }
 
-    private boolean permits(Home home, BlockPos pos) {
+    private boolean permits(ServerLevel level, Home home, BlockPos pos) {
+        if (StorageVisit.supported(level, pos)) {
+            return home != null && home.whose() != null && Boolean.TRUE.equals(rules.getOrDefault(pos, Map.of()).get(home.whose()));
+        }
         var owners = rules.get(pos);
         if (owners == null) return true;
         if (home == null || home.whose() == null || !BoryaBed.inHome(home, pos)) return false;
@@ -91,7 +95,7 @@ public final class HomeStorage extends SavedData {
         if (!level.isLoaded(pos) || Box.trapped(level, pos)) return false;
         BlockPos second = other(level, pos);
         HomeStorage data = of(level);
-        if (!data.permits(home, pos) || !level.isLoaded(second) || !data.permits(home, second)) return false;
+        if (!data.permits(level, home, pos) || !level.isLoaded(second) || !data.permits(level, home, second)) return false;
         if (home != null && (!BoryaBed.inHome(home, pos) || !BoryaBed.inHome(home, second))) return false;
         if (!second.equals(pos) && !other(level, second).equals(pos)) return false;
         ServerPlayer owner = home == null || home.whose() == null ? null : level.getServer().getPlayerList().getPlayer(home.whose());
