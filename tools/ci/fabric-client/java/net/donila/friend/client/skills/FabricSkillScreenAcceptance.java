@@ -145,17 +145,22 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             require(Enemies.nearestBorya(zombie, playerOnly, area, x, y, z) == null, "player-only selector skips Borya");
             require(!Enemies.nearestOther(zombie, player, playerOnly), "player-only goal keeps its player target");
             System.out.println("CI_PLAYER_ONLY_TARGET_SELECTOR_OK");
-            var pos = player.blockPosition().above(3);
-            int x = pos.getX(), y = pos.getY(), z = pos.getZ();
-            var home = new net.donila.friend.home.HomeMemory.Home(x, z, y-2, y+2,
-                new float[]{x-2, x+3, x+3, x-2}, new float[]{z-2, z-2, z+3, z+3},
-                net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 1, player.getUUID());
-            level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
-            require(net.donila.friend.box.HomeStorage.choose(player, home, pos, "storage_deny"), "owner changes access");
+            sendStorageMark(player);
         } finally {
             borya.discard();
         }
+    }
+
+    private static void sendStorageMark(ServerPlayer player) {
+        var level = player.serverLevel();
+        var pos = player.blockPosition().above(3);
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        var home = new net.donila.friend.home.HomeMemory.Home(x, z, y-2, y+2,
+            new float[]{x-2, x+3, x+3, x-2}, new float[]{z-2, z-2, z+3, z+3},
+            net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 1, player.getUUID());
+        level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
+        require(net.donila.friend.box.HomeStorage.choose(player, home, pos, "storage_deny"), "owner changes access");
     }
 
     private static boolean showsStorageMark(Minecraft game) throws IllegalAccessException {
