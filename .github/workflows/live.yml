@@ -317,6 +317,14 @@ jobs:
           fi
           python3 -u tools/ci/tacz.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/tacz" "${probe[@]}"
 
+      - name: Verify Scorched Guns mob targeting near Borya
+        if: matrix.target == 'neoforge-1.21.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' -print -quit)"
+          test -n "$jar"
+          python3 -u tools/ci/scorched_guns.py "$jar" "$RUNNER_TEMP/scorched-guns"
+
       - name: Boot the server with recovery integrations
         if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         shell: bash
