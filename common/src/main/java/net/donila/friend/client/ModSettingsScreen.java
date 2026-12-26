@@ -112,9 +112,9 @@ public final class ModSettingsScreen extends Screen {
 
     public static void openIfNeeded(Minecraft client) {
         if (client.player == null || client.screen != null) return;
-        if (pending && !Onboarding.done() && CompanionProfile.available()) {
+        if (pending && !Onboarding.done()) {
             pending = false;
-            promptedName = true;
+            promptedName = CompanionProfile.available();
             pendingName = false;
             client.setScreen(new ModSettingsScreen(null, true));
         } else if (pendingName) {
@@ -682,6 +682,8 @@ public final class ModSettingsScreen extends Screen {
             case "gravestone" -> Component.translatable("mcfriend.settings.integration.gravestone");
             case "corpse" -> Component.translatable("mcfriend.settings.integration.corpse");
             case "toughasnails" -> Component.translatable("mcfriend.settings.integration.toughasnails");
+            case "jade" -> Component.translatable("mcfriend.settings.integration.jade");
+            case "wthit" -> Component.translatable("mcfriend.settings.integration.wthit");
             default -> Component.translatable("mcfriend.settings.integration.none");
         };
     }

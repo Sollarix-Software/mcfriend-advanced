@@ -29,6 +29,7 @@ public final class CompanionClientProbe {
     private static final long START = System.nanoTime();
     private static int stage;
     private static int wait;
+    private static boolean creating;
     private static boolean published;
     private static boolean social;
     private static boolean tab;
@@ -45,10 +46,14 @@ public final class CompanionClientProbe {
             require((System.nanoTime() - START) / 1_000_000_000L < 235,
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             if ("host".equals(MODE) && game.player == null) {
-                if (game.screen instanceof TitleScreen) {
-                    game.setScreen(new SelectWorldScreen(game.screen));
-                } else if (game.screen instanceof SelectWorldScreen || game.screen instanceof CreateWorldScreen) {
-                    clickCreate(game.screen);
+                if (game.screen instanceof TitleScreen && game.getOverlay() == null && !creating) {
+                    creating = true;
+                    var settings = new net.minecraft.world.level.LevelSettings("Companions", GameType.SURVIVAL, false,
+                        net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(),
+                        net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+                    game.createWorldOpenFlows().createFreshLevel("ci-companions", settings,
+                        new net.minecraft.world.level.levelgen.WorldOptions(20261031L, false, false),
+                        net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
                 }
                 return;
             }

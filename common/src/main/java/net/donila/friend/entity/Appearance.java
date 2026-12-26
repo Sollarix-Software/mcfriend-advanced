@@ -84,7 +84,7 @@ public final class Appearance extends SavedData {
             borya.greet(false);
         } else {
             for (Player player : borya.level().players()) {
-                if (borya.isOwnedBy(player) && player.isAlive()
+                if (borya.allowsControl(player) && player.isAlive()
                     && !player.isSpectator()
                     && loaded(player)
                     && Teleport.onPrepScreenN(player, borya)
@@ -99,17 +99,19 @@ public final class Appearance extends SavedData {
 
     private static void entered(ServerPlayer player, MinecraftServer server) {
         LOADED.remove(player.getUUID());
-        if (!WALL && player.serverLevel().getServer().isSingleplayerOwner(player.getGameProfile())
-                && legacySave(server) && !hasUnloadedLegacy(server)) {
-            Companions.assignLegacy(server, player.getUUID());
+        if (WALL || Companions.personal(server)) return;
+        ServerLevel level = server.overworld();
+        Appearance memory = level.getDataStorage().computeIfAbsent(FACTORY, NAME);
+        if (memory.decision) return;
+        memory.decision = true;
+        memory.setDirty();
+        if (level.getGameTime() >= 1200L || player.serverLevel() != level) return;
+        for (ServerLevel dimension : server.getAllLevels()) {
+            if (OwnLoading.of(dimension).hasUnregisteredCompanion(Set.of())
+                    || !dimension.getEntities(ModEntities.BORYA, b -> b.isAlive()).isEmpty()) return;
         }
-    }
-
-    private static boolean hasUnloadedLegacy(MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) {
-            if (OwnLoading.of(level).hasUnregisteredCompanion(Set.of())) return true;
-        }
-        return false;
+        BoryaEntity borya = appeared(player);
+        if (borya != null) borya.greet(true);
     }
 
     static boolean legacySave(MinecraftServer server) {
@@ -117,7 +119,7 @@ public final class Appearance extends SavedData {
     }
 
     private static void tick(MinecraftServer server) {
-        if (WALL || server.getTickCount() % 20 != 0) return;
+        if (WALL || !Companions.personal(server) || server.getTickCount() % 20 != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isAlive() && !player.isSpectator() && Companions.shouldSpawn(player, server)) {
                 BoryaEntity borya = appeared(player);
@@ -128,7 +130,8 @@ public final class Appearance extends SavedData {
 
     public static BoryaEntity appeared(ServerPlayer player) {
         ServerLevel world3 = player.serverLevel().getServer().overworld();
-        if (Departure.left(player)) {
+        boolean personal = Companions.personal(world3.getServer());
+        if (personal ? Departure.left(player) : Departure.leave2(world3)) {
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
             return null;
         }
@@ -138,8 +141,10 @@ public final class Appearance extends SavedData {
             return null;
         }
 
-        borya.setOwnerId(player.getUUID());
-        borya.prepareNewCoat();
+        if (personal) {
+            borya.setOwnerId(player.getUUID());
+            borya.prepareNewCoat();
+        }
         borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
         borya.bag().setItem(27, FormerOwnerPickaxe.newName());

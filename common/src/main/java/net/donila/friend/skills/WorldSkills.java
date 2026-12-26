@@ -8,7 +8,9 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Companions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 
@@ -31,6 +33,7 @@ public final class WorldSkills extends SavedData {
     private static final ThreadLocal<WorldSkills> UNSCOPED = ThreadLocal.withInitial(WorldSkills::new);
     private static volatile WorldSkills client = new WorldSkills();
     private static volatile MinecraftServer server;
+    UUID presentationId = UUID.randomUUID();
     volatile List<String> opens2 = List.of();
     volatile int pointsFear;
     volatile int levelNFear;
@@ -78,12 +81,22 @@ public final class WorldSkills extends SavedData {
     volatile boolean reactionHerdOpens;
     volatile int reactionGardenTier;
     volatile int reactionHerdTier;
+    volatile int earnedFriendship;
+    volatile int friendshipXp;
+    volatile int friendshipDayXp;
+    volatile long friendshipDay = -1L;
+    volatile long lastGiftDay = -1L;
+    volatile long lastRareGiftDay = -1L;
+    volatile long friendshipNightDay = -1L;
+    volatile long rareGiftActiveTicks;
+    final Map<String, Long> friendshipCooldowns = new HashMap<>();
 
     private WorldSkills() {
     }
 
     private static WorldSkills newName() {
         WorldSkills p = new WorldSkills();
+        p.setDirty();
         if (WALL) {
             p.opens2 = TOOL_ON_PREP_WALL;
         }
@@ -96,7 +109,7 @@ public final class WorldSkills extends SavedData {
         if (active != null) return active;
         MinecraftServer running = server;
         if (running == null || !running.isSameThread()) return client;
-        return WALL ? legacy(running) : UNSCOPED.get();
+        return !Companions.personal(running) ? legacy(running) : UNSCOPED.get();
     }
 
     private static WorldSkills legacy(MinecraftServer server) {
@@ -106,7 +119,7 @@ public final class WorldSkills extends SavedData {
     public static WorldSkills forOwner(MinecraftServer server, UUID owner) {
         // Keep the original NBT record as the migrated owner's record. The saved assignment is
         // the only migration operation, so a restart cannot repeat a copy or reset progress.
-        if (owner.equals(Companions.legacyOwner(server))) return legacy(server);
+        if (!Companions.personal(server) || owner.equals(Companions.legacyOwner(server))) return legacy(server);
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME + "_" + owner);
     }
 
@@ -147,7 +160,9 @@ public final class WorldSkills extends SavedData {
             server = null;
             UNSCOPED.remove();
         });
-        if (WALL) Platform.get().events().serverTickEnd(running -> BoryaProgress.tick(running.overworld()));
+        Platform.get().events().serverTickEnd(running -> {
+            if (!Companions.personal(running)) BoryaProgress.tick(running.overworld());
+        });
     }
 
     void changed() {
@@ -156,6 +171,8 @@ public final class WorldSkills extends SavedData {
 
     static WorldSkills load(CompoundTag TAG, Provider registries) {
         WorldSkills p = new WorldSkills();
+        if (TAG.hasUUID("PresentationId")) p.presentationId = TAG.getUUID("PresentationId");
+        else p.setDirty();
         p.opens2 = lines2(TAG, "открытые");
         p.pointsFear = TAG.getInt("очкиБоя");
         p.levelNFear = TAG.getInt("уровеньБоя");
@@ -195,10 +212,19 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         p.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        p.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
+        p.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
+        p.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
+        p.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
+        p.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
+        p.lastRareGiftDay = TAG.contains("lastRareGiftDay") ? TAG.getLong("lastRareGiftDay") : -1L;
+        p.friendshipNightDay = TAG.contains("friendshipNightDay") ? TAG.getLong("friendshipNightDay") : -1L;
+        p.rareGiftActiveTicks = Math.max(0L, TAG.getLong("rareGiftActiveTicks"));
         return p;
     }
 
     public CompoundTag save(CompoundTag nbt, Provider registryLookup) {
+        nbt.putUUID("PresentationId", presentationId);
         ListTag opens2 = new ListTag();
         this.opens2.forEach(s -> opens2.add(StringTag.valueOf(s)));
         nbt.put("открытые", opens2);
@@ -276,6 +302,14 @@ public final class WorldSkills extends SavedData {
         nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
         nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
+        nbt.putInt("earnedFriendship", this.earnedFriendship);
+        nbt.putInt("friendshipXp", this.friendshipXp);
+        nbt.putInt("friendshipDayXp", this.friendshipDayXp);
+        nbt.putLong("friendshipDay", this.friendshipDay);
+        nbt.putLong("lastGiftDay", this.lastGiftDay);
+        nbt.putLong("lastRareGiftDay", this.lastRareGiftDay);
+        nbt.putLong("friendshipNightDay", this.friendshipNightDay);
+        nbt.putLong("rareGiftActiveTicks", this.rareGiftActiveTicks);
         return nbt;
     }
 

@@ -16,7 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 public final class SkillSync {
     private static final Map<UUID, CompoundTag> SENT = new HashMap<>();
-    private static boolean received;
+    private static java.nio.file.Path presentation;
+    private static CompoundTag lastShown;
 
     private SkillSync() {}
 
@@ -61,6 +62,7 @@ public final class SkillSync {
         if (!platform.canSend(player, SkillSnapshot.TYPE)) return;
         var server = player.serverLevel().getServer();
         CompoundTag tag = WorldSkills.forOwner(server, player.getUUID()).save(new CompoundTag(), server.registryAccess());
+        tag.putUUID("Viewer", player.getUUID());
         if (!force && tag.equals(SENT.get(player.getUUID()))) return;
         SENT.put(player.getUUID(), tag);
         platform.sendToPlayer(player, new SkillSnapshot(tag));
@@ -76,7 +78,21 @@ public final class SkillSync {
     public static void accepted2(CompoundTag data, HolderLookup.Provider registries) {
         WorldSkills previous = WorldSkills.get();
         WorldSkills snapshot = WorldSkills.load(data, registries);
-        if (received) {
+        if (presentation == null && data.hasUUID("Viewer") && data.hasUUID("PresentationId")) {
+            presentation = Platform.get().configDir().resolve("mcfriend-views")
+                .resolve(snapshot.presentationId + "-" + data.getUUID("Viewer") + ".dat");
+            try {
+                CompoundTag saved = net.minecraft.nbt.NbtIo.read(presentation);
+                if (saved != null) {
+                    previous = WorldSkills.load(saved, registries);
+                    lastShown = saved;
+                }
+            } catch (java.io.IOException error) {
+                McFriend.LOGGER.warn("Could not read skill presentation", error);
+            }
+        }
+        if (lastShown != null) {
+            snapshot.pointsBoryaShow = previous.pointsBoryaShow;
             snapshot.wallShow = previous.wallShow;
             snapshot.nodeShow = previous.nodeShow;
             snapshot.tierFearShow = previous.tierFearShow;
@@ -93,12 +109,35 @@ public final class SkillSync {
         snapshot.returnWiggle = previous.returnWiggle;
         snapshot.firstDigWaitSms = previous.firstDigWaitSms;
         WorldSkills.substitute(snapshot);
-        received = true;
+        if (lastShown == null) lastShown = shown(snapshot);
+    }
+
+    private static CompoundTag shown(WorldSkills skills) {
+        CompoundTag tag = skills.save(new CompoundTag(), null);
+        for (String key : java.util.Set.copyOf(tag.getAllKeys())) {
+            if (!key.contains("Показан") && !key.equals("замокБояСломан")) tag.remove(key);
+        }
+        return tag;
+    }
+
+    public static void savePresentation() {
+        if (presentation == null) return;
+        CompoundTag current = shown(WorldSkills.get());
+        if (current.equals(lastShown)) return;
+        try {
+            java.nio.file.Files.createDirectories(presentation.getParent());
+            net.minecraft.nbt.NbtIo.write(current, presentation);
+            lastShown = current;
+        } catch (java.io.IOException error) {
+            McFriend.LOGGER.warn("Could not save skill presentation", error);
+        }
     }
 
     public static void forgets() {
+        savePresentation();
+        presentation = null;
+        lastShown = null;
         WorldSkills.resetClient();
-        received = false;
     }
 
     @ClientOnly

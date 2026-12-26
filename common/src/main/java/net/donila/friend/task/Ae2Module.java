@@ -72,7 +72,10 @@ public final class Ae2Module implements FriendModule {
         if (!enabled("deposit") || who.tickCount % 100 != 0 || !HouseholdChests.mayWork(who)
             || !(who.level() instanceof ServerLevel level)) return;
         HomeMemory.Home home = who.home().home();
-        if (home == null || !who.byHome() || !(who.tasks().boatCompanion() instanceof ServerPlayer player)) return;
+        // byHome() сбрасывается, когда рядом игрок или включено «иди за мной», а без игрока рядом сдача не идёт:
+        // поэтому проверяется само место Бори в доме.
+        if (home == null || !BoryaBed.inHome(home, who.blockPosition())
+            || !(who.tasks().boatCompanion() instanceof ServerPlayer player)) return;
         if (Excess.place(who) == 0) return;
 
         BlockPos pos = who.blockPosition();

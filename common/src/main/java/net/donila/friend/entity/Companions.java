@@ -13,13 +13,25 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Identifies companions even when their entities are unloaded or being carried. */
 public final class Companions extends SavedData {
-    private static final Factory<Companions> FACTORY = new Factory<>(Companions::new, Companions::load, null);
     private final Map<UUID, UUID> entities = new HashMap<>();
+    private boolean personal;
     private UUID legacyEntity;
     private UUID legacyOwner;
 
     private static Companions of(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "mcfriend_companions");
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(() -> {
+            Companions data = new Companions();
+            // The server option only selects a mode for a brand new save.
+            data.personal = Boolean.getBoolean("mcfriend.personalCompanions")
+                && server.overworld().getGameTime() == 0L && !Appearance.legacySave(server)
+                && !Appearance.testWorld();
+            data.setDirty();
+            return data;
+        }, Companions::load, null), "mcfriend_companions");
+    }
+
+    public static boolean personal(MinecraftServer server) {
+        return of(server).personal;
     }
 
     private static Companions load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -30,6 +42,7 @@ public final class Companions extends SavedData {
         }
         if (tag.hasUUID("LegacyEntity")) data.legacyEntity = tag.getUUID("LegacyEntity");
         if (tag.hasUUID("LegacyOwner")) data.legacyOwner = tag.getUUID("LegacyOwner");
+        data.personal = tag.contains("Personal") ? tag.getBoolean("Personal") : !data.entities.isEmpty() || data.legacyOwner != null;
         return data;
     }
 
@@ -38,15 +51,20 @@ public final class Companions extends SavedData {
         CompoundTag owners = new CompoundTag();
         entities.forEach((owner, entity) -> owners.putUUID(owner.toString(), entity));
         tag.put("Owners", owners);
+        tag.putBoolean("Personal", personal);
         if (legacyEntity != null) tag.putUUID("LegacyEntity", legacyEntity);
         if (legacyOwner != null) tag.putUUID("LegacyOwner", legacyOwner);
         return tag;
     }
 
     public static void register() {
+        Platform.get().events().worldLoad((server, level) -> {
+            if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) of(server);
+        });
         Platform.get().events().entityLoad((entity, level) -> {
             if (!(entity instanceof BoryaEntity borya)) return;
             Companions data = of(level.getServer());
+            if (!data.personal) return;
             if (borya.ownerId().isPresent()) {
                 UUID owner = borya.ownerId().orElseThrow();
                 UUID registered = data.entities.putIfAbsent(owner, borya.getUUID());
@@ -73,16 +91,11 @@ public final class Companions extends SavedData {
                 || legacyEntity == null && !entities.isEmpty()) return;
         legacyEntity = id;
         setDirty();
-        UUID confirmed = borya.home().home() == null ? null : borya.home().home().whose();
-        if (confirmed == null && server.getSingleplayerProfile() != null) {
-            confirmed = server.getSingleplayerProfile().getId();
-        }
-        if (confirmed != null && assignLegacy(server, confirmed)) borya.setOwnerId(confirmed);
     }
 
     public static boolean assignLegacy(MinecraftServer server, UUID owner) {
         Companions data = of(server);
-        if (data.legacyOwner != null) return false;
+        if (!data.personal || data.legacyOwner != null) return false;
         UUID entityId = data.legacyEntity;
         if (entityId != null && data.entities.containsKey(owner)) return false;
         if (entityId == null && data.hasUnidentifiedEntity(server)) return false;

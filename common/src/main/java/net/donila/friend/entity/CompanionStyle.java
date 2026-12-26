@@ -34,7 +34,7 @@ public final class CompanionStyle {
     }
 
     static boolean update(ServerPlayer player, String name, int skin) {
-        if (!Companions.connected(player) || !player.isAlive() || player.isSpectator()) return false;
+        if (!Companions.connected(player) || !Companions.personal(player.serverLevel().getServer()) || !player.isAlive() || player.isSpectator()) return false;
         BoryaEntity borya = BoryaWindowServer.whose(player);
         if (borya == null || !borya.allowsControl(player) || skin < 0 || skin >= SKINS) return false;
         String cleaned = name.strip();
@@ -48,7 +48,7 @@ public final class CompanionStyle {
 
     public static void send(ServerPlayer player) {
         var platform = Platform.get();
-        if (!platform.canSend(player, State.TYPE)) return;
+        if (!Companions.personal(player.serverLevel().getServer()) || !platform.canSend(player, State.TYPE)) return;
         BoryaEntity borya = BoryaWindowServer.whose(player);
         if (borya == null) return;
         State state = new State(

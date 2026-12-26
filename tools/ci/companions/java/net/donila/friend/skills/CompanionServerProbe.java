@@ -125,6 +125,9 @@ public final class CompanionServerProbe {
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
         if (stage == 4 && Files.exists(evidence.resolve("alpha/ui-ready")) && Files.exists(evidence.resolve("beta/ui-ready"))) {
+            park(world, alpha, beta, first, second);
+            first.greet(false);
+            second.greet(false);
             first.bubble().fallSilent();
             second.bubble().fallSilent();
             first.setNoAi(false);
@@ -133,6 +136,8 @@ public final class CompanionServerProbe {
             since = server.getTickCount();
         }
         if (stage == 5) {
+            if (server.getTickCount() % 100 == 0) System.out.println("CI_MEETING " + first.onGround() + " " + second.onGround()
+                    + " " + first.distanceToSqr(second) + " " + first.bubble().text() + " / " + second.bubble().text());
             String words = first.bubble().text() + " " + second.bubble().text();
             if (words.contains("Привет, поиграем?")) System.out.println("CI_COMPANIONS_GREETING");
             if (words.contains("какой танец")) {

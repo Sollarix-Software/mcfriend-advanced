@@ -78,6 +78,7 @@ public class McFriendClient {
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
+        net.donila.friend.skills.FriendshipNetwork.registerClient();
         Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
@@ -148,6 +149,9 @@ public class McFriendClient {
             client.options.keyJump.setDown(false);
         });
         Platform.get().client().tickEnd(ClientLanguage::tick);
+        Platform.get().client().tickEnd(client -> {
+            if (client.player != null && client.player.tickCount % 40 == 0) SkillSync.savePresentation();
+        });
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);

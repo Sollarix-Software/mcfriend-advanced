@@ -27,6 +27,7 @@ def process(project, log, mode, evidence, port, user=None, address=None):
     evidence.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, MCFRIEND_COMPANION_TEST=mode, MCFRIEND_COMPANION_OUTPUT=str(evidence),
                MCFRIEND_COMPANION_PORT=str(port), LIBGL_ALWAYS_SOFTWARE="1")
+    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dmcfriend.personalCompanions=true"
     gradle = [
         "./gradlew", "--console=plain", "--no-daemon", "--max-workers=2",
         "-PcompanionAcceptance", "-Dorg.gradle.jvmargs=-Xmx768m", "-x", "compileJava", "-x", "processResources",
@@ -112,9 +113,11 @@ def main():
         else:
             lan(project, output / "lan")
     finally:
+        for report in sorted(project.glob("run/companions-*/crash-reports/*.txt")):
+            print(report.read_text(encoding="utf-8", errors="replace")[:3200])
         for log in sorted(output.glob("*/*.log")):
             print(f"\n{log.relative_to(output)}")
-            print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-65:]))
+            print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-160:]))
 
 
 if __name__ == "__main__":

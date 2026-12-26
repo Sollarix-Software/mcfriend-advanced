@@ -17,6 +17,7 @@ public final class CompanionMeetings {
     private static final int GREETING_TICKS = 65;
     private static final int SCENE_TICKS = 174;
     private long next;
+    private long nextVisitor;
     private int nextGame;
     private Scene scene;
 
@@ -30,7 +31,7 @@ public final class CompanionMeetings {
             if (scene.first == who) scene.play(time);
             return scene != null;
         }
-        if (time < next || who.tickCount % 20 != 0 || !who.onGround() || !ready(who) || !enabled()) return false;
+        if (who.ownerId().isEmpty() || time < next || who.tickCount % 5 != 0 || !who.onGround() || !ready(who) || !enabled()) return false;
         BoryaEntity partner = null;
         double best = RANGE * RANGE;
         for (BoryaEntity other : who.level().getEntitiesOfClass(BoryaEntity.class, who.getBoundingBox().inflate(RANGE))) {
@@ -43,11 +44,13 @@ public final class CompanionMeetings {
             }
         }
         if (who.bubble().say()) return false;
-        next = time + COOLDOWN_TICKS;
         if (partner == null) {
+            next = time + 20;
+            if (time < nextVisitor) return false;
             Player visitor = who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), RANGE,
                 entity -> entity instanceof Player player && eligible(player) && !who.isOwnedBy(player) && who.hasLineOfSight(player));
             if (visitor != null) {
+                nextVisitor = time + COOLDOWN_TICKS;
                 who.startGesture(BoryaGesture.WAVE);
                 who.bubble().say2("О, привет! Ты к нам в гости?", "спокойно", this);
             } else {
@@ -55,6 +58,7 @@ public final class CompanionMeetings {
             }
             return false;
         }
+        next = time + COOLDOWN_TICKS;
         Scene meeting = new Scene(who, partner, time, Game.values()[nextGame++ % Game.values().length]);
         scene = meeting;
         partner.meetings.scene = meeting;
@@ -104,6 +108,7 @@ public final class CompanionMeetings {
                 return;
             }
             if (elapsed == GREETING_TICKS) {
+                first.bubble().fallSilent();
                 first.bubble().say2(switch (game) {
                     case DANCE -> "Смотри, какой танец!";
                     case TAG -> "Догоняй!";
@@ -125,6 +130,7 @@ public final class CompanionMeetings {
                 }
                 case HIDE -> {
                     if (elapsed == GREETING_TICKS) {
+                first.bubble().fallSilent();
                         ServerLevel level = (ServerLevel)first.level();
                         BlockPos hidingPlace = Spots.near(level, Spots.of(level), first.blockPosition(),
                             4, 7, 1, 1, first.blockPosition(), first.getBbHeight(), pos ->

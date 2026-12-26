@@ -36,6 +36,7 @@ import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPerks;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.FriendshipNetwork;
 import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -518,11 +519,12 @@ public class SkillsScreen extends Screen {
                 Branches.Branch window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
-                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
+                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()) || "friend".equals(in.id()))
                             && Boolean.TRUE.equals(this.above.get(in.id()))
                             && !locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
-                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : branchFor(in);
+                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING
+                                : "friend".equals(in.id()) ? Branches.FRIENDSHIP : branchFor(in);
                             break;
                         }
                     }
@@ -637,7 +639,7 @@ public class SkillsScreen extends Screen {
             case "garden" -> !OpenSkills.garden();
             case "herd" -> !OpenSkills.husbandry();
             case BuildingProgress.BRANCH -> !HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK);
-            case "friend" -> true;
+            case "friend" -> !FriendshipNetwork.unlocked();
             default -> false;
         };
     }
@@ -743,6 +745,7 @@ public class SkillsScreen extends Screen {
             case "mine" -> MineProgress.levelN();
             case "borya" -> BoryaProgress.earned();
             case "garden", "herd" -> BranchPoints.earned(in.id());
+            case "friend" -> FriendshipNetwork.earned();
             default -> 0;
         };
     }
@@ -754,6 +757,7 @@ public class SkillsScreen extends Screen {
             case "mine" -> MineProgress.share2();
             case "borya" -> BoryaProgress.share2();
             case "garden", "herd" -> BranchPoints.earned(in.id()) / 5.0F;
+            case "friend" -> FriendshipNetwork.earned() / 9.0F;
             default -> 0.0F;
         };
     }
@@ -765,6 +769,7 @@ public class SkillsScreen extends Screen {
             case "mine" -> MineProgress.points();
             case "borya" -> BoryaProgress.points();
             case "garden", "herd" -> BranchPoints.points(in.id());
+            case "friend" -> FriendshipNetwork.points();
             default -> 0;
         };
     }

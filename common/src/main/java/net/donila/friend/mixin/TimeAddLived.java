@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TimeAddLived {
     @Inject(method = "addTime", at = @At("HEAD"))
     private static void mcfriend$timeAdded(CommandSourceStack source, int time, CallbackInfoReturnable<Integer> cir) {
-        if (System.getProperty("fabric-api.gametest") != null) {
+        if (!net.donila.friend.entity.Companions.personal(source.getServer())) {
             BoryaProgress.timeAdded(time);
             return;
         }
