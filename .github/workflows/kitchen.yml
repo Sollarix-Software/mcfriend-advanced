@@ -35,7 +35,7 @@ jobs:
           mkdir -p run-server
           echo eula=true > run-server/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-type=minecraft:flat\n' > run-server/server.properties
-          bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PkitchenAcceptance --console=plain 2>&1 | tee kitchen.log
+          bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PkitchenAcceptance -Pneoforge_version=21.1.219 --console=plain 2>&1 | tee kitchen.log
           grep -F 'CI_DELIGHT_KITCHEN_OK' kitchen.log
       - uses: actions/upload-artifact@v4
         if: always()
