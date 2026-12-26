@@ -60,7 +60,7 @@ public final class HomeRepair implements Task {
         if (!(who.level() instanceof ServerLevel world)) return;
         long now = world.getGameTime();
         HomeMemory.Home home = who.home().home();
-        if (accepted && !paused) return;
+        if (ci || (accepted && !paused)) return;
         if (offered || paused) {
             ServerPlayer player = requester(world);
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
@@ -157,7 +157,7 @@ public final class HomeRepair implements Task {
         offered = repair.getBoolean("Offered");
         accepted = repair.getBoolean("Accepted");
         paused = repair.getBoolean("Paused");
-        ci = repair.getBoolean("Ci");
+        ci = Boolean.getBoolean("mcfriend.repairAcceptance") && repair.getBoolean("Ci");
         reviewUntil = repair.getLong("ReviewUntil");
         spent = repair.getInt("Spent");
         int[] bounds = repair.getIntArray("Bounds");
@@ -365,7 +365,7 @@ public final class HomeRepair implements Task {
             else structure.add(cell);
             include(pos);
         }
-        snapshot.clear();
+        snapshot.keySet().removeIf(key -> world.isLoaded(BlockPos.of(key)));
         crater.sort(java.util.Comparator.comparingInt((Cell c) -> c.pos.getY()));
         return remaining() > 0;
     }
@@ -440,21 +440,17 @@ public final class HomeRepair implements Task {
     }
 
     private long nextSearch;
-    private Item wanted;
+    private final java.util.Set<Item> missing = new java.util.HashSet<>();
 
     private boolean needsChest(BoryaEntity who, ServerLevel world) {
         if (world.getGameTime() < nextSearch) return false;
         nextSearch = world.getGameTime() + 40L;
-        java.util.Set<Item> missing = new java.util.HashSet<>();
+        missing.clear();
         for (Cell cell : structure) if (!cell.done) missing.add(itemOf(blockOf(cell.state)));
         for (Cell cell : crater) if (!cell.done) missing.add(itemOf(blockOf(cell.state)));
         missing.removeIf(item -> item == null || materialSlot(who, item) >= 0);
         if (missing.isEmpty()) return false;
-        chestTarget = HouseholdChests.foundChest(who, world, stack -> {
-            if (!missing.contains(stack.getItem())) return false;
-            wanted = stack.getItem();
-            return true;
-        });
+        chestTarget = HouseholdChests.foundChest(who, world, stack -> missing.contains(stack.getItem()));
         return chestTarget != null;
     }
 
@@ -466,7 +462,7 @@ public final class HomeRepair implements Task {
         walk.stop(who);
         Container box = Box.at(world, chestTarget);
         if (box != null) {
-            HouseholdChests.takeFromBoxN(who, box, stack -> stack.getItem() == wanted, 16);
+            HouseholdChests.takeFromBoxN(who, box, stack -> missing.contains(stack.getItem()), 16);
         }
         chestTarget = null;
         walk.anew(now);
