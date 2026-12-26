@@ -51,7 +51,7 @@ final class SophisticatedPort implements StorageVisit.Adapter {
     private Storage<ItemVariant> open(BoryaEntity who, ServerPlayer player, BlockPos pos) throws ReflectiveOperationException {
         var level = player.serverLevel();
         var home = who.home().home();
-        if (disabled || who.level() != level || home == null || !player.getUUID().equals(home.whose())
+        if (disabled || who.level() != level || !who.allowsControl(player) || home == null || !player.getUUID().equals(home.whose())
                 || player.isSpectator() || !player.isAlive() || !who.isAlive() || !level.isLoaded(pos)
                 || pos.distToCenterSqr(who.position()) > 6.25 || !HomeStorage.allowed(level, pos, home)) return null;
         var other = HomeStorage.other(level, pos);

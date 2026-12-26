@@ -34,7 +34,7 @@ public final class BoryaProgress {
         }
     }
 
-    static void tick(ServerLevel world3) {
+    public static void tick(ServerLevel world3) {
         WorldSkills p = WorldSkills.get();
         long added = p.timeAdded;
         p.timeAdded = 0L;
@@ -108,6 +108,7 @@ public final class BoryaProgress {
     }
 
     public static boolean reachable(String id) {
+        if (!java.util.Arrays.asList(BEHIND_POINTS).contains(id)) return false;
         if (BoryaSkills.BAG_III.equals(id) && !BoryaSkills.learned(BoryaSkills.BAG_II)) return false;
         if (BuildingProgress.upgrade(id)) return false;
         if (BoryaSkills.bit(id) != 0 && !RecoveryModule.available(id)) return false;

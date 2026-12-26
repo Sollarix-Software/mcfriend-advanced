@@ -1,0 +1,292 @@
+package net.donila.friend.skills;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.CompanionAi;
+import net.donila.friend.entity.Companions;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.okno.BoryaWindowServer;
+import net.donila.friend.task.Inventory;
+import net.donila.friend.wheel.Wheel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
+
+public final class CompanionServerProbe {
+    private static final String MODE = System.getenv("MCFRIEND_COMPANION_TEST");
+    private static int stage;
+    private static BoryaEntity legacy;
+    private static int since;
+    private static boolean played;
+    private static boolean interrupted;
+
+    private CompanionServerProbe() {}
+
+    public static void tick(MinecraftServer server) {
+        if (MODE == null) return;
+        Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
+        if (stage == 10) {
+            if (server.isDedicatedServer() && Files.exists(evidence.resolve("stop"))) {
+                // Loom keeps non-daemon threads after saving. Only exit this CI process
+                // once the server has actually finished stopping, as in CraftingOrderAcceptance.
+                if ("1".equals(System.getenv("MCFRIEND_COMPANION_FABRIC_SERVER"))) {
+                    net.donila.friend.platform.Platform.get().events().serverStopped(stopped -> {
+                        if (stopped == server) Runtime.getRuntime().halt(0);
+                    });
+                }
+                server.halt(false);
+            }
+            return;
+        }
+        ServerLevel world = server.overworld();
+        if ("shared".equals(MODE) || "upgrade".equals(MODE)) {
+            shared(server, world);
+            return;
+        }
+        if (stage == 0) {
+            require(Companions.personal(server), "personal opt-in ignored");
+            if (!"restart".equals(MODE)) {
+                require(net.donila.friend.mind.Settings.get().companionMeetings, "meetings disabled by default");
+                net.donila.friend.mind.Settings.get().companionMeetings = false;
+            }
+            require(!CompanionAi.enabled(server), "new world AI must be disabled");
+            if ("dedicated".equals(MODE)) {
+                CompoundTag data = new CompoundTag();
+                data.putInt("уровеньБоя", 2);
+                data.putLong("прожито", 6000L);
+                world.getDataStorage().set("mcfriend_skills", WorldSkills.load(data, world.registryAccess()));
+                legacy = ModEntities.BORYA.create(world);
+                require(legacy != null, "legacy companion could not be created");
+                BlockPos spawn = world.getSharedSpawnPos();
+                legacy.moveTo(spawn.getX() + 2.5, spawn.getY() + 1.0, spawn.getZ() + 0.5, 0, 0);
+                legacy.bag().setItem(35, new ItemStack(Items.DIRT, 7));
+                legacy.setNoAi(true);
+                require(world.addFreshEntity(legacy), "legacy companion could not be loaded");
+            }
+            stage++;
+            System.out.println("CI_COMPANIONS_SERVER_READY " + MODE);
+        }
+        ServerPlayer alpha = server.getPlayerList().getPlayerByName("Alpha");
+        ServerPlayer beta = server.getPlayerList().getPlayerByName("Beta");
+        if (alpha == null || beta == null) return;
+        if (stage == 1 && legacy != null) {
+            require(Companions.ownedBy(alpha) == null && WorldSkills.forOwner(server, alpha.getUUID()).levelNFear == 0,
+                "a login claimed the ambiguous legacy save");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "borya assign_legacy Alpha");
+            require(alpha.getUUID().equals(Companions.legacyOwner(server)), "operator could not assign legacy companion");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "borya assign_legacy Beta");
+            require(alpha.getUUID().equals(Companions.legacyOwner(server)), "legacy data can be assigned twice");
+        }
+        BoryaEntity first = Companions.ownedBy(alpha);
+        BoryaEntity second = Companions.ownedBy(beta);
+        if (first == null || second == null) {
+            if (stage == 1 && legacy != null) {
+                // Leave the claimed companion in the entity index until Beta's spawn tick.
+                stage = 2;
+            }
+            return;
+        }
+        if (stage <= 2) {
+            require(first != second && first.isOwnedBy(alpha) && second.isOwnedBy(beta), "wrong companion ownership");
+            require(BoryaWindowServer.whose(alpha) == first && BoryaWindowServer.whose(beta) == second, "H uses a foreign companion");
+            if ("restart".equals(MODE)) {
+                require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
+                    && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
+                require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
+                require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
+                require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
+                require(!Companions.assignLegacy(server, beta.getUUID()), "legacy assignment reset after restart");
+                require(FightProgressFor.has(alpha, "м1") && !FightProgressFor.has(beta, "м1")
+                    && FightProgressFor.has(beta, "б1"), "progress lost or shared after restart");
+                finish();
+                return;
+            }
+            require(legacy == null || first == legacy && first.bag().getItem(35).getCount() == 7,
+                "legacy entity or inventory was replaced");
+            require(WorldSkills.forOwner(server, alpha.getUUID()).levelNFear == (legacy == null ? 0 : 2),
+                "legacy experience wasn't assigned to Alpha");
+            require(WorldSkills.forOwner(server, beta.getUUID()).levelNFear == 0, "legacy experience leaked to Beta");
+
+            server.getCommands().performPrefixedCommand(alpha.createCommandSourceStack().withPermission(2), "skills mine xp 3");
+            require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
+                && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "skill command used wrong owner");
+            System.out.println("CI_COMPANIONS_SKILL_COMMAND_OK");
+            park(world, alpha, beta, first, second);
+            require(Wheel.nearest2(alpha) == first && Wheel.nearest2(beta) == second, "R uses a foreign companion");
+            require(!second.startRevival(alpha) && !second.sendTo(first.blockPosition(), alpha),
+                "a guest can control somebody else's companion");
+            try (var scope = WorldSkills.activate(alpha)) {
+                OpenSkills.opens2("borya", "бой");
+                FightProgress.addExperience(FightProgress.needExperience());
+            }
+            try (var scope = WorldSkills.activate(beta)) {
+                OpenSkills.opens2("borya", "бой");
+                FightProgress.addExperience(FightProgress.needExperience());
+            }
+            SkillSync.send(alpha, true);
+            SkillSync.send(beta, true);
+            stage = 3;
+            return;
+        }
+        if (stage == 3 && FightProgressFor.has(alpha, "м1") && FightProgressFor.has(beta, "б1")
+                && "Maple".equals(first.getName().getString()) && "Spruce".equals(second.getName().getString())) {
+            require(!FightProgressFor.has(beta, "м1") && !FightProgressFor.has(alpha, "б1"), "purchase leaked");
+            require(WorldSkills.forOwner(server, alpha.getUUID()).pointsFear == 0
+                && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
+            dye(alpha, first, second, Items.RED_DYE.getDefaultInstance(), 14);
+            dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
+            stage++;
+            System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
+        }
+        if (stage == 4 && Files.exists(evidence.resolve("alpha/ui-ready")) && Files.exists(evidence.resolve("beta/ui-ready"))) {
+            park(world, alpha, beta, first, second);
+            net.donila.friend.mind.Settings.get().companionMeetings = true;
+            // Start the encounter with both idle on the same flat floor, after both UIs closed.
+            for (BoryaEntity actor : java.util.List.of(first, second)) {
+                actor.tasks().interrupted(actor, "CI meeting setup");
+                actor.stop();
+                actor.greet(false);
+                actor.bubble().fallSilent();
+                actor.setDeltaMovement(Vec3.ZERO);
+                actor.fallDistance = 0;
+                actor.setOnGround(true);
+                actor.setNoAi(false);
+            }
+            stage++;
+            since = server.getTickCount();
+        }
+        if (stage == 5) {
+            if (server.getTickCount() % 100 == 0) System.out.println("CI_MEETING " + first.onGround() + " " + second.onGround()
+                    + " " + first.tasks().now() + " / " + second.tasks().now() + " " + first.distanceToSqr(second) + " " + first.bubble().text() + " / " + second.bubble().text());
+            String words = first.bubble().text() + " " + second.bubble().text();
+            if (words.contains("Привет, поиграем?")) System.out.println("CI_COMPANIONS_GREETING");
+            if (words.contains("какой танец")) {
+                played = true;
+                if (server.getTickCount() > since + 90) {
+                    first.cancelMeeting();
+                    interrupted = !first.bubble().text().contains("какой танец") && !second.bubble().text().contains("недолго");
+                    first.setNoAi(true);
+                    second.setNoAi(true);
+                    first.bubble().say2("Персональная проверка Альфы.");
+                    stage++;
+                    since = server.getTickCount();
+                }
+            }
+            require(server.getTickCount() - since < 1500, "no social game started");
+        }
+        if (stage == 6 && server.getTickCount() - since >= 50) {
+            require(played && interrupted, "social episode did not play or cancel");
+            require(!CompanionAi.enabled(server), "guest changed external AI");
+            require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
+            verifyDimension(server, alpha, first);
+            require(countCompanions(server) == 2, "dimension change duplicated a companion");
+            finish();
+        }
+    }
+
+    private static void park(ServerLevel world, ServerPlayer alpha, ServerPlayer beta, BoryaEntity first, BoryaEntity second) {
+        BlockPos at = world.getSharedSpawnPos().above(14);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-10, -1, -10), at.offset(10, -1, 10))) {
+            world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            for (int y = 1; y <= 3; y++) world.setBlockAndUpdate(pos.above(y), Blocks.AIR.defaultBlockState());
+        }
+        alpha.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        beta.teleportTo(at.getX() + 5.5, at.getY(), at.getZ() + 0.5);
+        first.teleportTo(at.getX() + 3.5, at.getY(), at.getZ() + 0.5);
+        second.teleportTo(at.getX() + 2.5, at.getY(), at.getZ() + 0.5);
+        first.setNoAi(true);
+        second.setNoAi(true);
+    }
+
+    private static int countCompanions(MinecraftServer server) {
+        int count = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            count += level.getEntities(ModEntities.BORYA, borya -> borya.ownerId().isPresent()).size();
+        }
+        return count;
+    }
+
+    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion) {
+        ServerLevel nether = server.getLevel(Level.NETHER);
+        require(nether != null, "acceptance world has no Nether");
+        Vec3 returnPos = owner.position();
+        owner.changeDimension(new DimensionTransition(nether, Vec3.atBottomCenterOf(nether.getSharedSpawnPos()),
+            Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
+        require(owner.level() == nether && Companions.ownedBy(owner) == companion
+            && BoryaWindowServer.whose(owner) == companion && Wheel.nearest2(owner) == null, "ownership changed in the Nether");
+        owner.changeDimension(new DimensionTransition(server.overworld(), returnPos, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
+        require(owner.level() == server.overworld(), "owner did not return");
+        System.out.println("CI_COMPANIONS_DIMENSION_OK");
+    }
+
+    private static void dye(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, ItemStack dye, int color) {
+        if (own.coat() == color) {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, Items.GREEN_DYE.getDefaultInstance());
+            own.interact(owner, InteractionHand.MAIN_HAND);
+        }
+        int previous = foreign.coat();
+        owner.setItemInHand(InteractionHand.MAIN_HAND, dye);
+        foreign.interact(owner, InteractionHand.MAIN_HAND);
+        require(dye.getCount() == 1 && foreign.coat() == previous, "foreign dye succeeded");
+        own.interact(owner, InteractionHand.MAIN_HAND);
+        require(dye.isEmpty() && own.coat() == color, "owner dye did not succeed exactly once");
+    }
+
+    private static void shared(MinecraftServer server, ServerLevel world) {
+        require(!Companions.personal(server), "shared world changed mode");
+        var first = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
+            java.util.UUID.randomUUID(), "Alpha"), net.minecraft.server.level.ClientInformation.createDefault());
+        var second = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
+            java.util.UUID.randomUUID(), "Beta"), net.minecraft.server.level.ClientInformation.createDefault());
+        WorldSkills skills = WorldSkills.forOwner(server, first.getUUID());
+        require(skills == WorldSkills.forOwner(server, second.getUUID()) && skills == WorldSkills.get(),
+            "old skill record split by player");
+        require(!Companions.assignLegacy(server, first.getUUID()), "shared progress assigned to one player");
+        if ("shared".equals(MODE)) {
+            skills.levelNFear = 3;
+            skills.changed();
+            BoryaEntity borya = ModEntities.BORYA.create(world);
+            BlockPos spawn = world.getSharedSpawnPos();
+            borya.moveTo(spawn.getX() + 0.5, spawn.getY() + 4, spawn.getZ() + 0.5, 0, 0);
+            borya.setNoAi(true);
+            borya.bag().setItem(35, new ItemStack(Items.DIRT, 7));
+            require(world.addFreshEntity(borya), "could not create shared companion");
+        } else {
+            require(skills.levelNFear == 3, "upgrade lost shared skills");
+        }
+        var all = world.getEntities(ModEntities.BORYA, b -> b.isAlive());
+        if (all.isEmpty() && server.getTickCount() < 200) return;
+        require(all.size() == 1, "wrong shared companion count");
+        var borya = all.get(0);
+        require(borya.ownerId().isEmpty() && borya.allowsControl(first) && borya.allowsControl(second)
+            && borya.bag().getItem(35).getCount() == 7, "lost common access or inventory");
+        finish();
+    }
+
+    private static void finish() {
+        stage = 10;
+        System.out.println("CI_COMPANIONS_SERVER_OK " + MODE);
+    }
+
+    private static void require(boolean passed, String reason) {
+        if (!passed) throw new IllegalStateException(reason);
+    }
+
+    private static final class FightProgressFor {
+        static boolean has(ServerPlayer owner, String node) {
+            try (var scope = WorldSkills.activate(owner)) {
+                return FightProgress.take(node);
+            }
+        }
+    }
+}

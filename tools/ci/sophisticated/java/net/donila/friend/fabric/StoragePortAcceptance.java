@@ -62,6 +62,7 @@ public final class StoragePortAcceptance implements ModInitializer {
         var home = new HomeMemory.Home(x, z, y - 2, y + 2,
             new float[]{x-3, x+4, x+4, x-3}, new float[]{z-3, z-3, z+4, z+4},
             HomeGuess.Tier.HOME, 1, true, 1, owner);
+        who.setOwnerId(owner);
         who.home().setDown2(home);
         who.home2();
         var id = ResourceLocation.parse(key);
@@ -85,6 +86,10 @@ public final class StoragePortAcceptance implements ModInitializer {
         require(adapter.put(who, player, pos, 0, 8) == 0, "opt-in");
         require(HomeStorage.choose(player, home, pos, "storage_allow"), "allow");
         if (key.endsWith("chest")) require(HomeStorage.allowed(level, pos.east(), home), "paired permission");
+        who.setOwnerId(new UUID(171, 2));
+        require(adapter.put(who, player, pos, 0, 8) == 0 && who.bag().getItem(0).getCount() == 13,
+                "ownership change blocks transfer even with an existing home grant");
+        who.setOwnerId(owner);
         require(adapter.put(who, player, pos, 0, 8) == 8, key + " deposit");
         var target = key.endsWith("chest") ? pos.east() : pos;
         require(adapter.take(who, player, target, s -> s.is(Items.APPLE), 3) == 3, "take");

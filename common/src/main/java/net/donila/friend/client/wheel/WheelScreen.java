@@ -410,6 +410,7 @@ public class WheelScreen extends Screen {
         if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
             this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
         }
+        net.donila.friend.client.CompanionProfile.applyPreview(this.dollCenter);
         return this.dollCenter;
     }
 
@@ -427,6 +428,7 @@ public class WheelScreen extends Screen {
                     int x2 = Math.round(this.cx) + halfWidth;
                     int y2 = Math.round(this.cy) + halfHeight;
                     InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, borya);
+                    g.drawCenteredString(this.font, this.title, Math.round(this.cx), Math.round(this.cy + 28 * this.share2), -1);
                     return;
                 }
             }

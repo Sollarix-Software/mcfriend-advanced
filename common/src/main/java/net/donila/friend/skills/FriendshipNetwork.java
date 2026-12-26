@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** Покупка узлов «Дружбы» только на сервере: клиент не тратит чужие очки. */
 public final class FriendshipNetwork {
     private static volatile State client;
-    private static State sent;
+    private static final java.util.Map<java.util.UUID, State> sent = new java.util.HashMap<>();
     private static int ticks;
 
     private FriendshipNetwork() {
@@ -25,18 +25,21 @@ public final class FriendshipNetwork {
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
                 ? FriendshipRules.NODES.get(buy.index) : null;
-            if (id != null) {
-                FriendshipProgress.buy(id);
+            if (id != null && net.donila.friend.entity.Companions.connected(context.player())) {
+                try (var scope = WorldSkills.activate(context.player())) {
+                    FriendshipProgress.buy(id);
+                }
             }
             broadcast(context.server());
         }));
-        Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
+        Platform.get().events().playerJoin((player, server) -> refresh(player, true));
         Platform.get().events().serverTickEnd(server -> {
             if (++ticks % 20 == 0) {
                 broadcast(server);
             }
         });
-        Platform.get().events().serverStopped(server -> sent = null);
+        Platform.get().events().playerDisconnect((player, server) -> sent.remove(player.getUUID()));
+        Platform.get().events().serverStopped(server -> sent.clear());
     }
 
     @ClientOnly
@@ -110,13 +113,13 @@ public final class FriendshipNetwork {
     }
 
     private static void broadcast(MinecraftServer server) {
-        State state = snapshot();
-        if (state.equals(sent)) {
-            return;
-        }
-        sent = state;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            send(player, state);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) refresh(player, false);
+    }
+
+    private static void refresh(ServerPlayer player, boolean force) {
+        try (var scope = WorldSkills.activate(player)) {
+            State state = snapshot();
+            if (!state.equals(sent.put(player.getUUID(), state)) || force) send(player, state);
         }
     }
 

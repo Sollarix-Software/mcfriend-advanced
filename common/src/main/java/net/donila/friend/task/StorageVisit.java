@@ -37,7 +37,7 @@ public final class StorageVisit implements Task {
     private int trip = -1;
 
     public void actions(List<WheelShow.Answer> answers, ServerPlayer player, BoryaEntity who, BlockPos pos) {
-        if (selected != null || !supported(player.serverLevel(), pos)
+        if (selected != null || !who.allowsControl(player) || !supported(player.serverLevel(), pos)
                 || !HomeStorage.allowed(player.serverLevel(), pos, who.home().home())) return;
         answers.add(new WheelShow.Answer("stock_food", "Взять еду", true, "", FOLDER));
         answers.add(new WheelShow.Answer("stock_tool", "Взять инструмент", true, "", FOLDER));
@@ -69,7 +69,7 @@ public final class StorageVisit implements Task {
         if (selected == null || !(who.level() instanceof ServerLevel level)) return;
         BlockPos pos = selected.getBlockPos();
         if (!claims(who) || !(level.getPlayerByUUID(owner) instanceof ServerPlayer player)
-            || selected != level.getBlockEntity(pos) || !HomeStorage.allowed(level, pos, who.home().home())) {
+            || !who.allowsControl(player) || selected != level.getBlockEntity(pos) || !HomeStorage.allowed(level, pos, who.home().home())) {
             end(who);
             return;
         }

@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 @ClientOnly
 public final class Bubbles {
@@ -37,8 +38,11 @@ public final class Bubbles {
     public static void draw(Entity who, PoseStack pose, MultiBufferSource buffers, int light) {
         if (who instanceof Speaks speaker && !who.isInvisible()) {
             Bubble cloud = speaker.bubble();
-            String text = cloud.textForClient();
-            if (text != null && !text.isEmpty()) {
+            Player viewer = Minecraft.getInstance().player;
+            if (viewer == null || !cloud.visibleTo(viewer)) return;
+            String words = cloud.textForClient();
+            if (!words.isEmpty()) {
+                String text = who instanceof net.donila.friend.entity.BoryaEntity ? who.getName().getString() + ": " + words : words;
                 Minecraft game = Minecraft.getInstance();
                 EntityRenderDispatcher draws = game.getEntityRenderDispatcher();
                 if (!(draws.distanceToSqr(who) > 576.0)) {
@@ -76,7 +80,7 @@ public final class Bubbles {
                     Bubble cloud = say.bubble();
                     int number = cloud.number();
                     Integer was = WILL_SAY.put(nearby.getId(), number);
-                    if (was != null && was != number && (!cloud.textForClient().isEmpty() || "мурчит".equals(cloud.mood()))) {
+                    if (was != null && was != number && cloud.visibleTo(game.player) && (!cloud.textForClient().isEmpty() || "мурчит".equals(cloud.mood()))) {
                         Sounds.meow(nearby, cloud.mood());
                     }
                 }

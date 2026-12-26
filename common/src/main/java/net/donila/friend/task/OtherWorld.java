@@ -49,7 +49,7 @@ public final class OtherWorld {
         Platform.get().events().playerChangedWorld((you, fromWhere, whereTo) -> {
             for (ServerLevel world3 : you.server.getAllLevels()) {
                 if (top(world3)) {
-                    for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
+                    for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(you))) {
                         borya.otherWorld().youCrossed(borya, OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
                     }
                 }
