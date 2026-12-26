@@ -2,11 +2,6 @@
 def probe = rootProject.file('../../tools/ci/companions/java')
 sourceSets.main.java.srcDir probe
 
-if (project.projectDir.name == 'forge-1.21.1') {
-    sourceSets.main.java.srcDir rootProject.file('../../tools/ci/companions/forge')
-    return
-}
-
 tasks.named('processResources') {
     inputs.property('companionProbe', true)
     doLast {

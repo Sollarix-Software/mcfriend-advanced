@@ -130,12 +130,15 @@ if (providers.gradleProperty('companionAcceptance').isPresent()) {
     def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
     minecraft.runs.named('client') {
         workingDirectory project.file("run/companions-$instance")
+        // Development runs use class directories, without the packaged MixinConfigs manifest.
+        args '--mixin.config=mcfriend.mixins.json', '--mixin.config=mcfriend.client.mixins.json'
         args '--username', username
         if (address != null) args '--quickPlayMultiplayer', address
         jvmArgs '-Xmx1G'
     }
     minecraft.runs.named('server') {
         workingDirectory project.file('run/companions-server')
+        args '--mixin.config=mcfriend.mixins.json'
         jvmArgs '-Xmx1G'
     }
 }
