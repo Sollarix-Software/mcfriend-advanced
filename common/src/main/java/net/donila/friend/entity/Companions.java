@@ -22,7 +22,9 @@ public final class Companions extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(() -> {
             Companions data = new Companions();
             if (server.getWorldData() instanceof CompanionMode world
-                    && world.mcfriend$choice() != CompanionMode.Choice.EXISTING && !Appearance.testWorld()) {
+                    && (world.mcfriend$choice() == CompanionMode.Choice.SHARED
+                        || world.mcfriend$choice() == CompanionMode.Choice.PERSONAL)
+                    && !Appearance.testWorld()) {
                 data.personal = server.isDedicatedServer()
                     ? net.donila.friend.mind.Settings.get().personalCompanions
                     : world.mcfriend$choice() == CompanionMode.Choice.PERSONAL;
