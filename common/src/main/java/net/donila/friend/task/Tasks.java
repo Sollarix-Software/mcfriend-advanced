@@ -20,6 +20,7 @@ public final class Tasks {
     private final List<Task> all;
     private final DeliverCarcass carcasses = new DeliverCarcass();
     public final StorageVisit storageVisit = new StorageVisit();
+    public final KitchenOrder kitchen = new KitchenOrder();
     private final CraftingOrder craftingOrder = new CraftingOrder();
     private Task current;
     private Task pushesOut;
@@ -31,6 +32,7 @@ public final class Tasks {
         this.all = new ArrayList<>(tasks);
         this.all.add(0, this.carcasses);
         this.all.add(this.storageVisit);
+        this.all.add(this.kitchen);
         this.all.add(this.craftingOrder);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
