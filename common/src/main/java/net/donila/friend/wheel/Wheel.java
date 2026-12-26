@@ -174,6 +174,8 @@ public final class Wheel {
             return answer;
         }
         boolean orderNearby = player.distanceToSqr(borya) <= 64 && !player.isSpectator();
+        var cooking = borya.tasks().kitchen.action(player, borya);
+        if (cooking != null) answer.add(cooking);
         answer.add(new WheelShow.Answer("crafting_order", "Заказ на изготовление",
             orderNearby, orderNearby ? "" : "Подойди к нему", "Поручения…"));
         String wait = wait(borya);
@@ -840,6 +842,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            if (id.startsWith("kitchen_")) return borya.tasks().kitchen.choose(player, borya, id);
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "извиниться":
