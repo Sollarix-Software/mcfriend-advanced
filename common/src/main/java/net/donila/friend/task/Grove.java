@@ -272,7 +272,7 @@ public final class Grove {
                     && !net.donila.friend.box.Box.trapped(world3, p)
                     && BoryaBed.inHome(home, p)
                     && (!s.hasProperty(ChestBlock.TYPE) || s.getValue(ChestBlock.TYPE) != ChestType.LEFT)
-                    && net.donila.friend.box.Box.at(world3, p) != null) {
+                    && net.donila.friend.box.Box.at(world3, home, p) != null) {
                     all.add(p.immutable());
                 }
             }
@@ -289,7 +289,7 @@ public final class Grove {
         int n = 0;
 
         for (BlockPos p : chest2(world3, home)) {
-            n += net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, p), Grove::sapling);
+            n += net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, home, p), Grove::sapling);
         }
 
         return n;
@@ -320,7 +320,7 @@ public final class Grove {
 
         for (BlockPos p : chest2(world3, home)) {
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
-            if (d < far && placeExists(net.donila.friend.box.Box.at(world3, p))) {
+            if (d < far && placeExists(net.donila.friend.box.Box.at(world3, home, p))) {
                 nearest = p;
                 far = d;
             }
@@ -334,7 +334,7 @@ public final class Grove {
         int more = 0;
 
         for (BlockPos p : chest2(world3, home)) {
-            int n = net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, p), Grove::sapling);
+            int n = net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, home, p), Grove::sapling);
             if (n > more) {
                 better = p;
                 more = n;

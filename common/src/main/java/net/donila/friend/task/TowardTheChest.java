@@ -14,6 +14,7 @@ final class TowardTheChest {
     static final int BY_CHEST = 10;
     static final int CHEST = 4;
     private final double far;
+    private net.minecraft.world.level.block.entity.BlockEntity selected;
     private BlockPos chest;
     private BlockPos opens;
     private boolean byChest;
@@ -36,6 +37,7 @@ final class TowardTheChest {
     void began2(BoryaEntity who, BlockPos chest, long now2) {
         this.overflowOnly = who.hasBagOverflow();
         this.chest = chest;
+        this.selected = chest != null && who.level().isLoaded(chest) ? who.level().getBlockEntity(chest) : null;
         this.stepWith = now2;
         this.byChest = false;
         this.movedOver = false;
@@ -54,7 +56,9 @@ final class TowardTheChest {
 
     TowardTheChest.Result tick(BoryaEntity who, ServerLevel world3, long now2) {
         if (this.overflowOnly && !who.hasBagOverflow()) return Result.READY;
+        if (selected == null || !world3.isLoaded(chest) || selected != world3.getBlockEntity(chest)) return Result.NOT_STEPPED_TO;
         if (!Excess.whole(who, world3, this.chest)) {
+            this.closes2(world3);
             return this.next(who, world3, now2) ? TowardTheChest.Result.GO : this.finished(who);
         }
 
@@ -80,8 +84,8 @@ final class TowardTheChest {
             if (now2 < this.pauseTo) {
                 return TowardTheChest.Result.GO;
             } else if (!this.movedOver) {
-                Container boxN = Box.at(world3, this.chest);
-                int n = boxN == null ? 0 : Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest));
+                Container boxN = Box.at(world3, who.home().home(), this.chest);
+                int n = boxN == null ? 0 : Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest), this.chest, this.far);
                 this.placed += n;
                 McFriend.LOGGER
                     .info(

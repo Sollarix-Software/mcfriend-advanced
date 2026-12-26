@@ -208,6 +208,8 @@
   "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
   "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.storage.allowed": "Боря может пользоваться хранилищем · R",
+  "mcfriend.storage.denied": "Доступ Бори запрещён · R",
   "mcfriend.order.title": "Заказ на изготовление",
   "mcfriend.order.item": "ID предмета",
   "mcfriend.order.quantity": "Кол-во",

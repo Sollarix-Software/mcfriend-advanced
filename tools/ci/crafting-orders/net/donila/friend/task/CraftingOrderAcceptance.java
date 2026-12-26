@@ -40,10 +40,12 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             Path restart = server.getWorldPath(LevelResource.ROOT).resolve("order-acceptance.nbt");
             try {
                 if (Files.exists(restart)) {
+                    StorageAcceptance.run(server.overworld(), true);
                     afterRestart(server.overworld(), NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap()));
                     McFriend.LOGGER.info("CI_CRAFTING_ORDER_RESTART_OK");
                     passed(server);
                 } else {
+                    StorageAcceptance.run(server.overworld(), false);
                     piston(server.overworld());
                     waiting(server.overworld());
                     reload(server, restart);

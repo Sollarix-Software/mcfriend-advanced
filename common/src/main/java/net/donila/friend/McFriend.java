@@ -204,6 +204,7 @@ public class McFriend {
         });
         Platform.get().events().useBlock(MakesThings::click);
         Platform.get().events().serverTickEnd(Presence::tick);
+        Platform.get().events().serverTickEnd(net.donila.friend.box.HomeStorage::tick);
         Platform.get().events().worldTickEnd(HostilesAroundBorya::tick);
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();

@@ -208,6 +208,8 @@
   "mcfriend.build.materials": "Borya needs %s × %s.",
   "mcfriend.bag.capacity": "Borya’s bag (%s slots)",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.storage.allowed": "Borya can use this storage · R",
+  "mcfriend.storage.denied": "Borya cannot use this storage · R",
   "mcfriend.order.title": "Crafting order",
   "mcfriend.order.item": "Item ID",
   "mcfriend.order.quantity": "Count",

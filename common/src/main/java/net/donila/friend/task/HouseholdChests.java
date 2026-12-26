@@ -145,7 +145,7 @@ final class HouseholdChests {
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
             if (d < nearest) {
-                Container boxN = Box.at(world3, p);
+                Container boxN = Box.at(world3, who.home().home(), p);
                 if (boxN != null && Box.has(boxN, filter)) {
                     best2 = p.immutable();
                     nearest = d;

@@ -82,7 +82,7 @@ final class ChestWords {
             run.chest = book.nearestOwn(
                 run.who.blockPosition(),
                 this.within,
-                where -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Box.at(level, where) != null
+                where -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Box.at(level, run.who.home().home(), where) != null
             );
             return run.chest != null ? "да" : "нет";
         }
@@ -133,7 +133,7 @@ final class ChestWords {
                     break;
                 case PUT:
                     Gaze.eye3(who, ChestWords.centre(this.chest));
-                    Container box = Box.at(level, this.chest);
+                    Container box = Box.at(level, who.home().home(), this.chest);
                     if (box == null) {
                         this.shut(level);
                         this.finish(run);

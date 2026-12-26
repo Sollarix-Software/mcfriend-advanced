@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 final class ToTheChest {
     static final int WILL_REACH = 1200;
     static final int PAUSE = 10;
+    private net.minecraft.world.level.block.entity.BlockEntity selected;
     private BlockPos chest;
     private int step2;
     private int pause;
@@ -22,6 +23,7 @@ final class ToTheChest {
 
     void began2(BoryaEntity who, BlockPos chest) {
         this.chest = chest;
+        this.selected = chest != null && who.level().isLoaded(chest) ? who.level().getBlockEntity(chest) : null;
         this.step2 = 0;
         this.pause = 0;
         this.began = who.tickCount;
@@ -33,7 +35,9 @@ final class ToTheChest {
     }
 
     ToTheChest.Result tick(ServerLevel world3, BoryaEntity who, Consumer<Container> task2) {
-        if (this.chest == null) {
+        if (this.chest == null || selected == null || !world3.isLoaded(chest)
+                || selected != world3.getBlockEntity(chest) || !net.donila.friend.box.HomeStorage.allowed(world3, chest, who.home().home())) {
+            this.closes2(world3);
             return ToTheChest.Result.NOT_STEPPED_TO;
         }
 
@@ -44,7 +48,7 @@ final class ToTheChest {
                 this.stop(who);
                 // Бочку тоже: HouseholdChests.foundChest (семена, мотыга, корм, ножницы) выбирает и сундук, и бочку.
                 if ((world3.getBlockState(this.chest).getBlock() instanceof ChestBlock || world3.getBlockState(this.chest).getBlock() instanceof BarrelBlock)
-                    && Box.at(world3, this.chest) != null) {
+                    && Box.at(world3, who.home().home(), this.chest) != null) {
                     Box.open(world3, this.chest);
                     Gaze.eye3(who, Vec3.atCenterOf(this.chest));
                     this.step2 = 1;
@@ -69,9 +73,16 @@ final class ToTheChest {
             }
 
             if (this.step2 == 1) {
-                Container boxN = Box.at(world3, this.chest);
+                Container boxN = Box.at(world3, who.home().home(), this.chest);
                 if (boxN != null) {
+                    var before = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+                    for (int i = 0; i < boxN.getContainerSize(); i++) before.add(boxN.getItem(i).copy());
                     task2.accept(boxN);
+                    for (int i = 0; i < before.size(); i++) {
+                        if (before.get(i).getCount() > boxN.getItem(i).getCount()) {
+                            net.donila.friend.box.HomeStorage.remember(who, chest, before.get(i));
+                        }
+                    }
                     boxN.setChanged();
                     who.bag().setChanged();
                 }

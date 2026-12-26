@@ -1,0 +1,79 @@
+package net.donila.friend.task;
+
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import net.donila.friend.box.Box;
+import net.donila.friend.box.HomeStorage;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeMemory;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
+
+final class StorageAcceptance {
+    private static final UUID OWNER = new UUID(169, 1);
+
+    static void run(ServerLevel level, boolean restart) {
+        BlockPos pos = level.getSharedSpawnPos().above(10);
+        level.getChunkAt(pos);
+        var home = home(pos, OWNER);
+        if (restart) {
+            require(!HomeStorage.allowed(level, pos, home), "denial after restart");
+            require(HomeStorage.allowed(level, pos, home(pos, new UUID(169, 2))), "independent profile");
+            return;
+        }
+        var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Storage"), ClientInformation.createDefault());
+        owner.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 2.5, 180, 0);
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        who.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 1.5, 0, 0);
+        who.home().setDown2(home);
+        who.home2();
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.TYPE, ChestType.LEFT), 2);
+        level.setBlock(pos.east(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.TYPE, ChestType.RIGHT), 2);
+        var chest = Box.at(level, home, pos);
+        require(chest != null && chest.getContainerSize() == 54, "paired inventory");
+        chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+        var visit = new ToTheChest();
+        visit.began2(who, pos);
+        require(HomeStorage.choose(owner, home, pos, "storage_deny"), "wheel denial");
+        require(!HomeStorage.allowed(level, pos.east(), home), "other half blocked");
+        require(HomeStorage.action(owner, home(pos, UUID.randomUUID()), pos) == null, "foreign owner cannot see mark");
+        require(HomeStorage.action(owner, home, pos).id().equals("storage_allow"), "owner sees correct wheel action");
+        require(visit.tick(level, who, c -> c.clearContent()) == ToTheChest.Result.NOT_STEPPED_TO
+                && chest.getItem(0).getCount() == 8, "revocation in transit");
+        require(HomeStorage.choose(owner, home, pos, "storage_allow") && HomeStorage.allowed(level, pos.east(), home), "both allowed");
+        var barrel = pos.west();
+        level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
+        var box = Box.at(level, home, barrel);
+        var stack = new ItemStack(Items.APPLE, 7);
+        box.setItem(0, new ItemStack(Items.BREAD));
+        require(Excess.rank(who, barrel, box, stack) > Excess.rank(who, pos, chest, stack), "category");
+        HomeStorage.remember(who, pos, stack);
+        require(Excess.rank(who, barrel, box, stack) < Excess.rank(who, pos, chest, stack), "origin first");
+        for (int i = 0; i < box.getContainerSize(); i++) box.setItem(i, new ItemStack(Items.DIRT, 64));
+        require(Excess.inBoxN(box, stack.copy()).getCount() == 7, "full barrel");
+        visit.began2(who, barrel);
+        level.removeBlock(barrel, false);
+        level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
+        require(visit.tick(level, who, c -> c.clearContent()) == ToTheChest.Result.NOT_STEPPED_TO, "replacement");
+        require(HomeStorage.choose(owner, home, pos, "storage_deny"), "save rule");
+    }
+
+    private static HomeMemory.Home home(BlockPos p, UUID owner) {
+        int x = p.getX(), z = p.getZ();
+        return new HomeMemory.Home(x, z, p.getY() - 2, p.getY() + 2,
+            new float[]{x-3, x+4, x+4, x-3}, new float[]{z-3, z-3, z+4, z+4},
+            HomeGuess.Tier.HOME, 1, true, 1, owner);
+    }
+
+    private static void require(boolean value, String message) {
+        if (!value) throw new IllegalStateException(message);
+    }
+}

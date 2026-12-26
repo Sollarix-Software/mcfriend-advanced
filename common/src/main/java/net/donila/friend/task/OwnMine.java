@@ -589,7 +589,8 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont
+                    && net.donila.friend.box.HomeStorage.allowed(world3, toward, home)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
                     if (s.is(Items.IRON_INGOT)) {
@@ -673,11 +674,11 @@ public final class OwnMine {
         if (who.level() instanceof ServerLevel world3) {
             net.donila.friend.home.HomeMemory.Home home = who.home().home();
             if (home != null && who.bag() instanceof BoryaSack sack) {
-                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
+                collectFromHome(who, world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
                 if (carriedTorchCount(who) < 8) {
                     // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
-                    collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
-                    collectFromHome(world3, home, sack, s -> s.is(Items.STICK), 4);
+                    collectFromHome(who, world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
+                    collectFromHome(who, world3, home, sack, s -> s.is(Items.STICK), 4);
                     craftTorchesFromBag(who, 16);
                 }
             }
@@ -691,6 +692,7 @@ public final class OwnMine {
     }
 
     private static void collectFromHome(
+        BoryaEntity who,
         ServerLevel world3,
         net.donila.friend.home.HomeMemory.Home home,
         BoryaSack sack,
@@ -709,11 +711,15 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont
+                    && net.donila.friend.box.HomeStorage.allowed(world3, toward, home)) {
                 for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
                     ItemStack s = cont.getItem(i);
                     if (!s.isEmpty() && filter.test(s)) {
-                        must -= transferToSack(cont, i, sack, must);
+                        ItemStack sample = s.copyWithCount(1);
+                        int moved = transferToSack(cont, i, sack, must);
+                        if (moved > 0) net.donila.friend.box.HomeStorage.remember(who, toward, sample);
+                        must -= moved;
                     }
                 }
             }
@@ -884,7 +890,8 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont
+                    && net.donila.friend.box.HomeStorage.allowed(world3, toward, home)) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
                 for (int i = 0; i < cont.getContainerSize(); i++) {
