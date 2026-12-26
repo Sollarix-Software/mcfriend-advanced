@@ -27,6 +27,8 @@ def process(project, log, mode, evidence, port, user=None, address=None):
     evidence.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, MCFRIEND_COMPANION_TEST=mode, MCFRIEND_COMPANION_OUTPUT=str(evidence),
                MCFRIEND_COMPANION_PORT=str(port), LIBGL_ALWAYS_SOFTWARE="1")
+    if not user and project.name == "fabric-1.21.1":
+        env["MCFRIEND_COMPANION_FABRIC_SERVER"] = "1"
     if mode != "shared":
         env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dmcfriend.personalCompanions=true"
     gradle = [

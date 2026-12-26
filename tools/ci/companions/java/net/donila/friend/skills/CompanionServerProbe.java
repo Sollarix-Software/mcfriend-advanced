@@ -36,7 +36,16 @@ public final class CompanionServerProbe {
         if (MODE == null) return;
         Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
         if (stage == 10) {
-            if (server.isDedicatedServer() && Files.exists(evidence.resolve("stop"))) server.halt(false);
+            if (server.isDedicatedServer() && Files.exists(evidence.resolve("stop"))) {
+                // Loom keeps non-daemon threads after saving. Only exit this CI process
+                // once the server has actually finished stopping, as in CraftingOrderAcceptance.
+                if ("1".equals(System.getenv("MCFRIEND_COMPANION_FABRIC_SERVER"))) {
+                    net.donila.friend.platform.Platform.get().events().serverStopped(stopped -> {
+                        if (stopped == server) Runtime.getRuntime().halt(0);
+                    });
+                }
+                server.halt(false);
+            }
             return;
         }
         ServerLevel world = server.overworld();
