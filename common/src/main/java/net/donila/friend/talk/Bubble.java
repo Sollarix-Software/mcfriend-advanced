@@ -52,6 +52,7 @@ public final class Bubble {
     private Map<String, String> translations = Map.of();
     private String howNow = "спокойно";
     private int numberNow;
+    private CompoundTag privateSpeech;
 
     private static final int HISTORY_LIMIT = 32;
     private final ListTag history = new ListTag();
@@ -59,6 +60,7 @@ public final class Bubble {
     private void remember(Lines.Phrase phrase) {
         CompoundTag entry = new CompoundTag();
         entry.putString("text", phrase.text());
+        if (this.who.hasCustomName()) entry.putString("speaker", this.who.getName().getString());
         entry.putLong("tick", this.who.level().getGameTime());
         entry.putBoolean("addressed", phrase.youDat());
         CompoundTag translations = new CompoundTag();
@@ -554,7 +556,20 @@ public final class Bubble {
     private void placed2(String text, Map<String, String> textTranslations) {
         CompoundTag bundle = stackUp(text, textTranslations, this.mood, this.number);
         if (this.whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
-        this.who.getEntityData().set(this.KEY, bundle);
+        if (this.whose instanceof net.donila.friend.entity.CompanionMeetings) bundle.putBoolean("social", true);
+        if (this.who instanceof BoryaEntity borya && this.who.level() instanceof net.minecraft.server.level.ServerLevel level
+                && borya.ownerId().isPresent()) {
+            boolean social = bundle.getBoolean("social");
+            var owner = level.getServer().getPlayerList().getPlayer(borya.ownerId().orElseThrow());
+            var platform = net.donila.friend.platform.Platform.get();
+            if (owner != null && owner.level() == level && platform.canSend(owner, PrivateSpeech.TYPE)) {
+                platform.sendToPlayer(owner, new PrivateSpeech(this.who.getId(), social ? began() : bundle));
+            }
+            this.who.getEntityData().set(this.KEY, social ? bundle : began());
+            readSpeech(bundle);
+        } else {
+            this.who.getEntityData().set(this.KEY, bundle);
+        }
     }
 
     static int hang(String piece3) {
@@ -641,8 +656,20 @@ public final class Bubble {
         }
     }
 
+    public void acceptPrivateSpeech(CompoundTag bundle) {
+        this.privateSpeech = bundle.getString("т").isEmpty() ? null : bundle;
+        takesApart();
+    }
+
+    private CompoundTag visibleSpeech() {
+        return privateSpeech == null ? this.who.getEntityData().get(this.KEY) : privateSpeech;
+    }
+
     private void takesApart() {
-        CompoundTag bundle = (CompoundTag)this.who.getEntityData().get(this.KEY);
+        readSpeech(visibleSpeech());
+    }
+
+    private void readSpeech(CompoundTag bundle) {
         this.text = bundle.getString("т");
         Map<String, String> read = new HashMap<>();
         if (bundle.contains("те")) {
@@ -667,7 +694,13 @@ public final class Bubble {
      * иначе русский. Вызывается только клиентским кодом.
      */
     public boolean chatReplyForClient() {
-        return this.who.getEntityData().get(this.KEY).getBoolean("chatReply");
+        return visibleSpeech().getBoolean("chatReply");
+    }
+
+    public boolean visibleTo(net.minecraft.world.entity.player.Player player) {
+        return !(this.who instanceof BoryaEntity borya)
+            || borya.allowsControl(player)
+            || this.who.getEntityData().get(this.KEY).getBoolean("social");
     }
 
     public String textForClient() {

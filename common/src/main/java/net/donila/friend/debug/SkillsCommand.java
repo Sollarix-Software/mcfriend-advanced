@@ -19,45 +19,56 @@ public final class SkillsCommand {
     private SkillsCommand() {
     }
 
+    private static int scoped(CommandSourceStack source, java.util.function.IntSupplier command)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (!net.donila.friend.entity.Companions.personal(source.getServer())) return command.getAsInt();
+        var player = source.getPlayerOrException();
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            int result = command.getAsInt();
+            net.donila.friend.skills.SkillSync.send(player, true);
+            return result;
+        }
+    }
+
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("skills")
                                     .requires(who2 -> who2.hasPermission(2)))
                                 .then(
-                                    ((LiteralArgumentBuilder)Commands.literal("level").executes(c -> levelN((CommandSourceStack)c.getSource(), 1)))
+                                    ((LiteralArgumentBuilder)Commands.literal("level").executes(c -> scoped((CommandSourceStack)c.getSource(), () -> levelN((CommandSourceStack)c.getSource(), 1))))
                                         .then(
                                             Commands.argument("amount", IntegerArgumentType.integer(1, 100))
-                                                .executes(c -> levelN((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount")))
+                                                .executes(c -> scoped((CommandSourceStack)c.getSource(), () -> levelN((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount"))))
                                         )
                                 ))
-                            .then(Commands.literal("reset").executes(c -> {
+                            .then(Commands.literal("reset").executes(c -> scoped((CommandSourceStack)c.getSource(), () -> {
                                 FightProgress.reset();
                                 return say2((CommandSourceStack)c.getSource());
-                            })))
+                            }))))
                         .then(
                             ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("mine")
                                         .then(
                                             ((LiteralArgumentBuilder)Commands.literal("level")
-                                                    .executes(c -> levelNMine((CommandSourceStack)c.getSource(), 1)))
+                                                    .executes(c -> scoped((CommandSourceStack)c.getSource(), () -> levelNMine((CommandSourceStack)c.getSource(), 1))))
                                                 .then(
                                                     Commands.argument("amount", IntegerArgumentType.integer(1, 100))
                                                         .executes(
-                                                            c -> levelNMine((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount"))
-                                                        )
+                                                            c -> scoped((CommandSourceStack)c.getSource(), () -> levelNMine((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount"))
+                                                        ))
                                                 )
                                         ))
                                     .then(
                                         Commands.literal("xp")
-                                            .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(c -> {
+                                            .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(c -> scoped((CommandSourceStack)c.getSource(), () -> {
                                                 MineProgress.addExperience(IntegerArgumentType.getInteger(c, "amount"));
                                                 return sayMine((CommandSourceStack)c.getSource());
-                                            }))
+                                            })))
                                     ))
-                                .then(Commands.literal("reset").executes(c -> {
+                                .then(Commands.literal("reset").executes(c -> scoped((CommandSourceStack)c.getSource(), () -> {
                                     MineProgress.reset();
                                     return sayMine((CommandSourceStack)c.getSource());
-                                }))
+                                })))
                         )
                         .then(branchCommand("gardening", OpenSkills.GARDEN, BoryaSkills.BED))
                         .then(branchCommand("husbandry", OpenSkills.HERD, BoryaSkills.BEAST))
@@ -69,27 +80,27 @@ public final class SkillsCommand {
         return Commands.literal(name)
             .then(
                 Commands.literal("point")
-                    .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, 1))
+                    .executes(c -> scoped((CommandSourceStack)c.getSource(), () -> pointsBranch(c.getSource(), branch, boryaNode, 1)))
                     .then(
                         Commands.argument("amount", IntegerArgumentType.integer(1, 5))
-                            .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount")))
+                            .executes(c -> scoped((CommandSourceStack)c.getSource(), () -> pointsBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount"))))
                     )
             )
             .then(
                 Commands.literal("tier")
                     .then(
                         Commands.argument("amount", IntegerArgumentType.integer(0, 5))
-                            .executes(c -> tierBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount")))
+                            .executes(c -> scoped((CommandSourceStack)c.getSource(), () -> tierBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount"))))
                     )
             )
-            .then(Commands.literal("unlock").executes(c -> {
+            .then(Commands.literal("unlock").executes(c -> scoped((CommandSourceStack)c.getSource(), () -> {
                 OpenSkills.opens2(OpenSkills.BORYA, boryaNode);
                 return sayBranch(c.getSource(), branch);
-            }))
-            .then(Commands.literal("reset").executes(c -> {
+            })))
+            .then(Commands.literal("reset").executes(c -> scoped((CommandSourceStack)c.getSource(), () -> {
                 BranchPoints.reset(branch);
                 return sayBranch(c.getSource(), branch);
-            }));
+            })));
     }
 
     private static int pointsBranch(CommandSourceStack fromWhere, String branch, String boryaNode, int howMany) {

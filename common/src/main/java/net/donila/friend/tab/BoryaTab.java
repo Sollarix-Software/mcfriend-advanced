@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
+import java.util.HashSet;
+import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -21,7 +24,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Ent
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -54,14 +56,17 @@ public final class BoryaTab {
     }
 
     public static void register() {
-        Platform.get().events().entityLoad((entity, level) -> {
-            if (entity instanceof BoryaEntity borya) {
-                add(borya, level.getServer());
+        Platform.get().events().serverTickEnd(server -> {
+            if (server.getTickCount() % 20 != 0) return;
+            Set<UUID> visible = new HashSet<>();
+            for (ServerLevel level : server.getAllLevels()) {
+                for (BoryaEntity borya : level.getEntities(ModEntities.BORYA, b -> !b.isRemoved())) {
+                    visible.add(borya.getUUID());
+                    add(borya, server);
+                }
             }
-        });
-        Platform.get().events().entityUnload((entity, level) -> {
-            if (entity instanceof BoryaEntity borya) {
-                removeUnlessMoved(borya.getUUID(), level.getServer());
+            for (UUID id : List.copyOf(SHOWN.keySet())) {
+                if (!visible.contains(id)) remove(id, server);
             }
         });
         Platform.get().events().playerJoin((player, server) -> {
@@ -74,15 +79,21 @@ public final class BoryaTab {
 
     private static void add(BoryaEntity borya, MinecraftServer server) {
         UUID id = borya.getUUID();
-        // Уход.register отбрасывает Борю того, кто ушёл навсегда: такого в Tab показывать незачем.
-        if (borya.isRemoved() || SHOWN.containsKey(id)) {
-            return;
+        Component name = borya.getName();
+        UUID owner = borya.ownerId().orElse(null);
+        if (owner != null) {
+            ServerPlayer online = server.getPlayerList().getPlayer(owner);
+            GameProfile ownerProfile = online == null
+                ? server.getProfileCache().get(owner).orElse(null) : online.getGameProfile();
+            if (ownerProfile != null) name = name.copy().append(" · ").append(ownerProfile.getName());
         }
+        Entry previous = SHOWN.get(id);
+        if (previous != null && name.equals(previous.displayName())) return;
 
         GameProfile profile = new GameProfile(id, PROFILE_NAME);
         profile.getProperties().put(ICON_MARK, new Property(ICON_MARK, "1"));
         // Имя берём компонентом: перевод «Боря»/«Borya» клиент сделает по своему языку.
-        Entry entry = new Entry(id, profile, true, LATENCY_MS, GameType.SURVIVAL, borya.getName(), null);
+        Entry entry = new Entry(id, profile, true, LATENCY_MS, GameType.SURVIVAL, name, null);
 
         Packet<?> packet = addPacket(entry);
         if (packet == null) {
@@ -92,22 +103,6 @@ public final class BoryaTab {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             send(player, packet);
         }
-    }
-
-    /**
-     * При смене мира Боря выгружается в старом мире и загружается в новом, причём порядок событий
-     * зависит от лоадера. Поэтому запись убираем только на следующем тике и только если Бори нигде нет.
-     */
-    private static void removeUnlessMoved(UUID id, MinecraftServer server) {
-        server.execute(() -> {
-            for (ServerLevel level : server.getAllLevels()) {
-                Entity entity = level.getEntity(id);
-                if (entity != null && !entity.isRemoved()) {
-                    return;
-                }
-            }
-            remove(id, server);
-        });
     }
 
     private static void remove(UUID id, MinecraftServer server) {

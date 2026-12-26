@@ -48,7 +48,7 @@ public final class BoryaBag extends AbstractContainerMenu {
 
     public static void register() {
         Platform.get().events().attackEntity((player, world3, hand, who2, landed) -> {
-            if (who2 instanceof BoryaEntity borya && may(player)) {
+            if (who2 instanceof BoryaEntity borya && borya.allowsControl(player) && may(player)) {
                 if (!world3.isClientSide) {
                     opens2(player, borya);
                 }
@@ -65,7 +65,10 @@ public final class BoryaBag extends AbstractContainerMenu {
     }
 
     public static void opens2(Player player, BoryaEntity borya) {
-        player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaBag(id, your, borya), Component.translatable("mcfriend.bag.capacity", net.donila.friend.skills.BoryaSkills.bagSlots())));
+        if (!borya.allowsControl(player)) return;
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+            player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaBag(id, your, borya), Component.translatable("mcfriend.bag.capacity", net.donila.friend.skills.BoryaSkills.bagSlots())));
+        }
     }
 
     public BoryaBag(int id, Inventory your) {
@@ -87,8 +90,7 @@ public final class BoryaBag extends AbstractContainerMenu {
                 int slot = i + row * 9;
                 this.addSlot(new Slot(sack, slot, 8 + i * 18, 18 + row * 18) {
                     @Override public boolean mayPlace(ItemStack stack) {
-                        return slot < (borya == null ? net.donila.friend.skills.HomeSkillNetwork.slots()
-                            : net.donila.friend.skills.BoryaSkills.bagSlots());
+                        return slot < BoryaBag.this.visibleSlots();
                     }
                 });
             }
@@ -124,6 +126,13 @@ public final class BoryaBag extends AbstractContainerMenu {
         }
     }
 
+    private int visibleSlots() {
+        if (whose == null) return net.donila.friend.skills.HomeSkillNetwork.slots();
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(whose)) {
+            return net.donila.friend.skills.BoryaSkills.bagSlots();
+        }
+    }
+
     public ItemStack quickMoveStack(Player player, int slot) {
         Slot slotx = (Slot)this.slots.get(slot);
         if (slotx != null && slotx.hasItem()) {
@@ -133,7 +142,7 @@ public final class BoryaBag extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(s, BORYA, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(s, 0, net.donila.friend.skills.BoryaSkills.bagSlots(), false)) {
+            } else if (!this.moveItemStackTo(s, 0, visibleSlots(), false)) {
                 return ItemStack.EMPTY;
             }
 

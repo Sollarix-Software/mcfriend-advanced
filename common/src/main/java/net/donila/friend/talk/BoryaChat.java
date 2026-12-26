@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.mind.Llm;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.platform.Platform;
@@ -32,28 +33,34 @@ public final class BoryaChat {
     }
 
     public static void onMessage(ServerPlayer from, String message) {
-        var addressed = ADDRESS.matcher(message.strip());
-        if (!addressed.matches() || from.isSpectator()) return;
-
+        if (from.isSpectator()) return;
         MinecraftServer server = from.serverLevel().getServer();
-        if (server.isSameThread()) {
-            request(server, from, addressed.group(1));
-        } else {
-            String question = addressed.group(1);
-            server.execute(() -> request(server, from, question));
-        }
+        if (server.isSameThread()) request(server, from, message);
+        else server.execute(() -> request(server, from, message));
     }
 
-    private static void request(MinecraftServer server, ServerPlayer from, String question) {
+    private static String question(BoryaEntity borya, String message) {
+        var standard = ADDRESS.matcher(message.strip());
+        if (standard.matches()) return standard.group(1);
+        if (!borya.hasCustomName()) return null;
+        String name = Pattern.quote(borya.getName().getString());
+        var custom = Pattern.compile("^(?:@?" + name + "\\s*[,!:—-]\\s*|@" + name + "\\s+)(\\S.*)$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS).matcher(message.strip());
+        return custom.matches() ? custom.group(1) : null;
+    }
+
+    private static void request(MinecraftServer server, ServerPlayer from, String message) {
         Settings settings = Settings.get();
         double range = Math.min(24.0, settings.hearingRange);
-        if (!settings.enabled || !(range > 0) || server.getPlayerList().getPlayer(from.getUUID()) != from) return;
+        if (!CompanionAi.enabled(server) || !(range > 0) || server.getPlayerList().getPlayer(from.getUUID()) != from) return;
 
         double maxDistance = range * range;
         BoryaEntity borya = from.serverLevel().getEntities(ModEntities.BORYA, candidate ->
                 canAnswer(from, candidate, maxDistance))
             .stream().min(Comparator.comparingDouble(from::distanceToSqr)).orElse(null);
-        if (borya == null || borya.bubble().my(BoryaChat.class) || !PENDING.add(borya)) return;
+        if (borya == null || borya.bubble().my(BoryaChat.class)) return;
+        String question = question(borya, message);
+        if (question == null || !PENDING.add(borya)) return;
 
         Llm.Settings provider = settings.forRequest();
         CompletableFuture<String> response;
@@ -72,7 +79,7 @@ public final class BoryaChat {
                     return;
                 }
                 Settings current = Settings.get();
-                if (answer == null || answer.isBlank() || !current.enabled || !provider.equals(current.forRequest())
+                if (answer == null || answer.isBlank() || !CompanionAi.enabled(server) || !provider.equals(current.forRequest())
                         || server.getPlayerList().getPlayer(from.getUUID()) != from || !canAnswer(from, borya, maxDistance)) return;
 
                 String text = answer.strip().replaceAll("\\s+", " ");
@@ -86,7 +93,7 @@ public final class BoryaChat {
     }
 
     private static boolean canAnswer(ServerPlayer from, BoryaEntity borya, double maxDistance) {
-        return from.isAlive() && !from.isSpectator() && borya.isAlive() && !borya.isSleeping() && !borya.inFaint()
+        return from.isAlive() && !from.isSpectator() && borya.allowsControl(from) && borya.isAlive() && !borya.isSleeping() && !borya.inFaint()
             && borya.level() == from.level() && borya.distanceToSqr(from) <= maxDistance;
     }
 }

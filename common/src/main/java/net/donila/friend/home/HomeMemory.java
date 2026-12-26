@@ -204,7 +204,7 @@ public final class HomeMemory {
             this.question(world3.getGameTime());
             if (++this.tick2 >= 200) {
                 this.tick2 = 0;
-                if (world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), 128.0, EntitySelector.NO_SPECTATORS) instanceof ServerPlayer player
+                if (who.nearbyOwner(128.0) instanceof ServerPlayer player
                     && player.isAlive()) {
                     return this.check(who, player);
                 } else {
@@ -216,7 +216,7 @@ public final class HomeMemory {
     }
 
     public boolean check(BoryaEntity who, ServerPlayer player) {
-        if (who == null || player == null) {
+        if (who == null || !who.allowsControl(player)) {
             return false;
         }
 

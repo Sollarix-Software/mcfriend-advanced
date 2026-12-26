@@ -1,0 +1,16 @@
+// Opt-in sources and mixins, used only by the multiplayer acceptance workflow.
+def probe = rootProject.file('../../tools/ci/companions/java')
+sourceSets.main.java.srcDir probe
+
+tasks.named('processResources') {
+    inputs.property('companionProbe', true)
+    doLast {
+        [['mcfriend.mixins.json', 'mixins', 'CompanionServerProbeMixin'],
+         ['mcfriend.client.mixins.json', 'client', 'CompanionClientProbeMixin']].each { config ->
+            File file = new File(destinationDir, config[0])
+            def json = new groovy.json.JsonSlurper().parse(file)
+            json[config[1]].add(config[2])
+            file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+        }
+    }
+}

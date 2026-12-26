@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 
 final class StorageAcceptance {
     private static final UUID OWNER = new UUID(169, 1);
+    private static final UUID NEIGHBOR = new UUID(169, 2);
 
     static void run(ServerLevel level, boolean restart) {
         BlockPos pos = level.getSharedSpawnPos().above(10);
@@ -26,7 +27,7 @@ final class StorageAcceptance {
         var home = home(pos, OWNER);
         if (restart) {
             require(!HomeStorage.allowed(level, pos, home), "denial after restart");
-            require(HomeStorage.allowed(level, pos, home(pos, new UUID(169, 2))), "independent profile");
+            require(HomeStorage.allowed(level, pos, home(pos, NEIGHBOR)), "independent profile");
             return;
         }
         var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Storage"), ClientInformation.createDefault()) {
@@ -39,6 +40,7 @@ final class StorageAcceptance {
         owner.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 2.5, 180, 0);
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         who.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + 1.5, 0, 0);
+        who.setOwnerId(OWNER);
         who.home().setDown2(home);
         who.home2();
         level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.TYPE, ChestType.LEFT), 2);
@@ -52,7 +54,16 @@ final class StorageAcceptance {
         require(net.minecraft.network.chat.Component.translatable("mcfriend.storage.denied").getString().equals(owner.mark),
                 "denied mark sent to owner");
         require(!HomeStorage.allowed(level, pos.east(), home), "other half blocked");
-        require(HomeStorage.action(owner, home(pos, UUID.randomUUID()), pos) == null, "foreign owner cannot see mark");
+        var other = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        other.setOwnerId(NEIGHBOR);
+        other.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 1.5, 0, 0);
+        other.home().setDown2(home(pos, NEIGHBOR));
+        other.home2();
+        require(who.allowsControl(owner) && !other.allowsControl(owner), "personal companion selection");
+        require(HomeStorage.action(owner, other.home().home(), pos) == null, "foreign owner cannot see mark");
+        require(Box.at(level, who.home().home(), pos) == null
+                && Box.at(level, other.home().home(), pos.east()).countItem(Items.IRON_INGOT) == 8,
+                "same paired chest, separate permissions");
         require(HomeStorage.action(owner, home, pos).id().equals("storage_allow"), "owner sees correct wheel action");
         require(visit.tick(level, who, c -> c.clearContent()) == ToTheChest.Result.NOT_STEPPED_TO
                 && chest.getItem(0).getCount() == 8, "revocation in transit");
