@@ -26,7 +26,13 @@ public final class RecoveryNetwork {
         network.s2c(State.TYPE, State.CODEC);
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String skill = BoryaSkills.fromBit(buy.mask);
-            if (skill != null) RecoveryModule.buy(context.player(), skill);
+            ServerPlayer player = context.player();
+            if (skill != null && net.donila.friend.entity.Companions.connected(player)) {
+                try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+                    RecoveryModule.buy(player, skill);
+                }
+                net.donila.friend.skills.SkillSync.send(player, true);
+            }
         }));
     }
 
@@ -46,6 +52,12 @@ public final class RecoveryNetwork {
 
     static void sendState(ServerPlayer player, BlockPos marker) {
         if (!Platform.get().canSend(player, State.TYPE)) return;
+        try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            sendForOwner(player, marker);
+        }
+    }
+
+    private static void sendForOwner(ServerPlayer player, BlockPos marker) {
         int learned = (BoryaSkills.learned(BoryaSkills.FIRST_AID) ? 1 : 0)
             | (BoryaSkills.learned(BoryaSkills.RETURN_ITEMS) ? 2 : 0);
         Platform.get().sendToPlayer(player, new State(RecoveryModule.availability(), learned, BoryaProgress.points(), marker));

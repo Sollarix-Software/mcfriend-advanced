@@ -44,6 +44,23 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
     private final ModelPart tail3;
     /** Сглаженный вес прижатия на этот кадр, 0…1. */
     private float tailBlend;
+    private int coat = -1;
+
+    @Override
+    public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer vertices,
+            int light, int overlay, int color) {
+        if (this.coat >= 0 && this.coat < 16) {
+            int dye = net.minecraft.world.item.DyeColor.byId(this.coat).getTextureDiffuseColor();
+            int red = ((dye >> 16 & 255) * 3 + 255) / 4;
+            int green = ((dye >> 8 & 255) * 3 + 255) / 4;
+            int blue = ((dye & 255) * 3 + 255) / 4;
+            color = color & 0xff000000
+                | ((color >> 16 & 255) * red / 255) << 16
+                | ((color >> 8 & 255) * green / 255) << 8
+                | (color & 255) * blue / 255;
+        }
+        super.renderToBuffer(pose, vertices, light, overlay, color);
+    }
 
     BoryaModel(ModelPart root) {
         super(root, true);
@@ -87,6 +104,7 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
 
     public void setupAnim(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
         super.setupAnim(who, step2, span, time, head, tilt);
+        this.coat = who instanceof BoryaEntity borya ? borya.coat() : -1;
         if (who.hasPose(Pose.SLEEPING)) {
             for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
                 parts2.xRot = 0.0F;

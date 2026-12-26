@@ -84,9 +84,7 @@ public final class Teleport {
 
             if (!Sleep.timeToSleep(who)) {
                 Task task2 = who.tasks().current();
-                Player you = world3.getNearestPlayer(
-                    who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-                );
+                Player you = who.nearbyOwner(-1.0);
                 boolean notWillReach = task2 instanceof Follow track && track.notWillReach(who);
                 boolean run2 = you != null && youRun(who, world3, you);
                 boolean onPrepRun = run2
@@ -505,7 +503,7 @@ public final class Teleport {
     }
 
     private static Player nearest2(ServerLevel world3, BoryaEntity who) {
-        return world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+        return who.nearbyOwner(-1.0);
     }
 
     private static boolean againCarry(ServerLevel world3, BoryaEntity who, Player you, BlockPos near, String whySo) {

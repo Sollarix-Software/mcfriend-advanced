@@ -214,6 +214,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
             String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
             String prefix = Language.tr("%s назад").replace("%s", elapsed) + " · ";
+            String speaker = entry.getString("speaker");
+            prefix += (speaker.isEmpty() ? this.title.getString() : speaker) + " · ";
             if (entry.getBoolean("addressed")) prefix += Language.tr("говорит тебе") + " · ";
             for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
                 if (row >= historyOffset && row < historyOffset + 15) {
@@ -440,7 +442,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                         g.blit(TABLE, x, -13, 6.0F, 0.0F, Math.min(8, 26 - x), 26, 84, 26);
                     }
                     g.blit(TABLE, 26, -13, 68.0F, 0.0F, 16, 26, 84, 26);
-                    g.drawCenteredString(this.font, Language.tr("Боря"), 0, -4, 0xFFFFFFFF);
+                    g.drawCenteredString(this.font, this.title, 0, -4, 0xFFFFFFFF);
                 }
                 pose.popPose();
             }

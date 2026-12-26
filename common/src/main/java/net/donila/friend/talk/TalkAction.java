@@ -56,7 +56,7 @@ public final class TalkAction implements Action {
     @Override
     public Step start(Run run) {
         BoryaEntity who = run.who();
-        this.to = run.player() != null ? run.player() : who.level().getNearestPlayer(who, 32.0);
+        this.to = who.allowsControl(run.player()) ? run.player() : who.nearbyOwner(32.0);
         this.said = who.tickCount;
         if (this.to instanceof ServerPlayer player) {
             this.line = Talk.begin(

@@ -5,7 +5,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.world.entity.player.Player;
 
-/** Владелец Бори: UUID дома, иначе ближайший живой игрок. До #161 мир общий. */
+/** В общем режиме используем владельца дома или ближайшего игрока. */
 public final class FriendshipOwner {
     private FriendshipOwner() {
     }
@@ -14,6 +14,7 @@ public final class FriendshipOwner {
         if (borya == null) {
             return null;
         }
+        if (borya.ownerId().isPresent()) return borya.ownerId().get();
         HomeMemory.Home home = borya.home().home();
         if (home != null && home.whose() != null) {
             return home.whose();
@@ -28,7 +29,7 @@ public final class FriendshipOwner {
             return borya == null ? null : borya.level().getNearestPlayer(borya, 64.0);
         }
         Player player = borya.level().getPlayerByUUID(id);
-        return player != null ? player : borya.level().getNearestPlayer(borya, 64.0);
+        return player != null || borya.ownerId().isPresent() ? player : borya.level().getNearestPlayer(borya, 64.0);
     }
 
     public static boolean isOwner(BoryaEntity borya, Player player) {

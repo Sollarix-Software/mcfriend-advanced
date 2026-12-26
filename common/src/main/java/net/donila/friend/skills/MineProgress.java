@@ -200,6 +200,7 @@ public final class MineProgress {
         if (n2 != null && n2.firstDigWait) {
             n2.windowMineOpensMs = System.currentTimeMillis();
             n2.returnWiggle = false;
+            if (WorldSkills.clientView()) SkillSync.mineView(false);
         }
     }
 
@@ -207,6 +208,7 @@ public final class MineProgress {
         WorldSkills n2 = WorldSkills.get();
         if (n2 != null && n2.firstDigWait && n2.windowMineOpensMs > 0L && !n2.returnWiggle) {
             n2.returnWiggle = true;
+            if (WorldSkills.clientView()) SkillSync.mineView(true);
         }
     }
 
