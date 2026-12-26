@@ -1,4 +1,7 @@
 {
+  "mcfriend.lootr.unavailable": "Нужны свободное место в мешке и безопасная обстановка.",
+  "mcfriend.lootr.none": "Поблизости нет доступных сундуков или бочек Lootr.",
+  "mcfriend.lootr.return": "Боря передал предметов: %s. Проверьте остаток в мешке.",
   "mcfriend.ae2.received": "Боря достал из МЭ-сети %s.",
   "mcfriend.ae2.unavailable": "Боря не смог достать предмет из МЭ-сети.",
   "mcfriend.voice.borya": "Боря",
