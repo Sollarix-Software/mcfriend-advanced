@@ -1,4 +1,7 @@
 {
+  "mcfriend.lootr.unavailable": "Нужны свободное место в мешке и безопасная обстановка.",
+  "mcfriend.lootr.none": "Поблизости нет доступных сундуков или бочек Lootr.",
+  "mcfriend.lootr.return": "Боря передал предметов: %s. Проверьте остаток в мешке.",
   "mcfriend.ae2.received": "Боря достал из МЭ-сети %s.",
   "mcfriend.ae2.unavailable": "Боря не смог достать предмет из МЭ-сети.",
   "mcfriend.voice.borya": "Боря",
@@ -222,6 +225,9 @@
   "mcfriend.companion.legacy_unavailable": "Не удалось назначить Борю из старого сохранения.",
   "mcfriend.companion.ai_enabled": "Внешний ИИ в этом мире включён.",
   "mcfriend.companion.ai_disabled": "Внешний ИИ в этом мире выключен.",
+  "mcfriend.kitchen.need": "Нужны свободные доска и горячая кастрюля рядом в доме. В мешке должны быть нож, говядина, морковь, картофель, миска и свободная ячейка.",
+  "mcfriend.kitchen.stop": "Готовка прервана. Проверьте кастрюлю и мешок Бори.",
+  "mcfriend.kitchen.ready": "Боря передал вам рагу.",
   "mcfriend.order.title": "Заказ на изготовление",
   "mcfriend.order.item": "ID предмета",
   "mcfriend.order.quantity": "Кол-во",

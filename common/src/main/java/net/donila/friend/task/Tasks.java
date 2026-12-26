@@ -19,7 +19,9 @@ public final class Tasks {
     static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
     private final DeliverCarcass carcasses = new DeliverCarcass();
+    public final KitchenOrder kitchen = new KitchenOrder();
     private final CraftingOrder craftingOrder = new CraftingOrder();
+    public final LootrOrder lootr = new LootrOrder();
     private Task current;
     private Task pushesOut;
     private int broken;
@@ -29,7 +31,9 @@ public final class Tasks {
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
         this.all.add(0, this.carcasses);
+        this.all.add(this.kitchen);
         this.all.add(this.craftingOrder);
+        this.all.add(this.lootr);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 

@@ -1,0 +1,39 @@
+name: Fabric lootr acceptance
+on:
+  pull_request:
+    paths:
+      - 'loaders/fabric-1.21.1/**'
+      - 'common/**/task/LootrOrder.java'
+      - 'tools/ci/lootr/**'
+      - 'tools/ci/lootr_server.py'
+      - '.github/workflows/lootr.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lootr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fabric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Package server fixture
+        working-directory: loaders/fabric-1.21.1
+        run: bash ../../tools/ci/gradle-retry.sh ./gradlew remapJar -PlootrAcceptance --console=plain
+      - name: Exercise placed inventories
+        run: python3 tools/ci/lootr_server.py "$RUNNER_TEMP/lootr"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lootr-logs
+          path: ${{ runner.temp }}/lootr/*/logs/latest.log
