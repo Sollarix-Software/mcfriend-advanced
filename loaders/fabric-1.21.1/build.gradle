@@ -7,6 +7,7 @@ apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
 def lootrAcceptance = providers.gradleProperty('lootrAcceptance').isPresent()
+def miningAcceptance = providers.gradleProperty('miningAcceptance').isPresent()
 def craftingOrderAcceptance = providers.gradleProperty('craftingOrderAcceptance').isPresent()
 def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').isPresent()
 def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
@@ -102,6 +103,10 @@ if (dynamicTreesAcceptance) {
     }
 }
 
+if (miningAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/mining/java'
+}
+
 if (skillScreenAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/fabric-client/java'
 }
@@ -136,6 +141,7 @@ processResources {
     inputs.property 'craftingOrderAcceptance', craftingOrderAcceptance
     inputs.property 'emoteAcceptance', emoteAcceptance
     inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
+    inputs.property 'miningAcceptance', miningAcceptance
     inputs.property 'skillScreenAcceptance', skillScreenAcceptance
     inputs.property 'addressedChatAcceptance', addressedChatAcceptance
     inputs.property 'tooltipAcceptance', tooltipAcceptance
@@ -143,7 +149,7 @@ processResources {
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version
     }
-    if (lootrAcceptance || emoteAcceptance || skillScreenAcceptance || craftingOrderAcceptance) {
+    if (lootrAcceptance || emoteAcceptance || skillScreenAcceptance || miningAcceptance || craftingOrderAcceptance) {
         doLast {
             def metadataFile = new File(destinationDir, 'fabric.mod.json')
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
@@ -152,6 +158,9 @@ processResources {
                 metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
             }
             if (lootrAcceptance) metadata.entrypoints.main.add('net.donila.friend.fabric.LootrAcceptance')
+            if (miningAcceptance) {
+                metadata.entrypoints.client.add('net.donila.friend.task.MiningAcceptance')
+            }
             if (craftingOrderAcceptance) {
                 metadata.entrypoints.main.add('net.donila.friend.task.CraftingOrderAcceptance')
             }
