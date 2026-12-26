@@ -17,7 +17,11 @@ final class LootrPort implements LootrOrder.Access {
     }
 
     @Override public boolean eligible(ServerPlayer player, BlockEntity target) {
-        if (target.getClass() != LootrChestBlockEntity.class && target.getClass() != LootrBarrelBlockEntity.class) return false;
+        if (!(target instanceof LootrChestBlockEntity || target instanceof LootrBarrelBlockEntity)) return false;
+        // The Fabric barrel subclasses the common abstract block entity. Match the exact
+        // registered blocks to keep trapped chests and custom inventories out of the route.
+        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(target.getBlockState().getBlock());
+        if (!id.getNamespace().equals("lootr") || !(id.getPath().equals("lootr_chest") || id.getPath().equals("lootr_barrel"))) return false;
         var level = player.serverLevel();
         var pos = target.getBlockPos();
         if (player.isSpectator() || !player.isAlive() || player.containerMenu != player.inventoryMenu
