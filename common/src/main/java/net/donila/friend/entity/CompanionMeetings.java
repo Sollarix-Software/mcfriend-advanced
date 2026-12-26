@@ -130,7 +130,6 @@ public final class CompanionMeetings {
                 }
                 case HIDE -> {
                     if (elapsed == GREETING_TICKS) {
-                first.bubble().fallSilent();
                         ServerLevel level = (ServerLevel)first.level();
                         BlockPos hidingPlace = Spots.near(level, Spots.of(level), first.blockPosition(),
                             4, 7, 1, 1, first.blockPosition(), first.getBbHeight(), pos ->

@@ -366,7 +366,7 @@ public final class RecoveryModule {
     }
 
     private static boolean ownedBy(BoryaEntity borya, ServerPlayer player) {
-        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion && !companion.sharedCompanion()) {
             return companion.ownerId().filter(player.getUUID()::equals).isPresent();
         }
         var home = borya.home().home();
@@ -374,7 +374,7 @@ public final class RecoveryModule {
     }
 
     private static boolean accompanies(BoryaEntity borya, ServerPlayer player) {
-        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion && !companion.sharedCompanion()) {
             return companion.ownerId().filter(player.getUUID()::equals).isPresent();
         }
         var home = borya.home().home();

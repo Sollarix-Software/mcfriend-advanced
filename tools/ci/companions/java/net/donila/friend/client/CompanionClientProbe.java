@@ -17,8 +17,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.level.GameType;
 import org.lwjgl.glfw.GLFW;
@@ -120,6 +118,8 @@ public final class CompanionClientProbe {
                             "client appearance after restart differs");
                         stage = 5;
                     } else if (FightProgress.points() == 1 && game.screen == null) {
+                        // The mixin can run before the platform opens the pending prompt at tick end.
+                        if (!namedThroughOnboarding && ++wait < 100) return;
                         require(namedThroughOnboarding, "the owner did not get first-join naming");
                         CompanionProfile.update(name, alpha ? 1 : 2);
                         SkillSync.request("fight", node);
@@ -184,10 +184,6 @@ public final class CompanionClientProbe {
             stage = 10;
             game.stop();
         }
-    }
-
-    private static void clickCreate(Screen screen) {
-        click(screen, "selectWorld.create");
     }
 
     private static boolean click(Screen screen, String key) {

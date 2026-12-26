@@ -27,7 +27,8 @@ def process(project, log, mode, evidence, port, user=None, address=None):
     evidence.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, MCFRIEND_COMPANION_TEST=mode, MCFRIEND_COMPANION_OUTPUT=str(evidence),
                MCFRIEND_COMPANION_PORT=str(port), LIBGL_ALWAYS_SOFTWARE="1")
-    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dmcfriend.personalCompanions=true"
+    if mode != "shared":
+        env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dmcfriend.personalCompanions=true"
     gradle = [
         "./gradlew", "--console=plain", "--no-daemon", "--max-workers=2",
         "-PcompanionAcceptance", "-Dorg.gradle.jvmargs=-Xmx768m", "-x", "compileJava", "-x", "processResources",
@@ -103,11 +104,30 @@ def main():
     parser = argparse.ArgumentParser(description="Run real two-client Minecraft companion acceptance")
     parser.add_argument("project", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("mode", choices=["dedicated", "lan"])
+    parser.add_argument("mode", choices=["dedicated", "lan", "shared"])
     args = parser.parse_args()
     project, output = args.project.resolve(), args.output.resolve()
     try:
-        if args.mode == "dedicated":
+        if args.mode == "shared":
+            run = project / "run" / "companions-server"
+            run.mkdir(parents=True, exist_ok=True)
+            port = available_port()
+            (run / "eula.txt").write_text("eula=true\n", encoding="ascii")
+            (run / "server.properties").write_text(
+                f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=shared-fixture\n",
+                encoding="ascii")
+            for mode in ("shared", "upgrade"):
+                out = output / mode
+                out.mkdir(parents=True)
+                with process(project, out / "server.log", mode, out / "server", port) as server:
+                    wait_for([server], [(server[1], f"CI_COMPANIONS_SERVER_OK {mode}")])
+                    (out / "stop").touch()
+                    if server[0].wait(timeout=45) != 0:
+                        raise RuntimeError("Shared server failed to stop")
+                if mode == "shared":
+                    # Simulate the old save format without a mode marker.
+                    (run / "shared-fixture/data/mcfriend_companions.dat").unlink()
+        elif args.mode == "dedicated":
             dedicated(project, output / "dedicated", "dedicated")
             dedicated(project, output / "restart", "restart")
         else:

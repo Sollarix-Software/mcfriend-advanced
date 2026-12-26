@@ -74,12 +74,12 @@ public final class Companions extends SavedData {
                     return;
                 }
             } else {
-                data.identifyLegacy(borya, level.getServer());
+                data.identifyLegacy(borya);
             }
         });
     }
 
-    private void identifyLegacy(BoryaEntity borya, MinecraftServer server) {
+    private void identifyLegacy(BoryaEntity borya) {
         UUID id = borya.getUUID();
         if (entities.containsValue(id)) {
             entities.forEach((owner, entity) -> {
@@ -97,13 +97,10 @@ public final class Companions extends SavedData {
         Companions data = of(server);
         if (!data.personal || data.legacyOwner != null) return false;
         UUID entityId = data.legacyEntity;
-        if (entityId != null && data.entities.containsKey(owner)) return false;
-        if (entityId == null && data.hasUnidentifiedEntity(server)) return false;
-        if (entityId != null) {
-            data.entities.put(owner, entityId);
-            BoryaEntity borya = loaded(server, entityId);
-            if (borya != null) borya.setOwnerId(owner);
-        }
+        if (entityId == null || data.entities.containsKey(owner)) return false;
+        data.entities.put(owner, entityId);
+        BoryaEntity borya = loaded(server, entityId);
+        if (borya != null) borya.setOwnerId(owner);
         data.legacyOwner = owner;
         data.setDirty();
         return true;

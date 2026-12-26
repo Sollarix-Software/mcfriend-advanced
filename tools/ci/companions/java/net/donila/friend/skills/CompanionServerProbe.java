@@ -40,7 +40,12 @@ public final class CompanionServerProbe {
             return;
         }
         ServerLevel world = server.overworld();
+        if ("shared".equals(MODE) || "upgrade".equals(MODE)) {
+            shared(server, world);
+            return;
+        }
         if (stage == 0) {
+            require(Companions.personal(server), "personal opt-in ignored");
             require(!CompanionAi.enabled(server), "new world AI must be disabled");
             if ("dedicated".equals(MODE)) {
                 CompoundTag data = new CompoundTag();
@@ -209,6 +214,37 @@ public final class CompanionServerProbe {
         require(dye.getCount() == 1 && foreign.coat() == previous, "foreign dye succeeded");
         own.interact(owner, InteractionHand.MAIN_HAND);
         require(dye.isEmpty() && own.coat() == color, "owner dye did not succeed exactly once");
+    }
+
+    private static void shared(MinecraftServer server, ServerLevel world) {
+        require(!Companions.personal(server), "shared world changed mode");
+        var first = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
+            java.util.UUID.randomUUID(), "Alpha"), net.minecraft.server.level.ClientInformation.createDefault());
+        var second = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
+            java.util.UUID.randomUUID(), "Beta"), net.minecraft.server.level.ClientInformation.createDefault());
+        WorldSkills skills = WorldSkills.forOwner(server, first.getUUID());
+        require(skills == WorldSkills.forOwner(server, second.getUUID()) && skills == WorldSkills.get(),
+            "old skill record split by player");
+        require(!Companions.assignLegacy(server, first.getUUID()), "shared progress assigned to one player");
+        if ("shared".equals(MODE)) {
+            skills.levelNFear = 3;
+            skills.changed();
+            BoryaEntity borya = ModEntities.BORYA.create(world);
+            BlockPos spawn = world.getSharedSpawnPos();
+            borya.moveTo(spawn.getX() + 0.5, spawn.getY() + 4, spawn.getZ() + 0.5, 0, 0);
+            borya.setNoAi(true);
+            borya.bag().setItem(35, new ItemStack(Items.DIRT, 7));
+            require(world.addFreshEntity(borya), "could not create shared companion");
+        } else {
+            require(skills.levelNFear == 3, "upgrade lost shared skills");
+        }
+        var all = world.getEntities(ModEntities.BORYA, b -> b.isAlive());
+        if (all.isEmpty() && server.getTickCount() < 200) return;
+        require(all.size() == 1, "wrong shared companion count");
+        var borya = all.get(0);
+        require(borya.ownerId().isEmpty() && borya.allowsControl(first) && borya.allowsControl(second)
+            && borya.bag().getItem(35).getCount() == 7, "lost common access or inventory");
+        finish();
     }
 
     private static void finish() {

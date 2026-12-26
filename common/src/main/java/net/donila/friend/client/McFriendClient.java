@@ -132,6 +132,7 @@ public class McFriendClient {
         });
         Platform.get().network().onClient(SkillSnapshot.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().getConnection() != null) {
+                ModSettingsScreen.companionMode(payload.data().getBoolean("PersonalCompanions"));
                 SkillSync.accepted2(payload.data(), context.client().getConnection().registryAccess());
             }
         }));

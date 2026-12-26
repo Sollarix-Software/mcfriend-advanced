@@ -699,7 +699,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         return player != null && ownerId().filter(player.getUUID()::equals).isPresent();
     }
 
-    private boolean sharedCompanion() {
+    @Override
+    public boolean sharedCompanion() {
         return ownerId().isEmpty() && (!(level() instanceof ServerLevel serverLevel)
             || !Companions.personal(serverLevel.getServer()));
     }

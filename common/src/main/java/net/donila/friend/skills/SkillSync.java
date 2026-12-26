@@ -63,6 +63,7 @@ public final class SkillSync {
         var server = player.serverLevel().getServer();
         CompoundTag tag = WorldSkills.forOwner(server, player.getUUID()).save(new CompoundTag(), server.registryAccess());
         tag.putUUID("Viewer", player.getUUID());
+        tag.putBoolean("PersonalCompanions", Companions.personal(server));
         if (!force && tag.equals(SENT.get(player.getUUID()))) return;
         SENT.put(player.getUUID(), tag);
         platform.sendToPlayer(player, new SkillSnapshot(tag));

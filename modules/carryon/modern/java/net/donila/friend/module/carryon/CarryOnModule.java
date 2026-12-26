@@ -22,7 +22,7 @@ public final class CarryOnModule implements FriendModule {
 
     @Override
     public boolean canPickUp(BoryaEntity borya, UUID player) {
-        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion) {
+        if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion && !companion.sharedCompanion()) {
             return companion.ownerId().filter(player::equals).isPresent();
         }
         if (!FriendModules.option("carryon.ownerOnly", true)) return true;
@@ -43,7 +43,7 @@ public final class CarryOnModule implements FriendModule {
         for (ServerPlayer listener : level.players()) {
             if (listener.distanceToSqr(borya) > 64) continue;
             if ((Object)borya instanceof net.donila.friend.module.CompanionOwnership companion
-                    && companion.ownerId().filter(listener.getUUID()::equals).isEmpty()) continue;
+                    && !companion.sharedCompanion() && companion.ownerId().filter(listener.getUUID()::equals).isEmpty()) continue;
             StringBuilder message = new StringBuilder();
             for (Lines.Piece piece : phrase.piece2()) {
                 String text = piece.textFor(PlayerLanguage.code(listener));

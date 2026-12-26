@@ -100,11 +100,18 @@ public final class ModSettingsScreen extends Screen {
         }
     }
 
+    private static boolean shared;
+
+    static void companionMode(boolean personal) {
+        shared = !personal;
+    }
+
     static void companionAvailable(boolean unnamed) {
         pendingName = unnamed && !promptedName;
     }
 
     static void companionDisconnected() {
+        shared = false;
         pending = false;
         pendingName = false;
         promptedName = false;
@@ -112,7 +119,7 @@ public final class ModSettingsScreen extends Screen {
 
     public static void openIfNeeded(Minecraft client) {
         if (client.player == null || client.screen != null) return;
-        if (pending && !Onboarding.done()) {
+        if (pending && !Onboarding.done() && (shared || CompanionProfile.available())) {
             pending = false;
             promptedName = CompanionProfile.available();
             pendingName = false;

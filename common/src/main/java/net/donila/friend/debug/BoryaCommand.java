@@ -121,7 +121,7 @@ public final class BoryaCommand {
         int howMany = 0;
 
         for (ServerLevel world3 : fromWhere.getServer().getAllLevels()) {
-            for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.perished() && b.allowsControl(fromWhere.getPlayer()))) {
+            for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.perished() && (b.sharedCompanion() || b.allowsControl(fromWhere.getPlayer())))) {
                 borya.wakeUp();
                 howMany++;
             }
@@ -140,7 +140,7 @@ public final class BoryaCommand {
         Vec3 ya = fromWhere.getPosition();
         BoryaEntity borya = null;
 
-        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, b -> b.allowsControl(fromWhere.getPlayer()))) {
+        for (BoryaEntity any : world3.getEntities(ModEntities.BORYA, b -> b.sharedCompanion() || b.allowsControl(fromWhere.getPlayer()))) {
             if (borya == null || any.distanceToSqr(ya) < borya.distanceToSqr(ya)) {
                 borya = any;
             }
