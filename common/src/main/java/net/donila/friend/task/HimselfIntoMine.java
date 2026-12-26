@@ -823,7 +823,7 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
-    private static boolean existsFood(BoryaEntity who) {
+    public static boolean existsFood(BoryaEntity who) {
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
@@ -834,10 +834,25 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    static void finish(BoryaEntity who, ServerLevel level, OwnMine mine, OwnMine.Expedition expedition) {
+        if (who.tasks().current() instanceof HimselfIntoMine active) {
+            active.home2(who, level, mine, expedition, "хватит");
+        } else {
+            expedition.throwName = "хватит";
+            expedition.step2 = mine.exists() && expedition.step2 == OwnMine.Step.DOWN
+                ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        }
+        who.pickaxe().releaseVein();
+        who.bubble().say2(expedition.step2 == OwnMine.Step.UP
+            ? "Сворачиваюсь. Выбираюсь наверх с добычей!"
+            : "Ладно, заканчиваю вылазку.");
+    }
+
     private void home2(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, String whySo) {
         p.throwName = whySo;
-        p.step2 = sh.exists() ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
-        this.endedMines(who, world3, p, whySo);
+        p.step2 = sh.exists() && p.step2 == OwnMine.Step.DOWN ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        this.stands2(who);
+        this.endedMines(who, world3, p, "хватит".equals(whySo) ? null : whySo);
         who.pickaxe().selfOffFrom = null;
         this.searching = null;
         this.plan.clear();
@@ -2025,7 +2040,9 @@ public final class HimselfIntoMine implements Task {
             }
 
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who)) {
+                if (!p.goals2.accepts(toward.oreVein.which)) {
+                    toward.releaseVein();
+                } else if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
                     toward.throwName2(world3, "докапывать нельзя");
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
@@ -2515,6 +2532,10 @@ public final class HimselfIntoMine implements Task {
                                         }
                                     }
 
+                                    if (!climbs && !p.reportedBlockedExit) {
+                                        p.reportedBlockedExit = true;
+                                        who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
+                                    }
                                     this.waitsPickaxe(who, p, there);
                                 }
                             }
@@ -2571,6 +2592,7 @@ public final class HimselfIntoMine implements Task {
                                 McFriend.LOGGER
                                     .info("Боря: своя шахта — по лестнице наверх не пройти, выбираюсь сам; я в {}", who.blockPosition().toShortString());
                                 McFriend.LOGGER.info("Боря: своя шахта — что вокруг (не пройти): {}", around(world3, who, sh));
+                                who.bubble().say2("По лестнице не пройти. Ищу другой выход.");
                                 this.getsOut2 = true;
                                 this.towardStep = null;
                                 this.notSteppedTo = 0;

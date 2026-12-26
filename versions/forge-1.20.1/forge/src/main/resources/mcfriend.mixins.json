@@ -7,6 +7,7 @@
 	"refmap": "mcfriend.refmap.json",
 	"mixins": [
 		"ExampleMixin",
+		"RepairExplosion",
 		"SplashPotionReaction",
 		"CloudPotionReaction",
 		"LookAtPlayerGoalAccess",

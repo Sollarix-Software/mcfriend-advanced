@@ -71,6 +71,18 @@ final class StorageAcceptance {
         level.removeBlock(barrel, false);
         level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
         require(visit.tick(level, who, c -> c.clearContent()) == ToTheChest.Result.NOT_STEPPED_TO, "replacement");
+        var overflow = net.donila.friend.skills.BoryaSkills.bagSlots();
+        if (overflow < 27) {
+            var sample = new ItemStack(Items.CLAY_BALL, 6);
+            who.bag().setItem(overflow, sample.copy());
+            HomeStorage.remember(who, pos, sample);
+            who.inventory().chestUnreachable(who, pos, level.getGameTime());
+            var fallback = pos.north();
+            level.setBlockAndUpdate(fallback, Blocks.CHEST.defaultBlockState());
+            var destination = Box.at(level, home, fallback);
+            require(Excess.placed2(who, destination, false, fallback, 16) == 6
+                && destination.countItem(Items.CLAY_BALL) == 6 && who.bag().getItem(overflow).isEmpty(), "reachable fallback");
+        }
         require(HomeStorage.choose(owner, home, pos, "storage_deny"), "save rule");
     }
 

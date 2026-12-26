@@ -5,7 +5,6 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.HomeStorage;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.task.StorageVisit;
 import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -85,7 +84,8 @@ final class SophisticatedPort implements StorageVisit.Adapter {
                 ItemVariant variant = view.getResource();
                 ItemStack sample = variant.toStack();
                 if (backpack(sample) || !wanted.test(sample)) continue;
-                for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
+                for (int i = 0; i < who.bag().getContainerSize(); i++) {
+                    if (!who.bag().canPlaceItem(i, sample)) continue;
                     int moved = transfer(storage, bag.getSlot(i), variant, Math.min(limit, sample.getMaxStackSize()));
                     if (moved > 0) {
                         HomeStorage.remember(who, pos, sample);

@@ -98,6 +98,18 @@ public final class StoragePortAcceptance implements ModInitializer {
         require(adapter.take(who, player, target, s -> true, 8) == 0, "revocation");
         require(HomeStorage.choose(player, home, pos, "storage_allow"), "restore");
         if (key.endsWith("chest")) {
+            try (var tx = Transaction.openOuter()) {
+                require(storage.insert(ItemVariant.of(Items.IRON_PICKAXE), 1, tx) == 1, "store a pickaxe");
+                require(storage.insert(ItemVariant.of(Items.COBBLESTONE), 8, tx) == 8, "store blocks");
+                tx.commit();
+            }
+            for (int i = 1; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
+                who.bag().setItem(i, new ItemStack(Items.STICK, 64));
+            }
+            require(adapter.take(who, player, pos, s -> s.is(Items.IRON_PICKAXE), 1) == 1
+                && who.bag().getItem(27).is(Items.IRON_PICKAXE), "tool slot");
+            require(adapter.take(who, player, pos, s -> s.is(Items.COBBLESTONE), 8) == 8
+                && who.bag().getItem(35).getCount() == 8, "block slot");
             be.getClass().getMethod("toggleLock").invoke(be);
             require(adapter.put(who, player, pos, 0, 2) == 0 && adapter.take(who, player, target, s -> true, 8) == 0, "locked");
         } else if (key.endsWith("barrel")) {

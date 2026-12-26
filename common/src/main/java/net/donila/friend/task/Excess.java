@@ -306,7 +306,7 @@ public final class Excess {
             int excess = s.getCount() - (overflow ? 0 : own[i]);
             if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock)) {
                 if (target != null && who.level() instanceof ServerLevel level) {
-                    BlockPos best = chest(who, level, far, p -> true, List.of(s));
+                    BlockPos best = chest(who, level, far, p -> !overflow || who.inventory().reachable(level, p), List.of(s));
                     if (best == null || !best.equals(target) && !net.donila.friend.box.HomeStorage.other(level, target).equals(best)) continue;
                 }
                 ItemStack parts2 = s.copyWithCount(excess);
