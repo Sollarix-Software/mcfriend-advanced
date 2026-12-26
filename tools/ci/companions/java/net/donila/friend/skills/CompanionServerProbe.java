@@ -55,6 +55,10 @@ public final class CompanionServerProbe {
         }
         if (stage == 0) {
             require(Companions.personal(server), "personal opt-in ignored");
+            if (!"restart".equals(MODE)) {
+                require(net.donila.friend.mind.Settings.get().companionMeetings, "meetings disabled by default");
+                net.donila.friend.mind.Settings.get().companionMeetings = false;
+            }
             require(!CompanionAi.enabled(server), "new world AI must be disabled");
             if ("dedicated".equals(MODE)) {
                 CompoundTag data = new CompoundTag();
@@ -146,18 +150,24 @@ public final class CompanionServerProbe {
         }
         if (stage == 4 && Files.exists(evidence.resolve("alpha/ui-ready")) && Files.exists(evidence.resolve("beta/ui-ready"))) {
             park(world, alpha, beta, first, second);
-            first.greet(false);
-            second.greet(false);
-            first.bubble().fallSilent();
-            second.bubble().fallSilent();
-            first.setNoAi(false);
-            second.setNoAi(false);
+            net.donila.friend.mind.Settings.get().companionMeetings = true;
+            // Start the encounter with both idle on the same flat floor, after both UIs closed.
+            for (BoryaEntity actor : java.util.List.of(first, second)) {
+                actor.tasks().interrupted(actor, "CI meeting setup");
+                actor.stop();
+                actor.greet(false);
+                actor.bubble().fallSilent();
+                actor.setDeltaMovement(Vec3.ZERO);
+                actor.fallDistance = 0;
+                actor.setOnGround(true);
+                actor.setNoAi(false);
+            }
             stage++;
             since = server.getTickCount();
         }
         if (stage == 5) {
             if (server.getTickCount() % 100 == 0) System.out.println("CI_MEETING " + first.onGround() + " " + second.onGround()
-                    + " " + first.distanceToSqr(second) + " " + first.bubble().text() + " / " + second.bubble().text());
+                    + " " + first.tasks().now() + " / " + second.tasks().now() + " " + first.distanceToSqr(second) + " " + first.bubble().text() + " / " + second.bubble().text());
             String words = first.bubble().text() + " " + second.bubble().text();
             if (words.contains("Привет, поиграем?")) System.out.println("CI_COMPANIONS_GREETING");
             if (words.contains("какой танец")) {
@@ -188,6 +198,7 @@ public final class CompanionServerProbe {
         BlockPos at = world.getSharedSpawnPos().above(14);
         for (BlockPos pos : BlockPos.betweenClosed(at.offset(-10, -1, -10), at.offset(10, -1, 10))) {
             world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            for (int y = 1; y <= 3; y++) world.setBlockAndUpdate(pos.above(y), Blocks.AIR.defaultBlockState());
         }
         alpha.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         beta.teleportTo(at.getX() + 5.5, at.getY(), at.getZ() + 0.5);

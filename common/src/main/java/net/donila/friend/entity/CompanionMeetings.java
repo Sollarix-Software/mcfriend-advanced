@@ -17,6 +17,7 @@ public final class CompanionMeetings {
     private static final int GREETING_TICKS = 65;
     private static final int SCENE_TICKS = 174;
     private long next;
+    private long nextSearch;
     private long nextVisitor;
     private int nextGame;
     private Scene scene;
@@ -31,7 +32,9 @@ public final class CompanionMeetings {
             if (scene.first == who) scene.play(time);
             return scene != null;
         }
-        if (who.ownerId().isEmpty() || time < next || who.tickCount % 5 != 0 || !who.onGround() || !ready(who) || !enabled()) return false;
+        if (who.ownerId().isEmpty() || who.isNoAi() || time < next || time < nextSearch || !who.onGround() || !enabled()) return false;
+        nextSearch = time + 5;
+        if (!ready(who)) return false;
         BoryaEntity partner = null;
         double best = RANGE * RANGE;
         for (BoryaEntity other : who.level().getEntitiesOfClass(BoryaEntity.class, who.getBoundingBox().inflate(RANGE))) {
@@ -45,7 +48,7 @@ public final class CompanionMeetings {
         }
         if (who.bubble().say()) return false;
         if (partner == null) {
-            next = time + 20;
+            nextSearch = time + 20;
             if (time < nextVisitor) return false;
             Player visitor = who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), RANGE,
                 entity -> entity instanceof Player player && eligible(player) && !who.isOwnedBy(player) && who.hasLineOfSight(player));
@@ -54,7 +57,7 @@ public final class CompanionMeetings {
                 who.startGesture(BoryaGesture.WAVE);
                 who.bubble().say2("О, привет! Ты к нам в гости?", "спокойно", this);
             } else {
-                next = time + 40;
+                nextSearch = time + 40;
             }
             return false;
         }
@@ -85,7 +88,7 @@ public final class CompanionMeetings {
     private static boolean ready(BoryaEntity who) {
         Player owner = who.ownerId().map(who.level()::getPlayerByUUID).orElse(null);
         try (var scope = net.donila.friend.skills.WorldSkills.activate(who)) {
-            return ownedAndNear(who, owner) && who.freeForMeeting();
+            return !who.isNoAi() && ownedAndNear(who, owner) && who.freeForMeeting();
         }
     }
 
