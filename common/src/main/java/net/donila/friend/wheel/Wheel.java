@@ -174,6 +174,9 @@ public final class Wheel {
             answer.add(new WheelShow.Answer("оживить", "Воскресить", cannot.isEmpty(), cannot));
             return answer;
         }
+        boolean orderNearby = player.distanceToSqr(borya) <= 64 && !player.isSpectator();
+        answer.add(new WheelShow.Answer("crafting_order", "Заказ на изготовление",
+            orderNearby, orderNearby ? "" : "Подойди к нему", "Поручения…"));
         String wait = wait(borya);
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();
@@ -219,6 +222,11 @@ public final class Wheel {
                     INTERACTION
                 )
             );
+        }
+
+        if (borya.refusesHelp(player) && net.donila.friend.skills.FriendshipProgress.learned(net.donila.friend.skills.FriendshipRules.QUICK_RECONCILE)
+            && net.donila.friend.skills.FriendshipOwner.isOwner(borya, player)) {
+            answer.add(new WheelShow.Answer("извиниться", "Извиниться", true, "", INTERACTION));
         }
 
         if (borya.guidingHome()) {
@@ -573,6 +581,7 @@ public final class Wheel {
         }
         if (goal == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
             if (OwnMine.canCraftIronPickaxe(borya)) {
+                borya.flip("ходить за мной", false);
                 mine.waitForPickaxe(owner, now, goal);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
             } else {
@@ -864,6 +873,8 @@ public final class Wheel {
         if (answer != null && answer.may()) {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             switch (answer.id()) {
+                case "извиниться":
+                    return net.donila.friend.skills.FriendshipMind.apologize(borya, player);
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {
                         borya.said().forgets(Lines.MINE_NOT_USEFUL);

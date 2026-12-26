@@ -1,0 +1,57 @@
+name: Crafting orders
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'common/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'tools/ci/crafting-orders/**'
+      - '.github/workflows/crafting-orders.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crafting-orders-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fabric-crafting-orders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: loaders/fabric-1.21.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the dedicated server and cycle datapack
+        run: |
+          cd ../../tools/ci/crafting-orders
+          bash setup-server.sh
+      - name: Run crafting scenarios and reload datapacks
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-start.log
+          grep -F 'CI_CRAFTING_ORDER_PHASE_ONE_OK' orders-start.log
+          if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-start.log; then exit 1; fi
+      - name: Restart the server and finish the furnace order
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-restart.log
+          grep -F 'CI_CRAFTING_ORDER_RESTART_OK' orders-restart.log
+          if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-restart.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-crafting-order-logs
+          path: loaders/fabric-1.21.1/orders-*.log
+          if-no-files-found: ignore
