@@ -133,14 +133,18 @@ def names = [
     'net.minecraft.world.entity.vehicle.Minecart': 'net.minecraft.world.entity.vehicle.minecart.Minecart',
     'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
 ]
-def patterns = names.collectEntries { old, replacement ->
-    [java.util.regex.Pattern.compile(
+def patterns = names.collect { old, replacement ->
+    [old, java.util.regex.Pattern.compile(
         (Character.isJavaIdentifierPart(old.charAt(0)) ? '(?<![\\w$])' : '') +
             java.util.regex.Pattern.quote(old) +
             (Character.isJavaIdentifierPart(old.charAt(old.length() - 1)) ? '(?![\\w$])' : '')
     ), replacement]
 }
 
+
+// Minecraft 26 stores dyed variants in ColorCollection, indexed by dye.
+def variant = ~/\b(Items|Blocks)\.(WHITE|ORANGE|MAGENTA|LIGHT_BLUE|YELLOW|LIME|PINK|GRAY|LIGHT_GRAY|CYAN|PURPLE|BLUE|BROWN|GREEN|RED|BLACK)_(BED|WOOL|STAINED_GLASS|STAINED_GLASS_PANE|TERRACOTTA|CARPET|BANNER|WALL_BANNER|SHULKER_BOX|GLAZED_TERRACOTTA|CONCRETE|CONCRETE_POWDER|CANDLE|CANDLE_CAKE|DYE|BUNDLE)\b/
+def dyedCollections = ['TERRACOTTA', 'SHULKER_BOX', 'CANDLE', 'CANDLE_CAKE', 'BUNDLE'] as Set
 
 // Keep the 1.21.1 defaults for missing tags while using the typed 26.4 NBT readers.
 def nbtFallbacks = [Boolean: 'false', Byte: '(byte)0', Short: '(short)0', Int: '0',
@@ -185,6 +189,7 @@ def adaptTagReads = { String line ->
 
 tasks.register('preparePortSources', Sync) {
     inputs.property('apiRenames', names)
+    inputs.file('port-sources.gradle')
     filteringCharset = 'UTF-8'
     from(shared) {
         include '**/*.java'
@@ -192,7 +197,19 @@ tasks.register('preparePortSources', Sync) {
         eachFile { details ->
             boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
             details.filter { String line ->
-                String adapted = patterns.inject(line) { current, match -> match.key.matcher(current).replaceAll(match.value) }
+                String adapted = line
+                // Most literals occur in very few lines. Avoid a Matcher allocation for every rule.
+                for (def rule : patterns) {
+                    if (adapted.contains(rule[0])) adapted = rule[1].matcher(adapted).replaceAll(rule[2])
+                }
+                if (adapted.contains('Blocks.') || adapted.contains('Items.')) {
+                    adapted = adapted.replaceAll(variant) { match, registry, color, kind ->
+                        def group = dyedCollections.contains(kind) ? 'DYED_' + kind : kind
+                        def accessor = color == 'LIGHT_BLUE' ? 'lightBlue' :
+                            color == 'LIGHT_GRAY' ? 'lightGray' : color.toLowerCase(java.util.Locale.ROOT)
+                        "${registry}.${group}.${accessor}()"
+                    }
+                }
                 adapted = adapted.replaceAll(/\.isClientSide\b(?!\s*\()/, '.isClientSide()')
                 adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
                 adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
@@ -202,6 +219,22 @@ tasks.register('preparePortSources', Sync) {
                 }
                 adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
                     "net.minecraft.world.entity.EntityTypes.${constant}"
+                }
+                if (adapted.contains('.swing(')) {
+                    adapted = adapted.replaceAll(/\.swing\((InteractionHand\.(?:MAIN|OFF)_HAND)\)/,
+                        '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT)')
+                }
+                if (adapted.contains('.create(')) {
+                    adapted = adapted.replaceAll(/((?:(?:EntityTypes|ModEntities)\.[A-Z_]+|kind)\.create\((?:\w+\.)?world3)\)/,
+                        '$1, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
+                }
+                if (adapted.contains('.spawnAtLocation(')) {
+                    adapted = adapted.replaceAll(/^(\s*)(who|this|borya)\.spawnAtLocation\((.*)\);$/,
+                        '$1if ($2.level() instanceof net.minecraft.server.level.ServerLevel dropLevel) $2.spawnAtLocation(dropLevel, $3);')
+                }
+                if (adapted.contains('.teleportTo(')) {
+                    adapted = adapted.replaceAll(/(\.teleportTo\((?:\w+\.)?world3, [^,]+, [^,]+, [^,]+), ([^,]+), ([^,]+)\);$/,
+                        '$1, java.util.Set.of(), $2, $3, false);')
                 }
                 adapted = adapted.replaceAll(worldTimeRead) { match, level ->
                     "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
