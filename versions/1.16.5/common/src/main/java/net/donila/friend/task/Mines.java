@@ -178,6 +178,10 @@ implements Task {
             return false;
         }
         Pickaxe toward = who.pickaxe();
+        if (returningHome(who, toward)) {
+            if (toward.oreVein != null) toward.throwName2(world3, "ты сказал идти домой");
+            return false;
+        }
         if (toward.oreVein != null && !toward.dugTo2(world3, who)) {
             toward.throwName2(world3, "докапывать нельзя");
         }
@@ -225,6 +229,10 @@ implements Task {
         }
     }
 
+    private static boolean returningHome(BoryaEntity who, Pickaxe pickaxe) {
+        return !pickaxe.self() && who.homeAlongButton() && who.inPathHome();
+    }
+
     @Override
     public void tick(BoryaEntity who) {
         World world;
@@ -233,6 +241,11 @@ implements Task {
         }
         ServerWorld world3 = (ServerWorld)world;
         Pickaxe toward = who.pickaxe();
+        if (returningHome(who, toward)) {
+            if (toward.oreVein != null) toward.throwName2(world3, "ты сказал идти домой");
+            this.ended = true;
+            return;
+        }
         if (this.step2 == Step.SAY) {
             this.say(who);
             return;
