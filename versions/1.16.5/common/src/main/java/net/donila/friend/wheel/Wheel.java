@@ -53,11 +53,14 @@ import net.minecraft.world.World;
 public final class Wheel {
     private static final java.util.Map<ServerPlayerEntity, java.util.UUID> selected = new java.util.WeakHashMap<>();
 
-    public static boolean chooseFromWindow(ServerPlayerEntity player, WheelPick choice) {
+    public static BoryaEntity takeSelection(ServerPlayerEntity player) {
         java.util.UUID target = selected.remove(player);
         BoryaEntity current = nearest2(player);
-        if (target == null || !target.equals(current == null ? null : current.getUuid())) return false;
-        return choice(player, choice);
+        return current != null && current.getUuid().equals(target) ? current : null;
+    }
+
+    public static boolean chooseFromWindow(ServerPlayerEntity player, WheelPick choice) {
+        return takeSelection(player) != null && choice(player, choice);
     }
 
     public static final String GO = "иди";
@@ -164,6 +167,10 @@ public final class Wheel {
                 && !borya.perished() && !borya.inFaint()) {
             boolean ready = borya.getEntityWorld().getTime() >= borya.friendshipState().apologyUntil;
             answer.add(new WheelShow.Answer("friendship_apology", "Извиниться", ready, ready ? "" : "Подожди немного"));
+        }
+        if (!borya.perished() && !player.isSpectator() && player.isAlive()) {
+            boolean near = player.squaredDistanceTo(borya) <= 64;
+            answer.add(new WheelShow.Answer("crafting_order", "Заказ на изготовление", near, near ? "" : "Подойди к нему"));
         }
         if (borya.perished()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему"

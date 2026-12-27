@@ -43,6 +43,7 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                             net.donila.friend.task.ExpeditionAcceptance.check(server.getOverworld());
                             net.donila.friend.entity.RevivalAcceptance.check(server.getOverworld());
                             net.donila.friend.task.FriendshipAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.LegacyOrderAcceptance.check(server.getOverworld());
                         }, server);
                 }
                 if (!this.bedCheck.isDone()) return;

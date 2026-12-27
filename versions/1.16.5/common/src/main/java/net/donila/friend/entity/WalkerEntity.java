@@ -931,6 +931,7 @@ extends PathAwareEntity {
 
     protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean causedByPlayer) {
         super.dropEquipment(source, lootingMultiplier, causedByPlayer);
+        if (this instanceof BoryaEntity) ((BoryaEntity) this).tasks().craftingOrder().dropOnDeath((BoryaEntity) this);
         if (this instanceof BoryaEntity) ((BoryaEntity) this).friendshipState().loot.release((BoryaEntity) this);
         for (int slot = 0; slot < this.bag.size(); ++slot) {
             ItemStack stack = this.bag.getStack(slot);

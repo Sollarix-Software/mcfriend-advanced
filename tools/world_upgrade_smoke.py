@@ -192,14 +192,22 @@ def main():
                 recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced},{wrong_tool},{oversized}]'
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
                 server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[6]', f"CI_BAG_COUNT_{phase.upper()}")
-            if minecraft == "1.20.1" and phase != "before":
+            if minecraft in ("1.16.5", "1.20.1") and phase != "before":
                 order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
                          'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'
                          'Products:[{id:"minecraft:piston",Count:1b}]}')
+                if minecraft == "1.16.5":
+                    order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:baked_potato",Quantity:2,'
+                             'Produced:1,Heat:19800,Cancelled:0b,Supplies:[{id:"minecraft:bucket",Count:1b}],'
+                             'Products:[{id:"minecraft:baked_potato",Count:1b}]}')
                 if phase == "after":
                     server.send(f"data merge entity {ENTITY} {{{order}}}")
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{order}}}]", f"CI_ORDER_{phase.upper()}")
                 gift = 'pendingGift:{id:"minecraft:poppy",Count:1b},giftOfferUntil:9000000L,apologyUntil:70000L'
+                if minecraft == "1.16.5":
+                    gift = ('FriendshipGift:{id:"minecraft:apple",Count:3b},FriendshipRecipient:[I;0,0,0,167],'
+                            'FriendshipGiftUntil:9000000L,FriendshipApologyUntil:70000L,'
+                            'RescueOwner:[I;0,0,0,167],RescueSlot0:{id:"minecraft:diamond",Count:1b}')
                 if phase == "after":
                     server.send(f"data merge entity {ENTITY} {{{gift}}}")
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{gift}}}]", f"CI_FRIENDSHIP_{phase.upper()}")

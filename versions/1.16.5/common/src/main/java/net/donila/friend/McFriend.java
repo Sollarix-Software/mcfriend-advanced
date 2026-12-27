@@ -138,6 +138,7 @@ public class McFriend {
         Platform.get().events().serverTickStart(server -> safeTick("разметка", () -> Placed.reset()));
         Platform.get().network().c2s(WheelAsk.TYPE, WheelAsk.CODEC);
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);
+        net.donila.friend.task.CraftingOrderRequest.register();
         Platform.get().network().s2c(WheelShow.TYPE, WheelShow.CODEC);
         Platform.get().network().onServer(WheelAsk.TYPE, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord)));
         Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));

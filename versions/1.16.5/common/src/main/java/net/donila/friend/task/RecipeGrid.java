@@ -11,7 +11,11 @@ final class RecipeGrid extends ScreenHandler {
     }
 
     static CraftingInventory square(int side) {
-        return new CraftingInventory(new RecipeGrid(), side, side);
+        return rectangle(side, side);
+    }
+
+    static CraftingInventory rectangle(int width, int height) {
+        return new CraftingInventory(new RecipeGrid(), width, height);
     }
 
     @Override public boolean canUse(PlayerEntity player) {

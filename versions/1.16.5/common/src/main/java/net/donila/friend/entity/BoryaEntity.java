@@ -3462,6 +3462,7 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.tasks.craftingOrder().load(nbt);
         this.friendship.read(nbt);
         this.friendship.apologyUntil = nbt.getLong("FriendshipApologyUntil");
         this.friendship.forgiveHitUntil = nbt.getLong("FriendshipForgiveUntil");
@@ -3567,6 +3568,7 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        this.tasks.craftingOrder().save(nbt);
         this.friendship.write(nbt);
         nbt.putLong("FriendshipApologyUntil", this.friendship.apologyUntil);
         nbt.putLong("FriendshipForgiveUntil", this.friendship.forgiveHitUntil);
