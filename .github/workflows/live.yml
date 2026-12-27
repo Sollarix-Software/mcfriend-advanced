@@ -38,7 +38,7 @@ env:
 
 jobs:
   live:
-    name: live-${{ matrix.target }}${{ matrix.suite && '-mods' || '' }}
+    name: live-${{ matrix.target }}${{ matrix.suite && format('-{0}', matrix.suite) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -48,6 +48,11 @@ jobs:
           - target: fabric-1.21.1
             dir: loaders/fabric-1.21.1
             java: "21"
+          # The rename migration creates the baseline used by the wildlife test.
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+            suite: history
           - target: forge-1.21.1
             dir: loaders/forge-1.21.1
             java: "21"
@@ -91,9 +96,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && 'mods-' || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && 'mods-' || '' }}
+            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}
 
       - name: Версия сборки
         id: ver
@@ -111,7 +116,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER"
 
       - name: Verify Dynamic Trees felling on Fabric 1.21.1
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           (cd loaders/fabric-1.21.1 && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
@@ -119,7 +124,7 @@ jobs:
           python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
 
       - name: Verify Fabric skill screen with menu blur enabled
-        if: matrix.target == 'fabric-1.21.1'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -137,7 +142,7 @@ jobs:
           grep -F 'CI_FABRIC_SKILL_PANEL_OK' fabric-skills.log
 
       - name: Upload Fabric skill screen evidence
-        if: always() && matrix.target == 'fabric-1.21.1'
+        if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         uses: actions/upload-artifact@v4
         with:
           name: fabric-1.21.1-skill-screen
@@ -146,7 +151,7 @@ jobs:
             ${{ matrix.dir }}/fabric-skills.log
 
       - name: Verify addressed Borya chat in the Fabric client
-        if: matrix.target == 'fabric-1.21.1'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
@@ -158,7 +163,7 @@ jobs:
           python3 -u tools/ci/addressed_chat.py "$jar" "$RUNNER_TEMP/addressed-chat"
 
       - name: Upload Fabric chat evidence
-        if: always() && matrix.target == 'fabric-1.21.1'
+        if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         uses: actions/upload-artifact@v4
         with:
           name: fabric-1.21.1-addressed-chat
@@ -167,7 +172,7 @@ jobs:
             loaders/fabric-1.21.1/run/logs/latest.log
 
       - name: Save and reopen a world from the previous release
-        if: matrix.suite != 'mods'
+        if: matrix.suite != 'mods' && matrix.suite != 'history'
         env:
           TARGET: ${{ matrix.target }}
           PROJECT: ${{ matrix.dir }}
@@ -185,7 +190,7 @@ jobs:
           fi
 
       - name: Read the upgraded world in the client
-        if: matrix.suite != 'mods' && (matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5')
+        if: matrix.suite != 'mods' && matrix.suite != 'history' && (matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5')
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -208,7 +213,7 @@ jobs:
           fi
 
       - name: Upload world update evidence
-        if: always() && matrix.suite != 'mods'
+        if: always() && matrix.suite != 'mods' && matrix.suite != 'history'
         uses: actions/upload-artifact@v4
         with:
           name: world-upgrade-${{ matrix.target }}
@@ -262,7 +267,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain
 
       - name: Exercise packaged integrations and inventory migration
-        if: matrix.suite != 'mods' && matrix.target != 'neoforge-1.20.1'
+        if: matrix.suite != 'mods' && matrix.suite != 'history' && matrix.target != 'neoforge-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -317,7 +322,7 @@ jobs:
           python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2" "${probe[@]}"
 
       - name: Boot the server with Simple Voice Chat
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history') || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -381,7 +386,7 @@ jobs:
           python3 -u tools/ci/weather2.py "$jar" "$RUNNER_TEMP/weather2"
 
       - name: Fetch the last pre-rename sources for the world upgrade test
-        if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
+        if: matrix.target == 'neoforge-1.20.1' || matrix.suite == 'history'
         uses: actions/checkout@v4
         with:
           ref: d4d463ae1560f72328f91027ec8b7d1f7ee57b35
@@ -397,7 +402,7 @@ jobs:
           python3 -u tools/ci/securitycraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/securitycraft"
 
       - name: Upgrade a Fabric 1.21.1 world across the rename
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           root="$GITHUB_WORKSPACE/loaders/fabric-1.21.1"
@@ -444,7 +449,7 @@ jobs:
           done
 
       - name: Exercise Zombie Awareness and Naturalist on Fabric 1.21.1
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           baseline="$RUNNER_TEMP/fabric-upgrade"
