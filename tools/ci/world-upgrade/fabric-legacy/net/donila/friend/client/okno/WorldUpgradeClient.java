@@ -16,7 +16,7 @@ public final class WorldUpgradeClient implements ClientModInitializer {
     private long started = System.nanoTime();
 
     private java.util.concurrent.CompletableFuture<Void> bedCheck;
-    private enum Stage { TITLE, WORLD, WINDOW, DONE }
+    private enum Stage { TITLE, WORLD, WINDOW, ORDER, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -44,6 +44,8 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                             net.donila.friend.entity.RevivalAcceptance.check(server.getOverworld());
                             net.donila.friend.task.FriendshipAcceptance.check(server.getOverworld());
                             net.donila.friend.task.LegacyOrderAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.LeadHomeAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.TargetAcceptance.check(server.getOverworld());
                         }, server);
                 }
                 if (!this.bedCheck.isDone()) return;
@@ -58,6 +60,12 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 var arrows = window.getScreenHandler().getSlot(6).getStack();
                 require(arrows.getItem() == Items.ARROW && arrows.getCount() == 13, "read the saved ammunition slot");
                 require(BoryaSkills.bagSlots() == 18, "read the saved bag skill");
+                game.player.closeHandledScreen();
+                net.donila.friend.client.wheel.OrderScreenAcceptance.open(game);
+                next(Stage.ORDER);
+            } else if (this.stage == Stage.ORDER && elapsed >= 1000) {
+                require(net.donila.friend.client.wheel.OrderScreenAcceptance.visible(game), "order screen");
+                System.out.println("CI_LEGACY_ORDER_SCREEN_OK");
                 System.out.println("CI_WORLD_UPGRADE_CLIENT_OK");
                 next(Stage.DONE);
                 game.scheduleStop();

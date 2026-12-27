@@ -135,6 +135,20 @@ public final class Wheel {
         String iWillGo;
         ArrayList<WheelShow.Answer> answer = new ArrayList<WheelShow.Answer>();
         String wait = Wheel.wait(borya);
+        if (player.isAlive() && !player.isSpectator() && borya.getEntityWorld() == player.getEntityWorld()) {
+            if (borya.guidingHome()) {
+                if (player.getUuid().equals(borya.guidedHomePlayer())) {
+                    answer.add(new WheelShow.Answer("хватит_вести", "Хватит вести", true, ""));
+                }
+            } else if (borya.home().home() != null && (borya.home().home().whose() == null
+                    || player.getUuid().equals(borya.home().home().whose()))) {
+                boolean ready = !borya.perished() && !borya.inFaint() && !borya.isSleeping()
+                    && borya.walled() == null && !borya.ordered() && !borya.mine().locked()
+                    && player.squaredDistanceTo(borya) <= 64 && !borya.refusesHelp(player) && wait.isEmpty();
+                answer.add(new WheelShow.Answer("вести_домой", "Выведи нас домой", ready,
+                    ready ? "" : player.squaredDistanceTo(borya) > 64 ? "Подойди к нему" : "Сейчас не могу"));
+            }
+        }
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();
             boolean far = borya.behindMeFar();
@@ -213,6 +227,9 @@ public final class Wheel {
         Wheel.firewood(borya, answer, wait);
         if (borya.ownMine().canFinish(player.getUuid())) {
             answer.add(new WheelShow.Answer("шахта_закончить", "Закончить вылазку", true, "", ASKED));
+        }
+        if (borya.guidingHome() && !player.getUuid().equals(borya.guidedHomePlayer())) {
+            answer.removeIf(option -> GO.equals(option.id()) || HOME2.equals(option.id()) || NOT_MOVE.equals(option.id()));
         }
         return answer;
     }
@@ -542,12 +559,24 @@ public final class Wheel {
                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной» посреди «Найди еды»: отдам, что добыл, и пойду");
                     return true;
                 }
+                borya.cancelGuideHome();
                 borya.otherWorld().follow(borya, player.getUuid());
                 borya.mine().calledOver(borya);
                 Remark.say2(borya, borya.bed().carry2() ? Lines.CARRY_A_YOU_CALLED : Lines.GO_BEHIND_BY_YOU, null);
                 break;
             }
+            case "вести_домой": {
+                borya.flip("ходить за мной", false);
+                borya.stockBlock().release();
+                borya.leadHome(player);
+                break;
+            }
+            case "хватит_вести": {
+                borya.cancelGuideHome();
+                break;
+            }
             case "домой": {
+                borya.cancelGuideHome();
                 borya.flip("ходить за мной", false);
                 borya.stockBlock().release();
                 borya.home2();
@@ -563,6 +592,7 @@ public final class Wheel {
                 break;
             }
             case "не_ходи": {
+                borya.cancelGuideHome();
                 borya.flip("ходить за мной", false);
                 borya.stockBlock().release();
                 break;

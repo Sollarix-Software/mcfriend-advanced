@@ -445,6 +445,61 @@ Speaks {
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
+    private UUID guidedPlayer;
+    private boolean guideStart;
+    private final java.util.ArrayDeque<BlockPos> pathCrumbs = new java.util.ArrayDeque<>();
+    private net.minecraft.util.registry.RegistryKey<net.minecraft.world.World> crumbWorld;
+    private static final int MAX_CRUMBS = 120;
+
+    public void leadHome(PlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        this.guidedPlayer = player.getUuid();
+        this.guideStart = true;
+    }
+
+    public boolean guidingHome() {
+        return this.guidedPlayer != null;
+    }
+
+    public UUID guidedHomePlayer() {
+        return this.guidedPlayer;
+    }
+
+    public boolean firstTimeGuidingHome() {
+        if (this.guideStart) {
+            this.guideStart = false;
+            return true;
+        }
+        return false;
+    }
+
+    public void cancelGuideHome() {
+        this.guidedPlayer = null;
+        this.guideStart = false;
+    }
+
+    public List<BlockPos> pathCrumbs() {
+        return new java.util.ArrayList<>(this.pathCrumbs);
+    }
+
+    private void recordCrumb() {
+        net.minecraft.util.registry.RegistryKey<net.minecraft.world.World> dim = this.getEntityWorld().getRegistryKey();
+        if (this.crumbWorld != dim) {
+            this.crumbWorld = dim;
+            this.pathCrumbs.clear();
+        }
+        BlockPos there = this.getBlockPos();
+        BlockPos last2 = this.pathCrumbs.peekLast();
+        if (last2 == null || last2.getSquaredDistance(there) >= 16.0) {
+            this.pathCrumbs.addLast(there.toImmutable());
+            while (this.pathCrumbs.size() > MAX_CRUMBS) {
+                this.pathCrumbs.pollFirst();
+            }
+        }
+    }
+
     private boolean hurry;
     private boolean caughtUp;
     private boolean runsAway;
@@ -778,7 +833,10 @@ Speaks {
         if (!this.getEntityWorld().isClient && !OtherWorld.top(this.getEntityWorld())) {
             return;
         }
-        if (!this.getEntityWorld().isClient) net.donila.friend.skills.FriendshipMind.tick(this);
+        if (!this.getEntityWorld().isClient) {
+            recordCrumb();
+            net.donila.friend.skills.FriendshipMind.tick(this);
+        }
         if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
             this.dataTracker.set(LOOKS, false);
         }

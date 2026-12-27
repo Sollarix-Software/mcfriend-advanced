@@ -18,7 +18,7 @@ public final class TaskRegistry {
     public static List<Task> all() {
         ArrayList<Task> tasks = new ArrayList<Task>(List.of(
                 new Fallen(), new Faint(), new GoesOut(), new Fight(), new Foe(), new WalledIn(),
-                new Unload(), new WalkHome(), new LearnsToDig(), new PickaxeGrief(),
+                new Unload(), new WalkHome(), new LeadHome(), new LearnsToDig(), new PickaxeGrief(),
                 new NewPickaxe(), new OreForYou(), new AfterSleep(), new GivesWay(), new Flower(),
                 new ShowsOre(), new PicksUpOre(), new Mines(), new Listens(),
                 new GivesOre(), new LooksOver(), new PlaysWithCrystals(), new Berries(),
