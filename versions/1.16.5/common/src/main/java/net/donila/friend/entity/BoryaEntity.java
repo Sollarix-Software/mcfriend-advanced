@@ -2396,7 +2396,7 @@ Speaks {
 
     private void take(Drops.Taken taken) {
         long whenName = this.getEntityWorld().getTime();
-        this.noteGift(taken.what(), taken.from());
+        if (taken.gift()) this.noteGift(taken.what(), taken.from());
         this.pickedUp = new PickedUp(taken.what().copy(), taken.from(), whenName, whenName - (long)taken.age());
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {

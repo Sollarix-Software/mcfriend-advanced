@@ -1,6 +1,7 @@
 package net.donila.friend.drop;
 
 import java.util.ArrayList;
+import net.donila.friend.entity.BoryaEntity;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -39,7 +40,8 @@ public final class Drops {
 
                     pop(who);
                     took.add(
-                        new Drops.Taken(lying.copyWithCount(taken), dropped.getOwner() instanceof Player thrower ? thrower : null, dropped.getAge())
+                        new Drops.Taken(lying.copyWithCount(taken), dropped.getOwner() instanceof Player thrower ? thrower : null, dropped.getAge(),
+                        who instanceof BoryaEntity && ((BoryaEntity) who).throwName2().isGift(dropped))
                     );
                 }
             }
@@ -57,6 +59,6 @@ public final class Drops {
         return dropped -> dropped.getOwner() != who;
     }
 
-    public record Taken(ItemStack what, Player from, int age) {
+    public record Taken(ItemStack what, Player from, int age, boolean gift) {
     }
 }

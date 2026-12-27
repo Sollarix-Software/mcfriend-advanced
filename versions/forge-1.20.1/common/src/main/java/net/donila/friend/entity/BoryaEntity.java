@@ -2670,7 +2670,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void take(Drops.Taken taken) {
         long whenName = this.level().getGameTime();
-        this.noteGift(taken.what(), taken.from());
+        if (taken.gift()) this.noteGift(taken.what(), taken.from());
         this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {

@@ -184,6 +184,11 @@ public final class Throws {
         return b != null && b.judgment == Throws.Judgment.FLIES;
     }
 
+    public boolean isGift(ItemEntity e) {
+        Throws.Throw b = this.all.get(e.getUUID());
+        return b != null && b.judgment == Judgment.GIFT;
+    }
+
     public Boolean judgment(ItemEntity e) {
         Throws.Throw b = this.all.get(e.getUUID());
         return b != null && b.judgment != Throws.Judgment.FLIES ? b.take2() : null;
