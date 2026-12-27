@@ -148,6 +148,8 @@ public final class CompanionServerProbe {
             dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
             scarf(alpha, first, second, 1, "red");
             scarf(beta, second, first, 6, "blue");
+            first.bag().setItem(33, new ItemStack(Items.ARROW, 7));
+            second.bag().setItem(33, new ItemStack(Items.ARROW, 13));
             stage++;
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
