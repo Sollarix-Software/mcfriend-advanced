@@ -1158,6 +1158,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('DoubleArgumentType.', 'DoubleArgument.')
                 }
                 if (fileName == 'SkillsScreen.java') adapted = adapted.replace('this.borya.eyes().doll(this.doll);', 'this.borya.setId(-1); /* Detached preview, never added to the level. */ this.borya.eyes().doll(this.doll);')
+                if (fileName == 'SkillsScreen.java') adapted = adapted.replace('this.f = s / window.getGuiScale();', 'this.f = (double)s / window.getGuiScale();')
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
