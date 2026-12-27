@@ -6,6 +6,11 @@ def redirectCentral = { repository ->
         repository.setUrl('https://repo1.maven.org/maven2/')
     }
 }
+// The plugins DSL resolves Loom and its classpath through settings repositories.
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all(redirectCentral)
+    settings.dependencyResolutionManagement.repositories.all(redirectCentral)
+}
 gradle.beforeProject { project ->
     project.buildscript.repositories.all(redirectCentral)
     project.repositories.all(redirectCentral)
