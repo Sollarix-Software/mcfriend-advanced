@@ -268,6 +268,17 @@ Speaks {
     private final net.donila.friend.module.PlayerHits playerHits = new net.donila.friend.module.PlayerHits();
     private long nextHitRemark;
     private UUID poutsOnPrep;
+    private final net.donila.friend.skills.FriendshipMind.State friendship = new net.donila.friend.skills.FriendshipMind.State();
+
+    public net.donila.friend.skills.FriendshipMind.State friendshipState() { return friendship; }
+
+    public void shortenRefusal(PlayerEntity player, long now) {
+        this.playerHits.shortenRefusal(player.getUuid(), now, 0.5);
+        if (player.getUuid().equals(this.poutsOnPrep) && this.poutsTo > now) {
+            this.poutsTo = now + (this.poutsTo - now) / 2;
+        }
+    }
+
     private long poutsTo = -1L;
     private long hurtBehindWallTo = -1L;
     private long hurtBehindMinesTo = -1L;
@@ -767,6 +778,7 @@ Speaks {
         if (!this.getEntityWorld().isClient && !OtherWorld.top(this.getEntityWorld())) {
             return;
         }
+        if (!this.getEntityWorld().isClient) net.donila.friend.skills.FriendshipMind.tick(this);
         if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
             this.dataTracker.set(LOOKS, false);
         }
@@ -1262,16 +1274,18 @@ Speaks {
     private void reactToPlayerHit(PlayerEntity player) {
         if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.getEntityWorld().getTime();
-        int hits = this.playerHits.hit(player.getUuid(), now);
-        if (hits >= 3) {
+        if (net.donila.friend.skills.FriendshipMind.forgiveCombatHit(this, player)) return;
+        int threshold = net.donila.friend.skills.FriendshipMind.hitThreshold(this, player);
+        int hits = this.playerHits.hit(player.getUuid(), now, threshold);
+        if (hits >= threshold) {
             this.pouts(player, now + 1200L);
-            if (hits == 3 && this.ordered) {
+            if (hits == threshold && this.ordered) {
                 this.ordered = false;
                 this.getNavigation().stop();
             }
         }
-        if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
-            String line = hits >= 3 ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+        if (!this.isSleeping() && (hits <= threshold || now >= this.nextHitRemark)) {
+            String line = hits >= threshold ? "player_hit_refuse" : hits >= 2 ? "player_hit_warning" : "player_hit_first";
             if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
         }
     }
@@ -2367,7 +2381,9 @@ Speaks {
             return revive(player) ? ActionResult.SUCCESS : ActionResult.PASS;
         }
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
-                && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
+                && (friendship.loot.returnTo(this, player)
+                    || net.donila.friend.skills.FriendshipMind.acceptGift(this, player)
+                    || this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
         if (hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
                 && player.isSneaking() && player.isAlive() && !player.isSpectator()) {
             if (!this.getEntityWorld().isClient) {
@@ -3446,6 +3462,9 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.friendship.read(nbt);
+        this.friendship.apologyUntil = nbt.getLong("FriendshipApologyUntil");
+        this.friendship.forgiveHitUntil = nbt.getLong("FriendshipForgiveUntil");
         this.dataTracker.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
@@ -3548,6 +3567,9 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        this.friendship.write(nbt);
+        nbt.putLong("FriendshipApologyUntil", this.friendship.apologyUntil);
+        nbt.putLong("FriendshipForgiveUntil", this.friendship.forgiveHitUntil);
         if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());

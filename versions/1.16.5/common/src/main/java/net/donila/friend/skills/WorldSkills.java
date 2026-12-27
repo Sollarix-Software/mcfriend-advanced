@@ -69,6 +69,16 @@ extends PersistentState {
     volatile boolean reactionGardenOpens;
     volatile boolean reactionHerdOpens;
     volatile int reactionGardenTier;
+    volatile int earnedFriendship;
+    volatile int friendshipXp;
+    volatile int friendshipDayXp;
+    volatile long friendshipDay = -1L;
+    volatile long lastGiftDay = -1L;
+    volatile long lastRareGiftDay = -1L;
+    volatile long friendshipNightDay = -1L;
+    volatile long rareGiftActiveTicks;
+    final java.util.Map<String, Long> friendshipCooldowns = new java.util.HashMap<>();
+
     volatile int reactionHerdTier;
 
     private static WorldSkills newName() {
@@ -159,6 +169,19 @@ extends PersistentState {
         this.reactionGardenOpens = TAG.getBoolean("реакцияСадаОткрыт");
         this.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         this.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
+        this.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
+        this.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
+        NbtCompound cooldowns = TAG.getCompound("friendshipCooldowns");
+        this.friendshipCooldowns.clear();
+        for (String source : cooldowns.getKeys()) {
+            this.friendshipCooldowns.put(source, cooldowns.getLong(source));
+        }
+        this.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
+        this.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
+        this.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
+        this.lastRareGiftDay = TAG.contains("lastRareGiftDay") ? TAG.getLong("lastRareGiftDay") : -1L;
+        this.friendshipNightDay = TAG.contains("friendshipNightDay") ? TAG.getLong("friendshipNightDay") : -1L;
+        this.rareGiftActiveTicks = Math.max(0L, TAG.getLong("rareGiftActiveTicks"));
         this.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
     }
 
@@ -233,6 +256,17 @@ extends PersistentState {
         nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
         nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
+        nbt.putInt("earnedFriendship", this.earnedFriendship);
+        nbt.putInt("friendshipXp", this.friendshipXp);
+        NbtCompound cooldowns = new NbtCompound();
+        this.friendshipCooldowns.forEach(cooldowns::putLong);
+        nbt.put("friendshipCooldowns", cooldowns);
+        nbt.putInt("friendshipDayXp", this.friendshipDayXp);
+        nbt.putLong("friendshipDay", this.friendshipDay);
+        nbt.putLong("lastGiftDay", this.lastGiftDay);
+        nbt.putLong("lastRareGiftDay", this.lastRareGiftDay);
+        nbt.putLong("friendshipNightDay", this.friendshipNightDay);
+        nbt.putLong("rareGiftActiveTicks", this.rareGiftActiveTicks);
         return nbt;
     }
 

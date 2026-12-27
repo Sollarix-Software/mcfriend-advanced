@@ -159,6 +159,12 @@ public final class Wheel {
             boolean FAINT = borya.inFaint();
             answer.add(new WheelShow.Answer(GIVING_ORE, "Отдай мне руду", exists && !sleep && !FAINT && wait.isEmpty(), FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : (!exists ? "У Бори нет руды" : wait))));
         }
+        if (net.donila.friend.skills.FriendshipProgress.learned(net.donila.friend.skills.FriendshipRules.QUICK_RECONCILE)
+                && borya.refusesHelp(player) && net.donila.friend.skills.FriendshipOwner.isOwner(borya, player)
+                && !borya.perished() && !borya.inFaint()) {
+            boolean ready = borya.getEntityWorld().getTime() >= borya.friendshipState().apologyUntil;
+            answer.add(new WheelShow.Answer("friendship_apology", "Извиниться", ready, ready ? "" : "Подожди немного"));
+        }
         if (borya.perished()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему"
                 : !player.isCreative() && player.getHealth() <= 2.0F ? "Не хватает здоровья" : "";
@@ -561,6 +567,8 @@ public final class Wheel {
                 Remark.say2(borya, Lines.NEW_BED, null, Set.of("колесом"));
                 break;
             }
+            case "friendship_apology":
+                return net.donila.friend.skills.FriendshipMind.apologize(borya, player);
             case "воскресить": {
                 return borya.revive(player);
             }

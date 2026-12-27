@@ -39,6 +39,7 @@ final class SkillRules {
 
     static boolean buy(String branch, String id) {
         return switch (branch) {
+            case FriendshipRules.BRANCH -> FriendshipProgress.buy(id);
             case OpenSkills.BORYA -> BoryaSkills.homeSkillIndex(id) >= 0
                 && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id));
             case OpenSkills.FIGHT -> OpenSkills.fight() && reachable(FIGHT, FightProgress.NEED, branch, id) && FightProgress.take2(id);

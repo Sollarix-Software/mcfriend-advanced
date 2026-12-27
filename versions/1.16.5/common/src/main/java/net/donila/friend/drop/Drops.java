@@ -34,6 +34,7 @@ public final class Drops {
             ItemStack lying;
             int had;
             int taken;
+            if (who instanceof BoryaEntity && net.donila.friend.skills.FriendshipLoot.origin(dropped) != null) continue;
             if (!dropped.isAlive() || !wanted.test(dropped) || (taken = (had = (lying = dropped.getStack()).getCount()) - (left = (ItemStack)into.apply(lying)).getCount()) <= 0) continue;
             who.sendPickup((Entity)dropped, taken);
             if (left.isEmpty()) {
@@ -45,6 +46,10 @@ public final class Drops {
             Entity entity = ItemOwner.of(dropped);
             took.add(new Taken(Stacks.copyWithCount(lying, taken), entity instanceof PlayerEntity ? (thrower = (PlayerEntity)entity) : null, dropped.getItemAge(),
                         who instanceof BoryaEntity && ((BoryaEntity) who).throwName2().isGift(dropped)));
+            Taken pickup = took.get(took.size() - 1);
+            if (pickup.gift() && pickup.from() != null && pickup.what().getItem().getFoodComponent() != null) {
+                net.donila.friend.skills.FriendshipMind.fed((BoryaEntity) who, pickup.from());
+            }
         }
         return took;
     }

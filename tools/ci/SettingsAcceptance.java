@@ -153,12 +153,43 @@ class SettingsAcceptance {
         require(java.util.List.of("м1").equals(fight.getMethod("showNode").invoke(null)), "visible nodes only");
         show.invoke(null, "fight", java.util.List.of(), java.util.List.of());
         require(java.util.List.of("м1").equals(fight.getMethod("showNode").invoke(null)), "stale view preserved");
+        Class<?> friendship = Class.forName("net.donila.friend.skills.FriendshipProgress");
+        var award = friendship.getDeclaredMethod("award", long.class, long.class, int.class, String.class, int.class);
+        award.setAccessible(true);
+        var earned = friendship.getMethod("earned");
+        require((int) earned.invoke(null) == 0, "legacy world starts without friendship points");
+        require(!(boolean) award.invoke(null, 0L, 10L, 60, "walk", 20), "locked friendship XP");
+        opened.getMethod("opens2", String.class, String.class).invoke(null, "borya", "friendship_unlock");
+        require((boolean) award.invoke(null, 0L, 10L, 60, "walk", 20), "friendship walk");
+        require(!(boolean) award.invoke(null, 0L, 29L, 1, "walk", 20), "walk cooldown");
+        require((boolean) award.invoke(null, 0L, 30L, 120, "walk", 20), "friendship cap");
+        require(!(boolean) award.invoke(null, 0L, 50L, 1, "feed", 0), "120 XP per day");
+        require((int) earned.invoke(null) == 1, "one friendship point");
+        require(!(boolean) buy.invoke(null, "friendship", "walk_gifts"), "parents required");
+        require((boolean) buy.invoke(null, "friendship", "share_supplies"), "first friendship purchase");
+        require(!(boolean) buy.invoke(null, "friendship", "danger_sense"), "no unspent friendship points");
         Object snapshot = skills.getMethod("writeNbt", tag).invoke(state, tag.getConstructor().newInstance());
         receive.invoke(null, snapshot);
         Object mirror = skills.getMethod("get").invoke(null);
         require(mirror != state && points.getInt(mirror) == 0, "client balance");
         require((boolean) opened.getMethod("opens", String.class, String.class).invoke(null, "fight", "м2"),
             "client learned sword");
+        require(!(boolean) award.invoke(null, 0L, 50L, 1, "feed", 0), "cap survives sync");
+        require(!(boolean) award.invoke(null, 1L, 49L, 1, "walk", 0), "cooldown survives sync");
+        require((boolean) award.invoke(null, 1L, 50L, 30, "walk", 0), "cooldown expires");
+        require((int) earned.invoke(null) == 2, "XP remainder preserved");
+        require(!(boolean) buy.invoke(null, "friendship", "share_supplies"), "duplicate friendship purchase");
+        require((boolean) buy.invoke(null, "friendship", "danger_sense"), "next friendship purchase");
+        for (long day = 2; day <= 15; day++) award.invoke(null, day, day * 24000L, 120, "walk", 0);
+        require((int) earned.invoke(null) == 8, "1830 XP");
+        award.invoke(null, 16L, 384000L, 30, "walk", 0);
+        require((int) earned.invoke(null) == 9, "1860 XP");
+        for (String id : java.util.List.of("dont_get_lost", "quick_reconcile", "camp_rest", "shoulder_to_shoulder",
+                "household_help", "loot_guard", "walk_gifts")) {
+            require((boolean) buy.invoke(null, "friendship", id), "purchase " + id);
+        }
+        require((int) friendship.getMethod("points").invoke(null) == 0, "all nine friendship points spent");
+        System.out.println("CI_LEGACY_FRIENDSHIP_OK xp=1860 nodes=9 daily=120");
         receive.invoke(null, new Object[]{null});
         require(!(boolean) opened.getMethod("opens", String.class, String.class).invoke(null, "fight", "м2"),
             "disconnect clears skills");

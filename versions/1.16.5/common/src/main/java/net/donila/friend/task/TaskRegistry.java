@@ -25,7 +25,7 @@ public final class TaskRegistry {
                 new HoldsFish(), new ForGift(), new Received(), new BringBack(), new Tool(),
                 new HoldsValuable(), new Eat(), new Farming(), new Husbandry(),
                 new AsksForPiece(), new AsksIntoMine(), new AsksByDay(), new AsksByNight(),
-                new Follow(), new Boom(), new Ashore(), new Fear(), new Sleep(), new Pickup(),
+                new LootGuard(), new HouseholdHelp(), new ShareSupplies(), new CampRest(), new WalkGifts(), new Follow(), new Boom(), new Ashore(), new Fear(), new Sleep(), new Pickup(),
                 new BedCarry(), new Grumble(), new Tell(), new Hide(), new Wood(), new HimselfIntoMine(),
                 new Afar(), new Dismantle(), new Unloading(), new OreIntoChest(), new ForSaplings(),
                 new PlantsGrove(), new SaplingsIntoChest(), new DigsStone(), new Blocks(),

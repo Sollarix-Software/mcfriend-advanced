@@ -2175,6 +2175,7 @@ implements Task {
     }
 
     private boolean burrowed2(BoryaEntity who, ServerWorld world3, boolean say2) {
+        if (net.donila.friend.skills.FriendshipMind.shoulder(who)) return false;
         Burrow burrow = Burrow.foundWithoutHome(who, world3);
         if (burrow == null) {
             return false;

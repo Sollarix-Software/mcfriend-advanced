@@ -8,10 +8,11 @@ public final class BoryaSkills {
     public static final String BUILD_I = "build_fence";
     public static final String BUILD_II = "build_wall";
 
+    public static final String FRIENDSHIP_UNLOCK = FriendshipRules.UNLOCK;
     public static final String BED = "грядка";
     public static final String BEAST = "звери";
     private static final String[] HOME = {BAG_II, BAG_III, BUILD_I, BUILD_II, BUILD_UNLOCK,
-        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BED, BEAST};
+        "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BED, BEAST, FRIENDSHIP_UNLOCK};
 
     static int homeSkillCount() {
         return HOME.length;

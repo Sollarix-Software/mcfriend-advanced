@@ -21,6 +21,7 @@ import net.donila.friend.client.skills.SkillSounds;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BuildingProgress;
+import net.donila.friend.skills.FriendshipProgress;
 import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
@@ -354,14 +355,15 @@ extends Screen {
         this.client.getTextureManager().bindTexture(EXPERIENCE_BACKGROUND);
         this.drawTexture(g, ox - 91, oy, 0, 64, 182, 5);
         boolean own2 = BranchPoints.own2(this.branch.id());
+        boolean friendship = this.branch == Branches.FRIENDSHIP;
         boolean building = this.branch == Branches.BUILDING;
-        int earned = building ? HomeSkillNetwork.buildingEarned() : own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
-        float share2 = building ? earned / (float)BuildingProgress.MAX_POINTS : own2 ? (float)earned / 5.0f : BoryaProgress.share2();
+        int earned = friendship ? FriendshipProgress.earned() : building ? HomeSkillNetwork.buildingEarned() : own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
+        float share2 = friendship ? FriendshipProgress.share() : building ? earned / (float)BuildingProgress.MAX_POINTS : own2 ? (float)earned / 5.0f : BoryaProgress.share2();
         int pW = (int)Math.floor(182.0f * share2);
         if (pW > 0) {
             DrawableHelper.drawTexture(g, ox - 91, oy, 0, 0.0f, 69.0f, pW, 5, 256, 256);
         }
-        int points = building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
+        int points = friendship ? FriendshipProgress.points() : building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             drawStringWithShadow(g, this.textRenderer, so, 353 - this.textRenderer.getWidth(so), oy - 2, 8453920);
@@ -408,11 +410,16 @@ extends Screen {
     }
 
     private boolean may(Branches.Node n) {
+        if (this.branch == Branches.FRIENDSHIP) return FriendshipProgress.reachable(n.id());
         if (BoryaSkills.homeSkillIndex(n.id()) >= 0) return HomeSkillNetwork.reachable(n.id());
         if (BranchPoints.own2(this.branch.id())) {
             return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
         }
         return BoryaProgress.reachable(n.id());
+    }
+
+    private static String localized(String text) {
+        return text != null && text.startsWith("mcfriend.friendship.") ? new net.minecraft.text.TranslatableText(text).getString() : text;
     }
 
     private List<String> againCarry(String text, int maxSh) {
@@ -447,8 +454,9 @@ extends Screen {
             String prerequisite = this.previous(n);
             how = new FightScreen.TextRow(prerequisite.isEmpty() ? Language.tr("Недоступно") : Language.tr("Сначала: ") + prerequisite, 0x8A8A8A);
         } else {
+            boolean friendship = this.branch == Branches.FRIENDSHIP;
             boolean building = this.branch == Branches.BUILDING;
-            int points = building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
+            int points = friendship ? FriendshipProgress.points() : building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
             if (points <= 0 && (building || BranchPoints.own2(this.branch.id()))) {
                 String than = building ? Language.tr("дай Боре закончить ремонт") : OpenSkills.GARDEN.equals(this.branch.id())
                     ? Language.tr("поработай на грядках")
@@ -461,8 +469,8 @@ extends Screen {
             }
         }
         ArrayList<FightScreen.TextRow> line = new ArrayList<FightScreen.TextRow>();
-        line.add(new FightScreen.TextRow(n.name(), 0xFFFFFF));
-        for (String piece3 : this.againCarry(n.what(), 220)) {
+        line.add(new FightScreen.TextRow(localized(n.name()), 0xFFFFFF));
+        for (String piece3 : this.againCarry(localized(n.what()), 220)) {
             line.add(new FightScreen.TextRow(piece3, 0xAAAAAA));
         }
         if ("borya".equals(this.branch.id())) {
