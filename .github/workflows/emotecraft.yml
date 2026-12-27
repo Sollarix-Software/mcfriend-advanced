@@ -82,7 +82,7 @@ jobs:
           mkdir -p "$server_dir/config"
           printf '%s\n' 'eula=true' > "$server_dir/eula.txt"
           printf '%s\n' 'server-ip=127.0.0.1' 'server-port=25569' 'online-mode=false' \
-            'level-type=minecraft:flat' 'spawn-monsters=false' 'spawn-animals=false' \
+            'level-type=minecraft:flat' 'difficulty=peaceful' 'spawn-monsters=false' 'spawn-animals=false' \
             'view-distance=4' 'simulation-distance=5' > "$server_dir/server.properties"
           printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
             'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt

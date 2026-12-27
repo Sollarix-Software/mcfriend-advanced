@@ -7,7 +7,8 @@ on:
       - 'common/**'
       - 'modules/api/**'
       - 'modules/recovery/**'
-      - 'loaders/**'
+      - 'loaders/*-1.21.1/**'
+      - 'loaders/*.*'
       - 'tools/ci/companions/**'
       - '.github/workflows/companions.yml'
   workflow_dispatch:

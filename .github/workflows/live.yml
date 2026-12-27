@@ -20,7 +20,8 @@ on:
       - 'tools/recovery_smoke.py'
       - 'tools/world_upgrade_smoke.py'
       - 'modules/**'
-      - 'loaders/**'
+      - 'loaders/*-1.21.1/**'
+      - 'loaders/*.*'
       - 'versions/**'
 
 concurrency:
@@ -84,9 +85,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-
+            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-
 
       - name: Версия сборки
         id: ver
@@ -656,9 +657,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-
+            mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail

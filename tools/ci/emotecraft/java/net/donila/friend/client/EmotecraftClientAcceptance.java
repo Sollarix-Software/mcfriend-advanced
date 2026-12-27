@@ -17,6 +17,7 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
     private static final UUID OTHER_DANCE = UUID.fromString("f9f6669d-f1b3-4170-8bc5-475a9a600439");
     private final boolean present = !"absent".equals(System.getenv("EMOTE_CASE"));
     private final boolean enabled = "enabled".equals(System.getenv("EMOTE_CASE"));
+    private int waiting;
     private int tick;
     private boolean waved;
     private int danceStarted = -1;
@@ -33,7 +34,15 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
         var nearby = client.level.getEntitiesOfClass(BoryaEntity.class, client.player.getBoundingBox().inflate(32));
         BoryaEntity near = named(nearby, "EmoteNear");
         BoryaEntity far = named(nearby, "EmoteFar");
-        if (near == null || far == null) return;
+        if (!client.player.isAlive() || near == null || far == null) {
+            if (!client.player.isAlive() || ++waiting >= 600) {
+                McFriend.LOGGER.error("CI_EMOTECRAFT_FAILED alive={}, near={}, far={}, tick={}",
+                    client.player.isAlive(), near != null, far != null, tick);
+                client.stop();
+            }
+            return;
+        }
+        waiting = 0;
 
         try {
             ++this.tick;
