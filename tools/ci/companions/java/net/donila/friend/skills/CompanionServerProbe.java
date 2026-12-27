@@ -3,6 +3,7 @@ package net.donila.friend.skills;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.entity.Companions;
 import net.donila.friend.entity.ModEntities;
@@ -106,6 +107,9 @@ public final class CompanionServerProbe {
                 require("white".equals(first.scarf()) && "lime".equals(second.scarf()), "scarves lost on restart");
                 require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
+                require(first.bag().countItem(Items.AMETHYST_SHARD) == 3 && second.bag().countItem(Items.AMETHYST_SHARD) == 0,
+                    "bag edit lost or transferred to another owner on restart");
+                System.out.println("CI_BAG_EDIT_RESTART_OK");
                 require(!Companions.assignLegacy(server, beta.getUUID()), "legacy assignment reset after restart");
                 require(FightProgressFor.has(alpha, "м1") && !FightProgressFor.has(beta, "м1")
                     && FightProgressFor.has(beta, "б1"), "progress lost or shared after restart");
@@ -156,6 +160,7 @@ public final class CompanionServerProbe {
         if (stage == 4 && Files.exists(evidence.resolve("alpha/ui-ready")) && Files.exists(evidence.resolve("beta/ui-ready"))) {
             park(world, alpha, beta, first, second);
             net.donila.friend.mind.Settings.get().companionMeetings = true;
+            editBag(alpha, first, second);
             // Start the encounter with both idle on the same flat floor, after both UIs closed.
             for (BoryaEntity actor : java.util.List.of(first, second)) {
                 actor.tasks().interrupted(actor, "CI meeting setup");
@@ -196,6 +201,39 @@ public final class CompanionServerProbe {
             verifyDimension(server, alpha, first);
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
+        }
+    }
+
+    private static void editBag(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign) {
+        boolean creative = owner.getAbilities().instabuild;
+        boolean shift = owner.isShiftKeyDown();
+        try {
+            owner.setShiftKeyDown(true);
+            owner.getAbilities().instabuild = false;
+            require(!BoryaBag.may(owner) && !BoryaBag.canEdit(owner, own), "survival can edit the creative bag");
+            owner.getAbilities().instabuild = true;
+            require(BoryaBag.may(owner) && BoryaBag.canEdit(owner, own), "creative owner cannot open bag");
+            BoryaBag.opens2(owner, foreign);
+            require(!(owner.containerMenu instanceof BoryaBag), "opened a foreign bag");
+            require(owner.getInventory().getItem(9).isEmpty(), "expected a free player inventory slot");
+            owner.getInventory().setItem(9, new ItemStack(Items.AMETHYST_SHARD, 3));
+            BoryaBag.opens2(owner, own);
+            require(owner.containerMenu instanceof BoryaBag, "owner bag did not open");
+            var menu = (BoryaBag) owner.containerMenu;
+            require(menu.quickMoveStack(owner, BoryaBag.BORYA).getCount() == 3
+                && owner.getInventory().getItem(9).isEmpty(), "transfer into bag did not debit inventory");
+            owner.closeContainer();
+            BoryaBag.opens2(owner, own);
+            require(owner.containerMenu instanceof BoryaBag reopened && reopened != menu
+                && reopened.slots.stream().limit(27).filter(slot -> slot.getItem().is(Items.AMETHYST_SHARD))
+                    .mapToInt(slot -> slot.getItem().getCount()).sum() == 3, "reopened bag has stale contents");
+            owner.getAbilities().instabuild = false;
+            require(!owner.containerMenu.stillValid(owner), "permission change left editable bag open");
+            System.out.println("CI_BAG_EDIT_OK");
+        } finally {
+            owner.closeContainer();
+            owner.getAbilities().instabuild = creative;
+            owner.setShiftKeyDown(shift);
         }
     }
 
