@@ -317,7 +317,7 @@ public final class ExposureModule implements FriendModule {
     }
 
     public static void tooltip(ItemStack item, List<Component> lines) {
-        if (!Platform.get().isModLoaded(ID)) return;
+        if (!FriendModules.enabled(ID) || !FriendModules.option(ID + ".captions", true)) return;
         try {
             Photograph photo = photograph(item);
             if (photo == null) return;
