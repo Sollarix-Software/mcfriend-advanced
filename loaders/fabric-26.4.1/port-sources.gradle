@@ -475,6 +475,26 @@ tasks.register('preparePortSources', Sync) {
                     .replace('.getType().is(EntityTypeTags.', '.getType().builtInRegistryHolder().is(EntityTypeTags.')
                     .replace('.registryOrThrow(Registries.', '.lookupOrThrow(Registries.')
                 if (line.contains('.resize(')) line = line.replace(', Minecraft.ON_OSX);', ');')
+                if (fileName in ['MineScreen.java', 'SkillsScreen.java', 'FightScreen.java', 'BranchScreen.java',
+                                 'BoryaWindowScreen.java', 'WheelScreen.java']) {
+                    line = line.replace('import com.mojang.blaze3d.vertex.PoseStack;', 'import net.donila.friend.platform.FabricPortGui;')
+                        .replace('PoseStack pose = context.pose();', 'FabricPortGui.Pose pose = new FabricPortGui.Pose(context.pose());')
+                        .replace('PoseStack pose = g.pose();', 'FabricPortGui.Pose pose = new FabricPortGui.Pose(g.pose());')
+                        .replace('PoseStack pose,', 'FabricPortGui.Pose pose,')
+                        .replace('pose.last().pose()', 'pose.matrix()')
+                        .replace('g.pose().last().pose()', 'net.donila.friend.platform.FabricPortGui.matrix(g.pose())')
+                        .replace('g.pose().pushPose()', 'g.pose().pushMatrix()')
+                        .replace('g.pose().popPose()', 'g.pose().popMatrix()')
+                        .replace('g.pose().translate(0.0F, 0.0F, 400.0F);', 'g.nextStratum();')
+                        .replaceAll(/(g\.pose\(\)\.(?:translate|scale)\(.*), [01]\.0F\);/, '$1);')
+                        .replace('context.flush();', 'context.nextStratum();')
+                        .replace('g.flush();', 'g.nextStratum();')
+                        .replace('context.renderTooltip(this.font, Component.literal(', 'context.setTooltipForNextFrame(Component.literal(')
+                        .replace('g.renderTooltip(this.font, above,', 'g.setTooltipForNextFrame(this.font, above,')
+                        .replace('TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0)', 'TooltipRenderUtil.extractTooltipBackground(g, x, y, w, h, null)')
+                        .replace('SimpleSoundInstance.forUI(z2,', 'SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(z2),')
+                }
+                line = line.replace('SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F)', 'SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)')
                 if (fileName.endsWith('Screen.java')) {
                     line = line.replace('(int keyCode, int scanCode, int modifiers) {', '(net.minecraft.client.input.KeyEvent keyEvent) {\n        int keyCode = keyEvent.key(), modifiers = keyEvent.modifiers();')
                         .replace('.matches(keyCode, scanCode)', '.matches(keyEvent)')

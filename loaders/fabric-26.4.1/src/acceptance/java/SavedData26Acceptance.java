@@ -46,6 +46,19 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
         net.donila.friend.task.Recipe26Acceptance.verify();
+        var guiStack = new org.joml.Matrix3x2fStack(8);
+        var pose = new net.donila.friend.platform.FabricPortGui.Pose(guiStack);
+        pose.translate(4, 7, 9);
+        pose.pushPose();
+        pose.translate(1, 2, 3);
+        pose.mulPose(new org.joml.Quaternionf().rotateZ((float)Math.PI / 2));
+        pose.scale(2, 3, 1);
+        var point = pose.matrix().transformPosition(new org.joml.Vector3f(2, 1, 0));
+        if (point.distance(2, 13, 12) > 0.0001f) throw new AssertionError("GUI transform " + point);
+        pose.popPose();
+        var restored = pose.matrix().transformPosition(new org.joml.Vector3f());
+        if (restored.distance(4, 7, 9) > 0.0001f) throw new AssertionError("GUI stack " + restored);
+        System.out.println("CI_GUI_POSE_26_OK");
         if (!net.donila.friend.platform.FabricPortFood.remainder(new ItemStack(Items.MUSHROOM_STEW)).is(Items.BOWL)
                 || !net.donila.friend.platform.FabricPortFood.remainder(new ItemStack(Items.BREAD)).isEmpty()
                 || net.donila.friend.platform.FabricPortFood.effects(new ItemStack(Items.PUFFERFISH)).stream()
