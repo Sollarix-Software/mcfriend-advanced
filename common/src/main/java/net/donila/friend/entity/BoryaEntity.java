@@ -1390,8 +1390,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
                 this.getNavigation().stop();
             }
         }
-        if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
-            String line = hits >= threshold ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+        if (!this.isSleeping() && (hits <= threshold || now >= this.nextHitRemark)) {
+            String line = hits >= threshold ? "player_hit_refuse" : hits >= 2 ? "player_hit_warning" : "player_hit_first";
             if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
         }
     }

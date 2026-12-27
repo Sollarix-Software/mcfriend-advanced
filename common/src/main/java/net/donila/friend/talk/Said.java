@@ -23,6 +23,7 @@ public final class Said {
     private boolean silent;
 
     public static long term(ResourceLocation kind) {
+        if (kind.getPath().startsWith("player_hit_")) return 100L;
         if (Lines.FIGHT.contains(kind)) {
             if (Lines.FIGHT_BEHIND_US.equals(kind) || Lines.FIGHT_CREEPER.equals(kind)) {
                 return 200L;
