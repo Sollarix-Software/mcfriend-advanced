@@ -275,7 +275,29 @@ tasks.register('preparePortSources', Sync) {
             boolean managedSkill = false
             boolean skillMainPass = false
             boolean frameAdapter = false
+            boolean cameraRegistration = false
+            boolean shaderMethod = false
+            int shaderOverride = fileName == 'FabricClient.java' ? details.file.readLines('UTF-8').findIndexOf { it.contains('public void coreShader(') } - 1 : -1
+            int clientLine = -1
             details.filter { String line ->
+                if (fileName in ['Client.java', 'FabricClient.java']) {
+                    if (fileName == 'FabricClient.java' && ++clientLine == shaderOverride) {
+                        shaderMethod = true
+                    }
+                    if (shaderMethod) {
+                        if (line == '    }') shaderMethod = false
+                        return ''
+                    }
+                    if (line.contains('ShaderInstance') || line.contains('CoreShaderRegistrationCallback')) return ''
+                }
+                if (fileName == 'BoryaWindowClient.java') {
+                    if (line.contains('Platform.get().client().coreShader(')) cameraRegistration = true
+                    if (cameraRegistration) {
+                        if (line.trim() != ');') return ''
+                        cameraRegistration = false
+                        return '        BoryaCamera.register();'
+                    }
+                }
                 if (fileName == 'BranchScreen.java' || fileName == 'SkillPanel.java') {
                     if (line.contains('RenderSystem.setShaderColor(tone,')) return '        SkillCanvas.color(g, tone, tone, tone, 1);'
                     if (line.contains('RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, a);')) return '        SkillCanvas.color(g, 1, 1, 1, a);'
