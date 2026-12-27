@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import tempfile
 import time
 from urllib.parse import urlencode
 
@@ -81,6 +82,40 @@ def install_loader(directory, target, java):
     else:
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
+    # Install Forge once per runner job. Never share a writable game directory,
+    # server configuration or world between integration scenarios.
+    cache = os.environ.get("RUNNER_TEMP") if os.environ.get("MCFRIEND_REUSE_LOADER") == "1" else None
+    if cache:
+        key = hashlib.sha256(f"{installer}|{java}|{os.environ.get('JAVA_HOME')}".encode()).hexdigest()
+        root = Path(cache) / "mcfriend-loaders" / key
+        if not root.exists():
+            root.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=root.parent) as temp:
+                staging = Path(temp) / "loader"
+                staging.mkdir()
+                install_forge(staging, installer, java)
+                try:
+                    staging.rename(root)
+                except OSError:
+                    if not root.is_dir():
+                        raise
+        directory.mkdir(parents=True, exist_ok=True)
+        for source in root.iterdir():
+            if source.is_dir() and source.name in {"libraries", "versions"}:
+                shutil.copytree(source, directory / source.name, dirs_exist_ok=True)
+            elif source.name in {"run.sh", "user_jvm_args.txt"} or (
+                    source.suffix == ".jar" and source.name != "installer.jar"):
+                dest = directory / source.name
+                if source.name != "user_jvm_args.txt" or not dest.exists():
+                    shutil.copy2(source, dest)
+    else:
+        install_forge(directory, installer, java)
+    if minecraft == "1.16.5":
+        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
+    return ["bash", "run.sh", "nogui"]
+
+
+def install_forge(directory, installer, java):
     download(installer, directory / "installer.jar")
     last_error = None
     for attempt in range(1, 5):
@@ -96,9 +131,6 @@ def install_loader(directory, target, java):
             time.sleep(attempt * 15)
     if last_error is not None:
         raise last_error
-    if minecraft == "1.16.5":
-        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
-    return ["bash", "run.sh", "nogui"]
 
 
 class Server:

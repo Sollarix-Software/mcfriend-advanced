@@ -34,6 +34,9 @@ jobs:
       - name: Dry run release guards without publishing
         run: python3 tools/ci/release_acceptance.py
 
+      - name: Verify isolation of reusable server installations
+        run: python3 tools/ci/loader_acceptance.py
+
       - name: Verify route cancellation and capacity
         run: |
           javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/move/RouteQueue.java tools/ci/RouteQueueAcceptance.java
