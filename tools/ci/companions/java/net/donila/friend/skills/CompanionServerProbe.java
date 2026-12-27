@@ -33,7 +33,7 @@ public final class CompanionServerProbe {
     private CompanionServerProbe() {}
 
     public static void tick(MinecraftServer server) {
-        if (MODE == null) return;
+        if (MODE == null || "shared-ui".equals(MODE)) return;
         Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
         if (stage == 10) {
             if (server.isDedicatedServer() && Files.exists(evidence.resolve("stop"))) {
@@ -243,6 +243,8 @@ public final class CompanionServerProbe {
     }
 
     private static void shared(MinecraftServer server, ServerLevel world) {
+        require(net.donila.friend.mind.Settings.get().personalCompanions == "upgrade".equals(MODE),
+            "shared fixture did not read expected config");
         require(!Companions.personal(server), "shared world changed mode");
         var first = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
             java.util.UUID.randomUUID(), "Alpha"), net.minecraft.server.level.ClientInformation.createDefault());
