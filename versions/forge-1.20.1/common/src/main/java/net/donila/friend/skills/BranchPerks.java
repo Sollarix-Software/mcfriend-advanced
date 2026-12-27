@@ -30,6 +30,17 @@ public final class BranchPerks {
         return OpenSkills.opens(branch, id);
     }
 
+    /** Older worlds can have gaps before an already purchased perk. */
+    public static String prerequisite(String branch, String id) {
+        List<String> nodes = orderly(branch);
+        int index = nodes.indexOf(id);
+        if (index <= 0) return null;
+        for (int i = index + 1; i < nodes.size(); i++) {
+            if (OpenSkills.opens(branch, nodes.get(i))) return null;
+        }
+        return nodes.get(index - 1);
+    }
+
     public static List<String> orderly(String branch) {
         return switch (branch) {
             case OpenSkills.GARDEN -> NODE_GARDEN;

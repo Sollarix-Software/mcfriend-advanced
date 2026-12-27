@@ -19,9 +19,7 @@ import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.okno.BoryaWindowServer;
-import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
-import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
@@ -53,11 +51,28 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 public final class Wheel {
     private static final java.util.Map<ServerPlayer, java.util.UUID> selected = new java.util.WeakHashMap<>();
 
-    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+    static BoryaEntity selectForWindow(ServerPlayer player) {
+        BoryaEntity borya = nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUUID());
+        return borya;
+    }
+
+    public static BoryaEntity takeSelection(ServerPlayer player) {
         java.util.UUID target = selected.remove(player);
-        BoryaEntity current = nearest2(player);
-        if (target == null || !target.equals(current == null ? null : current.getUUID())) return false;
-        return choice(player, choice);
+        if (target == null || !player.isAlive() || player.isSpectator()) return null;
+        if (!(player.serverLevel().getEntity(target) instanceof BoryaEntity borya)
+            || !borya.isAlive() || borya.distanceToSqr(player) > 16384.0) return null;
+        return borya;
+    }
+
+    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+        BoryaEntity target = takeSelection(player);
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("mcfriend.order.nearby"), true);
+            return false;
+        }
+        return choice(player, choice, target);
     }
 
     public static final String GO = "иди";
@@ -258,7 +273,7 @@ public final class Wheel {
         if (!miningStatus.isEmpty()) {
             answer.add(new WheelShow.Answer("mine_status", miningStatus, false, ""));
         }
-        if (expedition.canFinish(player.getUUID())) {
+        if (player.isAlive() && !player.isSpectator() && expedition.canFinish(player.getUUID())) {
             answer.add(new WheelShow.Answer("шахта_хватит", "Закончить вылазку", true, ""));
         }
         if (player.getUUID().equals(expedition.torchRequester())) {
@@ -324,12 +339,7 @@ public final class Wheel {
             }
         }
 
-        int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
-            + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
-            + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
-            + net.donila.friend.skills.BuildingProgress.points() + net.donila.friend.skills.FriendshipProgress.points();
+        int skillPoints = BranchPoints.spendableTotal();
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -368,6 +378,10 @@ public final class Wheel {
 
         firewood(player, borya, answer, wait);
         RecoveryModule.answers(player, borya, answer);
+        if (borya.ownMine().inTrip() && (!player.isAlive() || player.isSpectator()
+                || !player.getUUID().equals(borya.ownMine().trip().whose))) {
+            answer.removeIf(option -> GO.equals(option.id()));
+        }
         return answer;
     }
 
@@ -820,21 +834,14 @@ public final class Wheel {
     }
 
     public static void opens2(ServerPlayer player, WheelAsk requestWord) {
-        BoryaEntity borya = nearest2(player);
-        selected.remove(player);
-        if (borya != null) selected.put(player, borya.getUUID());
+        BoryaEntity borya = selectForWindow(player);
         if (borya == null) {
             BoryaEntity far = BoryaWindowServer.whose(player);
             if (far == null) {
                 player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
             } else {
                 List<WheelShow.Answer> answer = new ArrayList<>();
-                int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
-                    + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
-                    + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
-                    + net.donila.friend.skills.BuildingProgress.points() + net.donila.friend.skills.FriendshipProgress.points();
+                int skillPoints = BranchPoints.spendableTotal();
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
@@ -847,6 +854,10 @@ public final class Wheel {
     }
 
     public static boolean choice(ServerPlayer player, WheelPick choice) {
+        return choice(player, choice, nearest2(player));
+    }
+
+    private static boolean choice(ServerPlayer player, WheelPick choice, BoryaEntity borya) {
         String id = choice.choice();
         if ("пассив".equals(id)) {
             ActiveSearch.togglePassive(player);
@@ -857,7 +868,6 @@ public final class Wheel {
             return true;
         }
 
-        BoryaEntity borya = nearest2(player);
         if (borya == null) {
             return false;
         }
@@ -865,7 +875,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.choice())).findFirst().orElse(null);
         if ("шахта_хватит".equals(id)) {
-            return borya.ownMine().finish(borya, player.getUUID());
+            return answer != null && answer.may() && borya.ownMine().finish(borya, player.getUUID());
         }
         if (answer != null && !answer.may() && id.startsWith("в_шахту") && canOrderMine(player, borya)) {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, answer.whySo())), true);

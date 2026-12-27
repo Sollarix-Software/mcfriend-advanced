@@ -1,5 +1,8 @@
 """Offline publication checks. No token, repository writes or release API calls."""
 import json
+from contextlib import chdir
+from unittest.mock import patch
+import candidate
 import os
 from pathlib import Path
 import subprocess
@@ -14,6 +17,35 @@ WORKFLOW = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
 
 class ReleaseSafety(unittest.TestCase):
+    def test_candidate_transfer(self):
+        for fault in ("none", "corrupt", "extra", "missing"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp, chdir(temp):
+                root = Path("incoming")
+                root.mkdir()
+                source = Path("build.jar")
+                for mc, loaders in candidate.TARGETS.items():
+                    for loader in loaders:
+                        target = f"{loader}-{mc}"
+                        source.write_text(target)
+                        candidate.stage(target, "1.1.0", source)
+                        folder = root / ("candidate-" + target)
+                        Path("candidate").rename(folder)
+                if fault == "corrupt":
+                    next(folder.glob("*.jar")).write_text("changed")
+                elif fault == "extra":
+                    (folder / "extra.jar").touch()
+                elif fault == "missing":
+                    (folder / "sha256").unlink()
+                with patch.object(candidate, "prepare") as prepare_dist:
+                    if fault == "none":
+                        candidate.check("1.1.0", "a" * 40)
+                        prepare_dist.assert_called_once_with(Path("dist"), "1.1.0", "a" * 40)
+                        self.assertEqual(len(list(Path("dist").glob("*.jar"))), 7)
+                    else:
+                        with self.assertRaises(ValueError):
+                            candidate.check("1.1.0", "a" * 40)
+                        prepare_dist.assert_not_called()
+
     def test_require_the_same_checkout(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

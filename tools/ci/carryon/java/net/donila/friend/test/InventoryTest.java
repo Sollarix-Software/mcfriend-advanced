@@ -40,6 +40,10 @@ final class InventoryTest {
                         FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "CorpseProbe")));
                 return 1;
             }))
+            .then(Commands.literal("repair").executes(context -> {
+                net.donila.friend.check.RepairCheck.repeatedBlast(context.getSource().getLevel());
+                return 1;
+            }))
             .then(Commands.literal("expedition").executes(context -> {
                 expedition(context.getSource().getLevel());
                 System.out.println("CI_EXPEDITION_20_OK");

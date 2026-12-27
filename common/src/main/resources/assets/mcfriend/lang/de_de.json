@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "In diesem Zustand kannst du keine Fähigkeiten kaufen.",
+  "mcfriend.skill.denied.learned": "Fähigkeit bereits erlernt.",
+  "mcfriend.skill.denied.points": "Keine Punkte in diesem Zweig übrig.",
+  "mcfriend.skill.denied.locked": "Voraussetzungen für diese Fähigkeit nicht erfüllt.",
   "entity.mcfriend.friend": "Freund",
   "entity.mcfriend.walker": "Walker",
   "entity.mcfriend.borya": "Borja",

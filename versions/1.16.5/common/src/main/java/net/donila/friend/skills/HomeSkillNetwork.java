@@ -39,9 +39,16 @@ public final class HomeSkillNetwork {
             }
         }));
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
-            if (context.player().isAlive() && !context.player().isSpectator()
+            ServerPlayerEntity player = context.player();
+            if (context.server().getPlayerManager().getPlayer(player.getUuid()) != player) return;
+            if (player.isAlive() && !player.isSpectator()
                     && SkillRules.buy(buy.branch, buy.node)) broadcast(context.server());
-            else send(context.player(), snapshot());
+            else {
+                String branch = OpenSkills.BORYA.equals(buy.branch) && BuildingProgress.upgrade(buy.node)
+                    ? BuildingProgress.BRANCH : buy.branch;
+                PurchaseFeedback.rejected(player, branch, buy.node);
+                send(player, snapshot());
+            }
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
         Platform.get().events().serverTickEnd(server -> {

@@ -46,6 +46,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Enemies {
@@ -268,6 +269,26 @@ public final class Enemies {
         return nearest2;
     }
 
+    public static BoryaEntity nearestBorya(Mob mob, TargetingConditions condition, AABB area, double x, double y, double z) {
+        List<BoryaEntity> candidates = mob.level().getEntitiesOfClass(BoryaEntity.class, area,
+            borya -> Foe.hidBehind(borya) == null);
+        try {
+            return (BoryaEntity) mob.level().getNearestEntity(candidates, condition, mob, x, y, z);
+        } catch (ClassCastException incompatiblePlayerSelector) {
+            // HotSpot can omit the message for a repeated failing cast.
+            String message = incompatiblePlayerSelector.getMessage();
+            if (message == null && incompatiblePlayerSelector.getStackTrace().length != 0) {
+                throw incompatiblePlayerSelector;
+            }
+            if (message != null && (!message.contains(BoryaEntity.class.getName())
+                    || !(message.contains(Player.class.getName())
+                        || message.contains(net.minecraft.server.level.ServerPlayer.class.getName())))) {
+                throw incompatiblePlayerSelector;
+            }
+            return null;
+        }
+    }
+
     public static boolean nearestOther(Mob mob, LivingEntity goals2, TargetingConditions condition) {
         double x = mob.getX();
         double y = mob.getEyeY();
@@ -285,13 +306,7 @@ public final class Enemies {
             }
 
             double far = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
-            List<BoryaEntity> BORYA = mob.level()
-                .getEntitiesOfClass(BoryaEntity.class, mob.getBoundingBox().inflate(far, 4.0, far), boryaX -> Foe.hidBehind(boryaX) == null);
-            try {
-                other = BORYA.isEmpty() ? null : mob.level().getNearestEntity(BORYA, condition, mob, x, y, z);
-            } catch (ClassCastException playerOnlyPredicate) {
-                return false;
-            }
+            other = nearestBorya(mob, condition, mob.getBoundingBox().inflate(far, 4.0, far), x, y, z);
         }
 
         return other != null && Math.sqrt(other.distanceToSqr(x, y, z)) < Math.sqrt(goals2.distanceToSqr(x, y, z)) - 1.0;

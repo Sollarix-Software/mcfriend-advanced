@@ -13,6 +13,11 @@ name: ci
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Проверить точную версию из version.properties без публикации"
+        type: boolean
+        default: false
   push:
     branches: [main]
   pull_request:
@@ -24,6 +29,9 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  CANDIDATE: ${{ inputs.candidate || false }}
 
 jobs:
   check-common-purity:
@@ -176,14 +184,8 @@ jobs:
         id: ver
         run: |
           set -euo pipefail
-          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          if [ -z "$base" ]; then
-            echo "В version.properties нет mod_version" >&2
-            exit 1
-          fi
-          sha="$(git rev-parse --short HEAD)"
-          echo "version=${base}-dev+${sha}" >> "$GITHUB_OUTPUT"
-          echo "Сборка: ${base}-dev+${sha}"
+          version="$(bash tools/ci/build-version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: build
         working-directory: ${{ env.PROJECT }}
@@ -233,6 +235,18 @@ jobs:
             grep -Fx "$entry" "$RUNNER_TEMP/neo-jar-entries.txt"
           done
           grep -q '^assets/mcfriend/' "$RUNNER_TEMP/neo-jar-entries.txt"
+
+      - name: Stage candidate with SHA-256
+        if: inputs.candidate
+        run: python3 tools/ci/candidate.py stage ${{ env.BUILD_TARGET }} "$(bash tools/ci/build-version.sh)" "${{ env.PROJECT }}"/build/libs/mcfriend-*"$(bash tools/ci/build-version.sh)".jar
+      - uses: actions/upload-artifact@v4
+        if: inputs.candidate
+        with:
+          name: candidate-${{ env.BUILD_TARGET }}
+          path: candidate/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
       - name: jar
         uses: actions/upload-artifact@v4
@@ -317,9 +331,7 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          version="$base-dev+$(git rev-parse --short HEAD)"
+          version="$(bash tools/ci/build-version.sh)"
           python3 -u versions/1.16.5/tools/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
@@ -348,6 +360,18 @@ jobs:
                           if int.from_bytes(bytecode.read(8)[6:8], 'big') != 52:
                               raise SystemExit(f'Expected Java 8 bytecode: {name}')
           PY
+      - name: Stage candidate with SHA-256
+        if: inputs.candidate
+        run: python3 tools/ci/candidate.py stage forge-1.16.5 "$(bash tools/ci/build-version.sh)" versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
+      - uses: actions/upload-artifact@v4
+        if: inputs.candidate
+        with:
+          name: candidate-forge-1.16.5
+          path: candidate/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
       - uses: actions/upload-artifact@v4
         with:
           compression-level: 0
@@ -355,3 +379,19 @@ jobs:
           path: versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
           if-no-files-found: error
           retention-days: 14
+
+  candidate:
+    if: inputs.candidate
+    needs: [fabric-1-21-1, forge-1-21-1, neoforge-1-21-1, forge-1-20-1, neoforge-1-20-1, fabric-1-16-5, forge-legacy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-*
+          path: incoming
+      - name: Verify all seven transferred JARs without publishing
+        run: |
+          set -euo pipefail
+          version="$(bash tools/ci/build-version.sh)"
+          python3 tools/ci/candidate.py check "$version" "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"

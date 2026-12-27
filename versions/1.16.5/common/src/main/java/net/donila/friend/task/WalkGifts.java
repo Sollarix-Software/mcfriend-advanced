@@ -62,7 +62,7 @@ final class WalkGifts implements Task {
             return;
         }
         ServerWorld world = (ServerWorld) who.getEntityWorld();
-        if (who.distanceTo(this.owner) > 3.0) {
+        if (who.distanceTo(this.owner) > 3.0 || !who.canSee(owner)) {
             if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.0)) end(who);
             return;
         }

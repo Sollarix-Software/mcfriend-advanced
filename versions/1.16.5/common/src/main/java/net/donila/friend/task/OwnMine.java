@@ -159,6 +159,15 @@ public final class OwnMine {
         return Pickaxe.existsThan(who, net.minecraft.block.Blocks.DIAMOND_ORE.getDefaultState());
     }
 
+    // Keep the wheel label translatable as a whole. H also shows the ore tally.
+    public String wheelStatus() {
+        if (waitRain()) return "Готовится к шахте · " + afterRainGoal.label;
+        if (trip == null) return "";
+        String phase = returning() ? "Возвращается с вылазки"
+            : trip.step2 == Step.PLACE ? "Ищет вход в шахту" : "В шахте";
+        return phase + " · " + trip.goal.label;
+    }
+
     public String status() {
         if (waitRain()) return afterRainGoal.label + " · жду конца дождя";
         if (trip == null) return "";
@@ -606,7 +615,7 @@ public final class OwnMine {
         }
         UUID whose = this.afterRainWhose;
         PlayerEntity requester = world3.getPlayerByUuid(whose);
-        if (requester == null || !requester.isAlive() || requester.isSpectator()) return;
+        if (requester == null || !Wheel.canOrderMine(requester, who)) return;
         if (!provision(who, this.afterRainGoal)) return;
         McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
         Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);

@@ -37,6 +37,15 @@ public final class TargetAcceptance {
             var normal = new TargetPredicate().includeInvulnerable().includeHidden();
             if (new Probe(mob, normal).choose() != who || !Enemies.nearestOther(mob, player, normal))
                 throw new IllegalStateException("ordinary targeting stopped");
+            var unrelated = new ClassCastException("unrelated selector error");
+            var broken = new TargetPredicate().includeInvulnerable().includeHidden()
+                .setPredicate(entity -> { throw unrelated; });
+            try {
+                Enemies.nearestOther(mob, player, broken);
+                throw new IllegalStateException("unrelated selector failure was swallowed");
+            } catch (ClassCastException expected) {
+                if (expected != unrelated) throw expected;
+            }
             System.out.println("CI_LEGACY_TARGET_OK playerOnly=player normal=borya");
         } finally {
             who.remove();

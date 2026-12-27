@@ -1,5 +1,9 @@
 package net.donila.friend.task;
 
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
@@ -52,6 +56,13 @@ final class HouseholdHelp implements Task {
         double[] result = new double[values.length];
         for (int i = 0; i < values.length; i++) result[i] = values[i];
         return result;
+    }
+
+    private static boolean visible(BoryaEntity who, BlockPos target) {
+        Vec3d eye = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+        BlockHitResult hit = who.getEntityWorld().raycast(new RaycastContext(eye, Vec3d.ofCenter(target),
+            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, who));
+        return hit.getType() == HitResult.Type.MISS || target.equals(hit.getBlockPos());
     }
 
     private static boolean allowed(BoryaEntity who) {
@@ -135,7 +146,8 @@ final class HouseholdHelp implements Task {
             return;
         }
         double x = target.getX() + 0.5, y = target.getY(), z = target.getZ() + 0.5;
-        if (who.squaredDistanceTo(x, y, z) > 6.25) {
+        if (who.squaredDistanceTo(x, y, z) > 6.25
+                || !visible(who, target)) {
             if (!approach.advance(who, x, y, z, 1.0)) end(who);
             return;
         }

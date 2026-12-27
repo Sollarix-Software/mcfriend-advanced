@@ -95,8 +95,8 @@ public final class FriendshipRules {
         if (!unlocked || id == null || learned.contains(id) || !NODES.contains(id)) {
             return false;
         }
-        List<String> parents = PARENTS.get(id);
-        if (parents == null || parents.isEmpty()) {
+        List<String> parents = alternatives(id);
+        if (parents.isEmpty()) {
             return SHARE_SUPPLIES.equals(id);
         }
         for (String parent : parents) {
@@ -235,9 +235,13 @@ public final class FriendshipRules {
         return defaults;
     }
 
+    public static List<String> alternatives(String id) {
+        return PARENTS.getOrDefault(id, List.of());
+    }
+
     public static List<String> missingParents(String id, Set<String> learned) {
         List<String> missing = new ArrayList<>();
-        for (String parent : PARENTS.getOrDefault(id, List.of())) {
+        for (String parent : alternatives(id)) {
             if (!learned.contains(parent)) {
                 missing.add(parent);
             }

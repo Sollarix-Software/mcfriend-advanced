@@ -2,13 +2,42 @@ package net.donila.friend.task;
 
 import java.util.UUID;
 import net.donila.friend.entity.ModEntities;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 
 public final class LegacyOrderAcceptance {
+    private static void repeatedBlast(ServerWorld world) {
+        var who = ModEntities.BORYA.create(world);
+        var pos = new net.minecraft.util.math.BlockPos(6, 201, 6);
+        if (!world.isAir(pos)) throw new IllegalStateException("repair fixture occupied");
+        who.setPosition(5.5, 201, 6.5);
+        who.home().setDown2(new net.donila.friend.home.HomeMemory.Home(6, 6, 201, 204,
+                new float[0], new float[0], net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 0, UUID.randomUUID()));
+        var repair = who.homeRepair();
+        try {
+            repair.recordBlast(who, world, java.util.Map.of(pos, Blocks.COBBLESTONE.getDefaultState()));
+            if (!repair.prepareCi(who, null) || !repair.acceptCi(who)) throw new IllegalStateException("first blast");
+            repair.pauseCi();
+            repair.recordBlast(who, world, java.util.Map.of(pos, Blocks.BRICKS.getDefaultState()));
+            var tag = new NbtCompound();
+            repair.save(tag);
+            repair.load(tag);
+            if (!repair.resumeCi(who) || !repair.acceptCi(who)) throw new IllegalStateException("lost paused repair");
+            who.bag().setStack(0, new ItemStack(Items.BRICKS));
+            repair.tick(who);
+            if (world.getBlockState(pos).getBlock() != Blocks.BRICKS || repair.remaining() != 0
+                    || !who.bag().getStack(0).isEmpty()) throw new IllegalStateException("stale repair or wrong debit");
+            System.out.println("CI_REPAIR_SECOND_BLAST_OK");
+        } finally {
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+        }
+    }
+
     public static void check(ServerWorld world) {
+        repeatedBlast(world);
         var player = world.getPlayers().get(0);
         var inventory = player.inventory;
         var previous = inventory.writeNbt(new net.minecraft.nbt.NbtList());

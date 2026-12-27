@@ -1,6 +1,7 @@
 package net.donila.friend.mind;
 
 import java.util.Queue;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.RejectedExecutionException;
@@ -9,7 +10,9 @@ import net.donila.friend.McFriend;
 import net.donila.friend.settings.Secrets;
 
 public class Mind {
-    private final Queue<String> ready = new ConcurrentLinkedQueue<>();
+    public record Reply(UUID recipient, String text) {}
+
+    private final Queue<Reply> ready = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean thinking = new AtomicBoolean(false);
 
     public boolean isThinking() {
@@ -21,6 +24,14 @@ public class Mind {
     }
 
     public boolean ask(String playerName, String memory, String situation, boolean english) {
+        return askFor(null, playerName, memory, situation, english);
+    }
+
+    public boolean askFor(UUID recipient, String playerName, String memory, String situation) {
+        return askFor(recipient, playerName, memory, situation, false);
+    }
+
+    public boolean askFor(UUID recipient, String playerName, String memory, String situation, boolean english) {
         Settings settings = Settings.get();
         if (!this.thinking.compareAndSet(false, true)) {
             return false;
@@ -49,7 +60,7 @@ public class Mind {
                     McFriend.LOGGER.warn("Мозг молчит: {}", why);
                     Transcript.add(situation, why, millis, true);
                 } else if (answer != null && !answer.isBlank()) {
-                    this.ready.add(answer);
+                    this.ready.add(new Reply(recipient, answer));
                     Transcript.add(situation, answer, millis, false);
                 }
             } finally {
@@ -60,6 +71,11 @@ public class Mind {
     }
 
     public String take() {
+        Reply reply = takeReply();
+        return reply == null ? null : reply.text();
+    }
+
+    public Reply takeReply() {
         return this.ready.poll();
     }
 

@@ -33,7 +33,7 @@ import net.minecraftforge.network.payload.PayloadFlow;
 public final class ForgeNetwork implements Network {
 
     private static final ResourceLocation CHANNEL_ID = ResourceLocation.fromNamespaceAndPath("mcfriend", "main");
-    private static final int PROTOCOL_VERSION = 1;
+    private static final int PROTOCOL_VERSION = 2;
 
     private final List<Declaration<?>> clientbound = new ArrayList<>();
     private final List<Declaration<?>> serverbound = new ArrayList<>();

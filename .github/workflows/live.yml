@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Проверить точную версию из version.properties без публикации"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 4 * * *"
 
@@ -20,6 +25,7 @@ permissions:
   contents: read
 
 env:
+  CANDIDATE: ${{ inputs.candidate || false }}
   MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
   PYTHONPATH: ${{ github.workspace }}/tools/ci
   MCFRIEND_REUSE_LOADER: "1"
@@ -84,9 +90,8 @@ jobs:
         id: ver
         run: |
           set -euo pipefail
-          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          echo "version=${base}-dev+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          version="$(bash tools/ci/build-version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: build
         working-directory: ${{ matrix.dir }}
@@ -189,6 +194,7 @@ jobs:
           grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
           if [[ "${{ matrix.target }}" == fabric-1.16.5 ]]; then
             grep -F 'CI_BED_ACCESS_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_REPAIR_SECOND_BLAST_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_SACK_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_SHEARING_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_EXPEDITION_OK' "$RUNNER_TEMP/world-upgrade-client.log"
@@ -238,6 +244,7 @@ jobs:
           for screen in FightScreen MineScreen BranchScreen BuildingScreen; do
             grep -F "CI_FORGE_SKILL_VISIBLE $screen " forge-client.log
           done
+          grep -F 'CI_FORGE_RAIN_GOAL_OK' forge-client.log
           grep -F 'CI_FORGE_BUILDING_BRANCH_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_RIGHT_CLICK_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_R_WHEEL_OK' forge-client.log
@@ -646,10 +653,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; tail -100 carryon.log' EXIT
           until grep -Fq 'For help, type "help"' carryon.log; do kill -0 "$server_pid"; sleep 1; done
-          printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_inventory_test tooltip' 'mcfriend_inventory_test shearing' 'mcfriend_inventory_test expedition' 'mcfriend_carryon_test' 'stop' >&3
+          printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_inventory_test tooltip' 'mcfriend_inventory_test shearing' 'mcfriend_inventory_test repair' 'mcfriend_inventory_test expedition' 'mcfriend_carryon_test' 'stop' >&3
           wait "$server_pid"
           grep -F 'CI_TOOLTIP_PRIVACY_OK' carryon.log
           grep -F 'CI_SHEARING_OK' carryon.log
+          grep -F 'CI_REPAIR_SECOND_BLAST_OK' carryon.log
           grep -F 'CI_EXPEDITION_20_OK' carryon.log
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
@@ -680,9 +688,7 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          version="$base-dev+$(git rev-parse --short HEAD)"
+          version="$(bash tools/ci/build-version.sh)"
           python3 -u versions/1.16.5/tools/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"

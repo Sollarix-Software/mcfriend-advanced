@@ -25,13 +25,14 @@ public final class FriendshipNetwork {
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
                 ? FriendshipRules.NODES.get(buy.index) : null;
-            if (id != null && context.player().isAlive() && !context.player().isSpectator()
-                && net.donila.friend.entity.Companions.connected(context.player())) {
-                try (var scope = WorldSkills.activate(context.player())) {
-                    FriendshipProgress.buy(id);
+            ServerPlayer player = context.player();
+            if (!net.donila.friend.entity.Companions.connected(player)) return;
+            try (var scope = WorldSkills.activate(player)) {
+                if (id == null || !player.isAlive() || player.isSpectator() || !FriendshipProgress.buy(id)) {
+                    PurchaseFeedback.rejected(player, FriendshipRules.BRANCH, id);
                 }
             }
-            broadcast(context.server());
+            SkillSync.afterPurchase(player);
         }));
         Platform.get().events().playerJoin((player, server) -> refresh(player, true));
         Platform.get().events().serverTickEnd(server -> {
@@ -117,7 +118,7 @@ public final class FriendshipNetwork {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) refresh(player, false);
     }
 
-    private static void refresh(ServerPlayer player, boolean force) {
+    static void refresh(ServerPlayer player, boolean force) {
         try (var scope = WorldSkills.activate(player)) {
             State state = snapshot();
             if (!state.equals(sent.put(player.getUUID(), state)) || force) send(player, state);
@@ -131,7 +132,7 @@ public final class FriendshipNetwork {
     }
 
     private record Buy(int index) implements CustomPacketPayload {
-        static final Type<Buy> TYPE = new Type<>(McFriend.id("friendship_buy"));
+        static final Type<Buy> TYPE = new Type<>(McFriend.id("friendship_buy_v2"));
         static final StreamCodec<RegistryFriendlyByteBuf, Buy> CODEC = StreamCodec.of(
             (buf, buy) -> buf.writeByte(buy.index), buf -> new Buy(buf.readUnsignedByte()));
 

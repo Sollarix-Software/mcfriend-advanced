@@ -202,6 +202,8 @@ public final class CompanionServerProbe {
             require(played && interrupted, "social episode did not play or cancel");
             require(!CompanionAi.enabled(server), "guest changed external AI");
             require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
+            if (world.getGameTime() % 10 != 0) return;
+            verifyRepair(world, alpha, beta);
             verifyDimension(server, alpha, first, beta, second);
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
@@ -222,6 +224,49 @@ public final class CompanionServerProbe {
             require(!actor.isCurrentlyGlowing(), "outline after search and effect ended");
         }
         System.out.println("CI_SEARCH_GLOW_OK");
+    private static void verifyRepair(ServerLevel world, ServerPlayer owner, ServerPlayer visitor) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(world));
+        who.setOwnerId(owner.getUUID());
+        BlockPos at = owner.blockPosition().above(2);
+        who.moveTo(owner.getX(), owner.getY(), owner.getZ(), 0, 0);
+        who.home().setDown2(new net.donila.friend.home.HomeMemory.Home(at.getX(), at.getZ(), at.getY() - 2,
+                at.getY() + 2, new float[0], new float[0], net.donila.friend.home.HomeGuess.Tier.HOME,
+                1, true, 0, owner.getUUID()));
+        require(!who.home().check(who, visitor) && owner.getUUID().equals(who.home().home().whose()),
+                "visitor replaced home owner");
+        var repair = who.homeRepair();
+        var rule = world.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+        boolean original = rule.get(), shift = owner.isShiftKeyDown(), guestShift = visitor.isShiftKeyDown();
+        try {
+            owner.setShiftKeyDown(false);
+            visitor.setShiftKeyDown(false);
+            repair.recordBlast(who, world, java.util.Map.of(at, Blocks.COBBLESTONE.defaultBlockState()));
+            rule.set(false, world.getServer());
+            repair.offer(who);
+            require(!repair.interact(who, owner), "mobGriefing disabled");
+            rule.set(true, world.getServer());
+            repair.offer(who);
+            require(!repair.interact(who, visitor) && repair.interact(who, owner) && repair.claims(who), "accept");
+            owner.setShiftKeyDown(true);
+            require(repair.interact(who, owner) && !repair.claims(who), "pause");
+            repair.recordBlast(who, world, java.util.Map.of(at, Blocks.BRICKS.defaultBlockState()));
+            CompoundTag saved = new CompoundTag();
+            repair.save(saved);
+            repair.load(saved);
+            require(!repair.interact(who, visitor), "guest resumed repair");
+            visitor.setShiftKeyDown(true);
+            require(!repair.interact(who, visitor), "guest cancelled repair");
+            owner.setShiftKeyDown(false);
+            require(repair.interact(who, owner) && repair.claims(who), "resume after load");
+            owner.setShiftKeyDown(true);
+            require(repair.interact(who, owner) && repair.interact(who, owner) && repair.remaining() == 0, "cancel");
+            System.out.println("CI_REPAIR_REQUESTER_OK owner=" + owner.getUUID() + " visitor=" + visitor.getUUID()
+                    + " saved=" + saved.getCompound("HomeRepair").getUUID("Who"));
+        } finally {
+            rule.set(original, world.getServer());
+            owner.setShiftKeyDown(shift);
+            visitor.setShiftKeyDown(guestShift);
+        }
     }
 
     private static void editBag(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign) {
@@ -346,6 +391,24 @@ public final class CompanionServerProbe {
             "old skill record split by player");
         require(!Companions.assignLegacy(server, first.getUUID()), "shared progress assigned to one player");
         if ("shared".equals(MODE)) {
+            OpenSkills.opens2(OpenSkills.BORYA, "бой");
+            skills.pointsFear = 2;
+            skills.livedThrough = BoryaProgress.need(1);
+            try (var scope = WorldSkills.activate(first)) {
+                require(SkillPurchases.buy("fight", "м1"), "first shared purchase failed");
+                require(!SkillPurchases.buy("fight", "м1") && FightProgress.points() == 1, "duplicate charged");
+                require(!SkillPurchases.buy("fight", "м2"), "tier requirement bypassed");
+                require(!SkillPurchases.buy("borya", BoryaSkills.BAG_II)
+                    && !SkillPurchases.buy("borya", BoryaSkills.FIRST_AID)
+                    && !SkillPurchases.buy("building", BoryaSkills.BUILD_I)
+                    && !SkillPurchases.buy("friendship", FriendshipRules.SHARE_SUPPLIES),
+                    "ordinary request bypassed a protected branch");
+                require(SkillPurchases.buy("borya", BoryaSkills.FRIENDSHIP_UNLOCK), "friendship unlock refused");
+            }
+            try (var scope = WorldSkills.activate(second)) {
+                require(SkillPurchases.buy("fight", "б1"), "second shared purchase failed");
+                require(!SkillPurchases.buy("fight", "м2"), "spent more points than available");
+            }
             skills.levelNFear = 3;
             skills.changed();
             BoryaEntity borya = ModEntities.BORYA.create(world);
@@ -357,12 +420,16 @@ public final class CompanionServerProbe {
         } else {
             require(skills.levelNFear == 3, "upgrade lost shared skills");
         }
+        require(FightProgress.points() == 0 && FightProgress.take("м1") && FightProgress.take("б1")
+            && FriendshipProgress.unlocked() && BoryaProgress.points() == 0, "shared purchases lost in " + MODE);
+        System.out.println("CI_SHARED_PURCHASES_OK " + MODE);
         var all = world.getEntities(ModEntities.BORYA, b -> b.isAlive());
         if (all.isEmpty() && server.getTickCount() < 200) return;
         require(all.size() == 1, "wrong shared companion count");
         var borya = all.get(0);
         require(borya.ownerId().isEmpty() && borya.allowsControl(first) && borya.allowsControl(second)
             && borya.bag().getItem(35).getCount() == 7, "lost common access or inventory");
+        net.donila.friend.wheel.WheelAcceptance.check(first, borya);
         finish();
     }
 

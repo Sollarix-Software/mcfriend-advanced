@@ -24,13 +24,14 @@ public final class HomeSkillNetwork {
             if (!net.donila.friend.entity.Companions.connected(player)) return;
             String id = BoryaSkills.homeSkill(buy.index);
             try (var scope = WorldSkills.activate(player)) {
-                if (id != null && player.isAlive() && !player.isSpectator()) {
-                    if (BuildingProgress.upgrade(id)) BuildingProgress.buy(id);
-                    else BoryaProgress.take2(id);
+                boolean building = BuildingProgress.upgrade(id);
+                boolean bought = id != null && player.isAlive() && !player.isSpectator()
+                    && (building ? BuildingProgress.buy(id) : BoryaProgress.take2(id));
+                if (!bought) {
+                    PurchaseFeedback.rejected(player, building ? BuildingProgress.BRANCH : OpenSkills.BORYA, id);
                 }
             }
-            send(player, true);
-            SkillSync.send(player, true);
+            SkillSync.afterPurchase(player);
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, true));
         Platform.get().events().playerDisconnect((player, server) -> SENT.remove(player.getUUID()));
@@ -65,7 +66,7 @@ public final class HomeSkillNetwork {
         return state == null ? net.donila.friend.task.TaczCombat.available() : (state.reachable & TACZ_AVAILABLE) != 0;
     }
 
-    private static void send(ServerPlayer player, boolean force) {
+    static void send(ServerPlayer player, boolean force) {
         if (!Platform.get().canSend(player, State.TYPE)) return;
         try (var scope = WorldSkills.activate(player)) {
             State state = snapshot();
@@ -121,7 +122,7 @@ public final class HomeSkillNetwork {
     @ClientOnly
     public static boolean buy(String id) {
         int index = BoryaSkills.homeSkillIndex(id);
-        int available = BuildingProgress.upgrade(id) ? buildingPoints() : points(BoryaProgress.points());
+        int available = BuildingProgress.upgrade(id) ? buildingPoints() : BoryaProgress.points();
         if (index < 0 || !reachable(id) || available <= 0
                 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
         Platform.get().sendToServer(new Buy(index));
@@ -134,7 +135,7 @@ public final class HomeSkillNetwork {
     }
 
     private record Buy(int index) implements CustomPacketPayload {
-        static final Type<Buy> TYPE = new Type<>(McFriend.id("home_skill_buy"));
+        static final Type<Buy> TYPE = new Type<>(McFriend.id("home_skill_buy_v2"));
         static final StreamCodec<RegistryFriendlyByteBuf, Buy> CODEC = StreamCodec.of(
             (buf, buy) -> buf.writeByte(buy.index), buf -> new Buy(buf.readUnsignedByte()));
         @Override public Type<Buy> type() { return TYPE; }

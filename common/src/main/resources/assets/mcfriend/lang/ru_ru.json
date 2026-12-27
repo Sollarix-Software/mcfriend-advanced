@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "В этом состоянии нельзя покупать навыки.",
+  "mcfriend.skill.denied.learned": "Навык уже изучен.",
+  "mcfriend.skill.denied.points": "В этой ветке нет свободных очков.",
+  "mcfriend.skill.denied.locked": "Условия изучения навыка не выполнены.",
   "mcfriend.lootr.unavailable": "Нужны свободное место в мешке и безопасная обстановка.",
   "mcfriend.lootr.none": "Поблизости нет доступных сундуков или бочек Lootr.",
   "mcfriend.lootr.return": "Боря передал предметов: %s. Проверьте остаток в мешке.",

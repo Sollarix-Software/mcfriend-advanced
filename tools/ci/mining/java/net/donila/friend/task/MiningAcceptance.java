@@ -37,7 +37,7 @@ import org.lwjgl.glfw.GLFW;
 public final class MiningAcceptance implements ClientModInitializer {
     private static final String STOP = "шахта_хватит";
     private static final WheelPick FINISH = new WheelPick(STOP, Long.MIN_VALUE);
-    private enum Stage { CREATE_WORLD, LOAD, SERVER, WHEEL, FINISHED, DONE }
+    private enum Stage { CREATE_WORLD, LOAD, SERVER, WHEEL, FINISHED, FOLLOW, DONE }
 
     private Stage stage = Stage.CREATE_WORLD;
     private long started = System.nanoTime();
@@ -115,9 +115,42 @@ public final class MiningAcceptance implements ClientModInitializer {
                         this.cancelled = null;
                         if (!finished) return;
                         System.out.println("CI_MINING_WHEEL_OK");
-                        this.stage = Stage.DONE;
-                        game.stop();
+                        var server = game.getSingleplayerServer();
+                        var id = game.player.getUUID();
+                        server.submit(() -> {
+                            var player = server.getPlayerList().getPlayer(id);
+                            var borya = this.serverResult.join();
+                            var level = player.serverLevel();
+                            level.setDayTime(30000L); // Following is disabled on day one.
+                            BlockPos start = borya.blockPosition();
+                            for (BlockPos floor : BlockPos.betweenClosed(start.offset(-2, -1, 0), start.offset(2, -1, 14))) {
+                                level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+                            }
+                            player.connection.teleport(start.getX() + 0.5, start.getY(), start.getZ() + 12.5, 0, 0);
+                            borya.otherWorld().follow(borya, id);
+                            borya.ownMine().waitForPickaxe(id, level.getGameTime(), OwnMine.Goal.DIAMOND);
+                            require(borya.ownMine().finish(borya, id), "could not cancel pickaxe wait");
+                            require(borya.switched(BoryaEntity.BEHIND_ME) && borya.otherWorld().canFollow(id)
+                                && !borya.otherWorld().canFollow(java.util.UUID.randomUUID()), "cancel lost follow target");
+                            borya.setNoAi(false);
+                        }).join();
+                        this.stage = Stage.FOLLOW;
                     }
+                }
+                case FOLLOW -> {
+                    var server = game.getSingleplayerServer();
+                    var id = game.player.getUUID();
+                    if (!server.submit(() -> {
+                        var borya = this.serverResult.join();
+                        var player = server.getPlayerList().getPlayer(id);
+                        if (borya.distanceTo(player) > 5.0) return false;
+                        require(!borya.ownMine().preparing() && borya.ownMine().trip() == null, "cancelled trip resumed");
+                        borya.ownMine().requestTorches(borya, player, OwnMine.Goal.TOP);
+                        return borya.ownMine().finish(borya, id);
+                    }).join()) return;
+                    System.out.println("CI_MINING_FOLLOW_OK");
+                    this.stage = Stage.DONE;
+                    game.stop();
                 }
                 default -> { }
             }
@@ -157,11 +190,21 @@ public final class MiningAcceptance implements ClientModInitializer {
         borya.bag().setItem(1, new ItemStack(Items.COOKED_BEEF, 8));
         Wheel.prepareMine(borya, owner, level, goal);
         require(mine.requestingTorches() && mine.trip() == null, "left without torches");
+        for (int count : new int[]{0, 1, 2}) {
+            player.getInventory().setItem(0, new ItemStack(Items.TORCH, count));
+            int expected = OwnMine.carriedTorchCount(borya) + count;
+            mine.answerTorchRequest(borya, player, true);
+            require(mine.requestingTorches() && mine.trip() == null && OwnMine.carriedTorchCount(borya) == expected
+                && player.getInventory().getItem(0).isEmpty(), "incomplete torch request lost at " + expected);
+        }
         require(!mine.finish(borya, java.util.UUID.randomUUID()), "another player cancelled preparation");
         require(Wheel.choice(player, FINISH) && !mine.preparing(), "could not cancel preparation");
         require(!Wheel.choice(player, FINISH), "repeated preparation cancellation changed state");
         System.out.println("CI_MINING_EQUIPMENT_OK");
 
+        require(OwnMine.carriedTorchCount(borya) == 3, "cancel lost donated torches");
+        borya.bag().setItem(2, new ItemStack(Items.TORCH, 4));
+        require(OwnMine.prepareTorchesFromBag(borya), "four torches should suffice");
         borya.bag().setItem(2, new ItemStack(Items.TORCH, 16));
         mine.foundOn(feet);
         require(Wheel.choice(player, new WheelPick("в_шахту:верх", Long.MIN_VALUE)), "could not select coal and iron in R");
@@ -196,6 +239,12 @@ public final class MiningAcceptance implements ClientModInitializer {
         task.begin(borya);
         pickaxe.selfOffFrom = feet;
         require(remaining.equals(pickaxe.next(level, borya, null)), "resume did not revalidate the changed vein");
+        player.connection.teleport(remaining.getX() + 0.5, remaining.getY() + 1, remaining.getZ() + 0.5, 0, 0);
+        require(pickaxe.next(level, borya, null) == null, "selected ore under a player");
+        pickaxe.noAvailableOre(level);
+        player.connection.teleport(feet.getX() + 0.5, feet.getY(), feet.getZ() - 2.5, 0, 0);
+        require(pickaxe.began2(level, borya, remaining) && remaining.equals(pickaxe.next(level, borya, null)),
+            "temporary obstruction blacklisted the vein");
         Mines resumed = new Mines();
         resumed.begin(borya);
         strike.invoke(resumed, borya, level, pickaxe, remaining);

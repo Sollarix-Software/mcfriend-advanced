@@ -53,14 +53,28 @@ import net.minecraft.world.World;
 public final class Wheel {
     private static final java.util.Map<ServerPlayerEntity, java.util.UUID> selected = new java.util.WeakHashMap<>();
 
+    static BoryaEntity selectForWindow(ServerPlayerEntity player) {
+        BoryaEntity borya = Wheel.nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUuid());
+        return borya;
+    }
+
     public static BoryaEntity takeSelection(ServerPlayerEntity player) {
         java.util.UUID target = selected.remove(player);
-        BoryaEntity current = nearest2(player);
-        return current != null && current.getUuid().equals(target) ? current : null;
+        if (target == null || !player.isAlive() || player.isSpectator()) return null;
+        Entity entity = player.getServerWorld().getEntity(target);
+        if (!(entity instanceof BoryaEntity) || !entity.isAlive() || entity.squaredDistanceTo(player) > 16384.0) return null;
+        return (BoryaEntity) entity;
     }
 
     public static boolean chooseFromWindow(ServerPlayerEntity player, WheelPick choice) {
-        return takeSelection(player) != null && choice(player, choice);
+        BoryaEntity target = takeSelection(player);
+        if (target == null) {
+            player.sendMessage(new net.minecraft.text.TranslatableText("mcfriend.order.nearby"), true);
+            return false;
+        }
+        return choice(player, choice, target);
     }
 
     public static final String GO = "иди";
@@ -224,12 +238,20 @@ public final class Wheel {
         if (borya.throwName2().trashNearby((PlayerEntity)player, borya)) {
             answer.add(new WheelShow.Answer(THIS_YOU_DAT, "Это тебе", wait.isEmpty(), wait));
         }
-        Wheel.firewood(borya, answer, wait);
-        if (borya.ownMine().canFinish(player.getUuid())) {
+        Wheel.firewood(player, borya, answer, wait);
+        String miningStatus = borya.ownMine().wheelStatus();
+        if (!miningStatus.isEmpty()) {
+            answer.add(new WheelShow.Answer("mine_status", miningStatus, false, ""));
+        }
+        if (player.isAlive() && !player.isSpectator() && borya.ownMine().canFinish(player.getUuid())) {
             answer.add(new WheelShow.Answer("шахта_закончить", "Закончить вылазку", true, "", ASKED));
         }
         if (borya.guidingHome() && !player.getUuid().equals(borya.guidedHomePlayer())) {
             answer.removeIf(option -> GO.equals(option.id()) || HOME2.equals(option.id()) || NOT_MOVE.equals(option.id()));
+        }
+        if (borya.ownMine().inTrip() && (!player.isAlive() || player.isSpectator()
+                || !player.getUuid().equals(borya.ownMine().trip().whose))) {
+            answer.removeIf(option -> GO.equals(option.id()));
         }
         return answer;
     }
@@ -243,7 +265,7 @@ public final class Wheel {
         return borya.conduct() == BoryaEntity.SeeOff.ASKED || r2 != null && !r2.question.isEmpty() && r2.answer.isEmpty() || borya.gear().wait2() || borya.hunger().waitAnswer() || borya.mine().waitAnswer() || borya.stockTree().waitYourAnswer();
     }
 
-    private static void firewood(BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
+    private static void firewood(ServerPlayerEntity player, BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
         Request r2 = borya.firewood();
         if (r2 != null && r2.go2() && !r2.oneself) {
             answer.add(new WheelShow.Answer(TREE, "Добудь дерева", !r2.alreadySay && wait.isEmpty(), r2.alreadySay ? "Отстань от Бори, он и так уже это делает" : wait, ASKED));
@@ -255,7 +277,7 @@ public final class Wheel {
                 answer.add(new WheelShow.Answer(MAY, "Можно рубить", true, ""));
                 answer.add(new WheelShow.Answer(CANNOT, "Не трогай", true, ""));
             }
-            Wheel.inMine(borya, answer, Wheel.conduct(borya), wait);
+            Wheel.inMine(player, borya, answer, Wheel.conduct(borya), wait);
             Wheel.household(borya, answer, Wheel.conduct(borya), wait);
             return;
         }
@@ -287,13 +309,13 @@ public final class Wheel {
                 answer.add(new WheelShow.Answer("дерево:" + howMany, String.valueOf(howMany), true, "", "Попросить…/Добудь дерева"));
             }
             answer.add(Wheel.food2(borya, conduct, wait));
-            Wheel.inMine(borya, answer, conduct, wait);
+            Wheel.inMine(player, borya, answer, conduct, wait);
             Wheel.household(borya, answer, conduct, wait);
             return;
         }
         answer.add(new WheelShow.Answer(TREE, "Добудь дерева", cannot.isEmpty(), cannot, ASKED));
         answer.add(Wheel.food2(borya, conduct, wait));
-        Wheel.inMine(borya, answer, conduct, wait);
+        Wheel.inMine(player, borya, answer, conduct, wait);
         Wheel.household(borya, answer, conduct, wait);
     }
 
@@ -313,9 +335,9 @@ public final class Wheel {
         answer.add(new WheelShow.Answer(HELP_BEAST, "Покорми зверей", cannotBeast.isEmpty(), cannotBeast, ASKED));
     }
 
-    private static void inMine(BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
+    private static void inMine(ServerPlayerEntity player, BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
         String cannot;
-        if (!MineProgress.take("сам") || borya.ownMine().inTrip() || borya.ownMine().waitRain()) {
+        if (!canOrderMine(player, borya) || !MineProgress.take("сам") || borya.ownMine().inTrip() || borya.ownMine().waitRain()) {
             return;
         }
         String string = cannot = !conduct.isEmpty() ? conduct : Wheel.inMineCannot(borya);
@@ -329,13 +351,19 @@ public final class Wheel {
         }
     }
 
+    public static boolean canOrderMine(PlayerEntity player, BoryaEntity borya) {
+        if (!player.isAlive() || player.isSpectator() || player.getEntityWorld() != borya.getEntityWorld()) return false;
+        return borya.home().home() == null || borya.home().home().whose() == null
+            || player.getUuid().equals(borya.home().home().whose());
+    }
+
     public static String inMineCannot(BoryaEntity borya) {
         String conduct = Wheel.conduct(borya);
         return !conduct.isEmpty() ? conduct : (borya.mine().locked() ? MINE_LOCKED : (borya.walled() != null ? "Боря замурован" : (borya.inFaint() ? "Боря в обмороке" : (borya.isSleeping() ? "Боря спит" : (borya.angry() ? "Боря злится" : (borya.ownMine().inTrip() ? "Боря и так уже это делает" : (!borya.existsPickaxe() ? "У Бори нет кирки" : (Tiredness.tired(borya) ? "Боря устал" : (borya.getHealth() <= borya.getMaxHealth() / 2.0f ? IN_MINE_WOUNDED : "")))))))));
     }
 
     private static boolean inMineBegan(ServerPlayerEntity player, BoryaEntity borya, OwnMine.Goal goal) {
-        if (!player.isAlive() || player.isSpectator()) return false;
+        if (!canOrderMine(player, borya)) return false;
         ServerWorld world3 = player.getServerWorld();
         if (Wood.rain(world3, borya)) {
             borya.ownMine().afterRain(player.getUuid(), world3.getTime(), goal);
@@ -479,9 +507,7 @@ public final class Wheel {
     }
 
     public static void opens2(ServerPlayerEntity player, WheelAsk requestWord) {
-        BoryaEntity borya = Wheel.nearest2(player);
-        selected.remove(player);
-        if (borya != null) selected.put(player, borya.getUuid());
+        BoryaEntity borya = selectForWindow(player);
         if (borya == null) {
             player.sendMessage((Text)new LiteralText(PlayerLanguage.tr(player, "Бори рядом нет")), true);
             return;
@@ -491,7 +517,10 @@ public final class Wheel {
     }
 
     public static boolean choice(ServerPlayerEntity player, WheelPick choice) {
-        BoryaEntity borya = Wheel.nearest2(player);
+        return choice(player, choice, nearest2(player));
+    }
+
+    private static boolean choice(ServerPlayerEntity player, WheelPick choice, BoryaEntity borya) {
         if (borya == null) {
             return false;
         }

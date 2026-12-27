@@ -3,10 +3,8 @@
  */
 package net.donila.friend.mixin;
 
-import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Enemies;
-import net.donila.friend.task.Foe;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
@@ -46,19 +44,11 @@ implements Enemies.Goal {
         if (!this.mcfriendOnPrepPlayer() || this.mob.getEntityWorld().isClient) {
             return;
         }
-        List BORYA = this.mob.getEntityWorld().getEntitiesByClass(BoryaEntity.class, this.getSearchBox(this.getFollowRange()), borya -> Foe.hidBehind(borya) == null);
-        if (BORYA.isEmpty()) {
-            return;
-        }
         double x = this.mob.getX();
         double y = this.mob.getEyeY();
         double z = this.mob.getZ();
-        BoryaEntity borya2;
-        try {
-            borya2 = (BoryaEntity)this.mob.getEntityWorld().getClosestEntity(BORYA, this.targetPredicate, (LivingEntity)(Object)this.mob, x, y, z);
-        } catch (ClassCastException playerOnlyPredicate) {
-            return;
-        }
+        BoryaEntity borya2 = Enemies.nearestBorya(this.mob, this.targetPredicate,
+            this.getSearchBox(this.getFollowRange()), x, y, z);
         if (borya2 != null && (this.targetEntity == null || borya2.squaredDistanceTo(x, y, z) < this.targetEntity.squaredDistanceTo(x, y, z))) {
             this.targetEntity = borya2;
         }

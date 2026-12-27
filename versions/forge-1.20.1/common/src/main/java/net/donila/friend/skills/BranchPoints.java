@@ -52,10 +52,21 @@ public final class BranchPoints {
         return Math.max(0, earned(branch) - OpenSkills.opensInBranch(branch));
     }
 
+    /** Both the wheel and periodic reminders count only unlocked branches. */
+    public static int spendableTotal() {
+        return (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
+            + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
+            + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
+            + (existsOnPrepWhatSpend(OpenSkills.GARDEN) ? points(OpenSkills.GARDEN) : 0)
+            + (existsOnPrepWhatSpend(OpenSkills.HERD) ? points(OpenSkills.HERD) : 0)
+            + (BoryaSkills.learned(BoryaSkills.BUILD_UNLOCK) ? BuildingProgress.points() : 0)
+            + (FriendshipProgress.unlocked() ? FriendshipProgress.points() : 0);
+    }
+
     public static boolean existsWhatTake(String branch) {
         List<String> node = BranchPerks.orderly(branch);
         for (int i = 0; i < node.size(); i++) {
-            String item = i == 0 ? null : node.get(i - 1);
+            String item = BranchPerks.prerequisite(branch, node.get(i));
             if (reachable(branch, node.get(i), item)) {
                 return true;
             }
