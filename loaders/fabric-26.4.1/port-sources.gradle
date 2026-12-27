@@ -221,6 +221,7 @@ tasks.register('preparePortSources', Sync) {
     inputs.file('port-sources.gradle')
     filteringCharset = 'UTF-8'
     from(shared) {
+        exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
         include '**/*.java'
         exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
         eachFile { details ->
@@ -574,6 +575,49 @@ tasks.register('preparePortSources', Sync) {
                 for (def rule : patterns) {
                     if (adapted.contains(rule[0])) adapted = rule[1].matcher(adapted).replaceAll(rule[2])
                 }
+                if (fileName == 'ModSettingsScreen.java') {
+                    adapted = adapted.replace('setFormatter(', 'addFormatter(')
+                }
+                if (fileName == 'BoryaBagScreen.java') {
+                    adapted = adapted.replace('super(menu, your, title);', 'super(menu, your, title, 176, 204);')
+                        .replace('this.imageHeight = 204;', '')
+                        .replace('this.renderTooltip(context, mouseX, mouseY);', '')
+                        .replace('protected void renderBg(GuiGraphicsExtractor context, float delta, int mouseX, int mouseY) {', 'public void extractBackground(GuiGraphicsExtractor context) { super.extractBackground(context);')
+                        .replace('protected void renderLabels(GuiGraphicsExtractor context, int mouseX, int mouseY)', 'protected void extractLabels(GuiGraphicsExtractor context)')
+                        .replace('super.renderLabels(context, mouseX, mouseY)', 'super.extractLabels(context)')
+                        .replace('hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {', 'hasClickedOutside(double mouseX, double mouseY) { int left = leftPos, top = topPos;')
+                        .replace('super.hasClickedOutside(mouseX, mouseY, left, top, button)', 'super.hasClickedOutside(mouseX, mouseY)')
+                }
+                if (fileName == 'MarkScreen.java') {
+                    adapted = adapted.replace('game.fpsString', 'game.getFps()')
+                        .replace('Screen.hasShiftDown()', 'keyEvent.hasShiftDown()')
+                        .replace('new MultiLineEditBox(this.font, left, withTop, width, 80, Component.empty(), this.title)', 'MultiLineEditBox.builder().setX(left).setY(withTop).build(this.font, width, 80, this.title)')
+                }
+                if (fileName in ['RecoveryHud.java', 'PointerHud.java', 'BubbleHud.java']) {
+                    adapted = adapted.replace('.options.hideGui', '.gui.hud.isHidden()')
+                        .replace('game.gui.getChat().addMessage(', 'game.gui.hud.getChat().addClientSystemMessage(')
+                        .replace('.gameRenderer.getMainCamera()', '.gameRenderer.mainCamera()')
+                        .replace('mainCamera().getYRot()', 'mainCamera().yRot()')
+                        .replace('camera.getYRot()', 'camera.yRot()')
+                        .replace('camera.getPosition()', 'camera.position()')
+                        .replace('minecraft.gameRenderer.getProjectionMatrix(minecraft.options.fov().get().doubleValue())', 'camera.getViewRotationProjectionMatrix(new Matrix4f())')
+                        .replace('matrix.mul(new Matrix4f().rotation(new Quaternionf(camera.rotation()).conjugate()));', '')
+                    if (adapted.contains('graphics.setColor(')) return ''
+                    if (adapted.contains('FabricPortGui.blit(graphics,dotSprite(distance)')) {
+                        return '        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, dotSprite(distance), dotX, dotY, 0.0F, 0.0F, 9, 9, 9, 9, marker | 0xFF000000);'
+                    }
+                }
+                if (fileName == 'SkillSounds.java') {
+                    adapted = adapted.replace('SimpleSoundInstance.forUI(z2,', 'SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(z2),')
+                }
+                if (fileName == 'SkillHover.java') {
+                    adapted = adapted.replace('SoundEvents.STONE_BREAK', 'net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.break"))')
+                        .replace('SoundEvents.CAT_PURREOW', 'SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purreowSound().orElseThrow().value()')
+                        .replace('SoundEvents.CHICKEN_AMBIENT', 'SoundEvents.CHICKEN_SOUNDS.get(net.minecraft.world.entity.animal.chicken.ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().orElseThrow().value()')
+                }
+                if (fileName == 'Sounds.java' && adapted.contains('SoundEvents.CAT_PURR,')) {
+                    adapted = adapted.replace('SoundEvents.CAT_PURR,', 'SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().orElseThrow(),')
+                }
                 adapted = adapted.replace('SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F)', 'SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)')
                 if (fileName.endsWith('Screen.java')) {
                     adapted = adapted.replace('g.renderItem(', 'g.item(').replace('g.renderItemDecorations(', 'g.itemDecorations(')
@@ -674,6 +718,30 @@ tasks.register('preparePortSources', Sync) {
                     '(this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME)')
                 adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
                 adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
+                if (fileName == 'SkillSounds.java') adapted = adapted.replace('z2.getLocation()', 'z2.location()')
+                if (fileName == 'BoryaWindowClient.java') {
+                    if (adapted == 'import org.lwjgl.glfw.GLFW;') return ''
+                    if (adapted.contains('long window = game.getWindow().getWindow()')) return ''
+                    adapted = adapted.replace('GLFW.glfwGetMouseButton(window, button.getValue()) == 1', 'key.isDown()')
+                        .replace('InputConstants.isKeyDown(window, button.getValue())', 'InputConstants.isKeyDown(button.getValue())')
+                        .replace('packet.data().getList("entries", 10)', 'packet.data().getListOrEmpty("entries")')
+                }
+                if (fileName in ['BoryaDoll.java', 'BeingsInWindow.java']) {
+                    if (adapted.contains('this.oAttackAnim = this.accepted')) return '        net.donila.friend.client.WindowAnimation.update(this, !this.accepted, f.windup(), f.rightSide());'
+                    if (adapted.contains('alive.oAttackAnim = newName')) return '            net.donila.friend.client.WindowAnimation.update(alive, newName, with.windup(), with.rightSide());'
+                    if (adapted.contains('.swingingArm =') || adapted.contains('.attackAnim =')) return ''
+                    adapted = adapted.replace('this.oAttackAnim = this.attackAnim;', 'net.donila.friend.client.WindowAnimation.hold(this);')
+                        .replace('alive.oAttackAnim = alive.attackAnim;', 'net.donila.friend.client.WindowAnimation.hold(alive);')
+                }
+                if (fileName == 'WheelScreen.java') {
+                    if (adapted.trim() in ['RenderSystem.enableBlend();', 'RenderSystem.defaultBlendFunc();'] || adapted.contains('g.setColor(')) return ''
+                    adapted = adapted.replace('VertexConsumer brush', 'WheelGeometry brush')
+                        .replace('g.bufferSource().getBuffer(RenderType.gui())', 'new WheelGeometry()')
+                        .replace('g.nextStratum();', 'brush.submit(g); g.nextStratum();')
+                        .replace('BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);', 'BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h, o);')
+                        .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
+                        .replace('0.0625F, mouseX, mouseY, borya)', '0.0625F, borya)')
+                }
                 adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
                 adapted = adapted.replaceAll(playerMessage) { match, player ->
                     "net.donila.friend.platform.FabricPortPlayer.message(${player}, "

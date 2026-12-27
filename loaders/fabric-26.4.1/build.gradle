@@ -57,8 +57,13 @@ java {
 }
 
 processResources {
+    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues']
+    inputs.property('windowMixins', windowMixins)
     from('../fabric-1.21.1/src/main/resources') {
         exclude 'fabric.mod.json', 'LICENSE_mcfriend'
+        filesMatching('mcfriend.client.mixins.json') {
+            filter { String line -> line.replace('"ModelHeads"', windowMixins.collect { '"' + it + '"' }.join(', ')) }
+        }
     }
     filesMatching('assets/mcfriend/lang/*.json') {
         filter { String line -> line.replace('"category.mcfriend"', '"key.category.mcfriend.general"') }
