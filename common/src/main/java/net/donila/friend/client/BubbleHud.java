@@ -8,6 +8,7 @@ import net.donila.friend.client.mixin.GuiTexts;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.talk.Sounds;
 import java.lang.ref.WeakReference;
 import net.donila.friend.talk.Speaks;
@@ -55,10 +56,25 @@ public final class BubbleHud {
         Sounds.meow(player, speech.mood());
     }
 
-    private static String visibleText(Player player, boolean inViewfinder) {
-        if (listener.get() == player && player.tickCount < carryUntil) return carryText;
-        Entity speaker = found(player, inViewfinder);
-        return speaker == null ? "" : ((Speaks)speaker).bubble().textForClient();
+    public static void showChatReply(ChatReply reply) {
+        Minecraft game = Minecraft.getInstance();
+        if (game.player != null && (where == Where.CHAT || where == Where.AND_THERE_AND_THERE)) {
+            game.gui.getChat().addMessage(Component.literal(reply.speaker() + ": " + reply.text()));
+        }
+    }
+
+    static List<Component> captions(Player player, boolean inViewfinder) {
+        if (listener.get() == player && player.tickCount < carryUntil) return List.of(Component.literal(carryText));
+        return player.level().getEntities(player, player.getBoundingBox().inflate(FAR)).stream()
+            .filter(entity -> entity instanceof LivingEntity && entity instanceof Speaks speaker
+                && player.distanceToSqr(entity) <= FAR * FAR && speaker.bubble().visibleTo(player)
+                && !speaker.bubble().textForClient().isEmpty()
+                && (where != Where.CHAT || !speaker.bubble().chatReplyForClient())
+                && (inViewfinder || where != Where.ABOVE_HEAD || !look3(player, entity)))
+            .sorted(java.util.Comparator.comparingDouble(player::distanceToSqr))
+            .limit(2)
+            .map(entity -> (Component)entity.getName().copy().append(": ").append(((Speaks)entity).bubble().textForClient()))
+            .toList();
     }
 
     private BubbleHud() {
@@ -74,7 +90,7 @@ public final class BubbleHud {
     }
 
     public static boolean aboveHead() {
-        return where != BubbleHud.Where.ABOVE_INVENTORY
+        return where != BubbleHud.Where.ABOVE_INVENTORY && where != BubbleHud.Where.CHAT
                 && (Minecraft.getInstance().options.hideGui || !ExposurePose.isLookingThrough());
     }
 
@@ -89,25 +105,20 @@ public final class BubbleHud {
     private static void draw(GuiGraphics canvas, boolean inViewfinder) {
         Minecraft game = Minecraft.getInstance();
         if (game.player != null && game.level != null && !game.options.hideGui) {
-            String text = visibleText(game.player, inViewfinder);
-            if (!text.isEmpty()) {
-                Font font = game.font;
-                List<FormattedCharSequence> lines2 = font.split(Component.literal(text), 220);
-                if (!lines2.isEmpty()) {
-                    int middle = canvas.guiWidth() / 2;
-                    int lower = inViewfinder
-                            ? 16 + (lines2.size() - 1) * 11
-                            : canvas.guiHeight() - 62 - (int)Math.round(lifts2(game, canvas.guiHeight(), 9));
-
-                    for (int i = lines2.size() - 1; i >= 0; i--) {
-                        FormattedCharSequence lines = lines2.get(i);
-                        int width = font.width(lines);
-                        int x = middle - width / 2;
-                        int y = lower - (lines2.size() - 1 - i) * (9 + 2);
-                        canvas.fill(x - 3, y - 2, x + width + 3, y + 9, Integer.MIN_VALUE);
-                        canvas.drawString(font, lines, x, y, -1, true);
-                    }
-                }
+            Font font = game.font;
+            List<FormattedCharSequence> lines = captions(game.player, inViewfinder).stream()
+                .flatMap(caption -> font.split(caption, WIDTH).stream()).toList();
+            int middle = canvas.guiWidth() / 2;
+            int top = inViewfinder ? 16
+                : canvas.guiHeight() - ABOVE_LOWER - (int)Math.round(lifts2(game, canvas.guiHeight(), 9))
+                    - Math.max(0, lines.size() - 1) * 11;
+            for (int i = 0; i < lines.size(); i++) {
+                FormattedCharSequence line = lines.get(i);
+                int width = font.width(line);
+                int x = middle - width / 2;
+                int y = top + i * 11;
+                canvas.fill(x - 3, y - 2, x + width + 3, y + 9, BACKGROUND);
+                canvas.drawString(font, line, x, y, WHITE, true);
             }
         }
     }
@@ -134,34 +145,18 @@ public final class BubbleHud {
         long now2 = Util.getMillis();
         double step2 = Math.min(1.0, (now2 - liftsIn) / 1000.0);
         liftsIn = now2;
-        lifts = lifts + (need - lifts) * (1.0 - Math.exp(-step2 / 0.08));
+        // The action bar and the item name appear at full opacity at once, so the line jumps up
+        // to clear them in the same frame; only the way back down is smooth.
+        if (need > lifts) {
+            lifts = need;
+        } else {
+            lifts = lifts + (need - lifts) * (1.0 - Math.exp(-step2 / 0.08));
+        }
         if (Math.abs(need - lifts) < 0.3) {
             lifts = need;
         }
 
         return lifts;
-    }
-
-    private static Entity found(Player player, boolean inViewfinder) {
-        Entity best2 = null;
-        double nearest = 576.0;
-
-        for (Entity nearby : player.level().getEntities(player, player.getBoundingBox().inflate(24.0))) {
-            if (nearby instanceof Speaks say && nearby instanceof LivingEntity) {
-                Bubble cloud = say.bubble();
-                String text = cloud.textForClient();
-                if (text != null && !text.isEmpty()
-                        && (inViewfinder || where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby))) {
-                    double far = player.distanceToSqr(nearby);
-                    if (far < nearest) {
-                        nearest = far;
-                        best2 = nearby;
-                    }
-                }
-            }
-        }
-
-        return best2;
     }
 
     private static boolean look3(Player player, Entity who2) {
@@ -181,6 +176,7 @@ public final class BubbleHud {
     public enum Where {
         ABOVE_HEAD,
         ABOVE_INVENTORY,
-        AND_THERE_AND_THERE;
+        AND_THERE_AND_THERE,
+        CHAT;
     }
 }

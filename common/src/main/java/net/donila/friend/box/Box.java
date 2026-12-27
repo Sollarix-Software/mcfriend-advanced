@@ -27,6 +27,10 @@ public final class Box {
     private Box() {
     }
 
+    public static Container at(net.minecraft.server.level.ServerLevel level, net.donila.friend.home.HomeMemory.Home home, BlockPos pos) {
+        return HomeStorage.allowed(level, pos, home) ? at(level, pos) : null;
+    }
+
     public static Container at(Level level, BlockPos where) {
         if (trapped(level, where)) {
             return null;
@@ -41,7 +45,9 @@ public final class Box {
     }
 
     public static boolean trapped(Level level, BlockPos where) {
-        return level.getBlockState(where).getBlock() instanceof TrappedChestBlock;
+        var block = level.getBlockState(where).getBlock();
+        return block instanceof TrappedChestBlock
+            || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("lootr");
     }
 
     public static boolean visible(Level level, Vec3 eyes, BlockPos where) {

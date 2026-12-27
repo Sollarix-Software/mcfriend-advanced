@@ -226,18 +226,17 @@ public final class Gear {
         ItemStack inHand = who.getMainHandItem();
         if (inHand.is(Items.BOW)) {
             this.returnSword(who, goals2);
-            if (who.getMainHandItem() == inHand) {
-                Container sack = who.bag();
-
-                for (int i = 0; i < sack.getContainerSize(); i++) {
-                    if (sack.getItem(i).isEmpty()) {
-                        sack.setItem(i, inHand);
-                        who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                        return;
-                    }
-                }
+            if (who.getMainHandItem() == inHand && intoSack(who, inHand)) {
+                who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             }
         }
+    }
+
+    // Меч, лук или щит из руки - обратно в мешок по его раскладке: в своё место (или в запас), иначе в открытые
+    // ячейки. Раньше клал в первую пустую ячейку подряд, и при забитых открытых ячейках вещь ложилась в закрытую
+    // (сверх навыка мешка): мешок считался переполненным, а с переполненным Боря не разгружается в бочку.
+    private static boolean intoSack(BoryaEntity who, ItemStack thing2) {
+        return who.stow(thing2).isEmpty();
     }
 
     private static boolean canArmor(int tier) {
@@ -462,14 +461,8 @@ public final class Gear {
             ItemStack inHand = who.getMainHandItem();
             if ((tierSword(inHand) > 0 || inHand.is(Items.BOW)) && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight)) {
                 this.swordBrawl = ItemStack.EMPTY;
-                Container sack = who.bag();
-
-                for (int i = 0; i < sack.getContainerSize(); i++) {
-                    if (sack.getItem(i).isEmpty()) {
-                        sack.setItem(i, inHand);
-                        who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                        break;
-                    }
+                if (intoSack(who, inHand)) {
+                    who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 }
             }
 
@@ -478,16 +471,9 @@ public final class Gear {
                 && now2 - this.brawlIn > 40L
                 && !(who.tasks().current() instanceof Fight)
                 && !(who.tasks().current() instanceof BringBack)
-                && !who.shieldLifts()) {
-                Container sack = who.bag();
-
-                for (int i = 0; i < sack.getContainerSize(); i++) {
-                    if (sack.getItem(i).isEmpty()) {
-                        sack.setItem(i, inLeftSide);
-                        who.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
-                        break;
-                    }
-                }
+                && !who.shieldLifts()
+                && intoSack(who, inLeftSide)) {
+                who.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }
 
             BoryaEntity.PickedUp p = who.pickedUp();

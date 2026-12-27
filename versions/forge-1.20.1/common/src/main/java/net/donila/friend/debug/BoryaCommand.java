@@ -51,21 +51,21 @@ public final class BoryaCommand {
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
-                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("боря")
+                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
-                            .then(Commands.literal("очнись").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
                         .then(
-                            ((LiteralArgumentBuilder)Commands.literal("моб").requires(who2 -> who2.hasPermission(2)))
+                            ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(
                                     ((RequiredArgumentBuilder)((RequiredArgumentBuilder)place2(
                                                 Commands.argument(
-                                                        "кто", ResourceArgument.resource(registry, Registries.ENTITY_TYPE)
+                                                        "entity", ResourceArgument.resource(registry, Registries.ENTITY_TYPE)
                                                     )
                                                     .suggests(SuggestionProviders.SUMMONABLE_ENTITIES),
                                                 false
                                             ))
-                                            .then(word2("дома", false, BoryaCommand.Where.HOME)))
-                                        .then(place2(Commands.argument("блоков", IntegerArgumentType.integer(1, 64)), true))
+                                            .then(word2("home", false, BoryaCommand.Where.HOME)))
+                                        .then(place2(Commands.argument("blocks", IntegerArgumentType.integer(1, 64)), true))
                                 )
                         )
                 )
@@ -74,16 +74,16 @@ public final class BoryaCommand {
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean withNumber) {
         return (T)node.executes(c -> mob(c, withNumber, BoryaCommand.Where.BEFORE, false))
-            .then(Commands.literal("шлем").executes(c -> mob(c, withNumber, BoryaCommand.Where.BEFORE, true)))
-            .then(word2("сзади", withNumber, BoryaCommand.Where.BEHIND_US))
-            .then(Commands.literal("от").then(word2("тебя", withNumber, BoryaCommand.Where.OFF_FROM_YOU_DAT)))
-            .then(Commands.literal("за").then(word2("тобой", withNumber, BoryaCommand.Where.BEHIND_BY_YOU)))
-            .then(Commands.literal("у").then(word2("тебя", withNumber, BoryaCommand.Where.BY_YOU_DAT)));
+            .then(Commands.literal("helmet").executes(c -> mob(c, withNumber, BoryaCommand.Where.BEFORE, true)))
+            .then(word2("behind", withNumber, BoryaCommand.Where.BEHIND_US))
+            .then(word2("away", withNumber, BoryaCommand.Where.OFF_FROM_YOU_DAT))
+            .then(word2("behind_you", withNumber, BoryaCommand.Where.BEHIND_BY_YOU))
+            .then(word2("near", withNumber, BoryaCommand.Where.BY_YOU_DAT));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> word2(String word2, boolean withNumber, BoryaCommand.Where where) {
         return (LiteralArgumentBuilder<CommandSourceStack>)((LiteralArgumentBuilder)Commands.literal(word2).executes(c -> mob(c, withNumber, where, false)))
-            .then(Commands.literal("шлем").executes(c -> mob(c, withNumber, where, true)));
+            .then(Commands.literal("helmet").executes(c -> mob(c, withNumber, where, true)));
     }
 
     private static int wakeUp(CommandSourceStack fromWhere) {
@@ -103,8 +103,8 @@ public final class BoryaCommand {
 
     private static int mob(CommandContext<CommandSourceStack> c, boolean withNumber, BoryaCommand.Where where, boolean helmet) throws CommandSyntaxException {
         CommandSourceStack fromWhere = (CommandSourceStack)c.getSource();
-        Reference<EntityType<?>> who2 = ResourceArgument.getSummonableEntityType(c, "кто");
-        int block = withNumber ? IntegerArgumentType.getInteger(c, "блоков") : where.far;
+        Reference<EntityType<?>> who2 = ResourceArgument.getSummonableEntityType(c, "entity");
+        int block = withNumber ? IntegerArgumentType.getInteger(c, "blocks") : where.far;
         ServerLevel world3 = fromWhere.getLevel();
         Vec3 ya = fromWhere.getPosition();
         BoryaEntity borya = null;

@@ -35,9 +35,12 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPerks;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillSync;
@@ -331,7 +334,7 @@ public class SkillsScreen extends Screen {
         double yB = this.H - 63;
         double cx = Math.floor(this.W / 2.0);
         double cy = (yT + yB) / 2.0;
-        double ry = Math.min((yB - yT) / 2.0, (Math.floor(this.W / 2.0) - 58.0) / Math.sin(Math.PI / 3));
+        double ry = Math.min((yB - yT) / 2.0, cx - 58.0);
         double rx = ry;
         double withTop = cy - ry + 15.0 + 16.0;
         double fromBelow = cy + ry - 15.0 - 8.0;
@@ -555,11 +558,11 @@ public class SkillsScreen extends Screen {
                 Branches.Branch window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
-                        if (BranchPoints.own2(in.id())
+                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
                             && Boolean.TRUE.equals(this.above.get(in.id()))
                             && !locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
-                            window = branchFor(in);
+                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : branchFor(in);
                             break;
                         }
                     }
@@ -619,7 +622,8 @@ public class SkillsScreen extends Screen {
         }
 
         boolean darker = this.darker(h);
-        String locket = in.id() + "_" + h.saw() + "_" + growth;
+        String background = BuildingProgress.BRANCH.equals(in.id()) ? "borya" : in.id();
+        String locket = background + "_" + h.saw() + "_" + growth;
         if (!darker && !this.breaks(h, now)) {
             Sprites.blitImage(            g, McFriend.id("skills/" + locket), x0, y0, 48, 48);
         } else {
@@ -672,6 +676,7 @@ public class SkillsScreen extends Screen {
             case "mine" -> !OpenSkills.mine();
             case "garden" -> !OpenSkills.garden();
             case "herd" -> !OpenSkills.husbandry();
+            case BuildingProgress.BRANCH -> !HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK);
             case "friend" -> true;
             default -> false;
         };
@@ -773,6 +778,7 @@ public class SkillsScreen extends Screen {
 
     private static int levelN(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingEarned();
             case "fight" -> FightProgress.levelN();
             case "mine" -> MineProgress.levelN();
             case "borya" -> BoryaProgress.earned();
@@ -783,6 +789,7 @@ public class SkillsScreen extends Screen {
 
     private static float experience(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingEarned() / (float)BuildingProgress.MAX_POINTS;
             case "fight" -> FightProgress.share2();
             case "mine" -> MineProgress.share2();
             case "borya" -> BoryaProgress.share2();
@@ -793,6 +800,7 @@ public class SkillsScreen extends Screen {
 
     private static int points(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingPoints();
             case "fight" -> FightProgress.points();
             case "mine" -> MineProgress.points();
             case "borya" -> BoryaProgress.points();

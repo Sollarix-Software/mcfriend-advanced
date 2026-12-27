@@ -30,6 +30,12 @@ public final class WorldSkills extends SavedData {
     volatile boolean lockFearBroke;
     volatile long livedThrough = -1L;
     volatile long clockWas = -1L;
+    /** Время мира на прошлом тике {@link BoryaProgress#tick}; не сохраняется, после загрузки -1. */
+    volatile long gameClockWas = -1L;
+    /** На прошлом тике в верхнем мире кто-то из игроков спал; не сохраняется. */
+    volatile boolean sleptWas;
+    /** Сколько тиков добавили командой /time add после прошлого тика {@link BoryaProgress#tick}; не сохраняется. */
+    volatile long timeAdded;
     volatile int pointsBoryaTake;
     volatile int pointsBoryaShow;
     volatile Integer tierBoryaShow;
@@ -51,6 +57,7 @@ public final class WorldSkills extends SavedData {
     volatile boolean returnWiggle;
     volatile long firstDigWaitSms;
     volatile int earnedGarden;
+    volatile int buildingPointsEarned;
     volatile int earnedHerd;
     volatile Integer tierGardenShow;
     volatile Integer tierHerdShow;
@@ -146,6 +153,8 @@ public final class WorldSkills extends SavedData {
         p.firstOre = TAG.contains("первыеРуды") ? lines2(TAG, "первыеРуды") : List.of();
         p.firstDigWait = TAG.getBoolean("первоеКопаниеЖдёт");
         p.earnedGarden = TAG.getInt("заработаноСада");
+        p.buildingPointsEarned = Math.max(0, Math.min(BuildingProgress.MAX_POINTS, TAG.getInt("buildingPointsEarned")));
+        BuildingProgress.migrate(p);
         p.earnedHerd = TAG.getInt("заработаноСтада");
         p.tierGardenShow = TAG.contains("ступеньСадаПоказана") ? TAG.getInt("ступеньСадаПоказана") : null;
         p.tierHerdShow = TAG.contains("ступеньСтадаПоказана") ? TAG.getInt("ступеньСтадаПоказана") : null;
@@ -222,6 +231,7 @@ public final class WorldSkills extends SavedData {
         nbt.put("первыеРуды", FIRST);
         nbt.putBoolean("первоеКопаниеЖдёт", this.firstDigWait);
         nbt.putInt("заработаноСада", this.earnedGarden);
+        nbt.putInt("buildingPointsEarned", this.buildingPointsEarned);
         nbt.putInt("заработаноСтада", this.earnedHerd);
         if (this.tierGardenShow != null) {
             nbt.putInt("ступеньСадаПоказана", this.tierGardenShow);

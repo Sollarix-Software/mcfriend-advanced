@@ -97,6 +97,7 @@ public final class Unload implements Task {
             || now2 instanceof Wood
             || now2 instanceof Eat
             || now2 instanceof PicksUpOre
+            || now2 instanceof Pickup
             || now2 instanceof Follow
             || now2 instanceof NothingToDo
             || now2 instanceof HomeIdle

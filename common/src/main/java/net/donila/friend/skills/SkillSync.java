@@ -1,139 +1,173 @@
 package net.donila.friend.skills;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.donila.friend.McFriend;
+import net.donila.friend.entity.Companions;
+import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SkillSync {
-    private static int tick2;
-    private static CompoundTag sent;
-    private static volatile boolean clientDirty;
-    private static int clientTicks;
-    private static CompoundTag lastSnapshot;
+    private static final Map<UUID, CompoundTag> SENT = new HashMap<>();
+    private static java.nio.file.Path presentation;
+    private static CompoundTag lastShown;
 
     private SkillSync() {}
 
     public static void register() {
-        Platform.get().network().s2c(SkillSnapshot.TYPE, SkillSnapshot.CODEC);
-        Platform.get().network().c2s(SkillEdit.TYPE, SkillEdit.CODEC);
-
-        Platform.get().network().onServer(SkillEdit.TYPE, (p, context) ->
-                context.server().execute(() -> {
-                    merge(p.data(), context.server().registryAccess());
-                    broadcast(context.server(), true);
-                }));
-
-        Platform.get().events().playerJoin((player, server) -> send(player, server));
-        Platform.get().events().serverTickEnd(server -> {
-            if (++tick2 % 20 == 0) broadcast(server, false);
+        var platform = Platform.get();
+        platform.network().s2c(SkillSnapshot.TYPE, SkillSnapshot.CODEC);
+        platform.network().c2s(Purchase.TYPE, Purchase.CODEC);
+        platform.network().c2s(MineView.TYPE, MineView.CODEC);
+        platform.network().onServer(MineView.TYPE, (notice, context) -> context.execute(() -> {
+            if (!Companions.connected(context.player())) return;
+            try (var scope = WorldSkills.activate(context.player())) {
+                if (MineProgress.take(MineProgress.PICKAXE)) {
+                    if (notice.closed) MineProgress.inGame();
+                    else MineProgress.windowMineOpens();
+                }
+            }
+        }));
+        platform.network().onServer(Purchase.TYPE, (request, context) -> context.execute(() ->
+            purchase(context.player(), request.branch(), request.skill())));
+        platform.events().playerJoin((player, server) -> send(player, true));
+        platform.events().playerDisconnect((player, server) -> SENT.remove(player.getUUID()));
+        platform.events().serverTickEnd(server -> {
+            if (server.getTickCount() % 20 == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) send(player, false);
+            }
         });
-        Platform.get().events().serverStopped(server -> sent = null);
+        platform.events().serverStopped(server -> SENT.clear());
     }
 
-    private static CompoundTag snapshot(MinecraftServer with) {
-        return WorldSkills.get().save(new CompoundTag(), with.registryAccess());
-    }
-
-    private static void send(ServerPlayer player, MinecraftServer with) {
-        if (Platform.get().canSend(player, SkillSnapshot.TYPE)) {
-            Platform.get().sendToPlayer(player, new SkillSnapshot(snapshot(with)));
+    static boolean purchase(ServerPlayer player, String branch, String skill) {
+        if (!Companions.connected(player)) return false;
+        boolean purchased = false;
+        try (var scope = WorldSkills.activate(player)) {
+            if (player.isAlive() && !player.isSpectator()) purchased = SkillPurchases.buy(branch, skill);
         }
+        send(player, true);
+        return purchased;
     }
 
-    static void broadcast(MinecraftServer with, boolean forceValue) {
-        CompoundTag tr = snapshot(with);
-        if (!forceValue && tr.equals(sent)) return;
-        sent = tr;
-        for (ServerPlayer player : with.getPlayerList().getPlayers()) {
-            if (Platform.get().canSend(player, SkillSnapshot.TYPE)) {
-                Platform.get().sendToPlayer(player, new SkillSnapshot(tr));
+    public static void send(ServerPlayer player, boolean force) {
+        var platform = Platform.get();
+        if (!platform.canSend(player, SkillSnapshot.TYPE)) return;
+        var server = player.serverLevel().getServer();
+        CompoundTag tag = WorldSkills.forOwner(server, player.getUUID()).save(new CompoundTag(), server.registryAccess());
+        tag.putUUID("Viewer", player.getUUID());
+        tag.putBoolean("PersonalCompanions", Companions.personal(server));
+        if (!force && tag.equals(SENT.get(player.getUUID()))) return;
+        SENT.put(player.getUUID(), tag);
+        platform.sendToPlayer(player, new SkillSnapshot(tag));
+    }
+
+    @ClientOnly
+    public static boolean request(String branch, String skill) {
+        if (!Platform.get().canSendToServer(Purchase.TYPE)) return false;
+        Platform.get().sendToServer(new Purchase(branch, skill));
+        return true;
+    }
+
+    public static void accepted2(CompoundTag data, HolderLookup.Provider registries) {
+        WorldSkills previous = WorldSkills.get();
+        WorldSkills snapshot = WorldSkills.load(data, registries);
+        if (presentation != null && !snapshot.presentationId.equals(previous.presentationId)) {
+            savePresentation();
+            presentation = null;
+            lastShown = null;
+            previous = snapshot;
+        }
+        if (presentation == null && data.hasUUID("Viewer") && data.hasUUID("PresentationId")) {
+            presentation = Platform.get().configDir().resolve("mcfriend-views")
+                .resolve(snapshot.presentationId + "-" + data.getUUID("Viewer") + ".dat");
+            try {
+                CompoundTag saved = net.minecraft.nbt.NbtIo.read(presentation);
+                if (saved != null) {
+                    previous = WorldSkills.load(saved, registries);
+                    lastShown = saved;
+                }
+            } catch (java.io.IOException error) {
+                McFriend.LOGGER.warn("Could not read skill presentation", error);
             }
         }
-    }
-
-    static void merge(CompoundTag data, HolderLookup.Provider r2) {
-        WorldSkills toward = WorldSkills.load(data, r2);
-        WorldSkills with = WorldSkills.get();
-        List<String> recovery = with.opens2.stream().filter(SkillSync::authoritativeSkill).toList();
-        int knownRecovery = (int) toward.opens2.stream().distinct().filter(recovery::contains).count();
-        List<String> unlocks = new ArrayList<>(toward.opens2);
-        unlocks.removeIf(SkillSync::authoritativeSkill);
-        unlocks.addAll(recovery);
-        with.opens2 = List.copyOf(unlocks);
-        with.pointsFear = Math.min(with.pointsFear, toward.pointsFear);
-        with.pointsMine = Math.min(with.pointsMine, toward.pointsMine);
-        with.pointsBoryaTake = Math.max(with.pointsBoryaTake, toward.pointsBoryaTake - knownRecovery + recovery.size());
-        with.pointsBoryaShow = Math.max(with.pointsBoryaShow, toward.pointsBoryaShow);
-        with.wallShow = toward.wallShow;
-        with.nodeShow = toward.nodeShow;
-        with.tierFearShow = toward.tierFearShow;
-        with.tierBoryaShow = toward.tierBoryaShow;
-        with.wallMineShow = toward.wallMineShow;
-        with.nodeMineShow = toward.nodeMineShow;
-        with.tierMineShow = toward.tierMineShow;
-        with.lockFearBroke |= toward.lockFearBroke;
-        with.pickaxeMineShow |= toward.pickaxeMineShow;
-        with.inPlaceInMine = Math.max(with.inPlaceInMine, toward.inPlaceInMine);
-        with.oreLearns = toward.oreLearns;
-        with.firstCoal |= toward.firstCoal;
-        with.firstIron |= toward.firstIron;
-        with.firstLapis |= toward.firstLapis;
-        with.firstOre = toward.firstOre;
-        with.firstDigWait = toward.firstDigWait;
-        if (toward.tierGardenShow != null) {
-            with.tierGardenShow = toward.tierGardenShow;
+        if (lastShown != null) {
+            snapshot.pointsBoryaShow = previous.pointsBoryaShow;
+            snapshot.wallShow = previous.wallShow;
+            snapshot.nodeShow = previous.nodeShow;
+            snapshot.tierFearShow = previous.tierFearShow;
+            snapshot.wallMineShow = previous.wallMineShow;
+            snapshot.nodeMineShow = previous.nodeMineShow;
+            snapshot.tierMineShow = previous.tierMineShow;
+            snapshot.tierBoryaShow = previous.tierBoryaShow;
+            snapshot.tierGardenShow = previous.tierGardenShow;
+            snapshot.tierHerdShow = previous.tierHerdShow;
+            snapshot.lockFearBroke = previous.lockFearBroke;
+            snapshot.pickaxeMineShow = previous.pickaxeMineShow;
         }
-        if (toward.tierHerdShow != null) {
-            with.tierHerdShow = toward.tierHerdShow;
+        snapshot.windowMineOpensMs = previous.windowMineOpensMs;
+        snapshot.returnWiggle = previous.returnWiggle;
+        snapshot.firstDigWaitSms = previous.firstDigWaitSms;
+        WorldSkills.substitute(snapshot);
+        if (lastShown == null) lastShown = shown(snapshot);
+    }
+
+    private static CompoundTag shown(WorldSkills skills) {
+        CompoundTag tag = skills.save(new CompoundTag(), null);
+        for (String key : java.util.Set.copyOf(tag.getAllKeys())) {
+            if (!key.contains("Показан") && !key.equals("замокБояСломан")) tag.remove(key);
         }
-        with.changed();
+        return tag;
     }
 
-    private static boolean authoritativeSkill(String key) {
-        if (!key.startsWith("borya.")) return false;
-        String id = key.substring("borya.".length());
-        return BoryaSkills.bit(id) != 0 || BoryaSkills.homeSkillIndex(id) >= 0;
-    }
-
-    public static void accepted2(CompoundTag data, HolderLookup.Provider r2) {
-        // В одиночной игре клиент и сервер делят одну JVM и один WorldSkills: подменять нечего.
-        if (!WorldSkills.remoteClient()) return;
-        WorldSkills OLD = WorldSkills.get();
-        WorldSkills n2 = WorldSkills.load(data, r2);
-        n2.windowMineOpensMs = OLD.windowMineOpensMs;
-        n2.returnWiggle = OLD.returnWiggle;
-        n2.firstDigWaitSms = OLD.firstDigWaitSms;
-        WorldSkills.substitute(n2);
-        lastSnapshot = data;
-        clientDirty = false;
+    public static void savePresentation() {
+        if (presentation == null) return;
+        CompoundTag current = shown(WorldSkills.get());
+        if (current.equals(lastShown)) return;
+        try {
+            java.nio.file.Files.createDirectories(presentation.getParent());
+            net.minecraft.nbt.NbtIo.write(current, presentation);
+            lastShown = current;
+        } catch (java.io.IOException error) {
+            McFriend.LOGGER.warn("Could not save skill presentation", error);
+        }
     }
 
     public static void forgets() {
-        if (WorldSkills.remoteClient()) WorldSkills.resetClient();
-        lastSnapshot = null;
-        clientDirty = false;
+        savePresentation();
+        presentation = null;
+        lastShown = null;
+        WorldSkills.resetClient();
     }
 
-    static void clientChanged() {
-        clientDirty = true;
+    @ClientOnly
+    public static void mineView(boolean closed) {
+        if (Platform.get().canSendToServer(MineView.TYPE)) Platform.get().sendToServer(new MineView(closed));
     }
 
-    public static boolean shouldSend() {
-        if (!clientDirty) return false;
-        if (++clientTicks < 5) return false;
-        clientTicks = 0;
-        return Platform.get().canSendToServer(SkillEdit.TYPE);
+    private record MineView(boolean closed) implements CustomPacketPayload {
+        static final Type<MineView> TYPE = new Type<>(McFriend.id("mine_skill_view"));
+        static final StreamCodec<RegistryFriendlyByteBuf, MineView> CODEC = StreamCodec.of(
+            (buf, notice) -> buf.writeBoolean(notice.closed), buf -> new MineView(buf.readBoolean()));
+        @Override public Type<MineView> type() { return TYPE; }
     }
 
-    public static void sendSnapshot(HolderLookup.Provider r2) {
-        clientDirty = false;
-        CompoundTag tr = WorldSkills.get().save(new CompoundTag(), r2);
-        if (tr.equals(lastSnapshot)) return;
-        lastSnapshot = tr;
-        Platform.get().sendToServer(new SkillEdit(tr));
+    private record Purchase(String branch, String skill) implements CustomPacketPayload {
+        static final Type<Purchase> TYPE = new Type<>(McFriend.id("skill_purchase"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Purchase> CODEC = StreamCodec.of(
+            (buf, request) -> {
+                buf.writeUtf(request.branch, 16);
+                buf.writeUtf(request.skill, 48);
+            },
+            buf -> new Purchase(buf.readUtf(16), buf.readUtf(48)));
+
+        @Override public Type<Purchase> type() { return TYPE; }
     }
 }

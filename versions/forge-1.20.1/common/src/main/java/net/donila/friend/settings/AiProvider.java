@@ -37,6 +37,19 @@ public enum AiProvider {
         };
     }
 
+    String selectedUrl(AiProvider previous, String current) {
+        String fixed = fixedUrl();
+        if (fixed != null) return fixed;
+        if (current == null || current.isBlank() || previous != null && previous.fixedUrl() != null) {
+            return suggestedUrl();
+        }
+        // Адрес из стандартного шаблона следует за провайдером, введённый вручную остаётся.
+        if (previous != this && (OLLAMA.suggestedUrl().equals(current) || LMSTUDIO.suggestedUrl().equals(current))) {
+            return suggestedUrl();
+        }
+        return current;
+    }
+
     public boolean editsUrl() {
         return fixedUrl() == null;
     }

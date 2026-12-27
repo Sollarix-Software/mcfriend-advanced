@@ -37,7 +37,7 @@ public final class VillagerInBed {
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
-                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("житель").requires(who2 -> who2.hasPermission(2)))
+                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("villager").requires(who2 -> who2.hasPermission(2)))
                         .executes(c -> placed2((CommandSourceStack)c.getSource()))
                 )
             );
@@ -78,7 +78,7 @@ public final class VillagerInBed {
             world3.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, where) -> where.equals(place3), place3, 1);
             villager.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(world3.dimension(), bed));
             villager.startSleeping(bed);
-            McFriend.LOGGER.info("Боря: /житель — житель лёг в {} {}", lookingAt ? "кровать под прицелом" : "кровать Бори", bed.toShortString());
+            McFriend.LOGGER.info("Боря: /villager — житель лёг в {} {}", lookingAt ? "кровать под прицелом" : "кровать Бори", bed.toShortString());
             fromWhere.sendSuccess(
                 () -> Component.literal(tr(fromWhere, lookingAt ? "Житель лёг в эту кровать." : "Житель лёг в кровать Бори. Ночью Боря придёт и прогонит его.")), false
             );

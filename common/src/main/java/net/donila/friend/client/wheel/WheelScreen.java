@@ -128,14 +128,14 @@ public class WheelScreen extends Screen {
             String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
             this.wheel.answer().add(new WheelShow.Answer(
                 "пассив",
-                PointerHud.passiveOn() ? "Пассивное отслеживание · вкл" : "Пассивное отслеживание",
+                trackingLabel("пассив", PointerHud.passiveOn()),
                 true,
                 "",
                 searchFolder
             ));
             this.wheel.answer().add(new WheelShow.Answer(
                 "актив",
-                PointerHud.searching() ? "Активный поиск · вкл" : "Активный поиск",
+                trackingLabel("актив", PointerHud.searching()),
                 true,
                 "",
                 searchFolder
@@ -204,7 +204,7 @@ public class WheelScreen extends Screen {
 
         for (int i = 0; i < n; i++) {
             WheelScreen.Button toward = this.button.get(i);
-            toward.w = Math.min(200, Math.max(64, this.font.width(Language.tr(toward.answer.text())) + 20));
+            toward.w = Math.min(200, Math.max(64, this.labelWidth(toward.answer) + 20));
             w[i] = toward.w;
         }
 
@@ -235,6 +235,37 @@ public class WheelScreen extends Screen {
             toward.placeX = this.cx + x[i] * this.share2;
             toward.placeY = this.cy + y[i] * this.share2;
         }
+    }
+
+    // Подпись переключателя отслеживания. Колесо после выбора ещё около 0.3 с остаётся на экране и гаснет, а сервер
+    // за это время уже ответил: подпись берётся из текущего состояния, а не из того, что было при открытии колеса.
+    private static String trackingLabel(String id, boolean on) {
+        if ("пассив".equals(id)) {
+            return on ? "Пассивное отслеживание · вкл" : "Пассивное отслеживание";
+        }
+        return on ? "Активный поиск · вкл" : "Активный поиск";
+    }
+
+    private static boolean trackingToggle(WheelShow.Answer answer) {
+        return "пассив".equals(answer.id()) || "актив".equals(answer.id());
+    }
+
+    private static String shownText(WheelShow.Answer answer) {
+        if ("пассив".equals(answer.id())) {
+            return trackingLabel("пассив", PointerHud.passiveOn());
+        }
+        if ("актив".equals(answer.id())) {
+            return trackingLabel("актив", PointerHud.searching());
+        }
+        return answer.text();
+    }
+
+    // Ширина переключателя - по более длинной подписи («· вкл»), чтобы смена подписи не вылезала за кнопку.
+    private int labelWidth(WheelShow.Answer answer) {
+        if (trackingToggle(answer)) {
+            return this.font.width(Language.tr(trackingLabel(answer.id(), true)));
+        }
+        return this.font.width(Language.tr(answer.text()));
     }
 
     private static boolean intersect(float[] x, float[] y, int[] w, float ban) {
@@ -359,7 +390,7 @@ public class WheelScreen extends Screen {
             g.blitSprite(!may ? BUTTON_CANNOT : (aimed ? BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (o > 0.1F) {
-                String text = Language.tr(toward.answer.text());
+                String text = Language.tr(shownText(toward.answer));
                 int color2 = may ? 16777215 : 10526880;
                 g.drawString(this.font, text, -this.font.width(text) / 2, -4, argbColor(o, color2), true);
             }
@@ -379,6 +410,7 @@ public class WheelScreen extends Screen {
         if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
             this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
         }
+        net.donila.friend.client.CompanionProfile.applyPreview(this.dollCenter);
         return this.dollCenter;
     }
 
@@ -396,6 +428,7 @@ public class WheelScreen extends Screen {
                     int x2 = Math.round(this.cx) + halfWidth;
                     int y2 = Math.round(this.cy) + halfHeight;
                     InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, borya);
+                    g.drawCenteredString(this.font, this.title, Math.round(this.cx), Math.round(this.cy + 28 * this.share2), -1);
                     return;
                 }
             }
@@ -690,6 +723,10 @@ public class WheelScreen extends Screen {
         this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         if ("навыки".equals(toward.answer.id())) {
             this.minecraft.setScreen(new SkillsScreen());
+            return;
+        }
+        if ("crafting_order".equals(toward.answer.id())) {
+            this.minecraft.setScreen(new CraftingOrderScreen());
             return;
         }
         toward.pressed = true;

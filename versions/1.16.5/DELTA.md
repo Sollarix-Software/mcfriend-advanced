@@ -10,6 +10,9 @@
 обходиться `if`-ветками в одной папке. Копия лежит в `versions/1.16.5/common/`, оригинал
 `common/` не тронут.
 
+Статус цели, проверка снаряжения и завершение шахтёрской вылазки ([#163](https://github.com/Sollarix-Software/mcfriend-advanced/issues/163))
+реализованы сначала в 1.21.1. Приёмка в GitHub Actions запускается на Fabric 1.21.1.
+
 ## Java 16 → Java 8 (только ветка Forge)
 
 Forge 1.16.5 работает на JDK 8, общий код написан под Java 16. Транспайл идёт в копию
@@ -113,3 +116,5 @@ Fabric — обычный `gradlew build` (JDK 21). Forge — конвейер: 
 → транспайл → `tools/mixin_srg.py` → `tools/build-forge.py` (javac --release 8 + ремап yarn→MCP)
 → `gradlew jar reobfJar` (JDK 8). Таблицы `intermediary.tiny` и `yarn.tiny` лежат в
 `forge/mappings/`, чтобы сборка не зависела от кеша loom.
+
+Персональные компаньоны и встречи из #161 доступны в линии 1.21.1. В этой версии Боря общий для мира.

@@ -411,17 +411,7 @@ public class FightScreen extends Screen {
     }
 
     private static boolean reachable(FightScreen.Node n) {
-        if (FightProgress.take(n.id())) {
-            return false;
-        }
-
-        for (int with = 1; with < n.st(); with++) {
-            if (!wallOpens(with)) {
-                return false;
-            }
-        }
-
-        return onlyWall(n);
+        return net.donila.friend.skills.SkillPurchases.fightReachable(n.id());
     }
 
     private boolean closes(int after) {
@@ -749,7 +739,7 @@ public class FightScreen extends Screen {
 
     private void take2(FightScreen.Node n) {
         if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == FightScreen.Kind.MAY) {
-            if (!FightProgress.take2(n.id())) {
+            if (!net.donila.friend.skills.SkillSync.request("fight", n.id())) {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
             } else {
                 this.take = new FightScreen.Taking(n, Util.getMillis());
@@ -1294,8 +1284,9 @@ public class FightScreen extends Screen {
 
     private void table(GuiGraphics g, double x, double y) {
         picture2(g, TABLE, x, y, 72.0, 26.0, 0, 0, 72, 26, 72, 26);
-        picture2(g, TABLE_SHADOW, x, y, 72.0, 26.0, 0, 0, 288, 104, 288, 104);
         if (Language.isRussian()) {
+            // The shadow picture is only the shadow of the letters "Бой".
+            picture2(g, TABLE_SHADOW, x, y, 72.0, 26.0, 0, 0, 288, 104, 288, 104);
             picture2(g, TABLE_LETTERS, x, y, 72.0, 26.0, 0, 0, 72, 26, 72, 26);
         } else {
             g.drawCenteredString(this.font, this.title, (int)Math.round(x + 36), (int)Math.round(y + 9), 0xFFFFFFFF);

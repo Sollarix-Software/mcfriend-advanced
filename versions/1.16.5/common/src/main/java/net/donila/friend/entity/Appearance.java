@@ -102,9 +102,20 @@ extends PersistentState {
         }
         memory.decision = true;
         memory.markDirty();
-        if (world3.getTime() < 1200L && player.getServerWorld() == world3 && (borya = Appearance.appeared(player)) != null) {
+        if (world3.getTime() < 1200L && player.getServerWorld() == world3 && !hasCompanion(server)
+            && (borya = Appearance.appeared(player)) != null) {
             borya.greet(true);
         }
+    }
+
+    private static boolean hasCompanion(MinecraftServer server) {
+        for (ServerWorld level : server.getWorlds()) {
+            if (OwnLoading.of(level).hasSavedCompanion()
+                || !level.getEntitiesByType(ModEntities.BORYA, borya -> borya.isAlive()).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static BoryaEntity appeared(ServerPlayerEntity player) {

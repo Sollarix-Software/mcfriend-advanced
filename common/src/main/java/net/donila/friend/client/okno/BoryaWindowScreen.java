@@ -134,6 +134,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private int historyOffset;
     private int historyRows;
     private float k = 1.0F;
+    /** Сколько экранных пикселей в одной единице окна (окно масштабируется на целое число пикселей). */
+    private int pixelsPerUnit = 1;
     private float x0;
     private float y0;
     private boolean pulls;
@@ -149,6 +151,15 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private boolean onDoll;
     /** Столько тиков подряд живой Боря должен тикать, чтобы окно вернулось к нему со снимка. */
     private static final int LIVE_STEADY_TICKS = 20;
+    /** Живой Боря, его тик и углы головы и тела (текущие и старые), какими окно видело их после прошлого тика (см. {@link #oldTurns}). */
+    private int turnsWhose = -1;
+    private int turnsTick;
+    private float lastHead;
+    private float lastBody;
+    private float lastHeadO;
+    private float lastBodyO;
+    /** Запасная защита от урезанного тика уже писала в лог в этой сессии. */
+    private static boolean shortenedLogged;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
@@ -203,6 +214,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
             String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
             String prefix = Language.tr("%s назад").replace("%s", elapsed) + " · ";
+            String speaker = entry.getString("speaker");
+            prefix += (speaker.isEmpty() ? this.title.getString() : speaker) + " · ";
             if (entry.getBoolean("addressed")) prefix += Language.tr("говорит тебе") + " · ";
             for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
                 if (row >= historyOffset && row < historyOffset + 15) {
@@ -230,6 +243,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * window.getWidth() / 370.0, 0.75 * window.getHeight() / 244.0)));
         double gs = window.getGuiScale();
         this.k = (float)(p / gs);
+        this.pixelsPerUnit = p;
         this.x0 = (float)(Math.floor((window.getWidth() - 370 * p) / 2.0) / gs);
         this.y0 = (float)(Math.floor((window.getHeight() - 244 * p) / 2.0 + 3 * p) / gs);
     }
@@ -428,7 +442,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                         g.blit(TABLE, x, -13, 6.0F, 0.0F, Math.min(8, 26 - x), 26, 84, 26);
                     }
                     g.blit(TABLE, 26, -13, 68.0F, 0.0F, 16, 26, 84, 26);
-                    g.drawCenteredString(this.font, Language.tr("Боря"), 0, -4, 0xFFFFFFFF);
+                    g.drawCenteredString(this.font, this.title, 0, -4, 0xFFFFFFFF);
                 }
                 pose.popPose();
             }
@@ -532,13 +546,34 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 g.drawString(this.font, word, x, y, -1, true);
             } else {
                 float smaller = (float)fits / width;
-                g.pose().pushPose();
-                g.pose().translate(x, y + (1.0F - smaller) * 9.0F / 2.0F, 0.0F);
-                g.pose().scale(smaller, smaller, 1.0F);
-                g.drawString(this.font, word, 0, 0, -1, true);
-                g.pose().popPose();
+                this.scaledWithShadow(g, word, x, y + (1.0F - smaller) * 9.0F / 2.0F, smaller, -1);
             }
         }
+    }
+
+    /**
+     * Уменьшенный текст с тенью. Ванильная тень ({@code drawString(..., true)}) сдвинута на 1 пиксель шрифта, а при
+     * дробном масштабе это дробная доля экранного пикселя: тень выбирает пиксели шрифта (nearest) с другой фазой, чем
+     * сам текст, и её тёмные пиксели проступают в буквах, где у текста выпал столбец. Поэтому тень рисуется отдельно
+     * со сдвигом на целые экранные пиксели, а начало строки прижато к сетке пикселей: тень - точная копия текста.
+     */
+    private void scaledWithShadow(GuiGraphics g, String text, int x, float y, float scale, int color) {
+        float top = (float)Math.round(y * this.pixelsPerUnit) / this.pixelsPerUnit;
+        float shadowShift = (float)Math.max(1, (int)Math.floor(this.pixelsPerUnit * scale)) / this.pixelsPerUnit;
+        // Цвет тени как у ванильного Font: каждый канал в четыре раза темнее, прозрачность та же.
+        int shadowColor = color & 0xFF000000 | (color & 0xFCFCFC) >> 2;
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(x + shadowShift, top + shadowShift, 0.0F);
+        pose.scale(scale, scale, 1.0F);
+        g.drawString(this.font, text, 0, 0, shadowColor, false);
+        pose.popPose();
+        pose.pushPose();
+        // Текст над тенью, как в ванильном Font (SHADOW_OFFSET по z).
+        pose.translate(x, top, 0.03F);
+        pose.scale(scale, scale, 1.0F);
+        g.drawString(this.font, text, 0, 0, color, false);
+        pose.popPose();
     }
 
     private boolean inEdge() {
@@ -574,7 +609,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             if (format != null) {
                 return String.format(Locale.ROOT, format, n);
             }
-            return "in " + n + (n == 1L ? " block" : " blocks") + " from you";
+            return n + (n == 1L ? " block" : " blocks") + " away";
         }
 
         boolean one = n % 10L == 1L && n % 100L != 11L;
@@ -791,6 +826,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
         LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
         LivingEntity whomGen = alive != null && (copies == null || !this.onDoll) ? alive : copies;
+        if (alive != null) {
+            this.oldTurns(alive);
+        }
+
         if (this.inEdge()) {
             this.noise(
                 g,
@@ -820,6 +859,46 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, whomGen);
             }
         }
+    }
+
+    /**
+     * Запасная защита от урезанного тика. Полный тик ({@code LivingEntity.baseTick}) переносит {@code yHeadRotO} и
+     * {@code yBodyRotO} из углов конца прошлого тика, поэтому в первом кадре после него старые углы всегда равны тем,
+     * что окно запомнило тиком раньше. Entity Culling с {@code tickCulling} тикает невидимую в мире сущность без
+     * {@code baseTick}: {@code tickCount} растёт, {@code aiStep} крутит {@code yHeadRot}, а старые углы стоят, и голова
+     * в окне каждый тик откатывается назад. Тогда окно само ставит старые углы, как это сделал бы полный тик. Если
+     * Боря в {@code tickCullWhitelists} ({@link EntityCullingWhitelist}), тик полный и здесь ничего не меняется.
+     */
+    private void oldTurns(LivingEntity alive) {
+        boolean same = alive.getId() == this.turnsWhose;
+        if (same && alive.tickCount == this.turnsTick) {
+            return;
+        }
+
+        // Старый угол «застрял»: он тот же, что окно видело тиком раньше, хотя полный тик взял бы его из угла конца
+        // прошлого тика. Одно лишь отличие от этого угла бывает и в ванили, когда пакет сервера ставит угол напрямую.
+        boolean headStale = alive.yHeadRotO == this.lastHeadO && alive.yHeadRotO != this.lastHead;
+        boolean bodyStale = alive.yBodyRotO == this.lastBodyO && alive.yBodyRotO != this.lastBody;
+        if (same && alive.tickCount == this.turnsTick + 1 && (headStale || bodyStale)) {
+            if (!shortenedLogged) {
+                shortenedLogged = true;
+                McFriend.LOGGER.info(
+                    "H window: shortened update detected (tick {}: yHeadRotO {} / yBodyRotO {} not refreshed from {} / {}),"
+                        + " restoring old head and body angles; Entity Culling tickCulling?",
+                    alive.tickCount, alive.yHeadRotO, alive.yBodyRotO, this.lastHead, this.lastBody
+                );
+            }
+
+            alive.yHeadRotO = this.lastHead;
+            alive.yBodyRotO = this.lastBody;
+        }
+
+        this.turnsWhose = alive.getId();
+        this.turnsTick = alive.tickCount;
+        this.lastHead = alive.yHeadRot;
+        this.lastBody = alive.yBodyRot;
+        this.lastHeadO = alive.yHeadRotO;
+        this.lastBodyO = alive.yBodyRotO;
     }
 
     private void hintText(GuiGraphics g, int mouseX, int mouseY) {

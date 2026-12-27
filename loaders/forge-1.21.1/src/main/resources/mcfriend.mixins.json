@@ -6,6 +6,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"ExampleMixin",
+		"RepairExplosion",
 		"SplashPotionReaction",
 		"CloudPotionReaction",
 		"LookAtPlayerGoalAccess",
@@ -16,6 +17,7 @@
 		"SecurityCraftBreakGuard",
 		"BiomeForced",
 		"SkipNightWithBorya",
+		"TimeAddLived",
 		"MobTargetsBorya",
 		"TargetGoalSwitch",
 		"MobVoice",

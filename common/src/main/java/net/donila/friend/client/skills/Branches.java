@@ -3,6 +3,7 @@ package net.donila.friend.client.skills;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,7 @@ final class Branches {
     };
     static final Branches.Branch BORYA;
     static final Branches.Branch BUILDING;
+    static final Branches.Branch FRIENDSHIP;
     static final Branches.Branch TACZ;
 
     private Branches() {
@@ -154,15 +156,12 @@ final class Branches {
         node.add(recoveryNode(BoryaSkills.RETURN_ITEMS, 3, Items.RECOVERY_COMPASS));
         node.add(new Branches.Node(BoryaSkills.BAG_II, 3, 1, Branches.Kind.MAY, new ItemStack(Items.CHEST), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Мешок II", "Уровень II — 18 обычных ячеек вместо 9."));
         node.add(new Branches.Node(BoryaSkills.BAG_III, 3, 4, Branches.Kind.MAY, new ItemStack(Items.BARREL), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Мешок III", "Уровень III — 27 обычных ячеек вместо 18."));
-        int[][] empty = new int[][]{{1, 5}, {3, 5}};
-
-        for (int[] p : empty) {
-            node.add(
-                new Branches.Node(
-                    "?" + p[0] + p[1], p[0], p[1], Branches.Kind.EMPTY, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Sign.NOTHING, "", ""
-                )
-            );
-        }
+        node.add(new Branches.Node(BoryaSkills.BUILD_UNLOCK, 1, 5, Branches.Kind.MAY, new ItemStack(Items.BRICK),
+            -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING,
+            "Строительство", "Открывает ветку строительства. Боря чинит разрывы в заборах дома до 2 блоков."));
+        node.add(new Branches.Node(BoryaSkills.FRIENDSHIP_UNLOCK, 3, 5, Branches.Kind.MAY, new ItemStack(Items.CAMPFIRE),
+            -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING,
+            "mcfriend.friendship.skill.friendship_unlock", "mcfriend.friendship.skill.friendship_unlock.desc"));
 
         BORYA = new Branches.Branch(
             "borya",
@@ -178,7 +177,21 @@ final class Branches {
                 taczNode(BoryaSkills.TACZ_RELOAD, 2, Items.IRON_NUGGET),
                 taczNode(BoryaSkills.TACZ_SEQUENCE, 3, Items.REDSTONE)),
             List.of("", "TaCZ", "", ""), Set.of());
-        BUILDING = new Branches.Branch("building", "Строительство",
+        FRIENDSHIP = new Branches.Branch(net.donila.friend.skills.FriendshipProgress.BRANCH, "Дружба",
+            McFriend.id("textures/gui/skills/branch_borya.png"),
+            List.of(
+                friendshipNode(net.donila.friend.skills.FriendshipRules.SHARE_SUPPLIES, 0, 1, Items.BREAD),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.DANGER_SENSE, 0, 2, Items.SPYGLASS),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.DONT_GET_LOST, 1, 2, Items.COMPASS),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.QUICK_RECONCILE, 0, 3, Items.GOLDEN_APPLE),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.CAMP_REST, 1, 3, Items.CAMPFIRE),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.SHOULDER_TO_SHOULDER, 0, 4, Items.SHIELD),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.HOUSEHOLD_HELP, 1, 4, Items.COAL),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.LOOT_GUARD, 0, 5, Items.CHEST),
+                friendshipNode(net.donila.friend.skills.FriendshipRules.WALK_GIFTS, 1, 5, Items.POPPY)
+            ),
+            List.of("В походе", "Рядом и дома", "", ""), Set.of());
+        BUILDING = new Branches.Branch(BuildingProgress.BRANCH, "Строительство",
             McFriend.id("textures/gui/skills/branch_borya.png"),
             List.of(new Branches.Node(BoryaSkills.BUILD_I, 1, 2, Branches.Kind.MAY, new ItemStack(Items.OAK_FENCE), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Строительство I", "Предлагает заполнить разрывы в заборах дома, до 4 блоков."),
                 new Branches.Node(BoryaSkills.BUILD_II, 1, 3, Branches.Kind.MAY, new ItemStack(Items.BRICKS), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Строительство II", "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.")),
@@ -188,6 +201,11 @@ final class Branches {
     private static Node taczNode(String id, int column, Item icon) {
         return new Node(id, 1, column, Kind.MAY, new ItemStack(icon), -1.0F, -2.0F, -11.0F,
             13.0F, List.of(), true, Sign.NOTHING, "mcfriend.tacz.skill." + id, "mcfriend.tacz.skill." + id + ".desc");
+    }
+
+    private static Node friendshipNode(String id, int row, int column, Item icon) {
+        return new Node(id, row, column, Kind.MAY, new ItemStack(icon), -1.0F, -2.0F, -11.0F,
+            13.0F, List.of(), true, Sign.NOTHING, "mcfriend.friendship.skill." + id, "mcfriend.friendship.skill." + id + ".desc");
     }
 
     private static Node recoveryNode(String id, int column, Item icon) {
@@ -238,11 +256,16 @@ final class Branches {
         String what
     ) {
         public String name() {
-            return (BoryaSkills.bit(this.id) != 0 || this.id.startsWith("tacz_")) ? Component.translatable(this.name).getString() : Language.tr(this.name);
+            return translated(this.id) ? Component.translatable(this.name).getString() : Language.tr(this.name);
         }
 
         public String what() {
-            return (BoryaSkills.bit(this.id) != 0 || this.id.startsWith("tacz_")) ? Component.translatable(this.what).getString() : Language.tr(this.what);
+            return translated(this.id) ? Component.translatable(this.what).getString() : Language.tr(this.what);
+        }
+
+        private static boolean translated(String id) {
+            return BoryaSkills.bit(id) != 0 || id.startsWith("tacz_") || id.startsWith("friendship")
+                || net.donila.friend.skills.FriendshipRules.NODES.contains(id);
         }
     }
 }

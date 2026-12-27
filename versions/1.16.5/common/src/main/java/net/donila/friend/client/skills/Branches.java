@@ -6,6 +6,7 @@ package net.donila.friend.client.skills;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,11 +50,14 @@ final class Branches {
         node.add(new Node(BoryaSkills.BEAST, 2, 3, Kind.MAY, new ItemStack((ItemConvertible)Items.WHEAT), -1.0f, -2.0f, -11.0f, 13.0f, List.of(), true, Sign.NOTHING, "Звери", "Боря разводит и стрижёт зверей. Открывает ветку животноводства."));
         node.add(new Node(BoryaSkills.BAG_II, 3, 1, Kind.MAY, new ItemStack(Items.CHEST), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Мешок II", "Уровень II — 18 обычных ячеек вместо 9."));
         node.add(new Node(BoryaSkills.BAG_III, 3, 4, Kind.MAY, new ItemStack(Items.BARREL), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Мешок III", "Уровень III — 27 обычных ячеек вместо 18."));
-        for (int[] p : empty = new int[][]{{1, 5}, {3, 2}, {3, 3}, {3, 5}}) {
+        node.add(new Node(BoryaSkills.BUILD_UNLOCK, 1, 5, Kind.MAY, new ItemStack(Items.BRICK),
+            -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING,
+            "Строительство", "Открывает ветку строительства. Боря чинит разрывы в заборах дома до 2 блоков."));
+        for (int[] p : empty = new int[][]{{3, 2}, {3, 3}, {3, 5}}) {
             node.add(new Node("?" + p[0] + p[1], p[0], p[1], Kind.EMPTY, ItemStack.EMPTY, 0.0f, 0.0f, 0.0f, 0.0f, List.of(), true, Sign.NOTHING, "", ""));
         }
         BORYA = new Branch("borya", "Боря", McFriend.id("textures/gui/skills/branch_borya.png"), List.copyOf(node), List.of("Инструменты", "Ловкость", "Выносливость", "Мешок"), Set.of());
-        BUILDING = new Branch("building", "Строительство",
+        BUILDING = new Branch(BuildingProgress.BRANCH, "Строительство",
             McFriend.id("textures/gui/skills/branch_borya.png"),
             List.of(new Node(BoryaSkills.BUILD_I, 1, 2, Kind.MAY, new ItemStack(Items.OAK_FENCE), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Строительство I", "Предлагает заполнить разрывы в заборах дома, до 4 блоков."),
                 new Node(BoryaSkills.BUILD_II, 1, 3, Kind.MAY, new ItemStack(Items.BRICKS), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Sign.NOTHING, "Строительство II", "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.")),

@@ -10,9 +10,11 @@ import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
+import net.donila.friend.debug.HomeRepairCommand;
 import net.donila.friend.debug.JumpTest;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.PathReport;
@@ -100,6 +102,11 @@ public class McFriend {
     public static void init(Runnable optionalModules) {
         ModEntities.register();
         FriendModules.init(() -> {
+            RecoveryModule.setReturnItemsLookup(player -> {
+                try (var scope = WorldSkills.activate(player)) {
+                    return net.donila.friend.skills.BoryaSkills.learned(net.donila.friend.skills.BoryaSkills.RETURN_ITEMS);
+                }
+            });
             RecoveryModule.register();
             AdAstraConditions.register();
             net.donila.friend.task.Tasks.registerIntegrations();
@@ -124,6 +131,7 @@ public class McFriend {
         VillagerInBed.register();
         SkillsCommand.register();
         BoryaCommand.register();
+        HomeRepairCommand.register();
         TalkPanel.start();
         Lines.load();
         Platform.get().network().s2c(PathReport.TYPE, PathReport.CODEC);
@@ -131,6 +139,8 @@ public class McFriend {
         Platform.get().network().s2c(HoldKeys.TYPE, HoldKeys.CODEC);
         Platform.get().network().s2c(ChiselMode.TYPE, ChiselMode.CODEC);
         Platform.get().network().s2c(CarrySpeech.TYPE, CarrySpeech.CODEC);
+        Platform.get().network().s2c(net.donila.friend.talk.PrivateSpeech.TYPE, net.donila.friend.talk.PrivateSpeech.CODEC);
+        Platform.get().network().s2c(ChatReply.TYPE, ChatReply.CODEC);
         Platform.get().network().s2c(TraceMode.TYPE, TraceMode.CODEC);
         Platform.get().network().s2c(BoxReport.TYPE, BoxReport.CODEC);
         Platform.get().network().s2c(CraftingTableShow.TYPE, CraftingTableShow.CODEC);
@@ -147,7 +157,7 @@ public class McFriend {
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
                         BoryaEntity borya = player.serverLevel()
-                            .getEntities(ModEntities.BORYA, b -> b.isAlive())
+                            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
                             .stream()
                             .min(Comparator.comparingDouble(player::distanceToSqr))
                             .orElse(null);
@@ -167,7 +177,10 @@ public class McFriend {
         );
         Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
         BoryaWindowServer.register();
+        net.donila.friend.task.CraftingOrderRequest.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
+        net.donila.friend.skills.FriendshipNetwork.register();
+        net.donila.friend.skills.FriendshipMind.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);
         Platform.get().network().s2c(TrackPayload.TYPE, TrackPayload.CODEC);
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
@@ -187,7 +200,7 @@ public class McFriend {
                 BlockPos head = s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
 
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0))) {
-                    if (Sleep.yields3(borya, head, player)) {
+                    if (borya.allowsControl(player) && Sleep.yields3(borya, head, player)) {
                         return InteractionResult.SUCCESS;
                     }
                 }
@@ -199,12 +212,15 @@ public class McFriend {
         });
         Platform.get().events().useBlock(MakesThings::click);
         Platform.get().events().serverTickEnd(Presence::tick);
+        Platform.get().events().serverTickEnd(net.donila.friend.box.HomeStorage::tick);
         Platform.get().events().worldTickEnd(HostilesAroundBorya::tick);
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();
         Fight.register();
         WorldSkills.register();
         Appearance.register();
+        net.donila.friend.entity.CompanionStyle.register();
+        net.donila.friend.entity.CompanionAi.register();
         Departure.register();
         BoryaTab.register();
         Replay.register();

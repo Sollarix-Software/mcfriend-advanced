@@ -35,6 +35,10 @@ extends PersistentState {
         return (OwnLoading)level.getPersistentStateManager().getOrCreate(OwnLoading::new, NAME);
     }
 
+    boolean hasSavedCompanion() {
+        return !this.where.isEmpty();
+    }
+
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }

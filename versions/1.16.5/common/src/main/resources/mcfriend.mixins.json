@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_16",
 	"mixins": [
 		"ExampleMixin",
+		"RepairExplosion",
 		"LegacyJukeboxPlayback",
 		"SplashPotionReaction",
 		"CloudPotionReaction",
@@ -16,6 +17,7 @@
 		"SecurityCraftBreakGuard",
 		"BiomeForced",
 		"SkipNightWithBorya",
+		"TimeAddLived",
 		"MobTargetsBorya",
 		"TargetGoalSwitch",
 		"MobVoice",

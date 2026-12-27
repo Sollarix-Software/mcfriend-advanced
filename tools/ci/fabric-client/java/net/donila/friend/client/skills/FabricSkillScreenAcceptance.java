@@ -1,0 +1,202 @@
+package net.donila.friend.client.skills;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.settings.Onboarding;
+import net.donila.friend.task.Enemies;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
+
+public final class FabricSkillScreenAcceptance implements ClientModInitializer {
+    private static final Path OUTPUT = Path.of("ci-screenshots");
+    private Stage stage = Stage.TITLE;
+    private long started = System.nanoTime();
+    private SkillsScreen tree;
+    private BranchScreen branch;
+
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, STORAGE, TREE, BRANCH, BUILDING, DONE }
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+
+    private void tick(Minecraft game) {
+        if (this.stage == Stage.DONE) return;
+        try {
+            long elapsed = (System.nanoTime() - this.started) / 1_000_000;
+            require(elapsed < (this.stage == Stage.LOAD_WORLD ? 180_000 : 25_000),
+                "timed out in " + this.stage + ", screen=" + game.screen);
+            switch (this.stage) {
+                case TITLE -> {
+                    if (game.screen instanceof TitleScreen) {
+                        Onboarding.markDone();
+                        game.setScreen(new SelectWorldScreen(game.screen));
+                        next(Stage.SELECT_WORLD);
+                    }
+                }
+                case SELECT_WORLD -> {
+                    if (game.screen instanceof CreateWorldScreen) {
+                        next(Stage.CREATE_WORLD);
+                    } else if (game.screen instanceof SelectWorldScreen) {
+                        click(game.screen, button(game.screen, "selectWorld.create"));
+                    }
+                }
+                case CREATE_WORLD -> {
+                    if (click(game.screen, button(game.screen, "selectWorld.create"))) next(Stage.LOAD_WORLD);
+                }
+                case LOAD_WORLD -> {
+                    if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {
+                        var server = game.getSingleplayerServer();
+                        var playerId = game.player.getUUID();
+                        server.submit(() -> verifyMobTargeting(server.getPlayerList().getPlayer(playerId))).join();
+                        next(Stage.STORAGE);
+                    }
+                }
+                case STORAGE -> {
+                    if (elapsed < 450 || !showsStorageMark(game)) return;
+                    screenshot(game, "storage-owner");
+                    System.out.println("CI_STORAGE_OWNER_OVERLAY_OK");
+                    require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
+                    this.tree = new SkillsScreen();
+                    game.setScreen(this.tree);
+                    next(Stage.TREE);
+                }
+                case TREE -> {
+                    if (elapsed < 1000) return;
+                    require(game.screen == this.tree, "skill tree stayed open");
+                    screenshot(game, "tree");
+                    Field behind = SkillsScreen.class.getDeclaredField("behindUs");
+                    behind.setAccessible(true);
+                    behind.setBoolean(this.tree, true);
+                    this.branch = new BranchScreen(this.tree, Branches.BORYA);
+                    game.setScreen(this.branch);
+                    next(Stage.BRANCH);
+                }
+                case BRANCH -> {
+                    if (elapsed < 1000) return;
+                    require(game.screen == this.branch, "Borya branch stayed open");
+                    require(button(this.branch, "mcfriend.build.branch") == null,
+                        "Building button is absent from Borya's branch header");
+                    screenshot(game, "borya-branch");
+                    Field back = BranchScreen.class.getDeclaredField("back");
+                    back.setAccessible(true);
+                    back.setBoolean(this.branch, true);
+                    game.setScreen(new BranchScreen(this.tree, Branches.BUILDING));
+                    next(Stage.BUILDING);
+                }
+                case BUILDING -> {
+                    if (elapsed < 800) return;
+                    require(game.screen instanceof BranchScreen screen && screen != this.branch
+                        && screen.getTitle().getString().equals(Branches.BUILDING.name()), "Building branch opened");
+                    screenshot(game, "building");
+                    System.out.println("CI_FABRIC_SKILL_PANEL_OK");
+                    next(Stage.DONE);
+                    game.stop();
+                }
+                default -> { }
+            }
+        } catch (Exception failure) {
+            System.err.println("CI_FABRIC_SKILL_PANEL_FAILED " + this.stage);
+            failure.printStackTrace();
+            next(Stage.DONE);
+            game.stop();
+        }
+    }
+
+    private void next(Stage stage) {
+        this.stage = stage;
+        this.started = System.nanoTime();
+    }
+
+    private static void verifyMobTargeting(ServerPlayer player) {
+        require(player != null, "player joined the integrated server");
+        var level = player.serverLevel();
+        var zombie = EntityType.ZOMBIE.create(level);
+        var borya = (BoryaEntity) ModEntities.BORYA.create(level);
+        require(zombie != null && borya != null, "created targeting test entities");
+        zombie.setPos(player.getX(), player.getY() + 6, player.getZ());
+        borya.setPos(zombie.getX(), zombie.getY(), zombie.getZ() + 2);
+        require(level.addFreshEntity(borya), "added Borya to the server level");
+        try {
+            var area = zombie.getBoundingBox().inflate(4);
+            var normal = TargetingConditions.forNonCombat().ignoreLineOfSight();
+            var playerOnly = normal.copy().selector(candidate -> !((Player) candidate).isSpectator());
+            double x = zombie.getX();
+            double y = zombie.getEyeY();
+            double z = zombie.getZ();
+            require(Enemies.nearestBorya(zombie, normal, area, x, y, z) == borya, "normal goal can target Borya");
+            require(Enemies.nearestBorya(zombie, playerOnly, area, x, y, z) == null, "player-only selector skips Borya");
+            require(!Enemies.nearestOther(zombie, player, playerOnly), "player-only goal keeps its player target");
+            System.out.println("CI_PLAYER_ONLY_TARGET_SELECTOR_OK");
+            sendStorageMark(player);
+        } finally {
+            borya.discard();
+        }
+    }
+
+    private static void sendStorageMark(ServerPlayer player) {
+        var level = player.serverLevel();
+        var pos = player.blockPosition().above(3);
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        var home = new net.donila.friend.home.HomeMemory.Home(x, z, y-2, y+2,
+            new float[]{x-2, x+3, x+3, x-2}, new float[]{z-2, z-2, z+3, z+3},
+            net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 1, player.getUUID());
+        level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
+        require(net.donila.friend.box.HomeStorage.choose(player, home, pos, "storage_deny"), "owner changes access");
+    }
+
+    private static boolean showsStorageMark(Minecraft game) throws IllegalAccessException {
+        String expected = I18n.get("mcfriend.storage.denied");
+        for (Field field : net.minecraft.client.gui.Gui.class.getDeclaredFields()) {
+            if (field.getType() != net.minecraft.network.chat.Component.class
+                    || java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+            field.setAccessible(true);
+            if (field.get(game.gui) instanceof net.minecraft.network.chat.Component text && expected.equals(text.getString())) return true;
+        }
+        return false;
+    }
+
+    private static AbstractButton button(Screen screen, String key) {
+        if (screen == null) return null;
+        for (var widget : screen.children()) {
+            if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(key))) {
+                return button;
+            }
+        }
+        return null;
+    }
+
+    private static boolean click(Screen screen, AbstractButton button) {
+        return button != null && screen.mouseClicked(button.getX() + button.getWidth() / 2.0,
+            button.getY() + button.getHeight() / 2.0, 0);
+    }
+
+    private static void screenshot(Minecraft game, String name) throws Exception {
+        Files.createDirectories(OUTPUT);
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(OUTPUT.resolve(name + ".png"));
+        }
+    }
+
+    private static void require(boolean passed, String detail) {
+        if (!passed) throw new IllegalStateException(detail);
+    }
+}

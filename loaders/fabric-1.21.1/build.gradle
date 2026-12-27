@@ -6,8 +6,16 @@ plugins {
 apply from: '../../gradle/mod-version.gradle'
 group = project.maven_group
 
+def lootrAcceptance = providers.gradleProperty('lootrAcceptance').isPresent()
+def miningAcceptance = providers.gradleProperty('miningAcceptance').isPresent()
+def craftingOrderAcceptance = providers.gradleProperty('craftingOrderAcceptance').isPresent()
+def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').isPresent()
+def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
 def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
 def emoteJars = fileTree('build/emotecraft-acceptance') { include '*.jar' }
+def tooltipAcceptance = providers.gradleProperty('tooltipAcceptance').isPresent()
+def tooltipCase = providers.gradleProperty('tooltipCase').getOrElse('absent')
+def tooltipJars = fileTree('build/tooltip-acceptance') { include '*.jar' }
 
 base {
     archivesName = project.archives_base_name
@@ -20,6 +28,10 @@ repositories {
         url = 'https://maven.maxhenkel.de/repository/public'
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -31,6 +43,13 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     if (emoteAcceptance) {
         modRuntimeOnly emoteJars
+    }
+    // Optional tooltip APIs, never bundled or required at runtime.
+    modCompileOnly('maven.modrinth:EltpO5cN:cOrO8AXN') { transitive = false }
+    modCompileOnly('maven.modrinth:jade:adpNvTZS') { transitive = false }
+    modCompileOnly('maven.modrinth:wthit:tXthPZH8') { transitive = false }
+    if (tooltipAcceptance) {
+        modRuntimeOnly tooltipJars
     }
 }
 
@@ -45,9 +64,24 @@ sourceSets {
         java.srcDir '../../modules/emotecraft/modern/java'
         java.srcDir '../../modules/create/java'
         java.srcDir '../../modules/combat/modern/java'
+        java.srcDir '../../modules/jade/java'
+        java.srcDir '../../modules/wthit/java'
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
+    }
+}
+
+if (lootrAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/lootr/java'
+    tasks.named('remapJar') { destinationDirectory.set(layout.buildDirectory.dir('ci-mods')) }
+}
+
+if (craftingOrderAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/crafting-orders'
+    loom.runs.named('server') {
+        runDir 'run/crafting-orders'
+        programArgs 'nogui'
     }
 }
 
@@ -58,6 +92,36 @@ if (emoteAcceptance) {
     }
     loom.runs.named('server') {
         runDir 'run/emotecraft-server'
+    }
+}
+
+def dynamicTreesAcceptance = providers.gradleProperty('dynamicTreesAcceptance').isPresent()
+if (dynamicTreesAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/dynamic-trees/fabric'
+    tasks.named('remapJar') {
+        destinationDirectory.set(layout.buildDirectory.dir('ci-mods'))
+    }
+}
+
+if (miningAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/mining/java'
+}
+
+if (skillScreenAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/fabric-client/java'
+}
+
+if (addressedChatAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/chat/fabric'
+}
+
+if (tooltipAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/tooltip/fabric'
+    loom.runs.named('client') {
+        programArgs '--quickPlayMultiplayer', '127.0.0.1:25570'
+    }
+    loom.runs.named('server') {
+        runDir 'run/tooltip-server'
     }
 }
 
@@ -73,16 +137,61 @@ java {
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'lootrAcceptance', lootrAcceptance
+    inputs.property 'craftingOrderAcceptance', craftingOrderAcceptance
     inputs.property 'emoteAcceptance', emoteAcceptance
+    inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
+    inputs.property 'miningAcceptance', miningAcceptance
+    inputs.property 'skillScreenAcceptance', skillScreenAcceptance
+    inputs.property 'addressedChatAcceptance', addressedChatAcceptance
+    inputs.property 'tooltipAcceptance', tooltipAcceptance
+    inputs.property 'tooltipCase', tooltipCase
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version
     }
-    if (emoteAcceptance) {
+    if (lootrAcceptance || emoteAcceptance || skillScreenAcceptance || miningAcceptance || craftingOrderAcceptance) {
         doLast {
             def metadataFile = new File(destinationDir, 'fabric.mod.json')
             def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
-            metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
-            metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
+            if (emoteAcceptance) {
+                metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
+                metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
+            }
+            if (lootrAcceptance) metadata.entrypoints.main.add('net.donila.friend.fabric.LootrAcceptance')
+            if (miningAcceptance) {
+                metadata.entrypoints.client.add('net.donila.friend.task.MiningAcceptance')
+            }
+            if (craftingOrderAcceptance) {
+                metadata.entrypoints.main.add('net.donila.friend.task.CraftingOrderAcceptance')
+            }
+            if (skillScreenAcceptance) {
+                metadata.entrypoints.client.add('net.donila.friend.client.skills.FabricSkillScreenAcceptance')
+            }
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (dynamicTreesAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.main.add('net.donila.friend.task.DynamicTreesAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (addressedChatAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.BoryaChatAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (tooltipAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.main.add('net.donila.friend.tooltip.TooltipServerAcceptance')
+            metadata.entrypoints.client.add('net.donila.friend.client.TooltipClientAcceptance')
             metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
         }
     }
@@ -111,3 +220,37 @@ tasks.register('checkCommonPurity') {
 }
 
 check.dependsOn 'checkCommonPurity'
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../tools/ci/world-upgrade/fabric-modern'
+}
+tasks.named('processResources').configure {
+    def worldUpgrade = providers.gradleProperty('worldUpgradeClient').isPresent()
+    inputs.property 'worldUpgradeClient', worldUpgrade
+    if (worldUpgrade) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.okno.WorldUpgradeClient')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+}
+
+
+if (providers.gradleProperty('companionAcceptance').isPresent()) {
+    apply from: '../../tools/ci/companions/probe.gradle'
+    def instance = providers.gradleProperty('companionInstance').orElse('probe').get()
+    def address = providers.gradleProperty('companionAddress').orNull
+    def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
+    loom.runs.named('client') {
+        runDir "run/companions-$instance"
+        programArgs '--username', username
+        if (address != null) programArgs '--quickPlayMultiplayer', address
+        vmArgs '-Xmx1G'
+    }
+    loom.runs.named('server') {
+        runDir 'run/companions-server'
+        vmArgs '-Xmx1G'
+    }
+}

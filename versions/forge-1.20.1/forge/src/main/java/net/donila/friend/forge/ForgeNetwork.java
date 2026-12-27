@@ -35,7 +35,15 @@ public final class ForgeNetwork implements Network {
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
     private static final ResourceLocation CHANNEL_ID = new ResourceLocation(McFriendForge.MOD_ID, "main");
-    private static final String PROTOCOL_VERSION = "1";
+    /**
+     * Wire version of the channel, compared during login.
+     *
+     * <p>Forge does not compare mod versions, only this string, and messages travel by index
+     * without their id. Bump it on any change to a message's format or to the message list
+     * (added, removed or reordered declarations), otherwise mixed versions misread each other.
+     * "2": home skill state got a short mask and the building points byte.
+     */
+    private static final String PROTOCOL_VERSION = "2";
 
     /**
      * Version check for the channel.
@@ -43,6 +51,7 @@ public final class ForgeNetwork implements Network {
      * <p>A peer without the channel is accepted: the channel is optional in the same sense the
      * 1.21 builder expressed, so a client can still join a server that does not run the mod and
      * the shared code decides through {@code canSend}/{@code canSendToServer} what it may send.
+     * A peer with the channel must have exactly {@link #PROTOCOL_VERSION}.
      */
     private static final Predicate<String> ACCEPTED_VERSION = NetworkRegistry.acceptMissingOr(PROTOCOL_VERSION);
 

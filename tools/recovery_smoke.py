@@ -8,10 +8,16 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
+
+_CI_DIR = str(Path(__file__).resolve().parent / "ci")
+if _CI_DIR not in sys.path:
+    sys.path.insert(0, _CI_DIR)
+
+from cached_download import download_bytes
 
 
 MODS = {
@@ -23,9 +29,7 @@ MODS = {
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "Sollarix-Software/mcfriend-advanced CI"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+    return download_bytes(url)
 
 
 def install(loader, game, version, root):
@@ -37,7 +41,20 @@ def install(loader, game, version, root):
         artifact = f"net/minecraftforge/forge/{game}-{version}/forge-{game}-{version}"
     installer = root / "installer.jar"
     installer.write_bytes(fetch(f"{maven}/{artifact}-installer.jar"))
-    subprocess.run(["java", "-jar", installer.name, "--installServer"], cwd=root, check=True, timeout=300)
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            subprocess.run(["java", "-jar", installer.name, "--installServer"], cwd=root, check=True, timeout=300)
+            last_error = None
+            break
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            last_error = error
+            if attempt == 4:
+                break
+            print(f"Loader installer failed, retry {attempt}/4 after {attempt * 15}s", flush=True)
+            time.sleep(attempt * 15)
+    if last_error is not None:
+        raise last_error
 
 
 def download_mod(slug, wanted, loader, game, cache):
@@ -82,19 +99,22 @@ def compile_probe(loader, root, cache):
     return jar
 
 
-def old_skills_file(directory, data_version):
-    def nbt_string(value):
-        data = value.encode("utf-8")
-        return struct.pack(">H", len(data)) + data
+def nbt_string(value):
+    data = value.encode("utf-8")
+    return struct.pack(">H", len(data)) + data
 
+
+def old_skills_file(directory, data_version, opened=("borya.и1",), lived=18000, spent=None):
     # Data used by worlds created before recovery skills existed.
     content = (b"\x0a\x00\x00" + b"\x03" + nbt_string("DataVersion") + struct.pack(">i", data_version)
                + b"\x0a" + nbt_string("data")
-               + b"\x09" + nbt_string("открытые") + b"\x08" + struct.pack(">i", 1) + nbt_string("borya.и1")
-               + b"\x04" + nbt_string("прожито") + struct.pack(">q", 18000)
-               + b"\x00\x00")
+               + b"\x09" + nbt_string("открытые") + b"\x08" + struct.pack(">i", len(opened))
+               + b"".join(nbt_string(skill) for skill in opened)
+               + b"\x04" + nbt_string("прожито") + struct.pack(">q", lived))
+    if spent is not None:
+        content += b"\x03" + nbt_string("очкиБориВзято") + struct.pack(">i", spent)
     directory.mkdir(parents=True)
-    (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content))
+    (directory / "mcfriend_skills.dat").write_bytes(gzip.compress(content + b"\x00\x00"))
 
 
 def boot(root, jar, addons, settings, expected, scenario, mask, mode):

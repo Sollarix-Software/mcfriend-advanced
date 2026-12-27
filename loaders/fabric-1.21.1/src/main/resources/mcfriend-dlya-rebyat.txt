@@ -1,1 +1,1 @@
-Сборка для ребят: /боря очнись работает без читов (debug/BoryaCommand).
+Сборка для ребят: /borya wakeup работает без читов (debug/BoryaCommand).

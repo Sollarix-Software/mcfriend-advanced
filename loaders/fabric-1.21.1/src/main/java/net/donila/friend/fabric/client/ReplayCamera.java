@@ -27,7 +27,7 @@ public final class ReplayCamera {
     public static void init(Client client) {
         ClientCommandRegistrationCallback.EVENT.register(
                 (ClientCommandRegistrationCallback)(commands, environment) -> commands.register(
-                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)ClientCommandManager.literal("камера")
+                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)ClientCommandManager.literal("camera")
                             .executes(
                                 with -> {
                                     on = !on;
@@ -42,8 +42,8 @@ public final class ReplayCamera {
                                     return 1;
                                 }
                             ))
-                        .then(ClientCommandManager.argument("даль", DoubleArgumentType.doubleArg(2.0, 40.0)).executes(with -> {
-                            far = DoubleArgumentType.getDouble(with, "даль");
+                        .then(ClientCommandManager.argument("distance", DoubleArgumentType.doubleArg(2.0, 40.0)).executes(with -> {
+                            far = DoubleArgumentType.getDouble(with, "distance");
                             on = true;
                             ((FabricClientCommandSource)with.getSource()).sendFeedback(Component.literal("Камера за Ходоком: вкл, " + (int)far + " бл"));
                             return 1;

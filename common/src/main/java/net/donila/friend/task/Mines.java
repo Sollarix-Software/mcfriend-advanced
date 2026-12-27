@@ -152,6 +152,14 @@ public final class Mines implements Task {
                 return false;
             } else {
                 Pickaxe toward = who.pickaxe();
+                if (!toward.self() && homeOrdered(who)) {
+                    if (toward.oreVein != null) {
+                        toward.throwName2(world3, "ты сказал идти домой");
+                    }
+
+                    return false;
+                }
+
                 if (toward.oreVein != null && !toward.dugTo2(world3, who)) {
                     toward.throwName2(world3, "докапывать нельзя");
                 }
@@ -159,6 +167,12 @@ public final class Mines implements Task {
                 return toward.oreVein != null ? true : toward.found(world3, who) != null;
             }
         }
+    }
+
+    // «Иди домой» из колеса: руду рядом с тобой он больше не копает, иначе ранг добычи держал его в шахте
+    // и после жилы он брался за следующую. Свою шахту (self) это не трогает - там он один.
+    private static boolean homeOrdered(BoryaEntity who) {
+        return who.homeAlongButton() && who.inPathHome();
     }
 
     @Override
@@ -219,6 +233,10 @@ public final class Mines implements Task {
                         McFriend.LOGGER.info("Боря: добыча — устал посреди жилы, бросаю");
                         var6.throwName2(world3, "устал");
                         this.ended = true;
+                    } else if (!self && homeOrdered(who)) {
+                        McFriend.LOGGER.info("Боря: добыча — ты сказал идти домой, жилу бросаю");
+                        var6.throwName2(world3, "ты сказал идти домой");
+                        this.ended = true;
                     } else {
                         oreVein.withoutYouDat = self ? 0 : (Pickaxe.you(world3, who, 24.0) == null ? oreVein.withoutYouDat + 1 : 0);
                         if (oreVein.withoutYouDat > 600) {
@@ -234,7 +252,10 @@ public final class Mines implements Task {
                             var6.throwName2(world3, "кирки нет");
                             this.ended = true;
                         } else {
-                            if (this.goals2 == null || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
+                            if (this.goals2 == null || !world3.isLoaded(this.goals2) || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
+                                if (this.beat2 != null) {
+                                    world3.destroyBlockProgress(who.getId(), this.beat2, -1);
+                                }
                                 this.goals2 = var6.next(world3, who, this.goals2);
                                 this.place3 = null;
                                 this.building = false;

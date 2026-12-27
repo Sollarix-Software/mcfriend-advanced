@@ -3,9 +3,7 @@ package net.donila.friend.client.skills;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -33,9 +31,13 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPerks;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.FriendshipNetwork;
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillTiers;
@@ -94,7 +96,6 @@ public class SkillsScreen extends Screen {
     private double f = 1.0;
     private static final List<List<SkillsScreen.Point>> RING_SHAPE = List.of(ringShape2(0), ringShape2(1), ringShape2(2));
     private static final long GROWS_DIM_MS = 300L;
-    private TextureTarget sharp;
     private final Map<String, long[]> shake = new HashMap<>();
     private final Map<String, Boolean> aboveLocked = new HashMap<>();
     private final Map<String, SkillArt.Picture> muzzle2 = new HashMap<>();
@@ -122,7 +123,7 @@ public class SkillsScreen extends Screen {
     private boolean behindUs;
 
     public SkillsScreen() {
-        super(Component.translatable("screen.mcfriend.skills"));
+        super(Component.translatable("mcfriend.companion.skills", net.donila.friend.client.CompanionProfile.displayName()));
         this.keyRelease = key == null || !key.isDown();
     }
 
@@ -329,7 +330,7 @@ public class SkillsScreen extends Screen {
         double yB = this.H - 63;
         double cx = Math.floor(this.W / 2.0);
         double cy = (yT + yB) / 2.0;
-        double ry = Math.min((yB - yT) / 2.0, (Math.floor(this.W / 2.0) - 58.0) / Math.sin(Math.PI / 3));
+        double ry = Math.min((yB - yT) / 2.0, cx - 58.0);
         double rx = ry;
         double withTop = cy - ry + 15.0 + 16.0;
         double fromBelow = cy + ry - 15.0 - 8.0;
@@ -374,52 +375,18 @@ public class SkillsScreen extends Screen {
         return list2;
     }
 
+    @Override
     public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        double q = this.opens == Long.MIN_VALUE ? 1.0 : SkillHover.smooth(Math.max(0.0, Math.min(1.0, (Util.getMillis() - this.opens) / 300.0)));
-        if (!(q >= 1.0) && this.minecraft.level != null) {
-            RenderTarget world3 = this.minecraft.getMainRenderTarget();
-            if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
-                if (this.sharp != null) {
-                    this.sharp.destroyBuffers();
-                }
+        // The dimming pass is drawn in render, before the screen content.
+    }
 
-                this.sharp = new TextureTarget(world3.width, world3.height, false, Minecraft.ON_OSX);
-            }
-
-            context.flush();
-            GlStateManager._glBindFramebuffer(36008, world3.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.sharp.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, world3.width, world3.height, 0, 0, world3.width, world3.height, 16384, 9728);
-            this.sharp.bindWrite(false);
-            RenderSystem.colorMask(false, false, false, true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.clear(16384, Minecraft.ON_OSX);
-            RenderSystem.colorMask(true, true, true, true);
-            this.minecraft.gameRenderer.processBlurEffect(delta);
-            world3.bindWrite(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, this.sharp.getColorTextureId());
-            Matrix4f m = context.pose().last().pose();
-            float a = (float)(1.0 - q);
-            BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bb.addVertex(m, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(m, 0.0F, this.height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(m, this.width, this.height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            bb.addVertex(m, this.width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
-            BufferUploader.drawWithShader(bb.buildOrThrow());
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)q);
-            SkillPanel.backdrop(context, this.width, this.height);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        } else {
-            if (this.sharp != null) {
-                this.sharp.destroyBuffers();
-                this.sharp = null;
-            }
-
-            SkillPanel.backdrop(context, this.width, this.height);
-        }
+    private void backdrop(GuiGraphics context, long now) {
+        float opacity = (float)SkillHover.smooth(Math.max(0.0, Math.min(1.0, (now - this.opens) / 300.0)));
+        context.flush();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacity);
+        SkillPanel.backdrop(context, this.width, this.height);
+        context.flush();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
@@ -428,7 +395,7 @@ public class SkillsScreen extends Screen {
             this.opens = now;
         }
 
-        this.renderBackground(context, mouseX, mouseY, delta);
+        this.backdrop(context, now);
         this.scale();
         SkillsScreen.Arrangement L = this.arrangement();
         double[] mouse = this.mouse();
@@ -552,11 +519,12 @@ public class SkillsScreen extends Screen {
                 Branches.Branch window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
-                        if (BranchPoints.own2(in.id())
+                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()) || "friend".equals(in.id()))
                             && Boolean.TRUE.equals(this.above.get(in.id()))
                             && !locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
-                            window = branchFor(in);
+                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING
+                                : "friend".equals(in.id()) ? Branches.FRIENDSHIP : branchFor(in);
                             break;
                         }
                     }
@@ -616,7 +584,8 @@ public class SkillsScreen extends Screen {
         }
 
         boolean darker = this.darker(h);
-        String locket = in.id() + "_" + h.saw() + "_" + growth;
+        String background = BuildingProgress.BRANCH.equals(in.id()) ? "borya" : in.id();
+        String locket = background + "_" + h.saw() + "_" + growth;
         if (!darker && !this.breaks(h, now)) {
             g.blitSprite(McFriend.id("skills/" + locket), x0, y0, 48, 48);
         } else {
@@ -669,7 +638,8 @@ public class SkillsScreen extends Screen {
             case "mine" -> !OpenSkills.mine();
             case "garden" -> !OpenSkills.garden();
             case "herd" -> !OpenSkills.husbandry();
-            case "friend" -> true;
+            case BuildingProgress.BRANCH -> !HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK);
+            case "friend" -> !FriendshipNetwork.unlocked();
             default -> false;
         };
     }
@@ -770,30 +740,36 @@ public class SkillsScreen extends Screen {
 
     private static int levelN(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingEarned();
             case "fight" -> FightProgress.levelN();
             case "mine" -> MineProgress.levelN();
             case "borya" -> BoryaProgress.earned();
             case "garden", "herd" -> BranchPoints.earned(in.id());
+            case "friend" -> FriendshipNetwork.earned();
             default -> 0;
         };
     }
 
     private static float experience(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingEarned() / (float)BuildingProgress.MAX_POINTS;
             case "fight" -> FightProgress.share2();
             case "mine" -> MineProgress.share2();
             case "borya" -> BoryaProgress.share2();
             case "garden", "herd" -> BranchPoints.earned(in.id()) / 5.0F;
+            case "friend" -> FriendshipNetwork.earned() / 9.0F;
             default -> 0.0F;
         };
     }
 
     private static int points(SkillBranches.Branch in) {
         return switch (in.id()) {
+            case BuildingProgress.BRANCH -> HomeSkillNetwork.buildingPoints();
             case "fight" -> FightProgress.points();
             case "mine" -> MineProgress.points();
             case "borya" -> BoryaProgress.points();
             case "garden", "herd" -> BranchPoints.points(in.id());
+            case "friend" -> FriendshipNetwork.points();
             default -> 0;
         };
     }
@@ -1468,6 +1444,7 @@ public class SkillsScreen extends Screen {
         }
 
         if (this.borya != null) {
+            net.donila.friend.client.CompanionProfile.applyPreview(this.borya);
             this.borya.tickCount = (int)(Util.getMillis() / 50L);
             float body = (float)(180.0 - this.gaze.body());
             float head = (float)(180.0 - this.gaze.head());
@@ -1563,11 +1540,6 @@ public class SkillsScreen extends Screen {
             if (this.layer2 != null) {
                 this.layer2.destroyBuffers();
                 this.layer2 = null;
-            }
-
-            if (this.sharp != null) {
-                this.sharp.destroyBuffers();
-                this.sharp = null;
             }
 
             if (this.art != null) {

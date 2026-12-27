@@ -14,6 +14,7 @@ import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.RouteReport;
@@ -54,6 +55,7 @@ public class McFriendClient {
 
     public static void init() {
         RecoveryNetwork.registerClient();
+        CompanionProfile.register();
         FriendModules.clientStarted();
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
@@ -76,6 +78,7 @@ public class McFriendClient {
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
+        net.donila.friend.skills.FriendshipNetwork.registerClient();
         Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
@@ -85,7 +88,16 @@ public class McFriendClient {
         Platform.get().network().onClient(PathReport.TYPE, (payload, context) -> PathDebugRenderer.accept(payload));
         Platform.get().network().onClient(RouteReport.TYPE, (payload, context) -> RouteDebugRenderer.accept(payload));
         Platform.get().network().onClient(ChiselMode.TYPE, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
+        Platform.get().network().onClient(net.donila.friend.talk.PrivateSpeech.TYPE, (payload, context) ->
+            context.execute(() -> {
+                var client = context.client();
+                if (client.level != null && client.level.getEntity(payload.entityId()) instanceof net.donila.friend.entity.BoryaEntity borya
+                        && borya.isOwnedBy(client.player)) {
+                    borya.bubble().acceptPrivateSpeech(payload.speech());
+                }
+            }));
         Platform.get().network().onClient(CarrySpeech.TYPE, (payload, context) -> context.client().execute(() -> BubbleHud.showCarrySpeech(payload)));
+        Platform.get().network().onClient(ChatReply.TYPE, (payload, context) -> context.client().execute(() -> BubbleHud.showChatReply(payload)));
         Platform.get().network().onClient(
             TraceMode.TYPE, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );
@@ -120,6 +132,7 @@ public class McFriendClient {
         });
         Platform.get().network().onClient(SkillSnapshot.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().getConnection() != null) {
+                ModSettingsScreen.companionMode(payload.data().getBoolean("PersonalCompanions"));
                 SkillSync.accepted2(payload.data(), context.client().getConnection().registryAccess());
             }
         }));
@@ -137,14 +150,12 @@ public class McFriendClient {
             client.options.keyJump.setDown(false);
         });
         Platform.get().client().tickEnd(ClientLanguage::tick);
+        Platform.get().client().tickEnd(client -> {
+            if (client.player != null && client.player.tickCount % 40 == 0) SkillSync.savePresentation();
+        });
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
-        Platform.get().client().tickEnd(client -> {
-            if (client.getConnection() != null && SkillSync.shouldSend()) {
-                SkillSync.sendSnapshot(client.getConnection().registryAccess());
-            }
-        });
         Platform.get().client().hud((canvas, share2) -> {
             BubbleHud.draw(canvas);
             PointerHud.render(canvas, share2.getGameTimeDeltaPartialTick(false));

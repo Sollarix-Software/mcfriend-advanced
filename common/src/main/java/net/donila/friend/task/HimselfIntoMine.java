@@ -26,6 +26,7 @@ import net.donila.friend.move.Surface;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -219,6 +220,9 @@ public final class HimselfIntoMine implements Task {
     private BlockPos towardEdgeFromWhere;
     private int towardEdgeStands;
     private boolean pitWillSay;
+    private boolean pickaxeWaitLogged;
+    private boolean pickaxeAsked;
+    private long pickaxeWaitTrip = -1L;
     private static final int EDGE_ASIDE = 3;
     private static final int EDGE_UP = 6;
     private static final int TOWARD_EDGE_TIME_N = 5;
@@ -819,7 +823,7 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
-    private static boolean existsFood(BoryaEntity who) {
+    public static boolean existsFood(BoryaEntity who) {
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.has(DataComponents.FOOD) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
@@ -830,10 +834,25 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    static void finish(BoryaEntity who, ServerLevel level, OwnMine mine, OwnMine.Expedition expedition) {
+        if (who.tasks().current() instanceof HimselfIntoMine active) {
+            active.home2(who, level, mine, expedition, "хватит");
+        } else {
+            expedition.throwName = "хватит";
+            expedition.step2 = mine.exists() && expedition.step2 == OwnMine.Step.DOWN
+                ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        }
+        who.pickaxe().releaseVein();
+        who.bubble().say2(expedition.step2 == OwnMine.Step.UP
+            ? "Сворачиваюсь. Выбираюсь наверх с добычей!"
+            : "Ладно, заканчиваю вылазку.");
+    }
+
     private void home2(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, String whySo) {
         p.throwName = whySo;
-        p.step2 = sh.exists() ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
-        this.endedMines(who, world3, p, whySo);
+        p.step2 = sh.exists() && p.step2 == OwnMine.Step.DOWN ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        this.stands2(who);
+        this.endedMines(who, world3, p, "хватит".equals(whySo) ? null : whySo);
         who.pickaxe().selfOffFrom = null;
         this.searching = null;
         this.plan.clear();
@@ -2021,7 +2040,9 @@ public final class HimselfIntoMine implements Task {
             }
 
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who)) {
+                if (!p.goals2.accepts(toward.oreVein.which)) {
+                    toward.releaseVein();
+                } else if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
                     toward.throwName2(world3, "докапывать нельзя");
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
@@ -2510,6 +2531,12 @@ public final class HimselfIntoMine implements Task {
                                             this.sentOffIn = who.tickCount;
                                         }
                                     }
+
+                                    if (!climbs && !p.reportedBlockedExit) {
+                                        p.reportedBlockedExit = true;
+                                        who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
+                                    }
+                                    this.waitsPickaxe(who, p, there);
                                 }
                             }
                         } else {
@@ -2565,6 +2592,7 @@ public final class HimselfIntoMine implements Task {
                                 McFriend.LOGGER
                                     .info("Боря: своя шахта — по лестнице наверх не пройти, выбираюсь сам; я в {}", who.blockPosition().toShortString());
                                 McFriend.LOGGER.info("Боря: своя шахта — что вокруг (не пройти): {}", around(world3, who, sh));
+                                who.bubble().say2("По лестнице не пройти. Ищу другой выход.");
                                 this.getsOut2 = true;
                                 this.towardStep = null;
                                 this.notSteppedTo = 0;
@@ -2580,6 +2608,45 @@ public final class HimselfIntoMine implements Task {
                     McFriend.LOGGER.info("Боря: своя шахта — вышел наверх в {}", who.blockPosition().toShortString());
                 }
             }
+        }
+    }
+
+    // Сам наверх он выбирается прямой лестницей, а её без кирки не выкопать: если и ходок никуда не ведёт,
+    // он ждёт кирку. Ожидание видно в деле, пишется в лог и Боря просит кирку, когда игрок рядом.
+    // Ожидание относится к одному походу: если поход кончился без кирки (его подняли наверх), в новом
+    // походе ждать заново.
+    private void waitsPickaxe(BoryaEntity who, OwnMine.Expedition p, BlockPos there) {
+        if (p.began != this.pickaxeWaitTrip) {
+            this.pickaxeWaitTrip = p.began;
+            this.pickaxeWaitLogged = false;
+            this.pickaxeAsked = false;
+        }
+
+        if (who.existsPickaxe()) {
+            if (this.pickaxeWaitLogged) {
+                McFriend.LOGGER.info("Боря: своя шахта — кирка есть, выбираюсь дальше; я в {}", there.toShortString());
+            }
+
+            this.pickaxeWaitLogged = false;
+            this.pickaxeAsked = false;
+            return;
+        }
+
+        if (this.go2(who)) {
+            return;
+        }
+
+        this.what = "ждёт кирку: без неё наверх не выбраться";
+        if (!this.pickaxeWaitLogged) {
+            this.pickaxeWaitLogged = true;
+            McFriend.LOGGER
+                .info("Боря: своя шахта — выбираюсь сам, а кирки нет: наверх не выкопаться, жду кирку ({}); я в {}", Pickaxe.whichCan(), there.toShortString());
+        }
+
+        if (!this.pickaxeAsked && who.tickCount % 20 == 0
+            && Remark.say2(who, Lines.MINE_GIVE_PICKAXE, null, Set.of(), Set.of(), Map.of("кирка", Pickaxe.whichCan()))) {
+            this.pickaxeAsked = true;
+            McFriend.LOGGER.info("Боря: своя шахта — без кирки наверх не выбраться: прошу у тебя ({})", Pickaxe.whichCan());
         }
     }
 
@@ -3028,7 +3095,7 @@ public final class HimselfIntoMine implements Task {
         }
         if (torch.is(Blocks.TORCH)) {
             BlockPos floor2 = there.below();
-            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP)) {
+            if (!world3.getBlockState(floor2).isFaceSturdy(world3, floor2, Direction.UP) || this.willDig(sh, floor2)) {
                 return;
             }
         }
@@ -3047,19 +3114,27 @@ public final class HimselfIntoMine implements Task {
             );
     }
 
-    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы), не руда и не песок/гравий,
-    // иначе Боря сам его выкопает или он осыплется, и факел упадёт
+    // Блок под настенный факел: не часть лестницы (ни выкопанной, ни намеченной трассы) и не коридор или ветка этажа,
+    // не руда и не песок/гравий, иначе Боря сам его выкопает или он осыплется, и факел упадёт
     private boolean keepsWall(ServerLevel world3, OwnMine sh, BlockPos wall) {
-        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall)) {
+        if (sh.own2(wall) || sh.floor2(wall) || sh.notDig().contains(wall) || this.willDig(sh, wall)) {
             return false;
-        }
-        for (BlockPos TRACK : this.plan) {
-            if (wall.getX() == TRACK.getX() && wall.getZ() == TRACK.getZ() && wall.getY() >= TRACK.getY() - 1 && wall.getY() <= TRACK.getY() + 2) {
-                return false;
-            }
         }
         BlockState s = world3.getBlockState(wall);
         return Underground.ore(s) == null && !(s.getBlock() instanceof FallingBlock);
+    }
+
+    // Блок, который Боря ещё выкопает: на намеченной трассе лестницы или в разметке коридоров и веток этажа
+    private boolean willDig(OwnMine sh, BlockPos where) {
+        if (sh.storeyPlanned(where)) {
+            return true;
+        }
+        for (BlockPos TRACK : this.plan) {
+            if (where.getX() == TRACK.getX() && where.getZ() == TRACK.getZ() && where.getY() >= TRACK.getY() - 1 && where.getY() <= TRACK.getY() + 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean takeTorch(BoryaEntity who) {

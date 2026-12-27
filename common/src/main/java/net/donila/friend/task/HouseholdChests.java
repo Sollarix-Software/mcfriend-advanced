@@ -42,13 +42,7 @@ final class HouseholdChests {
     }
 
     static Player playerNearby(BoryaEntity who, double far) {
-        return who.level().getNearestPlayer(
-            who.getX(),
-            who.getY(),
-            who.getZ(),
-            far,
-            who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-        );
+        return who.nearbyOwner(far);
     }
 
     static BlockPos center(BoryaEntity who) {
@@ -145,7 +139,7 @@ final class HouseholdChests {
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
             if (d < nearest) {
-                Container boxN = Box.at(world3, p);
+                Container boxN = Box.at(world3, who.home().home(), p);
                 if (boxN != null && Box.has(boxN, filter)) {
                     best2 = p.immutable();
                     nearest = d;

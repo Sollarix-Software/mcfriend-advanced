@@ -31,14 +31,9 @@ public final class AiSettings {
     public static void select(AiProvider next) {
         Settings settings = Settings.get();
         AiProvider previous = AiProvider.fromId(settings.provider);
-        String previousFixed = previous == null ? null : previous.fixedUrl();
         keepKey(settings);
         settings.provider = next.id();
-        if (next.fixedUrl() != null) {
-            settings.url = next.fixedUrl();
-        } else if (previousFixed != null || settings.url == null || settings.url.isEmpty()) {
-            settings.url = next.suggestedUrl();
-        }
+        settings.url = next.selectedUrl(previous, settings.url);
         settings.apiKey = next.usesKey() ? storedKey(settings, next) : "";
         settings.save();
     }

@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
@@ -39,17 +40,16 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Tools {
     public static final long BREAK_TIME = 1200L;
+    private static final double RETURN_DISTANCE_SQUARED = 32.0 * 32.0;
     static final int IN_PLACE = 30;
     static final int WITH_TAKE = 12;
     static final int WAIT_HAND = 60;
     static final double ALMOST = 0.1;
     static final double ANGRY_NEAREST = 16.0;
     private final List<Tools.Gift> wait = new ArrayList<>();
-    private final List<ItemStack> nowhere = new ArrayList<>();
-    private final List<ItemStack> afterLoaded = new ArrayList<>();
+    private final Map<ItemStack, UUID> temporaryGifts = new IdentityHashMap<>();
     private ListTag raw;
     private final Map<Tools.Genus, Long> phraseIn = new EnumMap<>(Tools.Genus.class);
-    private boolean registriesReady;
     static final int OCCUPIED_RECENTLY = 200;
     private long occupiedIn = -4611686018427387904L;
     public static volatile String lastHintText;
@@ -134,29 +134,23 @@ public final class Tools {
     }
 
     public void tick(BoryaEntity who) {
-        this.registriesReady = true;
         if (this.raw != null) {
             for (int i = 0; i < this.raw.size(); i++) {
-                ItemStack st = ItemStack.of(this.raw.getCompound(i));
-                if (!st.isEmpty()) {
-                    this.afterLoaded.add(st);
+                CompoundTag entry = this.raw.getCompound(i);
+                CompoundTag stored = entry.contains("Предмет", 10) ? entry.getCompound("Предмет") : entry;
+                ItemStack stack = ItemStack.of(stored);
+                if (!stack.isEmpty()) {
+                    UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
+                    this.temporaryGifts.put(stack, giver);
                 }
             }
-
             this.raw = null;
         }
-
-        if (!this.afterLoaded.isEmpty()) {
-            Player you = who.level().getNearestPlayer(who, 32.0);
-
-            for (ItemStack s : this.afterLoaded) {
-                Toss.underFeet(who, s, you != null ? you.position() : who.position());
-            }
-
-            McFriend.LOGGER.info("Боря: инструменты — вышел из игры, не кинув {} шт., кинул сейчас", this.afterLoaded.size());
-            this.afterLoaded.clear();
+        if (!this.temporaryGifts.isEmpty() && who.tickCount % 20 == 0 && !(who.tasks().current() instanceof Tool)) {
+            this.temporaryGifts.entrySet().removeIf(entry ->
+                this.wait.stream().noneMatch(gift -> gift.nowhere() && gift.what() == entry.getKey())
+                    && this.returnTemporary(who, entry.getKey(), entry.getValue()));
         }
-
         this.taskRemember(who);
         if (who.tickCount % 10 == 5) {
             this.nowhereSearch(who);
@@ -249,7 +243,7 @@ public final class Tools {
                     ItemStack take = lying.copy();
                     who.take(e, take.getCount());
                     e.discard();
-                    this.nowhere.add(take);
+                    this.temporaryGifts.put(take, offFrom.getUUID());
                     this.wait.add(new Tools.Gift(take, genus, offFrom, now2 - e.getAge(), now2, true));
                     McFriend.LOGGER.info("Боря: инструмент {} от тебя — класть некуда, мешок полон: подержу и верну", take.getItem());
                 }
@@ -294,10 +288,8 @@ public final class Tools {
 
         for (Tools.Gift p : batch) {
             if (p.nowhere()) {
-                for (ItemStack s : this.nowhere) {
-                    if (s == p.what()) {
-                        whose.put(p, s);
-                    }
+                if (this.temporaryGifts.containsKey(p.what())) {
+                    whose.put(p, p.what());
                 }
             } else {
                 for (ItemStack s : was.computeIfAbsent(p.genus(), r2 -> exists(who, r2))) {
@@ -522,9 +514,7 @@ public final class Tools {
         ItemStack s = in.what();
         Vec3 whereTo = offFrom != null ? offFrom.position() : who.position();
         if (in.nowhere()) {
-            if (this.nowhere.removeIf(x -> x == s)) {
-                Toss.underFeet(who, s, whereTo);
-            }
+            this.returnTemporary(who, s);
         } else {
             ItemStack take = this.takeOut(who, s, true);
             if (take.isEmpty()) {
@@ -535,6 +525,36 @@ public final class Tools {
                 Toss.underFeet(who, take, whereTo);
             }
         }
+    }
+
+    private void returnTemporary(BoryaEntity who, ItemStack stack) {
+        if (this.temporaryGifts.containsKey(stack)
+            && this.returnTemporary(who, stack, this.temporaryGifts.get(stack))) {
+            this.temporaryGifts.remove(stack);
+        }
+    }
+
+    private boolean returnTemporary(BoryaEntity who, ItemStack stack, UUID giver) {
+        if (giver == null) {
+            // Старые сохранения содержат только стек, без UUID дарителя.
+            ItemEntity returned = new ItemEntity(who.level(), who.getX(), who.getY(), who.getZ(), stack.copy());
+            returned.setThrower(who.getUUID());
+            returned.setPickUpDelay(10);
+            return who.level().addFreshEntity(returned);
+        }
+
+        Player player = who.level().getPlayerByUUID(giver);
+        if (player == null || !player.isAlive() || player.isSpectator() || who.distanceToSqr(player) > RETURN_DISTANCE_SQUARED) {
+            return false;
+        }
+        int slot = player.getInventory().getFreeSlot();
+        if (slot < 0) {
+            return false;
+        }
+
+        player.getInventory().setItem(slot, stack);
+        player.getInventory().setChanged();
+        return true;
     }
 
     private ItemStack takeOut(BoryaEntity who, ItemStack s, boolean that) {
@@ -565,20 +585,14 @@ public final class Tools {
 
         i2.put("Фраза", whenName);
         ListTag thing = this.raw != null ? this.raw.copy() : new ListTag();
-        if (this.registriesReady) {
-            for (ItemStack s : this.nowhere) {
-                if (!s.isEmpty()) {
-                    thing.add(s.save(new CompoundTag()));
-                }
+        for (Map.Entry<ItemStack, UUID> entry : this.temporaryGifts.entrySet()) {
+            CompoundTag stored = new CompoundTag();
+            if (entry.getValue() != null) {
+                stored.putUUID("Даритель", entry.getValue());
             }
-
-            for (ItemStack s : this.afterLoaded) {
-                if (!s.isEmpty()) {
-                    thing.add(s.save(new CompoundTag()));
-                }
-            }
+            stored.put("Предмет", entry.getKey().save(new CompoundTag()));
+            thing.add(stored);
         }
-
         if (!thing.isEmpty()) {
             i2.put("Некуда", thing);
         }
@@ -598,8 +612,7 @@ public final class Tools {
         }
 
         this.wait.clear();
-        this.nowhere.clear();
-        this.afterLoaded.clear();
+        this.temporaryGifts.clear();
         this.raw = i2.contains("Некуда") ? i2.getList("Некуда", 10).copy() : null;
     }
 

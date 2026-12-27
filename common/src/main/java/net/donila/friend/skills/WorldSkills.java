@@ -3,7 +3,14 @@ package net.donila.friend.skills;
 import net.donila.friend.platform.Platform;
 
 import java.util.ArrayList;
+import java.util.UUID;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.Companions;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 
@@ -22,7 +29,11 @@ public final class WorldSkills extends SavedData {
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private static final List<String> TOOL_ON_PREP_WALL = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
     private static final Factory<WorldSkills> FACTORY = new Factory<>(WorldSkills::newName, WorldSkills::load, null);
-    private static volatile WorldSkills now2 = new WorldSkills();
+    private static final ThreadLocal<WorldSkills> ACTIVE = new ThreadLocal<>();
+    private static final ThreadLocal<WorldSkills> UNSCOPED = ThreadLocal.withInitial(WorldSkills::new);
+    private static volatile WorldSkills client = new WorldSkills();
+    private static volatile MinecraftServer server;
+    UUID presentationId = UUID.randomUUID();
     volatile List<String> opens2 = List.of();
     volatile int pointsFear;
     volatile int levelNFear;
@@ -33,6 +44,12 @@ public final class WorldSkills extends SavedData {
     volatile boolean lockFearBroke;
     volatile long livedThrough = -1L;
     volatile long clockWas = -1L;
+    /** Время мира на прошлом тике {@link BoryaProgress#tick}; не сохраняется, после загрузки -1. */
+    volatile long gameClockWas = -1L;
+    /** На прошлом тике в верхнем мире кто-то из игроков спал; не сохраняется. */
+    volatile boolean sleptWas;
+    /** Сколько тиков добавили командой /time add после прошлого тика {@link BoryaProgress#tick}; не сохраняется. */
+    volatile long timeAdded;
     volatile int pointsBoryaTake;
     volatile int pointsBoryaShow;
     volatile Integer tierBoryaShow;
@@ -54,6 +71,7 @@ public final class WorldSkills extends SavedData {
     volatile boolean returnWiggle;
     volatile long firstDigWaitSms;
     volatile int earnedGarden;
+    volatile int buildingPointsEarned;
     volatile int earnedHerd;
     volatile Integer tierGardenShow;
     volatile Integer tierHerdShow;
@@ -63,12 +81,22 @@ public final class WorldSkills extends SavedData {
     volatile boolean reactionHerdOpens;
     volatile int reactionGardenTier;
     volatile int reactionHerdTier;
+    volatile int earnedFriendship;
+    volatile int friendshipXp;
+    volatile int friendshipDayXp;
+    volatile long friendshipDay = -1L;
+    volatile long lastGiftDay = -1L;
+    volatile long lastRareGiftDay = -1L;
+    volatile long friendshipNightDay = -1L;
+    volatile long rareGiftActiveTicks;
+    final Map<String, Long> friendshipCooldowns = new HashMap<>();
 
     private WorldSkills() {
     }
 
     private static WorldSkills newName() {
         WorldSkills p = new WorldSkills();
+        p.setDirty();
         if (WALL) {
             p.opens2 = TOOL_ON_PREP_WALL;
         }
@@ -77,36 +105,74 @@ public final class WorldSkills extends SavedData {
     }
 
     public static WorldSkills get() {
-        return now2;
+        WorldSkills active = ACTIVE.get();
+        if (active != null) return active;
+        MinecraftServer running = server;
+        if (running == null || !running.isSameThread()) return client;
+        return !Companions.personal(running) ? legacy(running) : UNSCOPED.get();
+    }
+
+    private static WorldSkills legacy(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    public static WorldSkills forOwner(MinecraftServer server, UUID owner) {
+        // Keep the original NBT record as the migrated owner's record. The saved assignment is
+        // the only migration operation, so a restart cannot repeat a copy or reset progress.
+        if (!Companions.personal(server) || owner.equals(Companions.legacyOwner(server))) return legacy(server);
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME + "_" + owner);
+    }
+
+    static boolean clientView() {
+        return ACTIVE.get() == null && (server == null || !server.isSameThread());
+    }
+
+    public static Scope activate(ServerPlayer player) {
+        return new Scope(forOwner(player.serverLevel().getServer(), player.getUUID()));
+    }
+
+    public static Scope activate(BoryaEntity borya) {
+        if (borya.level() instanceof ServerLevel level && borya.ownerId().isPresent()) {
+            return new Scope(forOwner(level.getServer(), borya.ownerId().orElseThrow()));
+        }
+        return new Scope(get());
+    }
+
+    public static final class Scope implements AutoCloseable {
+        private final WorldSkills previous = ACTIVE.get();
+
+        private Scope(WorldSkills active) {
+            ACTIVE.set(active);
+        }
+
+        @Override
+        public void close() {
+            if (previous == null) ACTIVE.remove();
+            else ACTIVE.set(previous);
+        }
     }
 
     public static void register() {
-        Platform.get().events().worldLoad((server, world3) -> {
-            if (world3.dimension() == Level.OVERWORLD) {
-                masterN = server;
-                opens(world3);
-            }
+        Platform.get().events().worldLoad((running, level) -> {
+            if (level.dimension() == Level.OVERWORLD) server = running;
         });
-        Platform.get().events().serverStopped(server -> {
-            now2 = new WorldSkills();
-            masterN = null;
+        Platform.get().events().serverStopped(running -> {
+            server = null;
+            UNSCOPED.remove();
         });
-        Platform.get().events().serverTickEnd(server -> BoryaProgress.tick(server.overworld()));
-    }
-
-    private static void opens(ServerLevel world3) {
-        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_skills");
+        Platform.get().events().serverTickEnd(running -> {
+            if (!Companions.personal(running)) BoryaProgress.tick(running.overworld());
+        });
     }
 
     void changed() {
-        this.setDirty();
-        if (remoteClient() && this == now2) {
-            SkillSync.clientChanged();
-        }
+        setDirty();
     }
 
     static WorldSkills load(CompoundTag TAG, Provider registries) {
         WorldSkills p = new WorldSkills();
+        if (TAG.hasUUID("PresentationId")) p.presentationId = TAG.getUUID("PresentationId");
+        else p.setDirty();
         p.opens2 = lines2(TAG, "открытые");
         p.pointsFear = TAG.getInt("очкиБоя");
         p.levelNFear = TAG.getInt("уровеньБоя");
@@ -135,6 +201,8 @@ public final class WorldSkills extends SavedData {
         p.firstOre = TAG.contains("первыеРуды") ? lines2(TAG, "первыеРуды") : List.of();
         p.firstDigWait = TAG.getBoolean("первоеКопаниеЖдёт");
         p.earnedGarden = TAG.getInt("заработаноСада");
+        p.buildingPointsEarned = Math.max(0, Math.min(BuildingProgress.MAX_POINTS, TAG.getInt("buildingPointsEarned")));
+        BuildingProgress.migrate(p);
         p.earnedHerd = TAG.getInt("заработаноСтада");
         p.tierGardenShow = TAG.contains("ступеньСадаПоказана") ? TAG.getInt("ступеньСадаПоказана") : null;
         p.tierHerdShow = TAG.contains("ступеньСтадаПоказана") ? TAG.getInt("ступеньСтадаПоказана") : null;
@@ -144,10 +212,19 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         p.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        p.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
+        p.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
+        p.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
+        p.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
+        p.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
+        p.lastRareGiftDay = TAG.contains("lastRareGiftDay") ? TAG.getLong("lastRareGiftDay") : -1L;
+        p.friendshipNightDay = TAG.contains("friendshipNightDay") ? TAG.getLong("friendshipNightDay") : -1L;
+        p.rareGiftActiveTicks = Math.max(0L, TAG.getLong("rareGiftActiveTicks"));
         return p;
     }
 
     public CompoundTag save(CompoundTag nbt, Provider registryLookup) {
+        nbt.putUUID("PresentationId", presentationId);
         ListTag opens2 = new ListTag();
         this.opens2.forEach(s -> opens2.add(StringTag.valueOf(s)));
         nbt.put("открытые", opens2);
@@ -211,6 +288,7 @@ public final class WorldSkills extends SavedData {
         nbt.put("первыеРуды", FIRST);
         nbt.putBoolean("первоеКопаниеЖдёт", this.firstDigWait);
         nbt.putInt("заработаноСада", this.earnedGarden);
+        nbt.putInt("buildingPointsEarned", this.buildingPointsEarned);
         nbt.putInt("заработаноСтада", this.earnedHerd);
         if (this.tierGardenShow != null) {
             nbt.putInt("ступеньСадаПоказана", this.tierGardenShow);
@@ -224,6 +302,14 @@ public final class WorldSkills extends SavedData {
         nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
         nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
+        nbt.putInt("earnedFriendship", this.earnedFriendship);
+        nbt.putInt("friendshipXp", this.friendshipXp);
+        nbt.putInt("friendshipDayXp", this.friendshipDayXp);
+        nbt.putLong("friendshipDay", this.friendshipDay);
+        nbt.putLong("lastGiftDay", this.lastGiftDay);
+        nbt.putLong("lastRareGiftDay", this.lastRareGiftDay);
+        nbt.putLong("friendshipNightDay", this.friendshipNightDay);
+        nbt.putLong("rareGiftActiveTicks", this.rareGiftActiveTicks);
         return nbt;
     }
 
@@ -249,19 +335,11 @@ public final class WorldSkills extends SavedData {
         return List.copyOf(with);
     }
 
-    /** Сервер, на котором идёт игра в этой JVM; на клиенте выделенного сервера он всегда null. */
-    private static volatile net.minecraft.server.MinecraftServer masterN;
-
-    /** True, если эта JVM — только клиент: настоящие очки хранит удалённый сервер. */
-    static boolean remoteClient() {
-        return masterN == null;
-    }
-
-    static void substitute(WorldSkills n2) {
-        now2 = n2;
+    static void substitute(WorldSkills snapshot) {
+        client = snapshot;
     }
 
     static void resetClient() {
-        now2 = new WorldSkills();
+        client = new WorldSkills();
     }
 }

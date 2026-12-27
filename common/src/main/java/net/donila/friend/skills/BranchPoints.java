@@ -118,7 +118,7 @@ public final class BranchPoints {
         String key = OpenSkills.GARDEN.equals(branch) ? "mcfriend.garden.point" : "mcfriend.herd.point";
         String keyChat = key + "_chat";
         for (Player player : world3.players()) {
-            if (player.distanceTo(who) <= 32.0) {
+            if (who.allowsControl(player) && player.distanceTo(who) <= 32.0) {
                 player.displayClientMessage(Component.translatable(key), true);
                 player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.0F);
                 player.playNotifySound((SoundEvent)SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.0F);

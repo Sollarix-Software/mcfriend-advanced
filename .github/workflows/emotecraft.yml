@@ -1,17 +1,32 @@
 name: Emotecraft acceptance
 
 on:
+  push:
+    branches: [main]
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
-      - 'common/src/main/**'
-      - 'modules/api/**'
-      - 'loaders/fabric-1.21.1/**'
+      - 'modules/emotecraft/**'
+      - 'modules/api/src/main/java/net/donila/friend/module/emotecraft/**'
+      - 'modules/api/src/main/java/net/donila/friend/settings/IntegrationOptions.java'
       - 'tools/ci/emotecraft/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'common/src/main/java/net/donila/friend/entity/BoryaEntity.java'
+      - 'common/src/main/java/net/donila/friend/client/BoryaModel.java'
+      - 'common/src/main/resources/assets/mcfriend/lines/emotecraft_notice.md'
+      - 'common/src/main/resources/assets/mcfriend/lines_en/emotecraft_notice.md'
       - '.github/workflows/emotecraft.yml'
+
+concurrency:
+  group: emotecraft-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
+
+env:
+  MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
 
 jobs:
   fabric:
@@ -36,14 +51,24 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Cache downloaded CI files
+        uses: actions/cache@v4
+        with:
+          path: .cache/mcfriend-ci
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', '.github/workflows/emotecraft.yml') }}
+          restore-keys: |
+            mcfriend-ci-downloads-${{ runner.os }}-
 
       - name: Fetch pinned Emotecraft release
         if: matrix.scenario != 'absent'
         run: |
           mkdir -p build/emotecraft-acceptance
           cd build/emotecraft-acceptance
-          curl --fail --location --retry 3 --output emotecraft-acceptance.jar \
-            https://github.com/KosmX/emotes/releases/download/2.4.12/emotecraft-for-MC1.21.1-2.4.12-fabric.jar
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            https://github.com/KosmX/emotes/releases/download/2.4.12/emotecraft-for-MC1.21.1-2.4.12-fabric.jar \
+            emotecraft-acceptance.jar
           printf '%s\n' '633a77711f650dbf0bd071a43c086b7946d6e117b28ac1a414d038ea7b339f7c  emotecraft-acceptance.jar' | sha256sum --check
           unzip -p emotecraft-acceptance.jar META-INF/jars/player-animation-lib-fabric-2.0.1+1.21.1.jar > playeranimator.jar
           unzip -p emotecraft-acceptance.jar META-INF/jars/bendy-lib-fabric-5.1.jar > bendy-lib.jar
@@ -64,9 +89,9 @@ jobs:
           if [[ "$EMOTE_CASE" == disabled ]]; then
             printf '%s\n' 'emotecraft=false' > "$server_dir/config/mcfriend-server.properties"
           fi
-          chmod +x gradlew
-          gradle_args=(--console=plain --no-daemon -PemotecraftAcceptance)
-          ./gradlew runServer "${gradle_args[@]}" > emotecraft-server.log 2>&1 &
+          chmod +x gradlew "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh"
+          gradle_args=(--console=plain -PemotecraftAcceptance)
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runServer "${gradle_args[@]}" > emotecraft-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in {1..300}; do
@@ -79,7 +104,8 @@ jobs:
             fi
             sleep 2
           done
-          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient "${gradle_args[@]}" 2>&1 | tee emotecraft-client.log
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient "${gradle_args[@]}" 2>&1 | tee emotecraft-client.log
           grep -E 'CI_EMOTECRAFT_|Could not register the Emotecraft' emotecraft-server.log || true
           grep -F 'CI_EMOTECRAFT_CLIENT_OK' emotecraft-client.log
           grep -F 'CI_EMOTECRAFT_SERVER_OK' emotecraft-server.log

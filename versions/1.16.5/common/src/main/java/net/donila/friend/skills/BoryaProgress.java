@@ -10,7 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 public final class BoryaProgress {
     static final long STEP2 = 6000L;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
-    private static final String[] BEHIND_POINTS = new String[]{"и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_I, BoryaSkills.BUILD_II};
+    private static final String[] BEHIND_POINTS = new String[]{"и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_UNLOCK};
 
     private BoryaProgress() {
     }
@@ -29,14 +29,34 @@ public final class BoryaProgress {
         p.changed();
     }
 
+    /** /time add: время, которое явно промотали командой, Боря прожил. Засчитывается на ближайшем тике. */
+    public static void timeAdded(int ticks) {
+        if (ticks > 0) {
+            WorldSkills.get().timeAdded += ticks;
+        }
+    }
+
     static void tick(ServerWorld world3) {
         WorldSkills p = WorldSkills.get();
+        long added = p.timeAdded;
+        p.timeAdded = 0L;
         if (p.livedThrough < 0L) {
             return;
         }
         long clock = world3.getTimeOfDay();
         long pastTense = clock - p.clockWas;
         p.clockWas = clock;
+        long gameClock = world3.getTime();
+        long ticksPassed = p.gameClockWas >= 0L ? gameClock - p.gameClockWas : 0L;
+        p.gameClockWas = gameClock;
+        // Ночь, пропущенная сном, и время, промотанное /time add, прожиты. Прочий скачок часов дня (/time set)
+        // Боря не прожил: засчитываем не больше тиков, чем прошло по времени мира, которое команды не двигают.
+        boolean nightSlept = p.sleptWas && pastTense <= 24000L;
+        boolean timeAdd = added > 0L && pastTense >= added && pastTense - added <= ticksPassed;
+        p.sleptWas = world3.getPlayers().stream().anyMatch(player -> player.isSleeping());
+        if (!nightSlept && !timeAdd) {
+            pastTense = Math.min(pastTense, ticksPassed);
+        }
         if (pastTense > 0L) {
             p.livedThrough += pastTense;
             p.changed();
@@ -87,7 +107,7 @@ public final class BoryaProgress {
 
     public static boolean reachable(String id) {
         if (BoryaSkills.BAG_III.equals(id) && !BoryaSkills.learned(BoryaSkills.BAG_II)) return false;
-        if (BoryaSkills.BUILD_II.equals(id) && !BoryaSkills.learned(BoryaSkills.BUILD_I)) return false;
+        if (BuildingProgress.upgrade(id)) return false;
         if (OpenSkills.opens("borya", id)) {
             return false;
         }

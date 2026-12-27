@@ -134,7 +134,13 @@ public final class BubbleHud {
         long now2 = Util.getMillis();
         double step2 = Math.min(1.0, (now2 - liftsIn) / 1000.0);
         liftsIn = now2;
-        lifts = lifts + (need - lifts) * (1.0 - Math.exp(-step2 / 0.08));
+        // The action bar and the item name appear at full opacity at once, so the line jumps up
+        // to clear them in the same frame; only the way back down is smooth.
+        if (need > lifts) {
+            lifts = need;
+        } else {
+            lifts = lifts + (need - lifts) * (1.0 - Math.exp(-step2 / 0.08));
+        }
         if (Math.abs(need - lifts) < 0.3) {
             lifts = need;
         }

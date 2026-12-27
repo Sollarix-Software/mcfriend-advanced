@@ -1,6 +1,10 @@
 package net.donila.friend.forge;
 
 import net.donila.friend.McFriend;
+import net.donila.friend.talk.BoryaChat;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.ServerChatEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -42,6 +46,8 @@ public final class McFriendForge {
         // with the registry open, and the real entries are replayed during RegisterEvent.
         ForgeRegistry.openRegistries();
         McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
+            BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

@@ -1455,6 +1455,29 @@ public final class Wood implements Task {
             boolean steppedTo2 = toPlace2 < 0.6 && Math.abs(who.getY() - this.stands2.getY()) < 1.0
                 || !go2 && toPlace2 < 1.6 && who.onGround() && this.nextLog(who, world3) != null;
             if (steppedTo2) {
+                boolean dynamic = DynamicTreesModule.branch(this.tree.species().defaultBlockState());
+                if (dynamic) {
+                    this.takeAxe(who);
+                }
+                if (dynamic && !DynamicTreesModule.canStartFelling(who, world3, this.tree.lower())) {
+                    if (go2 && world3.getGameTime() < this.goTo) {
+                        return;
+                    }
+
+                    who.stop();
+                    this.trip = -1;
+                    this.badPlace.add(this.stands2.asLong());
+                    this.stands2 = null;
+                    if (++this.notSteppedTo >= 2) {
+                        McFriend.LOGGER.info("Боря: дрова — у дерева {} нет места для валки", this.tree.lower().toShortString());
+                        this.notSteppedTo = 0;
+                        this.badPlace.clear();
+                        this.cannotThis(r2);
+                    }
+
+                    return;
+                }
+
                 who.stop();
                 this.trip = -1;
                 who.swimming(false);
@@ -1497,8 +1520,9 @@ public final class Wood implements Task {
 
     static BlockPos whereStands(ServerLevel world3, Trees.Tree d3, BoryaEntity who, LongOpenHashSet bad) {
         BlockPos lower = d3.lower();
+        boolean dynamic = DynamicTreesModule.branch(d3.species().defaultBlockState());
 
-        while (lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
+        while (!dynamic && lower.getY() > world3.getMinBuildHeight() && world3.getBlockState(lower.below()).getCollisionShape(world3, lower.below()).isEmpty()) {
             lower = lower.below();
         }
 
@@ -1514,9 +1538,10 @@ public final class Wood implements Task {
         BlockPos best = null;
         double better = Double.MAX_VALUE;
 
+        int range = dynamic ? 4 : 3;
         for (BlockPos b : trunk) {
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
+            for (int dx = -range; dx <= range; dx++) {
+                for (int dz = -range; dz <= range; dz++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         BlockPos feet = b.offset(dx, dy, dz);
                         if (!trunk.contains(feet.atY(b.getY())) && !bad.contains(feet.asLong()) && mayStands(world3, feet, growth)) {
@@ -1527,7 +1552,8 @@ public final class Wood implements Task {
                             }
 
                             double rate = toTrunk * 100.0 + Math.sqrt(feet.distSqr(who.blockPosition()));
-                            if (rate < better) {
+                            if (rate < better
+                                && (!dynamic || DynamicTreesModule.canApproach(who, world3, d3.lower(), feet))) {
                                 best = feet;
                                 better = rate;
                             }
@@ -1854,6 +1880,11 @@ public final class Wood implements Task {
             return false;
         }
         if (!where.equals(this.beat2)) {
+            if (dynamicBranch && !DynamicTreesModule.canStartFelling(who, world3, where)) {
+                this.cannotReach2.add(where);
+                this.choppedWood2 = null;
+                return false;
+            }
             this.beat2 = where.immutable();
             this.made = 0.0;
             this.swing = 0;
@@ -1885,6 +1916,7 @@ public final class Wood implements Task {
         world3.destroyBlockProgress(who.getId(), where, -1);
         if (dynamicBranch) {
             if (!DynamicTreesModule.fell(who, world3, where, s)) {
+                this.beat2 = null;
                 this.cannotReach2.add(where);
                 this.choppedWood2 = null;
                 return false;
@@ -3277,7 +3309,7 @@ public final class Wood implements Task {
                         this.pauseTo = world3.getGameTime() + 10L;
                     }
                 } else if (this.chestStep == 1) {
-                    Container boxN = Box.at(world3, this.chestWhereTo);
+                    Container boxN = Box.at(world3, who.home().home(), this.chestWhereTo);
                     List<ItemStack> own = deferredOwn(who, r2);
                     int log = boxN == null ? 0 : Box.move(who.bag(), boxN, s -> s.is(ItemTags.LOGS), Integer.MAX_VALUE);
                     if (boxN != null) {
@@ -3322,7 +3354,7 @@ public final class Wood implements Task {
                 if (!BoryaBed.inHome(home, p)) {
                     out++;
                 } else {
-                    Container boxN = Box.at(world3, p);
+                    Container boxN = Box.at(world3, who.home().home(), p);
                     if (boxN != null && existsPlace(boxN, who.bag())) {
                         double d = p.distSqr(who.blockPosition());
                         if (d < nearest) {
@@ -3395,7 +3427,7 @@ public final class Wood implements Task {
             this.glanceIn(who, world3, r2, you);
         } else {
             this.look2(who, you.getEyePosition());
-            if (world3.getGameTime() % 10L == 0L && this.youTake(world3, r2, you)) {
+            if (world3.getGameTime() % 10L == 0L && this.youTake(who, world3, r2, you)) {
                 McFriend.LOGGER.info("Боря: дрова — ты брал из сундука, пока я спрашивал: загляну");
                 this.releaseGaze(who);
                 this.glanceIn = 1;
@@ -3408,8 +3440,8 @@ public final class Wood implements Task {
         }
     }
 
-    private static int logIntoChest(ServerLevel world3, Request r2) {
-        Container boxN = r2.chest == null ? null : Box.at(world3, r2.chest);
+    private static int logIntoChest(BoryaEntity who, ServerLevel world3, Request r2) {
+        Container boxN = r2.chest == null ? null : Box.at(world3, who.home().home(), r2.chest);
         if (boxN == null) {
             return -1;
         }
@@ -3425,9 +3457,9 @@ public final class Wood implements Task {
         return all2;
     }
 
-    private boolean youTake(ServerLevel world3, Request r2, ServerPlayer you) {
+    private boolean youTake(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
         if (r2.chest != null && this.lyingAtQuestion >= 0 && !(you.distanceToSqr(Vec3.atCenterOf(r2.chest)) > 25.0)) {
-            int now2 = logIntoChest(world3, r2);
+            int now2 = logIntoChest(who, world3, r2);
             return now2 >= 0 && now2 < this.lyingAtQuestion;
         } else {
             return false;
@@ -3437,7 +3469,7 @@ public final class Wood implements Task {
     private void glanceIn(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
         switch (this.glanceIn) {
             case 1:
-                if (r2.chest == null || Box.at(world3, r2.chest) == null) {
+                if (r2.chest == null || Box.at(world3, who.home().home(), r2.chest) == null) {
                     this.glanceIn = 0;
                     return;
                 }
@@ -3454,7 +3486,7 @@ public final class Wood implements Task {
                 break;
             case 2:
                 Box.close(world3, r2.chest);
-                int remained = logIntoChest(world3, r2);
+                int remained = logIntoChest(who, world3, r2);
                 if (remained == 0) {
                     McFriend.LOGGER.info("Боря: дрова — заглянул в сундук: пусто, ты уже забрал");
                     this.glanceIn = 3;
@@ -3518,7 +3550,7 @@ public final class Wood implements Task {
                     this.pauseTo = world3.getGameTime() + 10L;
                 }
             } else if (this.chestStep == 11) {
-                Container boxN = Box.at(world3, r2.chest);
+                Container boxN = Box.at(world3, who.home().home(), r2.chest);
                 int take = boxN == null ? 0 : Box.move(boxN, who.bag(), s -> s.is(ItemTags.LOGS), r2.inChest);
                 who.swing(InteractionHand.MAIN_HAND);
                 McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", take);

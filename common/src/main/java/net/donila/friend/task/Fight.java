@@ -195,7 +195,9 @@ public final class Fight implements Task {
                 BoryaEntity borya = BORYA_BEAT.remove(m.getUUID());
                 YOUR_DAMAGE.remove(m.getUUID());
                 if (borya != null && borya.isAlive()) {
-                    experience(borya, m);
+                    try (var scope = net.donila.friend.skills.WorldSkills.activate(borya)) {
+                        experience(borya, m);
+                    }
                 }
             }
         });
@@ -214,7 +216,7 @@ public final class Fight implements Task {
             who.showLevelN();
 
             for (Player player : world3.players()) {
-                if (player.distanceTo(who) <= 32.0) {
+                if (who.allowsControl(player) && player.distanceTo(who) <= 32.0) {
                     player.displayClientMessage(Component.translatable("mcfriend.fight.level", new Object[]{levelN}), true);
                     player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.0F);
                     player.playNotifySound((SoundEvent)SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
@@ -359,7 +361,10 @@ public final class Fight implements Task {
             return onPrepBorya2;
         }
 
-        if (who.inPathHome() && who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob hit && Enemies.angry(hit) && hit.distanceTo(who) <= 16.0) {
+        // Ударили по дороге домой или пока ведёт игрока домой — отвечаем обидчику, даже если не успел его разглядеть:
+        // иначе дело после удара тут же берётся снова, а злой бьёт дальше
+        if ((who.inPathHome() || who.guidingHome())
+            && who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob hit && Enemies.angry(hit) && hit.distanceTo(who) <= 16.0) {
             return hit;
         }
 

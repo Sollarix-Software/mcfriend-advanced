@@ -22,45 +22,45 @@ public final class SkillsCommand {
     public static void register() {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
-                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("навыки")
+                    (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("skills")
                                     .requires(who2 -> who2.hasPermission(2)))
                                 .then(
-                                    ((LiteralArgumentBuilder)Commands.literal("уровень").executes(c -> levelN((CommandSourceStack)c.getSource(), 1)))
+                                    ((LiteralArgumentBuilder)Commands.literal("level").executes(c -> levelN((CommandSourceStack)c.getSource(), 1)))
                                         .then(
-                                            Commands.argument("сколько", IntegerArgumentType.integer(1, 100))
-                                                .executes(c -> levelN((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "сколько")))
+                                            Commands.argument("amount", IntegerArgumentType.integer(1, 100))
+                                                .executes(c -> levelN((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount")))
                                         )
                                 ))
-                            .then(Commands.literal("сброс").executes(c -> {
+                            .then(Commands.literal("reset").executes(c -> {
                                 FightProgress.reset();
                                 return say2((CommandSourceStack)c.getSource());
                             })))
                         .then(
-                            ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("шахта")
+                            ((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("mine")
                                         .then(
-                                            ((LiteralArgumentBuilder)Commands.literal("уровень")
+                                            ((LiteralArgumentBuilder)Commands.literal("level")
                                                     .executes(c -> levelNMine((CommandSourceStack)c.getSource(), 1)))
                                                 .then(
-                                                    Commands.argument("сколько", IntegerArgumentType.integer(1, 100))
+                                                    Commands.argument("amount", IntegerArgumentType.integer(1, 100))
                                                         .executes(
-                                                            c -> levelNMine((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "сколько"))
+                                                            c -> levelNMine((CommandSourceStack)c.getSource(), IntegerArgumentType.getInteger(c, "amount"))
                                                         )
                                                 )
                                         ))
                                     .then(
-                                        Commands.literal("опыт")
-                                            .then(Commands.argument("сколько", IntegerArgumentType.integer(1, 100000)).executes(c -> {
-                                                MineProgress.addExperience(IntegerArgumentType.getInteger(c, "сколько"));
+                                        Commands.literal("xp")
+                                            .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100000)).executes(c -> {
+                                                MineProgress.addExperience(IntegerArgumentType.getInteger(c, "amount"));
                                                 return sayMine((CommandSourceStack)c.getSource());
                                             }))
                                     ))
-                                .then(Commands.literal("сброс").executes(c -> {
+                                .then(Commands.literal("reset").executes(c -> {
                                     MineProgress.reset();
                                     return sayMine((CommandSourceStack)c.getSource());
                                 }))
                         )
-                        .then(branchCommand("садовничество", OpenSkills.GARDEN, BoryaSkills.BED))
-                        .then(branchCommand("животноводство", OpenSkills.HERD, BoryaSkills.BEAST))
+                        .then(branchCommand("gardening", OpenSkills.GARDEN, BoryaSkills.BED))
+                        .then(branchCommand("husbandry", OpenSkills.HERD, BoryaSkills.BEAST))
                 )
             );
     }
@@ -68,25 +68,25 @@ public final class SkillsCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> branchCommand(String name, String branch, String boryaNode) {
         return Commands.literal(name)
             .then(
-                Commands.literal("очко")
+                Commands.literal("point")
                     .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, 1))
                     .then(
-                        Commands.argument("сколько", IntegerArgumentType.integer(1, 5))
-                            .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "сколько")))
+                        Commands.argument("amount", IntegerArgumentType.integer(1, 5))
+                            .executes(c -> pointsBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount")))
                     )
             )
             .then(
-                Commands.literal("ступень")
+                Commands.literal("tier")
                     .then(
-                        Commands.argument("сколько", IntegerArgumentType.integer(0, 5))
-                            .executes(c -> tierBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "сколько")))
+                        Commands.argument("amount", IntegerArgumentType.integer(0, 5))
+                            .executes(c -> tierBranch(c.getSource(), branch, boryaNode, IntegerArgumentType.getInteger(c, "amount")))
                     )
             )
-            .then(Commands.literal("открыть").executes(c -> {
+            .then(Commands.literal("unlock").executes(c -> {
                 OpenSkills.opens2(OpenSkills.BORYA, boryaNode);
                 return sayBranch(c.getSource(), branch);
             }))
-            .then(Commands.literal("сброс").executes(c -> {
+            .then(Commands.literal("reset").executes(c -> {
                 BranchPoints.reset(branch);
                 return sayBranch(c.getSource(), branch);
             }));

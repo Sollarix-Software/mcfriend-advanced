@@ -8,6 +8,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.BuildingProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,7 +57,7 @@ public final class HomeBuilding implements Task {
             }
             return;
         }
-        if (!BoryaSkills.learned(BoryaSkills.BUILD_I) || now < nextOffer || now % 40 != 0
+        if (!BoryaSkills.learned(BoryaSkills.BUILD_UNLOCK) || now < nextOffer || now % 40 != 0
                 || !who.tasks().withoutDoes() || who.hasBagOverflow()) return;
 
         Player nearby = HouseholdChests.playerNearby(who, 6);
@@ -96,8 +97,8 @@ public final class HomeBuilding implements Task {
     }
 
     private static Plan survey(ServerLevel world, BlockPos center, HomeMemory.Home home) {
-        boolean walls = BoryaSkills.learned(BoryaSkills.BUILD_II);
-        int limit = walls ? 8 : 4;
+        boolean walls = BuildingProgress.learned(BoryaSkills.BUILD_II);
+        int limit = walls ? 8 : (BuildingProgress.learned(BoryaSkills.BUILD_I) ? 4 : 2);
         Plan continuation = null;
         for (BlockPos anchor : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
             if (!world.isLoaded(anchor) || !BoryaBed.inHome(home, anchor)) continue;
@@ -191,8 +192,14 @@ public final class HomeBuilding implements Task {
         who.bag().removeItem(slot, 1);
         who.swing(InteractionHand.MAIN_HAND);
         nextPlacement = now + 12;
-        if (++index == plan.blocks.size()) clear(now);
-        else walk.anew(now);
+        if (++index == plan.blocks.size()) {
+            clear(now);
+            if (BuildingProgress.completedProject()) {
+                player.displayClientMessage(Component.translatable("mcfriend.build.point"), true);
+            }
+        } else {
+            walk.anew(now);
+        }
     }
 
     private static int materialSlot(BoryaEntity who, Item item) {

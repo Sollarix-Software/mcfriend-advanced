@@ -31,6 +31,10 @@ public final class OwnLoading extends SavedData {
         return (OwnLoading)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_own_loading");
     }
 
+    boolean hasUnregisteredCompanion(java.util.Collection<UUID> registered) {
+        return this.where.keySet().stream().anyMatch(id -> !registered.contains(id));
+    }
+
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }

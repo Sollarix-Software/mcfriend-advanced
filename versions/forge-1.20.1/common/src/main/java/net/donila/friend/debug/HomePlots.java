@@ -95,33 +95,33 @@ public final class HomePlots {
             Platform.get().events().registerCommands(
                     (dispatcher, registry, environment) -> dispatcher.register(
                         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
-                                                    "калибровка"
+                                                    "calibration"
                                                 )
                                                 .requires(who2 -> who2.hasPermission(2)))
                                             .then(
-                                                ((LiteralArgumentBuilder)Commands.literal("строить")
+                                                ((LiteralArgumentBuilder)Commands.literal("build")
                                                         .executes(c -> building3((CommandSourceStack)c.getSource(), 1L)))
                                                     .then(
-                                                        Commands.argument("зерно", LongArgumentType.longArg())
-                                                            .executes(c -> building3((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "зерно")))
+                                                        Commands.argument("seed", LongArgumentType.longArg())
+                                                            .executes(c -> building3((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "seed")))
                                                     )
                                             ))
                                         .then(
-                                            ((LiteralArgumentBuilder)Commands.literal("пещеры")
+                                            ((LiteralArgumentBuilder)Commands.literal("caves")
                                                     .executes(c -> cave((CommandSourceStack)c.getSource(), 1L)))
                                                 .then(
-                                                    Commands.argument("зерно", LongArgumentType.longArg())
-                                                        .executes(c -> cave((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "зерно")))
+                                                    Commands.argument("seed", LongArgumentType.longArg())
+                                                        .executes(c -> cave((CommandSourceStack)c.getSource(), LongArgumentType.getLong(c, "seed")))
                                                 )
                                         ))
-                                    .then(Commands.literal("итог").executes(c -> result((CommandSourceStack)c.getSource()))))
-                                .then(Commands.literal("сброс").executes(c -> reset((CommandSourceStack)c.getSource()))))
+                                    .then(Commands.literal("result").executes(c -> result((CommandSourceStack)c.getSource()))))
+                                .then(Commands.literal("reset").executes(c -> reset((CommandSourceStack)c.getSource()))))
                             .then(
-                                Commands.literal("постройка")
+                                Commands.literal("structure")
                                     .then(
-                                        Commands.argument("имя", StringArgumentType.word())
+                                        Commands.argument("name", StringArgumentType.word())
                                             .suggests((c, b) -> SharedSuggestionProvider.suggest(Structures.name(), b))
-                                            .executes(c -> building2((CommandSourceStack)c.getSource(), StringArgumentType.getString(c, "имя")))
+                                            .executes(c -> building2((CommandSourceStack)c.getSource(), StringArgumentType.getString(c, "name")))
                                     )
                             )
                     )
@@ -193,7 +193,7 @@ public final class HomePlots {
             () -> Component.literal(
                 String.format(
                     Locale.ROOT,
-                    "[калибровка] 100 участков от %d %d %d%s. На белый бетон у таблички — шерсть: зелёная — дом, красная — не дом, жёлтая — не знаю. F9 лучше выключить. Потом /калибровка итог",
+                    "[калибровка] 100 участков от %d %d %d%s. На белый бетон у таблички — шерсть: зелёная — дом, красная — не дом, жёлтая — не знаю. F9 лучше выключить. Потом /calibration result",
                     n2.getX(),
                     n2.getY(),
                     n2.getZ(),
@@ -226,7 +226,7 @@ public final class HomePlots {
             () -> Component.literal(
                 String.format(
                     Locale.ROOT,
-                    "[калибровка] %d пещерных участков от %d %d %d%s. Шерсть — так же. В этот раз можно заглядывать в сундуки. Потом /калибровка итог",
+                    "[калибровка] %d пещерных участков от %d %d %d%s. Шерсть — так же. В этот раз можно заглядывать в сундуки. Потом /calibration result",
                     36,
                     n2.getX(),
                     n2.getY(),
@@ -277,7 +277,7 @@ public final class HomePlots {
         BlockPos home2 = former(world3, HOME[0]);
         BlockPos cave = former(world3, CAVE[0]);
         if (home2 == null && cave == null) {
-            who2.sendFailure(Component.literal("[калибровка] полей в этом мире нет — сперва /калибровка строить"));
+            who2.sendFailure(Component.literal("[калибровка] полей в этом мире нет — сперва /calibration build"));
             return 0;
         }
 
@@ -374,7 +374,7 @@ public final class HomePlots {
     }
 
     private static Path folder() throws IOException {
-        Path folder = Platform.get().gameDir().resolve("mcfriend").resolve("калибровка");
+        Path folder = Platform.get().gameDir().resolve("mcfriend").resolve("calibration");
         Files.createDirectories(folder);
         return folder;
     }

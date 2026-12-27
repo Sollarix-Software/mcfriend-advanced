@@ -44,11 +44,21 @@ repositories {
         url = 'https://maven.maxhenkel.de/repository/public'
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
+    compileOnly('maven.modrinth:R2OftAxM:XTVZDOol') { transitive = false }
+    if (project.hasProperty('kitchenAcceptance')) {
+        runtimeOnly('maven.modrinth:R2OftAxM:XTVZDOol') { transitive = false }
+    }
     compileOnly 'su.plo.voice.api:server:2.2.1'
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    compileOnly('maven.modrinth:jade:eYz2YBGT') { transitive = false }
+    compileOnly('maven.modrinth:wthit:1MZXi2LH') { transitive = false }
 }
 
 // The shared sources are compiled by every loader project; nothing in them may name a loader.
@@ -61,10 +71,16 @@ sourceSets {
         java.srcDir '../../modules/emotecraft/modern/java'
         java.srcDir '../../modules/create/java'
         java.srcDir '../../modules/combat/modern/java'
+        java.srcDir '../../modules/jade/java'
+        java.srcDir '../../modules/wthit/java'
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
         }
     }
+}
+
+if (project.hasProperty('kitchenAcceptance')) {
+    sourceSets.main.java.srcDir '../../tools/ci/kitchen'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -118,4 +134,26 @@ tasks.register('checkCommonPurity') {
 
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
+}
+
+
+if (providers.gradleProperty('companionAcceptance').isPresent()) {
+    apply from: '../../tools/ci/companions/probe.gradle'
+    def instance = providers.gradleProperty('companionInstance').orElse('probe').get()
+    def address = providers.gradleProperty('companionAddress').orNull
+    def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
+    neoForge.runs.named('client') {
+        gameDirectory = project.file("run/companions-$instance")
+        programArgument '--username'
+        programArgument username
+        if (address != null) {
+            programArgument '--quickPlayMultiplayer'
+            programArgument address
+        }
+        jvmArgument '-Xmx1G'
+    }
+    neoForge.runs.named('server') {
+        gameDirectory = project.file('run/companions-server')
+        jvmArgument '-Xmx1G'
+    }
 }

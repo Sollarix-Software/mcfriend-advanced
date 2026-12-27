@@ -19,6 +19,9 @@ public final class Tasks {
     static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
     private final DeliverCarcass carcasses = new DeliverCarcass();
+    public final KitchenOrder kitchen = new KitchenOrder();
+    private final CraftingOrder craftingOrder = new CraftingOrder();
+    public final LootrOrder lootr = new LootrOrder();
     private Task current;
     private Task pushesOut;
     private int broken;
@@ -28,6 +31,9 @@ public final class Tasks {
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
         this.all.add(0, this.carcasses);
+        this.all.add(this.kitchen);
+        this.all.add(this.craftingOrder);
+        this.all.add(this.lootr);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
@@ -35,7 +41,7 @@ public final class Tasks {
         FogRetreat.register();
     }
 
-    public static Tasks forBorya(HomeBuilding building) {
+    public static Tasks forBorya(HomeBuilding building, HomeRepair repair) {
         List<Task> tasks = new ArrayList<>(
             List.of(
                 new Fallen(),
@@ -47,6 +53,7 @@ public final class Tasks {
                 new LeadHome(),
                 new RecoveryTask(),
                 new MinePrep(),
+                repair,
                 building,
                 new Unload(),
                 new WalkHome(),
@@ -77,6 +84,8 @@ public final class Tasks {
                 new AsksIntoMine(),
                 new AsksByDay(),
                 new AsksByNight(),
+                new LootGuard(),
+                new ShareSupplies(),
                 new Follow(),
                 new Boom(),
                 new Ashore(),
@@ -101,6 +110,9 @@ public final class Tasks {
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
+                new CampRest(),
+                new HouseholdHelp(),
+                new WalkGifts(),
                 new HomeIdle(),
                 new AtEntrance(),
                 new NothingToDo()
@@ -139,6 +151,18 @@ public final class Tasks {
 
     public boolean reservesCarcass(net.minecraft.world.item.ItemStack stack) {
         return this.carcasses.reserves(stack);
+    }
+
+    public CraftingOrder craftingOrder() {
+        return craftingOrder;
+    }
+
+    public void saveCraftingOrder(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        craftingOrder.save(tag, registries);
+    }
+
+    public void loadCraftingOrder(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        craftingOrder.load(tag, registries);
     }
 
     public void saveCarcasses(net.minecraft.nbt.CompoundTag tag) {

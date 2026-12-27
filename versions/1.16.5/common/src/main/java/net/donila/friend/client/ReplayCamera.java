@@ -22,20 +22,20 @@ public final class ReplayCamera {
     }
 
     public static void init() {
-        // FABRIC-ONLY: регистрация клиентской команды /камера вынесена в fabric-обёртку
+        // FABRIC-ONLY: регистрация клиентской команды /camera вынесена в fabric-обёртку
         // net.donila.friend.fabric.КамераПовтораFabric (SPI Client не имеет хука
         // клиентских команд). Обёртка обязана вызвать КамераПовтораFabric.init()
         // из клиентского entrypoint'а fabric-модуля.
         Platform.get().client().tickEnd(ReplayCamera::tick);
     }
 
-    /** Хук для fabric-обёртки: тело команды /камера без аргументов. */
+    /** Хук для fabric-обёртки: тело команды /camera без аргументов. */
     public static String againKey() {
         on = !on;
         return on ? "Камера за Ходоком: вкл, " + (int)far + " бл. Режим наблюдателя: /gamemode spectator" : "Камера за Ходоком: выкл";
     }
 
-    /** Хук для fabric-обёртки: тело команды /камера даль <2.0..40.0>. */
+    /** Хук для fabric-обёртки: тело команды /camera distance <2.0..40.0>. */
     public static String installFar(double value) {
         far = value;
         on = true;

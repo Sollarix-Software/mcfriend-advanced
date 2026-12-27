@@ -11,6 +11,8 @@ import subprocess
 import time
 from urllib.parse import urlencode
 
+from cached_download import download_file, download_json
+
 
 API = "https://api.modrinth.com/v2"
 SERENE = {
@@ -37,12 +39,10 @@ WORLD_PREFIX = '{McFriendSeasons:{"minecraft:overworld":'
 
 
 def download(url, output=None):
-    command = ["curl", "-fsSL", "--retry", "4", "--max-time", "120",
-               "-A", "McFriend-Advanced-CI/1.0", url]
     if output is not None:
-        subprocess.run(command + ["-o", str(output)], check=True)
+        download_file(url, output)
         return None
-    return json.loads(subprocess.check_output(command))
+    return download_json(url)
 
 
 def install_mod(directory, project, version, loader, minecraft):
@@ -74,11 +74,27 @@ def install_loader(directory, target, java):
     if loader == "forge":
         version = FORGE[target]
         installer = f"https://maven.minecraftforge.net/net/minecraftforge/forge/{version}/forge-{version}-installer.jar"
+    elif target == "neoforge-1.20.1":
+        version = "1.20.1-47.1.106"
+        installer = f"https://maven.neoforged.net/releases/net/neoforged/forge/{version}/forge-{version}-installer.jar"
     else:
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
     download(installer, directory / "installer.jar")
-    subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+    last_error = None
+    for attempt in range(1, 5):
+        try:
+            subprocess.run([java, "-jar", "installer.jar", "--installServer"], cwd=directory, check=True, timeout=360)
+            last_error = None
+            break
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            last_error = error
+            if attempt == 4:
+                break
+            print(f"Loader installer failed, retry {attempt}/4 after {attempt * 15}s", flush=True)
+            time.sleep(attempt * 15)
+    if last_error is not None:
+        raise last_error
     if minecraft == "1.16.5":
         return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
     return ["bash", "run.sh", "nogui"]
@@ -220,6 +236,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
         server.condition(f"if entity {test_borya}", "CI_WITHOUT_TAN")
         if probe:
+            server.send("mcfriend_inventory_test gift")
+            server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")
             server.await_log("CI_INVENTORY_PREPARED", 15)
 
@@ -232,6 +250,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         if probe:
             server.send("mcfriend_inventory_test verify")
             server.await_log("CI_INVENTORY_RELOADED", 15)
+            server.send("mcfriend_tool_gift_test")
+            server.await_log("CI_TOOL_GIFT_RETURNS_TO_DONOR", 15)
             server.send("mcfriend_tough_as_nails_test")
             server.await_log("CI_TAN_PLAYER_STATUS_OK", 15)
     (directory / "mods" / "tough-as-nails.jar").unlink()
@@ -257,13 +277,32 @@ def run_harvest_and_felling(directory, command):
         server.await_log("CI_SEASONS_HARVEST_OK", 12)
 
 
+def run_fabric_felling(directory, command):
+    install_mod(directory, "forge-config-api-port", "v21.1.6-1.21.1-Fabric", "fabric", "1.21.1")
+    install_mod(directory, "dynamictrees", "1.7.2-BETA", "fabric", "1.21.1")
+    with running(directory, command, "fabric-dynamic-trees") as server:
+        server.send("forceload add 16 0 47 15")
+        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
+        server.send("gamerule doMobSpawning false")
+        server.send("gamerule mobGriefing true")
+        server.send("fill 16 99 0 31 99 15 minecraft:dirt")
+        server.send("dt settree 25 99 8 dynamictrees:oak JP 0 15")
+        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+        server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", "CI_FABRIC_DYNAMIC_TREES_ENTITY")
+        server.send("mcfriend_test_dynamic_trees")
+        server.await_log("CI_FABRIC_DYNAMIC_TREES_OK", 12)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", choices=[*SERENE, "fabric-1.16.5"])
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--probe", type=Path)
+    parser.add_argument("--dynamic-trees-only", action="store_true")
     args = parser.parse_args()
+    if args.dynamic_trees_only and args.target != "fabric-1.21.1":
+        parser.error("--dynamic-trees-only requires fabric-1.21.1")
     directory = args.directory.resolve()
     (directory / "mods").mkdir(parents=True, exist_ok=True)
     (directory / "config").mkdir(exist_ok=True)
@@ -285,6 +324,9 @@ def main():
         version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  directory / "mods" / "fabric-api.jar")
+    if args.dynamic_trees_only:
+        run_fabric_felling(directory, command)
+        return
     if args.target not in SERENE:
         with running(directory, command, "without-mod") as server:
             server.send("forceload add 0 0")

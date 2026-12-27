@@ -104,6 +104,7 @@ import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.IronStock;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.task.HomeBuilding;
+import net.donila.friend.task.HomeRepair;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.Underground;
 import net.donila.friend.task.Eat;
@@ -416,6 +417,7 @@ Speaks {
     private BlockPos behindMePlace;
     private long behindMeWith;
     private final HomeBuilding homeBuilding = new HomeBuilding();
+    private final HomeRepair homeRepair = new HomeRepair();
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
@@ -470,7 +472,7 @@ Speaks {
         this.switches.put(BEHIND_ME, false);
         this.switches.put(FROM_CHEST, false);
         this.switches.put(LLM, false);
-        this.tasks = Tasks.forBorya(this.homeBuilding);
+        this.tasks = Tasks.forBorya(this.homeBuilding, this.homeRepair);
         this.aimedWhen = -1L;
         this.brokeWhen = -1L;
         this.standsOnPrepSoundTo = -1073741824;
@@ -741,8 +743,14 @@ Speaks {
     }
 
     private void tickSelf() {
+        if (!this.getEntityWorld().isClient) {
+            this.notInOwnWorld();
+            if (this.removed) {
+                return;
+            }
+        }
         super.tick();
-        if (this.notInOwnWorld()) {
+        if (!this.getEntityWorld().isClient && !OtherWorld.top(this.getEntityWorld())) {
             return;
         }
         if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
@@ -1031,7 +1039,6 @@ Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.getEntityWorld().isClient && (this.isBlocking() && !source.isUnblockable());
         float was = this.getHealth();
-        float absorption = this.getAbsorptionAmount();
         Vec3d move2To = this.getVelocity();
         this.inShieldNow = inShield && amount > 0.0f;
         try {
@@ -1070,8 +1077,9 @@ Speaks {
             Fight.dashedGrazes(this);
         }
         if (painful && !this.getEntityWorld().isClient) {
+            // Удары игрока здоровье не меняют: applyDamage их пропускает.
+            // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getAttacker() instanceof PlayerEntity) {
                 this.reactToPlayerHit((PlayerEntity)source.getAttacker());
             } else {
@@ -1952,10 +1960,15 @@ Speaks {
         ServerWorld top = world3.getServer().getOverworld();
         HomeMemory.Home home = this.home().home();
         BlockPos whereTo = home != null ? new BlockPos((double)home.x(), (double)home.lower(), (double)home.z()) : top.getSpawnPos();
-        top.getChunk(whereTo);
-        int y = top.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+        int y = home != null ? whereTo.getY() : top.getSpawnPos().getY();
+        if (home == null && top.getChunkManager().getWorldChunk(whereTo.getX() >> 4, whereTo.getZ() >> 4) != null) {
+            y = top.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+        }
         McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.getRegistryKey().getValue().getPath(), whereTo.toShortString());
-        this.teleport((double)whereTo.getX() + 0.5, home != null ? (double)whereTo.getY() : (double)y, (double)whereTo.getZ() + 0.5);
+        Entity moved = this.moveToWorld(top);
+        if (moved != null) {
+            moved.refreshPositionAndAngles((double)whereTo.getX() + 0.5, home != null ? (double)whereTo.getY() : (double)y, (double)whereTo.getZ() + 0.5, this.getYaw(0.0f), this.getPitch(0.0f));
+        }
         return true;
     }
 
@@ -2128,7 +2141,7 @@ Speaks {
         this.perished = false;
         this.setHealth(this.getMaxHealth());
         this.sufferedIn = -4611686018427387904L;
-        McFriend.LOGGER.info("Боря: очнулся (/боря очнись)");
+        McFriend.LOGGER.info("Боря: очнулся (/borya wakeup)");
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
@@ -2157,6 +2170,10 @@ Speaks {
 
     public HomeMemory home() {
         return this.home;
+    }
+
+    public HomeRepair homeRepair() {
+        return this.homeRepair;
     }
 
     public BoryaBed bed() {
@@ -2301,7 +2318,7 @@ Speaks {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
-                && this.homeBuilding.interact(this, player)) return ActionResult.SUCCESS;
+                && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
         return ActionResult.PASS;
     }
 
@@ -2697,8 +2714,12 @@ Speaks {
     @Override
     protected void mobTick() {
         super.mobTick();
+        if (!OtherWorld.top(this.getEntityWorld())) {
+            return;
+        }
         this.notes.tidy(this.getEntityWorld().getTime());
         this.gather();
+        this.homeRepair.offer(this);
         this.homeBuilding.offer(this);
         for (Panel.Flip flip : Panel.flips(this.getEntityId())) {
             this.flip(flip.name(), flip.on());
@@ -2739,7 +2760,10 @@ Speaks {
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
         if (this.home.tick(this)) {
-            this.eventHome.check(this, this.home.player(), this.home.last());
+            ServerPlayerEntity homePlayer = this.home.player();
+            if (homePlayer != null) {
+                this.eventHome.check(this, homePlayer, this.home.last());
+            }
             this.bed.check(this);
         }
         if (this.age % 20 == 0) {
@@ -3436,6 +3460,7 @@ Speaks {
         this.fromWritten = true;
         this.hunger.load(nbt, this.getEntityWorld().getTime());
         this.building2.load(nbt);
+        this.homeRepair.load(nbt);
         java.util.Map<UUID, Long> hitRefusals = new java.util.HashMap<>();
         NbtList refusals = nbt.getList("PlayerHitRefusals", 10);
         for (int i = 0; i < refusals.size(); i++) {
@@ -3528,6 +3553,7 @@ Speaks {
         this.otherWorld.save(nbt);
         this.hunger.save(nbt);
         this.building2.save(nbt);
+        this.homeRepair.save(nbt);
         NbtList hitRefusals = new NbtList();
         this.playerHits.activeRefusals(this.getEntityWorld().getTime()).forEach((player, until) -> {
             NbtCompound entry = new NbtCompound();

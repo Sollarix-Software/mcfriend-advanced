@@ -6,14 +6,12 @@ import net.donila.friend.platform.Platform;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class HomeSkillNetwork {
-    private static final int TACZ_AVAILABLE = 1 << 7;
+    private static final int TACZ_AVAILABLE = 1 << 8;
     private static volatile State client;
-    private static State sent;
-    private static int ticks;
+    private static final java.util.Map<java.util.UUID, State> SENT = new java.util.HashMap<>();
 
     private HomeSkillNetwork() {}
 
@@ -22,15 +20,26 @@ public final class HomeSkillNetwork {
         network.c2s(Buy.TYPE, Buy.CODEC);
         network.s2c(State.TYPE, State.CODEC);
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
+            ServerPlayer player = context.player();
+            if (!net.donila.friend.entity.Companions.connected(player)) return;
             String id = BoryaSkills.homeSkill(buy.index);
-            if (id != null && BoryaProgress.take2(id)) broadcast(context.server());
-            else send(context.player(), snapshot());
+            try (var scope = WorldSkills.activate(player)) {
+                if (id != null && player.isAlive() && !player.isSpectator()) {
+                    if (BuildingProgress.upgrade(id)) BuildingProgress.buy(id);
+                    else BoryaProgress.take2(id);
+                }
+            }
+            send(player, true);
+            SkillSync.send(player, true);
         }));
-        Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
+        Platform.get().events().playerJoin((player, server) -> send(player, true));
+        Platform.get().events().playerDisconnect((player, server) -> SENT.remove(player.getUUID()));
         Platform.get().events().serverTickEnd(server -> {
-            if (++ticks % 20 == 0) broadcast(server);
+            if (server.getTickCount() % 20 == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) send(player, false);
+            }
         });
-        Platform.get().events().serverStopped(server -> sent = null);
+        Platform.get().events().serverStopped(server -> SENT.clear());
     }
 
     @ClientOnly
@@ -44,11 +53,11 @@ public final class HomeSkillNetwork {
         int reachable = 0;
         for (int i = 0; i < BoryaSkills.homeSkillCount(); i++) {
             String id = BoryaSkills.homeSkill(i);
-            if (BoryaSkills.learned(id)) learned |= 1 << i;
-            if (BoryaProgress.reachable(id)) reachable |= 1 << i;
+            if (serverLearned(id)) learned |= 1 << i;
+            if (serverReachable(id)) reachable |= 1 << i;
         }
         if (net.donila.friend.task.TaczCombat.available()) reachable |= TACZ_AVAILABLE;
-        return new State(learned, reachable, BoryaProgress.points());
+        return new State(learned, reachable, BoryaProgress.points(), BuildingProgress.earned());
     }
 
     public static boolean taczAvailable() {
@@ -56,25 +65,47 @@ public final class HomeSkillNetwork {
         return state == null ? net.donila.friend.task.TaczCombat.available() : (state.reachable & TACZ_AVAILABLE) != 0;
     }
 
-    private static void broadcast(MinecraftServer server) {
-        State state = snapshot();
-        if (state.equals(sent)) return;
-        sent = state;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) send(player, state);
+    private static void send(ServerPlayer player, boolean force) {
+        if (!Platform.get().canSend(player, State.TYPE)) return;
+        try (var scope = WorldSkills.activate(player)) {
+            State state = snapshot();
+            if (!force && state.equals(SENT.get(player.getUUID()))) return;
+            SENT.put(player.getUUID(), state);
+            Platform.get().sendToPlayer(player, state);
+        }
     }
 
-    private static void send(ServerPlayer player, State state) {
-        if (Platform.get().canSend(player, State.TYPE)) Platform.get().sendToPlayer(player, state);
+    private static boolean serverLearned(String id) {
+        return BuildingProgress.upgrade(id) ? BuildingProgress.learned(id) : BoryaSkills.learned(id);
+    }
+
+    private static boolean serverReachable(String id) {
+        return BuildingProgress.upgrade(id) ? BuildingProgress.reachable(id) : BoryaProgress.reachable(id);
+    }
+
+    public static int buildingEarned() {
+        State state = client;
+        return state == null ? BuildingProgress.earned() : state.buildingEarned;
+    }
+
+    public static int buildingPoints() {
+        State state = client;
+        if (state == null) {
+            return BuildingProgress.points();
+        }
+        int spent = (has(state.learned, BoryaSkills.BUILD_I) ? 1 : 0)
+            + (has(state.learned, BoryaSkills.BUILD_II) ? 1 : 0);
+        return Math.max(0, state.buildingEarned - spent);
     }
 
     public static boolean learned(String id) {
         State state = client;
-        return state == null ? BoryaSkills.learned(id) : has(state.learned, id);
+        return state == null ? serverLearned(id) : has(state.learned, id);
     }
 
     public static boolean reachable(String id) {
         State state = client;
-        return state == null ? BoryaProgress.reachable(id) : has(state.reachable, id);
+        return state == null ? serverReachable(id) : has(state.reachable, id);
     }
 
     public static int points(int fallback) {
@@ -90,7 +121,8 @@ public final class HomeSkillNetwork {
     @ClientOnly
     public static boolean buy(String id) {
         int index = BoryaSkills.homeSkillIndex(id);
-        if (index < 0 || !reachable(id) || points(BoryaProgress.points()) <= 0
+        int available = BuildingProgress.upgrade(id) ? buildingPoints() : points(BoryaProgress.points());
+        if (index < 0 || !reachable(id) || available <= 0
                 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
         Platform.get().sendToServer(new Buy(index));
         return true;
@@ -108,15 +140,16 @@ public final class HomeSkillNetwork {
         @Override public Type<Buy> type() { return TYPE; }
     }
 
-    private record State(int learned, int reachable, int points) implements CustomPacketPayload {
-        static final Type<State> TYPE = new Type<>(McFriend.id("home_skill_state"));
+    private record State(int learned, int reachable, int points, int buildingEarned) implements CustomPacketPayload {
+        static final Type<State> TYPE = new Type<>(McFriend.id("home_skill_state_v2"));
         static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of(
             (buf, state) -> {
                 buf.writeByte(state.learned);
-                buf.writeByte(state.reachable);
+                buf.writeShort(state.reachable);
                 buf.writeVarInt(state.points);
+                buf.writeByte(state.buildingEarned);
             },
-            buf -> new State(buf.readUnsignedByte(), buf.readUnsignedByte(), buf.readVarInt()));
+            buf -> new State(buf.readUnsignedByte(), buf.readUnsignedShort(), buf.readVarInt(), buf.readUnsignedByte()));
         @Override public Type<State> type() { return TYPE; }
     }
 }

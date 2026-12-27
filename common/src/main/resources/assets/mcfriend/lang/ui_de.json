@@ -729,5 +729,15 @@
   "Активный поиск выключен": "Aktive Suche ausgeschaltet",
   "Боря найден": "Borja gefunden",
   "О, спасибо! Теперь светло будет. Пошёл в шахту!": "Oh, danke! Jetzt wird's hell. Ab in die Mine!",
-  "Не вышло взять факелы. Пойду с тем, что есть.": "Die Fackeln konnte ich nicht nehmen. Ich gehe mit dem, was ich habe."
+  "Не вышло взять факелы. Пойду с тем, что есть.": "Die Fackeln konnte ich nicht nehmen. Ich gehe mit dem, was ich habe.",
+  "[дом] зоны ВКЛ (зелёный = дом, оранжевый = времянка, красный = старый)": "[Zuhause] Zonen AN (grün = Zuhause, orange = vorübergehender Ort, rot = altes)",
+  "[дом] зоны СКРЫТЫ": "[Zuhause] Zonen AUSGEBLENDET",
+  "[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)": "[Zuhause] Du bist in: HAUPTZUHAUSE (grün)",
+  "[дом] Ты в: ВРЕМЯНКА (оранжевый)": "[Zuhause] Du bist in: VORÜBERGEHENDER ORT (orange)",
+  "[дом] Ты в: СТАРЫЙ ДОМ (красный)": "[Zuhause] Du bist in: ALTES ZUHAUSE (rot)",
+  "[дом] Вне зон": "[Zuhause] Außerhalb der Zonen",
+  "[дом] Вне зон (дом: есть, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: ja)",
+  "[дом] Вне зон (дом: есть, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: nein)",
+  "[дом] Вне зон (дом: нет, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: ja)",
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)"
 }
