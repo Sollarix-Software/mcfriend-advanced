@@ -28,7 +28,15 @@ def verify(path, version, mc, loader):
         # BedPawRenderer draws directly. A block sprite here disables atlas mipmaps.
         require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
         require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
-        json.loads(jar.read("mcfriend.mixins.json"))
+        require("mcfriend.mixins.json" in names, f"{path}: missing common mixin configuration")
+        for resource in sorted(name for name in names if name.endswith("mixins.json")):
+            config = json.loads(jar.read(resource))
+            classes = [config["package"] + "." + mixin for side in ("mixins", "client", "server")
+                       for mixin in config.get(side, [])]
+            if "plugin" in config:
+                classes.append(config["plugin"])
+            for name in classes:
+                require(name.replace(".", "/") + ".class" in names, f"{path}: {resource} references missing {name}")
         # Check each assembled port independently. Source-set overlays can replace
         # a complete dictionary or point a vanilla model at a missing resource.
         ui = json.loads(jar.read("assets/mcfriend/lang/ui_en.json"))
@@ -38,6 +46,10 @@ def verify(path, version, mc, loader):
         require(model["textures"]["layer0"] == "minecraft:item/clock_00", f"{path}: invalid gauge texture")
         sounds = json.loads(jar.read("assets/mcfriend/sounds.json"))
         if mc == "1.16.5":
+            # OptionalMixins adds these dynamically when the corresponding mod is present.
+            for name in ("module/FriendModules", "module/carryon/CarryOnModule", "module/patpat/PatPatModule",
+                         "mixin/CarryOnPickup", "mixin/CarryOnCapture", "mixin/PatPatReaction"):
+                require(f"net/donila/friend/{name}.class" in names, f"{path}: missing legacy class {name}")
             require(sounds["skills.amethyst"]["sounds"] == ["minecraft:random/glass1", "minecraft:random/glass2"],
                     f"{path}: expected legacy skill sounds")
         for event, definition in sounds.items():
