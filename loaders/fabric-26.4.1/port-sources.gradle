@@ -271,6 +271,7 @@ tasks.register('preparePortSources', Sync) {
             boolean oldWindowCleanup = false
             boolean skillSheet = fileName in ['FightScreen.java', 'MineScreen.java']
             String untilSkillMethod = null
+            boolean renderingCompanion = false
             boolean managedSkill = false
             boolean skillMainPass = false
             boolean frameAdapter = false
@@ -284,6 +285,46 @@ tasks.register('preparePortSources', Sync) {
                     if (line.contains('g.blit(tex, u, v, size, size,')) return '        SkillCanvas.region(g, tex, u, v, u + size, v + size, 0, 0, texture2, texture2, texture2, texture2);'
                     line = line.replace('this.parent.render(g, -10000, -10000, partialTick);', 'g.extractWithoutMouse(() -> this.parent.extractRenderState(g));')
                         .replace('g.renderItem(s, 0, 0);', 'SkillItem.draw(g, s, r, gg, b, a);')
+                }
+                if (fileName == 'SkillsScreen.java') {
+                    if (line.contains('private TextureTarget layer2;') || line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem|DestFactor|SourceFactor|GL11);$/) return ''
+                    if (line.contains('double scaleGames =') && renderingCompanion) {
+                        untilSkillMethod = 'public void added()'
+                        return '''            float scale = (float)(16 * K * growth * this.f);
+            var renderer = this.minecraft.getEntityRenderDispatcher().getRenderer(borya);
+            var state = renderer.createRenderState(borya, 1.0F);
+            float offset = (float)(L.footY() * this.f - 0.5 * (y0 + y1)) / scale;
+            g.nextStratum();
+            g.entity(state, scale, new Vector3f(0, offset, 0), new Quaternionf().rotateZ((float)Math.PI),
+                new Quaternionf(), (int)Math.floor(x0), (int)Math.floor(y0), (int)Math.ceil(x1), (int)Math.ceil(y1));
+        }
+    }'''
+                    }
+                    if (untilSkillMethod != null) {
+                        if (!line.contains(untilSkillMethod)) return ''
+                        untilSkillMethod = null
+                        renderingCompanion = false
+                    }
+                    if (line.contains('private void borya(GuiGraphics ')) renderingCompanion = true
+                    if (line.contains('if (this.layer2 != null)')) oldWindowCleanup = true
+                    if (oldWindowCleanup) {
+                        if (line == '            }') oldWindowCleanup = false
+                        return ''
+                    }
+                    if (line.startsWith('    public void render(GuiGraphics context,')) {
+                        return '''    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        ScopedValue.where(SkillArt.FRAME, context).run(() -> extractTree(context));
+    }
+
+    private void extractTree(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX(), mouseY = context.mouseY();
+        float delta = context.partialTicks();'''
+                    }
+                    if (line.contains('RenderSystem.')) return ''
+                    line = line.replace('SkillPanel.backdrop(context, this.width, this.height);', 'SkillCanvas.color(context, 1, 1, 1, opacity); SkillPanel.backdrop(context, this.width, this.height); SkillCanvas.reset(context);')
+                        .replace('ModEntities.BORYA.create(this.minecraft.level)', 'ModEntities.BORYA.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
+                        .replace('cx - 4 + dx, cy - 6 + dy, 10, 14);', 'cx - 4 + dx, cy - 6 + dy, 10, 14, 0xB3000000);')
+                        .replace('(int)o[1], 0, 0, 2, 2);', '(int)o[1], 0, 0, 2, 2, FightScreen.withAlpha(-1, (900.0 - timeOffset) / 300.0));')
                 }
                 if (skillSheet) {
                     if (line.contains('public void render(GuiGraphics context,')) skillMainPass = true
