@@ -22,6 +22,8 @@ public final class TalkCommand {
     }
 
     public static void register() {
+        Platform.get().events().serverStopped(server -> Talk.cancelFor(null));
+        Platform.get().events().playerDisconnect((player, server) -> Talk.cancelFor(player.getUUID()));
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("mcfriend")

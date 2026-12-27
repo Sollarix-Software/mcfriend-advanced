@@ -168,7 +168,7 @@ public class McFriend {
         Platform.get().network().onServer(
             WheelAsk.class, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord))
         );
-        Platform.get().network().onServer(WheelPick.class, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        Platform.get().network().onServer(WheelPick.class, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));
         BoryaWindowServer.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));

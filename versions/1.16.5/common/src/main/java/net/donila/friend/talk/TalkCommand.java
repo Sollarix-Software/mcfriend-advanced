@@ -29,6 +29,8 @@ public final class TalkCommand {
     }
 
     public static void register() {
+        Platform.get().events().serverStopped(server -> Talk.cancelFor(null));
+        Platform.get().events().playerDisconnect((player, server) -> Talk.cancelFor(player.getUuid()));
         Platform.get().events().registerCommands((dispatcher, registry, environment) -> dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)CommandManager.literal((String)"mcfriend").then(CommandManager.literal((String)"answer").then(CommandManager.argument((String)"line", (ArgumentType)LongArgumentType.longArg((long)1L)).then(CommandManager.argument((String)"index", (ArgumentType)IntegerArgumentType.integer((int)-1)).executes(TalkCommand::answer))))).then(CommandManager.literal((String)"talk").executes(TalkCommand::test))));
     }
 

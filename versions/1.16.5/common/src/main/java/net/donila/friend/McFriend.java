@@ -139,7 +139,7 @@ public class McFriend {
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);
         Platform.get().network().s2c(WheelShow.TYPE, WheelShow.CODEC);
         Platform.get().network().onServer(WheelAsk.TYPE, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord)));
-        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));
         BoryaWindowServer.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);

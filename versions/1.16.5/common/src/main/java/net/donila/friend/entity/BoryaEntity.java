@@ -372,6 +372,11 @@ Speaks {
     private final OwnMine ownMine = new OwnMine();
     private final ArrayDeque<Vec3d> youWas = new ArrayDeque();
     private UUID youWasWho;
+
+    public boolean tracksPlayer(UUID player) {
+        UUID resident = this.home().home() == null ? null : this.home().home().whose();
+        return player.equals(youWasWho != null ? youWasWho : resident);
+    }
     private boolean behindMeFar;
     public static final double FAR_OFF_FROM_HOME = 100.0;
     public static final double HOME_NEARBY = 32.0;

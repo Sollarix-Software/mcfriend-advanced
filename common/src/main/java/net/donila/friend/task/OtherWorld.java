@@ -50,6 +50,7 @@ public final class OtherWorld {
             for (ServerLevel world3 : you.server.getAllLevels()) {
                 if (top(world3)) {
                     for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(you))) {
+                        if (!borya.tracksPlayer(you.getUUID())) continue;
                         borya.otherWorld().youCrossed(borya, OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
                     }
                 }

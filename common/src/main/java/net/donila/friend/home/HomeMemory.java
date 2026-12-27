@@ -216,6 +216,8 @@ public final class HomeMemory {
     }
 
     public boolean check(BoryaEntity who, ServerPlayer player) {
+        if (player == null || (this.home != null && this.home.whose() != null
+            && !this.home.whose().equals(player.getUUID()))) return false;
         if (who == null || !who.allowsControl(player)) {
             return false;
         }

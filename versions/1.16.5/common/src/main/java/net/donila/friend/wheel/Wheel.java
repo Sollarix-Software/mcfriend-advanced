@@ -51,6 +51,15 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public final class Wheel {
+    private static final java.util.Map<ServerPlayerEntity, java.util.UUID> selected = new java.util.WeakHashMap<>();
+
+    public static boolean chooseFromWindow(ServerPlayerEntity player, WheelPick choice) {
+        java.util.UUID target = selected.remove(player);
+        BoryaEntity current = nearest2(player);
+        if (target == null || !target.equals(current == null ? null : current.getUuid())) return false;
+        return choice(player, choice);
+    }
+
     public static final String GO = "иди";
     public static final String NOT_MOVE = "не_ходи";
     public static final String HOME2 = "домой";
@@ -428,6 +437,8 @@ public final class Wheel {
 
     public static void opens2(ServerPlayerEntity player, WheelAsk requestWord) {
         BoryaEntity borya = Wheel.nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUuid());
         if (borya == null) {
             player.sendMessage((Text)new LiteralText(PlayerLanguage.tr(player, "Бори рядом нет")), true);
             return;

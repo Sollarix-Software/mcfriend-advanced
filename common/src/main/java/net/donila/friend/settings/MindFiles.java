@@ -15,11 +15,15 @@ public final class MindFiles {
         if (settings.provider == null) settings.provider = "";
         if (settings.apiKey == null) settings.apiKey = "";
         if (settings.providerKeys == null) settings.providerKeys = new LinkedHashMap<String, String>();
-        if (!present(json, "url") || settings.url == null) settings.url = AiProvider.OLLAMA.suggestedUrl();
+        if (!present(json, "url") || settings.url == null) {
+            AiProvider selected = AiProvider.fromId(settings.provider);
+            settings.url = (selected == null ? AiProvider.OLLAMA : selected).suggestedUrl();
+        }
         if (!present(json, "model") || settings.model == null) settings.model = "friend";
         if (!present(json, "temperature")) settings.temperature = 0.7;
         if (!present(json, "maxTokens")) settings.maxTokens = 120;
         if (!present(json, "timeoutSeconds")) settings.timeoutSeconds = 60;
+        settings.timeoutSeconds = Math.max(1, Math.min(120, settings.timeoutSeconds));
         if (!present(json, "enabled")) settings.enabled = true;
         if (!present(json, "reactToHits")) settings.reactToHits = true;
     }

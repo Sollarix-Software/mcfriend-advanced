@@ -140,6 +140,14 @@ public final class Talk {
         }
     }
 
+    static void cancelFor(java.util.UUID player) {
+        open.values().removeIf(line -> {
+            if (player != null && !player.equals(line.player)) return false;
+            line.answer = SILENT;
+            return true;
+        });
+    }
+
     public static void tick(MinecraftServer server) {
         if (!open.isEmpty()) {
             long now = server.getTickCount();

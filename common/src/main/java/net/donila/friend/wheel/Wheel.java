@@ -53,6 +53,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
 public final class Wheel {
+    private static final java.util.Map<ServerPlayer, java.util.UUID> selected = new java.util.WeakHashMap<>();
+
+    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+        java.util.UUID target = selected.remove(player);
+        BoryaEntity current = nearest2(player);
+        if (target == null || !target.equals(current == null ? null : current.getUUID())) return false;
+        return choice(player, choice);
+    }
+
     public static final String GO = "иди";
     public static final String NOT_MOVE = "не_ходи";
     public static final String HOME2 = "домой";
@@ -833,6 +842,8 @@ public final class Wheel {
 
     private static void openForOwner(ServerPlayer player, WheelAsk requestWord) {
         BoryaEntity borya = nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUUID());
         if (borya == null) {
             BoryaEntity far = BoryaWindowServer.whose(player);
             if (far == null) {

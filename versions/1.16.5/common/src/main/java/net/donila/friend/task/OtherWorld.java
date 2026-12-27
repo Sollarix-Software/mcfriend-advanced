@@ -55,6 +55,7 @@ public final class OtherWorld {
                 if (!OtherWorld.top((net.minecraft.world.World)world3)) continue;
                 for (net.minecraft.entity.Entity boryaE : world3.getEntitiesByType(ModEntities.BORYA, b -> b.isAlive())) {
                 BoryaEntity borya = (BoryaEntity) boryaE;
+                    if (!borya.tracksPlayer(you.getUuid())) continue;
                     borya.otherWorld().youCrossed(borya, World.which2((net.minecraft.world.World)fromWhere), World.which2((net.minecraft.world.World)whereTo));
                 }
             }
