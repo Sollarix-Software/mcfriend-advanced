@@ -676,8 +676,9 @@ public final class OwnMine {
             return;
         }
         long now2 = world3.getGameTime();
-        if (this.trip != null) {
-            this.pickaxeRequester = null;
+        if (this.trip != null || !(world3.getPlayerByUUID(this.pickaxeRequester) instanceof ServerPlayer requester)
+            || !requester.isAlive() || requester.isSpectator()) {
+            this.cancelPickaxeWait();
             return;
         }
         if (now2 - this.waitingForPickaxeSince > 6000L) {

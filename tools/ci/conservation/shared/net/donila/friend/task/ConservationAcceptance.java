@@ -20,6 +20,29 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void cancelPickaxe(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var destination = level.getSharedSpawnPos().above(2);
+        var mine = who.ownMine();
+        long now = level.getGameTime();
+        who.flip("ходить за мной", true);
+        who.behindMeFromHere(destination, now);
+        mine.waitForPickaxe(OWNER, now, OwnMine.Goal.DIAMOND);
+        require(!who.switched("ходить за мной"), "following paused while waiting for pickaxe");
+        require(!mine.finish(who, UUID.randomUUID()) && mine.awaitingPickaxe(), "only requester can cancel");
+        require(mine.finish(who, OWNER) && who.switched("ходить за мной"), "follow restored on cancellation");
+        require(destination.equals(who.behindMePlace()) && now == who.behindMeWith(), "follow destination restored");
+        mine.waitForPickaxe(OWNER, now, OwnMine.Goal.DIAMOND);
+        who.tickCount = 20;
+        mine.tick(who);
+        require(!mine.awaitingPickaxe() && who.switched("ходить за мной")
+                && destination.equals(who.behindMePlace()), "missing requester cancels preparation");
+        who.flip("ходить за мной", false);
+        mine.waitForPickaxe(OWNER, now, OwnMine.Goal.DIAMOND);
+        require(mine.finish(who, OWNER) && !who.switched("ходить за мной"), "idle companion stays idle");
+        McFriend.LOGGER.info("CI_CANCEL_PICKAXE_OK");
+    }
+
     private static void occupiedOre(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
@@ -195,6 +218,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        cancelPickaxe(level);
         occupiedOre(level);
         deathDrops(level);
         supplies(level);

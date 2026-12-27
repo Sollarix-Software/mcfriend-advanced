@@ -3366,6 +3366,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean switched(String name) {
+        // Pause following while crafting, preserving the command and its original destination.
+        if ("ходить за мной".equals(name) && this.ownMine.awaitingPickaxe()) return false;
         return Boolean.TRUE.equals(this.switches.get(name));
     }
 

@@ -582,7 +582,6 @@ public final class Wheel {
         }
         if (goal == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
             if (OwnMine.canCraftIronPickaxe(borya)) {
-                borya.flip("ходить за мной", false);
                 mine.waitForPickaxe(owner, now, goal);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
             } else {
