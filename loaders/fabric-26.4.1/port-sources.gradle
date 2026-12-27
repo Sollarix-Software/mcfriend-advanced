@@ -275,6 +275,7 @@ tasks.register('preparePortSources', Sync) {
             boolean managedSkill = false
             boolean skillMainPass = false
             boolean frameAdapter = false
+            boolean noScarf = fileName == 'BoryaEntity.java' && !details.file.getText('UTF-8').contains('String scarf()')
             boolean cameraRegistration = false
             boolean shaderMethod = false
             int shaderOverride = fileName == 'FabricClient.java' ? details.file.readLines('UTF-8').findIndexOf { it.contains('public void coreShader(') } - 1 : -1
@@ -284,6 +285,8 @@ tasks.register('preparePortSources', Sync) {
                     if (fileName == 'FabricClient.java' && ++clientLine == shaderOverride) {
                         shaderMethod = true
                     }
+                    // The Forge particle bridge targets the old renderer. H uses the native PiP renderer.
+                    if (line.contains('default void renderParticles(')) shaderMethod = true
                     if (shaderMethod) {
                         if (line == '    }') shaderMethod = false
                         return ''
@@ -670,9 +673,11 @@ tasks.register('preparePortSources', Sync) {
                         .replace('return this.entityData.get(OWNER);', 'return this.entityData.get(OWNER).map(net.minecraft.world.entity.EntityReference::getUUID);')
                         .replace('set(OWNER, java.util.Optional.of(owner))', 'set(OWNER, java.util.Optional.of(net.minecraft.world.entity.EntityReference.of(owner)))')
                 }
-                if (fileName in ['WalkerEntity.java', 'Tools.java', 'CraftingOrder.java']) {
+                if (fileName in ['WalkerEntity.java', 'Tools.java', 'CraftingOrder.java', 'FriendshipLoot.java']) {
                     def stacks = 'net.donila.friend.platform.FabricPortStacks'
                     line = line.replace('ItemStack.parse(', stacks + '.parse(')
+                        .replace('state.pendingGift.save(borya.registryAccess())', stacks + '.save(state.pendingGift, borya.registryAccess())')
+                        .replace('stack.save(borya.registryAccess())', stacks + '.save(stack, borya.registryAccess())')
                         .replace('stack.save(this.registryAccess(), one)', stacks + '.save(stack, this.registryAccess(), one)')
                         .replace('stack.save(registries)', stacks + '.save(stack, registries)')
                         .replace('entry.getKey().save(this.registries)', stacks + '.save(entry.getKey(), this.registries)')
@@ -1006,7 +1011,7 @@ tasks.register('preparePortSources', Sync) {
                         '$1, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
                 }
                 if (adapted.contains('.spawnAtLocation(')) {
-                    adapted = adapted.replaceAll(/^(\s*)(who|this|borya)\.spawnAtLocation\((.*)\);$/,
+                    adapted = adapted.replaceAll(/^(\s*(?:if \(.+\) )?)(who|this|borya)\.spawnAtLocation\((.*)\);$/,
                         '$1if ($2.level() instanceof net.minecraft.server.level.ServerLevel dropLevel) $2.spawnAtLocation(dropLevel, $3);')
                 }
                 if (adapted.contains('.teleportTo(')) {
@@ -1170,6 +1175,28 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('COPIES.put(with.number(), copies);',
                         'copies.setId(with.number());\n                    COPIES.put(with.number(), copies);')
                 }
+                if (fileName == 'BoryaEntity.java') {
+                    if (noScarf && adapted.startsWith('public class BoryaEntity extends')) {
+                        adapted += '\n    public String scarf() { return ""; }'
+                    }
+                    adapted = adapted.replace('nbt.getString("BurrowBlock_" + pos.asLong())', 'nbt.getStringOr("BurrowBlock_" + pos.asLong(), "")')
+                }
+                if (fileName == 'SophisticatedPort.java') adapted = adapted.replace('InventoryStorage', 'ContainerStorage')
+                if (fileName == 'WorldSkills.java') adapted = adapted.replace('cooldowns.getLong(source)', 'cooldowns.getLongOr(source, 0L)')
+                if (fileName == 'FriendshipLoot.java') adapted = adapted.replace('player.drop(rescued, false)', 'player.drop(rescued, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'FriendshipMind.java') adapted = adapted.replace('player.drop(gift, false)', 'player.drop(gift, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'Husbandry.java' && adapted.trim() == 'sheep.shear(SoundSource.NEUTRAL);') {
+                    adapted = '        sheep.shear(world3, SoundSource.NEUTRAL, HouseholdChests.firstInSack(who, THIS_SHEARS));'
+                }
+                // Inventory.dropAll now creates each item via LivingEntity before spawning it.
+                if (fileName == 'PlayerDeathDrops.java') {
+                    adapted = adapted.replace('@Mixin(Player.class)', '@Mixin(net.minecraft.world.entity.LivingEntity.class)')
+                        .replace('method = "drop(', 'method = "createItemStackToDrop(')
+                }
+                if (fileName == 'DeathDropOrigin.java') {
+                    adapted = adapted.replace('mcfriend$saveOrigin(CompoundTag tag', 'mcfriend$saveOrigin(net.minecraft.world.level.storage.ValueOutput tag')
+                        .replace('mcfriend$loadOrigin(CompoundTag tag', 'mcfriend$loadOrigin(net.minecraft.world.level.storage.ValueInput tag')
+                }
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
@@ -1325,7 +1352,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('world3.getNoiseBiome(x >> 2, y >> 2, z >> 2)', 'world3.getBiome(where)')
                         .replace('getPrecipitationAt(where)', 'getPrecipitationAt(where, world3.getSeaLevel())')
                 }
-                if (adapted.contains('.getCenter()') && fileName in ['KitchenOrder.java', 'LootrOrder.java', 'Wheel.java', 'BoryaCamera.java']) {
+                if (adapted.contains('.getCenter()') && fileName in ['KitchenOrder.java', 'LootrOrder.java', 'Wheel.java', 'BoryaCamera.java', 'StorageVisit.java']) {
                     adapted = adapted.replaceAll(/\b(target|pos|where|p)\.getCenter\(\)/, 'net.minecraft.world.phys.Vec3.atCenterOf($1)')
                 }
                 if (fileName == 'Fight.java') {

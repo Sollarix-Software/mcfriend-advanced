@@ -68,6 +68,7 @@ public class FaceLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     static final class State extends WalkerRenderState {
         Frame face;
+        String scarf = "";
     }
 
     record Eye(Clip.Rect bounds, Clip.Rect pupil, float up, float upTilt, float down, float downTilt) {}

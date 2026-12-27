@@ -62,6 +62,7 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
     public void extractRenderState(WalkerEntity who, AvatarRenderState state, float partial) {
         super.extractRenderState(who, state, partial);
         FaceLayer.State frame = (FaceLayer.State)state;
+        frame.scarf = who instanceof net.donila.friend.entity.BoryaEntity borya ? borya.scarf() : "";
         frame.face = FaceLayer.extract(who, partial, state.xRot);
         float raw = who.tailTuckAmount(partial);
         frame.tailBlend = raw * raw * (3.0F - 2.0F * raw);
