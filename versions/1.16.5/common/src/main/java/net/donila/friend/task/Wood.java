@@ -1562,7 +1562,7 @@ implements Task {
                 nextDropScan = now + 10;
                 nextDrop = null;
                 for (ItemEntity drop : Grove.lying(world, dynamicFall)) {
-                    if (drop.getStack().isIn(ItemTags.LOGS)
+                    if (drop.getStack().getItem().isIn(ItemTags.LOGS)
                             && (nextDrop == null || who.squaredDistanceTo(drop) < who.squaredDistanceTo(nextDrop))) {
                         nextDrop = drop;
                     }
