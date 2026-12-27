@@ -146,6 +146,9 @@ public final class HomeRepair implements Task {
     }
 
     public void load(CompoundTag tag) {
+        chestTarget = null;
+        nextSearch = nextMissingReport = nextOffer = nextPlacement = 0L;
+        missing.clear();
         snapshot.clear();
         crater.clear();
         structure.clear();
@@ -294,7 +297,7 @@ public final class HomeRepair implements Task {
             return;
         }
         if (chestTarget != null) {
-            fetch(who, world, now);
+            fetch(who, world, player, now);
             return;
         }
         Cell next = pick(world, structure);
@@ -364,24 +367,42 @@ public final class HomeRepair implements Task {
     public void recordBlast(BoryaEntity who, ServerLevel world, Map<BlockPos, BlockState> before) {
         HomeMemory.Home home = who.home().home();
         if (home == null) return;
-        // Supersede overlapping cells. The new snapshot still needs confirmation.
+        // A paused cell will be confirmed again on resume. New positions need a separate offer.
+        java.util.Set<BlockPos> pausedPositions = new java.util.HashSet<>();
+        if (paused) {
+            for (Cell cell : structure) if (!cell.done) pausedPositions.add(cell.pos);
+            for (Cell cell : crater) if (!cell.done) pausedPositions.add(cell.pos);
+        }
         java.util.Set<BlockPos> changed = new java.util.HashSet<>();
+        List<Cell> replacements = new ArrayList<>();
         for (Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
             BlockPos pos = entry.getKey();
-            if (snapshot.size() >= SNAPSHOT_LIMIT && !snapshot.containsKey(pos.asLong())) continue;
-            if (inRepairZone(home, pos) && world.getBlockState(pos).isAir() && allowed(world, pos, entry.getValue())) {
-                changed.add(pos);
-                snapshot.put(pos.asLong(), NbtUtils.writeBlockState(entry.getValue()));
+            if (!inRepairZone(home, pos) || !world.getBlockState(pos).isAir()) continue;
+            // Even an excluded block (e.g. a chest) invalidates the older wall here.
+            changed.add(pos);
+            snapshot.remove(pos.asLong());
+            BlockState state = entry.getValue();
+            if (!allowed(world, pos, state)) continue;
+            if (pausedPositions.contains(pos)) {
+                replacements.add(new Cell(pos, NbtUtils.writeBlockState(state)));
+            } else if (snapshot.size() < SNAPSHOT_LIMIT) {
+                snapshot.put(pos.asLong(), NbtUtils.writeBlockState(state));
             }
         }
-        if (!changed.isEmpty()) {
-            structure.removeIf(cell -> changed.contains(cell.pos));
-            crater.removeIf(cell -> changed.contains(cell.pos));
-            chestTarget = null;
-            if (remaining() == 0) {
-                accepted = offered = paused = false;
-                requester = null;
-            }
+        if (changed.isEmpty()) return;
+        structure.removeIf(cell -> changed.contains(cell.pos));
+        crater.removeIf(cell -> changed.contains(cell.pos));
+        for (Cell cell : replacements) {
+            if (craterCell(blockOf(cell.state), cell.pos, home)) crater.add(cell);
+            else structure.add(cell);
+        }
+        if (!replacements.isEmpty()) crater.sort(java.util.Comparator.comparingInt(c -> c.pos.getY()));
+        chestTarget = null;
+        if (remaining() == 0) {
+            structure.clear();
+            crater.clear();
+            accepted = offered = paused = false;
+            requester = null;
         }
     }
 
@@ -507,27 +528,40 @@ public final class HomeRepair implements Task {
         return chestTarget != null;
     }
 
-    private void fetch(BoryaEntity who, ServerLevel world, long now) {
+    private void fetch(BoryaEntity who, ServerLevel world, Player player, long now) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || !insideZone(world, home, chestTarget, player)) {
+            chestTarget = null;
+            walk.stop(who);
+            return;
+        }
         if (!walk.alongWillReach(who, chestTarget, 1.8)) {
             if (walk.notLeftPlace(now)) chestTarget = null;
             return;
         }
         walk.stop(who);
-        HomeMemory.Home home = who.home().home();
         Block block = world.getBlockState(chestTarget).getBlock();
-        if (home != null && BoryaBed.inHome(home, chestTarget) && !Box.trapped(world, chestTarget)
+        if (BoryaBed.inHome(home, chestTarget) && !Box.trapped(world, chestTarget)
             && (block instanceof ChestBlock || block instanceof BarrelBlock) && (ci || HouseholdChests.mayWork(who))) {
             Container box = Box.at(world, home, chestTarget);
             if (box != null) {
-                int budget = 16;
-                for (Item item : missing) {
-                    int need = 0;
-                    for (Cell cell : structure) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
-                    for (Cell cell : crater) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
-                    for (int i = 0; i < who.bag().getContainerSize(); i++) {
-                        var stack = who.bag().getItem(i);
-                        if (stack.getItem() == item) need -= stack.getCount();
+                // Recount only actionable cells on arrival. Access and bag contents may have changed.
+                Map<Item, Integer> demand = new LinkedHashMap<>();
+                for (List<Cell> cells : List.of(structure, crater)) {
+                    for (Cell cell : cells) {
+                        if (cell.done || !insideZone(world, home, cell.pos, player)) continue;
+                        Item item = itemOf(blockOf(cell.state));
+                        if (missing.contains(item)) demand.merge(item, 1, Integer::sum);
                     }
+                }
+                for (int i = 0; i < who.bag().getContainerSize(); i++) {
+                    var stack = who.bag().getItem(i);
+                    demand.computeIfPresent(stack.getItem(), (item, count) -> count - stack.getCount());
+                }
+                int budget = 16;
+                for (Map.Entry<Item, Integer> entry : demand.entrySet()) {
+                    Item item = entry.getKey();
+                    int need = entry.getValue();
                     if (need <= 0) continue;
                     budget -= HouseholdChests.takeFromBoxN(who, box, stack -> stack.getItem() == item, Math.min(need, budget));
                     if (budget <= 0) break;
@@ -575,10 +609,14 @@ public final class HomeRepair implements Task {
         nextOffer = now + RETRY_DELAY;
     }
 
-    private void mark(ServerLevel world, ServerPlayer player) {
+    void mark(ServerLevel world, ServerPlayer player) {
+        mark(world, player, 32);
+    }
+
+    void mark(ServerLevel world, ServerPlayer player, int limit) {
         if (player == null) return;
         int total = structure.size() + crater.size();
-        for (int n = 0; n < Math.min(32, total); n++) {
+        for (int n = 0; n < Math.min(limit, total); n++) {
             highlightIndex %= total;
             Cell cell = highlightIndex < structure.size() ? structure.get(highlightIndex) : crater.get(highlightIndex - structure.size());
             show(world, player, cell);
@@ -692,7 +730,7 @@ public final class HomeRepair implements Task {
         return item;
     }
 
-    static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
+    public static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
         if (p.getY() < home.lower() - CRATER_DEPTH || p.getY() > home.top()) return false;
         float[] x = home.cornerX();
         float[] z = home.cornerZ();
