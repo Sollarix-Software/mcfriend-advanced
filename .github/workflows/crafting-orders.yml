@@ -45,7 +45,7 @@ jobs:
           set -o pipefail
           bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-start.log
           for marker in CI_INTERRUPTED_MEAL_OK CI_RESCUE_AMOUNTS_OK CI_GIFT_REMAINDER_OK \
-              CI_PLAYER_HIT_RESPONSES_OK CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK CI_CRAFTING_ORDER_PHASE_ONE_OK; do
+              CI_SHARE_SUPPLIES_OK CI_PLAYER_HIT_RESPONSES_OK CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK CI_CRAFTING_ORDER_PHASE_ONE_OK; do
             grep -F "$marker" orders-start.log
           done
           if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-start.log; then exit 1; fi

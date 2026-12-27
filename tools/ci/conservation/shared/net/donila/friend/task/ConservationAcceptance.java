@@ -49,6 +49,55 @@ final class ConservationAcceptance {
         System.out.println("CI_PLAYER_HIT_RESPONSES_OK");
     }
 
+    private static void supplies(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Supplies"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var feet = level.getSharedSpawnPos().above(24);
+        player.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
+        var target = feet.north();
+        for (boolean wall : List.of(false, true)) {
+            var support = wall ? target.north() : target.below();
+            level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+            for (boolean soul : List.of(false, true)) {
+                var item = soul ? Items.SOUL_TORCH : Items.TORCH;
+                var block = wall ? (soul ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH)
+                                 : (soul ? Blocks.SOUL_TORCH : Blocks.TORCH);
+                who.bag().setItem(0, new ItemStack(item, 3));
+                who.bag().setItem(0, ItemStack.EMPTY);
+                require(!ShareSupplies.giveTorch(who, player, level, (pos, state) -> {
+                    throw new AssertionError("placed from empty slot");
+                }), "empty slot counted as a gift");
+                who.bag().setItem(0, new ItemStack(item, 3));
+                require(!ShareSupplies.giveTorch(who, player, level, (pos, state) -> {
+                    require(who.bag().countItem(item) == 2, "torch not reserved before placement");
+                    return false;
+                }), "refusal counted as a gift");
+                require(level.isEmptyBlock(target) && who.bag().countItem(item) == 3, "refused torch lost");
+                require(!ShareSupplies.giveTorch(who, player, level, (pos, state) -> {
+                    ItemStack remaining = who.bag().removeItemNoUpdate(0);
+                    who.bag().setItem(1, remaining);
+                    who.bag().setItem(0, new ItemStack(Items.DIAMOND));
+                    return false;
+                }), "replaced slot counted as a gift");
+                require(who.bag().countItem(item) == 3 && who.bag().getItem(0).is(Items.DIAMOND),
+                        "refund overwrote replacement or lost a torch");
+                require(ShareSupplies.giveTorch(who, player, level, (pos, state) -> level.setBlock(pos, state, 3)),
+                        "placement failed");
+                require(level.getBlockState(target).is(block) && who.bag().countItem(item) == 2
+                        && player.getInventory().countItem(item) == 0, "torch variant or count changed");
+                level.removeBlock(target, false);
+                who.bag().clearContent();
+            }
+            level.removeBlock(support, false);
+        }
+        who.bag().setItem(0, new ItemStack(Items.BREAD, 2));
+        require(!ShareSupplies.giveFood(who, player) && who.bag().countItem(Items.BREAD) == 2,
+                "food reserve lost during approach");
+        System.out.println("CI_SHARE_SUPPLIES_OK");
+    }
+
     static void bed(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var head = level.getSharedSpawnPos().above(20);
@@ -71,6 +120,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        supplies(level);
         playerHits(level);
         bed(level);
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));

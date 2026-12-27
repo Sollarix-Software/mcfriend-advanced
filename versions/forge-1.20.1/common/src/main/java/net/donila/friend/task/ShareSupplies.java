@@ -74,11 +74,18 @@ final class ShareSupplies implements Task {
             return;
         }
         if (this.food) {
-            giveFood(who, this.owner);
+            if (!hungry(owner) || !giveFood(who, owner)) {
+                end(who);
+                return;
+            }
             who.friendshipState().lastShareFood = world.getGameTime();
             who.answer2(McFriend.id("friendship_food"), this.owner);
         } else {
-            giveTorch(who, this.owner, world);
+            if (holdingLight(owner) || !dark(who, owner)
+                    || !giveTorch(who, owner, world, (pos, state) -> world.setBlock(pos, state, 3))) {
+                end(who);
+                return;
+            }
             who.friendshipState().lastShareTorch = world.getGameTime();
             who.answer2(McFriend.id("friendship_torch"), this.owner);
         }
@@ -142,10 +149,11 @@ final class ShareSupplies implements Task {
         return FriendshipRules.edibleShare(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
-    private static void giveFood(BoryaEntity who, Player player) {
+    static boolean giveFood(BoryaEntity who, Player player) {
         BoryaSack bag = (BoryaSack) who.bag();
         int left = foodCount(who) - 2;
-        int give = Math.min(2, Math.max(1, left));
+        if (left <= 0) return false;
+        int give = Math.min(2, left);
         for (int i = 0; i < 27 && give > 0; i++) {
             ItemStack stack = bag.getItem(i);
             if (!edible(stack)) {
@@ -159,12 +167,14 @@ final class ShareSupplies implements Task {
             give -= take;
         }
         bag.setChanged();
+        return true;
     }
 
-    private static void giveTorch(BoryaEntity who, Player player, ServerLevel world) {
+    static boolean giveTorch(BoryaEntity who, Player player, ServerLevel world,
+                             java.util.function.BiPredicate<BlockPos, BlockState> place) {
         BoryaSack bag = (BoryaSack) who.bag();
         int take = Math.min(2, torchCount(who) - 2);
-        if (take <= 0) return;
+        if (take <= 0) return false;
         for (int i = 0; i < 27; i++) {
             ItemStack stack = bag.getItem(i);
             if (!stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH)) continue;
@@ -182,11 +192,23 @@ final class ShareSupplies implements Task {
                     }
                 }
                 if (!state.canSurvive(world, at)) continue;
-                if (world.setBlock(at, state, 3)) {
-                    stack.shrink(1);
+                // Debit before callbacks can change the slot. On refusal restore the exact item.
+                ItemStack payment = stack.split(1);
+                boolean placed = false;
+                try {
+                    placed = place.test(at, state);
+                    return placed;
+                } finally {
+                    if (!placed) {
+                        if (bag.getItem(i) == stack && stack.getCount() < payment.getMaxStackSize()) {
+                            stack.grow(1);
+                        } else {
+                            ItemStack remainder = bag.addItem(payment);
+                            if (!remainder.isEmpty()) who.spawnAtLocation(remainder);
+                        }
+                    }
                     bag.setChanged();
                 }
-                return;
             }
             break;
         }
@@ -203,5 +225,6 @@ final class ShareSupplies implements Task {
             take -= n;
         }
         bag.setChanged();
+        return true;
     }
 }
