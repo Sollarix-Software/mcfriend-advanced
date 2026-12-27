@@ -73,13 +73,6 @@ jar {
                     .replace('"required": true,', '"required": true,\n\t"minVersion": "0.8",')
             }
         }
-        // Amethyst sounds arrived in 1.17; 1.16.5 uses glass break instead.
-        filesMatching(['assets/mcfriend/sounds.json']) {
-            filter { line ->
-                line.replace('minecraft:block/amethyst_cluster/break1', 'minecraft:block/glass/break1')
-                    .replace('minecraft:block/amethyst_cluster/break2', 'minecraft:block/glass/break2')
-            }
-        }
     }
     manifest {
         attributes 'MixinConfigs': 'mcfriend.mixins.json,mcfriend-client.mixins.json'

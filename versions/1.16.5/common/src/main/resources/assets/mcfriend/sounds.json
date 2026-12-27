@@ -11,7 +11,7 @@
   "mad4": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad4" ] },
   "mad5": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad5" ] },
   "skills.purr": { "sounds": [ "mcfriend:skills/purr1", "mcfriend:skills/purr2" ] },
-  "skills.amethyst": { "sounds": [ "minecraft:block/amethyst_cluster/break1", "minecraft:block/amethyst_cluster/break2" ] },
+  "skills.amethyst": { "sounds": [ "minecraft:random/glass1", "minecraft:random/glass2" ] },
   "skills.riser": { "sounds": [ "mcfriend:skills/riser_spawner" ] },
   "skills.stone_hit": { "sounds": [ "minecraft:step/stone1", "minecraft:step/stone2", "minecraft:step/stone3" ] }
 }

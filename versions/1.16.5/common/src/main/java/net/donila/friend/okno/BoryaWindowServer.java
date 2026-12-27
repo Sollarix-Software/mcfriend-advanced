@@ -27,6 +27,22 @@ public final class BoryaWindowServer {
         Platform.get().network().s2c(BoryaWindowFigure.TYPE, BoryaWindowFigure.CODEC);
         Platform.get().network().s2c(BoryaWindowWorld.TYPE, BoryaWindowWorld.CODEC);
         Platform.get().network().s2c(BoryaWindowBeings.TYPE, BoryaWindowBeings.CODEC);
+        Platform.get().events().serverTickEnd(server -> {
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (!(player.currentScreenHandler instanceof BoryaWindow)) continue;
+                BoryaWindow window = (BoryaWindow) player.currentScreenHandler;
+                BoryaEntity borya = window.whose();
+                if (borya == null || !borya.isAlive() || borya.getEntityWorld() != player.getServerWorld()) continue;
+                int phase = server.getTicks() + player.getEntityId();
+                if (phase % 5 == 0) {
+                    BoryaWindowWorld delta = WorldAroundBorya.what(window.sent, borya);
+                    if (delta != null) Platform.get().sendToPlayer(player, delta);
+                    Platform.get().sendToPlayer(player, BoryaWindowFigure.from(borya));
+                    Platform.get().sendToPlayer(player, BoryaWindowBeings.from(borya));
+                }
+                if (phase % 10 == 0) Platform.get().sendToPlayer(player, BoryaWindowState.from(borya));
+            }
+        });
         Platform.get().network().onServer(BoryaWindowOpen.TYPE, (requestWord, context) -> context.server().execute(() -> opens2(context.player())));
     }
 

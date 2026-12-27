@@ -28,6 +28,7 @@ extends ScreenHandler {
     public static final int BORYA = 12;
     public static final int FIRST_ARMOR = 8;
     public static final EquipmentSlot[] ARMOR = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    final WorldAroundBorya.Sent sent = new WorldAroundBorya.Sent();
     private final BoryaEntity whose;
 
     public BoryaWindow(int id, PlayerInventory your) {
