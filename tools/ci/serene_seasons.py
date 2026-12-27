@@ -286,6 +286,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
             server.await_log("CI_TOOLTIP_PRIVACY_OK", 15)
             server.send("mcfriend_inventory_test shearing")
             server.await_log("CI_SHEARING_OK", 15)
+            server.send("mcfriend_inventory_test expedition")
+            server.await_log("CI_EXPEDITION_20_OK", 15)
             server.send("mcfriend_inventory_test gift")
             server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")

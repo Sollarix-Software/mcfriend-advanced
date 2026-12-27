@@ -11,6 +11,7 @@ import net.donila.friend.entity.ModEntities;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Excess;
+import net.donila.friend.task.OwnMine;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.tooltip.CompanionTooltip;
@@ -33,6 +34,11 @@ final class InventoryTest {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("mcfriend_inventory_test")
             .requires(source -> source.hasPermission(4))
+            .then(Commands.literal("expedition").executes(context -> {
+                expedition(context.getSource().getLevel());
+                System.out.println("CI_EXPEDITION_20_OK");
+                return 1;
+            }))
             .then(Commands.literal("shearing").executes(context -> {
                 net.donila.friend.check.ShearingCheck.check(context.getSource().getLevel(), (level, who, sheep) -> {
                     try {
@@ -82,6 +88,36 @@ final class InventoryTest {
                 context.getSource().sendSuccess(() -> Component.literal("CI_INVENTORY_RELOADED"), false);
                 return 1;
             })));
+    }
+
+    private static void expedition(ServerLevel level) throws CommandSyntaxException {
+        BoryaEntity who = ModEntities.BORYA.create(level);
+        require(who != null, "expedition actor");
+        who.bag().clearContent();
+        who.bag().setItem(22, new ItemStack(Items.TORCH, 16));
+        who.bag().setItem(23, new ItemStack(Items.COAL));
+        who.bag().setItem(24, new ItemStack(Items.STICK));
+        for (int count : new int[]{0, 1, 3, 4, 16}) {
+            who.bag().setItem(0, new ItemStack(Items.TORCH, count));
+            require(OwnMine.prepareTorchesFromBag(who) == (count >= 4)
+                    && OwnMine.carriedTorchCount(who) == count, "accessible torch count " + count);
+        }
+        require(who.bag().getItem(22).getCount() == 16 && who.bag().getItem(23).is(Items.COAL)
+                && who.bag().getItem(24).is(Items.STICK), "hidden supplies preserved");
+        who.bag().clearContent();
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        who.bag().setItem(1, new ItemStack(Items.BIRCH_LOG));
+        require(OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 4
+                && who.bag().countItem(Items.BIRCH_PLANKS) == 2 && who.bag().countItem(Items.STICK) == 3
+                && who.bag().countItem(Items.OAK_PLANKS) == 0, "birch recipe and leftovers");
+        for (int slot = 0; slot < 27; slot++) who.bag().setItem(slot, new ItemStack(Items.STONE, 64));
+        who.bag().setItem(0, new ItemStack(Items.COAL, 2));
+        who.bag().setItem(1, new ItemStack(Items.STICK, 2));
+        require(!OwnMine.prepareTorchesFromBag(who) && who.bag().getItem(0).getCount() == 2
+                && who.bag().getItem(1).getCount() == 2, "full bag preserves fuel and sticks");
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        require(OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 4
+                && who.bag().getItem(1).getCount() == 1, "last coal frees a torch slot");
     }
 
     private static void fullBagGift(BoryaEntity who, ServerLevel world) throws CommandSyntaxException {

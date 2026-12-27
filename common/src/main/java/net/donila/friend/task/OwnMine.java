@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Toss;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.wheel.Wheel;
@@ -699,7 +700,7 @@ public final class OwnMine {
 
     public static int carriedTorchCount(BoryaEntity who) {
         int n = 0;
-        for (int i = 0; i < 27; i++) {
+        for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.is(Items.TORCH)) {
                 n += s.getCount();
@@ -796,7 +797,7 @@ public final class OwnMine {
     static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
         if (!(who.bag() instanceof BoryaSack sack)) return false;
         if (carriedTorchCount(who) == 0) craftTorchesFromBag(who, 1);
-        for (int slot = 0; slot < 27; slot++) {
+        for (int slot = 0; slot < BoryaSkills.bagSlots(); slot++) {
             ItemStack stack = sack.getItem(slot);
             if (!stack.is(Items.TORCH)) continue;
             ItemStack payment = stack.split(1);
@@ -819,13 +820,14 @@ public final class OwnMine {
     }
 
     private static void craftTorchesFromBag(BoryaEntity who, int torchTarget) {
-        if (!(who.bag() instanceof BoryaSack sack)) {
+        if (!(who.bag() instanceof BoryaSack bag)) {
             return;
         }
         while (carriedTorchCount(who) < torchTarget) {
+            int slots = BoryaSkills.bagSlots();
             int coalSlot = -1;
-            for (int i = 0; i < 27; i++) {
-                ItemStack s = sack.getItem(i);
+            for (int i = 0; i < slots; i++) {
+                ItemStack s = bag.getItem(i);
                 if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
                     coalSlot = i;
                     break;
@@ -834,8 +836,11 @@ public final class OwnMine {
             if (coalSlot < 0) {
                 return;
             }
+            // Stage a batch in accessible slots. A full bag must keep all ingredients.
+            var sack = new net.minecraft.world.SimpleContainer(slots);
+            for (int i = 0; i < slots; i++) sack.setItem(i, bag.getItem(i).copy());
             int stickSlot = -1;
-            for (int i = 0; i < 27; i++) {
+            for (int i = 0; i < slots; i++) {
                 if (sack.getItem(i).is(Items.STICK)) {
                     stickSlot = i;
                     break;
@@ -843,7 +848,7 @@ public final class OwnMine {
             }
             if (stickSlot < 0) {
                 int planksSlot = -1;
-                for (int i = 0; i < 27; i++) {
+                for (int i = 0; i < slots; i++) {
                     ItemStack s = sack.getItem(i);
                     if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
                         planksSlot = i;
@@ -851,15 +856,17 @@ public final class OwnMine {
                     }
                 }
                 if (planksSlot < 0) {
-                    for (int i = 0; i < 27; i++) {
+                    for (int i = 0; i < slots; i++) {
                         ItemStack s = sack.getItem(i);
-                        if (s.is(ItemTags.LOGS)) {
+                        if (s.is(ItemTags.LOGS) && who.level() instanceof ServerLevel level) {
+                            ItemStack planks = WoodenThings.plankFrom(level, s);
+                            if (planks.getCount() < 2) continue;
                             s.shrink(1);
                             if (s.isEmpty()) {
                                 sack.setItem(i, ItemStack.EMPTY);
                             }
-                            if (!storeCrafted(who, sack, new ItemStack(Items.OAK_PLANKS, 4))) return;
-                            for (int j = 0; j < 27; j++) {
+                            if (!sack.addItem(planks).isEmpty()) return;
+                            for (int j = 0; j < slots; j++) {
                                 if (sack.getItem(j).is(ItemTags.PLANKS) && sack.getItem(j).getCount() >= 2) {
                                     planksSlot = j;
                                     break;
@@ -875,8 +882,8 @@ public final class OwnMine {
                     if (d3.isEmpty()) {
                         sack.setItem(planksSlot, ItemStack.EMPTY);
                     }
-                    if (!storeCrafted(who, sack, new ItemStack(Items.STICK, 4))) return;
-                    for (int i = 0; i < 27; i++) {
+                    if (!sack.addItem(new ItemStack(Items.STICK, 4)).isEmpty()) return;
+                    for (int i = 0; i < slots; i++) {
                         if (sack.getItem(i).is(Items.STICK)) {
                             stickSlot = i;
                             break;
@@ -897,7 +904,10 @@ public final class OwnMine {
             if (p.isEmpty()) {
                 sack.setItem(stickSlot, ItemStack.EMPTY);
             }
-            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
+            if (!sack.addItem(new ItemStack(Items.TORCH, 4)).isEmpty()) return;
+            for (int i = 0; i < slots; i++) {
+                if (!ItemStack.matches(bag.getItem(i), sack.getItem(i))) bag.setItem(i, sack.getItem(i));
+            }
         }
     }
 

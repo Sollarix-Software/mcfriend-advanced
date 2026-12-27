@@ -317,6 +317,29 @@ final class ConservationAcceptance {
         player.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
         var target = feet.north();
         who.bag().clearContent();
+        who.bag().setItem(22, new ItemStack(Items.TORCH, 16));
+        who.bag().setItem(23, new ItemStack(Items.COAL));
+        who.bag().setItem(24, new ItemStack(Items.STICK));
+        require(!OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 0,
+                "hidden supplies unavailable");
+        require(!OwnMine.placeTorch(who, () -> { throw new AssertionError("hidden torch placed"); })
+                && who.bag().getItem(22).getCount() == 16 && who.bag().getItem(23).is(Items.COAL)
+                && who.bag().getItem(24).is(Items.STICK), "hidden supplies preserved");
+        who.bag().clearContent();
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        who.bag().setItem(1, new ItemStack(Items.BIRCH_LOG));
+        require(OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 4
+                && who.bag().countItem(Items.BIRCH_PLANKS) == 2 && who.bag().countItem(Items.STICK) == 3
+                && who.bag().countItem(Items.OAK_PLANKS) == 0, "birch recipe and leftovers");
+        for (int slot = 0; slot < 27; slot++) who.bag().setItem(slot, new ItemStack(Items.STONE, 64));
+        who.bag().setItem(0, new ItemStack(Items.COAL, 2));
+        who.bag().setItem(1, new ItemStack(Items.STICK, 2));
+        require(!OwnMine.prepareTorchesFromBag(who) && who.bag().getItem(0).getCount() == 2
+                && who.bag().getItem(1).getCount() == 2, "full bag preserves fuel and sticks");
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        require(OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 4
+                && who.bag().getItem(1).getCount() == 1, "last coal frees a torch slot");
+        who.bag().clearContent();
         who.bag().setItem(0, new ItemStack(Items.COAL));
         who.bag().setItem(1, new ItemStack(Items.STICK));
         require(!OwnMine.placeTorch(who, () -> false) && OwnMine.carriedTorchCount(who) == 4,
