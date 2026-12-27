@@ -27,3 +27,26 @@ def resolved = resolveModVersion()
 project.ext.mod_version = resolved
 project.version = resolved
 logger.lifecycle("mod_version=${resolved}")
+
+// A checked-in beta.txt used to identify every build as the same old working copy.
+// Read the actual checkout (including detached CI and worktree checkouts).
+def checkout = project.projectDir
+while (checkout != null && !new File(checkout, 'version.properties').isFile()) {
+    checkout = checkout.parentFile
+}
+def revision = 'source archive'
+if (checkout != null && new File(checkout, '.git').exists()) {
+    revision = providers.exec {
+        workingDir checkout
+        commandLine 'git', 'rev-parse', '--verify', 'HEAD'
+    }.standardOutput.asText.get().trim()
+}
+
+tasks.named('processResources') {
+    inputs.property 'buildRevision', revision
+    doLast {
+        def stamp = new File(destinationDir, 'assets/mcfriend/beta.txt')
+        stamp.parentFile.mkdirs()
+        stamp.setText(revision + '\n', 'UTF-8')
+    }
+}

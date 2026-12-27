@@ -6,13 +6,31 @@ import subprocess
 import tempfile
 from textwrap import dedent
 import unittest
+import zipfile
 
-from release_assets import feeds, prepare
+from release_assets import feeds, prepare, verify_revision
 
 WORKFLOW = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
 
 class ReleaseSafety(unittest.TestCase):
+    def test_require_the_same_checkout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            names = ["first.jar", "second.jar"]
+            def write(name, stamp):
+                with zipfile.ZipFile(root / name, "w") as jar:
+                    jar.writestr("assets/mcfriend/beta.txt", stamp + "\n")
+            for name in names:
+                write(name, "a" * 40)
+            verify_revision(root, names, "a" * 40)
+            with self.assertRaises(ValueError):
+                verify_revision(root, names, "b" * 40)
+            for stale in ["b" * 40, "source archive", "old beta"]:
+                write(names[0], stale)
+                with self.assertRaises(ValueError):
+                    verify_revision(root, names)
+
     def shell(self, script, **env):
         with tempfile.TemporaryDirectory() as directory:
             return subprocess.run(

@@ -234,7 +234,7 @@ jobs:
           set -euo pipefail
           (cd dist && test "$(find . -name '*.sha256' | wc -l)" = 7 && sha256sum --strict -c *.sha256)
           mv dist/*.sha256 "$RUNNER_TEMP/"
-          python3 tools/ci/release_assets.py dist "$VER"
+          python3 tools/ci/release_assets.py dist "$VER" "$(git rev-parse HEAD)"
 
       - name: Build provenance attestation
         uses: actions/attest-build-provenance@v4

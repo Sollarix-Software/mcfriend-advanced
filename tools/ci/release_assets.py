@@ -1,5 +1,6 @@
 """Verify the assembled release before touching GitHub. Requires Python 3.11+."""
 import json
+import re
 from pathlib import Path
 import sys
 import tomllib
@@ -109,11 +110,24 @@ def feeds(version):
     return result
 
 
-def prepare(directory, version):
+def verify_revision(directory, names, expected=None):
+    revisions = set()
+    for name in names:
+        with zipfile.ZipFile(directory / name) as jar:
+            revision = jar.read("assets/mcfriend/beta.txt").decode("utf-8").strip()
+        require(re.fullmatch(r"[a-f0-9]{40}", revision), f"{name}: invalid build revision")
+        revisions.add(revision)
+    require(len(revisions) == 1, f"Mixed build revisions: {sorted(revisions)}")
+    if expected is not None:
+        require(revisions == {expected}, f"Expected {expected}, got {sorted(revisions)}")
+
+
+def prepare(directory, version, revision=None):
     expected = {f"mcfriend-{version}-{mc}-{loader}.jar": (mc, loader)
                 for mc, loaders in TARGETS.items() for loader in loaders}
     actual = {p.name for p in directory.iterdir()}
     require(actual == expected.keys(), f"Unexpected or missing assets: {actual ^ expected.keys()}")
+    verify_revision(directory, expected, revision)
     for name, (mc, loader) in expected.items():
         verify(directory / name, version, mc, loader)
     for name, data in feeds(version).items():
@@ -121,4 +135,4 @@ def prepare(directory, version):
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), sys.argv[2])
+    prepare(Path(sys.argv[1]), sys.argv[2], *sys.argv[3:])
