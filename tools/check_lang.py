@@ -33,6 +33,8 @@ import re
 import sys
 from pathlib import Path
 
+from ci.client_assets import PORTS as TARGET_ROOTS, ui_literals
+
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common" / "src" / "main"
 PORTS = sorted((ROOT / "versions").glob("*/common/src/main"))
@@ -119,10 +121,14 @@ ru_dir = RES / "lines"
 ru_files = {p.name for p in ru_dir.glob("*.md")}
 ui_en = load(LANG / "ui_en.json") if (LANG / "ui_en.json").is_file() else {}
 ui_keys = set(ui_en)
-for port in PORTS:
-    fallback = port / "resources" / "assets" / "mcfriend" / "lang" / "ui_en.json"
-    if fallback.is_file():
-        ui_keys.update(load(fallback))
+# Словарь порта заменяет общий файл целиком.
+for mc, root in TARGET_ROOTS.items():
+    main = root / "common/src/main"
+    overlay = main / "resources/assets/mcfriend/lang/ui_en.json"
+    dictionary = load(overlay) if overlay.is_file() else ui_en
+    for key in sorted(ui_literals(main)):
+        if not dictionary.get(key, "").strip() or dictionary[key] == key:
+            errors.append(f"{mc}: нет английского перевода для «{key}»")
 
 for name in sorted(ru_files):
     phrases = sum(bool(num.match(line)) for line in (ru_dir / name).read_text(encoding="utf-8").splitlines())
@@ -202,7 +208,7 @@ for lang in languages:
     if ui_path.is_file():
         ui = load(ui_path)
         check_ui(lang, ui, f"ui_{lang}.json")
-        parts.append(f"ui_{lang}: {len(ui_keys)} строк с учётом портов" if lang == FALLBACK else f"ui_{lang}: {len(ui_keys & ui.keys())}/{len(ui_keys)} строк")
+        parts.append(f"ui_{lang}: {len(ui_keys)} строк в общем словаре" if lang == FALLBACK else f"ui_{lang}: {len(ui_keys & ui.keys())}/{len(ui_keys)} строк")
     elif lang == FALLBACK:
         errors.append("lang/ui_en.json: нет файла")
     else:
@@ -234,7 +240,9 @@ for ver in sorted((ROOT / "versions").glob("*/common/src/main/resources/assets/m
             if shared.is_file() and shared.read_bytes() == p.read_bytes():
                 warnings.append(f"{rel}: точная копия общего файла из common/, её можно удалить")
             if p.suffix == ".json":
-                load(p)
+                values = load(p)
+                if p.name == "ui_en.json":
+                    check_ui(FALLBACK, values, str(rel))
             if d.startswith("lines_") and not (ver / "lines" / p.name).is_file() and not (RES / "lines" / p.name).is_file():
                 errors.append(f"{rel}: нет русского двойника ни в версии, ни в common/")
 

@@ -30,7 +30,7 @@ public final class RouteLoad implements ModInitializer {
     private ThreadPoolExecutor pool;
     private Field snapshot;
     private boolean bounded;
-    private int phase, tick, peak, maxAge, unfinished;
+    private int phase, tick, peak, maxAge, unfinished, reached, columns;
     private long start;
     private BlockPos origin;
 
@@ -87,7 +87,7 @@ public final class RouteLoad implements ModInitializer {
         actors.clear();
         cancelled.clear();
         firstSeen.clear();
-        peak = maxAge = unfinished = 0;
+        peak = maxAge = unfinished = reached = columns = 0;
         for (int i = 0; i < SIZES[phase]; i++) {
             var actor = java.util.Objects.requireNonNull(ModEntities.BORYA.create(server.overworld()));
             actor.moveTo(origin.offset(i % 10, 0, i / 10), 0, 0);
@@ -98,7 +98,9 @@ public final class RouteLoad implements ModInitializer {
     private void cancel() {
         for (Thinker request : requests) {
             if (!request.ready()) unfinished++;
+            else if (request.answer().reached()) reached++;
             request.drop();
+            if (bounded && !request.answer().isEmpty()) throw new IllegalStateException("stale route");
             cancelled.add(request);
         }
         requests.clear();
@@ -118,14 +120,17 @@ public final class RouteLoad implements ModInitializer {
         if (++tick < WARMUP + SAMPLES + DRAIN) return;
         int retained = 0;
         try {
-            for (Thinker request : cancelled) if (snapshot.get(request) != null) retained++;
+            for (Thinker request : cancelled) {
+                if (snapshot.get(request) != null) retained++;
+                columns += request.chunks();
+            }
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }
         Arrays.sort(nanos);
         System.out.printf(Locale.ROOT,
-            "CI_ROUTE_SAMPLE actors=%d median_ms=%.3f p95_ms=%.3f p99_ms=%.3f peak_queue=%d oldest_ticks=%d cancelled_pending=%d retained_snapshots=%d%n",
-            actors.size(), percentile(50), percentile(95), percentile(99), peak, maxAge, unfinished, retained);
+            "CI_ROUTE_SAMPLE actors=%d median_ms=%.3f p95_ms=%.3f p99_ms=%.3f peak_queue=%d oldest_ticks=%d cancelled_pending=%d retained_snapshots=%d reached=%d columns=%d%n",
+            actors.size(), percentile(50), percentile(95), percentile(99), peak, maxAge, unfinished, retained, reached, columns);
         if (bounded && (peak > 32 || retained != 0)) throw new IllegalStateException("route queue failed to drain");
         tick = 0;
         if (++phase == SIZES.length) {

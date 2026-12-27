@@ -3,8 +3,7 @@
  */
 package net.donila.friend.move;
 
-import java.util.HashMap;
-import java.util.Map;
+import net.donila.friend.shim.SectionCopy;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -20,15 +19,19 @@ public final class Snapshot
 implements BlockView {
     private static final BlockState AIR = Blocks.AIR.getDefaultState();
     private static final BlockState UNKNOWN = Blocks.BARRIER.getDefaultState();
-    private final Map<Long, WorldChunk> chunks;
+    private static final java.util.Map<World, RouteColumns.TickCache<Column>> CACHES = new java.util.WeakHashMap<>();
+
+    public static void clearCopies() {
+        for (RouteColumns.TickCache<Column> cache : CACHES.values()) cache.clear();
+    }
+
+    private final RouteColumns<World, Column> chunks;
     private final int minY;
     private final int height;
     private final boolean ultraWarm;
     private int unknown;
-    private WorldChunk recent;
-    private long recentKey = Long.MIN_VALUE;
 
-    private Snapshot(Map<Long, WorldChunk> chunks, int minY, int height, boolean ultraWarm) {
+    private Snapshot(RouteColumns<World, Column> chunks, int minY, int height, boolean ultraWarm) {
         this.chunks = chunks;
         this.minY = minY;
         this.height = height;
@@ -39,34 +42,43 @@ implements BlockView {
         return this.ultraWarm;
     }
 
-    public ChunkSection section(int sectionX, int sectionY, int sectionZ) {
-        WorldChunk chunk = this.chunkAt(sectionX, sectionZ);
-        if (chunk == null) {
-            return null;
-        }
-        ChunkSection[] sections = chunk.getSectionArray();
-        int index = sectionY;
-        if (index < 0 || index >= sections.length) {
-            return null;
-        }
-        ChunkSection section = sections[index];
-        return section == null || section.isEmpty() ? null : section;
+    public ChunkSection section(int x, int y, int z) {
+        Column column = chunks.get(x, z);
+        int index = y - (minY >> 4);
+        return column == null || index < 0 || index >= column.sections.length ? null : column.sections[index];
     }
 
     public static Snapshot around(World level, BlockPos centre, int radius) {
-        int fromX = centre.getX() - radius >> 4;
-        int toX = centre.getX() + radius >> 4;
-        int fromZ = centre.getZ() - radius >> 4;
-        int toZ = centre.getZ() + radius >> 4;
-        HashMap<Long, WorldChunk> taken = new HashMap<Long, WorldChunk>();
-        for (int x = fromX; x <= toX; ++x) {
-            for (int z = fromZ; z <= toZ; ++z) {
-                WorldChunk full = level.getChunkManager().getWorldChunk(x, z);
-                if (full == null) continue;
-                taken.put(Snapshot.key(x, z), full);
+        RouteColumns<World, Column> columns = new RouteColumns<>(level, level.getServer(),
+            centre.getX(), centre.getZ(), radius,
+            CACHES.computeIfAbsent(level, ignored -> new RouteColumns.TickCache<>()), Snapshot::capture);
+        return new Snapshot(columns, 0, level.getHeight(), level.getDimension().isUltrawarm());
+    }
+
+    void cancel() {
+        chunks.cancel();
+    }
+
+    private static Column capture(World level, int x, int z) {
+        WorldChunk chunk = level.getChunkManager().getWorldChunk(x, z);
+        return chunk == null ? null : new Column(chunk);
+    }
+
+    private static final class Column {
+        final ChunkSection[] sections;
+        final int[] tops = new int[256];
+
+        Column(WorldChunk chunk) {
+            ChunkSection[] source = chunk.getSectionArray();
+            sections = new ChunkSection[source.length];
+            for (int i = 0; i < source.length; i++) {
+                ChunkSection section = source[i];
+                if (section != null && !section.isEmpty()) sections[i] = SectionCopy.copy(section);
+            }
+            for (int i = 0; i < tops.length; i++) {
+                tops[i] = chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, i & 15, i >> 4) + 1;
             }
         }
-        return new Snapshot(taken, 0, level.getHeight(), level.getDimension().isUltrawarm());
     }
 
     public int unknown() {
@@ -77,30 +89,16 @@ implements BlockView {
         return this.chunks.size();
     }
 
-    private static long key(int chunkX, int chunkZ) {
-        return (long)chunkX << 32 ^ (long)chunkZ & 0xFFFFFFFFL;
-    }
-
     public BlockState getBlockState(BlockPos pos) {
         int y = pos.getY();
-        if (y < this.minY || y >= this.minY + this.height) {
-            return AIR;
-        }
-        WorldChunk chunk = this.chunkAt(pos.getX() >> 4, pos.getZ() >> 4);
-        if (chunk == null) {
-            ++this.unknown;
+        if (y < minY || y >= minY + height) return AIR;
+        Column column = chunks.get(pos.getX() >> 4, pos.getZ() >> 4);
+        if (column == null) {
+            unknown++;
             return UNKNOWN;
         }
-        ChunkSection[] sections = chunk.getSectionArray();
-        int index = y >> 4;
-        if (index < 0 || index >= sections.length) {
-            return AIR;
-        }
-        ChunkSection section = sections[index];
-        if (section == null || section.isEmpty()) {
-            return AIR;
-        }
-        return section.getBlockState(pos.getX() & 0xF, y & 0xF, pos.getZ() & 0xF);
+        ChunkSection section = column.sections[(y - minY) >> 4];
+        return section == null ? AIR : section.getBlockState(pos.getX() & 15, y & 15, pos.getZ() & 15);
     }
 
     public FluidState getFluidState(BlockPos pos) {
@@ -120,19 +118,7 @@ implements BlockView {
     }
 
     public int top(int x, int z) {
-        WorldChunk chunk = this.chunkAt(x >> 4, z >> 4);
-        return chunk == null ? Integer.MIN_VALUE : chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x & 0xF, z & 0xF) + 1;
-    }
-
-    private WorldChunk chunkAt(int chunkX, int chunkZ) {
-        long want = Snapshot.key(chunkX, chunkZ);
-        if (want == this.recentKey) {
-            return this.recent;
-        }
-        WorldChunk found = this.chunks.get(want);
-        this.recentKey = want;
-        this.recent = found;
-        return found;
+        Column column = chunks.get(x >> 4, z >> 4);
+        return column == null ? Integer.MIN_VALUE : column.tops[(z & 15) * 16 + (x & 15)];
     }
 }
-

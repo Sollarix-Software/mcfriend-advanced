@@ -109,12 +109,12 @@ public final class BoryaWindowServer {
         // A shared companion can have several viewers. Only scan its surroundings once per update.
         if (server.getTickCount() % 2 == 0) {
             var figures = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowFigure>();
-            var beings = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowBeings>();
+            var beings = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowBeings.Scene>();
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
                     var who = window.whose();
                     Platform.get().sendToPlayer(player, figures.computeIfAbsent(who, BoryaWindowFigure::from));
-                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, actor -> BoryaWindowBeings.from(actor, window.world3)));
+                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, BoryaWindowBeings::nearby).visibleTo(window.world3));
                 }
             }
         }

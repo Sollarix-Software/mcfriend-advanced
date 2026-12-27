@@ -36,6 +36,10 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
     private static final int END = 255;
 
     public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
+        return nearby(borya).visibleTo(viewer);
+    }
+
+    static Scene nearby(BoryaEntity borya) {
         AABB where = borya.getBoundingBox().inflate(30.0);
         List<Entity> nearby = borya.level()
             .getEntities(
@@ -46,16 +50,33 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
                     && ex.getType() != EntityType.MARKER
                     && ex.getType() != EntityType.INTERACTION
                     && ex.getType() != EntityType.AREA_EFFECT_CLOUD
-                    && WorldAroundBorya.sawBorya(viewer, ex.getX(), ex.getY() + 0.1, ex.getZ())
             );
         nearby.sort(Comparator.<Entity>comparingInt(ex -> ex instanceof LivingEntity ? 0 : 1).thenComparingDouble(borya::distanceToSqr));
-        List<BoryaWindowBeings.Being> who2 = new ArrayList<>();
+        return new Scene(nearby);
+    }
 
-        for (Entity e : nearby.subList(0, Math.min(48, nearby.size()))) {
-            who2.add(tookOff(e));
+    // Only shared for this tick. Each viewer has its own visibility history.
+    static final class Scene {
+        private final List<Entity> nearby;
+        private BoryaWindowBeings previous;
+        private final java.util.Map<Entity, Being> captured = new java.util.IdentityHashMap<>();
+
+        Scene(List<Entity> nearby) {
+            this.nearby = nearby;
         }
 
-        return new BoryaWindowBeings(who2);
+        BoryaWindowBeings visibleTo(WorldAroundBorya.Sent viewer) {
+            List<Being> visible = new ArrayList<>();
+            for (Entity entity : nearby) {
+                if (!WorldAroundBorya.sawBorya(viewer, entity.getX(), entity.getY() + 0.1, entity.getZ())) continue;
+                visible.add(captured.computeIfAbsent(entity, BoryaWindowBeings::tookOff));
+                if (visible.size() == NOT_MORE) break;
+            }
+            if (previous == null || !visible.equals(previous.who2())) {
+                previous = new BoryaWindowBeings(visible);
+            }
+            return previous;
+        }
     }
 
     static BoryaWindowBeings.Being tookOff(Entity e) {

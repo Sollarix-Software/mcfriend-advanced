@@ -51,7 +51,7 @@ def affected(path):
         return {F16, F21}
     if path.startswith(".github/actions/forge-gradle/"):
         return {G21}
-    if path in {".github/workflows/ci.yml", "tools/ci/changes.py", "tools/ci/release_assets.py",
+    if path in {".github/workflows/ci.yml", "tools/ci/changes.py", "tools/ci/client_assets.py", "tools/ci/release_assets.py",
                 "tools/ci/gradle-retry.sh", "tools/ci/central-retry.gradle"}:
         return ALL
     if path in {"tools/ci/SettingsAcceptance.java", "tools/ci/settings-acceptance.gradle"}:
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     if files is not None and os.environ.get("LIVE") == "1":
         # Changing the PR selector or a packaging check does not change the game.
         files = [p for p in files if not p.startswith((".github/workflows/", "tools/ci/changes.py",
-                                                        "tools/ci/release_assets.py"))]
+                                                        "tools/ci/client_assets.py", "tools/ci/release_assets.py"))]
     targets, analyze = plan(files)
     rows = live_matrix(targets)
     print("Selected builds:", sorted(targets), "CodeQL:", analyze)

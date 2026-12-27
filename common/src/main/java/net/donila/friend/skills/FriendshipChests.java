@@ -1,5 +1,10 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.donila.friend.box.Box;
+import net.donila.friend.box.HomeStorage;
+import net.donila.friend.home.HomeMemory.Home;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,7 +15,6 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.AABB;
 
@@ -19,64 +23,67 @@ public final class FriendshipChests {
     private FriendshipChests() {
     }
 
-    public static java.util.List<BlockPos> candidates(ServerLevel world, BlockPos center) {
-        java.util.List<BlockPos> result = new java.util.ArrayList<>();
+    public static final class Candidate {
+        private final BlockPos pos;
+        private final Mark mark;
+        private final net.minecraft.world.level.block.entity.BlockEntity original;
+
+        private Candidate(ServerLevel world, BlockPos pos, Mark mark) {
+            this.original = world.getBlockEntity(pos);
+            this.pos = pos.immutable();
+            this.mark = mark;
+        }
+    }
+
+    public static List<Candidate> candidates(ServerLevel world, BlockPos center, Home home) {
+        List<Candidate> result = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -4, -16), center.offset(16, 4, 16))) {
             if (!world.hasChunkAt(pos)) continue;
             var block = world.getBlockState(pos).getBlock();
-            if (block instanceof ChestBlock || block instanceof BarrelBlock) result.add(pos.immutable());
+            if (!(block instanceof ChestBlock || block instanceof BarrelBlock) || !HomeStorage.allowed(world, pos, home)) continue;
+            Mark mark = mark(world, pos);
+            if (mark.personal) continue;
+            BlockPos other = HomeStorage.other(world, pos);
+            if (!other.equals(pos) && mark(world, other).personal) continue;
+            result.add(new Candidate(world, pos, mark));
         }
         return result;
     }
 
-    public static Container find(ServerLevel world, java.util.List<BlockPos> candidates, ItemStack stack) {
-        Container exactFrame = null;
-        Container exactSign = null;
-        Container categoryFrame = null;
-        Container categorySign = null;
-        Container misc = null;
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        String itemName = stack.getHoverName().getString();
-        String category = categoryOfItem(itemId);
-        for (BlockPos pos : candidates) {
-            if (!world.hasChunkAt(pos)) continue;
-            if (!(world.getBlockState(pos).getBlock() instanceof ChestBlock)
-                && !(world.getBlockState(pos).getBlock() instanceof BarrelBlock)) {
-                continue;
-            }
-            BlockEntity entity = world.getBlockEntity(pos);
-            if (!(entity instanceof Container container)) {
-                continue;
-            }
-            Mark mark = mark(world, pos);
-            if (mark.personal) {
-                continue;
-            }
-            if (mark.frameExact != null && ItemStack.isSameItemSameComponents(mark.frameExact, stack) && exactFrame == null) {
-                exactFrame = container;
-            } else if (mark.signText != null && FriendshipRules.exactItemName(mark.signText, itemName) && exactSign == null) {
-                exactSign = container;
-            } else if (mark.frameCategory != null && mark.frameCategory.equals(category) && categoryFrame == null) {
-                categoryFrame = container;
-            } else if (mark.signCategory != null && mark.signCategory.equals(category) && categorySign == null) {
-                categorySign = container;
-            } else if ("misc".equals(mark.signCategory) && misc == null) {
-                misc = container;
-            }
+    public static Container find(ServerLevel world, Home home, List<Candidate> candidates, ItemStack stack) {
+        String category = categoryOfItem(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        String name = stack.getHoverName().getString();
+        BlockPos best = null;
+        int priority = Integer.MAX_VALUE;
+        for (Candidate candidate : candidates) {
+            Mark mark = candidate.mark;
+            int rank;
+            if (mark.frameExact != null && ItemStack.isSameItemSameComponents(mark.frameExact, stack)) rank = 0;
+            else if (mark.signText != null && FriendshipRules.exactItemName(mark.signText, name)) rank = 1;
+            else if (category.equals(mark.frameCategory)) rank = 2;
+            else if (category.equals(mark.signCategory)) rank = 3;
+            else if ("misc".equals(mark.signCategory)) rank = 4;
+            else continue;
+            if (rank >= priority) continue;
+            if (!world.hasChunkAt(candidate.pos) || world.getBlockEntity(candidate.pos) != candidate.original) continue;
+            Container box = Box.at(world, home, candidate.pos);
+            if (box == null || !hasSpace(box, stack)) continue;
+            best = candidate.pos;
+            priority = rank;
+            if (rank == 0) break;
         }
-        if (exactFrame != null) {
-            return exactFrame;
+        // Never cache permission or a live container across bag slots.
+        return best == null ? null : Box.at(world, home, best);
+    }
+
+    private static boolean hasSpace(Container box, ItemStack stack) {
+        int limit = Math.min(box.getMaxStackSize(), stack.getMaxStackSize());
+        for (int i = 0; i < box.getContainerSize(); i++) {
+            if (!box.canPlaceItem(i, stack)) continue;
+            ItemStack existing = box.getItem(i);
+            if (existing.getCount() < limit && (existing.isEmpty() || ItemStack.isSameItemSameComponents(existing, stack))) return true;
         }
-        if (exactSign != null) {
-            return exactSign;
-        }
-        if (categoryFrame != null) {
-            return categoryFrame;
-        }
-        if (categorySign != null) {
-            return categorySign;
-        }
-        return misc;
+        return false;
     }
 
     static String categoryOfItem(String itemId) {
@@ -123,7 +130,7 @@ public final class FriendshipChests {
         }
         for (Direction direction : Direction.values()) {
             BlockPos signPos = pos.relative(direction);
-            if (world.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
+            if (world.hasChunkAt(signPos) && world.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
                 String text = text(sign);
                 if (text.isBlank()) {
                     continue;

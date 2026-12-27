@@ -24,6 +24,12 @@ public final class WindowAcceptance {
         var second = new BoryaWindow(2, b.inventory, who);
         a.currentScreenHandler = first;
         b.currentScreenHandler = second;
+        var scene = new BoryaWindowBeings.Scene(List.of(who));
+        var hidden = new WorldAroundBorya.Sent();
+        hidden.saw22 = new WorldAroundBorya.Seen(0, 0, 0, 1, 1);
+        if (scene.visibleTo(first.sent).who2().size() != 1 || !scene.visibleTo(hidden).who2().isEmpty()
+                || scene.visibleTo(second.sent).who2().size() != 1)
+            throw new IllegalStateException("visibility leaked between viewers");
         var viewers = List.of(a, b);
         List<CustomPayload> left = new ArrayList<>(), right = new ArrayList<>();
         for (int tick = 1; tick <= 20; tick++) {

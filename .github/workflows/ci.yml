@@ -64,6 +64,8 @@ jobs:
         run: |
           javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/move/RouteQueue.java tools/ci/RouteQueueAcceptance.java
           java -cp "$RUNNER_TEMP" RouteQueueAcceptance
+          javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/move/RouteColumns.java tools/ci/RouteColumnsAcceptance.java
+          java -cp "$RUNNER_TEMP" net.donila.friend.move.RouteColumnsAcceptance
 
       - name: Verify repeated player hits and refusal expiry
         run: |
@@ -218,7 +220,7 @@ jobs:
           loader, mc = os.environ["TARGET"].split("-", 1)
           version = os.environ["VERSION"]
           jar, = Path(os.environ["LIBS"]).glob(f"mcfriend-*{version}.jar")
-          verify(jar, version, mc, loader)
+          verify(jar, version, mc, loader, check_client=True)
           PY
 
       - name: Verify packaged NeoForge 1.20.1 jar
@@ -321,7 +323,7 @@ jobs:
           python3 -u versions/1.16.5/tools/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
-          PYTHONPATH=tools/ci python3 -c 'from release_assets import verify; import sys; verify("versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar", sys.argv[1], "1.16.5", "forge")' "$version"
+          PYTHONPATH=tools/ci python3 -c 'from release_assets import verify; import sys; verify("versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar", sys.argv[1], "1.16.5", "forge", check_client=True)' "$version"
       - name: Verify Forge 1.16.5 JAR
         run: |
           python3 - <<'PY'

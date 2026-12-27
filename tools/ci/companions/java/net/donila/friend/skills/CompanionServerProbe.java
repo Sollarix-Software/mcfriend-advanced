@@ -7,6 +7,7 @@ import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.entity.Companions;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.wheel.Wheel;
@@ -16,6 +17,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -161,6 +164,7 @@ public final class CompanionServerProbe {
             park(world, alpha, beta, first, second);
             net.donila.friend.mind.Settings.get().companionMeetings = true;
             editBag(alpha, first, second);
+            verifySearchGlow(alpha, first);
             // Start the encounter with both idle on the same flat floor, after both UIs closed.
             for (BoryaEntity actor : java.util.List.of(first, second)) {
                 actor.tasks().interrupted(actor, "CI meeting setup");
@@ -202,6 +206,22 @@ public final class CompanionServerProbe {
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
         }
+    }
+
+    private static void verifySearchGlow(ServerPlayer player, BoryaEntity actor) {
+        for (boolean before : new boolean[]{true, false}) {
+            var external = new MobEffectInstance(MobEffects.GLOWING, 15, 1);
+            if (before) actor.addEffect(external);
+            ActiveSearch.toggle(player);
+            require(actor.isCurrentlyGlowing(), "active search has no outline");
+            if (!before) actor.addEffect(external);
+            ActiveSearch.stop(player, false);
+            require(actor.getEffect(MobEffects.GLOWING) == external && external.getDuration() == 15,
+                "search changed an external glow");
+            actor.removeEffect(MobEffects.GLOWING);
+            require(!actor.isCurrentlyGlowing(), "outline after search and effect ended");
+        }
+        System.out.println("CI_SEARCH_GLOW_OK");
     }
 
     private static void editBag(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign) {

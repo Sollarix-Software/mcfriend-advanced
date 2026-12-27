@@ -4030,6 +4030,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         net.donila.friend.debug.ActionLog.forget(this.getId(), this.level().isClientSide);
         if (this.meetings != null) this.cancelMeeting();
         if (!this.level().isClientSide) {
+            cancelRouteSearch();
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {
                 this.otherWorld.release2(this);
@@ -4269,6 +4270,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         }
 
         nbt.put("Выключатели", mine);
+    }
+
+    // Vanilla syncs this flag. Search must never replace or remove a potion effect.
+    @Override
+    public boolean isCurrentlyGlowing() {
+        return super.isCurrentlyGlowing()
+            || (!level().isClientSide && net.donila.friend.glow.ActiveSearch.tracks(getUUID()));
     }
 
     @Override

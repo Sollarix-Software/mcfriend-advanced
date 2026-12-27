@@ -330,7 +330,9 @@ public final class Excess {
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack there2 = boxN.getItem(i);
             if (!there2.isEmpty() && ItemStack.isSameItemSameComponents(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
+                int space = Math.min(there2.getMaxStackSize(), boxN.getMaxStackSize()) - there2.getCount();
+                if (space <= 0) continue;
+                int n = Math.min(space, s.getCount());
                 there2.grow(n);
                 s.shrink(n);
             }

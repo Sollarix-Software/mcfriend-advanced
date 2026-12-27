@@ -56,17 +56,7 @@ final class HouseholdHelp implements Task {
         }
         BlockPos center = BlockPos.containing(home.x(), who.getY(), home.z());
         nextScan = now + 100;
-        BlockPos furnace = findFurnace(world, center);
-        if (furnace != null) {
-            this.target = furnace;
-            this.selectedFurnace = (AbstractFurnaceBlockEntity) world.getBlockEntity(furnace);
-            this.mode = "fuel";
-            return true;
-        }
-        BlockPos door = findDoor(world, who, center);
-        if (door != null && now >= who.friendshipState().lastDoorClose + 200) {
-            this.target = door;
-            this.mode = "door";
+        if (selectWork(world, center, hasFuel(who), now >= who.friendshipState().lastDoorClose + 200)) {
             return true;
         }
         if (hasSortable(who)) {
@@ -116,16 +106,42 @@ final class HouseholdHelp implements Task {
         return this.target == null;
     }
 
-    private static BlockPos findFurnace(ServerLevel world, BlockPos center) {
+    private static boolean hasFuel(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            if (usableFuel(who, i, who.bag().getItem(i))) return true;
+        }
+        return false;
+    }
+
+    private static boolean usableFuel(BoryaEntity who, int slot, ItemStack stack) {
+        return !stack.isEmpty() && !FriendshipLoot.rescued(who, slot)
+            && FriendshipRules.safeFurnaceFuel(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount());
+    }
+
+    // Remember the first eligible door, but keep furnace priority in the same pass.
+    private boolean selectWork(ServerLevel world, BlockPos center, boolean fuel, boolean doors) {
+        if (!fuel && !doors) return false;
+        BlockPos door = null;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -3, -16), center.offset(16, 3, 16))) {
-            if (world.hasChunkAt(pos) && world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace
-                && !furnace.getItem(0).isEmpty()
-                && furnace.getItem(1).isEmpty()
+            if (!world.hasChunkAt(pos)) continue;
+            BlockState state = world.getBlockState(pos);
+            if (fuel && state.hasBlockEntity() && world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace
+                && !furnace.getItem(0).isEmpty() && furnace.getItem(1).isEmpty()
                 && furnace.saveWithoutMetadata(world.registryAccess()).getShort("BurnTime") <= 0) {
-                return pos.immutable();
+                target = pos.immutable();
+                selectedFurnace = furnace;
+                mode = "fuel";
+                return true;
+            }
+            if (doors && door == null && canClose(world, pos, state)) {
+                door = pos.immutable();
+                if (!fuel) break;
             }
         }
-        return null;
+        if (door == null) return false;
+        target = door;
+        mode = "door";
+        return true;
     }
 
     static void fuel(BoryaEntity who, ServerLevel world, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
@@ -136,13 +152,7 @@ final class HouseholdHelp implements Task {
         BoryaSack bag = (BoryaSack) who.bag();
         for (int i = 0; i < 27; i++) {
             ItemStack stack = bag.getItem(i);
-            if (stack.isEmpty()) {
-                continue;
-            }
-            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-            if (!FriendshipRules.safeFurnaceFuel(id, stack.getCount()) || FriendshipLoot.rescued(who, i)) {
-                continue;
-            }
+            if (!usableFuel(who, i, stack)) continue;
             int put = stack.is(net.minecraft.world.item.Items.COAL_BLOCK) ? 1 : Math.min(8, stack.getCount());
             ItemStack current = furnace.getItem(1);
             if (!furnace.canPlaceItem(1, stack)
@@ -163,34 +173,17 @@ final class HouseholdHelp implements Task {
         }
     }
 
-    private static BlockPos findDoor(ServerLevel world, BoryaEntity who, BlockPos center) {
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -3, -16), center.offset(16, 3, 16))) {
-            if (!world.hasChunkAt(pos)) continue;
-            BlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof DoorBlock) {
-                if (state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) {
-                    continue;
-                }
-                if (!state.getValue(BlockStateProperties.OPEN) || state.is(net.minecraft.world.level.block.Blocks.IRON_DOOR)
-                    || world.hasNeighborSignal(pos)) {
-                    continue;
-                }
-            } else if (state.getBlock() instanceof FenceGateBlock) {
-                if (!state.getValue(BlockStateProperties.OPEN) || world.hasNeighborSignal(pos)) {
-                    continue;
-                }
-            } else {
-                continue;
-            }
-            if (world.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 3.0, p -> true) != null) {
-                continue;
-            }
-            if (!world.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(pos).inflate(3.0)).isEmpty()) {
-                continue;
-            }
-            return pos.immutable();
+    private static boolean canClose(ServerLevel world, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof DoorBlock) {
+            if (state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
+                || state.is(net.minecraft.world.level.block.Blocks.IRON_DOOR)) return false;
+        } else if (!(state.getBlock() instanceof FenceGateBlock)) {
+            return false;
         }
-        return null;
+        return state.getValue(BlockStateProperties.OPEN) && !world.hasNeighborSignal(pos)
+            && world.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 3.0, p -> true) == null
+            && world.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(3.0)).isEmpty();
     }
 
     private static void close(BoryaEntity who, ServerLevel world, BlockPos pos) {
@@ -210,8 +203,8 @@ final class HouseholdHelp implements Task {
     }
 
     private static boolean hasSortable(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
-            if (!who.bag().getItem(i).isEmpty() && !FriendshipLoot.rescued(who, i) && i >= 2) {
+        for (int i = 2; i < 27; i++) {
+            if (!who.bag().getItem(i).isEmpty() && !FriendshipLoot.rescued(who, i)) {
                 return true;
             }
         }
@@ -220,42 +213,25 @@ final class HouseholdHelp implements Task {
 
     private static void sort(BoryaEntity who, ServerLevel world) {
         HomeMemory.Home home = who.home().home();
-        if (home == null) {
+        if (home == null || !HouseholdChests.mayWork(who)) {
             return;
         }
         BlockPos center = BlockPos.containing(home.x(), who.getY(), home.z());
-        var candidates = FriendshipChests.candidates(world, center);
+        var candidates = FriendshipChests.candidates(world, center, home);
         BoryaSack bag = (BoryaSack) who.bag();
         for (int i = 2; i < 27; i++) {
             ItemStack stack = bag.getItem(i);
             if (stack.isEmpty() || FriendshipLoot.rescued(who, i)) {
                 continue;
             }
-            Container chest = FriendshipChests.find(world, candidates, stack);
+            Container chest = FriendshipChests.find(world, home, candidates, stack);
             if (chest == null) {
                 continue;
             }
-            ItemStack leftover = insert(chest, stack.copy());
+            ItemStack leftover = Excess.inBoxN(chest, stack.copy());
+            chest.setChanged();
             bag.setItem(i, leftover);
         }
         bag.setChanged();
-    }
-
-    private static ItemStack insert(Container container, ItemStack stack) {
-        ItemStack remaining = stack.copy();
-        for (int i = 0; i < container.getContainerSize() && !remaining.isEmpty(); i++) {
-            ItemStack there = container.getItem(i);
-            if (there.isEmpty()) {
-                container.setItem(i, remaining);
-                remaining = ItemStack.EMPTY;
-            } else if (ItemStack.isSameItemSameComponents(there, remaining)
-                && there.getCount() < there.getMaxStackSize()) {
-                int move = Math.min(remaining.getCount(), there.getMaxStackSize() - there.getCount());
-                there.grow(move);
-                remaining.shrink(move);
-            }
-        }
-        container.setChanged();
-        return remaining;
     }
 }
