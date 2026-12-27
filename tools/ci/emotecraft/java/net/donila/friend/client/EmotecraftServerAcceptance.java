@@ -6,6 +6,10 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -20,6 +24,7 @@ public final class EmotecraftServerAcceptance implements ModInitializer {
     private BoryaEntity near;
     private BoryaEntity far;
     private boolean noticedUnknown;
+    private int pickups;
 
     @Override
     public void onInitialize() {
@@ -45,10 +50,34 @@ public final class EmotecraftServerAcceptance implements ModInitializer {
                 this.noticedUnknown = true;
             }
         });
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
+            dispatcher.register(Commands.literal("emotecraft_acceptance_pickup").executes(context -> {
+                ServerPlayer player = context.getSource().getPlayerOrException();
+                ServerLevel world = player.serverLevel();
+                boolean gift = pickups == 1;
+                ItemEntity item = new ItemEntity(world, near.getX(), near.getY(), near.getZ(),
+                    new ItemStack(Items.AMETHYST_SHARD));
+                item.setNoPickUpDelay();
+                if (gift) {
+                    player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, near.getEyePosition());
+                    item.setThrower(player);
+                }
+                if (!world.addFreshEntity(item)) throw new IllegalStateException("drop missing");
+                near.throwName2().tick(near);
+                if (near.throwName2().isGift(item) != gift || !near.pull(item) || item.isAlive()
+                        || near.bag().countItem(Items.AMETHYST_SHARD) != pickups + 1) {
+                    McFriend.LOGGER.error("CI_EMOTECRAFT_FAILED pickup {}", pickups);
+                    return 0;
+                }
+                pickups++;
+                McFriend.LOGGER.info("CI_EMOTECRAFT_PICKUP_OK gift={}", gift);
+                return 1;
+            }));
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
             dispatcher.register(Commands.literal("emotecraft_acceptance_finish").executes(context -> {
                 boolean active = FriendModules.enabled("emotecraft");
-                if (danceEntries(this.near) != (active ? 1 : 0) || danceEntries(this.far) != 0
+                if (pickups != 2 || danceEntries(this.near) != (active ? 1 : 0) || danceEntries(this.far) != 0
                         || this.noticedUnknown != active) {
                     McFriend.LOGGER.error("CI_EMOTECRAFT_FAILED near={}, far={}, fallback={}",
                         danceEntries(this.near), danceEntries(this.far), this.noticedUnknown);
