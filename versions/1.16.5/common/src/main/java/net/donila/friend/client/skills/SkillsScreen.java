@@ -1089,13 +1089,17 @@ extends Screen {
             return;
         }
         if (!OpenSkills.fight()) {
-            FightProgress.lockBroke(false);
+            if (FightProgress.lockBroke()) {
+                FightProgress.lockBroke(false);
+                HomeSkillNetwork.notice(HomeSkillNetwork.Notice.LOCK);
+            }
             h.lock = SkillHover.Lock.LOCKED;
             h.broke = Long.MIN_VALUE;
             return;
         }
         if (h.broke != Long.MIN_VALUE && !FightProgress.lockBroke()) {
             FightProgress.lockBroke(true);
+            HomeSkillNetwork.notice(HomeSkillNetwork.Notice.LOCK);
         }
         if (FightProgress.lockBroke()) {
             h.lock = SkillHover.Lock.NO;

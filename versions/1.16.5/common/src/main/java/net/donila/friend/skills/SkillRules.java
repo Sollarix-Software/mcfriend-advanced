@@ -1,6 +1,9 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Проверки сервера для запросов окна навыков от клиента выделенного сервера.
@@ -27,6 +30,10 @@ final class SkillRules {
         new Node("сам", 3, "к3"), new Node("находки", 4, "сам"),
         new Node("удача1", 3, null), new Node("удача2", 4, "удача1"), new Node("удача3", 5, "удача2")
     );
+    private static final Set<String> TIER_BRANCHES = Set.of(
+        OpenSkills.BORYA, OpenSkills.FIGHT, OpenSkills.MINE, OpenSkills.GARDEN, OpenSkills.HERD
+    );
+
     private SkillRules() {
     }
 
@@ -54,6 +61,58 @@ final class SkillRules {
         }
 
         return at > 0 ? node.get(at - 1) : null;
+    }
+
+    /** Окно показало игроку ступень ветки: только вперёд и не дальше настоящей ступени. */
+    static boolean showTier(String branch, int tier) {
+        if (!TIER_BRANCHES.contains(branch) || tier <= SkillTiers.show2(branch) || tier > SkillTiers.tier(branch)) {
+            return false;
+        }
+
+        SkillTiers.show2(branch, tier);
+        return true;
+    }
+
+    /**
+     * Окно боя или шахты показало стенки и узлы. Список только растёт, и в него попадает лишь то, что
+     * окно и само туда кладёт: открытые стенки, доступные и взятые узлы.
+     */
+    static boolean showTree(String branch, List<Integer> walls, List<String> nodes) {
+        boolean fight = OpenSkills.FIGHT.equals(branch);
+        if (!fight && !OpenSkills.MINE.equals(branch)) {
+            return false;
+        }
+
+        List<Node> tree = fight ? FIGHT : MINE;
+        int[] need = fight ? FightProgress.NEED : MineProgress.NEED;
+        List<Integer> oldWalls = fight ? FightProgress.showWall() : MineProgress.showWall();
+        List<String> oldNodes = fight ? FightProgress.showNode() : MineProgress.showNode();
+        Set<Integer> newWalls = new LinkedHashSet<>(oldWalls == null ? List.of() : oldWalls);
+        Set<String> newNodes = new LinkedHashSet<>(oldNodes == null ? List.of() : oldNodes);
+        for (int wall : walls) {
+            if (wall >= 1 && wall <= need.length && wallOpens(tree, need, branch, wall)) {
+                newWalls.add(wall);
+            }
+        }
+
+        for (String id : nodes) {
+            Node node = node(tree, id);
+            if (node != null && (OpenSkills.opens(branch, id) || reachable(tree, need, branch, id))) {
+                newNodes.add(id);
+            }
+        }
+
+        if (oldWalls != null && oldNodes != null && newWalls.size() == oldWalls.size() && newNodes.size() == oldNodes.size()) {
+            return false;
+        }
+
+        if (fight) {
+            FightProgress.show2(new ArrayList<>(newWalls), new ArrayList<>(newNodes));
+        } else {
+            MineProgress.show2(new ArrayList<>(newWalls), new ArrayList<>(newNodes));
+        }
+
+        return true;
     }
 
     private static Node node(List<Node> tree, String id) {

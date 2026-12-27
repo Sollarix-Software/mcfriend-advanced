@@ -105,6 +105,14 @@ class SettingsAcceptance {
         require((boolean) buy.invoke(null, "fight", "б1"), "first armor");
         require((boolean) buy.invoke(null, "fight", "м2"), "second tier unlocked");
         require(!(boolean) buy.invoke(null, "fight", "б2"), "no points remaining");
+        var show = rules.getDeclaredMethod("showTree", String.class, java.util.List.class, java.util.List.class);
+        show.setAccessible(true);
+        var fight = Class.forName("net.donila.friend.skills.FightProgress");
+        show.invoke(null, "fight", java.util.List.of(1, 4), java.util.List.of("м1", "м5", "unknown"));
+        require(java.util.List.of(1).equals(fight.getMethod("showWall").invoke(null)), "unlocked walls only");
+        require(java.util.List.of("м1").equals(fight.getMethod("showNode").invoke(null)), "visible nodes only");
+        show.invoke(null, "fight", java.util.List.of(), java.util.List.of());
+        require(java.util.List.of("м1").equals(fight.getMethod("showNode").invoke(null)), "stale view preserved");
         Object snapshot = skills.getMethod("writeNbt", tag).invoke(state, tag.getConstructor().newInstance());
         receive.invoke(null, snapshot);
         Object mirror = skills.getMethod("get").invoke(null);

@@ -261,6 +261,7 @@ extends Screen {
 
     private void rememberShow() {
         FightProgress.show2(new ArrayList<Integer>(this.showWall), new ArrayList<String>(this.showNode));
+        HomeSkillNetwork.showTree("fight", FightProgress.showWall(), FightProgress.showNode());
     }
 
     static double heldDown(double x, double a, double b) {

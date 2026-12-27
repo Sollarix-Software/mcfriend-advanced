@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
@@ -123,7 +124,7 @@ public class McFriendClient {
                 }
             }
             if (client.currentScreen == null && client.player != null) {
-                MineProgress.inGame();
+                if (MineProgress.inGame()) HomeSkillNetwork.notice(HomeSkillNetwork.Notice.RETURN);
             }
             if (SkillsScreen.mineAtOnceNow && client.player != null) {
                 if (client.currentScreen == null) {

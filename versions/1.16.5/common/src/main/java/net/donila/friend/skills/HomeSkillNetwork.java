@@ -1,5 +1,7 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
@@ -22,6 +24,20 @@ public final class HomeSkillNetwork {
         Network network = Platform.get().network();
         network.c2s(Buy.TYPE, Buy.CODEC);
         network.s2c(State.TYPE, State.CODEC);
+        network.c2s(Shown.TYPE, Shown.CODEC);
+        network.onServer(Shown.TYPE, (shown, context) -> context.execute(() -> {
+            if (!context.player().isAlive() || context.player().isSpectator()) return;
+            switch (shown.kind) {
+                case TREE -> SkillRules.showTree(shown.branch, shown.walls, shown.nodes);
+                case TIER -> SkillRules.showTier(shown.branch, shown.tier);
+                case LOCK -> FightProgress.lockBroke(OpenSkills.fight());
+                case PICKAXE -> {
+                    if (MineProgress.take(MineProgress.PICKAXE)) MineProgress.showPickaxe();
+                }
+                case WINDOW -> MineProgress.windowMineOpens();
+                case RETURN -> MineProgress.inGame();
+            }
+        }));
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             if (context.player().isAlive() && !context.player().isSpectator()
                     && SkillRules.buy(buy.branch, buy.node)) broadcast(context.server());
@@ -131,6 +147,61 @@ public final class HomeSkillNetwork {
     private static boolean has(int mask, String id) {
         int index = BoryaSkills.homeSkillIndex(id);
         return index >= 0 && (mask & (1 << index)) != 0;
+    }
+
+    public enum Notice { TREE, TIER, LOCK, PICKAXE, WINDOW, RETURN }
+
+    @ClientOnly
+    public static void notice(Notice kind) {
+        report(new Shown(kind, "", 0, List.of(), List.of()));
+    }
+
+    @ClientOnly
+    public static void showTier(String branch, int tier) {
+        report(new Shown(Notice.TIER, branch, tier, List.of(), List.of()));
+    }
+
+    @ClientOnly
+    public static void showTree(String branch, List<Integer> walls, List<String> nodes) {
+        if (walls.size() <= 8 && nodes.size() <= 32) {
+            report(new Shown(Notice.TREE, branch, 0, new ArrayList<>(walls), new ArrayList<>(nodes)));
+        }
+    }
+
+    @ClientOnly
+    private static void report(Shown shown) {
+        if (Platform.get().canSendToServer(Shown.TYPE)) Platform.get().sendToServer(shown);
+    }
+
+    private record Shown(Notice kind, String branch, int tier, List<Integer> walls, List<String> nodes) implements CustomPayload {
+        static final CustomPayload.Id<Shown> TYPE = new CustomPayload.Id<>(McFriend.id("skill_shown_v4"));
+        static final PacketCodec<PacketByteBuf, Shown> CODEC = PacketCodec.ofStatic(
+            (buf, message) -> {
+                buf.writeByte(message.kind.ordinal());
+                buf.writeString(message.branch, 32);
+                buf.writeByte(message.tier);
+                buf.writeByte(message.walls.size());
+                for (int wall : message.walls) buf.writeByte(wall);
+                buf.writeByte(message.nodes.size());
+                for (String node : message.nodes) buf.writeString(node, 32);
+            }, buf -> {
+                Notice kind = Notice.values()[bounded(buf, Notice.values().length - 1)];
+                String branch = buf.readString(32);
+                int tier = buf.readUnsignedByte();
+                List<Integer> walls = new ArrayList<>();
+                List<String> nodes = new ArrayList<>();
+                for (int i = bounded(buf, 8); i > 0; i--) walls.add((int) buf.readUnsignedByte());
+                for (int i = bounded(buf, 32); i > 0; i--) nodes.add(buf.readString(32));
+                return new Shown(kind, branch, tier, walls, nodes);
+            });
+
+        private static int bounded(PacketByteBuf buf, int limit) {
+            int value = buf.readUnsignedByte();
+            if (value > limit) throw new io.netty.handler.codec.DecoderException("Invalid skill notice");
+            return value;
+        }
+
+        @Override public CustomPayload.Id<Shown> getId() { return TYPE; }
     }
 
     private record Buy(String branch, String node) implements CustomPayload {

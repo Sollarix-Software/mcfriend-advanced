@@ -306,6 +306,7 @@ extends Screen {
 
     private void rememberShow() {
         MineProgress.show2(new ArrayList<Integer>(this.showWall), new ArrayList<String>(this.showNode));
+        HomeSkillNetwork.showTree("mine", MineProgress.showWall(), MineProgress.showNode());
     }
 
     private static double heldDown(double x, double a, double b) {
@@ -439,6 +440,7 @@ extends Screen {
         }
         this.pickaxeFlared = MineProgress.take("к1") && !MineProgress.pickaxeShow();
         MineProgress.windowMineOpens();
+        HomeSkillNetwork.notice(HomeSkillNetwork.Notice.WINDOW);
     }
 
     public void resize(MinecraftClient client, int width, int height) {
@@ -479,6 +481,7 @@ extends Screen {
         this.rememberShow();
         if (MineProgress.take("к1")) {
             MineProgress.showPickaxe();
+            HomeSkillNetwork.notice(HomeSkillNetwork.Notice.PICKAXE);
             this.pickaxeFlared = false;
         }
     }
@@ -706,6 +709,7 @@ extends Screen {
                 if (this.pickaxeFlared) {
                     this.pickaxeFlared = false;
                     MineProgress.showPickaxe();
+                    HomeSkillNetwork.notice(HomeSkillNetwork.Notice.PICKAXE);
                     this.take = new Taking(MineScreen.node("к1"), now);
                 } else {
                     this.next();
