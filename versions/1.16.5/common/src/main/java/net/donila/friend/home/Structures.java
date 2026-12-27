@@ -63,6 +63,11 @@ public final class Structures {
         return null;
     }
 
+    // Vanilla 1.16 stores the village variant in the pool template path.
+    private static final Map<String, String> VILLAGES = Map.of(
+            "plains", "деревня на равнине", "desert", "деревня в пустыне",
+            "savanna", "деревня в саванне", "snowy", "деревня в снегах", "taiga", "деревня в тайге");
+
     public static Set<String> mark2() {
         LinkedHashSet<String> all = new LinkedHashSet<String>();
         for (String[] m : TABLE.values()) {
@@ -70,6 +75,7 @@ public final class Structures {
                 all.add(one);
             }
         }
+        all.addAll(VILLAGES.values());
         all.add(FOREIGN);
         all.add(CAVE);
         return all;
@@ -95,6 +101,13 @@ public final class Structures {
             String parts2 = Structures.parts2(began, where);
             if (m == null) {
                 return new Building(FOREIGN, null, (name == null ? "?" : name.toString()) + " " + parts2);
+            }
+            if (village(building2)) {
+                for (Map.Entry<String, String> variant : VILLAGES.entrySet()) {
+                    if (parts2.startsWith("village/" + variant.getKey() + "/")) {
+                        return new Building(variant.getValue(), "деревня", parts2);
+                    }
+                }
             }
             return new Building(m[0], m.length > 1 ? m[1] : null, parts2);
         }
