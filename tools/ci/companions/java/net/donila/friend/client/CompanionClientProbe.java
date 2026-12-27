@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.level.GameType;
 import org.lwjgl.glfw.GLFW;
@@ -28,6 +29,9 @@ public final class CompanionClientProbe {
     private static int stage;
     private static int wait;
     private static boolean creating;
+    private static boolean returned;
+    private static boolean chosen;
+    private static int choiceTicks;
     private static boolean joined;
     private static boolean published;
     private static boolean social;
@@ -45,19 +49,54 @@ public final class CompanionClientProbe {
         try {
             require((System.nanoTime() - START) / 1_000_000_000L < 235,
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
-            if ("host".equals(MODE) && game.player == null) {
+            boolean shared = "shared-ui".equals(MODE);
+            if ((shared || "host".equals(MODE)) && game.player == null) {
+                if (game.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm
+                        && creating && game.getOverlay() == null) {
+                    String title = confirm.getTitle().getString();
+                    require(title.equals(I18n.get("selectWorld.warning.experimental.title"))
+                            || title.equals(I18n.get("selectWorld.experimental.title")),
+                        "unexpected world creation confirmation: " + title);
+                    require(click(confirm, "gui.proceed") || click(confirm, "gui.yes"),
+                        "missing confirmation button: " + title);
+                    return;
+                }
                 if (game.screen instanceof TitleScreen && game.getOverlay() == null && !creating) {
                     creating = true;
-                    var settings = new net.minecraft.world.level.LevelSettings("Companions", GameType.SURVIVAL, false,
-                        net.minecraft.world.Difficulty.PEACEFUL, true, new net.minecraft.world.level.GameRules(),
-                        net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
-                    game.createWorldOpenFlows().createFreshLevel("ci-companions", settings,
-                        new net.minecraft.world.level.levelgen.WorldOptions(20261031L, false, false),
-                        net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+                    CreateWorldScreen.openFresh(game, game.screen);
+                } else if (game.screen instanceof CreateWorldScreen screen && !chosen && game.getOverlay() == null) {
+                    screen.getUiState().setSeed("20261031");
+                    screen.getUiState().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL);
+                    click(screen, "selectWorld.create");
+                } else if (game.screen instanceof CompanionModeScreen screen && !chosen && ++choiceTicks >= 4) {
+                    if (shared && !returned) {
+                        returned = true;
+                        choiceTicks = 0;
+                        screen.onClose();
+                        require(game.screen instanceof CreateWorldScreen, "back did not restore creation screen");
+                        return;
+                    }
+                    screenshot(game, "world-mode");
+                    chosen = true;
+                    require(click(screen, shared ? "mcfriend.world.shared" : "mcfriend.world.personal"), "missing mode button");
                 }
                 return;
             }
             if (game.player == null || game.level == null) return;
+            if (shared) {
+                require(chosen && returned, "world created without confirmation");
+                var server = game.getSingleplayerServer();
+                if (server == null) return;
+                stage = 10;
+                server.execute(() -> {
+                    if (net.donila.friend.entity.Companions.personal(server)) {
+                        System.err.println("CI_COMPANIONS_CLIENT_FAILED shared mode ignored");
+                    } else {
+                        System.out.println("CI_COMPANIONS_SHARED_UI_OK");
+                    }
+                });
+                return;
+            }
             if ("host".equals(MODE) && !published) {
                 var server = game.getSingleplayerServer();
                 require(server != null, "LAN server missing");
