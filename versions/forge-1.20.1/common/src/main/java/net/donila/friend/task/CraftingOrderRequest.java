@@ -37,13 +37,32 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
     }
 
     private void handle(ServerPlayer player) {
+        if (player.isSpectator() || !player.isAlive()) return;
+        // A former owner can recover only their own archived stacks, even after losing control.
+        if (action == Action.COLLECT) {
+            var pending = player.serverLevel().getEntitiesOfClass(BoryaEntity.class,
+                player.getBoundingBox().inflate(8), b -> b.isAlive() && player.distanceToSqr(b) <= 64
+                    && b.tasks().craftingOrder().hasRefund(player.getUUID())).stream()
+                .min(java.util.Comparator.comparingDouble(player::distanceToSqr));
+            if (pending.isPresent()) {
+                var refund = pending.get().tasks().craftingOrder();
+                refund.claimRefund(player.getUUID(), player.getInventory());
+                player.sendSystemMessage(Component.translatable(refund.hasRefund(player.getUUID())
+                    ? "mcfriend.order.refund" : "mcfriend.order.collected"));
+                return;
+            }
+        }
         BoryaEntity who = Wheel.nearest2(player);
-        if (who == null || player.isSpectator() || !player.isAlive() || player.distanceToSqr(who) > 64) {
+        if (who == null || player.distanceToSqr(who) > 64) {
             player.sendSystemMessage(Component.translatable("mcfriend.order.nearby"));
             return;
         }
         CraftingOrder order = who.tasks().craftingOrder();
-        if (order.occupied() && !order.belongsTo(player.getUUID())) {
+        if (order.hasRefund(player.getUUID())) {
+            player.sendSystemMessage(Component.translatable("mcfriend.order.refund"));
+            return;
+        }
+        if (action != Action.START && order.occupied() && !order.belongsTo(player.getUUID())) {
             player.sendSystemMessage(Component.translatable("mcfriend.order.busy"));
             return;
         }
@@ -52,12 +71,12 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
                 ResourceLocation id = ResourceLocation.tryParse(item);
                 var target = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
                 var home = who.home().home();
-                if (order.occupied() || who.perished()
+                if (who.perished() || order.belongsTo(player.getUUID())
                     || (home != null && home.whose() != null && !home.whose().equals(player.getUUID()))) {
                     player.sendSystemMessage(Component.translatable("mcfriend.order.busy"));
                     return;
                 }
-                if (!order.start(player.getUUID(), target, quantity)) {
+                if (!order.startForHome(player.getUUID(), home == null ? null : home.whose(), target, quantity)) {
                     player.sendSystemMessage(Component.translatable("mcfriend.order.invalid"));
                     return;
                 }

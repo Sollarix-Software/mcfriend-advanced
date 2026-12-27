@@ -200,6 +200,22 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             "exact progress and result across restart");
         require(stack(level, result, "Supplies").is(Items.BUCKET), "exact fuel remainder across restart");
 
+        var next = UUID.randomUUID();
+        require(!order.startForHome(next, null, Items.DIRT, 1)
+            && !order.startForHome(next, next, Items.AIR, 1), "invalid takeover rejected");
+        require(order.startForHome(next, next, Items.DIRT, 1), "resident can replace stale order");
+        var persisted = new CompoundTag();
+        order.save(persisted, level.registryAccess());
+        order = new CraftingOrder();
+        order.load(persisted, level.registryAccess());
+        var refund = new SimpleContainer(1);
+        require(!order.claimRefund(next, refund) && refund.isEmpty(), "new resident cannot take refund");
+        require(order.claimRefund(OWNER, refund) && refund.getItem(0).getCount() == 2
+            && refund.getItem(0).is(Items.BAKED_POTATO), "products reserved across save");
+        refund.clearContent();
+        require(order.claimRefund(OWNER, refund) && refund.getItem(0).is(Items.BUCKET)
+            && !order.claimRefund(OWNER, refund) && order.belongsTo(next), "overflow returned once");
+
         var cancelled = new CraftingOrder();
         cancelled.load(saved, level.registryAccess());
         cancelled.cancel(OWNER);

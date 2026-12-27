@@ -2,6 +2,8 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.UUID;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
@@ -38,7 +40,42 @@ public final class CraftingOrder implements Task {
 
     private final List<ItemStack> supplies = new ArrayList<>();
     private final List<ItemStack> products = new ArrayList<>();
+    private final Map<UUID, List<ItemStack>> refunds = new LinkedHashMap<>();
     private UUID owner;
+
+    boolean hasRefund(UUID requester) {
+        return refunds.containsKey(requester);
+    }
+
+    boolean claimRefund(UUID requester, Container inventory) {
+        List<ItemStack> pending = refunds.get(requester);
+        if (pending == null) return false;
+        give(inventory, pending);
+        inventory.setChanged();
+        if (pending.isEmpty()) refunds.remove(requester);
+        return true;
+    }
+
+    boolean startForHome(UUID requester, UUID resident, Item target, int count) {
+        if (resident != null && !resident.equals(requester)) return false;
+        if (refunds.containsKey(requester) || target == Items.AIR || count < 1 || count > MAX_QUANTITY) return false;
+        if (owner != null) {
+            if (resident == null || owner.equals(requester)) return false;
+            if (!products.isEmpty() || !supplies.isEmpty()) {
+                if (refunds.size() >= 16 || refunds.containsKey(owner)) return false;
+                List<ItemStack> pending = new ArrayList<>(products);
+                pending.addAll(supplies);
+                refunds.put(owner, pending);
+                products.clear();
+                supplies.clear();
+            }
+            owner = null;
+            heating = null;
+            station = null;
+            trip = -1;
+        }
+        return start(requester, target, count);
+    }
     private Item item = Items.AIR;
     private int quantity;
     private int produced;
@@ -91,6 +128,8 @@ public final class CraftingOrder implements Task {
     public void dropOnDeath(BoryaEntity who) {
         List<ItemStack> drops = new ArrayList<>(products);
         drops.addAll(supplies);
+        refunds.values().forEach(drops::addAll);
+        refunds.clear();
         products.clear();
         supplies.clear();
         owner = null;
@@ -365,8 +404,18 @@ public final class CraftingOrder implements Task {
     }
 
     void save(CompoundTag entity, HolderLookup.Provider registries) {
-        if (owner == null) return;
+        if (owner == null && refunds.isEmpty()) return;
         CompoundTag tag = new CompoundTag();
+        ListTag archived = new ListTag();
+        refunds.forEach((requester, stacks) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("Requester", requester);
+            entry.put("Stacks", saveStacks(stacks, registries));
+            archived.add(entry);
+        });
+        tag.put("Refunds", archived);
+        entity.put(SAVE_KEY, tag);
+        if (owner == null) return;
         tag.putUUID("Owner", owner);
         tag.putString("Item", BuiltInRegistries.ITEM.getKey(item).toString());
         tag.putInt("Quantity", quantity);
@@ -375,13 +424,21 @@ public final class CraftingOrder implements Task {
         tag.putBoolean("Cancelled", cancelled);
         tag.put("Supplies", saveStacks(supplies, registries));
         tag.put("Products", saveStacks(products, registries));
-        entity.put(SAVE_KEY, tag);
     }
 
     void load(CompoundTag entity, HolderLookup.Provider registries) {
         CompoundTag tag = entity.getCompound(SAVE_KEY);
         supplies.clear();
         products.clear();
+        refunds.clear();
+        ListTag archived = tag.getList("Refunds", Tag.TAG_COMPOUND);
+        for (int i = 0; i < archived.size(); i++) {
+            CompoundTag entry = archived.getCompound(i);
+            if (!entry.hasUUID("Requester")) continue;
+            List<ItemStack> pending = new ArrayList<>();
+            readStacks(entry.getList("Stacks", Tag.TAG_COMPOUND), pending, registries);
+            if (!pending.isEmpty()) refunds.computeIfAbsent(entry.getUUID("Requester"), key -> new ArrayList<>()).addAll(pending);
+        }
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         if (owner == null) return;
         ResourceLocation id = ResourceLocation.tryParse(tag.getString("Item"));
@@ -402,7 +459,7 @@ public final class CraftingOrder implements Task {
     }
 
     private static void readStacks(ListTag list, List<ItemStack> stacks, HolderLookup.Provider registries) {
-        for (int i = 0; i < Math.min(MAX_BUFFER_STACKS, list.size()); i++) {
+        for (int i = 0; i < list.size(); i++) {
             ItemStack.parse(registries, list.getCompound(i)).ifPresent(stacks::add);
         }
     }
