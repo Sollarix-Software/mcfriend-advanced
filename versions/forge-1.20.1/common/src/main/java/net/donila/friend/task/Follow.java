@@ -958,13 +958,14 @@ final class Follow implements Task {
     }
 
     private void look(BoryaEntity who) {
+        if (this.player != null && !who.otherWorld().canFollow(this.player.getUUID())) this.nextLook = 0;
         if (who.tickCount >= this.nextLook) {
             this.nextLook = who.tickCount + 10;
             this.player = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> who.otherWorld().canFollow(entity.getUUID()) && EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
             if (this.player == null && !who.wasNearby()) {
                 this.player = who.level()
-                    .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+                    .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> who.otherWorld().canFollow(entity.getUUID()) && EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
             }
 
             this.youOnPrepWater = this.player != null && this.waterAboveByYou(who) != null;

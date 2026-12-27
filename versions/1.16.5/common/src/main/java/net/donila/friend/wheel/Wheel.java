@@ -519,7 +519,7 @@ public final class Wheel {
                     McFriend.LOGGER.info("Боря: колесо — «Иди за мной» посреди «Найди еды»: отдам, что добыл, и пойду");
                     return true;
                 }
-                borya.flip("ходить за мной", true);
+                borya.otherWorld().follow(borya, player.getUuid());
                 borya.mine().calledOver(borya);
                 Remark.say2(borya, borya.bed().carry2() ? Lines.CARRY_A_YOU_CALLED : Lines.GO_BEHIND_BY_YOU, null);
                 break;

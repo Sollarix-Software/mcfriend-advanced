@@ -20,6 +20,48 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void portalOwner(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var visitor = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Visitor"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var owner = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Leader"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var pos = level.getSharedSpawnPos().east(14).above(15);
+        who.moveTo(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
+        visitor.moveTo(pos.getX() + 1, pos.getY(), pos.getZ(), 0, 0);
+        owner.moveTo(pos.getX() + 4, pos.getY(), pos.getZ(), 0, 0);
+        var portal = who.otherWorld();
+        level.players().add(visitor);
+        level.players().add(owner);
+        try {
+            portal.follow(who, OWNER);
+            for (var destination : new OtherWorld.World[]{OtherWorld.World.HELL, OtherWorld.World.EDGE}) {
+                portal.youCrossed(who, visitor.getUUID(), OtherWorld.World.TOP, destination);
+                require(who.switched("ходить за мной") && pos.equals(who.blockPosition()), "visitor cannot send companion home");
+            }
+            portal.youCrossed(who, OWNER, OtherWorld.World.TOP, OtherWorld.World.HELL);
+            require(portal.homeOnFoot() && !who.switched("ходить за мной"), "leader departure");
+            CompoundTag tag = new CompoundTag();
+            portal.save(tag);
+            portal.load(tag);
+            who.tickCount = 10;
+            portal.youCrossed(who, visitor.getUUID(), OtherWorld.World.HELL, OtherWorld.World.TOP);
+            portal.tick(who);
+            require(portal.homeOnFoot() && !who.switched("ходить за мной"), "visitor cannot resume following");
+            portal.youCrossed(who, OWNER, OtherWorld.World.HELL, OtherWorld.World.TOP);
+            portal.tick(who);
+            require(who.switched("ходить за мной") && owner.blockPosition().equals(who.behindMePlace())
+                    && !portal.canFollow(visitor.getUUID()), "resume with leader even when visitor is closer");
+        } finally {
+            level.players().remove(owner);
+            level.players().remove(visitor);
+            portal.release2(who);
+        }
+        McFriend.LOGGER.info("CI_PORTAL_OWNER_OK");
+    }
+
     private static void climateRecipient(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var creative = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
@@ -245,6 +287,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        portalOwner(level);
         climateRecipient(level);
         cancelPickaxe(level);
         occupiedOre(level);

@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.UUID;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
@@ -26,12 +27,37 @@ public final class OtherWorld {
     static final double CAUGHT_UP = 10.0;
     static final double STEPPED_TO = 5.0;
     static final int HOLD = 1;
+    private UUID followTarget;
+    private UUID traveler;
     private boolean homeOnFoot;
     private BlockPos whereTo;
     private boolean youReturn;
     private final Set<Long> hold3 = new HashSet<>();
     private boolean dragonVictory;
     public static boolean YOU_OUTSIDE_FOR_WALL;
+
+    public void follow(BoryaEntity who, UUID player) {
+        who.flip("ходить за мной", true);
+        this.followTarget = player;
+        this.homeOnFoot = false;
+        this.youReturn = false;
+        this.traveler = null;
+    }
+
+    public void clearFollowTarget() {
+        this.followTarget = null;
+    }
+
+    public boolean canFollow(UUID player) {
+        return this.followTarget == null || this.followTarget.equals(player);
+    }
+
+    private boolean linked(BoryaEntity who, UUID player) {
+        if (who.ownerId().isPresent()) return who.ownerId().get().equals(player);
+        if (this.followTarget != null) return this.followTarget.equals(player);
+        if (this.homeOnFoot && this.traveler != null) return this.traveler.equals(player);
+        return who.tracksPlayer(player);
+    }
 
     public boolean homeOnFoot() {
         return this.homeOnFoot;
@@ -50,8 +76,7 @@ public final class OtherWorld {
             for (ServerLevel world3 : you.server.getAllLevels()) {
                 if (top(world3)) {
                     for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(you))) {
-                        if (!borya.tracksPlayer(you.getUUID())) continue;
-                        borya.otherWorld().youCrossed(borya, OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
+                        borya.otherWorld().youCrossed(borya, you.getUUID(), OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
                     }
                 }
             }
@@ -77,9 +102,11 @@ public final class OtherWorld {
             );
     }
 
-    public void youCrossed(BoryaEntity who, OtherWorld.World fromWhere, OtherWorld.World whereTo) {
+    public void youCrossed(BoryaEntity who, UUID player, OtherWorld.World fromWhere, OtherWorld.World whereTo) {
+        if (!this.linked(who, player)) return;
         if (whereTo == OtherWorld.World.TOP) {
             if (this.homeOnFoot && fromWhere != OtherWorld.World.TOP) {
+                this.traveler = player;
                 this.youReturn = true;
                 McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere == OtherWorld.World.HELL ? "ада" : "Края");
             }
@@ -102,6 +129,7 @@ public final class OtherWorld {
                 if (!button && !inPlaceInMine && !sawOff) {
                     McFriend.LOGGER.info("Боря: ты ушёл в ад — живу, как жил");
                 } else {
+                    this.traveler = player;
                     this.homeOnFoot = true;
                     this.whereTo = home2;
                     this.youReturn = false;
@@ -176,12 +204,12 @@ public final class OtherWorld {
                 who.stop();
                 McFriend.LOGGER.info("Боря: дошёл {} пешком", who.home().home() != null ? "домой" : "до точки появления");
             } else if (this.youReturn) {
-                Player you = world3.getNearestPlayer(who, 10.0);
-                if (you != null && !you.isSpectator() && you.isAlive() && who.hasLineOfSight(you)) {
+                Player you = this.traveler == null ? null : world3.getPlayerByUUID(this.traveler);
+                if (you != null && who.distanceToSqr(you) <= 100.0 && !you.isSpectator() && you.isAlive() && who.hasLineOfSight(you)) {
                     this.homeOnFoot = false;
                     this.youReturn = false;
                     who.stop();
-                    who.flip("ходить за мной", true);
+                    this.follow(who, you.getUUID());
                     who.behindMeFromHere(you.blockPosition(), world3.getGameTime());
                     boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null);
                     McFriend.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", willSay ? ", рад" : "");
@@ -194,7 +222,7 @@ public final class OtherWorld {
         boolean must = this.homeOnFoot;
 
         for (ServerPlayer player : world3.getServer().getPlayerList().getPlayers()) {
-            if (!top(player.level())) {
+            if (!top(player.level()) && this.linked(who, player.getUUID())) {
                 must = true;
             }
         }
@@ -245,6 +273,8 @@ public final class OtherWorld {
 
     public void save(CompoundTag tag) {
         CompoundTag my2 = new CompoundTag();
+        if (this.followTarget != null) my2.putUUID("FollowTarget", this.followTarget);
+        if (this.homeOnFoot && this.traveler != null) my2.putUUID("PortalTraveler", this.traveler);
         my2.putBoolean("домойПешком", this.homeOnFoot);
         my2.putBoolean("тыВернулся", this.youReturn);
         my2.putBoolean("драконПобеждён", this.dragonVictory);
@@ -259,6 +289,8 @@ public final class OtherWorld {
     public void load(CompoundTag tag) {
         if (tag.contains("mcfriend_другой_мир")) {
             CompoundTag my2 = tag.getCompound("mcfriend_другой_мир");
+            this.followTarget = my2.hasUUID("FollowTarget") ? my2.getUUID("FollowTarget") : null;
+            this.traveler = my2.hasUUID("PortalTraveler") ? my2.getUUID("PortalTraveler") : null;
             this.homeOnFoot = my2.getBoolean("домойПешком");
             this.youReturn = my2.getBoolean("тыВернулся");
             this.dragonVictory = my2.getBoolean("драконПобеждён");

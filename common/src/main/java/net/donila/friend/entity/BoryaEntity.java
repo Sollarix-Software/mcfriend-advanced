@@ -3456,6 +3456,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     }
 
     public void flip(String name, boolean on) {
+        if (!on && "ходить за мной".equals(name)) this.otherWorld.clearFollowTarget();
         this.cancelMeeting();
         if (this.switches.containsKey(name)) {
             this.switches.put(name, on);

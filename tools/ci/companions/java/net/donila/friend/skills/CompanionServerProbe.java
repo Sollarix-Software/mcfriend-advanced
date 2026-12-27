@@ -198,7 +198,7 @@ public final class CompanionServerProbe {
             require(played && interrupted, "social episode did not play or cancel");
             require(!CompanionAi.enabled(server), "guest changed external AI");
             require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
-            verifyDimension(server, alpha, first);
+            verifyDimension(server, alpha, first, beta, second);
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
         }
@@ -259,7 +259,10 @@ public final class CompanionServerProbe {
         return count;
     }
 
-    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion) {
+    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion,
+                                        ServerPlayer other, BoryaEntity unaffected) {
+        unaffected.otherWorld().follow(unaffected, other.getUUID());
+        Vec3 before = unaffected.position();
         ServerLevel nether = server.getLevel(Level.NETHER);
         require(nether != null, "acceptance world has no Nether");
         Vec3 returnPos = owner.position();
@@ -267,8 +270,13 @@ public final class CompanionServerProbe {
             Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
         require(owner.level() == nether && Companions.ownedBy(owner) == companion
             && BoryaWindowServer.whose(owner) == companion && Wheel.nearest2(owner) == null, "ownership changed in the Nether");
+        require(unaffected.switched("ходить за мной") && unaffected.position().equals(before)
+                && !unaffected.otherWorld().homeOnFoot(), "foreign Nether trip stopped following");
         owner.changeDimension(new DimensionTransition(server.overworld(), returnPos, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
         require(owner.level() == server.overworld(), "owner did not return");
+        require(unaffected.switched("ходить за мной") && unaffected.position().equals(before)
+                && !unaffected.otherWorld().canFollow(owner.getUUID()), "foreign return stole following");
+        unaffected.flip("ходить за мной", false);
         System.out.println("CI_COMPANIONS_DIMENSION_OK");
     }
 
