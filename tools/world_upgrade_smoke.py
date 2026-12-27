@@ -133,6 +133,10 @@ def main():
                 state = ",".join(fixture(minecraft).values())
                 server.send(f"summon mcfriend:borya 5.5 101 5.5 {{{attributes},{state}}}")
             server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
+            if phase == "after":
+                server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
+            if phase != "before":
+                server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")

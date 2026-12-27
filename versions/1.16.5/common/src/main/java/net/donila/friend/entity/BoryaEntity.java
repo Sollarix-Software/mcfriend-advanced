@@ -212,6 +212,14 @@ Speaks {
     private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<ItemStack> HAND_LIGHT = DataTracker.registerData(BoryaEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    private static final TrackedData<Integer> SCARF = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
+    private static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
+
+    public String scarf() {
+        int index = this.dataTracker.get(SCARF);
+        return index >= 0 && index < SCARVES.length ? SCARVES[index] : "";
+    }
+
     private BoryaGesture gesture;
     private int gestureStartedAt;
     private int gestureUntil;
@@ -640,6 +648,7 @@ Speaks {
         this.dataTracker.startTracking(FACE, Eyes.began());
         this.dataTracker.startTracking(SAYS, Bubble.began());
         this.dataTracker.startTracking(VEIN, 0);
+        this.dataTracker.startTracking(SCARF, -1);
         this.dataTracker.startTracking(VEIN_HOLD, Float.valueOf(0.0f));
         this.dataTracker.startTracking(LIE, -1);
         this.dataTracker.startTracking(SHOWS, false);
@@ -2342,6 +2351,14 @@ Speaks {
         }
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
                 && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
+        if (hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
+                && player.isSneaking() && player.isAlive() && !player.isSpectator()) {
+            if (!this.getEntityWorld().isClient) {
+                int next = this.dataTracker.get(SCARF) + 1;
+                this.dataTracker.set(SCARF, next < SCARVES.length ? next : -1);
+            }
+            return ActionResult.SUCCESS;
+        }
         return ActionResult.PASS;
     }
 
@@ -3410,6 +3427,7 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.dataTracker.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
@@ -3506,6 +3524,7 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);

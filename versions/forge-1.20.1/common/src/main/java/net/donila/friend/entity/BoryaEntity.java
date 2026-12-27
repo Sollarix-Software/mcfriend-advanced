@@ -203,6 +203,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int inspectsTo;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<ItemStack> HAND_LIGHT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
+    private static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
+
+    public String scarf() {
+        int index = this.entityData.get(SCARF);
+        return index >= 0 && index < SCARVES.length ? SCARVES[index] : "";
+    }
+
     private BoryaGesture gesture;
     private int gestureStartedAt;
     private int gestureUntil;
@@ -639,6 +647,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.entityData.define(FACE, Eyes.began());
         this.entityData.define(SAYS, Bubble.began());
         this.entityData.define(VEIN, 0);
+        this.entityData.define(SCARF, -1);
         this.entityData.define(VEIN_HOLD, 0.0F);
         this.entityData.define(LIE, -1);
         this.entityData.define(SHOWS, false);
@@ -2608,6 +2617,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
         if (!this.level().isClientSide && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()
                 && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return InteractionResult.CONSUME;
+        if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()
+                && player.isShiftKeyDown() && player.isAlive() && !player.isSpectator()) {
+            if (!this.level().isClientSide) {
+                int next = this.entityData.get(SCARF) + 1;
+                this.entityData.set(SCARF, next < SCARVES.length ? next : -1);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         return InteractionResult.PASS;
     }
 
@@ -3900,6 +3917,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.entityData.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
@@ -4003,6 +4021,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
