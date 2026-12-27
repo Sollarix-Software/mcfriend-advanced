@@ -60,6 +60,9 @@ processResources {
     from('../fabric-1.21.1/src/main/resources') {
         exclude 'fabric.mod.json', 'LICENSE_mcfriend'
     }
+    filesMatching('assets/mcfriend/lang/*.json') {
+        filter { String line -> line.replace('"category.mcfriend"', '"key.category.mcfriend.general"') }
+    }
     inputs.property 'version', project.version
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand 'version': project.version

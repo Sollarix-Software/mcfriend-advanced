@@ -1,5 +1,6 @@
 package net.donila.friend.platform;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -7,6 +8,9 @@ import net.minecraft.resources.Identifier;
 
 /** Keep the old source and destination rectangle ordering at shared call sites. */
 public final class FabricPortGui {
+    public static final KeyMapping.Category KEYS = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("mcfriend", "general"));
+
     private FabricPortGui() {}
 
     public static void blit(GuiGraphicsExtractor gui, Identifier image, int x, int y, int u, int v,
