@@ -16,6 +16,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live.yml'
+      - '.github/actions/forge-gradle/**'
       - 'tools/ci/**'
       - '!tools/ci/route-load/**'
       - 'tools/recovery_smoke.py'
@@ -88,7 +89,10 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
+      - uses: ./.github/actions/forge-gradle
+        if: matrix.target == 'forge-1.21.1'
       - name: Gradle
+        if: "matrix.target != 'forge-1.21.1'"
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}

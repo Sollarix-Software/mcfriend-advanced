@@ -1,0 +1,26 @@
+name: Forge 1.21.1 Gradle cache
+description: Share ForgeGradle dependencies across packaged builds and integration checks
+runs:
+  using: composite
+  steps:
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        cache-read-only: true
+    # Keep only dependency repositories. Assets, project outputs, Gradle properties
+    # and user data are not required to compile a packaged server mod.
+    - uses: actions/cache@v4
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      with:
+        path: |
+          ~/.gradle/wrapper/dists
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/forge_gradle/maven_downloader
+          ~/.gradle/caches/forge_gradle/mcp_repo
+          ~/.gradle/caches/forge_gradle/minecraft_repo
+          ~/.gradle/caches/forge_gradle/minecraft_user_repo
+          !~/.gradle/**/*.lock
+          !~/.gradle/**/*.lck
+        key: forge-1.21.1-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('loaders/forge-1.21.1/*.gradle', 'loaders/forge-1.21.1/gradle.properties', 'loaders/forge-1.21.1/gradle/wrapper/gradle-wrapper.properties', 'gradle/*.gradle') }}
+        restore-keys: |
+          forge-1.21.1-v1-${{ runner.os }}-${{ runner.arch }}-

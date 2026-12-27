@@ -169,8 +169,10 @@ jobs:
         with:
           project: ${{ matrix.dir }}
           minecraft: ${{ matrix.target == 'fabric-1.16.5' && '1.16.5' || '1.21.1' }}
+      - uses: ./.github/actions/forge-gradle
+        if: matrix.target == 'forge-1.21.1'
       - name: Gradle
-        if: "!startsWith(matrix.target, 'fabric-')"
+        if: "!startsWith(matrix.target, 'fabric-') && matrix.target != 'forge-1.21.1'"
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}

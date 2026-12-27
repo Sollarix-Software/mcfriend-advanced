@@ -10,6 +10,14 @@ fi
 gradlew="$1"
 shift
 retry_args=()
+cache_candidate=false
+case "${1:-}" in
+  build|classes|remapJar)
+    cache_candidate=true
+    for arg in "${@:2}"; do
+      [[ "$arg" == -* ]] || cache_candidate=false
+    done ;;
+esac
 attempt=1
 max=4
 delay=15
@@ -29,7 +37,7 @@ while true; do
   fi
   # A restored Gradle cache can be usable even if an online metadata check fails.
   # Restrict the extra invocation to compilation/packaging before any tasks ran.
-  if [[ "$attempt" -eq 1 && ( "${1:-}" == remapJar || "${1:-}" == classes ) ]] &&
+  if [[ "$attempt" -eq 1 && "$cache_candidate" == true ]] &&
       ! grep -q '^> Task ' "$log" && grep -Eq 'repo(1\.maven\.org|\.maven\.apache\.org)/maven2/' "$log"; then
     echo "Maven Central rate limited configuration, checking the restored Gradle cache" >&2
     if bash "$gradlew" "$@" --offline; then
