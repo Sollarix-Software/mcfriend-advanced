@@ -96,6 +96,7 @@ check.dependsOn 'checkCommonPurity'
 
 def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
     source 'src/main/java/net/donila/friend/platform/FabricPortEntitySave.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortPlayer.java'
     source 'src/main/java/net/donila/friend/platform/FabricPortEntityData.java'
     source 'src/main/java/net/donila/friend/platform/FabricPortStacks.java'
     source 'src/main/java/net/donila/friend/platform/FabricPortGear.java'

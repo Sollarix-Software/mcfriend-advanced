@@ -238,7 +238,22 @@ tasks.register('preparePortSources', Sync) {
             ]
             int swingIndex = 0
             boolean savedData = details.file.getText('UTF-8').contains('extends SavedData')
+            // 26.4.1 queries equipment directly via getItemBySlot, including the hand light.
+            int handStart = -1
+            int sourceLine = -1
+            if (fileName == 'BoryaEntity.java') {
+                def lines = details.file.readLines('UTF-8')
+                handStart = lines.findIndexOf { it.trim() == 'public Iterable<ItemStack> getHandSlots() {' } - 1
+                if (handStart < 0 || lines[handStart].trim() != '@Override' ||
+                    lines[handStart + 5].trim() != 'return super.getHandSlots();' || lines[handStart + 6].trim() != '}') {
+                    throw new GradleException('Review the 26.4.1 hand light override before porting changed equipment code')
+                }
+            }
             details.filter { String line ->
+                if (handStart >= 0) {
+                    sourceLine++
+                    if (sourceLine >= handStart && sourceLine <= handStart + 6) return ''
+                }
                 if (fileName in ['BoryaWindowFigure.java', 'BoryaWindowBeings.java']) {
                     line = line.replace('.attackAnim,', '.getSwingAnimation(1.0F),')
                 }
@@ -274,11 +289,22 @@ tasks.register('preparePortSources', Sync) {
                     line += '\n        net.donila.friend.platform.FabricPortEntityData.initialize();'
                 }
                 line = line.replace('Direction.getNearest(', 'Direction.getApproximateNearest(')
+                    .replace('player.playNotifySound(', 'net.donila.friend.platform.FabricPortPlayer.notifySound(player, ')
+                    .replace('this.you.playNotifySound(', 'net.donila.friend.platform.FabricPortPlayer.notifySound(this.you, ')
+                    .replace('MobEffects.DAMAGE_RESISTANCE', 'MobEffects.RESISTANCE')
+                    .replace('MobEffects.MOVEMENT_SLOWDOWN', 'MobEffects.SLOWNESS')
+                    .replace('MobEffects.HARM', 'MobEffects.INSTANT_DAMAGE')
+                    .replace('SoundEvents.CAT_HURT', 'net.donila.friend.platform.FabricPortPlayer.catHurt()')
                 if (fileName == 'WalkerEntity.java') {
                     line = line.replace('.placeItemBackInInventory(held)', '.placeItemBackInInventory(held, net.minecraft.util.Prediction.SERVER_ONLY)')
                 }
                 if (fileName == 'BoryaEntity.java') {
                     line = line.replace('this.pickaxe.broke(this, item);', 'this.pickaxe.broke(this, item.getItem());')
+                        .replace('public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {', '''@Override
+    public void onInterpolationStart(net.minecraft.world.entity.InterpolationHandler handler) {
+        var target = handler.target().position();
+        double x = target.x, y = target.y, z = target.z;''')
+                        .replace('super.lerpTo(x, y, z, yaw, pitch, interpolationSteps);', 'super.onInterpolationStart(handler);')
                         .replace('getSlotForHand(hand)', 'hand')
                         .replace('.getHolder(CHANGE_DUE_KIND)', '.get(CHANGE_DUE_KIND)')
                         .replace('held.getItem() instanceof net.minecraft.world.item.DyeItem dye', 'held.has(net.minecraft.core.component.DataComponents.DYE)')
