@@ -209,6 +209,7 @@ def scenario_player_block(directory, jar):
     command = boot(directory, jar)
     with running(directory, command, "player-block") as server:
         setup_world(server)
+        server.send("setblock 9 102 6 minecraft:air")
         server.send("mcfriend_repair snapshot")
         wait_snapshot(server)
         server.send("setblock 8 101 6 minecraft:air")
@@ -217,6 +218,9 @@ def scenario_player_block(directory, jar):
         wait_scan(server)
         server.send("setblock 8 101 6 minecraft:oak_planks")
         server.send("mcfriend_repair give cobblestone 8")
+        # Occupy the last repair cell. The companion must move, never place inside itself.
+        server.send("tp @e[tag=ci_repair,limit=1] 9.5 101 6.5")
+        server.condition("if entity @e[tag=ci_repair,x=9,y=101,z=6,dx=0,dy=0,dz=0]", "CI_REPAIR_IN_WAY")
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
         done = wait_remaining(server, 0, 60)
@@ -224,6 +228,9 @@ def scenario_player_block(directory, jar):
             raise RuntimeError(f"Finished repair stayed accepted: {done}")
         server.condition("if block 8 101 6 minecraft:oak_planks", "CI_REPAIR_PLAYER_BLOCK_KEPT")
         server.condition("if block 9 101 6 minecraft:cobblestone", "CI_REPAIR_OTHER_WALL_OK")
+        server.condition("unless entity @e[tag=ci_repair,x=9,y=101,z=6,dx=0,dy=0,dz=0]", "CI_REPAIR_MOVED")
+        if int(done["spent"]) != 1:
+            raise RuntimeError(f"Expected exactly one repaired cell: {done}")
         print("CI_REPAIR_PLAYER_BLOCK_OK")
 
 

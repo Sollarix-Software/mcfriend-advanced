@@ -315,6 +315,14 @@ public final class HomeRepair implements Task {
             }
             return;
         }
+        if (who.getBoundingBox().intersects(new AABB(next.pos))) {
+            // Skipping our own occupied cell forever leaves the last wall or crater unfinished.
+            if (now >= nextPlacement) {
+                if (!stepAside(who, world, next.pos, now)) next.skip = true;
+                nextPlacement = now + 20;
+            }
+            return;
+        }
         walk.stop(who);
         if (now < nextPlacement) return;
         if (!world.getEntities((net.minecraft.world.entity.Entity) null, new AABB(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
@@ -322,6 +330,25 @@ public final class HomeRepair implements Task {
             return;
         }
         place(who, world, player, next, craterPass);
+    }
+
+    private boolean stepAside(BoryaEntity who, ServerLevel world, BlockPos blocked, long now) {
+        int height = (int) Math.ceil(who.getBbHeight());
+        int y = who.blockPosition().getY() - blocked.getY();
+        // Rotate the first candidate if a route turns out to be unreachable.
+        for (int i = 0; i < 4; i++) {
+            int direction = (int) ((now / 20 + i) & 3);
+            int dx = direction == 0 ? 2 : direction == 1 ? -2 : 0;
+            int dz = direction == 2 ? 2 : direction == 3 ? -2 : 0;
+            for (int j = 0; j < 3; j++) {
+                BlockPos feet = blocked.offset(dx, y + (j == 0 ? 0 : j == 1 ? 1 : -1), dz);
+                if (world.isLoaded(feet) && Wood.mayStands(world, feet, height)) {
+                    walk.alongWillReach(who, feet, 0.4);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override public boolean done(BoryaEntity who) { return !accepted || paused; }
