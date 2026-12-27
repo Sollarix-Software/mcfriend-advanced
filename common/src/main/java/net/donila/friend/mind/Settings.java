@@ -22,6 +22,8 @@ public class Settings {
     public int maxTokens = 120;
     public int timeoutSeconds = 60;
     public boolean enabled = true;
+    /** Dedicated servers only, read when creating a new world. */
+    public boolean personalCompanions = false;
     public boolean companionMeetings = true;
     public String provider = "";
     public String apiKey = "";

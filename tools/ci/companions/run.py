@@ -1,5 +1,6 @@
 import argparse
 import contextlib
+import json
 import os
 from pathlib import Path
 import signal
@@ -29,8 +30,6 @@ def process(project, log, mode, evidence, port, user=None, address=None):
                MCFRIEND_COMPANION_PORT=str(port), LIBGL_ALWAYS_SOFTWARE="1")
     if not user and project.name == "fabric-1.21.1":
         env["MCFRIEND_COMPANION_FABRIC_SERVER"] = "1"
-    if mode != "shared":
-        env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dmcfriend.personalCompanions=true"
     gradle = [
         "./gradlew", "--console=plain", "--no-daemon", "--max-workers=2",
         "-PcompanionAcceptance", "-Dorg.gradle.jvmargs=-Xmx768m", "-x", "compileJava", "-x", "processResources",
@@ -41,7 +40,7 @@ def process(project, log, mode, evidence, port, user=None, address=None):
         # the other process overwrites it can crash the native loader with SIGBUS.
         natives = project / "run" / f"natives-{instance}"
         natives.mkdir(parents=True, exist_ok=True)
-        env["JAVA_TOOL_OPTIONS"] += f" -Dorg.lwjgl.system.SharedLibraryExtractPath={natives}"
+        env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + f" -Dorg.lwjgl.system.SharedLibraryExtractPath={natives}"
         command = ["xvfb-run", "-a", "-s", "-screen 0 1024x640x24", *gradle, "runClient",
                    f"-PcompanionUsername={user}", f"-PcompanionInstance={instance}"]
         if address:
@@ -53,6 +52,12 @@ def process(project, log, mode, evidence, port, user=None, address=None):
             "onboardAccessibility:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\n"
             f"pauseOnLostFocus:false\nlang:{locale}\n", encoding="ascii")
     else:
+        # Reverse the config on restart. A saved mode must always win, even for
+        # legacy worlds without a mcfriend_companions.dat record.
+        config = project / "run/companions-server/config/mcfriend.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        if mode != "shared":
+            config.write_text(json.dumps({"personalCompanions": mode in ("dedicated", "upgrade")}), encoding="utf-8")
         command = [*gradle, "runServer"]
     with log.open("w", encoding="utf-8") as output:
         child = subprocess.Popen(command, cwd=project, env=env, stdout=output, stderr=subprocess.STDOUT,
@@ -112,11 +117,16 @@ def main():
     parser = argparse.ArgumentParser(description="Run real two-client Minecraft companion acceptance")
     parser.add_argument("project", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("mode", choices=["dedicated", "lan", "shared"])
+    parser.add_argument("mode", choices=["dedicated", "lan", "shared", "shared-ui"])
     args = parser.parse_args()
     project, output = args.project.resolve(), args.output.resolve()
     try:
-        if args.mode == "shared":
+        if args.mode == "shared-ui":
+            out = output / "shared-ui"
+            out.mkdir(parents=True)
+            with process(project, out / "host.log", "shared-ui", out / "alpha", available_port(), "Alpha") as host:
+                wait_for([host], [(host[1], "CI_COMPANIONS_SHARED_UI_OK")])
+        elif args.mode == "shared":
             run = project / "run" / "companions-server"
             run.mkdir(parents=True, exist_ok=True)
             port = available_port()
