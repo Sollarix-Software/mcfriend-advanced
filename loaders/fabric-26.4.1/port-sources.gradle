@@ -266,7 +266,12 @@ tasks.register('preparePortSources', Sync) {
                     throw new GradleException('Unexpected water movement methods in WalkerEntity')
                 }
             }
+            boolean frameAdapter = false
             details.filter { String line ->
+                if (fileName == 'FabricClient.java') {
+                    if (line.contains('private record Frame(')) frameAdapter = true
+                    if (frameAdapter && line != '}') return ''
+                }
                 if (waterStart >= 0) {
                     waterLine++
                     if (waterLine == waterStart) return '''    private boolean shallowFlow;
@@ -636,7 +641,18 @@ tasks.register('preparePortSources', Sync) {
                         .replace('afterKeyPress(screen).register(callback::press)',
                             'afterKeyPress(screen).register((active, key) -> callback.press(active, key.key(), key.keycode(), key.modifiers()))')
                 }
+                if (fileName in ['Client.java', 'FabricClient.java']) {
+                    if (adapted.contains('import net.minecraft.client.renderer.MultiBufferSource;') ||
+                        adapted.contains('import net.fabricmc.fabric.api.client.rendering.v1.WorldRender')) return ''
+                    adapted = adapted.replace('WorldRenderEvents.AFTER_ENTITIES.register(context -> callback.accept(new Frame(context)));', 'net.donila.friend.client.LevelSubmits.register(callback);')
+                }
+                if (fileName == 'Client.java') {
+                    if (adapted.trim() == 'PoseStack matrixStack();') return ''
+                    adapted = adapted.replace('MultiBufferSource consumers();', 'void submit(java.util.function.Consumer<net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext> command);')
+                }
                 if (fileName == 'McFriendClient.java') {
+                    if (adapted.contains("afterEntities(ChiselRenderer::render)")) return "        net.donila.friend.client.WorldMarks.register();"
+                    if (adapted =~ /afterEntities\((EyesDebug|PathDebug|Box|RouteDebug|Placed)Renderer::render\)/) return ""
                     adapted = adapted.replace('payload.data().getBoolean("PersonalCompanions")', 'payload.data().getBooleanOr("PersonalCompanions", false)')
                     if (adapted.trim() == 'client.player') adapted = '                            net.donila.friend.platform.FabricPortPlayer.message(client.player,'
                     if (adapted.trim().startsWith('.displayClientMessage(')) adapted = adapted.replace('.displayClientMessage(', '')
