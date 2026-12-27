@@ -145,6 +145,7 @@ public final class Blocks implements Task {
     }
 
     private Blocks.Step whatHome(BoryaEntity who, ServerLevel world3, BlockStock stock) {
+        if (who.homeRepair().defersRestock(world3.getGameTime())) return null;
         HomeMemory.Home home = who.home().home();
         if (home != null && stock.byOwnHome(who) && who.bag() instanceof BoryaSack sack) {
             int var8 = BlockStock.all2(who);

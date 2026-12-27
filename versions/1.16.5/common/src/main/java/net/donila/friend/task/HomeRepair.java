@@ -246,6 +246,11 @@ public final class HomeRepair implements Task {
             + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
     }
 
+    // Let repairs draw exactly the requested amount before idle stock collection resumes.
+    boolean defersRestock(long now) {
+        return offered || accepted || (spent > 0 && now < nextOffer);
+    }
+
     public int remaining() {
         return open(crater) + open(structure);
     }

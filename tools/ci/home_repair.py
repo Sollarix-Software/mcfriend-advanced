@@ -182,9 +182,13 @@ def scenario_crater_blocked(directory, jar):
         wait_snapshot(server)
         server.send("setblock 8 99 8 minecraft:air")
         server.send("setblock 8 101 6 minecraft:air")
-        server.send("setblock 8 99 8 minecraft:bedrock")
         server.send("mcfriend_repair scan")
         wait_scan(server)
+        scanned = parse_status(status(server))
+        if int(scanned["crater"]) != 1 or int(scanned["structure"]) != 1:
+            raise RuntimeError(f"Expected both crater and wall in repair plan: {scanned}")
+        server.send("setblock 8 99 8 minecraft:bedrock")
+        server.condition("if block 8 99 8 minecraft:bedrock", "CI_REPAIR_CRATER_BLOCKED")
         server.send("mcfriend_repair give cobblestone 8")
         server.send("mcfriend_repair give dirt 8")
         server.send("mcfriend_repair accept")
@@ -194,6 +198,7 @@ def scenario_crater_blocked(directory, jar):
             server.send("execute if block 8 101 6 minecraft:cobblestone run say CI_REPAIR_WALL_WHILE_CRATER")
             log = server.log.read_text(encoding="utf-8", errors="replace")
             if "CI_REPAIR_WALL_WHILE_CRATER" in log:
+                server.condition("if block 8 99 8 minecraft:bedrock", "CI_REPAIR_BEDROCK_PRESERVED")
                 print("CI_REPAIR_CRATER_BLOCKED_OK")
                 return
             time.sleep(2)
@@ -312,6 +317,8 @@ def scenario_bounds(directory, jar):
     with running(directory, command, "bounds") as server:
         setup_world(server)
         server.send("setblock 8 101 6 minecraft:chest")
+        server.send("setblock 3 101 6 minecraft:cobblestone")
+        server.condition("if block 3 101 6 minecraft:cobblestone", "CI_REPAIR_OUTSIDE_PRESENT")
         server.send("mcfriend_repair snapshot")
         wait_snapshot(server)
         server.send("setblock 8 101 6 minecraft:air")
@@ -326,15 +333,21 @@ def scenario_bounds(directory, jar):
         ]
         if min_x < 4 or max_x > 12 or min_z < 4 or max_z > 12:
             raise RuntimeError(f"Confirmed zone left the home: {bounds}")
-        server.send("mcfriend_repair give cobblestone 8")
-        before = 8
+        if int(data["remaining"]) != 1:
+            raise RuntimeError(f"Expected only the broken wall, not the chest or outside block: {data}")
+        server.send("item replace block 5 101 8 container.0 with minecraft:cobblestone 64")
         server.send("mcfriend_repair accept")
         wait_marker(server, "CI_REPAIR_ACCEPT")
         done = wait_remaining(server, 0, 60)
         if done.get("accepted") != "false":
             raise RuntimeError(f"Finished repair stayed accepted: {done}")
-        if int(done["spent"]) > before:
-            raise RuntimeError(f"Repair spent more blocks than given: {done}")
+        if int(done["spent"]) != 1:
+            raise RuntimeError(f"Repair must spend exactly one block: {done}")
+        server.condition("if block 9 101 6 minecraft:cobblestone", "CI_REPAIR_ONE_WALL")
+        server.condition('if data block 5 101 8 Items[{Slot:0b,id:"minecraft:cobblestone",count:63}]',
+                         "CI_REPAIR_CHEST_63")
+        server.condition('unless data entity @e[type=mcfriend:borya,tag=ci_repair,limit=1] "Мешок"[{id:"minecraft:cobblestone"}]',
+                         "CI_REPAIR_NO_SURPLUS")
         server.condition("unless block 3 101 6 minecraft:cobblestone", "CI_REPAIR_OUTSIDE_UNTOUCHED")
         print("CI_REPAIR_BOUNDS_OK", bounds, done)
 
