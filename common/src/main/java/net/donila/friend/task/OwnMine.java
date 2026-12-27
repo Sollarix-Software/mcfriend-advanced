@@ -1007,6 +1007,8 @@ public final class OwnMine {
         }
         if (gave && prepareTorchesFromBag(who) && who.level() instanceof ServerLevel level) {
             Wheel.prepareMine(who, player.getUUID(), level, goals2);
+        } else if (gave) {
+            requestTorches(who, player, goals2);
         } else {
             who.bubble().say2(NEED_TORCHES);
         }

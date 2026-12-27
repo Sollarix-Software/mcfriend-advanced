@@ -281,7 +281,11 @@ public final class Enemies {
         } else if (goals2 instanceof PlayerEntity) {
             double far = mob.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE);
             List<BoryaEntity> BORYA = mob.getEntityWorld().getEntitiesByClass(BoryaEntity.class, mob.getBoundingBox().expand(far, 4.0, far), borya -> Foe.hidBehind(borya) == null);
-            other = BORYA.isEmpty() ? null : mob.getEntityWorld().<LivingEntity>getClosestEntity(BORYA, condition, (LivingEntity)mob, x, y, z);
+            try {
+                other = BORYA.isEmpty() ? null : mob.getEntityWorld().<LivingEntity>getClosestEntity(BORYA, condition, (LivingEntity)mob, x, y, z);
+            } catch (ClassCastException playerOnlyPredicate) {
+                return false;
+            }
         } else {
             return false;
         }

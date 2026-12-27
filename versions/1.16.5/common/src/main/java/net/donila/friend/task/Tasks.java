@@ -267,7 +267,7 @@ public final class Tasks {
     private void fault(BoryaEntity who, RuntimeException fault) {
         Task was = this.current;
         this.current = null;
-        this.broken = 600;
+        this.broken = BROKEN_TICKS;
         McFriend.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", BROKEN_TICKS / 20, fault});
         if (was == null) {
             return;

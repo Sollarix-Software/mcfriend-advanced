@@ -53,7 +53,12 @@ implements Enemies.Goal {
         double x = this.mob.getX();
         double y = this.mob.getEyeY();
         double z = this.mob.getZ();
-        BoryaEntity borya2 = (BoryaEntity)this.mob.getEntityWorld().getClosestEntity(BORYA, this.targetPredicate, (LivingEntity)(Object)this.mob, x, y, z);
+        BoryaEntity borya2;
+        try {
+            borya2 = (BoryaEntity)this.mob.getEntityWorld().getClosestEntity(BORYA, this.targetPredicate, (LivingEntity)(Object)this.mob, x, y, z);
+        } catch (ClassCastException playerOnlyPredicate) {
+            return;
+        }
         if (borya2 != null && (this.targetEntity == null || borya2.squaredDistanceTo(x, y, z) < this.targetEntity.squaredDistanceTo(x, y, z))) {
             this.targetEntity = borya2;
         }

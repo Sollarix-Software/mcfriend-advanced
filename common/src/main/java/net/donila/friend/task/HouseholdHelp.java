@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Топливо в печи, закрытие дверей и раскладка по помеченным сундукам. */
 final class HouseholdHelp implements Task {
+    private final HelpApproach approach = new HelpApproach();
     private BlockPos target;
     private String mode;
     private AbstractFurnaceBlockEntity selectedFurnace;
@@ -38,6 +39,7 @@ final class HouseholdHelp implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (!approach.ready(who)) return false;
         if (!who.byHome() || !HouseholdChests.mayWork(who)
             || !FriendshipProgress.active(FriendshipRules.HOUSEHOLD_HELP, who, FriendshipOwner.owner(who))
             || !(who.level() instanceof ServerLevel world)) {
@@ -75,6 +77,7 @@ final class HouseholdHelp implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        approach.begin(who);
     }
 
     @Override
@@ -84,8 +87,8 @@ final class HouseholdHelp implements Task {
             this.target = null;
             return;
         }
-        who.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5, 1.0);
         if (who.distanceToSqr(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5) > 6.25) {
+            if (!approach.advance(who, this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5, 1.0)) end(who);
             return;
         }
         switch (this.mode) {

@@ -159,7 +159,11 @@ public final class Wheel {
             boolean FAINT = borya.inFaint();
             answer.add(new WheelShow.Answer(GIVING_ORE, "Отдай мне руду", exists && !sleep && !FAINT && wait.isEmpty(), FAINT ? "Боря в обмороке" : (sleep ? "Боря спит" : (!exists ? "У Бори нет руды" : wait))));
         }
-        if (borya.isSleeping()) {
+        if (borya.perished()) {
+            String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему"
+                : !player.isCreative() && player.getHealth() <= 2.0F ? "Не хватает здоровья" : "";
+            answer.add(new WheelShow.Answer("воскресить", "Воскресить", cannot.isEmpty(), cannot));
+        } else if (borya.isSleeping()) {
             String cannot = (double)player.distanceTo((Entity)borya) > 4.0 ? "Подойди к нему" : wait;
             answer.add(new WheelShow.Answer(WOKE_HIM, "Разбудить Борю", cannot.isEmpty(), cannot));
         }
@@ -546,6 +550,9 @@ public final class Wheel {
                 if (!newName) break;
                 Remark.say2(borya, Lines.NEW_BED, null, Set.of("колесом"));
                 break;
+            }
+            case "воскресить": {
+                return borya.revive(player);
             }
             case "разбудить": {
                 Sleep.wokeHim(borya, (PlayerEntity)player);

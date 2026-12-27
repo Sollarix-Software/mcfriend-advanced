@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 final class ShareSupplies implements Task {
+    private final HelpApproach approach = new HelpApproach();
     private Player owner;
     private boolean food;
 
@@ -36,6 +37,7 @@ final class ShareSupplies implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (!approach.ready(who)) return false;
         Player player = FriendshipOwner.owner(who);
         if (player == null || !FriendshipProgress.active(FriendshipRules.SHARE_SUPPLIES, who, player)
             || who.distanceTo(player) > 8.0 || who.inFaint() || who.isSleeping()) {
@@ -58,15 +60,18 @@ final class ShareSupplies implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        approach.begin(who);
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.owner == null || !(who.level() instanceof ServerLevel world)) {
+        if (this.owner == null || !owner.isAlive() || owner.level() != who.level()
+            || !FriendshipOwner.isOwner(who, owner) || !(who.level() instanceof ServerLevel world)) {
+            end(who);
             return;
         }
-        who.getNavigation().moveTo(this.owner, 1.1);
         if (who.distanceTo(this.owner) > 2.5) {
+            if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.1)) end(who);
             return;
         }
         if (this.food) {

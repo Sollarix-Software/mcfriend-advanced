@@ -2135,6 +2135,21 @@ Speaks {
         McFriend.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", where.toShortString(), reason.getString());
     }
 
+    public boolean revive(PlayerEntity player) {
+        if (!this.perished || !this.isAlive() || this.getEntityWorld().isClient
+            || player.getEntityWorld() != this.getEntityWorld() || player.isSpectator()
+            || !player.isAlive() || player.squaredDistanceTo(this) > 16.0) return false;
+        if (!player.isCreative()) {
+            if (player.getHealth() <= 2.0F) return false;
+            player.setHealth(player.getHealth() - 2.0F);
+        }
+        this.perished = false;
+        this.setHealth(4.0F);
+        this.meters.set("сытость", 2.0);
+        this.sufferedIn = this.getEntityWorld().getTime();
+        return true;
+    }
+
     public void wakeUp() {
         if (!this.perished) {
             if (this.isSleeping()) {
@@ -2322,6 +2337,9 @@ Speaks {
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (this.perished && hand == Hand.MAIN_HAND) {
+            return revive(player) ? ActionResult.SUCCESS : ActionResult.PASS;
+        }
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
                 && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
         return ActionResult.PASS;
