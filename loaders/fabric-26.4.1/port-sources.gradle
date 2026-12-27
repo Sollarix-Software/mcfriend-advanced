@@ -494,7 +494,6 @@ tasks.register('preparePortSources', Sync) {
                         .replace('TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0)', 'TooltipRenderUtil.extractTooltipBackground(g, x, y, w, h, null)')
                         .replace('SimpleSoundInstance.forUI(z2,', 'SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(z2),')
                 }
-                line = line.replace('SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F)', 'SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)')
                 if (fileName.endsWith('Screen.java')) {
                     line = line.replace('(int keyCode, int scanCode, int modifiers) {', '(net.minecraft.client.input.KeyEvent keyEvent) {\n        int keyCode = keyEvent.key(), modifiers = keyEvent.modifiers();')
                         .replace('.matches(keyCode, scanCode)', '.matches(keyEvent)')
@@ -574,6 +573,26 @@ tasks.register('preparePortSources', Sync) {
                 // Most literals occur in very few lines. Avoid a Matcher allocation for every rule.
                 for (def rule : patterns) {
                     if (adapted.contains(rule[0])) adapted = rule[1].matcher(adapted).replaceAll(rule[2])
+                }
+                adapted = adapted.replace('SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F)', 'SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)')
+                if (fileName.endsWith('Screen.java')) {
+                    adapted = adapted.replace('g.renderItem(', 'g.item(').replace('g.renderItemDecorations(', 'g.itemDecorations(')
+                }
+                if (fileName == 'BoryaTab.java') {
+                    adapted = adapted.replace('GameProfile ownerProfile = online == null', 'net.minecraft.server.players.NameAndId ownerProfile = online == null')
+                        .replace('server.getProfileCache().get(owner).orElse(null) : online.getGameProfile()', 'server.services().nameToIdCache().get(owner).orElse(null) : online.nameAndId()')
+                        .replace('ownerProfile.getName()', 'ownerProfile.name()')
+                        .replace('GameProfile profile = new GameProfile(id, PROFILE_NAME);', 'GameProfile profile = new GameProfile(id, PROFILE_NAME,')
+                        .replace('profile.getProperties().put(ICON_MARK, new Property(ICON_MARK, "1"));', '    new com.mojang.authlib.properties.PropertyMap(com.google.common.collect.ImmutableMultimap.of(ICON_MARK, new Property(ICON_MARK, "1"))));')
+                        .replace('GameType.SURVIVAL, name, null);', 'GameType.SURVIVAL, name, true, 0, null);')
+                }
+                if (fileName == 'BoryaTabIcon.java') {
+                    adapted = adapted.replace('getProfile().getProperties()', 'getProfile().properties()')
+                        .replace('new PlayerSkin(TEXTURE, null, null, null, PlayerSkin.Model.WIDE, true)',
+                            'new PlayerSkin(new net.minecraft.core.ClientAsset.ResourceTexture(McFriend.id("gui/borya_tab"), TEXTURE), null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, true)')
+                }
+                if (fileName == 'SelfCheck.java' && adapted.contains('Direction.fromDelta(')) {
+                    adapted = adapted.replace('Direction.fromDelta(', 'Direction.getNearest(').replace('));', '), null);')
                 }
                 if (adapted.contains('Blocks.') || adapted.contains('Items.')) {
                     adapted = adapted.replaceAll(variant) { match, registry, color, kind ->
