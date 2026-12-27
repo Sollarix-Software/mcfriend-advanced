@@ -20,6 +20,37 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void temporaryBlocks(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var feet = level.getSharedSpawnPos().above(27);
+        var before = level.getBlockState(feet);
+        require(before.isAir(), "pillar fixture needs air");
+        try {
+            who.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
+            who.setOnGround(true);
+            who.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.DIRT, 2));
+            var pillar = Pillar.up(who, level, 1);
+            require(pillar != null && pillar.building3(who, level), "start pillar jump");
+            who.moveTo(feet.getX() + 0.5, feet.getY() + 1, feet.getZ() + 0.5, 0, 0);
+            require(pillar.building3(who, level) && pillar.ready() && who.ownsBurrowBlock(feet)
+                    && level.getBlockState(feet).is(Blocks.DIRT) && Burrow.block(who) == 1, "pay for pillar");
+            var nether = java.util.Objects.requireNonNull(level.getServer().getLevel(net.minecraft.world.level.Level.NETHER));
+            var other = java.util.Objects.requireNonNull(ModEntities.BORYA.create(nether));
+            require(!pillar.building3(other, nether) && pillar.takesApart(other, nether),
+                    "old pillar reused across dimensions");
+            who.burrowOpens(List.of(feet));
+            level.setBlock(feet, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
+            who.setOnGround(true);
+            require(pillar.takesApart(who, level), "pillar kept digging a replacement");
+            require(Burrow.opens2(who, level, pillar) && who.burrowOpens().isEmpty(), "burrow kept a replacement");
+            require(level.getBlockState(feet).is(Blocks.DIAMOND_BLOCK) && Burrow.block(who) == 1,
+                    "foreign replacement removed or refunded");
+            System.out.println("CI_TEMPORARY_BLOCKS_OK");
+        } finally {
+            level.setBlock(feet, before, 3);
+        }
+    }
+
     private static void repairLoad() {
         var repair = new HomeRepair();
         var root = new CompoundTag();
@@ -337,6 +368,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        temporaryBlocks(level);
         repairLoad();
         portalOwner(level);
         climateRecipient(level);

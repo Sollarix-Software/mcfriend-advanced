@@ -28,6 +28,7 @@ final class Pillar {
     static final double ON_PREP_PILLAR = 0.8;
     final BlockPos lower;
     final int height;
+    private final net.minecraft.util.registry.RegistryKey<net.minecraft.world.World> dimension;
     private final java.util.Map<BlockPos, BlockState> placed = new java.util.HashMap<>();
     final List<BlockPos> block2 = new ArrayList<BlockPos>();
     boolean willSay;
@@ -36,7 +37,8 @@ final class Pillar {
     private long pauseTo;
     private int notOnPrepGround;
 
-    private Pillar(BlockPos lower, int height) {
+    private Pillar(ServerWorld world3, BlockPos lower, int height) {
+        this.dimension = world3.getRegistryKey();
         this.lower = lower.toImmutable();
         this.height = height;
     }
@@ -64,7 +66,7 @@ final class Pillar {
             if (world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty()) continue;
             return null;
         }
-        return new Pillar(lower, height);
+        return new Pillar(world3, lower, height);
     }
 
     static Pillar up(BoryaEntity who, ServerWorld world3, int height) {
@@ -82,7 +84,7 @@ final class Pillar {
             if (world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty()) continue;
             return null;
         }
-        return new Pillar(lower, height);
+        return new Pillar(world3, lower, height);
     }
 
     static double stair(ServerWorld world3, BlockPos lower, MobEntity offFrom) {
@@ -123,6 +125,7 @@ final class Pillar {
     }
 
     boolean building3(BoryaEntity who, ServerWorld world3) {
+        if (who.getEntityWorld() != world3 || world3.getRegistryKey() != this.dimension) return false;
         long now2 = world3.getTime();
         if (this.jumpWith != null) {
             return this.jump(who, world3, now2);
@@ -170,6 +173,7 @@ final class Pillar {
             McFriend.LOGGER.info("Боря: столб от зомби — не поставил в {} ({})", cell.toShortString(), world3.getBlockState(cell).getBlock());
             return false;
         }
+        if (!who.ownsBurrowBlock(cell)) return false;
         this.block2.add(cell.toImmutable());
         this.placed.put(cell.toImmutable(), world3.getBlockState(cell));
         McFriend.LOGGER.info("Боря: столб от зомби — блок {} из {} в {} ({})", new Object[]{this.block2.size(), this.height, cell.toShortString(), higher ? "в прыжке" : "подставил"});
@@ -181,6 +185,7 @@ final class Pillar {
     }
 
     boolean takesApart(BoryaEntity who, ServerWorld world3) {
+        if (who.getEntityWorld() != world3 || world3.getRegistryKey() != this.dimension) return true;
         this.block2.removeIf(b -> world3.getBlockState(b) != this.placed.get(b));
         if (this.block2.isEmpty()) {
             return true;
