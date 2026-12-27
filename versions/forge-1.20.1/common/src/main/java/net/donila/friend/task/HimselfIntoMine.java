@@ -80,7 +80,6 @@ public final class HimselfIntoMine implements Task {
     private int notSteppedTo;
     private Route searching;
     private final Deque<BlockPos> plan = new ArrayDeque<>();
-    private int withoutRoute;
     private BlockPos candidate;
     private final Set<Long> badPlace = new HashSet<>();
     private final List<BlockPos> notWillReach = new ArrayList<>();
@@ -295,7 +294,6 @@ public final class HimselfIntoMine implements Task {
         this.straightFrom = null;
         this.straightCalledAt = -1;
 
-        this.withoutRoute = 0;
         this.candidate = null;
         this.mines2 = null;
         this.minesOreVein = null;
@@ -997,7 +995,6 @@ public final class HimselfIntoMine implements Task {
                 this.plan.clear();
                 this.searching = null;
                 this.springy = false;
-                this.withoutRoute = 0;
                 what = "лестницу ниже ступени " + to + " бросаю (ступеней " + throwName3 + "), новую поведу в сторону";
             }
 
@@ -1776,7 +1773,6 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
 
-            this.withoutRoute = 0;
             this.plan.addAll(path);
             McFriend.LOGGER
                 .info(

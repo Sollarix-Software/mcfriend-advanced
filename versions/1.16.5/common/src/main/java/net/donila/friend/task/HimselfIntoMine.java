@@ -100,7 +100,6 @@ implements Task {
     private int notSteppedTo;
     private Route searching;
     private final Deque<BlockPos> plan = new ArrayDeque<BlockPos>();
-    private int withoutRoute;
     private BlockPos candidate;
     private final Set<Long> badPlace = new HashSet<Long>();
     private final List<BlockPos> notWillReach = new ArrayList<BlockPos>();
@@ -284,7 +283,6 @@ implements Task {
             this.withoutPassage = false;
             this.passageNo = 0;
         }
-        this.withoutRoute = 0;
         this.candidate = null;
         this.mines2 = null;
         this.minesOreVein = null;
@@ -817,7 +815,6 @@ implements Task {
             this.plan.clear();
             this.searching = null;
             this.springy = false;
-            this.withoutRoute = 0;
             what = "лестницу ниже ступени " + to + " бросаю (ступеней " + throwName3 + "), новую поведу в сторону";
         } else if (wasThereInCave) {
             what = "в ту пещеру больше не загляну";
@@ -1468,7 +1465,6 @@ implements Task {
                 this.inspectsOnPrep = -2;
                 return;
             }
-            this.withoutRoute = 0;
             this.plan.addAll(path);
             McFriend.LOGGER.info("Боря: своя шахта — трасса от {}: ещё ступеней {}, поворотов {}, узлов поиска {}", new Object[]{lower.toShortString(), path.size(), HimselfIntoMine.turns(lower, path), node});
         }

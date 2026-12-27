@@ -99,7 +99,6 @@ public final class ActionLog {
     }
 
     public static void tick(BoryaEntity who) {
-        boolean moved;
         boolean search2;
         Lines.Phrase phrase;
         int faceSkin;
@@ -200,7 +199,7 @@ public final class ActionLog {
         float dTurns = MathHelper.wrapDegrees((float)(turns - was.turns));
         float dBody = MathHelper.wrapDegrees((float)(body - was.body));
         float dTilt = tilt - was.tilt;
-        boolean bl = moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
+        boolean moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
         if (go2) {
             ActionLog.writer2(who, was, now2, "ТИК", ActionLog.tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
         } else if (moved) {

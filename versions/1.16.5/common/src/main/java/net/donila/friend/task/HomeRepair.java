@@ -397,7 +397,6 @@ public final class HomeRepair implements Task {
         for (Map.Entry<Long, NbtCompound> entry : snapshot.entrySet()) {
             BlockPos pos = BlockPos.fromLong(entry.getKey());
             if (!insideZone(world, home, pos, player)) continue;
-            BlockState now = world.getBlockState(pos);
             if (!world.isAir(pos)) continue;
             BlockState saved = readState(entry.getValue());
             Block block = saved.getBlock();

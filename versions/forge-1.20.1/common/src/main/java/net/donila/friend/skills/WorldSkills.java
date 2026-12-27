@@ -17,8 +17,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 public final class WorldSkills extends SavedData {
     private static final String NAME = "mcfriend_skills";
-    private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
-    private static final List<String> TOOL_ON_PREP_WALL = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
     private static volatile WorldSkills now2 = new WorldSkills();
     /** Сервер этой JVM, чьи навыки лежат в {@link #now2}; у клиента выделенного сервера всегда null. */
     private static volatile MinecraftServer host;
@@ -82,15 +80,6 @@ public final class WorldSkills extends SavedData {
     private WorldSkills() {
     }
 
-    private static WorldSkills newName() {
-        WorldSkills p = new WorldSkills();
-        if (WALL) {
-            p.opens2 = TOOL_ON_PREP_WALL;
-        }
-
-        return p;
-    }
-
     public static WorldSkills get() {
         return now2;
     }
@@ -109,7 +98,7 @@ public final class WorldSkills extends SavedData {
     }
 
     private static void opens(ServerLevel world3) {
-        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(WorldSkills::load, WorldSkills::new, "mcfriend_skills");
+        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(WorldSkills::load, WorldSkills::new, NAME);
         host = world3.getServer();
     }
 

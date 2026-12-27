@@ -723,9 +723,6 @@ public final class Underground {
 
     static boolean sayAboutItAngry(BoryaEntity who, MobEntity m, Object whose, boolean inDark, boolean notAfraid) {
         Identifier kind;
-        if (false) {
-            return false;
-        }
         HashSet<String> exists = new HashSet<String>();
         HashSet<String> need = new HashSet<String>();
         String who2 = Underground.whoThis(m);
