@@ -1,0 +1,12 @@
+// Alternate canonical Maven Central endpoint, only after a rate-limited build.
+// Keep all repository content filters and leave loader-specific hosts untouched.
+def redirectCentral = { repository ->
+    if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+            repository.url?.host == 'repo.maven.apache.org' && repository.url.path in ['/maven2', '/maven2/']) {
+        repository.setUrl('https://repo1.maven.org/maven2/')
+    }
+}
+gradle.beforeProject { project ->
+    project.buildscript.repositories.all(redirectCentral)
+    project.repositories.all(redirectCentral)
+}
