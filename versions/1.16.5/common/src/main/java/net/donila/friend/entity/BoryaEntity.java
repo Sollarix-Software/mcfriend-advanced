@@ -2361,7 +2361,9 @@ Speaks {
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (this.perished && hand == Hand.MAIN_HAND) {
+        if (this.perished) {
+            if (hand != Hand.MAIN_HAND || !player.getStackInHand(hand).isEmpty()) return ActionResult.PASS;
+            if (this.getEntityWorld().isClient) return ActionResult.SUCCESS;
             return revive(player) ? ActionResult.SUCCESS : ActionResult.PASS;
         }
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
