@@ -137,6 +137,13 @@ def main():
                 server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
             if phase != "before":
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
+            if minecraft == "1.20.1" and phase != "before":
+                order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
+                         'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'
+                         'Products:[{id:"minecraft:piston",Count:1b}]}')
+                if phase == "after":
+                    server.send(f"data merge entity {ENTITY} {{{order}}}")
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{order}}}]", f"CI_ORDER_{phase.upper()}")
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")

@@ -2307,6 +2307,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        this.tasks.craftingOrder().dropOnDeath(this);
+    }
+
     private void perished2() {
         this.entityData.set(FALLEN_STATE, true);
         Component reason = this.getCombatTracker().getDeathMessage();
@@ -3917,6 +3923,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.tasks.craftingOrder().load(nbt, this.level().registryAccess());
         this.entityData.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
@@ -4021,6 +4028,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        this.tasks.craftingOrder().save(nbt, this.level().registryAccess());
         if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);

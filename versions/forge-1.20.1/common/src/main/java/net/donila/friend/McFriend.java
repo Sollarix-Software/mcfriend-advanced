@@ -237,6 +237,7 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(MineWindow.class, MineWindow.ID, MineWindow::read));
         // Последним: на Forge 1.20.1 номер сообщения в канале — порядок объявления, старые номера не сдвигаются.
         SkillSync.register();
+        net.donila.friend.task.CraftingOrderRequest.register();
         // Forge 1.20.1 numbers messages in declaration order: new ones go last, so the old ones keep their index.
         Platform.get().network().s2c(TrackPayload.TYPE);
         Transcript.init();
