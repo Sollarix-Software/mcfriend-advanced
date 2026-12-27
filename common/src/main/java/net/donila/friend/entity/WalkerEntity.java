@@ -438,7 +438,7 @@ public class WalkerEntity extends PathfinderMob {
             }
             // Normal insertion can relocate equipment or clamp counts. Never let it
             // overwrite another saved slot or silently discard part of a stack.
-            if (stack.isEmpty() || stack.getCount() > this.bag.getMaxStackSize()
+            if (stack.isEmpty() || stack.getCount() > this.bag.getMaxStackSize(stack)
                     || (this.bag instanceof BoryaSack && !BoryaSack.fit(slot, stack))) {
                 unreadBag.add(one.copy());
             } else {
