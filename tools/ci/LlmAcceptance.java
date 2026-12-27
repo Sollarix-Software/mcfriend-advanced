@@ -117,6 +117,7 @@ class LlmAcceptance {
 
     private static void expectAnswer(Mind mind) throws InterruptedException {
         waitForIdle(mind);
+        require(!ask(mind), "unread answer blocks the next request");
         require("Привет!".equals(mind.take()), "valid UTF-8 reply delivered");
     }
 

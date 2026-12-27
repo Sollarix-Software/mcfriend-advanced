@@ -13,7 +13,7 @@ public class Mind {
     private final AtomicBoolean thinking = new AtomicBoolean(false);
 
     public boolean isThinking() {
-        return this.thinking.get() || !this.ready.isEmpty();
+        return this.thinking.get();
     }
 
     public boolean ask(String playerName, String memory, String situation) {
@@ -23,6 +23,10 @@ public class Mind {
         }
 
         if (!this.thinking.compareAndSet(false, true)) {
+            return false;
+        }
+        if (!this.ready.isEmpty()) {
+            this.thinking.set(false);
             return false;
         }
 
