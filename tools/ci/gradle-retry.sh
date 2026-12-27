@@ -10,9 +10,10 @@ fi
 gradlew="$1"
 shift
 attempt=1
-max=6
-delay=30
+max=4
+delay=15
 log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
 
 while true; do
   set +e

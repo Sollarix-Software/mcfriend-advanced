@@ -159,7 +159,7 @@ jobs:
           LLM_PROBE: ${{ github.workspace }}/tools/ci/LlmAcceptance.java
         run: |
           set -euo pipefail
-          args=(--console=plain -Pmod_version="$VERSION" -Ploader="$LOADER")
+          args=(--build-cache --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER")
           tasks=()
           if [[ "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 || "$TARGET" == fabric-1.16.5 ]]; then
             args+=(-I "$GITHUB_WORKSPACE/tools/ci/settings-acceptance.gradle")
@@ -186,6 +186,7 @@ jobs:
       - name: jar
         uses: actions/upload-artifact@v4
         with:
+          compression-level: 0
           name: ${{ matrix.target }}
           path: |
             ${{ matrix.dir }}/build/libs/*.jar
@@ -253,6 +254,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
+          compression-level: 0
           name: forge-1.16.5
           path: versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
           if-no-files-found: error
