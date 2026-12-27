@@ -221,6 +221,8 @@ tasks.register('preparePortSources', Sync) {
     inputs.file('port-sources.gradle')
     filteringCharset = 'UTF-8'
     from(shared) {
+        // Lootr has no 26.4.1 API artifact. Leave the optional order unregistered.
+        exclude '**/fabric/LootrPort.java'
         exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
         include '**/*.java'
         exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
@@ -719,6 +721,25 @@ tasks.register('preparePortSources', Sync) {
                 adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
                 adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
                 if (fileName == 'SkillSounds.java') adapted = adapted.replace('z2.getLocation()', 'z2.location()')
+                if (fileName == 'WorldCopy.java') {
+                    adapted = adapted.replace('new LevelChunkSection(place2)', 'new LevelChunkSection(net.minecraft.world.level.chunk.PalettedContainerFactory.create(place2))')
+                        .replace('toward.block2.getNoiseBiome(', 'toward.block2.getBiome(')
+                    if (adapted.contains('public float getShade(')) {
+                        adapted = '''    public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? net.minecraft.world.level.CardinalLighting.DEFAULT : level.cardinalLighting();
+    }
+
+''' + adapted
+                    }
+                }
+                if (fileName == 'McFriendFabric.java' && adapted.contains('LootrPort.install();')) {
+                    return '                McFriend.LOGGER.warn("Lootr orders are unavailable on Fabric 26.4.1 until a compatible Lootr API is released");'
+                }
+                if (fileName == 'ParticleLightFromWindow.java') {
+                    adapted = adapted.replace('method = "getLightColor"', 'method = "getLightCoords"')
+                        .replace('LevelRenderer.getLightColor(WorldCopy.HE, where)', 'net.minecraft.util.LightCoordsUtil.getLightCoords(WorldCopy.HE, where)')
+                }
                 if (fileName == 'BoryaWindowClient.java') {
                     if (adapted == 'import org.lwjgl.glfw.GLFW;') return ''
                     if (adapted.contains('long window = game.getWindow().getWindow()')) return ''
