@@ -12,10 +12,12 @@ public final class RepairCheck {
 
     public static void repeatedBlast(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        // Forge maps inherited methods in the separate test jar through the vanilla class.
+        net.minecraft.world.entity.Entity actor = who;
         var pos = level.getSharedSpawnPos().above(19);
         var chest = pos.west(2);
         int x = pos.getX(), y = pos.getY(), z = pos.getZ();
-        who.moveTo(x - 0.5, y, z + 0.5, 0, 0);
+        actor.moveTo(x - 0.5, y, z + 0.5, 0, 0);
         who.home().setDown2(new net.donila.friend.home.HomeMemory.Home(x, z, y, y + 3,
                 new float[]{x-4, x+4, x+4, x-4}, new float[]{z-4, z-4, z+4, z+4},
                 net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 0, java.util.UUID.randomUUID()));
@@ -51,10 +53,10 @@ public final class RepairCheck {
             repair.tick(who);
             repair.tick(who);
             require(source.getItem(0).getCount() == 63, "wrong debit after second blast");
-            who.moveTo(x + 0.5, y - 1, z + 0.5, 0, 0);
+            actor.moveTo(x + 0.5, y - 1, z + 0.5, 0, 0);
             repair.tick(who);
             require(level.isEmptyBlock(pos) && repair.spent() == 0, "placed through builder");
-            who.moveTo(x - 0.5, y, z + 0.5, 0, 0);
+            actor.moveTo(x - 0.5, y, z + 0.5, 0, 0);
             repair.load(tag);
             require(repair.acceptCi(who), "retry after obstruction");
             repair.tick(who);
