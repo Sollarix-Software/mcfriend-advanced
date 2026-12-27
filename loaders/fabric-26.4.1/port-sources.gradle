@@ -270,6 +270,16 @@ tasks.register('preparePortSources', Sync) {
                         .replace('InputConstants.isKeyDown(game.getWindow().getWindow(), ', 'InputConstants.isKeyDown(')
                         .replace('"category.mcfriend"', 'net.donila.friend.platform.FabricPortGui.KEYS')
                 }
+                if (fileName == 'McFriendFabric.java' && line.contains('void onInitialize() {')) {
+                    line += '\n        net.donila.friend.platform.FabricPortEntityData.initialize();'
+                }
+                if (fileName in ['BoryaEntity.java', 'Peeper.java']) {
+                    line = line.replace('EntityDataSerializers.COMPOUND_TAG', 'net.donila.friend.platform.FabricPortEntityData.COMPOUND')
+                        .replace('EntityDataSerializers.OPTIONAL_UUID', 'EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE')
+                        .replace('EntityDataAccessor<java.util.Optional<UUID>> OWNER', 'EntityDataAccessor<java.util.Optional<net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.LivingEntity>>> OWNER')
+                        .replace('return this.entityData.get(OWNER);', 'return this.entityData.get(OWNER).map(net.minecraft.world.entity.EntityReference::getUUID);')
+                        .replace('set(OWNER, java.util.Optional.of(owner))', 'set(OWNER, java.util.Optional.of(net.minecraft.world.entity.EntityReference.of(owner)))')
+                }
                 if (fileName in ['WalkerEntity.java', 'Tools.java', 'CraftingOrder.java']) {
                     def stacks = 'net.donila.friend.platform.FabricPortStacks'
                     line = line.replace('ItemStack.parse(', stacks + '.parse(')

@@ -44,6 +44,27 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         Bootstrap.bootStrap();
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
+        net.donila.friend.platform.FabricPortEntityData.initialize();
+        var serializer = net.donila.friend.platform.FabricPortEntityData.COMPOUND;
+        int id = net.minecraft.network.syncher.EntityDataSerializers.getSerializedId(serializer);
+        UUID owner = UUID.randomUUID();
+        var reference = net.minecraft.world.entity.EntityReference.<net.minecraft.world.entity.LivingEntity>of(owner);
+        if (!owner.equals(reference.getUUID())) throw new AssertionError("owner reference");
+        var face = new CompoundTag();
+        face.putString("line", "Привет");
+        var snapshot = serializer.copy(face);
+        face.putString("line", "Пока");
+        var buf = io.netty.buffer.Unpooled.buffer();
+        try {
+            net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG.encode(buf, snapshot);
+            if (id < 0 || net.minecraft.network.syncher.EntityDataSerializers.getSerializer(id) != serializer
+                    || !"Привет".equals(net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG.decode(buf).getStringOr("line", ""))) {
+                throw new AssertionError("entity data serializer");
+            }
+        } finally {
+            buf.release();
+        }
+        System.out.println("CI_ENTITY_DATA_26_OK");
         var prefix = new CompoundTag();
         prefix.putInt("Slot", 12);
         var stored = FabricPortStacks.save(new ItemStack(Items.DIAMOND, 17), registries, prefix);
