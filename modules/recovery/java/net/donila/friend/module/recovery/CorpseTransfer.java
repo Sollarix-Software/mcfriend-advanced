@@ -2,6 +2,8 @@ package net.donila.friend.module.recovery;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +13,20 @@ final class CorpseTransfer {
 
     private CorpseTransfer() {}
 
-    static int carry(RecoveryAdapter adapter, Object corpse, Container bag) throws ReflectiveOperationException {
+    static int carryOnce(RecoveryAdapter adapter, Object corpse, Container bag,
+                         Map<UUID, RecoveryTarget> targets, boolean enabled) throws ReflectiveOperationException {
+        if (!enabled || !(corpse instanceof net.minecraft.world.entity.Entity entity)) return 0;
+        var identity = adapter.identify(corpse);
+        if (identity == null) return 0;
+        RecoveryTarget target = targets.get(identity.owner());
+        if (target == null || target.transferUsed() || !"corpse".equals(target.provider())
+                || !identity.death().equals(target.death()) || !entity.getUUID().equals(target.entity())) return 0;
+        int moved = carry(adapter, corpse, bag);
+        if (moved > 0) targets.put(identity.owner(), target.used());
+        return moved;
+    }
+
+    private static int carry(RecoveryAdapter adapter, Object corpse, Container bag) throws ReflectiveOperationException {
         List<ItemStack> bagBefore = new ArrayList<>();
         for (int slot = 0; slot < Math.min(bag.getContainerSize(), BAG_SLOTS); slot++) {
             bagBefore.add(bag.getItem(slot).copy());

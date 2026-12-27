@@ -15,6 +15,13 @@ public final class ConservationServer {
     public static void verify(ServerStartedEvent event) {
         var server = event.getServer();
         try {
+            if ("1".equals(System.getenv("MCFRIEND_TEST_CORPSE"))) {
+                ServerLevel level = server.overworld();
+                var player = new net.minecraft.server.level.ServerPlayer(server, level,
+                        new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "CorpseProbe"),
+                        net.minecraft.server.level.ClientInformation.createDefault());
+                net.donila.friend.check.CorpseCheck.verify(level, player);
+            }
             if ("1".equals(System.getenv("MCFRIEND_TEST_BORN"))) {
                 meal(server.overworld(), "corpse_maggot");
                 meal(server.overworld(), "fried_maggot");

@@ -295,11 +295,9 @@ public final class RecoveryModule {
         if (!valid(target, corpse)) return false;
         RecoveryVersion data = RecoveryVersion.get(player.serverLevel().getServer());
         try {
-            int count = CorpseTransfer.carry(selected.adapter, corpse, borya.bag());
-            if (count > 0) {
-                data.targets.put(target.owner(), target.used());
-                data.setDirty();
-            }
+            int count = CorpseTransfer.carryOnce(selected.adapter, corpse, borya.bag(), data.targets,
+                    option(CORPSE, "transfer"));
+            if (count > 0) data.setDirty();
             McFriend.LOGGER.info("Corpse recovery for player {} and death {} moved {} items to Borya {}",
                 player.getUUID(), target.death(), count, borya.getUUID());
             if (count > 0) note(borya, player, CORPSE, "corpse_carried");

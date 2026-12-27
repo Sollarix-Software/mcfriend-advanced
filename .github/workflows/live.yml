@@ -275,6 +275,8 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain
 
       - name: Exercise packaged integrations and inventory migration
+        env:
+          MCFRIEND_TEST_CORPSE: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '1' || '0' }}
         if: matrix.suite != 'mods' && matrix.suite != 'history' && matrix.target != 'neoforge-1.20.1'
         run: |
           set -euo pipefail

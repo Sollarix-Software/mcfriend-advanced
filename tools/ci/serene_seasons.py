@@ -277,6 +277,12 @@ def run_component_switches(directory, command):
 def run_inventory_and_tough_as_nails(directory, command, target, probe):
     loader, minecraft = target.split("-", 1)
     test_borya = "@e[tag=ci_inventory,limit=1]"
+    corpse = probe and target == "forge-1.20.1" and os.getenv("MCFRIEND_TEST_CORPSE") == "1"
+    if corpse:
+        jar = directory / "mods" / "corpse.jar"
+        download("https://cdn.modrinth.com/data/WrpuIfhw/versions/7fc0hJN6/corpse-forge-1.20.1-1.0.23.jar", jar)
+        if hashlib.sha256(jar.read_bytes()).hexdigest() != "9f639204588512abe767bb5c2ff97d41f50352af916de939ac8029c95d57ae7b":
+            raise RuntimeError("Incorrect Corpse artifact")
     with running(directory, command, "without-tough-as-nails") as server:
         server.send("forceload add 0 0")
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
@@ -288,6 +294,9 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
             server.await_log("CI_SHEARING_OK", 15)
             server.send("mcfriend_inventory_test expedition")
             server.await_log("CI_EXPEDITION_20_OK", 15)
+            if corpse:
+                server.send("mcfriend_inventory_test corpse")
+                server.await_log("CI_CORPSE_TRANSFER_OK", 30)
             server.send("mcfriend_inventory_test gift")
             server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")

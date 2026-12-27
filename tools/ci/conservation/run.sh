@@ -7,6 +7,12 @@ if [[ -e "$dir" ]]; then
     exit 1
 fi
 mkdir -p "$dir"
+if [[ "${MCFRIEND_TEST_CORPSE:-}" == 1 ]]; then
+    mkdir -p "$dir/mods"
+    python3 ../../tools/ci/cached_download.py \
+        'https://cdn.modrinth.com/data/WrpuIfhw/versions/SElnDbg1/corpse-neoforge-1.21.1-1.1.22.jar' "$dir/mods/corpse.jar"
+    (cd "$dir/mods" && echo '3733d86452b9ac572e924c2946e15e6b7052cc8fc990911f1c79b36ac3651b9f  corpse.jar' | sha256sum -c -)
+fi
 if [[ "${MCFRIEND_TEST_BORN:-}" == 1 ]]; then
     mkdir -p "$dir/mods"
     python3 ../../tools/ci/cached_download.py \
@@ -43,4 +49,8 @@ if [[ "${MCFRIEND_TEST_BORN:-}" == 1 ]]; then
 fi
 if [[ "${MCFRIEND_TEST_UPDATES:-}" == 1 ]]; then
     grep -F 'CI_UPDATE_CHECK_OK' conservation.log
+fi
+
+if [[ "${MCFRIEND_TEST_CORPSE:-}" == 1 ]]; then
+    grep -F 'CI_CORPSE_TRANSFER_OK' conservation.log
 fi

@@ -34,6 +34,12 @@ final class InventoryTest {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("mcfriend_inventory_test")
             .requires(source -> source.hasPermission(4))
+            .then(Commands.literal("corpse").executes(context -> {
+                ServerLevel level = context.getSource().getLevel();
+                net.donila.friend.check.CorpseCheck.verify(level,
+                        FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "CorpseProbe")));
+                return 1;
+            }))
             .then(Commands.literal("expedition").executes(context -> {
                 expedition(context.getSource().getLevel());
                 System.out.println("CI_EXPEDITION_20_OK");

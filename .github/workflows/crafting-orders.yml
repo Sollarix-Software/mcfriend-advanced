@@ -84,6 +84,7 @@ jobs:
       - name: Check furnace, bed transfer, final death and optional Born in Chaos meals
         env:
           MCFRIEND_TEST_UPDATES: ${{ matrix.loader == 'forge' && '1' || '0' }}
+          MCFRIEND_TEST_CORPSE: ${{ github.event_name == 'workflow_dispatch' && matrix.loader == 'neoforge' && '1' || '0' }}
           MCFRIEND_TEST_BORN: ${{ github.event_name == 'workflow_dispatch' && matrix.loader == 'neoforge' && '1' || '0' }}
         working-directory: loaders/${{ matrix.loader }}-1.21.1
         run: bash ../../tools/ci/conservation/run.sh
