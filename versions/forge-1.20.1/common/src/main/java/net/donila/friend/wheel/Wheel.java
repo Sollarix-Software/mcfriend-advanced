@@ -258,7 +258,7 @@ public final class Wheel {
         if (!miningStatus.isEmpty()) {
             answer.add(new WheelShow.Answer("mine_status", miningStatus, false, ""));
         }
-        if (expedition.canFinish(player.getUUID())) {
+        if (player.isAlive() && !player.isSpectator() && expedition.canFinish(player.getUUID())) {
             answer.add(new WheelShow.Answer("шахта_хватит", "Закончить вылазку", true, ""));
         }
         if (player.getUUID().equals(expedition.torchRequester())) {
@@ -368,6 +368,10 @@ public final class Wheel {
 
         firewood(player, borya, answer, wait);
         RecoveryModule.answers(player, borya, answer);
+        if (borya.ownMine().inTrip() && (!player.isAlive() || player.isSpectator()
+                || !player.getUUID().equals(borya.ownMine().trip().whose))) {
+            answer.removeIf(option -> GO.equals(option.id()));
+        }
         return answer;
     }
 
@@ -865,7 +869,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.choice())).findFirst().orElse(null);
         if ("шахта_хватит".equals(id)) {
-            return borya.ownMine().finish(borya, player.getUUID());
+            return answer != null && answer.may() && borya.ownMine().finish(borya, player.getUUID());
         }
         if (answer != null && !answer.may() && id.startsWith("в_шахту") && canOrderMine(player, borya)) {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, answer.whySo())), true);

@@ -87,6 +87,8 @@ a violation fails the build.
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
 | Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
 
+On 1.20.1 and 1.16.5, press R to see the mining goal and current stage. The player who sent Borya can end the expedition.
+
 1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
 differ too much for one folder. The differences are described
 in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).

@@ -75,6 +75,7 @@ public final class ExpeditionAcceptance {
         copy.load(tag, 20);
         require(copy.waitRain() && copy.status().contains(OwnMine.Goal.TOP.label), "rain goal");
         require(!copy.finish(guest) && copy.finish(owner) && !copy.finish(owner), "cancel rain once");
+        require(copy.wheelStatus().isEmpty(), "cancelled trip still visible in R");
         var top = mine.began2(owner, 10, 8, false, OwnMine.Goal.TOP);
         require(top.inTally(0, Underground.Ore.COAL) && top.inTally(0, Underground.Ore.IRON)
                 && !top.inTally(0, Underground.Ore.GOLD), "coal and iron only");
@@ -87,6 +88,7 @@ public final class ExpeditionAcceptance {
         copy.load(tag, 20);
         require(copy.trip().goal == OwnMine.Goal.DIAMOND && copy.trip().behindMe, "saved goal and follow");
         require(!copy.finish(guest) && copy.finish(owner) && !copy.finish(owner), "finish once by owner");
+        require(copy.wheelStatus().equals("Возвращается с вылазки · За алмазами"), "return label in R");
         require(copy.trip().all2() == 1 && !copy.trip().throwName.isEmpty(), "keep ore on return");
         tag.getCompound("СвояШахта").getCompound("trip").remove("goal");
         copy.load(tag, 20);
