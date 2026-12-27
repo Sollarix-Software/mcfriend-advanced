@@ -25,6 +25,7 @@
 		"HangingAccess",
 		"OrbAccess",
 		"ItemAgeAccess",
+		"PlayerDeathDrops",
 		"ServerLevelToWindow",
 		"SpawnNearBorya",
 		"DespawnNearBorya"

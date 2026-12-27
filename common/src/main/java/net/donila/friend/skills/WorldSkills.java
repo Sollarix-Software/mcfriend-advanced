@@ -214,6 +214,10 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
         p.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
         p.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
+        CompoundTag cooldowns = TAG.getCompound("friendshipCooldowns");
+        for (String source : cooldowns.getAllKeys()) {
+            p.friendshipCooldowns.put(source, cooldowns.getLong(source));
+        }
         p.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
         p.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
         p.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
@@ -304,6 +308,9 @@ public final class WorldSkills extends SavedData {
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
         nbt.putInt("earnedFriendship", this.earnedFriendship);
         nbt.putInt("friendshipXp", this.friendshipXp);
+        CompoundTag cooldowns = new CompoundTag();
+        this.friendshipCooldowns.forEach(cooldowns::putLong);
+        nbt.put("friendshipCooldowns", cooldowns);
         nbt.putInt("friendshipDayXp", this.friendshipDayXp);
         nbt.putLong("friendshipDay", this.friendshipDay);
         nbt.putLong("lastGiftDay", this.lastGiftDay);

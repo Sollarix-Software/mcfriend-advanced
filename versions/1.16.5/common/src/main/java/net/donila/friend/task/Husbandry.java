@@ -238,12 +238,14 @@ public final class Husbandry implements Task {
         }
 
         who.swingHand(Hand.MAIN_HAND);
+        Box nearby = this.sheep.getBoundingBox().expand(2.0);
+        java.util.Set<ItemEntity> existing = new java.util.HashSet<>(world3.getEntitiesByClass(ItemEntity.class, nearby, ItemEntity::isAlive));
         this.sheep.sheared(SoundCategory.NEUTRAL);
         HouseholdChests.wearTool(who, THIS_SHEARS);
         world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, this.sheep.getX(), this.sheep.getY() + 0.7, this.sheep.getZ(), 5, 0.3, 0.2, 0.3, 0.02);
 
-        Box nearby = this.sheep.getBoundingBox().expand(2.0);
         for (ItemEntity drop : world3.getEntitiesByClass(ItemEntity.class, nearby, ItemEntity::isAlive)) {
+            if (existing.contains(drop) || !drop.getStack().getItem().isIn(net.minecraft.tag.ItemTags.WOOL)) continue;
             ItemStack st = drop.getStack().copy();
             drop.remove();
             HouseholdChests.placedThing(who, st);

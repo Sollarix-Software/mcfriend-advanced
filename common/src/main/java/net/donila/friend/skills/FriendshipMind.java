@@ -282,16 +282,16 @@ public final class FriendshipMind {
         boolean danger = lavaNear(world, death) || world.getBlockState(death).is(Blocks.FIRE)
             || world.getBlockState(death).is(Blocks.CACTUS)
             || hostiles(borya, 8.0).size() >= 2;
-        var drops = world.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(death).inflate(5.0));
+        var drops = world.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(death).inflate(5.0),
+            drop -> FriendshipLoot.belongsTo(drop, owner));
         if (danger) {
             for (ItemEntity drop : drops) {
                 if (!drop.onGround() || drop.getItem().isEmpty()) {
                     continue;
                 }
                 ItemStack before = drop.getItem().copy();
-                ItemStack leftover = ((net.donila.friend.entity.BoryaSack) borya.bag()).addItem(before.copy());
+                ItemStack leftover = FriendshipLoot.rescue(borya, before);
                 if (leftover.getCount() < before.getCount()) {
-                    FriendshipLoot.markChanged(borya, before, leftover);
                     if (leftover.isEmpty()) {
                         drop.discard();
                     } else {
@@ -347,8 +347,9 @@ public final class FriendshipMind {
 
     private static void giveGift(BoryaEntity borya, Player player) {
         ItemStack gift = borya.friendshipState().pendingGift;
-        if (!player.getInventory().add(gift.copy())) {
-            player.drop(gift.copy(), false);
+        player.getInventory().add(gift);
+        if (!gift.isEmpty()) {
+            player.drop(gift, false);
         }
         borya.friendshipState().pendingGift = ItemStack.EMPTY;
         borya.friendshipState().giftOffered = false;
