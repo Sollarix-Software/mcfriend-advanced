@@ -5,7 +5,6 @@ on:
     paths:
       - '.github/workflows/fabric-26.4.1-port.yml'
       - 'loaders/fabric-26.4.1/**'
-      - 'tools/ci/SavedData26Acceptance.java'
       - 'loaders/fabric-1.21.1/**'
       - 'common/**'
       - 'modules/**'

@@ -99,7 +99,7 @@ def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
     source 'src/main/java/net/donila/friend/platform/FabricPortEntityData.java'
     source 'src/main/java/net/donila/friend/platform/FabricPortStacks.java'
     source 'src/main/java/net/donila/friend/platform/FabricPortGear.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortSavedData.java', '../../tools/ci/SavedData26Acceptance.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortSavedData.java', 'src/acceptance/java/SavedData26Acceptance.java'
     classpath = sourceSets.main.compileClasspath
     destinationDirectory.set(layout.buildDirectory.dir('saved-data-probe'))
 }
