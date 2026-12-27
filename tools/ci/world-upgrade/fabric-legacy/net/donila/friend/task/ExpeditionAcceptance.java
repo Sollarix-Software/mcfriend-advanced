@@ -16,7 +16,52 @@ public final class ExpeditionAcceptance {
         if (!passed) throw new IllegalStateException(condition);
     }
 
+    private static void shearing(ServerWorld level) {
+        UUID owner = UUID.randomUUID();
+        var who = ModEntities.BORYA.create(level);
+        who.refreshPositionAndAngles(6, 180, 5, 0, 0);
+        who.bag().clear();
+        var diamonds = new ItemEntity(level, 6, 180, 5, new ItemStack(Items.DIAMOND, 5));
+        diamonds.setOwner(owner);
+        diamonds.setPickupDelay(100);
+        var wool = new ItemEntity(level, 6, 180, 5, new ItemStack(Items.WHITE_WOOL, 7));
+        require(level.spawnEntity(diamonds) && level.spawnEntity(wool), "old sheep drops");
+        var first = net.minecraft.entity.EntityType.SHEEP.create(level);
+        var second = net.minecraft.entity.EntityType.SHEEP.create(level);
+        first.refreshPositionAndAngles(6, 180, 5, 0, 0);
+        second.refreshPositionAndAngles(6, 180, 5, 0, 0);
+        first.setColor(net.minecraft.util.DyeColor.WHITE);
+        second.setColor(net.minecraft.util.DyeColor.WHITE);
+        Husbandry.shear(level, who, first);
+        int collected = 0;
+        for (int i = 0; i < who.bag().size(); i++) {
+            ItemStack stack = who.bag().getStack(i);
+            if (stack.getItem() == Items.WHITE_WOOL) collected += stack.getCount();
+            require(stack.getItem() != Items.DIAMOND, "foreign diamond in bag");
+        }
+        require(first.isSheared() && !second.isSheared() && collected >= 1 && collected <= 3, "first sheep");
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++)
+            who.bag().setStack(i, new ItemStack(Items.DIRT, 64));
+        Husbandry.shear(level, who, second);
+        int ground = 0;
+        for (var item : level.getEntitiesByClass(ItemEntity.class, who.getBoundingBox().expand(4),
+                e -> e.isAlive() && e != wool && e.getStack().getItem() == Items.WHITE_WOOL)) {
+            ground += item.getStack().getCount();
+            item.remove();
+        }
+        require(second.isSheared() && ground >= 1 && ground <= 3, "second sheep with full bag");
+        require(wool.isAlive() && wool.getStack().getCount() == 7, "old wool");
+        var data = new NbtCompound();
+        diamonds.writeNbt(data);
+        require(diamonds.isAlive() && diamonds.getStack().getCount() == 5 && data.getShort("PickupDelay") == 100
+                && owner.equals(diamonds.getOwner()), "reserved diamonds");
+        diamonds.remove();
+        wool.remove();
+        System.out.println("CI_SHEARING_OK diamonds=5 oldWool=7 bag=" + collected + " ground=" + ground);
+    }
+
     public static void check(ServerWorld world) {
+        shearing(world);
         UUID owner = UUID.randomUUID(), guest = UUID.randomUUID();
         for (int belt = 0; belt < 3; belt++) {
             int y = OwnMine.FLOOR_N[belt];

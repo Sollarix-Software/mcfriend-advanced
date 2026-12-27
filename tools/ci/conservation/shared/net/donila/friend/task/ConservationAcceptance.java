@@ -399,6 +399,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        net.donila.friend.check.ShearingCheck.check(level, Husbandry::shear);
         temporaryBlocks(level);
         repairLoad();
         portalOwner(level);

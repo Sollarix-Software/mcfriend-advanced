@@ -183,6 +183,8 @@ tasks.named('compileJava') {
 if (providers.gradleProperty('carryOnTest').isPresent()) {
     sourceSets.create('carryOnTest') {
         java.srcDir '../../../tools/ci/carryon/java'
+        java.srcDir '../../../tools/ci/conservation/shared'
+        java.exclude 'net/donila/friend/task/**'
         resources.srcDir '../../../tools/ci/carryon/resources'
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
     }

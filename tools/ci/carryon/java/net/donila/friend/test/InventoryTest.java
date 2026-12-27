@@ -33,6 +33,19 @@ final class InventoryTest {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("mcfriend_inventory_test")
             .requires(source -> source.hasPermission(4))
+            .then(Commands.literal("shearing").executes(context -> {
+                net.donila.friend.check.ShearingCheck.check(context.getSource().getLevel(), (level, who, sheep) -> {
+                    try {
+                        var cut = net.donila.friend.task.Husbandry.class.getDeclaredMethod("shear",
+                                ServerLevel.class, BoryaEntity.class, net.minecraft.world.entity.animal.Sheep.class);
+                        cut.setAccessible(true);
+                        cut.invoke(null, level, who, sheep);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+                return 1;
+            }))
             .then(Commands.literal("tooltip").executes(context -> {
                 tooltip(context.getSource().getLevel());
                 context.getSource().sendSuccess(() -> Component.literal("CI_TOOLTIP_PRIVACY_OK"), false);
