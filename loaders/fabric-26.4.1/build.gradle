@@ -135,3 +135,37 @@ tasks.register('savedDataAcceptance', JavaExec) {
         args temporaryDir.absolutePath
     }
 }
+
+// An early bootstrap failure can return zero from Minecraft. Require proof of
+// level creation, command processing and a clean stop in a fresh directory.
+if (providers.gradleProperty('serverAcceptance').isPresent()) {
+    def smokePath = "build/server-probe-${UUID.randomUUID()}"
+    def smokeDir = file(smokePath)
+    loom.runs.server.runDir(smokePath)
+    tasks.named('runServer') {
+        timeout = java.time.Duration.ofMinutes(4)
+        standardInput = new ByteArrayInputStream('list\nsave-all flush\nstop\n'.getBytes('UTF-8'))
+        doFirst {
+            smokeDir.mkdirs()
+            new File(smokeDir, 'eula.txt').text = 'eula=true\n'
+            new File(smokeDir, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+online-mode=false
+simulation-distance=3
+view-distance=4
+level-name=probe
+level-seed=140
+'''
+        }
+        doLast {
+            def log = new File(smokeDir, 'logs/latest.log').getText('UTF-8')
+            for (marker in ['Done (', 'Saved the game', 'Stopping server']) {
+                if (!log.contains(marker)) throw new GradleException("Missing server marker: $marker")
+            }
+            if (!new File(smokeDir, 'probe/level.dat').isFile() || log.contains('/ERROR]')) {
+                throw new GradleException("Check server startup in $smokeDir")
+            }
+            logger.lifecycle('CI_DEDICATED_26_OK')
+        }
+    }
+}

@@ -37,7 +37,7 @@ jobs:
       - name: Build McFriend against Fabric 26.4.1
         run: |
           set -o pipefail
-          gradle -p loaders/fabric-26.4.1 savedDataAcceptance build --build-cache --console=plain 2>&1 | tee fabric-port.log
+          gradle -p loaders/fabric-26.4.1 savedDataAcceptance build runServer -PserverAcceptance --build-cache --console=plain 2>&1 | tee fabric-port.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
