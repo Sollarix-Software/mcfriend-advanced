@@ -49,6 +49,12 @@ import org.slf4j.LoggerFactory;
  */
 public final class ForgeClient implements Client {
 
+    @Override
+    public void renderParticles(Minecraft game, Camera camera, float partialTick) {
+        // Forge 52.1.20's deprecated three-argument overload calls itself.
+        game.particleEngine.render(game.gameRenderer.lightTexture(), camera, partialTick, null);
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
 
     private static final ResourceLocation HUD_LAYER = ResourceLocation.fromNamespaceAndPath("mcfriend", "hud");
