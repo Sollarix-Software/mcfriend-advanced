@@ -29,11 +29,18 @@ generate-structures=false
 view-distance=3
 simulation-distance=3
 PROPERTIES
-bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PconservationAcceptance --console=plain "$@" 2>&1 | tee conservation.log
+wrapper=()
+if [[ "${MCFRIEND_TEST_UPDATES:-}" == 1 ]]; then
+    wrapper=(python3 ../../tools/ci/conservation/updates.py)
+fi
+"${wrapper[@]}" bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PconservationAcceptance --console=plain "$@" 2>&1 | tee conservation.log
 for marker in CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK; do
     grep -F "$marker" conservation.log
 done
 if [[ "${MCFRIEND_TEST_BORN:-}" == 1 ]]; then
     grep -F 'CI_BORN_MEAL_OK corpse_maggot' conservation.log
     grep -F 'CI_BORN_MEAL_OK fried_maggot' conservation.log
+fi
+if [[ "${MCFRIEND_TEST_UPDATES:-}" == 1 ]]; then
+    grep -F 'CI_UPDATE_CHECK_OK' conservation.log
 fi
