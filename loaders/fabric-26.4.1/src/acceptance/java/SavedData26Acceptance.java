@@ -46,6 +46,7 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
         net.donila.friend.task.Recipe26Acceptance.verify();
+        net.donila.friend.client.Model26Acceptance.verify();
         var guiStack = new org.joml.Matrix3x2fStack(8);
         var pose = new net.donila.friend.platform.FabricPortGui.Pose(guiStack);
         pose.translate(4, 7, 9);
