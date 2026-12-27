@@ -62,7 +62,7 @@ processResources {
         rename { it.substring('empty_slot_'.length()) }
         into 'assets/mcfriend/textures/gui/sprites/container/slot'
     }
-    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas']
+    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas', 'CompanionRenderer']
     inputs.property('windowMixins', windowMixins)
     from('../fabric-1.21.1/src/main/resources') {
         exclude 'fabric.mod.json', 'LICENSE_mcfriend'

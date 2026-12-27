@@ -4,7 +4,7 @@ import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /** Values copied during extraction. The model never retains a live companion. */
-class WalkerRenderState extends AvatarRenderState {
+public class WalkerRenderState extends AvatarRenderState {
     java.util.List<net.minecraft.util.FormattedCharSequence> speech = java.util.List.of();
     float tailBlend;
     float spin;
