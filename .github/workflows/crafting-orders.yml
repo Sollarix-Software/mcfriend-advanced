@@ -34,7 +34,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/fabric-gradle
+        with:
+          project: loaders/fabric-1.21.1
+          minecraft: '1.21.1'
       - name: Prepare the dedicated server and cycle datapack
         run: |
           cd ../../tools/ci/crafting-orders

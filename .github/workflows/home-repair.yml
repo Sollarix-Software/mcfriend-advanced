@@ -35,9 +35,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/fabric-gradle
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          project: loaders/fabric-1.21.1
+          minecraft: '1.21.1'
       - name: Build Fabric 1.21.1
         working-directory: loaders/fabric-1.21.1
         run: |
