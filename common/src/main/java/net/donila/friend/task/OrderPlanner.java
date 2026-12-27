@@ -38,7 +38,9 @@ final class OrderPlanner {
     }
 
     private final ServerLevel level;
-    private final Map<Item, List<RecipeHolder<?>>> recipes = new HashMap<>();
+    // Datapack reload installs a new RecipeManager. Keep planning budgets and stock per request.
+    private static final Map<net.minecraft.world.item.crafting.RecipeManager, Map<Item, List<RecipeHolder<?>>>> INDEX = new java.util.WeakHashMap<>();
+    private final Map<Item, List<RecipeHolder<?>>> recipes;
     private final Map<Item, Integer> fuels = AbstractFurnaceBlockEntity.getFuel();
     private final Set<Item> path = new HashSet<>();
     private int budget = SEARCH_LIMIT;
@@ -47,7 +49,19 @@ final class OrderPlanner {
 
     OrderPlanner(ServerLevel level) {
         this.level = level;
-        level.getRecipeManager().getRecipes().stream()
+        recipes = index(level);
+    }
+
+    static synchronized void clearIndex() {
+        INDEX.clear();
+    }
+
+    private static synchronized Map<Item, List<RecipeHolder<?>>> index(ServerLevel level) {
+        var manager = level.getRecipeManager();
+        var cached = INDEX.get(manager);
+        if (cached != null) return cached;
+        Map<Item, List<RecipeHolder<?>>> recipes = new HashMap<>();
+        manager.getRecipes().stream()
             .filter(holder -> holder.value() instanceof ShapedRecipe
                 || holder.value() instanceof ShapelessRecipe || holder.value() instanceof SmeltingRecipe)
             .sorted(Comparator.comparing(holder -> holder.id().toString()))
@@ -57,6 +71,8 @@ final class OrderPlanner {
                     recipes.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(holder);
                 }
             });
+        INDEX.put(manager, recipes);
+        return recipes;
     }
 
     Plan plan(Item item, List<ItemStack> stock, int heat) {

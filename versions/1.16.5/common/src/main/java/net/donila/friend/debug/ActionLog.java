@@ -44,7 +44,7 @@ public final class ActionLog {
     private static final boolean IN_DETAIL = true;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    private static final boolean OFF = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
+    private static final boolean OFF = !Boolean.getBoolean("mcfriend.actionlog");
     private static BufferedWriter writer;
     private static boolean broke;
     private static final Map<Integer, WasBefore> WAS;
@@ -57,6 +57,37 @@ public final class ActionLog {
     private static final DateTimeFormatter CLOCK_MS;
 
     private ActionLog() {
+    }
+
+    public static void forget(int entityId, boolean client) {
+        if (client) {
+            WAS_CLIENT.remove(entityId);
+            WHERE_CLIENT.remove(entityId);
+        } else {
+            WAS.remove(entityId);
+        }
+    }
+
+    public static void close(boolean client) {
+        BufferedWriter log = client ? writerClient : writer;
+        if (client) {
+            WAS_CLIENT.clear();
+            WHERE_CLIENT.clear();
+            writerClient = null;
+            linesClient = 0;
+            brokeClient = false;
+        } else {
+            WAS.clear();
+            writer = null;
+            broke = false;
+        }
+        if (log != null) {
+            try {
+                log.close();
+            } catch (IOException error) {
+                McFriend.LOGGER.warn("Не удалось закрыть журнал действий Бори", error);
+            }
+        }
     }
 
     public static boolean writer3() {

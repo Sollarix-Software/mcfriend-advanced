@@ -3938,6 +3938,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public void remove(RemovalReason reason) {
+        net.donila.friend.debug.ActionLog.forget(this.getId(), this.level().isClientSide);
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {

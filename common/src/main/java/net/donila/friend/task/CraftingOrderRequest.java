@@ -21,6 +21,7 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
         CustomPacketPayload.codec(CraftingOrderRequest::write, CraftingOrderRequest::read);
 
     public static void register() {
+        Platform.get().events().serverStopped(server -> OrderPlanner.clearIndex());
         var network = Platform.get().network();
         network.c2s(TYPE, CODEC);
         network.onServer(TYPE, (request, context) -> context.execute(() -> request.handle(context.player())));

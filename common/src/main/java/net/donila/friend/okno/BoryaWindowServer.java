@@ -107,16 +107,22 @@ public final class BoryaWindowServer {
     }
 
     static void tick(MinecraftServer server) {
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.containerMenu instanceof BoryaWindow window && window.whose() != null) {
-                Platform.get().sendToPlayer(player, BoryaWindowFigure.from(window.whose()));
-                Platform.get().sendToPlayer(player, BoryaWindowBeings.from(window.whose()));
+        // A shared companion can have several viewers. Only scan its surroundings once per update.
+        if (server.getTickCount() % 2 == 0) {
+            var figures = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowFigure>();
+            var beings = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowBeings>();
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
+                    var who = window.whose();
+                    Platform.get().sendToPlayer(player, figures.computeIfAbsent(who, BoryaWindowFigure::from));
+                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, BoryaWindowBeings::from));
+                }
             }
         }
 
         if (server.getTickCount() % 5 == 0) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window) {
+                if (player.containerMenu instanceof BoryaWindow window && window.stillValid(player)) {
                     sentOffWorld(player, window);
                 }
             }
@@ -134,7 +140,7 @@ public final class BoryaWindowServer {
             }
 
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window && window.whose() != null) {
+                if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
                     Platform.get().sendToPlayer(player, BoryaWindowState.from(window.whose()));
                 }
             }

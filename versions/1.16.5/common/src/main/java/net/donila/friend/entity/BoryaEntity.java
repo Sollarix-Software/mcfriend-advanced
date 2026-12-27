@@ -3429,6 +3429,7 @@ Speaks {
     }
 
     public void removeWithReason(RemovalReason reason) {
+        net.donila.friend.debug.ActionLog.forget(this.getEntityId(), this.getEntityWorld().isClient);
         if (!this.getEntityWorld().isClient) {
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {

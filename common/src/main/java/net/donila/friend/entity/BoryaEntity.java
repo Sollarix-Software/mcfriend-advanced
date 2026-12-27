@@ -4024,6 +4024,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     }
 
     public void remove(RemovalReason reason) {
+        net.donila.friend.debug.ActionLog.forget(this.getId(), this.level().isClientSide);
         if (this.meetings != null) this.cancelMeeting();
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);

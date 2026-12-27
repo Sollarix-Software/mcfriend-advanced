@@ -137,6 +137,7 @@ public class McFriendClient {
             }
         }));
         Platform.get().client().playDisconnect((handler, client) -> {
+            net.donila.friend.debug.ActionLog.close(true);
             SkillSync.forgets();
             PathDebugRenderer.forget();
             RouteDebugRenderer.forget();

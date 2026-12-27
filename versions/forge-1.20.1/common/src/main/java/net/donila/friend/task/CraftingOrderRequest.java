@@ -18,6 +18,7 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
     public static final ResourceLocation ID = McFriend.id("crafting_order");
 
     public static void register() {
+        Platform.get().events().serverStopped(server -> OrderPlanner.clearIndex());
         var network = Platform.get().network();
         network.c2s(new Network.Type<>(CraftingOrderRequest.class, ID, CraftingOrderRequest::read));
         network.onServer(CraftingOrderRequest.class, (request, context) ->

@@ -180,6 +180,7 @@ public class McFriend {
         BoryaWindowServer.register();
         net.donila.friend.task.CraftingOrderRequest.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
+        Platform.get().events().serverStopped(server -> net.donila.friend.debug.ActionLog.close(false));
         net.donila.friend.skills.FriendshipNetwork.register();
         net.donila.friend.skills.FriendshipMind.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);
