@@ -1,0 +1,134 @@
+package net.donila.friend.task;
+
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
+import net.donila.friend.entity.ModEntities;
+import net.donila.friend.home.BoryaBed;
+import net.minecraft.core.Direction;
+import net.donila.friend.McFriend;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+final class ConservationAcceptance {
+    static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
+
+    static void bed(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var head = level.getSharedSpawnPos().above(20);
+        var feet = head.west();
+        level.setBlockAndUpdate(head.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(feet.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(head, Blocks.BEDROCK.defaultBlockState());
+        require(!BoryaBed.setDown2(level, who, Blocks.RED_BED, head, Direction.EAST)
+            && level.getBlockState(head).is(Blocks.BEDROCK) && level.isEmptyBlock(feet),
+            "occupied bed site must stay untouched");
+        level.removeBlock(head, false);
+        require(BoryaBed.setDown2(level, who, Blocks.RED_BED, head, Direction.EAST)
+            && BoryaBed.headboard(level, head) && level.getBlockState(feet).is(Blocks.RED_BED),
+            "bed placement must write both halves");
+        who.bed().assigned2(who, head);
+        who.bed().take(who, level, head.north(3), Direction.EAST);
+        require(who.bed().carry() == Blocks.RED_BED && level.isEmptyBlock(feet) && level.isEmptyBlock(head),
+            "bed transfer must remove both halves");
+        McFriend.LOGGER.info("CI_BED_TRANSFER_OK");
+    }
+
+    static void furnace(ServerLevel level) {
+        bed(level);
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var pos = level.getSharedSpawnPos().above(15);
+        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
+        var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
+        who.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        who.bag().setItem(0, new ItemStack(Items.CHARCOAL, 12));
+        furnace.setItem(0, new ItemStack(Items.POTATO));
+        for (var fuel : List.of(Items.COAL, Items.CHARCOAL)) {
+            furnace.setItem(1, new ItemStack(fuel, 64));
+            HouseholdHelp.fuel(who, level, pos, furnace);
+            require(furnace.getItem(1).is(fuel) && furnace.getItem(1).getCount() == 64
+                && who.bag().getItem(0).getCount() == 12, "occupied fuel preserved");
+        }
+        furnace.setItem(1, new ItemStack(Items.CHARCOAL, 62));
+        HouseholdHelp.fuel(who, level, pos, furnace);
+        require(furnace.getItem(1).getCount() == 64 && who.bag().getItem(0).getCount() == 10,
+            "only two charcoal fit");
+        furnace.clearContent();
+        level.removeBlock(pos, false);
+        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
+        HouseholdHelp.fuel(who, level, pos, furnace);
+        require(who.bag().getItem(0).getCount() == 10, "replaced furnace rejected");
+        level.removeBlock(pos, false);
+        McFriend.LOGGER.info("CI_FURNACE_CONSERVATION_OK");
+    }
+
+    static CompoundTag beforeRestart(ServerLevel level) {
+        CraftingOrder order = new CraftingOrder();
+        order.start(OWNER, Items.BAKED_POTATO, 2);
+        var bag = new SimpleContainer(2);
+        bag.setItem(0, new ItemStack(Items.POTATO, 2));
+        bag.setItem(1, new ItemStack(Items.LAVA_BUCKET));
+        var stock = slots(order, bag);
+        var step = order.plan(level, stock).step();
+        require(step != null && step.ticks() == 200 && step.debits().size() == 2, "plan first furnace batch");
+        require(order.commit(stock, step) && order.active(), "commit only first potato");
+        require(bag.getItem(0).getCount() == 1 && bag.getItem(1).isEmpty(), "one potato and fuel consumed");
+        require(stack(level, tag(level, order), "Supplies").is(Items.BUCKET), "fuel remainder");
+        CompoundTag saved = new CompoundTag();
+        order.save(saved, level.registryAccess());
+        saved.put("Bag", bag.createTag(level.registryAccess()));
+        death(level, saved);
+        return saved;
+    }
+
+    static void death(ServerLevel level, CompoundTag saved) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var pos = level.getSharedSpawnPos().above(20);
+        who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        who.tasks().craftingOrder().load(saved, level.registryAccess());
+        who.bag().setItem(0, new ItemStack(Items.POTATO));
+        require(level.addFreshEntity(who), "spawn order holder");
+        who.die(level.damageSources().generic());
+        require(who.perished() && who.tasks().craftingOrder().occupied(), "faint retains order");
+        who.kill();
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            who.getBoundingBox().inflate(3));
+        for (var item : List.of(Items.POTATO, Items.BAKED_POTATO, Items.BUCKET)) {
+            require(drops.stream().map(e -> e.getItem()).filter(stack -> stack.is(item))
+                .mapToInt(ItemStack::getCount).sum() == 1, "wrong final drop count for " + item);
+        }
+        require(!who.tasks().craftingOrder().occupied(), "death drains order");
+        McFriend.LOGGER.info("CI_ORDER_DEATH_OK");
+    }
+
+    static List<CraftingOrder.Slot> slots(CraftingOrder order, SimpleContainer... containers) {
+        var slots = new ArrayList<CraftingOrder.Slot>();
+        order.addSupplies(slots);
+        for (SimpleContainer container : containers) {
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                slots.add(new CraftingOrder.Slot(container, i, null));
+            }
+        }
+        return slots;
+    }
+
+    static CompoundTag tag(ServerLevel level, CraftingOrder order) {
+        CompoundTag saved = new CompoundTag();
+        order.save(saved, level.registryAccess());
+        return saved.getCompound("CraftingOrder");
+    }
+
+    static ItemStack stack(ServerLevel level, CompoundTag tag, String key) {
+        return ItemStack.parse(level.registryAccess(), tag.getList(key, Tag.TAG_COMPOUND).getCompound(0))
+            .orElseThrow();
+    }
+
+    static void require(boolean condition, String reason) {
+        if (!condition) throw new IllegalStateException(reason);
+    }
+}

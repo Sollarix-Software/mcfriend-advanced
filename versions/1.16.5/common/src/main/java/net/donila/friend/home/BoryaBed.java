@@ -421,6 +421,10 @@ public final class BoryaBed {
         BlockState s = world3.getBlockState(head);
         BlockPos feet = head.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
         BlockState n2 = world3.getBlockState(feet);
+        if (n2.getBlock() != s.getBlock() || n2.get(BedBlock.PART) != BedPart.FOOT
+                || n2.get(BedBlock.FACING) != s.get(BedBlock.FACING) || s.get(BedBlock.OCCUPIED)
+                || !world3.breakBlock(head, false, who) || world3.getBlockState(head) == s) return;
+        if (world3.getBlockState(feet) == n2) world3.removeBlock(feet, false);
         long nights = world3.getTimeOfDay() / 24000L;
         if (nights != this.nightsTransfer) {
             this.nightsTransfer = nights;
@@ -435,13 +439,6 @@ public final class BoryaBed {
         who.equipStack(EquipmentSlot.OFFHAND, new ItemStack((ItemConvertible)this.carry));
         who.setEquipmentDropChance(EquipmentSlot.OFFHAND, 2.0f);
         who.swingHand(Hand.MAIN_HAND);
-        world3.breakBlock(head, false, (Entity)who);
-        if (n2.getBlock() instanceof BedBlock) {
-            world3.syncWorldEvent(2001, feet, Block.getRawIdFromState((BlockState)n2));
-            if (world3.getBlockState(feet).getBlock() instanceof BedBlock) {
-                world3.removeBlock(feet, false);
-            }
-        }
         McFriend.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", head.toShortString(), whereTo.toShortString());
     }
 
@@ -462,14 +459,24 @@ public final class BoryaBed {
         BoryaBed.written2(who, WET, whySo);
     }
 
-    public static void setDown2(ServerWorld world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
+    public static boolean setDown2(ServerWorld world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
         BlockState s = (BlockState)bed.getDefaultState().with((Property)BedBlock.FACING, (Comparable)look3);
         BlockPos feet = head.offset(look3.getOpposite());
-        world3.setBlockState(feet, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.FOOT), 3);
-        world3.setBlockState(head, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.HEAD), 3);
+        if (!fits(world3, feet) || !fits(world3, head) || !nobody(world3, who, head, feet)) return false;
+        BlockState before = world3.getBlockState(feet);
+        BlockState target = world3.getBlockState(head);
+        BlockState footState = (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.FOOT);
+        BlockState headState = (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.HEAD);
+        if (!world3.setBlockState(feet, footState, 3) || world3.getBlockState(feet) != footState) return false;
+        if (world3.getBlockState(head) != target || !world3.setBlockState(head, headState, 3)
+                || world3.getBlockState(head) != headState || world3.getBlockState(feet) != footState) {
+            if (world3.getBlockState(feet) == footState) world3.setBlockState(feet, before, 3);
+            return false;
+        }
         BlockSoundGroup sound = s.getSoundGroup();
         world3.playSound(null, head, sound.getPlaceSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0f) / 2.0f, sound.getPitch() * 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
+        return true;
     }
 
     public static Vec3d middle(BlockPos head, Direction look3) {
@@ -488,7 +495,7 @@ public final class BoryaBed {
         Place place3 = BoryaBed.placeNearby(who, world3);
         if (place3 != null) {
             who.swingHand(Hand.OFF_HAND);
-            BoryaBed.setDown2(world3, who, this.carry, place3.head(), place3.look3());
+            if (!BoryaBed.setDown2(world3, who, this.carry, place3.head(), place3.look3())) return;
             this.setDown(who, place3.head(), "рядом с собой — " + whySo);
             return;
         }
@@ -526,7 +533,7 @@ public final class BoryaBed {
         ItemStack bed = who.bag().getStack(slot);
         Block which = ((BedItem)bed.getItem()).getBlock();
         who.swingHand(Hand.MAIN_HAND);
-        BoryaBed.setDown2(world3, who, which, place3.head(), place3.look3());
+        if (!BoryaBed.setDown2(world3, who, which, place3.head(), place3.look3())) return false;
         bed.decrement(1);
         who.bag().setStack(slot, bed.isEmpty() ? ItemStack.EMPTY : bed);
         this.setDown(who, place3.head(), "из мешка");

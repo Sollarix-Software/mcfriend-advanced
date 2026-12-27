@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeGuess;
+import static net.donila.friend.task.ConservationAcceptance.*;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.ModInitializer;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
 
 public final class CraftingOrderAcceptance implements ModInitializer {
-    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
     private int exitCode = 1;
 
@@ -124,33 +124,6 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         McFriend.LOGGER.info("CI_INTERRUPTED_MEAL_OK");
     }
 
-    private static void furnace(ServerLevel level) {
-        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
-        var pos = level.getSharedSpawnPos().above(15);
-        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
-        var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
-        who.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        who.bag().setItem(0, new ItemStack(Items.CHARCOAL, 12));
-        furnace.setItem(0, new ItemStack(Items.POTATO));
-        for (var fuel : List.of(Items.COAL, Items.CHARCOAL)) {
-            furnace.setItem(1, new ItemStack(fuel, 64));
-            HouseholdHelp.fuel(who, level, pos, furnace);
-            require(furnace.getItem(1).is(fuel) && furnace.getItem(1).getCount() == 64
-                && who.bag().getItem(0).getCount() == 12, "occupied fuel preserved");
-        }
-        furnace.setItem(1, new ItemStack(Items.CHARCOAL, 62));
-        HouseholdHelp.fuel(who, level, pos, furnace);
-        require(furnace.getItem(1).getCount() == 64 && who.bag().getItem(0).getCount() == 10,
-            "only two charcoal fit");
-        furnace.clearContent();
-        level.removeBlock(pos, false);
-        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
-        HouseholdHelp.fuel(who, level, pos, furnace);
-        require(who.bag().getItem(0).getCount() == 10, "replaced furnace rejected");
-        level.removeBlock(pos, false);
-        McFriend.LOGGER.info("CI_FURNACE_CONSERVATION_OK");
-    }
-
     private static void piston(ServerLevel level) {
         var owner = new ServerPlayer(level.getServer(), level, new GameProfile(OWNER, "Orders"), ClientInformation.createDefault());
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
@@ -224,45 +197,6 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         require(delivery.isEmpty() && full.getItem(0).is(Items.PISTON), "retry delivers exactly once");
     }
 
-    private static CompoundTag beforeRestart(ServerLevel level) {
-        CraftingOrder order = new CraftingOrder();
-        order.start(OWNER, Items.BAKED_POTATO, 2);
-        var bag = new SimpleContainer(2);
-        bag.setItem(0, new ItemStack(Items.POTATO, 2));
-        bag.setItem(1, new ItemStack(Items.LAVA_BUCKET));
-        var stock = slots(order, bag);
-        var step = order.plan(level, stock).step();
-        require(step != null && step.ticks() == 200 && step.debits().size() == 2, "plan first furnace batch");
-        require(order.commit(stock, step) && order.active(), "commit only first potato");
-        require(bag.getItem(0).getCount() == 1 && bag.getItem(1).isEmpty(), "one potato and fuel consumed");
-        require(stack(level, tag(level, order), "Supplies").is(Items.BUCKET), "fuel remainder");
-        CompoundTag saved = new CompoundTag();
-        order.save(saved, level.registryAccess());
-        saved.put("Bag", bag.createTag(level.registryAccess()));
-        death(level, saved);
-        return saved;
-    }
-
-    private static void death(ServerLevel level, CompoundTag saved) {
-        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
-        var pos = level.getSharedSpawnPos().above(20);
-        who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-        who.tasks().craftingOrder().load(saved, level.registryAccess());
-        who.bag().setItem(0, new ItemStack(Items.POTATO));
-        require(level.addFreshEntity(who), "spawn order holder");
-        who.die(level.damageSources().generic());
-        require(who.perished() && who.tasks().craftingOrder().occupied(), "faint retains order");
-        who.kill();
-        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-            who.getBoundingBox().inflate(3));
-        for (var item : List.of(Items.POTATO, Items.BAKED_POTATO, Items.BUCKET)) {
-            require(drops.stream().map(e -> e.getItem()).filter(stack -> stack.is(item))
-                .mapToInt(ItemStack::getCount).sum() == 1, "wrong final drop count for " + item);
-        }
-        require(!who.tasks().craftingOrder().occupied(), "death drains order");
-        McFriend.LOGGER.info("CI_ORDER_DEATH_OK");
-    }
-
     private static void afterRestart(ServerLevel level, CompoundTag saved) {
         var order = new CraftingOrder();
         order.load(saved, level.registryAccess());
@@ -302,29 +236,4 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             "cancel preserves produced batch");
     }
 
-    private static List<CraftingOrder.Slot> slots(CraftingOrder order, SimpleContainer... containers) {
-        var slots = new ArrayList<CraftingOrder.Slot>();
-        order.addSupplies(slots);
-        for (SimpleContainer container : containers) {
-            for (int i = 0; i < container.getContainerSize(); i++) {
-                slots.add(new CraftingOrder.Slot(container, i, null));
-            }
-        }
-        return slots;
-    }
-
-    private static CompoundTag tag(ServerLevel level, CraftingOrder order) {
-        CompoundTag saved = new CompoundTag();
-        order.save(saved, level.registryAccess());
-        return saved.getCompound("CraftingOrder");
-    }
-
-    private static ItemStack stack(ServerLevel level, CompoundTag tag, String key) {
-        return ItemStack.parse(level.registryAccess(), tag.getList(key, Tag.TAG_COMPOUND).getCompound(0))
-            .orElseThrow();
-    }
-
-    private static void require(boolean condition, String reason) {
-        if (!condition) throw new IllegalStateException(reason);
-    }
 }

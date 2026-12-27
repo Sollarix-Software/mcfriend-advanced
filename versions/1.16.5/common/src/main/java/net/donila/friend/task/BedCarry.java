@@ -182,7 +182,10 @@ implements Task {
         Gaze.release2(who, this.gaze);
         this.gaze = null;
         who.swingHand(Hand.OFF_HAND);
-        BoryaBed.setDown2(world3, who, who.bed().carry(), m.head(), m.look3());
+        if (!BoryaBed.setDown2(world3, who, who.bed().carry(), m.head(), m.look3())) {
+            this.notSteppedTo(who, world3, "не удалось поставить кровать");
+            return;
+        }
         who.bed().setDown(who, m.head(), "под навес");
         if (who.getBoundingBox().intersects(new Box(m.head()).union(new Box(m.feet())))) {
             who.setPosition((double)m.head().getX() + 0.5, (double)m.head().getY() + 0.5625, (double)m.head().getZ() + 0.5);
