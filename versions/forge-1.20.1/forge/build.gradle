@@ -111,8 +111,9 @@ sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/ma
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'loader', loader
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
-        expand 'version': project.version
+        expand 'version': project.version, 'loader': loader
     }
 }
 

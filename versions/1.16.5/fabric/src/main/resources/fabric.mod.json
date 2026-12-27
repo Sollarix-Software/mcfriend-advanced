@@ -6,6 +6,11 @@
 	"description": "Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.",
 	"authors": ["DoNila"],
 	"license": "All-Rights-Reserved",
+	"contact": {
+		"homepage": "https://github.com/Sollarix-Software/mcfriend-advanced",
+		"sources": "https://github.com/Sollarix-Software/mcfriend-advanced",
+		"issues": "https://github.com/Sollarix-Software/mcfriend-advanced/issues"
+	},
 	"icon": "assets/mcfriend/icon.png",
 	"environment": "*",
 	"entrypoints": {
