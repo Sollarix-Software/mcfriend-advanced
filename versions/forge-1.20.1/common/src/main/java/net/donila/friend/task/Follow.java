@@ -706,7 +706,8 @@ final class Follow implements Task {
     }
 
     private void onTheWay(BoryaEntity who) {
-        if (++this.walked > 1200) {
+        if (this.player != null && who.distanceTo(this.player) > 12.0 && net.donila.friend.skills.FriendshipMind.dontGetLost(who)) who.hurry(true);
+        if (++this.walked > net.donila.friend.skills.FriendshipMind.followGiveUp(who)) {
             double far = who.distanceTo(this.player);
             if (!(this.minuteFar >= 0.0) || !(this.minuteFar - far >= 30.0)) {
                 McFriend.LOGGER

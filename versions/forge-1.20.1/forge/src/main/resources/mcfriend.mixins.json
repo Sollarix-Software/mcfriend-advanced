@@ -7,6 +7,7 @@
 	"refmap": "mcfriend.refmap.json",
 	"mixins": [
 		"ExampleMixin",
+		"PlayerDeathDrops",
 		"RepairExplosion",
 		"SplashPotionReaction",
 		"CloudPotionReaction",

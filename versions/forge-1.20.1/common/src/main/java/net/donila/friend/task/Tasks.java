@@ -81,6 +81,8 @@ public final class Tasks {
                 new AsksIntoMine(),
                 new AsksByDay(),
                 new AsksByNight(),
+                new LootGuard(),
+                new ShareSupplies(),
                 new Follow(),
                 new Boom(),
                 new Ashore(),
@@ -105,6 +107,9 @@ public final class Tasks {
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
+                new CampRest(),
+                new HouseholdHelp(),
+                new WalkGifts(),
                 new HomeIdle(),
                 new AtEntrance(),
                 new NothingToDo()

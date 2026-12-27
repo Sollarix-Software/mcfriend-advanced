@@ -2,6 +2,8 @@ package net.donila.friend.skills;
 
 import net.donila.friend.platform.Platform;
 
+import java.util.Map;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -67,6 +69,15 @@ public final class WorldSkills extends SavedData {
     volatile boolean reactionHerdOpens;
     volatile int reactionGardenTier;
     volatile int reactionHerdTier;
+    volatile int earnedFriendship;
+    volatile int friendshipXp;
+    volatile int friendshipDayXp;
+    volatile long friendshipDay = -1L;
+    volatile long lastGiftDay = -1L;
+    volatile long lastRareGiftDay = -1L;
+    volatile long friendshipNightDay = -1L;
+    volatile long rareGiftActiveTicks;
+    final Map<String, Long> friendshipCooldowns = new HashMap<>();
 
     private WorldSkills() {
     }
@@ -164,6 +175,18 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         p.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        p.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
+        p.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
+        CompoundTag cooldowns = TAG.getCompound("friendshipCooldowns");
+        for (String source : cooldowns.getAllKeys()) {
+            p.friendshipCooldowns.put(source, cooldowns.getLong(source));
+        }
+        p.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
+        p.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
+        p.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
+        p.lastRareGiftDay = TAG.contains("lastRareGiftDay") ? TAG.getLong("lastRareGiftDay") : -1L;
+        p.friendshipNightDay = TAG.contains("friendshipNightDay") ? TAG.getLong("friendshipNightDay") : -1L;
+        p.rareGiftActiveTicks = Math.max(0L, TAG.getLong("rareGiftActiveTicks"));
         return p;
     }
 
@@ -245,6 +268,17 @@ public final class WorldSkills extends SavedData {
         nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
         nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
+        nbt.putInt("earnedFriendship", this.earnedFriendship);
+        nbt.putInt("friendshipXp", this.friendshipXp);
+        CompoundTag cooldowns = new CompoundTag();
+        this.friendshipCooldowns.forEach(cooldowns::putLong);
+        nbt.put("friendshipCooldowns", cooldowns);
+        nbt.putInt("friendshipDayXp", this.friendshipDayXp);
+        nbt.putLong("friendshipDay", this.friendshipDay);
+        nbt.putLong("lastGiftDay", this.lastGiftDay);
+        nbt.putLong("lastRareGiftDay", this.lastRareGiftDay);
+        nbt.putLong("friendshipNightDay", this.friendshipNightDay);
+        nbt.putLong("rareGiftActiveTicks", this.rareGiftActiveTicks);
         return nbt;
     }
 

@@ -2,6 +2,7 @@ package net.donila.friend.skills;
 
 /** Идентификаторы новых узлов в основной ветке «Боря». */
 public final class BoryaSkills {
+    public static final String FRIENDSHIP_UNLOCK = FriendshipRules.UNLOCK;
     public static final String BAG_II = "bag_2";
     public static final String BAG_III = "bag_3";
     public static final String BUILD_UNLOCK = "build_unlock";

@@ -144,6 +144,10 @@ def main():
                 if phase == "after":
                     server.send(f"data merge entity {ENTITY} {{{order}}}")
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{order}}}]", f"CI_ORDER_{phase.upper()}")
+                gift = 'pendingGift:{id:"minecraft:poppy",Count:1b},giftOfferUntil:9000000L,apologyUntil:70000L'
+                if phase == "after":
+                    server.send(f"data merge entity {ENTITY} {{{gift}}}")
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{gift}}}]", f"CI_FRIENDSHIP_{phase.upper()}")
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")
