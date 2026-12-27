@@ -3,8 +3,7 @@ name: live
 # Тяжёлые живые прогоны Minecraft: headless-клиент, апгрейд мира и
 # интеграционные серверные acceptance-тесты. На обычный PR не вешаются,
 # чтобы обязательные job-ы ci.yml оставались быстрыми.
-# Запуск: пуш в main, вручную, по расписанию и на PR только если менялись
-# сами live-проверки, модули интеграций или обёртки лоадеров.
+# В main проверяем затронутые сборки. Ночью и вручную запускаем все сценарии.
 
 on:
   push:
@@ -12,22 +11,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 4 * * *"
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/live.yml'
-      - '.github/actions/forge-gradle/**'
-      - 'tools/ci/**'
-      - '!tools/ci/route-load/**'
-      - 'tools/recovery_smoke.py'
-      - 'tools/world_upgrade_smoke.py'
-      - 'modules/**'
-      - 'loaders/*-1.21.1/**'
-      - 'loaders/*.*'
-      - 'versions/**'
 
 concurrency:
-  group: live-${{ github.ref }}
+  group: live-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -39,43 +25,32 @@ env:
   MCFRIEND_REUSE_LOADER: "1"
 
 jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      live: ${{ steps.scope.outputs.live }}
+      targets: ${{ steps.scope.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Select affected targets
+        id: scope
+        env:
+          LIVE: "1"
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/ci/changes.py
+
   live:
+    needs: select
+    if: needs.select.outputs.live != '[]'
     name: live-${{ matrix.target }}${{ matrix.suite && format('-{0}', matrix.suite) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - target: fabric-1.21.1
-            dir: loaders/fabric-1.21.1
-            java: "21"
-          # The rename migration creates the baseline used by the wildlife test.
-          - target: fabric-1.21.1
-            dir: loaders/fabric-1.21.1
-            java: "21"
-            suite: history
-          - target: forge-1.21.1
-            dir: loaders/forge-1.21.1
-            java: "21"
-          - target: neoforge-1.21.1
-            dir: loaders/neoforge-1.21.1
-            java: "21"
-          - target: forge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-          # Run the long optional-mod suite alongside the world and client scenarios.
-          - target: forge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-            suite: mods
-          - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
-            java: "21"
-          - target: neoforge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-            loader: neoforge
+        include: ${{ fromJSON(needs.select.outputs.live) }}
 
     steps:
       - uses: actions/checkout@v4
@@ -679,6 +654,8 @@ jobs:
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
   forge-legacy:
+    needs: select
+    if: contains(fromJSON(needs.select.outputs.targets), 'forge-1.16.5')
     name: live-forge-1.16.5
     runs-on: ubuntu-latest
     timeout-minutes: 30

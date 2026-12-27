@@ -1,24 +1,32 @@
 name: Crafting orders
 
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 1 * * 1"
   pull_request:
     branches: [main]
     paths:
-      - 'common/**'
-      - 'loaders/fabric-1.21.1/**'
+      - 'common/**/CraftingOrder*.java'
+      - 'common/**/OrderPlanner.java'
+      - 'common/**/Furnace.java'
+      - 'common/**/Friendship*.java'
+      - 'common/**/DeathDropOrigin.java'
+      - 'common/**/PlayerDeathDrops.java'
+      - 'common/**/Husbandry.java'
+      - 'common/**/BoryaSack.java'
+      - 'common/**/Pickaxe.java'
+      - 'common/**/Pillar.java'
+      - 'common/**/OwnMine.java'
+      - 'modules/recovery/**'
       - 'tools/ci/crafting-orders/**'
       - 'tools/ci/conservation/**'
-      - 'tools/ci/release_assets.py'
-      - 'loaders/forge-1.21.1/**'
-      - 'loaders/neoforge-1.21.1/**'
-      - '.github/workflows/crafting-orders.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: crafting-orders-${{ github.ref }}
+  group: crafting-orders-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

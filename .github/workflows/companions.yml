@@ -1,24 +1,27 @@
 name: Personal companions acceptance
 
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 1 * * 0"
   pull_request:
     branches: [main]
     paths:
-      - '.github/actions/fabric-gradle/**'
-      - 'common/**'
-      - 'modules/api/**'
-      - 'modules/recovery/**'
-      - 'loaders/*-1.21.1/**'
-      - 'loaders/*.*'
+      - 'common/**/Companion*.java'
+      - 'common/**/BoryaWindow*.java'
+      - 'common/**/BoryaBag.java'
+      - 'common/**/BoryaSack.java'
+      - 'common/**/WorldSkills.java'
+      - 'common/**/ScarfLayer.java'
+      - 'common/**/OtherWorld.java'
+      - 'loaders/*-1.21.1/**/*Network.java'
       - 'tools/ci/companions/**'
-      - '.github/workflows/companions.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: companions-${{ github.ref }}
+  group: companions-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,13 +32,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # One dedicated test per loader for relevant PRs. All eight scenarios weekly or on demand.
         loader: [fabric, forge, neoforge]
-        scenario: [dedicated, lan]
-        include:
-          - loader: fabric
-            scenario: shared
-          - loader: fabric
-            scenario: shared-ui
+        scenario: ${{ fromJSON(github.event_name == 'pull_request' && '["dedicated"]' || '["dedicated","lan","shared","shared-ui"]') }}
+        exclude:
+          - {loader: forge, scenario: shared}
+          - {loader: forge, scenario: shared-ui}
+          - {loader: neoforge, scenario: shared}
+          - {loader: neoforge, scenario: shared-ui}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

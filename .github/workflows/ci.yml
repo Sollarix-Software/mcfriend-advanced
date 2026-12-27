@@ -12,13 +12,14 @@ name: ci
 # (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -28,8 +29,20 @@ jobs:
   check-common-purity:
     name: checkCommonPurity
     runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.scope.outputs.targets }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Select affected targets
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/ci/changes.py
+
+      - name: Test build selection
+        run: python3 tools/ci/test_changes.py
 
       - name: Verify the review build matrix
         shell: pwsh
@@ -122,57 +135,37 @@ jobs:
       - name: Нет кириллицы в идентификаторах
         run: python3 tools/find_cyrillic_identifiers.py --list
 
-  build:
-    name: ${{ matrix.target }}
+  # Job-level conditions keep required check names visible without allocating idle runners.
+  fabric-1-21-1:
+    name: fabric-1.21.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'fabric-1.21.1')
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: fabric-1.21.1
-            dir: loaders/fabric-1.21.1
-            java: "21"
-          - target: forge-1.21.1
-            dir: loaders/forge-1.21.1
-            java: "21"
-          - target: neoforge-1.21.1
-            dir: loaders/neoforge-1.21.1
-            java: "21"
-          # Gradle-JVM 21; toolchain в build.gradle сам берёт JDK 17.
-          - target: forge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-          # Компиляция --release 16, toolchain Java 21.
-          - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
-            java: "21"
-          - target: neoforge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-            loader: neoforge
-
-    steps:
+    env:
+      BUILD_TARGET: fabric-1.21.1
+      PROJECT: loaders/fabric-1.21.1
+    steps: &build_steps
       - uses: actions/checkout@v4
 
       # У versions/1.16.5/{fabric,forge}/gradlew в git сейчас режим 644.
       - name: Бит исполнения у gradlew
-        run: chmod +x "${{ matrix.dir }}/gradlew" tools/ci/gradle-retry.sh
+        run: chmod +x "${{ env.PROJECT }}/gradlew" tools/ci/gradle-retry.sh
 
-      - name: JDK ${{ matrix.java }}
+      - name: JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: '21'
 
       - uses: ./.github/actions/fabric-gradle
-        if: startsWith(matrix.target, 'fabric-')
+        if: startsWith(env.BUILD_TARGET, 'fabric-')
         with:
-          project: ${{ matrix.dir }}
-          minecraft: ${{ matrix.target == 'fabric-1.16.5' && '1.16.5' || '1.21.1' }}
+          project: ${{ env.PROJECT }}
+          minecraft: ${{ env.BUILD_TARGET == 'fabric-1.16.5' && '1.16.5' || '1.21.1' }}
       - uses: ./.github/actions/forge-gradle
-        if: matrix.target == 'forge-1.21.1'
+        if: env.BUILD_TARGET == 'forge-1.21.1'
       - name: Gradle
-        if: "!startsWith(matrix.target, 'fabric-') && matrix.target != 'forge-1.21.1'"
+        if: "!startsWith(env.BUILD_TARGET, 'fabric-') && env.BUILD_TARGET != 'forge-1.21.1'"
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -191,11 +184,11 @@ jobs:
           echo "Сборка: ${base}-dev+${sha}"
 
       - name: build
-        working-directory: ${{ matrix.dir }}
+        working-directory: ${{ env.PROJECT }}
         env:
           VERSION: ${{ steps.ver.outputs.version }}
-          LOADER: ${{ matrix.loader || 'forge' }}
-          TARGET: ${{ matrix.target }}
+          LOADER: ${{ env.BUILD_TARGET == 'neoforge-1.20.1' && 'neoforge' || 'forge' }}
+          TARGET: ${{ env.BUILD_TARGET }}
           SETTINGS_PROBE: ${{ github.workspace }}/tools/ci/SettingsAcceptance.java
           LLM_PROBE: ${{ github.workspace }}/tools/ci/LlmAcceptance.java
         run: |
@@ -216,8 +209,8 @@ jobs:
       - name: Verify packaged metadata and bytecode
         env:
           VERSION: ${{ steps.ver.outputs.version }}
-          TARGET: ${{ matrix.target }}
-          LIBS: ${{ matrix.dir }}/build/libs
+          TARGET: ${{ env.BUILD_TARGET }}
+          LIBS: ${{ env.PROJECT }}/build/libs
         run: |
           PYTHONPATH=tools/ci python3 - <<'PY'
           from release_assets import Path, verify
@@ -229,10 +222,10 @@ jobs:
           PY
 
       - name: Verify packaged NeoForge 1.20.1 jar
-        if: matrix.target == 'neoforge-1.20.1'
+        if: env.BUILD_TARGET == 'neoforge-1.20.1'
         run: |
           set -euo pipefail
-          mod_jar="$(realpath ${{ matrix.dir }}/build/libs/mcfriend-neoforge-1.20.1-*.jar)"
+          mod_jar="$(realpath ${{ env.PROJECT }}/build/libs/mcfriend-neoforge-1.20.1-*.jar)"
           jar tf "$mod_jar" > "$RUNNER_TEMP/neo-jar-entries.txt"
           for entry in META-INF/mods.toml mcfriend.mixins.json mcfriend.client.mixins.json mcfriend.refmap.json net/donila/friend/forge/McFriendForge.class; do
             grep -Fx "$entry" "$RUNNER_TEMP/neo-jar-entries.txt"
@@ -243,18 +236,70 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           compression-level: 0
-          name: ${{ matrix.target }}
+          name: ${{ env.BUILD_TARGET }}
           path: |
-            ${{ matrix.dir }}/build/libs/*.jar
-            !${{ matrix.dir }}/build/libs/*-sources.jar
-            !${{ matrix.dir }}/build/libs/*-javadoc.jar
-            !${{ matrix.dir }}/build/libs/*-dev.jar
-            !${{ matrix.dir }}/build/libs/*-slim.jar
+            ${{ env.PROJECT }}/build/libs/*.jar
+            !${{ env.PROJECT }}/build/libs/*-sources.jar
+            !${{ env.PROJECT }}/build/libs/*-javadoc.jar
+            !${{ env.PROJECT }}/build/libs/*-dev.jar
+            !${{ env.PROJECT }}/build/libs/*-slim.jar
           if-no-files-found: error
           retention-days: 14
 
+  forge-1-21-1:
+    name: forge-1.21.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'forge-1.21.1')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: forge-1.21.1
+      PROJECT: loaders/forge-1.21.1
+    steps: *build_steps
+
+  neoforge-1-21-1:
+    name: neoforge-1.21.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'neoforge-1.21.1')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: neoforge-1.21.1
+      PROJECT: loaders/neoforge-1.21.1
+    steps: *build_steps
+
+  forge-1-20-1:
+    name: forge-1.20.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'forge-1.20.1')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: forge-1.20.1
+      PROJECT: versions/forge-1.20.1/forge
+    steps: *build_steps
+
+  neoforge-1-20-1:
+    name: neoforge-1.20.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'neoforge-1.20.1')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: neoforge-1.20.1
+      PROJECT: versions/forge-1.20.1/forge
+    steps: *build_steps
+
+  fabric-1-16-5:
+    name: fabric-1.16.5
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'fabric-1.16.5')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: fabric-1.16.5
+      PROJECT: versions/1.16.5/fabric
+    steps: *build_steps
+
   forge-legacy:
     name: forge-1.16.5
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'forge-1.16.5')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

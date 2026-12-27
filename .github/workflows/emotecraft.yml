@@ -1,25 +1,22 @@
 name: Emotecraft acceptance
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "46 2 * * 0"
   pull_request:
     branches: [main]
     paths:
       - 'modules/emotecraft/**'
-      - 'modules/api/src/main/java/net/donila/friend/module/emotecraft/**'
-      - 'modules/api/src/main/java/net/donila/friend/settings/IntegrationOptions.java'
+      - 'modules/api/**/emotecraft/**'
       - 'tools/ci/emotecraft/**'
-      - 'loaders/fabric-1.21.1/**'
-      - 'common/src/main/java/net/donila/friend/entity/BoryaEntity.java'
-      - 'common/src/main/java/net/donila/friend/client/BoryaModel.java'
-      - 'common/src/main/resources/assets/mcfriend/lines/emotecraft_notice.md'
-      - 'common/src/main/resources/assets/mcfriend/lines_en/emotecraft_notice.md'
-      - '.github/workflows/emotecraft.yml'
+      - 'common/**/BoryaModel.java'
+      - 'common/**/Drops.java'
+      - 'common/**/Throws.java'
+      - 'common/**/emotecraft_notice.md'
 
 concurrency:
-  group: emotecraft-${{ github.ref }}
+  group: emotecraft-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
