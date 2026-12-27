@@ -24,8 +24,9 @@ public final class Thinker {
     private static final int WORK_FAR = 12000;
     private static final int WORK_TO_SUPPORT_N = 60000;
     private static final int WORK_PIECE = 250;
-    private final Router.Search search;
-    private final Snapshot world;
+    private Router.Search search;
+    private Snapshot world;
+    private boolean running;
     private final BlockPos from;
     private final int chunks;
     private final double cap;
@@ -84,6 +85,10 @@ public final class Thinker {
     }
 
     private void chew() {
+        synchronized (this) {
+            if (this.dropped) return;
+            running = true;
+        }
         try {
             this.grind();
         }
@@ -91,7 +96,18 @@ public final class Thinker {
             McFriend.LOGGER.error("Ходок: ПОИСК УПАЛ В СВОЁМ ПОТОКЕ (снимок мира, {} кусков)", this.chunks, trouble);
             this.answer = Route.NONE;
             this.ready = true;
+        } finally {
+            synchronized (this) {
+                running = false;
+                releaseSearch();
+            }
         }
+    }
+
+    // Only the route and counters are needed after the worker finishes.
+    private void releaseSearch() {
+        search = null;
+        world = null;
     }
 
     private void grind() {
@@ -158,7 +174,7 @@ public final class Thinker {
     }
 
     public Route answer() {
-        return this.answer == null ? Route.NONE : this.answer;
+        return this.dropped || this.answer == null ? Route.NONE : this.answer;
     }
 
     public BlockPos from() {
@@ -185,7 +201,8 @@ public final class Thinker {
         this.job.cancel();
     }
 
-    private void abort() {
+    private synchronized void abort() {
+        if (!running) releaseSearch();
         this.dropped = true;
         this.answer = Route.NONE;
         this.ready = true;
