@@ -72,6 +72,69 @@ public final class RescueAcceptance {
         drops.forEach(ItemEntity::discard);
     }
 
+    public static void beforeRestart(ServerLevel level, CompoundTag root) {
+        var owner = player(level, 81);
+        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
+        who.setOwnerId(owner.getUUID());
+        long now = level.getGameTime();
+        try (var scope = WorldSkills.activate(who)) {
+            OpenSkills.opens2(OpenSkills.BORYA, FriendshipRules.UNLOCK);
+            OpenSkills.opens2(FriendshipRules.BRANCH, FriendshipRules.QUICK_RECONCILE);
+            var skills = WorldSkills.get();
+            skills.friendshipDay = level.getDayTime() / FriendshipRules.DAY_TICKS;
+            skills.friendshipDayXp = 0;
+            for (int ticks : new int[]{1, 2, 100}) {
+                int before = skills.friendshipDayXp;
+                skills.friendshipCooldowns.remove("peace");
+                who.friendshipState().apologyUntil = 0;
+                who.playerHits().restore(java.util.Map.of(owner.getUUID(), now + ticks), now);
+                check(FriendshipMind.apologize(who, owner), "accept apology " + ticks);
+                check(!FriendshipMind.apologize(who, owner), "duplicate apology " + ticks);
+                check(who.playerHits().activeRefusals(now).get(owner.getUUID()) == now + Math.max(1, ticks / 2),
+                        "refusal time " + ticks);
+                check(skills.friendshipDayXp == before + FriendshipRules.XP_GIFT_OR_PEACE, "peace xp " + ticks);
+            }
+            skills.friendshipCooldowns.remove("peace");
+            skills.friendshipDayXp = FriendshipRules.DAILY_XP_CAP - 1;
+            who.friendshipState().apologyUntil = 0;
+            check(FriendshipMind.apologize(who, owner), "capped apology");
+            check(skills.friendshipDayXp == FriendshipRules.DAILY_XP_CAP, "daily cap");
+            who.playerHits().clearRefusal(owner.getUUID());
+            who.friendshipState().giftOffered = true;
+            who.friendshipState().giftOfferUntil = now + 2400;
+            who.friendshipState().pendingGift = new ItemStack(Items.APPLE, 3);
+            var state = new CompoundTag();
+            FriendshipLoot.save(who, state);
+            root.put("FriendshipProbe", state);
+            root.putLong("PeaceUntil", skills.friendshipCooldowns.get("peace"));
+            System.out.println("CI_APOLOGY_OK ticks=1,2,100 cap=" + skills.friendshipDayXp);
+        }
+    }
+
+    public static void afterRestart(ServerLevel level, CompoundTag root) {
+        var owner = player(level, 81);
+        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
+        who.setOwnerId(owner.getUUID());
+        try (var scope = WorldSkills.activate(who)) {
+            var skills = WorldSkills.get();
+            check(skills.friendshipDayXp == FriendshipRules.DAILY_XP_CAP, "daily cap restored");
+            check(java.util.Objects.equals(skills.friendshipCooldowns.get("peace"), root.getLong("PeaceUntil")),
+                    "peace cooldown restored");
+            skills.friendshipDayXp = 0; // Isolate the source cooldown from the daily cap.
+            check(!FriendshipProgress.addXp(who, owner, 1, "peace", FriendshipRules.CD_GIFT_OR_PEACE), "relogin cooldown");
+            FriendshipLoot.load(who, root.getCompound("FriendshipProbe"));
+            check(who.friendshipState().apologyUntil > level.getGameTime(), "apology cooldown restored");
+            check(who.friendshipState().giftOffered && who.friendshipState().giftOfferUntil > level.getGameTime(), "offer restored");
+            for (int i = 0; i < 2; i++)
+                UseEntityCallback.EVENT.invoker().interact(owner, level, InteractionHand.OFF_HAND, who, null);
+            check(owner.getInventory().countItem(Items.APPLE) == 3, "pending gift issued exactly once");
+            var saved = new CompoundTag();
+            FriendshipLoot.save(who, saved);
+            check(!saved.contains("pendingGift"), "no replay after saving again");
+            System.out.println("CI_GIFT_RESTART_OK apples=3");
+        }
+    }
+
     private static ServerPlayer player(ServerLevel level, long id) {
         return new ServerPlayer(level.getServer(), level, new GameProfile(new UUID(0, id), "Owner" + id),
             ClientInformation.createDefault());

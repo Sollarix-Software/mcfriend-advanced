@@ -41,7 +41,9 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             try {
                 if (Files.exists(restart)) {
                     StorageAcceptance.run(server.overworld(), true);
-                    afterRestart(server.overworld(), NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap()));
+                    var state = NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap());
+                    afterRestart(server.overworld(), state);
+                    net.donila.friend.skills.RescueAcceptance.afterRestart(server.overworld(), state);
                     McFriend.LOGGER.info("CI_CRAFTING_ORDER_RESTART_OK");
                     passed(server);
                 } else {
@@ -78,7 +80,9 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             }
             try {
                 require(order.plan(server.overworld(), slots(order, bag)).step() != null, "same order sees restored recipe");
-                NbtIo.writeCompressed(beforeRestart(server.overworld()), restart);
+                var state = beforeRestart(server.overworld());
+                net.donila.friend.skills.RescueAcceptance.beforeRestart(server.overworld(), state);
+                NbtIo.writeCompressed(state, restart);
                 McFriend.LOGGER.info("CI_CRAFTING_ORDER_PHASE_ONE_OK");
                 passed(server);
             } catch (Exception error) {
