@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "Não podes adquirir habilidades neste estado.",
+  "mcfriend.skill.denied.learned": "Habilidade já aprendida.",
+  "mcfriend.skill.denied.points": "Não há pontos disponíveis neste ramo.",
+  "mcfriend.skill.denied.locked": "Requisitos da habilidade não cumpridos.",
   "entity.mcfriend.friend": "Amigo",
   "entity.mcfriend.walker": "Andarilho",
   "entity.mcfriend.borya": "Borya",

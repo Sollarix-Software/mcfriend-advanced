@@ -31,7 +31,7 @@ public final class RecoveryNetwork {
                 try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
                     RecoveryModule.buy(player, skill);
                 }
-                net.donila.friend.skills.SkillSync.send(player, true);
+                net.donila.friend.skills.SkillSync.afterPurchase(player);
             }
         }));
     }
@@ -84,13 +84,8 @@ public final class RecoveryNetwork {
     }
 
     @ClientOnly
-    public static int points(int fallback) {
-        return state.availability != 0 || state.learned != 0 ? state.points : fallback;
-    }
-
-    @ClientOnly
     public static boolean buy(String id) {
-        if (!available(id) || learned(id) || state.points <= 0 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
+        if (!available(id) || learned(id) || BoryaProgress.points() <= 0 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
         Platform.get().sendToServer(new Buy(BoryaSkills.bit(id)));
         return true;
     }
@@ -103,7 +98,7 @@ public final class RecoveryNetwork {
     }
 
     private record Buy(int mask) implements CustomPacketPayload {
-        static final Type<Buy> TYPE = new Type<>(McFriend.id("recovery_buy"));
+        static final Type<Buy> TYPE = new Type<>(McFriend.id("recovery_buy_v2"));
         static final StreamCodec<RegistryFriendlyByteBuf, Buy> CODEC = StreamCodec.of(
             (buf, buy) -> buf.writeByte(buy.mask), buf -> new Buy(buf.readUnsignedByte()));
         @Override public Type<Buy> type() { return TYPE; }

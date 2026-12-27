@@ -57,7 +57,7 @@ public final class BranchPoints {
     public static boolean existsWhatTake(String branch) {
         List<String> node = BranchPerks.orderly(branch);
         for (int i = 0; i < node.size(); i++) {
-            String item = i == 0 ? null : node.get(i - 1);
+            String item = BranchPerks.prerequisite(branch, node.get(i));
             if (reachable(branch, node.get(i), item)) {
                 return true;
             }

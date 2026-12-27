@@ -22,10 +22,16 @@ public final class HomeSkillNetwork {
         network.c2s(Buy.TYPE);
         network.s2c(State.TYPE);
         network.onServer(Buy.class, (buy, context) -> context.execute(() -> {
+            ServerPlayer player = context.player();
+            if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
             String id = BoryaSkills.homeSkill(buy.index);
             if (id != null && context.player().isAlive() && !context.player().isSpectator()
                 && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
-            else send(context.player(), snapshot());
+            else {
+                PurchaseFeedback.rejected(player, BuildingProgress.upgrade(id) ? BuildingProgress.BRANCH : OpenSkills.BORYA, id);
+                send(player, snapshot());
+            }
+            SkillSync.sendNow(player);
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
         Platform.get().events().serverTickEnd(server -> {
@@ -55,6 +61,10 @@ public final class HomeSkillNetwork {
     public static boolean taczAvailable() {
         State state = client;
         return state == null ? net.donila.friend.task.TaczCombat.available() : (state.reachable & TACZ_AVAILABLE) != 0;
+    }
+
+    static void refresh(ServerPlayer player) {
+        send(player, snapshot());
     }
 
     private static void broadcast(MinecraftServer server) {
@@ -114,7 +124,7 @@ public final class HomeSkillNetwork {
     @ClientOnly
     public static boolean buy(String id) {
         int index = BoryaSkills.homeSkillIndex(id);
-        int available = BuildingProgress.upgrade(id) ? buildingPoints() : points(BoryaProgress.points());
+        int available = BuildingProgress.upgrade(id) ? buildingPoints() : BoryaProgress.points();
         if (index < 0 || !reachable(id) || available <= 0
                 || !Platform.get().canSendToServer(Buy.ID)) return false;
         Platform.get().sendToServer(new Buy(index));

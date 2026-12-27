@@ -605,7 +605,9 @@ public final class OwnMine {
     private void afterRainCheck(BoryaEntity who, ServerLevel world3) {
         if (this.afterRainWhose != null) {
             long now2 = world3.getGameTime();
-            if (this.trip != null || now2 - this.afterRainWith > 24000L) {
+            if (this.trip != null || now2 - this.afterRainWith > 24000L
+                    || !(world3.getPlayerByUUID(this.afterRainWhose) instanceof ServerPlayer requester)
+                    || !Wheel.canOrderMine(requester, who)) {
                 this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;

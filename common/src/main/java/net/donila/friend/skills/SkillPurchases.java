@@ -31,7 +31,7 @@ public final class SkillPurchases {
                 List<String> nodes = BranchPerks.orderly(branch);
                 int index = nodes.indexOf(id);
                 yield index >= 0 && BranchPoints.opensBranch(branch)
-                    && BranchPoints.take2(branch, id, index == 0 ? null : nodes.get(index - 1));
+                    && BranchPoints.take2(branch, id, BranchPerks.prerequisite(branch, id));
             }
             case "borya" -> BoryaSkills.bit(id) == 0 && BoryaSkills.homeSkillIndex(id) < 0 && BoryaProgress.take2(id);
             default -> false;

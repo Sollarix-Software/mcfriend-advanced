@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "You cannot buy skills in your current state.",
+  "mcfriend.skill.denied.learned": "Skill already learned.",
+  "mcfriend.skill.denied.points": "No skill points left in this branch.",
+  "mcfriend.skill.denied.locked": "Skill requirements not met.",
   "mcfriend.lootr.unavailable": "Borya needs a free bag slot and a safe area.",
   "mcfriend.lootr.none": "No accessible Lootr chests or barrels nearby.",
   "mcfriend.lootr.return": "Borya delivered %s items. Check the bag for any leftovers.",

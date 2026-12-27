@@ -275,7 +275,16 @@ public final class Enemies {
         try {
             return (BoryaEntity) mob.level().getNearestEntity(candidates, condition, mob, x, y, z);
         } catch (ClassCastException incompatiblePlayerSelector) {
-            // Some player-target goals cast their candidate to Player in the selector.
+            // HotSpot can omit the message for a repeated failing cast.
+            String message = incompatiblePlayerSelector.getMessage();
+            if (message == null && incompatiblePlayerSelector.getStackTrace().length != 0) {
+                throw incompatiblePlayerSelector;
+            }
+            if (message != null && (!message.contains(BoryaEntity.class.getName())
+                    || !(message.contains(Player.class.getName())
+                        || message.contains(net.minecraft.server.level.ServerPlayer.class.getName())))) {
+                throw incompatiblePlayerSelector;
+            }
             return null;
         }
     }

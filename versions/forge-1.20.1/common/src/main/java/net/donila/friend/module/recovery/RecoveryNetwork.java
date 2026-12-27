@@ -25,7 +25,10 @@ public final class RecoveryNetwork {
         network.s2c(State.TYPE);
         network.onServer(Buy.class, (buy, context) -> context.execute(() -> {
             String skill = BoryaSkills.fromBit(buy.mask);
-            if (skill != null) RecoveryModule.buy(context.player(), skill);
+            ServerPlayer player = context.player();
+            if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
+            if (skill != null) RecoveryModule.buy(player, skill);
+            net.donila.friend.skills.SkillSync.afterPurchase(player);
         }));
     }
 
@@ -71,13 +74,8 @@ public final class RecoveryNetwork {
     }
 
     @ClientOnly
-    public static int points(int fallback) {
-        return state.availability != 0 || state.learned != 0 ? state.points : fallback;
-    }
-
-    @ClientOnly
     public static boolean buy(String id) {
-        if (!available(id) || learned(id) || state.points <= 0 || !Platform.get().canSendToServer(Buy.ID)) return false;
+        if (!available(id) || learned(id) || BoryaProgress.points() <= 0 || !Platform.get().canSendToServer(Buy.ID)) return false;
         Platform.get().sendToServer(new Buy(BoryaSkills.bit(id)));
         return true;
     }

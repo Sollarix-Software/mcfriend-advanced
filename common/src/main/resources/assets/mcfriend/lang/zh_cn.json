@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "当前状态下无法购买技能。",
+  "mcfriend.skill.denied.learned": "已学会该技能。",
+  "mcfriend.skill.denied.points": "此分支没有可用技能点。",
+  "mcfriend.skill.denied.locked": "未满足学习该技能的条件。",
   "entity.mcfriend.friend": "朋友",
   "entity.mcfriend.walker": "行者",
   "entity.mcfriend.borya": "鲍里亚",

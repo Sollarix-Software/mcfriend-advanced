@@ -445,7 +445,9 @@ public final class RecoveryModule {
     }
 
     static void buy(ServerPlayer player, String id) {
-        if (player.isAlive() && !player.isSpectator() && available(id)) BoryaProgress.take2(id);
+        if (!player.isAlive() || player.isSpectator() || !available(id) || !BoryaProgress.take2(id)) {
+            net.donila.friend.skills.PurchaseFeedback.rejected(player, "borya", id);
+        }
         RecoveryNetwork.sendState(player, null);
     }
 }
