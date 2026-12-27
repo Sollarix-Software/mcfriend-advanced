@@ -2,6 +2,7 @@ name: Fabric lootr acceptance
 on:
   pull_request:
     paths:
+      - '.github/actions/fabric-gradle/**'
       - 'loaders/fabric-1.21.1/**'
       - 'common/**/task/LootrOrder.java'
       - 'tools/ci/lootr/**'
@@ -26,17 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # A generic restore can pull multiple GiB from unrelated Forge jobs yet
-      # miss Loom's plugin dependencies. Keep a server-only cache across PR pushes.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/fabric-gradle
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
-          gradle-home-cache-strict-match: true
-          gradle-home-cache-includes: |
-            caches/modules-2
-            caches/fabric-loom/1.21.1
-            caches/fabric-loom/minecraftMaven
-            wrapper/dists
+          project: loaders/fabric-1.21.1
+          minecraft: '1.21.1'
       - name: Package server fixture
         working-directory: loaders/fabric-1.21.1
         run: bash ../../tools/ci/gradle-retry.sh ./gradlew remapJar -PlootrAcceptance --console=plain

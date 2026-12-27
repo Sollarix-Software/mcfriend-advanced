@@ -164,7 +164,13 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
+      - uses: ./.github/actions/fabric-gradle
+        if: startsWith(matrix.target, 'fabric-')
+        with:
+          project: ${{ matrix.dir }}
+          minecraft: ${{ matrix.target == 'fabric-1.16.5' && '1.16.5' || '1.21.1' }}
       - name: Gradle
+        if: "!startsWith(matrix.target, 'fabric-')"
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}

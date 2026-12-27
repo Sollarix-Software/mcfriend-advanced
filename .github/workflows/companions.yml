@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - '.github/actions/fabric-gradle/**'
       - 'common/**'
       - 'modules/api/**'
       - 'modules/recovery/**'
@@ -42,6 +43,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        if: matrix.loader != 'fabric'
+      - uses: ./.github/actions/fabric-gradle
+        if: matrix.loader == 'fabric'
+        with:
+          project: loaders/fabric-1.21.1
+          minecraft: '1.21.1'
+      - uses: actions/cache@v4
+        if: matrix.loader == 'fabric' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          path: ~/.gradle/caches/fabric-loom/assets
+          key: fabric-client-assets-v1-1.21.1
       - name: Install software rendering and Xvfb
         run: |
           sudo apt-get update -qq

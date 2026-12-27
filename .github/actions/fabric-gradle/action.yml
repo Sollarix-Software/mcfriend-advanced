@@ -1,0 +1,32 @@
+name: Fabric Gradle cache
+description: Share Loom and Maven downloads between jobs building the same Minecraft version
+inputs:
+  project:
+    description: Relative path to the loader project
+    required: true
+  minecraft:
+    description: Minecraft version used by Loom
+    required: true
+runs:
+  using: composite
+  steps:
+    # Each pull request writes only to its own merge ref. Keep fork jobs read-only.
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        cache-read-only: true
+    # Avoid restoring a multi-GiB Forge home into a Fabric runner. Never cache
+    # project outputs, user gradle.properties, client saves or daemon state.
+    - uses: actions/cache@v4
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/fabric-loom/mojang_versions_manifest.json
+          ~/.gradle/caches/fabric-loom/${{ inputs.minecraft }}
+          ~/.gradle/caches/fabric-loom/minecraftMaven
+          ~/.gradle/wrapper/dists
+          !~/.gradle/**/*.lock
+        key: fabric-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.minecraft }}-${{ hashFiles(format('{0}/*.gradle', inputs.project), format('{0}/gradle.properties', inputs.project), format('{0}/gradle/wrapper/gradle-wrapper.properties', inputs.project)) }}
+        restore-keys: |
+          fabric-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.minecraft }}-
