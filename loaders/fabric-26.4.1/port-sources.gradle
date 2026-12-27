@@ -711,6 +711,9 @@ tasks.register('preparePortSources', Sync) {
                 }
                 if (fileName.endsWith('Screen.java')) {
                     line = line.replace('(int keyCode, int scanCode, int modifiers) {', '(net.minecraft.client.input.KeyEvent keyEvent) {\n        int keyCode = keyEvent.key(), modifiers = keyEvent.modifiers();')
+                        .replace('button == 0', 'mouseEvent.buttonInfo().isLeftMouse()')
+                        .replace('button != 0', '!mouseEvent.buttonInfo().isLeftMouse()')
+                        .replace('button == 1', 'mouseEvent.buttonInfo().isRightMouse()')
                         .replace('.matches(keyCode, scanCode)', '.matches(keyEvent)')
                         .replace('super.keyPressed(keyCode, scanCode, modifiers)', 'super.keyPressed(keyEvent)')
                         .replace('super.keyReleased(keyCode, scanCode, modifiers)', 'super.keyReleased(keyEvent)')
@@ -723,7 +726,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('mouseHandler.xpos() * window.getWidth() / Math.max(1, window.getScreenWidth())', 'mouseHandler.getScaledXPos(window) * window.getWidth() / Math.max(1, window.getGuiScaledWidth())')
                         .replace('mouseHandler.ypos() * window.getHeight() / Math.max(1, window.getScreenHeight())', 'mouseHandler.getScaledYPos(window) * window.getHeight() / Math.max(1, window.getGuiScaledHeight())')
                     if (line.contains('net.minecraft.client.input.MouseButtonEvent mouseEvent')) {
-                        line += '\n        double mouseX = mouseEvent.x(), mouseY = mouseEvent.y(); int button = mouseEvent.button();'
+                        line += '\n        double mouseX = mouseEvent.x(), mouseY = mouseEvent.y();'
                     }
                 }
                 if (fileName.endsWith('Screen.java') && line.contains('render')) {
@@ -734,7 +737,8 @@ tasks.register('preparePortSources', Sync) {
                             "        float ${delta} = ${gui}.partialTicks();"
                     }
                     line = line.replaceAll(/super\.render\((graphics|context), mouseX, mouseY, (delta|partialTick)\)/, 'super.extractRenderState($1)')
-                        .replaceAll(/renderBackground\((graphics|context|g), mouseX, mouseY, (delta|share2)\)/, 'extractBackground($1)')
+                    // Screen.extractRenderStateWithTooltipAndSubtitles already extracts the background.
+                    if (line.trim() ==~ /(?:this\.)?renderBackground\((graphics|context|g), mouseX, mouseY, (delta|share2)\);/) return ''
                 }
                 String adapted = line
                 if (line.contains('.blit(')) {
