@@ -46,6 +46,7 @@ public final class CraftingOrderAcceptance implements ModInitializer {
                     passed(server);
                 } else {
                     StorageAcceptance.run(server.overworld(), false);
+                    interruptedMeal(server.overworld());
                     furnace(server.overworld());
                     piston(server.overworld());
                     waiting(server.overworld());
@@ -93,6 +94,33 @@ public final class CraftingOrderAcceptance implements ModInitializer {
     private static void fail(MinecraftServer server, Throwable failure) {
         McFriend.LOGGER.error("CI_CRAFTING_ORDER_FAILED", failure);
         server.halt(false);
+    }
+
+    private static void interruptedMeal(ServerLevel level) {
+        for (boolean removed : new boolean[]{false, true}) {
+            var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+            var hunger = who.meters().get("сытость");
+            hunger.set(5);
+            who.bag().setItem(0, new ItemStack(Items.COOKED_BEEF, 2));
+            var meal = new Eat();
+            meal.begin(who);
+            require(who.getMainHandItem().is(Items.COOKED_BEEF), "meal visual copy");
+            boolean interrupted = false;
+            for (int tick = 0; tick < 240 && !meal.done(who); tick++) {
+                meal.tick(who);
+                if (who.isUsingItem()) {
+                    who.stopUsingItem();
+                    if (removed) who.bag().setItem(0, ItemStack.EMPTY);
+                    interrupted = true;
+                }
+            }
+            require(interrupted && meal.done(who), "meal finished after interrupted animation");
+            require(who.getMainHandItem().isEmpty(), "visual copy removed");
+            require(removed ? hunger.value() == 5 : hunger.value() > 5, "satiety follows real food");
+            require(who.bag().getItem(0).getCount() == (removed ? 0 : 1), "consume exactly one real portion");
+            meal.end(who);
+        }
+        McFriend.LOGGER.info("CI_INTERRUPTED_MEAL_OK");
     }
 
     private static void furnace(ServerLevel level) {
