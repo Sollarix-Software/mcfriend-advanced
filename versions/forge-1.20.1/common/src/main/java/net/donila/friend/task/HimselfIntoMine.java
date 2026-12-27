@@ -2041,8 +2041,10 @@ public final class HimselfIntoMine implements Task {
             if (toward.oreVein != null) {
                 if (!p.goals2.accepts(toward.oreVein.which)) {
                     toward.releaseVein();
-                } else if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
+                } else if (!toward.dugTo2(world3, who)) {
                     toward.throwName2(world3, "докапывать нельзя");
+                } else if (toward.next(world3, who, null) == null) {
+                    toward.noAvailableOre(world3);
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
                 }

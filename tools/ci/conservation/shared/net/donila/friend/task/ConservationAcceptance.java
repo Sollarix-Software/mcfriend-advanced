@@ -20,6 +20,36 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void occupiedOre(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Miner"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var pos = level.getSharedSpawnPos().above(27);
+        var original = level.getBlockState(pos);
+        var ore = Blocks.COAL_ORE.defaultBlockState();
+        var pick = who.pickaxe();
+        who.moveTo(pos.getX() - 2, pos.getY(), pos.getZ(), 0, 0);
+        pick.selfOffFrom = who.blockPosition();
+        var vein = new Pickaxe.Vein(java.util.Set.of(pos), Underground.Ore.COAL, ore);
+        level.players().add(player);
+        try {
+            level.setBlock(pos, ore, 3);
+            player.moveTo(pos.getX() + 1.1, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
+            pick.oreVein = vein;
+            require(pick.next(level, who, null) == null, "ore supports the edge of a player's feet");
+            pick.noAvailableOre(level);
+            require(pick.oreVein == null && level.getBlockState(pos).is(Blocks.COAL_ORE), "occupied ore released intact");
+            player.moveTo(pos.getX() + 3, pos.getY() + 1, pos.getZ(), 0, 0);
+            pick.oreVein = vein;
+            require(pos.equals(pick.next(level, who, null)), "ore immediately available when player leaves");
+        } finally {
+            level.players().remove(player);
+            level.setBlock(pos, original, 3);
+        }
+        McFriend.LOGGER.info("CI_OCCUPIED_ORE_OK");
+    }
+
     private static void deathDrops(ServerLevel level) {
         var owner = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
                 new com.mojang.authlib.GameProfile(OWNER, "Drops"),
@@ -165,6 +195,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        occupiedOre(level);
         deathDrops(level);
         supplies(level);
         playerHits(level);

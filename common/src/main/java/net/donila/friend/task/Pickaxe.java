@@ -539,14 +539,15 @@ public final class Pickaxe {
         return net.minecraft.world.level.block.Block.isShapeFullBlock(world3.getBlockState(under).getCollisionShape(world3, under)) && world3.getFluidState(under).isEmpty() && !lavaUnder(world3, ore);
     }
 
-    static boolean underByYou(Player you, BlockPos b) {
-        if (you == null) {
-            return false;
+    static boolean supportsPlayer(ServerLevel level, BlockPos block) {
+        for (Player player : level.players()) {
+            if (!player.isAlive() || player.isSpectator()) continue;
+            AABB body = player.getBoundingBox();
+            if (body.maxX > block.getX() && body.minX < block.getX() + 1
+                && body.maxZ > block.getZ() && body.minZ < block.getZ() + 1
+                && body.minY > block.getY() && body.minY - 0.6 < block.getY() + 1) return true;
         }
-
-        AABB body = you.getBoundingBox();
-        AABB under = new AABB(body.minX, body.minY - 0.6, body.minZ, body.maxX, body.minY, body.maxZ);
-        return under.intersects(new AABB(b));
+        return false;
     }
 
     static boolean willReachFor(ServerLevel world3, BoryaEntity who, Vec3 eye2, BlockPos b) {
@@ -809,7 +810,7 @@ public final class Pickaxe {
                         notTake++;
                     } else if (!Underground.saw2(world3, who, b)) {
                         notSee++;
-                    } else if (!who.underGround().youBreaksOreVein(b) && !underByYou(you, b) && !Placed.of(world3).exists(b) && !this.youOpenedRecently(b)) {
+                    } else if (!who.underGround().youBreaksOreVein(b) && !supportsPlayer(world3, b) && !Placed.of(world3).exists(b) && !this.youOpenedRecently(b)) {
                         Pickaxe.Decision r2 = decisionOreVein(world3, who, b);
                         if (r2 == Pickaxe.Decision.WILL_GET) {
                             return b;
@@ -893,7 +894,6 @@ public final class Pickaxe {
             return null;
         }
 
-        Player you = you(world3, who, 64.0);
         Vec3 eye2 = who.getEyePosition();
         BlockPos best = null;
         double nearest = Double.MAX_VALUE;
@@ -905,7 +905,7 @@ public final class Pickaxe {
                 && oreWhether(world3, b, this.oreVein.which)
                 && opens(world3, b)
                 && !this.notTouchesIt.containsKey(b)
-                && !underByYou(you, b)
+                && !supportsPlayer(world3, b)
                 && !Placed.of(world3).exists(b)
                 && lavaBy(world3, who, b) == null
                 && !waterBy(world3, b)
@@ -942,6 +942,19 @@ public final class Pickaxe {
             && existsThan(who, this.oreVein.sample)
             && this.remained(world3) > 0
             && this.oreVein.withoutYouDat <= 600;
+    }
+
+    void noAvailableOre(ServerLevel level) {
+        // A player can step away on the very next tick. Keep the vein discoverable.
+        if (this.oreVein != null) {
+            for (BlockPos block : this.oreVein.block2) {
+                if (supportsPlayer(level, block) && oreWhether(level, block, this.oreVein.which)) {
+                    this.releaseVein();
+                    return;
+                }
+            }
+        }
+        this.throwName2(level, "докапывать нельзя");
     }
 
     void throwName2(ServerLevel world3, String whySo) {
@@ -1059,7 +1072,6 @@ public final class Pickaxe {
             return null;
         }
 
-        Player you = you(world3, who, 64.0);
         BlockPos best2 = null;
         double nearest = Double.MAX_VALUE;
 
@@ -1068,7 +1080,7 @@ public final class Pickaxe {
             if (!(eye2.subtract(Vec3.atCenterOf(b).add(normal.scale(0.5))).dot(normal) <= 0.0)) {
                 BlockPos toward = b.relative(d);
                 BlockState s = world3.getBlockState(toward);
-                if (!s.getCollisionShape(world3, toward).isEmpty() && Underground.ore(s) == null && !underByYou(you, toward) && fitInterference(world3, who, toward, eye2)) {
+                if (!s.getCollisionShape(world3, toward).isEmpty() && Underground.ore(s) == null && !supportsPlayer(world3, toward) && fitInterference(world3, who, toward, eye2)) {
                     BlockHitResult ray = world3.clip(new ClipContext(eye2, Vec3.atCenterOf(toward), Block.COLLIDER, Fluid.NONE, who));
                     if (ray.getType() != Type.MISS && ray.getBlockPos().equals(toward)) {
                         double far = Vec3.atCenterOf(toward).distanceToSqr(eye2);

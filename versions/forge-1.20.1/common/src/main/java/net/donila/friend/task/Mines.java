@@ -612,9 +612,7 @@ public final class Mines implements Task {
 
     private void beat(BoryaEntity who, ServerLevel world3, Pickaxe toward, BlockPos b) {
         Pickaxe.Vein oreVein = toward.oreVein;
-        Player you = Pickaxe.you(world3, who, 64.0);
-        if (Pickaxe.underByYou(you, b)) {
-            toward.cannotReach2(world3, b);
+        if (Pickaxe.supportsPlayer(world3, b)) {
             this.goals2 = null;
         } else {
             if (b.equals(who.blockPosition().below())) {
