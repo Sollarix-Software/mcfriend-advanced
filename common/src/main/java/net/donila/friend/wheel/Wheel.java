@@ -15,6 +15,7 @@ import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.entity.Appearance;
 import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.glow.TrackPayload;
+import net.donila.friend.box.HomeStorage;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
@@ -849,9 +850,16 @@ public final class Wheel {
             }
         } else {
             BlockPos bed = bed(player, requestWord.look());
-            Platform.get().sendToPlayer(
-                player, new WheelShow(borya.getName().getString(), answer(player, borya, bed), bed == null ? Long.MIN_VALUE : bed.asLong())
-            );
+            var answers = answer(player, borya, bed);
+            long target = bed == null ? Long.MIN_VALUE : bed.asLong();
+            if (!borya.perished() && requestWord.look() != Long.MIN_VALUE) {
+                var storage = HomeStorage.action(player, borya.home().home(), BlockPos.of(requestWord.look()));
+                if (storage != null) {
+                    answers.add(storage);
+                    target = requestWord.look();
+                }
+            }
+            Platform.get().sendToPlayer(player, new WheelShow(borya.getName().getString(), answers, target));
         }
     }
 
@@ -875,6 +883,10 @@ public final class Wheel {
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
             return false;
+        }
+
+        if (id.startsWith("storage_") && choice.bed() != Long.MIN_VALUE && !borya.perished()) {
+            return HomeStorage.choose(player, borya.home().home(), BlockPos.of(choice.bed()), id);
         }
 
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());

@@ -52,6 +52,7 @@ public final class Placed extends SavedData {
 
     public static void shiftN(ServerLevel level, BlockPos pos, BlockState was, BlockState became) {
         if (was.getBlock() != became.getBlock()) {
+            if (was.hasBlockEntity()) net.donila.friend.box.HomeStorage.replaced(level, pos);
             Placed mark = of(level);
             if (places > 0 && !became.isAir() && !(became.getBlock() instanceof LiquidBlock)) {
                 mark.noteDown(pos);

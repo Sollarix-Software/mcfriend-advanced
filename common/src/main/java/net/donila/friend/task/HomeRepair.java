@@ -460,7 +460,7 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        Container box = Box.at(world, chestTarget);
+        Container box = Box.at(world, who.home().home(), chestTarget);
         if (box != null) {
             HouseholdChests.takeFromBoxN(who, box, stack -> missing.contains(stack.getItem()), 16);
         }

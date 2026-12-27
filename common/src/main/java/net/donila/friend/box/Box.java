@@ -27,6 +27,10 @@ public final class Box {
     private Box() {
     }
 
+    public static Container at(net.minecraft.server.level.ServerLevel level, net.donila.friend.home.HomeMemory.Home home, BlockPos pos) {
+        return HomeStorage.allowed(level, pos, home) ? at(level, pos) : null;
+    }
+
     public static Container at(Level level, BlockPos where) {
         if (trapped(level, where)) {
             return null;
