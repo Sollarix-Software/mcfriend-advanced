@@ -93,3 +93,21 @@ tasks.register('checkCommonPurity') {
 }
 
 check.dependsOn 'checkCommonPurity'
+
+def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
+    source 'src/main/java/net/donila/friend/platform/FabricPortSavedData.java', '../../tools/ci/SavedData26Acceptance.java'
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('saved-data-probe'))
+}
+
+tasks.register('savedDataAcceptance', JavaExec) {
+    group = 'verification'
+    dependsOn savedDataProbe
+    classpath = files(savedDataProbe) + sourceSets.main.compileClasspath
+    mainClass.set('SavedData26Acceptance')
+    maxHeapSize = '1g'
+    doFirst {
+        workingDir temporaryDir
+        args temporaryDir.absolutePath
+    }
+}

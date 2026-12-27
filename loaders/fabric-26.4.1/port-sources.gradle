@@ -176,6 +176,7 @@ def nbtLiteralKey = /"(?:[^"\\]|\\.)*"/
 def nbtScalarRead = ~/(?<!\bBoolean)(?<!\bInteger)(?<!\bLong)\.(get)(Boolean|Byte|Short|Int|Long|Float|Double|String)\(\s*(${nbtLiteralKey}|key|name|lang|kind)\s*\)/
 def nbtArrayRead = ~/\.(get)(Byte|Int|Long)Array\(\s*(${nbtLiteralKey})\s*\)/
 def sourceReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
+def portStorage = ~/(${sourceReceiver})\.getDataStorage\(\)/
 def playerMessage = ~/(${sourceReceiver})\.displayClientMessage\(/
 def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
 def worldTimeRead = ~/(${sourceReceiver})\.getDayTime\(\)/
@@ -226,7 +227,18 @@ tasks.register('preparePortSources', Sync) {
                 fileName == 'MineGoal.java' ? 'this.friend.level()' : 'world3'
             def soundKind = fileName in ['BoryaBed.java', 'Replay.java'] ? 'placeSound' : 'hitSound'
             boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
+            boolean savedData = details.file.getText('UTF-8').contains('extends SavedData')
             details.filter { String line ->
+                if (savedData) {
+                    line = line.replace('extends SavedData', 'extends net.donila.friend.platform.FabricPortSavedData')
+                        .replace('net.minecraft.world.level.saveddata.SavedData.Factory', 'net.donila.friend.platform.FabricPortSavedData.Factory')
+                        .replace('storage.set(NAME, data)', 'storage.set(FACTORY, NAME, data)')
+                    if (line.contains('.getDataStorage()')) {
+                        line = line.replaceAll(portStorage, 'new net.donila.friend.platform.FabricPortSavedData.Storage($1)')
+                    }
+                } else if (fileName == 'WorldMark.java') {
+                    line = line.replace('.getDataStorage().save()', '.getDataStorage().saveAndJoin()')
+                }
                 if (line.startsWith('import ') && line ==~ removedImport) return ''
                 if (!line.startsWith('import ') && (line.contains('.screen') || line.contains('.setScreen('))) {
                     // Only rewrite Minecraft receivers. Several screens have their own "screen" field.
