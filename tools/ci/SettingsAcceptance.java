@@ -21,18 +21,21 @@ class SettingsAcceptance {
 
         boolean legacy = args[1].equals("fabric-1.16.5");
         if (legacy) legacySkills();
-        String old = legacy ? "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\",\"future\":{\"enabled\":true}}" : "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
+        String phase = System.getenv("MCFRIEND_SETTINGS_PHASE");
+        if (phase != null) roundTrip(file, phase, legacy);
+        String old = """
+            {"hearingRange":24,"apiKey":"synthetic-fixture","provider":"openai","enabled":false,
+             "providerKeys":{"openai":"other-fixture"},"future":{"enabled":true}}
+            """;
         Files.writeString(file, old);
         Settings migrated = reload();
         require(migrated.hearingRange == 24 && migrated.reactToHits, "old values and missing defaults");
         require(Files.readString(file).equals(old), "old file left in place until save");
+        migrated.reactToHits = false;
         migrated.save();
-        require(Files.readString(file).contains("synthetic-fixture"), "synthetic key survived migration");
-        if (legacy) {
-            require(Files.readString(file).contains("enabled"), "nested unknown settings survived");
-
-        }
-        require(reload().hearingRange == 24, "old value survived save");
+        checkSettings(file, legacy);
+        reload().save();
+        checkSettings(file, legacy);
 
         byte[] damaged = {'{', '"', 'x', '"', ':', (byte) 0xC3};
         Files.write(file, damaged);
@@ -68,6 +71,43 @@ class SettingsAcceptance {
         }
         require(new net.donila.friend.settings.SettingsFile(props).get("c", "").equals("true"), "properties saved");
         System.out.println("CI_SETTINGS_MIGRATION_RECOVERY_OK");
+    }
+
+    private static void checkSettings(Path file, boolean legacy) throws Exception {
+        var json = new com.google.gson.Gson().fromJson(Files.readString(file), com.google.gson.JsonObject.class);
+        require("synthetic-fixture".equals(json.get("apiKey").getAsString()), "key survived migration");
+        require("openai".equals(json.get("provider").getAsString()), "provider survived migration");
+        require(!json.get("enabled").getAsBoolean(), "disabled setting survived migration");
+        require("other-fixture".equals(json.getAsJsonObject("providerKeys").get("openai").getAsString()), "provider keys");
+        if (legacy) require(json.getAsJsonObject("future").get("enabled").getAsBoolean(), "unknown nested setting");
+        Settings restored = reload();
+        require(restored.hearingRange == 24 && !restored.reactToHits, "shared fields");
+    }
+
+    private static void roundTrip(Path file, String phase, boolean legacy) throws Exception {
+        Path fixture = Path.of(System.getenv("MCFRIEND_SETTINGS_FIXTURE"));
+        if (phase.equals("write") && !legacy) {
+            Files.writeString(file, """
+                {"hearingRange":24,"apiKey":"synthetic-fixture","provider":"openai","enabled":false,
+                 "providerKeys":{"openai":"other-fixture"}}
+                """);
+            reload().save();
+            Files.copy(file, fixture);
+        } else if (phase.equals("edit") && legacy) {
+            Files.copy(fixture, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Settings settings = reload();
+            require(settings.reactToHits, "pre-edit hit reactions");
+            settings.reactToHits = false;
+            settings.save();
+            reload().save();
+            Files.copy(file, fixture, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } else if (phase.equals("read") && !legacy) {
+            Files.copy(fixture, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            checkSettings(file, false);
+            reload().save();
+            checkSettings(file, false);
+            System.out.println("CI_SETTINGS_CROSS_VERSION_OK");
+        } else throw new AssertionError("incorrect round trip phase");
     }
 
     private static Settings reload() throws ReflectiveOperationException {
