@@ -38,6 +38,19 @@ public final class DepartureWorld {
         }
     }
 
+    @FunctionalInterface
+    public interface DeleteAction {
+        void delete() throws IOException;
+    }
+
+    /** Recheck after opening the level, immediately before deleting it. */
+    public static boolean deleteIfOwned(boolean development, Path folder, DeleteAction action) throws IOException {
+        if (!development || !owns(folder)) return false;
+        action.delete();
+        forget();
+        return true;
+    }
+
     public static Path current() {
         return active;
     }

@@ -107,13 +107,14 @@ public final class ClientCheck {
         if (folder == null) return true;
         String name = folder.getFileName().toString();
         java.nio.file.Path target = game.getLevelSource().getBaseDir().resolve(name);
-        if (!DepartureWorld.owns(target)) {
+        if (!Platform.get().isDevelopment() || !DepartureWorld.owns(target)) {
             DepartureWorld.forget();
             return true;
         }
         try (LevelStorageAccess access = game.getLevelSource().createAccess(name)) {
-            if (DepartureWorld.owns(target)) access.deleteLevel();
-            DepartureWorld.forget();
+            if (!DepartureWorld.deleteIfOwned(Platform.get().isDevelopment(), target, access::deleteLevel)) {
+                DepartureWorld.forget();
+            }
             return true;
         } catch (IOException | RuntimeException trouble) {
             McFriend.LOGGER.warn("Не удалось удалить временный мир {}", name, trouble);
