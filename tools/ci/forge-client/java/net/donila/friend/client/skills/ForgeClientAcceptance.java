@@ -352,6 +352,14 @@ public final class ForgeClientAcceptance {
         restored.save(resaved);
         require(restored.waitRain() && resaved.getCompound("СвояШахта").getString("rainGoal").equals(OwnMine.Goal.ALL.savedName),
             "legacy rain waits must keep the original mixed-ore default");
+        BoryaEntity miner = ModEntities.BORYA.create(player.serverLevel());
+        var trip = miner.ownMine().began2(java.util.UUID.randomUUID(), now, 8, false);
+        var answers = net.donila.friend.wheel.Wheel.answer(player, miner, null);
+        require(answers.stream().anyMatch(a -> "mine_status".equals(a.id()) && !a.may()),
+            "guest should see expedition status");
+        require(answers.stream().noneMatch(a -> "иди".equals(a.id()) || "шахта_хватит".equals(a.id())),
+            "guest could interrupt another player's trip");
+        require(!trip.behindMe && trip.throwName.isEmpty(), "guest changed the trip");
         System.out.println("CI_FORGE_RAIN_GOAL_OK");
     }
 

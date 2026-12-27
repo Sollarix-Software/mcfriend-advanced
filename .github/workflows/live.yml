@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Проверить точную версию из version.properties без публикации"
+        type: boolean
+        default: false
   schedule:
     - cron: "0 4 * * *"
 
@@ -20,6 +25,7 @@ permissions:
   contents: read
 
 env:
+  CANDIDATE: ${{ inputs.candidate || false }}
   MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
   PYTHONPATH: ${{ github.workspace }}/tools/ci
   MCFRIEND_REUSE_LOADER: "1"
@@ -84,9 +90,8 @@ jobs:
         id: ver
         run: |
           set -euo pipefail
-          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          echo "version=${base}-dev+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          version="$(bash tools/ci/build-version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: build
         working-directory: ${{ matrix.dir }}
@@ -238,6 +243,7 @@ jobs:
           for screen in FightScreen MineScreen BranchScreen BuildingScreen; do
             grep -F "CI_FORGE_SKILL_VISIBLE $screen " forge-client.log
           done
+          grep -F 'CI_FORGE_RAIN_GOAL_OK' forge-client.log
           grep -F 'CI_FORGE_BUILDING_BRANCH_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_RIGHT_CLICK_OK' forge-client.log
           grep -F 'CI_FORGE_REVIVE_R_WHEEL_OK' forge-client.log
@@ -680,9 +686,7 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          version="$base-dev+$(git rev-parse --short HEAD)"
+          version="$(bash tools/ci/build-version.sh)"
           python3 -u versions/1.16.5/tools/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
