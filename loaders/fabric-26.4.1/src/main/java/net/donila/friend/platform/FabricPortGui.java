@@ -33,4 +33,24 @@ public final class FabricPortGui {
                             TextureAtlasSprite sprite) {
         gui.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
     }
+
+    /** EditBox no longer provides setFilter. Validate typed, pasted and restored text. */
+    public static final class QuantityBox extends net.minecraft.client.gui.components.EditBox {
+        public QuantityBox(net.minecraft.client.gui.Font font, int x, int y, int width, int height,
+                           net.minecraft.network.chat.Component label) {
+            super(font, x, y, width, height, label);
+        }
+
+        private static boolean digits(String text) {
+            return text.chars().allMatch(ch -> ch >= '0' && ch <= '9');
+        }
+
+        @Override public void insertText(String text) {
+            if (digits(text)) super.insertText(text);
+        }
+
+        @Override public void setValue(String text) {
+            if (digits(text)) super.setValue(text);
+        }
+    }
 }

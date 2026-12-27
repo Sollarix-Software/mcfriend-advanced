@@ -45,6 +45,7 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         Bootstrap.bootStrap();
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
+        net.donila.friend.task.Recipe26Acceptance.verify();
         if (net.donila.friend.platform.FabricPortPlayer.catHurt() == null) throw new AssertionError("classic cat hurt sound");
         var reporter = net.minecraft.util.ProblemReporter.DISCARDING;
         var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(reporter, registries);

@@ -550,6 +550,47 @@ tasks.register('preparePortSources', Sync) {
                     "(${level}.getMaxY() + 1)"
                 }
                 adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
+                adapted = adapted.replace('.getMinSection()', '.getMinSectionY()')
+                    .replace('.getRecipeManager()', '.recipeAccess()')
+                if (fileName == 'WoodenThings.java') {
+                    adapted = adapted.replace('assemble(entrance, world3.registryAccess())', 'assemble(entrance)')
+                }
+                if (fileName == 'Companions.java') {
+                    adapted = adapted.replace('owners.putUUID(owner.toString(), entity)', 'owners.store(owner.toString(), net.minecraft.core.UUIDUtil.CODEC, entity)')
+                }
+                if (fileName == 'CraftingOrderScreen.java') {
+                    adapted = adapted.replace('quantity = new EditBox(', 'quantity = new net.donila.friend.platform.FabricPortGui.QuantityBox(')
+                        .replace('BuiltInRegistries.ITEM.getValue(id).getDescription()', 'new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(id)).getItemName()')
+                    if (adapted.trim().startsWith('quantity.setFilter(')) return ''
+                }
+                if (fileName == 'CraftingOrder.java') {
+                    adapted = adapted.replace('plan(level, slots)', 'plan(level, slots, who.blockPosition())')
+                        .replace('Plan plan(ServerLevel level, List<Slot> slots)', 'Plan plan(ServerLevel level, List<Slot> slots, BlockPos origin)')
+                        .replace('item.getDescription()', 'new ItemStack(item).getItemName()')
+                        .replace('(plan.missing() == null ? item : plan.missing()).getDescription()', 'new ItemStack(plan.missing() == null ? item : plan.missing()).getItemName()')
+                        .replace('SoundEvents.WOOD_HIT', 'level.getBlockState(station).getSounds(level).hitSound().map(sound -> sound.value()).orElse(SoundEvents.ITEM_FRAME_ADD_ITEM)')
+                        .replace('new OrderPlanner(level)', 'new OrderPlanner(level, origin)')
+                }
+                if (fileName == 'OrderPlanner.java') {
+                    adapted = adapted.replace('Map<Item, Integer> fuels = AbstractFurnaceBlockEntity.getFuel()', 'FabricPortRecipes fuels')
+                        .replace('OrderPlanner(ServerLevel level) {', 'OrderPlanner(ServerLevel level, net.minecraft.core.BlockPos origin) { this.fuels = new FabricPortRecipes(origin);')
+                        .replace('holder.value().getResultItem(level.registryAccess())', 'FabricPortRecipes.preview(holder.value())')
+                        .replace('holder.value().getIngredients()', 'FabricPortRecipes.ingredients(holder.value())')
+                        .replace('if (ingredient.isEmpty())', 'if (ingredient == null)')
+                        .replace('ingredient.getItems()', 'ingredient.items().map(ItemStack::new).toList()')
+                        .replace('furnace.getCookingTime()', 'furnace.cookingTime()')
+                        .replace('furnace.getRemainingItems(input).stream().filter(stack -> !stack.isEmpty()).toList()', '')
+                        .replace('fuels.getOrDefault(stack.getItem(), 0)', 'fuels.duration(level, stack)')
+                        .replace('Item remainder = take(state, fuel, debits).getItem().getCraftingRemainingItem()', 'var remainder = take(state, fuel, debits).getItem().getCraftingRemainder()')
+                        .replace('new ItemStack(remainder)', 'remainder.create()')
+                        .replace('assemble(input, level.registryAccess())', 'assemble(input)')
+                }
+                if (fileName == 'Furnace.java' || fileName == 'IronStock.java') {
+                    adapted = adapted.replace('getShort("BurnTime")', 'getIntOr("lit_time_remaining", 0)')
+                        .replace('AbstractFurnaceBlockEntity.isFuel(s)', 's.has(net.minecraft.core.component.DataComponents.COOKING_FUEL)')
+                        .replace('AbstractFurnaceBlockEntity.getFuel().getOrDefault(s.getItem(), 0)', 'new FabricPortRecipes(furnace2.getBlockPos()).duration(world3, s)')
+                        .replace('AbstractFurnaceBlockEntity.getFuel().getOrDefault(this.wasFuel2, 0)', 'new FabricPortRecipes(furnace2.getBlockPos()).duration(world3, new ItemStack(this.wasFuel2))')
+                }
                 usesNbt ? adaptTagReads(adapted) : adapted
             }
         }
