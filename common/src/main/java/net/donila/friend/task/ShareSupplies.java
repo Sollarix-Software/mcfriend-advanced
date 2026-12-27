@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 final class ShareSupplies implements Task {
@@ -156,20 +158,34 @@ final class ShareSupplies implements Task {
     }
 
     private static void giveTorch(BoryaEntity who, Player player, ServerLevel world) {
-        BlockPos place = player.blockPosition();
-        boolean placed = false;
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos at = place.relative(direction);
-            if (world.getBlockState(at).isAir() && world.getBlockState(at.below()).isSolidRender(world, at.below())) {
-                world.setBlock(at, Blocks.TORCH.defaultBlockState(), 3);
-                placed = true;
-                break;
-            }
-        }
         BoryaSack bag = (BoryaSack) who.bag();
-        int take = placed ? 1 : 2;
-        int keep = torchCount(who) - 2;
-        take = Math.min(take, Math.max(0, keep));
+        int take = Math.min(2, torchCount(who) - 2);
+        if (take <= 0) return;
+        for (int i = 0; i < 27; i++) {
+            ItemStack stack = bag.getItem(i);
+            if (!stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH)) continue;
+            boolean soul = stack.is(Items.SOUL_TORCH);
+            BlockState floor = (soul ? Blocks.SOUL_TORCH : Blocks.TORCH).defaultBlockState();
+            BlockState wall = (soul ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH).defaultBlockState();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos at = player.blockPosition().relative(side);
+                if (!world.isEmptyBlock(at)) continue;
+                BlockState state = floor;
+                if (!state.canSurvive(world, at)) {
+                    for (Direction facing : Direction.Plane.HORIZONTAL) {
+                        state = wall.setValue(WallTorchBlock.FACING, facing);
+                        if (state.canSurvive(world, at)) break;
+                    }
+                }
+                if (!state.canSurvive(world, at)) continue;
+                if (world.setBlock(at, state, 3)) {
+                    stack.shrink(1);
+                    bag.setChanged();
+                }
+                return;
+            }
+            break;
+        }
         for (int i = 0; i < 27 && take > 0; i++) {
             ItemStack stack = bag.getItem(i);
             if (!stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH)) {
@@ -177,7 +193,7 @@ final class ShareSupplies implements Task {
             }
             int n = Math.min(take, stack.getCount());
             ItemStack gift = stack.split(n);
-            if (!placed && !player.getInventory().add(gift)) {
+            if (!player.getInventory().add(gift)) {
                 player.drop(gift, false);
             }
             take -= n;

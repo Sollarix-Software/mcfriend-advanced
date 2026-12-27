@@ -655,26 +655,25 @@ public final class WoodenThings {
     }
 
     public static boolean setDownCraftingTable(BoryaEntity who, ServerLevel world3, BlockPos where) {
-        if (maySetDown(world3, who, where) && !Toss.take(who.bag(), new ItemStack(Items.CRAFTING_TABLE), 1).isEmpty()) {
-            if (!world3.getBlockState(where).isAir()) {
-                world3.destroyBlock(where, false, who);
-            }
-
-            BlockState s = Blocks.CRAFTING_TABLE.defaultBlockState();
-            world3.setBlock(where, s, 3);
-            world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
-            world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
-            who.swing(InteractionHand.MAIN_HAND);
-            return true;
-        } else {
+        if (!WoodenThings.maySetDown(world3, who, where)) return false;
+        ItemStack reserved = Toss.take(who.bag(), new ItemStack(Items.CRAFTING_TABLE), 1);
+        if (reserved.isEmpty()) return false;
+        BlockState s = Blocks.CRAFTING_TABLE.defaultBlockState();
+        if (!world3.setBlock(where, s, 3)) {
+            ItemStack refund = who.stow(reserved);
+            if (!refund.isEmpty()) who.spawnAtLocation(refund);
             return false;
         }
+        world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
+        who.swing(InteractionHand.MAIN_HAND);
+        return true;
     }
 
     public static boolean tookAwayCraftingTable(BoryaEntity who, ServerLevel world3, BlockPos where) {
         if (where != null && world3.getBlockState(where).is(Blocks.CRAFTING_TABLE)) {
             who.swing(InteractionHand.MAIN_HAND);
-            world3.destroyBlock(where, false, who);
+            if (!world3.destroyBlock(where, false, who)) return false;
             ItemStack remainder = who.stow(new ItemStack(Items.CRAFTING_TABLE));
             if (!remainder.isEmpty()) {
                 who.spawnAtLocation(remainder);

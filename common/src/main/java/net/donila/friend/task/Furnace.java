@@ -164,28 +164,27 @@ public final class Furnace {
     }
 
     static boolean setDown2(BoryaEntity who, ServerLevel world3, BlockPos where) {
-        if (WoodenThings.maySetDown(world3, who, where) && !Toss.take(who.bag(), new ItemStack(Items.FURNACE), 1).isEmpty()) {
-            if (!world3.getBlockState(where).isAir()) {
-                world3.destroyBlock(where, false, who);
-            }
-
-            Direction toward = Direction.getNearest(who.getX() - (where.getX() + 0.5), 0.0, who.getZ() - (where.getZ() + 0.5));
-            BlockState s = (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, toward.getAxis().isHorizontal() ? toward : Direction.NORTH);
-            world3.setBlock(where, s, 3);
-            world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
-            world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
-            who.swing(InteractionHand.MAIN_HAND);
-            return true;
-        } else {
+        if (!WoodenThings.maySetDown(world3, who, where)) return false;
+        ItemStack reserved = Toss.take(who.bag(), new ItemStack(Items.FURNACE), 1);
+        if (reserved.isEmpty()) return false;
+        Direction toward = Direction.getNearest(who.getX() - (where.getX() + 0.5), 0.0, who.getZ() - (where.getZ() + 0.5));
+        BlockState s = (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, toward.getAxis().isHorizontal() ? toward : Direction.NORTH);
+        if (!world3.setBlock(where, s, 3)) {
+            ItemStack refund = who.stow(reserved);
+            if (!refund.isEmpty()) who.spawnAtLocation(refund);
             return false;
         }
+        world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
+        who.swing(InteractionHand.MAIN_HAND);
+        return true;
     }
 
     static boolean tookAway(BoryaEntity who, ServerLevel world3, BlockPos where) {
         AbstractFurnaceBlockEntity furnace2 = there(world3, where);
         if (furnace2 != null && furnace2.isEmpty()) {
             who.swing(InteractionHand.MAIN_HAND);
-            world3.destroyBlock(where, false, who);
+            if (!world3.destroyBlock(where, false, who)) return false;
             ItemStack remainder = who.stow(new ItemStack(Items.FURNACE));
             if (!remainder.isEmpty()) {
                 who.spawnAtLocation(remainder);

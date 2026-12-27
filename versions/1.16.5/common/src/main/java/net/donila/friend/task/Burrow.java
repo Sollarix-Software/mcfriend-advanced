@@ -547,7 +547,7 @@ public final class Burrow {
             return false;
         }
         world3.setBlockBreakingInfo(who.getEntityId(), where, -1);
-        world3.breakBlock(where, true, (Entity)who);
+        if (!world3.breakBlock(where, true, (Entity)who)) return false;
         who.underBack(where);
         move2.where = null;
         return true;
@@ -577,7 +577,7 @@ public final class Burrow {
             return false;
         }
         BlockState s = ((BlockItem)than.getItem()).getBlock().getDefaultState();
-        world3.setBlockState(where, s, 3);
+        if (!world3.setBlockState(where, s, 3)) return false;
         world3.playSound(null, where, s.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
         who.swingHand(Hand.MAIN_HAND);

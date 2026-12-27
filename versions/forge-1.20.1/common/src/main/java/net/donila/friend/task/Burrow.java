@@ -658,7 +658,7 @@ public final class Burrow {
             }
 
             world3.destroyBlockProgress(who.getId(), where, -1);
-            world3.destroyBlock(where, true, who);
+            if (!world3.destroyBlock(where, true, who)) return false;
             who.underBack(where);
             move2.where = null;
             return true;
@@ -695,7 +695,7 @@ public final class Burrow {
         }
 
         BlockState s = ((BlockItem)than.getItem()).getBlock().defaultBlockState();
-        world3.setBlock(where, s, 3);
+        if (!world3.setBlock(where, s, 3)) return false;
         world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
         world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
         who.swing(InteractionHand.MAIN_HAND);

@@ -22,6 +22,7 @@ final class Pillar {
     static final double ON_PREP_PILLAR = 0.8;
     final BlockPos lower;
     final int height;
+    private final java.util.Map<BlockPos, BlockState> placed = new java.util.HashMap<>();
     final List<BlockPos> block2 = new ArrayList<>();
     boolean willSay;
     private BlockPos jumpWith;
@@ -189,6 +190,7 @@ final class Pillar {
 
         if (world3.getBlockState(cell).isAir() && Burrow.setDown2(who, world3, cell)) {
             this.block2.add(cell.immutable());
+            this.placed.put(cell.immutable(), world3.getBlockState(cell));
             McFriend.LOGGER
                 .info(
                     "Боря: столб от зомби — блок {} из {} в {} ({})",
@@ -207,7 +209,7 @@ final class Pillar {
     }
 
     boolean takesApart(BoryaEntity who, ServerLevel world3) {
-        this.block2.removeIf(b -> world3.getBlockState(b).isAir());
+        this.block2.removeIf(b -> world3.getBlockState(b) != this.placed.get(b));
         if (this.block2.isEmpty()) {
             return true;
         }

@@ -159,15 +159,16 @@ public final class Furnace {
     }
 
     static boolean setDown2(BoryaEntity who, ServerWorld world3, BlockPos where) {
-        if (!WoodenThings.maySetDown(world3, who, where) || Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.FURNACE), 1).isEmpty()) {
-            return false;
-        }
-        if (!world3.getBlockState(where).isAir()) {
-            world3.breakBlock(where, false, (Entity)who);
-        }
+        if (!WoodenThings.maySetDown(world3, who, where)) return false;
+        ItemStack reserved = Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.FURNACE), 1);
+        if (reserved.isEmpty()) return false;
         Direction toward = Direction.getFacing((double)(who.getX() - ((double)where.getX() + 0.5)), (double)0.0, (double)(who.getZ() - ((double)where.getZ() + 0.5)));
         BlockState s = (BlockState)Blocks.FURNACE.getDefaultState().with((Property)AbstractFurnaceBlock.FACING, (Comparable)(toward.getAxis().isHorizontal() ? toward : Direction.NORTH));
-        world3.setBlockState(where, s, 3);
+        if (!world3.setBlockState(where, s, 3)) {
+            ItemStack refund = who.stow(reserved);
+            if (!refund.isEmpty()) who.dropStack(refund);
+            return false;
+        }
         world3.playSound(null, where, s.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
         who.swingHand(Hand.MAIN_HAND);
@@ -180,7 +181,7 @@ public final class Furnace {
             return false;
         }
         who.swingHand(Hand.MAIN_HAND);
-        world3.breakBlock(where, false, (Entity)who);
+        if (!world3.breakBlock(where, false, (Entity)who)) return false;
         ItemStack remainder = who.stow(new ItemStack((ItemConvertible)Items.FURNACE));
         if (!remainder.isEmpty()) {
             who.dropStack(remainder);

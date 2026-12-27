@@ -221,11 +221,15 @@ extends SimpleInventory {
         return remainder;
     }
 
+    public static boolean canMerge(ItemStack a, ItemStack b) {
+        return ItemStack.areItemsEqual(a, b) && ItemStack.areTagsEqual(a, b);
+    }
+
     public boolean canInsert(ItemStack stack) {
         for (int i = 0; i < 44; ++i) {
             if (!availableSlot(i)) continue;
             ItemStack there2 = this.getStack(i);
-            if (!(there2.isEmpty() ? BoryaSack.fit(i, stack) : ItemStack.areEqual((ItemStack)there2, (ItemStack)stack) && there2.getCount() < there2.getMaxCount())) continue;
+            if (!(there2.isEmpty() ? BoryaSack.fit(i, stack) : canMerge(there2, stack) && there2.getCount() < there2.getMaxCount())) continue;
             return true;
         }
         return false;
@@ -247,7 +251,7 @@ extends SimpleInventory {
                 return ItemStack.EMPTY;
             }
             ItemStack there2 = (ItemStack)this.getStack(i);
-            if (there2.isEmpty() || !ItemStack.areEqual((ItemStack)there2, (ItemStack)s) || (fits = Math.min(there2.getMaxCount(), this.getMaxCountPerStack()) - there2.getCount()) <= 0) continue;
+            if (there2.isEmpty() || !canMerge(there2, s) || (fits = Math.min(there2.getMaxCount(), this.getMaxCountPerStack()) - there2.getCount()) <= 0) continue;
             int n = Math.min(fits, s.getCount());
             there2.increment(n);
             s.decrement(n);
@@ -383,7 +387,7 @@ extends SimpleInventory {
             if (!BoryaSack.block(there2)) continue;
             for (int i = 0; i < 27 && there2.getCount() < there2.getMaxCount(); ++i) {
                 ItemStack s = (ItemStack)this.getStack(i);
-                if (s.isEmpty() || !ItemStack.areEqual((ItemStack)there2, (ItemStack)s)) continue;
+                if (s.isEmpty() || !canMerge(there2, s)) continue;
                 int n = Math.min(there2.getMaxCount() - there2.getCount(), s.getCount());
                 there2.increment(n);
                 s.decrement(n);
