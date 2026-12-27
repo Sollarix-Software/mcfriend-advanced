@@ -20,14 +20,16 @@ class SettingsAcceptance {
         require(reload().hearingRange == defaults.hearingRange, "defaults round trip");
 
         boolean legacy = args[1].equals("fabric-1.16.5");
-        String old = legacy ? "{\"hearingRange\":24}" : "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
+        String old = legacy ? "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\",\"future\":{\"enabled\":true}}" : "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
         Files.writeString(file, old);
         Settings migrated = reload();
         require(migrated.hearingRange == 24 && migrated.reactToHits, "old values and missing defaults");
         require(Files.readString(file).equals(old), "old file left in place until save");
         migrated.save();
-        if (!legacy) {
-            require(Files.readString(file).contains("synthetic-fixture"), "synthetic key survived migration");
+        require(Files.readString(file).contains("synthetic-fixture"), "synthetic key survived migration");
+        if (legacy) {
+            require(Files.readString(file).contains("enabled"), "nested unknown settings survived");
+
         }
         require(reload().hearingRange == 24, "old value survived save");
 
@@ -53,6 +55,17 @@ class SettingsAcceptance {
         try (var files = Files.list(directory)) {
             require(files.noneMatch(path -> path.getFileName().toString().endsWith(".tmp")), "temporary file cleaned after write failure");
         }
+        Path props = directory.resolve("broken.properties");
+        String raw = "a=false\nbad=\\uXXXX\nb=false\n";
+        Files.writeString(props, raw);
+        var settings = new net.donila.friend.settings.SettingsFile(props);
+        settings.set("c", "true");
+        settings.set("d", "true");
+        try (var files = Files.list(directory)) {
+            var backups = files.filter(path -> path.getFileName().toString().startsWith("broken.properties-corrupt-")).toList();
+            require(backups.size() == 1 && Files.readString(backups.get(0)).equals(raw), "properties preserved");
+        }
+        require(new net.donila.friend.settings.SettingsFile(props).get("c", "").equals("true"), "properties saved");
         System.out.println("CI_SETTINGS_MIGRATION_RECOVERY_OK");
     }
 

@@ -429,16 +429,33 @@ extends PathAwareEntity {
             list.add(stack.writeNbt(one));
         }
         tag.put("Мешок", (NbtElement)list);
+        if (!unreadBag.isEmpty()) tag.put("МешокВосстановление", unreadBag.copy());
     }
+
+    private NbtList unreadBag = new NbtList();
 
     private void readBag(NbtCompound tag) {
         this.bag.clear();
         NbtList list = tag.getList("Мешок", 10);
-        for (int i = 0; i < list.size(); ++i) {
+        unreadBag = tag.getList("МешокВосстановление", 10).copy();
+        boolean[] seen = new boolean[this.bag.size()];
+        for (int i = 0; i < list.size(); i++) {
             NbtCompound one = list.getCompound(i);
-            int slot = one.getByte("Место") & 0xFF;
-            if (slot >= this.bag.size()) continue;
-            this.bag.setStack(slot, ItemStack.fromNbt(one));
+            int slot = one.getByte("Место") & 255;
+            if (!one.contains("Место", 1) || slot >= seen.length || seen[slot]) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            seen[slot] = true;
+            ItemStack stack;
+            try {
+                stack = ItemStack.fromNbt(one);
+            } catch (RuntimeException invalid) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            if (stack.isEmpty()) unreadBag.add(one.copy());
+            else this.bag.setStack(slot, stack);
         }
     }
 

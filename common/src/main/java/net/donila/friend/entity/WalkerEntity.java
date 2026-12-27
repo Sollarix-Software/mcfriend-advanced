@@ -411,18 +411,34 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         tag.put("Мешок", list);
+        if (!unreadBag.isEmpty()) tag.put("МешокВосстановление", unreadBag.copy());
     }
+
+    private ListTag unreadBag = new ListTag();
 
     private void readBag(CompoundTag tag) {
         this.bag.clearContent();
         ListTag list = tag.getList("Мешок", 10);
 
+        unreadBag = tag.getList("МешокВосстановление", 10).copy();
+        boolean[] seen = new boolean[this.bag.getContainerSize()];
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
             int slot = one.getByte("Место") & 255;
-            if (slot < this.bag.getContainerSize()) {
-                ItemStack.parse(this.registryAccess(), one).ifPresent(stack -> this.bag.setItem(slot, stack));
+            if (!one.contains("Место", 1) || slot >= seen.length || seen[slot]) {
+                unreadBag.add(one.copy());
+                continue;
             }
+            seen[slot] = true;
+            ItemStack stack;
+            try {
+                stack = ItemStack.parse(this.registryAccess(), one).orElse(ItemStack.EMPTY);
+            } catch (RuntimeException invalid) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            if (stack.isEmpty()) unreadBag.add(one.copy());
+            else this.bag.setItem(slot, stack);
         }
     }
 

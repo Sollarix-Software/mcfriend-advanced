@@ -36,7 +36,7 @@ public final class SkillTiers {
         }
         if ("borya".equals(branch)) {
             Integer p = WorldSkills.get().tierBoryaShow;
-            return Math.min(SkillTiers.tier(branch), p == null ? 1 : p);
+            return Math.max(1, Math.min(SkillTiers.tier(branch), p == null ? 1 : p));
         }
         if (OpenSkills.GARDEN.equals(branch)) {
             Integer p = WorldSkills.get().tierGardenShow;

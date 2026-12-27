@@ -168,13 +168,19 @@ public final class HomeRepair implements Task {
         }
         if (repair.containsUuid("Who")) requester = repair.getUuid("Who");
         NbtList snap = repair.getList("PendingBlast", 10);
-        for (int i = 0; i < snap.size() && snapshot.size() < SNAPSHOT_LIMIT; i++) {
+        for (int i = 0; i < snap.size() && i < SNAPSHOT_LIMIT; i++) {
             NbtCompound cell = snap.getCompound(i);
             snapshot.put(cell.getLong("P"), readStateTag(cell));
         }
-        readCells(repair.getList("Crater", 10), crater);
-        readCells(repair.getList("Structure", 10), structure);
-        if (accepted && reviewUntil <= 0L) {
+        java.util.Set<Long> positions = new java.util.HashSet<>();
+        readCells(repair.getList("Crater", 10), crater, positions);
+        readCells(repair.getList("Structure", 10), structure, positions);
+        if (remaining() == 0) {
+            crater.clear();
+            structure.clear();
+            offered = accepted = paused = false;
+            reviewUntil = 0L;
+        } else if (accepted && reviewUntil <= 0L) {
             accepted = false;
             paused = remaining() > 0;
         } else if (accepted) {
@@ -657,9 +663,10 @@ public final class HomeRepair implements Task {
         return list;
     }
 
-    private static void readCells(NbtList list, List<Cell> cells) {
-        for (int i = 0; i < list.size(); i++) {
+    private static void readCells(NbtList list, List<Cell> cells, java.util.Set<Long> positions) {
+        for (int i = 0; i < list.size() && i < SNAPSHOT_LIMIT && positions.size() < SNAPSHOT_LIMIT; i++) {
             NbtCompound tag = list.getCompound(i);
+            if (!tag.contains("P", 4) || !positions.add(tag.getLong("P"))) continue;
             Cell cell = new Cell(BlockPos.fromLong(tag.getLong("P")), readStateTag(tag));
             cell.done = tag.getBoolean("D");
             cells.add(cell);
