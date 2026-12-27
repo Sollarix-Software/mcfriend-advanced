@@ -1,19 +1,12 @@
 package net.donila.friend.move;
 
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import net.donila.friend.McFriend;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 public final class Thinker {
-    private static final ExecutorService POOL = Executors.newFixedThreadPool(Math.max(1, Integer.getInteger("mcfriend.thinkers", 1)), job -> {
-        Thread thread = new Thread(job, "Ходок: поиск пути");
-        thread.setDaemon(true);
-        thread.setPriority(1);
-        return thread;
-    });
+    private final RouteQueue.Job job = new RouteQueue.Job(this::chew, this::abort);
     private static final int SNAPSHOT_RADIUS = 160;
     private static final double SLICE_MS = 20.0;
     private static final double HARD_MS = 8000.0;
@@ -108,7 +101,7 @@ public final class Thinker {
         }
 
         Thinker thinker = new Thinker(search, world, from, world.size(), cap, aiming);
-        POOL.execute(thinker::chew);
+        thinker.job.submit();
         return thinker;
     }
 
@@ -225,6 +218,12 @@ public final class Thinker {
     }
 
     public void drop() {
+        this.job.cancel();
+    }
+
+    private void abort() {
         this.dropped = true;
+        this.answer = Route.NONE;
+        this.ready = true;
     }
 }

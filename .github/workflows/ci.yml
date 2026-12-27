@@ -31,6 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify route cancellation and capacity
+        run: |
+          javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/move/RouteQueue.java tools/ci/RouteQueueAcceptance.java
+          java -cp "$RUNNER_TEMP" RouteQueueAcceptance
+
       - name: Verify temporary world ownership
         run: |
           javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/debug/DepartureWorld.java tools/ci/DepartureWorldAcceptance.java

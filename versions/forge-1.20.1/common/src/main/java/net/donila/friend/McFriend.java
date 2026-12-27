@@ -161,6 +161,7 @@ public class McFriend {
                     }
                 )
         );
+        Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
         Platform.get().events().serverTickStart(server -> Placed.reset());
         Platform.get().network().c2s(new Network.Type<>(WheelAsk.class, WheelAsk.ID, WheelAsk::read));
         Platform.get().network().c2s(new Network.Type<>(WheelPick.class, WheelPick.ID, WheelPick::read));
