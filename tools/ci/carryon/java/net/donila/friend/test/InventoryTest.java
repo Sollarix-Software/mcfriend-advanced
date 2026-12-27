@@ -11,6 +11,10 @@ import net.donila.friend.entity.ModEntities;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Excess;
+import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeMemory;
+import net.donila.friend.tooltip.CompanionTooltip;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +33,11 @@ final class InventoryTest {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("mcfriend_inventory_test")
             .requires(source -> source.hasPermission(4))
+            .then(Commands.literal("tooltip").executes(context -> {
+                tooltip(context.getSource().getLevel());
+                context.getSource().sendSuccess(() -> Component.literal("CI_TOOLTIP_PRIVACY_OK"), false);
+                return 1;
+            }))
             .then(Commands.literal("gift").executes(context -> {
                 ServerLevel world = context.getSource().getLevel();
                 fullBagGift(subject(world), world);
@@ -114,6 +123,33 @@ final class InventoryTest {
         List<? extends BoryaEntity> loaded = world.getEntities(ModEntities.BORYA, who -> ((Entity) who).getTags().contains("ci_inventory"));
         require(!loaded.isEmpty(), "Borya was loaded");
         return loaded.get(0);
+    }
+
+    private static void tooltip(ServerLevel world) throws CommandSyntaxException {
+        BoryaEntity who = ModEntities.BORYA.create(world);
+        require(who != null, "tooltip companion");
+        ((Entity)who).setPos(8.5, 100, 8.5);
+        Player owner = FakePlayerFactory.get(world, new GameProfile(UUID.randomUUID(), "HomeOwner"));
+        Player guest = FakePlayerFactory.get(world, new GameProfile(UUID.randomUUID(), "HomeGuest"));
+        owner.setPos(10.5, 100, 8.5);
+        guest.setPos(9.5, 100, 8.5);
+        who.home().setDown2(new HomeMemory.Home(8.5, 8.5, 99, 104, new float[4], new float[4],
+                HomeGuess.Tier.HOME, 1.0, true, 0, owner.getUUID()));
+        who.bag().setItem(0, new ItemStack(Items.DIAMOND, 17));
+        for (String id : List.of(CompanionTooltip.JADE, CompanionTooltip.WTHIT)) {
+            CompoundTag data = new CompoundTag();
+            CompanionTooltip.write(data, who, owner, id);
+            CompoundTag own = data.getCompound(CompanionTooltip.SNAPSHOT_TAG);
+            require(own.getCompound("owner").getFloat("health") == ((net.minecraft.world.entity.LivingEntity) who).getHealth(), id + " owner details");
+            CompanionTooltip.write(data, who, guest, id);
+            CompoundTag visible = data.getCompound(CompanionTooltip.SNAPSHOT_TAG);
+            require(visible.getAllKeys().equals(java.util.Set.of("entity", "name", "state"))
+                    && ((Entity) who).getUUID().equals(visible.getUUID("entity")), id + " guest payload");
+            owner.setPos(100, 100, 100);
+            CompanionTooltip.write(data, who, owner, id);
+            require(!data.contains(CompanionTooltip.SNAPSHOT_TAG), id + " stale data outside range");
+            owner.setPos(10.5, 100, 8.5);
+        }
     }
 
     private static void require(boolean condition, String detail) throws CommandSyntaxException {
