@@ -30,7 +30,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, STORAGE, TREE, BRANCH, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, BUILDING, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -59,7 +59,11 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     }
                 }
                 case CREATE_WORLD -> {
-                    if (click(game.screen, button(game.screen, "selectWorld.create"))) next(Stage.LOAD_WORLD);
+                    if (click(game.screen, button(game.screen, "selectWorld.create"))) next(Stage.COMPANION_MODE);
+                }
+                case COMPANION_MODE -> {
+                    if (game.screen instanceof net.donila.friend.client.CompanionModeScreen
+                            && click(game.screen, button(game.screen, "mcfriend.world.shared"))) next(Stage.LOAD_WORLD);
                 }
                 case LOAD_WORLD -> {
                     if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {
