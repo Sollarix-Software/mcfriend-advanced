@@ -158,6 +158,12 @@ def patterns = names.collect { old, replacement ->
 }
 
 
+// Several item subclasses have been replaced with plain items and components.
+// Use the same vanilla tags as the mining and crafting code.
+def typeTags = [Pickaxe:'PICKAXES', Axe:'AXES', Sword:'SWORDS', Shovel:'SHOVELS', Hoe:'HOES', Bed:'BEDS']
+def typedItem = ~/\.getItem\(\) instanceof (Pickaxe|Axe|Sword|Shovel|Hoe|Bed)Item\b/
+def removedImport = ~/^import net\.minecraft\.world\.item\.(Pickaxe|Axe|Sword|Shovel|Hoe|Bed)Item;$/
+
 // Minecraft 26 stores dyed variants in ColorCollection, indexed by dye.
 def variant = ~/\b(Items|Blocks)\.(WHITE|ORANGE|MAGENTA|LIGHT_BLUE|YELLOW|LIME|PINK|GRAY|LIGHT_GRAY|CYAN|PURPLE|BLUE|BROWN|GREEN|RED|BLACK)_(BED|WOOL|STAINED_GLASS|STAINED_GLASS_PANE|TERRACOTTA|CARPET|BANNER|WALL_BANNER|SHULKER_BOX|GLAZED_TERRACOTTA|CONCRETE|CONCRETE_POWDER|CANDLE|CANDLE_CAKE|DYE|BUNDLE)\b/
 def dyedCollections = ['TERRACOTTA', 'SHULKER_BOX', 'CANDLE', 'CANDLE_CAKE', 'BUNDLE'] as Set
@@ -221,7 +227,20 @@ tasks.register('preparePortSources', Sync) {
             def soundKind = fileName in ['BoryaBed.java', 'Replay.java'] ? 'placeSound' : 'hitSound'
             boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
             details.filter { String line ->
+                if (line.startsWith('import ') && line ==~ removedImport) return ''
                 String adapted = line
+                if (line.contains('.blit(')) {
+                    adapted = adapted.replaceAll(/\b(g|graphics|context)\.blit\(/,
+                        'net.donila.friend.platform.FabricPortGui.blit($1,')
+                }
+                if (line.contains(' instanceof ')) {
+                    adapted = adapted.replaceAll(typedItem) { all, kind -> ".is(net.minecraft.tags.ItemTags.${typeTags[kind]})" }
+                        .replace('what instanceof PickaxeItem', 'what.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.PICKAXES)')
+                }
+                if (line.contains('((BedItem)bed.getItem()).getBlock()')) {
+                    adapted = line.replace('((BedItem)bed.getItem()).getBlock();',
+                        'Block.byItem(bed.getItem()); if (!(which instanceof BedBlock)) return false;')
+                }
                 // A sound set may omit individual events. Preserve the silent case.
                 if (line.contains('SoundType sound =')) {
                     adapted = line.replace('.getSoundType()', ".getSounds(${soundLevel})") +
