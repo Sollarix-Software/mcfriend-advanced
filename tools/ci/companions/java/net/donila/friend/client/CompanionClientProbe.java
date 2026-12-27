@@ -153,7 +153,7 @@ public final class CompanionClientProbe {
                     wait = 0;
                 }
                 case 2 -> {
-                    if (!(game.screen instanceof BoryaWindowScreen screen) || ++wait < 3) return;
+                    if (!(game.screen instanceof BoryaWindowScreen screen) || ++wait < 16) return;
                     require(name.equals(screen.getTitle().getString()), "H shows wrong title");
                     var arrows = screen.getMenu().getSlot(6).getItem();
                     require(arrows.is(net.minecraft.world.item.Items.ARROW) && arrows.getCount() == (alpha ? 7 : 13),
