@@ -155,19 +155,31 @@ LINES_FILE = "net/donila/friend/talk/Lines.java"
 LINES_PREFIX = "if (yes = (switch (condition = iterator.next()) {"
 
 
-def apply_sites():
-    changed = 0
-    missing = []
-    for rel, old, new in SITES:
-        path = ROOT / rel
-        text = path.read_text(encoding="utf-8")
-        if old not in text:
-            missing.append(rel)
+def apply_sites(root=ROOT, sites=SITES):
+    changed = already = 0
+    updates = {}
+    errors = []
+    for rel, old, new in sites:
+        path = root / rel
+        if not path.is_file():
+            errors.append(f"{rel}: missing file")
             continue
-        text = text.replace(old, new, 1)
-        path.write_text(text, encoding="utf-8")
-        changed += 1
-    return changed, missing
+        if path not in updates:
+            updates[path] = path.read_text(encoding="utf-8")
+        text = updates[path]
+        if text.count(old) == 1 and new not in text:
+            updates[path] = text.replace(old, new, 1)
+            changed += 1
+        elif old not in text and text.count(new) == 1:
+            already += 1
+        else:
+            errors.append(f"{rel}: unexpected source (old={text.count(old)}, new={text.count(new)}): {old[:80]!r}")
+    if errors:
+        raise ValueError("\n".join(errors))
+    for path, text in updates.items():
+        if path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8")
+    return changed, already
 
 
 def fix_lines():
@@ -233,13 +245,11 @@ def fix_stackwalker():
 
 
 def main():
-    changed, missing = apply_sites()
+    changed, already = apply_sites()
     lines_fixed = fix_lines()
     stackwalker = fix_stackwalker()
-    print("post-fix sites applied: %d, missing: %d, Lines switch: %d, stackwalker: %d"
-          % (changed, len(missing), lines_fixed, stackwalker))
-    for m in missing:
-        print("  MISSING:", m)
+    print("post-fix sites applied: %d, already converted: %d, Lines switch: %d, stackwalker: %d"
+          % (changed, already, lines_fixed, stackwalker))
 
 
 if __name__ == "__main__":
