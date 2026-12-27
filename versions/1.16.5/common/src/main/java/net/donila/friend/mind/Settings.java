@@ -16,6 +16,19 @@ import java.nio.file.Path;
 import net.donila.friend.McFriend;
 
 public class Settings {
+    // Addressed chat is opt-in on legacy installations.
+    public boolean chatEnabled = false;
+    public String url = "http://127.0.0.1:11434/v1/chat/completions";
+    public String model = "friend";
+    public double temperature = 0.7;
+    public int maxTokens = 120;
+    public int timeoutSeconds = 60;
+    public String apiKey = "";
+
+    public Llm.Settings forRequest() {
+        return new Llm.Settings(url, model, temperature, maxTokens, timeoutSeconds, apiKey);
+    }
+
     public double hearingRange = 16.0;
     public boolean explain = true;
     public boolean showPaths = true;
