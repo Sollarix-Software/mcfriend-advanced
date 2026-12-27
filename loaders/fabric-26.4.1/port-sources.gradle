@@ -280,7 +280,15 @@ tasks.register('preparePortSources', Sync) {
             boolean shaderMethod = false
             int shaderOverride = fileName == 'FabricClient.java' ? details.file.readLines('UTF-8').findIndexOf { it.contains('public void coreShader(') } - 1 : -1
             int clientLine = -1
+            boolean registeredModel = fileName == 'McFriendClientFabric.java' &&
+                details.file.getText('UTF-8').contains('registerModelLayer(BoryaModel.LAYER')
             details.filter { String line ->
+                if (fileName == 'McFriendClientFabric.java') {
+                    line = line.replace('EntityModelLayerRegistry', 'ModelLayerRegistry')
+                    if (!registeredModel && line.contains('public void onInitializeClient() {')) {
+                        line += '\n        net.donila.friend.client.BoryaModel.registerLayer();'
+                    }
+                }
                 if (fileName in ['Client.java', 'FabricClient.java']) {
                     if (fileName == 'FabricClient.java' && ++clientLine == shaderOverride) {
                         shaderMethod = true

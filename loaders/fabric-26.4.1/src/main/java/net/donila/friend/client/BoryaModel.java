@@ -7,6 +7,8 @@ import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -21,7 +23,14 @@ import net.minecraft.world.entity.Pose;
  * Сечение 2×2, длина с кончиком ровно 1 блок. Полоса UV x56…63, y16…47 той же текстуры 64×64.
  */
 @ClientOnly
-final class BoryaModel extends PlayerModel {
+public final class BoryaModel extends PlayerModel {
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(
+        Identifier.fromNamespaceAndPath("mcfriend", "borya"), "main");
+
+    public static void registerLayer() {
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(LAYER, BoryaModel::createBodyLayer);
+    }
+
     private static final float DEG = (float) (Math.PI / 180.0);
     /** Покой: назад и чуть вверх, затем загиб. Углы в радианах. */
     private static final float REST_1 = 1.6580628F;
@@ -46,7 +55,7 @@ final class BoryaModel extends PlayerModel {
         this.tail3 = this.tail2.getChild("tail_3");
     }
 
-    static LayerDefinition createBodyLayer() {
+    public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
         PartDefinition body = mesh.getRoot().getChild("body");
         PartDefinition tail1 = body.addOrReplaceChild(
