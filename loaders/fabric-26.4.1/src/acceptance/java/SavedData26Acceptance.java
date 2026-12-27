@@ -46,6 +46,23 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
         net.donila.friend.task.Recipe26Acceptance.verify();
+        if (!net.donila.friend.platform.FabricPortFood.remainder(new ItemStack(Items.MUSHROOM_STEW)).is(Items.BOWL)
+                || !net.donila.friend.platform.FabricPortFood.remainder(new ItemStack(Items.BREAD)).isEmpty()
+                || net.donila.friend.platform.FabricPortFood.effects(new ItemStack(Items.PUFFERFISH)).stream()
+                    .noneMatch(effect -> !effect.getEffect().value().isBeneficial())) {
+            throw new AssertionError("food effects and remainders");
+        }
+        System.out.println("CI_FOOD_26_OK");
+        var tickets = new net.donila.friend.platform.FabricPortTickets();
+        var chunk = new net.minecraft.world.level.ChunkPos(-1, 2);
+        var firstOwner = UUID.randomUUID();
+        var secondOwner = UUID.randomUUID();
+        if (!tickets.acquire(chunk, 2, firstOwner) || tickets.acquire(chunk, 2, firstOwner)
+                || tickets.acquire(chunk, 2, secondOwner) || !tickets.acquire(chunk, 3, firstOwner)
+                || tickets.release(chunk, 2, firstOwner) || tickets.release(chunk, 2, firstOwner)
+                || !tickets.release(chunk, 3, firstOwner) || !tickets.release(chunk, 2, secondOwner)
+                || !tickets.acquire(chunk, 2, firstOwner)) throw new AssertionError("shared ticket ownership");
+        System.out.println("CI_TICKETS_26_OK");
         if (net.donila.friend.platform.FabricPortPlayer.catHurt() == null) throw new AssertionError("classic cat hurt sound");
         var reporter = net.minecraft.util.ProblemReporter.DISCARDING;
         var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(reporter, registries);
