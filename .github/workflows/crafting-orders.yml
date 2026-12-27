@@ -76,6 +76,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Check furnace, bed transfer and final death
+      - name: Check furnace, bed transfer, final death and optional Born in Chaos meals
+        env:
+          MCFRIEND_TEST_BORN: ${{ github.event_name == 'workflow_dispatch' && matrix.loader == 'neoforge' && '1' || '0' }}
         working-directory: loaders/${{ matrix.loader }}-1.21.1
         run: bash ../../tools/ci/conservation/run.sh
