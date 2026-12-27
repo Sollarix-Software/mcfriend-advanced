@@ -94,7 +94,7 @@ final class HouseholdHelp implements Task {
             return;
         }
         switch (this.mode) {
-            case "fuel" -> fuel(who, world, this.target);
+            case "fuel" -> fuel(who, world, this.target, this.selectedFurnace);
             case "door" -> close(who, world, this.target);
             case "sort" -> sort(who, world);
             default -> {
@@ -128,8 +128,7 @@ final class HouseholdHelp implements Task {
         return null;
     }
 
-    private void fuel(BoryaEntity who, ServerLevel world, BlockPos pos) {
-        AbstractFurnaceBlockEntity furnace = this.selectedFurnace;
+    static void fuel(BoryaEntity who, ServerLevel world, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
         if (furnace == null || !world.hasChunkAt(pos) || world.getBlockEntity(pos) != furnace
             || furnace.getItem(0).isEmpty() || !HouseholdChests.mayWork(who)) {
             return;

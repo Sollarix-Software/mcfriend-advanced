@@ -46,6 +46,7 @@ public final class CraftingOrderAcceptance implements ModInitializer {
                     passed(server);
                 } else {
                     StorageAcceptance.run(server.overworld(), false);
+                    furnace(server.overworld());
                     piston(server.overworld());
                     waiting(server.overworld());
                     reload(server, restart);
@@ -92,6 +93,33 @@ public final class CraftingOrderAcceptance implements ModInitializer {
     private static void fail(MinecraftServer server, Throwable failure) {
         McFriend.LOGGER.error("CI_CRAFTING_ORDER_FAILED", failure);
         server.halt(false);
+    }
+
+    private static void furnace(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var pos = level.getSharedSpawnPos().above(15);
+        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
+        var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
+        who.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        who.bag().setItem(0, new ItemStack(Items.CHARCOAL, 12));
+        furnace.setItem(0, new ItemStack(Items.POTATO));
+        for (var fuel : List.of(Items.COAL, Items.CHARCOAL)) {
+            furnace.setItem(1, new ItemStack(fuel, 64));
+            HouseholdHelp.fuel(who, level, pos, furnace);
+            require(furnace.getItem(1).is(fuel) && furnace.getItem(1).getCount() == 64
+                && who.bag().getItem(0).getCount() == 12, "occupied fuel preserved");
+        }
+        furnace.setItem(1, new ItemStack(Items.CHARCOAL, 62));
+        HouseholdHelp.fuel(who, level, pos, furnace);
+        require(furnace.getItem(1).getCount() == 64 && who.bag().getItem(0).getCount() == 10,
+            "only two charcoal fit");
+        furnace.clearContent();
+        level.removeBlock(pos, false);
+        level.setBlockAndUpdate(pos, Blocks.FURNACE.defaultBlockState());
+        HouseholdHelp.fuel(who, level, pos, furnace);
+        require(who.bag().getItem(0).getCount() == 10, "replaced furnace rejected");
+        level.removeBlock(pos, false);
+        McFriend.LOGGER.info("CI_FURNACE_CONSERVATION_OK");
     }
 
     private static void piston(ServerLevel level) {
@@ -182,7 +210,28 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         CompoundTag saved = new CompoundTag();
         order.save(saved, level.registryAccess());
         saved.put("Bag", bag.createTag(level.registryAccess()));
+        death(level, saved);
         return saved;
+    }
+
+    private static void death(ServerLevel level, CompoundTag saved) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var pos = level.getSharedSpawnPos().above(20);
+        who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        who.tasks().craftingOrder().load(saved, level.registryAccess());
+        who.bag().setItem(0, new ItemStack(Items.POTATO));
+        require(level.addFreshEntity(who), "spawn order holder");
+        who.die(level.damageSources().generic());
+        require(who.perished() && who.tasks().craftingOrder().occupied(), "faint retains order");
+        who.kill();
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            who.getBoundingBox().inflate(3));
+        for (var item : List.of(Items.POTATO, Items.BAKED_POTATO, Items.BUCKET)) {
+            require(drops.stream().map(e -> e.getItem()).filter(stack -> stack.is(item))
+                .mapToInt(ItemStack::getCount).sum() == 1, "wrong final drop count for " + item);
+        }
+        require(!who.tasks().craftingOrder().occupied(), "death drains order");
+        McFriend.LOGGER.info("CI_ORDER_DEATH_OK");
     }
 
     private static void afterRestart(ServerLevel level, CompoundTag saved) {
