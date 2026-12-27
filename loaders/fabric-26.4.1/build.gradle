@@ -57,6 +57,10 @@ java {
 }
 
 processResources {
+    from('../../common/src/main/resources/assets/mcfriend/textures/item') {
+        include 'empty_slot_*.png'
+        into 'assets/mcfriend/textures/gui/sprites/item'
+    }
     def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues']
     inputs.property('windowMixins', windowMixins)
     from('../fabric-1.21.1/src/main/resources') {
