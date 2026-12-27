@@ -751,10 +751,9 @@ public class FightScreen extends Screen {
 
     private void take2(FightScreen.Node n) {
         if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == FightScreen.Kind.MAY) {
-            if (!FightProgress.take2(n.id())) {
+            if (!SkillSync.buy(OpenSkills.FIGHT, n.id())) {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
             } else {
-                SkillSync.buy(OpenSkills.FIGHT, n.id());
                 this.take = new FightScreen.Taking(n, Util.getMillis());
             }
         }
