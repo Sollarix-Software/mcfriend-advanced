@@ -288,7 +288,7 @@ public final class CraftingOrder implements Task {
                 var chunk = level.getChunkSource().getChunkNow(cx, cz);
                 if (chunk == null) continue;
                 for (BlockPos pos : chunk.getBlockEntities().keySet().stream().sorted().toList()) {
-                    if (!BoryaBed.inHome(home, pos) || !level.mayInteract(player, pos) || Box.trapped(level, pos)) continue;
+                    if (!BoryaBed.inHome(home, pos) || !level.mayInteract(player, pos) || !net.donila.friend.box.HomeStorage.allowed(level, pos, home)) continue;
                     var entity = chunk.getBlockEntities().get(pos);
                     if (!(entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)) continue;
                     CompoundTag tag = entity.saveWithoutMetadata(level.registryAccess());

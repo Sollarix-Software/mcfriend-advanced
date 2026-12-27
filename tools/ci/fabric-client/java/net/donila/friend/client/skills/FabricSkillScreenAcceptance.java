@@ -30,7 +30,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, TREE, BRANCH, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, BUILDING, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -70,11 +70,17 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                         var server = game.getSingleplayerServer();
                         var playerId = game.player.getUUID();
                         server.submit(() -> verifyMobTargeting(server.getPlayerList().getPlayer(playerId))).join();
-                        require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
-                        this.tree = new SkillsScreen();
-                        game.setScreen(this.tree);
-                        next(Stage.TREE);
+                        next(Stage.STORAGE);
                     }
+                }
+                case STORAGE -> {
+                    if (elapsed < 450 || !showsStorageMark(game)) return;
+                    screenshot(game, "storage-owner");
+                    System.out.println("CI_STORAGE_OWNER_OVERLAY_OK");
+                    require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
+                    this.tree = new SkillsScreen();
+                    game.setScreen(this.tree);
+                    next(Stage.TREE);
                 }
                 case TREE -> {
                     if (elapsed < 1000) return;
@@ -143,9 +149,33 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             require(Enemies.nearestBorya(zombie, playerOnly, area, x, y, z) == null, "player-only selector skips Borya");
             require(!Enemies.nearestOther(zombie, player, playerOnly), "player-only goal keeps its player target");
             System.out.println("CI_PLAYER_ONLY_TARGET_SELECTOR_OK");
+            sendStorageMark(player);
         } finally {
             borya.discard();
         }
+    }
+
+    private static void sendStorageMark(ServerPlayer player) {
+        var level = player.serverLevel();
+        var pos = player.blockPosition().above(3);
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        var home = new net.donila.friend.home.HomeMemory.Home(x, z, y-2, y+2,
+            new float[]{x-2, x+3, x+3, x-2}, new float[]{z-2, z-2, z+3, z+3},
+            net.donila.friend.home.HomeGuess.Tier.HOME, 1, true, 1, player.getUUID());
+        level.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
+        require(net.donila.friend.box.HomeStorage.choose(player, home, pos, "storage_deny"), "owner changes access");
+    }
+
+    private static boolean showsStorageMark(Minecraft game) throws IllegalAccessException {
+        String expected = I18n.get("mcfriend.storage.denied");
+        for (Field field : net.minecraft.client.gui.Gui.class.getDeclaredFields()) {
+            if (field.getType() != net.minecraft.network.chat.Component.class
+                    || java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+            field.setAccessible(true);
+            if (field.get(game.gui) instanceof net.minecraft.network.chat.Component text && expected.equals(text.getString())) return true;
+        }
+        return false;
     }
 
     private static AbstractButton button(Screen screen, String key) {

@@ -224,6 +224,8 @@
   "mcfriend.world.personal": "Персональный Боря",
   "mcfriend.world.personal.info": "У каждого игрока свой Боря, дом, мешок и навыки.",
   "mcfriend.world.permanent": "После создания мира режим изменить нельзя.",
+  "mcfriend.storage.allowed": "Боря может пользоваться хранилищем · R",
+  "mcfriend.storage.denied": "Доступ Бори запрещён · R",
   "mcfriend.companion.name": "Имя спутника",
   "mcfriend.companion.save": "Сохранить имя и скин спутника",
   "mcfriend.companion.skills": "Навыки · %s",
