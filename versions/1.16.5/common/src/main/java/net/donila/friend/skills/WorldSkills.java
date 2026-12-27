@@ -83,6 +83,21 @@ extends PersistentState {
         return now2;
     }
 
+    // Integrated clients share the server's live object. Only replace a remote mirror.
+    private static volatile boolean integrated;
+
+    static void receive(NbtCompound data) {
+        if (integrated) return;
+        WorldSkills next = new WorldSkills();
+        if (data != null) {
+            next.fromTag(data);
+            next.windowMineOpensMs = now2.windowMineOpensMs;
+            next.returnWiggle = now2.returnWiggle;
+            next.firstDigWaitSms = now2.firstDigWaitSms;
+        }
+        now2 = next;
+    }
+
     public static void register() {
         Platform.get().events().worldLoad((server, world3) -> {
             if (world3.getRegistryKey() == World.OVERWORLD) {
@@ -91,11 +106,13 @@ extends PersistentState {
         });
         Platform.get().events().serverStopped(server -> {
             now2 = new WorldSkills();
+            integrated = false;
         });
         Platform.get().events().serverTickEnd(server -> BoryaProgress.tick(server.getOverworld()));
     }
 
     private static void opens(ServerWorld world3) {
+        integrated = true;
         now2 = (WorldSkills)world3.getPersistentStateManager().getOrCreate(WorldSkills::newName, NAME);
     }
 

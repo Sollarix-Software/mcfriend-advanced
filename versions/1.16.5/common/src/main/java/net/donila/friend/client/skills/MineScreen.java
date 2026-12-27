@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.skills;
 
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -584,7 +585,7 @@ extends Screen {
         if (this.openShort != -1L || this.unlock != null || this.take != null || this.kind(n) != Kind.MAY) {
             return;
         }
-        if (MineScreen.pickaxe(n) || !MineProgress.take2(n.id())) {
+        if (MineScreen.pickaxe(n) || !HomeSkillNetwork.buy("mine", n.id())) {
             MineScreen.z2((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BASS, 0.35, 0.7);
             return;
         }

@@ -20,6 +20,7 @@ class SettingsAcceptance {
         require(reload().hearingRange == defaults.hearingRange, "defaults round trip");
 
         boolean legacy = args[1].equals("fabric-1.16.5");
+        if (legacy) legacySkills();
         String old = legacy ? "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\",\"future\":{\"enabled\":true}}" : "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
         Files.writeString(file, old);
         Settings migrated = reload();
@@ -81,4 +82,39 @@ class SettingsAcceptance {
             throw new AssertionError(message);
         }
     }
+    private static void legacySkills() throws Exception {
+        Class<?> skills = Class.forName("net.donila.friend.skills.WorldSkills");
+        Class<?> rules = Class.forName("net.donila.friend.skills.SkillRules");
+        Class<?> opened = Class.forName("net.donila.friend.skills.OpenSkills");
+        Class<?> tag = Class.forName("net.minecraft.nbt.NbtCompound");
+        var buy = rules.getDeclaredMethod("buy", String.class, String.class);
+        buy.setAccessible(true);
+        var receive = skills.getDeclaredMethod("receive", tag);
+        receive.setAccessible(true);
+        var points = skills.getDeclaredField("pointsFear");
+        points.setAccessible(true);
+        Object state = skills.getMethod("get").invoke(null);
+        points.setInt(state, 3);
+        require(!(boolean) buy.invoke(null, "fight", "м1"), "locked branch");
+        opened.getMethod("opens2", String.class, String.class).invoke(null, "borya", "бой");
+        require(!(boolean) buy.invoke(null, "fight", "м2"), "blocked by predecessor");
+        require(!(boolean) buy.invoke(null, "fight", "unknown"), "invalid node");
+        require((boolean) buy.invoke(null, "fight", "м1"), "first sword");
+        require(!(boolean) buy.invoke(null, "fight", "м1"), "duplicate sword");
+        require(!(boolean) buy.invoke(null, "fight", "м2"), "second tier still locked");
+        require((boolean) buy.invoke(null, "fight", "б1"), "first armor");
+        require((boolean) buy.invoke(null, "fight", "м2"), "second tier unlocked");
+        require(!(boolean) buy.invoke(null, "fight", "б2"), "no points remaining");
+        Object snapshot = skills.getMethod("writeNbt", tag).invoke(state, tag.getConstructor().newInstance());
+        receive.invoke(null, snapshot);
+        Object mirror = skills.getMethod("get").invoke(null);
+        require(mirror != state && points.getInt(mirror) == 0, "client balance");
+        require((boolean) opened.getMethod("opens", String.class, String.class).invoke(null, "fight", "м2"),
+            "client learned sword");
+        receive.invoke(null, new Object[]{null});
+        require(!(boolean) opened.getMethod("opens", String.class, String.class).invoke(null, "fight", "м2"),
+            "disconnect clears skills");
+        System.out.println("CI_LEGACY_SKILLS_OK");
+    }
+
 }

@@ -112,9 +112,7 @@ extends Screen {
         this.under = this.found(((float)mouseX - x0) / k, ((float)mouseY - y0) / k);
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
             boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
-                : BranchPoints.own2(this.branch.id())
-                ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
-                : BoryaProgress.take2(this.under.id());
+                : HomeSkillNetwork.buy(this.branch.id(), this.under.id());
             if (take) {
                 this.client.getSoundManager().play((SoundInstance)PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
                 SkillSounds.sound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.22, 1.1);
