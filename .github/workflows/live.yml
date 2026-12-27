@@ -17,6 +17,7 @@ on:
     paths:
       - '.github/workflows/live.yml'
       - 'tools/ci/**'
+      - '!tools/ci/route-load/**'
       - 'tools/recovery_smoke.py'
       - 'tools/world_upgrade_smoke.py'
       - 'modules/**'
@@ -96,7 +97,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', '!tools/ci/route-load/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
             mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}
 
@@ -207,6 +208,11 @@ jobs:
             bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
             --console=plain -PworldUpgradeClient 2>&1 | tee "$RUNNER_TEMP/world-upgrade-client.log"
           grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          if [[ "${{ matrix.target }}" == fabric-1.16.5 ]]; then
+            grep -F 'CI_BED_ACCESS_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_SACK_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_REVIVAL_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          fi
           if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then
             echo "First join spawned a duplicate companion"
             exit 1
@@ -674,7 +680,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', '!tools/ci/route-load/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
             mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-
       - name: Build Forge 1.16.5
