@@ -453,8 +453,12 @@ extends PathAwareEntity {
                 unreadBag.add(one.copy());
                 continue;
             }
-            if (stack.isEmpty()) unreadBag.add(one.copy());
-            else {
+            // Normal insertion can relocate equipment or clamp counts. Never let it
+            // overwrite another saved slot or silently discard part of a stack.
+            if (stack.isEmpty() || stack.getCount() > this.bag.getMaxCountPerStack()
+                    || (this.bag instanceof BoryaSack && !BoryaSack.fit(slot, stack))) {
+                unreadBag.add(one.copy());
+            } else {
                 seen[slot] = true;
                 this.bag.setStack(slot, stack);
             }

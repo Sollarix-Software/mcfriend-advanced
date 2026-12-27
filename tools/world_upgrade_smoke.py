@@ -176,15 +176,22 @@ def main():
             duplicate = f'{{"Место":12b,id:"minecraft:emerald",{count}}}'
             unplaced = f'{{id:"minecraft:stone",{count}}}'
             invalid = f'{{"Место":127b,id:"minecraft:stick",{count}}}'
+            wrong_tool = f'{{"Место":27b,id:"minecraft:gold_ingot",{count}}}'
+            reserved = f'{{"Место":0b,id:"minecraft:lapis_lazuli",{count}}}'
+            oversized_count = "count:70" if minecraft == "1.21.1" else "Count:70b"
+            oversized = f'{{"Место":2b,id:"minecraft:cobblestone",{oversized_count}}}'
             if phase == "after":
                 server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
-                for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid), ("append", unplaced)):
+                for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid),
+                                   ("append", unplaced), ("prepend", reserved), ("prepend", wrong_tool),
+                                   ("append", oversized)):
                     server.send(f'data modify entity {ENTITY} "Мешок" {op} value {record}')
             if phase != "before":
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
-                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced}]'
+                server.condition(f'if entity {ENTITY[:-1]},nbt={{"Мешок":[{reserved}]}}]', f"CI_BAG_RESERVED_{phase.upper()}")
+                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced},{wrong_tool},{oversized}]'
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
-                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[4]', f"CI_BAG_COUNT_{phase.upper()}")
+                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[6]', f"CI_BAG_COUNT_{phase.upper()}")
             if minecraft == "1.20.1" and phase != "before":
                 order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
                          'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'
