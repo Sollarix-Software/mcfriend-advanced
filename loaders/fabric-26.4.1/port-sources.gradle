@@ -578,6 +578,38 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName.endsWith('Screen.java')) {
                     adapted = adapted.replace('g.renderItem(', 'g.item(').replace('g.renderItemDecorations(', 'g.itemDecorations(')
                 }
+                if (fileName == 'FabricEvents.java') adapted = adapted.replace('ServerTickEvents.END_WORLD_TICK', 'ServerTickEvents.END_LEVEL_TICK')
+                if (fileName == 'OtherWorld.java') adapted = adapted.replace('world3.getForcedChunks()', 'world3.getForceLoadedChunks()')
+                if (fileName == 'Boom.java') adapted = adapted.replace('who.hasImpulse = true', 'who.needsSync = true')
+                if (fileName == 'Threat.java') adapted = adapted.replace('neutral.isAngryAtAllPlayers(mob.level())',
+                        'mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel && neutral.isAngryAtAllPlayers(serverLevel)')
+                if (fileName == 'GiftsCheck.java') adapted = adapted.replace('.getHolderOrThrow(Enchantments.', '.getOrThrow(Enchantments.')
+                if (fileName == 'Call.java') adapted = adapted.replace('server.teleportTo(world, x, walker.getY(), z, server.getYRot(), server.getXRot())',
+                        'server.teleportTo(world, x, walker.getY(), z, java.util.Set.of(), server.getYRot(), server.getXRot(), false)')
+                if (fileName == 'BetaCheck.java') adapted = adapted.replace('-3100.5, 90.0F, 0.0F))', '-3100.5, java.util.Set.of(), 90.0F, 0.0F, false))')
+                if (fileName == 'Carved.java') adapted = adapted.replace('Fluids.WATER.getSource(false)', 'Fluids.WATER.getSource()')
+                if (fileName == 'Stamp.java') adapted = adapted.replace('BuiltInRegistries.BLOCK.asLookup()', 'BuiltInRegistries.BLOCK')
+                if (fileName == 'CreateTerrain.java') {
+                    adapted = adapted.replace('state.getValues().entrySet().stream()', 'state.getValues()')
+                        .replace('property.getKey().getName()', 'property.property().getName()')
+                        .replace('property.getValue()', 'property.value()')
+                }
+                if (fileName == 'Flower.java') adapted = adapted.replace('who.getOffhandItem().is(ItemTags.FLOWERS)',
+                        'who.getOffhandItem().getItem() instanceof net.minecraft.world.item.BlockItem flower && flower.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.FLOWERS)')
+                if (fileName == 'Sights.java') adapted = adapted.replace('state.is(BlockTags.TALL_FLOWERS)', 'state.is(BlockTags.FLOWERS)')
+                if (fileName == 'Ae2Module.java') adapted = adapted.replace('ItemArgument.item(buildContext)', 'ItemArgument.item()')
+                if (fileName == 'Husbandry.java') adapted = adapted.replace('this.sheep.shear(SoundSource.NEUTRAL)',
+                        'this.sheep.shear(world3, SoundSource.NEUTRAL, HouseholdChests.firstInSack(who, THIS_SHEARS))')
+                if (fileName == 'Wood.java') adapted = adapted.replace('getPrecipitationAt(where)', 'getPrecipitationAt(where, world3.getSeaLevel())')
+                if (fileName == 'HouseholdHelp.java') adapted = adapted.replace('getShort("BurnTime")', 'getIntOr("lit_time_remaining", 0)')
+                if (fileName == 'SplashPotionReaction.java' || fileName == 'CloudPotionReaction.java') {
+                    adapted = adapted.replace('AbstractThrownPotion', 'ThrownSplashPotion')
+                        .replace('method = "applySplash"', 'method = "onHitAsPotion"')
+                        .replace('method = "tick"', 'method = "serverTick"')
+                        .replace('applyInstantenousEffect(Lnet/', 'applyInstantaneousEffect(Lnet/minecraft/server/level/ServerLevel;Lnet/')
+                        .replace('instant(MobEffect effect, Entity source', 'instant(MobEffect effect, net.minecraft.server.level.ServerLevel level, Entity source')
+                        .replace('effect.applyInstantenousEffect(source,', 'effect.applyInstantaneousEffect(level, source,')
+                }
                 if (fileName == 'BoryaTab.java') {
                     adapted = adapted.replace('GameProfile ownerProfile = online == null', 'net.minecraft.server.players.NameAndId ownerProfile = online == null')
                         .replace('server.getProfileCache().get(owner).orElse(null) : online.getGameProfile()', 'server.services().nameToIdCache().get(owner).orElse(null) : online.nameAndId()')
@@ -683,7 +715,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName in ['ModEntities.java', 'Peepers.java']) {
                     adapted = adapted.replaceAll(/\.build\("([a-z]+)"\)/, '.build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, McFriend.id("$1")))')
                 }
-                if (fileName == 'BoryaCommand.java') {
+                if (fileName in ['BoryaCommand.java', 'HomeRepairCommand.java']) {
                     adapted = adapted.replace('source.hasPermission(2)', 'source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)')
                         .replace('com.mojang.authlib.GameProfile> owners', 'net.minecraft.server.players.NameAndId> owners')
                         .replace('owners.iterator().next().getId()', 'owners.iterator().next().id()')
