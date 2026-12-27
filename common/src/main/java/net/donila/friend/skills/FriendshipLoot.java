@@ -68,8 +68,7 @@ public final class FriendshipLoot {
 
     private static int quantity(State state, int slot, ItemStack current) {
         ItemStack expected = state.rescuedAmounts.get(slot);
-        // Old saves only recorded the slot.
-        if (expected == null) return current.getCount();
+        if (expected == null) return 0;
         return ItemStack.isSameItemSameComponents(expected, current)
             ? Math.min(expected.getCount(), current.getCount()) : 0;
     }
@@ -128,10 +127,14 @@ public final class FriendshipLoot {
         }
         if (nbt.contains("rescuedLootOwner")) {
             for (int slot : nbt.getIntArray("rescuedLootOwner")) {
-                if (slot >= 0 && slot < borya.bag().getContainerSize() && !state.rescuedSlots.contains(slot)
-                    && (!nbt.contains("rescuedAmounts") || state.rescuedAmounts.containsKey(slot))) {
-                    state.rescuedSlots.add(slot);
+                if (slot < 0 || slot >= borya.bag().getContainerSize() || state.rescuedSlots.contains(slot)) continue;
+                if (!nbt.contains("rescuedAmounts")) {
+                    // Legacy saves marked the entire slot. Freeze its current contents once,
+                    // before any new items are inserted and before the next save.
+                    ItemStack original = borya.bag().getItem(slot);
+                    if (!original.isEmpty()) state.rescuedAmounts.put(slot, original.copy());
                 }
+                if (state.rescuedAmounts.containsKey(slot)) state.rescuedSlots.add(slot);
             }
         }
         state.pendingLootNotice = nbt.contains("pendingLootNotice") ? nbt.getString("pendingLootNotice") : "";

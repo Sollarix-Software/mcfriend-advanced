@@ -47,6 +47,7 @@ public final class CraftingOrderAcceptance implements ModInitializer {
                 } else {
                     StorageAcceptance.run(server.overworld(), false);
                     interruptedMeal(server.overworld());
+                    net.donila.friend.skills.RescueAcceptance.run(server.overworld());
                     furnace(server.overworld());
                     piston(server.overworld());
                     waiting(server.overworld());

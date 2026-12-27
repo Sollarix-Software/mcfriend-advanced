@@ -22,9 +22,30 @@ def require(condition, message):
 
 def verify(path, version, mc, loader):
     with zipfile.ZipFile(path) as jar:
-        require(jar.testzip() is None and len(set(jar.namelist())) == len(jar.namelist()), path)
+        names = set(jar.namelist())
+        require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
         require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
         json.loads(jar.read("mcfriend.mixins.json"))
+        # Check each assembled port independently. Source-set overlays can replace
+        # a complete dictionary or point a vanilla model at a missing resource.
+        ui = json.loads(jar.read("assets/mcfriend/lang/ui_en.json"))
+        for key in ("Мешок II", "Мешок III", "Строительство I", "Строительство II"):
+            require(ui.get(key, "").strip() and ui[key] != key, f"{path}: missing English label for {key}")
+        model = json.loads(jar.read("assets/mcfriend/models/item/gauge.json"))
+        require(model["textures"]["layer0"] == "minecraft:item/clock_00", f"{path}: invalid gauge texture")
+        sounds = json.loads(jar.read("assets/mcfriend/sounds.json"))
+        if mc == "1.16.5":
+            require(sounds["skills.amethyst"]["sounds"] == ["minecraft:random/glass1", "minecraft:random/glass2"],
+                    f"{path}: expected legacy skill sounds")
+        for event, definition in sounds.items():
+            for sound in definition["sounds"]:
+                if isinstance(sound, dict):
+                    if sound.get("type") == "event":
+                        continue
+                    sound = sound["name"]
+                if sound.startswith("mcfriend:"):
+                    resource = "assets/mcfriend/sounds/" + sound.split(":", 1)[1] + ".ogg"
+                    require(resource in names, f"{path}: {event} references missing {resource}")
         if loader == "fabric":
             mod = json.loads(jar.read("fabric.mod.json"))
             require(mod["depends"]["minecraft"] == "~" + mc and mod["id"] == "mcfriend"
@@ -50,8 +71,8 @@ def verify(path, version, mc, loader):
                     and mod["updateJSONURL"] == HOME + f"/releases/latest/download/updates-{loader}.json", path)
             entry = "neoforge/McFriendNeoForge" if neo else "forge/McFriendForge"
         require(mod["version"] == version and mod["description"].strip() == DESCRIPTION, path)
-        require("net/donila/friend/" + entry + ".class" in jar.namelist(), path)
-        for name in jar.namelist():
+        require("net/donila/friend/" + entry + ".class" in names, path)
+        for name in names:
             if name.startswith("net/donila/") and name.endswith(".class"):
                 header = jar.read(name)[:8]
                 require(header[:4] == b"\xca\xfe\xba\xbe" and int.from_bytes(header[6:], "big")
