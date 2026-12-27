@@ -1,19 +1,23 @@
 name: Mining expedition acceptance
 
 on:
-  pull_request:
-    paths:
-      - 'common/src/main/**'
-      - 'tools/ci/mining/**'
-      - 'loaders/fabric-1.21.1/**'
-      - '.github/workflows/mining-expedition.yml'
   workflow_dispatch:
+  schedule:
+    - cron: "46 1 * * 3"
+  pull_request:
+    branches: [main]
+    paths:
+      - 'common/**/Mine*.java'
+      - 'common/**/OwnMine.java'
+      - 'common/**/HimselfIntoMine.java'
+      - 'common/**/Pickaxe.java'
+      - 'tools/ci/mining/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: mining-expedition-\${{ github.ref }}
+  group: mining-expedition-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

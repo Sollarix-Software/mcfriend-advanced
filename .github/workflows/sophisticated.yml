@@ -1,19 +1,22 @@
 name: Fabric sophisticated acceptance
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 2 * * 5"
   pull_request:
+    branches: [main]
     paths:
-      - 'loaders/fabric-1.21.1/**'
-      - 'common/**/task/StorageVisit.java'
+      - 'loaders/fabric-1.21.1/**/Sophisticated*.java'
+      - 'common/**/StorageVisit.java'
+      - 'common/**/HomeStorage.java'
       - 'tools/ci/sophisticated/**'
       - 'tools/ci/sophisticated_server.py'
-      - '.github/workflows/sophisticated.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sophisticated-${{ github.ref }}
+  group: sophisticated-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

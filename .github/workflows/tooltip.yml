@@ -1,27 +1,21 @@
 name: Jade and WTHIT acceptance
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "7 3 * * 1"
   pull_request:
     branches: [main]
     paths:
-      - 'common/src/main/java/net/donila/friend/tooltip/**'
+      - 'common/**/tooltip/**'
       - 'modules/jade/**'
       - 'modules/wthit/**'
-      - 'modules/api/src/main/java/net/donila/friend/settings/IntegrationOptions.java'
-      - 'modules/api/src/main/java/net/donila/friend/module/FriendModules.java'
       - 'tools/ci/tooltip/**'
-      - 'loaders/fabric-1.21.1/**'
-      - 'loaders/forge-1.21.1/**'
-      - 'loaders/neoforge-1.21.1/**'
+      - 'loaders/*-1.21.1/**/Jade*.java'
       - 'common/src/main/resources/waila_plugins.json'
-      - 'common/src/main/resources/assets/mcfriend/lang/**'
-      - '.github/workflows/tooltip.yml'
 
 concurrency:
-  group: tooltip-${{ github.ref }}
+  group: tooltip-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

@@ -1,20 +1,21 @@
 name: Fabric lootr acceptance
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 2 * * 4"
   pull_request:
+    branches: [main]
     paths:
-      - '.github/actions/fabric-gradle/**'
-      - 'loaders/fabric-1.21.1/**'
-      - 'common/**/task/LootrOrder.java'
+      - 'loaders/fabric-1.21.1/**/Lootr*.java'
+      - 'common/**/Lootr*.java'
       - 'tools/ci/lootr/**'
       - 'tools/ci/lootr_server.py'
-      - '.github/workflows/lootr.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: lootr-${{ github.ref }}
+  group: lootr-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

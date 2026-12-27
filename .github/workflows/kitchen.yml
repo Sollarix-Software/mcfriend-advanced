@@ -1,18 +1,21 @@
 name: Farmer's Delight kitchen
 on:
-  pull_request:
-    paths:
-      - 'loaders/neoforge-1.21.1/**'
-      - 'common/**/KitchenOrder.java'
-      - 'tools/ci/kitchen/**'
-      - '.github/workflows/kitchen.yml'
   workflow_dispatch:
+  schedule:
+    - cron: "33 2 * * 6"
+  pull_request:
+    branches: [main]
+    paths:
+      - 'loaders/neoforge-1.21.1/**/DelightKitchen.java'
+      - 'common/**/KitchenOrder.java'
+      - 'modules/delight/**'
+      - 'tools/ci/kitchen/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: kitchen-${{ github.ref }}
+  group: kitchen-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

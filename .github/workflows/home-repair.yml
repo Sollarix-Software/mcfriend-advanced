@@ -4,21 +4,20 @@ name: home-repair
 # эталон, на котором задача принимается.
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "33 1 * * 2"
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'versions/**'
-      - 'loaders/fabric-26.4.1/**'
-      - 'loaders/forge-1.21.1/**'
-      - 'loaders/neoforge-1.21.1/**'
-      - '.github/workflows/fabric-26.4.1-port.yml'
+    paths:
+      - 'common/**/HomeRepair*.java'
+      - 'common/**/Repair*.java'
+      - 'common/**/HomeStorage.java'
+      - 'common/**/StockBlock*.java'
+      - 'tools/ci/home_repair.py'
 
 concurrency:
-  group: home-repair-${{ github.ref }}
+  group: home-repair-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

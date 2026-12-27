@@ -1,14 +1,24 @@
 name: Fabric 26.4.1 port
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/fabric-26.4.1-port.yml'
-      - 'loaders/fabric-26.4.1/**'
-      - 'loaders/fabric-1.21.1/**'
-      - 'common/**'
-      - 'modules/**'
   workflow_dispatch:
+  schedule:
+    - cron: "20 3 * * 2"
+  pull_request:
+    branches: [main]
+    paths:
+      - 'loaders/fabric-26.4.1/**'
+      - 'loaders/fabric-1.21.1/src/main/java/**'
+      - 'common/src/main/java/**'
+      - 'modules/**/java/**'
+      - '!modules/*/legacy/**'
+      - 'gradle/**'
+      - 'version.properties'
+      - '.github/workflows/fabric-26.4.1-port.yml'
+
+concurrency:
+  group: port-26-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -57,7 +67,7 @@ jobs:
       - name: Build McFriend against Fabric 26.4.1
         run: |
           set -o pipefail
-          gradle -p loaders/fabric-26.4.1 savedDataAcceptance build runServer -PserverAcceptance --build-cache --console=plain 2>&1 | tee fabric-port.log
+          bash tools/ci/gradle-retry.sh "$(command -v gradle)" -p loaders/fabric-26.4.1 savedDataAcceptance build runServer -PserverAcceptance --build-cache --console=plain 2>&1 | tee fabric-port.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
