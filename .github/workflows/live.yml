@@ -38,7 +38,7 @@ env:
 
 jobs:
   live:
-    name: live-${{ matrix.target }}
+    name: live-${{ matrix.target }}${{ matrix.suite && '-mods' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -57,6 +57,11 @@ jobs:
           - target: forge-1.20.1
             dir: versions/forge-1.20.1/forge
             java: "21"
+          # Run the long optional-mod suite alongside the world and client scenarios.
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            suite: mods
           - target: fabric-1.16.5
             dir: versions/1.16.5/fabric
             java: "21"
@@ -86,9 +91,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && 'mods-' || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-
+            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && 'mods-' || '' }}
 
       - name: Версия сборки
         id: ver
@@ -162,6 +167,7 @@ jobs:
             loaders/fabric-1.21.1/run/logs/latest.log
 
       - name: Save and reopen a world from the previous release
+        if: matrix.suite != 'mods'
         env:
           TARGET: ${{ matrix.target }}
           PROJECT: ${{ matrix.dir }}
@@ -179,7 +185,7 @@ jobs:
           fi
 
       - name: Read the upgraded world in the client
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.suite != 'mods' && (matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5')
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -202,7 +208,7 @@ jobs:
           fi
 
       - name: Upload world update evidence
-        if: always()
+        if: always() && matrix.suite != 'mods'
         uses: actions/upload-artifact@v4
         with:
           name: world-upgrade-${{ matrix.target }}
@@ -215,7 +221,7 @@ jobs:
             ${{ runner.temp }}/world-upgrade-client.log
 
       - name: Verify skill rendering and Borya revival in the Forge client
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite != 'mods' && matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -241,7 +247,7 @@ jobs:
           fi
 
       - name: Upload Forge client screenshots and log
-        if: always() && matrix.target == 'forge-1.20.1'
+        if: always() && matrix.suite != 'mods' && matrix.target == 'forge-1.20.1'
         uses: actions/upload-artifact@v4
         with:
           name: forge-1.20.1-client-acceptance
@@ -250,21 +256,25 @@ jobs:
             ${{ matrix.dir }}/run/logs/latest.log
             ${{ matrix.dir }}/forge-client.log
 
+      - name: Build the Forge 1.20.1 integration probe
+        if: matrix.target == 'forge-1.20.1'
+        working-directory: ${{ matrix.dir }}
+        run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain
+
       - name: Exercise packaged integrations and inventory migration
-        if: matrix.target != 'neoforge-1.20.1'
+        if: matrix.suite != 'mods' && matrix.target != 'neoforge-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
           test -n "$jar"
           probe=()
           if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
-            (cd versions/forge-1.20.1/forge && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain)
             probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
           fi
           python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
       - name: Verify the Ad Astra oxygen boundary
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -272,7 +282,7 @@ jobs:
           python3 -u tools/ci/adastra.py "$jar" "${probe[0]}" "$RUNNER_TEMP/adastra"
 
       - name: Verify the Ice and Fire dragon reactions
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -280,7 +290,7 @@ jobs:
           python3 -u tools/ci/ice_and_fire.py "$jar" "${probe[0]}" "$RUNNER_TEMP/ice-and-fire"
 
       - name: Verify observable From The Fog signals
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -288,7 +298,7 @@ jobs:
           python3 -u tools/ci/from_the_fog.py "$jar" "${probe[0]}" "$RUNNER_TEMP/from-the-fog"
 
       - name: Verify the optional Butchercraft integration
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -296,7 +306,7 @@ jobs:
           python3 -u tools/ci/butchercraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/butchercraft"
 
       - name: Boot the server with Applied Energistics 2
-        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        if: matrix.suite == 'mods' || matrix.target == 'neoforge-1.21.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -307,14 +317,14 @@ jobs:
           python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2" "${probe[@]}"
 
       - name: Boot the server with Simple Voice Chat
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
           python3 -u tools/ci/simple_voice.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/simple-voice"
 
       - name: Boot the server with TaCZ
-        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        if: matrix.suite == 'mods' || matrix.target == 'neoforge-1.21.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -333,7 +343,7 @@ jobs:
           python3 -u tools/ci/scorched_guns.py "$jar" "$RUNNER_TEMP/scorched-guns"
 
       - name: Boot the server with recovery integrations
-        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        if: matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
         shell: bash
         run: |
           set -euo pipefail
@@ -348,14 +358,14 @@ jobs:
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
 
       - name: Verify the packaged Emotecraft adapter
-        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods' || matrix.target == 'fabric-1.16.5'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
           python3 -u tools/ci/emotecraft_server.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/emotecraft"
 
       - name: Exercise Create block collision and kinetic hazards
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -363,7 +373,7 @@ jobs:
           python3 -u tools/ci/create_terrain.py "$jar" "${probe[0]}" "$RUNNER_TEMP/create"
 
       - name: Exercise the optional Weather2 integration on Forge 1.20.1
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         shell: bash
         run: |
           set -euo pipefail
@@ -379,7 +389,7 @@ jobs:
           persist-credentials: false
 
       - name: Exercise SecurityCraft block protection
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
