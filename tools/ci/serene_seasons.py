@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import time
 from urllib.parse import urlencode
@@ -139,7 +140,7 @@ def running(directory, command, phase):
     log = directory / f"{phase}.log"
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(command, cwd=directory, stdin=subprocess.PIPE, stdout=output,
-                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8", start_new_session=True)
         server = Server(process, log)
         try:
             server.await_log('For help, type "help"', 200)
@@ -154,8 +155,20 @@ def running(directory, command, phase):
             raise
         finally:
             if process.poll() is None:
-                process.kill()
-                process.wait()
+                # Forge starts Java through run.sh. Killing only bash leaks the JVM.
+                try:
+                    server.send("stop")
+                    process.wait(timeout=15)
+                except (BrokenPipeError, subprocess.TimeoutExpired):
+                    if process.poll() is None:
+                        if os.name == "posix":
+                            try:
+                                os.killpg(process.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                        else:
+                            process.kill()
+                        process.wait()
 
 
 def supported_scenarios(directory, command, legacy, probe):
