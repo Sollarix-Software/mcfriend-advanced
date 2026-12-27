@@ -578,6 +578,41 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName.endsWith('Screen.java')) {
                     adapted = adapted.replace('g.renderItem(', 'g.item(').replace('g.renderItemDecorations(', 'g.itemDecorations(')
                 }
+                if (fileName == 'FabricClient.java') {
+                    adapted = adapted.replace('import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;', 'import net.minecraft.client.core.registries.BuiltInClientRegistries;')
+                        .replace('import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;', 'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;')
+                        .replace('HudRenderCallback.EVENT.register(callback::accept);',
+                            'HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("mcfriend", "hud"), gui -> callback.accept(gui, gui.deltaTracker()));')
+                        .replace('MenuScreens.register(type, screen);',
+                            'net.minecraft.core.Registry.register(BuiltInClientRegistries.MENU_SCREEN, net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), screen);')
+                        .replace('EntityRendererRegistry.register(type, provider);',
+                            'net.minecraft.core.Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);')
+                        .replace('afterKeyPress(screen).register(callback::press)',
+                            'afterKeyPress(screen).register((active, key) -> callback.press(active, key.key(), key.keycode(), key.modifiers()))')
+                }
+                if (fileName == 'McFriendClient.java') {
+                    adapted = adapted.replace('payload.data().getBoolean("PersonalCompanions")', 'payload.data().getBooleanOr("PersonalCompanions", false)')
+                    if (adapted.trim() == 'client.player') adapted = '                            net.donila.friend.platform.FabricPortPlayer.message(client.player,'
+                    if (adapted.trim().startsWith('.displayClientMessage(')) adapted = adapted.replace('.displayClientMessage(', '')
+                }
+                if (fileName == 'ClientCheck.java') {
+                    adapted = adapted.replace('key.matches(code, scan)', 'key.matches(new net.minecraft.client.input.KeyEvent(code, scan, mods, false))')
+                        .replace('Screen.hasControlDown()', 'game.hasControlDown()')
+                        .replace('Screen.hasShiftDown()', 'game.hasShiftDown()')
+                }
+                if (fileName == 'Ae2Module.java') adapted = adapted.replace('ItemArgument.getItem(context, "item").getItem()', 'ItemArgument.getItem(context, "item").item().value()')
+                if (fileName == 'Workshop.java' && adapted.contains('SoundEvents.WOOD_HIT')) {
+                    adapted = "if (world3.getBlockState(this.craftingTable).getSounds(world3).hitSound().isPresent()) " + adapted.trim().replace('SoundEvents.WOOD_HIT', 'world3.getBlockState(this.craftingTable).getSounds(world3).hitSound().orElseThrow().value()')
+                }
+                if (fileName == 'Smeltery.java' && adapted.contains('SoundEvents.STONE_PLACE')) {
+                    adapted = "if (world3.getBlockState(this.furnace).getSounds(world3).placeSound().isPresent()) " + adapted.trim().replace('SoundEvents.STONE_PLACE', 'world3.getBlockState(this.furnace).getSounds(world3).placeSound().orElseThrow().value()')
+                }
+                if (fileName == 'HimselfIntoMine.java' && adapted.contains('SoundEvents.WOOD_PLACE')) {
+                    adapted = "if (world3.getBlockState(torchWhere).getSounds(world3).placeSound().isPresent()) " + adapted.trim().replace('SoundEvents.WOOD_PLACE', 'world3.getBlockState(torchWhere).getSounds(world3).placeSound().orElseThrow().value()')
+                }
+                if (fileName == 'PlaysWithCrystals.java' && adapted.contains('SoundEvents.AMETHYST_BLOCK_STEP')) {
+                    adapted = "if (net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState().getSounds(who.level()).stepSound().isPresent()) " + adapted.trim().replace('SoundEvents.AMETHYST_BLOCK_STEP', 'net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState().getSounds(who.level()).stepSound().orElseThrow().value()')
+                }
                 if (fileName == 'FabricEvents.java') adapted = adapted.replace('ServerTickEvents.END_WORLD_TICK', 'ServerTickEvents.END_LEVEL_TICK')
                 if (fileName == 'OtherWorld.java') adapted = adapted.replace('world3.getForcedChunks()', 'world3.getForceLoadedChunks()')
                 if (fileName == 'Boom.java') adapted = adapted.replace('who.hasImpulse = true', 'who.needsSync = true')
