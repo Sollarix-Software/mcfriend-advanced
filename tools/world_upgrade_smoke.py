@@ -12,9 +12,17 @@ from ci.serene_seasons import download, install_loader, install_mod, running
 from recovery_smoke import nbt_string, old_skills_file
 
 
-BASELINE = "1.0.8"
 RELEASE = "https://github.com/Sollarix-Software/mcfriend-advanced/releases/download"
 DIGESTS = {
+    "fabric-1.16.5": "3c1d75ae0514d261027905b57feddd53e35f484f501dd15e02c93c9f8d643cfe",
+    "forge-1.16.5": "4a28793d259915597e961779f590b1daa74fc331623ba44b5e35e8b7cb98316a",
+    "forge-1.20.1": "fbe949cabf74ac3a36e2ee60fb060073fc75c15b3dec0dce46409d88eef38c0f",
+    "neoforge-1.20.1": "a8b3ede4e72f9b9bacab84ce4c14f7ce10d15e6fbdd2b5065f90e249e8cb7be6",
+    "fabric-1.21.1": "fab644a6f507b11e1a9558130109b41175ac2bf2a13c0ec6b6b934eb948f2dcd",
+    "forge-1.21.1": "db88a21a82bfaea1f269908b812cf7a99602005063287f800a95c161239c64a3",
+    "neoforge-1.21.1": "392fdc6ba5b3798b8b30d0699305ba5f4ea5695749bc7af964bea0b2b2698c26"
+}
+OLD_DIGESTS = {
     "fabric-1.16.5": "d44164f9b278f5eeccd7abacbaec8cb6fcc11c0b7bae332ed7e28d4d43cefe56",
     "forge-1.16.5": "26551963703d05226d0b3922eb84c3ceba341e0c81499370c2ef26991113a704",
     "forge-1.20.1": "456eec615207b7765c6e9f2f529a025e2be2db87f7805e0034033e2134f8105d",
@@ -69,7 +77,9 @@ def main():
     parser.add_argument("target", choices=sorted(DIGESTS))
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--baseline", choices=("1.0.8", "1.0.9"), default="1.0.9")
     args = parser.parse_args()
+    digests = OLD_DIGESTS if args.baseline == "1.0.8" else DIGESTS
     directory = args.directory.resolve()
     target = args.target
     loader, minecraft = target.split("-", 1)
@@ -78,10 +88,10 @@ def main():
     data = directory / WORLD / "data"
     old_skills_file(data, DATA_VERSIONS[minecraft], SKILLS, LIVED, SPENT)
 
-    baseline_name = f"mcfriend-{BASELINE}-{minecraft}-{loader}.jar"
+    baseline_name = f"mcfriend-{args.baseline}-{minecraft}-{loader}.jar"
     baseline = directory / baseline_name
-    download(f"{RELEASE}/v{BASELINE}/{baseline_name}", baseline)
-    if hashlib.sha256(baseline.read_bytes()).hexdigest() != DIGESTS[target]:
+    download(f"{RELEASE}/v{args.baseline}/{baseline_name}", baseline)
+    if hashlib.sha256(baseline.read_bytes()).hexdigest() != digests[target]:
         raise RuntimeError(f"Unexpected digest for {baseline_name}")
 
     jdk = "JAVA_HOME_8_X64" if target == "forge-1.16.5" else "JAVA_HOME_17_X64" if minecraft == "1.20.1" else None
@@ -107,7 +117,7 @@ def main():
     )
 
     last_progress = LIVED
-    for phase, jar in (("before", baseline), ("after", args.jar)):
+    for phase, jar in (("before", baseline), ("after", args.jar), ("reopen", args.jar)):
         print(f"{target} {phase}: {jar.name} sha256:{hashlib.sha256(jar.read_bytes()).hexdigest()}", flush=True)
         shutil.copy2(jar, mods / "mcfriend.jar")
         with running(directory, command, phase) as server:

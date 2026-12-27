@@ -182,6 +182,21 @@ jobs:
           tasks+=(build)
           bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew "${tasks[@]}" "${args[@]}"
 
+      - name: Verify packaged metadata and bytecode
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          LIBS: ${{ matrix.dir }}/build/libs
+        run: |
+          PYTHONPATH=tools/ci python3 - <<'PY'
+          from release_assets import Path, verify
+          import os
+          loader, mc = os.environ["TARGET"].split("-", 1)
+          version = os.environ["VERSION"]
+          jar, = Path(os.environ["LIBS"]).glob(f"mcfriend-*{version}.jar")
+          verify(jar, version, mc, loader)
+          PY
+
       - name: Verify packaged NeoForge 1.20.1 jar
         if: matrix.target == 'neoforge-1.20.1'
         run: |
@@ -238,6 +253,7 @@ jobs:
             fi
             sleep "$((attempt * 15))"
           done
+          PYTHONPATH=tools/ci python3 -c 'from release_assets import verify; import sys; verify("versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar", sys.argv[1], "1.16.5", "forge")' "$version"
       - name: Verify Forge 1.16.5 JAR
         run: |
           python3 - <<'PY'
