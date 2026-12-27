@@ -59,7 +59,8 @@ java {
 processResources {
     from('../../common/src/main/resources/assets/mcfriend/textures/item') {
         include 'empty_slot_*.png'
-        into 'assets/mcfriend/textures/gui/sprites/item'
+        rename { it.substring('empty_slot_'.length()) }
+        into 'assets/mcfriend/textures/gui/sprites/container/slot'
     }
     def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas']
     inputs.property('windowMixins', windowMixins)

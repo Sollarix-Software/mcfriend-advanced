@@ -458,7 +458,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
                         .replace('0.0625F, mouseX, mouseY, whomGen)', '0.0625F, whomGen)')
                 }
-                if (fileName == 'BoryaSack.java' && line.contains('withDefaultNamespace("item/empty_')) {
+                if (fileName == 'BoryaSack.java' && line.contains('"item/empty_')) {
                     line = line.replace('item/empty_armor_slot_', 'container/slot/').replace('item/empty_slot_', 'container/slot/')
                 }
 
@@ -1118,6 +1118,29 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('new Properties().stacksTo', 'new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, McFriend.id("' + item.group(1) + '"))).stacksTo')
                 }
                 if (fileName == 'TimeAddLived.java') adapted = adapted.replace('CommandSourceStack source, int time', 'CommandSourceStack source, net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock, int time').replace('if (!net.donila.friend.entity.Companions.personal', 'if (!clock.is(net.minecraft.world.clock.WorldClocks.OVERWORLD)) return; if (!net.donila.friend.entity.Companions.personal')
+                if (adapted.contains('.requires(')) {
+                    adapted = adapted
+                        .replace('.requires(who2 -> who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('.requires(who2 -> FOR_KIDS || who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(FOR_KIDS ? net.minecraft.server.permissions.PermissionProviderCheck.ALWAYS_PASS.cast() : Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('BoryaCommand::canManageAi', 'net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canManageAi(stack); }, false)')
+                }
+                if (fileName == 'GuiTexts.java') adapted = adapted.replace('@Mixin(Gui.class)', '@Mixin(net.minecraft.client.gui.Hud.class)')
+                if (fileName == 'BubbleHud.java') adapted = adapted.replace('(GuiTexts)game.gui;', '(GuiTexts)game.gui.hud;')
+                if (adapted.contains('ArgumentType')) {
+                    adapted = adapted
+                        .replace('com.mojang.brigadier.arguments.IntegerArgumentType', 'net.minecraft.commands.arguments.IntegerArgument')
+                        .replace('IntegerArgumentType.', 'IntegerArgument.')
+                        .replace('com.mojang.brigadier.arguments.StringArgumentType', 'net.minecraft.commands.arguments.StringArgument')
+                        .replace('StringArgumentType.', 'StringArgument.')
+                        .replace('com.mojang.brigadier.arguments.LongArgumentType', 'net.minecraft.commands.arguments.LongArgument')
+                        .replace('LongArgumentType.', 'LongArgument.')
+                        .replace('com.mojang.brigadier.arguments.BoolArgumentType', 'net.minecraft.commands.arguments.BooleanArgument')
+                        .replace('BoolArgumentType.', 'BooleanArgument.')
+                        .replace('com.mojang.brigadier.arguments.DoubleArgumentType', 'net.minecraft.commands.arguments.DoubleArgument')
+                        .replace('DoubleArgumentType.', 'DoubleArgument.')
+                }
+                if (fileName == 'HomePlots.java') adapted = adapted.replace('.suggests((c, b) ->', '.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->').replace('return b.buildFuture(); })', 'return b.buildFuture(); }))')
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
