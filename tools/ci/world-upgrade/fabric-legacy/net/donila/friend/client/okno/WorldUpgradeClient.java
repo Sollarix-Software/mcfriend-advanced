@@ -37,7 +37,10 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 if (this.bedCheck == null) {
                     var server = game.getServer();
                     this.bedCheck = java.util.concurrent.CompletableFuture.runAsync(
-                        () -> net.donila.friend.task.BedAccessAcceptance.check(server.getOverworld()), server);
+                        () -> {
+                            net.donila.friend.task.BedAccessAcceptance.check(server.getOverworld());
+                            net.donila.friend.entity.RevivalAcceptance.check(server.getOverworld());
+                        }, server);
                 }
                 if (!this.bedCheck.isDone()) return;
                 this.bedCheck.join();
