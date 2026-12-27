@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,18 +26,18 @@ public final class FriendshipLoot {
     private FriendshipLoot() {
     }
 
-    private record DeathDrop(UUID owner, ItemStack original) {}
-    private static final Map<ItemEntity, DeathDrop> deaths = new WeakHashMap<>();
+    /** Attached to the dropped entity, never to the item a player can pick up. */
+    public interface DropOrigin {
+        UUID mcfriend$deathOwner();
+        void mcfriend$markDeathOwner(UUID owner);
+    }
 
     public static void rememberDeathDrop(ServerPlayer player, ItemEntity entity) {
-        deaths.put(entity, new DeathDrop(player.getUUID(), entity.getItem().copy()));
+        ((DropOrigin) entity).mcfriend$markDeathOwner(player.getUUID());
     }
 
     static boolean belongsTo(ItemEntity drop, Player player) {
-        DeathDrop origin = deaths.get(drop);
-        return origin != null && origin.owner().equals(player.getUUID())
-            && ItemStack.isSameItemSameComponents(origin.original(), drop.getItem())
-            && drop.getItem().getCount() <= origin.original().getCount();
+        return player.getUUID().equals(((DropOrigin) drop).mcfriend$deathOwner());
     }
 
     static ItemStack rescue(BoryaEntity borya, ItemStack incoming) {

@@ -55,6 +55,26 @@ def fixture(minecraft):
     return {"HOME": f'"Дом":{home}', "BAG": f'"Мешок":{bag}', "HELD_TOOL": f"HandItems:{hand_items}"}
 
 
+def death_drop_check(server, minecraft, phase):
+    def stack(count):
+        amount = f"count:{count}" if minecraft == "1.21.1" else f"Count:{count}b"
+        return 'Item:{id:"minecraft:diamond",' + amount + '}'
+
+    def owner(number):
+        return f",McFriendDeathOwner:[I;0,0,0,{number}]" if number else ""
+
+    if phase == "after":
+        for count, player in ((20, 167), (30, 167), (3, 168), (5, None)):
+            data = 'Tags:["ci_drop"],NoGravity:1b,PickupDelay:2000s,' + stack(count) + owner(player)
+            server.send(f"summon minecraft:item 10.5 110 10.5 {{{data}}}")
+    for count, player in ((50, 167), (3, 168), (5, None)):
+        selector = f'@e[type=minecraft:item,tag=ci_drop,nbt={{{stack(count)}{owner(player)}}},limit=1]'
+        condition = f"if entity {selector}"
+        if player is None:
+            condition += f" unless data entity {selector} McFriendDeathOwner"
+        server.condition(condition, f"CI_DROP_{count}_{phase.upper()}")
+
+
 def skills_checkpoint(path):
     data = gzip.decompress(path.read_bytes())
     # Match the named tags in the fixture, including NBT type and key length.
@@ -133,6 +153,8 @@ def main():
                 state = ",".join(fixture(minecraft).values())
                 server.send(f"summon mcfriend:borya 5.5 101 5.5 {{{attributes},{state}}}")
             server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
+            if minecraft in ("1.20.1", "1.21.1") and phase != "before":
+                death_drop_check(server, minecraft, phase)
             # Inject a missing item before a valid stack, plus a duplicate and a bad slot.
             # The first readable stack stays usable. Invalid entries survive exactly once.
             count = "count:2" if minecraft == "1.21.1" else "Count:2b"

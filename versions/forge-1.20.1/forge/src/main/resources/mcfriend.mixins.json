@@ -8,6 +8,7 @@
 	"mixins": [
 		"ExampleMixin",
 		"PlayerDeathDrops",
+		"DeathDropOrigin",
 		"RepairExplosion",
 		"SplashPotionReaction",
 		"CloudPotionReaction",

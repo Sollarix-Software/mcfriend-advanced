@@ -4,6 +4,8 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.skills.FriendshipLoot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.donila.friend.home.BoryaBed;
 import net.minecraft.core.Direction;
 import net.donila.friend.McFriend;
@@ -17,6 +19,49 @@ import net.minecraft.world.level.block.Blocks;
 
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
+
+    private static void deathDrops(ServerLevel level) {
+        var owner = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Drops"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var pos = level.getSharedSpawnPos().above(31);
+        var drops = new ArrayList<ItemEntity>();
+        try {
+            for (int count : new int[]{20, 30, 3, 5}) {
+                var drop = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(),
+                        new ItemStack(Items.DIAMOND, count), 0, 0, 0);
+                drop.setNoGravity(true);
+                if (count >= 20) FriendshipLoot.rememberDeathDrop(owner, drop);
+                if (count == 3) ((FriendshipLoot.DropOrigin) drop).mcfriend$markDeathOwner(new UUID(0, 2));
+                drops.add(drop);
+                require(level.addFreshEntity(drop), "spawn death drop");
+            }
+            for (ItemEntity drop : drops) {
+                if (!drop.isAlive()) continue;
+                drop.tickCount = 40; // Direct tick() skips the server’s counter increment.
+                drop.tick();
+            }
+            var merged = drops.stream().filter(ItemEntity::isAlive)
+                    .filter(d -> d.getItem().getCount() == 50).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("same-owner drops did not merge: " + drops));
+            require(OWNER.equals(((FriendshipLoot.DropOrigin) merged).mcfriend$deathOwner()), "merged owner");
+            require(drops.get(2).isAlive() && drops.get(2).getItem().getCount() == 3, "foreign drops mixed");
+            require(drops.get(3).isAlive() && drops.get(3).getItem().getCount() == 5, "ordinary drops mixed");
+            CompoundTag tag = merged.saveWithoutId(new CompoundTag());
+            for (int pass = 0; pass < 2; pass++) {
+                var restored = new ItemEntity(level, 0, 0, 0, new ItemStack(Items.STONE));
+                restored.load(tag);
+                require(restored.getItem().getCount() == 50
+                        && OWNER.equals(((FriendshipLoot.DropOrigin) restored).mcfriend$deathOwner()), "lost owner on reload");
+                tag = restored.saveWithoutId(new CompoundTag());
+                restored.setItem(new ItemStack(Items.STONE));
+                require(((FriendshipLoot.DropOrigin) restored).mcfriend$deathOwner() == null, "replacement inherited owner");
+            }
+            System.out.println("CI_DEATH_DROP_ORIGIN_OK");
+        } finally {
+            drops.forEach(ItemEntity::discard);
+        }
+    }
 
     private static void playerHits(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
@@ -120,6 +165,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        deathDrops(level);
         supplies(level);
         playerHits(level);
         bed(level);
