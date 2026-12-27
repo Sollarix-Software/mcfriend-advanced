@@ -668,8 +668,7 @@ implements Task {
         if (!(who2 instanceof Faint) && !who.burrowOpens().isEmpty() && (object = who.getEntityWorld()) instanceof ServerWorld) {
             ServerWorld world3 = (ServerWorld)object;
             for (BlockPos where : who.burrowOpens()) {
-                world3.breakBlock(where, true, (Entity)who);
-                who.underBack(where);
+                if (who.ownsBurrowBlock(where) && world3.breakBlock(where, true, (Entity)who)) who.underBack(where);
             }
             who.burrowOpens(List.of());
         }

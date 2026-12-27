@@ -696,6 +696,7 @@ public final class Burrow {
 
         BlockState s = ((BlockItem)than.getItem()).getBlock().defaultBlockState();
         if (!world3.setBlock(where, s, 3)) return false;
+        who.rememberBurrowBlock(where, s);
         world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
         world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
         who.swing(InteractionHand.MAIN_HAND);
@@ -721,7 +722,7 @@ public final class Burrow {
     static boolean opens2(BoryaEntity who, ServerLevel world3, Object whose) {
         List<BlockPos> what = new ArrayList<>(who.burrowOpens());
 
-        while (!what.isEmpty() && world3.getBlockState(what.get(0)).isAir()) {
+        while (!what.isEmpty() && !who.ownsBurrowBlock(what.get(0))) {
             what.remove(0);
         }
 

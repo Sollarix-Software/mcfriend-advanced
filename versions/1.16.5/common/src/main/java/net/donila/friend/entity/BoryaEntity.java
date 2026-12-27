@@ -1136,12 +1136,27 @@ Speaks {
         this.faintSaved = was;
     }
 
+    // Only undo blocks this companion actually placed. Unknown legacy positions are left alone.
+    private final java.util.LinkedHashMap<BlockPos, String> burrowBlocks = new java.util.LinkedHashMap<>();
+
+    public void rememberBurrowBlock(BlockPos pos, BlockState placed) {
+        if (burrowBlocks.size() >= 64) burrowBlocks.remove(burrowBlocks.keySet().iterator().next());
+        burrowBlocks.put(pos.toImmutable(), this.getEntityWorld().getRegistryKey().getValue() + "|" + placed);
+    }
+
+    public boolean ownsBurrowBlock(BlockPos pos) {
+        String expected = burrowBlocks.get(pos);
+        return expected != null && this.getEntityWorld().isChunkLoaded(pos)
+            && expected.equals(this.getEntityWorld().getRegistryKey().getValue() + "|" + this.getEntityWorld().getBlockState(pos));
+    }
+
     public List<BlockPos> burrowOpens() {
         return this.burrowOpens;
     }
 
     public void burrowOpens(List<BlockPos> what) {
         this.burrowOpens = List.copyOf(what);
+        this.burrowBlocks.keySet().retainAll(what);
         if (what.isEmpty()) {
             this.burrowStands = false;
             this.burrowEntrance = List.of();
@@ -3467,6 +3482,11 @@ Speaks {
             burrow.add(BlockPos.fromLong((long)where));
         }
         this.burrowOpens = List.copyOf(burrow);
+        this.burrowBlocks.clear();
+        for (BlockPos pos : this.burrowOpens) {
+            String state = nbt.getString("BurrowBlock_" + pos.asLong());
+            if (!state.isEmpty() && this.burrowBlocks.size() < 64) this.burrowBlocks.put(pos, state);
+        }
         this.burrowStands = nbt.getBoolean("НораСтоя") && !burrow.isEmpty();
         ArrayList<BlockPos> entrance = new ArrayList<BlockPos>();
         for (long where : nbt.getLongArray("НораВход")) {
@@ -3563,6 +3583,10 @@ Speaks {
         nbt.putBoolean("ОбидаЗаСтену", this.hurtTo == this.hurtBehindWallTo);
         nbt.putInt("УдаровВоСне", this.hitInSleep2);
         nbt.putLong("УдарыВоСнеС", this.hitInSleepWith);
+        for (BlockPos pos : this.burrowOpens) {
+            String state = this.burrowBlocks.get(pos);
+            if (state != null) nbt.putString("BurrowBlock_" + pos.asLong(), state);
+        }
         nbt.putLongArray("НораОткрыть", this.burrowOpens.stream().mapToLong(BlockPos::asLong).toArray());
         nbt.putBoolean("НораСтоя", this.burrowStands);
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());
