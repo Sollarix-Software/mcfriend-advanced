@@ -51,6 +51,52 @@ final class ConservationAcceptance {
         }
     }
 
+    private static void repairHighlight(ServerLevel level) {
+        var profile = new com.mojang.authlib.GameProfile(OWNER, "Viewer");
+        var viewer = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, profile,
+                net.minecraft.server.level.ClientInformation.createDefault());
+        viewer.moveTo(8, 100, 8, 0, 0);
+        int[] packets = {0};
+        // Count actual server sends without forwarding thousands of particles to a client.
+        viewer.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(),
+                new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),
+                viewer, net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket) packets[0]++;
+            }
+        };
+        var repair = new HomeRepair();
+        var root = new CompoundTag();
+        var plan = new CompoundTag();
+        root.put("HomeRepair", plan);
+        plan.putIntArray("Bounds", new int[]{0, 92, 0, 15, 107, 15});
+        var cells = new net.minecraft.nbt.ListTag();
+        for (var pos : net.minecraft.core.BlockPos.betweenClosed(0, 92, 0, 15, 107, 15)) {
+            var cell = new CompoundTag();
+            cell.putLong("P", pos.asLong());
+            cell.putString("B", "minecraft:stone");
+            cells.add(cell);
+        }
+        plan.put("Structure", cells);
+        repair.load(root);
+        long[] full = new long[21], batch = new long[21];
+        for (int i = 0; i < full.length; i++) {
+            packets[0] = 0;
+            long start = System.nanoTime();
+            repair.mark(level, viewer, HomeRepair.SNAPSHOT_LIMIT);
+            full[i] = System.nanoTime() - start;
+            require(packets[0] == 4098, "full highlight packet count");
+            packets[0] = 0;
+            start = System.nanoTime();
+            repair.mark(level, viewer);
+            batch[i] = System.nanoTime() - start;
+            require(packets[0] == 34 && repair.remaining() == 4096, "bounded highlight mutated plan");
+        }
+        java.util.Arrays.sort(full);
+        java.util.Arrays.sort(batch);
+        System.out.println("CI_REPAIR_HIGHLIGHT_OK full=4098 batch=34 medianNs=" + full[10] + "/" + batch[10]);
+    }
+
     private static void repairLoad() {
         var repair = new HomeRepair();
         var root = new CompoundTag();
@@ -433,6 +479,8 @@ final class ConservationAcceptance {
         net.donila.friend.check.ShearingCheck.check(level, Husbandry::shear);
         temporaryBlocks(level);
         repairLoad();
+        repairHighlight(level);
+        net.donila.friend.check.RepairCheck.repeatedBlast(level);
         portalOwner(level);
         climateRecipient(level);
         cancelPickaxe(level);

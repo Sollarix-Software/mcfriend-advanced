@@ -51,8 +51,7 @@ public class FriendEntity extends PathfinderMob {
     private static final int LOOK_INTERVAL = 5;
     private final Set<Block> known = new HashSet<>();
     private final Mind mind = new Mind();
-    private java.util.UUID listener;
-    private String pendingAnswer;
+    private Mind.Reply pendingAnswer;
     private int answerExpires;
     private int sinceLastLook = 0;
     private boolean staying = false;
@@ -234,13 +233,13 @@ public class FriendEntity extends PathfinderMob {
         this.reportPaths();
         Player nearby = this.level().getNearestPlayer(this, Settings.get().hearingRange);
         if (this.pendingAnswer == null) {
-            this.pendingAnswer = this.mind.take();
+            this.pendingAnswer = this.mind.takeReply();
             this.answerExpires = this.tickCount + 1200;
         }
         if (this.pendingAnswer != null) {
-            Player recipient = this.listener == null ? null : this.level().getPlayerByUUID(this.listener);
+            Player recipient = this.level().getPlayerByUUID(this.pendingAnswer.recipient());
             if (recipient != null && recipient.isAlive() && this.distanceTo(recipient) <= Settings.get().hearingRange) {
-                this.speak(recipient, this.pendingAnswer);
+                this.speak(recipient, this.pendingAnswer.text());
                 this.pendingAnswer = null;
             } else if (this.tickCount >= this.answerExpires) {
                 this.pendingAnswer = null;
@@ -268,8 +267,7 @@ public class FriendEntity extends PathfinderMob {
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
                     boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
                     String situation = Prompt.noticed(fresh, bright, english);
-                    this.listener = nearby.getUUID();
-                    if (!this.mind.ask(nearby.getName().getString(), null, situation, english)) {
+                    if (!this.mind.askFor(nearby.getUUID(), nearby.getName().getString(), null, situation, english)) {
                         this.speak(
                             nearby,
                             english

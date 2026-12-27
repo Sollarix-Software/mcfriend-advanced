@@ -198,9 +198,56 @@ public final class CompanionServerProbe {
             require(played && interrupted, "social episode did not play or cancel");
             require(!CompanionAi.enabled(server), "guest changed external AI");
             require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
+            if (world.getGameTime() % 10 != 0) return;
+            verifyRepair(world, alpha, beta);
             verifyDimension(server, alpha, first, beta, second);
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
+        }
+    }
+
+    private static void verifyRepair(ServerLevel world, ServerPlayer owner, ServerPlayer visitor) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(world));
+        who.setOwnerId(owner.getUUID());
+        BlockPos at = owner.blockPosition().above(2);
+        who.moveTo(owner.getX(), owner.getY(), owner.getZ(), 0, 0);
+        who.home().setDown2(new net.donila.friend.home.HomeMemory.Home(at.getX(), at.getZ(), at.getY() - 2,
+                at.getY() + 2, new float[0], new float[0], net.donila.friend.home.HomeGuess.Tier.HOME,
+                1, true, 0, owner.getUUID()));
+        require(!who.home().check(who, visitor) && owner.getUUID().equals(who.home().home().whose()),
+                "visitor replaced home owner");
+        var repair = who.homeRepair();
+        var rule = world.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
+        boolean original = rule.get(), shift = owner.isShiftKeyDown(), guestShift = visitor.isShiftKeyDown();
+        try {
+            owner.setShiftKeyDown(false);
+            visitor.setShiftKeyDown(false);
+            repair.recordBlast(who, world, java.util.Map.of(at, Blocks.COBBLESTONE.defaultBlockState()));
+            rule.set(false, world.getServer());
+            repair.offer(who);
+            require(!repair.interact(who, owner), "mobGriefing disabled");
+            rule.set(true, world.getServer());
+            repair.offer(who);
+            require(!repair.interact(who, visitor) && repair.interact(who, owner) && repair.claims(who), "accept");
+            owner.setShiftKeyDown(true);
+            require(repair.interact(who, owner) && !repair.claims(who), "pause");
+            repair.recordBlast(who, world, java.util.Map.of(at, Blocks.BRICKS.defaultBlockState()));
+            CompoundTag saved = new CompoundTag();
+            repair.save(saved);
+            repair.load(saved);
+            require(!repair.interact(who, visitor), "guest resumed repair");
+            visitor.setShiftKeyDown(true);
+            require(!repair.interact(who, visitor), "guest cancelled repair");
+            owner.setShiftKeyDown(false);
+            require(repair.interact(who, owner) && repair.claims(who), "resume after load");
+            owner.setShiftKeyDown(true);
+            require(repair.interact(who, owner) && repair.interact(who, owner) && repair.remaining() == 0, "cancel");
+            System.out.println("CI_REPAIR_REQUESTER_OK owner=" + owner.getUUID() + " visitor=" + visitor.getUUID()
+                    + " saved=" + saved.getCompound("HomeRepair").getUUID("Who"));
+        } finally {
+            rule.set(original, world.getServer());
+            owner.setShiftKeyDown(shift);
+            visitor.setShiftKeyDown(guestShift);
         }
     }
 
@@ -343,6 +390,7 @@ public final class CompanionServerProbe {
         var borya = all.get(0);
         require(borya.ownerId().isEmpty() && borya.allowsControl(first) && borya.allowsControl(second)
             && borya.bag().getItem(35).getCount() == 7, "lost common access or inventory");
+        net.donila.friend.wheel.WheelAcceptance.check(first, borya);
         finish();
     }
 

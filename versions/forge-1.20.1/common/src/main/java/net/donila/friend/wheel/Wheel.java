@@ -53,11 +53,28 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 public final class Wheel {
     private static final java.util.Map<ServerPlayer, java.util.UUID> selected = new java.util.WeakHashMap<>();
 
-    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+    static BoryaEntity selectForWindow(ServerPlayer player) {
+        BoryaEntity borya = nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUUID());
+        return borya;
+    }
+
+    public static BoryaEntity takeSelection(ServerPlayer player) {
         java.util.UUID target = selected.remove(player);
-        BoryaEntity current = nearest2(player);
-        if (target == null || !target.equals(current == null ? null : current.getUUID())) return false;
-        return choice(player, choice);
+        if (target == null || !player.isAlive() || player.isSpectator()) return null;
+        if (!(player.serverLevel().getEntity(target) instanceof BoryaEntity borya)
+            || !borya.isAlive() || borya.distanceToSqr(player) > 16384.0) return null;
+        return borya;
+    }
+
+    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+        BoryaEntity target = takeSelection(player);
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("mcfriend.order.nearby"), true);
+            return false;
+        }
+        return choice(player, choice, target);
     }
 
     public static final String GO = "иди";
@@ -824,9 +841,7 @@ public final class Wheel {
     }
 
     public static void opens2(ServerPlayer player, WheelAsk requestWord) {
-        BoryaEntity borya = nearest2(player);
-        selected.remove(player);
-        if (borya != null) selected.put(player, borya.getUUID());
+        BoryaEntity borya = selectForWindow(player);
         if (borya == null) {
             BoryaEntity far = BoryaWindowServer.whose(player);
             if (far == null) {
@@ -851,6 +866,10 @@ public final class Wheel {
     }
 
     public static boolean choice(ServerPlayer player, WheelPick choice) {
+        return choice(player, choice, nearest2(player));
+    }
+
+    private static boolean choice(ServerPlayer player, WheelPick choice, BoryaEntity borya) {
         String id = choice.choice();
         if ("пассив".equals(id)) {
             ActiveSearch.togglePassive(player);
@@ -861,7 +880,6 @@ public final class Wheel {
             return true;
         }
 
-        BoryaEntity borya = nearest2(player);
         if (borya == null) {
             return false;
         }
