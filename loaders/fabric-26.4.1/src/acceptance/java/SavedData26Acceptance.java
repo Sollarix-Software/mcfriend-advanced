@@ -96,8 +96,9 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
             throw new AssertionError("entity save isolation");
         }
         System.out.println("CI_ENTITY_SAVE_26_OK");
-        net.donila.friend.platform.FabricPortEntityData.initialize();
+        // Standalone codec test runs without Fabric loader or registry mixins.
         var serializer = net.donila.friend.platform.FabricPortEntityData.COMPOUND;
+        net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(serializer);
         int id = net.minecraft.network.syncher.EntityDataSerializers.getSerializedId(serializer);
         UUID owner = UUID.randomUUID();
         var reference = net.minecraft.world.entity.EntityReference.<net.minecraft.world.entity.LivingEntity>of(owner);

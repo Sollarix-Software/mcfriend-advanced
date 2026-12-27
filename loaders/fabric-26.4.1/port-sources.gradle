@@ -1107,6 +1107,17 @@ tasks.register('preparePortSources', Sync) {
                         .replace('creeper.addAdditionalSaveData(TAG);', 'TAG = net.donila.friend.platform.FabricPortEntitySave.snapshot(creeper);')
                         .replace('creeper.readAdditionalSaveData(TAG);', 'creeper.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), TAG));')
                 }
+                if (fileName == 'ServerLevelToWindow.java') adapted = adapted.replace('@Nullable Player who2', '@Nullable net.minecraft.world.entity.Entity who2')
+                if (fileName == 'BiomeForced.java') adapted = adapted.replace('mcfriend$whichPrecipitation(BlockPos pos,', 'mcfriend$whichPrecipitation(BlockPos pos, int seaLevel,')
+                if (fileName == 'ChunkBlockChange.java') adapted = adapted.replace('BlockState state, boolean moved,', 'BlockState state, int flags,')
+                if (fileName == 'CompanionWorldData.java') adapted = adapted.replace('Lnet/minecraft/world/level/levelgen/WorldOptions;', '').replace('LevelSettings settings, WorldOptions options,', 'LevelSettings settings,')
+                if (fileName == 'OrbAccess.java') adapted = adapted.replace('@Accessor("value")', '@org.spongepowered.asm.mixin.gen.Invoker("setValue")').replace('@Mutable', '')
+                if (fileName in ['ModItems.java', 'Peepers.java'] && adapted.contains('new Properties().stacksTo')) {
+                    def item = adapted =~ /McFriend.id\("([a-z_]+)"\)/
+                    if (!item.find()) throw new GradleException("Missing item ID: $adapted")
+                    adapted = adapted.replace('new Properties().stacksTo', 'new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, McFriend.id("' + item.group(1) + '"))).stacksTo')
+                }
+                if (fileName == 'TimeAddLived.java') adapted = adapted.replace('CommandSourceStack source, int time', 'CommandSourceStack source, net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock, int time').replace('if (!net.donila.friend.entity.Companions.personal', 'if (!clock.is(net.minecraft.world.clock.WorldClocks.OVERWORLD)) return; if (!net.donila.friend.entity.Companions.personal')
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
