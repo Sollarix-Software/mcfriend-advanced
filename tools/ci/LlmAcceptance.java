@@ -82,7 +82,9 @@ class LlmAcceptance {
             String address = "http://127.0.0.1:" + server.getAddress().getPort();
             Mind active = new Mind();
             settings.url = address + "/slow";
-            require(ask(active), "first request accepted");
+            var alpha = java.util.UUID.randomUUID();
+            var beta = java.util.UUID.randomUUID();
+            require(active.askFor(alpha, "Alpha", null, "Synthetic request"), "first request accepted");
             require(started.await(5, TimeUnit.SECONDS), "first request reached the server");
             require(!ask(active), "one active request per companion");
 
@@ -98,7 +100,10 @@ class LlmAcceptance {
             require(!retry.isThinking(), "queue rejection cleared thinking");
             release.countDown();
 
-            expectAnswer(active);
+            waitForIdle(active);
+            require(!active.askFor(beta, "Beta", null, "Another request"), "pending reply replaced");
+            require(new Mind.Reply(alpha, "Привет!").equals(active.takeReply()), "delayed reply changed recipient");
+            require(active.takeReply() == null, "duplicate delivery");
             for (Mind mind : queued) {
                 expectAnswer(mind);
             }
