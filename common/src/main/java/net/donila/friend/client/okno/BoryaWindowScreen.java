@@ -88,6 +88,11 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private static final int DARKER = -15527149;
     private static final long BEGAN = Long.MIN_VALUE;
     private long openShort = Long.MIN_VALUE;
+    private boolean fullyRendered;
+
+    public boolean fullyRendered() {
+        return fullyRendered && this.close < 0L;
+    }
     private long close = -1L;
     private double closeOffFrom;
     private boolean soundTable;
@@ -289,6 +294,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             this.table(context, t);
             if (t >= END && this.close < 0L) {
                 if (!historyOpen) this.hintText(context, mouseX, mouseY);
+                fullyRendered = !historyOpen && with != null;
             }
         }
     }
