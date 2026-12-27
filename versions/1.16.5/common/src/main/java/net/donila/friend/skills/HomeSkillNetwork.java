@@ -23,7 +23,8 @@ public final class HomeSkillNetwork {
         network.s2c(State.TYPE, State.CODEC);
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String id = BoryaSkills.homeSkill(buy.index);
-            if (id != null && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
+            if (id != null && context.player().isAlive() && !context.player().isSpectator()
+                && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
             else send(context.player(), snapshot());
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
@@ -127,15 +128,15 @@ public final class HomeSkillNetwork {
     }
 
     private record State(int learned, int reachable, int points, int buildingEarned) implements CustomPayload {
-        static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("home_skill_state_v2"));
+        static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("home_skill_state_v3"));
         static final PacketCodec<PacketByteBuf, State> CODEC = PacketCodec.ofStatic(
             (buf, state) -> {
-                buf.writeByte(state.learned);
+                buf.writeShort(state.learned);
                 buf.writeShort(state.reachable);
                 buf.writeVarInt(state.points);
                 buf.writeByte(state.buildingEarned);
             },
-            buf -> new State(buf.readUnsignedByte(), buf.readUnsignedShort(), buf.readVarInt(), buf.readUnsignedByte()));
+            buf -> new State(buf.readUnsignedShort(), buf.readUnsignedShort(), buf.readVarInt(), buf.readUnsignedByte()));
         @Override public CustomPayload.Id<State> getId() { return TYPE; }
     }
 }

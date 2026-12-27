@@ -102,6 +102,14 @@ extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        this.under = null;
+        float k = this.scale();
+        Window window = this.client.getWindow();
+        double gs = window.getScaleFactor();
+        double p = (double)k * gs;
+        float x0 = (float)(Math.floor(((double)window.getFramebufferWidth() - 370.0 * p) / 2.0) / gs);
+        float y0 = (float)(Math.floor(((double)window.getFramebufferHeight() - 244.0 * p) / 2.0 + 3.0 * p) / gs);
+        this.under = this.found(((float)mouseX - x0) / k, ((float)mouseY - y0) / k);
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
             boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
                 : BranchPoints.own2(this.branch.id())
@@ -371,6 +379,15 @@ extends Screen {
     }
 
     private String previous(Branches.Node n) {
+        String required = null;
+        if (BoryaSkills.BAG_III.equals(n.id())) required = BoryaSkills.BAG_II;
+        if (BoryaSkills.BUILD_II.equals(n.id())) required = BoryaSkills.BUILD_I;
+        if (required != null) {
+            for (Branches.Node node : this.branch.node()) {
+                if (required.equals(node.id())) return node.name().toLowerCase(Locale.ROOT);
+            }
+            return "";
+        }
         Branches.Node item = this.node(n.row(), n.st() - 1);
         return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
     }
@@ -429,7 +446,8 @@ extends Screen {
         if (this.kind(n) == Branches.Kind.EXISTS) {
             how = new FightScreen.TextRow("Взято", 0x55FF55);
         } else if (!this.may(n)) {
-            how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 0x8A8A8A);
+            String prerequisite = this.previous(n);
+            how = new FightScreen.TextRow(prerequisite.isEmpty() ? Language.tr("Недоступно") : Language.tr("Сначала: ") + prerequisite, 0x8A8A8A);
         } else {
             boolean building = this.branch == Branches.BUILDING;
             int points = building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());

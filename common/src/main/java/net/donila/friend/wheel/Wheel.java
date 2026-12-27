@@ -341,7 +341,9 @@ public final class Wheel {
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
             + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+            + net.donila.friend.skills.BuildingProgress.points()
+            + net.donila.friend.skills.FriendshipProgress.points();
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -854,7 +856,9 @@ public final class Wheel {
                     + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
                     + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+                    + net.donila.friend.skills.BuildingProgress.points()
+                    + net.donila.friend.skills.FriendshipProgress.points();
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }

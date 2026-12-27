@@ -695,7 +695,7 @@ extends Screen {
         if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingPoints();
         if ("fight".equals(in.id())) return FightProgress.points();
         if ("mine".equals(in.id())) return MineProgress.points();
-        if ("borya".equals(in.id())) return BoryaProgress.points();
+        if ("borya".equals(in.id())) return HomeSkillNetwork.points(BoryaProgress.points());
         if ("garden".equals(in.id()) || "herd".equals(in.id())) return BranchPoints.points(in.id());
         return 0;
     }

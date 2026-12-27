@@ -131,6 +131,11 @@ public class BranchScreen extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        this.under = null;
+        float k = this.frameScale;
+        float x0 = this.frameX;
+        float y0 = this.frameY;
+        this.under = this.found((mouseX - x0) / k, (mouseY - y0) / k);
         if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
             boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
                 : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id())
@@ -433,6 +438,17 @@ public class BranchScreen extends Screen {
     }
 
     private String previous(Branches.Node n) {
+        String required = null;
+        if (BoryaSkills.BAG_III.equals(n.id())) required = BoryaSkills.BAG_II;
+        if (BoryaSkills.BUILD_II.equals(n.id())) required = BoryaSkills.BUILD_I;
+        if (BoryaSkills.TACZ_RELOAD.equals(n.id())) required = BoryaSkills.TACZ_SINGLE;
+        if (BoryaSkills.TACZ_SEQUENCE.equals(n.id())) required = BoryaSkills.TACZ_RELOAD;
+        if (required != null) {
+            for (Branches.Node node : this.branch.node()) {
+                if (required.equals(node.id())) return node.name().toLowerCase(Locale.ROOT);
+            }
+            return "";
+        }
         Branches.Node item = this.node(n.row(), n.st() - 1);
         return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
     }
@@ -512,7 +528,8 @@ public class BranchScreen extends Screen {
         } else if (this.kind(n) == Branches.Kind.EXISTS) {
             how = new FightScreen.TextRow("Взято", 5635925);
         } else if (!this.may(n)) {
-            how = new FightScreen.TextRow(Language.tr("Сначала: ") + this.previous(n), 9079434);
+            String prerequisite = this.previous(n);
+            how = new FightScreen.TextRow(prerequisite.isEmpty() ? Language.tr("Недоступно") : Language.tr("Сначала: ") + prerequisite, 9079434);
         } else {
             boolean building = this.branch == Branches.BUILDING;
             boolean friendship = this.branch == Branches.FRIENDSHIP;
