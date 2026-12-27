@@ -1,0 +1,197 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'maven-publish'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+
+base {
+    archivesName = 'mcfriend'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://repo.plasmoverse.com/releases'
+    }
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    compileOnly 'su.plo.voice.api:server:2.2.1'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+apply from: 'port-sources.gradle'
+
+// Multiloader layout: the platform-independent code lives in ../common and is
+// compiled by every loader project. Nothing in common may reference a loader API.
+sourceSets {
+    main {
+        java {
+            setSrcDirs([])
+            srcDir tasks.named('preparePortSources')
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+    it.options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+processResources {
+    from('../../common/src/main/resources/assets/mcfriend/textures/item') {
+        include 'empty_slot_*.png'
+        rename { it.substring('empty_slot_'.length()) }
+        into 'assets/mcfriend/textures/gui/sprites/container/slot'
+    }
+    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas', 'CompanionRenderer']
+    inputs.property('windowMixins', windowMixins)
+    from('../fabric-1.21.1/src/main/resources') {
+        exclude 'fabric.mod.json', 'LICENSE_mcfriend'
+        filesMatching('mcfriend.client.mixins.json') {
+            filter { String line -> line.replace('"ModelHeads"', windowMixins.collect { '"' + it + '"' }.join(', ')) }
+        }
+    }
+    filesMatching('assets/mcfriend/lang/*.json') {
+        filter { String line -> line.replace('"category.mcfriend"', '"key.category.mcfriend.general"') }
+    }
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    archiveClassifier = '26.4.1-fabric'
+    from('../../LICENSE') {
+        rename { "LICENSE_${project.base.archivesName.get()}" }
+    }
+}
+
+// The shared sources must stay loader-neutral: they are compiled by every loader project,
+// so a stray Fabric import would make the Forge build fail for no visible reason.
+tasks.register('checkCommonPurity') {
+    group = 'verification'
+    description = 'Fails if anything under common/ references a loader API.'
+    doLast {
+        def offenders = fileTree('../../common/src/main/java') {
+            include '**/*.java'
+        }.findAll { it.getText('UTF-8').contains('net.fabricmc') }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must not reference the Fabric API:\n" + offenders.collect { it.path }.join('\n'))
+        }
+        println "common/ is loader-neutral (${fileTree('../../common/src/main/java').matching { include '**/*.java' }.files.size()} files)"
+    }
+}
+
+check.dependsOn 'checkCommonPurity'
+
+def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
+    source '../../common/src/main/java/net/donila/friend/platform/ClientOnly.java'
+    source '../../modules/api/src/main/java/net/donila/friend/module/emotecraft/BoryaGesture.java'
+    source 'src/main/java/net/donila/friend/client/BoryaModel.java'
+    source 'src/main/java/net/donila/friend/client/WalkerRenderState.java'
+    source 'src/acceptance/java/Model26Acceptance.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortGui.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortTickets.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortFood.java'
+    source 'src/main/java/net/donila/friend/task/FabricPortRecipes.java', 'src/acceptance/java/Recipe26Acceptance.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortEntitySave.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortPlayer.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortEntityData.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortStacks.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortGear.java'
+    source 'src/main/java/net/donila/friend/platform/FabricPortSavedData.java', 'src/acceptance/java/SavedData26Acceptance.java'
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('saved-data-probe'))
+}
+
+tasks.register('savedDataAcceptance', JavaExec) {
+    group = 'verification'
+    dependsOn savedDataProbe
+    classpath = files(savedDataProbe) + sourceSets.main.compileClasspath
+    mainClass.set('SavedData26Acceptance')
+    maxHeapSize = '1g'
+    doFirst {
+        workingDir temporaryDir
+        args temporaryDir.absolutePath
+    }
+}
+
+// An early bootstrap failure can return zero from Minecraft. Require proof of
+// level creation, command processing and a clean stop in a fresh directory.
+if (providers.gradleProperty('serverAcceptance').isPresent()) {
+    def smokePath = "build/server-probe-${UUID.randomUUID()}"
+    def smokeDir = file(smokePath)
+    loom.runs.server.runDir(smokePath)
+    tasks.named('runServer') {
+        timeout = java.time.Duration.ofMinutes(4)
+        // Exercise the pre-26 flat entity layout through vanilla's actual load and save hooks.
+        def pipe = new PipedOutputStream()
+        standardInput = new PipedInputStream(pipe)
+        doFirst {
+            smokeDir.mkdirs()
+            new File(smokeDir, 'eula.txt').text = 'eula=true\n'
+            new File(smokeDir, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+online-mode=false
+simulation-distance=3
+view-distance=4
+level-name=probe
+level-seed=140
+'''
+            File log = new File(smokeDir, 'logs/latest.log')
+            Thread.startDaemon('mcfriend-26-probe') {
+                pipe.withWriter('UTF-8') { console ->
+                    def send = { String line ->
+                        console.write(line + '\n')
+                        console.flush()
+                    }
+                    def deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(210)
+                    def seen = { String marker -> log.isFile() && log.getText('UTF-8').contains(marker) }
+                    while (!seen('Done (') && System.nanoTime() < deadline) Thread.sleep(500)
+                    send('forceload add 0 0')
+                    // Spawn chunks can still be inactive when the first server commands run.
+                    while (!seen('CI_CHUNK_26_READY') && System.nanoTime() < deadline) {
+                        send('execute if loaded 0 100 0 run say CI_CHUNK_26_READY')
+                        Thread.sleep(500)
+                    }
+                    if (seen('CI_CHUNK_26_READY')) {
+                        send('summon mcfriend:borya 0 100 0 {Tags:["old_save"],NoAI:1b,NoGravity:1b,HandItems:[{id:"minecraft:wooden_axe",count:1},{}],"Мешок":[{"Место":0b,id:"minecraft:diamond",count:7}]}')
+                        send('execute as @e[type=mcfriend:borya,tag=old_save,limit=1] if items entity @s weapon.mainhand minecraft:wooden_axe if data entity @s "mcfriend:state"."Мешок"[{"Место":0b,id:"minecraft:diamond",count:7}] run say CI_FLAT_ENTITY_26_OK')
+                    }
+                    send('save-all flush')
+                    send('stop')
+                }
+            }
+        }
+        doLast {
+            def log = new File(smokeDir, 'logs/latest.log').getText('UTF-8')
+            for (marker in ['Done (', 'CI_FLAT_ENTITY_26_OK', 'Saved the game', 'Stopping server']) {
+                if (!log.contains(marker)) throw new GradleException("Missing server marker: $marker")
+            }
+            if (!new File(smokeDir, 'probe/level.dat').isFile() || log.contains('/ERROR]')) {
+                throw new GradleException("Check server startup in $smokeDir")
+            }
+            logger.lifecycle('CI_DEDICATED_26_OK')
+        }
+    }
+}

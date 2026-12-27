@@ -1,0 +1,1417 @@
+// Apply mechanical API renames in the 26.4.1 source set. Keep behavioural changes
+// in the port's own source tree, with the original relative path.
+def overlay = layout.projectDirectory.dir('src/main/java')
+def shared = [
+    '../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java',
+    '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java',
+    '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java',
+    '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java',
+    '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java', '../../modules/create/java',
+    '../../modules/combat/modern/java', '../../modules/simplevoice/modern/java', '../../modules/plasmovoice/modern/java'
+]
+def names = [
+    'BuiltInRegistries.BLOCK.get(': 'BuiltInRegistries.BLOCK.getValue(',
+    'BuiltInRegistries.ITEM.get(': 'BuiltInRegistries.ITEM.getValue(',
+    'BuiltInRegistries.ENTITY_TYPE.get(': 'BuiltInRegistries.ENTITY_TYPE.getValue(',
+    'mine.getDouble(meter.name())': 'mine.getDoubleOr(meter.name(), 0.0)',
+    '.blitSprite(': '.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, ',
+    'SoundEvents.GENERIC_EAT': 'SoundEvents.GENERIC_EAT.value()',
+    'SoundEvents.HOE_TILL': 'SoundEvents.HOE_TILL.value()',
+    'SoundEvents.ITEM_BREAK': 'SoundEvents.ITEM_BREAK.value()',
+    'SoundEvents.UI_BUTTON_CLICK': 'SoundEvents.UI_BUTTON_CLICK.value()',
+    'net.minecraft.world.level.block.SoundType': 'net.minecraft.world.level.block.sounds.BlockSoundSet',
+    'SoundType': 'BlockSoundSet',
+    'Tiers': 'ToolMaterial',
+    '.drawString(': '.text(',
+    '.drawCenteredString(': '.centeredText(',
+    'sound.getVolume()': 'sound.volume()',
+    'sound.getPitch()': 'sound.pitch()',
+    'net.minecraft.Util': 'net.minecraft.util.Util',
+    'Mth.clamp': 'Math.clamp',
+    'serverLevel()': 'level()',
+    'getMinBuildHeight()': 'getMinY()',
+    'getBaseHeight(': 'getFirstFreeHeight(',
+    'getGameProfile().getName()': 'getGameProfile().name()',
+    'ResourceKey::location': 'ResourceKey::identifier',
+    'getAllKeys()': 'keySet()',
+    'new ChunkPos(center)': 'ChunkPos.containing(center)',
+    'new ChunkPos(where)': 'ChunkPos.containing(where)',
+    'new ChunkPos(e.getValue())': 'ChunkPos.unpack(e.getValue())',
+    'ChunkPos.asLong': 'ChunkPos.pack',
+    'getChunkPos().toLong()': 'getChunkPos().pack()',
+    'here.toLong()': 'here.pack()',
+    'toward.toLong()': 'toward.pack()',
+    'this.chunkPosition().x, this.chunkPosition().z': 'this.chunkPosition().x(), this.chunkPosition().z()',
+    'ts.x + dx, ts.z + dz': 'ts.x() + dx, ts.z() + dz',
+    'middle.x + dx, middle.z + dz': 'middle.x() + dx, middle.z() + dz',
+    'getChunkNow(ch.x, ch.z)': 'getChunkNow(ch.x(), ch.z())',
+    'getChunkNow(p.x, p.z)': 'getChunkNow(p.x(), p.z())',
+    'getChunk(piece3.x + dx, piece3.z + dz)': 'getChunk(piece3.x() + dx, piece3.z() + dz)',
+    'getChunk(piece3.x, piece3.z)': 'getChunk(piece3.x(), piece3.z())',
+    'getChunk(began.getChunkPos().x, began.getChunkPos().z)': 'getChunk(began.getChunkPos().x(), began.getChunkPos().z())',
+    'who2 -> who2.hasPermission(2)': 'who2 -> who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)',
+    'who2 -> FOR_KIDS || who2.hasPermission(2)': 'who2 -> FOR_KIDS || who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)',
+    'getInventory().selected': 'getInventory().getSelectedSlot()',
+    'inventoryRef.selected': 'inventoryRef.getSelectedSlot()',
+    'level.random': 'level.getRandom()',
+    'level().random': 'level().getRandom()',
+    'world3.random': 'world3.getRandom()',
+    'b.getServer()': 'b.level().getServer()',
+    '.isDay()': '.isBrightOutside()',
+    '.isNight()': '.isDarkOutside()',
+    'b.level().dimensionType().timeOfDay(b.level().getDayTime())': 'net.donila.friend.platform.FabricPortWorld.skyAngle(b.level(), b.blockPosition())',
+    'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
+    'GuiGraphics': 'GuiGraphicsExtractor',
+    'net.minecraft.client.model.PlayerModel': 'net.minecraft.client.model.player.PlayerModel',
+    'net.minecraft.client.renderer.RenderType': 'net.minecraft.client.renderer.rendertype.RenderType',
+    'net.minecraft.client.resources.PlayerSkin': 'net.minecraft.world.entity.player.PlayerSkin',
+    'net.minecraft.commands.synchronization.SuggestionProviders': 'net.minecraft.commands.suggestions.SuggestionProviders',
+    'net.minecraft.world.entity.animal.IronGolem': 'net.minecraft.world.entity.animal.golem.IronGolem',
+    'net.minecraft.world.entity.MobSpawnType': 'net.minecraft.world.entity.EntitySpawnReason',
+    'MobSpawnType': 'EntitySpawnReason',
+    'net.minecraft.world.entity.monster.EnderMan': 'net.minecraft.world.entity.monster.Enderman',
+    'EnderMan': 'Enderman',
+    'net.minecraft.world.entity.monster.MagmaCube': 'net.minecraft.world.entity.monster.cubemob.MagmaCube',
+    'net.minecraft.world.entity.monster.Skeleton': 'net.minecraft.world.entity.monster.skeleton.Skeleton',
+    'net.minecraft.world.entity.monster.Slime': 'net.minecraft.world.entity.monster.cubemob.Slime',
+    'net.minecraft.world.entity.npc.Villager': 'net.minecraft.world.entity.npc.villager.Villager',
+    'net.minecraft.world.entity.projectile.AbstractArrow': 'net.minecraft.world.entity.projectile.arrow.AbstractArrow',
+    'net.minecraft.world.entity.projectile.Arrow': 'net.minecraft.world.entity.projectile.arrow.Arrow',
+    'net.minecraft.world.entity.projectile.ThrownPotion': 'net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion',
+    'ThrownPotion': 'AbstractThrownPotion',
+    'net.minecraft.world.inventory.ClickType': 'net.minecraft.world.inventory.ContainerInput',
+    'ClickType': 'ContainerInput',
+    'net.minecraft.world.item.TieredItem': 'net.donila.friend.platform.FabricPortGear.TieredItem',
+    'net.minecraft.world.item.ArmorItem': 'net.donila.friend.platform.FabricPortGear.ArmorItem',
+    'net.minecraft.world.item.ArmorMaterial': 'net.minecraft.world.item.equipment.ArmorMaterial',
+    'net.minecraft.world.item.ArmorMaterials': 'net.minecraft.world.item.equipment.ArmorMaterials',
+    'net.minecraft.world.item.component.Unbreakable': 'net.minecraft.util.Unit',
+    'new Unbreakable(false)': 'Unit.INSTANCE',
+    'net.minecraft.world.level.block.state.properties.DripstoneThickness': 'net.minecraft.world.level.block.state.properties.SpeleothemThickness',
+    'DripstoneThickness': 'SpeleothemThickness',
+    'net.minecraft.world.level.BlockAndTintGetter': 'net.minecraft.client.renderer.block.BlockAndTintGetter',
+    'net.minecraft.world.level.levelgen.feature.ConfiguredFeature': 'net.minecraft.world.level.levelgen.feature.Feature',
+    'ConfiguredFeature<?, ?>': 'Feature',
+    'ConfiguredFeature': 'Feature',
+    'Registries.CONFIGURED_FEATURE': 'Registries.FEATURE',
+    'ResourceLocation': 'Identifier',
+    'net.minecraft.world.InteractionResultHolder': 'net.minecraft.world.InteractionResult',
+    'InteractionResultHolder<ItemStack>': 'InteractionResult',
+    'InteractionResultHolder.success(held)': 'InteractionResult.SUCCESS.heldItemTransformedTo(held)',
+    'InteractionResultHolder.consume(held)': 'InteractionResult.CONSUME.heldItemTransformedTo(held)',
+    'InteractionResultHolder.pass(held)': 'InteractionResult.PASS',
+    'InteractionResultHolder.fail(held)': 'InteractionResult.FAIL',
+    'InteractionResultHolder.pass(player.getItemInHand(hand))': 'InteractionResult.PASS',
+    'InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), world.isClientSide)': '(world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME).heldItemTransformedTo(user.getItemInHand(hand))',
+    'RelativeMovement': 'Relative',
+    'DimensionTransition': 'TeleportTransition',
+    'changeDimension(TeleportTransition teleportTarget)': 'teleport(TeleportTransition teleportTarget)',
+    'changeDimension(teleportTarget)': 'teleport(teleportTarget)',
+    'this.changeDimension(': 'this.teleport(',
+    'Set<Relative> flags, float yaw, float pitch)': 'Set<Relative> flags, float yaw, float pitch, boolean resetCamera)',
+    'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch)': 'super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch, resetCamera)',
+    'net.minecraft.world.level.GameRules': 'net.minecraft.world.level.gamerules.GameRules',
+    'who.level().getGameRules()': 'who.level() instanceof ServerLevel workLevel && workLevel.getGameRules()',
+    'getGameRules().getBoolean': 'getGameRules().get',
+    'GameRules.RULE_MOBGRIEFING': 'GameRules.MOB_GRIEFING',
+    'GameRules.RULE_DOMOBSPAWNING': 'GameRules.SPAWN_MOBS',
+    'ServerEntityWorldChangeEvents': 'ServerEntityLevelChangeEvents',
+    'ServerWorldEvents': 'ServerLevelEvents',
+    'AFTER_PLAYER_CHANGE_WORLD': 'AFTER_PLAYER_CHANGE_LEVEL',
+    'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper': 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper',
+    'KeyBindingHelper': 'KeyMappingHelper',
+    'KeyMappingHelper.registerKeyBinding': 'KeyMappingHelper.registerKeyMapping',
+    'net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents': 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents',
+    'ItemGroupEvents': 'CreativeModeTabEvents',
+    'modifyEntriesEvent': 'modifyOutputEvent',
+    'ClientCommandManager': 'ClientCommands',
+    'net.minecraft.world.entity.animal.Sheep': 'net.minecraft.world.entity.animal.sheep.Sheep',
+    'net.minecraft.world.entity.animal.Cow': 'net.minecraft.world.entity.animal.cow.Cow',
+    'net.minecraft.world.entity.animal.Pig': 'net.minecraft.world.entity.animal.pig.Pig',
+    'net.minecraft.world.entity.animal.Chicken': 'net.minecraft.world.entity.animal.chicken.Chicken',
+    'net.minecraft.world.entity.animal.Goat': 'net.minecraft.world.entity.animal.goat.Goat',
+    'net.minecraft.world.entity.animal.Rabbit': 'net.minecraft.world.entity.animal.rabbit.Rabbit',
+    'net.minecraft.world.entity.animal.Fox': 'net.minecraft.world.entity.animal.fox.Fox',
+    'net.minecraft.world.entity.animal.Turtle': 'net.minecraft.world.entity.animal.turtle.Turtle',
+    'net.minecraft.world.entity.animal.Frog': 'net.minecraft.world.entity.animal.frog.Frog',
+    'net.minecraft.world.entity.animal.horse': 'net.minecraft.world.entity.animal.equine',
+    'net.minecraft.world.entity.monster.Zombie': 'net.minecraft.world.entity.monster.zombie.Zombie',
+    'net.minecraft.world.entity.monster.Husk': 'net.minecraft.world.entity.monster.zombie.Husk',
+    'net.minecraft.world.entity.monster.Drowned': 'net.minecraft.world.entity.monster.zombie.Drowned',
+    'net.minecraft.world.entity.monster.AbstractSkeleton': 'net.minecraft.world.entity.monster.skeleton.AbstractSkeleton',
+    'net.minecraft.world.entity.monster.Spider': 'net.minecraft.world.entity.monster.spider.Spider',
+    'net.minecraft.world.entity.monster.Evoker': 'net.minecraft.world.entity.monster.illager.Evoker',
+    'net.minecraft.world.entity.monster.Pillager': 'net.minecraft.world.entity.monster.illager.Pillager',
+    'net.minecraft.world.entity.monster.Vindicator': 'net.minecraft.world.entity.monster.illager.Vindicator',
+    'net.minecraft.world.entity.npc.WanderingTrader': 'net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader',
+    'net.minecraft.world.entity.vehicle.Boat': 'net.minecraft.world.entity.vehicle.boat.Boat',
+    'net.minecraft.world.entity.vehicle.ChestBoat': 'net.minecraft.world.entity.vehicle.boat.ChestBoat',
+    'net.minecraft.world.entity.vehicle.AbstractMinecartContainer': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer',
+    'net.minecraft.world.entity.vehicle.AbstractMinecart': 'net.minecraft.world.entity.vehicle.minecart.AbstractMinecart',
+    'net.minecraft.world.entity.vehicle.Minecart': 'net.minecraft.world.entity.vehicle.minecart.Minecart',
+    'net.minecraft.world.entity.vehicle.MinecartTNT': 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT'
+]
+def patterns = names.collect { old, replacement ->
+    [old, java.util.regex.Pattern.compile(
+        (Character.isJavaIdentifierPart(old.charAt(0)) ? '(?<![\\w$])' : '') +
+            java.util.regex.Pattern.quote(old) +
+            (Character.isJavaIdentifierPart(old.charAt(old.length() - 1)) ? '(?![\\w$])' : '')
+    ), replacement]
+}
+
+
+// Several item subclasses have been replaced with plain items and components.
+// Use the same vanilla tags as the mining and crafting code.
+def typeTags = [Pickaxe:'PICKAXES', Axe:'AXES', Sword:'SWORDS', Shovel:'SHOVELS', Hoe:'HOES', Bed:'BEDS']
+def typedItem = ~/\.getItem\(\) instanceof (Pickaxe|Axe|Sword|Shovel|Hoe|Bed)Item\b/
+def removedImport = ~/^import net\.minecraft\.world\.item\.(Pickaxe|Axe|Sword|Shovel|Hoe|Bed)Item;$/
+
+// Minecraft 26 stores dyed variants in ColorCollection, indexed by dye.
+def variant = ~/\b(Items|Blocks)\.(WHITE|ORANGE|MAGENTA|LIGHT_BLUE|YELLOW|LIME|PINK|GRAY|LIGHT_GRAY|CYAN|PURPLE|BLUE|BROWN|GREEN|RED|BLACK)_(BED|WOOL|STAINED_GLASS|STAINED_GLASS_PANE|TERRACOTTA|CARPET|BANNER|WALL_BANNER|SHULKER_BOX|GLAZED_TERRACOTTA|CONCRETE|CONCRETE_POWDER|CANDLE|CANDLE_CAKE|DYE|BUNDLE)\b/
+def dyedCollections = ['TERRACOTTA', 'SHULKER_BOX', 'CANDLE', 'CANDLE_CAKE', 'BUNDLE'] as Set
+
+// Keep the 1.21.1 defaults for missing tags while using the typed 26.4 NBT readers.
+def nbtFallbacks = [Boolean: 'false', Byte: '(byte)0', Short: '(short)0', Int: '0',
+                    Long: '0L', Float: '0.0F', Double: '0.0', String: '""']
+def nbtKey = /"(?:[^"\\]|\\.)*"|[a-zA-Z_$][a-zA-Z0-9_$]*/
+def nbtLiteralKey = /"(?:[^"\\]|\\.)*"/
+def nbtScalarRead = ~/(?<!\bBoolean)(?<!\bInteger)(?<!\bLong)\.(get)(Boolean|Byte|Short|Int|Long|Float|Double|String)\(\s*(${nbtLiteralKey}|key|name|lang|kind)\s*\)/
+def nbtArrayRead = ~/\.(get)(Byte|Int|Long)Array\(\s*(${nbtLiteralKey})\s*\)/
+def sourceReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?)*/
+def portStorage = ~/(${sourceReceiver})\.getDataStorage\(\)/
+def playerMessage = ~/(${sourceReceiver})\.displayClientMessage\(/
+def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
+def worldTimeRead = ~/(${sourceReceiver})\.getDayTime\(\)/
+def worldTimeWrite = ~/(${sourceReceiver})\.setDayTime\(/
+def maxBuildHeight = ~/(${sourceReceiver})\.getMaxBuildHeight\(\)/
+def nbtListRead = ~/(${sourceReceiver})\.getList\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def nbtTypedContains = ~/(${sourceReceiver})\.contains\(\s*(${nbtKey})\s*,\s*((?:Tag\.TAG_)?[A-Z_0-9]+)\s*\)/
+def nbtUuidRead = ~/\.(has|get)UUID\(\s*(${nbtKey})\s*\)/
+def nbtUuidWrite = ~/\.putUUID\(\s*(${nbtKey})\s*,/
+def nbtCompoundRead = ~/\.getCompound\(\s*(${nbtKey})\s*\)/
+def adaptTagReads = { String line ->
+    // Numeric indexes belong to ListTag, not the unrelated random-access getters.
+    line = line.replaceAll(/\b(mark2|timeN|said|list2)\.getString\(([ik])\)/) { match, list, index ->
+        "${list}.getStringOr(${index}, \"\")"
+    }
+    line = line.replaceAll(nbtScalarRead) { match, getter, type, key ->
+        ".${getter}${type}Or(${key}, ${nbtFallbacks[type]})"
+    }
+    line = line.replaceAll(nbtArrayRead) { match, getter, type, key ->
+        ".${getter}${type}Array(${key}).orElseGet(() -> new ${type.toLowerCase(java.util.Locale.ROOT)}[0])"
+    }
+    line = line.replaceAll(nbtListRead) { match, receiver, key, type ->
+        "net.donila.friend.platform.FabricPortTags.list(${receiver}, ${key}, ${type})"
+    }
+    line = line.replaceAll(nbtTypedContains) { match, receiver, key, type ->
+        "net.donila.friend.platform.FabricPortTags.contains(${receiver}, ${key}, ${type})"
+    }
+    line = line.replaceAll(nbtUuidRead) { match, operation, key ->
+        def result = operation == 'has' ? 'isPresent()' : 'orElseThrow()'
+        ".read(${key}, net.minecraft.core.UUIDUtil.CODEC).${result}"
+    }
+    line = line.replaceAll(nbtUuidWrite) { match, key ->
+        ".store(${key}, net.minecraft.core.UUIDUtil.CODEC,"
+    }
+    line.replaceAll(nbtCompoundRead) { match, key -> ".getCompoundOrEmpty(${key})" }
+}
+
+tasks.register('preparePortSources', Sync) {
+    inputs.property('apiRenames', names)
+    inputs.file('port-sources.gradle')
+    filteringCharset = 'UTF-8'
+    from(shared) {
+        // Lootr has no 26.4.1 API artifact. Leave the optional order unregistered.
+        exclude '**/fabric/LootrPort.java'
+        exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
+        include '**/*.java'
+        exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
+        eachFile { details ->
+            def fileName = details.name
+            def soundLevel = fileName == 'WalkerEntity.java' ? 'this.level()' :
+                fileName == 'MineGoal.java' ? 'this.friend.level()' : 'world3'
+            def soundKind = fileName in ['BoryaBed.java', 'Replay.java'] ? 'placeSound' : 'hitSound'
+            boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
+            // LivingEntity.baseTick() now owns SwingState, including its duration.
+            boolean legacySwing = fileName in ['FriendEntity.java', 'WalkerEntity.java']
+            def swingUpdate = [
+                'if (this.swinging) {', 'this.swingTime++;', 'if (this.swingTime >= 6) {',
+                'this.swingTime = 0;', 'this.swinging = false;', '}', '} else {',
+                'this.swingTime = 0;', '}', '', 'this.attackAnim = this.swingTime / 6.0F;'
+            ]
+            int swingIndex = 0
+            boolean writingSign = false
+            boolean savedData = details.file.getText('UTF-8').contains('extends SavedData')
+            // 26.4.1 queries equipment directly via getItemBySlot, including the hand light.
+            int handStart = -1
+            int sourceLine = -1
+            if (fileName == 'BoryaEntity.java') {
+                def lines = details.file.readLines('UTF-8')
+                handStart = lines.findIndexOf { it.trim() == 'public Iterable<ItemStack> getHandSlots() {' } - 1
+                if (handStart < 0 || lines[handStart].trim() != '@Override' ||
+                    lines[handStart + 5].trim() != 'return super.getHandSlots();' || lines[handStart + 6].trim() != '}') {
+                    throw new GradleException('Review the 26.4.1 hand light override before porting changed equipment code')
+                }
+            }
+            // 26.4.1 updates all fluid trackers in one pass. Let vanilla process entry and
+            // non-water currents once, then apply the route's share of the water current.
+            int waterStart = -1
+            int waterEnd = -1
+            int waterLine = -1
+            if (fileName == 'WalkerEntity.java') {
+                def lines = details.file.readLines('UTF-8')
+                waterStart = lines.findIndexOf { it.trim().startsWith('public boolean updateFluidHeightAndDoFluidPushing(') }
+                waterEnd = lines.findIndexOf { it.trim() == 'double waterAtFeet() {' }
+                if (waterStart < 0 || waterEnd <= waterStart || lines[waterEnd - 2] != '    }') {
+                    throw new GradleException('Unexpected water movement methods in WalkerEntity')
+                }
+            }
+            boolean oldWindowBackground = false
+            boolean oldWindowSlot = false
+            boolean oldWindowCleanup = false
+            boolean skillSheet = fileName in ['FightScreen.java', 'MineScreen.java']
+            String untilSkillMethod = null
+            boolean renderingCompanion = false
+            boolean managedSkill = false
+            boolean skillMainPass = false
+            boolean frameAdapter = false
+            boolean noScarf = fileName == 'BoryaEntity.java' && !details.file.getText('UTF-8').contains('String scarf()')
+            boolean cameraRegistration = false
+            boolean shaderMethod = false
+            int shaderOverride = fileName == 'FabricClient.java' ? details.file.readLines('UTF-8').findIndexOf { it.contains('public void coreShader(') } - 1 : -1
+            int clientLine = -1
+            boolean registeredModel = fileName == 'McFriendClientFabric.java' &&
+                details.file.getText('UTF-8').contains('registerModelLayer(BoryaModel.LAYER')
+            details.filter { String line ->
+                if (fileName == 'McFriendClientFabric.java') {
+                    line = line.replace('EntityModelLayerRegistry', 'ModelLayerRegistry')
+                    if (!registeredModel && line.contains('public void onInitializeClient() {')) {
+                        line += '\n        net.donila.friend.client.BoryaModel.registerLayer();'
+                    }
+                }
+                if (fileName in ['Client.java', 'FabricClient.java']) {
+                    if (fileName == 'FabricClient.java' && ++clientLine == shaderOverride) {
+                        shaderMethod = true
+                    }
+                    // The Forge particle bridge targets the old renderer. H uses the native PiP renderer.
+                    if (line.contains('default void renderParticles(')) shaderMethod = true
+                    if (shaderMethod) {
+                        if (line == '    }') shaderMethod = false
+                        return ''
+                    }
+                    if (line.contains('ShaderInstance') || line.contains('CoreShaderRegistrationCallback')) return ''
+                }
+                if (fileName == 'BoryaWindowClient.java') {
+                    if (line.contains('Platform.get().client().coreShader(')) cameraRegistration = true
+                    if (cameraRegistration) {
+                        if (line.trim() != ');') return ''
+                        cameraRegistration = false
+                        return '        BoryaCamera.register();'
+                    }
+                }
+                if (fileName == 'BranchScreen.java' || fileName == 'SkillPanel.java') {
+                    if (line.contains('RenderSystem.setShaderColor(tone,')) return '        SkillCanvas.color(g, tone, tone, tone, 1);'
+                    if (line.contains('RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, a);')) return '        SkillCanvas.color(g, 1, 1, 1, a);'
+                    if (line.contains('RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)s.tail2A)')) return '                    SkillCanvas.color(g, 1, 1, 1, s.tail2A);'
+                    if (line.contains('RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);')) return '        SkillCanvas.reset(g);'
+                    if (line.contains('RenderSystem.') || line.contains('org.lwjgl.opengl.GL11')) return ''
+                    if (line.contains('g.blit(tex, u, v, size, size,')) return '        SkillCanvas.region(g, tex, u, v, u + size, v + size, 0, 0, texture2, texture2, texture2, texture2);'
+                    line = line.replace('this.parent.render(g, -10000, -10000, partialTick);', 'g.extractWithoutMouse(() -> this.parent.extractRenderState(g));')
+                        .replace('g.renderItem(s, 0, 0);', 'SkillItem.draw(g, s, r, gg, b, a);')
+                }
+                if (fileName == 'SkillsScreen.java') {
+                    if (line.contains('private TextureTarget layer2;') || line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem|DestFactor|SourceFactor|GL11);$/) return ''
+                    if (line.contains('double scaleGames =') && renderingCompanion) {
+                        untilSkillMethod = 'public void added()'
+                        return '''            float scale = (float)(16 * K * growth * this.f);
+            var renderer = this.minecraft.getEntityRenderDispatcher().getRenderer(borya);
+            var state = renderer.createRenderState(borya, 1.0F);
+            float offset = (float)(L.footY() * this.f - 0.5 * (y0 + y1)) / scale;
+            g.nextStratum();
+            g.entity(state, scale, new Vector3f(0, offset, 0), new Quaternionf().rotateZ((float)Math.PI),
+                new Quaternionf(), (int)Math.floor(x0), (int)Math.floor(y0), (int)Math.ceil(x1), (int)Math.ceil(y1));
+        }
+    }'''
+                    }
+                    if (untilSkillMethod != null) {
+                        if (!line.contains(untilSkillMethod)) return ''
+                        untilSkillMethod = null
+                        renderingCompanion = false
+                    }
+                    if (line.contains('private void borya(GuiGraphics ')) renderingCompanion = true
+                    if (line.contains('if (this.layer2 != null)')) oldWindowCleanup = true
+                    if (oldWindowCleanup) {
+                        if (line == '            }') oldWindowCleanup = false
+                        return ''
+                    }
+                    if (line.startsWith('    public void render(GuiGraphics context,')) {
+                        return '''    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        ScopedValue.where(SkillArt.FRAME, context).run(() -> extractTree(context));
+    }
+
+    private void extractTree(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX(), mouseY = context.mouseY();
+        float delta = context.partialTicks();'''
+                    }
+                    if (line.contains('RenderSystem.')) return ''
+                    line = line.replace('SkillPanel.backdrop(context, this.width, this.height);', 'SkillCanvas.color(context, 1, 1, 1, opacity); SkillPanel.backdrop(context, this.width, this.height); SkillCanvas.reset(context);')
+                        .replace('ModEntities.BORYA.create(this.minecraft.level)', 'ModEntities.BORYA.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
+                        .replace('cx - 4 + dx, cy - 6 + dy, 10, 14);', 'cx - 4 + dx, cy - 6 + dy, 10, 14, 0xB3000000);')
+                        .replace('(int)o[1], 0, 0, 2, 2);', '(int)o[1], 0, 0, 2, 2, FightScreen.withAlpha(-1, (900.0 - timeOffset) / 300.0));')
+                }
+                if (skillSheet) {
+                    if (line.contains('public void render(GuiGraphics context,')) skillMainPass = true
+                    if (line == '    }') skillMainPass = false
+                    if (untilSkillMethod != null) {
+                        if (!line.contains(untilSkillMethod)) return ''
+                        untilSkillMethod = null
+                    }
+                    if (line.contains('private void background(GuiGraphics ')) {
+                        untilSkillMethod = 'void picture2(GuiGraphics '
+                        return '''    @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor gui) {
+        // This screen supplies its own backdrop after calculating the opening progress.
+    }
+
+    private void background(net.minecraft.client.gui.GuiGraphicsExtractor gui, float partialTick, double fade) {
+        gui.extractWithoutMouse(() -> this.parent.extractRenderState(gui));
+        gui.nextStratum();
+        if (fade >= 1.0) gui.blurBeforeThisStratum();
+        SkillCanvas.color(gui, 1, 1, 1, fade);
+        picture2(gui, DIMMING, 0, 0, width, height, 0, 0, 512, 288, 512, 288);
+        SkillCanvas.reset(gui);
+    }'''
+                    }
+                    if (line.contains('private static void lightN(GuiGraphics ')) {
+                        untilSkillMethod = 'private static void sprite('
+                        return '''    private static void lightN(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier tex, double x0, double y0, double x1, double y1) {
+        SkillCanvas.region(g, tex, x0, y0, x1, y1, 0, 0, 1, 1, 1, 1);
+    }'''
+                    }
+                    if (line.contains('private static void sprite(')) {
+                        untilSkillMethod = 'private static void flood('
+                        return '''    private static void sprite(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier s, int x, int y, int w, int h) {
+        g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, s, x, y, w, h, SkillCanvas.tint(g));
+    }
+
+    private static void spriteFromTheLeft(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier s, int x, int y, int w, int h, int parts2) {
+        if (parts2 <= 0) return;
+        g.enableScissor(x, y, x + Math.min(parts2, w), y + h);
+        sprite(g, s, x, y, w, h);
+        g.disableScissor();
+    }'''
+                    }
+                    if (line.contains('private static void color2(')) {
+                        untilSkillMethod = 'private void text(GuiGraphics '
+                        return '''    private void shears(net.minecraft.client.gui.GuiGraphicsExtractor g, double x0, double y0, double x1, double y1) {
+        g.enableScissor((int)Math.floor(Math.min(x0, x1)), (int)Math.floor(Math.min(y0, y1)),
+            (int)Math.ceil(Math.max(x0, x1)), (int)Math.ceil(Math.max(y0, y1)));
+    }
+
+    private void withoutShears(net.minecraft.client.gui.GuiGraphicsExtractor g) {
+        g.disableScissor();
+    }'''
+                    }
+                    if (line.contains('if (this.sharp != null)')) oldWindowCleanup = true
+                    if (oldWindowCleanup) {
+                        if (line == '        }') oldWindowCleanup = false
+                        return ''
+                    }
+                    if (line.contains('private TextureTarget sharp;') || line.contains('Deque<int[]> shears') ||
+                        line.contains('RenderSystem.') || line.trim() == 'mix();' ||
+                        line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem|GuiSpriteManager|DestFactor|SourceFactor|GL11);$/) return ''
+                    if (line.contains('g.drawManaged(() -> {')) {
+                        managedSkill = true
+                        return '        g.nextStratum();'
+                    }
+                    if (managedSkill && line == '        });') {
+                        managedSkill = false
+                        return '        g.nextStratum();'
+                    }
+                    line = line.replace('piece3(g,', 'SkillCanvas.region(g,')
+                        .replace('color2(', 'SkillCanvas.color(g, ')
+                        .replace('resetColor();', skillMainPass ? 'SkillCanvas.reset(context);' : 'SkillCanvas.reset(g);')
+                        .replace('o.u(), o.v(), 0, 0, 2, 2);', 'o.u(), o.v(), 0, 0, 2, 2, SkillCanvas.tint(g));')
+                }
+
+                if (fileName == 'BoryaWindowScreen.java') {
+                    // Screen now extracts the background automatically before drawing widgets.
+                    if (line.contains('private void background(GuiGraphics ')) {
+                        oldWindowBackground = true
+                        return '''    @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor gui) {
+        double fade = smooth(heldDown(this.moment() / 150.0, 0.0, 1.0));
+        if (fade >= 1.0) super.extractBackground(gui);
+        else if (fade > 0) gui.fill(0, 0, width, height, ((int)(160 * fade) << 24) | 0x101010);
+    }'''
+                    }
+                    if (oldWindowBackground) {
+                        if (line == '    }') oldWindowBackground = false
+                        return ''
+                    }
+                    if (line.contains('if (this.sharp != null)')) oldWindowCleanup = true
+                    if (oldWindowCleanup) {
+                        if (line == '        }') oldWindowCleanup = false
+                        return ''
+                    }
+                    if (line.contains('private TextureTarget sharp;') || line.contains('this.background(context,') ||
+                        line.contains('RenderSystem.enableBlend();') || line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem);$/) return ''
+                    if (line.contains('getTextureAtlas(') && line.contains('STRENGTH[i]')) {
+                        return '                g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, STRENGTH[i], x + 4, y + 4, 24, 24);'
+                    }
+                    if (line == '                    g.blit(') oldWindowSlot = true
+                    if (oldWindowSlot) {
+                        if (line.trim() != ');') return ''
+                        oldWindowSlot = false
+                        return '                    g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, BoryaSack.outline(BoryaSack.IN_WINDOW[i]), x + 3, y + 3, 16, 16);'
+                    }
+                    line = line.replace('translations.getString(Language.lang())', 'translations.getStringOr(Language.lang(), "")')
+                        .replace('g.renderOutline(', 'g.outline(')
+                        .replace('this.minecraft.getTimer()', 'this.minecraft.getDeltaTracker()')
+                        .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
+                        .replace('0.0625F, mouseX, mouseY, whomGen)', '0.0625F, whomGen)')
+                }
+                if (fileName == 'BoryaSack.java' && line.contains('"item/empty_')) {
+                    line = line.replace('item/empty_armor_slot_', 'container/slot/').replace('item/empty_slot_', 'container/slot/')
+                }
+
+                if (fileName == 'FabricClient.java') {
+                    if (line.contains('private record Frame(')) frameAdapter = true
+                    if (frameAdapter && line != '}') return ''
+                }
+                if (waterStart >= 0) {
+                    waterLine++
+                    if (waterLine == waterStart) return '''    private boolean shallowFlow;
+
+    @Override public boolean isInWater() {
+        return !shallowFlow && super.isInWater();
+    }
+
+    @Override public double getFluidHeight(TagKey<Fluid> tag) {
+        return shallowFlow && tag == FluidTags.WATER ? 0.0 : super.getFluidHeight(tag);
+    }
+
+    @Override protected boolean updateFluidInteraction() {
+        shallowFlow = false;
+        Vec3 before = getDeltaMovement();
+        boolean touching = super.updateFluidInteraction();
+        if (!super.isInWater() || isInLava()) return touching;
+        shallowFlow = Moves.WATER_REPAIRS && waterAtFeet() < 0.3;
+        if (shallowFlow) {
+            setDeltaMovement(before);
+            resetFallDistance();
+            clearFire();
+            return false;
+        }
+        if (!isPushedByFluid()) return touching;
+        Vec3 current = getDeltaMovement().subtract(before);
+        if (Moves.FLOW_ALONG_MOVE) {
+            Vec3 pushed = pushedFlow();
+            Vec3 along = pushed.lengthSqr() > 1.0E-10 ? alongMove() : null;
+            setDeltaMovement(along == null ? before : before.add(along.scale(pushed.dot(along) * Moves.SHARE_FLOW)));
+        } else {
+            setDeltaMovement(before.add(current.scale(Math.min(1.0, Moves.SHARE_FLOW))));
+        }
+        return touching;
+    }'''
+                    if (waterLine > waterStart && waterLine < waterEnd) return ''
+                }
+                if (handStart >= 0) {
+                    sourceLine++
+                    if (sourceLine >= handStart && sourceLine <= handStart + 6) return ''
+                }
+                if (fileName in ['BoryaWindowFigure.java', 'BoryaWindowBeings.java']) {
+                    line = line.replace('.attackAnim,', '.getSwingAnimation(1.0F),')
+                }
+                if (legacySwing && (swingIndex > 0 || line.trim() == swingUpdate[0])) {
+                    if (line.trim() != swingUpdate[swingIndex]) {
+                        throw new GradleException("Unexpected legacy swing update in ${fileName}")
+                    }
+                    swingIndex = (swingIndex + 1) % swingUpdate.size()
+                    return ''
+                }
+                if (savedData) {
+                    line = line.replace('extends SavedData', 'extends net.donila.friend.platform.FabricPortSavedData')
+                        .replace('net.minecraft.world.level.saveddata.SavedData.Factory', 'net.donila.friend.platform.FabricPortSavedData.Factory')
+                        .replace('storage.set(NAME, data)', 'storage.set(FACTORY, NAME, data)')
+                    if (line.contains('.getDataStorage()')) {
+                        line = line.replaceAll(portStorage, 'new net.donila.friend.platform.FabricPortSavedData.Storage($1)')
+                    }
+                } else if (fileName == 'WorldMark.java') {
+                    line = line.replace('.getDataStorage().save()', '.getDataStorage().saveAndJoin()')
+                }
+                if (line.startsWith('import ') && line ==~ removedImport) return ''
+                if (!line.startsWith('import ') && (line.contains('.screen') || line.contains('.setScreen('))) {
+                    // Only rewrite Minecraft receivers. Several screens have their own "screen" field.
+                    line = line.replaceAll(/\b(Minecraft\.getInstance\(\)|context\.client\(\)|minecraft|client|game)\.screen\b/, '$1.gui.screen()')
+                        .replaceAll(/\b(Minecraft\.getInstance\(\)|context\.client\(\)|minecraft|client|game)\.setScreen\(/, '$1.gui.setScreen(')
+                }
+                if (fileName == 'MarkScreen.java') {
+                    line = line.replace('keyCode == 257', 'keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN')
+                        .replace('keyCode == 335', 'keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER')
+                }
+                if (line.contains('Type.KEYSYM')) {
+                    // Minecraft 26 uses SDL scancodes. GLFW H (72) would bind Pause.
+                    if (line.contains('new KeyMapping(')) {
+                        def keys = ['79':'O', '75':'K', '82':'R', '66':'B', '72':'H',
+                                    '295':'F6', '296':'F7', '297':'F8', '298':'F9']
+                        line = line.replaceAll(/Type.KEYSYM, (\d+),/) { match, code ->
+                            if (!keys[code]) throw new GradleException("Unknown GLFW binding: $code")
+                            "Type.KEYSYM, com.mojang.blaze3d.platform.InputConstants.KEY_${keys[code]},"
+                        }
+                    }
+                    line = line.replace('Type.KEYSYM', 'Type.KEYBOARD')
+                        .replace('InputConstants.isKeyDown(game.getWindow().getWindow(), ', 'InputConstants.isKeyDown(')
+                        .replace('"category.mcfriend"', 'net.donila.friend.platform.FabricPortGui.KEYS')
+                }
+                if (fileName == 'McFriendFabric.java' && line.contains('void onInitialize() {')) {
+                    line += '\n        net.donila.friend.platform.FabricPortEntityData.initialize();\n        net.donila.friend.platform.FabricPortTickets.initialize();'
+                }
+                line = line.replace('Direction.getNearest(', 'Direction.getApproximateNearest(')
+                    .replace('player.playNotifySound(', 'net.donila.friend.platform.FabricPortPlayer.notifySound(player, ')
+                    .replace('this.you.playNotifySound(', 'net.donila.friend.platform.FabricPortPlayer.notifySound(this.you, ')
+                    .replace('MobEffects.DAMAGE_RESISTANCE', 'MobEffects.RESISTANCE')
+                    .replace('MobEffects.MOVEMENT_SLOWDOWN', 'MobEffects.SLOWNESS')
+                    .replace('MobEffects.HARM', 'MobEffects.INSTANT_DAMAGE')
+                    .replace('SoundEvents.CAT_HURT', 'net.donila.friend.platform.FabricPortPlayer.catHurt()')
+                if (fileName == 'WalkerEntity.java') {
+                    line = line.replace('.placeItemBackInInventory(held)', '.placeItemBackInInventory(held, net.minecraft.util.Prediction.SERVER_ONLY)')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    line = line.replace('this.pickaxe.broke(this, item);', 'this.pickaxe.broke(this, item.getItem());')
+                        .replace('public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {', '''@Override
+    public void onInterpolationStart(net.minecraft.world.entity.InterpolationHandler handler) {
+        var target = handler.target().position();
+        double x = target.x, y = target.y, z = target.z;''')
+                        .replace('super.lerpTo(x, y, z, yaw, pitch, interpolationSteps);', 'super.onInterpolationStart(handler);')
+                        .replace('getSlotForHand(hand)', 'hand')
+                        .replace('.getHolder(CHANGE_DUE_KIND)', '.get(CHANGE_DUE_KIND)')
+                        .replace('held.getItem() instanceof net.minecraft.world.item.DyeItem dye', 'held.has(net.minecraft.core.component.DataComponents.DYE)')
+                        .replace('dye.getDyeColor().getId()', 'held.get(net.minecraft.core.component.DataComponents.DYE).getId()')
+                        .replace('new DustParticleOptions(new Vector3f(0.95F, 0.1F, 0.15F),', 'new DustParticleOptions(0xF21926,')
+                }
+                if (fileName == 'WorldMark.java') {
+                    line = line.replace('import net.minecraft.world.level.chunk.storage.ChunkSerializer;', 'import net.minecraft.world.level.chunk.storage.SerializableChunkData;')
+                        .replace('ChunkSerializer.write(world3, piece3)', 'SerializableChunkData.copyOf(world3, piece3).write()')
+                        .replace('player.saveWithoutId(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.snapshot(player)')
+                        .replace('borya.saveWithoutId(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.snapshot(borya)')
+                } else if (fileName == 'Buildings.java') {
+                    line = line.replace('with.getSpawner().save(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.spawner(with)')
+                }
+                if (fileName == 'FriendEntity.java') {
+                    line = line.replace('readAdditionalSaveData(CompoundTag nbt)', 'readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput nbt)')
+                        .replace('addAdditionalSaveData(CompoundTag nbt)', 'addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput nbt)')
+                    if (line.contains('this.bag.createTag(')) {
+                        line = '        this.bag.storeAsItemList(nbt.list("Bag", net.minecraft.world.item.ItemStack.CODEC));'
+                    } else if (line.contains('this.bag.fromTag(')) {
+                        line = '        this.bag.fromItemList(nbt.listOrEmpty("Bag", net.minecraft.world.item.ItemStack.CODEC));'
+                    }
+                }
+                if (fileName in ['WalkerEntity.java', 'BoryaEntity.java', 'FriendEntity.java', 'Peeper.java']) {
+                    line = line.replace('void customServerAiStep()', 'void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel)')
+                        .replace('super.customServerAiStep()', 'super.customServerAiStep(serverLevel)')
+                        .replace('boolean hurt(DamageSource source, float amount)', 'boolean hurtServer(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount)')
+                        .replace('super.hurt(source, amount)', 'super.hurtServer(serverLevel, source, amount)')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    line = line.replace('return hurtCompanion(source, amount)', 'return hurtCompanion(serverLevel, source, amount)')
+                        .replace('boolean hurtCompanion(DamageSource source', 'boolean hurtCompanion(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source')
+                        .replace('void actuallyHurt(DamageSource source', 'void actuallyHurt(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source')
+                        .replace('super.actuallyHurt(source, amount)', 'super.actuallyHurt(serverLevel, source, amount)')
+                        .replace('boolean isInvulnerableTo(DamageSource damageSource)', 'boolean isInvulnerableTo(net.minecraft.server.level.ServerLevel serverLevel, DamageSource damageSource)')
+                        .replace('super.isInvulnerableTo(damageSource)', 'super.isInvulnerableTo(serverLevel, damageSource)')
+                        .replace('void startSleeping(BlockPos pos)', 'boolean startSleeping(BlockPos pos)')
+                        .replace('super.startSleeping(pos);', 'return super.startSleeping(pos);')
+                        .replace('this.dropLeash(true, true)', 'this.dropLeash()')
+                        .replace('void onEquippedItemBroken(Item item,', 'void onEquippedItemBroken(ItemStack item,')
+                        .replace('whomDat.hurt(this.changeDueHit()', 'whomDat.hurtOrSimulate(this.changeDueHit()')
+                        .replace('whomDat.hurtMarked = true', 'whomDat.syncVelocity = true')
+                        .replace('whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ());', 'whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ(), this.changeDueHit(), 1.0F);')
+                        .replace('void knockback(double strength, double x, double z)', 'void knockback(double strength, double x, double z, DamageSource source, float amount, boolean blocked)')
+                        .replace('super.knockback(strength, x, z)', 'super.knockback(strength, x, z, source, amount, blocked)')
+                        .replace('void blockUsingShield(LivingEntity attacker)', 'void blockUsingItem(net.minecraft.server.level.ServerLevel serverLevel, LivingEntity attacker, DamageSource source, float amount, boolean blocked)')
+                        .replace('super.blockUsingShield(attacker)', 'super.blockUsingItem(serverLevel, attacker, source, amount, blocked)')
+                        .replace('attacker.canDisableShield()', 'attacker.getSecondsToDisableBlocking() > 0.0F')
+                    // Vanilla now both evaluates and spends shield durability. Capture the result once.
+                    if (line.contains('private boolean inShieldNow;')) {
+                        line += '''
+    @Override
+    public java.util.Optional<Float> applyItemBlocking(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount) {
+        var result = super.applyItemBlocking(serverLevel, source, amount);
+        this.inShieldNow = result.isPresent() && amount > 0.0F;
+        return result;
+    }'''
+                    } else if (line.contains('boolean inShield = ')) {
+                        line = '        boolean inShield;'
+                    } else if (line.contains('this.inShieldNow = inShield &&')) {
+                        line = '        this.inShieldNow = false;'
+                    } else if (line.contains('painful = super.hurtServer(')) {
+                        line += '\n            inShield = this.inShieldNow;'
+                    }
+                }
+                if (fileName == 'WalkerEntity.java') {
+                    // Dispatch to the most-derived CompoundTag handler exactly once.
+                    if (line.contains('super.readAdditionalSaveData(nbt);') || line.contains('super.addAdditionalSaveData(nbt);')) {
+                        line = ''
+                    } else if (line.contains('void readAdditionalSaveData(CompoundTag nbt)')) {
+                        line = '''    @Override
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        net.donila.friend.platform.FabricPortEntitySave.restoreEquipment(input, this);
+        this.readAdditionalSaveData(net.donila.friend.platform.FabricPortEntitySave.read(input));
+    }
+''' + line
+                    } else if (line.contains('void addAdditionalSaveData(CompoundTag nbt)')) {
+                        line = '''    @Override
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        net.donila.friend.platform.FabricPortEntitySave.write(output, this::addAdditionalSaveData);
+    }
+''' + line
+                    }
+                }
+                line = line.replace('.getSharedSpawnPos()', '.getRespawnData().pos()')
+                    .replace('.isInstantenous()', '.isInstantaneous()')
+                if (fileName == 'Threat.java') {
+                    line = line.replace('UUID onPrep = neutral.getPersistentAngerTarget();', 'var targetRef = neutral.getPersistentAngerTarget(); UUID onPrep = targetRef == null ? null : targetRef.getUUID();')
+                } else if (fileName == 'Fight.java') {
+                    line = line.replace('setPersistentAngerTarget(wasThereOnPrep.getUUID())', 'setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(wasThereOnPrep.getUUID()))')
+                }
+                if (fileName in ['BoryaEntity.java', 'Peeper.java']) {
+                    line = line.replace('EntityDataSerializers.COMPOUND_TAG', 'net.donila.friend.platform.FabricPortEntityData.COMPOUND')
+                        .replace('EntityDataSerializers.OPTIONAL_UUID', 'EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE')
+                        .replace('EntityDataAccessor<java.util.Optional<UUID>> OWNER', 'EntityDataAccessor<java.util.Optional<net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.LivingEntity>>> OWNER')
+                        .replace('return this.entityData.get(OWNER);', 'return this.entityData.get(OWNER).map(net.minecraft.world.entity.EntityReference::getUUID);')
+                        .replace('set(OWNER, java.util.Optional.of(owner))', 'set(OWNER, java.util.Optional.of(net.minecraft.world.entity.EntityReference.of(owner)))')
+                }
+                if (fileName in ['WalkerEntity.java', 'Tools.java', 'CraftingOrder.java', 'FriendshipLoot.java']) {
+                    def stacks = 'net.donila.friend.platform.FabricPortStacks'
+                    line = line.replace('ItemStack.parse(', stacks + '.parse(')
+                        .replace('state.pendingGift.save(borya.registryAccess())', stacks + '.save(state.pendingGift, borya.registryAccess())')
+                        .replace('stack.save(borya.registryAccess())', stacks + '.save(stack, borya.registryAccess())')
+                        .replace('stack.save(this.registryAccess(), one)', stacks + '.save(stack, this.registryAccess(), one)')
+                        .replace('stack.save(registries)', stacks + '.save(stack, registries)')
+                        .replace('entry.getKey().save(this.registries)', stacks + '.save(entry.getKey(), this.registries)')
+                        .replace('whenName.getLong(r2.name)', 'whenName.getLongOr(r2.name, 0L)')
+                }
+                if (line.contains('new TextureTarget(')) {
+                    line = line.replaceAll(/new TextureTarget\(([^,]+), ([^,]+), (true|false), Minecraft\.ON_OSX\)/) { all, width, height, depth ->
+                        def format = 'com.mojang.renderpearl.api.GpuFormat'
+                        def depthFormat = depth == 'true' ? format + '.D32_FLOAT' : 'null'
+                        "new TextureTarget(\"mcfriend/$fileName\", $width, $height, ${format}.RGBA8_UNORM, $depthFormat)"
+                    }
+                }
+                line = line.replace('void resize(Minecraft client, int width, int height)', 'void resize(int width, int height)')
+                    .replace('.resize(client, width, height)', '.resize(width, height)')
+                    .replace('.getType().is(EntityTypeTags.', '.getType().builtInRegistryHolder().is(EntityTypeTags.')
+                    .replace('.registryOrThrow(Registries.', '.lookupOrThrow(Registries.')
+                if (line.contains('.resize(')) line = line.replace(', Minecraft.ON_OSX);', ');')
+                if (fileName in ['MineScreen.java', 'SkillsScreen.java', 'FightScreen.java', 'BranchScreen.java',
+                                 'BoryaWindowScreen.java', 'WheelScreen.java']) {
+                    line = line.replace('import com.mojang.blaze3d.vertex.PoseStack;', 'import net.donila.friend.platform.FabricPortGui;')
+                        .replace('PoseStack pose = context.pose();', 'FabricPortGui.Pose pose = new FabricPortGui.Pose(context.pose());')
+                        .replace('PoseStack pose = g.pose();', 'FabricPortGui.Pose pose = new FabricPortGui.Pose(g.pose());')
+                        .replace('PoseStack pose,', 'FabricPortGui.Pose pose,')
+                        .replace('pose.last().pose()', 'pose.matrix()')
+                        .replace('g.pose().last().pose()', 'net.donila.friend.platform.FabricPortGui.matrix(g.pose())')
+                        .replace('g.pose().pushPose()', 'g.pose().pushMatrix()')
+                        .replace('g.pose().popPose()', 'g.pose().popMatrix()')
+                        .replace('g.pose().translate(0.0F, 0.0F, 400.0F);', 'g.nextStratum();')
+                        .replaceAll(/(g\.pose\(\)\.(?:translate|scale)\(.*), [01]\.0F\);/, '$1);')
+                        .replace('context.flush();', 'context.nextStratum();')
+                        .replace('g.flush();', 'g.nextStratum();')
+                        .replace('context.renderTooltip(this.font, Component.literal(', 'context.setTooltipForNextFrame(Component.literal(')
+                        .replace('g.renderTooltip(this.font, above,', 'g.setTooltipForNextFrame(this.font, above,')
+                        .replace('TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, 0)', 'TooltipRenderUtil.extractTooltipBackground(g, x, y, w, h, null)')
+                        .replace('SimpleSoundInstance.forUI(z2,', 'SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(z2),')
+                }
+                if (fileName.endsWith('Screen.java')) {
+                    line = line.replace('(int keyCode, int scanCode, int modifiers) {', '(net.minecraft.client.input.KeyEvent keyEvent) {\n        int keyCode = keyEvent.key(), modifiers = keyEvent.modifiers();')
+                        .replace('button == 0', 'mouseEvent.buttonInfo().isLeftMouse()')
+                        .replace('button != 0', '!mouseEvent.buttonInfo().isLeftMouse()')
+                        .replace('button == 1', 'mouseEvent.buttonInfo().isRightMouse()')
+                        .replace('.matches(keyCode, scanCode)', '.matches(keyEvent)')
+                        .replace('super.keyPressed(keyCode, scanCode, modifiers)', 'super.keyPressed(keyEvent)')
+                        .replace('super.keyReleased(keyCode, scanCode, modifiers)', 'super.keyReleased(keyEvent)')
+                        .replace('mouseClicked(double mouseX, double mouseY, int button) {', 'mouseClicked(net.minecraft.client.input.MouseButtonEvent mouseEvent, boolean doubleClick) {')
+                        .replace('mouseReleased(double mouseX, double mouseY, int button) {', 'mouseReleased(net.minecraft.client.input.MouseButtonEvent mouseEvent) {')
+                        .replace('mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {', 'mouseDragged(net.minecraft.client.input.MouseButtonEvent mouseEvent, double deltaX, double deltaY) {')
+                        .replace('super.mouseClicked(mouseX, mouseY, button)', 'super.mouseClicked(mouseEvent, doubleClick)')
+                        .replace('super.mouseReleased(mouseX, mouseY, button)', 'super.mouseReleased(mouseEvent)')
+                        .replace('super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)', 'super.mouseDragged(mouseEvent, deltaX, deltaY)')
+                        .replace('mouseHandler.xpos() * window.getWidth() / Math.max(1, window.getScreenWidth())', 'mouseHandler.getScaledXPos(window) * window.getWidth() / Math.max(1, window.getGuiScaledWidth())')
+                        .replace('mouseHandler.ypos() * window.getHeight() / Math.max(1, window.getScreenHeight())', 'mouseHandler.getScaledYPos(window) * window.getHeight() / Math.max(1, window.getGuiScaledHeight())')
+                    if (line.contains('net.minecraft.client.input.MouseButtonEvent mouseEvent')) {
+                        line += '\n        double mouseX = mouseEvent.x(), mouseY = mouseEvent.y();'
+                    }
+                }
+                if (fileName.endsWith('Screen.java') && line.contains('render')) {
+                    line = line.replaceAll(/public void (render|renderBackground)\(GuiGraphics (\w+), int mouseX, int mouseY, float (\w+)\) \{/) { match, oldMethod, gui, delta ->
+                        def method = oldMethod == 'render' ? 'extractRenderState' : 'extractBackground'
+                        "public void ${method}(GuiGraphics ${gui}) {\n" +
+                            "        int mouseX = ${gui}.mouseX(), mouseY = ${gui}.mouseY();\n" +
+                            "        float ${delta} = ${gui}.partialTicks();"
+                    }
+                    line = line.replaceAll(/super\.render\((graphics|context), mouseX, mouseY, (delta|partialTick)\)/, 'super.extractRenderState($1)')
+                    // Screen.extractRenderStateWithTooltipAndSubtitles already extracts the background.
+                    if (line.trim() ==~ /(?:this\.)?renderBackground\((graphics|context|g), mouseX, mouseY, (delta|share2)\);/) return ''
+                }
+                String adapted = line
+                if (line.contains('.blit(')) {
+                    adapted = adapted.replaceAll(/\b(g|graphics|context)\.blit\(/,
+                        'net.donila.friend.platform.FabricPortGui.blit($1,')
+                }
+                if (line.contains(' instanceof ')) {
+                    adapted = adapted.replaceAll(typedItem) { all, kind -> ".is(net.minecraft.tags.ItemTags.${typeTags[kind]})" }
+                        .replace('what instanceof PickaxeItem', 'what.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.PICKAXES)')
+                }
+                if (line.contains('((BedItem)bed.getItem()).getBlock()')) {
+                    adapted = line.replace('((BedItem)bed.getItem()).getBlock();',
+                        'Block.byItem(bed.getItem()); if (!(which instanceof BedBlock)) return false;')
+                }
+                if (adapted.contains(' instanceof TieredItem') || adapted.contains(' instanceof ArmorItem')) {
+                    adapted = adapted.replaceAll(/(\w+)\.getItem\(\) instanceof (TieredItem|ArmorItem)/) { all, stack, type ->
+                        "net.donila.friend.platform.FabricPortGear.classify($stack) instanceof " +
+                            type
+                    }
+                }
+                if (adapted.contains('ArmorMaterial')) {
+                    adapted = adapted.replace('Holder<ArmorMaterial>', 'ArmorMaterial')
+                        .replace('ArmorMaterials.CHAIN', 'ArmorMaterials.CHAINMAIL')
+                        .replace('ArmorMaterials.TURTLE', 'ArmorMaterials.TURTLE_SCUTE')
+                        .replace('!material.equals(ArmorMaterials.IRON)', '!material.equals(ArmorMaterials.COPPER) && !material.equals(ArmorMaterials.IRON)')
+                    if (adapted.trim() == 'material.equals(ArmorMaterials.IRON)') {
+                        adapted = adapted.replace('material.equals(ArmorMaterials.IRON)', 'material.equals(ArmorMaterials.COPPER) ? "медная" : material.equals(ArmorMaterials.IRON)')
+                    }
+                }
+                if (adapted.contains('t.getTier()')) {
+                    // Copper shares the stone skill tier but retains its own display name and damage.
+                    if (adapted.trim() == 't.getTier() == Tiers.STONE') {
+                        def copper = fileName == 'Tools.java' ? '(he ? "медный" : "медная")' : '"медный"'
+                        adapted = adapted.replace('t.getTier() == Tiers.STONE', "t.getTier() == Tiers.COPPER ? ${copper} : t.getTier() == Tiers.STONE")
+                    } else {
+                        adapted = adapted.replace('t.getTier() == Tiers.STONE', '(t.getTier() == Tiers.STONE || t.getTier() == Tiers.COPPER)')
+                    }
+                    adapted = adapted.replace('t.getTier().getAttackDamageBonus()', 't.getTier().attackDamageBonus()')
+                }
+                // A sound set may omit individual events. Preserve the silent case.
+                if (line.contains('SoundType sound =')) {
+                    adapted = line.replace('.getSoundType()', ".getSounds(${soundLevel})") +
+                        " if (sound.${soundKind}().isPresent())"
+                } else if (line.contains('.getSoundType().getPlaceSound()')) {
+                    adapted = line.replaceAll(/(\w+)\.playSound\(null, (.+?), (\w+)\.getSoundType\(\)\.getPlaceSound\(\),/) { all, level, pos, state ->
+                        "if (${state}.getSounds(${level}).placeSound().isPresent()) ${level}.playSound(null, ${pos}, ${state}.getSounds(${level}).placeSound().orElseThrow().value(),"
+                    }
+                }
+                adapted = adapted.replace('sound.getPlaceSound()', 'sound.placeSound().orElseThrow().value()')
+                    .replace('sound.getHitSound()', 'sound.hitSound().orElseThrow().value()')
+                // Most literals occur in very few lines. Avoid a Matcher allocation for every rule.
+                for (def rule : patterns) {
+                    if (adapted.contains(rule[0])) adapted = rule[1].matcher(adapted).replaceAll(rule[2])
+                }
+                if (fileName == 'ModSettingsScreen.java') {
+                    adapted = adapted.replace('setFormatter(', 'addFormatter(')
+                }
+                if (fileName == 'BoryaBagScreen.java') {
+                    adapted = adapted.replace('super(menu, your, title);', 'super(menu, your, title, 176, 204);')
+                        .replace('this.imageHeight = 204;', '')
+                        .replace('this.renderTooltip(context, mouseX, mouseY);', '')
+                        .replace('protected void renderBg(GuiGraphicsExtractor context, float delta, int mouseX, int mouseY) {', 'public void extractBackground(GuiGraphicsExtractor context) { super.extractBackground(context);')
+                        .replace('protected void renderLabels(GuiGraphicsExtractor context, int mouseX, int mouseY)', 'protected void extractLabels(GuiGraphicsExtractor context)')
+                        .replace('super.renderLabels(context, mouseX, mouseY)', 'super.extractLabels(context)')
+                        .replace('hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {', 'hasClickedOutside(double mouseX, double mouseY) { int left = leftPos, top = topPos;')
+                        .replace('super.hasClickedOutside(mouseX, mouseY, left, top, button)', 'super.hasClickedOutside(mouseX, mouseY)')
+                }
+                if (fileName == 'MarkScreen.java') {
+                    adapted = adapted.replace('game.fpsString', 'game.getFps()')
+                        .replace('Screen.hasShiftDown()', 'keyEvent.hasShiftDown()')
+                        .replace('new MultiLineEditBox(this.font, left, withTop, width, 80, Component.empty(), this.title)', 'MultiLineEditBox.builder().setX(left).setY(withTop).build(this.font, width, 80, this.title)')
+                }
+                if (fileName in ['RecoveryHud.java', 'PointerHud.java', 'BubbleHud.java']) {
+                    adapted = adapted.replace('.options.hideGui', '.gui.hud.isHidden()')
+                        .replace('game.gui.getChat().addMessage(', 'game.gui.hud.getChat().addClientSystemMessage(')
+                        .replace('.gameRenderer.getMainCamera()', '.gameRenderer.mainCamera()')
+                        .replace('mainCamera().getYRot()', 'mainCamera().yRot()')
+                        .replace('camera.getYRot()', 'camera.yRot()')
+                        .replace('camera.getPosition()', 'camera.position()')
+                        .replace('minecraft.gameRenderer.getProjectionMatrix(minecraft.options.fov().get().doubleValue())', 'camera.getViewRotationProjectionMatrix(new Matrix4f())')
+                        .replace('matrix.mul(new Matrix4f().rotation(new Quaternionf(camera.rotation()).conjugate()));', '')
+                    if (adapted.contains('graphics.setColor(')) return ''
+                    if (adapted.contains('FabricPortGui.blit(graphics,dotSprite(distance)')) {
+                        return '        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, dotSprite(distance), dotX, dotY, 0.0F, 0.0F, 9, 9, 9, 9, marker | 0xFF000000);'
+                    }
+                }
+                if (fileName == 'SkillSounds.java') {
+                    adapted = adapted.replace('SimpleSoundInstance.forUI(z2,', 'SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(z2),')
+                }
+                if (fileName == 'SkillHover.java') {
+                    adapted = adapted.replace('SoundEvents.STONE_BREAK', 'net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.break"))')
+                        .replace('SoundEvents.CAT_PURREOW', 'SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purreowSound().orElseThrow().value()')
+                        .replace('SoundEvents.CHICKEN_AMBIENT', 'SoundEvents.CHICKEN_SOUNDS.get(net.minecraft.world.entity.animal.chicken.ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().orElseThrow().value()')
+                }
+                if (fileName == 'Sounds.java' && adapted.contains('SoundEvents.CAT_PURR,')) {
+                    adapted = adapted.replace('SoundEvents.CAT_PURR,', 'SoundEvents.CAT_SOUNDS.get(net.minecraft.world.entity.animal.feline.CatSoundVariants.SoundSet.CLASSIC).adultSounds().purrSound().orElseThrow(),')
+                }
+                adapted = adapted.replace('SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F)', 'SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)')
+                if (fileName.endsWith('Screen.java')) {
+                    adapted = adapted.replace('g.renderItem(', 'g.item(').replace('g.renderItemDecorations(', 'g.itemDecorations(')
+                }
+                if (fileName == 'FabricClient.java') {
+                    adapted = adapted.replace('import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;', 'import net.minecraft.client.core.registries.BuiltInClientRegistries;')
+                        .replace('import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;', 'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;')
+                        .replace('HudRenderCallback.EVENT.register(callback::accept);',
+                            'HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("mcfriend", "hud"), gui -> callback.accept(gui, gui.deltaTracker()));')
+                        .replace('MenuScreens.register(type, screen);',
+                            'net.minecraft.core.Registry.register(BuiltInClientRegistries.MENU_SCREEN, net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), screen);')
+                        .replace('EntityRendererRegistry.register(type, provider);',
+                            'net.minecraft.core.Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);')
+                        .replace('afterKeyPress(screen).register(callback::press)',
+                            'afterKeyPress(screen).register((active, key) -> callback.press(active, key.key(), key.keycode(), key.modifiers()))')
+                }
+                if (fileName in ['Client.java', 'FabricClient.java']) {
+                    if (adapted.contains('import net.minecraft.client.renderer.MultiBufferSource;') ||
+                        adapted.contains('import net.fabricmc.fabric.api.client.rendering.v1.WorldRender')) return ''
+                    adapted = adapted.replace('WorldRenderEvents.AFTER_ENTITIES.register(context -> callback.accept(new Frame(context)));', 'net.donila.friend.client.LevelSubmits.register(callback);')
+                }
+                if (fileName == 'Client.java') {
+                    if (adapted.trim() == 'PoseStack matrixStack();') return ''
+                    adapted = adapted.replace('MultiBufferSource consumers();', 'void submit(java.util.function.Consumer<net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext> command);')
+                }
+                if (fileName == 'McFriendClient.java') {
+                    if (adapted.contains("afterEntities(ChiselRenderer::render)")) return "        net.donila.friend.client.WorldMarks.register();"
+                    if (adapted =~ /afterEntities\((EyesDebug|PathDebug|Box|RouteDebug|Placed)Renderer::render\)/) return ""
+                    adapted = adapted.replace('payload.data().getBoolean("PersonalCompanions")', 'payload.data().getBooleanOr("PersonalCompanions", false)')
+                    if (adapted.trim() == 'client.player') adapted = '                            net.donila.friend.platform.FabricPortPlayer.message(client.player,'
+                    if (adapted.trim().startsWith('.displayClientMessage(')) adapted = adapted.replace('.displayClientMessage(', '')
+                }
+                if (fileName == 'ClientCheck.java') {
+                    adapted = adapted.replace('key.matches(code, scan)', 'key.matches(new net.minecraft.client.input.KeyEvent(code, scan, mods, false))')
+                        .replace('Screen.hasControlDown()', 'game.hasControlDown()')
+                        .replace('Screen.hasShiftDown()', 'game.hasShiftDown()')
+                }
+                if (fileName == 'Ae2Module.java') adapted = adapted.replace('ItemArgument.getItem(context, "item").getItem()', 'ItemArgument.getItem(context, "item").item().value()')
+                if (fileName == 'Workshop.java' && adapted.contains('SoundEvents.WOOD_HIT')) {
+                    adapted = "if (world3.getBlockState(this.craftingTable).getSounds(world3).hitSound().isPresent()) " + adapted.trim().replace('SoundEvents.WOOD_HIT', 'world3.getBlockState(this.craftingTable).getSounds(world3).hitSound().orElseThrow().value()')
+                }
+                if (fileName == 'Smeltery.java' && adapted.contains('SoundEvents.STONE_PLACE')) {
+                    adapted = "if (world3.getBlockState(this.furnace).getSounds(world3).placeSound().isPresent()) " + adapted.trim().replace('SoundEvents.STONE_PLACE', 'world3.getBlockState(this.furnace).getSounds(world3).placeSound().orElseThrow().value()')
+                }
+                if (fileName == 'HimselfIntoMine.java' && adapted.contains('SoundEvents.WOOD_PLACE')) {
+                    adapted = "if (world3.getBlockState(torchWhere).getSounds(world3).placeSound().isPresent()) " + adapted.trim().replace('SoundEvents.WOOD_PLACE', 'world3.getBlockState(torchWhere).getSounds(world3).placeSound().orElseThrow().value()')
+                }
+                if (fileName == 'PlaysWithCrystals.java' && adapted.contains('SoundEvents.AMETHYST_BLOCK_STEP')) {
+                    adapted = "if (net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState().getSounds(who.level()).stepSound().isPresent()) " + adapted.trim().replace('SoundEvents.AMETHYST_BLOCK_STEP', 'net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK.defaultBlockState().getSounds(who.level()).stepSound().orElseThrow().value()')
+                }
+                if (fileName == 'FabricEvents.java') adapted = adapted.replace('ServerTickEvents.END_WORLD_TICK', 'ServerTickEvents.END_LEVEL_TICK')
+                if (fileName == 'OtherWorld.java') adapted = adapted.replace('world3.getForcedChunks()', 'world3.getForceLoadedChunks()')
+                if (fileName == 'Boom.java') adapted = adapted.replace('who.hasImpulse = true', 'who.needsSync = true')
+                if (fileName == 'Threat.java') adapted = adapted.replace('neutral.isAngryAtAllPlayers(mob.level())',
+                        'mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel && neutral.isAngryAtAllPlayers(serverLevel)')
+                if (fileName == 'GiftsCheck.java') adapted = adapted.replace('.getHolderOrThrow(Enchantments.', '.getOrThrow(Enchantments.')
+                if (fileName == 'Call.java') adapted = adapted.replace('server.teleportTo(world, x, walker.getY(), z, server.getYRot(), server.getXRot())',
+                        'server.teleportTo(world, x, walker.getY(), z, java.util.Set.of(), server.getYRot(), server.getXRot(), false)')
+                if (fileName == 'BetaCheck.java') adapted = adapted.replace('-3100.5, 90.0F, 0.0F))', '-3100.5, java.util.Set.of(), 90.0F, 0.0F, false))')
+                if (fileName == 'Carved.java') adapted = adapted.replace('Fluids.WATER.getSource(false)', 'Fluids.WATER.getSource()')
+                if (fileName == 'Stamp.java') adapted = adapted.replace('BuiltInRegistries.BLOCK.asLookup()', 'BuiltInRegistries.BLOCK')
+                if (fileName == 'CreateTerrain.java') {
+                    adapted = adapted.replace('state.getValues().entrySet().stream()', 'state.getValues()')
+                        .replace('property.getKey().getName()', 'property.property().getName()')
+                        .replace('property.getValue()', 'property.value()')
+                }
+                if (fileName == 'Flower.java') adapted = adapted.replace('who.getOffhandItem().is(ItemTags.FLOWERS)',
+                        'who.getOffhandItem().getItem() instanceof net.minecraft.world.item.BlockItem flower && flower.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.FLOWERS)')
+                if (fileName == 'Sights.java') adapted = adapted.replace('state.is(BlockTags.TALL_FLOWERS)', 'state.is(BlockTags.FLOWERS)')
+                if (fileName == 'Ae2Module.java') adapted = adapted.replace('ItemArgument.item(buildContext)', 'ItemArgument.item()')
+                if (fileName == 'Husbandry.java') adapted = adapted.replace('this.sheep.shear(SoundSource.NEUTRAL)',
+                        'this.sheep.shear(world3, SoundSource.NEUTRAL, HouseholdChests.firstInSack(who, THIS_SHEARS))')
+                if (fileName == 'Wood.java') adapted = adapted.replace('getPrecipitationAt(where)', 'getPrecipitationAt(where, world3.getSeaLevel())')
+                if (fileName == 'HouseholdHelp.java') adapted = adapted.replace('getShort("BurnTime")', 'getIntOr("lit_time_remaining", 0)')
+                if (fileName == 'SplashPotionReaction.java' || fileName == 'CloudPotionReaction.java') {
+                    adapted = adapted.replace('AbstractThrownPotion', 'ThrownSplashPotion')
+                        .replace('method = "applySplash"', 'method = "onHitAsPotion"')
+                        .replace('method = "tick"', 'method = "serverTick"')
+                        .replace('applyInstantenousEffect(Lnet/', 'applyInstantaneousEffect(Lnet/minecraft/server/level/ServerLevel;Lnet/')
+                        .replace('instant(MobEffect effect, Entity source', 'instant(MobEffect effect, net.minecraft.server.level.ServerLevel level, Entity source')
+                        .replace('effect.applyInstantenousEffect(source,', 'effect.applyInstantaneousEffect(level, source,')
+                }
+                if (fileName == 'BoryaTab.java') {
+                    adapted = adapted.replace('GameProfile ownerProfile = online == null', 'net.minecraft.server.players.NameAndId ownerProfile = online == null')
+                        .replace('server.getProfileCache().get(owner).orElse(null) : online.getGameProfile()', 'server.services().nameToIdCache().get(owner).orElse(null) : online.nameAndId()')
+                        .replace('ownerProfile.getName()', 'ownerProfile.name()')
+                        .replace('GameProfile profile = new GameProfile(id, PROFILE_NAME);', 'GameProfile profile = new GameProfile(id, PROFILE_NAME,')
+                        .replace('profile.getProperties().put(ICON_MARK, new Property(ICON_MARK, "1"));', '    new com.mojang.authlib.properties.PropertyMap(com.google.common.collect.ImmutableMultimap.of(ICON_MARK, new Property(ICON_MARK, "1"))));')
+                        .replace('GameType.SURVIVAL, name, null);', 'GameType.SURVIVAL, name, true, 0, null);')
+                }
+                if (fileName == 'BoryaTabIcon.java') {
+                    adapted = adapted.replace('getProfile().getProperties()', 'getProfile().properties()')
+                        .replace('new PlayerSkin(TEXTURE, null, null, null, PlayerSkin.Model.WIDE, true)',
+                            'new PlayerSkin(new net.minecraft.core.ClientAsset.ResourceTexture(McFriend.id("gui/borya_tab"), TEXTURE), null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, true)')
+                }
+                if (fileName == 'SelfCheck.java' && adapted.contains('Direction.fromDelta(')) {
+                    adapted = adapted.replace('Direction.fromDelta(', 'Direction.getNearest(').replace('));', '), null);')
+                }
+                if (adapted.contains('Blocks.') || adapted.contains('Items.')) {
+                    adapted = adapted.replaceAll(variant) { match, registry, color, kind ->
+                        def group = dyedCollections.contains(kind) ? 'DYED_' + kind : kind
+                        def accessor = color == 'LIGHT_BLUE' ? 'lightBlue' :
+                            color == 'LIGHT_GRAY' ? 'lightGray' : color.toLowerCase(java.util.Locale.ROOT)
+                        "${registry}.${group}.${accessor}()"
+                    }
+                }
+                adapted = adapted.replaceAll(/\.isClientSide\b(?!\s*\()/, '.isClientSide()')
+                adapted = adapted.replace('InteractionResult.sidedSuccess(this.level().isClientSide())',
+                    '(this.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME)')
+                adapted = adapted.replaceAll(/(?<!getNavigation\(\))\.moveTo\(/, '.snapTo(')
+                adapted = adapted.replaceAll(/(?<!\btag)\.location\(\)/, '.identifier()')
+                if (fileName == 'SkillSounds.java') adapted = adapted.replace('z2.getLocation()', 'z2.location()')
+                if (fileName == 'WorldCopy.java') {
+                    adapted = adapted.replace('new LevelChunkSection(place2)', 'new LevelChunkSection(net.minecraft.world.level.chunk.PalettedContainerFactory.create(place2))')
+                        .replace('toward.block2.getNoiseBiome(', 'toward.block2.getBiome(')
+                    if (adapted.contains('public float getShade(')) {
+                        adapted = '''    public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? net.minecraft.world.level.CardinalLighting.DEFAULT : level.cardinalLighting();
+    }
+
+''' + adapted
+                    }
+                }
+                if (fileName == 'McFriendFabric.java' && adapted.contains('LootrPort.install();')) {
+                    return '                McFriend.LOGGER.warn("Lootr orders are unavailable on Fabric 26.4.1 until a compatible Lootr API is released");'
+                }
+                if (fileName == 'ParticleLightFromWindow.java') {
+                    adapted = adapted.replace('method = "getLightColor"', 'method = "getLightCoords"')
+                        .replace('LevelRenderer.getLightColor(WorldCopy.HE, where)', 'net.minecraft.util.LightCoordsUtil.getLightCoords(WorldCopy.HE, where)')
+                }
+                if (fileName == 'BoryaWindowClient.java') {
+                    if (adapted == 'import org.lwjgl.glfw.GLFW;') return ''
+                    if (adapted.contains('long window = game.getWindow().getWindow()')) return ''
+                    adapted = adapted.replace('GLFW.glfwGetMouseButton(window, button.getValue()) == 1', 'key.isDown()')
+                        .replace('InputConstants.isKeyDown(window, button.getValue())', 'InputConstants.isKeyDown(button.getValue())')
+                        .replace('packet.data().getList("entries", 10)', 'packet.data().getListOrEmpty("entries")')
+                }
+                if (fileName in ['BoryaDoll.java', 'BeingsInWindow.java']) {
+                    if (adapted.contains('this.oAttackAnim = this.accepted')) return '        net.donila.friend.client.WindowAnimation.update(this, !this.accepted, f.windup(), f.rightSide());'
+                    if (adapted.contains('alive.oAttackAnim = newName')) return '            net.donila.friend.client.WindowAnimation.update(alive, newName, with.windup(), with.rightSide());'
+                    if (adapted.contains('.swingingArm =') || adapted.contains('.attackAnim =')) return ''
+                    adapted = adapted.replace('this.oAttackAnim = this.attackAnim;', 'net.donila.friend.client.WindowAnimation.hold(this);')
+                        .replace('alive.oAttackAnim = alive.attackAnim;', 'net.donila.friend.client.WindowAnimation.hold(alive);')
+                }
+                if (fileName == 'WheelScreen.java') {
+                    if (adapted.trim() in ['RenderSystem.enableBlend();', 'RenderSystem.defaultBlendFunc();'] || adapted.contains('g.setColor(')) return ''
+                    adapted = adapted.replace('VertexConsumer brush', 'WheelGeometry brush')
+                        .replace('g.bufferSource().getBuffer(RenderType.gui())', 'new WheelGeometry()')
+                        .replace('g.nextStratum();', 'brush.submit(g); g.nextStratum();')
+                        .replace('BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);', 'BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h, o);')
+                        .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
+                        .replace('0.0625F, mouseX, mouseY, borya)', '0.0625F, borya)')
+                }
+                adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
+                adapted = adapted.replaceAll(playerMessage) { match, player ->
+                    "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
+                }
+                adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
+                    "net.minecraft.world.entity.EntityTypes.${constant}"
+                }
+                if (adapted.contains('.swing(')) {
+                    adapted = adapted.replaceAll(/\.swing\((InteractionHand\.(?:MAIN|OFF)_HAND)\)/,
+                        '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false)')
+                }
+                if (adapted.contains('.create(')) {
+                    adapted = adapted.replaceAll(/((?:(?:EntityTypes|ModEntities)\.[A-Z_]+|kind)\.create\((?:\w+\.)?world3)\)/,
+                        '$1, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
+                }
+                if (adapted.contains('.spawnAtLocation(')) {
+                    adapted = adapted.replaceAll(/^(\s*(?:if \(.+\) )?)(who|this|borya)\.spawnAtLocation\((.*)\);$/,
+                        '$1if ($2.level() instanceof net.minecraft.server.level.ServerLevel dropLevel) $2.spawnAtLocation(dropLevel, $3);')
+                }
+                if (adapted.contains('.teleportTo(')) {
+                    adapted = adapted.replaceAll(/(\.teleportTo\((?:(?:\w+\.)?world3|edge|\(ServerLevel\)b\.level\(\)), [^,]+, (?:ground\([^)]*\)|[^,]+), [^,]+), ([^,]+), ([^,]+)\);$/,
+                        '$1, java.util.Set.of(), $2, $3, false);')
+                }
+                adapted = adapted.replaceAll(worldTimeRead) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
+                }
+                adapted = adapted.replaceAll(worldTimeWrite) { match, level ->
+                    "net.donila.friend.platform.FabricPortWorld.setDayTime(${level}, "
+                }
+                adapted = adapted.replaceAll(maxBuildHeight) { match, level ->
+                    "(${level}.getMaxY() + 1)"
+                }
+                adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
+                adapted = adapted.replace('.getMinSection()', '.getMinSectionY()')
+                    .replace('.getRecipeManager()', '.recipeAccess()')
+                if (fileName == 'WoodenThings.java') {
+                    adapted = adapted.replace('assemble(entrance, world3.registryAccess())', 'assemble(entrance)')
+                }
+                if (adapted.contains('_ORES)')) {
+                    adapted = adapted.replaceAll(~/(world3\.getBlockState\(n2\)|\bstate|\bs)\.is\(BlockTags\.(COAL|DIAMOND|LAPIS|EMERALD|REDSTONE)_ORES\)/) { match, state, ore ->
+                        "(${state}.is(net.minecraft.world.level.block.Blocks.${ore}_ORE) || ${state}.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_${ore}_ORE))"
+                    }
+                }
+                adapted = adapted.replace('.blocksMotion()', '.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)')
+                    .replace('.getType().isSame(Fluids.WATER)', '.is(net.minecraft.tags.FluidTags.WATER)')
+                if (fileName == 'BoryaBag.java') {
+                    adapted = adapted.replace('new Slot(sack, slot, 8 + i * 18, 18 + row * 18)', 'new Slot(sack, slot, 8 + i * 18, 18 + row * 18, Slot.Section.CONTAINER)')
+                        .replace('new Slot(hand, 0, -30, 18)', 'new Slot(hand, 0, -30, 18, Slot.Section.EQUIPMENT)')
+                        .replace('103 + down + row * 18))', '103 + down + row * 18, Slot.Section.INVENTORY))')
+                        .replace('161 + down))', '161 + down, Slot.Section.HOTBAR))')
+                        .replace('super(boxN, place3, x, y);', 'super(boxN, place3, x, y, Slot.Section.EQUIPMENT);')
+                        .replace('Pair<Identifier, Identifier> getNoItemIcon()', 'Identifier getNoItemIcon()')
+                        .replace('this.outline == null ? null : Pair.of(InventoryMenu.BLOCK_ATLAS, this.outline)', 'this.outline')
+                }
+                if (fileName == 'BoryaWindow.java') {
+                    adapted = adapted.replace('import net.minecraft.world.item.Equipable;', '')
+                        .replace('Equipable in = Equipable.get(stack);', 'var in = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);')
+                        .replace('in.getEquipmentSlot()', 'in.slot()')
+                        .replace('super(boxN, place3, 0, 0);', 'super(boxN, place3, 0, 0, Slot.Section.EQUIPMENT);')
+                }
+                if (fileName == 'Eat.java' || fileName == 'Rules.java') {
+                    def foodStack = fileName == 'Eat.java' ? 's' : 'stack'
+                    adapted = adapted.replace('import net.minecraft.world.food.FoodProperties.PossibleEffect;', '')
+                        .replace('import net.minecraft.world.item.DiggerItem;', '')
+                        .replace('stack.getItem() instanceof DiggerItem', 'stack.has(net.minecraft.core.component.DataComponents.TOOL)')
+                        .replace('for (PossibleEffect ', 'for (var ')
+                        .replace('food.effects()', "net.donila.friend.platform.FabricPortFood.effects(${foodStack})")
+                        .replace('.effect().getEffect().value()', '.getEffect().value()')
+                        .replace('var properties = portion.get(net.minecraft.core.component.DataComponents.FOOD);', 'var bowl = net.donila.friend.platform.FabricPortFood.remainder(portion);')
+                        .replace('if (properties != null) properties.usingConvertsTo().ifPresent(stack -> HouseholdChests.placedThing(who, stack));', 'if (!bowl.isEmpty()) HouseholdChests.placedThing(who, bowl);')
+                        .replace('who.eat(world3, s.copyWithCount(1), (FoodProperties)s.get(DataComponents.FOOD));', 's.copyWithCount(1).finishUsingItem(world3, who);')
+                        .replace('z2.hurt(who.damageSources().mobAttack(who), STRENGTH)', 'z2.level() instanceof ServerLevel server && z2.hurtServer(server, who.damageSources().mobAttack(who), STRENGTH)')
+                }
+                if (fileName in ['ModEntities.java', 'Peepers.java']) {
+                    adapted = adapted.replaceAll(/\.build\("([a-z]+)"\)/, '.build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, McFriend.id("$1")))')
+                }
+                if (fileName in ['BoryaCommand.java', 'HomeRepairCommand.java']) {
+                    adapted = adapted.replace('source.hasPermission(2)', 'source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)')
+                        .replace('com.mojang.authlib.GameProfile> owners', 'net.minecraft.server.players.NameAndId> owners')
+                        .replace('owners.iterator().next().getId()', 'owners.iterator().next().id()')
+                        .replace('source.getPlayer().getGameProfile()', 'source.getPlayer().nameAndId()')
+                        .replace('ResourceArgument.resource(registry, Registries.ENTITY_TYPE)', 'ResourceArgument.resource(Registries.ENTITY_TYPE)')
+                        .replace('.suggests(SuggestionProviders.SUMMONABLE_ENTITIES)', '')
+                }
+                if (fileName == 'Departure.java') {
+                    adapted = adapted.replace('isSingleplayerOwner(player.getGameProfile())', 'isSingleplayerOwner(player.nameAndId())')
+                        .replace('by.departed.add(NbtUtils.loadUUID(entry))', 'net.minecraft.core.UUIDUtil.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry).result().ifPresent(by.departed::add)')
+                        .replace('NbtUtils.createUUID(id)', 'net.minecraft.core.UUIDUtil.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, id).getOrThrow()')
+                }
+                if (fileName == 'Talk.java') {
+                    adapted = adapted.replace('to.server;', 'to.level().getServer();')
+                        .replace('new ClickEvent(Action.RUN_COMMAND, ', 'new ClickEvent.RunCommand(')
+                        .replace('new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, ', 'new HoverEvent.ShowText(')
+                }
+                if (fileName == 'OtherWorld.java') adapted = adapted.replace('you.server.', 'you.level().getServer().')
+                if (fileName == 'Teleport.java') adapted = adapted.replace('who.getServer()', 'who.level().getServer()')
+                if (fileName == 'ShareSupplies.java') {
+                    adapted = adapted.replace('player.drop(gift, false)', 'player.drop(gift, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                        .replace('isSolidRender(world, at.below())', 'isSolidRender()')
+                }
+                if (fileName == 'Chops.java') {
+                    adapted = adapted.replace('player.getInventory().items', 'player.getInventory().getNonEquipmentItems()')
+                        .replace('series.getLong(who2)', 'series.getLongOr(who2, 0L)')
+                        .replace('tr.getAsString()', 'tr.asString().orElse("")')
+                }
+                if (fileName == 'BoryaWindowBeings.java') {
+                    adapted = adapted.replace('e.swingingArm !=', 'e.getCurrentSwing() == null || e.getCurrentSwing().hand() !=')
+                        .replace('buf.writeResourceLocation(', 'buf.writeIdentifier(')
+                        .replace('buf.readResourceLocation()', 'buf.readIdentifier()')
+                }
+                if (fileName == 'CombatIntegrations.java') adapted = adapted.replace('enemy.swinging &&', 'enemy.isSwinging() &&').replace('who.hurtMarked = true', 'who.needsSync = true')
+                if (fileName == 'WalkerEntity.java') adapted = adapted.replace('this.hasImpulse = true', 'this.needsSync = true')
+                if (fileName == 'When.java') {
+                    adapted = adapted.replace('world3.getLevelData().is', 'world3.is')
+                        .replace('getPrecipitationAt(where)', 'getPrecipitationAt(where, world3.getSeaLevel())')
+                }
+                if (fileName == 'Lines.java') adapted = adapted.replace('coldEnoughToSnow(where)', 'coldEnoughToSnow(where, who2.level().getSeaLevel())')
+                if (fileName == 'BoryaBed.java') {
+                    adapted = adapted.replace('player.getRespawnPosition() != null && player.getRespawnDimension()', 'player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().dimension()')
+                        .replace('all.add(player.getRespawnPosition())', 'all.add(player.getRespawnConfig().respawnData().pos())')
+                }
+                if (fileName == 'MineCheck.java') {
+                    adapted = adapted.replace('setRespawnPosition(Level.OVERWORLD, new BlockPos(4366, y, -2888), 90.0F, true, false)', 'setRespawnPosition(new net.minecraft.server.level.ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(Level.OVERWORLD, new BlockPos(4366, y, -2888), 90.0F, 0.0F), true), false)')
+                        .replace('setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false)', 'setRespawnPosition(null, false)')
+                        .replace('.getHolder(Tree', '.get(Tree')
+                }
+                if (fileName == 'FightCheck.java') {
+                    adapted = adapted.replace('.getHolderOrThrow(', '.getOrThrow(')
+                        .replace('he.addAdditionalSaveData(TAG);', 'he.setSize(2, true);')
+                        .replace('TAG.putInt("Size", 1);', '')
+                        .replace('he.readAdditionalSaveData(TAG);', '')
+                        .replace('creeper.addAdditionalSaveData(TAG);', 'TAG = net.donila.friend.platform.FabricPortEntitySave.snapshot(creeper);')
+                        .replace('creeper.readAdditionalSaveData(TAG);', 'creeper.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), TAG));')
+                }
+                if (fileName == 'ServerLevelToWindow.java') adapted = adapted.replace('@Nullable Player who2', '@Nullable net.minecraft.world.entity.Entity who2')
+                if (fileName == 'BiomeForced.java') adapted = adapted.replace('mcfriend$whichPrecipitation(BlockPos pos,', 'mcfriend$whichPrecipitation(BlockPos pos, int seaLevel,')
+                if (fileName == 'ChunkBlockChange.java') adapted = adapted.replace('BlockState state, boolean moved,', 'BlockState state, int flags,')
+                if (fileName == 'CompanionWorldData.java') adapted = adapted.replace('Lnet/minecraft/world/level/levelgen/WorldOptions;', '').replace('LevelSettings settings, WorldOptions options,', 'LevelSettings settings,')
+                if (fileName == 'OrbAccess.java') adapted = adapted.replace('@Accessor("value")', '@org.spongepowered.asm.mixin.gen.Invoker("setValue")').replace('@Mutable', '')
+                if (fileName in ['ModItems.java', 'Peepers.java'] && adapted.contains('new Properties().stacksTo')) {
+                    def item = adapted =~ /McFriend.id\("([a-z_]+)"\)/
+                    if (!item.find()) throw new GradleException("Missing item ID: $adapted")
+                    adapted = adapted.replace('new Properties().stacksTo', 'new Properties().setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, McFriend.id("' + item.group(1) + '"))).stacksTo')
+                }
+                if (fileName == 'TimeAddLived.java') adapted = adapted.replace('CommandSourceStack source, int time', 'CommandSourceStack source, net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock, int time').replace('if (!net.donila.friend.entity.Companions.personal', 'if (!clock.is(net.minecraft.world.clock.WorldClocks.OVERWORLD)) return; if (!net.donila.friend.entity.Companions.personal')
+                if (adapted.contains('.requires(')) {
+                    adapted = adapted
+                        .replace('.requires(who2 -> who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('.requires(who2 -> FOR_KIDS || who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(FOR_KIDS ? net.minecraft.server.permissions.PermissionProviderCheck.ALWAYS_PASS.cast() : Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('BoryaCommand::canManageAi', 'net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canManageAi(stack); }, false)')
+                }
+                if (fileName == 'GuiTexts.java') adapted = adapted.replace('@Mixin(Gui.class)', '@Mixin(net.minecraft.client.gui.Hud.class)')
+                if (fileName == 'BubbleHud.java') adapted = adapted.replace('(GuiTexts)game.gui;', '(GuiTexts)game.gui.hud;')
+                if (adapted.contains('ArgumentType')) {
+                    adapted = adapted
+                        .replace('com.mojang.brigadier.arguments.IntegerArgumentType', 'net.minecraft.commands.arguments.IntegerArgument')
+                        .replace('IntegerArgumentType.', 'IntegerArgument.')
+                        .replace('com.mojang.brigadier.arguments.StringArgumentType', 'net.minecraft.commands.arguments.StringArgument')
+                        .replace('StringArgumentType.', 'StringArgument.')
+                        .replace('com.mojang.brigadier.arguments.LongArgumentType', 'net.minecraft.commands.arguments.LongArgument')
+                        .replace('LongArgumentType.', 'LongArgument.')
+                        .replace('com.mojang.brigadier.arguments.BoolArgumentType', 'net.minecraft.commands.arguments.BooleanArgument')
+                        .replace('BoolArgumentType.', 'BooleanArgument.')
+                        .replace('com.mojang.brigadier.arguments.DoubleArgumentType', 'net.minecraft.commands.arguments.DoubleArgument')
+                        .replace('DoubleArgumentType.', 'DoubleArgument.')
+                }
+                // ItemModelResolver expects an entity ID even on previews never added to a level.
+                if (fileName == 'SkillsScreen.java') {
+                    adapted = adapted.replace('this.borya.eyes().doll(this.doll);',
+                            'this.borya.setId(-1);\n                this.borya.eyes().doll(this.doll);')
+                        .replace('this.f = s / window.getGuiScale();', 'this.f = (double)s / window.getGuiScale();')
+                }
+                if (fileName == 'WheelScreen.java' && adapted.contains('this.dollCenter = new BoryaEntity(')) {
+                    adapted += '\n            this.dollCenter.setId(-1);'
+                }
+                if (fileName == 'BeingsInWindow.java') {
+                    adapted = adapted.replace('COPIES.put(with.number(), copies);',
+                        'copies.setId(with.number());\n                    COPIES.put(with.number(), copies);')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    if (noScarf && adapted.startsWith('public class BoryaEntity extends')) {
+                        adapted += '\n    public String scarf() { return ""; }'
+                    }
+                    adapted = adapted.replace('nbt.getString("BurrowBlock_" + pos.asLong())', 'nbt.getStringOr("BurrowBlock_" + pos.asLong(), "")')
+                }
+                if (fileName == 'SophisticatedPort.java') adapted = adapted.replace('InventoryStorage', 'ContainerStorage')
+                if (fileName == 'WorldSkills.java') adapted = adapted.replace('cooldowns.getLong(source)', 'cooldowns.getLongOr(source, 0L)')
+                if (fileName == 'FriendshipLoot.java') adapted = adapted.replace('player.drop(rescued, false)', 'player.drop(rescued, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'FriendshipMind.java') adapted = adapted.replace('player.drop(gift, false)', 'player.drop(gift, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'Husbandry.java' && adapted.trim() == 'sheep.shear(SoundSource.NEUTRAL);') {
+                    adapted = '        sheep.shear(world3, SoundSource.NEUTRAL, HouseholdChests.firstInSack(who, THIS_SHEARS));'
+                }
+                // Inventory.dropAll now creates each item via LivingEntity before spawning it.
+                if (fileName == 'PlayerDeathDrops.java') {
+                    adapted = adapted.replace('@Mixin(Player.class)', '@Mixin(net.minecraft.world.entity.LivingEntity.class)')
+                        .replace('method = "drop(', 'method = "createItemStackToDrop(')
+                }
+                if (fileName == 'DeathDropOrigin.java') {
+                    adapted = adapted.replace('mcfriend$saveOrigin(CompoundTag tag', 'mcfriend$saveOrigin(net.minecraft.world.level.storage.ValueOutput tag')
+                        .replace('mcfriend$loadOrigin(CompoundTag tag', 'mcfriend$loadOrigin(net.minecraft.world.level.storage.ValueInput tag')
+                }
+                if (fileName == 'RepairExplosion.java') {
+                    adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
+                        .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
+                        .replace('private Level level;', 'private ServerLevel level;')
+                        .replace('finalizeExplosion', 'interactWithBlocks')
+                        .replace('boolean particles, CallbackInfo info', 'java.util.List<BlockPos> affected, CallbackInfo info')
+                        .replace('if (!(level instanceof ServerLevel)) return;', '')
+                        .replace('((Explosion) (Object) this).getToBlow()', 'affected')
+                }
+                if (fileName == 'Enemies.java') {
+                    adapted = adapted.replace('return (BoryaEntity) mob.level().getNearestEntity(', 'if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel server)) return null; return server.getNearestEntity(')
+                        .replace('other = mob.level().getNearestPlayer(', 'if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel server)) return false; other = server.getNearestPlayer(')
+                }
+                if (fileName == 'TwelfthCheck.java') {
+                    adapted = adapted.replace('.addRegionTicket(OwnLoading.ALARM, piece3, Settings.get().ownLoading(), piece3)', '.addTicketWithRadius(net.donila.friend.platform.FabricPortTickets.WAKE, piece3, Settings.get().ownLoading())')
+                        .replace('.BOAT.create(', '.OAK_BOAT.create(')
+                }
+                if (fileName == 'ClientCheck.java') {
+                    adapted = adapted.replace('Function<RegistryAccess, WorldDimensions>', 'Function<net.minecraft.core.HolderLookup.Provider, WorldDimensions>')
+                        .replace('false, Difficulty.NORMAL, true, new GameRules(),', 'new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,')
+                }
+                if (fileName == 'HostilesAroundBorya.java') {
+                    adapted = adapted.replace('world3.getServer().isSpawningMonsters()', 'world3.isSpawningMonsters()')
+                        .replace('(type, place3, ch) ->', '(type, level, place3, ch) ->')
+                        .replace('world3.isNaturalSpawningAllowed(toward)', 'world3.areEntitiesActuallyLoadedAndTicking(toward)')
+                }
+                if (fileName == 'NothingToDo.java') {
+                    adapted = adapted.replace('towardSun(Level world3)', 'towardSun(BoryaEntity who)')
+                        .replace('towardMoon(Level world3)', 'towardMoon(BoryaEntity who)')
+                        .replace('towardSun(world3)', 'towardSun(who)').replace('towardSun(who.level())', 'towardSun(who)')
+                        .replace('towardMoon(world3)', 'towardMoon(who)').replace('towardMoon(who.level())', 'towardMoon(who)')
+                        .replace('world3.getSunAngle(1.0F)', 'Math.toRadians(who.level().environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, who.blockPosition()))')
+                        .replace('world3.getMoonPhase() != 4', 'world3.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, who.blockPosition()) != net.minecraft.world.level.MoonPhase.NEW_MOON')
+                }
+                if (fileName == 'Replay.java') {
+                    adapted = adapted.replace('BuiltInRegistries.BLOCK.asLookup()', 'BuiltInRegistries.BLOCK')
+                        .replace('.setInvulnerable(true)', '.setPermanentlyInvulnerable(true)')
+                        .replace('EntityType.byString(z2.type())', 'java.util.Optional.ofNullable(Identifier.tryParse(z2.type())).flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)')
+                        .replace('tr.create(p.world3)', 'tr.create(p.world3, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
+                        .replace('new DustParticleOptions(new Vector3f(0.6F, 0.3F, 1.0F), 2.0F),', 'new DustParticleOptions(0x994DFF, 2.0F), true,')
+                }
+                if (fileName == 'Food.java') {
+                    adapted = adapted.replace('Math.round(food.eatSeconds() * 20.0F)', 'stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE) instanceof net.minecraft.world.item.component.Consumable edible ? edible.consumeTicks() : 1')
+                }
+                if (fileName == 'FriendshipLoot.java') adapted = adapted.replace('player.drop(leftover, false)', 'player.drop(leftover, false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'FriendshipMind.java') adapted = adapted.replace('player.drop(gift.copy(), false)', 'player.drop(gift.copy(), false, net.minecraft.util.Prediction.SERVER_ONLY)')
+                if (fileName == 'HomeGuess.java') {
+                    adapted = adapted.replace('BlockPos bed = player.getRespawnPosition();', 'var respawn = player.getRespawnConfig(); BlockPos bed = respawn == null ? null : respawn.respawnData().pos();')
+                        .replace('player.getRespawnDimension()', 'respawn.respawnData().dimension()')
+                }
+                if (fileName == 'Lines.java') {
+                    adapted = adapted.replace('who2.level().getMoonPhase() == 0', 'who2.level().environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, who2.blockPosition()) == net.minecraft.world.level.MoonPhase.FULL_MOON')
+                        .replace('who2.level().getSunAngle(1.0F)', 'Math.toRadians(who2.level().environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, who2.blockPosition()))')
+                }
+                if (fileName in ['Snapshot.java', 'Heat.java']) {
+                    adapted = adapted.replace('.dimensionType().ultraWarm()', '.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES)')
+                }
+                // A single fluid now owns both source and flowing water ticks.
+                if (fileName == 'Flood.java') adapted = adapted.replace('|| level.getFluidTicks().hasScheduledTick(cell, Fluids.FLOWING_WATER)', '')
+                if (fileName == 'WorldSkills.java') adapted = adapted.replace('with.add(list2.getInt(i))', 'list2.getInt(i).ifPresent(with::add)')
+                if (fileName == 'OwnMine.java') adapted = adapted.replace('tr.getCompound("floor" + i)', 'tr.getCompoundOrEmpty("floor" + i)')
+                if (fileName in ['FriendshipChests.java', 'HomePlots.java']) {
+                    adapted = adapted.replace('.getFrontText()', '.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)')
+                        .replace('.getBackText()', '.getText(net.minecraft.world.level.block.entity.SignTextSlot.BACK)')
+                }
+                if (fileName == 'PatPatReaction.java') adapted = adapted.replace('player.getServer()', 'player.level().getServer()')
+                if (fileName == 'CompanionTooltip.java') adapted = adapted.replace('viewer.getServer()', 'viewer.level().getServer()')
+                if (fileName == 'BoryaWindowFigure.java') adapted = adapted.replace('b.swingingArm !=', 'b.getCurrentSwing() == null || b.getCurrentSwing().hand() !=')
+                if (fileName == 'BoryaWindowServer.java') adapted = adapted.replace('player.server.getAllLevels()', 'player.level().getServer().getAllLevels()')
+                if (fileName == 'WindowParticles.java') adapted = adapted.replace('ClientboundLevelParticlesPacket(what, true,', 'ClientboundLevelParticlesPacket(what, true, false,')
+                if (fileName == 'Where.java') {
+                    adapted = adapted.replace('getStructureWithPieceAt(feet, genus).isValid()', 'getStructureWithPieceAt(feet, genus) != null')
+                        .replace('BlockPos.withinManhattan(feet, 4, 2, 4)', 'BlockPos.withinBoxByManhattanDistance(feet, 4, 2, 4)')
+                }
+                if (fileName == 'Butchercraft.java') adapted = adapted.replace('stack.getTags()', 'stack.typeHolder().tags()')
+                if (fileName == 'HomePlots.java') {
+                    adapted = adapted.replace('import net.minecraft.commands.SharedSuggestionProvider;', '')
+                        .replace('.suggests((c, b) -> SharedSuggestionProvider.suggest(Structures.name(), b))', '.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> { Structures.name().stream().filter(n -> n.startsWith(b.getRemaining())).forEach(b::suggest); return b.buildFuture(); }))')
+                        .replace('table.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)', 'table.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).asMutable()')
+                        .replace('.setMessage(', '.setLine(')
+                        .replace('Component.literal("жёлтая — не знаю")),', 'Component.literal("жёлтая — не знаю")).asImmutable(),')
+                    if (adapted.trim() == 'true' && writingSign) {
+                        adapted = '                net.minecraft.world.level.block.entity.SignTextSlot.FRONT'
+                        writingSign = false
+                    }
+                    if (adapted.contains('table.setText(')) writingSign = true
+                }
+                if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
+                if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
+                if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
+                if (fileName == 'BuildingsCheck.java') {
+                    adapted = adapted.replace('!world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid()', 'world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)) == null')
+                        .replace('getStructureWithPieceAt(toward, StructureTags.MINESHAFT).isValid()', 'getStructureWithPieceAt(toward, StructureTags.MINESHAFT) != null')
+                }
+                if (fileName == 'IronCheck.java') adapted = adapted.replace('Clearable.tryClear(world3.getBlockEntity(p));', 'if (world3.getBlockEntity(p) instanceof Clearable contents) contents.clearContent();')
+                if (fileName in ['ExposureModule.java', 'BoatModule.java']) adapted = adapted.replace('borya.getTags()', 'borya.entityTags()')
+                if (fileName == 'ExposureModule.java') {
+                    adapted = adapted.replace('subjects.getCompound(0).contains("name", 8)', 'subjects.getCompoundOrEmpty(0).contains("name")')
+                        .replace('subjects.getCompound(0).', 'subjects.getCompoundOrEmpty(0).')
+                        .replace('display.getDirection().getNormal()', 'display.getDirection().getUnitVec3i()')
+                }
+                // Boat, ChestBoat and Raft now have separate concrete types.
+                if (fileName == 'BoatModule.java') adapted = adapted.replace('|| boat instanceof ChestBoat || boat.getVariant() == Boat.Type.BAMBOO', '')
+                if (fileName == 'WeatherPanel.java') {
+                    adapted = adapted.replace('List<String> net = List.of()', 'List<String> hosts = List.of()')
+                        .replace('WeatherPanel.net =', 'WeatherPanel.hosts =').replace('return net;', 'return hosts;')
+                        .replace('data.isRaining()', 'top.getWeatherData().isRaining()')
+                        .replace('data.isThundering()', 'top.getWeatherData().isThundering()')
+                        .replace('data.getRainTime()', 'top.getWeatherData().getRainTime()')
+                        .replace('data.getClearWeatherTime()', 'top.getWeatherData().getClearWeatherTime()')
+                }
+                if (fileName == 'HomeMemory.java' && adapted.contains('player.getRespawnDimension()')) {
+                    adapted = adapted.replace('player.getRespawnDimension() ==', 'player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().dimension() ==')
+                        .replace('player.getRespawnPosition()', 'player.getRespawnConfig().respawnData().pos()')
+                }
+                if (fileName == 'HomeRepair.java' || fileName == 'HomeBuilding.java') {
+                    adapted = adapted.replace('FarmBlock', 'FarmlandBlock')
+                        .replace('sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false,', 'sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, false,')
+                }
+                if (fileName == 'Buildings.java') {
+                    adapted = adapted.replace('return s.isValid() ? s : null;', 'return s;')
+                        .replace('Blocks.WAXED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().unaffected()')
+                        .replace('Blocks.WAXED_OXIDIZED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().oxidized()')
+                        .replace('Blocks.WAXED_CHISELED_COPPER', 'Blocks.CHISELED_COPPER.waxed().unaffected()')
+                        .replace('this.said.add(with.getAsString());', 'with.asString().ifPresent(this.said::add);')
+                }
+                if (fileName == 'Structures.java') {
+                    // Follow PlaceCommand's climate sampler and nullable StructureStart on 26.4.1.
+                    adapted = adapted.replace('registryRef.get(name)', 'registryRef.getValue(name)')
+                        .replace('building2.generate(', 'building2.generate(registryRef.get(name).orElseThrow(), world3.dimension(),')
+                        .replace('world3.getChunkSource().randomState(),', 'world3.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), world3.getChunkSource().randomState(),')
+                        .replace('world3.getStructureManager()', 'world3.getStructureTemplateManager()')
+                        .replace('if (!began.isValid())', 'if (began == null)')
+                        .replace('began != null && began.isValid()', 'began != null')
+                        .replace('if (began.isValid())', 'if (began != null)')
+                        .replace('getStructureWithPieceAt(where, building2)', 'getStructureWithPieceAt(where.getX(), where.getY(), where.getZ(), building2)')
+                        .replace('startsForStructure(new ChunkPos(cx + dx, cz + dz),', 'startsForStructure(cx + dx, cz + dz,')
+                    if (adapted.trim() == '0,') return ''
+                }
+                if (fileName == 'OwnLoading.java') {
+                    if (adapted.contains(' TICKET = TicketType.create(')) return '    private final net.donila.friend.platform.FabricPortTickets tickets = new net.donila.friend.platform.FabricPortTickets();'
+                    if (adapted.contains(' ALARM = TicketType.create(')) return ''
+                    if (adapted.contains('.addRegionTicket(ALARM,')) return '                level.getChunkSource().addTicketWithRadius(net.donila.friend.platform.FabricPortTickets.WAKE, piece3, radius);'
+                    if (adapted.contains('.addRegionTicket(TICKET,')) return '            if (of(level).tickets.acquire(here, radius, borya.getUUID())) piece2.addTicketWithRadius(net.donila.friend.platform.FabricPortTickets.HELD, here, radius);'
+                    if (adapted.contains('.removeRegionTicket(TICKET,')) return '            if (of(level).tickets.release(borya.ticketWhere, borya.ticketRadius, borya.getUUID())) level.getChunkSource().removeTicketWithRadius(net.donila.friend.platform.FabricPortTickets.HELD, borya.ticketWhere, borya.ticketRadius);'
+                }
+                if (fileName == 'WorldAroundBorya.java') {
+                    adapted = adapted.replace('y < world3.getMaxSection()', 'y <= world3.getMaxSectionY()')
+                        .replace('what.isSolidRender(world3, where)', 'what.isSolidRender()')
+                }
+                if (fileName == 'Weather.java') {
+                    adapted = adapted.replace('getPrecipitationAt(pos)', 'getPrecipitationAt(pos, world.getSeaLevel())')
+                        .replace('world3.getNoiseBiome(x >> 2, y >> 2, z >> 2)', 'world3.getBiome(where)')
+                        .replace('getPrecipitationAt(where)', 'getPrecipitationAt(where, world3.getSeaLevel())')
+                }
+                if (adapted.contains('.getCenter()') && fileName in ['KitchenOrder.java', 'LootrOrder.java', 'Wheel.java', 'BoryaCamera.java', 'StorageVisit.java']) {
+                    adapted = adapted.replaceAll(/\b(target|pos|where|p)\.getCenter\(\)/, 'net.minecraft.world.phys.Vec3.atCenterOf($1)')
+                }
+                if (fileName == 'Fight.java') {
+                    adapted = adapted.replace('m.hurt(who.damageSources()', 'who.level() instanceof ServerLevel fightLevel && m.hurtServer(fightLevel, who.damageSources()')
+                        .replace('other.hurt(who.damageSources()', 'who.level() instanceof ServerLevel sweepLevel && other.hurtServer(sweepLevel, who.damageSources()')
+                        .replace('m.knockback(0.5, who.getX() - m.getX(), who.getZ() - m.getZ())', 'm.knockback(0.5, who.getX() - m.getX(), who.getZ() - m.getZ(), who.damageSources().mobAttack(who), inJump ? STRENGTH * 1.5F : STRENGTH)')
+                        .replace('other.knockback(0.4, who.getX() - other.getX(), who.getZ() - other.getZ())', 'other.knockback(0.4, who.getX() - other.getX(), who.getZ() - other.getZ(), who.damageSources().mobAttack(who), STRENGTH / 2.0F)')
+                        .replace('getChunkSource().broadcast(who,', 'getChunkSource().sendToTrackingPlayers(who,')
+                        .replace('m.doHurtTarget(who)', 'who.level() instanceof ServerLevel attackerLevel && m.doHurtTarget(attackerLevel, who)')
+                }
+                if (fileName == 'Companions.java') {
+                    adapted = adapted.replace('owners.putUUID(owner.toString(), entity)', 'owners.store(owner.toString(), net.minecraft.core.UUIDUtil.CODEC, entity)')
+                }
+                if (fileName == 'CraftingOrderScreen.java') {
+                    adapted = adapted.replace('quantity = new EditBox(', 'quantity = new net.donila.friend.platform.FabricPortGui.QuantityBox(')
+                        .replace('BuiltInRegistries.ITEM.getValue(id).getDescription()', 'new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(id)).getItemName()')
+                    if (adapted.trim().startsWith('quantity.setFilter(')) return ''
+                }
+                if (fileName == 'CraftingOrder.java') {
+                    adapted = adapted.replace('plan(level, slots)', 'plan(level, slots, who.blockPosition())')
+                        .replace('Plan plan(ServerLevel level, List<Slot> slots)', 'Plan plan(ServerLevel level, List<Slot> slots, BlockPos origin)')
+                        .replace('item.getDescription()', 'new ItemStack(item).getItemName()')
+                        .replace('(plan.missing() == null ? item : plan.missing()).getDescription()', 'new ItemStack(plan.missing() == null ? item : plan.missing()).getItemName()')
+                        .replace('SoundEvents.WOOD_HIT', 'level.getBlockState(station).getSounds(level).hitSound().map(sound -> sound.value()).orElse(SoundEvents.ITEM_FRAME_ADD_ITEM)')
+                        .replace('new OrderPlanner(level)', 'new OrderPlanner(level, origin)')
+                }
+                if (fileName == 'OrderPlanner.java') {
+                    adapted = adapted.replace('Map<Item, Integer> fuels = AbstractFurnaceBlockEntity.getFuel()', 'FabricPortRecipes fuels')
+                        .replace('OrderPlanner(ServerLevel level) {', 'OrderPlanner(ServerLevel level, net.minecraft.core.BlockPos origin) { this.fuels = new FabricPortRecipes(origin);')
+                        .replace('holder.value().getResultItem(level.registryAccess())', 'FabricPortRecipes.preview(holder.value())')
+                        .replace('holder.value().getIngredients()', 'FabricPortRecipes.ingredients(holder.value())')
+                        .replace('if (ingredient.isEmpty())', 'if (ingredient == null)')
+                        .replace('ingredient.getItems()', 'ingredient.items().map(ItemStack::new).toList()')
+                        .replace('furnace.getCookingTime()', 'furnace.cookingTime()')
+                        .replace('furnace.getRemainingItems(input).stream().filter(stack -> !stack.isEmpty()).toList()', '')
+                        .replace('fuels.getOrDefault(stack.getItem(), 0)', 'fuels.duration(level, stack)')
+                        .replace('Item remainder = take(state, fuel, debits).getItem().getCraftingRemainingItem()', 'var remainder = take(state, fuel, debits).getItem().getCraftingRemainder()')
+                        .replace('new ItemStack(remainder)', 'remainder.create()')
+                        .replace('assemble(input, level.registryAccess())', 'assemble(input)')
+                }
+                if (fileName == 'Furnace.java' || fileName == 'IronStock.java') {
+                    adapted = adapted.replace('getShort("BurnTime")', 'getIntOr("lit_time_remaining", 0)')
+                        .replace('AbstractFurnaceBlockEntity.isFuel(s)', 's.has(net.minecraft.core.component.DataComponents.COOKING_FUEL)')
+                        .replace('AbstractFurnaceBlockEntity.getFuel().getOrDefault(s.getItem(), 0)', 'new FabricPortRecipes(furnace2.getBlockPos()).duration(world3, s)')
+                        .replace('AbstractFurnaceBlockEntity.getFuel().getOrDefault(this.wasFuel2, 0)', 'new FabricPortRecipes(furnace2.getBlockPos()).duration(world3, new ItemStack(this.wasFuel2))')
+                }
+                usesNbt ? adaptTagReads(adapted) : adapted
+            }
+        }
+    }
+    from(overlay)
+    into layout.buildDirectory.dir('generated/sources/fabric-port')
+}

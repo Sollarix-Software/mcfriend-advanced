@@ -254,6 +254,14 @@ public class McFriend {
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
+        // Dedicated servers have no client shutdown hook to release the development HTTP threads.
+        Platform.get().events().serverStopped(server -> {
+            if (server.isDedicatedServer()) {
+                Panel.stop();
+                TalkPanel.stop();
+                net.donila.friend.face.FacePanel.stop();
+            }
+        });
     }
 
     public static ResourceLocation id(String path) {

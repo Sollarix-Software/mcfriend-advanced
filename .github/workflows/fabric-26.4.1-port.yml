@@ -1,0 +1,71 @@
+name: Fabric 26.4.1 port
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/fabric-26.4.1-port.yml'
+      - 'loaders/fabric-26.4.1/**'
+      - 'loaders/fabric-1.21.1/**'
+      - 'common/**'
+      - 'modules/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fabric-26-4-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the current Java Edition release
+        run: |
+          set -euo pipefail
+          manifest=$(curl --fail --silent --show-error --retry 3 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+          pinned=$(sed -n 's/^minecraft_version=//p' loaders/fabric-26.4.1/gradle.properties)
+          latest=$(jq -er '.latest.release' <<< "$manifest")
+          printf 'Mojang latest.release is %s\n' "$latest"
+          jq -e --arg version "$pinned" '.versions[] | select(.id == $version and .type == "release")' <<< "$manifest"
+          printf 'Fabric port targets %s. Mojang latest.release is %s.\n' "$pinned" "$latest" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - name: Verify the two Mojang downloads before Loom starts
+        working-directory: loaders/fabric-26.4.1
+        run: |
+          set -euo pipefail
+          # Loom 1.20.2 can abort concurrent downloads with "operation ... has not been started".
+          grep -qx 'minecraft_version=26\.4\.1' gradle.properties
+          cache="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/fabric-loom/26.4.1"
+          mkdir -p "$cache"
+          minecraft_jar() {
+            local side="$1" object="$2" digest="$3"
+            local jar="$cache/minecraft-$side.jar"
+            if [[ ! -f "$jar" ]] || ! echo "$digest  $jar" | sha256sum --check --status; then
+              curl --fail --silent --show-error --retry 3 --max-time 120 \
+                "https://piston-data.mojang.com/v1/objects/$object/$side.jar" -o "$jar.part"
+              echo "$digest  $jar.part" | sha256sum --check
+              mv "$jar.part" "$jar"
+            fi
+          }
+          minecraft_jar client c51ee711a01fe08367403248f57ab6be85b372ac 32a48281531d930e37901a7dda4bfa945f4ad92cbd3bd00308bfcc63a52809a1
+          minecraft_jar server 20079a472e74225dc17f924ae69eb7710b372f58 ca9ff6a1b27e603d4abb3660eb00884019675471f8cfe99a4f4659d2c79ffa96
+      - name: Build McFriend against Fabric 26.4.1
+        run: |
+          set -o pipefail
+          gradle -p loaders/fabric-26.4.1 savedDataAcceptance build runServer -PserverAcceptance --build-cache --console=plain 2>&1 | tee fabric-port.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-26.4.1-port-log
+          path: fabric-port.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.4.1-port
+          path: loaders/fabric-26.4.1/build/libs/mcfriend-*-26.4.1-fabric.jar
+          if-no-files-found: error
