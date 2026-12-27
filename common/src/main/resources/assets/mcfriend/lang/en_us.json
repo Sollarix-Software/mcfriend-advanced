@@ -218,6 +218,8 @@
   "mcfriend.repair.done": "Borya finished the repair. Blocks placed: %s.",
   "mcfriend.bag.capacity": "Borya’s bag (%s slots)",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.storage.allowed": "Borya can use this storage · R",
+  "mcfriend.storage.denied": "Borya cannot use this storage · R",
   "mcfriend.companion.name": "Companion name",
   "mcfriend.companion.save": "Save companion name and skin",
   "mcfriend.companion.skills": "Skills · %s",

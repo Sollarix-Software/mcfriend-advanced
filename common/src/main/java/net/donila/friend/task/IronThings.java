@@ -82,7 +82,7 @@ public final class IronThings {
         int all2 = 0;
 
         for (BlockPos p : WoodenThings.chestHome(who, world3)) {
-            Container boxN = Box.at(world3, p);
+            Container boxN = Box.at(world3, who.home().home(), p);
             if (boxN != null) {
                 all2 += Box.count(boxN, IronThings::iron);
             }

@@ -1107,7 +1107,7 @@ public final class Eat implements Task {
                     && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
-                        Container boxN = Box.at(world3, p);
+                        Container boxN = Box.at(world3, who.home().home(), p);
                         if (boxN != null && Box.has(boxN, Eat::maySelf)) {
                             best2 = p.immutable();
                             nearest = d;
@@ -1168,7 +1168,7 @@ public final class Eat implements Task {
     }
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
-        Container boxN = Box.at(world3, this.chest);
+        Container boxN = Box.at(world3, who.home().home(), this.chest);
         if (boxN != null) {
             double exists = stock(who);
             List<Integer> place2 = new ArrayList<>();
@@ -1194,6 +1194,7 @@ public final class Eat implements Task {
                         break;
                     }
 
+                    net.donila.friend.box.HomeStorage.remember(who, this.chest, one);
                     exists += Food.restores(one);
                 }
 

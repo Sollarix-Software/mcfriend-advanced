@@ -194,7 +194,7 @@ public final class WoodenThings {
         int all2 = 0;
 
         for (BlockPos p : chestHome(who, world3)) {
-            Container boxN = Box.at(world3, p);
+            Container boxN = Box.at(world3, who.home().home(), p);
             if (boxN != null) {
                 all2 += Box.count(boxN, WoodenThings::stone2);
             }
@@ -453,7 +453,8 @@ public final class WoodenThings {
                 if (piece3 != null) {
                     for (BlockEntity be : piece3.getBlockEntities().values()) {
                         BlockPos p = be.getBlockPos();
-                        if (be instanceof ChestBlockEntity
+                        if ((be instanceof ChestBlockEntity || be instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity)
+                            && net.donila.friend.box.HomeStorage.allowed(world3, p, home)
                             && Math.abs(p.getX() - cx) <= 24
                             && Math.abs(p.getZ() - cz) <= 24
                             && p.getY() >= home.lower() - 1
@@ -475,7 +476,7 @@ public final class WoodenThings {
         WoodenThings.Tree all2 = new WoodenThings.Tree(0, 0, 0);
 
         for (BlockPos p : chestHome(who, world3)) {
-            Container boxN = Box.at(world3, p);
+            Container boxN = Box.at(world3, who.home().home(), p);
             if (boxN != null) {
                 all2 = all2.plus(inBoxN(boxN));
             }
@@ -486,7 +487,7 @@ public final class WoodenThings {
 
     public static BlockPos chestWith(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> what) {
         for (BlockPos p : chestHome(who, world3)) {
-            Container boxN = Box.at(world3, p);
+            Container boxN = Box.at(world3, who.home().home(), p);
             if (boxN != null && Box.has(boxN, what)) {
                 return p;
             }
@@ -499,7 +500,7 @@ public final class WoodenThings {
         Container sack = who.bag();
 
         for (BlockPos p : chestHome(who, world3)) {
-            Container boxN = Box.at(world3, p);
+            Container boxN = Box.at(world3, who.home().home(), p);
             if (boxN != null) {
                 for (int i = 0; i < sack.getContainerSize(); i++) {
                     ItemStack s = sack.getItem(i);

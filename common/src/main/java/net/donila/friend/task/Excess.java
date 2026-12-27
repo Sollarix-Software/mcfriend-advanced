@@ -171,9 +171,13 @@ public final class Excess {
     }
 
     static BlockPos chest(BoryaEntity who, ServerLevel world3, double far, java.util.function.Predicate<BlockPos> candidate) {
+        return chest(who, world3, far, candidate, excess(who));
+    }
+
+    private static BlockPos chest(BoryaEntity who, ServerLevel world3, double far,
+                                  java.util.function.Predicate<BlockPos> candidate, List<ItemStack> excess) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24.0)) {
-            List<ItemStack> excess = excess(who);
             if (excess.isEmpty()) {
                 return null;
             }
@@ -182,18 +186,25 @@ public final class Excess {
             int cz = Mth.floor(home.z());
             BlockPos best2 = null;
             double nearest = far * far;
+            int bestRank = -1;
 
-            for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
+            for (BlockPos p : stockPositions(world3, cx, cz)) {
                 if (!candidate.test(p)) continue;
                 if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Box.trapped(world3, p)) continue;
                 boolean meatStock = Butchercraft.meatStock(world3, p);
                 if (storage(who, world3, p, meatStock)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                    if (!(d > nearest)) {
-                        Container boxN = Box.at(world3, p);
-                        if (boxN != null && placeExists(boxN, excess, meatStock)) {
-                            best2 = p.immutable();
-                            nearest = d;
+                    if (d <= far * far) {
+                        Container boxN = Box.at(world3, who.home().home(), p);
+                        if (boxN == null) continue;
+                        for (ItemStack stack : excess) {
+                            if (!placeExists(boxN, List.of(stack), meatStock)) continue;
+                            int rank = rank(who, p, boxN, stack);
+                            if (rank > bestRank || rank == bestRank && d < nearest) {
+                                bestRank = rank;
+                                best2 = p.immutable();
+                                nearest = d;
+                            }
                         }
                     }
                 }
@@ -203,6 +214,38 @@ public final class Excess {
         } else {
             return null;
         }
+    }
+
+    static List<BlockPos> stockPositions(ServerLevel level, int x, int z) {
+        List<BlockPos> positions = new ArrayList<>();
+        for (int cx = (x - 24) >> 4; cx <= (x + 24) >> 4; cx++) {
+            for (int cz = (z - 24) >> 4; cz <= (z + 24) >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk != null) positions.addAll(chunk.getBlockEntities().keySet());
+            }
+        }
+        return positions;
+    }
+
+    static int rank(BoryaEntity who, BlockPos pos, Container box, ItemStack stack) {
+        if (net.donila.friend.box.HomeStorage.origin(who, pos, stack)) return 3;
+        int result = 0;
+        for (int i = 0; i < box.getContainerSize(); i++) {
+            ItemStack other = box.getItem(i);
+            if (other.isEmpty()) continue;
+            if (ItemStack.isSameItemSameComponents(stack, other)) return 2;
+            if (category(stack) == category(other)) result = 1;
+        }
+        return result;
+    }
+
+    private static int category(ItemStack stack) {
+        if (stack.has(DataComponents.FOOD)) return 1;
+        if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS) || stack.is(ItemTags.SAPLINGS)) return 2;
+        if (Underground.ore2(stack)) return 3;
+        if (stack.isDamageableItem()) return 4;
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem) return 5;
+        return 6;
     }
 
     static List<ItemStack> excess(BoryaEntity who) {
@@ -248,10 +291,10 @@ public final class Excess {
     }
 
     public static int placed2(BoryaEntity who, Container boxN) {
-        return placed2(who, boxN, false);
+        return placed2(who, boxN, false, null, 0);
     }
 
-    static int placed2(BoryaEntity who, Container boxN, boolean meatStock) {
+    static int placed2(BoryaEntity who, Container boxN, boolean meatStock, BlockPos target, double far) {
         Container sack = who.bag();
         int[] own = own(who);
         int placed = 0;
@@ -262,6 +305,10 @@ public final class Excess {
             ItemStack s = sack.getItem(i);
             int excess = s.getCount() - (overflow ? 0 : own[i]);
             if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock)) {
+                if (target != null && who.level() instanceof ServerLevel level) {
+                    BlockPos best = chest(who, level, far, p -> !overflow || who.inventory().reachable(level, p), List.of(s));
+                    if (best == null || !best.equals(target) && !net.donila.friend.box.HomeStorage.other(level, target).equals(best)) continue;
+                }
                 ItemStack parts2 = s.copyWithCount(excess);
                 int lay = excess - inBoxN(boxN, parts2).getCount();
                 if (lay > 0) {
@@ -310,7 +357,7 @@ public final class Excess {
     }
 
     static boolean whole(BoryaEntity who, ServerLevel world3, BlockPos p) {
-        return p != null && world3.isLoaded(p) && storage(who, world3, p, Butchercraft.meatStock(world3, p));
+        return p != null && net.donila.friend.box.HomeStorage.allowed(world3, p, who.home().home()) && storage(who, world3, p, Butchercraft.meatStock(world3, p));
     }
 
     static boolean needDoes(BoryaEntity who, ItemEntity e) {

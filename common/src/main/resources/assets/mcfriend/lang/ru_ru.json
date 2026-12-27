@@ -218,6 +218,8 @@
   "mcfriend.repair.done": "Боря закончил ремонт. Поставлено блоков: %s.",
   "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails",
+  "mcfriend.storage.allowed": "Боря может пользоваться хранилищем · R",
+  "mcfriend.storage.denied": "Доступ Бори запрещён · R",
   "mcfriend.companion.name": "Имя спутника",
   "mcfriend.companion.save": "Сохранить имя и скин спутника",
   "mcfriend.companion.skills": "Навыки · %s",

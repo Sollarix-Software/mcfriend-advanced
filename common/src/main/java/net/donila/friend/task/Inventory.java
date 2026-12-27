@@ -56,11 +56,17 @@ public final class Inventory {
         }
     }
 
+    boolean reachable(ServerLevel level, BlockPos pos) {
+        long now = level.getGameTime();
+        return blockedOverflowChests.getOrDefault(pos, Long.MIN_VALUE) <= now
+            && blockedOverflowChests.getOrDefault(net.donila.friend.box.HomeStorage.other(level, pos), Long.MIN_VALUE) <= now;
+    }
+
     BlockPos chest(BoryaEntity who, ServerLevel world3, double far) {
         long now = world3.getGameTime();
         if (who.hasBagOverflow()) {
             this.blockedOverflowChests.values().removeIf(until -> until <= now);
-            return Excess.chest(who, world3, far, pos -> !this.blockedOverflowChests.containsKey(pos));
+            return Excess.chest(who, world3, far, pos -> reachable(world3, pos));
         }
         return now < this.notSteppedToTo ? null : Excess.chest(who, world3, far);
     }

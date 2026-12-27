@@ -483,7 +483,7 @@ public final class HomeRepair implements Task {
         Block block = world.getBlockState(chestTarget).getBlock();
         if (home != null && BoryaBed.inHome(home, chestTarget) && !Box.trapped(world, chestTarget)
             && (block instanceof ChestBlock || block instanceof BarrelBlock) && (ci || HouseholdChests.mayWork(who))) {
-            Container box = Box.at(world, chestTarget);
+            Container box = Box.at(world, home, chestTarget);
             if (box != null) {
                 int budget = 16;
                 for (Item item : missing) {

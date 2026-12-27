@@ -225,7 +225,7 @@ public final class MakesThings implements Task, Crafts {
                     List<ItemStack> my = WoodenThings.my(who, in);
 
                     for (BlockPos p : WoodenThings.chestHome(who, world3)) {
-                        Container boxN = Box.at(world3, p);
+                        Container boxN = Box.at(world3, who.home().home(), p);
                         ItemStack ready = boxN == null ? ItemStack.EMPTY : WoodenThings.readyIn(boxN, in, my, z1.tier());
                         // Готовый инструмент брать, только если мешок его примет: иначе takeReady клал его обратно,
                         // и через 2 с Боря шёл к сундуку снова.
@@ -550,13 +550,13 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private void byChest(BoryaEntity who, ServerLevel world3, long now2) {
-        if (this.chest == null || !(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock)) {
+        if (this.chest == null || Box.at(world3, who.home().home(), this.chest) == null) {
             this.ended = true;
         } else if (this.byChest) {
             Gaze.eye3(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.movedOver) {
-                    Container boxN = Box.at(world3, this.chest);
+                    Container boxN = Box.at(world3, who.home().home(), this.chest);
                     if (boxN != null) {
                         switch (this.step2) {
                             case READY:
@@ -623,6 +623,7 @@ public final class MakesThings implements Task, Crafts {
             if (!remainder.isEmpty()) {
                 ready.grow(remainder.getCount());
             } else {
+                net.donila.friend.box.HomeStorage.remember(who, this.chest, take);
                 McFriend.LOGGER.info("Боря: добыча — взял из сундука {}", take.getItem());
             }
         }

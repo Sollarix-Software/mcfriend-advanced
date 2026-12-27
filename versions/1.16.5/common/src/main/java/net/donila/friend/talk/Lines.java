@@ -1296,7 +1296,7 @@ public final class Lines {
     }
 
     public static int gaze(Identifier kind) {
-        return GAZE.getOrDefault(kind, 6);
+        return GAZE.getOrDefault(kind, Trick.NO);
     }
 
     private static String voice(Identifier kind) {

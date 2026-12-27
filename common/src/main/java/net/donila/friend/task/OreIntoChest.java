@@ -125,7 +125,7 @@ public final class OreIntoChest implements Task {
                 if (world3.isLoaded(p) && storage(world3, p) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > 4096.0)) {
-                        Container boxN = Box.at(world3, p);
+                        Container boxN = Box.at(world3, who.home().home(), p);
                         if (boxN != null && placeExists(boxN, ore)) {
                             int genus = genus(boxN, ore);
                             if (genus < bestGenus || genus == bestGenus && d < nearest) {
@@ -227,7 +227,7 @@ public final class OreIntoChest implements Task {
                 Gaze.eye3(who, Vec3.atCenterOf(this.chest));
                 if (var9 >= this.pauseTo) {
                     if (this.step2 == 1) {
-                        Container boxN = Box.at(world3, this.chest);
+                        Container boxN = Box.at(world3, who.home().home(), this.chest);
                         int n = boxN == null ? 0 : placed2(who, boxN);
                         this.placed += n;
                         McFriend.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.chest.toShortString(), n);
