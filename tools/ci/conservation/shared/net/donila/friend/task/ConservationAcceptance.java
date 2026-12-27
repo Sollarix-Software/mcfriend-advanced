@@ -211,11 +211,22 @@ final class ConservationAcceptance {
             player.moveTo(pos.getX() + 1.1, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
             pick.oreVein = vein;
             require(pick.next(level, who, null) == null, "ore supports the edge of a player's feet");
+            require(!Pickaxe.harvest(level, who, pos, ore, true), "do not mine a player support");
             pick.noAvailableOre(level);
             require(pick.oreVein == null && level.getBlockState(pos).is(Blocks.COAL_ORE), "occupied ore released intact");
             player.moveTo(pos.getX() + 3, pos.getY() + 1, pos.getZ(), 0, 0);
             pick.oreVein = vein;
             require(pos.equals(pick.next(level, who, null)), "ore immediately available when player leaves");
+            require(!Pickaxe.harvest(level, who, pos, Blocks.DIAMOND_ORE.defaultBlockState(), true),
+                    "stale ore selection");
+            var area = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+            require(level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(), "no drops after rejected hits");
+            require(Pickaxe.harvest(level, who, pos, ore, true), "mine unoccupied coal");
+            require(!Pickaxe.harvest(level, who, pos, ore, true), "do not harvest twice");
+            var drops = level.getEntitiesOfClass(ItemEntity.class, area);
+            require(drops.size() == 1 && drops.getFirst().getItem().is(Items.COAL)
+                    && drops.getFirst().getItem().getCount() == 1, "one successful hit pays exactly one coal");
+            drops.forEach(ItemEntity::discard);
         } finally {
             level.players().remove(player);
             level.setBlock(pos, original, 3);

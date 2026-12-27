@@ -539,6 +539,15 @@ public final class Pickaxe {
         return net.minecraft.world.level.block.Block.isShapeFullBlock(world3.getBlockState(under).getCollisionShape(world3, under)) && world3.getFluidState(under).isEmpty() && !lavaUnder(world3, ore);
     }
 
+    // Vanilla can emit drops before it knows whether the block change succeeded.
+    static boolean harvest(ServerLevel level, BoryaEntity who, BlockPos pos, BlockState expected, boolean drops) {
+        if (supportsPlayer(level, pos) || level.getBlockState(pos) != expected) return false;
+        var entity = level.getBlockEntity(pos);
+        if (!level.destroyBlock(pos, false, who)) return false;
+        if (drops) net.minecraft.world.level.block.Block.dropResources(expected, level, pos, entity, who, ItemStack.EMPTY);
+        return true;
+    }
+
     static boolean supportsPlayer(ServerLevel level, BlockPos block) {
         for (Player player : level.players()) {
             if (!player.isAlive() || player.isSpectator()) continue;

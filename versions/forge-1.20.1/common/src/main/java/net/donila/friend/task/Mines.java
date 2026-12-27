@@ -669,6 +669,7 @@ public final class Mines implements Task {
                     this.beat2 = null;
                     boolean owners = FormerOwnerPickaxe.she(pickaxe);
                     Map<Item, Integer> was = Pickaxe.oreByHim(who);
+                    if (!Pickaxe.harvest(world3, who, b, s, true)) return;
                     int luck = MineProgress.luck();
                     if (luck > 0 && who.getRandom().nextDouble() < LUCK[luck]) {
                         for (ItemStack thing2 : Block.getDrops(s, world3, b, null, who, ItemStack.EMPTY)) {
@@ -680,7 +681,6 @@ public final class Mines implements Task {
                         McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", luck, b.toShortString());
                     }
 
-                    world3.destroyBlock(b, true, who);
                     who.underBack(b);
                     oreVein.mines++;
                     if (toward.self() && who.ownMine().floor2(b)) {

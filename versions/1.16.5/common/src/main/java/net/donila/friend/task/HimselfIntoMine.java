@@ -1678,7 +1678,7 @@ implements Task {
             }
             if (toward.oreVein != null) {
                 if (!toward.dugTo2(world3, who)) {
-                    toward.throwName2(world3, "докапывать нельзя");
+                    toward.noAvailableOre(world3);
                 } else if (!HimselfIntoMine.nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
                 }
@@ -1900,6 +1900,7 @@ implements Task {
         }
         Map<Item, Integer> was = Pickaxe.oreByHim(who);
         Vec3d middle = Vec3d.ofCenter((Vec3i)b);
+        if (!Pickaxe.harvest(world3, who, b, s, true)) return;
         int luck = MineProgress.luck();
         if (luck > 0 && who.getEntityWorld().random.nextDouble() < Mines.LUCK[luck]) {
             for (ItemStack itemStack : Block.getDroppedStacks((BlockState)s, (ServerWorld)world3, (BlockPos)b, null, (Entity)who, (ItemStack)ItemStack.EMPTY)) {
@@ -1907,7 +1908,6 @@ implements Task {
             }
             world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
         }
-        world3.breakBlock(b, true, (Entity)who);
         who.underBack(b);
         if (pickaxe.isDamageable()) {
             pickaxe.damage(1, who.getEntityWorld().random, null);
@@ -1937,11 +1937,9 @@ implements Task {
         if (!this.hit(who, world3, where, s)) {
             return;
         }
-        if (this.onPrepFloorN >= 0) {
-            ++this.empty;
-        }
         boolean take2 = HimselfIntoMine.blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
-        world3.breakBlock(where, take2, (Entity)who);
+        if (!Pickaxe.harvest(world3, who, where, s, take2)) return;
+        if (this.onPrepFloorN >= 0) this.empty++;
         if (take2) {
             who.underBack(where);
         }

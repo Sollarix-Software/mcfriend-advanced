@@ -2344,6 +2344,7 @@ public final class HimselfIntoMine implements Task {
         } else if (this.hit(who, world3, b, s)) {
             Map<Item, Integer> was = Pickaxe.oreByHim(who);
             Vec3 middle = Vec3.atCenterOf(b);
+            if (!Pickaxe.harvest(world3, who, b, s, true)) return;
             int luck = MineProgress.luck();
             if (luck > 0 && who.getRandom().nextDouble() < Mines.LUCK[luck]) {
                 for (ItemStack thing2 : Block.getDrops(s, world3, b, null, who, ItemStack.EMPTY)) {
@@ -2353,7 +2354,6 @@ public final class HimselfIntoMine implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
             }
 
-            world3.destroyBlock(b, true, who);
             who.underBack(b);
             if (pickaxe.isDamageableItem()) {
                 pickaxe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
@@ -2391,12 +2391,9 @@ public final class HimselfIntoMine implements Task {
 
         float hardness = s.getDestroySpeed(world3, where);
         if (this.hit(who, world3, where, s)) {
-            if (this.onPrepFloorN >= 0) {
-                this.empty++;
-            }
-
             boolean take2 = blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
-            world3.destroyBlock(where, take2, who);
+            if (!Pickaxe.harvest(world3, who, where, s, take2)) return;
+            if (this.onPrepFloorN >= 0) this.empty++;
             if (take2) {
                 who.underBack(where);
             }
