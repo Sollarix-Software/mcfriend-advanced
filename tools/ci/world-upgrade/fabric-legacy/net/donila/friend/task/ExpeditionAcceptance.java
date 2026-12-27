@@ -1,0 +1,67 @@
+package net.donila.friend.task;
+
+import java.util.UUID;
+import net.donila.friend.entity.ModEntities;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+
+public final class ExpeditionAcceptance {
+    private static void require(boolean passed, String condition) {
+        if (!passed) throw new IllegalStateException(condition);
+    }
+
+    public static void check(ServerWorld world) {
+        UUID owner = UUID.randomUUID(), guest = UUID.randomUUID();
+        for (int belt = 0; belt < 3; belt++) {
+            int y = OwnMine.FLOOR_N[belt];
+            require(y >= 11 && y < 256 && OwnMine.heightFloorN(belt, y), "legacy ore layer");
+        }
+        var mine = new OwnMine();
+        var copy = new OwnMine();
+        var tag = new NbtCompound();
+        mine.afterRain(owner, 1, OwnMine.Goal.TOP);
+        mine.save(tag);
+        copy.load(tag, 20);
+        require(copy.waitRain() && copy.status().contains(OwnMine.Goal.TOP.label), "rain goal");
+        require(!copy.finish(guest) && copy.finish(owner) && !copy.finish(owner), "cancel rain once");
+        var top = mine.began2(owner, 10, 8, false, OwnMine.Goal.TOP);
+        require(top.inTally(0, Underground.Ore.COAL) && top.inTally(0, Underground.Ore.IRON)
+                && !top.inTally(0, Underground.Ore.GOLD), "coal and iron only");
+        mine.ended(false);
+        var trip = mine.began2(owner, 12, 8, true, OwnMine.Goal.DIAMOND);
+        require(!trip.must(0) && !trip.must(1) && trip.inTally(2, Underground.Ore.DIAMOND)
+                && !trip.inTally(2, Underground.Ore.COAL), "diamond layer");
+        trip.diggingOut(2, Underground.Ore.DIAMOND);
+        mine.save(tag);
+        copy.load(tag, 20);
+        require(copy.trip().goal == OwnMine.Goal.DIAMOND && copy.trip().behindMe, "saved goal and follow");
+        require(!copy.finish(guest) && copy.finish(owner) && !copy.finish(owner), "finish once by owner");
+        require(copy.trip().all2() == 1 && !copy.trip().throwName.isEmpty(), "keep ore on return");
+        tag.getCompound("СвояШахта").getCompound("trip").remove("goal");
+        copy.load(tag, 20);
+        require(copy.trip().goal == OwnMine.Goal.ALL, "1.0.9 default goal");
+
+        var who = ModEntities.BORYA.create(world);
+        var pos = new BlockPos(5, 180, 5);
+        var old = world.getBlockState(pos);
+        var ore = Blocks.COAL_ORE.getDefaultState();
+        try {
+            world.setBlockState(pos, ore, 3);
+            require(!Pickaxe.harvest(world, who, pos, Blocks.GOLD_ORE.getDefaultState(), true), "stale hit");
+            require(Pickaxe.harvest(world, who, pos, ore, true), "break coal");
+            require(!Pickaxe.harvest(world, who, pos, ore, true), "duplicate hit");
+            var drops = world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(1),
+                e -> e.getStack().getItem() == Items.COAL);
+            require(drops.size() == 1 && drops.get(0).getStack().getCount() == 1, "one coal");
+            drops.get(0).remove();
+        } finally {
+            world.setBlockState(pos, old, 3);
+        }
+        System.out.println("CI_LEGACY_EXPEDITION_OK");
+    }
+}

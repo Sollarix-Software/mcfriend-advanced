@@ -671,6 +671,7 @@ implements Task {
         if (p.gathered()) {
             return "норма";
         }
+        if (p.goal == OwnMine.Goal.DIAMOND && !OwnMine.diamondPick(who)) return "нет кирки для алмазов";
         if (world3.getTime() - p.began >= 24000L) {
             return "20 минут";
         }
@@ -884,7 +885,7 @@ implements Task {
         }
         this.stands2(who);
         if (this.searching == null) {
-            this.searching = new Route(world3, who, sh, this.candidate, -1, -58);
+            this.searching = new Route(world3, who, sh, this.candidate, -1, OwnMine.BOTTOM);
         }
         if (!this.searching.step2(1000)) {
             return;
@@ -1148,7 +1149,7 @@ implements Task {
         BlockPos tier = sh.step().get(ya);
         int belt = OwnMine.belt(tier.getY());
         p.againCarryDown(belt);
-        boolean bl = end = ya == sh.step().size() - 1 && (tier.getY() <= -58 || this.springy);
+        boolean bl = end = ya == sh.step().size() - 1 && (tier.getY() <= OwnMine.BOTTOM || this.springy);
         if (p.must(belt) && (OwnMine.heightFloorN(belt, tier.getY()) || end)) {
             boolean newName;
             OwnMine.Storey eh = sh.storey(belt);
@@ -1185,7 +1186,7 @@ implements Task {
             }
             return;
         }
-        if (sh.lower().getY() <= -58 || this.springy) {
+        if (sh.lower().getY() <= OwnMine.BOTTOM || this.springy) {
             int last = OwnMine.belt(sh.lower().getY());
             OwnMine.Storey lower2 = sh.storey(last);
             if (p.must(last) && lower2.began() && lower2.next() == null) {
@@ -1336,7 +1337,7 @@ implements Task {
                 return true;
             }
         }
-        boolean bl = lowerNowhere = belt == OwnMine.belt(sh.lower().getY()) && (sh.lower().getY() <= -58 || this.springy);
+        boolean bl = lowerNowhere = belt == OwnMine.belt(sh.lower().getY()) && (sh.lower().getY() <= OwnMine.BOTTOM || this.springy);
         if (this.empty >= 100 && !this.storeyPassed[belt] && !lowerNowhere) {
             McFriend.LOGGER.info("Боря: своя шахта — этаж пояса {} не даёт нужной руды ({} блоков камня подряд): иду ниже; руды {} из {} ({}/{}/{})", new Object[]{belt + 1, this.empty, p.all2(), p.norm, p.mines[0], p.mines[1], p.mines[2]});
             this.storeyPassed[belt] = true;
@@ -1451,7 +1452,7 @@ implements Task {
             if (this.searching == null) {
                 List<BlockPos> step = sh.step();
                 int sides = step.size() >= 2 ? Route.sides(step.get(step.size() - 2), lower) : -1;
-                this.searching = new Route(world3, who, sh, lower, sides, -58);
+                this.searching = new Route(world3, who, sh, lower, sides, OwnMine.BOTTOM);
             }
             if (!this.searching.step2(1000)) {
                 return;

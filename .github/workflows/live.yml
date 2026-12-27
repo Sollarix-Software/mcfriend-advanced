@@ -211,6 +211,7 @@ jobs:
           if [[ "${{ matrix.target }}" == fabric-1.16.5 ]]; then
             grep -F 'CI_BED_ACCESS_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_SACK_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_EXPEDITION_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_REVIVAL_OK' "$RUNNER_TEMP/world-upgrade-client.log"
           fi
           if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then

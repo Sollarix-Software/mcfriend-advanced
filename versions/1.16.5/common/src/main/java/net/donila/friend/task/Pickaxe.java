@@ -739,6 +739,7 @@ public final class Pickaxe {
                     if (dx * dx + dy * dy + dz * dz > r * r) continue;
                     toward.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     BlockState s = world3.getBlockState((BlockPos)toward);
+                    if (self && who.ownMine().trip() != null && !who.ownMine().trip().goal.accepts(Underground.ore(s))) continue;
                     if (!Pickaxe.alongSkill(s) || this.notTouchesIt.containsKey(toward) || (self ? toward.getSquaredDistance((Vec3i)this.selfOffFrom) > 256.0 : Vec3d.ofCenter((Vec3i)toward).distanceTo(you.getPos()) > 24.0)) continue;
                     fit.add(toward.toImmutable());
                 }
@@ -799,7 +800,7 @@ public final class Pickaxe {
     boolean began2(ServerWorld world3, BoryaEntity who, BlockPos began) {
         BlockState s = world3.getBlockState(began);
         Underground.Ore which = Underground.ore(s);
-        if (which == null) {
+        if (which == null || this.self() && who.ownMine().trip() != null && !who.ownMine().trip().goal.accepts(which)) {
             return false;
         }
         this.oreVein = new Vein(Underground.oreVein((World)world3, began, which), which, s);

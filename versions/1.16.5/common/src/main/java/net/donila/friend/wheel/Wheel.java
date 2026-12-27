@@ -198,6 +198,9 @@ public final class Wheel {
             answer.add(new WheelShow.Answer(THIS_YOU_DAT, "Это тебе", wait.isEmpty(), wait));
         }
         Wheel.firewood(borya, answer, wait);
+        if (borya.ownMine().canFinish(player.getUuid())) {
+            answer.add(new WheelShow.Answer("шахта_закончить", "Закончить вылазку", true, "", ASKED));
+        }
         return answer;
     }
 
@@ -282,14 +285,17 @@ public final class Wheel {
 
     private static void inMine(BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
         String cannot;
-        if (!MineProgress.take("сам")) {
+        if (!MineProgress.take("сам") || borya.ownMine().inTrip() || borya.ownMine().waitRain()) {
             return;
         }
         String string = cannot = !conduct.isEmpty() ? conduct : Wheel.inMineCannot(borya);
         if (cannot.isEmpty()) {
             cannot = borya.ownMine().waitRain() ? IN_MINE_AFTER_RAIN : wait;
         }
-        answer.add(new WheelShow.Answer(IN_MINE, "Сходи в шахту", cannot.isEmpty(), cannot, ASKED));
+        answer.add(new WheelShow.Answer(IN_MINE, OwnMine.Goal.ALL.label, cannot.isEmpty(), cannot, ASKED));
+        answer.add(new WheelShow.Answer("в_шахту_верх", OwnMine.Goal.TOP.label, cannot.isEmpty(), cannot, ASKED));
+        if (cannot.isEmpty() && !OwnMine.diamondPick(borya)) cannot = "Нужна железная кирка или лучше";
+        answer.add(new WheelShow.Answer("в_шахту_алмазы", OwnMine.Goal.DIAMOND.label, cannot.isEmpty(), cannot, ASKED));
     }
 
     public static String inMineCannot(BoryaEntity borya) {
@@ -297,20 +303,21 @@ public final class Wheel {
         return !conduct.isEmpty() ? conduct : (borya.mine().locked() ? MINE_LOCKED : (borya.walled() != null ? "Боря замурован" : (borya.inFaint() ? "Боря в обмороке" : (borya.isSleeping() ? "Боря спит" : (borya.angry() ? "Боря злится" : (borya.ownMine().inTrip() ? "Боря и так уже это делает" : (!borya.existsPickaxe() ? "У Бори нет кирки" : (Tiredness.tired(borya) ? "Боря устал" : (borya.getHealth() <= borya.getMaxHealth() / 2.0f ? IN_MINE_WOUNDED : "")))))))));
     }
 
-    private static boolean inMineBegan(ServerPlayerEntity player, BoryaEntity borya) {
+    private static boolean inMineBegan(ServerPlayerEntity player, BoryaEntity borya, OwnMine.Goal goal) {
+        if (!player.isAlive() || player.isSpectator()) return false;
         ServerWorld world3 = player.getServerWorld();
         if (Wood.rain(world3, borya)) {
-            borya.ownMine().afterRain(player.getUuid(), world3.getTime());
+            borya.ownMine().afterRain(player.getUuid(), world3.getTime(), goal);
             borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, (PlayerEntity)player);
             McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
             return true;
         }
-        Wheel.inMineIWillGo(borya, player.getUuid(), world3.getTime());
+        Wheel.inMineIWillGo(borya, player.getUuid(), world3.getTime(), goal);
         borya.answer2(Lines.SELF_IN_MINE_GO, (PlayerEntity)player);
         return true;
     }
 
-    public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2) {
+    public static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goal) {
         double to;
         OwnMine sh;
         boolean behindMe = borya.switched("ходить за мной");
@@ -322,7 +329,7 @@ public final class Wheel {
             sh.forgets();
         }
         int norm = OwnMine.norm(MineProgress.levelN(), MineProgress.LAST);
-        sh.began2(whose, now2, norm, behindMe);
+        sh.began2(whose, now2, norm, behindMe, goal);
         McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту»: норма {} блоков руды, своя шахта {}", norm, (sh.exists() ? "есть" : "ещё не выкопана"));
     }
 
@@ -487,6 +494,7 @@ public final class Wheel {
                 }
                 if (borya.ownMine().inTrip()) {
                     OwnMine.Expedition trip = borya.ownMine().trip();
+                    if (!player.getUuid().equals(trip.whose)) return false;
                     trip.behindMe = true;
                     if (trip.throwName.isEmpty()) {
                         trip.throwName = "за мной";
@@ -585,8 +593,14 @@ public final class Wheel {
                 McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
                 return true;
             }
+            case "шахта_закончить":
+                return player.isAlive() && !player.isSpectator() && borya.ownMine().finish(player.getUuid());
+            case "в_шахту_верх":
+                return Wheel.inMineBegan(player, borya, OwnMine.Goal.TOP);
+            case "в_шахту_алмазы":
+                return Wheel.inMineBegan(player, borya, OwnMine.Goal.DIAMOND);
             case "в_шахту": {
-                return Wheel.inMineBegan(player, borya);
+                return Wheel.inMineBegan(player, borya, OwnMine.Goal.ALL);
             }
             case "дерево": {
                 return Wheel.firewoodBegan(player, borya, 0);
