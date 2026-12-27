@@ -18,6 +18,37 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void playerHits(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Sparring"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        var pos = level.getSharedSpawnPos().above(10);
+        who.moveTo(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
+        player.moveTo(pos.getX() + 1, pos.getY(), pos.getZ(), 0, 0);
+        var clock = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData();
+        long start = level.getGameTime();
+        float health = who.getHealth();
+        try {
+            int[] ticks = {0, 20, 40, 160, 1400};
+            String[] stages = {"first", "warning", "refuse", "refuse", "first"};
+            for (int i = 0; i < ticks.length; i++) {
+                clock.setGameTime(start + ticks[i]);
+                who.invulnerableTime = 0;
+                who.bubble().fallSilent();
+                require(who.hurt(level.damageSources().playerAttack(player), 1.0F), "hit rejected " + i);
+                require(who.getHealth() == health, "player took companion health");
+                require(who.refusesHelp(player) == (i == 2 || i == 3), "refusal stage " + i);
+                require(!who.bubble().text().isEmpty(), "no hit response " + i);
+                require(who.said().wait2(McFriend.id("player_hit_" + stages[i]), level.getGameTime()) > 0,
+                        "wrong hit response " + i);
+            }
+        } finally {
+            clock.setGameTime(start);
+        }
+        System.out.println("CI_PLAYER_HIT_RESPONSES_OK");
+    }
+
     static void bed(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var head = level.getSharedSpawnPos().above(20);
@@ -40,6 +71,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        playerHits(level);
         bed(level);
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var pos = level.getSharedSpawnPos().above(15);

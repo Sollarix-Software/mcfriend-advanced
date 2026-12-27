@@ -34,7 +34,7 @@ if [[ "${MCFRIEND_TEST_UPDATES:-}" == 1 ]]; then
     wrapper=(python3 ../../tools/ci/conservation/updates.py)
 fi
 "${wrapper[@]}" bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PconservationAcceptance --console=plain "$@" 2>&1 | tee conservation.log
-for marker in CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK; do
+for marker in CI_PLAYER_HIT_RESPONSES_OK CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK; do
     grep -F "$marker" conservation.log
 done
 if [[ "${MCFRIEND_TEST_BORN:-}" == 1 ]]; then
