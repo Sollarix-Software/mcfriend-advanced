@@ -19,6 +19,8 @@ import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPoints;
+import net.donila.friend.skills.BranchPerks;
+import net.donila.friend.skills.FriendshipRules;
 import net.donila.friend.skills.FriendshipNetwork;
 import net.donila.friend.skills.FriendshipProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -421,7 +423,7 @@ public class BranchScreen extends Screen {
             g.blitSprite(EXPERIENCE, 182, 5, 0, 0, ox - 91, oy, pW, 5);
         }
 
-        int points = friendship ? FriendshipNetwork.points() : building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : RecoveryNetwork.points(HomeSkillNetwork.points(BoryaProgress.points()));
+        int points = friendship ? FriendshipNetwork.points() : building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
         if (points > 0) {
             String so = Language.tr("Очки: ") + points;
             g.drawString(this.font, so, 353 - this.font.width(so), oy - 2, 8453920, true);
@@ -443,31 +445,31 @@ public class BranchScreen extends Screen {
         if (BoryaSkills.BUILD_II.equals(n.id())) required = BoryaSkills.BUILD_I;
         if (BoryaSkills.TACZ_RELOAD.equals(n.id())) required = BoryaSkills.TACZ_SINGLE;
         if (BoryaSkills.TACZ_SEQUENCE.equals(n.id())) required = BoryaSkills.TACZ_RELOAD;
-        if (required != null) {
-            for (Branches.Node node : this.branch.node()) {
-                if (required.equals(node.id())) return node.name().toLowerCase(Locale.ROOT);
+        if (this.branch == Branches.FRIENDSHIP) {
+            List<String> alternatives = new ArrayList<>();
+            for (String id : FriendshipRules.alternatives(n.id())) {
+                String name = prerequisiteName(id);
+                if (name.isEmpty()) return "";
+                alternatives.add(name);
             }
-            return "";
+            return String.join(" / ", alternatives);
         }
-        Branches.Node item = this.node(n.row(), n.st() - 1);
-        return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
+        if (BranchPoints.own2(this.branch.id())) {
+            required = BranchPerks.prerequisite(this.branch.id(), n.id());
+        } else if (n.id().matches("и[2-5]")) {
+            required = "и" + (n.id().charAt(1) - '1');
+        }
+        return prerequisiteName(required);
     }
 
-    private String ancestor(Branches.Node n) {
-        if (this.alreadyFar(n)) {
-            return null;
-        }
-        Branches.Node item = this.node(n.row(), n.st() - 1);
-        return item == null ? null : item.id();
-    }
-
-    private boolean alreadyFar(Branches.Node n) {
-        for (Branches.Node m : this.branch.node()) {
-            if (m.row() == n.row() && m.st() > n.st() && OpenSkills.opens(this.branch.id(), m.id())) {
-                return true;
+    private String prerequisiteName(String id) {
+        if (id == null) return "";
+        for (Branches.Node node : this.branch.node()) {
+            if (id.equals(node.id()) && this.kind(node) != Branches.Kind.EXISTS) {
+                return node.name().toLowerCase(Locale.ROOT);
             }
         }
-        return false;
+        return "";
     }
 
     private boolean recovery(Branches.Node n) {
@@ -483,7 +485,7 @@ public class BranchScreen extends Screen {
         if (BoryaSkills.homeSkillIndex(n.id()) >= 0) return HomeSkillNetwork.reachable(n.id());
         if (this.recovery(n)) return RecoveryNetwork.available(n.id());
         if (BranchPoints.own2(this.branch.id())) {
-            return BranchPoints.reachable(this.branch.id(), n.id(), this.ancestor(n));
+            return BranchPoints.reachable(this.branch.id(), n.id(), BranchPerks.prerequisite(this.branch.id(), n.id()));
         }
         if (FriendshipProgress.BRANCH.equals(this.branch.id())) {
             return FriendshipNetwork.reachable(n.id());
@@ -533,7 +535,7 @@ public class BranchScreen extends Screen {
         } else {
             boolean building = this.branch == Branches.BUILDING;
             boolean friendship = this.branch == Branches.FRIENDSHIP;
-            int points = friendship ? FriendshipNetwork.points() : building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : HomeSkillNetwork.points(BoryaProgress.points());
+            int points = friendship ? FriendshipNetwork.points() : building ? HomeSkillNetwork.buildingPoints() : BranchPoints.own2(this.branch.id()) ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
             if (points <= 0 && (building || friendship || BranchPoints.own2(this.branch.id()))) {
                 String than = Language.tr(switch (this.branch.id()) {
                     case BuildingProgress.BRANCH -> "дай Боре закончить ремонт";

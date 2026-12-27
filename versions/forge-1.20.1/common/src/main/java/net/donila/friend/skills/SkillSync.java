@@ -61,7 +61,13 @@ public final class SkillSync {
         network.c2s(ShowTree.TYPE);
         network.c2s(Notice.TYPE);
         network.onServer(Buy.class, (buy, context) ->
-            answer(context, () -> context.player().isAlive() && !context.player().isSpectator() && SkillRules.buy(buy.branch, buy.node)));
+            answer(context, () -> {
+                ServerPlayer player = context.player();
+                boolean bought = player.isAlive() && !player.isSpectator() && SkillRules.buy(buy.branch, buy.node);
+                if (!bought) PurchaseFeedback.rejected(player, buy.branch, buy.node);
+                HomeSkillNetwork.refresh(player);
+                return bought;
+            }));
         network.onServer(ShowTier.class, (show, context) -> answer(context, () -> SkillRules.showTier(show.branch, show.tier)));
         network.onServer(ShowTree.class, (show, context) -> answer(context, () -> SkillRules.showTree(show.branch, show.walls, show.nodes)));
         network.onServer(Notice.class, (notice, context) -> answer(context, () -> applyNotice(notice.kind)));
@@ -141,6 +147,11 @@ public final class SkillSync {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             send(player, data);
         }
+    }
+
+    public static void afterPurchase(ServerPlayer player) {
+        HomeSkillNetwork.refresh(player);
+        sendNow(player);
     }
 
     /** Сервер перед окном шахты: окно должно открыться уже с новыми навыками, а не со снимком секундной давности. */

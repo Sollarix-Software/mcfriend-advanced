@@ -1,5 +1,9 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.HomeMemory;
@@ -89,7 +93,8 @@ final class HouseholdHelp implements Task {
             this.target = null;
             return;
         }
-        if (who.distanceToSqr(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5) > 6.25) {
+        if (who.distanceToSqr(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5) > 6.25
+                || !visible(who, target)) {
             if (!approach.advance(who, this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5, 1.0)) end(who);
             return;
         }
@@ -207,6 +212,12 @@ final class HouseholdHelp implements Task {
             }
             who.friendshipState().lastDoorClose = world.getGameTime();
         }
+    }
+
+    private static boolean visible(BoryaEntity who, BlockPos target) {
+        BlockHitResult hit = who.level().clip(new ClipContext(who.getEyePosition(), Vec3.atCenterOf(target),
+            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
+        return hit.getType() == HitResult.Type.MISS || target.equals(hit.getBlockPos());
     }
 
     private static boolean hasSortable(BoryaEntity who) {

@@ -25,11 +25,15 @@ public final class FriendshipNetwork {
         network.onServer(Buy.class, (buy, context) -> context.server().execute(() -> {
             String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
                 ? FriendshipRules.NODES.get(buy.index) : null;
-            if (id != null && context.player().isAlive() && !context.player().isSpectator()
-                && context.server().getPlayerList().getPlayer(context.player().getUUID()) == context.player()) {
-                FriendshipProgress.buy(id);
+            ServerPlayer player = context.player();
+            if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
+            if (id == null || !player.isAlive() || player.isSpectator() || !FriendshipProgress.buy(id)) {
+                PurchaseFeedback.rejected(player, FriendshipRules.BRANCH, id);
+                refresh(player, true);
+            } else {
+                broadcast(context.server());
             }
-            broadcast(context.server());
+            SkillSync.sendNow(player);
         }));
         Platform.get().events().playerJoin((player, server) -> refresh(player, true));
         Platform.get().events().serverTickEnd(server -> {

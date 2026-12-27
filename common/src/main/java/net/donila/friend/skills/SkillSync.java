@@ -52,9 +52,26 @@ public final class SkillSync {
         boolean purchased = false;
         try (var scope = WorldSkills.activate(player)) {
             if (player.isAlive() && !player.isSpectator()) purchased = SkillPurchases.buy(branch, skill);
+            if (!purchased) PurchaseFeedback.rejected(player, branch, skill);
         }
-        send(player, true);
+        afterPurchase(player);
         return purchased;
+    }
+
+    public static void afterPurchase(ServerPlayer buyer) {
+        var server = buyer.serverLevel().getServer();
+        refresh(buyer, true);
+        if (!Companions.personal(server)) {
+            for (ServerPlayer viewer : server.getPlayerList().getPlayers()) {
+                if (viewer != buyer) refresh(viewer, false);
+            }
+        }
+    }
+
+    private static void refresh(ServerPlayer player, boolean force) {
+        send(player, force);
+        HomeSkillNetwork.send(player, force);
+        FriendshipNetwork.refresh(player, force);
     }
 
     public static void send(ServerPlayer player, boolean force) {

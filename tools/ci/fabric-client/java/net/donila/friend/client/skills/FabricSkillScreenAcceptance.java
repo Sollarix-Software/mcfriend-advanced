@@ -8,6 +8,10 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.settings.Onboarding;
 import net.donila.friend.task.Enemies;
+import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillSync;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -30,7 +34,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, PURCHASE, BUILDING, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -99,6 +103,16 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     require(button(this.branch, "mcfriend.build.branch") == null,
                         "Building button is absent from Borya's branch header");
                     screenshot(game, "borya-branch");
+                    verifyClick(this.branch);
+                    next(Stage.PURCHASE);
+                }
+                case PURCHASE -> {
+                    if (!OpenSkills.fight()) return;
+                    require(!OpenSkills.mine() && BoryaProgress.points() == 0, "wrong skill or balance on client");
+                    require(game.getSingleplayerServer().submit(() -> OpenSkills.fight() && !OpenSkills.mine()
+                        && BoryaProgress.points() == 0).join(), "purchase not committed by server");
+                    screenshot(game, "fight-unlocked");
+                    System.out.println("CI_CLICK_PURCHASE_OK");
                     Field back = BranchScreen.class.getDeclaredField("back");
                     back.setAccessible(true);
                     back.setBoolean(this.branch, true);
@@ -129,6 +143,32 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
         this.started = System.nanoTime();
     }
 
+    private static float frame(BranchScreen screen, String name) throws ReflectiveOperationException {
+        Field field = BranchScreen.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.getFloat(screen);
+    }
+
+    private static void verifyClick(BranchScreen screen) throws ReflectiveOperationException {
+        var nodes = Branches.BORYA.node();
+        var bag = nodes.stream().filter(n -> BoryaSkills.BAG_III.equals(n.id())).findFirst().orElseThrow();
+        var required = nodes.stream().filter(n -> BoryaSkills.BAG_II.equals(n.id())).findFirst().orElseThrow();
+        var previous = BranchScreen.class.getDeclaredMethod("previous", Branches.Node.class);
+        previous.setAccessible(true);
+        require(required.name().equalsIgnoreCase((String) previous.invoke(screen, bag)), "wrong bag prerequisite");
+        var mine = nodes.stream().filter(n -> "шахта".equals(n.id())).findFirst().orElseThrow();
+        var fight = nodes.stream().filter(n -> "бой".equals(n.id())).findFirst().orElseThrow();
+        Field under = BranchScreen.class.getDeclaredField("under");
+        under.setAccessible(true);
+        under.set(screen, mine);
+        require(!screen.mouseClicked(0, 0, 0) && under.get(screen) == null, "empty click used old hover");
+        under.set(screen, mine);
+        float scale = frame(screen, "frameScale");
+        require(screen.mouseClicked(frame(screen, "frameX") + (70 * fight.st() - 25) * scale,
+            frame(screen, "frameY") + (72 + 46 * fight.row()) * scale, 0), "fight click ignored");
+        require(under.get(screen) == fight, "click used stale hover");
+    }
+
     private static void verifyMobTargeting(ServerPlayer player) {
         require(player != null, "player joined the integrated server");
         var level = player.serverLevel();
@@ -149,6 +189,19 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             require(Enemies.nearestBorya(zombie, playerOnly, area, x, y, z) == null, "player-only selector skips Borya");
             require(!Enemies.nearestOther(zombie, player, playerOnly), "player-only goal keeps its player target");
             System.out.println("CI_PLAYER_ONLY_TARGET_SELECTOR_OK");
+            var unrelated = new ClassCastException("unrelated selector error");
+            try {
+                Enemies.nearestBorya(zombie, normal.copy().selector(candidate -> { throw unrelated; }), area, x, y, z);
+                throw new IllegalStateException("unrelated selector failure was swallowed");
+            } catch (ClassCastException expected) {
+                require(expected == unrelated, "unexpected targeting failure");
+            }
+            BoryaProgress.boryaExists(level);
+            BoryaProgress.timeAdded(6000);
+            level.setDayTime(level.getDayTime() + 6000);
+            BoryaProgress.tick(level);
+            require(BoryaProgress.points() == 1, "skill click fixture needs one point");
+            SkillSync.afterPurchase(player);
             sendStorageMark(player);
         } finally {
             borya.discard();

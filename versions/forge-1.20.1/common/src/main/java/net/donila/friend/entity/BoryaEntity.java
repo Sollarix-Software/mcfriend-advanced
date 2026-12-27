@@ -2225,12 +2225,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void remindSkill() {
-        boolean hasPoints = FightProgress.existsOnPrepWhatSpend()
-            || BoryaProgress.existsOnPrepWhatSpend()
-            || MineProgress.existsOnPrepWhatSpend()
-            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN)
-            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD);
-        if (!hasPoints) {
+        if (BranchPoints.spendableTotal() == 0) {
             this.remindSkillAfter = -1L;
             return;
         }

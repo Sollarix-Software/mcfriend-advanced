@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "今の状態ではスキルを購入できません。",
+  "mcfriend.skill.denied.learned": "すでに習得したスキルです。",
+  "mcfriend.skill.denied.points": "この分岐に使えるポイントがありません。",
+  "mcfriend.skill.denied.locked": "スキルの習得条件を満たしていません。",
   "entity.mcfriend.friend": "友達",
   "entity.mcfriend.walker": "ウォーカー",
   "entity.mcfriend.borya": "ボリャ",

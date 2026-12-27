@@ -1,5 +1,12 @@
 package net.donila.friend.client.okno;
 
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.task.Enemies;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.donila.friend.okno.BoryaWindowOpen;
 import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.platform.Platform;
@@ -47,6 +54,9 @@ public final class WorldUpgradeClient {
                 var arrows = window.getMenu().getSlot(6).getItem();
                 require(arrows.is(Items.ARROW) && arrows.getCount() == 13, "read the saved ammunition slot");
                 require(BoryaSkills.bagSlots() == 18, "read the saved bag skill");
+                var server = game.getSingleplayerServer();
+                var id = game.player.getUUID();
+                server.submit(() -> verifyTargeting(server.getPlayerList().getPlayer(id))).join();
                 System.out.println("CI_WORLD_UPGRADE_CLIENT_OK");
                 next(Stage.DONE);
                 game.stop();
@@ -57,6 +67,21 @@ public final class WorldUpgradeClient {
             next(Stage.DONE);
             game.stop();
         }
+    }
+
+    private static void verifyTargeting(ServerPlayer player) {
+        var world = player.serverLevel();
+        var area = new AABB(4, 100, 4, 7, 104, 7);
+        var companion = world.getEntitiesOfClass(BoryaEntity.class, area).get(0);
+        var mob = EntityType.ZOMBIE.create(world);
+        mob.setPos(companion.getX() + 1, companion.getY(), companion.getZ());
+        var normal = TargetingConditions.forNonCombat().ignoreLineOfSight();
+        var playerOnly = normal.copy().selector(candidate -> ((Player) candidate).isAlive());
+        require(Enemies.nearestBorya(mob, normal, area, mob.getX(), mob.getEyeY(), mob.getZ()) == companion,
+            "ordinary predicate lost the companion");
+        require(Enemies.nearestBorya(mob, playerOnly, area, mob.getX(), mob.getEyeY(), mob.getZ()) == null
+            && !Enemies.nearestOther(mob, player, playerOnly), "player-only predicate replaced the player");
+        System.out.println("CI_FORGE_TARGET_OK");
     }
 
     private void next(Stage stage) {

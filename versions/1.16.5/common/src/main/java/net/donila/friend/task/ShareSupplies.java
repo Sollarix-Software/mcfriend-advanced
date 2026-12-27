@@ -71,7 +71,7 @@ final class ShareSupplies implements Task {
             return;
         }
         ServerWorld world = (ServerWorld) who.getEntityWorld();
-        if (who.distanceTo(this.owner) > 2.5) {
+        if (who.distanceTo(this.owner) > 2.5 || !who.canSee(owner)) {
             if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.1)) end(who);
             return;
         }

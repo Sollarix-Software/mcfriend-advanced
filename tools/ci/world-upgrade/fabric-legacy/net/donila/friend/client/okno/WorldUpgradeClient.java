@@ -31,6 +31,7 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 "timed out in " + this.stage + ", screen=" + game.currentScreen);
             if (this.stage == Stage.TITLE && game.currentScreen instanceof TitleScreen) {
                 Onboarding.markDone();
+                net.donila.friend.skills.SkillMirrorAcceptance.check();
                 game.startIntegratedServer("ci-upgrade");
                 next(Stage.WORLD);
             } else if (this.stage == Stage.WORLD && game.player != null && game.currentScreen == null) {

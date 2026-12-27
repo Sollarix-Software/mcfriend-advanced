@@ -1,4 +1,8 @@
 {
+  "mcfriend.skill.denied.player": "Vous ne pouvez pas acheter de compétences dans cet état.",
+  "mcfriend.skill.denied.learned": "Compétence déjà acquise.",
+  "mcfriend.skill.denied.points": "Aucun point disponible dans cette branche.",
+  "mcfriend.skill.denied.locked": "Prérequis de la compétence non remplis.",
   "entity.mcfriend.friend": "Ami",
   "entity.mcfriend.walker": "Marcheur",
   "entity.mcfriend.borya": "Borya",

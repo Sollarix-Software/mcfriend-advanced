@@ -326,6 +326,24 @@ public final class CompanionServerProbe {
             "old skill record split by player");
         require(!Companions.assignLegacy(server, first.getUUID()), "shared progress assigned to one player");
         if ("shared".equals(MODE)) {
+            OpenSkills.opens2(OpenSkills.BORYA, "бой");
+            skills.pointsFear = 2;
+            skills.livedThrough = BoryaProgress.need(1);
+            try (var scope = WorldSkills.activate(first)) {
+                require(SkillPurchases.buy("fight", "м1"), "first shared purchase failed");
+                require(!SkillPurchases.buy("fight", "м1") && FightProgress.points() == 1, "duplicate charged");
+                require(!SkillPurchases.buy("fight", "м2"), "tier requirement bypassed");
+                require(!SkillPurchases.buy("borya", BoryaSkills.BAG_II)
+                    && !SkillPurchases.buy("borya", BoryaSkills.FIRST_AID)
+                    && !SkillPurchases.buy("building", BoryaSkills.BUILD_I)
+                    && !SkillPurchases.buy("friendship", FriendshipRules.SHARE_SUPPLIES),
+                    "ordinary request bypassed a protected branch");
+                require(SkillPurchases.buy("borya", BoryaSkills.FRIENDSHIP_UNLOCK), "friendship unlock refused");
+            }
+            try (var scope = WorldSkills.activate(second)) {
+                require(SkillPurchases.buy("fight", "б1"), "second shared purchase failed");
+                require(!SkillPurchases.buy("fight", "м2"), "spent more points than available");
+            }
             skills.levelNFear = 3;
             skills.changed();
             BoryaEntity borya = ModEntities.BORYA.create(world);
@@ -337,6 +355,9 @@ public final class CompanionServerProbe {
         } else {
             require(skills.levelNFear == 3, "upgrade lost shared skills");
         }
+        require(FightProgress.points() == 0 && FightProgress.take("м1") && FightProgress.take("б1")
+            && FriendshipProgress.unlocked() && BoryaProgress.points() == 0, "shared purchases lost in " + MODE);
+        System.out.println("CI_SHARED_PURCHASES_OK " + MODE);
         var all = world.getEntities(ModEntities.BORYA, b -> b.isAlive());
         if (all.isEmpty() && server.getTickCount() < 200) return;
         require(all.size() == 1, "wrong shared companion count");

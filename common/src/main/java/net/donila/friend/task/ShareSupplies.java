@@ -70,7 +70,7 @@ final class ShareSupplies implements Task {
             end(who);
             return;
         }
-        if (who.distanceTo(this.owner) > 2.5) {
+        if (who.distanceTo(this.owner) > 2.5 || !who.hasLineOfSight(owner)) {
             if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.1)) end(who);
             return;
         }

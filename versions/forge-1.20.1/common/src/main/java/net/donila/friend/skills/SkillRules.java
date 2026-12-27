@@ -40,27 +40,15 @@ final class SkillRules {
     /** Покупка узла за очки ветки. Узлы дома и помощи сюда не приходят: у них свои сообщения. */
     static boolean buy(String branch, String id) {
         return switch (branch) {
-            case OpenSkills.BORYA -> BoryaProgress.known(id) && BoryaSkills.bit(id) == 0 && BoryaProgress.take2(id);
+            case OpenSkills.BORYA -> BoryaProgress.known(id) && BoryaSkills.bit(id) == 0
+                && BoryaSkills.homeSkillIndex(id) < 0 && BoryaProgress.take2(id);
             case OpenSkills.FIGHT -> OpenSkills.fight() && reachable(FIGHT, FightProgress.NEED, branch, id) && FightProgress.take2(id);
             case OpenSkills.MINE -> OpenSkills.mine() && reachable(MINE, MineProgress.NEED, branch, id) && MineProgress.take2(id);
             case OpenSkills.GARDEN, OpenSkills.HERD -> BranchPoints.opensBranch(branch)
                 && BranchPerks.orderly(branch).contains(id)
-                && BranchPoints.take2(branch, id, ancestor(branch, id));
+                && BranchPoints.take2(branch, id, BranchPerks.prerequisite(branch, id));
             default -> false;
         };
-    }
-
-    /** Как BranchScreen.ancestor: предыдущий перк ряда, если дальше по ряду ещё ничего не взято. */
-    private static String ancestor(String branch, String id) {
-        List<String> node = BranchPerks.orderly(branch);
-        int at = node.indexOf(id);
-        for (int i = at + 1; i < node.size(); i++) {
-            if (OpenSkills.opens(branch, node.get(i))) {
-                return null;
-            }
-        }
-
-        return at > 0 ? node.get(at - 1) : null;
     }
 
     /** Окно показало игроку ступень ветки: только вперёд и не дальше настоящей ступени. */
