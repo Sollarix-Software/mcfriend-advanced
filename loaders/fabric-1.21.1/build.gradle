@@ -198,6 +198,14 @@ processResources {
     }
 }
 
+// Loom 1.9 can retain removed resources when remapping over an existing ZIP.
+// Start from an empty output only when the remap task actually executes.
+tasks.named('remapJar') {
+    doFirst {
+        java.nio.file.Files.deleteIfExists(archiveFile.get().asFile.toPath())
+    }
+}
+
 jar {
     from('src/main/resources/LICENSE_mcfriend') {
         rename { "${it}_${project.base.archivesName.get()}" }
