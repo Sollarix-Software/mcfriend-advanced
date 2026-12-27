@@ -103,7 +103,7 @@ public final class CompanionServerProbe {
                 require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
                     && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
-                require("red".equals(first.scarf()) && "blue".equals(second.scarf()), "scarves lost on restart");
+                require("white".equals(first.scarf()) && "lime".equals(second.scarf()), "scarves lost on restart");
                 require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
                 require(!Companions.assignLegacy(server, beta.getUUID()), "legacy assignment reset after restart");
@@ -146,8 +146,8 @@ public final class CompanionServerProbe {
                 && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
             dye(alpha, first, second, Items.RED_DYE.getDefaultInstance(), 14);
             dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
-            scarf(alpha, first, second, 1, "red");
-            scarf(beta, second, first, 6, "blue");
+            scarf(alpha, first, second, 9, "white");
+            scarf(beta, second, first, 4, "lime");
             first.bag().setItem(33, new ItemStack(Items.ARROW, 7));
             second.bag().setItem(33, new ItemStack(Items.ARROW, 13));
             stage++;

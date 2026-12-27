@@ -439,7 +439,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 RenderSystem.enableBlend();
                 pose.translate(185.0, trY + 13.0, 0.0);
                 pose.scale((float)m, (float)m, 1.0F);
-                if (Language.isRussian()) {
+                if (Language.isRussian() && "Боря".equals(this.title.getString())) {
                     g.blit(TABLE, -42, -13, 0.0F, 0.0F, 84, 26, 84, 26);
                 } else {
                     // Repeat the unlettered panel between the original end caps.
@@ -448,6 +448,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                         g.blit(TABLE, x, -13, 6.0F, 0.0F, Math.min(8, 26 - x), 26, 84, 26);
                     }
                     g.blit(TABLE, 26, -13, 68.0F, 0.0F, 16, 26, 84, 26);
+                    float labelScale = Math.min(1.0F, 70.0F / Math.max(1, this.font.width(this.title)));
+                    pose.scale(labelScale, labelScale, 1.0F);
                     g.drawCenteredString(this.font, this.title, 0, -4, 0xFFFFFFFF);
                 }
                 pose.popPose();
