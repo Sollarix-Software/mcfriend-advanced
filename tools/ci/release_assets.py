@@ -25,6 +25,9 @@ def verify(path, version, mc, loader):
         names = set(jar.namelist())
         require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
         require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
+        # BedPawRenderer draws directly. A block sprite here disables atlas mipmaps.
+        require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
+        require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
         json.loads(jar.read("mcfriend.mixins.json"))
         # Check each assembled port independently. Source-set overlays can replace
         # a complete dictionary or point a vanilla model at a missing resource.
