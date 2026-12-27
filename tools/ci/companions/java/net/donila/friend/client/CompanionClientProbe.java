@@ -50,6 +50,16 @@ public final class CompanionClientProbe {
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             boolean shared = "shared-ui".equals(MODE);
             if ((shared || "host".equals(MODE)) && game.player == null) {
+                if (game.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm
+                        && creating && game.getOverlay() == null) {
+                    String title = confirm.getTitle().getString();
+                    require(title.equals(I18n.get("selectWorld.warning.experimental.title"))
+                            || title.equals(I18n.get("selectWorld.experimental.title")),
+                        "unexpected world creation confirmation: " + title);
+                    require(click(confirm, "gui.proceed") || click(confirm, "gui.yes"),
+                        "missing confirmation button: " + title);
+                    return;
+                }
                 if (game.screen instanceof TitleScreen && game.getOverlay() == null && !creating) {
                     creating = true;
                     CreateWorldScreen.openFresh(game, game.screen);
