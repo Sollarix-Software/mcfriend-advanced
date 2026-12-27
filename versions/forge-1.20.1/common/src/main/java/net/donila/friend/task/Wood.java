@@ -454,6 +454,7 @@ public final class Wood implements Task {
             this.requestWord = r2;
             if (who.tickCount >= 200 || (r2.oneself ? !world3.players().isEmpty() : player(world3, r2) != null)) {
                 this.picksUp(who, r2);
+                if (collectDynamicLogs(who, world3, r2)) return;
                 if (!this.step(who)) {
                     if (this.hold2(who) && this.jumpWith == null) {
                         Mob down = who.enemy().aim(who);
@@ -1615,6 +1616,42 @@ public final class Wood implements Task {
         return true;
     }
 
+    private Grove.Felled dynamicFall;
+    private Request fallRequest;
+    private ItemEntity nextDrop;
+    private long nextDropScan;
+
+    // Dynamic Trees spawns the logs after the falling entity lands, often outside
+    // the original canopy. Let the normal pickup code handle ownership and capacity.
+    private boolean collectDynamicLogs(BoryaEntity who, ServerLevel world, Request request) {
+        if (dynamicFall == null) return false;
+        long now = world.getGameTime();
+        long elapsed = now - dynamicFall.whenName();
+        if (request == fallRequest && elapsed >= 0 && elapsed < 360 && !who.hasBagOverflow()) {
+            if (now >= nextDropScan) {
+                nextDropScan = now + 10;
+                nextDrop = null;
+                for (ItemEntity drop : Grove.lying(world, dynamicFall)) {
+                    if (drop.getItem().is(ItemTags.LOGS)
+                            && (nextDrop == null || who.distanceToSqr(drop) < who.distanceToSqr(nextDrop))) {
+                        nextDrop = drop;
+                    }
+                }
+            }
+            if (nextDrop != null && nextDrop.isAlive()) {
+                ItemEntity target = nextDrop;
+                who.wanted("dynamic_logs", lying -> lying == target, now + 20);
+                this.alongWillReach(who, target.blockPosition(), 0.6);
+                return true;
+            }
+            if (elapsed < 200 || now < nextDropScan && nextDrop != null) return true;
+        }
+        nextDrop = null;
+        dynamicFall = null;
+        fallRequest = null;
+        return false;
+    }
+
     private void wantedFallen(BoryaEntity who, ServerLevel world3) {
         if (this.tree != null) {
             net.minecraft.world.phys.AABB frameBox = this.tree.frameBox();
@@ -1925,8 +1962,17 @@ public final class Wood implements Task {
                 this.choppedWood2 = null;
                 return false;
             }
-        } else {
-            world3.destroyBlock(where, true, who);
+            if (this.tree != null) {
+                dynamicFall = new Grove.Felled(where, this.tree.frameBox().inflate(12, 3, 12),
+                        world3.getGameTime(), false, 0);
+                fallRequest = who.firewood();
+                nextDropScan = 0;
+            }
+        } else if (!world3.destroyBlock(where, true, who)) {
+            this.beat2 = null;
+            this.cannotReach2.add(where);
+            this.choppedWood2 = null;
+            return false;
         }
         who.underBack(where);
         this.beat2 = null;

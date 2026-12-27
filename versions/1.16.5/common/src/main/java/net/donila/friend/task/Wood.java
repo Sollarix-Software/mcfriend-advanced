@@ -487,6 +487,7 @@ implements Task {
             return;
         }
         this.picksUp(who, r2);
+        if (collectDynamicLogs(who, world3, r2)) return;
         if (this.step(who)) {
             return;
         }
@@ -1545,6 +1546,42 @@ implements Task {
         return true;
     }
 
+    private Grove.Felled dynamicFall;
+    private Request fallRequest;
+    private ItemEntity nextDrop;
+    private long nextDropScan;
+
+    // Dynamic Trees spawns the logs after the falling entity lands, often outside
+    // the original canopy. Let the normal pickup code handle ownership and capacity.
+    private boolean collectDynamicLogs(BoryaEntity who, ServerWorld world, Request request) {
+        if (dynamicFall == null) return false;
+        long now = world.getTime();
+        long elapsed = now - dynamicFall.whenName();
+        if (request == fallRequest && elapsed >= 0 && elapsed < 360 && !who.hasBagOverflow()) {
+            if (now >= nextDropScan) {
+                nextDropScan = now + 10;
+                nextDrop = null;
+                for (ItemEntity drop : Grove.lying(world, dynamicFall)) {
+                    if (drop.getStack().isIn(ItemTags.LOGS)
+                            && (nextDrop == null || who.squaredDistanceTo(drop) < who.squaredDistanceTo(nextDrop))) {
+                        nextDrop = drop;
+                    }
+                }
+            }
+            if (nextDrop != null && nextDrop.isAlive()) {
+                ItemEntity target = nextDrop;
+                who.wanted("dynamic_logs", lying -> lying == target, now + 20);
+                this.alongWillReach(who, target.getBlockPos(), 0.6);
+                return true;
+            }
+            if (elapsed < 200 || now < nextDropScan && nextDrop != null) return true;
+        }
+        nextDrop = null;
+        dynamicFall = null;
+        fallRequest = null;
+        return false;
+    }
+
     private void wantedFallen(BoryaEntity who, ServerWorld world3) {
         if (this.tree == null) {
             return;
@@ -1815,8 +1852,17 @@ implements Task {
                 this.choppedWood2 = null;
                 return false;
             }
-        } else {
-            world3.breakBlock(where, true, (Entity)who);
+            if (this.tree != null) {
+                dynamicFall = new Grove.Felled(where, this.tree.frameBox().expand(12, 3, 12),
+                        world3.getTime(), false, 0);
+                fallRequest = who.firewood();
+                nextDropScan = 0;
+            }
+        } else if (!world3.breakBlock(where, true, (Entity)who)) {
+            this.beat2 = null;
+            this.cannotReach2.add(where);
+            this.choppedWood2 = null;
+            return false;
         }
         who.underBack(where);
         this.beat2 = null;
