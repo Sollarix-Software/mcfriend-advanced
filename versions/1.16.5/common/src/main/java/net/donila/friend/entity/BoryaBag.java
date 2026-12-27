@@ -68,7 +68,14 @@ extends ScreenHandler {
         return player.isSneaking() && player.abilities.creativeMode && !player.isSpectator();
     }
 
+    public static boolean canEdit(PlayerEntity player, BoryaEntity borya) {
+        return player.isAlive() && !player.isSpectator() && player.abilities.creativeMode
+                && borya.isAlive() && player.getEntityWorld() == borya.getEntityWorld()
+                && player.squaredDistanceTo(borya) <= 64.0;
+    }
+
     public static void opens2(PlayerEntity player, BoryaEntity borya) {
+        if (!canEdit(player, borya)) return;
         player.openHandledScreen((NamedScreenHandlerFactory)new SimpleNamedScreenHandlerFactory((id, your, who2) -> new BoryaBag(id, your, borya), (Text)new net.minecraft.text.TranslatableText("mcfriend.bag.capacity", net.donila.friend.skills.BoryaSkills.bagSlots())));
     }
 
@@ -140,7 +147,7 @@ extends ScreenHandler {
     }
 
     public boolean canUse(PlayerEntity player) {
-        return this.whose == null || this.whose.isAlive() && player.squaredDistanceTo((Entity)this.whose) <= 64.0 && player.abilities.creativeMode;
+        return this.whose == null || canEdit(player, this.whose);
     }
 
     public void close(PlayerEntity player) {

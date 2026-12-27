@@ -50,7 +50,7 @@ public final class BoryaWindowClient {
             while (key.wasPressed()) {
                 clicked = true;
             }
-            if (clicked && !was && client.currentScreen == null && client.player != null) {
+            if ((clicked || heldDownWas) && !was && client.currentScreen == null && client.player != null) {
                 Platform.get().sendToServer(new BoryaWindowOpen());
             }
         });

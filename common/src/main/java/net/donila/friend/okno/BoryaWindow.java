@@ -62,7 +62,7 @@ public final class BoryaWindow extends AbstractContainerMenu {
     }
 
     public boolean stillValid(Player player) {
-        return this.whose == null || this.whose.isAlive() && !this.whose.isRemoved();
+        return this.whose == null || this.whose.isAlive() && !this.whose.isRemoved() && this.whose.allowsControl(player);
     }
 
     public static final class Armor implements Container {

@@ -64,7 +64,14 @@ public final class BoryaBag extends AbstractContainerMenu {
         return player.isShiftKeyDown() && player.getAbilities().instabuild && !player.isSpectator();
     }
 
+    public static boolean canEdit(Player player, BoryaEntity borya) {
+        return player.isAlive() && !player.isSpectator() && player.getAbilities().instabuild
+                && borya.isAlive() && player.level() == borya.level()
+                && player.distanceToSqr(borya) <= 64.0;
+    }
+
     public static void opens2(Player player, BoryaEntity borya) {
+        if (!canEdit(player, borya)) return;
         player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaBag(id, your, borya), Component.translatable("mcfriend.bag.capacity", net.donila.friend.skills.BoryaSkills.bagSlots())));
     }
 
@@ -150,7 +157,7 @@ public final class BoryaBag extends AbstractContainerMenu {
     }
 
     public boolean stillValid(Player player) {
-        return this.whose == null || this.whose.isAlive() && player.distanceToSqr(this.whose) <= 64.0 && player.getAbilities().instabuild;
+        return this.whose == null || canEdit(player, this.whose);
     }
 
     public void removed(Player player) {

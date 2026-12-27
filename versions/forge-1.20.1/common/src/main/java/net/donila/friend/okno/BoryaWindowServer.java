@@ -7,6 +7,7 @@ import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.platform.Network;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.talk.PlayerLanguage;
@@ -62,6 +63,10 @@ public final class BoryaWindowServer {
 
     static void opens2(ServerPlayer player) {
         BoryaEntity borya = whose(player);
+        if (borya != null && BoryaBag.may(player) && BoryaBag.canEdit(player, borya)) {
+            BoryaBag.opens2(player, borya);
+            return;
+        }
         if (borya == null) {
             player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
         } else {

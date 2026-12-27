@@ -3,6 +3,7 @@ package net.donila.friend.okno;
 import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.NbtCompound;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.minecraft.entity.Entity;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
@@ -63,6 +64,10 @@ public final class BoryaWindowServer {
 
     static void opens2(ServerPlayerEntity player) {
         BoryaEntity borya = whose(player);
+        if (borya != null && BoryaBag.may(player) && BoryaBag.canEdit(player, borya)) {
+            BoryaBag.opens2(player, borya);
+            return;
+        }
         if (borya == null) {
             player.sendMessage(new LiteralText(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
             return;
