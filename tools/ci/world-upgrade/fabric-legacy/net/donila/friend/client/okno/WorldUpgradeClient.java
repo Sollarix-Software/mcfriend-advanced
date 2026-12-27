@@ -15,6 +15,7 @@ public final class WorldUpgradeClient implements ClientModInitializer {
     private Stage stage = Stage.TITLE;
     private long started = System.nanoTime();
 
+    private java.util.concurrent.CompletableFuture<Void> bedCheck;
     private enum Stage { TITLE, WORLD, WINDOW, DONE }
 
     @Override
@@ -33,6 +34,13 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 game.startIntegratedServer("ci-upgrade");
                 next(Stage.WORLD);
             } else if (this.stage == Stage.WORLD && game.player != null && game.currentScreen == null) {
+                if (this.bedCheck == null) {
+                    var server = game.getServer();
+                    this.bedCheck = java.util.concurrent.CompletableFuture.runAsync(
+                        () -> net.donila.friend.task.BedAccessAcceptance.check(server.getOverworld()), server);
+                }
+                if (!this.bedCheck.isDone()) return;
+                this.bedCheck.join();
                 Platform.get().sendToServer(new BoryaWindowOpen());
                 next(Stage.WINDOW);
             } else if (this.stage == Stage.WINDOW && game.currentScreen instanceof BoryaWindowScreen window) {

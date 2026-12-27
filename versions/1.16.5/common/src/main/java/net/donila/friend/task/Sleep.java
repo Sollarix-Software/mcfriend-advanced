@@ -47,6 +47,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
@@ -868,7 +871,26 @@ implements Task {
     }
 
     private MobEntity monsterByBed(BoryaEntity who) {
-        return who.getEntityWorld().getEntitiesByClass(MobEntity.class, new Box(this.bed).expand(8.0, 5.0, 8.0), Enemies::angry).stream().min(Comparator.comparingDouble(arg_0 -> ((BoryaEntity)who).squaredDistanceTo(arg_0))).orElse(null);
+        return who.getEntityWorld().getEntitiesByClass(MobEntity.class, new Box(this.bed).expand(8.0, 5.0, 8.0), monster -> Enemies.angry(monster) && exposedToBed(who, this.bed, monster)).stream().min(Comparator.comparingDouble(arg_0 -> ((BoryaEntity)who).squaredDistanceTo(arg_0))).orElse(null);
+    }
+
+    static boolean exposedToBed(BoryaEntity who, BlockPos bed, MobEntity monster) {
+        BlockState state = who.getEntityWorld().getBlockState(bed);
+        BlockPos foot = state.getBlock() instanceof BedBlock
+                ? bed.offset(state.get(BedBlock.FACING).getOpposite()) : bed;
+        for (BlockPos half : new BlockPos[]{bed, foot}) {
+            Vec3d over = Vec3d.ofBottomCenter(half).add(0.0, 0.85, 0.0);
+            for (Vec3d target : new Vec3d[]{monster.getBoundingBox().getCenter(),
+                    new Vec3d(monster.getX(), monster.getEyeY(), monster.getZ())}) {
+                if (bedRay(who, over, target).getType() == HitResult.Type.MISS) return true;
+            }
+        }
+        return false;
+    }
+
+    private static BlockHitResult bedRay(BoryaEntity who, Vec3d from, Vec3d to) {
+        return who.getEntityWorld().raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE, who));
     }
 
     private void lieDown(BoryaEntity who) {
@@ -1313,7 +1335,16 @@ implements Task {
         double dz;
         Vec3d toward = Vec3d.ofBottomCenter((Vec3i)cell);
         double dx = who.getX() - toward.x;
-        return Math.sqrt(dx * dx + (dz = who.getZ() - toward.z) * dz) <= 2.0 && Math.abs(who.getY() - toward.y) <= 1.5;
+        dz = who.getZ() - toward.z;
+        if (dx * dx + dz * dz > 4.0 || Math.abs(who.getY() - toward.y) > 1.5) return false;
+        Vec3d eyes = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+        BlockHitResult hit = bedRay(who, eyes, toward.add(0.0, 0.3, 0.0));
+        if (hit.getType() == HitResult.Type.MISS || cell.equals(hit.getBlockPos())) return true;
+        BlockState state = who.getEntityWorld().getBlockState(cell);
+        if (!(state.getBlock() instanceof BedBlock)) return false;
+        Direction facing = state.get(BedBlock.FACING);
+        BlockPos other = cell.offset(state.get(BedBlock.PART) == BedPart.HEAD ? facing.getOpposite() : facing);
+        return other.equals(hit.getBlockPos());
     }
 
     private static boolean worldStorm(BoryaEntity who) {
