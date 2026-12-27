@@ -1140,7 +1140,6 @@ tasks.register('preparePortSources', Sync) {
                         .replace('com.mojang.brigadier.arguments.DoubleArgumentType', 'net.minecraft.commands.arguments.DoubleArgument')
                         .replace('DoubleArgumentType.', 'DoubleArgument.')
                 }
-                if (fileName == 'HomePlots.java') adapted = adapted.replace('.suggests((c, b) ->', '.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->').replace('return b.buildFuture(); })', 'return b.buildFuture(); }))')
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
@@ -1218,7 +1217,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'Butchercraft.java') adapted = adapted.replace('stack.getTags()', 'stack.typeHolder().tags()')
                 if (fileName == 'HomePlots.java') {
                     adapted = adapted.replace('import net.minecraft.commands.SharedSuggestionProvider;', '')
-                        .replace('SharedSuggestionProvider.suggest(Structures.name(), b)', '{ Structures.name().stream().filter(n -> n.startsWith(b.getRemaining())).forEach(b::suggest); return b.buildFuture(); }')
+                        .replace('.suggests((c, b) -> SharedSuggestionProvider.suggest(Structures.name(), b))', '.suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) -> { Structures.name().stream().filter(n -> n.startsWith(b.getRemaining())).forEach(b::suggest); return b.buildFuture(); }))')
                         .replace('table.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)', 'table.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).asMutable()')
                         .replace('.setMessage(', '.setLine(')
                         .replace('Component.literal("жёлтая — не знаю")),', 'Component.literal("жёлтая — не знаю")).asImmutable(),')
