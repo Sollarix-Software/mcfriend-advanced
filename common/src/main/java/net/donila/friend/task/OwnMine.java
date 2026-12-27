@@ -793,6 +793,31 @@ public final class OwnMine {
         return false;
     }
 
+    static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
+        if (!(who.bag() instanceof BoryaSack sack)) return false;
+        if (carriedTorchCount(who) == 0) craftTorchesFromBag(who, 1);
+        for (int slot = 0; slot < 27; slot++) {
+            ItemStack stack = sack.getItem(slot);
+            if (!stack.is(Items.TORCH)) continue;
+            ItemStack payment = stack.split(1);
+            boolean placed = false;
+            try {
+                placed = place.getAsBoolean();
+                return placed;
+            } finally {
+                if (!placed) {
+                    if (sack.getItem(slot) == stack && stack.getCount() < payment.getMaxStackSize()) {
+                        stack.grow(1);
+                    } else {
+                        storeCrafted(who, sack, payment);
+                    }
+                }
+                sack.setChanged();
+            }
+        }
+        return false;
+    }
+
     private static void craftTorchesFromBag(BoryaEntity who, int torchTarget) {
         if (!(who.bag() instanceof BoryaSack sack)) {
             return;

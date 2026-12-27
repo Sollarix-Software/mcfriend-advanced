@@ -316,6 +316,26 @@ final class ConservationAcceptance {
         var feet = level.getSharedSpawnPos().above(24);
         player.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
         var target = feet.north();
+        who.bag().clearContent();
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        who.bag().setItem(1, new ItemStack(Items.STICK));
+        require(!OwnMine.placeTorch(who, () -> false) && OwnMine.carriedTorchCount(who) == 4,
+                "failed placement keeps the four crafted torches");
+        require(!OwnMine.placeTorch(who, () -> {
+            for (int slot = 0; slot < 27; slot++) {
+                if (who.bag().getItem(slot).is(Items.TORCH)) {
+                    who.bag().setItem(slot, new ItemStack(Items.DIAMOND));
+                    break;
+                }
+            }
+            return false;
+        }) && OwnMine.carriedTorchCount(who) == 1, "refund one reserved torch after slot replacement");
+        require(OwnMine.placeTorch(who, () -> true) && OwnMine.carriedTorchCount(who) == 0,
+                "successful placement consumes one torch");
+        require(!OwnMine.placeTorch(who, () -> { throw new AssertionError("free placement"); }),
+                "empty sack refuses placement");
+        who.bag().clearContent();
+        System.out.println("CI_MINE_TORCH_OK");
         for (boolean wall : List.of(false, true)) {
             var support = wall ? target.north() : target.below();
             level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());

@@ -39,7 +39,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -3094,10 +3093,10 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
         }
-        if (!this.takeTorch(who)) {
-            return;
-        }
-        world3.setBlock(torchWhere, torch, 3);
+        BlockPos at = torchWhere;
+        BlockState state = torch;
+        if (!OwnMine.placeTorch(who, () -> world3.isEmptyBlock(at) && state.canSurvive(world3, at)
+                && world3.setBlock(at, state, 3))) return;
         world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
         this.torchAt = who.tickCount;
@@ -3130,106 +3129,6 @@ public final class HimselfIntoMine implements Task {
             }
         }
         return false;
-    }
-
-    private boolean takeTorch(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
-            ItemStack s = who.bag().getItem(i);
-            if (s.is(Items.TORCH)) {
-                s.shrink(1);
-                if (s.isEmpty()) {
-                    who.bag().setItem(i, ItemStack.EMPTY);
-                }
-                who.bag().setChanged();
-                return true;
-            }
-        }
-
-        // Пробуем скрафтить 4 факела из угля + палки (при необходимости делаем палки из досок/брёвен)
-        int coalSlot = -1;
-        for (int i = 0; i < 27; i++) {
-            ItemStack s = who.bag().getItem(i);
-            if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
-                coalSlot = i;
-                break;
-            }
-        }
-        if (coalSlot < 0) {
-            return false;
-        }
-
-        int stickSlot = findStick(who);
-        if (stickSlot < 0) {
-            int planksSlot = -1;
-            for (int i = 0; i < 27; i++) {
-                ItemStack s = who.bag().getItem(i);
-                if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
-                    planksSlot = i;
-                    break;
-                }
-            }
-            if (planksSlot < 0) {
-                for (int i = 0; i < 27; i++) {
-                    ItemStack s = who.bag().getItem(i);
-                    if (s.is(ItemTags.LOGS)) {
-                        s.shrink(1);
-                        if (s.isEmpty()) {
-                            who.bag().setItem(i, ItemStack.EMPTY);
-                        }
-                        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                            m.addItem(new ItemStack(Items.OAK_PLANKS, 4));
-                        }
-                        for (int j = 0; j < 27; j++) {
-                            if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
-                                planksSlot = j;
-                                break;
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
-            if (planksSlot >= 0) {
-                ItemStack d3 = who.bag().getItem(planksSlot);
-                d3.shrink(2);
-                if (d3.isEmpty()) {
-                    who.bag().setItem(planksSlot, ItemStack.EMPTY);
-                }
-                if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                    m.addItem(new ItemStack(Items.STICK, 4));
-                }
-                stickSlot = findStick(who);
-            }
-        }
-
-        if (stickSlot < 0) {
-            return false;
-        }
-
-        ItemStack coal = who.bag().getItem(coalSlot);
-        coal.shrink(1);
-        if (coal.isEmpty()) {
-            who.bag().setItem(coalSlot, ItemStack.EMPTY);
-        }
-        ItemStack stick = who.bag().getItem(stickSlot);
-        stick.shrink(1);
-        if (stick.isEmpty()) {
-            who.bag().setItem(stickSlot, ItemStack.EMPTY);
-        }
-        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-            m.addItem(new ItemStack(Items.TORCH, 3));
-        }
-        who.bag().setChanged();
-        return true;
-    }
-
-    private static int findStick(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
-            if (who.bag().getItem(i).is(Items.STICK)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private boolean straightStairs(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
