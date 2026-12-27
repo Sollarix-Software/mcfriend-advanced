@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.entity.ModEntities;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
@@ -15,14 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
 public final class ActiveSearch {
     private static final double FOUND_DISTANCE = 8.0;
     private static final int FOUND_TICKS = 50;
-    private static final int GLOW_TICKS = 60;
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
     private static final Set<UUID> PASSIVE = new HashSet<>();
 
@@ -56,7 +52,6 @@ public final class ActiveSearch {
         BoryaEntity borya = BoryaWindowServer.whose(player);
         if (borya != null) {
             state.borya = borya.getUUID();
-            glow(borya);
             state.greeted = true;
             BoryaQuips.glow(player, borya);
         }
@@ -70,17 +65,13 @@ public final class ActiveSearch {
         if (state == null) {
             return;
         }
-        release(player, state.borya);
         Platform.get().sendToPlayer(player, new TrackPayload(found ? TrackPayload.SEARCH_FOUND : TrackPayload.SEARCH_OFF));
         tell(player, found ? "Боря найден" : "Активный поиск выключен");
     }
 
     public static void disconnect(ServerPlayer player) {
         PASSIVE.remove(player.getUUID());
-        State state = ACTIVE.remove(player.getUUID());
-        if (state != null) {
-            release(player, state.borya);
-        }
+        ACTIVE.remove(player.getUUID());
     }
 
     private static void sendPos(ServerPlayer player) {
@@ -104,7 +95,6 @@ public final class ActiveSearch {
             State state = entry.getValue();
             if (follow(player, state)) {
                 entries.remove();
-                release(player, state.borya);
                 Platform.get().sendToPlayer(player, new TrackPayload(TrackPayload.SEARCH_FOUND));
                 tell(player, "Боря найден");
             }
@@ -128,17 +118,14 @@ public final class ActiveSearch {
         BoryaEntity borya = BoryaWindowServer.whose(player);
         UUID next = borya == null ? null : borya.getUUID();
         if (state.borya != null && !state.borya.equals(next)) {
-            UUID previous = state.borya;
             state.borya = null;
             state.seen = 0;
-            release(player, previous);
         }
         if (borya == null) {
             return false;
         }
 
         state.borya = next;
-        glow(borya);
         if (!state.greeted) {
             state.greeted = true;
             BoryaQuips.glow(player, borya);
@@ -173,24 +160,12 @@ public final class ActiveSearch {
         return yaw <= 70.0F && pitch <= 50.0F;
     }
 
-    private static void glow(BoryaEntity borya) {
-        MobEffectInstance current = borya.getEffect(MobEffects.GLOWING);
-        if (current == null || current.getDuration() < 30) {
-            borya.addEffect(new MobEffectInstance(MobEffects.GLOWING, GLOW_TICKS, 0, false, true, true));
-        }
+    public static void clear() {
+        ACTIVE.clear();
+        PASSIVE.clear();
     }
 
-    private static void release(ServerPlayer player, UUID boryaId) {
-        if (boryaId == null || stillTracked(boryaId)) {
-            return;
-        }
-        for (BoryaEntity borya : player.serverLevel().getEntities(ModEntities.BORYA, b -> boryaId.equals(b.getUUID()))) {
-            borya.removeEffect(MobEffects.GLOWING);
-            return;
-        }
-    }
-
-    private static boolean stillTracked(UUID boryaId) {
+    public static boolean tracks(UUID boryaId) {
         for (State state : ACTIVE.values()) {
             if (boryaId.equals(state.borya)) {
                 return true;

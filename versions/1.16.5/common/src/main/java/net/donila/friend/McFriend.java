@@ -134,7 +134,9 @@ public class McFriend {
             BoryaEntity borya = player.getServerWorld().getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(64.0)).stream().min(Comparator.comparingDouble(arg_0 -> ((ServerPlayerEntity)player).squaredDistanceTo(arg_0))).orElse(null);
             Platform.get().sendToPlayer((ServerPlayerEntity)player, (CustomPayload)HomeZones.from(HomeGuess.rate(player.getServerWorld(), player.getBlockPos(), radius, player), borya == null ? null : borya.home().home()));
         }));
+        Platform.get().events().serverTickStart(server -> net.donila.friend.move.Snapshot.clearCopies());
         Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
+        Platform.get().events().serverStopped(server -> net.donila.friend.move.Snapshot.clearCopies());
         Platform.get().events().serverTickStart(server -> safeTick("разметка", () -> Placed.reset()));
         Platform.get().network().c2s(WheelAsk.TYPE, WheelAsk.CODEC);
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);

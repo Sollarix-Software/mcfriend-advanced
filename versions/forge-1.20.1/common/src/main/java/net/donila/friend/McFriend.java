@@ -161,7 +161,9 @@ public class McFriend {
                     }
                 )
         );
+        Platform.get().events().serverTickStart(server -> net.donila.friend.move.Snapshot.clearCopies());
         Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
+        Platform.get().events().serverStopped(server -> net.donila.friend.move.Snapshot.clearCopies());
         Platform.get().events().serverTickStart(server -> Placed.reset());
         Platform.get().network().c2s(new Network.Type<>(WheelAsk.class, WheelAsk.ID, WheelAsk::read));
         Platform.get().network().c2s(new Network.Type<>(WheelPick.class, WheelPick.ID, WheelPick::read));
@@ -176,6 +178,7 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
+        Platform.get().events().serverStopped(server -> ActiveSearch.clear());
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
             ActiveSearch.disconnect(handler);

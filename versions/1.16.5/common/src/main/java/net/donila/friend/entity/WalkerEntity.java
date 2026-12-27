@@ -727,6 +727,13 @@ extends PathAwareEntity {
         }
     }
 
+    protected final void cancelRouteSearch() {
+        if (this.thinking != null) {
+            this.thinking.drop();
+            this.thinking = null;
+        }
+    }
+
     public void stop() {
         this.goal = null;
         this.exitUp = null;
@@ -734,10 +741,7 @@ extends PathAwareEntity {
         this.upTowardGoal = false;
         this.leaping = false;
         this.stopDigging();
-        if (this.thinking != null) {
-            this.thinking.drop();
-            this.thinking = null;
-        }
+        cancelRouteSearch();
         this.rejoinAt = -1;
         this.shiftNRoadReset();
         this.next = Route.NONE;

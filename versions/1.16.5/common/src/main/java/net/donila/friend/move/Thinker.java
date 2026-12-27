@@ -28,7 +28,7 @@ public final class Thinker {
     private Snapshot world;
     private boolean running;
     private final BlockPos from;
-    private final int chunks;
+    private volatile int chunks;
     private final double cap;
     private final boolean aiming;
     private volatile Route answer;
@@ -91,6 +91,8 @@ public final class Thinker {
         }
         try {
             this.grind();
+        } catch (java.util.concurrent.CancellationException stopped) {
+            abort();
         }
         catch (Throwable trouble) {
             McFriend.LOGGER.error("Ходок: ПОИСК УПАЛ В СВОЁМ ПОТОКЕ (снимок мира, {} кусков)", this.chunks, trouble);
@@ -106,6 +108,7 @@ public final class Thinker {
 
     // Only the route and counters are needed after the worker finishes.
     private void releaseSearch() {
+        if (world != null) chunks = world.size();
         search = null;
         world = null;
     }
@@ -202,6 +205,7 @@ public final class Thinker {
     }
 
     private synchronized void abort() {
+        if (world != null) world.cancel();
         if (!running) releaseSearch();
         this.dropped = true;
         this.answer = Route.NONE;

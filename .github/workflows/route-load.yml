@@ -16,7 +16,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 9ac426fbf4e7115bbd294932d2bb801e8a1dbe19
+          ref: c99f8a46a92a47e54eedd32b3aca710e582fafff
           path: baseline
           persist-credentials: false
       - uses: actions/setup-java@v4

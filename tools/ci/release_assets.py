@@ -21,8 +21,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify(path, version, mc, loader):
+def verify(path, version, mc, loader, *, check_client=False):
     with zipfile.ZipFile(path) as jar:
+        if check_client:
+            from client_assets import vanilla, verify_client
+            verify_client(jar, mc, vanilla(mc))
         names = set(jar.namelist())
         require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
         require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
@@ -47,6 +50,7 @@ def verify(path, version, mc, loader):
         require(model["textures"]["layer0"] == "minecraft:item/clock_00", f"{path}: invalid gauge texture")
         sounds = json.loads(jar.read("assets/mcfriend/sounds.json"))
         if mc == "1.16.5":
+            require("net/donila/friend/shim/SectionCopy.class" in names, f"{path}: missing server section copy")
             # OptionalMixins adds these dynamically when the corresponding mod is present.
             for name in ("module/FriendModules", "module/carryon/CarryOnModule", "module/patpat/PatPatModule",
                          "mixin/CarryOnPickup", "mixin/CarryOnCapture", "mixin/PatPatReaction"):

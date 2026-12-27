@@ -1,9 +1,9 @@
 package net.donila.friend.skills;
 
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
+import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.recovery.RecoveryModule;
@@ -33,12 +33,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Фоновые сенсоры, опыт дружбы, охрана лута и уведомления. */
 public final class FriendshipMind {
-    private static final Set<UUID> WARNED_CREEPERS = new HashSet<>();
+    private static final Set<Creeper> WARNED_CREEPERS = Collections.newSetFromMap(new WeakHashMap<>());
 
     private FriendshipMind() {
     }
 
     public static void register() {
+        Platform.get().events().serverStopped(server -> WARNED_CREEPERS.clear());
         Platform.get().events().livingDeath((entity, source) -> {
             if (entity instanceof ServerPlayer player && player.level() instanceof ServerLevel world) {
                 onOwnerDeath(world, player);
@@ -228,14 +229,14 @@ public final class FriendshipMind {
         }
         long now = world.getGameTime();
         for (Creeper creeper : world.getEntitiesOfClass(Creeper.class, owner.getBoundingBox().inflate(7.0))) {
-            if (WARNED_CREEPERS.contains(creeper.getUUID()) || !visible(borya, creeper.position())) {
+            if (WARNED_CREEPERS.contains(creeper) || !visible(borya, creeper.position())) {
                 continue;
             }
             Vec3 look = owner.getLookAngle();
             Vec3 to = creeper.position().subtract(owner.position()).normalize();
             double angle = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, look.dot(to)))));
             if (angle > 95.0) {
-                WARNED_CREEPERS.add(creeper.getUUID());
+                WARNED_CREEPERS.add(creeper);
                 borya.getLookControl().setLookAt(creeper);
                 world.playSound(null, borya.blockPosition(), SoundEvents.CREEPER_PRIMED, SoundSource.NEUTRAL, 0.6F, 1.4F);
                 borya.answer2(McFriend.id("friendship_creeper"), owner);

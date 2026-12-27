@@ -5,7 +5,7 @@
  * - getChunkSource().getChunkNow -> getChunkManager().getWorldChunk; getSection/getSectionIndexFromSectionY ->
  *   getSectionArray()[y] (нижняя секция 1.16.5 = 0); getMinSection/getMaxSection -> 0 / getHeight()>>4;
  *   getMinBuildHeight/getMaxBuildHeight -> 0 / getHeight() (низ мира 1.16.5 = 0, getBottomY ещё нет).
- * - new LevelChunkSection(container, biomes) -> копия секции целиком через toPacket/fromPacket
+ * - new LevelChunkSection(container, biomes) -> SectionCopy.copy
  *   (в 1.16.5 секции НЕ хранят биомы); recalcBlockCounts -> calculateCounts.
  * - Blocks.DEEPSLATE (1.17+) нет: ветка by<0 в 1.16.5 недостижима (низ мира 0), сланец = камень.
  * - DataLayer -> ChunkNibbleArray (getData -> asByteArray); isDefinitelyHomogenous флага нет —
@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.block.Blocks;
+import net.donila.friend.shim.SectionCopy;
 import net.minecraft.block.BlockState;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.world.ServerWorld;
@@ -222,7 +223,7 @@ public final class WorldAroundBorya {
                     int bz = sp.getMinZ() + z;
                     if (what != inPlace && !in.saw(bx, by, bz, opens(world3, what, p.set(bx, by, bz)))) {
                         if (became == null) {
-                            became = copies(was);
+                            became = SectionCopy.copy(was);
                         }
 
                         became.setBlockState(x, y, z, inPlace, false);
@@ -236,20 +237,6 @@ public final class WorldAroundBorya {
         }
 
         became.calculateCounts();
-        return became;
-    }
-
-    /* 1.21: new LevelChunkSection(своя(getStates()), getBiomes()). В 1.16.5 секция без биомов,
-     * конструктора от контейнера нет — копия целиком через пакетный round-trip (toPacket/fromPacket). */
-    private static ChunkSection copies(ChunkSection was) {
-        ChunkSection became = new ChunkSection(was.getYOffset());
-        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer(was.getPacketSize()));
-        try {
-            was.toPacket(buf);
-            became.fromPacket(buf);
-        } finally {
-            buf.release();
-        }
         return became;
     }
 

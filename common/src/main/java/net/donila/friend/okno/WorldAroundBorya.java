@@ -209,10 +209,14 @@ public final class WorldAroundBorya {
 
     private static PalettedContainer<BlockState> own2(PalettedContainer<BlockState> was) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(was.getSerializedSize()));
-        was.write(buf);
-        PalettedContainer<BlockState> became = was.recreate();
-        became.read(buf);
-        return became;
+        try {
+            was.write(buf);
+            PalettedContainer<BlockState> became = was.recreate();
+            became.read(buf);
+            return became;
+        } finally {
+            buf.release();
+        }
     }
 
     public static BoryaWindowWorld what(WorldAroundBorya.Sent was, BoryaEntity borya) {
@@ -331,9 +335,14 @@ public final class WorldAroundBorya {
 
     static BoryaWindowWorld.Piece tookOff(ServerLevel world3, long where, LevelChunkSection section) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(section.getSerializedSize()));
-        section.write(buf);
-        byte[] block2 = new byte[buf.readableBytes()];
-        buf.readBytes(block2);
+        byte[] block2;
+        try {
+            section.write(buf);
+            block2 = new byte[buf.readableBytes()];
+            buf.readBytes(block2);
+        } finally {
+            buf.release();
+        }
         SectionPos sp = SectionPos.of(where);
         return new BoryaWindowWorld.Piece(where, block2, lightN(world3, LightLayer.SKY, sp), lightN(world3, LightLayer.BLOCK, sp));
     }

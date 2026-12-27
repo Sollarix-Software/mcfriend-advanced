@@ -33,7 +33,7 @@ public final class BoryaWindowServer {
         if (time % 5 != 0) return;
         // Share immutable packets only within this tick. World deltas belong to each viewer.
         java.util.Map<BoryaEntity, BoryaWindowFigure> figures = new java.util.IdentityHashMap<>();
-        java.util.Map<BoryaEntity, BoryaWindowBeings> beings = new java.util.IdentityHashMap<>();
+        java.util.Map<BoryaEntity, BoryaWindowBeings.Scene> beings = new java.util.IdentityHashMap<>();
         java.util.Map<BoryaEntity, BoryaWindowState> states = new java.util.IdentityHashMap<>();
         for (ServerPlayerEntity player : players) {
             if (!(player.currentScreenHandler instanceof BoryaWindow)) continue;
@@ -44,7 +44,7 @@ public final class BoryaWindowServer {
             BoryaWindowWorld delta = WorldAroundBorya.what(window.sent, who);
             if (delta != null) send.accept(player, delta);
             send.accept(player, figures.computeIfAbsent(who, BoryaWindowFigure::from));
-            send.accept(player, beings.computeIfAbsent(who, actor -> BoryaWindowBeings.from(actor, window.sent)));
+            send.accept(player, beings.computeIfAbsent(who, BoryaWindowBeings::nearby).visibleTo(window.sent));
             if (time % 10 == 0) send.accept(player, states.computeIfAbsent(who, BoryaWindowState::from));
         }
     }

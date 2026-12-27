@@ -1,0 +1,90 @@
+"""Cross-check a packaged mod against the matching vanilla client and sound index."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import zipfile
+
+# Client and asset index hashes from Mojang's version manifests. No sound downloads.
+VANILLA = {
+    "1.21.1": ("30c73b1c5da787909b2f73340419fdf13b9def88", "c1feca4b523888876f22164a64feb377e463085f", "17"),
+    "1.20.1": ("0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838", "ef481936bccc3dc35f79e95357c2e5d8ea968935", "5"),
+    "1.16.5": ("37fd3c903861eeff3bc24b71eed48f828b5269c8", "f3c4aa96e12951cd2781b3e1c0e8ab82bf719cf2", "1.16"),
+}
+ROOT = Path(__file__).resolve().parents[2]
+PORTS = {"1.21.1": ROOT, "1.20.1": ROOT / "versions/forge-1.20.1", "1.16.5": ROOT / "versions/1.16.5"}
+
+
+def ui_literals(main):
+    """Literal translation calls and static branch names/descriptions in this port."""
+    java = main / "java/net/donila/friend"
+    calls = re.compile(r'\b(?:tr|Language\.translate)\((?:\w+,\s*)?"([^"\n]*[а-яА-ЯёЁ][^"\n]*)"\s*\)')
+    keys = {key for source in java.rglob("*.java") for key in calls.findall(source.read_text(encoding="utf-8"))}
+    # Includes row labels and TextRow tooltips. The single letter и is an ID prefix.
+    for name in ("Branches.java", "BranchScreen.java"):
+        source = (java / "client/skills" / name).read_text(encoding="utf-8")
+        keys.update(key for key in re.findall(r'"([^"\n]*[а-яА-ЯёЁ][^"\n]*)"', source) if key != "и")
+    return keys
+
+
+def vanilla(mc):
+    from cached_download import download_bytes
+
+    client, index, name = VANILLA[mc]
+    jar = download_bytes(f"https://piston-data.mojang.com/v1/objects/{client}/client.jar")
+    assets = download_bytes(f"https://piston-meta.mojang.com/v1/packages/{index}/{name}.json")
+    if hashlib.sha1(jar).hexdigest() != client or hashlib.sha1(assets).hexdigest() != index:
+        raise ValueError(f"{mc}: unexpected vanilla download")
+    with zipfile.ZipFile(io.BytesIO(jar)) as archive:
+        return set(archive.namelist()) | {"assets/" + key for key in json.loads(assets)["objects"]}
+
+
+def verify_client(jar, mc, resources):
+    base = "assets/mcfriend/"
+    names = set(jar.namelist())
+    ui = json.loads(jar.read(base + "lang/ui_en.json"))
+    for key in sorted(ui_literals(PORTS[mc] / "common/src/main")):
+        if not ui.get(key, "").strip() or ui[key] == key:
+            raise ValueError(f"{mc}: missing English UI text for {key}")
+    languages = [json.loads(jar.read(base + f"lang/{lang}.json")) for lang in ("en_us", "ru_ru")]
+    if languages[0].keys() != languages[1].keys():
+        raise ValueError(f"{mc}: different en_us and ru_ru keys")
+
+    def check(origin, ref, folder, extension):
+        namespace, _, path = ref.rpartition(":")
+        resource = f"assets/{namespace or 'minecraft'}/{folder}/{path}.{extension}"
+        if resource not in names and resource not in resources:
+            raise ValueError(f"{mc}: {origin} references missing {resource}")
+
+    for model in sorted(names):
+        if not model.startswith(base + "models/") or not model.endswith(".json"):
+            continue
+        data = json.loads(jar.read(model))
+        if "parent" in data:
+            check(model, data["parent"], "models", "json")
+        for texture in data.get("textures", {}).values():
+            if not texture.startswith("#"):
+                check(model, texture, "textures", "png")
+    events = json.loads(jar.read(base + "sounds.json"))
+    sounds = PORTS[mc] / "common/src/main/java/net/donila/friend/client/skills/SkillSounds.java"
+    for event in re.findall(r'McFriend\.id\("(skills\.[a-z_]+)"\)', sounds.read_text(encoding="utf-8")):
+        if not events.get(event, {}).get("sounds"):
+            raise ValueError(f"{mc}: missing skill sound event {event}")
+    for folder in ("lines", "lines_en"):
+        lines = jar.read(base + folder + "/friendship_purr.md").decode("utf-8").splitlines()
+        phrases = [line for line in lines if re.match(r"^\d+\.", line)]
+        if not phrases or any("[мурчит]" not in line for line in phrases):
+            raise ValueError(f"{mc}: missing purr tag in {folder}")
+    for event, definition in events.items():
+        subtitle = definition.get("subtitle")
+        if subtitle and any(not lang.get(subtitle) for lang in languages):
+            raise ValueError(f"{mc}: missing subtitle {subtitle}")
+        for sound in definition["sounds"]:
+            if isinstance(sound, dict):
+                if sound.get("type") == "event":
+                    if sound["name"].startswith("mcfriend:") and sound["name"].split(":")[1] not in events:
+                        raise ValueError(f"{mc}: missing event {sound['name']}")
+                    continue
+                sound = sound["name"]
+            check(event, sound, "sounds", "ogg")
