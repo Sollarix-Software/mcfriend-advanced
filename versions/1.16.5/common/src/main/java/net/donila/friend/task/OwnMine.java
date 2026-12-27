@@ -26,6 +26,9 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.donila.friend.entity.BoryaSack;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Heightmap;
@@ -96,6 +99,52 @@ public final class OwnMine {
             if (this == DIAMOND) return ore == Underground.Ore.DIAMOND;
             return ore != null;
         }
+    }
+
+    public static int torches(BoryaEntity who) {
+        int count = 0;
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
+            ItemStack stack = who.bag().getStack(i);
+            if (stack.getItem() == Items.TORCH) count += stack.getCount();
+        }
+        return count;
+    }
+
+    public static String missing(BoryaEntity who, Goal goal) {
+        if (goal == Goal.DIAMOND && (Pickaxe.tierPickaxe() < 3 || !diamondPick(who))) {
+            return "Нужна железная кирка или лучше";
+        }
+        if (goal == Goal.TOP && !Pickaxe.existsThan(who, net.minecraft.block.Blocks.IRON_ORE.getDefaultState())) {
+            return "Нужна каменная кирка или лучше";
+        }
+        if (!HimselfIntoMine.existsFood(who)) return "Нужна еда в дорогу";
+        if (torches(who) < 4) return "Нужны хотя бы четыре факела";
+        return "";
+    }
+
+    static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
+        BoryaSack sack = (BoryaSack) who.bag();
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
+            ItemStack stack = sack.getStack(i);
+            if (stack.getItem() != Items.TORCH) continue;
+            ItemStack payment = stack.split(1);
+            boolean placed = false;
+            try {
+                placed = place.getAsBoolean();
+                return placed;
+            } finally {
+                if (!placed) {
+                    if (sack.getStack(i) == stack && stack.getCount() < payment.getMaxCount()) {
+                        stack.increment(1);
+                    } else {
+                        ItemStack left = sack.addStack(payment);
+                        if (!left.isEmpty()) net.donila.friend.drop.Toss.underFeet(who, left, who.getPos());
+                    }
+                }
+                sack.markDirty();
+            }
+        }
+        return false;
     }
 
     public static boolean diamondPick(BoryaEntity who) {
@@ -550,7 +599,7 @@ public final class OwnMine {
         UUID whose = this.afterRainWhose;
         PlayerEntity requester = world3.getPlayerByUuid(whose);
         if (requester == null || !requester.isAlive() || requester.isSpectator()) return;
-        if (this.afterRainGoal == Goal.DIAMOND && !diamondPick(who)) return;
+        if (!missing(who, this.afterRainGoal).isEmpty()) return;
         McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
         Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
         PlayerEntity playerEntity = world3.getPlayerByUuid(whose);

@@ -92,6 +92,25 @@ implements Task {
     private static final double WITHOUT_HOME_OFF_FROM = 6.0;
     private static final double WITHOUT_HOME_TO = 24.0;
     private static final double HUNGER = 3.0;
+    private int nextLight;
+
+    private void illuminate(BoryaEntity who, ServerWorld world, OwnMine mine) {
+        if (who.age < this.nextLight) return;
+        this.nextLight = who.age + 20;
+        BlockPos at = who.getBlockPos();
+        if (!Where.underGround(world, at) || !world.isAir(at) || !world.getFluidState(at).isEmpty()
+            || world.getLightLevel(net.minecraft.world.LightType.BLOCK, at) > 1
+            || world.getLightLevel(net.minecraft.world.LightType.SKY, at) >= 14) return;
+        BlockState torch = Blocks.TORCH.getDefaultState();
+        BlockPos support = at.down();
+        if (Underground.ore(world.getBlockState(support)) != null || !torch.canPlaceAt(world, at)
+            || (mine.exists() && at.equals(mine.lower()) && at.getY() > OwnMine.BOTTOM)) return;
+        if (OwnMine.placeTorch(who, () -> world.isAir(at) && world.setBlockState(at, torch, 3))) {
+            world.playSound(null, at, torch.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 0.8f, 1.0f);
+            who.swingHand(Hand.MAIN_HAND);
+        }
+    }
+
     private boolean ended;
     private String what = "";
     private int trip = -1;
@@ -381,6 +400,7 @@ implements Task {
             return;
         }
         if (p.step2 == OwnMine.Step.DOWN) {
+            if (p.throwName.isEmpty()) this.illuminate(who, world3, sh);
             this.guest(who, world3, p);
             this.guards(who, world3, sh, p);
         }
@@ -710,8 +730,8 @@ implements Task {
         return true;
     }
 
-    private static boolean existsFood(BoryaEntity who) {
-        for (int i = 0; i < who.bag().size(); ++i) {
+    static boolean existsFood(BoryaEntity who) {
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); ++i) {
             ItemStack s = who.bag().getStack(i);
             if (!(s.getItem().isFood() || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
             return true;
@@ -1678,7 +1698,9 @@ implements Task {
                 return false;
             }
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who)) {
+                if (!p.goal.accepts(toward.oreVein.which)) {
+                    toward.dugTo(world3);
+                } else if (!toward.dugTo2(world3, who)) {
                     toward.noAvailableOre(world3);
                 } else if (!HimselfIntoMine.nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);

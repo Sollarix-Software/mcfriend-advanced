@@ -292,10 +292,11 @@ public final class Wheel {
         if (cannot.isEmpty()) {
             cannot = borya.ownMine().waitRain() ? IN_MINE_AFTER_RAIN : wait;
         }
-        answer.add(new WheelShow.Answer(IN_MINE, OwnMine.Goal.ALL.label, cannot.isEmpty(), cannot, ASKED));
-        answer.add(new WheelShow.Answer("в_шахту_верх", OwnMine.Goal.TOP.label, cannot.isEmpty(), cannot, ASKED));
-        if (cannot.isEmpty() && !OwnMine.diamondPick(borya)) cannot = "Нужна железная кирка или лучше";
-        answer.add(new WheelShow.Answer("в_шахту_алмазы", OwnMine.Goal.DIAMOND.label, cannot.isEmpty(), cannot, ASKED));
+        for (OwnMine.Goal goal : OwnMine.Goal.values()) {
+            String id = goal == OwnMine.Goal.ALL ? IN_MINE : goal == OwnMine.Goal.TOP ? "в_шахту_верх" : "в_шахту_алмазы";
+            String reason = cannot.isEmpty() ? OwnMine.missing(borya, goal) : cannot;
+            answer.add(new WheelShow.Answer(id, goal.label, reason.isEmpty(), reason, ASKED));
+        }
     }
 
     public static String inMineCannot(BoryaEntity borya) {

@@ -5,6 +5,7 @@ import net.donila.friend.entity.ModEntities;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -47,6 +48,16 @@ public final class ExpeditionAcceptance {
         require(copy.trip().goal == OwnMine.Goal.ALL, "1.0.9 default goal");
 
         var who = ModEntities.BORYA.create(world);
+        who.bag().clear();
+        who.bag().setStack(0, new ItemStack(Items.BREAD));
+        for (int n : new int[]{0, 1, 3, 4, 16}) {
+            who.bag().setStack(1, n == 0 ? ItemStack.EMPTY : new ItemStack(Items.TORCH, n));
+            require(OwnMine.missing(who, OwnMine.Goal.ALL).isEmpty() == (n >= 4), "torch threshold " + n);
+            require(!OwnMine.placeTorch(who, () -> false) && OwnMine.torches(who) == n, "torch refund " + n);
+        }
+        require(OwnMine.placeTorch(who, () -> true) && OwnMine.torches(who) == 15, "successful torch debit");
+        who.bag().setStack(0, ItemStack.EMPTY);
+        require(!OwnMine.missing(who, OwnMine.Goal.ALL).isEmpty(), "require food");
         var pos = new BlockPos(5, 180, 5);
         var old = world.getBlockState(pos);
         var ore = Blocks.COAL_ORE.getDefaultState();
