@@ -31,6 +31,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify the review build matrix
+        shell: pwsh
+        run: ./tools/ci/affected-targets-test.ps1
+
+      - name: Test Java 8 source conversions
+        run: python3 versions/1.16.5/tools/test_post_fixes.py
+
       - name: Dry run release guards without publishing
         run: python3 tools/ci/release_acceptance.py
 
