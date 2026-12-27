@@ -800,7 +800,48 @@ tasks.register('preparePortSources', Sync) {
                         .replace('setRespawnPosition(Level.OVERWORLD, null, 0.0F, false, false)', 'setRespawnPosition(null, false)')
                         .replace('.getHolder(Tree', '.get(Tree')
                 }
-                if (fileName == 'FightCheck.java') adapted = adapted.replace('.getHolderOrThrow(', '.getOrThrow(')
+                if (fileName == 'FightCheck.java') {
+                    adapted = adapted.replace('.getHolderOrThrow(', '.getOrThrow(')
+                        .replace('he.addAdditionalSaveData(TAG);', 'he.setSize(2, true);')
+                        .replace('TAG.putInt("Size", 1);', '')
+                        .replace('he.readAdditionalSaveData(TAG);', '')
+                        .replace('creeper.addAdditionalSaveData(TAG);', 'TAG = net.donila.friend.platform.FabricPortEntitySave.snapshot(creeper);')
+                        .replace('creeper.readAdditionalSaveData(TAG);', 'creeper.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, creeper.registryAccess(), TAG));')
+                }
+                if (fileName == 'RepairExplosion.java') {
+                    adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
+                        .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
+                        .replace('private Level level;', 'private ServerLevel level;')
+                        .replace('finalizeExplosion', 'interactWithBlocks')
+                        .replace('boolean particles, CallbackInfo info', 'java.util.List<BlockPos> affected, CallbackInfo info')
+                        .replace('if (!(level instanceof ServerLevel)) return;', '')
+                        .replace('((Explosion) (Object) this).getToBlow()', 'affected')
+                }
+                if (fileName == 'Enemies.java') {
+                    adapted = adapted.replace('return (BoryaEntity) mob.level().getNearestEntity(', 'if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel server)) return null; return server.getNearestEntity(')
+                        .replace('other = mob.level().getNearestPlayer(', 'if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel server)) return false; other = server.getNearestPlayer(')
+                }
+                if (fileName == 'TwelfthCheck.java') {
+                    adapted = adapted.replace('.addRegionTicket(OwnLoading.ALARM, piece3, Settings.get().ownLoading(), piece3)', '.addTicketWithRadius(net.donila.friend.platform.FabricPortTickets.WAKE, piece3, Settings.get().ownLoading())')
+                        .replace('.BOAT.create(', '.OAK_BOAT.create(')
+                }
+                if (fileName == 'ClientCheck.java') {
+                    adapted = adapted.replace('Function<RegistryAccess, WorldDimensions>', 'Function<net.minecraft.core.HolderLookup.Provider, WorldDimensions>')
+                        .replace('false, Difficulty.NORMAL, true, new GameRules(),', 'new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,')
+                }
+                if (fileName == 'HostilesAroundBorya.java') {
+                    adapted = adapted.replace('world3.getServer().isSpawningMonsters()', 'world3.isSpawningMonsters()')
+                        .replace('(type, place3, ch) ->', '(type, level, place3, ch) ->')
+                        .replace('world3.isNaturalSpawningAllowed(toward)', 'world3.areEntitiesActuallyLoadedAndTicking(toward)')
+                }
+                if (fileName == 'NothingToDo.java') {
+                    adapted = adapted.replace('towardSun(Level world3)', 'towardSun(BoryaEntity who)')
+                        .replace('towardMoon(Level world3)', 'towardMoon(BoryaEntity who)')
+                        .replace('towardSun(world3)', 'towardSun(who)').replace('towardSun(who.level())', 'towardSun(who)')
+                        .replace('towardMoon(world3)', 'towardMoon(who)').replace('towardMoon(who.level())', 'towardMoon(who)')
+                        .replace('world3.getSunAngle(1.0F)', 'Math.toRadians(who.level().environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, who.blockPosition()))')
+                        .replace('world3.getMoonPhase() != 4', 'world3.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, who.blockPosition()) != net.minecraft.world.level.MoonPhase.NEW_MOON')
+                }
                 if (fileName == 'Replay.java') {
                     adapted = adapted.replace('BuiltInRegistries.BLOCK.asLookup()', 'BuiltInRegistries.BLOCK')
                         .replace('.setInvulnerable(true)', '.setPermanentlyInvulnerable(true)')
