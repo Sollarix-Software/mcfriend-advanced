@@ -12,6 +12,7 @@ public final class IntegrationOptions {
         "carryon",
         "farmersdelight",
         "dynamictrees",
+        "thebrokenscript",
         EMOTECRAFT,
         "exposure",
         "handlight",

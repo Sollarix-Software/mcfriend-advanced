@@ -61,7 +61,7 @@ public final class FriendshipProgress {
         if (who == null || owner == null || amount <= 0 || !(who.level() instanceof ServerLevel world)) {
             return false;
         }
-        if (!unlocked() || !FriendshipOwner.isOwner(who, owner) || who.refusesHelp(owner)) {
+        if (!unlocked() || !FriendshipOwner.isOwner(who, owner) || (who.refusesHelp(owner) && !"peace".equals(source))) {
             return false;
         }
         WorldSkills skills = WorldSkills.get();

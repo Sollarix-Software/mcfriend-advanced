@@ -564,6 +564,9 @@ public final class Lines {
         // Ad Astra: климат планеты. Модуля на 1.16.5 нет, метки нужны, чтобы общий файл реплик читался без предупреждений.
         all.addAll(List.of("холод", "жара", "легко"));
         all.addAll(Structures.mark2());
+        // Shared dialogue includes this later structure. Keep the condition
+        // intact so it never matches a generic ruin or village on 1.16.
+        all.add("руины троп");
         for (HomeGuess.Tier tier : HomeGuess.Tier.values()) {
             all.add(tier.word2);
         }

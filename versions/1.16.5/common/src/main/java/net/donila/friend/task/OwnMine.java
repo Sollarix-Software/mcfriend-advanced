@@ -26,19 +26,22 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.donila.friend.entity.BoryaSack;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 public final class OwnMine {
-    public static final int BOTTOM = -58;
+    public static final int BOTTOM = 11;
     public static final int NORM_OFF_FROM = 8;
     public static final int NORM_TO = 32;
     public static final long TRIP_NOT_LONG = 24000L;
     public static final int BELT = 3;
     public static final int KIND = Underground.Ore.values().length;
-    public static final int[] FLOOR_N = new int[]{16, -16, -58};
+    public static final int[] FLOOR_N = new int[]{40, 24, BOTTOM};
     public static final int CORRIDOR = 64;
     public static final int BRANCH = 16;
     public static final int BETWEEN = 3;
@@ -70,11 +73,126 @@ public final class OwnMine {
     private boolean returnButton;
     public static final double FAR = 200.0;
     private static final long WAIT_RAIN = 24000L;
+    private Goal afterRainGoal = Goal.ALL;
     private UUID afterRainWhose;
+
+    public enum Goal {
+        ALL("ВСЁ", "За разной рудой"),
+        TOP("ВЕРХ", "За углём и железом"),
+        DIAMOND("АЛМАЗЫ", "За алмазами");
+
+        final String key;
+        public final String label;
+
+        Goal(String key, String label) {
+            this.key = key;
+            this.label = label;
+        }
+
+        static Goal read(String key) {
+            for (Goal goal : values()) if (goal.key.equals(key) || goal.name().equals(key)) return goal;
+            return ALL;
+        }
+
+        boolean accepts(Underground.Ore ore) {
+            if (this == TOP) return ore == Underground.Ore.COAL || ore == Underground.Ore.IRON;
+            if (this == DIAMOND) return ore == Underground.Ore.DIAMOND;
+            return ore != null;
+        }
+    }
+
+    public static int torches(BoryaEntity who) {
+        int count = 0;
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
+            ItemStack stack = who.bag().getStack(i);
+            if (stack.getItem() == Items.TORCH) count += stack.getCount();
+        }
+        return count;
+    }
+
+    public static String missing(BoryaEntity who, Goal goal) {
+        return supplies(who, goal, false);
+    }
+
+    private static String supplies(BoryaEntity who, Goal goal, boolean commit) {
+        if (goal == Goal.DIAMOND && (Pickaxe.tierPickaxe() < 3 || !diamondPick(who))) {
+            return "Нужна железная кирка или лучше";
+        }
+        if (goal == Goal.TOP && !Pickaxe.existsThan(who, net.minecraft.block.Blocks.IRON_ORE.getDefaultState())) {
+            return "Нужна каменная кирка или лучше";
+        }
+        if (!HimselfIntoMine.existsFood(who)) return "Нужна еда в дорогу";
+        if (!MineTorches.supply(who, commit)) return "Нужны хотя бы четыре факела";
+        return "";
+    }
+
+    public static boolean provision(BoryaEntity who, Goal goal) {
+        return supplies(who, goal, true).isEmpty();
+    }
+
+    static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
+        BoryaSack sack = (BoryaSack) who.bag();
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
+            ItemStack stack = sack.getStack(i);
+            if (stack.getItem() != Items.TORCH) continue;
+            ItemStack payment = stack.split(1);
+            boolean placed = false;
+            try {
+                placed = place.getAsBoolean();
+                return placed;
+            } finally {
+                if (!placed) {
+                    if (sack.getStack(i) == stack && stack.getCount() < payment.getMaxCount()) {
+                        stack.increment(1);
+                    } else {
+                        ItemStack left = sack.addStack(payment);
+                        if (!left.isEmpty()) net.donila.friend.drop.Toss.underFeet(who, left, who.getPos());
+                    }
+                }
+                sack.markDirty();
+            }
+        }
+        return false;
+    }
+
+    public static boolean diamondPick(BoryaEntity who) {
+        return Pickaxe.existsThan(who, net.minecraft.block.Blocks.DIAMOND_ORE.getDefaultState());
+    }
+
+    public String status() {
+        if (waitRain()) return afterRainGoal.label + " · жду конца дождя";
+        if (trip == null) return "";
+        String state = returning() ? "возвращаюсь" : trip.step2 == Step.PLACE ? "ищу вход" : "добываю";
+        return trip.goal.label + " · " + state + " " + trip.all2() + "/" + trip.norm;
+    }
+
+    private boolean returning() {
+        return !trip.throwName.isEmpty() || trip.step2 == Step.UP ||
+            trip.step2 == Step.FROM_GIVE || trip.step2 == Step.AT_MET;
+    }
+
+    public boolean canFinish(UUID owner) {
+        if (owner == null) return false;
+        if (trip == null) return owner.equals(afterRainWhose);
+        return owner.equals(trip.whose) && !returning();
+    }
+
+    public boolean finish(UUID owner) {
+        if (!canFinish(owner)) return false;
+        if (trip == null) {
+            afterRainWhose = null;
+            afterRainWith = -1L;
+            afterRainGoal = Goal.ALL;
+        } else {
+            // The normal return transition releases the vein and carries the loot back.
+            trip.throwName = "по просьбе";
+        }
+        return true;
+    }
     private long afterRainWith = -1L;
 
     public static int belt(int y) {
-        return y >= 0 ? 0 : (y >= -32 ? 1 : 2);
+        return y >= 32 ? 0 : (y >= 16 ? 1 : 2);
     }
 
     public static boolean heightFloorN(int belt, int y) {
@@ -401,7 +519,8 @@ public final class OwnMine {
         return 8 + Math.round((float)(24 * (by - 1)) / (float)(last - 1));
     }
 
-    public void afterRain(UUID whose, long now2) {
+    public void afterRain(UUID whose, long now2, Goal goal) {
+        this.afterRainGoal = goal;
         this.afterRainWhose = whose;
         this.afterRainWith = now2;
     }
@@ -426,16 +545,19 @@ public final class OwnMine {
         this.returnButton = false;
     }
 
-    public Expedition began2(UUID whose, long now2, int norm, boolean behindMe) {
+    public Expedition began2(UUID whose, long now2, int norm, boolean behindMe, Goal goal) {
         this.afterRainWhose = null;
         Expedition p = new Expedition();
+        p.goal = goal;
         p.whose = whose;
         p.began = now2;
         p.norm = Math.max(1, norm);
         p.behindMe = behindMe;
         p.step2 = this.exists() ? Step.DOWN : Step.PLACE;
         for (int i = 0; i < 3; ++i) {
-            p.share2[i] = p.norm / 3 + (i < p.norm % 3 ? 1 : 0);
+            if (goal == Goal.TOP) p.share2[i] = i == 0 ? p.norm : 0;
+            else if (goal == Goal.DIAMOND) p.share2[i] = i == 2 ? p.norm : 0;
+            else p.share2[i] = p.norm / 3 + (i < p.norm % 3 ? 1 : 0);
         }
         this.trip = p;
         this.returnButton = false;
@@ -483,8 +605,11 @@ public final class OwnMine {
             return;
         }
         UUID whose = this.afterRainWhose;
+        PlayerEntity requester = world3.getPlayerByUuid(whose);
+        if (requester == null || !requester.isAlive() || requester.isSpectator()) return;
+        if (!provision(who, this.afterRainGoal)) return;
         McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-        Wheel.inMineIWillGo(who, whose, now2);
+        Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
         PlayerEntity playerEntity = world3.getPlayerByUuid(whose);
         if (playerEntity instanceof ServerPlayerEntity && (player = (ServerPlayerEntity)playerEntity).isAlive() && (double)player.distanceTo((Entity)who) <= 24.0) {
             who.answer2(Lines.SELF_IN_MINE_GO, (PlayerEntity)player);
@@ -522,6 +647,7 @@ public final class OwnMine {
         }
         tr.putBoolean("button", this.returnButton);
         if (this.afterRainWhose != null) {
+            tr.putString("rainGoal", this.afterRainGoal.key);
             tr.putUuid("rainOwner", this.afterRainWhose);
             tr.putLong("rainSince", this.afterRainWith);
         }
@@ -530,6 +656,7 @@ public final class OwnMine {
             if (this.trip.whose != null) {
                 p.putUuid("owner", this.trip.whose);
             }
+            p.putString("goal", this.trip.goal.key);
             p.putLong("start", this.trip.began);
             p.putInt("quota", this.trip.norm);
             p.putIntArray("share", this.trip.share2);
@@ -568,6 +695,7 @@ public final class OwnMine {
         }
         NbtCompound tr = tag.getCompound("СвояШахта");
         if (tr.containsUuid("rainOwner")) {
+            this.afterRainGoal = Goal.read(tr.getString("rainGoal"));
             this.afterRainWhose = tr.getUuid("rainOwner");
             this.afterRainWith = Math.min(tr.getLong("rainSince"), now2);
         }
@@ -601,6 +729,7 @@ public final class OwnMine {
         if (tr.contains("trip")) {
             NbtCompound p = tr.getCompound("trip");
             Expedition trip = new Expedition();
+            trip.goal = Goal.read(p.getString("goal"));
             trip.whose = p.containsUuid("owner") ? p.getUuid("owner") : null;
             trip.began = Math.min(p.getLong("start"), now2);
             trip.norm = Math.max(1, p.getInt("quota"));
@@ -818,6 +947,7 @@ public final class OwnMine {
     }
 
     public static final class Expedition {
+        public Goal goal = Goal.ALL;
         public UUID whose;
         public long began;
         public int norm;
@@ -844,10 +974,10 @@ public final class OwnMine {
         }
 
         public boolean inTally(int belt, Underground.Ore which) {
-            if (!this.must(belt)) {
+            if (!this.must(belt) || !this.goal.accepts(which)) {
                 return false;
             }
-            if (belt == 2) {
+            if (belt == 2 || goal != Goal.ALL) {
                 return true;
             }
             int kind = which.ordinal();

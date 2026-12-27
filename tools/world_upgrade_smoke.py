@@ -12,9 +12,17 @@ from ci.serene_seasons import download, install_loader, install_mod, running
 from recovery_smoke import nbt_string, old_skills_file
 
 
-BASELINE = "1.0.8"
 RELEASE = "https://github.com/Sollarix-Software/mcfriend-advanced/releases/download"
 DIGESTS = {
+    "fabric-1.16.5": "3c1d75ae0514d261027905b57feddd53e35f484f501dd15e02c93c9f8d643cfe",
+    "forge-1.16.5": "4a28793d259915597e961779f590b1daa74fc331623ba44b5e35e8b7cb98316a",
+    "forge-1.20.1": "fbe949cabf74ac3a36e2ee60fb060073fc75c15b3dec0dce46409d88eef38c0f",
+    "neoforge-1.20.1": "a8b3ede4e72f9b9bacab84ce4c14f7ce10d15e6fbdd2b5065f90e249e8cb7be6",
+    "fabric-1.21.1": "fab644a6f507b11e1a9558130109b41175ac2bf2a13c0ec6b6b934eb948f2dcd",
+    "forge-1.21.1": "db88a21a82bfaea1f269908b812cf7a99602005063287f800a95c161239c64a3",
+    "neoforge-1.21.1": "392fdc6ba5b3798b8b30d0699305ba5f4ea5695749bc7af964bea0b2b2698c26"
+}
+OLD_DIGESTS = {
     "fabric-1.16.5": "d44164f9b278f5eeccd7abacbaec8cb6fcc11c0b7bae332ed7e28d4d43cefe56",
     "forge-1.16.5": "26551963703d05226d0b3922eb84c3ceba341e0c81499370c2ef26991113a704",
     "forge-1.20.1": "456eec615207b7765c6e9f2f529a025e2be2db87f7805e0034033e2134f8105d",
@@ -47,6 +55,26 @@ def fixture(minecraft):
     return {"HOME": f'"Дом":{home}', "BAG": f'"Мешок":{bag}', "HELD_TOOL": f"HandItems:{hand_items}"}
 
 
+def death_drop_check(server, minecraft, phase):
+    def stack(count):
+        amount = f"count:{count}" if minecraft == "1.21.1" else f"Count:{count}b"
+        return 'Item:{id:"minecraft:diamond",' + amount + '}'
+
+    def owner(number):
+        return f",McFriendDeathOwner:[I;0,0,0,{number}]" if number else ""
+
+    if phase == "after":
+        for count, player in ((20, 167), (30, 167), (3, 168), (5, None)):
+            data = 'Tags:["ci_drop"],NoGravity:1b,PickupDelay:2000s,' + stack(count) + owner(player)
+            server.send(f"summon minecraft:item 10.5 110 10.5 {{{data}}}")
+    for count, player in ((50, 167), (3, 168), (5, None)):
+        selector = f'@e[type=minecraft:item,tag=ci_drop,nbt={{{stack(count)}{owner(player)}}},limit=1]'
+        condition = f"if entity {selector}"
+        if player is None:
+            condition += f" unless data entity {selector} McFriendDeathOwner"
+        server.condition(condition, f"CI_DROP_{count}_{phase.upper()}")
+
+
 def skills_checkpoint(path):
     data = gzip.decompress(path.read_bytes())
     # Match the named tags in the fixture, including NBT type and key length.
@@ -69,7 +97,9 @@ def main():
     parser.add_argument("target", choices=sorted(DIGESTS))
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--baseline", choices=("1.0.8", "1.0.9"), default="1.0.9")
     args = parser.parse_args()
+    digests = OLD_DIGESTS if args.baseline == "1.0.8" else DIGESTS
     directory = args.directory.resolve()
     target = args.target
     loader, minecraft = target.split("-", 1)
@@ -78,10 +108,10 @@ def main():
     data = directory / WORLD / "data"
     old_skills_file(data, DATA_VERSIONS[minecraft], SKILLS, LIVED, SPENT)
 
-    baseline_name = f"mcfriend-{BASELINE}-{minecraft}-{loader}.jar"
+    baseline_name = f"mcfriend-{args.baseline}-{minecraft}-{loader}.jar"
     baseline = directory / baseline_name
-    download(f"{RELEASE}/v{BASELINE}/{baseline_name}", baseline)
-    if hashlib.sha256(baseline.read_bytes()).hexdigest() != DIGESTS[target]:
+    download(f"{RELEASE}/v{args.baseline}/{baseline_name}", baseline)
+    if hashlib.sha256(baseline.read_bytes()).hexdigest() != digests[target]:
         raise RuntimeError(f"Unexpected digest for {baseline_name}")
 
     jdk = "JAVA_HOME_8_X64" if target == "forge-1.16.5" else "JAVA_HOME_17_X64" if minecraft == "1.20.1" else None
@@ -107,7 +137,7 @@ def main():
     )
 
     last_progress = LIVED
-    for phase, jar in (("before", baseline), ("after", args.jar)):
+    for phase, jar in (("before", baseline), ("after", args.jar), ("reopen", args.jar)):
         print(f"{target} {phase}: {jar.name} sha256:{hashlib.sha256(jar.read_bytes()).hexdigest()}", flush=True)
         shutil.copy2(jar, mods / "mcfriend.jar")
         with running(directory, command, phase) as server:
@@ -123,6 +153,64 @@ def main():
                 state = ",".join(fixture(minecraft).values())
                 server.send(f"summon mcfriend:borya 5.5 101 5.5 {{{attributes},{state}}}")
             server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
+            if minecraft in ("1.20.1", "1.21.1") and phase != "before":
+                death_drop_check(server, minecraft, phase)
+            if phase == "after":
+                # A malformed record must not claim a position or shadow the legacy B format.
+                broken = ('HomeRepair:{Paused:1b,PendingBlast:[{B:"minecraft:stone"}],'
+                          'Crater:[{P:17L},{P:17L,B:"minecraft:stone"}],'
+                          'Structure:[{P:17L,B:"minecraft:dirt"},{P:18L,S:{Name:"minecraft:oak_planks"}}]}')
+                server.send(f"data merge entity {ENTITY} {{{broken}}}")
+            if phase != "before":
+                plan = ('HomeRepair:{Crater:[{P:17L,S:{Name:"minecraft:stone"}}],'
+                        'Structure:[{P:18L,S:{Name:"minecraft:oak_planks"}}]}')
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{plan}}}]", f"CI_REPAIR_PLAN_{phase.upper()}")
+                server.condition(f"unless data entity {ENTITY} HomeRepair.PendingBlast[0] "
+                                 f"unless data entity {ENTITY} HomeRepair.Crater[1] "
+                                 f"unless data entity {ENTITY} HomeRepair.Structure[1]",
+                                 f"CI_REPAIR_PLAN_COUNT_{phase.upper()}")
+            # Inject a missing item before a valid stack, plus a duplicate and a bad slot.
+            # The first readable stack stays usable. Invalid entries survive exactly once.
+            count = "count:2" if minecraft == "1.21.1" else "Count:2b"
+            missing = f'{{"Место":12b,id:"ci_missing:keepsake",{count}}}'
+            duplicate = f'{{"Место":12b,id:"minecraft:emerald",{count}}}'
+            unplaced = f'{{id:"minecraft:stone",{count}}}'
+            invalid = f'{{"Место":127b,id:"minecraft:stick",{count}}}'
+            wrong_tool = f'{{"Место":27b,id:"minecraft:gold_ingot",{count}}}'
+            reserved = f'{{"Место":0b,id:"minecraft:lapis_lazuli",{count}}}'
+            oversized_count = "count:70" if minecraft == "1.21.1" else "Count:70b"
+            oversized = f'{{"Место":2b,id:"minecraft:cobblestone",{oversized_count}}}'
+            if phase == "after":
+                server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
+                for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid),
+                                   ("append", unplaced), ("prepend", reserved), ("prepend", wrong_tool),
+                                   ("append", oversized)):
+                    server.send(f'data modify entity {ENTITY} "Мешок" {op} value {record}')
+            if phase != "before":
+                server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
+                server.condition(f'if entity {ENTITY[:-1]},nbt={{"Мешок":[{reserved}]}}]', f"CI_BAG_RESERVED_{phase.upper()}")
+                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced},{wrong_tool},{oversized}]'
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
+                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[6]', f"CI_BAG_COUNT_{phase.upper()}")
+            if minecraft in ("1.16.5", "1.20.1") and phase != "before":
+                order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
+                         'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'
+                         'Products:[{id:"minecraft:piston",Count:1b}]}')
+                if minecraft == "1.16.5":
+                    order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:baked_potato",Quantity:2,'
+                             'Produced:1,Heat:19800,Cancelled:0b,Supplies:[{id:"minecraft:bucket",Count:1b}],'
+                             'Products:[{id:"minecraft:baked_potato",Count:1b}]}')
+                if phase == "after":
+                    server.send(f"data merge entity {ENTITY} {{{order}}}")
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{order}}}]", f"CI_ORDER_{phase.upper()}")
+                gift = 'pendingGift:{id:"minecraft:poppy",Count:1b},giftOfferUntil:9000000L,apologyUntil:70000L'
+                if minecraft == "1.16.5":
+                    gift = ('FriendshipGift:{id:"minecraft:apple",Count:3b},FriendshipRecipient:[I;0,0,0,167],'
+                            'FriendshipGiftUntil:9000000L,FriendshipApologyUntil:70000L,'
+                            'RescueOwner:[I;0,0,0,167],RescueSlot0:{id:"minecraft:diamond",Count:1b}')
+                if phase == "after":
+                    server.send(f"data merge entity {ENTITY} {{{gift}}}")
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{gift}}}]", f"CI_FRIENDSHIP_{phase.upper()}")
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")

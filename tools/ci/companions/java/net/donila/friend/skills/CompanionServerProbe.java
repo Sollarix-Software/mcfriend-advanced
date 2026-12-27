@@ -3,6 +3,7 @@ package net.donila.friend.skills;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.entity.Companions;
 import net.donila.friend.entity.ModEntities;
@@ -103,8 +104,12 @@ public final class CompanionServerProbe {
                 require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
                     && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
+                require("white".equals(first.scarf()) && "lime".equals(second.scarf()), "scarves lost on restart");
                 require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
+                require(first.bag().countItem(Items.AMETHYST_SHARD) == 3 && second.bag().countItem(Items.AMETHYST_SHARD) == 0,
+                    "bag edit lost or transferred to another owner on restart");
+                System.out.println("CI_BAG_EDIT_RESTART_OK");
                 require(!Companions.assignLegacy(server, beta.getUUID()), "legacy assignment reset after restart");
                 require(FightProgressFor.has(alpha, "м1") && !FightProgressFor.has(beta, "м1")
                     && FightProgressFor.has(beta, "б1"), "progress lost or shared after restart");
@@ -145,12 +150,17 @@ public final class CompanionServerProbe {
                 && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
             dye(alpha, first, second, Items.RED_DYE.getDefaultInstance(), 14);
             dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
+            scarf(alpha, first, second, 9, "white");
+            scarf(beta, second, first, 4, "lime");
+            first.bag().setItem(33, new ItemStack(Items.ARROW, 7));
+            second.bag().setItem(33, new ItemStack(Items.ARROW, 13));
             stage++;
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
         if (stage == 4 && Files.exists(evidence.resolve("alpha/ui-ready")) && Files.exists(evidence.resolve("beta/ui-ready"))) {
             park(world, alpha, beta, first, second);
             net.donila.friend.mind.Settings.get().companionMeetings = true;
+            editBag(alpha, first, second);
             // Start the encounter with both idle on the same flat floor, after both UIs closed.
             for (BoryaEntity actor : java.util.List.of(first, second)) {
                 actor.tasks().interrupted(actor, "CI meeting setup");
@@ -188,9 +198,42 @@ public final class CompanionServerProbe {
             require(played && interrupted, "social episode did not play or cancel");
             require(!CompanionAi.enabled(server), "guest changed external AI");
             require(Inventory.you(first) == alpha && Inventory.you(second) == beta, "task uses another owner");
-            verifyDimension(server, alpha, first);
+            verifyDimension(server, alpha, first, beta, second);
             require(countCompanions(server) == 2, "dimension change duplicated a companion");
             finish();
+        }
+    }
+
+    private static void editBag(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign) {
+        boolean creative = owner.getAbilities().instabuild;
+        boolean shift = owner.isShiftKeyDown();
+        try {
+            owner.setShiftKeyDown(true);
+            owner.getAbilities().instabuild = false;
+            require(!BoryaBag.may(owner) && !BoryaBag.canEdit(owner, own), "survival can edit the creative bag");
+            owner.getAbilities().instabuild = true;
+            require(BoryaBag.may(owner) && BoryaBag.canEdit(owner, own), "creative owner cannot open bag");
+            BoryaBag.opens2(owner, foreign);
+            require(!(owner.containerMenu instanceof BoryaBag), "opened a foreign bag");
+            require(owner.getInventory().getItem(9).isEmpty(), "expected a free player inventory slot");
+            owner.getInventory().setItem(9, new ItemStack(Items.AMETHYST_SHARD, 3));
+            BoryaBag.opens2(owner, own);
+            require(owner.containerMenu instanceof BoryaBag, "owner bag did not open");
+            var menu = (BoryaBag) owner.containerMenu;
+            require(menu.quickMoveStack(owner, BoryaBag.BORYA).getCount() == 3
+                && owner.getInventory().getItem(9).isEmpty(), "transfer into bag did not debit inventory");
+            owner.closeContainer();
+            BoryaBag.opens2(owner, own);
+            require(owner.containerMenu instanceof BoryaBag reopened && reopened != menu
+                && reopened.slots.stream().limit(27).filter(slot -> slot.getItem().is(Items.AMETHYST_SHARD))
+                    .mapToInt(slot -> slot.getItem().getCount()).sum() == 3, "reopened bag has stale contents");
+            owner.getAbilities().instabuild = false;
+            require(!owner.containerMenu.stillValid(owner), "permission change left editable bag open");
+            System.out.println("CI_BAG_EDIT_OK");
+        } finally {
+            owner.closeContainer();
+            owner.getAbilities().instabuild = creative;
+            owner.setShiftKeyDown(shift);
         }
     }
 
@@ -216,7 +259,10 @@ public final class CompanionServerProbe {
         return count;
     }
 
-    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion) {
+    private static void verifyDimension(MinecraftServer server, ServerPlayer owner, BoryaEntity companion,
+                                        ServerPlayer other, BoryaEntity unaffected) {
+        unaffected.otherWorld().follow(unaffected, other.getUUID());
+        Vec3 before = unaffected.position();
         ServerLevel nether = server.getLevel(Level.NETHER);
         require(nether != null, "acceptance world has no Nether");
         Vec3 returnPos = owner.position();
@@ -224,9 +270,34 @@ public final class CompanionServerProbe {
             Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
         require(owner.level() == nether && Companions.ownedBy(owner) == companion
             && BoryaWindowServer.whose(owner) == companion && Wheel.nearest2(owner) == null, "ownership changed in the Nether");
+        require(unaffected.switched("ходить за мной") && unaffected.position().equals(before)
+                && !unaffected.otherWorld().homeOnFoot(), "foreign Nether trip stopped following");
         owner.changeDimension(new DimensionTransition(server.overworld(), returnPos, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
         require(owner.level() == server.overworld(), "owner did not return");
+        require(unaffected.switched("ходить за мной") && unaffected.position().equals(before)
+                && !unaffected.otherWorld().canFollow(owner.getUUID()), "foreign return stole following");
+        unaffected.flip("ходить за мной", false);
         System.out.println("CI_COMPANIONS_DIMENSION_OK");
+    }
+
+    private static void scarf(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, int clicks, String color) {
+        String previous = foreign.scarf();
+        require(own.scarf().isEmpty() && owner.getMainHandItem().isEmpty(), "expected an empty hand and no scarf");
+        owner.setShiftKeyDown(true);
+        try {
+            foreign.interact(owner, InteractionHand.MAIN_HAND);
+            require(previous.equals(foreign.scarf()), "foreign scarf changed");
+            for (int i = 0; i < 10; i++) {
+                own.interact(owner, InteractionHand.MAIN_HAND);
+                require(!own.scarf().isEmpty(), "missing scarf color");
+            }
+            own.interact(owner, InteractionHand.MAIN_HAND);
+            require(own.scarf().isEmpty(), "scarf cannot be removed");
+            for (int i = 0; i < clicks; i++) own.interact(owner, InteractionHand.MAIN_HAND);
+            require(color.equals(own.scarf()) && owner.getMainHandItem().isEmpty(), "wrong scarf or charged item");
+        } finally {
+            owner.setShiftKeyDown(false);
+        }
     }
 
     private static void dye(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, ItemStack dye, int color) {

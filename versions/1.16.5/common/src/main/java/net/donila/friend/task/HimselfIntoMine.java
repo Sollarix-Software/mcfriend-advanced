@@ -92,6 +92,25 @@ implements Task {
     private static final double WITHOUT_HOME_OFF_FROM = 6.0;
     private static final double WITHOUT_HOME_TO = 24.0;
     private static final double HUNGER = 3.0;
+    private int nextLight;
+
+    private void illuminate(BoryaEntity who, ServerWorld world, OwnMine mine) {
+        if (who.age < this.nextLight) return;
+        this.nextLight = who.age + 20;
+        BlockPos at = who.getBlockPos();
+        if (!Where.underGround(world, at) || !world.isAir(at) || !world.getFluidState(at).isEmpty()
+            || world.getLightLevel(net.minecraft.world.LightType.BLOCK, at) > 1
+            || world.getLightLevel(net.minecraft.world.LightType.SKY, at) >= 14) return;
+        BlockState torch = Blocks.TORCH.getDefaultState();
+        BlockPos support = at.down();
+        if (Underground.ore(world.getBlockState(support)) != null || !torch.canPlaceAt(world, at)
+            || (mine.exists() && at.equals(mine.lower()) && at.getY() > OwnMine.BOTTOM)) return;
+        if (OwnMine.placeTorch(who, () -> world.isAir(at) && world.setBlockState(at, torch, 3))) {
+            world.playSound(null, at, torch.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 0.8f, 1.0f);
+            who.swingHand(Hand.MAIN_HAND);
+        }
+    }
+
     private boolean ended;
     private String what = "";
     private int trip = -1;
@@ -100,7 +119,6 @@ implements Task {
     private int notSteppedTo;
     private Route searching;
     private final Deque<BlockPos> plan = new ArrayDeque<BlockPos>();
-    private int withoutRoute;
     private BlockPos candidate;
     private final Set<Long> badPlace = new HashSet<Long>();
     private final List<BlockPos> notWillReach = new ArrayList<BlockPos>();
@@ -284,7 +302,6 @@ implements Task {
             this.withoutPassage = false;
             this.passageNo = 0;
         }
-        this.withoutRoute = 0;
         this.candidate = null;
         this.mines2 = null;
         this.minesOreVein = null;
@@ -383,6 +400,7 @@ implements Task {
             return;
         }
         if (p.step2 == OwnMine.Step.DOWN) {
+            if (p.throwName.isEmpty()) this.illuminate(who, world3, sh);
             this.guest(who, world3, p);
             this.guards(who, world3, sh, p);
         }
@@ -673,6 +691,7 @@ implements Task {
         if (p.gathered()) {
             return "норма";
         }
+        if (p.goal == OwnMine.Goal.DIAMOND && !OwnMine.diamondPick(who)) return "нет кирки для алмазов";
         if (world3.getTime() - p.began >= 24000L) {
             return "20 минут";
         }
@@ -711,8 +730,8 @@ implements Task {
         return true;
     }
 
-    private static boolean existsFood(BoryaEntity who) {
-        for (int i = 0; i < who.bag().size(); ++i) {
+    static boolean existsFood(BoryaEntity who) {
+        for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); ++i) {
             ItemStack s = who.bag().getStack(i);
             if (!(s.getItem().isFood() || s.getItem() == Items.GOLDEN_APPLE) || s.getItem() == Items.ENCHANTED_GOLDEN_APPLE) continue;
             return true;
@@ -817,7 +836,6 @@ implements Task {
             this.plan.clear();
             this.searching = null;
             this.springy = false;
-            this.withoutRoute = 0;
             what = "лестницу ниже ступени " + to + " бросаю (ступеней " + throwName3 + "), новую поведу в сторону";
         } else if (wasThereInCave) {
             what = "в ту пещеру больше не загляну";
@@ -887,7 +905,7 @@ implements Task {
         }
         this.stands2(who);
         if (this.searching == null) {
-            this.searching = new Route(world3, who, sh, this.candidate, -1, -58);
+            this.searching = new Route(world3, who, sh, this.candidate, -1, OwnMine.BOTTOM);
         }
         if (!this.searching.step2(1000)) {
             return;
@@ -1151,7 +1169,7 @@ implements Task {
         BlockPos tier = sh.step().get(ya);
         int belt = OwnMine.belt(tier.getY());
         p.againCarryDown(belt);
-        boolean bl = end = ya == sh.step().size() - 1 && (tier.getY() <= -58 || this.springy);
+        boolean bl = end = ya == sh.step().size() - 1 && (tier.getY() <= OwnMine.BOTTOM || this.springy);
         if (p.must(belt) && (OwnMine.heightFloorN(belt, tier.getY()) || end)) {
             boolean newName;
             OwnMine.Storey eh = sh.storey(belt);
@@ -1188,7 +1206,7 @@ implements Task {
             }
             return;
         }
-        if (sh.lower().getY() <= -58 || this.springy) {
+        if (sh.lower().getY() <= OwnMine.BOTTOM || this.springy) {
             int last = OwnMine.belt(sh.lower().getY());
             OwnMine.Storey lower2 = sh.storey(last);
             if (p.must(last) && lower2.began() && lower2.next() == null) {
@@ -1339,7 +1357,7 @@ implements Task {
                 return true;
             }
         }
-        boolean bl = lowerNowhere = belt == OwnMine.belt(sh.lower().getY()) && (sh.lower().getY() <= -58 || this.springy);
+        boolean bl = lowerNowhere = belt == OwnMine.belt(sh.lower().getY()) && (sh.lower().getY() <= OwnMine.BOTTOM || this.springy);
         if (this.empty >= 100 && !this.storeyPassed[belt] && !lowerNowhere) {
             McFriend.LOGGER.info("Боря: своя шахта — этаж пояса {} не даёт нужной руды ({} блоков камня подряд): иду ниже; руды {} из {} ({}/{}/{})", new Object[]{belt + 1, this.empty, p.all2(), p.norm, p.mines[0], p.mines[1], p.mines[2]});
             this.storeyPassed[belt] = true;
@@ -1454,7 +1472,7 @@ implements Task {
             if (this.searching == null) {
                 List<BlockPos> step = sh.step();
                 int sides = step.size() >= 2 ? Route.sides(step.get(step.size() - 2), lower) : -1;
-                this.searching = new Route(world3, who, sh, lower, sides, -58);
+                this.searching = new Route(world3, who, sh, lower, sides, OwnMine.BOTTOM);
             }
             if (!this.searching.step2(1000)) {
                 return;
@@ -1468,7 +1486,6 @@ implements Task {
                 this.inspectsOnPrep = -2;
                 return;
             }
-            this.withoutRoute = 0;
             this.plan.addAll(path);
             McFriend.LOGGER.info("Боря: своя шахта — трасса от {}: ещё ступеней {}, поворотов {}, узлов поиска {}", new Object[]{lower.toShortString(), path.size(), HimselfIntoMine.turns(lower, path), node});
         }
@@ -1681,8 +1698,10 @@ implements Task {
                 return false;
             }
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who)) {
-                    toward.throwName2(world3, "докапывать нельзя");
+                if (!p.goal.accepts(toward.oreVein.which)) {
+                    toward.dugTo(world3);
+                } else if (!toward.dugTo2(world3, who)) {
+                    toward.noAvailableOre(world3);
                 } else if (!HimselfIntoMine.nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
                 }
@@ -1904,6 +1923,7 @@ implements Task {
         }
         Map<Item, Integer> was = Pickaxe.oreByHim(who);
         Vec3d middle = Vec3d.ofCenter((Vec3i)b);
+        if (!Pickaxe.harvest(world3, who, b, s, true)) return;
         int luck = MineProgress.luck();
         if (luck > 0 && who.getEntityWorld().random.nextDouble() < Mines.LUCK[luck]) {
             for (ItemStack itemStack : Block.getDroppedStacks((BlockState)s, (ServerWorld)world3, (BlockPos)b, null, (Entity)who, (ItemStack)ItemStack.EMPTY)) {
@@ -1911,7 +1931,6 @@ implements Task {
             }
             world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
         }
-        world3.breakBlock(b, true, (Entity)who);
         who.underBack(b);
         if (pickaxe.isDamageable()) {
             pickaxe.damage(1, who.getEntityWorld().random, null);
@@ -1941,11 +1960,9 @@ implements Task {
         if (!this.hit(who, world3, where, s)) {
             return;
         }
-        if (this.onPrepFloorN >= 0) {
-            ++this.empty;
-        }
         boolean take2 = HimselfIntoMine.blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
-        world3.breakBlock(where, take2, (Entity)who);
+        if (!Pickaxe.harvest(world3, who, where, s, take2)) return;
+        if (this.onPrepFloorN >= 0) this.empty++;
         if (take2) {
             who.underBack(where);
         }

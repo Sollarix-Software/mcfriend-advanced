@@ -212,6 +212,14 @@ Speaks {
     private int inspectsTo;
     private static final TrackedData<Float> HUNT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<ItemStack> HAND_LIGHT = DataTracker.registerData(BoryaEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    private static final TrackedData<Integer> SCARF = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
+    private static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
+
+    public String scarf() {
+        int index = this.dataTracker.get(SCARF);
+        return index >= 0 && index < SCARVES.length ? SCARVES[index] : "";
+    }
+
     private BoryaGesture gesture;
     private int gestureStartedAt;
     private int gestureUntil;
@@ -260,6 +268,17 @@ Speaks {
     private final net.donila.friend.module.PlayerHits playerHits = new net.donila.friend.module.PlayerHits();
     private long nextHitRemark;
     private UUID poutsOnPrep;
+    private final net.donila.friend.skills.FriendshipMind.State friendship = new net.donila.friend.skills.FriendshipMind.State();
+
+    public net.donila.friend.skills.FriendshipMind.State friendshipState() { return friendship; }
+
+    public void shortenRefusal(PlayerEntity player, long now) {
+        this.playerHits.shortenRefusal(player.getUuid(), now, 0.5);
+        if (player.getUuid().equals(this.poutsOnPrep) && this.poutsTo > now) {
+            this.poutsTo = now + (this.poutsTo - now) / 2;
+        }
+    }
+
     private long poutsTo = -1L;
     private long hurtBehindWallTo = -1L;
     private long hurtBehindMinesTo = -1L;
@@ -372,6 +391,11 @@ Speaks {
     private final OwnMine ownMine = new OwnMine();
     private final ArrayDeque<Vec3d> youWas = new ArrayDeque();
     private UUID youWasWho;
+
+    public boolean tracksPlayer(UUID player) {
+        UUID resident = this.home().home() == null ? null : this.home().home().whose();
+        return player.equals(youWasWho != null ? youWasWho : resident);
+    }
     private boolean behindMeFar;
     public static final double FAR_OFF_FROM_HOME = 100.0;
     public static final double HOME_NEARBY = 32.0;
@@ -421,6 +445,61 @@ Speaks {
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
+    private UUID guidedPlayer;
+    private boolean guideStart;
+    private final java.util.ArrayDeque<BlockPos> pathCrumbs = new java.util.ArrayDeque<>();
+    private net.minecraft.util.registry.RegistryKey<net.minecraft.world.World> crumbWorld;
+    private static final int MAX_CRUMBS = 120;
+
+    public void leadHome(PlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        this.guidedPlayer = player.getUuid();
+        this.guideStart = true;
+    }
+
+    public boolean guidingHome() {
+        return this.guidedPlayer != null;
+    }
+
+    public UUID guidedHomePlayer() {
+        return this.guidedPlayer;
+    }
+
+    public boolean firstTimeGuidingHome() {
+        if (this.guideStart) {
+            this.guideStart = false;
+            return true;
+        }
+        return false;
+    }
+
+    public void cancelGuideHome() {
+        this.guidedPlayer = null;
+        this.guideStart = false;
+    }
+
+    public List<BlockPos> pathCrumbs() {
+        return new java.util.ArrayList<>(this.pathCrumbs);
+    }
+
+    private void recordCrumb() {
+        net.minecraft.util.registry.RegistryKey<net.minecraft.world.World> dim = this.getEntityWorld().getRegistryKey();
+        if (this.crumbWorld != dim) {
+            this.crumbWorld = dim;
+            this.pathCrumbs.clear();
+        }
+        BlockPos there = this.getBlockPos();
+        BlockPos last2 = this.pathCrumbs.peekLast();
+        if (last2 == null || last2.getSquaredDistance(there) >= 16.0) {
+            this.pathCrumbs.addLast(there.toImmutable());
+            while (this.pathCrumbs.size() > MAX_CRUMBS) {
+                this.pathCrumbs.pollFirst();
+            }
+        }
+    }
+
     private boolean hurry;
     private boolean caughtUp;
     private boolean runsAway;
@@ -635,6 +714,7 @@ Speaks {
         this.dataTracker.startTracking(FACE, Eyes.began());
         this.dataTracker.startTracking(SAYS, Bubble.began());
         this.dataTracker.startTracking(VEIN, 0);
+        this.dataTracker.startTracking(SCARF, -1);
         this.dataTracker.startTracking(VEIN_HOLD, Float.valueOf(0.0f));
         this.dataTracker.startTracking(LIE, -1);
         this.dataTracker.startTracking(SHOWS, false);
@@ -752,6 +832,10 @@ Speaks {
         super.tick();
         if (!this.getEntityWorld().isClient && !OtherWorld.top(this.getEntityWorld())) {
             return;
+        }
+        if (!this.getEntityWorld().isClient) {
+            recordCrumb();
+            net.donila.friend.skills.FriendshipMind.tick(this);
         }
         if (!this.getEntityWorld().isClient && this.age > this.inspectsTo && ((Boolean)this.dataTracker.get(LOOKS)).booleanValue()) {
             this.dataTracker.set(LOOKS, false);
@@ -1122,12 +1206,27 @@ Speaks {
         this.faintSaved = was;
     }
 
+    // Only undo blocks this companion actually placed. Unknown legacy positions are left alone.
+    private final java.util.LinkedHashMap<BlockPos, String> burrowBlocks = new java.util.LinkedHashMap<>();
+
+    public void rememberBurrowBlock(BlockPos pos, BlockState placed) {
+        if (burrowBlocks.size() >= 64) burrowBlocks.remove(burrowBlocks.keySet().iterator().next());
+        burrowBlocks.put(pos.toImmutable(), this.getEntityWorld().getRegistryKey().getValue() + "|" + placed);
+    }
+
+    public boolean ownsBurrowBlock(BlockPos pos) {
+        String expected = burrowBlocks.get(pos);
+        return expected != null && this.getEntityWorld().isChunkLoaded(pos)
+            && expected.equals(this.getEntityWorld().getRegistryKey().getValue() + "|" + this.getEntityWorld().getBlockState(pos));
+    }
+
     public List<BlockPos> burrowOpens() {
         return this.burrowOpens;
     }
 
     public void burrowOpens(List<BlockPos> what) {
         this.burrowOpens = List.copyOf(what);
+        this.burrowBlocks.keySet().retainAll(what);
         if (what.isEmpty()) {
             this.burrowStands = false;
             this.burrowEntrance = List.of();
@@ -1233,16 +1332,18 @@ Speaks {
     private void reactToPlayerHit(PlayerEntity player) {
         if (player.isSpectator() || !this.isAlive() || this.inFaint()) return;
         long now = this.getEntityWorld().getTime();
-        int hits = this.playerHits.hit(player.getUuid(), now);
-        if (hits >= 3) {
+        if (net.donila.friend.skills.FriendshipMind.forgiveCombatHit(this, player)) return;
+        int threshold = net.donila.friend.skills.FriendshipMind.hitThreshold(this, player);
+        int hits = this.playerHits.hit(player.getUuid(), now, threshold);
+        if (hits >= threshold) {
             this.pouts(player, now + 1200L);
-            if (hits == 3 && this.ordered) {
+            if (hits == threshold && this.ordered) {
                 this.ordered = false;
                 this.getNavigation().stop();
             }
         }
-        if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
-            String line = hits >= 3 ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+        if (!this.isSleeping() && (hits <= threshold || now >= this.nextHitRemark)) {
+            String line = hits >= threshold ? "player_hit_refuse" : hits >= 2 ? "player_hit_warning" : "player_hit_first";
             if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
         }
     }
@@ -2130,6 +2231,21 @@ Speaks {
         McFriend.LOGGER.info("Боря: ЗДОРОВЬЕ КОНЧИЛОСЬ — без сознания, {} ({})", where.toShortString(), reason.getString());
     }
 
+    public boolean revive(PlayerEntity player) {
+        if (!this.perished || !this.isAlive() || this.getEntityWorld().isClient
+            || player.getEntityWorld() != this.getEntityWorld() || player.isSpectator()
+            || !player.isAlive() || player.squaredDistanceTo(this) > 16.0) return false;
+        if (!player.isCreative()) {
+            if (player.getHealth() <= 2.0F) return false;
+            player.setHealth(player.getHealth() - 2.0F);
+        }
+        this.perished = false;
+        this.setHealth(4.0F);
+        this.meters.set("сытость", 2.0);
+        this.sufferedIn = this.getEntityWorld().getTime();
+        return true;
+    }
+
     public void wakeUp() {
         if (!this.perished) {
             if (this.isSleeping()) {
@@ -2317,8 +2433,23 @@ Speaks {
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (this.perished) {
+            if (hand != Hand.MAIN_HAND || !player.getStackInHand(hand).isEmpty()) return ActionResult.PASS;
+            if (this.getEntityWorld().isClient) return ActionResult.SUCCESS;
+            return revive(player) ? ActionResult.SUCCESS : ActionResult.PASS;
+        }
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
-                && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
+                && (friendship.loot.returnTo(this, player)
+                    || net.donila.friend.skills.FriendshipMind.acceptGift(this, player)
+                    || this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
+        if (hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
+                && player.isSneaking() && player.isAlive() && !player.isSpectator()) {
+            if (!this.getEntityWorld().isClient) {
+                int next = this.dataTracker.get(SCARF) + 1;
+                this.dataTracker.set(SCARF, next < SCARVES.length ? next : -1);
+            }
+            return ActionResult.SUCCESS;
+        }
         return ActionResult.PASS;
     }
 
@@ -2356,7 +2487,7 @@ Speaks {
 
     private void take(Drops.Taken taken) {
         long whenName = this.getEntityWorld().getTime();
-        this.noteGift(taken.what(), taken.from());
+        if (taken.gift()) this.noteGift(taken.what(), taken.from());
         this.pickedUp = new PickedUp(taken.what().copy(), taken.from(), whenName, whenName - (long)taken.age());
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {
@@ -2882,6 +3013,7 @@ Speaks {
     }
 
     public void flip(String name, boolean on) {
+        if (!on && "ходить за мной".equals(name)) this.otherWorld.clearFollowTarget();
         if (this.switches.containsKey(name)) {
             this.switches.put(name, on);
         }
@@ -3374,6 +3506,7 @@ Speaks {
     }
 
     public void removeWithReason(RemovalReason reason) {
+        net.donila.friend.debug.ActionLog.forget(this.getEntityId(), this.getEntityWorld().isClient);
         if (!this.getEntityWorld().isClient) {
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {
@@ -3387,6 +3520,11 @@ Speaks {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.tasks.craftingOrder().load(nbt);
+        this.friendship.read(nbt);
+        this.friendship.apologyUntil = nbt.getLong("FriendshipApologyUntil");
+        this.friendship.forgiveHitUntil = nbt.getLong("FriendshipForgiveUntil");
+        this.dataTracker.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
         this.foundFood = nbt.containsUuid("НайдиЕды") ? nbt.getUuid("НайдиЕды") : null;
@@ -3426,6 +3564,11 @@ Speaks {
             burrow.add(BlockPos.fromLong((long)where));
         }
         this.burrowOpens = List.copyOf(burrow);
+        this.burrowBlocks.clear();
+        for (BlockPos pos : this.burrowOpens) {
+            String state = nbt.getString("BurrowBlock_" + pos.asLong());
+            if (!state.isEmpty() && this.burrowBlocks.size() < 64) this.burrowBlocks.put(pos, state);
+        }
         this.burrowStands = nbt.getBoolean("НораСтоя") && !burrow.isEmpty();
         ArrayList<BlockPos> entrance = new ArrayList<BlockPos>();
         for (long where : nbt.getLongArray("НораВход")) {
@@ -3483,6 +3626,11 @@ Speaks {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        this.tasks.craftingOrder().save(nbt);
+        this.friendship.write(nbt);
+        nbt.putLong("FriendshipApologyUntil", this.friendship.apologyUntil);
+        nbt.putLong("FriendshipForgiveUntil", this.friendship.forgiveHitUntil);
+        if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());
         this.flowers.save(nbt);
@@ -3521,6 +3669,10 @@ Speaks {
         nbt.putBoolean("ОбидаЗаСтену", this.hurtTo == this.hurtBehindWallTo);
         nbt.putInt("УдаровВоСне", this.hitInSleep2);
         nbt.putLong("УдарыВоСнеС", this.hitInSleepWith);
+        for (BlockPos pos : this.burrowOpens) {
+            String state = this.burrowBlocks.get(pos);
+            if (state != null) nbt.putString("BurrowBlock_" + pos.asLong(), state);
+        }
         nbt.putLongArray("НораОткрыть", this.burrowOpens.stream().mapToLong(BlockPos::asLong).toArray());
         nbt.putBoolean("НораСтоя", this.burrowStands);
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());

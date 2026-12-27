@@ -33,6 +33,10 @@ import net.minecraft.world.entity.EntityType;
  */
 public interface Client {
 
+    default void renderParticles(Minecraft game, Camera camera, float partialTick) {
+        game.particleEngine.render(game.gameRenderer.lightTexture(), camera, partialTick);
+    }
+
     /** Once per frame, after entities have been drawn: the usual place for debug overlays. */
     void afterEntities(Consumer<WorldRender> callback);
 

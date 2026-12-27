@@ -80,7 +80,8 @@ public final class BoryaChat {
                 }
                 Settings current = Settings.get();
                 if (answer == null || answer.isBlank() || !CompanionAi.enabled(server) || !provider.equals(current.forRequest())
-                        || server.getPlayerList().getPlayer(from.getUUID()) != from || !canAnswer(from, borya, maxDistance)) return;
+                        || server.getPlayerList().getPlayer(from.getUUID()) != from || !(current.hearingRange > 0)
+                        || !canAnswer(from, borya, Math.min(maxDistance, current.hearingRange * current.hearingRange))) return;
 
                 String text = answer.strip().replaceAll("\\s+", " ");
                 int codePoints = text.codePointCount(0, text.length());

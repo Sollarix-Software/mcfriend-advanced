@@ -32,7 +32,6 @@ import net.minecraft.block.RedstoneOreBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
@@ -178,8 +177,12 @@ implements Task {
             return false;
         }
         Pickaxe toward = who.pickaxe();
+        if (returningHome(who, toward)) {
+            if (toward.oreVein != null) toward.throwName2(world3, "ты сказал идти домой");
+            return false;
+        }
         if (toward.oreVein != null && !toward.dugTo2(world3, who)) {
-            toward.throwName2(world3, "докапывать нельзя");
+            toward.noAvailableOre(world3);
         }
         if (toward.oreVein != null) {
             return true;
@@ -225,6 +228,10 @@ implements Task {
         }
     }
 
+    private static boolean returningHome(BoryaEntity who, Pickaxe pickaxe) {
+        return !pickaxe.self() && who.homeAlongButton() && who.inPathHome();
+    }
+
     @Override
     public void tick(BoryaEntity who) {
         World world;
@@ -233,6 +240,11 @@ implements Task {
         }
         ServerWorld world3 = (ServerWorld)world;
         Pickaxe toward = who.pickaxe();
+        if (returningHome(who, toward)) {
+            if (toward.oreVein != null) toward.throwName2(world3, "ты сказал идти домой");
+            this.ended = true;
+            return;
+        }
         if (this.step2 == Step.SAY) {
             this.say(who);
             return;
@@ -527,9 +539,7 @@ implements Task {
     private void beat(BoryaEntity who, ServerWorld world3, Pickaxe toward, BlockPos b) {
         ItemStack pickaxe;
         Pickaxe.Vein oreVein = toward.oreVein;
-        PlayerEntity you = Pickaxe.you(world3, who, 64.0);
-        if (Pickaxe.underByYou(you, b)) {
-            toward.cannotReach2(world3, b);
+        if (Pickaxe.supportsPlayer(world3, b)) {
             this.goals2 = null;
             return;
         }
@@ -580,6 +590,7 @@ implements Task {
         this.beat2 = null;
         boolean owners = FormerOwnerPickaxe.she(pickaxe);
         Map<Item, Integer> was = Pickaxe.oreByHim(who);
+        if (!Pickaxe.harvest(world3, who, b, s, true)) return;
         int luck = MineProgress.luck();
         if (luck > 0 && who.getEntityWorld().random.nextDouble() < LUCK[luck]) {
             for (ItemStack thing2 : Block.getDroppedStacks((BlockState)s, (ServerWorld)world3, (BlockPos)b, null, (Entity)who, (ItemStack)ItemStack.EMPTY)) {
@@ -589,7 +600,6 @@ implements Task {
             ++doubleName;
             McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", luck, b.toShortString());
         }
-        world3.breakBlock(b, true, (Entity)who);
         who.underBack(b);
         ++oreVein.mines;
         if (toward.self() && who.ownMine().floor2(b)) {

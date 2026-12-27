@@ -43,7 +43,7 @@ public final class ForgeNetwork implements Network {
      * (added, removed or reordered declarations), otherwise mixed versions misread each other.
      * "2": home skill state got a short mask and the building points byte.
      */
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
 
     /**
      * Version check for the channel.

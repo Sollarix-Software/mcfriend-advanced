@@ -14,6 +14,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.settings.AiSettings;
+import net.donila.friend.settings.AiChecks;
 import net.donila.friend.platform.Platform;
 
 class LlmAcceptance {
@@ -56,7 +58,25 @@ class LlmAcceptance {
         server.start();
 
         try {
+            Path config = directory.resolve("mcfriend.json");
+            var current = Settings.class.getDeclaredField("current");
+            current.setAccessible(true);
+            for (int timeout : new int[]{0, -1, Integer.MAX_VALUE}) {
+                Files.writeString(config, "{\"provider\":\"openai\",\"extra\":{\"url\":\"ignored\"},\"timeoutSeconds\":" + timeout + "}");
+                current.set(null, null);
+                var actual = Settings.get().forRequest();
+                require(actual.url().equals("https://api.openai.com/v1/chat/completions"), "provider default");
+                require(actual.timeoutSeconds() == (timeout <= 0 ? 1 : 120), "timeout clamped before request");
+            }
+            String local = "http://127.0.0.1:" + server.getAddress().getPort() + "/short";
+            Files.writeString(config, "{\"provider\":\"openai\",\"url\":\"" + local + "\"}");
+            current.set(null, null);
             Settings settings = Settings.get();
+            require(AiSettings.url().equals(local) && settings.forRequest().url().equals(local), "explicit endpoint preserved");
+            require(AiChecks.status("openai", true, "invalid", "model", "fixture", "0.5", "20", "60")
+                    .equals("mcfriend.settings.ai.error.url"), "validate actual endpoint");
+            require(!AiSettings.tryTimeout("121") && AiSettings.tryTimeout("120"), "timeout edit limit");
+            System.out.println("CI_LLM_PROVIDER_TIMEOUT_OK");
             settings.enabled = true;
             settings.timeoutSeconds = 15;
             String address = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -117,6 +137,7 @@ class LlmAcceptance {
 
     private static void expectAnswer(Mind mind) throws InterruptedException {
         waitForIdle(mind);
+        require(!ask(mind), "unread answer blocks the next request");
         require("Привет!".equals(mind.take()), "valid UTF-8 reply delivered");
     }
 

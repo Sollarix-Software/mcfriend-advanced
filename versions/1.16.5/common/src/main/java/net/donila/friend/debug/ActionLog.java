@@ -44,7 +44,7 @@ public final class ActionLog {
     private static final boolean IN_DETAIL = true;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    private static final boolean OFF = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
+    private static final boolean OFF = !Boolean.getBoolean("mcfriend.actionlog");
     private static BufferedWriter writer;
     private static boolean broke;
     private static final Map<Integer, WasBefore> WAS;
@@ -59,6 +59,37 @@ public final class ActionLog {
     private ActionLog() {
     }
 
+    public static void forget(int entityId, boolean client) {
+        if (client) {
+            WAS_CLIENT.remove(entityId);
+            WHERE_CLIENT.remove(entityId);
+        } else {
+            WAS.remove(entityId);
+        }
+    }
+
+    public static void close(boolean client) {
+        BufferedWriter log = client ? writerClient : writer;
+        if (client) {
+            WAS_CLIENT.clear();
+            WHERE_CLIENT.clear();
+            writerClient = null;
+            linesClient = 0;
+            brokeClient = false;
+        } else {
+            WAS.clear();
+            writer = null;
+            broke = false;
+        }
+        if (log != null) {
+            try {
+                log.close();
+            } catch (IOException error) {
+                McFriend.LOGGER.warn("Не удалось закрыть журнал действий Бори", error);
+            }
+        }
+    }
+
     public static boolean writer3() {
         return !OFF && !broke;
     }
@@ -68,7 +99,6 @@ public final class ActionLog {
     }
 
     public static void tick(BoryaEntity who) {
-        boolean moved;
         boolean search2;
         Lines.Phrase phrase;
         int faceSkin;
@@ -169,10 +199,10 @@ public final class ActionLog {
         float dTurns = MathHelper.wrapDegrees((float)(turns - was.turns));
         float dBody = MathHelper.wrapDegrees((float)(body - was.body));
         float dTilt = tilt - was.tilt;
-        boolean bl = moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
-        if (moved || go2) {
+        boolean moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
+        if (go2) {
             ActionLog.writer2(who, was, now2, "ТИК", ActionLog.tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
-        } else if (moved && (!go2 || (now2 - was.tick0) % 10L == 0L)) {
+        } else if (moved) {
             ActionLog.writer2(who, was, now2, "ПОВОРОТ", String.format(Locale.ROOT, "голова %.1f (%+.1f) тело %.1f (%+.1f) наклон %.1f (%+.1f)", Float.valueOf(turns), Float.valueOf(dTurns), Float.valueOf(body), Float.valueOf(dBody), Float.valueOf(tilt), Float.valueOf(dTilt)));
         }
         was.whereTick = where;

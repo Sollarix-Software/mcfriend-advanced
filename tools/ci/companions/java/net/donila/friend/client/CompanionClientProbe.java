@@ -36,6 +36,7 @@ public final class CompanionClientProbe {
     private static boolean published;
     private static boolean social;
     private static boolean tab;
+    private static boolean reopened;
     private static int tabTicks;
     private static boolean privateSeen;
     private static boolean namedThroughOnboarding;
@@ -177,6 +178,10 @@ public final class CompanionClientProbe {
                 }
                 case 1 -> {
                     if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != (alpha ? 14 : 11)) return;
+                    if (!(alpha ? "white" : "lime").equals(own.scarf())) return;
+                    if (game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
+                            b -> !b.isOwnedBy(game.player) && (alpha ? "lime" : "white").equals(b.scarf())).isEmpty()) return;
+                    System.out.println("CI_SCARF_OBSERVER_OK " + name);
                     require(!FightProgress.take(alpha ? "б1" : "м1") && FightProgress.points() == 0, "client shows foreign or unspent points");
                     FightProgress.lockBroke(alpha);
                     FightProgress.showTier(alpha ? 2 : 3);
@@ -187,13 +192,29 @@ public final class CompanionClientProbe {
                     wait = 0;
                 }
                 case 2 -> {
-                    if (!(game.screen instanceof BoryaWindowScreen screen) || ++wait < 3) return;
+                    if (!(game.screen instanceof BoryaWindowScreen screen) || !screen.fullyRendered() || ++wait < 2) return;
                     require(name.equals(screen.getTitle().getString()), "H shows wrong title");
+                    var arrows = screen.getMenu().getSlot(6).getItem();
+                    require(arrows.is(net.minecraft.world.item.Items.ARROW) && arrows.getCount() == (alpha ? 7 : 13),
+                        "H shows stale or foreign arrows");
+                    if (!reopened) {
+                        reopened = true;
+                        game.player.closeContainer();
+                        wait = 0;
+                        stage = 6;
+                        return;
+                    }
                     screenshot(game, "h-window");
-                    game.setScreen(null);
+                    game.player.closeContainer();
                     KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_R));
                     stage++;
                     wait = 0;
+                }
+                case 6 -> {
+                    if (game.screen != null || ++wait < 5) return;
+                    KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_H));
+                    wait = 0;
+                    stage = 2;
                 }
                 case 3 -> {
                     if (!(game.screen instanceof WheelScreen screen) || ++wait < 3) return;

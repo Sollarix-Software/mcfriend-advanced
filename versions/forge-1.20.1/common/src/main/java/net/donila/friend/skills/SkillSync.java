@@ -24,8 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
  * В одиночной игре это один объект. Клиенту выделенного сервера сервер шлёт снимок целиком: при входе,
  * раз в секунду, если что-то поменялось, и сразу после каждого запроса.
  *
- * <p>Обратно клиент снимок не шлёт. Окно, как и раньше, меняет свою копию (чтобы анимации шли сразу), а
- * серверу отправляет именованный запрос: купить узел, ступень показана, стенки и узлы показаны, отметка.
+ * <p>Окно передаёт серверу только ветку и узел. Даже в одиночной игре покупка выполняется
+ * в потоке сервера. Для показа ступеней и стенок действуют отдельные сообщения.
  * Сервер проверяет его своими правилами ({@link SkillRules}) и отвечает снимком, который заменяет копию.
  * Пока на запросы нет ответа, снимки старее них клиент не применяет, иначе окно на миг откатывалось бы.
  */
@@ -103,7 +103,7 @@ public final class SkillSync {
         context.execute(() -> {
             ServerPlayer player = context.player();
             MinecraftServer server = context.server();
-            if (player == null || server == null) {
+            if (player == null || server == null || server.getPlayerList().getPlayer(player.getUUID()) != player) {
                 return;
             }
 
@@ -178,10 +178,15 @@ public final class SkillSync {
         requestedAtMs = 0L;
     }
 
-    /** Клиент: окно купило узел в своей копии, теперь покупку проверяет и делает сервер. */
     @ClientOnly
-    public static void buy(String branch, String node) {
-        request(new Buy(branch, node));
+    public static boolean buy(String branch, String node) {
+        if (!Platform.get().canSendToServer(Buy.ID)) return false;
+        if (WorldSkills.remoteClient()) {
+            requested++;
+            requestedAtMs = System.currentTimeMillis();
+        }
+        Platform.get().sendToServer(new Buy(branch, node));
+        return true;
     }
 
     @ClientOnly

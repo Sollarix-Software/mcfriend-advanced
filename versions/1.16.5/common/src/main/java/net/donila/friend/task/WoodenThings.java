@@ -570,14 +570,15 @@ public final class WoodenThings {
     }
 
     public static boolean setDownCraftingTable(BoryaEntity who, ServerWorld world3, BlockPos where) {
-        if (!WoodenThings.maySetDown(world3, who, where) || Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.CRAFTING_TABLE), 1).isEmpty()) {
+        if (!WoodenThings.maySetDown(world3, who, where)) return false;
+        ItemStack reserved = Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.CRAFTING_TABLE), 1);
+        if (reserved.isEmpty()) return false;
+        BlockState s = Blocks.CRAFTING_TABLE.getDefaultState();
+        if (!world3.setBlockState(where, s, 3)) {
+            ItemStack refund = who.stow(reserved);
+            if (!refund.isEmpty()) who.dropStack(refund);
             return false;
         }
-        if (!world3.getBlockState(where).isAir()) {
-            world3.breakBlock(where, false, (Entity)who);
-        }
-        BlockState s = Blocks.CRAFTING_TABLE.getDefaultState();
-        world3.setBlockState(where, s, 3);
         world3.playSound(null, where, s.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 1.0f, 0.8f);
         /* 1.16.5: emitGameEvent вырезан (game events нет) */;
         who.swingHand(Hand.MAIN_HAND);
@@ -589,7 +590,7 @@ public final class WoodenThings {
             return false;
         }
         who.swingHand(Hand.MAIN_HAND);
-        world3.breakBlock(where, false, (Entity)who);
+        if (!world3.breakBlock(where, false, (Entity)who)) return false;
         ItemStack remainder = who.stow(new ItemStack((ItemConvertible)Items.CRAFTING_TABLE));
         if (!remainder.isEmpty()) {
             who.dropStack(remainder);
@@ -598,7 +599,7 @@ public final class WoodenThings {
     }
 
     static ItemStack plankFrom(ServerWorld world3, ItemStack log) {
-        CraftingInventory entrance = new CraftingInventory(null, 1, 1);
+        CraftingInventory entrance = RecipeGrid.square(1);
         entrance.setStack(0, Stacks.copyWithCount(log, 1));
         return world3.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, entrance, (World)world3).map(r2 -> r2.craft(entrance)).filter(WoodenThings::plank).orElse(ItemStack.EMPTY);
     }

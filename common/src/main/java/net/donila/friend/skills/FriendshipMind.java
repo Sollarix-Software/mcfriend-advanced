@@ -205,8 +205,10 @@ public final class FriendshipMind {
         if (!owner.isSleeping() && world.isNight() && borya.distanceTo(owner) <= 12.0 && (borya.byHome() || borya.isSleeping())) {
             FriendshipProgress.grantNight(borya, owner);
         }
-        if (nearLitCampfire(world, owner.blockPosition(), 6) && borya.distanceTo(owner) <= 6.0
-            && owner.getDeltaMovement().horizontalDistanceSqr() < 0.01) {
+        if (borya.distanceToSqr(owner) <= 36.0 && owner.getDeltaMovement().horizontalDistanceSqr() < 0.01
+            && world.getGameTime() >= WorldSkills.get().friendshipCooldowns.getOrDefault("campfire", 0L)
+            && (world.getGameTime() + borya.getId()) % 20 == 0
+            && nearLitCampfire(world, owner.blockPosition(), 6)) {
             FriendshipProgress.addXp(borya, owner, FriendshipRules.XP_CAMPFIRE, "campfire", FriendshipRules.CD_CAMPFIRE);
         }
         if (!hostiles(borya, 12.0).isEmpty() && borya.distanceTo(owner) <= 16.0 && !borya.runsAwayNow()) {
@@ -282,16 +284,16 @@ public final class FriendshipMind {
         boolean danger = lavaNear(world, death) || world.getBlockState(death).is(Blocks.FIRE)
             || world.getBlockState(death).is(Blocks.CACTUS)
             || hostiles(borya, 8.0).size() >= 2;
-        var drops = world.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(death).inflate(5.0));
+        var drops = world.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(death).inflate(5.0),
+            drop -> FriendshipLoot.belongsTo(drop, owner));
         if (danger) {
             for (ItemEntity drop : drops) {
                 if (!drop.onGround() || drop.getItem().isEmpty()) {
                     continue;
                 }
                 ItemStack before = drop.getItem().copy();
-                ItemStack leftover = ((net.donila.friend.entity.BoryaSack) borya.bag()).addItem(before.copy());
+                ItemStack leftover = FriendshipLoot.rescue(borya, before);
                 if (leftover.getCount() < before.getCount()) {
-                    FriendshipLoot.markChanged(borya, before, leftover);
                     if (leftover.isEmpty()) {
                         drop.discard();
                     } else {
@@ -347,8 +349,9 @@ public final class FriendshipMind {
 
     private static void giveGift(BoryaEntity borya, Player player) {
         ItemStack gift = borya.friendshipState().pendingGift;
-        if (!player.getInventory().add(gift.copy())) {
-            player.drop(gift.copy(), false);
+        player.getInventory().add(gift);
+        if (!gift.isEmpty()) {
+            player.drop(gift, false);
         }
         borya.friendshipState().pendingGift = ItemStack.EMPTY;
         borya.friendshipState().giftOffered = false;
@@ -365,6 +368,7 @@ public final class FriendshipMind {
 
     public static boolean nearLitCampfire(ServerLevel world, BlockPos center, int radius) {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -2, -radius), center.offset(radius, 2, radius))) {
+            if (!world.hasChunkAt(pos)) continue;
             BlockState state = world.getBlockState(pos);
             if ((state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) && state.getValue(CampfireBlock.LIT)) {
                 return true;

@@ -18,8 +18,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Read-only Jade/WTHIT snapshot. The server never serializes Borya's inventory or owner UUID.
- * Until #161 stores a reliable owner, detailed health, task and needs go out only when exactly
- * one living non-spectator player is online and that player is the viewer.
+ * Use the stored owner when available. Ambiguous shared companions expose only public fields.
  */
 public final class CompanionTooltip {
     public static final String SNAPSHOT_TAG = "mcfriend:companion";
@@ -51,7 +50,9 @@ public final class CompanionTooltip {
         result.putUUID("entity", who.getUUID());
         result.putString("name", who.getName().getString());
         result.putString("state", stateKey(who));
-        if (!reliableOwner(player)) {
+        java.util.UUID bound = who.ownerId().orElse(null);
+        if (bound == null && who.home().home() != null) bound = who.home().home().whose();
+        if (player.isSpectator() || (bound == null ? !reliableOwner(player) : !bound.equals(player.getUUID()))) {
             return result;
         }
         CompoundTag owner = new CompoundTag();
@@ -129,10 +130,6 @@ public final class CompanionTooltip {
             && !snapshot.contains("owner") && !snapshot.contains("viewer");
     }
 
-    /**
-     * #161 is still open: Borya has no stored owner UUID, and {@code HomeMemory.player()} follows
-     * whoever is nearest. A second online player makes that binding unreliable, so details stay off.
-     */
     public static boolean reliableOwner(ServerPlayer viewer) {
         MinecraftServer server = viewer.getServer();
         if (server == null || viewer.isSpectator() || !viewer.isAlive()) {

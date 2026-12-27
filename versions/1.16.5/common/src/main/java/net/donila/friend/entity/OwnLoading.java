@@ -26,7 +26,7 @@ public final class OwnLoading
 extends PersistentState {
     public OwnLoading() { super(NAME); }
     private static final String NAME = "mcfriend_own_loading";
-    public static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create((String)"mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
+    public static final ChunkTicketType<UUID> TICKET = ChunkTicketType.create((String)"mcfriend_borya", UUID::compareTo);
     private static final int WAKE = 1200;
     public static final ChunkTicketType<ChunkPos> ALARM = ChunkTicketType.create((String)"mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), (int)1200);
     private final Map<UUID, Long> where = new HashMap<UUID, Long>();
@@ -62,9 +62,9 @@ extends PersistentState {
             return;
         }
         ServerChunkManager piece2 = level.getChunkManager();
-        piece2.addTicket(TICKET, here, radius, here);
+        piece2.addTicket(TICKET, here, radius, borya.getUuid());
         if (borya.ticketWhere != null) {
-            piece2.removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+            piece2.removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUuid());
         }
         borya.ticketWhere = here;
         borya.ticketRadius = radius;
@@ -76,7 +76,7 @@ extends PersistentState {
     static void release2(BoryaEntity borya, RemovalReason whySo) {
         ServerWorld level = (ServerWorld)borya.getEntityWorld();
         if (borya.ticketWhere != null) {
-            level.getChunkManager().removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+            level.getChunkManager().removeTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUuid());
             borya.ticketWhere = null;
         }
         if (whySo == RemovalReason.UNLOADED_TO_CHUNK || whySo == RemovalReason.UNLOADED_WITH_PLAYER) {

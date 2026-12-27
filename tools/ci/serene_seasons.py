@@ -7,8 +7,11 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
+import tempfile
 import time
+import zipfile
 from urllib.parse import urlencode
 
 from cached_download import download_file, download_json
@@ -80,6 +83,40 @@ def install_loader(directory, target, java):
     else:
         version = "21.1.209"
         installer = f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{version}/neoforge-{version}-installer.jar"
+    # Install Forge once per runner job. Never share a writable game directory,
+    # server configuration or world between integration scenarios.
+    cache = os.environ.get("RUNNER_TEMP") if os.environ.get("MCFRIEND_REUSE_LOADER") == "1" else None
+    if cache:
+        key = hashlib.sha256(f"{installer}|{java}|{os.environ.get('JAVA_HOME')}".encode()).hexdigest()
+        root = Path(cache) / "mcfriend-loaders" / key
+        if not root.exists():
+            root.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=root.parent) as temp:
+                staging = Path(temp) / "loader"
+                staging.mkdir()
+                install_forge(staging, installer, java)
+                try:
+                    staging.rename(root)
+                except OSError:
+                    if not root.is_dir():
+                        raise
+        directory.mkdir(parents=True, exist_ok=True)
+        for source in root.iterdir():
+            if source.is_dir() and source.name in {"libraries", "versions"}:
+                shutil.copytree(source, directory / source.name, dirs_exist_ok=True)
+            elif source.name in {"run.sh", "user_jvm_args.txt"} or (
+                    source.suffix == ".jar" and source.name != "installer.jar"):
+                dest = directory / source.name
+                if source.name != "user_jvm_args.txt" or not dest.exists():
+                    shutil.copy2(source, dest)
+    else:
+        install_forge(directory, installer, java)
+    if minecraft == "1.16.5":
+        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
+    return ["bash", "run.sh", "nogui"]
+
+
+def install_forge(directory, installer, java):
     download(installer, directory / "installer.jar")
     last_error = None
     for attempt in range(1, 5):
@@ -95,9 +132,6 @@ def install_loader(directory, target, java):
             time.sleep(attempt * 15)
     if last_error is not None:
         raise last_error
-    if minecraft == "1.16.5":
-        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
-    return ["bash", "run.sh", "nogui"]
 
 
 class Server:
@@ -139,7 +173,7 @@ def running(directory, command, phase):
     log = directory / f"{phase}.log"
     with log.open("w", encoding="utf-8") as output:
         process = subprocess.Popen(command, cwd=directory, stdin=subprocess.PIPE, stdout=output,
-                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+                                   stderr=subprocess.STDOUT, text=True, encoding="utf-8", start_new_session=True)
         server = Server(process, log)
         try:
             server.await_log('For help, type "help"', 200)
@@ -154,8 +188,20 @@ def running(directory, command, phase):
             raise
         finally:
             if process.poll() is None:
-                process.kill()
-                process.wait()
+                # Forge starts Java through run.sh. Killing only bash leaks the JVM.
+                try:
+                    server.send("stop")
+                    process.wait(timeout=15)
+                except (BrokenPipeError, subprocess.TimeoutExpired):
+                    if process.poll() is None:
+                        if os.name == "posix":
+                            try:
+                                os.killpg(process.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                        else:
+                            process.kill()
+                        process.wait()
 
 
 def supported_scenarios(directory, command, legacy, probe):
@@ -231,11 +277,26 @@ def run_component_switches(directory, command):
 def run_inventory_and_tough_as_nails(directory, command, target, probe):
     loader, minecraft = target.split("-", 1)
     test_borya = "@e[tag=ci_inventory,limit=1]"
+    corpse = probe and target == "forge-1.20.1" and os.getenv("MCFRIEND_TEST_CORPSE") == "1"
+    if corpse:
+        jar = directory / "mods" / "corpse.jar"
+        download("https://cdn.modrinth.com/data/WrpuIfhw/versions/7fc0hJN6/corpse-forge-1.20.1-1.0.23.jar", jar)
+        if hashlib.sha256(jar.read_bytes()).hexdigest() != "9f639204588512abe767bb5c2ff97d41f50352af916de939ac8029c95d57ae7b":
+            raise RuntimeError("Incorrect Corpse artifact")
     with running(directory, command, "without-tough-as-nails") as server:
         server.send("forceload add 0 0")
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_inventory"]}')
         server.condition(f"if entity {test_borya}", "CI_WITHOUT_TAN")
         if probe:
+            server.send("mcfriend_inventory_test tooltip")
+            server.await_log("CI_TOOLTIP_PRIVACY_OK", 15)
+            server.send("mcfriend_inventory_test shearing")
+            server.await_log("CI_SHEARING_OK", 15)
+            server.send("mcfriend_inventory_test expedition")
+            server.await_log("CI_EXPEDITION_20_OK", 15)
+            if corpse:
+                server.send("mcfriend_inventory_test corpse")
+                server.await_log("CI_CORPSE_TRANSFER_OK", 30)
             server.send("mcfriend_inventory_test gift")
             server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
             server.send("mcfriend_inventory_test prepare")
@@ -280,17 +341,30 @@ def run_harvest_and_felling(directory, command):
 def run_fabric_felling(directory, command):
     install_mod(directory, "forge-config-api-port", "v21.1.6-1.21.1-Fabric", "fabric", "1.21.1")
     install_mod(directory, "dynamictrees", "1.7.2-BETA", "fabric", "1.21.1")
+    # Use the pinned mod's own small and large oak fixtures, on separate plots.
+    with zipfile.ZipFile(directory / "mods" / "dynamictrees.jar") as archive:
+        oaks = archive.read("trees/dynamictrees/jo_codes/oak.txt").decode().splitlines()
     with running(directory, command, "fabric-dynamic-trees") as server:
-        server.send("forceload add 16 0 47 15")
-        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
+        server.send("forceload add 0 -16 143 31")
         server.send("gamerule doMobSpawning false")
         server.send("gamerule mobGriefing true")
+        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
         server.send("fill 16 99 0 31 99 15 minecraft:dirt")
         server.send("dt settree 25 99 8 dynamictrees:oak JP 0 15")
-        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees","ci_stand_only"]}')
         server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", "CI_FABRIC_DYNAMIC_TREES_ENTITY")
         server.send("mcfriend_test_dynamic_trees")
         server.await_log("CI_FABRIC_DYNAMIC_TREES_OK", 12)
+        for x, radius in ((73, 2), (121, 5)):
+            code = next(line.split(":", 1)[1] for line in oaks if line.startswith(f"{radius}:"))
+            server.condition(f"if loaded {x} 100 8", f"CI_DYNAMIC_SITE_{x}")
+            server.send(f"fill {x-16} 99 -8 {x+16} 99 24 minecraft:dirt")
+            server.send(f"dt settree {x} 99 8 dynamictrees:oak {code} 0 15")
+            server.send(f'summon mcfriend:borya {x-4}.5 100 8.5 '
+                        '{NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+            server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", f"CI_DYNAMIC_ENTITY_{x}")
+            server.send("mcfriend_test_dynamic_trees")
+            server.await_log(f"CI_DYNAMIC_HARVEST_OK_{x}", 95)
 
 
 def main():

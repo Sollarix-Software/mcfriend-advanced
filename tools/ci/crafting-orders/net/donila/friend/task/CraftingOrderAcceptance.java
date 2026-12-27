@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeGuess;
+import static net.donila.friend.task.ConservationAcceptance.*;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.McFriend;
 import net.fabricmc.api.ModInitializer;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.LevelResource;
 
 public final class CraftingOrderAcceptance implements ModInitializer {
-    private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
     private int exitCode = 1;
 
@@ -41,11 +41,16 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             try {
                 if (Files.exists(restart)) {
                     StorageAcceptance.run(server.overworld(), true);
-                    afterRestart(server.overworld(), NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap()));
+                    var state = NbtIo.readCompressed(restart, NbtAccounter.unlimitedHeap());
+                    afterRestart(server.overworld(), state);
+                    net.donila.friend.skills.RescueAcceptance.afterRestart(server.overworld(), state);
                     McFriend.LOGGER.info("CI_CRAFTING_ORDER_RESTART_OK");
                     passed(server);
                 } else {
                     StorageAcceptance.run(server.overworld(), false);
+                    interruptedMeal(server.overworld());
+                    net.donila.friend.skills.RescueAcceptance.run(server.overworld());
+                    furnace(server.overworld());
                     piston(server.overworld());
                     waiting(server.overworld());
                     reload(server, restart);
@@ -75,7 +80,9 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             }
             try {
                 require(order.plan(server.overworld(), slots(order, bag)).step() != null, "same order sees restored recipe");
-                NbtIo.writeCompressed(beforeRestart(server.overworld()), restart);
+                var state = beforeRestart(server.overworld());
+                net.donila.friend.skills.RescueAcceptance.beforeRestart(server.overworld(), state);
+                NbtIo.writeCompressed(state, restart);
                 McFriend.LOGGER.info("CI_CRAFTING_ORDER_PHASE_ONE_OK");
                 passed(server);
             } catch (Exception error) {
@@ -92,6 +99,33 @@ public final class CraftingOrderAcceptance implements ModInitializer {
     private static void fail(MinecraftServer server, Throwable failure) {
         McFriend.LOGGER.error("CI_CRAFTING_ORDER_FAILED", failure);
         server.halt(false);
+    }
+
+    private static void interruptedMeal(ServerLevel level) {
+        for (boolean removed : new boolean[]{false, true}) {
+            var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+            var hunger = who.meters().get("сытость");
+            hunger.set(5);
+            who.bag().setItem(0, new ItemStack(Items.COOKED_BEEF, 2));
+            var meal = new Eat();
+            meal.begin(who);
+            require(who.getMainHandItem().is(Items.COOKED_BEEF), "meal visual copy");
+            boolean interrupted = false;
+            for (int tick = 0; tick < 240 && !meal.done(who); tick++) {
+                meal.tick(who);
+                if (who.isUsingItem()) {
+                    who.stopUsingItem();
+                    if (removed) who.bag().setItem(0, ItemStack.EMPTY);
+                    interrupted = true;
+                }
+            }
+            require(interrupted && meal.done(who), "meal finished after interrupted animation");
+            require(who.getMainHandItem().isEmpty(), "visual copy removed");
+            require(removed ? hunger.value() == 5 : hunger.value() > 5, "satiety follows real food");
+            require(who.bag().getItem(0).getCount() == (removed ? 0 : 1), "consume exactly one real portion");
+            meal.end(who);
+        }
+        McFriend.LOGGER.info("CI_INTERRUPTED_MEAL_OK");
     }
 
     private static void piston(ServerLevel level) {
@@ -167,24 +201,6 @@ public final class CraftingOrderAcceptance implements ModInitializer {
         require(delivery.isEmpty() && full.getItem(0).is(Items.PISTON), "retry delivers exactly once");
     }
 
-    private static CompoundTag beforeRestart(ServerLevel level) {
-        CraftingOrder order = new CraftingOrder();
-        order.start(OWNER, Items.BAKED_POTATO, 2);
-        var bag = new SimpleContainer(2);
-        bag.setItem(0, new ItemStack(Items.POTATO, 2));
-        bag.setItem(1, new ItemStack(Items.LAVA_BUCKET));
-        var stock = slots(order, bag);
-        var step = order.plan(level, stock).step();
-        require(step != null && step.ticks() == 200 && step.debits().size() == 2, "plan first furnace batch");
-        require(order.commit(stock, step) && order.active(), "commit only first potato");
-        require(bag.getItem(0).getCount() == 1 && bag.getItem(1).isEmpty(), "one potato and fuel consumed");
-        require(stack(level, tag(level, order), "Supplies").is(Items.BUCKET), "fuel remainder");
-        CompoundTag saved = new CompoundTag();
-        order.save(saved, level.registryAccess());
-        saved.put("Bag", bag.createTag(level.registryAccess()));
-        return saved;
-    }
-
     private static void afterRestart(ServerLevel level, CompoundTag saved) {
         var order = new CraftingOrder();
         order.load(saved, level.registryAccess());
@@ -200,6 +216,22 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             "exact progress and result across restart");
         require(stack(level, result, "Supplies").is(Items.BUCKET), "exact fuel remainder across restart");
 
+        var next = UUID.randomUUID();
+        require(!order.startForHome(next, null, Items.DIRT, 1)
+            && !order.startForHome(next, next, Items.AIR, 1), "invalid takeover rejected");
+        require(order.startForHome(next, next, Items.DIRT, 1), "resident can replace stale order");
+        var persisted = new CompoundTag();
+        order.save(persisted, level.registryAccess());
+        order = new CraftingOrder();
+        order.load(persisted, level.registryAccess());
+        var refund = new SimpleContainer(1);
+        require(!order.claimRefund(next, refund) && refund.isEmpty(), "new resident cannot take refund");
+        require(order.claimRefund(OWNER, refund) && refund.getItem(0).getCount() == 2
+            && refund.getItem(0).is(Items.BAKED_POTATO), "products reserved across save");
+        refund.clearContent();
+        require(order.claimRefund(OWNER, refund) && refund.getItem(0).is(Items.BUCKET)
+            && !order.claimRefund(OWNER, refund) && order.belongsTo(next), "overflow returned once");
+
         var cancelled = new CraftingOrder();
         cancelled.load(saved, level.registryAccess());
         cancelled.cancel(OWNER);
@@ -208,29 +240,4 @@ public final class CraftingOrderAcceptance implements ModInitializer {
             "cancel preserves produced batch");
     }
 
-    private static List<CraftingOrder.Slot> slots(CraftingOrder order, SimpleContainer... containers) {
-        var slots = new ArrayList<CraftingOrder.Slot>();
-        order.addSupplies(slots);
-        for (SimpleContainer container : containers) {
-            for (int i = 0; i < container.getContainerSize(); i++) {
-                slots.add(new CraftingOrder.Slot(container, i, null));
-            }
-        }
-        return slots;
-    }
-
-    private static CompoundTag tag(ServerLevel level, CraftingOrder order) {
-        CompoundTag saved = new CompoundTag();
-        order.save(saved, level.registryAccess());
-        return saved.getCompound("CraftingOrder");
-    }
-
-    private static ItemStack stack(ServerLevel level, CompoundTag tag, String key) {
-        return ItemStack.parse(level.registryAccess(), tag.getList(key, Tag.TAG_COMPOUND).getCompound(0))
-            .orElseThrow();
-    }
-
-    private static void require(boolean condition, String reason) {
-        if (!condition) throw new IllegalStateException(reason);
-    }
 }

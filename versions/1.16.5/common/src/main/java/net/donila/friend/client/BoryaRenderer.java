@@ -23,6 +23,7 @@ extends WalkerRenderer {
     public BoryaRenderer(EntityRenderDispatcher dispatcher) {
         super(dispatcher, BoryaSkin.BLACK.texture(), new BoryaModel(0.0f));
         this.addFeature(new FaceLayer<>(this));
+        this.addFeature(new ScarfLayer<>(this));
         this.addFeature(new ArmorFeatureRenderer<>(this, new BipedEntityModel<>(0.5f), new BipedEntityModel<>(1.0f)));
     }
 

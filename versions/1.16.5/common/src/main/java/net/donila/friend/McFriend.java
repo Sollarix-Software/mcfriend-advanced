@@ -134,14 +134,17 @@ public class McFriend {
             BoryaEntity borya = player.getServerWorld().getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(64.0)).stream().min(Comparator.comparingDouble(arg_0 -> ((ServerPlayerEntity)player).squaredDistanceTo(arg_0))).orElse(null);
             Platform.get().sendToPlayer((ServerPlayerEntity)player, (CustomPayload)HomeZones.from(HomeGuess.rate(player.getServerWorld(), player.getBlockPos(), radius, player), borya == null ? null : borya.home().home()));
         }));
+        Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
         Platform.get().events().serverTickStart(server -> safeTick("разметка", () -> Placed.reset()));
         Platform.get().network().c2s(WheelAsk.TYPE, WheelAsk.CODEC);
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);
+        net.donila.friend.task.CraftingOrderRequest.register();
         Platform.get().network().s2c(WheelShow.TYPE, WheelShow.CODEC);
         Platform.get().network().onServer(WheelAsk.TYPE, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord)));
-        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));
         BoryaWindowServer.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
+        Platform.get().events().serverStopped(server -> net.donila.friend.debug.ActionLog.close(false));
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);
         Platform.get().events().serverTickEnd(server -> safeTick("кровати", () -> BoryaBedSync.tick(server)));
         Platform.get().events().playerDisconnect((player, server) -> BoryaBedSync.forgets(player));

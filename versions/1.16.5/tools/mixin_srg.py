@@ -321,6 +321,16 @@ def process(path, members, member_desc, tiny, supers, dry):
     report = []
     name = os.path.basename(path)
 
+    # External mod selectors are already runtime names. Only skip when both the
+    # class and every injector explicitly opt out of Minecraft mappings.
+    annotations = annotation_bodies(text, ("Mixin",))
+    injectors = annotation_bodies(text, INJECTORS)
+    if len(annotations) == 1 and injectors and "@Shadow" not in text and all(
+            re.search(r"(?:^|,)\s*remap\s*=\s*false\s*$", entry[-1])
+            for entry in annotations + injectors):
+        print(name + "  remap=false")
+        return False, [name + "  remap=false"]
+
     m = re.search(r"@Mixin\s*\(\s*(?:value\s*=\s*)?\{?\s*([\w$.]+)\s*\.class", text)
     owner = resolve_owner(text, m.group(1)) if m else None
     report.append("%s  target=%s" % (name, owner))
@@ -418,6 +428,9 @@ def main():
         problems += sum(1 for line in report if line.strip().startswith("!"))
     print("=== changed: %d, unresolved: %d%s ===" % (changed, problems,
                                                      " (dry run)" if dry else ""))
+
+    if problems:
+        sys.exit("unresolved Minecraft mixin selectors")
 
 
 if __name__ == "__main__":

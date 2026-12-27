@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import net.donila.friend.entity.BoryaSack;
 import java.util.List;
 import java.util.function.Predicate;
 import net.donila.friend.box.Box;
@@ -174,14 +175,16 @@ final class HouseholdChests {
         ItemStack remainder = stack.copy();
         Inventory bag = who.bag();
         for (int i = 0; i < SLOT_SACK && i < bag.size() && !remainder.isEmpty(); i++) {
+            if (!BoryaSack.availableSlot(i)) continue;
             ItemStack there2 = bag.getStack(i);
-            if (!there2.isEmpty() && ItemStack.areEqual(there2, remainder) && there2.getCount() < there2.getMaxCount()) {
+            if (!there2.isEmpty() && BoryaSack.canMerge(there2, remainder) && there2.getCount() < there2.getMaxCount()) {
                 int n = Math.min(there2.getMaxCount() - there2.getCount(), remainder.getCount());
                 there2.increment(n);
                 remainder.decrement(n);
             }
         }
         for (int i = 0; i < SLOT_SACK && i < bag.size() && !remainder.isEmpty(); i++) {
+            if (!BoryaSack.availableSlot(i)) continue;
             if (bag.getStack(i).isEmpty()) {
                 int n = Math.min(remainder.getCount(), Math.min(remainder.getMaxCount(), bag.getMaxCountPerStack()));
                 bag.setStack(i, Stacks.copyWithCount(remainder, n));

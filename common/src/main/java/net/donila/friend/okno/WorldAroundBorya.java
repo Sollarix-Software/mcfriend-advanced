@@ -33,14 +33,13 @@ public final class WorldAroundBorya {
     public static final int UP_DOWN = 1;
     static final int BOUND = 700000;
     static final long FLOOD_TIME_N_IN = 20L;
-    static final Map<Integer, WorldAroundBorya.Seen> SAW = new HashMap<>();
     static final int POUR_MORE_TO = 32768;
 
     private WorldAroundBorya() {
     }
 
-    public static boolean sawBorya(BoryaEntity borya, double x, double y, double z) {
-        WorldAroundBorya.Seen in = SAW.get(borya.getId());
+    public static boolean sawBorya(Sent viewer, double x, double y, double z) {
+        WorldAroundBorya.Seen in = viewer.saw22;
         return in == null || in.saw(Mth.floor(x), Mth.floor(y), Mth.floor(z), false);
     }
 
@@ -221,7 +220,7 @@ public final class WorldAroundBorya {
             return null;
         } else {
             if (was.borya != borya.getId() || was.world3 != world3.dimension()) {
-                was.piece2.clear();
+                was.clear();
                 was.borya = borya.getId();
                 was.world3 = world3.dimension();
             }
@@ -237,7 +236,6 @@ public final class WorldAroundBorya {
                 was.sawWhere = stands;
                 was.sawIn = now2;
                 was.sawNumber++;
-                SAW.put(borya.getId(), was.saw22);
             }
 
             Map<Long, BoryaWindowWorld.Piece> raw = new HashMap<>();
@@ -297,11 +295,11 @@ public final class WorldAroundBorya {
                 }
             }
 
+            was.snapshot.keySet().retainAll(need2);
             long[] byTake = was.piece2.keySet().stream().filter(whereX -> !need2.contains(whereX)).mapToLong(Long::longValue).toArray();
 
             for (long where : byTake) {
                 was.piece2.remove(where);
-                was.snapshot.remove(where);
             }
 
             return piece2.isEmpty() && byTake.length == 0 ? null : new BoryaWindowWorld(borya.getId(), piece2, byTake);
@@ -438,6 +436,14 @@ public final class WorldAroundBorya {
     }
 
     public static final class Sent {
+        void clear() {
+            piece2.clear();
+            snapshot.clear();
+            saw22 = null;
+            world3 = null;
+            borya = -1;
+        }
+
         int borya = -1;
         ResourceKey<Level> world3;
         final Map<Long, Integer> piece2 = new HashMap<>();

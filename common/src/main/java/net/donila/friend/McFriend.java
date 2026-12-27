@@ -168,6 +168,7 @@ public class McFriend {
                     }
                 )
         );
+        Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
         Platform.get().events().serverTickStart(server -> Placed.reset());
         Platform.get().network().c2s(WheelAsk.TYPE, WheelAsk.CODEC);
         Platform.get().network().c2s(WheelPick.TYPE, WheelPick.CODEC);
@@ -175,10 +176,11 @@ public class McFriend {
         Platform.get().network().onServer(
             WheelAsk.TYPE, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord))
         );
-        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        Platform.get().network().onServer(WheelPick.TYPE, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));
         BoryaWindowServer.register();
         net.donila.friend.task.CraftingOrderRequest.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
+        Platform.get().events().serverStopped(server -> net.donila.friend.debug.ActionLog.close(false));
         net.donila.friend.skills.FriendshipNetwork.register();
         net.donila.friend.skills.FriendshipMind.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);

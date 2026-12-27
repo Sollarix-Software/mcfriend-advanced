@@ -483,11 +483,11 @@ extends Screen {
                 Branches.Branch branch = window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
-                        if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
+                        if (("friend".equals(in.id()) || BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
                             && Boolean.TRUE.equals(this.above.get(in.id()))
                             && !SkillsScreen.locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
-                            window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : SkillsScreen.branchFor(in);
+                            window = "friend".equals(in.id()) ? Branches.FRIENDSHIP : BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : SkillsScreen.branchFor(in);
                             break;
                         }
                     }
@@ -606,7 +606,7 @@ extends Screen {
             return !HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK);
         }
         if ("friend".equals(id)) {
-            return true;
+            return !HomeSkillNetwork.learned(BoryaSkills.FRIENDSHIP_UNLOCK);
         }
         return false;
     }
@@ -674,6 +674,7 @@ extends Screen {
     }
 
     private static int levelN(SkillBranches.Branch in) {
+        if ("friend".equals(in.id())) return net.donila.friend.skills.FriendshipProgress.earned();
         if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingEarned();
         if ("fight".equals(in.id())) return FightProgress.levelN();
         if ("mine".equals(in.id())) return MineProgress.levelN();
@@ -683,6 +684,7 @@ extends Screen {
     }
 
     private static float experience(SkillBranches.Branch in) {
+        if ("friend".equals(in.id())) return net.donila.friend.skills.FriendshipProgress.share();
         if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingEarned() / (float)BuildingProgress.MAX_POINTS;
         if ("fight".equals(in.id())) return FightProgress.share2();
         if ("mine".equals(in.id())) return MineProgress.share2();
@@ -692,10 +694,11 @@ extends Screen {
     }
 
     private static int points(SkillBranches.Branch in) {
+        if ("friend".equals(in.id())) return net.donila.friend.skills.FriendshipProgress.points();
         if (BuildingProgress.BRANCH.equals(in.id())) return HomeSkillNetwork.buildingPoints();
         if ("fight".equals(in.id())) return FightProgress.points();
         if ("mine".equals(in.id())) return MineProgress.points();
-        if ("borya".equals(in.id())) return BoryaProgress.points();
+        if ("borya".equals(in.id())) return HomeSkillNetwork.points(BoryaProgress.points());
         if ("garden".equals(in.id()) || "herd".equals(in.id())) return BranchPoints.points(in.id());
         return 0;
     }
@@ -1089,13 +1092,17 @@ extends Screen {
             return;
         }
         if (!OpenSkills.fight()) {
-            FightProgress.lockBroke(false);
+            if (FightProgress.lockBroke()) {
+                FightProgress.lockBroke(false);
+                HomeSkillNetwork.notice(HomeSkillNetwork.Notice.LOCK);
+            }
             h.lock = SkillHover.Lock.LOCKED;
             h.broke = Long.MIN_VALUE;
             return;
         }
         if (h.broke != Long.MIN_VALUE && !FightProgress.lockBroke()) {
             FightProgress.lockBroke(true);
+            HomeSkillNetwork.notice(HomeSkillNetwork.Notice.LOCK);
         }
         if (FightProgress.lockBroke()) {
             h.lock = SkillHover.Lock.NO;

@@ -1,5 +1,8 @@
 package net.donila.friend.task;
 
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.BarrelBlock;
+import net.donila.friend.home.BoryaBed;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,10 +87,7 @@ public final class HomeRepair implements Task {
 
     public boolean interact(BoryaEntity who, PlayerEntity player) {
         if (!offered && !paused && !accepted) return false;
-        if (paused) {
-            if (!eligible(who, player)) return false;
-            requester = player.getUuid();
-        } else if (!player.getUuid().equals(requester)) return false;
+        if (!player.getUuid().equals(requester) || !eligible(who, player)) return false;
         ServerWorld world = (ServerWorld) who.getEntityWorld();
         long now = world.getTime();
         if (player.isSneaking()) {
@@ -168,13 +168,21 @@ public final class HomeRepair implements Task {
         }
         if (repair.containsUuid("Who")) requester = repair.getUuid("Who");
         NbtList snap = repair.getList("PendingBlast", 10);
-        for (int i = 0; i < snap.size() && snapshot.size() < SNAPSHOT_LIMIT; i++) {
+        for (int i = 0; i < snap.size() && i < SNAPSHOT_LIMIT; i++) {
             NbtCompound cell = snap.getCompound(i);
-            snapshot.put(cell.getLong("P"), readStateTag(cell));
+            if (!cell.contains("P", 4)) continue;
+            NbtCompound state = readStateTag(cell);
+            if (!state.getString("Name").isEmpty()) snapshot.putIfAbsent(cell.getLong("P"), state);
         }
-        readCells(repair.getList("Crater", 10), crater);
-        readCells(repair.getList("Structure", 10), structure);
-        if (accepted && reviewUntil <= 0L) {
+        java.util.Set<Long> positions = new java.util.HashSet<>();
+        readCells(repair.getList("Crater", 10), crater, positions);
+        readCells(repair.getList("Structure", 10), structure, positions);
+        if (remaining() == 0) {
+            crater.clear();
+            structure.clear();
+            offered = accepted = paused = false;
+            reviewUntil = 0L;
+        } else if (accepted && reviewUntil <= 0L) {
             accepted = false;
             paused = remaining() > 0;
         } else if (accepted) {
@@ -240,6 +248,11 @@ public final class HomeRepair implements Task {
             + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
     }
 
+    // Let repairs draw exactly the requested amount before idle stock collection resumes.
+    boolean defersRestock(long now) {
+        return offered || accepted || (spent > 0 && now < nextOffer);
+    }
+
     public int remaining() {
         return open(crater) + open(structure);
     }
@@ -297,13 +310,40 @@ public final class HomeRepair implements Task {
             if (walk.notLeftPlace(now)) next.skip = true;
             return;
         }
+        if (who.getBoundingBox().intersects(new net.minecraft.util.math.Box(next.pos))) {
+            // Skipping our own occupied cell forever leaves the last wall or crater unfinished.
+            if (now >= nextPlacement) {
+                if (!stepAside(who, world, next.pos, now)) next.skip = true;
+                nextPlacement = now + 20;
+            }
+            return;
+        }
         walk.stop(who);
         if (now < nextPlacement) return;
-        if (!world.getOtherEntities(who, new net.minecraft.util.math.Box(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
+        if (!world.getOtherEntities(null, new net.minecraft.util.math.Box(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
             next.skip = true;
             return;
         }
         place(who, world, player, next, craterPass);
+    }
+
+    private boolean stepAside(BoryaEntity who, ServerWorld world, BlockPos blocked, long now) {
+        int height = (int) Math.ceil(who.getHeight());
+        int y = who.getBlockPos().getY() - blocked.getY();
+        // Rotate the first candidate if a route turns out to be unreachable.
+        for (int i = 0; i < 4; i++) {
+            int direction = (int) ((now / 20 + i) & 3);
+            int dx = direction == 0 ? 2 : direction == 1 ? -2 : 0;
+            int dz = direction == 2 ? 2 : direction == 3 ? -2 : 0;
+            for (int j = 0; j < 3; j++) {
+                BlockPos feet = blocked.add(dx, y + (j == 0 ? 0 : j == 1 ? 1 : -1), dz);
+                if (world.isChunkLoaded(feet) && Wood.mayStands(world, feet, height)) {
+                    walk.alongWillReach(who, feet, 0.4);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override public boolean done(BoryaEntity who) { return !accepted || paused; }
@@ -317,12 +357,23 @@ public final class HomeRepair implements Task {
     public void recordBlast(BoryaEntity who, ServerWorld world, Map<BlockPos, BlockState> before) {
         HomeMemory.Home home = who.home().home();
         if (home == null) return;
-        // A second explosion needs its own confirmation, even during an accepted job.
+        // Supersede overlapping cells. The new snapshot still needs confirmation.
+        java.util.Set<BlockPos> changed = new java.util.HashSet<>();
         for (Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
-            if (snapshot.size() >= SNAPSHOT_LIMIT) break;
             BlockPos pos = entry.getKey();
+            if (snapshot.size() >= SNAPSHOT_LIMIT && !snapshot.containsKey(pos.asLong())) continue;
             if (inRepairZone(home, pos) && world.getBlockState(pos).isAir() && allowed(world, pos, entry.getValue())) {
+                changed.add(pos);
                 snapshot.put(pos.asLong(), NbtHelper.fromBlockState(entry.getValue()));
+            }
+        }
+        if (!changed.isEmpty()) {
+            structure.removeIf(cell -> changed.contains(cell.pos));
+            crater.removeIf(cell -> changed.contains(cell.pos));
+            chestTarget = null;
+            if (remaining() == 0) {
+                accepted = offered = paused = false;
+                requester = null;
             }
         }
     }
@@ -348,7 +399,6 @@ public final class HomeRepair implements Task {
         for (Map.Entry<Long, NbtCompound> entry : snapshot.entrySet()) {
             BlockPos pos = BlockPos.fromLong(entry.getKey());
             if (!insideZone(world, home, pos, player)) continue;
-            BlockState now = world.getBlockState(pos);
             if (!world.isAir(pos)) continue;
             BlockState saved = readState(entry.getValue());
             Block block = saved.getBlock();
@@ -433,6 +483,8 @@ public final class HomeRepair implements Task {
     }
 
     private long nextSearch;
+    private long nextMissingReport;
+    private int highlightIndex;
     private final java.util.Set<Item> missing = new java.util.HashSet<>();
 
     private boolean needsChest(BoryaEntity who, ServerWorld world) {
@@ -453,14 +505,34 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        Inventory box = Box.at(world, chestTarget);
-        if (box != null) HouseholdChests.takeFromBoxN(who, box, stack -> missing.contains(stack.getItem()), 16);
+        HomeMemory.Home home = who.home().home();
+        Block block = world.getBlockState(chestTarget).getBlock();
+        if (home != null && BoryaBed.inHome(home, chestTarget) && !Box.trapped(world, chestTarget)
+            && (block instanceof ChestBlock || block instanceof BarrelBlock) && (ci || HouseholdChests.mayWork(who))) {
+            Inventory box = Box.at(world, chestTarget);
+            if (box != null) {
+                int budget = 16;
+                for (Item item : missing) {
+                    int need = 0;
+                    for (Cell cell : structure) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
+                    for (Cell cell : crater) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
+                    for (int i = 0; i < who.bag().size(); i++) {
+                        net.minecraft.item.ItemStack stack = who.bag().getStack(i);
+                        if (stack.getItem() == item) need -= stack.getCount();
+                    }
+                    if (need <= 0) continue;
+                    budget -= HouseholdChests.takeFromBoxN(who, box, stack -> stack.getItem() == item, Math.min(need, budget));
+                    if (budget <= 0) break;
+                }
+            }
+        }
         chestTarget = null;
         walk.anew(now);
     }
 
     private void reportMissing(PlayerEntity player, long now) {
-        if (player != null && now % 80 == 0) {
+        if (player != null && now >= nextMissingReport) {
+            nextMissingReport = now + 80;
             player.sendMessage(new TranslatableText("mcfriend.repair.remaining", remaining()), true);
         }
     }
@@ -469,6 +541,9 @@ public final class HomeRepair implements Task {
         accepted = false;
         offered = false;
         paused = false;
+        structure.clear();
+        crater.clear();
+        chestTarget = null;
         nextOffer = who.getEntityWorld().getTime() + RETRY_DELAY;
         if (player != null) player.sendMessage(new TranslatableText("mcfriend.repair.done", spent), true);
         McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
@@ -494,8 +569,13 @@ public final class HomeRepair implements Task {
 
     private void mark(ServerWorld world, ServerPlayerEntity player) {
         if (player == null) return;
-        for (Cell cell : structure) show(world, player, cell);
-        for (Cell cell : crater) show(world, player, cell);
+        int total = structure.size() + crater.size();
+        for (int n = 0; n < Math.min(32, total); n++) {
+            highlightIndex %= total;
+            Cell cell = highlightIndex < structure.size() ? structure.get(highlightIndex) : crater.get(highlightIndex - structure.size());
+            show(world, player, cell);
+            highlightIndex++;
+        }
         world.spawnParticles(player, ParticleTypes.HAPPY_VILLAGER, false, minX, minY + 0.2, minZ, 3, 0.1, 0.1, 0.1, 0);
         world.spawnParticles(player, ParticleTypes.HAPPY_VILLAGER, false, maxX + 1, maxY + 0.2, maxZ + 1, 3, 0.1, 0.1, 0.1, 0);
     }
@@ -639,7 +719,9 @@ public final class HomeRepair implements Task {
     }
 
     private static NbtCompound readStateTag(NbtCompound cell) {
-        if (cell.contains("S")) return cell.getCompound("S");
+        if (cell.contains("S", 10) && !cell.getCompound("S").getString("Name").isEmpty()) {
+            return cell.getCompound("S");
+        }
         NbtCompound state = new NbtCompound();
         state.putString("Name", cell.getString("B"));
         return state;
@@ -657,10 +739,13 @@ public final class HomeRepair implements Task {
         return list;
     }
 
-    private static void readCells(NbtList list, List<Cell> cells) {
-        for (int i = 0; i < list.size(); i++) {
+    private static void readCells(NbtList list, List<Cell> cells, java.util.Set<Long> positions) {
+        for (int i = 0; i < list.size() && i < SNAPSHOT_LIMIT && positions.size() < SNAPSHOT_LIMIT; i++) {
             NbtCompound tag = list.getCompound(i);
-            Cell cell = new Cell(BlockPos.fromLong(tag.getLong("P")), readStateTag(tag));
+            if (!tag.contains("P", 4)) continue;
+            NbtCompound state = readStateTag(tag);
+            if (state.getString("Name").isEmpty() || !positions.add(tag.getLong("P"))) continue;
+            Cell cell = new Cell(BlockPos.fromLong(tag.getLong("P")), state);
             cell.done = tag.getBoolean("D");
             cells.add(cell);
         }

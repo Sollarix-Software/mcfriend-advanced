@@ -18,6 +18,8 @@ def gradle(project, java_home, *tasks):
     env = dict(os.environ, JAVA_HOME=str(java_home))
     if os.name == "nt":
         command = ["cmd.exe", "/d", "/c", "gradlew.bat"]
+    elif env.get("GITHUB_ACTIONS") == "true":
+        command = ["bash", str(ROOT.parents[1] / "tools/ci/gradle-retry.sh"), "./gradlew", "--build-cache"]
     else:
         command = ["sh", "./gradlew"]
     subprocess.run(command + list(tasks) + ["--console=plain", "--no-daemon"],
@@ -51,15 +53,8 @@ def main():
     python_step(env, "build-forge.py", "--tables-only")
     python_step(env, "transpile_java8.py", ROOT / "common" / "src" / "main" / "java", java8_sources)
     modules = ROOT.parents[1] / "modules"
-    for source in (
-        "api/src/main/java",
-        "carryon/legacy/java",
-        "boats/legacy/java",
-        "dynamictrees/legacy/java",
-        "handlight/legacy/java",
-        "patpat/legacy/java",
-    ):
-        python_step(env, "transpile_java8.py", modules / source, java8_sources)
+    for source in [modules / "api/src/main/java", *sorted(modules.glob("*/legacy/java"))]:
+        python_step(env, "transpile_java8.py", source, java8_sources)
     python_step(env, "transpile_switch.py", java8_sources)
     python_step(env, "post_fixes.py")
     python_step(env, "build-forge.py")

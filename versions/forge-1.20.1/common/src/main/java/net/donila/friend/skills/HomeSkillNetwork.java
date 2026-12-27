@@ -23,7 +23,8 @@ public final class HomeSkillNetwork {
         network.s2c(State.TYPE);
         network.onServer(Buy.class, (buy, context) -> context.execute(() -> {
             String id = BoryaSkills.homeSkill(buy.index);
-            if (id != null && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
+            if (id != null && context.player().isAlive() && !context.player().isSpectator()
+                && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
             else send(context.player(), snapshot());
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));

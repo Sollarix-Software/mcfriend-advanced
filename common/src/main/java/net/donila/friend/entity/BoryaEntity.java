@@ -374,6 +374,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     private final OwnMine ownMine = new OwnMine();
     private final ArrayDeque<Vec3> youWas = new ArrayDeque<>();
     private UUID youWasWho;
+
+    public boolean tracksPlayer(UUID player) {
+        UUID resident = this.home().home() == null ? null : this.home().home().whose();
+        return player.equals(ownerId().orElse(youWasWho != null ? youWasWho : resident));
+    }
     private boolean behindMeFar;
     public static final double FAR_OFF_FROM_HOME = 100.0;
     public static final double HOME_NEARBY = 32.0;
@@ -637,6 +642,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BASE_SKIN =
         SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.INT);
+    private static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
+
+    public String scarf() {
+        int index = this.entityData.get(SCARF);
+        return index >= 0 && index < SCARVES.length ? SCARVES[index] : "";
+    }
+
     private static final byte DYED = 94;
     private boolean named;
     private boolean chooseCoatOnNaming;
@@ -719,6 +732,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         builder.define(FACE, Eyes.began());
         builder.define(SAYS, Bubble.began());
         builder.define(VEIN, 0);
+        builder.define(SCARF, -1);
         builder.define(VEIN_HOLD, 0.0F);
         builder.define(LIE, -1);
         builder.define(SHOWS, false);
@@ -1251,12 +1265,27 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         this.faintSaved = was;
     }
 
+    // Only undo blocks this companion actually placed. Unknown legacy positions are left alone.
+    private final java.util.LinkedHashMap<BlockPos, String> burrowBlocks = new java.util.LinkedHashMap<>();
+
+    public void rememberBurrowBlock(BlockPos pos, BlockState placed) {
+        if (burrowBlocks.size() >= 64) burrowBlocks.remove(burrowBlocks.keySet().iterator().next());
+        burrowBlocks.put(pos.immutable(), this.level().dimension().location() + "|" + placed);
+    }
+
+    public boolean ownsBurrowBlock(BlockPos pos) {
+        String expected = burrowBlocks.get(pos);
+        return expected != null && this.level().hasChunkAt(pos)
+            && expected.equals(this.level().dimension().location() + "|" + this.level().getBlockState(pos));
+    }
+
     public List<BlockPos> burrowOpens() {
         return this.burrowOpens;
     }
 
     public void burrowOpens(List<BlockPos> what) {
         this.burrowOpens = List.copyOf(what);
+        this.burrowBlocks.keySet().retainAll(what);
         if (what.isEmpty()) {
             this.burrowStands = false;
             this.burrowEntrance = List.of();
@@ -1390,8 +1419,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
                 this.getNavigation().stop();
             }
         }
-        if (!this.isSleeping() && (hits <= 3 || now >= this.nextHitRemark)) {
-            String line = hits >= threshold ? "player_hit_refuse" : hits == 2 ? "player_hit_warning" : "player_hit_first";
+        if (!this.isSleeping() && (hits <= threshold || now >= this.nextHitRemark)) {
+            String line = hits >= threshold ? "player_hit_refuse" : hits >= 2 ? "player_hit_warning" : "player_hit_first";
             if (this.answer2(McFriend.id(line), player)) this.nextHitRemark = now + 100L;
         }
     }
@@ -2365,6 +2394,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         }
     }
 
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(world, source, causedByPlayer);
+        this.tasks.craftingOrder().dropOnDeath(this);
+    }
+
+    @Override
     public void die(DamageSource damageSource) {
         if (!this.level().isClientSide && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.setHealth(1.0F);
@@ -2695,6 +2731,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         }
         if (!this.level().isClientSide && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()
                 && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return InteractionResult.CONSUME;
+        if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()
+                && player.isShiftKeyDown() && player.isAlive() && !player.isSpectator()) {
+            if (!this.level().isClientSide) {
+                int next = this.entityData.get(SCARF) + 1;
+                this.entityData.set(SCARF, next < SCARVES.length ? next : -1);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
         return InteractionResult.PASS;
     }
 
@@ -2740,7 +2784,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
 
     private void take(Drops.Taken taken) {
         long whenName = this.level().getGameTime();
-        this.noteGift(taken.what(), taken.from());
+        if (taken.gift()) this.noteGift(taken.what(), taken.from());
         this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {
@@ -3406,10 +3450,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     }
 
     public boolean switched(String name) {
+        // Pause following while crafting, preserving the command and its original destination.
+        if ("ходить за мной".equals(name) && this.ownMine.awaitingPickaxe()) return false;
         return Boolean.TRUE.equals(this.switches.get(name));
     }
 
     public void flip(String name, boolean on) {
+        if (!on && "ходить за мной".equals(name)) this.otherWorld.clearFollowTarget();
         this.cancelMeeting();
         if (this.switches.containsKey(name)) {
             this.switches.put(name, on);
@@ -3980,6 +4027,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     }
 
     public void remove(RemovalReason reason) {
+        net.donila.friend.debug.ActionLog.forget(this.getId(), this.level().isClientSide);
         if (this.meetings != null) this.cancelMeeting();
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
@@ -3995,6 +4043,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.entityData.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(nbt.getString("CompanionScarf")));
         if (nbt.hasUUID("CompanionOwner")) setOwnerId(nbt.getUUID("CompanionOwner"));
         this.named = nbt.getBoolean("CompanionNamed");
         this.chooseCoatOnNaming = nbt.getBoolean("CompanionChooseCoat");
@@ -4043,6 +4092,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         }
 
         this.burrowOpens = List.copyOf(burrow);
+        this.burrowBlocks.clear();
+        for (BlockPos pos : this.burrowOpens) {
+            String state = nbt.getString("BurrowBlock_" + pos.asLong());
+            if (!state.isEmpty() && this.burrowBlocks.size() < 64) this.burrowBlocks.put(pos, state);
+        }
         this.burrowStands = nbt.getBoolean("НораСтоя") && !burrow.isEmpty();
         List<BlockPos> entrance = new ArrayList<>();
 
@@ -4105,6 +4159,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        if (!scarf().isEmpty()) nbt.putString("CompanionScarf", scarf());
         ownerId().ifPresent(owner -> nbt.putUUID("CompanionOwner", owner));
         nbt.putBoolean("CompanionNamed", this.named);
         nbt.putBoolean("CompanionChooseCoat", this.chooseCoatOnNaming);
@@ -4154,6 +4209,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         nbt.putBoolean("ОбидаЗаСтену", this.hurtTo == this.hurtBehindWallTo);
         nbt.putInt("УдаровВоСне", this.hitInSleep2);
         nbt.putLong("УдарыВоСнеС", this.hitInSleepWith);
+        for (BlockPos pos : this.burrowOpens) {
+            String state = this.burrowBlocks.get(pos);
+            if (state != null) nbt.putString("BurrowBlock_" + pos.asLong(), state);
+        }
         nbt.putLongArray("НораОткрыть", this.burrowOpens.stream().mapToLong(BlockPos::asLong).toArray());
         nbt.putBoolean("НораСтоя", this.burrowStands);
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());

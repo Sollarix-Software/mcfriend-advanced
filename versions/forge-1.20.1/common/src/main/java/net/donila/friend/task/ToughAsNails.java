@@ -34,15 +34,27 @@ public final class ToughAsNails implements FriendModule {
         if (who.tickCount % 40 != 0 || !who.isAlive() || who.perished() || who.isSleeping()
                 || who.inFaint() || who.bubble().say() || who.enemy().alert()) return;
 
-        Player player = HouseholdChests.playerNearby(who, 8.0);
-        if (player == null || player.isCreative() || who.refusesHelp(player)) return;
         long now = who.level().getGameTime();
         Map<UUID, Long> reminders = recent.computeIfAbsent(who, ignored -> new HashMap<>());
         reminders.values().removeIf(until -> until <= now);
-        if (reminders.containsKey(player.getUUID())) return;
+        Player player = recipient(who, reminders);
+        if (player == null) return;
 
         String line = api.temperature(player, who.level(), who.blockPosition());
         if ((line.isEmpty() || line.startsWith("tan_ambient_")) && api.thirsty(player)) line = "tan_player_thirst";
         if (!line.isEmpty() && who.answer2(McFriend.id(line), player)) reminders.put(player.getUUID(), now + REMINDER);
+    }
+
+    static Player recipient(BoryaEntity who, Map<UUID, Long> reminders) {
+        Player nearest = null;
+        double best = 8.0 * 8.0;
+        for (Player candidate : who.level().players()) {
+            double distance = who.distanceToSqr(candidate);
+            if (distance > best || !candidate.isAlive() || candidate.isSpectator() || candidate.isCreative()) continue;
+            if (reminders.containsKey(candidate.getUUID()) || who.refusesHelp(candidate)) continue;
+            best = distance;
+            nearest = candidate;
+        }
+        return nearest;
     }
 }

@@ -931,6 +931,8 @@ extends HandledScreen<BoryaWindow> {
             this.menu.close((PlayerEntity)this.client.player);
         }
         doll = null;
+        state = null;
+        forgetsDoll();
         WorldCopy.HE.clearAway();
         BeingsInWindow.clearAway();
         BoryaCamera.closes2();

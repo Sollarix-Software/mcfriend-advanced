@@ -1,5 +1,5 @@
 plugins {
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
 apply from: '../../gradle/mod-version.gradle'
@@ -19,6 +19,8 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run')
+            // Development runs use class directories, without the packaged MixinConfigs manifest.
+            args '--mixin.config=mcfriend.mixins.json', '--mixin.config=mcfriend.client.mixins.json'
             mods {
                 mcfriend {
                     source sourceSets.main
@@ -26,8 +28,8 @@ minecraft {
             }
         }
         server {
-            workingDirectory project.file('run-server')
-            args '--nogui'
+            workingDirectory project.file(project.hasProperty('conservationAcceptance') ? 'run/conservation' : 'run-server')
+            args '--nogui', '--mixin.config=mcfriend.mixins.json'
             mods {
                 mcfriend {
                     source sourceSets.main
@@ -130,15 +132,16 @@ if (providers.gradleProperty('companionAcceptance').isPresent()) {
     def username = providers.gradleProperty('companionUsername').orElse('Alpha').get()
     minecraft.runs.named('client') {
         workingDirectory project.file("run/companions-$instance")
-        // Development runs use class directories, without the packaged MixinConfigs manifest.
-        args '--mixin.config=mcfriend.mixins.json', '--mixin.config=mcfriend.client.mixins.json'
         args '--username', username
         if (address != null) args '--quickPlayMultiplayer', address
         jvmArgs '-Xmx1G'
     }
     minecraft.runs.named('server') {
         workingDirectory project.file('run/companions-server')
-        args '--mixin.config=mcfriend.mixins.json'
         jvmArgs '-Xmx1G'
     }
+}
+
+if (project.hasProperty('conservationAcceptance')) {
+    sourceSets.main.java.srcDirs '../../tools/ci/conservation/shared', '../../tools/ci/conservation/forge'
 }

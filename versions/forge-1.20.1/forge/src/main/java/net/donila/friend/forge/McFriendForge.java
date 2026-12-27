@@ -44,6 +44,9 @@ public final class McFriendForge {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
         });
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+            (net.minecraftforge.event.ServerChatEvent event) ->
+                net.donila.friend.talk.BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
         net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));

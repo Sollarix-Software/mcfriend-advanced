@@ -25,7 +25,8 @@ public final class FriendshipNetwork {
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
                 ? FriendshipRules.NODES.get(buy.index) : null;
-            if (id != null && net.donila.friend.entity.Companions.connected(context.player())) {
+            if (id != null && context.player().isAlive() && !context.player().isSpectator()
+                && net.donila.friend.entity.Companions.connected(context.player())) {
                 try (var scope = WorldSkills.activate(context.player())) {
                     FriendshipProgress.buy(id);
                 }

@@ -237,8 +237,7 @@ public final class Faint implements Task {
         this.notHid = false;
         if (!who.burrowOpens().isEmpty() && who.level() instanceof ServerLevel world3) {
             for (BlockPos where : who.burrowOpens()) {
-                world3.destroyBlock(where, true, who);
-                who.underBack(where);
+                if (who.ownsBurrowBlock(where) && world3.destroyBlock(where, true, who)) who.underBack(where);
             }
 
             who.burrowOpens(List.of());

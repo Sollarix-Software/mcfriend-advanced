@@ -40,7 +40,7 @@ public final class ActionLog {
     private static final boolean IN_DETAIL = true;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
-    private static final boolean OFF = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
+    private static final boolean OFF = !Boolean.getBoolean("mcfriend.actionlog");
     private static BufferedWriter writer;
     private static boolean broke;
     private static final Map<Integer, ActionLog.WasBefore> WAS = new HashMap<>();
@@ -53,6 +53,37 @@ public final class ActionLog {
     private static final DateTimeFormatter CLOCK_MS = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
     private ActionLog() {
+    }
+
+    public static void forget(int entityId, boolean client) {
+        if (client) {
+            WAS_CLIENT.remove(entityId);
+            WHERE_CLIENT.remove(entityId);
+        } else {
+            WAS.remove(entityId);
+        }
+    }
+
+    public static void close(boolean client) {
+        BufferedWriter log = client ? writerClient : writer;
+        if (client) {
+            WAS_CLIENT.clear();
+            WHERE_CLIENT.clear();
+            writerClient = null;
+            linesClient = 0;
+            brokeClient = false;
+        } else {
+            WAS.clear();
+            writer = null;
+            broke = false;
+        }
+        if (log != null) {
+            try {
+                log.close();
+            } catch (IOException error) {
+                McFriend.LOGGER.warn("Не удалось закрыть журнал действий Бори", error);
+            }
+        }
     }
 
     public static boolean writer3() {
@@ -174,9 +205,9 @@ public final class ActionLog {
             float dBody = Mth.wrapDegrees(body - was.body);
             float dTilt = tilt - was.tilt;
             boolean moved = Math.abs(dTurns) > 0.3F || Math.abs(dBody) > 0.3F || Math.abs(dTilt) > 0.3F;
-            if (moved || go2) {
+            if (go2) {
                 writer2(who, was, now2, "ТИК", tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
-            } else if (moved && (!go2 || (now2 - was.tick0) % 10L == 0L)) {
+            } else if (moved) {
                 writer2(
                     who,
                     was,

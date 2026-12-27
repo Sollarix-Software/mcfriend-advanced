@@ -8,6 +8,7 @@ import java.util.function.Function;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.Check;
+import net.donila.friend.debug.DepartureWorld;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -87,49 +88,36 @@ public final class ClientCheck {
     }
 
     private static void opensDeparture(Minecraft game) {
-        if (deleteWorldLeave(game)) {
+        try {
+            String name = DepartureWorld.create(game.getLevelSource().getBaseDir()).getFileName().toString();
             enteredTick = 0;
             LevelSettings settings = new LevelSettings(
                 "Боря: проверка ухода", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT
             );
             Function<RegistryAccess, WorldDimensions> dimensions = WorldPresets::createNormalWorldDimensions;
             game.createWorldOpenFlows()
-                .createFreshLevel("borya-uhod-proverka", settings, new WorldOptions(20261031L, true, false), dimensions, new TitleScreen());
+                .createFreshLevel(name, settings, new WorldOptions(20261031L, true, false), dimensions, new TitleScreen());
+        } catch (IOException e) {
+            McFriend.LOGGER.warn("Не удалось создать временный мир", e);
         }
     }
 
     private static boolean deleteWorldLeave(Minecraft game) {
-        if (!game.getLevelSource().levelExists("borya-uhod-proverka")) {
+        java.nio.file.Path folder = DepartureWorld.current();
+        if (folder == null) return true;
+        String name = folder.getFileName().toString();
+        java.nio.file.Path target = game.getLevelSource().getBaseDir().resolve(name);
+        if (!Platform.get().isDevelopment() || !DepartureWorld.owns(target)) {
+            DepartureWorld.forget();
             return true;
         }
-
-        try {
-            LevelStorageAccess access = game.getLevelSource().createAccess("borya-uhod-proverka");
-
-            boolean var2;
-            try {
-                access.deleteLevel();
-                McFriend.LOGGER.info("ПРОВЕРКА | мусорный мир «{}» удалён", "Боря: проверка ухода");
-                var2 = true;
-            } catch (Throwable var5) {
-                if (access != null) {
-                    try {
-                        access.close();
-                    } catch (Throwable var4) {
-                        var5.addSuppressed(var4);
-                    }
-                }
-
-                throw var5;
+        try (LevelStorageAccess access = game.getLevelSource().createAccess(name)) {
+            if (!DepartureWorld.deleteIfOwned(Platform.get().isDevelopment(), target, access::deleteLevel)) {
+                DepartureWorld.forget();
             }
-
-            if (access != null) {
-                access.close();
-            }
-
-            return var2;
+            return true;
         } catch (IOException | RuntimeException trouble) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | мусорный мир «{}» не удалил: {}", "Боря: проверка ухода", trouble.toString());
+            McFriend.LOGGER.warn("Не удалось удалить временный мир {}", name, trouble);
             return false;
         }
     }

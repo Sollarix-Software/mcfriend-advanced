@@ -544,7 +544,7 @@ public final class BoryaCamera {
             CAMERA_PARTICLE.setDown2(camera, turns, tilt);
 
             try {
-                game.particleEngine.render(game.gameRenderer.lightTexture(), CAMERA_PARTICLE, share2);
+                net.donila.friend.platform.Platform.get().client().renderParticles(game, CAMERA_PARTICLE, share2);
             } finally {
                 stack.popMatrix();
                 RenderSystem.applyModelViewMatrix();

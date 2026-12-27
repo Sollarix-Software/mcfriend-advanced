@@ -904,7 +904,7 @@ implements Task {
     private void exists(BoryaEntity who) {
         if (this.food.isEmpty()) {
             this.tookOff(who);
-            this.ate(who);
+            this.ended = true;
             return;
         }
         if (this.wait < this.pause) {
@@ -917,12 +917,13 @@ implements Task {
         if (++this.chew < this.chew2) {
             return;
         }
-        if (this.inHand && !who.isUsingItem()) {
+        // The hand holds a visual copy. Modded items can finish using it early.
+        if (!hasPortion(who)) {
             this.tookOff(who);
-            this.ate(who);
+            this.ended = true;
             return;
         }
-        if (this.inHand) {
+        if (this.inHand && who.isUsingItem()) {
             who.clearActiveItem();
         }
         String name = this.food.getName().getString();
@@ -936,6 +937,13 @@ implements Task {
         McFriend.LOGGER.info("Боря: съел {} — сытости прибыло {}, теперь {}", new Object[]{name, String.format(Locale.ROOT, "%.1f", give), String.format(Locale.ROOT, "%.1f", Eat.satiety(who))});
         this.tookOff(who);
         this.ate(who);
+    }
+
+    private boolean hasPortion(BoryaEntity who) {
+        for (int i = 0; i < who.bag().size(); i++) {
+            if (who.bag().getStack(i) == this.food) return Food.edible(this.food);
+        }
+        return false;
     }
 
     private void ate(BoryaEntity who) {

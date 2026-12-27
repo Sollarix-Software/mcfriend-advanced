@@ -147,7 +147,7 @@
   "mcfriend.settings.ai.error.key": "此提供方需要 API 密钥。",
   "mcfriend.settings.ai.error.temperature": "温度必须在 0 到 2 之间。",
   "mcfriend.settings.ai.error.tokens": "词元上限必须在 1 到 8192 之间。",
-  "mcfriend.settings.ai.error.timeout": "等待时间必须在 1 到 600 秒之间。",
+  "mcfriend.settings.ai.error.timeout": "等待时间必须在 1 到 120 秒之间。",
   "mcfriend.settings.behavior.hearing": "听觉：%s",
   "mcfriend.settings.behavior.hearing.hint": "只有玩家在这么多格以内时，鲍里亚才会说话。",
   "mcfriend.settings.behavior.explain": "解释",

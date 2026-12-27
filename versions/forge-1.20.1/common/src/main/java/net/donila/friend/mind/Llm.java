@@ -45,7 +45,7 @@ public final class Llm {
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
             connection.setConnectTimeout(5000);
-            connection.setReadTimeout(settings.timeoutSeconds() * 1000);
+            connection.setReadTimeout(Math.max(1, Math.min(120, settings.timeoutSeconds())) * 1000);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             String apiKey = settings.apiKey();
             if (apiKey != null && !apiKey.isBlank()) {

@@ -51,6 +51,9 @@ public class FriendEntity extends PathfinderMob {
     private static final int LOOK_INTERVAL = 5;
     private final Set<Block> known = new HashSet<>();
     private final Mind mind = new Mind();
+    private java.util.UUID listener;
+    private String pendingAnswer;
+    private int answerExpires;
     private int sinceLastLook = 0;
     private boolean staying = false;
     private final SimpleContainer bag = new SimpleContainer(27);
@@ -230,9 +233,18 @@ public class FriendEntity extends PathfinderMob {
         this.watchForFreeze();
         this.reportPaths();
         Player nearby = this.level().getNearestPlayer(this, Settings.get().hearingRange);
-        String answer = this.mind.take();
-        if (answer != null && nearby != null) {
-            this.speak(nearby, answer);
+        if (this.pendingAnswer == null) {
+            this.pendingAnswer = this.mind.take();
+            this.answerExpires = this.tickCount + 1200;
+        }
+        if (this.pendingAnswer != null) {
+            Player recipient = this.listener == null ? null : this.level().getPlayerByUUID(this.listener);
+            if (recipient != null && recipient.isAlive() && this.distanceTo(recipient) <= Settings.get().hearingRange) {
+                this.speak(recipient, this.pendingAnswer);
+                this.pendingAnswer = null;
+            } else if (this.tickCount >= this.answerExpires) {
+                this.pendingAnswer = null;
+            }
         }
 
         if (++this.sinceLastLook >= 5 || this.lookRequested) {
@@ -250,12 +262,13 @@ public class FriendEntity extends PathfinderMob {
 
             this.miningTarget = this.pickMiningTarget();
             this.explain(seen, this.miningTarget);
-            if (fresh != null && nearby != null && !this.mind.isThinking()) {
+            if (fresh != null && nearby != null && this.pendingAnswer == null && !this.mind.isThinking()) {
                 if (this.level() instanceof net.minecraft.server.level.ServerLevel level && CompanionAi.enabled(level.getServer())) {
                     this.known.add(fresh.block());
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
                     boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
                     String situation = Prompt.noticed(fresh, bright, english);
+                    this.listener = nearby.getUUID();
                     if (!this.mind.ask(nearby.getName().getString(), null, situation, english)) {
                         this.speak(
                             nearby,

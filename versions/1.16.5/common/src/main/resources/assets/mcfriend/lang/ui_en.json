@@ -630,5 +630,17 @@
   "это не еда": "That's not food",
   "это_тебе": "Here you go",
   "этот разговор уже кончился": "this conversation is already over",
-  "‹ назад": "‹ back"
+  "‹ назад": "‹ back",
+  "Мешок II": "Bag II",
+  "Мешок III": "Bag III",
+  "Уровень II — 18 обычных ячеек вместо 9.": "Level II increases general storage from 9 to 18 slots.",
+  "Уровень III — 27 обычных ячеек вместо 18.": "Level III increases general storage from 18 to 27 slots.",
+  "Строительство": "Building",
+  "Открывает ветку строительства. Боря чинит разрывы в заборах дома до 2 блоков.": "Unlocks Building. Borya repairs gaps up to 2 blocks wide in fences around home.",
+  "дай Боре закончить ремонт": "let Borya finish a repair",
+  "Строительство I": "Building I",
+  "Строительство II": "Building II",
+  "Предлагает заполнить разрывы в заборах дома, до 4 блоков.": "Offers to fill gaps up to 4 blocks long in fences at home.",
+  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Repairs gaps up to 8 blocks long and offers 3-block wall extensions.",
+  "Не хватает здоровья": "Not enough health"
 }

@@ -147,7 +147,7 @@
   "mcfriend.settings.ai.error.key": "このプロバイダには API キーが必要です。",
   "mcfriend.settings.ai.error.temperature": "温度は 0 から 2 です。",
   "mcfriend.settings.ai.error.tokens": "トークン上限は 1 から 8192 です。",
-  "mcfriend.settings.ai.error.timeout": "待機は 1 から 600 秒です。",
+  "mcfriend.settings.ai.error.timeout": "待機は 1 から 120 秒です。",
   "mcfriend.settings.behavior.hearing": "聴覚: %s",
   "mcfriend.settings.behavior.hearing.hint": "プレイヤーがこのブロック数以内にいるときだけ、ボリャは話します。",
   "mcfriend.settings.behavior.explain": "説明",

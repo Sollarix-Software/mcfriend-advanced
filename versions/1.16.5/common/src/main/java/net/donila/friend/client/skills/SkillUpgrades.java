@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.skills;
 
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.platform.ClientOnly;
 
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ final class SkillUpgrades {
             }
             if (h.playedOut(now)) {
                 SkillTiers.show2(id, h.pov.in);
+                HomeSkillNetwork.showTier(id, h.pov.in);
                 h.pov = null;
                 continue;
             }

@@ -205,11 +205,13 @@ public final class MineProgress {
         }
     }
 
-    public static void inGame() {
+    public static boolean inGame() {
         WorldSkills n2 = WorldSkills.get();
         if (n2 != null && n2.firstDigWait && n2.windowMineOpensMs > 0L && !n2.returnWiggle) {
             n2.returnWiggle = true;
+            return true;
         }
+        return false;
     }
 
     public static synchronized void showPickaxe() {

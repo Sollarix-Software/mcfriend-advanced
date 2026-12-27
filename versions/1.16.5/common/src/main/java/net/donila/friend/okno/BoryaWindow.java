@@ -28,6 +28,7 @@ extends ScreenHandler {
     public static final int BORYA = 12;
     public static final int FIRST_ARMOR = 8;
     public static final EquipmentSlot[] ARMOR = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    final WorldAroundBorya.Sent sent = new WorldAroundBorya.Sent();
     private final BoryaEntity whose;
 
     public BoryaWindow(int id, PlayerInventory your) {
@@ -62,8 +63,15 @@ extends ScreenHandler {
         return net.minecraft.item.ItemStack.EMPTY;
     }
 
+    @Override
+    public void close(PlayerEntity player) {
+        this.sent.clear();
+        super.close(player);
+    }
+
     public boolean canUse(PlayerEntity player) {
-        return this.whose == null || this.whose.isAlive() && !this.whose.removed;
+        return this.whose == null || this.whose.isAlive() && !this.whose.removed
+                && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
     }
 
     public static final class Armor

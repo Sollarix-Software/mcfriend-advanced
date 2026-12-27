@@ -19,7 +19,17 @@ public final class FriendshipChests {
     private FriendshipChests() {
     }
 
-    public static Container find(ServerLevel world, BlockPos center, ItemStack stack) {
+    public static java.util.List<BlockPos> candidates(ServerLevel world, BlockPos center) {
+        java.util.List<BlockPos> result = new java.util.ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -4, -16), center.offset(16, 4, 16))) {
+            if (!world.hasChunkAt(pos)) continue;
+            var block = world.getBlockState(pos).getBlock();
+            if (block instanceof ChestBlock || block instanceof BarrelBlock) result.add(pos.immutable());
+        }
+        return result;
+    }
+
+    public static Container find(ServerLevel world, java.util.List<BlockPos> candidates, ItemStack stack) {
         Container exactFrame = null;
         Container exactSign = null;
         Container categoryFrame = null;
@@ -28,7 +38,8 @@ public final class FriendshipChests {
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         String itemName = stack.getHoverName().getString();
         String category = categoryOfItem(itemId);
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -4, -16), center.offset(16, 4, 16))) {
+        for (BlockPos pos : candidates) {
+            if (!world.hasChunkAt(pos)) continue;
             if (!(world.getBlockState(pos).getBlock() instanceof ChestBlock)
                 && !(world.getBlockState(pos).getBlock() instanceof BarrelBlock)) {
                 continue;

@@ -54,6 +54,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
 public final class Wheel {
+    private static final java.util.Map<ServerPlayer, java.util.UUID> selected = new java.util.WeakHashMap<>();
+
+    public static boolean chooseFromWindow(ServerPlayer player, WheelPick choice) {
+        java.util.UUID target = selected.remove(player);
+        BoryaEntity current = nearest2(player);
+        if (target == null || !target.equals(current == null ? null : current.getUUID())) return false;
+        return choice(player, choice);
+    }
+
     public static final String GO = "иди";
     public static final String NOT_MOVE = "не_ходи";
     public static final String HOME2 = "домой";
@@ -333,7 +342,9 @@ public final class Wheel {
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
             + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+            + net.donila.friend.skills.BuildingProgress.points()
+            + net.donila.friend.skills.FriendshipProgress.points();
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -554,7 +565,8 @@ public final class Wheel {
             );
     }
 
-    private static boolean canOrderMine(ServerPlayer player, BoryaEntity borya) {
+    public static boolean canOrderMine(ServerPlayer player, BoryaEntity borya) {
+        if (!player.isAlive() || player.isSpectator() || player.level() != borya.level()) return false;
         var home = borya.home().home();
         return home == null || home.whose() == null || home.whose().equals(player.getUUID());
     }
@@ -565,6 +577,8 @@ public final class Wheel {
     }
 
     public static void prepareMine(BoryaEntity borya, UUID owner, ServerLevel level, OwnMine.Goal goal) {
+        if (owner == null || !(level.getPlayerByUUID(owner) instanceof ServerPlayer player)
+                || !canOrderMine(player, borya)) return;
         OwnMine mine = borya.ownMine();
         long now = level.getGameTime();
         String unavailable = inMineCannot(borya);
@@ -586,7 +600,6 @@ public final class Wheel {
         }
         if (goal == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
             if (OwnMine.canCraftIronPickaxe(borya)) {
-                borya.flip("ходить за мной", false);
                 mine.waitForPickaxe(owner, now, goal);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
             } else {
@@ -594,12 +607,9 @@ public final class Wheel {
             }
             return;
         }
-        ServerPlayer player = level.getPlayerByUUID(owner) instanceof ServerPlayer requester ? requester : null;
         if (Wood.rain(level, borya)) {
             mine.afterRain(owner, now, goal);
-            if (player != null) {
-                borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
-            }
+            borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
             return;
         }
         if (!OwnMine.prepareTorchesFromBag(borya)) {
@@ -607,7 +617,7 @@ public final class Wheel {
             if (chest != null) {
                 mine.fetchTorches(owner, now, chest, goal);
                 borya.bubble().say2("Сейчас возьму факелы из сундука и пойду в шахту!");
-            } else if (player != null && player.isAlive() && player.distanceTo(borya) <= 24.0) {
+            } else if (player.distanceTo(borya) <= 24.0) {
                 mine.requestTorches(borya, player, goal);
             } else {
                 borya.bubble().say2(OwnMine.NEED_TORCHES);
@@ -615,9 +625,7 @@ public final class Wheel {
             return;
         }
         inMineIWillGo(borya, owner, now, goal);
-        if (player != null) {
-            borya.answer2(Lines.SELF_IN_MINE_GO, player);
-        }
+        borya.answer2(Lines.SELF_IN_MINE_GO, player);
     }
 
     private static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goals2) {
@@ -834,6 +842,8 @@ public final class Wheel {
 
     private static void openForOwner(ServerPlayer player, WheelAsk requestWord) {
         BoryaEntity borya = nearest2(player);
+        selected.remove(player);
+        if (borya != null) selected.put(player, borya.getUUID());
         if (borya == null) {
             BoryaEntity far = BoryaWindowServer.whose(player);
             if (far == null) {
@@ -844,7 +854,9 @@ public final class Wheel {
                     + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
                     + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+                    + net.donila.friend.skills.BuildingProgress.points()
+                    + net.donila.friend.skills.FriendshipProgress.points();
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
@@ -985,7 +997,7 @@ public final class Wheel {
                     }
 
                     borya.cancelGuideHome();
-                    borya.flip("ходить за мной", true);
+                    borya.otherWorld().follow(borya, player.getUUID());
                     borya.mine().calledOver(borya);
                     Remark.say2(borya, borya.bed().carry2() ? Lines.CARRY_A_YOU_CALLED : Lines.GO_BEHIND_BY_YOU, null);
                     break;

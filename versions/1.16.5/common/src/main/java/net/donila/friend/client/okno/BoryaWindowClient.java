@@ -50,7 +50,7 @@ public final class BoryaWindowClient {
             while (key.wasPressed()) {
                 clicked = true;
             }
-            if (clicked && !was && client.currentScreen == null && client.player != null) {
+            if ((clicked || heldDownWas) && !was && client.currentScreen == null && client.player != null) {
                 Platform.get().sendToServer(new BoryaWindowOpen());
             }
         });
@@ -60,11 +60,15 @@ public final class BoryaWindowClient {
             }
         }));
         Platform.get().network().onClient(BoryaWindowState.TYPE, (state, context) -> context.client().execute(() -> {
-            BoryaWindowScreen.state = state;
+            if (context.client().currentScreen instanceof BoryaWindowScreen) BoryaWindowScreen.state = state;
         }));
         Platform.get().network().onClient(BoryaWindowFigure.TYPE, (figure, context) -> context.client().execute(() -> BoryaWindowScreen.figure(figure)));
-        Platform.get().network().onClient(BoryaWindowWorld.TYPE, (world3, context) -> context.client().execute(() -> WorldCopy.accepted2(world3)));
-        Platform.get().network().onClient(BoryaWindowBeings.TYPE, (who2, context) -> context.client().execute(() -> BeingsInWindow.accepted2(who2)));
+        Platform.get().network().onClient(BoryaWindowWorld.TYPE, (world3, context) -> context.client().execute(() -> {
+            if (context.client().currentScreen instanceof BoryaWindowScreen) WorldCopy.accepted2(world3);
+        }));
+        Platform.get().network().onClient(BoryaWindowBeings.TYPE, (who2, context) -> context.client().execute(() -> {
+            if (context.client().currentScreen instanceof BoryaWindowScreen) BeingsInWindow.accepted2(who2);
+        }));
         /*
          * ЗАГЛУШКА (вынесено в fabric-обёртку, координатор уведомлён):
          * 1.21: CoreShaderRegistrationCallback.EVENT.register(ctx -> ctx.register(McFriend.id("okno_mir"),

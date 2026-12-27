@@ -474,8 +474,7 @@ public final class Check {
     }
 
     public static boolean trash(MinecraftServer server) {
-        Path folder = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
-        return folder != null && "borya-uhod-proverka".equals(folder.toString());
+        return DepartureWorld.owns(server.getWorldPath(LevelResource.ROOT));
     }
 
     private static List<String> oldCircle() {

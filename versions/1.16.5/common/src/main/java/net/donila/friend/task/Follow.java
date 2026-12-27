@@ -722,7 +722,7 @@ implements Task {
     }
 
     private void onTheWay(BoryaEntity who) {
-        if (++this.walked > 1200) {
+        if (++this.walked > net.donila.friend.skills.FriendshipMind.followGiveUp(who)) {
             double far = who.distanceTo((Entity)this.player);
             if (this.minuteFar >= 0.0 && this.minuteFar - far >= 30.0) {
                 McFriend.LOGGER.info("Боря: минуту иду за тобой, стал ближе на {} бл — иду дальше", ((int)(this.minuteFar - far)));
@@ -930,13 +930,14 @@ implements Task {
     }
 
     private void look(BoryaEntity who) {
+        if (this.player != null && !who.otherWorld().canFollow(this.player.getUuid())) this.nextLook = 0;
         if (who.age < this.nextLook) {
             return;
         }
         this.nextLook = who.age + 10;
-        this.player = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntityPredicates.EXCEPT_SPECTATOR.test(entity) && entity.isAlive());
+        this.player = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), net.donila.friend.skills.FriendshipMind.followSearch(who), entity -> who.otherWorld().canFollow(entity.getUuid()) && EntityPredicates.EXCEPT_SPECTATOR.test(entity) && entity.isAlive());
         if (this.player == null && !who.wasNearby()) {
-            this.player = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> EntityPredicates.EXCEPT_SPECTATOR.test(entity) && entity.isAlive());
+            this.player = who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> who.otherWorld().canFollow(entity.getUuid()) && EntityPredicates.EXCEPT_SPECTATOR.test(entity) && entity.isAlive());
         }
         this.youOnPrepWater = this.player != null && this.waterAboveByYou(who) != null;
         boolean bl = this.underGround = this.player != null && Cramped.underGround(who.getEntityWorld(), this.player.getBlockPos());

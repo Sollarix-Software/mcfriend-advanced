@@ -50,7 +50,7 @@ def process(project, log, mode, evidence, port, user=None, address=None):
         locale = "en_us" if user == "Alpha" else "ru_ru"
         (run / "options.txt").write_text(
             "onboardAccessibility:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\n"
-            f"pauseOnLostFocus:false\nlang:{locale}\n", encoding="ascii")
+            f"pauseOnLostFocus:false\ntutorialStep:none\nlang:{locale}\n", encoding="ascii")
     else:
         # Reverse the config on restart. A saved mode must always win, even for
         # legacy worlds without a mcfriend_companions.dat record.

@@ -78,6 +78,8 @@ public final class Tasks {
     // Раньше один сбой в задаче парализовал Борю на 30 секунд — выглядело как «застрял».
     private static final int BROKEN_TICKS = 40;
     private final List<Task> all;
+    private final CraftingOrder craftingOrder = new CraftingOrder();
+    public CraftingOrder craftingOrder() { return craftingOrder; }
     private Task current;
     private Task pushesOut;
     private int broken;
@@ -86,6 +88,7 @@ public final class Tasks {
 
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<Task>(tasks);
+        this.all.add(craftingOrder);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
@@ -267,7 +270,7 @@ public final class Tasks {
     private void fault(BoryaEntity who, RuntimeException fault) {
         Task was = this.current;
         this.current = null;
-        this.broken = 600;
+        this.broken = BROKEN_TICKS;
         McFriend.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", BROKEN_TICKS / 20, fault});
         if (was == null) {
             return;

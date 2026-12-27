@@ -22,7 +22,7 @@ public final class BuildingProgress {
         return WorldSkills.get().buildingPointsEarned;
     }
 
-    static int points() {
+    public static int points() {
         return Math.max(0, earned() - OpenSkills.opensInBranch(BRANCH));
     }
 

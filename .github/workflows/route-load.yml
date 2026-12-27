@@ -1,0 +1,42 @@
+name: Route load on Fabric 1.21.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9ac426fbf4e7115bbd294932d2bb801e8a1dbe19
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run both revisions sequentially with the same route probe
+        run: |
+          set -euo pipefail
+          for checkout in baseline .; do
+            (cd "$checkout" && bash "$GITHUB_WORKSPACE/tools/ci/route-load/run.sh")
+            git -C "$checkout" rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+            grep -F 'CI_ROUTE_SAMPLE ' "$checkout/loaders/fabric-1.21.1/run/route-load/profile.log" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: route-load
+          path: |
+            baseline/loaders/fabric-1.21.1/run/route-load/profile.log
+            loaders/fabric-1.21.1/run/route-load/profile.log
+          retention-days: 14

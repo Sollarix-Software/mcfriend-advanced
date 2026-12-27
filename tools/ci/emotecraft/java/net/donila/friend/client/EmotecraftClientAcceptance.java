@@ -16,7 +16,9 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
     private static final UUID DANCE = UUID.fromString("01a53a42-2fd2-418c-8e46-e4ee1ff9ee6a");
     private static final UUID OTHER_DANCE = UUID.fromString("f9f6669d-f1b3-4170-8bc5-475a9a600439");
     private final boolean present = !"absent".equals(System.getenv("EMOTE_CASE"));
+    private boolean cheered;
     private final boolean enabled = "enabled".equals(System.getenv("EMOTE_CASE"));
+    private int waiting;
     private int tick;
     private boolean waved;
     private int danceStarted = -1;
@@ -33,7 +35,15 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
         var nearby = client.level.getEntitiesOfClass(BoryaEntity.class, client.player.getBoundingBox().inflate(32));
         BoryaEntity near = named(nearby, "EmoteNear");
         BoryaEntity far = named(nearby, "EmoteFar");
-        if (near == null || far == null) return;
+        if (!client.player.isAlive() || near == null || far == null) {
+            if (!client.player.isAlive() || ++waiting >= 600) {
+                McFriend.LOGGER.error("CI_EMOTECRAFT_FAILED alive={}, near={}, far={}, tick={}",
+                    client.player.isAlive(), near != null, far != null, tick);
+                client.stop();
+            }
+            return;
+        }
+        waiting = 0;
 
         try {
             ++this.tick;
@@ -41,7 +51,9 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
                 case 40 -> this.play(WAVE);
                 case 140, 148 -> this.play(DANCE);
                 case 250 -> this.play(null);
-                case 315 -> {
+                case 315, 360 -> client.player.connection.sendCommand("emotecraft_acceptance_pickup");
+                case 410 -> {
+                    require(this.cheered == this.enabled, "wrong reaction to a gift");
                     if (this.enabled) {
                         require(this.waved, "expected the wave gesture");
                         require(this.danceStarted >= 0, "expected the dance gesture");
@@ -49,7 +61,7 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
                     }
                     client.player.connection.sendCommand("emotecraft_acceptance_finish");
                 }
-                case 345 -> {
+                case 440 -> {
                     McFriend.LOGGER.info("CI_EMOTECRAFT_CLIENT_OK");
                     client.stop();
                 }
@@ -66,6 +78,9 @@ public final class EmotecraftClientAcceptance implements ClientModInitializer {
                         && renderer.getModel() instanceof BoryaModel model && model.rightArm.xRot < -1.5F) {
                     this.modelAnimated = true;
                 }
+            } else if (gesture == BoryaGesture.CHEER) {
+                require(this.tick > 360, "ordinary pickup triggered a cheer");
+                this.cheered = true;
             } else if (gesture == BoryaGesture.DANCE) {
                 require(this.tick >= 140 && this.tick < 220, "unexpected dance");
                 require(this.danceStarted < 0 || this.danceStarted == near.gestureStartedAt(), "duplicate dance");

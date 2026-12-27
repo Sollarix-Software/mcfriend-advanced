@@ -4,8 +4,6 @@
 package net.donila.friend.move;
 
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import net.donila.friend.McFriend;
 import net.donila.friend.move.Moves;
 import net.donila.friend.move.Route;
@@ -15,12 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class Thinker {
-    private static final ExecutorService POOL = Executors.newFixedThreadPool(Math.max(1, Integer.getInteger("mcfriend.thinkers", 1)), job -> {
-        Thread thread = new Thread(job, "Ходок: поиск пути");
-        thread.setDaemon(true);
-        thread.setPriority(1);
-        return thread;
-    });
+    private final RouteQueue.Job job = new RouteQueue.Job(this::chew, this::abort);
     private static final int SNAPSHOT_RADIUS = 160;
     private static final double SLICE_MS = 20.0;
     private static final double HARD_MS = 8000.0;
@@ -31,8 +24,9 @@ public final class Thinker {
     private static final int WORK_FAR = 12000;
     private static final int WORK_TO_SUPPORT_N = 60000;
     private static final int WORK_PIECE = 250;
-    private final Router.Search search;
-    private final Snapshot world;
+    private Router.Search search;
+    private Snapshot world;
+    private boolean running;
     private final BlockPos from;
     private final int chunks;
     private final double cap;
@@ -86,11 +80,15 @@ public final class Thinker {
             search.cap(300000);
         }
         Thinker thinker = new Thinker(search, world, from, world.size(), cap, aiming);
-        POOL.execute(thinker::chew);
+        thinker.job.submit();
         return thinker;
     }
 
     private void chew() {
+        synchronized (this) {
+            if (this.dropped) return;
+            running = true;
+        }
         try {
             this.grind();
         }
@@ -98,7 +96,18 @@ public final class Thinker {
             McFriend.LOGGER.error("Ходок: ПОИСК УПАЛ В СВОЁМ ПОТОКЕ (снимок мира, {} кусков)", this.chunks, trouble);
             this.answer = Route.NONE;
             this.ready = true;
+        } finally {
+            synchronized (this) {
+                running = false;
+                releaseSearch();
+            }
         }
+    }
+
+    // Only the route and counters are needed after the worker finishes.
+    private void releaseSearch() {
+        search = null;
+        world = null;
     }
 
     private void grind() {
@@ -165,7 +174,7 @@ public final class Thinker {
     }
 
     public Route answer() {
-        return this.answer == null ? Route.NONE : this.answer;
+        return this.dropped || this.answer == null ? Route.NONE : this.answer;
     }
 
     public BlockPos from() {
@@ -189,7 +198,14 @@ public final class Thinker {
     }
 
     public void drop() {
+        this.job.cancel();
+    }
+
+    private synchronized void abort() {
+        if (!running) releaseSearch();
         this.dropped = true;
+        this.answer = Route.NONE;
+        this.ready = true;
     }
 }
 

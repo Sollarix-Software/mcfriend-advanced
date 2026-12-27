@@ -25,7 +25,7 @@ import net.minecraftforge.fml.network.simple.SimpleChannel;
  */
 public final class ForgeNetwork implements Network {
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     private final SimpleChannel s2cChannel = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(McFriendForge.MOD_ID, "s2c"),

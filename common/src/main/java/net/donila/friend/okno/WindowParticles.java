@@ -36,7 +36,7 @@ public final class WindowParticles {
 
     private static boolean look3(ServerPlayer player, ServerLevel world3, double x, double y, double z, double gameSends) {
         return player.containerMenu instanceof BoryaWindow window && window.whose() instanceof BoryaEntity borya && borya.level() == world3
-            ? borya.distanceToSqr(x, y, z) <= 900.0 && player.distanceToSqr(x, y, z) > gameSends * gameSends && WorldAroundBorya.sawBorya(borya, x, y, z)
+            ? borya.distanceToSqr(x, y, z) <= 900.0 && player.distanceToSqr(x, y, z) > gameSends * gameSends && WorldAroundBorya.sawBorya(window.world3, x, y, z)
             : false;
     }
 }

@@ -46,7 +46,12 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Goal
                 double x = this.mob.getX();
                 double y = this.mob.getEyeY();
                 double z = this.mob.getZ();
-                BoryaEntity borya = (BoryaEntity)this.mob.level().getNearestEntity(BORYA, this.targetConditions, this.mob, x, y, z);
+                BoryaEntity borya;
+                try {
+                    borya = (BoryaEntity)this.mob.level().getNearestEntity(BORYA, this.targetConditions, this.mob, x, y, z);
+                } catch (ClassCastException playerOnlyPredicate) {
+                    return;
+                }
                 if (borya != null && (this.target == null || borya.distanceToSqr(x, y, z) < this.target.distanceToSqr(x, y, z))) {
                     this.target = borya;
                 }

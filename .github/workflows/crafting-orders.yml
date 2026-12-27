@@ -7,6 +7,10 @@ on:
       - 'common/**'
       - 'loaders/fabric-1.21.1/**'
       - 'tools/ci/crafting-orders/**'
+      - 'tools/ci/conservation/**'
+      - 'tools/ci/release_assets.py'
+      - 'loaders/forge-1.21.1/**'
+      - 'loaders/neoforge-1.21.1/**'
       - '.github/workflows/crafting-orders.yml'
   workflow_dispatch:
 
@@ -30,7 +34,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/fabric-gradle
+        with:
+          project: loaders/fabric-1.21.1
+          minecraft: '1.21.1'
       - name: Prepare the dedicated server and cycle datapack
         run: |
           cd ../../tools/ci/crafting-orders
@@ -40,13 +47,17 @@ jobs:
         run: |
           set -o pipefail
           bash ../../tools/ci/gradle-retry.sh ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-start.log
-          grep -F 'CI_CRAFTING_ORDER_PHASE_ONE_OK' orders-start.log
+          for marker in CI_INTERRUPTED_MEAL_OK CI_RESCUE_AMOUNTS_OK CI_GIFT_REMAINDER_OK CI_APOLOGY_OK \
+              CI_SHEARING_OK CI_TEMPORARY_BLOCKS_OK CI_REPAIR_RECOVERY_OK CI_PORTAL_OWNER_OK CI_CLIMATE_RECIPIENT_OK CI_CANCEL_PICKAXE_OK CI_MINE_TORCH_OK CI_OCCUPIED_ORE_OK CI_DEATH_DROP_ORIGIN_OK CI_SHARE_SUPPLIES_OK CI_PLAYER_HIT_RESPONSES_OK CI_BED_TRANSFER_OK CI_FURNACE_CONSERVATION_OK CI_ORDER_DEATH_OK CI_CRAFTING_ORDER_PHASE_ONE_OK; do
+            grep -F "$marker" orders-start.log
+          done
           if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-start.log; then exit 1; fi
       - name: Restart the server and finish the furnace order
         timeout-minutes: 5
         run: |
           set -o pipefail
           ./gradlew runServer -PcraftingOrderAcceptance --console=plain 2>&1 | tee orders-restart.log
+          grep -F 'CI_GIFT_RESTART_OK' orders-restart.log
           grep -F 'CI_CRAFTING_ORDER_RESTART_OK' orders-restart.log
           if grep -F 'CI_CRAFTING_ORDER_FAILED' orders-restart.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
@@ -55,3 +66,25 @@ jobs:
           name: fabric-crafting-order-logs
           path: loaders/fabric-1.21.1/orders-*.log
           if-no-files-found: ignore
+
+  conservation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [forge, neoforge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check furnace, bed transfer, final death and optional Born in Chaos meals
+        env:
+          MCFRIEND_TEST_UPDATES: ${{ matrix.loader == 'forge' && '1' || '0' }}
+          MCFRIEND_TEST_CORPSE: ${{ github.event_name == 'workflow_dispatch' && matrix.loader == 'neoforge' && '1' || '0' }}
+          MCFRIEND_TEST_BORN: ${{ github.event_name == 'workflow_dispatch' && matrix.loader == 'neoforge' && '1' || '0' }}
+        working-directory: loaders/${{ matrix.loader }}-1.21.1
+        run: bash ../../tools/ci/conservation/run.sh

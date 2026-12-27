@@ -581,8 +581,7 @@ public final class Foe implements Task {
 
         if (!(who2 instanceof Faint) && !who.burrowOpens().isEmpty() && who.level() instanceof ServerLevel world3) {
             for (BlockPos where : who.burrowOpens()) {
-                world3.destroyBlock(where, true, who);
-                who.underBack(where);
+                if (who.ownsBurrowBlock(where) && world3.destroyBlock(where, true, who)) who.underBack(where);
             }
 
             who.burrowOpens(List.of());
@@ -2213,6 +2212,10 @@ public final class Foe implements Task {
     }
 
     private boolean burrowed2(BoryaEntity who, ServerLevel world3, boolean say2) {
+        if (net.donila.friend.skills.FriendshipMind.preferOwnerOverBurrow(who)
+            || net.donila.friend.skills.FriendshipMind.shoulder(who)) {
+            return false;
+        }
         Burrow burrow = Burrow.foundWithoutHome(who, world3);
         if (burrow == null) {
             return false;

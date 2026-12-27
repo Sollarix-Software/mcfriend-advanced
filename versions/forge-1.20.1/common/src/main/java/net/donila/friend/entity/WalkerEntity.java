@@ -408,20 +408,39 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         tag.put("Мешок", list);
+        if (!unreadBag.isEmpty()) tag.put("МешокВосстановление", unreadBag.copy());
     }
+
+    private ListTag unreadBag = new ListTag();
 
     private void readBag(CompoundTag tag) {
         this.bag.clearContent();
         ListTag list = tag.getList("Мешок", 10);
 
+        unreadBag = tag.getList("МешокВосстановление", 10).copy();
+        boolean[] seen = new boolean[this.bag.getContainerSize()];
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
             int slot = one.getByte("Место") & 255;
-            if (slot < this.bag.getContainerSize()) {
-                ItemStack stack = ItemStack.of(one);
-                if (!stack.isEmpty()) {
-                    this.bag.setItem(slot, stack);
-                }
+            if (!one.contains("Место", 1) || slot >= seen.length || seen[slot]) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            ItemStack stack;
+            try {
+                stack = ItemStack.of(one);
+            } catch (RuntimeException invalid) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            // Normal insertion can relocate equipment or clamp counts. Never let it
+            // overwrite another saved slot or silently discard part of a stack.
+            if (stack.isEmpty() || stack.getCount() > Math.min(this.bag.getMaxStackSize(), stack.getMaxStackSize())
+                    || (this.bag instanceof BoryaSack && !BoryaSack.fit(slot, stack))) {
+                unreadBag.add(one.copy());
+            } else {
+                seen[slot] = true;
+                this.bag.setItem(slot, stack);
             }
         }
     }

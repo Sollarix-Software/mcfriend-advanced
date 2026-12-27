@@ -78,6 +78,7 @@ public class McFriendClient {
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
         SkillSync.registerClient();
+        net.donila.friend.skills.FriendshipNetwork.registerClient();
         Platform.get().network().onClient(MineWindow.class, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.class, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
@@ -119,6 +120,7 @@ public class McFriendClient {
             }
         });
         Platform.get().client().playDisconnect((handler, client) -> {
+            net.donila.friend.debug.ActionLog.close(true);
             PathDebugRenderer.forget();
             RouteDebugRenderer.forget();
             BoxRenderer.forget();

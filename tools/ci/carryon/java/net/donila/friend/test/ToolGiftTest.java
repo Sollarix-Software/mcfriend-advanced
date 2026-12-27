@@ -108,7 +108,7 @@ final class ToolGiftTest {
                 who.bag().setItem(BoryaSack.AXE, usable);
                 who.bag().setItem(BoryaSack.STOCK_AXE, ItemStack.EMPTY);
                 Tools ordinary = new Tools();
-                ordinary.pickedUp(who, new Drops.Taken(usable, first, 0));
+                ordinary.pickedUp(who, new Drops.Taken(usable, first, 0, true));
                 decideWithoutHand(ordinary, who);
                 require(who.bag().getItem(BoryaSack.AXE).is(Items.WOODEN_AXE), "ordinary usable gift stayed in the bag");
             } finally {

@@ -1,0 +1,22 @@
+// Use the same probe against both the baseline and the candidate. Never package it for release.
+def source = new File(System.getenv('ROUTE_LOAD_SOURCE'))
+gradle.beforeProject { project ->
+    if (project != project.rootProject) return
+    project.pluginManager.withPlugin('fabric-loom') {
+        project.afterEvaluate { project.sourceSets.main.java.srcDir source }
+        project.loom.runs.named('server') {
+            runDir 'run/route-load'
+            programArgs 'nogui'
+            vmArgs '-Xms1G', '-Xmx2G', '-XX:ActiveProcessorCount=2', '-Dmcfriend.thinkers=1'
+        }
+        project.tasks.named('processResources') {
+            inputs.property 'routeLoad', true
+            doLast {
+                def file = new File(destinationDir, 'fabric.mod.json')
+                def metadata = new groovy.json.JsonSlurper().parse(file)
+                metadata.entrypoints.main.add('net.donila.friend.move.RouteLoad')
+                file.text = groovy.json.JsonOutput.toJson(metadata)
+            }
+        }
+    }
+}

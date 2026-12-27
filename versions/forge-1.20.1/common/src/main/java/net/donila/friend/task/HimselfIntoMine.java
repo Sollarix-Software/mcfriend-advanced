@@ -38,7 +38,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -80,7 +79,6 @@ public final class HimselfIntoMine implements Task {
     private int notSteppedTo;
     private Route searching;
     private final Deque<BlockPos> plan = new ArrayDeque<>();
-    private int withoutRoute;
     private BlockPos candidate;
     private final Set<Long> badPlace = new HashSet<>();
     private final List<BlockPos> notWillReach = new ArrayList<>();
@@ -295,7 +293,6 @@ public final class HimselfIntoMine implements Task {
         this.straightFrom = null;
         this.straightCalledAt = -1;
 
-        this.withoutRoute = 0;
         this.candidate = null;
         this.mines2 = null;
         this.minesOreVein = null;
@@ -822,10 +819,10 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
-    private static boolean existsFood(BoryaEntity who) {
+    public static boolean existsFood(BoryaEntity who) {
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (s.getItem().getFoodProperties() != null && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+            if (s.isEdible() && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
                 return true;
             }
         }
@@ -833,10 +830,25 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    static void finish(BoryaEntity who, ServerLevel level, OwnMine mine, OwnMine.Expedition expedition) {
+        if (who.tasks().current() instanceof HimselfIntoMine active) {
+            active.home2(who, level, mine, expedition, "хватит");
+        } else {
+            expedition.throwName = "хватит";
+            expedition.step2 = mine.exists() && expedition.step2 == OwnMine.Step.DOWN
+                ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        }
+        who.pickaxe().releaseVein();
+        who.bubble().say2(expedition.step2 == OwnMine.Step.UP
+            ? "Сворачиваюсь. Выбираюсь наверх с добычей!"
+            : "Ладно, заканчиваю вылазку.");
+    }
+
     private void home2(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, String whySo) {
         p.throwName = whySo;
-        p.step2 = sh.exists() ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
-        this.endedMines(who, world3, p, whySo);
+        p.step2 = sh.exists() && p.step2 == OwnMine.Step.DOWN ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
+        this.stands2(who);
+        this.endedMines(who, world3, p, "хватит".equals(whySo) ? null : whySo);
         who.pickaxe().selfOffFrom = null;
         this.searching = null;
         this.plan.clear();
@@ -982,7 +994,6 @@ public final class HimselfIntoMine implements Task {
                 this.plan.clear();
                 this.searching = null;
                 this.springy = false;
-                this.withoutRoute = 0;
                 what = "лестницу ниже ступени " + to + " бросаю (ступеней " + throwName3 + "), новую поведу в сторону";
             }
 
@@ -1761,7 +1772,6 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
 
-            this.withoutRoute = 0;
             this.plan.addAll(path);
             McFriend.LOGGER
                 .info(
@@ -2024,8 +2034,12 @@ public final class HimselfIntoMine implements Task {
             }
 
             if (toward.oreVein != null) {
-                if (!toward.dugTo2(world3, who)) {
+                if (!p.goals2.accepts(toward.oreVein.which)) {
+                    toward.releaseVein();
+                } else if (!toward.dugTo2(world3, who)) {
                     toward.throwName2(world3, "докапывать нельзя");
+                } else if (toward.next(world3, who, null) == null) {
+                    toward.noAvailableOre(world3);
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
                 }
@@ -2328,6 +2342,7 @@ public final class HimselfIntoMine implements Task {
         } else if (this.hit(who, world3, b, s)) {
             Map<Item, Integer> was = Pickaxe.oreByHim(who);
             Vec3 middle = Vec3.atCenterOf(b);
+            if (!Pickaxe.harvest(world3, who, b, s, true)) return;
             int luck = MineProgress.luck();
             if (luck > 0 && who.getRandom().nextDouble() < Mines.LUCK[luck]) {
                 for (ItemStack thing2 : Block.getDrops(s, world3, b, null, who, ItemStack.EMPTY)) {
@@ -2337,7 +2352,6 @@ public final class HimselfIntoMine implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
             }
 
-            world3.destroyBlock(b, true, who);
             who.underBack(b);
             if (pickaxe.isDamageableItem()) {
                 pickaxe.hurtAndBreak(1, who, e -> {});
@@ -2375,12 +2389,9 @@ public final class HimselfIntoMine implements Task {
 
         float hardness = s.getDestroySpeed(world3, where);
         if (this.hit(who, world3, where, s)) {
-            if (this.onPrepFloorN >= 0) {
-                this.empty++;
-            }
-
             boolean take2 = blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
-            world3.destroyBlock(where, take2, who);
+            if (!Pickaxe.harvest(world3, who, where, s, take2)) return;
+            if (this.onPrepFloorN >= 0) this.empty++;
             if (take2) {
                 who.underBack(where);
             }
@@ -2514,6 +2525,10 @@ public final class HimselfIntoMine implements Task {
                                         }
                                     }
 
+                                    if (!climbs && !p.reportedBlockedExit) {
+                                        p.reportedBlockedExit = true;
+                                        who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
+                                    }
                                     this.waitsPickaxe(who, p, there);
                                 }
                             }
@@ -2570,6 +2585,7 @@ public final class HimselfIntoMine implements Task {
                                 McFriend.LOGGER
                                     .info("Боря: своя шахта — по лестнице наверх не пройти, выбираюсь сам; я в {}", who.blockPosition().toShortString());
                                 McFriend.LOGGER.info("Боря: своя шахта — что вокруг (не пройти): {}", around(world3, who, sh));
+                                who.bubble().say2("По лестнице не пройти. Ищу другой выход.");
                                 this.getsOut2 = true;
                                 this.towardStep = null;
                                 this.notSteppedTo = 0;
@@ -3076,10 +3092,10 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
         }
-        if (!this.takeTorch(who)) {
-            return;
-        }
-        world3.setBlock(torchWhere, torch, 3);
+        BlockPos at = torchWhere;
+        BlockState state = torch;
+        if (!OwnMine.placeTorch(who, () -> world3.isEmptyBlock(at) && state.canSurvive(world3, at)
+                && world3.setBlock(at, state, 3))) return;
         world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
         this.torchAt = who.tickCount;
@@ -3112,106 +3128,6 @@ public final class HimselfIntoMine implements Task {
             }
         }
         return false;
-    }
-
-    private boolean takeTorch(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
-            ItemStack s = who.bag().getItem(i);
-            if (s.is(Items.TORCH)) {
-                s.shrink(1);
-                if (s.isEmpty()) {
-                    who.bag().setItem(i, ItemStack.EMPTY);
-                }
-                who.bag().setChanged();
-                return true;
-            }
-        }
-
-        // Пробуем скрафтить 4 факела из угля + палки (при необходимости делаем палки из досок/брёвен)
-        int coalSlot = -1;
-        for (int i = 0; i < 27; i++) {
-            ItemStack s = who.bag().getItem(i);
-            if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
-                coalSlot = i;
-                break;
-            }
-        }
-        if (coalSlot < 0) {
-            return false;
-        }
-
-        int stickSlot = findStick(who);
-        if (stickSlot < 0) {
-            int planksSlot = -1;
-            for (int i = 0; i < 27; i++) {
-                ItemStack s = who.bag().getItem(i);
-                if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
-                    planksSlot = i;
-                    break;
-                }
-            }
-            if (planksSlot < 0) {
-                for (int i = 0; i < 27; i++) {
-                    ItemStack s = who.bag().getItem(i);
-                    if (s.is(ItemTags.LOGS)) {
-                        s.shrink(1);
-                        if (s.isEmpty()) {
-                            who.bag().setItem(i, ItemStack.EMPTY);
-                        }
-                        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                            m.addItem(new ItemStack(Items.OAK_PLANKS, 4));
-                        }
-                        for (int j = 0; j < 27; j++) {
-                            if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
-                                planksSlot = j;
-                                break;
-                            }
-                        }
-                        break;
-                    }
-                }
-            }
-            if (planksSlot >= 0) {
-                ItemStack d3 = who.bag().getItem(planksSlot);
-                d3.shrink(2);
-                if (d3.isEmpty()) {
-                    who.bag().setItem(planksSlot, ItemStack.EMPTY);
-                }
-                if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                    m.addItem(new ItemStack(Items.STICK, 4));
-                }
-                stickSlot = findStick(who);
-            }
-        }
-
-        if (stickSlot < 0) {
-            return false;
-        }
-
-        ItemStack coal = who.bag().getItem(coalSlot);
-        coal.shrink(1);
-        if (coal.isEmpty()) {
-            who.bag().setItem(coalSlot, ItemStack.EMPTY);
-        }
-        ItemStack stick = who.bag().getItem(stickSlot);
-        stick.shrink(1);
-        if (stick.isEmpty()) {
-            who.bag().setItem(stickSlot, ItemStack.EMPTY);
-        }
-        if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-            m.addItem(new ItemStack(Items.TORCH, 3));
-        }
-        who.bag().setChanged();
-        return true;
-    }
-
-    private static int findStick(BoryaEntity who) {
-        for (int i = 0; i < 27; i++) {
-            if (who.bag().getItem(i).is(Items.STICK)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private boolean straightStairs(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {

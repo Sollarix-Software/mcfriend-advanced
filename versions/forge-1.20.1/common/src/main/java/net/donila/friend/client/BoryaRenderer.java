@@ -20,6 +20,7 @@ public class BoryaRenderer extends WalkerRenderer {
     public BoryaRenderer(Context context) {
         super(context, BoryaSkins.byId(BoryaSkins.DEFAULT_ID).texture(), new BoryaModel(BoryaModel.createBodyLayer().bakeRoot()));
         this.addLayer(new FaceLayer(this));
+        this.addLayer(new ScarfLayer(this));
         this.addLayer(
             new HumanoidArmorLayer(
                 this,

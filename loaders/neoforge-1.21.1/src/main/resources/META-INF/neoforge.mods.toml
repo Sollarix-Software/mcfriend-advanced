@@ -1,11 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "All-Rights-Reserved"
-issueTrackerURL = "https://example.invalid/mcfriend"
+issueTrackerURL = "https://github.com/Sollarix-Software/mcfriend-advanced/issues"
 
 [[mods]]
 modId = "mcfriend"
 version = "${version}"
+displayURL = "https://github.com/Sollarix-Software/mcfriend-advanced"
+updateJSONURL = "https://github.com/Sollarix-Software/mcfriend-advanced/releases/latest/download/updates-neoforge.json"
 displayName = "Боря"
 description = '''
 Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.

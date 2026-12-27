@@ -16,9 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 final class ShareSupplies implements Task {
+    private final HelpApproach approach = new HelpApproach();
     private Player owner;
     private boolean food;
 
@@ -34,6 +37,7 @@ final class ShareSupplies implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (!approach.ready(who)) return false;
         Player player = FriendshipOwner.owner(who);
         if (player == null || !FriendshipProgress.active(FriendshipRules.SHARE_SUPPLIES, who, player)
             || who.distanceTo(player) > 8.0 || who.inFaint() || who.isSleeping()) {
@@ -56,23 +60,33 @@ final class ShareSupplies implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        approach.begin(who);
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.owner == null || !(who.level() instanceof ServerLevel world)) {
+        if (this.owner == null || !owner.isAlive() || owner.level() != who.level()
+            || !FriendshipOwner.isOwner(who, owner) || !(who.level() instanceof ServerLevel world)) {
+            end(who);
             return;
         }
-        who.getNavigation().moveTo(this.owner, 1.1);
         if (who.distanceTo(this.owner) > 2.5) {
+            if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.1)) end(who);
             return;
         }
         if (this.food) {
-            giveFood(who, this.owner);
+            if (!hungry(owner) || !giveFood(who, owner)) {
+                end(who);
+                return;
+            }
             who.friendshipState().lastShareFood = world.getGameTime();
             who.answer2(McFriend.id("friendship_food"), this.owner);
         } else {
-            giveTorch(who, this.owner, world);
+            if (holdingLight(owner) || !dark(who, owner)
+                    || !giveTorch(who, owner, world, (pos, state) -> world.setBlock(pos, state, 3))) {
+                end(who);
+                return;
+            }
             who.friendshipState().lastShareTorch = world.getGameTime();
             who.answer2(McFriend.id("friendship_torch"), this.owner);
         }
@@ -136,10 +150,11 @@ final class ShareSupplies implements Task {
         return FriendshipRules.edibleShare(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
-    private static void giveFood(BoryaEntity who, Player player) {
+    static boolean giveFood(BoryaEntity who, Player player) {
         BoryaSack bag = (BoryaSack) who.bag();
         int left = foodCount(who) - 2;
-        int give = Math.min(2, Math.max(1, left));
+        if (left <= 0) return false;
+        int give = Math.min(2, left);
         for (int i = 0; i < 27 && give > 0; i++) {
             ItemStack stack = bag.getItem(i);
             if (!edible(stack)) {
@@ -153,23 +168,51 @@ final class ShareSupplies implements Task {
             give -= take;
         }
         bag.setChanged();
+        return true;
     }
 
-    private static void giveTorch(BoryaEntity who, Player player, ServerLevel world) {
-        BlockPos place = player.blockPosition();
-        boolean placed = false;
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos at = place.relative(direction);
-            if (world.getBlockState(at).isAir() && world.getBlockState(at.below()).isSolidRender(world, at.below())) {
-                world.setBlock(at, Blocks.TORCH.defaultBlockState(), 3);
-                placed = true;
-                break;
-            }
-        }
+    static boolean giveTorch(BoryaEntity who, Player player, ServerLevel world,
+                             java.util.function.BiPredicate<BlockPos, BlockState> place) {
         BoryaSack bag = (BoryaSack) who.bag();
-        int take = placed ? 1 : 2;
-        int keep = torchCount(who) - 2;
-        take = Math.min(take, Math.max(0, keep));
+        int take = Math.min(2, torchCount(who) - 2);
+        if (take <= 0) return false;
+        for (int i = 0; i < 27; i++) {
+            ItemStack stack = bag.getItem(i);
+            if (!stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH)) continue;
+            boolean soul = stack.is(Items.SOUL_TORCH);
+            BlockState floor = (soul ? Blocks.SOUL_TORCH : Blocks.TORCH).defaultBlockState();
+            BlockState wall = (soul ? Blocks.SOUL_WALL_TORCH : Blocks.WALL_TORCH).defaultBlockState();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos at = player.blockPosition().relative(side);
+                if (!world.isEmptyBlock(at)) continue;
+                BlockState state = floor;
+                if (!state.canSurvive(world, at)) {
+                    for (Direction facing : Direction.Plane.HORIZONTAL) {
+                        state = wall.setValue(WallTorchBlock.FACING, facing);
+                        if (state.canSurvive(world, at)) break;
+                    }
+                }
+                if (!state.canSurvive(world, at)) continue;
+                // Debit before callbacks can change the slot. On refusal restore the exact item.
+                ItemStack payment = stack.split(1);
+                boolean placed = false;
+                try {
+                    placed = place.test(at, state);
+                    return placed;
+                } finally {
+                    if (!placed) {
+                        if (bag.getItem(i) == stack && stack.getCount() < payment.getMaxStackSize()) {
+                            stack.grow(1);
+                        } else {
+                            ItemStack remainder = bag.addItem(payment);
+                            if (!remainder.isEmpty()) who.spawnAtLocation(remainder);
+                        }
+                    }
+                    bag.setChanged();
+                }
+            }
+            break;
+        }
         for (int i = 0; i < 27 && take > 0; i++) {
             ItemStack stack = bag.getItem(i);
             if (!stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH)) {
@@ -177,11 +220,12 @@ final class ShareSupplies implements Task {
             }
             int n = Math.min(take, stack.getCount());
             ItemStack gift = stack.split(n);
-            if (!placed && !player.getInventory().add(gift)) {
+            if (!player.getInventory().add(gift)) {
                 player.drop(gift, false);
             }
             take -= n;
         }
         bag.setChanged();
+        return true;
     }
 }

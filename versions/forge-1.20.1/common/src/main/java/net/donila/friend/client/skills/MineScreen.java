@@ -741,8 +741,7 @@ public class MineScreen extends Screen {
 
     private void take2(MineScreen.Node n) {
         if (this.openShort == -1L && this.unlock == null && this.take == null && this.kind(n) == MineScreen.Kind.MAY) {
-            if (!pickaxe(n) && MineProgress.take2(n.id())) {
-                SkillSync.buy(OpenSkills.MINE, n.id());
+            if (!pickaxe(n) && SkillSync.buy(OpenSkills.MINE, n.id())) {
                 this.take = new MineScreen.Taking(n, Util.getMillis());
             } else {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);

@@ -508,6 +508,35 @@ public final class Pickaxe {
         return Block.isShapeFullCube((VoxelShape)world3.getBlockState(under).getCollisionShape((BlockView)world3, under)) && world3.getFluidState(under).isEmpty() && !Pickaxe.lavaUnder(world3, ore);
     }
 
+    // Vanilla can emit drops before it knows whether the block change succeeded.
+    static boolean harvest(ServerWorld level, BoryaEntity who, BlockPos pos, BlockState expected, boolean drops) {
+        if (supportsPlayer(level, pos) || level.getBlockState(pos) != expected) return false;
+        net.minecraft.block.entity.BlockEntity entity = level.getBlockEntity(pos);
+        if (!level.breakBlock(pos, false, who)) return false;
+        if (drops) Block.dropStacks(expected, level, pos, entity, who, ItemStack.EMPTY);
+        return true;
+    }
+
+    static boolean supportsPlayer(ServerWorld level, BlockPos pos) {
+        for (PlayerEntity player : level.getPlayers()) {
+            if (player.isAlive() && !player.isSpectator() && underByYou(player, pos)) return true;
+        }
+        return false;
+    }
+
+    void noAvailableOre(ServerWorld level) {
+        if (this.oreVein != null) {
+            for (BlockPos pos : this.oreVein.block2) {
+                if (supportsPlayer(level, pos) && oreWhether(level, pos, this.oreVein.which)) {
+                    this.oreVein = null;
+                    this.deferred2.clear();
+                    return;
+                }
+            }
+        }
+        this.throwName2(level, "докапывать нельзя");
+    }
+
     static boolean underByYou(PlayerEntity you, BlockPos b) {
         if (you == null) {
             return false;
@@ -710,6 +739,7 @@ public final class Pickaxe {
                     if (dx * dx + dy * dy + dz * dz > r * r) continue;
                     toward.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     BlockState s = world3.getBlockState((BlockPos)toward);
+                    if (self && who.ownMine().trip() != null && !who.ownMine().trip().goal.accepts(Underground.ore(s))) continue;
                     if (!Pickaxe.alongSkill(s) || this.notTouchesIt.containsKey(toward) || (self ? toward.getSquaredDistance((Vec3i)this.selfOffFrom) > 256.0 : Vec3d.ofCenter((Vec3i)toward).distanceTo(you.getPos()) > 24.0)) continue;
                     fit.add(toward.toImmutable());
                 }
@@ -734,7 +764,7 @@ public final class Pickaxe {
                 ++notSee;
                 continue;
             }
-            if (who.underGround().youBreaksOreVein(b2) || Pickaxe.underByYou(you, b2) || Placed.of(world3).exists(b2) || this.youOpenedRecently(b2)) continue;
+            if (who.underGround().youBreaksOreVein(b2) || Pickaxe.supportsPlayer(world3, b2) || Placed.of(world3).exists(b2) || this.youOpenedRecently(b2)) continue;
             Decision r2 = Pickaxe.decisionOreVein(world3, who, b2);
             if (r2 != Decision.WILL_GET) {
                 past.addAll(Underground.oreVein((World)world3, b2, Underground.ore(s)));
@@ -770,7 +800,7 @@ public final class Pickaxe {
     boolean began2(ServerWorld world3, BoryaEntity who, BlockPos began) {
         BlockState s = world3.getBlockState(began);
         Underground.Ore which = Underground.ore(s);
-        if (which == null) {
+        if (which == null || this.self() && who.ownMine().trip() != null && !who.ownMine().trip().goal.accepts(which)) {
             return false;
         }
         this.oreVein = new Vein(Underground.oreVein((World)world3, began, which), which, s);
@@ -787,13 +817,12 @@ public final class Pickaxe {
         if (this.oreVein == null) {
             return null;
         }
-        PlayerEntity you = Pickaxe.you(world3, who, 64.0);
         Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
         BlockPos best = null;
         double nearest = Double.MAX_VALUE;
         for (BlockPos b : this.oreVein.block2) {
             double d3 = Vec3d.ofCenter((Vec3i)b).squaredDistanceTo(eye2);
-            if (d3 >= nearest || !Pickaxe.oreWhether(world3, b, this.oreVein.which) || !Pickaxe.opens(world3, b) || this.notTouchesIt.containsKey(b) || Pickaxe.underByYou(you, b) || Placed.of(world3).exists(b) || Pickaxe.lavaBy(world3, who, b) != null || Pickaxe.waterBy(world3, b) || this.deferred(b)) continue;
+            if (d3 >= nearest || !Pickaxe.oreWhether(world3, b, this.oreVein.which) || !Pickaxe.opens(world3, b) || this.notTouchesIt.containsKey(b) || Pickaxe.supportsPlayer(world3, b) || Placed.of(world3).exists(b) || Pickaxe.lavaBy(world3, who, b) != null || Pickaxe.waterBy(world3, b) || this.deferred(b)) continue;
             best = b;
             nearest = d3;
         }
@@ -832,7 +861,7 @@ public final class Pickaxe {
     void dugTo(ServerWorld world3) {
         if (this.oreVein != null) {
             for (BlockPos b : this.deferred2.keySet()) {
-                if (!Pickaxe.oreWhether(world3, b, this.oreVein.which)) continue;
+                if (supportsPlayer(world3, b) || !Pickaxe.oreWhether(world3, b, this.oreVein.which)) continue;
                 this.cannotReach2(world3, b);
             }
         }
@@ -910,7 +939,6 @@ public final class Pickaxe {
         if (Boxes.squaredDistanceTo(box, eye2) > 20.25) {
             return null;
         }
-        PlayerEntity you = Pickaxe.you(world3, who, 64.0);
         BlockPos best2 = null;
         double nearest = Double.MAX_VALUE;
         for (Direction d : Direction.values()) {
@@ -919,7 +947,7 @@ public final class Pickaxe {
             BlockPos toward;
             BlockState s;
             Vec3d normal = new Vec3d((double)d.getOffsetX(), (double)d.getOffsetY(), (double)d.getOffsetZ());
-            if (eye2.subtract(Vec3d.ofCenter((Vec3i)b).add(normal.multiply(0.5))).dotProduct(normal) <= 0.0 || (s = world3.getBlockState(toward = b.offset(d))).getCollisionShape((BlockView)world3, toward).isEmpty() || Underground.ore(s) != null || Pickaxe.underByYou(you, toward) || !Pickaxe.fitInterference(world3, who, toward, eye2) || (ray = world3.raycast(new RaycastContext(eye2, Vec3d.ofCenter((Vec3i)toward), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)who))).getType() == HitResult.Type.MISS || !ray.getBlockPos().equals(toward) || !((far = Vec3d.ofCenter((Vec3i)toward).squaredDistanceTo(eye2)) < nearest)) continue;
+            if (eye2.subtract(Vec3d.ofCenter((Vec3i)b).add(normal.multiply(0.5))).dotProduct(normal) <= 0.0 || (s = world3.getBlockState(toward = b.offset(d))).getCollisionShape((BlockView)world3, toward).isEmpty() || Underground.ore(s) != null || Pickaxe.supportsPlayer(world3, toward) || !Pickaxe.fitInterference(world3, who, toward, eye2) || (ray = world3.raycast(new RaycastContext(eye2, Vec3d.ofCenter((Vec3i)toward), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)who))).getType() == HitResult.Type.MISS || !ray.getBlockPos().equals(toward) || !((far = Vec3d.ofCenter((Vec3i)toward).squaredDistanceTo(eye2)) < nearest)) continue;
             nearest = far;
             best2 = toward.toImmutable();
         }

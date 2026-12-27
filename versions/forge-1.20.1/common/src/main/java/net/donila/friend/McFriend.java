@@ -161,6 +161,7 @@ public class McFriend {
                     }
                 )
         );
+        Platform.get().events().serverStopping(server -> net.donila.friend.move.RouteQueue.clear());
         Platform.get().events().serverTickStart(server -> Placed.reset());
         Platform.get().network().c2s(new Network.Type<>(WheelAsk.class, WheelAsk.ID, WheelAsk::read));
         Platform.get().network().c2s(new Network.Type<>(WheelPick.class, WheelPick.ID, WheelPick::read));
@@ -168,9 +169,10 @@ public class McFriend {
         Platform.get().network().onServer(
             WheelAsk.class, (requestWord, context) -> context.server().execute(() -> Wheel.opens2(context.player(), requestWord))
         );
-        Platform.get().network().onServer(WheelPick.class, (choice, context) -> context.server().execute(() -> Wheel.choice(context.player(), choice)));
+        Platform.get().network().onServer(WheelPick.class, (choice, context) -> context.server().execute(() -> Wheel.chooseFromWindow(context.player(), choice)));
         BoryaWindowServer.register();
         net.donila.friend.skills.HomeSkillNetwork.register();
+        Platform.get().events().serverStopped(server -> net.donila.friend.debug.ActionLog.close(false));
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
@@ -236,6 +238,9 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(MineWindow.class, MineWindow.ID, MineWindow::read));
         // Последним: на Forge 1.20.1 номер сообщения в канале — порядок объявления, старые номера не сдвигаются.
         SkillSync.register();
+        net.donila.friend.skills.FriendshipNetwork.register();
+        net.donila.friend.skills.FriendshipMind.register();
+        net.donila.friend.task.CraftingOrderRequest.register();
         // Forge 1.20.1 numbers messages in declaration order: new ones go last, so the old ones keep their index.
         Platform.get().network().s2c(TrackPayload.TYPE);
         Transcript.init();

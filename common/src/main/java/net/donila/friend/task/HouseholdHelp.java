@@ -22,8 +22,11 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Топливо в печи, закрытие дверей и раскладка по помеченным сундукам. */
 final class HouseholdHelp implements Task {
+    private final HelpApproach approach = new HelpApproach();
+    private long nextScan;
     private BlockPos target;
     private String mode;
+    private AbstractFurnaceBlockEntity selectedFurnace;
 
     @Override
     public String name() {
@@ -37,13 +40,14 @@ final class HouseholdHelp implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (!approach.ready(who)) return false;
         if (!who.byHome() || !HouseholdChests.mayWork(who)
             || !FriendshipProgress.active(FriendshipRules.HOUSEHOLD_HELP, who, FriendshipOwner.owner(who))
             || !(who.level() instanceof ServerLevel world)) {
             return false;
         }
         long now = world.getGameTime();
-        if (now < who.friendshipState().lastHousehold + 400) {
+        if (now < nextScan || now < who.friendshipState().lastHousehold + 400) {
             return false;
         }
         HomeMemory.Home home = who.home().home();
@@ -51,9 +55,11 @@ final class HouseholdHelp implements Task {
             return false;
         }
         BlockPos center = BlockPos.containing(home.x(), who.getY(), home.z());
+        nextScan = now + 100;
         BlockPos furnace = findFurnace(world, center);
         if (furnace != null) {
             this.target = furnace;
+            this.selectedFurnace = (AbstractFurnaceBlockEntity) world.getBlockEntity(furnace);
             this.mode = "fuel";
             return true;
         }
@@ -73,31 +79,35 @@ final class HouseholdHelp implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        approach.begin(who);
     }
 
     @Override
     public void tick(BoryaEntity who) {
         if (this.target == null || !(who.level() instanceof ServerLevel world)) {
+            this.selectedFurnace = null;
             this.target = null;
             return;
         }
-        who.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5, 1.0);
         if (who.distanceToSqr(this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5) > 6.25) {
+            if (!approach.advance(who, this.target.getX() + 0.5, this.target.getY(), this.target.getZ() + 0.5, 1.0)) end(who);
             return;
         }
         switch (this.mode) {
-            case "fuel" -> fuel(who, world, this.target);
+            case "fuel" -> fuel(who, world, this.target, this.selectedFurnace);
             case "door" -> close(who, world, this.target);
             case "sort" -> sort(who, world);
             default -> {
             }
         }
         who.friendshipState().lastHousehold = world.getGameTime();
+        this.selectedFurnace = null;
         this.target = null;
     }
 
     @Override
     public void end(BoryaEntity who) {
+        this.selectedFurnace = null;
         this.target = null;
     }
 
@@ -108,7 +118,7 @@ final class HouseholdHelp implements Task {
 
     private static BlockPos findFurnace(ServerLevel world, BlockPos center) {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -3, -16), center.offset(16, 3, 16))) {
-            if (world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace
+            if (world.hasChunkAt(pos) && world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace
                 && !furnace.getItem(0).isEmpty()
                 && furnace.getItem(1).isEmpty()
                 && furnace.saveWithoutMetadata(world.registryAccess()).getShort("BurnTime") <= 0) {
@@ -118,8 +128,9 @@ final class HouseholdHelp implements Task {
         return null;
     }
 
-    private static void fuel(BoryaEntity who, ServerLevel world, BlockPos pos) {
-        if (!(world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace)) {
+    static void fuel(BoryaEntity who, ServerLevel world, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
+        if (furnace == null || !world.hasChunkAt(pos) || world.getBlockEntity(pos) != furnace
+            || furnace.getItem(0).isEmpty() || !HouseholdChests.mayWork(who)) {
             return;
         }
         BoryaSack bag = (BoryaSack) who.bag();
@@ -133,7 +144,19 @@ final class HouseholdHelp implements Task {
                 continue;
             }
             int put = stack.is(net.minecraft.world.item.Items.COAL_BLOCK) ? 1 : Math.min(8, stack.getCount());
-            furnace.setItem(1, stack.split(put));
+            ItemStack current = furnace.getItem(1);
+            if (!furnace.canPlaceItem(1, stack)
+                || (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack))) {
+                continue;
+            }
+            int limit = Math.min(furnace.getMaxStackSize(), stack.getMaxStackSize());
+            put = Math.min(put, limit - current.getCount());
+            if (put <= 0) return;
+            int before = current.getCount();
+            furnace.setItem(1, stack.copyWithCount(before + put));
+            ItemStack result = furnace.getItem(1);
+            if (!ItemStack.isSameItemSameComponents(result, stack)) return;
+            stack.shrink(Math.clamp(result.getCount() - before, 0, put));
             furnace.setChanged();
             bag.setChanged();
             return;
@@ -142,6 +165,7 @@ final class HouseholdHelp implements Task {
 
     private static BlockPos findDoor(ServerLevel world, BoryaEntity who, BlockPos center) {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-16, -3, -16), center.offset(16, 3, 16))) {
+            if (!world.hasChunkAt(pos)) continue;
             BlockState state = world.getBlockState(pos);
             if (state.getBlock() instanceof DoorBlock) {
                 if (state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) {
@@ -200,13 +224,14 @@ final class HouseholdHelp implements Task {
             return;
         }
         BlockPos center = BlockPos.containing(home.x(), who.getY(), home.z());
+        var candidates = FriendshipChests.candidates(world, center);
         BoryaSack bag = (BoryaSack) who.bag();
         for (int i = 2; i < 27; i++) {
             ItemStack stack = bag.getItem(i);
             if (stack.isEmpty() || FriendshipLoot.rescued(who, i)) {
                 continue;
             }
-            Container chest = FriendshipChests.find(world, center, stack);
+            Container chest = FriendshipChests.find(world, candidates, stack);
             if (chest == null) {
                 continue;
             }

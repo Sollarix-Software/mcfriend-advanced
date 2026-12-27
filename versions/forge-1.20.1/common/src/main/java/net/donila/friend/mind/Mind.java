@@ -25,6 +25,10 @@ public class Mind {
         if (!this.thinking.compareAndSet(false, true)) {
             return false;
         }
+        if (!this.ready.isEmpty()) {
+            this.thinking.set(false);
+            return false;
+        }
 
         String system = Prompt.system(playerName, memory);
         Transcript.rememberSystem(system);

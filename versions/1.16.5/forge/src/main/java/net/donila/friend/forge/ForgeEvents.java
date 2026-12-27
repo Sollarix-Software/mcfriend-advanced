@@ -180,6 +180,11 @@ public final class ForgeEvents implements Events {
 
     // ---------------------------------------------------------------- handlers
 
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public void addressedChat(net.minecraftforge.event.ServerChatEvent event) {
+        net.donila.friend.talk.BoryaChat.onMessage(event.getPlayer(), event.getMessage());
+    }
+
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();

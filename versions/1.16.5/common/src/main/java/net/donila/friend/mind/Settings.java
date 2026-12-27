@@ -6,6 +6,7 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.settings.MindConfigFile;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +16,19 @@ import java.nio.file.Path;
 import net.donila.friend.McFriend;
 
 public class Settings {
+    // Addressed chat is opt-in on legacy installations.
+    public boolean chatEnabled = false;
+    public String url = "http://127.0.0.1:11434/v1/chat/completions";
+    public String model = "friend";
+    public double temperature = 0.7;
+    public int maxTokens = 120;
+    public int timeoutSeconds = 60;
+    public String apiKey = "";
+
+    public Llm.Settings forRequest() {
+        return new Llm.Settings(url, model, temperature, maxTokens, timeoutSeconds, apiKey);
+    }
+
     public double hearingRange = 16.0;
     public boolean explain = true;
     public boolean showPaths = true;
@@ -32,6 +46,7 @@ public class Settings {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Settings current;
     private transient boolean preserveOriginal;
+    private transient JsonObject original = new JsonObject();
     public double idleStandMinSeconds = 4.0;
     public double idleStandMaxSeconds = 15.0;
     public double idleStandAgainChance = 0.4;
@@ -97,6 +112,7 @@ public class Settings {
             if (loaded == null) {
                 throw new IOException("пустой файл настроек");
             }
+            loaded.original = GSON.fromJson(json, JsonObject.class);
             if (!json.contains("\"reactToHits\"")) loaded.reactToHits = true;
             McFriend.LOGGER.info("Настройки прочитаны: {}", path);
             return loaded;
@@ -111,7 +127,9 @@ public class Settings {
     public synchronized void save() {
         Path path = file();
         try {
-            Path backup = MindConfigFile.replace(path, GSON.toJson(this), this.preserveOriginal);
+            GSON.toJsonTree(this).getAsJsonObject().entrySet().forEach(entry ->
+                original.add(entry.getKey(), entry.getValue()));
+            Path backup = MindConfigFile.replace(path, GSON.toJson(original), this.preserveOriginal);
             this.preserveOriginal = false;
             if (backup != null) {
                 McFriend.LOGGER.warn("Прежний файл настроек сохранён для восстановления: {}", backup);

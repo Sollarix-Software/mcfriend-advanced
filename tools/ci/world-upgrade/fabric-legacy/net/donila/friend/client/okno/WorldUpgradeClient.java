@@ -15,7 +15,8 @@ public final class WorldUpgradeClient implements ClientModInitializer {
     private Stage stage = Stage.TITLE;
     private long started = System.nanoTime();
 
-    private enum Stage { TITLE, WORLD, WINDOW, DONE }
+    private java.util.concurrent.CompletableFuture<Void> bedCheck;
+    private enum Stage { TITLE, WORLD, WINDOW, ORDER, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -33,6 +34,23 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 game.startIntegratedServer("ci-upgrade");
                 next(Stage.WORLD);
             } else if (this.stage == Stage.WORLD && game.player != null && game.currentScreen == null) {
+                if (this.bedCheck == null) {
+                    var server = game.getServer();
+                    this.bedCheck = java.util.concurrent.CompletableFuture.runAsync(
+                        () -> {
+                            net.donila.friend.task.BedAccessAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.SackAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.ExpeditionAcceptance.check(server.getOverworld());
+                            net.donila.friend.entity.RevivalAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.FriendshipAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.LegacyOrderAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.LeadHomeAcceptance.check(server.getOverworld());
+                            net.donila.friend.task.TargetAcceptance.check(server.getOverworld());
+                            net.donila.friend.okno.WindowAcceptance.check(server.getOverworld());
+                        }, server);
+                }
+                if (!this.bedCheck.isDone()) return;
+                this.bedCheck.join();
                 Platform.get().sendToServer(new BoryaWindowOpen());
                 next(Stage.WINDOW);
             } else if (this.stage == Stage.WINDOW && game.currentScreen instanceof BoryaWindowScreen window) {
@@ -43,6 +61,12 @@ public final class WorldUpgradeClient implements ClientModInitializer {
                 var arrows = window.getScreenHandler().getSlot(6).getStack();
                 require(arrows.getItem() == Items.ARROW && arrows.getCount() == 13, "read the saved ammunition slot");
                 require(BoryaSkills.bagSlots() == 18, "read the saved bag skill");
+                game.player.closeHandledScreen();
+                net.donila.friend.client.wheel.OrderScreenAcceptance.open(game);
+                next(Stage.ORDER);
+            } else if (this.stage == Stage.ORDER && elapsed >= 1000) {
+                require(net.donila.friend.client.wheel.OrderScreenAcceptance.visible(game), "order screen");
+                System.out.println("CI_LEGACY_ORDER_SCREEN_OK");
                 System.out.println("CI_WORLD_UPGRADE_CLIENT_OK");
                 next(Stage.DONE);
                 game.scheduleStop();

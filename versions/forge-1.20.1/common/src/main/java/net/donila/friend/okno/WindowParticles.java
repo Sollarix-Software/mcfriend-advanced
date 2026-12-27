@@ -43,6 +43,6 @@ public final class WindowParticles {
         return borya != null && borya.level() == world3
             && borya.distanceToSqr(x, y, z) <= 900.0
             && player.distanceToSqr(x, y, z) > gameSends * gameSends
-            && WorldAroundBorya.sawBorya(borya, x, y, z);
+            && WorldAroundBorya.sawBorya(window.world3, x, y, z);
     }
 }

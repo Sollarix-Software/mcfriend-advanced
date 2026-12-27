@@ -22,6 +22,8 @@ final class Pillar {
     static final double ON_PREP_PILLAR = 0.8;
     final BlockPos lower;
     final int height;
+    private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+    private final java.util.Map<BlockPos, BlockState> placed = new java.util.HashMap<>();
     final List<BlockPos> block2 = new ArrayList<>();
     boolean willSay;
     private BlockPos jumpWith;
@@ -29,7 +31,8 @@ final class Pillar {
     private long pauseTo;
     private int notOnPrepGround;
 
-    private Pillar(BlockPos lower, int height) {
+    private Pillar(ServerLevel world3, BlockPos lower, int height) {
+        this.dimension = world3.dimension();
         this.lower = lower.immutable();
         this.height = height;
     }
@@ -59,7 +62,7 @@ final class Pillar {
                     }
                 }
 
-                return new Pillar(lower, height);
+                return new Pillar(world3, lower, height);
             } else {
                 return null;
             }
@@ -85,7 +88,7 @@ final class Pillar {
                 }
             }
 
-            return new Pillar(lower, height);
+            return new Pillar(world3, lower, height);
         } else {
             return null;
         }
@@ -137,6 +140,7 @@ final class Pillar {
     }
 
     boolean building3(BoryaEntity who, ServerLevel world3) {
+        if (who.level() != world3 || world3.dimension() != this.dimension) return false;
         long now2 = world3.getGameTime();
         if (this.jumpWith != null) {
             return this.jump(who, world3, now2);
@@ -188,7 +192,9 @@ final class Pillar {
         }
 
         if (world3.getBlockState(cell).isAir() && Burrow.setDown2(who, world3, cell)) {
+            if (!who.ownsBurrowBlock(cell)) return false;
             this.block2.add(cell.immutable());
+            this.placed.put(cell.immutable(), world3.getBlockState(cell));
             McFriend.LOGGER
                 .info(
                     "Боря: столб от зомби — блок {} из {} в {} ({})",
@@ -207,7 +213,8 @@ final class Pillar {
     }
 
     boolean takesApart(BoryaEntity who, ServerLevel world3) {
-        this.block2.removeIf(b -> world3.getBlockState(b).isAir());
+        if (who.level() != world3 || world3.dimension() != this.dimension) return true;
+        this.block2.removeIf(b -> world3.getBlockState(b) != this.placed.get(b));
         if (this.block2.isEmpty()) {
             return true;
         }

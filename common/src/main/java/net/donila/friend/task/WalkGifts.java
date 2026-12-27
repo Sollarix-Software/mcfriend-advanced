@@ -13,6 +13,7 @@ import net.minecraft.world.item.Items;
 
 /** Подарок после прогулки: не чаще раза в сутки, редкий тир — раз в 100 минут. */
 final class WalkGifts implements Task {
+    private final HelpApproach approach = new HelpApproach();
     private Player owner;
 
     @Override
@@ -27,6 +28,7 @@ final class WalkGifts implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
+        if (!approach.ready(who)) return false;
         Player player = FriendshipOwner.owner(who);
         if (player == null || !(who.level() instanceof ServerLevel world)
             || !FriendshipProgress.active(FriendshipRules.WALK_GIFTS, who, player)
@@ -47,15 +49,18 @@ final class WalkGifts implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        approach.begin(who);
     }
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.owner == null || !(who.level() instanceof ServerLevel world)) {
+        if (this.owner == null || !owner.isAlive() || owner.level() != who.level()
+            || !FriendshipOwner.isOwner(who, owner) || !(who.level() instanceof ServerLevel world)) {
+            end(who);
             return;
         }
-        who.getNavigation().moveTo(this.owner, 1.0);
         if (who.distanceTo(this.owner) > 3.0) {
+            if (!approach.advance(who, owner.getX(), owner.getY(), owner.getZ(), 1.0)) end(who);
             return;
         }
         long day = world.getDayTime() / FriendshipRules.DAY_TICKS;

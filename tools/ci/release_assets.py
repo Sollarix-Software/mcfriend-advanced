@@ -1,0 +1,138 @@
+"""Verify the assembled release before touching GitHub. Requires Python 3.11+."""
+import json
+import re
+from pathlib import Path
+import sys
+import tomllib
+import zipfile
+
+HOME = "https://github.com/Sollarix-Software/mcfriend-advanced"
+ICON = "assets/mcfriend/icon.png"
+DESCRIPTION = "Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета."
+TARGETS = {
+    "1.21.1": {"fabric": 65, "forge": 65, "neoforge": 65},
+    "1.20.1": {"forge": 61, "neoforge": 61},
+    "1.16.5": {"fabric": 60, "forge": 52},
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify(path, version, mc, loader):
+    with zipfile.ZipFile(path) as jar:
+        names = set(jar.namelist())
+        require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
+        require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
+        # BedPawRenderer draws directly. A block sprite here disables atlas mipmaps.
+        require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
+        require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
+        require("mcfriend.mixins.json" in names, f"{path}: missing common mixin configuration")
+        for resource in sorted(name for name in names if name.endswith("mixins.json")):
+            config = json.loads(jar.read(resource))
+            classes = [config["package"] + "." + mixin for side in ("mixins", "client", "server")
+                       for mixin in config.get(side, [])]
+            if "plugin" in config:
+                classes.append(config["plugin"])
+            for name in classes:
+                require(name.replace(".", "/") + ".class" in names, f"{path}: {resource} references missing {name}")
+        # Check each assembled port independently. Source-set overlays can replace
+        # a complete dictionary or point a vanilla model at a missing resource.
+        ui = json.loads(jar.read("assets/mcfriend/lang/ui_en.json"))
+        for key in ("Мешок II", "Мешок III", "Строительство I", "Строительство II"):
+            require(ui.get(key, "").strip() and ui[key] != key, f"{path}: missing English label for {key}")
+        model = json.loads(jar.read("assets/mcfriend/models/item/gauge.json"))
+        require(model["textures"]["layer0"] == "minecraft:item/clock_00", f"{path}: invalid gauge texture")
+        sounds = json.loads(jar.read("assets/mcfriend/sounds.json"))
+        if mc == "1.16.5":
+            # OptionalMixins adds these dynamically when the corresponding mod is present.
+            for name in ("module/FriendModules", "module/carryon/CarryOnModule", "module/patpat/PatPatModule",
+                         "mixin/CarryOnPickup", "mixin/CarryOnCapture", "mixin/PatPatReaction"):
+                require(f"net/donila/friend/{name}.class" in names, f"{path}: missing legacy class {name}")
+            require(sounds["skills.amethyst"]["sounds"] == ["minecraft:random/glass1", "minecraft:random/glass2"],
+                    f"{path}: expected legacy skill sounds")
+        for event, definition in sounds.items():
+            for sound in definition["sounds"]:
+                if isinstance(sound, dict):
+                    if sound.get("type") == "event":
+                        continue
+                    sound = sound["name"]
+                if sound.startswith("mcfriend:"):
+                    resource = "assets/mcfriend/sounds/" + sound.split(":", 1)[1] + ".ogg"
+                    require(resource in names, f"{path}: {event} references missing {resource}")
+        if loader == "fabric":
+            mod = json.loads(jar.read("fabric.mod.json"))
+            require(mod["depends"]["minecraft"] == "~" + mc and mod["id"] == "mcfriend"
+                    and mod["name"] == "Боря" and mod["authors"] == ["DoNila"]
+                    and mod["license"] == "All-Rights-Reserved" and mod["icon"] == ICON
+                    and mod["contact"]["issues"] == HOME + "/issues"
+                    and mod["contact"]["homepage"] == HOME
+                    and "net.donila.friend.fabric.McFriendFabric" in mod["entrypoints"]["main"], path)
+            entry = "fabric/McFriendFabric"
+        else:
+            neo = loader == "neoforge" and mc == "1.21.1"
+            file = "neoforge.mods.toml" if neo else "mods.toml"
+            config = tomllib.loads(jar.read("META-INF/" + file).decode())
+            mod, = config["mods"]
+            deps = {d["modId"]: d["versionRange"] for d in config["dependencies"]["mcfriend"]}
+            require(deps["minecraft"].startswith("[" + mc + ",")
+                    and ("neoforge" if neo else "forge") in deps
+                    and config["issueTrackerURL"] == HOME + "/issues"
+                    and config["license"] == "All-Rights-Reserved"
+                    and mod["modId"] == "mcfriend" and mod["displayName"] == "Боря"
+                    and mod["authors"] == "DoNila" and mod["logoFile"] == ICON
+                    and mod["displayURL"] == HOME
+                    and mod["updateJSONURL"] == HOME + f"/releases/latest/download/updates-{loader}.json", path)
+            entry = "neoforge/McFriendNeoForge" if neo else "forge/McFriendForge"
+        require(mod["version"] == version and mod["description"].strip() == DESCRIPTION, path)
+        require("net/donila/friend/" + entry + ".class" in names, path)
+        for name in names:
+            if name.startswith("net/donila/") and name.endswith(".class"):
+                header = jar.read(name)[:8]
+                require(header[:4] == b"\xca\xfe\xba\xbe" and int.from_bytes(header[6:], "big")
+                        == TARGETS[mc][loader], f"{path}: {name}")
+
+
+def feeds(version):
+    if "-" in version:
+        return {}
+    result = {}
+    for loader in ("forge", "neoforge"):
+        data = {"homepage": HOME + "/releases", "promos": {}}
+        for mc, loaders in TARGETS.items():
+            if loader in loaders:
+                data[mc] = {version: HOME + "/releases/tag/v" + version}
+                for channel in ("latest", "recommended"):
+                    data["promos"][f"{mc}-{channel}"] = version
+        result[f"updates-{loader}.json"] = data
+    return result
+
+
+def verify_revision(directory, names, expected=None):
+    revisions = set()
+    for name in names:
+        with zipfile.ZipFile(directory / name) as jar:
+            revision = jar.read("assets/mcfriend/beta.txt").decode("utf-8").strip()
+        require(re.fullmatch(r"[a-f0-9]{40}", revision), f"{name}: invalid build revision")
+        revisions.add(revision)
+    require(len(revisions) == 1, f"Mixed build revisions: {sorted(revisions)}")
+    if expected is not None:
+        require(revisions == {expected}, f"Expected {expected}, got {sorted(revisions)}")
+
+
+def prepare(directory, version, revision=None):
+    expected = {f"mcfriend-{version}-{mc}-{loader}.jar": (mc, loader)
+                for mc, loaders in TARGETS.items() for loader in loaders}
+    actual = {p.name for p in directory.iterdir()}
+    require(actual == expected.keys(), f"Unexpected or missing assets: {actual ^ expected.keys()}")
+    verify_revision(directory, expected, revision)
+    for name, (mc, loader) in expected.items():
+        verify(directory / name, version, mc, loader)
+    for name, data in feeds(version).items():
+        (directory / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    prepare(Path(sys.argv[1]), sys.argv[2], *sys.argv[3:])

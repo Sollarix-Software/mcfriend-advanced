@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Toss;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.wheel.Wheel;
@@ -675,8 +676,9 @@ public final class OwnMine {
             return;
         }
         long now2 = world3.getGameTime();
-        if (this.trip != null) {
-            this.pickaxeRequester = null;
+        if (this.trip != null || !(world3.getPlayerByUUID(this.pickaxeRequester) instanceof ServerPlayer requester)
+            || !Wheel.canOrderMine(requester, who)) {
+            this.cancelPickaxeWait();
             return;
         }
         if (now2 - this.waitingForPickaxeSince > 6000L) {
@@ -698,7 +700,7 @@ public final class OwnMine {
 
     public static int carriedTorchCount(BoryaEntity who) {
         int n = 0;
-        for (int i = 0; i < 27; i++) {
+        for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.is(Items.TORCH)) {
                 n += s.getCount();
@@ -707,7 +709,7 @@ public final class OwnMine {
         return n;
     }
 
-    public static boolean prepareTorches(BoryaEntity who) {
+    private static boolean prepareTorches(BoryaEntity who, BlockPos chest) {
         if (carriedTorchCount(who) >= 8) {
             return true;
         }
@@ -720,11 +722,11 @@ public final class OwnMine {
         if (who.level() instanceof ServerLevel world3) {
             net.donila.friend.home.HomeMemory.Home home = who.home().home();
             if (home != null && who.bag() instanceof BoryaSack sack) {
-                collectFromHome(who, world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
+                collectFromHome(who, world3, home, chest, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
                 if (carriedTorchCount(who) < 8) {
                     // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
-                    collectFromHome(who, world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
-                    collectFromHome(who, world3, home, sack, s -> s.is(Items.STICK), 4);
+                    collectFromHome(who, world3, home, chest, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
+                    collectFromHome(who, world3, home, chest, sack, s -> s.is(Items.STICK), 4);
                     craftTorchesFromBag(who, 16);
                 }
             }
@@ -741,32 +743,24 @@ public final class OwnMine {
         BoryaEntity who,
         ServerLevel world3,
         net.donila.friend.home.HomeMemory.Home home,
+        BlockPos toward,
         BoryaSack sack,
         java.util.function.Predicate<ItemStack> filter,
         int maximum
     ) {
         int must = maximum;
-        int cx = (int)Math.floor(home.x());
-        int cy = home.lower();
-        int cz = (int)Math.floor(home.z());
-        for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
-            if (must <= 0) {
-                return;
-            }
-            if (!world3.isLoaded(toward)) {
-                continue;
-            }
-            BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont
-                    && net.donila.friend.box.HomeStorage.allowed(world3, toward, home)) {
-                for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
-                    ItemStack s = cont.getItem(i);
-                    if (!s.isEmpty() && filter.test(s)) {
-                        ItemStack sample = s.copyWithCount(1);
-                        int moved = transferToSack(cont, i, sack, must);
-                        if (moved > 0) net.donila.friend.box.HomeStorage.remember(who, toward, sample);
-                        must -= moved;
-                    }
+        if (must <= 0 || !world3.isLoaded(toward) || toward.distToCenterSqr(who.position()) > 10.24
+                || !net.donila.friend.home.BoryaBed.inHome(home, toward)) return;
+        BlockEntity be = world3.getBlockEntity(toward);
+        if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont
+                && net.donila.friend.box.HomeStorage.allowed(world3, toward, home)) {
+            for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
+                ItemStack s = cont.getItem(i);
+                if (!s.isEmpty() && filter.test(s)) {
+                    ItemStack sample = s.copyWithCount(1);
+                    int moved = transferToSack(cont, i, sack, must);
+                    if (moved > 0) net.donila.friend.box.HomeStorage.remember(who, toward, sample);
+                    must -= moved;
                 }
             }
         }
@@ -792,14 +786,40 @@ public final class OwnMine {
         return false;
     }
 
+    static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
+        if (!(who.bag() instanceof BoryaSack sack)) return false;
+        if (carriedTorchCount(who) == 0) craftTorchesFromBag(who, 1);
+        for (int slot = 0; slot < BoryaSkills.bagSlots(); slot++) {
+            ItemStack stack = sack.getItem(slot);
+            if (!stack.is(Items.TORCH)) continue;
+            ItemStack payment = stack.split(1);
+            boolean placed = false;
+            try {
+                placed = place.getAsBoolean();
+                return placed;
+            } finally {
+                if (!placed) {
+                    if (sack.getItem(slot) == stack && stack.getCount() < payment.getMaxStackSize()) {
+                        stack.grow(1);
+                    } else {
+                        storeCrafted(who, sack, payment);
+                    }
+                }
+                sack.setChanged();
+            }
+        }
+        return false;
+    }
+
     private static void craftTorchesFromBag(BoryaEntity who, int torchTarget) {
-        if (!(who.bag() instanceof BoryaSack sack)) {
+        if (!(who.bag() instanceof BoryaSack bag)) {
             return;
         }
         while (carriedTorchCount(who) < torchTarget) {
+            int slots = BoryaSkills.bagSlots();
             int coalSlot = -1;
-            for (int i = 0; i < 27; i++) {
-                ItemStack s = sack.getItem(i);
+            for (int i = 0; i < slots; i++) {
+                ItemStack s = bag.getItem(i);
                 if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
                     coalSlot = i;
                     break;
@@ -808,8 +828,11 @@ public final class OwnMine {
             if (coalSlot < 0) {
                 return;
             }
+            // Stage a batch in accessible slots. A full bag must keep all ingredients.
+            var sack = new net.minecraft.world.SimpleContainer(slots);
+            for (int i = 0; i < slots; i++) sack.setItem(i, bag.getItem(i).copy());
             int stickSlot = -1;
-            for (int i = 0; i < 27; i++) {
+            for (int i = 0; i < slots; i++) {
                 if (sack.getItem(i).is(Items.STICK)) {
                     stickSlot = i;
                     break;
@@ -817,7 +840,7 @@ public final class OwnMine {
             }
             if (stickSlot < 0) {
                 int planksSlot = -1;
-                for (int i = 0; i < 27; i++) {
+                for (int i = 0; i < slots; i++) {
                     ItemStack s = sack.getItem(i);
                     if (s.is(ItemTags.PLANKS) && s.getCount() >= 2) {
                         planksSlot = i;
@@ -825,15 +848,17 @@ public final class OwnMine {
                     }
                 }
                 if (planksSlot < 0) {
-                    for (int i = 0; i < 27; i++) {
+                    for (int i = 0; i < slots; i++) {
                         ItemStack s = sack.getItem(i);
-                        if (s.is(ItemTags.LOGS)) {
+                        if (s.is(ItemTags.LOGS) && who.level() instanceof ServerLevel level) {
+                            ItemStack planks = WoodenThings.plankFrom(level, s);
+                            if (planks.getCount() < 2) continue;
                             s.shrink(1);
                             if (s.isEmpty()) {
                                 sack.setItem(i, ItemStack.EMPTY);
                             }
-                            if (!storeCrafted(who, sack, new ItemStack(Items.OAK_PLANKS, 4))) return;
-                            for (int j = 0; j < 27; j++) {
+                            if (!sack.addItem(planks).isEmpty()) return;
+                            for (int j = 0; j < slots; j++) {
                                 if (sack.getItem(j).is(ItemTags.PLANKS) && sack.getItem(j).getCount() >= 2) {
                                     planksSlot = j;
                                     break;
@@ -849,8 +874,8 @@ public final class OwnMine {
                     if (d3.isEmpty()) {
                         sack.setItem(planksSlot, ItemStack.EMPTY);
                     }
-                    if (!storeCrafted(who, sack, new ItemStack(Items.STICK, 4))) return;
-                    for (int i = 0; i < 27; i++) {
+                    if (!sack.addItem(new ItemStack(Items.STICK, 4)).isEmpty()) return;
+                    for (int i = 0; i < slots; i++) {
                         if (sack.getItem(i).is(Items.STICK)) {
                             stickSlot = i;
                             break;
@@ -871,7 +896,10 @@ public final class OwnMine {
             if (p.isEmpty()) {
                 sack.setItem(stickSlot, ItemStack.EMPTY);
             }
-            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
+            if (!sack.addItem(new ItemStack(Items.TORCH, 4)).isEmpty()) return;
+            for (int i = 0; i < slots; i++) {
+                if (!ItemStack.matches(bag.getItem(i), sack.getItem(i))) bag.setItem(i, sack.getItem(i));
+            }
         }
     }
 
@@ -965,18 +993,16 @@ public final class OwnMine {
 
     public void finishTorchChest(BoryaEntity who, ServerLevel world3) {
         UUID whose = this.torchChestOwner;
+        BlockPos chest = this.torchChest;
         OwnMine.Goal goals2 = this.torchChestTarget;
         this.torchChest = null;
         this.torchChestOwner = null;
         this.torchChestSince = -1L;
-        if (whose == null) {
-            return;
-        }
-        boolean enough = prepareTorches(who);
-        ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
-        if (enough) {
+        if (whose == null || chest == null || !(world3.getPlayerByUUID(whose) instanceof ServerPlayer player)
+                || !Wheel.canOrderMine(player, who)) return;
+        if (prepareTorches(who, chest)) {
             Wheel.prepareMine(who, whose, world3, goals2);
-        } else if (player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
+        } else if (player.distanceTo(who) <= 24.0) {
             this.requestTorches(who, player, goals2);
         } else {
             who.bubble().say2(NEED_TORCHES);
@@ -994,7 +1020,8 @@ public final class OwnMine {
     }
 
     public void answerTorchRequest(BoryaEntity who, ServerPlayer player, boolean gave) {
-        if (!player.getUUID().equals(this.torchRequester)) {
+        if (!player.getUUID().equals(this.torchRequester) || !Wheel.canOrderMine(player, who)
+                || player.distanceTo(who) > 24.0 || who.level().getGameTime() - this.torchRequestSince >= 500L) {
             return;
         }
         OwnMine.Goal goals2 = this.torchRequestTarget;
@@ -1011,6 +1038,8 @@ public final class OwnMine {
         }
         if (gave && prepareTorchesFromBag(who) && who.level() instanceof ServerLevel level) {
             Wheel.prepareMine(who, player.getUUID(), level, goals2);
+        } else if (gave) {
+            requestTorches(who, player, goals2);
         } else {
             who.bubble().say2(NEED_TORCHES);
         }
@@ -1026,19 +1055,19 @@ public final class OwnMine {
         }
         UUID whose = this.torchRequester;
         OwnMine.Goal goals2 = this.torchRequestTarget;
+        ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
+        boolean leave2 = player == null || !Wheel.canOrderMine(player, who) || player.distanceTo(who) > 24.0;
+        if (leave2 || world3.getGameTime() - this.torchRequestSince >= 500L) {
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            who.bubble().say2(NEED_TORCHES);
+            return;
+        }
         // Если игрок просто бросил факелы на землю и Боря их подобрал
         if (carriedTorchCount(who) > this.previousTorchRequest && prepareTorchesFromBag(who)) {
             this.torchRequester = null;
             this.torchRequestSince = -1L;
             Wheel.prepareMine(who, whose, world3, goals2);
-            return;
-        }
-        ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
-        boolean leave2 = player == null || !player.isAlive() || player.distanceTo(who) > 24.0;
-        if (leave2 || world3.getGameTime() - this.torchRequestSince >= 500L) {
-            this.torchRequester = null;
-            this.torchRequestSince = -1L;
-            who.bubble().say2(NEED_TORCHES);
         }
     }
 

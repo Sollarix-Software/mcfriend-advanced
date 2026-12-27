@@ -184,6 +184,7 @@ implements Task {
     }
 
     private Step whatHome(BoryaEntity who, ServerWorld world3, BlockStock stock) {
+        if (who.homeRepair().defersRestock(world3.getTime())) return null;
         Inventory inventory;
         HomeMemory.Home home = who.home().home();
         if (home == null || !stock.byOwnHome(who) || !((inventory = who.bag()) instanceof BoryaSack)) {

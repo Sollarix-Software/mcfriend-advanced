@@ -1,9 +1,12 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.nbt.NbtCompound;
 import net.donila.friend.net.PacketCodec;
 import net.donila.friend.net.CustomPayload;
 import net.donila.friend.platform.Network;
@@ -21,9 +24,23 @@ public final class HomeSkillNetwork {
         Network network = Platform.get().network();
         network.c2s(Buy.TYPE, Buy.CODEC);
         network.s2c(State.TYPE, State.CODEC);
+        network.c2s(Shown.TYPE, Shown.CODEC);
+        network.onServer(Shown.TYPE, (shown, context) -> context.execute(() -> {
+            if (!context.player().isAlive() || context.player().isSpectator()) return;
+            switch (shown.kind) {
+                case TREE -> SkillRules.showTree(shown.branch, shown.walls, shown.nodes);
+                case TIER -> SkillRules.showTier(shown.branch, shown.tier);
+                case LOCK -> FightProgress.lockBroke(OpenSkills.fight());
+                case PICKAXE -> {
+                    if (MineProgress.take(MineProgress.PICKAXE)) MineProgress.showPickaxe();
+                }
+                case WINDOW -> MineProgress.windowMineOpens();
+                case RETURN -> MineProgress.inGame();
+            }
+        }));
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
-            String id = BoryaSkills.homeSkill(buy.index);
-            if (id != null && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
+            if (context.player().isAlive() && !context.player().isSpectator()
+                    && SkillRules.buy(buy.branch, buy.node)) broadcast(context.server());
             else send(context.player(), snapshot());
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
@@ -35,8 +52,14 @@ public final class HomeSkillNetwork {
 
     @ClientOnly
     public static void registerClient() {
-        Platform.get().network().onClient(State.TYPE, (state, context) -> context.execute(() -> client = state));
-        Platform.get().client().playDisconnect((handler, minecraft) -> client = null);
+        Platform.get().network().onClient(State.TYPE, (state, context) -> context.execute(() -> {
+            WorldSkills.receive(state.data);
+            client = state;
+        }));
+        Platform.get().client().playDisconnect((handler, minecraft) -> {
+            client = null;
+            WorldSkills.receive(null);
+        });
     }
 
     private static State snapshot() {
@@ -47,7 +70,8 @@ public final class HomeSkillNetwork {
             if (serverLearned(id)) learned |= 1 << i;
             if (serverReachable(id)) reachable |= 1 << i;
         }
-        return new State(learned, reachable, BoryaProgress.points(), BuildingProgress.earned());
+        return new State(learned, reachable, BoryaProgress.points(), BuildingProgress.earned(),
+                WorldSkills.get().writeNbt(new NbtCompound()));
     }
 
     private static void broadcast(MinecraftServer server) {
@@ -110,7 +134,13 @@ public final class HomeSkillNetwork {
         int available = BuildingProgress.upgrade(id) ? buildingPoints() : points(BoryaProgress.points());
         if (index < 0 || !reachable(id) || available <= 0
                 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
-        Platform.get().sendToServer(new Buy(index));
+        return buy(OpenSkills.BORYA, id);
+    }
+
+    @ClientOnly
+    public static boolean buy(String branch, String node) {
+        if (!Platform.get().canSendToServer(Buy.TYPE)) return false;
+        Platform.get().sendToServer(new Buy(branch, node));
         return true;
     }
 
@@ -119,23 +149,83 @@ public final class HomeSkillNetwork {
         return index >= 0 && (mask & (1 << index)) != 0;
     }
 
-    private record Buy(int index) implements CustomPayload {
-        static final CustomPayload.Id<Buy> TYPE = new CustomPayload.Id<>(McFriend.id("home_skill_buy"));
+    public enum Notice { TREE, TIER, LOCK, PICKAXE, WINDOW, RETURN }
+
+    @ClientOnly
+    public static void notice(Notice kind) {
+        report(new Shown(kind, "", 0, List.of(), List.of()));
+    }
+
+    @ClientOnly
+    public static void showTier(String branch, int tier) {
+        report(new Shown(Notice.TIER, branch, tier, List.of(), List.of()));
+    }
+
+    @ClientOnly
+    public static void showTree(String branch, List<Integer> walls, List<String> nodes) {
+        if (walls.size() <= 8 && nodes.size() <= 32) {
+            report(new Shown(Notice.TREE, branch, 0, new ArrayList<>(walls), new ArrayList<>(nodes)));
+        }
+    }
+
+    @ClientOnly
+    private static void report(Shown shown) {
+        if (Platform.get().canSendToServer(Shown.TYPE)) Platform.get().sendToServer(shown);
+    }
+
+    private record Shown(Notice kind, String branch, int tier, List<Integer> walls, List<String> nodes) implements CustomPayload {
+        static final CustomPayload.Id<Shown> TYPE = new CustomPayload.Id<>(McFriend.id("skill_shown_v4"));
+        static final PacketCodec<PacketByteBuf, Shown> CODEC = PacketCodec.ofStatic(
+            (buf, message) -> {
+                buf.writeByte(message.kind.ordinal());
+                buf.writeString(message.branch, 32);
+                buf.writeByte(message.tier);
+                buf.writeByte(message.walls.size());
+                for (int wall : message.walls) buf.writeByte(wall);
+                buf.writeByte(message.nodes.size());
+                for (String node : message.nodes) buf.writeString(node, 32);
+            }, buf -> {
+                Notice kind = Notice.values()[bounded(buf, Notice.values().length - 1)];
+                String branch = buf.readString(32);
+                int tier = buf.readUnsignedByte();
+                List<Integer> walls = new ArrayList<>();
+                List<String> nodes = new ArrayList<>();
+                for (int i = bounded(buf, 8); i > 0; i--) walls.add((int) buf.readUnsignedByte());
+                for (int i = bounded(buf, 32); i > 0; i--) nodes.add(buf.readString(32));
+                return new Shown(kind, branch, tier, walls, nodes);
+            });
+
+        private static int bounded(PacketByteBuf buf, int limit) {
+            int value = buf.readUnsignedByte();
+            if (value > limit) throw new io.netty.handler.codec.DecoderException("Invalid skill notice");
+            return value;
+        }
+
+        @Override public CustomPayload.Id<Shown> getId() { return TYPE; }
+    }
+
+    private record Buy(String branch, String node) implements CustomPayload {
+        static final CustomPayload.Id<Buy> TYPE = new CustomPayload.Id<>(McFriend.id("skill_buy_v4"));
         static final PacketCodec<PacketByteBuf, Buy> CODEC = PacketCodec.ofStatic(
-            (buf, buy) -> buf.writeByte(buy.index), buf -> new Buy(buf.readUnsignedByte()));
+            (buf, buy) -> {
+                buf.writeString(buy.branch, 32);
+                buf.writeString(buy.node, 32);
+            }, buf -> new Buy(buf.readString(32), buf.readString(32)));
         @Override public CustomPayload.Id<Buy> getId() { return TYPE; }
     }
 
-    private record State(int learned, int reachable, int points, int buildingEarned) implements CustomPayload {
-        static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("home_skill_state_v2"));
+    private record State(int learned, int reachable, int points, int buildingEarned, NbtCompound data) implements CustomPayload {
+        static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("skill_state_v4"));
         static final PacketCodec<PacketByteBuf, State> CODEC = PacketCodec.ofStatic(
             (buf, state) -> {
-                buf.writeByte(state.learned);
+                buf.writeShort(state.learned);
                 buf.writeShort(state.reachable);
                 buf.writeVarInt(state.points);
                 buf.writeByte(state.buildingEarned);
+                buf.writeNbt(state.data);
             },
-            buf -> new State(buf.readUnsignedByte(), buf.readUnsignedShort(), buf.readVarInt(), buf.readUnsignedByte()));
+            buf -> new State(buf.readUnsignedShort(), buf.readUnsignedShort(), buf.readVarInt(), buf.readUnsignedByte(),
+                java.util.Objects.requireNonNull(buf.readNbt())));
         @Override public CustomPayload.Id<State> getId() { return TYPE; }
     }
 }

@@ -567,7 +567,11 @@ extends Screen {
         this.client.getSoundManager().play((SoundInstance)PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, (float)1.0f));
         toward.pressed = true;
         this.choiceIn = Util.getMeasuringTimeMs();
-                Platform.get().sendToServer(new WheelPick(toward.answer.id(), this.wheel.bed()));
+        if ("crafting_order".equals(toward.answer.id())) {
+            this.client.openScreen(new CraftingOrderScreen());
+            return;
+        }
+        Platform.get().sendToServer(new WheelPick(toward.answer.id(), this.wheel.bed()));
         if (this.client.player != null) {
             this.client.player.sendMessage((Text)new LiteralText((String)(Language.tr("Выбрано: ") + Language.tr(toward.answer.text()))), true);
         }

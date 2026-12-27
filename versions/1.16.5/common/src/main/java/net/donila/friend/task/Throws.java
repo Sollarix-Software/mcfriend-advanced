@@ -173,6 +173,11 @@ public final class Throws {
         return b != null && b.judgment == Judgment.FLIES;
     }
 
+    public boolean isGift(ItemEntity e) {
+        Throw b = this.all.get(e.getUuid());
+        return b != null && b.judgment == Judgment.GIFT;
+    }
+
     public Boolean judgment(ItemEntity e) {
         Throw b = this.all.get(e.getUuid());
         if (b == null || b.judgment == Judgment.FLIES) {

@@ -339,13 +339,13 @@ public final class Farming implements Task {
         if (task2 == TASK_WITH_TAKE) {
             ItemStack TOOL = new ItemStack((ItemConvertible)Items.IRON_HOE);
             List<ItemStack> loot = Block.getDroppedStacks(st, world3, p, null, (Entity)who, TOOL);
-            world3.breakBlock(p, false, (Entity)who);
+            if (!world3.breakBlock(p, false, (Entity)who)) return;
             HouseholdChests.placedDrop(who, loot);
             world3.playSound(null, p, SoundEvents.BLOCK_CROP_BREAK, SoundCategory.BLOCKS, 0.9f, 1.0f);
             world3.spawnParticles((ParticleEffect)ParticleTypes.COMPOSTER, (double)p.getX() + 0.5, (double)p.getY() + 0.3, (double)p.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.02);
         } else if (task2 == TASK_FRUIT || task2 == TASK_REEDS) {
             List<ItemStack> loot = Block.getDroppedStacks(st, world3, p, null, (Entity)who, ItemStack.EMPTY);
-            world3.breakBlock(p, false, (Entity)who);
+            if (!world3.breakBlock(p, false, (Entity)who)) return;
             HouseholdChests.placedDrop(who, loot);
             world3.spawnParticles((ParticleEffect)ParticleTypes.HAPPY_VILLAGER, (double)p.getX() + 0.5, (double)p.getY() + 0.4, (double)p.getZ() + 0.5, 5, 0.25, 0.2, 0.25, 0.02);
         } else if (task2 == TASK_PLANTED) {
@@ -358,17 +358,18 @@ public final class Farming implements Task {
                 return;
             }
             boolean save = who.getRandom().nextDouble() < this.chanceNSaveItSeeds();
-            if (!save && !HouseholdChests.spendConsumable(who, s -> s.getItem() == seed.getItem(), 1)) {
-                return;
+            if (!world3.setBlockState(p, b.getDefaultState(), 3)) return;
+            if (!save) {
+                seed.decrement(1);
+                who.bag().markDirty();
             }
-            world3.setBlockState(p, b.getDefaultState(), 3);
             world3.playSound(null, p, SoundEvents.ITEM_CROP_PLANT, SoundCategory.BLOCKS, 0.8f, 1.0f);
             world3.spawnParticles((ParticleEffect)ParticleTypes.COMPOSTER, (double)p.getX() + 0.5, (double)p.getY() + 0.2, (double)p.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.02);
         } else if (task2 == TASK_TILL) {
             if (!HouseholdChests.existsInSack(who, THIS_HOE)) {
                 return;
             }
-            world3.setBlockState(p, Blocks.FARMLAND.getDefaultState(), 3);
+            if (!world3.setBlockState(p, Blocks.FARMLAND.getDefaultState(), 3)) return;
             HouseholdChests.wearTool(who, THIS_HOE);
             world3.playSound(null, p, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 0.9f, 1.0f);
             world3.spawnParticles((ParticleEffect)ParticleTypes.COMPOSTER, (double)p.getX() + 0.5, (double)p.getY() + 1.05, (double)p.getZ() + 0.5, 5, 0.25, 0.1, 0.25, 0.02);

@@ -1001,18 +1001,19 @@ public final class Eat implements Task {
     private void exists(BoryaEntity who) {
         if (this.food.isEmpty()) {
             this.tookOff(who);
-            this.ate(who);
+            this.ended = true;
         } else if (this.wait < this.pause) {
             this.wait++;
             if (this.wait == this.pause && this.inHand) {
                 who.startUsingItem(InteractionHand.MAIN_HAND);
             }
         } else if (++this.chew >= this.chew2) {
-            if (this.inHand && !who.isUsingItem()) {
+            // The hand holds a visual copy. Modded items can finish using it early.
+            if (!hasPortion(who)) {
                 this.tookOff(who);
-                this.ate(who);
+                this.ended = true;
             } else {
-                if (this.inHand) {
+                if (this.inHand && who.isUsingItem()) {
                     who.stopUsingItem();
                 }
 
@@ -1039,6 +1040,13 @@ public final class Eat implements Task {
                 this.ate(who);
             }
         }
+    }
+
+    private boolean hasPortion(BoryaEntity who) {
+        for (int i = 0; i < who.bag().getContainerSize(); i++) {
+            if (who.bag().getItem(i) == this.food) return Food.edible(this.food);
+        }
+        return false;
     }
 
     private void ate(BoryaEntity who) {

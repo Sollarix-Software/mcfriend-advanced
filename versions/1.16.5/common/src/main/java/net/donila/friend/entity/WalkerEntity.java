@@ -429,16 +429,39 @@ extends PathAwareEntity {
             list.add(stack.writeNbt(one));
         }
         tag.put("Мешок", (NbtElement)list);
+        if (!unreadBag.isEmpty()) tag.put("МешокВосстановление", unreadBag.copy());
     }
+
+    private NbtList unreadBag = new NbtList();
 
     private void readBag(NbtCompound tag) {
         this.bag.clear();
         NbtList list = tag.getList("Мешок", 10);
-        for (int i = 0; i < list.size(); ++i) {
+        unreadBag = tag.getList("МешокВосстановление", 10).copy();
+        boolean[] seen = new boolean[this.bag.size()];
+        for (int i = 0; i < list.size(); i++) {
             NbtCompound one = list.getCompound(i);
-            int slot = one.getByte("Место") & 0xFF;
-            if (slot >= this.bag.size()) continue;
-            this.bag.setStack(slot, ItemStack.fromNbt(one));
+            int slot = one.getByte("Место") & 255;
+            if (!one.contains("Место", 1) || slot >= seen.length || seen[slot]) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            ItemStack stack;
+            try {
+                stack = ItemStack.fromNbt(one);
+            } catch (RuntimeException invalid) {
+                unreadBag.add(one.copy());
+                continue;
+            }
+            // Normal insertion can relocate equipment or clamp counts. Never let it
+            // overwrite another saved slot or silently discard part of a stack.
+            if (stack.isEmpty() || stack.getCount() > Math.min(this.bag.getMaxCountPerStack(), stack.getMaxCount())
+                    || (this.bag instanceof BoryaSack && !BoryaSack.fit(slot, stack))) {
+                unreadBag.add(one.copy());
+            } else {
+                seen[slot] = true;
+                this.bag.setStack(slot, stack);
+            }
         }
     }
 
@@ -908,6 +931,8 @@ extends PathAwareEntity {
 
     protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean causedByPlayer) {
         super.dropEquipment(source, lootingMultiplier, causedByPlayer);
+        if (this instanceof BoryaEntity) ((BoryaEntity) this).tasks().craftingOrder().dropOnDeath((BoryaEntity) this);
+        if (this instanceof BoryaEntity) ((BoryaEntity) this).friendshipState().loot.release((BoryaEntity) this);
         for (int slot = 0; slot < this.bag.size(); ++slot) {
             ItemStack stack = this.bag.getStack(slot);
             if (stack.isEmpty()) continue;

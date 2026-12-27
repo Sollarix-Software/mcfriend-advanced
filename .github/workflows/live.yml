@@ -16,11 +16,14 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live.yml'
+      - '.github/actions/forge-gradle/**'
       - 'tools/ci/**'
+      - '!tools/ci/route-load/**'
       - 'tools/recovery_smoke.py'
       - 'tools/world_upgrade_smoke.py'
       - 'modules/**'
-      - 'loaders/**'
+      - 'loaders/*-1.21.1/**'
+      - 'loaders/*.*'
       - 'versions/**'
 
 concurrency:
@@ -33,10 +36,11 @@ permissions:
 env:
   MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
   PYTHONPATH: ${{ github.workspace }}/tools/ci
+  MCFRIEND_REUSE_LOADER: "1"
 
 jobs:
   live:
-    name: live-${{ matrix.target }}
+    name: live-${{ matrix.target }}${{ matrix.suite && format('-{0}', matrix.suite) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -46,6 +50,11 @@ jobs:
           - target: fabric-1.21.1
             dir: loaders/fabric-1.21.1
             java: "21"
+          # The rename migration creates the baseline used by the wildlife test.
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+            suite: history
           - target: forge-1.21.1
             dir: loaders/forge-1.21.1
             java: "21"
@@ -55,6 +64,11 @@ jobs:
           - target: forge-1.20.1
             dir: versions/forge-1.20.1/forge
             java: "21"
+          # Run the long optional-mod suite alongside the world and client scenarios.
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            suite: mods
           - target: fabric-1.16.5
             dir: versions/1.16.5/fabric
             java: "21"
@@ -75,7 +89,10 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
 
+      - uses: ./.github/actions/forge-gradle
+        if: matrix.target == 'forge-1.21.1'
       - name: Gradle
+        if: "matrix.target != 'forge-1.21.1'"
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
@@ -84,9 +101,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', '!tools/ci/route-load/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-
+            mcfriend-ci-downloads-${{ runner.os }}-${{ matrix.target }}-${{ matrix.suite && format('{0}-', matrix.suite) || '' }}
 
       - name: Версия сборки
         id: ver
@@ -104,7 +121,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER"
 
       - name: Verify Dynamic Trees felling on Fabric 1.21.1
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           (cd loaders/fabric-1.21.1 && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
@@ -112,7 +129,7 @@ jobs:
           python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
 
       - name: Verify Fabric skill screen with menu blur enabled
-        if: matrix.target == 'fabric-1.21.1'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -130,7 +147,7 @@ jobs:
           grep -F 'CI_FABRIC_SKILL_PANEL_OK' fabric-skills.log
 
       - name: Upload Fabric skill screen evidence
-        if: always() && matrix.target == 'fabric-1.21.1'
+        if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         uses: actions/upload-artifact@v4
         with:
           name: fabric-1.21.1-skill-screen
@@ -139,7 +156,7 @@ jobs:
             ${{ matrix.dir }}/fabric-skills.log
 
       - name: Verify addressed Borya chat in the Fabric client
-        if: matrix.target == 'fabric-1.21.1'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
@@ -151,7 +168,7 @@ jobs:
           python3 -u tools/ci/addressed_chat.py "$jar" "$RUNNER_TEMP/addressed-chat"
 
       - name: Upload Fabric chat evidence
-        if: always() && matrix.target == 'fabric-1.21.1'
+        if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         uses: actions/upload-artifact@v4
         with:
           name: fabric-1.21.1-addressed-chat
@@ -160,6 +177,7 @@ jobs:
             loaders/fabric-1.21.1/run/logs/latest.log
 
       - name: Save and reopen a world from the previous release
+        if: matrix.suite != 'mods' && matrix.suite != 'history'
         env:
           TARGET: ${{ matrix.target }}
           PROJECT: ${{ matrix.dir }}
@@ -171,9 +189,13 @@ jobs:
           test -n "$jar"
           python3 -u tools/world_upgrade_smoke.py "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+          if [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            python3 -u tools/world_upgrade_smoke.py --baseline 1.0.8 "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade-old" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade-old.log"
+          fi
 
       - name: Read the upgraded world in the client
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.suite != 'mods' && matrix.suite != 'history' && (matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5')
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -190,13 +212,27 @@ jobs:
             bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
             --console=plain -PworldUpgradeClient 2>&1 | tee "$RUNNER_TEMP/world-upgrade-client.log"
           grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          if [[ "${{ matrix.target }}" == fabric-1.16.5 ]]; then
+            grep -F 'CI_BED_ACCESS_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_SACK_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_SHEARING_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_EXPEDITION_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_REVIVAL_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_FRIENDSHIP_ITEMS_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_LOOT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_ORDER_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_ESCORT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_TARGET_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_WINDOW_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_ORDER_SCREEN_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          fi
           if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then
             echo "First join spawned a duplicate companion"
             exit 1
           fi
 
       - name: Upload world update evidence
-        if: always()
+        if: always() && matrix.suite != 'mods' && matrix.suite != 'history'
         uses: actions/upload-artifact@v4
         with:
           name: world-upgrade-${{ matrix.target }}
@@ -205,10 +241,11 @@ jobs:
             ${{ runner.temp }}/world-upgrade.log
             ${{ runner.temp }}/world-upgrade/before.log
             ${{ runner.temp }}/world-upgrade/after.log
+            ${{ runner.temp }}/world-upgrade/reopen.log
             ${{ runner.temp }}/world-upgrade-client.log
 
       - name: Verify skill rendering and Borya revival in the Forge client
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite != 'mods' && matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -234,7 +271,7 @@ jobs:
           fi
 
       - name: Upload Forge client screenshots and log
-        if: always() && matrix.target == 'forge-1.20.1'
+        if: always() && matrix.suite != 'mods' && matrix.target == 'forge-1.20.1'
         uses: actions/upload-artifact@v4
         with:
           name: forge-1.20.1-client-acceptance
@@ -243,21 +280,27 @@ jobs:
             ${{ matrix.dir }}/run/logs/latest.log
             ${{ matrix.dir }}/forge-client.log
 
+      - name: Build the Forge 1.20.1 integration probe
+        if: matrix.target == 'forge-1.20.1'
+        working-directory: ${{ matrix.dir }}
+        run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain
+
       - name: Exercise packaged integrations and inventory migration
-        if: matrix.target != 'neoforge-1.20.1'
+        env:
+          MCFRIEND_TEST_CORPSE: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '1' || '0' }}
+        if: matrix.suite != 'mods' && matrix.suite != 'history' && matrix.target != 'neoforge-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
           test -n "$jar"
           probe=()
           if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
-            (cd versions/forge-1.20.1/forge && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain)
             probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
           fi
           python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
 
       - name: Verify the Ad Astra oxygen boundary
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -265,7 +308,7 @@ jobs:
           python3 -u tools/ci/adastra.py "$jar" "${probe[0]}" "$RUNNER_TEMP/adastra"
 
       - name: Verify the Ice and Fire dragon reactions
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -273,7 +316,7 @@ jobs:
           python3 -u tools/ci/ice_and_fire.py "$jar" "${probe[0]}" "$RUNNER_TEMP/ice-and-fire"
 
       - name: Verify observable From The Fog signals
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -281,7 +324,7 @@ jobs:
           python3 -u tools/ci/from_the_fog.py "$jar" "${probe[0]}" "$RUNNER_TEMP/from-the-fog"
 
       - name: Verify the optional Butchercraft integration
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -289,7 +332,7 @@ jobs:
           python3 -u tools/ci/butchercraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/butchercraft"
 
       - name: Boot the server with Applied Energistics 2
-        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        if: matrix.suite == 'mods' || matrix.target == 'neoforge-1.21.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -300,14 +343,14 @@ jobs:
           python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2" "${probe[@]}"
 
       - name: Boot the server with Simple Voice Chat
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history') || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
           python3 -u tools/ci/simple_voice.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/simple-voice"
 
       - name: Boot the server with TaCZ
-        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        if: matrix.suite == 'mods' || matrix.target == 'neoforge-1.21.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
@@ -326,7 +369,7 @@ jobs:
           python3 -u tools/ci/scorched_guns.py "$jar" "$RUNNER_TEMP/scorched-guns"
 
       - name: Boot the server with recovery integrations
-        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        if: matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods'
         shell: bash
         run: |
           set -euo pipefail
@@ -341,14 +384,14 @@ jobs:
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
 
       - name: Verify the packaged Emotecraft adapter
-        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.target == 'neoforge-1.21.1' || matrix.suite == 'mods' || matrix.target == 'fabric-1.16.5'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
           python3 -u tools/ci/emotecraft_server.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/emotecraft"
 
       - name: Exercise Create block collision and kinetic hazards
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -356,7 +399,7 @@ jobs:
           python3 -u tools/ci/create_terrain.py "$jar" "${probe[0]}" "$RUNNER_TEMP/create"
 
       - name: Exercise the optional Weather2 integration on Forge 1.20.1
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         shell: bash
         run: |
           set -euo pipefail
@@ -364,7 +407,7 @@ jobs:
           python3 -u tools/ci/weather2.py "$jar" "$RUNNER_TEMP/weather2"
 
       - name: Fetch the last pre-rename sources for the world upgrade test
-        if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
+        if: matrix.target == 'neoforge-1.20.1' || matrix.suite == 'history'
         uses: actions/checkout@v4
         with:
           ref: d4d463ae1560f72328f91027ec8b7d1f7ee57b35
@@ -372,7 +415,7 @@ jobs:
           persist-credentials: false
 
       - name: Exercise SecurityCraft block protection
-        if: matrix.target == 'forge-1.20.1'
+        if: matrix.suite == 'mods'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -380,7 +423,7 @@ jobs:
           python3 -u tools/ci/securitycraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/securitycraft"
 
       - name: Upgrade a Fabric 1.21.1 world across the rename
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           root="$GITHUB_WORKSPACE/loaders/fabric-1.21.1"
@@ -427,7 +470,7 @@ jobs:
           done
 
       - name: Exercise Zombie Awareness and Naturalist on Fabric 1.21.1
-        if: matrix.target == 'fabric-1.21.1'
+        if: matrix.suite == 'history'
         run: |
           set -euo pipefail
           baseline="$RUNNER_TEMP/fabric-upgrade"
@@ -628,8 +671,11 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; tail -100 carryon.log' EXIT
           until grep -Fq 'For help, type "help"' carryon.log; do kill -0 "$server_pid"; sleep 1; done
-          printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_carryon_test' 'stop' >&3
+          printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_inventory_test tooltip' 'mcfriend_inventory_test shearing' 'mcfriend_inventory_test expedition' 'mcfriend_carryon_test' 'stop' >&3
           wait "$server_pid"
+          grep -F 'CI_TOOLTIP_PRIVACY_OK' carryon.log
+          grep -F 'CI_SHEARING_OK' carryon.log
+          grep -F 'CI_EXPEDITION_20_OK' carryon.log
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
 
   forge-legacy:
@@ -651,32 +697,29 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          key: mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-${{ hashFiles('.github/workflows/live.yml', 'tools/ci/**', '!tools/ci/route-load/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
           restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-
+            mcfriend-ci-downloads-${{ runner.os }}-forge-1.16.5-
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
           base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
           test -n "$base"
           version="$base-dev+$(git rev-parse --short HEAD)"
-          for attempt in 1 2 3; do
-            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
-              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
-              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
-              break
-            fi
-            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
-              exit 1
-            fi
-            sleep "$((attempt * 15))"
-          done
+          python3 -u versions/1.16.5/tools/forge_pipeline.py \
+            --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
+            2>&1 | tee "$RUNNER_TEMP/forge-build.log"
       - name: Save and reopen a Forge 1.16.5 world from the previous release
         run: |
           set -euo pipefail
           python3 -u tools/world_upgrade_smoke.py forge-1.16.5 \
             versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+          if [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            python3 -u tools/world_upgrade_smoke.py --baseline 1.0.8 forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade-old" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade-old.log"
+          fi
       - name: Upload Forge 1.16.5 world update evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -687,6 +730,7 @@ jobs:
             ${{ runner.temp }}/world-upgrade.log
             ${{ runner.temp }}/world-upgrade/before.log
             ${{ runner.temp }}/world-upgrade/after.log
+            ${{ runner.temp }}/world-upgrade/reopen.log
       - name: Exercise packaged integrations on Forge 1.16.5
         run: |
           python3 -u tools/ci/serene_seasons.py forge-1.16.5 \

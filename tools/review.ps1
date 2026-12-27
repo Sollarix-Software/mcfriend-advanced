@@ -113,16 +113,7 @@ if ($commonTouched.Count -gt 0 -or $versionCommonTouched.Count -gt 0) {
 }
 
 Write-Output '### Затронутые цели'
-$affected = New-Object System.Collections.Generic.List[string]
-if (@($files | Where-Object { $_ -like 'common/*' }).Count -gt 0) {
-    $affected.AddRange([string[]]@('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1'))
-}
-if (@($files | Where-Object { $_ -like 'versions/forge-1.20.1/*' }).Count -gt 0) { $affected.Add('forge-1.20.1') }
-if (@($files | Where-Object { $_ -like 'loaders/fabric*' }).Count -gt 0) { $affected.Add('fabric-1.21.1') }
-if (@($files | Where-Object { $_ -like 'loaders/forge*' }).Count -gt 0) { $affected.Add('forge-1.21.1') }
-if (@($files | Where-Object { $_ -like 'loaders/neoforge*' }).Count -gt 0) { $affected.Add('neoforge-1.21.1') }
-
-$affected = @($affected | Sort-Object -Unique)
+$affected = @(& (Join-Path $PSScriptRoot 'affected-targets.ps1') -Paths $files)
 if ($affected.Count -eq 0) {
     Write-Output '  только документация/инструменты — сборка не требуется'
 }
@@ -133,7 +124,7 @@ Write-Output ''
 
 if ($Build -and $affected.Count -gt 0) {
     Write-Output '### Сборка'
-    $buildArgs = @('-Targets', ($affected -join ','), '-File', (Join-Path $PSScriptRoot 'build-all.ps1'))
+    $buildArgs = @('-File', (Join-Path $PSScriptRoot 'build-all.ps1'), '-Targets', ($affected -join ','))
     & powershell -NoProfile -ExecutionPolicy Bypass @buildArgs
     Write-Output ''
 }

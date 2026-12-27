@@ -318,7 +318,7 @@ public final class ModSettingsScreen extends Screen {
             y += 22;
         } else if (urlFixed) {
             captions.add(new Caption(x, y + 6, Component.translatable("mcfriend.settings.line",
-                Component.translatable("mcfriend.settings.ai.url"), Component.literal(shown.fixedUrl()))));
+                Component.translatable("mcfriend.settings.ai.url"), Component.literal(AiSettings.url()))));
             y += 22;
         }
         if (key) {
@@ -680,6 +680,7 @@ public final class ModSettingsScreen extends Screen {
             case "carryon" -> Component.translatable("mcfriend.settings.integration.carryon");
             case "farmersdelight" -> Component.translatable("mcfriend.settings.integration.delight");
             case "dynamictrees" -> Component.translatable("mcfriend.settings.integration.dynamictrees");
+            case "thebrokenscript" -> Component.literal("The Broken Script");
             case "emotecraft" -> Component.translatable("mcfriend.settings.integration.emotecraft");
             case "exposure" -> Component.translatable("mcfriend.settings.integration.exposure");
             case "handlight" -> Component.translatable("mcfriend.settings.integration.handlight");

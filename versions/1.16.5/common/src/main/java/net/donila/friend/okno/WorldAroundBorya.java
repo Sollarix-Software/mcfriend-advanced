@@ -47,18 +47,29 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.ChunkLightingView;
 
 public final class WorldAroundBorya {
+    // A loaded 1.16 chunk stores all-air sections as null. Keep them traversable
+    // and send an empty section when previously visible blocks disappear.
+    private static final ChunkSection[] AIR = new ChunkSection[16];
+    static {
+        for (int y = 0; y < AIR.length; y++) AIR[y] = new ChunkSection(y << 4);
+    }
+
+    private static ChunkSection sectionAt(WorldChunk chunk, int y) {
+        ChunkSection section = chunk.getSectionArray()[y];
+        return section == null ? AIR[y] : section;
+    }
+
     public static final int AROUND = 2;
     public static final int UP_DOWN = 1;
     static final int BOUND = 700000;
     static final long FLOOD_TIME_N_IN = 20L;
-    static final Map<Integer, WorldAroundBorya.Seen> SAW = new HashMap<>();
     static final int POUR_MORE_TO = 32768;
 
     private WorldAroundBorya() {
     }
 
-    public static boolean sawBorya(BoryaEntity borya, double x, double y, double z) {
-        WorldAroundBorya.Seen in = SAW.get(borya.getEntityId());
+    public static boolean sawBorya(Sent viewer, double x, double y, double z) {
+        WorldAroundBorya.Seen in = viewer.saw22;
         return in == null || in.saw(MathHelper.floor(x), MathHelper.floor(y), MathHelper.floor(z), false);
     }
 
@@ -81,7 +92,7 @@ public final class WorldAroundBorya {
                 for (int dy = 0; dy <= 2; dy++) {
                     int y = sy - 1 + dy;
                     if (chunk != null && y >= 0 && y < maxSection) {
-                        sections[(dx * 3 + dy) * 5 + dz] = chunk.getSectionArray()[y];
+                        sections[(dx * 3 + dy) * 5 + dz] = sectionAt(chunk, y);
                     }
                 }
             }
@@ -233,8 +244,12 @@ public final class WorldAroundBorya {
     private static ChunkSection copies(ChunkSection was) {
         ChunkSection became = new ChunkSection(was.getYOffset());
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer(was.getPacketSize()));
-        was.toPacket(buf);
-        became.fromPacket(buf);
+        try {
+            was.toPacket(buf);
+            became.fromPacket(buf);
+        } finally {
+            buf.release();
+        }
         return became;
     }
 
@@ -243,7 +258,7 @@ public final class WorldAroundBorya {
             return null;
         } else {
             if (was.borya != borya.getEntityId() || was.world3 != world3.getRegistryKey()) {
-                was.piece2.clear();
+                was.clear();
                 was.borya = borya.getEntityId();
                 was.world3 = world3.getRegistryKey();
             }
@@ -259,7 +274,6 @@ public final class WorldAroundBorya {
                 was.sawWhere = stands;
                 was.sawIn = now2;
                 was.sawNumber++;
-                SAW.put(borya.getEntityId(), was.saw22);
             }
 
             Map<Long, BoryaWindowWorld.Piece> raw = new HashMap<>();
@@ -274,7 +288,7 @@ public final class WorldAroundBorya {
                             int y = sy + dy;
                             if (y >= 0 && y < maxSection) {
                                 long where = ChunkSectionPos.asLong(sx + dx, y, sz + dz);
-                                BoryaWindowWorld.Piece how = tookOff(world3, where, chunk.getSectionArray()[y]);
+                                BoryaWindowWorld.Piece how = tookOff(world3, where, sectionAt(chunk, y));
                                 raw.put(where, how);
                                 WorldAroundBorya.Snapshot previous = was.snapshot.get(where);
                                 if (!flooded && was.saw22 != null && previous != null && previous.raw() != print(how)) {
@@ -320,11 +334,11 @@ public final class WorldAroundBorya {
                 }
             }
 
+            was.snapshot.keySet().retainAll(need2);
             long[] byTake = was.piece2.keySet().stream().filter(whereX -> !need2.contains(whereX)).mapToLong(Long::longValue).toArray();
 
             for (long where : byTake) {
                 was.piece2.remove(where);
-                was.snapshot.remove(where);
             }
 
             return piece2.isEmpty() && byTake.length == 0 ? null : new BoryaWindowWorld(borya.getEntityId(), piece2, byTake);
@@ -336,7 +350,7 @@ public final class WorldAroundBorya {
     }
 
     static BoryaWindowWorld.Piece tookOffForWindow(ServerWorld world3, WorldChunk chunk, long where, WorldAroundBorya.Sent was, BoryaWindowWorld.Piece already) {
-        ChunkSection section = chunk.getSectionArray()[ChunkSectionPos.unpackY(where)];
+        ChunkSection section = sectionAt(chunk, ChunkSectionPos.unpackY(where));
         BoryaWindowWorld.Piece how = already != null ? already : tookOff(world3, where, section);
         int raw = print(how);
         WorldAroundBorya.Snapshot previous = was.snapshot.get(where);
@@ -351,14 +365,19 @@ public final class WorldAroundBorya {
     }
 
     public static BoryaWindowWorld.Piece tookOff(ServerWorld world3, WorldChunk chunk, long where) {
-        return tookOff(world3, where, chunk.getSectionArray()[ChunkSectionPos.unpackY(where)]);
+        return tookOff(world3, where, sectionAt(chunk, ChunkSectionPos.unpackY(where)));
     }
 
     static BoryaWindowWorld.Piece tookOff(ServerWorld world3, long where, ChunkSection section) {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer(section.getPacketSize()));
-        section.toPacket(buf);
-        byte[] block2 = new byte[buf.readableBytes()];
-        buf.readBytes(block2);
+        byte[] block2;
+        try {
+            section.toPacket(buf);
+            block2 = new byte[buf.readableBytes()];
+            buf.readBytes(block2);
+        } finally {
+            buf.release();
+        }
         ChunkSectionPos sp = ChunkSectionPos.from(where);
         return new BoryaWindowWorld.Piece(where, block2, lightN(world3, LightType.SKY, sp), lightN(world3, LightType.BLOCK, sp));
     }
@@ -469,6 +488,14 @@ public final class WorldAroundBorya {
     }
 
     public static final class Sent {
+        void clear() {
+            piece2.clear();
+            snapshot.clear();
+            saw22 = null;
+            world3 = null;
+            borya = -1;
+        }
+
         int borya = -1;
         RegistryKey<World> world3;
         final Map<Long, Integer> piece2 = new HashMap<>();

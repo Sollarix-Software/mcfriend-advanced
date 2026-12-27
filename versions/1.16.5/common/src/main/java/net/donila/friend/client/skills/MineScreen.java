@@ -3,6 +3,7 @@
  */
 package net.donila.friend.client.skills;
 
+import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -305,6 +306,7 @@ extends Screen {
 
     private void rememberShow() {
         MineProgress.show2(new ArrayList<Integer>(this.showWall), new ArrayList<String>(this.showNode));
+        HomeSkillNetwork.showTree("mine", MineProgress.showWall(), MineProgress.showNode());
     }
 
     private static double heldDown(double x, double a, double b) {
@@ -438,6 +440,7 @@ extends Screen {
         }
         this.pickaxeFlared = MineProgress.take("к1") && !MineProgress.pickaxeShow();
         MineProgress.windowMineOpens();
+        HomeSkillNetwork.notice(HomeSkillNetwork.Notice.WINDOW);
     }
 
     public void resize(MinecraftClient client, int width, int height) {
@@ -478,6 +481,7 @@ extends Screen {
         this.rememberShow();
         if (MineProgress.take("к1")) {
             MineProgress.showPickaxe();
+            HomeSkillNetwork.notice(HomeSkillNetwork.Notice.PICKAXE);
             this.pickaxeFlared = false;
         }
     }
@@ -584,7 +588,7 @@ extends Screen {
         if (this.openShort != -1L || this.unlock != null || this.take != null || this.kind(n) != Kind.MAY) {
             return;
         }
-        if (MineScreen.pickaxe(n) || !MineProgress.take2(n.id())) {
+        if (MineScreen.pickaxe(n) || !HomeSkillNetwork.buy("mine", n.id())) {
             MineScreen.z2((SoundEvent)SoundEvents.BLOCK_NOTE_BLOCK_BASS, 0.35, 0.7);
             return;
         }
@@ -705,6 +709,7 @@ extends Screen {
                 if (this.pickaxeFlared) {
                     this.pickaxeFlared = false;
                     MineProgress.showPickaxe();
+                    HomeSkillNetwork.notice(HomeSkillNetwork.Notice.PICKAXE);
                     this.take = new Taking(MineScreen.node("к1"), now);
                 } else {
                     this.next();
