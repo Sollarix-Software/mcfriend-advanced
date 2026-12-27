@@ -533,7 +533,20 @@ tasks.register('preparePortSources', Sync) {
                     line = line.replaceAll(/\b(Minecraft\.getInstance\(\)|context\.client\(\)|minecraft|client|game)\.screen\b/, '$1.gui.screen()')
                         .replaceAll(/\b(Minecraft\.getInstance\(\)|context\.client\(\)|minecraft|client|game)\.setScreen\(/, '$1.gui.setScreen(')
                 }
+                if (fileName == 'MarkScreen.java') {
+                    line = line.replace('keyCode == 257', 'keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN')
+                        .replace('keyCode == 335', 'keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER')
+                }
                 if (line.contains('Type.KEYSYM')) {
+                    // Minecraft 26 uses SDL scancodes. GLFW H (72) would bind Pause.
+                    if (line.contains('new KeyMapping(')) {
+                        def keys = ['79':'O', '75':'K', '82':'R', '66':'B', '72':'H',
+                                    '295':'F6', '296':'F7', '297':'F8', '298':'F9']
+                        line = line.replaceAll(/Type.KEYSYM, (\d+),/) { match, code ->
+                            if (!keys[code]) throw new GradleException("Unknown GLFW binding: $code")
+                            "Type.KEYSYM, com.mojang.blaze3d.platform.InputConstants.KEY_${keys[code]},"
+                        }
+                    }
                     line = line.replace('Type.KEYSYM', 'Type.KEYBOARD')
                         .replace('InputConstants.isKeyDown(game.getWindow().getWindow(), ', 'InputConstants.isKeyDown(')
                         .replace('"category.mcfriend"', 'net.donila.friend.platform.FabricPortGui.KEYS')
