@@ -250,7 +250,57 @@ tasks.register('preparePortSources', Sync) {
                     throw new GradleException('Review the 26.4.1 hand light override before porting changed equipment code')
                 }
             }
+            // 26.4.1 updates all fluid trackers in one pass. Let vanilla process entry and
+            // non-water currents once, then apply the route's share of the water current.
+            int waterStart = -1
+            int waterEnd = -1
+            int waterLine = -1
+            if (fileName == 'WalkerEntity.java') {
+                def lines = details.file.readLines('UTF-8')
+                waterStart = lines.findIndexOf { it.trim().startsWith('public boolean updateFluidHeightAndDoFluidPushing(') }
+                waterEnd = lines.findIndexOf { it.trim() == 'double waterAtFeet() {' }
+                if (waterStart < 0 || waterEnd <= waterStart || lines[waterEnd - 2] != '    }') {
+                    throw new GradleException('Unexpected water movement methods in WalkerEntity')
+                }
+            }
             details.filter { String line ->
+                if (waterStart >= 0) {
+                    waterLine++
+                    if (waterLine == waterStart) return '''    private boolean shallowFlow;
+
+    @Override public boolean isInWater() {
+        return !shallowFlow && super.isInWater();
+    }
+
+    @Override public double getFluidHeight(TagKey<Fluid> tag) {
+        return shallowFlow && tag == FluidTags.WATER ? 0.0 : super.getFluidHeight(tag);
+    }
+
+    @Override protected boolean updateFluidInteraction() {
+        shallowFlow = false;
+        Vec3 before = getDeltaMovement();
+        boolean touching = super.updateFluidInteraction();
+        if (!super.isInWater() || isInLava()) return touching;
+        shallowFlow = Moves.WATER_REPAIRS && waterAtFeet() < 0.3;
+        if (shallowFlow) {
+            setDeltaMovement(before);
+            resetFallDistance();
+            clearFire();
+            return false;
+        }
+        if (!isPushedByFluid()) return touching;
+        Vec3 current = getDeltaMovement().subtract(before);
+        if (Moves.FLOW_ALONG_MOVE) {
+            Vec3 pushed = pushedFlow();
+            Vec3 along = pushed.lengthSqr() > 1.0E-10 ? alongMove() : null;
+            setDeltaMovement(along == null ? before : before.add(along.scale(pushed.dot(along) * Moves.SHARE_FLOW)));
+        } else {
+            setDeltaMovement(before.add(current.scale(Math.min(1.0, Moves.SHARE_FLOW))));
+        }
+        return touching;
+    }'''
+                    if (waterLine > waterStart && waterLine < waterEnd) return ''
+                }
                 if (handStart >= 0) {
                     sourceLine++
                     if (sourceLine >= handStart && sourceLine <= handStart + 6) return ''
