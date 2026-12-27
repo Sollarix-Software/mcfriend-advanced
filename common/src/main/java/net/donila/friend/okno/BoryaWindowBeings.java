@@ -35,7 +35,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
     public static final int NOT_MORE = 48;
     private static final int END = 255;
 
-    public static BoryaWindowBeings from(BoryaEntity borya) {
+    public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
         AABB where = borya.getBoundingBox().inflate(30.0);
         List<Entity> nearby = borya.level()
             .getEntities(
@@ -46,7 +46,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
                     && ex.getType() != EntityType.MARKER
                     && ex.getType() != EntityType.INTERACTION
                     && ex.getType() != EntityType.AREA_EFFECT_CLOUD
-                    && WorldAroundBorya.sawBorya(borya, ex.getX(), ex.getY() + 0.1, ex.getZ())
+                    && WorldAroundBorya.sawBorya(viewer, ex.getX(), ex.getY() + 0.1, ex.getZ())
             );
         nearby.sort(Comparator.<Entity>comparingInt(ex -> ex instanceof LivingEntity ? 0 : 1).thenComparingDouble(borya::distanceToSqr));
         List<BoryaWindowBeings.Being> who2 = new ArrayList<>();

@@ -223,6 +223,7 @@ jobs:
             grep -F 'CI_LEGACY_ORDER_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_ESCORT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_TARGET_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+            grep -F 'CI_LEGACY_WINDOW_OK' "$RUNNER_TEMP/world-upgrade-client.log"
             grep -F 'CI_LEGACY_ORDER_SCREEN_OK' "$RUNNER_TEMP/world-upgrade-client.log"
           fi
           if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then

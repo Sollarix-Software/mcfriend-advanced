@@ -63,8 +63,15 @@ extends ScreenHandler {
         return net.minecraft.item.ItemStack.EMPTY;
     }
 
+    @Override
+    public void close(PlayerEntity player) {
+        this.sent.clear();
+        super.close(player);
+    }
+
     public boolean canUse(PlayerEntity player) {
-        return this.whose == null || this.whose.isAlive() && !this.whose.removed;
+        return this.whose == null || this.whose.isAlive() && !this.whose.removed
+                && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
     }
 
     public static final class Armor

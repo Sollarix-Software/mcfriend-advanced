@@ -50,7 +50,7 @@ public final class WindowParticles {
         }
         BoryaEntity borya = window.whose();
         return borya != null && borya.getEntityWorld() == world3
-            ? borya.squaredDistanceTo(x, y, z) <= 900.0 && player.squaredDistanceTo(x, y, z) > gameSends * gameSends && WorldAroundBorya.sawBorya(borya, x, y, z)
+            ? borya.squaredDistanceTo(x, y, z) <= 900.0 && player.squaredDistanceTo(x, y, z) > gameSends * gameSends && WorldAroundBorya.sawBorya(window.sent, x, y, z)
             : false;
     }
 }

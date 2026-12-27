@@ -61,6 +61,12 @@ public final class BoryaWindow extends AbstractContainerMenu {
     public void clicked(int slotIndex, int button, ClickType actionType, Player player) {
     }
 
+    @Override
+    public void removed(Player player) {
+        this.world3.clear();
+        super.removed(player);
+    }
+
     public boolean stillValid(Player player) {
         return this.whose == null || this.whose.isAlive() && !this.whose.isRemoved();
     }

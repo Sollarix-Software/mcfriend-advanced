@@ -50,7 +50,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
     public static final int NOT_MORE = 48;
     private static final int END = 255;
 
-    public static BoryaWindowBeings from(BoryaEntity borya) {
+    public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
         Box where = borya.getBoundingBox().expand(30.0);
         List<Entity> nearby = borya.getEntityWorld()
             .getOtherEntities(
@@ -60,7 +60,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
                     && !ex.isSpectator()
                     // MARKER/INTERACTION в 1.16.5 нет; остаётся фильтр облаков эффектов
                     && ex.getType() != EntityType.AREA_EFFECT_CLOUD
-                    && WorldAroundBorya.sawBorya(borya, ex.getX(), ex.getY() + 0.1, ex.getZ())
+                    && WorldAroundBorya.sawBorya(viewer, ex.getX(), ex.getY() + 0.1, ex.getZ())
             );
         nearby.sort(Comparator.<Entity>comparingInt(ex -> ex instanceof LivingEntity ? 0 : 1).thenComparingDouble(borya::squaredDistanceTo));
         List<BoryaWindowBeings.Being> who2 = new ArrayList<>();

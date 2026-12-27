@@ -76,9 +76,9 @@ public final class BoryaWindowServer {
             snapshot.put("entries", borya.bubble().historySnapshot());
             Platform.get().sendToPlayer(player, new SpeechHistoryPacket(snapshot));
             Platform.get().sendToPlayer(player, BoryaWindowFigure.from(borya));
-            Platform.get().sendToPlayer(player, BoryaWindowBeings.from(borya));
             if (player.containerMenu instanceof BoryaWindow window) {
                 sentOffWorld(player, window);
+                Platform.get().sendToPlayer(player, BoryaWindowBeings.from(borya, window.world3));
             }
         }
     }
@@ -114,7 +114,7 @@ public final class BoryaWindowServer {
                 if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
                     var who = window.whose();
                     Platform.get().sendToPlayer(player, figures.computeIfAbsent(who, BoryaWindowFigure::from));
-                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, BoryaWindowBeings::from));
+                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, actor -> BoryaWindowBeings.from(actor, window.world3)));
                 }
             }
         }
