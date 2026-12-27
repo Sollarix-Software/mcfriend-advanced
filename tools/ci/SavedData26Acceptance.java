@@ -1,3 +1,4 @@
+import net.donila.friend.platform.FabricPortEntitySave;
 import net.donila.friend.platform.FabricPortStacks;
 import net.donila.friend.platform.FabricPortGear;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,6 +45,24 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         Bootstrap.bootStrap();
         var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
+        var reporter = net.minecraft.util.ProblemReporter.DISCARDING;
+        var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(reporter, registries);
+        out.putInt("Air", 300);
+        FabricPortEntitySave.write(out, tag -> {
+            tag.putBoolean("Режим", true);
+            tag.putString("CompanionScarf", "cyan");
+            tag.putInt("Air", 17);
+        });
+        var root = out.buildResult();
+        var input = net.minecraft.world.level.storage.TagValueInput.create(reporter, registries, root);
+        var saved = FabricPortEntitySave.read(input);
+        if (!saved.getBooleanOr("Режим", false) || !"cyan".equals(saved.getStringOr("CompanionScarf", ""))
+                || saved.getIntOr("Air", 0) != 17 || root.getIntOr("Air", 0) != 300
+                || !FabricPortEntitySave.read(net.minecraft.world.level.storage.TagValueInput.create(
+                        reporter, registries, new CompoundTag())).isEmpty()) {
+            throw new AssertionError("entity save isolation");
+        }
+        System.out.println("CI_ENTITY_SAVE_26_OK");
         net.donila.friend.platform.FabricPortEntityData.initialize();
         var serializer = net.donila.friend.platform.FabricPortEntityData.COMPOUND;
         int id = net.minecraft.network.syncher.EntityDataSerializers.getSerializedId(serializer);

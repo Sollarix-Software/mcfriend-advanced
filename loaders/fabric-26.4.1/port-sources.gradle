@@ -273,6 +273,104 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'McFriendFabric.java' && line.contains('void onInitialize() {')) {
                     line += '\n        net.donila.friend.platform.FabricPortEntityData.initialize();'
                 }
+                line = line.replace('Direction.getNearest(', 'Direction.getApproximateNearest(')
+                if (fileName == 'WalkerEntity.java') {
+                    line = line.replace('.placeItemBackInInventory(held)', '.placeItemBackInInventory(held, net.minecraft.util.Prediction.SERVER_ONLY)')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    line = line.replace('this.pickaxe.broke(this, item);', 'this.pickaxe.broke(this, item.getItem());')
+                        .replace('getSlotForHand(hand)', 'hand')
+                        .replace('.getHolder(CHANGE_DUE_KIND)', '.get(CHANGE_DUE_KIND)')
+                        .replace('held.getItem() instanceof net.minecraft.world.item.DyeItem dye', 'held.has(net.minecraft.core.component.DataComponents.DYE)')
+                        .replace('dye.getDyeColor().getId()', 'held.get(net.minecraft.core.component.DataComponents.DYE).getId()')
+                        .replace('new DustParticleOptions(new Vector3f(0.95F, 0.1F, 0.15F),', 'new DustParticleOptions(0xF21926,')
+                }
+                if (fileName == 'WorldMark.java') {
+                    line = line.replace('import net.minecraft.world.level.chunk.storage.ChunkSerializer;', 'import net.minecraft.world.level.chunk.storage.SerializableChunkData;')
+                        .replace('ChunkSerializer.write(world3, piece3)', 'SerializableChunkData.copyOf(world3, piece3).write()')
+                        .replace('player.saveWithoutId(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.snapshot(player)')
+                        .replace('borya.saveWithoutId(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.snapshot(borya)')
+                } else if (fileName == 'Buildings.java') {
+                    line = line.replace('with.getSpawner().save(new CompoundTag())', 'net.donila.friend.platform.FabricPortEntitySave.spawner(with)')
+                }
+                if (fileName == 'FriendEntity.java') {
+                    line = line.replace('readAdditionalSaveData(CompoundTag nbt)', 'readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput nbt)')
+                        .replace('addAdditionalSaveData(CompoundTag nbt)', 'addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput nbt)')
+                    if (line.contains('this.bag.createTag(')) {
+                        line = '        this.bag.storeAsItemList(nbt.list("Bag", net.minecraft.world.item.ItemStack.CODEC));'
+                    } else if (line.contains('this.bag.fromTag(')) {
+                        line = '        this.bag.fromItemList(nbt.listOrEmpty("Bag", net.minecraft.world.item.ItemStack.CODEC));'
+                    }
+                }
+                if (fileName in ['WalkerEntity.java', 'BoryaEntity.java', 'FriendEntity.java', 'Peeper.java']) {
+                    line = line.replace('void customServerAiStep()', 'void customServerAiStep(net.minecraft.server.level.ServerLevel serverLevel)')
+                        .replace('super.customServerAiStep()', 'super.customServerAiStep(serverLevel)')
+                        .replace('boolean hurt(DamageSource source, float amount)', 'boolean hurtServer(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount)')
+                        .replace('super.hurt(source, amount)', 'super.hurtServer(serverLevel, source, amount)')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    line = line.replace('return hurtCompanion(source, amount)', 'return hurtCompanion(serverLevel, source, amount)')
+                        .replace('boolean hurtCompanion(DamageSource source', 'boolean hurtCompanion(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source')
+                        .replace('void actuallyHurt(DamageSource source', 'void actuallyHurt(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source')
+                        .replace('super.actuallyHurt(source, amount)', 'super.actuallyHurt(serverLevel, source, amount)')
+                        .replace('boolean isInvulnerableTo(DamageSource damageSource)', 'boolean isInvulnerableTo(net.minecraft.server.level.ServerLevel serverLevel, DamageSource damageSource)')
+                        .replace('super.isInvulnerableTo(damageSource)', 'super.isInvulnerableTo(serverLevel, damageSource)')
+                        .replace('void startSleeping(BlockPos pos)', 'boolean startSleeping(BlockPos pos)')
+                        .replace('super.startSleeping(pos);', 'return super.startSleeping(pos);')
+                        .replace('this.dropLeash(true, true)', 'this.dropLeash()')
+                        .replace('void onEquippedItemBroken(Item item,', 'void onEquippedItemBroken(ItemStack item,')
+                        .replace('whomDat.hurt(this.changeDueHit()', 'whomDat.hurtOrSimulate(this.changeDueHit()')
+                        .replace('whomDat.hurtMarked = true', 'whomDat.syncVelocity = true')
+                        .replace('whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ());', 'whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ(), this.changeDueHit(), 1.0F);')
+                        .replace('void knockback(double strength, double x, double z)', 'void knockback(double strength, double x, double z, DamageSource source, float amount, boolean blocked)')
+                        .replace('super.knockback(strength, x, z)', 'super.knockback(strength, x, z, source, amount, blocked)')
+                        .replace('void blockUsingShield(LivingEntity attacker)', 'void blockUsingItem(net.minecraft.server.level.ServerLevel serverLevel, LivingEntity attacker, DamageSource source, float amount, boolean blocked)')
+                        .replace('super.blockUsingShield(attacker)', 'super.blockUsingItem(serverLevel, attacker, source, amount, blocked)')
+                        .replace('attacker.canDisableShield()', 'attacker.getSecondsToDisableBlocking() > 0.0F')
+                    // Vanilla now both evaluates and spends shield durability. Capture the result once.
+                    if (line.contains('private boolean inShieldNow;')) {
+                        line += '''
+    @Override
+    public java.util.Optional<Float> applyItemBlocking(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount) {
+        var result = super.applyItemBlocking(serverLevel, source, amount);
+        this.inShieldNow = result.isPresent() && amount > 0.0F;
+        return result;
+    }'''
+                    } else if (line.contains('boolean inShield = ')) {
+                        line = '        boolean inShield;'
+                    } else if (line.contains('this.inShieldNow = inShield &&')) {
+                        line = '        this.inShieldNow = false;'
+                    } else if (line.contains('painful = super.hurtServer(')) {
+                        line += '\n            inShield = this.inShieldNow;'
+                    }
+                }
+                if (fileName == 'WalkerEntity.java') {
+                    // Dispatch to the most-derived CompoundTag handler exactly once.
+                    if (line.contains('super.readAdditionalSaveData(nbt);') || line.contains('super.addAdditionalSaveData(nbt);')) {
+                        line = ''
+                    } else if (line.contains('void readAdditionalSaveData(CompoundTag nbt)')) {
+                        line = '''    @Override
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readAdditionalSaveData(net.donila.friend.platform.FabricPortEntitySave.read(input));
+    }
+''' + line
+                    } else if (line.contains('void addAdditionalSaveData(CompoundTag nbt)')) {
+                        line = '''    @Override
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        net.donila.friend.platform.FabricPortEntitySave.write(output, this::addAdditionalSaveData);
+    }
+''' + line
+                    }
+                }
+                line = line.replace('.getSharedSpawnPos()', '.getRespawnData().pos()')
+                    .replace('.isInstantenous()', '.isInstantaneous()')
+                if (fileName == 'Threat.java') {
+                    line = line.replace('UUID onPrep = neutral.getPersistentAngerTarget();', 'var targetRef = neutral.getPersistentAngerTarget(); UUID onPrep = targetRef == null ? null : targetRef.getUUID();')
+                } else if (fileName == 'Fight.java') {
+                    line = line.replace('setPersistentAngerTarget(wasThereOnPrep.getUUID())', 'setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(wasThereOnPrep.getUUID()))')
+                }
                 if (fileName in ['BoryaEntity.java', 'Peeper.java']) {
                     line = line.replace('EntityDataSerializers.COMPOUND_TAG', 'net.donila.friend.platform.FabricPortEntityData.COMPOUND')
                         .replace('EntityDataSerializers.OPTIONAL_UUID', 'EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE')
@@ -300,6 +398,23 @@ tasks.register('preparePortSources', Sync) {
                     .replace('.getType().is(EntityTypeTags.', '.getType().builtInRegistryHolder().is(EntityTypeTags.')
                     .replace('.registryOrThrow(Registries.', '.lookupOrThrow(Registries.')
                 if (line.contains('.resize(')) line = line.replace(', Minecraft.ON_OSX);', ');')
+                if (fileName.endsWith('Screen.java')) {
+                    line = line.replace('(int keyCode, int scanCode, int modifiers) {', '(net.minecraft.client.input.KeyEvent keyEvent) {\n        int keyCode = keyEvent.key(), modifiers = keyEvent.modifiers();')
+                        .replace('.matches(keyCode, scanCode)', '.matches(keyEvent)')
+                        .replace('super.keyPressed(keyCode, scanCode, modifiers)', 'super.keyPressed(keyEvent)')
+                        .replace('super.keyReleased(keyCode, scanCode, modifiers)', 'super.keyReleased(keyEvent)')
+                        .replace('mouseClicked(double mouseX, double mouseY, int button) {', 'mouseClicked(net.minecraft.client.input.MouseButtonEvent mouseEvent, boolean doubleClick) {')
+                        .replace('mouseReleased(double mouseX, double mouseY, int button) {', 'mouseReleased(net.minecraft.client.input.MouseButtonEvent mouseEvent) {')
+                        .replace('mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {', 'mouseDragged(net.minecraft.client.input.MouseButtonEvent mouseEvent, double deltaX, double deltaY) {')
+                        .replace('super.mouseClicked(mouseX, mouseY, button)', 'super.mouseClicked(mouseEvent, doubleClick)')
+                        .replace('super.mouseReleased(mouseX, mouseY, button)', 'super.mouseReleased(mouseEvent)')
+                        .replace('super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)', 'super.mouseDragged(mouseEvent, deltaX, deltaY)')
+                        .replace('mouseHandler.xpos() * window.getWidth() / Math.max(1, window.getScreenWidth())', 'mouseHandler.getScaledXPos(window) * window.getWidth() / Math.max(1, window.getGuiScaledWidth())')
+                        .replace('mouseHandler.ypos() * window.getHeight() / Math.max(1, window.getScreenHeight())', 'mouseHandler.getScaledYPos(window) * window.getHeight() / Math.max(1, window.getGuiScaledHeight())')
+                    if (line.contains('net.minecraft.client.input.MouseButtonEvent mouseEvent')) {
+                        line += '\n        double mouseX = mouseEvent.x(), mouseY = mouseEvent.y(); int button = mouseEvent.button();'
+                    }
+                }
                 if (fileName.endsWith('Screen.java') && line.contains('render')) {
                     line = line.replaceAll(/public void (render|renderBackground)\(GuiGraphics (\w+), int mouseX, int mouseY, float (\w+)\) \{/) { match, oldMethod, gui, delta ->
                         def method = oldMethod == 'render' ? 'extractRenderState' : 'extractBackground'
