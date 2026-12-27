@@ -118,6 +118,14 @@ final class InventoryTest {
         who.bag().setItem(0, new ItemStack(Items.COAL));
         require(OwnMine.prepareTorchesFromBag(who) && OwnMine.carriedTorchCount(who) == 4
                 && who.bag().getItem(1).getCount() == 1, "last coal frees a torch slot");
+        who.bag().clearContent();
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        who.bag().setItem(1, new ItemStack(Items.STICK));
+        who.ownMine().fetchTorches(new java.util.UUID(0, 991), level.getGameTime(),
+                net.minecraft.core.BlockPos.ZERO, OwnMine.Goal.ALL);
+        who.ownMine().finishTorchChest(who, level);
+        require(!who.ownMine().fetchingTorches() && who.bag().getItem(0).is(Items.COAL)
+                && who.bag().getItem(1).is(Items.STICK), "offline requester cancels before crafting");
     }
 
     private static void fullBagGift(BoryaEntity who, ServerLevel world) throws CommandSyntaxException {

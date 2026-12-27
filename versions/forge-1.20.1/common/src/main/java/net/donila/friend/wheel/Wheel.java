@@ -550,7 +550,8 @@ public final class Wheel {
             );
     }
 
-    private static boolean canOrderMine(ServerPlayer player, BoryaEntity borya) {
+    public static boolean canOrderMine(ServerPlayer player, BoryaEntity borya) {
+        if (!player.isAlive() || player.isSpectator() || player.level() != borya.level()) return false;
         var home = borya.home().home();
         return home == null || home.whose() == null || home.whose().equals(player.getUUID());
     }
@@ -561,6 +562,8 @@ public final class Wheel {
     }
 
     public static void prepareMine(BoryaEntity borya, UUID owner, ServerLevel level, OwnMine.Goal goal) {
+        if (owner == null || !(level.getPlayerByUUID(owner) instanceof ServerPlayer player)
+                || !canOrderMine(player, borya)) return;
         OwnMine mine = borya.ownMine();
         long now = level.getGameTime();
         String unavailable = inMineCannot(borya);
@@ -589,12 +592,9 @@ public final class Wheel {
             }
             return;
         }
-        ServerPlayer player = level.getPlayerByUUID(owner) instanceof ServerPlayer requester ? requester : null;
         if (Wood.rain(level, borya)) {
             mine.afterRain(owner, now, goal);
-            if (player != null) {
-                borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
-            }
+            borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
             return;
         }
         if (!OwnMine.prepareTorchesFromBag(borya)) {
@@ -602,7 +602,7 @@ public final class Wheel {
             if (chest != null) {
                 mine.fetchTorches(owner, now, chest, goal);
                 borya.bubble().say2("Сейчас возьму факелы из сундука и пойду в шахту!");
-            } else if (player != null && player.isAlive() && player.distanceTo(borya) <= 24.0) {
+            } else if (player.distanceTo(borya) <= 24.0) {
                 mine.requestTorches(borya, player, goal);
             } else {
                 borya.bubble().say2(OwnMine.NEED_TORCHES);
@@ -610,9 +610,7 @@ public final class Wheel {
             return;
         }
         inMineIWillGo(borya, owner, now, goal);
-        if (player != null) {
-            borya.answer2(Lines.SELF_IN_MINE_GO, player);
-        }
+        borya.answer2(Lines.SELF_IN_MINE_GO, player);
     }
 
     private static void inMineIWillGo(BoryaEntity borya, UUID whose, long now2, OwnMine.Goal goals2) {

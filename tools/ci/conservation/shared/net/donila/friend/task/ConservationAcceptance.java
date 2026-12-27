@@ -342,6 +342,14 @@ final class ConservationAcceptance {
         who.bag().clearContent();
         who.bag().setItem(0, new ItemStack(Items.COAL));
         who.bag().setItem(1, new ItemStack(Items.STICK));
+        who.ownMine().fetchTorches(new java.util.UUID(0, 991), level.getGameTime(),
+                net.minecraft.core.BlockPos.ZERO, OwnMine.Goal.ALL);
+        who.ownMine().finishTorchChest(who, level);
+        require(!who.ownMine().fetchingTorches() && who.bag().getItem(0).is(Items.COAL)
+                && who.bag().getItem(1).is(Items.STICK), "offline requester cancels before crafting");
+        who.bag().clearContent();
+        who.bag().setItem(0, new ItemStack(Items.COAL));
+        who.bag().setItem(1, new ItemStack(Items.STICK));
         require(!OwnMine.placeTorch(who, () -> false) && OwnMine.carriedTorchCount(who) == 4,
                 "failed placement keeps the four crafted torches");
         require(!OwnMine.placeTorch(who, () -> {

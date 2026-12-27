@@ -74,6 +74,10 @@ public final class MinePrep implements Task {
             boolean timeout = world3.getGameTime() - sh.torchChestSince() >= 240L;
             if (distSq <= 10.24 || timeout) {
                 who.stop();
+                if (distSq > 10.24) {
+                    sh.finishTorchChest(who, world3);
+                    return;
+                }
                 who.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
                 who.swing(InteractionHand.MAIN_HAND);
                 world3.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
