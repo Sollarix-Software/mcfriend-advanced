@@ -2365,6 +2365,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks, net.doni
         }
     }
 
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(world, source, causedByPlayer);
+        this.tasks.craftingOrder().dropOnDeath(this);
+    }
+
+    @Override
     public void die(DamageSource damageSource) {
         if (!this.level().isClientSide && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.setHealth(1.0F);

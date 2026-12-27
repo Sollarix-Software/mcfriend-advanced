@@ -88,6 +88,18 @@ public final class CraftingOrder implements Task {
         if (belongsTo(requester)) cancelled = true;
     }
 
+    public void dropOnDeath(BoryaEntity who) {
+        List<ItemStack> drops = new ArrayList<>(products);
+        drops.addAll(supplies);
+        products.clear();
+        supplies.clear();
+        owner = null;
+        heating = null;
+        for (ItemStack stack : drops) {
+            if (!stack.isEmpty()) who.spawnAtLocation(stack);
+        }
+    }
+
     public void collect(ServerPlayer player) {
         if (!belongsTo(player.getUUID()) || !occupied()) return;
         give(player, products);

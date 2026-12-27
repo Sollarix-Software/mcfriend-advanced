@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 final class HouseholdHelp implements Task {
     private BlockPos target;
     private String mode;
+    private AbstractFurnaceBlockEntity selectedFurnace;
 
     @Override
     public String name() {
@@ -54,6 +55,7 @@ final class HouseholdHelp implements Task {
         BlockPos furnace = findFurnace(world, center);
         if (furnace != null) {
             this.target = furnace;
+            this.selectedFurnace = (AbstractFurnaceBlockEntity) world.getBlockEntity(furnace);
             this.mode = "fuel";
             return true;
         }
@@ -78,6 +80,7 @@ final class HouseholdHelp implements Task {
     @Override
     public void tick(BoryaEntity who) {
         if (this.target == null || !(who.level() instanceof ServerLevel world)) {
+            this.selectedFurnace = null;
             this.target = null;
             return;
         }
@@ -93,11 +96,13 @@ final class HouseholdHelp implements Task {
             }
         }
         who.friendshipState().lastHousehold = world.getGameTime();
+        this.selectedFurnace = null;
         this.target = null;
     }
 
     @Override
     public void end(BoryaEntity who) {
+        this.selectedFurnace = null;
         this.target = null;
     }
 
@@ -118,8 +123,10 @@ final class HouseholdHelp implements Task {
         return null;
     }
 
-    private static void fuel(BoryaEntity who, ServerLevel world, BlockPos pos) {
-        if (!(world.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity furnace)) {
+    private void fuel(BoryaEntity who, ServerLevel world, BlockPos pos) {
+        AbstractFurnaceBlockEntity furnace = this.selectedFurnace;
+        if (furnace == null || !world.hasChunkAt(pos) || world.getBlockEntity(pos) != furnace
+            || furnace.getItem(0).isEmpty() || !HouseholdChests.mayWork(who)) {
             return;
         }
         BoryaSack bag = (BoryaSack) who.bag();
@@ -133,7 +140,19 @@ final class HouseholdHelp implements Task {
                 continue;
             }
             int put = stack.is(net.minecraft.world.item.Items.COAL_BLOCK) ? 1 : Math.min(8, stack.getCount());
-            furnace.setItem(1, stack.split(put));
+            ItemStack current = furnace.getItem(1);
+            if (!furnace.canPlaceItem(1, stack)
+                || (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, stack))) {
+                continue;
+            }
+            int limit = Math.min(furnace.getMaxStackSize(), stack.getMaxStackSize());
+            put = Math.min(put, limit - current.getCount());
+            if (put <= 0) return;
+            int before = current.getCount();
+            furnace.setItem(1, stack.copyWithCount(before + put));
+            ItemStack result = furnace.getItem(1);
+            if (!ItemStack.isSameItemSameComponents(result, stack)) return;
+            stack.shrink(Math.clamp(result.getCount() - before, 0, put));
             furnace.setChanged();
             bag.setChanged();
             return;
