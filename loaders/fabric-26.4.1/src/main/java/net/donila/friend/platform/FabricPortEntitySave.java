@@ -1,6 +1,10 @@
 package net.donila.friend.platform;
 
 import java.util.function.Consumer;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +44,26 @@ public final class FabricPortEntitySave {
     }
 
     public static CompoundTag read(ValueInput input) {
-        return input.read(KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        // Through 1.21.1 the companion fields were written directly next to vanilla fields.
+        return input.read(KEY, CompoundTag.CODEC)
+                .or(() -> input.read(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)))
+                .orElseGet(CompoundTag::new);
+    }
+
+    public static void restoreEquipment(ValueInput input, LivingEntity actor) {
+        // Vanilla's equipment data fixer does not visit the mod's custom entity IDs.
+        if (input.child(KEY).isPresent() || input.child("equipment").isPresent()) return;
+        restore(input, actor, "HandItems", EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND);
+        restore(input, actor, "ArmorItems", EquipmentSlot.FEET, EquipmentSlot.LEGS,
+                EquipmentSlot.CHEST, EquipmentSlot.HEAD);
+    }
+
+    private static void restore(ValueInput input, LivingEntity actor, String key, EquipmentSlot... slots) {
+        int index = 0;
+        for (ItemStack stack : input.listOrEmpty(key, ItemStack.OPTIONAL_CODEC)) {
+            if (index >= slots.length) break;
+            EquipmentSlot slot = slots[index++];
+            if (!stack.isEmpty() && actor.getItemBySlot(slot).isEmpty()) actor.setItemSlot(slot, stack);
+        }
     }
 }

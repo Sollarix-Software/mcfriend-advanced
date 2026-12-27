@@ -655,6 +655,7 @@ tasks.register('preparePortSources', Sync) {
                         line = '''    @Override
     public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
         super.readAdditionalSaveData(input);
+        net.donila.friend.platform.FabricPortEntitySave.restoreEquipment(input, this);
         this.readAdditionalSaveData(net.donila.friend.platform.FabricPortEntitySave.read(input));
     }
 ''' + line

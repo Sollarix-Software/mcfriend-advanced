@@ -95,6 +95,14 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
                         reporter, registries, new CompoundTag())).isEmpty()) {
             throw new AssertionError("entity save isolation");
         }
+        var flat = new CompoundTag();
+        flat.putString("CompanionScarf", "lime");
+        flat.putInt("Мешок", 42);
+        var old = FabricPortEntitySave.read(net.minecraft.world.level.storage.TagValueInput.create(
+                reporter, registries, flat));
+        if (!"lime".equals(old.getStringOr("CompanionScarf", "")) || old.getIntOr("Мешок", 0) != 42) {
+            throw new AssertionError("flat 1.21.1 companion data not loaded");
+        }
         System.out.println("CI_ENTITY_SAVE_26_OK");
         // Standalone codec test runs without Fabric loader or registry mixins.
         var serializer = net.donila.friend.platform.FabricPortEntityData.COMPOUND;
@@ -133,6 +141,19 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
         }
         System.out.println("CI_STACK_GEAR_26_OK");
         var dir = Files.createTempDirectory(java.nio.file.Path.of(args[0]), "saved-data-");
+        var legacyData = new CompoundTag();
+        legacyData.putLong("прожито", 36374L);
+        var legacyRoot = new CompoundTag();
+        legacyRoot.put("data", legacyData);
+        var legacyPath = dir.resolve("mcfriend_skills.dat");
+        net.minecraft.nbt.NbtIo.writeCompressed(legacyRoot, legacyPath);
+        var original = Files.readAllBytes(legacyPath);
+        if (!legacyData.equals(readLegacy(dir, "mcfriend_skills"))
+                || !java.util.Arrays.equals(original, Files.readAllBytes(legacyPath))
+                || readLegacy(dir, "mcfriend_absent") != null || readLegacy(dir, "../mcfriend_skills") != null) {
+            throw new AssertionError("legacy saved data import");
+        }
+        System.out.println("CI_LEGACY_IMPORT_26_OK");
         var factory = new Factory<>(SavedData26Acceptance::new, SavedData26Acceptance::read, null);
         var keys = List.of("mcfriend_места", "mcfriend_skills", "mcfriend_skills_" + UUID.randomUUID());
         for (int pass = 0; pass < 2; pass++) {

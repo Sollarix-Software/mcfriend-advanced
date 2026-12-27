@@ -144,7 +144,9 @@ if (providers.gradleProperty('serverAcceptance').isPresent()) {
     loom.runs.server.runDir(smokePath)
     tasks.named('runServer') {
         timeout = java.time.Duration.ofMinutes(4)
-        standardInput = new ByteArrayInputStream('list\nsave-all flush\nstop\n'.getBytes('UTF-8'))
+        // Exercise the pre-26 flat entity layout through vanilla's actual load and save hooks.
+        def pipe = new PipedOutputStream()
+        standardInput = new PipedInputStream(pipe)
         doFirst {
             smokeDir.mkdirs()
             new File(smokeDir, 'eula.txt').text = 'eula=true\n'
@@ -156,10 +158,34 @@ view-distance=4
 level-name=probe
 level-seed=140
 '''
+            File log = new File(smokeDir, 'logs/latest.log')
+            Thread.startDaemon('mcfriend-26-probe') {
+                pipe.withWriter('UTF-8') { console ->
+                    def send = { String line ->
+                        console.write(line + '\n')
+                        console.flush()
+                    }
+                    def deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(210)
+                    def seen = { String marker -> log.isFile() && log.getText('UTF-8').contains(marker) }
+                    while (!seen('Done (') && System.nanoTime() < deadline) Thread.sleep(500)
+                    send('forceload add 0 0')
+                    // Spawn chunks can still be inactive when the first server commands run.
+                    while (!seen('CI_CHUNK_26_READY') && System.nanoTime() < deadline) {
+                        send('execute if loaded 0 100 0 run say CI_CHUNK_26_READY')
+                        Thread.sleep(500)
+                    }
+                    if (seen('CI_CHUNK_26_READY')) {
+                        send('summon mcfriend:borya 0 100 0 {Tags:["old_save"],NoAI:1b,NoGravity:1b,HandItems:[{id:"minecraft:wooden_axe",count:1},{}],"Мешок":[{"Место":0b,id:"minecraft:diamond",count:7}]}')
+                        send('execute as @e[type=mcfriend:borya,tag=old_save,limit=1] if items entity @s weapon.mainhand minecraft:wooden_axe if data entity @s "mcfriend:state"."Мешок"[{"Место":0b,id:"minecraft:diamond",count:7}] run say CI_FLAT_ENTITY_26_OK')
+                    }
+                    send('save-all flush')
+                    send('stop')
+                }
+            }
         }
         doLast {
             def log = new File(smokeDir, 'logs/latest.log').getText('UTF-8')
-            for (marker in ['Done (', 'Saved the game', 'Stopping server']) {
+            for (marker in ['Done (', 'CI_FLAT_ENTITY_26_OK', 'Saved the game', 'Stopping server']) {
                 if (!log.contains(marker)) throw new GradleException("Missing server marker: $marker")
             }
             if (!new File(smokeDir, 'probe/level.dat').isFile() || log.contains('/ERROR]')) {
