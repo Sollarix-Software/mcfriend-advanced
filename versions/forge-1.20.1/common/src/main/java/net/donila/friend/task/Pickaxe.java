@@ -969,6 +969,13 @@ public final class Pickaxe {
         this.oreVein = null;
     }
 
+    void releaseVein() {
+        this.oreVein = null;
+        this.deferred2.clear();
+        this.found2 = null;
+        this.searchIn = -1073741824;
+    }
+
     void cannotReach2(ServerLevel world3, BlockPos b) {
         this.notTouchesIt.put(b.immutable(), world3.getGameTime() + (this.self() ? 24000L : 1200L));
         if (this.self()) {
