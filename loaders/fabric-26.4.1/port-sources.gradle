@@ -81,6 +81,8 @@ def names = [
     'ThrownPotion': 'AbstractThrownPotion',
     'net.minecraft.world.inventory.ClickType': 'net.minecraft.world.inventory.ContainerInput',
     'ClickType': 'ContainerInput',
+    'net.minecraft.world.item.TieredItem': 'net.donila.friend.platform.FabricPortGear.TieredItem',
+    'net.minecraft.world.item.ArmorItem': 'net.donila.friend.platform.FabricPortGear.ArmorItem',
     'net.minecraft.world.item.ArmorMaterial': 'net.minecraft.world.item.equipment.ArmorMaterial',
     'net.minecraft.world.item.ArmorMaterials': 'net.minecraft.world.item.equipment.ArmorMaterials',
     'net.minecraft.world.item.component.Unbreakable': 'net.minecraft.util.Unit',
@@ -268,6 +270,25 @@ tasks.register('preparePortSources', Sync) {
                         .replace('InputConstants.isKeyDown(game.getWindow().getWindow(), ', 'InputConstants.isKeyDown(')
                         .replace('"category.mcfriend"', 'net.donila.friend.platform.FabricPortGui.KEYS')
                 }
+                if (fileName in ['WalkerEntity.java', 'Tools.java', 'CraftingOrder.java']) {
+                    def stacks = 'net.donila.friend.platform.FabricPortStacks'
+                    line = line.replace('ItemStack.parse(', stacks + '.parse(')
+                        .replace('stack.save(this.registryAccess(), one)', stacks + '.save(stack, this.registryAccess(), one)')
+                        .replace('stack.save(registries)', stacks + '.save(stack, registries)')
+                        .replace('entry.getKey().save(this.registries)', stacks + '.save(entry.getKey(), this.registries)')
+                        .replace('whenName.getLong(r2.name)', 'whenName.getLongOr(r2.name, 0L)')
+                }
+                if (line.contains('new TextureTarget(')) {
+                    line = line.replaceAll(/new TextureTarget\(([^,]+), ([^,]+), (true|false), Minecraft\.ON_OSX\)/) { all, width, height, depth ->
+                        def format = 'com.mojang.renderpearl.api.GpuFormat'
+                        def depthFormat = depth == 'true' ? format + '.D32_FLOAT' : 'null'
+                        "new TextureTarget(\"mcfriend/$fileName\", $width, $height, ${format}.RGBA8_UNORM, $depthFormat)"
+                    }
+                }
+                line = line.replace('void resize(Minecraft client, int width, int height)', 'void resize(int width, int height)')
+                    .replace('.resize(client, width, height)', '.resize(width, height)')
+                    .replace('.getType().is(EntityTypeTags.', '.getType().builtInRegistryHolder().is(EntityTypeTags.')
+                    .replace('.registryOrThrow(Registries.', '.lookupOrThrow(Registries.')
                 if (line.contains('.resize(')) line = line.replace(', Minecraft.ON_OSX);', ');')
                 if (fileName.endsWith('Screen.java') && line.contains('render')) {
                     line = line.replaceAll(/public void (render|renderBackground)\(GuiGraphics (\w+), int mouseX, int mouseY, float (\w+)\) \{/) { match, oldMethod, gui, delta ->
@@ -291,6 +312,31 @@ tasks.register('preparePortSources', Sync) {
                 if (line.contains('((BedItem)bed.getItem()).getBlock()')) {
                     adapted = line.replace('((BedItem)bed.getItem()).getBlock();',
                         'Block.byItem(bed.getItem()); if (!(which instanceof BedBlock)) return false;')
+                }
+                if (adapted.contains(' instanceof TieredItem') || adapted.contains(' instanceof ArmorItem')) {
+                    adapted = adapted.replaceAll(/(\w+)\.getItem\(\) instanceof (TieredItem|ArmorItem)/) { all, stack, type ->
+                        "net.donila.friend.platform.FabricPortGear.classify($stack) instanceof " +
+                            type
+                    }
+                }
+                if (adapted.contains('ArmorMaterial')) {
+                    adapted = adapted.replace('Holder<ArmorMaterial>', 'ArmorMaterial')
+                        .replace('ArmorMaterials.CHAIN', 'ArmorMaterials.CHAINMAIL')
+                        .replace('ArmorMaterials.TURTLE', 'ArmorMaterials.TURTLE_SCUTE')
+                        .replace('!material.equals(ArmorMaterials.IRON)', '!material.equals(ArmorMaterials.COPPER) && !material.equals(ArmorMaterials.IRON)')
+                    if (adapted.trim() == 'material.equals(ArmorMaterials.IRON)') {
+                        adapted = adapted.replace('material.equals(ArmorMaterials.IRON)', 'material.equals(ArmorMaterials.COPPER) ? "медная" : material.equals(ArmorMaterials.IRON)')
+                    }
+                }
+                if (adapted.contains('t.getTier()')) {
+                    // Copper shares the stone skill tier but retains its own display name and damage.
+                    if (adapted.trim() == 't.getTier() == Tiers.STONE') {
+                        def copper = fileName == 'Tools.java' ? '(he ? "медный" : "медная")' : '"медный"'
+                        adapted = adapted.replace('t.getTier() == Tiers.STONE', "t.getTier() == Tiers.COPPER ? ${copper} : t.getTier() == Tiers.STONE")
+                    } else {
+                        adapted = adapted.replace('t.getTier() == Tiers.STONE', '(t.getTier() == Tiers.STONE || t.getTier() == Tiers.COPPER)')
+                    }
+                    adapted = adapted.replace('t.getTier().getAttackDamageBonus()', 't.getTier().attackDamageBonus()')
                 }
                 // A sound set may omit individual events. Preserve the silent case.
                 if (line.contains('SoundType sound =')) {

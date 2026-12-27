@@ -1,3 +1,8 @@
+import net.donila.friend.platform.FabricPortStacks;
+import net.donila.friend.platform.FabricPortGear;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +42,22 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
 
     private static void verify(String[] args) throws Exception {
         Bootstrap.bootStrap();
+        var registries = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach(entry -> entry.apply());
+        var prefix = new CompoundTag();
+        prefix.putInt("Slot", 12);
+        var stored = FabricPortStacks.save(new ItemStack(Items.DIAMOND, 17), registries, prefix);
+        var stack = FabricPortStacks.parse(registries, stored).orElseThrow();
+        if (!(stored instanceof CompoundTag tag) || tag.getIntOr("Slot", -1) != 12
+                || !stack.is(Items.DIAMOND) || stack.getCount() != 17
+                || FabricPortStacks.parse(registries, new CompoundTag()).isPresent()) {
+            throw new AssertionError("inventory item round trip");
+        }
+        var armor = FabricPortGear.classify(new ItemStack(Items.IRON_CHESTPLATE));
+        if (!(armor instanceof FabricPortGear.ArmorItem chest) || chest.getDefense() != 6.0) {
+            throw new AssertionError("iron chestplate defense: " + armor);
+        }
+        System.out.println("CI_STACK_GEAR_26_OK");
         var dir = Files.createTempDirectory(java.nio.file.Path.of(args[0]), "saved-data-");
         var factory = new Factory<>(SavedData26Acceptance::new, SavedData26Acceptance::read, null);
         var keys = List.of("mcfriend_места", "mcfriend_skills", "mcfriend_skills_" + UUID.randomUUID());

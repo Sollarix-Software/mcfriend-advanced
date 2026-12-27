@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/fabric-26.4.1-port.yml'
       - 'loaders/fabric-26.4.1/**'
+      - 'tools/ci/SavedData26Acceptance.java'
       - 'loaders/fabric-1.21.1/**'
       - 'common/**'
       - 'modules/**'
@@ -37,7 +38,7 @@ jobs:
       - name: Build McFriend against Fabric 26.4.1
         run: |
           set -o pipefail
-          gradle -p loaders/fabric-26.4.1 build --console=plain 2>&1 | tee fabric-port.log
+          gradle -p loaders/fabric-26.4.1 savedDataAcceptance build --build-cache --console=plain 2>&1 | tee fabric-port.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
