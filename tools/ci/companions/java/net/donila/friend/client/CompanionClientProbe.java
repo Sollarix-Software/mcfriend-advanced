@@ -138,6 +138,10 @@ public final class CompanionClientProbe {
                 }
                 case 1 -> {
                     if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != (alpha ? 14 : 11)) return;
+                    if (!(alpha ? "red" : "blue").equals(own.scarf())) return;
+                    if (game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
+                            b -> !b.isOwnedBy(game.player) && (alpha ? "blue" : "red").equals(b.scarf())).isEmpty()) return;
+                    System.out.println("CI_SCARF_OBSERVER_OK " + name);
                     require(!FightProgress.take(alpha ? "б1" : "м1") && FightProgress.points() == 0, "client shows foreign or unspent points");
                     FightProgress.lockBroke(alpha);
                     FightProgress.showTier(alpha ? 2 : 3);

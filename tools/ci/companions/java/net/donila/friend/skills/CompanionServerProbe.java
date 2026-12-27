@@ -103,6 +103,7 @@ public final class CompanionServerProbe {
                 require(WorldSkills.forOwner(server, alpha.getUUID()).experienceMine == 3
                     && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
+                require("red".equals(first.scarf()) && "blue".equals(second.scarf()), "scarves lost on restart");
                 require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
                 require(!Companions.assignLegacy(server, beta.getUUID()), "legacy assignment reset after restart");
@@ -145,6 +146,8 @@ public final class CompanionServerProbe {
                 && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
             dye(alpha, first, second, Items.RED_DYE.getDefaultInstance(), 14);
             dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
+            scarf(alpha, first, second, 1, "red");
+            scarf(beta, second, first, 6, "blue");
             stage++;
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
@@ -227,6 +230,26 @@ public final class CompanionServerProbe {
         owner.changeDimension(new DimensionTransition(server.overworld(), returnPos, Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
         require(owner.level() == server.overworld(), "owner did not return");
         System.out.println("CI_COMPANIONS_DIMENSION_OK");
+    }
+
+    private static void scarf(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, int clicks, String color) {
+        String previous = foreign.scarf();
+        require(own.scarf().isEmpty() && owner.getMainHandItem().isEmpty(), "expected an empty hand and no scarf");
+        owner.setShiftKeyDown(true);
+        try {
+            foreign.interact(owner, InteractionHand.MAIN_HAND);
+            require(previous.equals(foreign.scarf()), "foreign scarf changed");
+            for (int i = 0; i < 10; i++) {
+                own.interact(owner, InteractionHand.MAIN_HAND);
+                require(!own.scarf().isEmpty(), "missing scarf color");
+            }
+            own.interact(owner, InteractionHand.MAIN_HAND);
+            require(own.scarf().isEmpty(), "scarf cannot be removed");
+            for (int i = 0; i < clicks; i++) own.interact(owner, InteractionHand.MAIN_HAND);
+            require(color.equals(own.scarf()) && owner.getMainHandItem().isEmpty(), "wrong scarf or charged item");
+        } finally {
+            owner.setShiftKeyDown(false);
+        }
     }
 
     private static void dye(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, ItemStack dye, int color) {
