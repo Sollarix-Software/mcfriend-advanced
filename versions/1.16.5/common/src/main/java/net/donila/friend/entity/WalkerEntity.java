@@ -446,7 +446,6 @@ extends PathAwareEntity {
                 unreadBag.add(one.copy());
                 continue;
             }
-            seen[slot] = true;
             ItemStack stack;
             try {
                 stack = ItemStack.fromNbt(one);
@@ -455,7 +454,10 @@ extends PathAwareEntity {
                 continue;
             }
             if (stack.isEmpty()) unreadBag.add(one.copy());
-            else this.bag.setStack(slot, stack);
+            else {
+                seen[slot] = true;
+                this.bag.setStack(slot, stack);
+            }
         }
     }
 

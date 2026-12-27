@@ -133,10 +133,22 @@ def main():
                 state = ",".join(fixture(minecraft).values())
                 server.send(f"summon mcfriend:borya 5.5 101 5.5 {{{attributes},{state}}}")
             server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
+            # Inject a missing item before a valid stack, plus a duplicate and a bad slot.
+            # The first readable stack stays usable. Invalid entries survive exactly once.
+            count = "count:2" if minecraft == "1.21.1" else "Count:2b"
+            missing = f'{{"Место":12b,id:"ci_missing:keepsake",{count}}}'
+            duplicate = f'{{"Место":12b,id:"minecraft:emerald",{count}}}'
+            unplaced = f'{{id:"minecraft:stone",{count}}}'
+            invalid = f'{{"Место":127b,id:"minecraft:stick",{count}}}'
             if phase == "after":
                 server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
+                for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid), ("append", unplaced)):
+                    server.send(f'data modify entity {ENTITY} "Мешок" {op} value {record}')
             if phase != "before":
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
+                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced}]'
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
+                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[4]', f"CI_BAG_COUNT_{phase.upper()}")
             if minecraft == "1.20.1" and phase != "before":
                 order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
                          'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'

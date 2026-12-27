@@ -429,7 +429,6 @@ public class WalkerEntity extends PathfinderMob {
                 unreadBag.add(one.copy());
                 continue;
             }
-            seen[slot] = true;
             ItemStack stack;
             try {
                 stack = ItemStack.parse(this.registryAccess(), one).orElse(ItemStack.EMPTY);
@@ -438,7 +437,10 @@ public class WalkerEntity extends PathfinderMob {
                 continue;
             }
             if (stack.isEmpty()) unreadBag.add(one.copy());
-            else this.bag.setItem(slot, stack);
+            else {
+                seen[slot] = true;
+                this.bag.setItem(slot, stack);
+            }
         }
     }
 
