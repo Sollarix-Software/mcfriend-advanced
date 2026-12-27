@@ -192,17 +192,9 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
-              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
-              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
-              break
-            fi
-            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
-              exit 1
-            fi
-            sleep "$((attempt * 15))"
-          done
+          python3 -u versions/1.16.5/tools/forge_pipeline.py \
+            --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
+            2>&1 | tee "$RUNNER_TEMP/forge-build.log"
 
           mkdir -p dist
           cp versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"

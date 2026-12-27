@@ -18,6 +18,8 @@ def gradle(project, java_home, *tasks):
     env = dict(os.environ, JAVA_HOME=str(java_home))
     if os.name == "nt":
         command = ["cmd.exe", "/d", "/c", "gradlew.bat"]
+    elif env.get("GITHUB_ACTIONS") == "true":
+        command = ["bash", str(ROOT.parents[1] / "tools/ci/gradle-retry.sh"), "./gradlew", "--build-cache"]
     else:
         command = ["sh", "./gradlew"]
     subprocess.run(command + list(tasks) + ["--console=plain", "--no-daemon"],
