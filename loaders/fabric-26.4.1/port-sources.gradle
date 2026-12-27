@@ -1157,6 +1157,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('com.mojang.brigadier.arguments.DoubleArgumentType', 'net.minecraft.commands.arguments.DoubleArgument')
                         .replace('DoubleArgumentType.', 'DoubleArgument.')
                 }
+                if (fileName == 'SkillsScreen.java') adapted = adapted.replace('this.borya.eyes().doll(this.doll);', 'this.borya.setId(-1); /* Detached preview, never added to the level. */ this.borya.eyes().doll(this.doll);')
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
