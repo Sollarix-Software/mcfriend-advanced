@@ -9,4 +9,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface GuiStateAccess {
     @Accessor("guiRenderState")
     GuiRenderState mcfriend$guiState();
+
+    @org.spongepowered.asm.mixin.gen.Invoker("innerBlit")
+    void mcfriend$blit(net.minecraft.client.gui.GuiPipeline pipeline, net.minecraft.resources.Identifier texture,
+                       int left, int right, int top, int bottom, float u0, float u1, float v0, float v1, int color);
 }

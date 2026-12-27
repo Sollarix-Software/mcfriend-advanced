@@ -61,7 +61,7 @@ processResources {
         include 'empty_slot_*.png'
         into 'assets/mcfriend/textures/gui/sprites/item'
     }
-    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues']
+    def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas']
     inputs.property('windowMixins', windowMixins)
     from('../fabric-1.21.1/src/main/resources') {
         exclude 'fabric.mod.json', 'LICENSE_mcfriend'
