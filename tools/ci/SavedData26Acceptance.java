@@ -28,6 +28,14 @@ public final class SavedData26Acceptance extends FabricPortSavedData {
 
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
+        try {
+            verify(args);
+        } finally {
+            net.minecraft.util.Util.shutdownExecutors();
+        }
+    }
+
+    private static void verify(String[] args) throws Exception {
         Bootstrap.bootStrap();
         var dir = Files.createTempDirectory(java.nio.file.Path.of(args[0]), "saved-data-");
         var factory = new Factory<>(SavedData26Acceptance::new, SavedData26Acceptance::read, null);

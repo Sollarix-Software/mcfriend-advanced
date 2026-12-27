@@ -227,8 +227,26 @@ tasks.register('preparePortSources', Sync) {
                 fileName == 'MineGoal.java' ? 'this.friend.level()' : 'world3'
             def soundKind = fileName in ['BoryaBed.java', 'Replay.java'] ? 'placeSound' : 'hitSound'
             boolean usesNbt = details.file.getText('UTF-8').contains('net.minecraft.nbt.')
+            // LivingEntity.baseTick() now owns SwingState, including its duration.
+            boolean legacySwing = fileName in ['FriendEntity.java', 'WalkerEntity.java']
+            def swingUpdate = [
+                'if (this.swinging) {', 'this.swingTime++;', 'if (this.swingTime >= 6) {',
+                'this.swingTime = 0;', 'this.swinging = false;', '}', '} else {',
+                'this.swingTime = 0;', '}', '', 'this.attackAnim = this.swingTime / 6.0F;'
+            ]
+            int swingIndex = 0
             boolean savedData = details.file.getText('UTF-8').contains('extends SavedData')
             details.filter { String line ->
+                if (fileName in ['BoryaWindowFigure.java', 'BoryaWindowBeings.java']) {
+                    line = line.replace('.attackAnim,', '.getSwingAnimation(1.0F),')
+                }
+                if (legacySwing && (swingIndex > 0 || line.trim() == swingUpdate[0])) {
+                    if (line.trim() != swingUpdate[swingIndex]) {
+                        throw new GradleException("Unexpected legacy swing update in ${fileName}")
+                    }
+                    swingIndex = (swingIndex + 1) % swingUpdate.size()
+                    return ''
+                }
                 if (savedData) {
                     line = line.replace('extends SavedData', 'extends net.donila.friend.platform.FabricPortSavedData')
                         .replace('net.minecraft.world.level.saveddata.SavedData.Factory', 'net.donila.friend.platform.FabricPortSavedData.Factory')
@@ -311,7 +329,7 @@ tasks.register('preparePortSources', Sync) {
                 }
                 if (adapted.contains('.swing(')) {
                     adapted = adapted.replaceAll(/\.swing\((InteractionHand\.(?:MAIN|OFF)_HAND)\)/,
-                        '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT)')
+                        '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false)')
                 }
                 if (adapted.contains('.create(')) {
                     adapted = adapted.replaceAll(/((?:(?:EntityTypes|ModEntities)\.[A-Z_]+|kind)\.create\((?:\w+\.)?world3)\)/,
