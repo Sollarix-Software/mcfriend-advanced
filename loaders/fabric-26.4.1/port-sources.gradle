@@ -1157,8 +1157,19 @@ tasks.register('preparePortSources', Sync) {
                         .replace('com.mojang.brigadier.arguments.DoubleArgumentType', 'net.minecraft.commands.arguments.DoubleArgument')
                         .replace('DoubleArgumentType.', 'DoubleArgument.')
                 }
-                if (fileName == 'SkillsScreen.java') adapted = adapted.replace('this.borya.eyes().doll(this.doll);', 'this.borya.setId(-1); /* Detached preview, never added to the level. */ this.borya.eyes().doll(this.doll);')
-                if (fileName == 'SkillsScreen.java') adapted = adapted.replace('this.f = s / window.getGuiScale();', 'this.f = (double)s / window.getGuiScale();')
+                // ItemModelResolver expects an entity ID even on previews never added to a level.
+                if (fileName == 'SkillsScreen.java') {
+                    adapted = adapted.replace('this.borya.eyes().doll(this.doll);',
+                            'this.borya.setId(-1);\n                this.borya.eyes().doll(this.doll);')
+                        .replace('this.f = s / window.getGuiScale();', 'this.f = (double)s / window.getGuiScale();')
+                }
+                if (fileName == 'WheelScreen.java' && adapted.contains('this.dollCenter = new BoryaEntity(')) {
+                    adapted += '\n            this.dollCenter.setId(-1);'
+                }
+                if (fileName == 'BeingsInWindow.java') {
+                    adapted = adapted.replace('COPIES.put(with.number(), copies);',
+                        'copies.setId(with.number());\n                    COPIES.put(with.number(), copies);')
+                }
                 if (fileName == 'RepairExplosion.java') {
                     adapted = adapted.replace('import net.minecraft.world.level.Explosion;', 'import net.minecraft.world.level.ServerExplosion;')
                         .replace('@Mixin(Explosion.class)', '@Mixin(ServerExplosion.class)')
