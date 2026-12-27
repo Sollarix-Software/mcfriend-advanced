@@ -170,7 +170,9 @@ public final class HomeRepair implements Task {
         NbtList snap = repair.getList("PendingBlast", 10);
         for (int i = 0; i < snap.size() && i < SNAPSHOT_LIMIT; i++) {
             NbtCompound cell = snap.getCompound(i);
-            snapshot.put(cell.getLong("P"), readStateTag(cell));
+            if (!cell.contains("P", 4)) continue;
+            NbtCompound state = readStateTag(cell);
+            if (!state.getString("Name").isEmpty()) snapshot.putIfAbsent(cell.getLong("P"), state);
         }
         java.util.Set<Long> positions = new java.util.HashSet<>();
         readCells(repair.getList("Crater", 10), crater, positions);
@@ -717,7 +719,9 @@ public final class HomeRepair implements Task {
     }
 
     private static NbtCompound readStateTag(NbtCompound cell) {
-        if (cell.contains("S")) return cell.getCompound("S");
+        if (cell.contains("S", 10) && !cell.getCompound("S").getString("Name").isEmpty()) {
+            return cell.getCompound("S");
+        }
         NbtCompound state = new NbtCompound();
         state.putString("Name", cell.getString("B"));
         return state;
@@ -738,8 +742,10 @@ public final class HomeRepair implements Task {
     private static void readCells(NbtList list, List<Cell> cells, java.util.Set<Long> positions) {
         for (int i = 0; i < list.size() && i < SNAPSHOT_LIMIT && positions.size() < SNAPSHOT_LIMIT; i++) {
             NbtCompound tag = list.getCompound(i);
-            if (!tag.contains("P", 4) || !positions.add(tag.getLong("P"))) continue;
-            Cell cell = new Cell(BlockPos.fromLong(tag.getLong("P")), readStateTag(tag));
+            if (!tag.contains("P", 4)) continue;
+            NbtCompound state = readStateTag(tag);
+            if (state.getString("Name").isEmpty() || !positions.add(tag.getLong("P"))) continue;
+            Cell cell = new Cell(BlockPos.fromLong(tag.getLong("P")), state);
             cell.done = tag.getBoolean("D");
             cells.add(cell);
         }

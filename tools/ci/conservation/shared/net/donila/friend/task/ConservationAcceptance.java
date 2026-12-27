@@ -20,6 +20,56 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void repairLoad() {
+        var repair = new HomeRepair();
+        var root = new CompoundTag();
+        var plan = new CompoundTag();
+        plan.putBoolean("Accepted", true);
+        plan.putLong("ReviewUntil", 2000L);
+        root.put("HomeRepair", plan);
+        repair.load(root);
+        var empty = new CompoundTag();
+        repair.save(empty);
+        require(!empty.contains("HomeRepair") && repair.remaining() == 0 && !repair.defersRestock(0L), "empty repair stayed active");
+
+        var pending = new net.minecraft.nbt.ListTag();
+        var noPosition = new CompoundTag();
+        noPosition.putString("B", "minecraft:stone");
+        pending.add(noPosition);
+        plan.put("PendingBlast", pending);
+        var crater = new net.minecraft.nbt.ListTag();
+        var broken = new CompoundTag();
+        broken.putLong("P", 17L);
+        crater.add(broken);
+        var valid = broken.copy();
+        valid.putString("B", "minecraft:stone");
+        crater.add(valid);
+        plan.put("Crater", crater);
+        var structure = new net.minecraft.nbt.ListTag();
+        structure.add(valid.copy());
+        for (int i = 0; i < HomeRepair.SNAPSHOT_LIMIT + 10; i++) {
+            var cell = valid.copy();
+            cell.putLong("P", 100L + i);
+            structure.add(cell);
+        }
+        plan.put("Structure", structure);
+        for (int cycle = 0; cycle < 2; cycle++) {
+            repair.load(root);
+            require(repair.remaining() == HomeRepair.SNAPSHOT_LIMIT, "repair plan size or duplicate");
+            root = new CompoundTag();
+            repair.save(root);
+            var saved = root.getCompound("HomeRepair");
+            require(saved.getList("PendingBlast", 10).isEmpty(), "missing position became the origin");
+            var cells = saved.getList("Crater", 10);
+            require(cells.size() == 1 && cells.getCompound(0).getLong("P") == 17L
+                    && "minecraft:stone".equals(cells.getCompound(0).getCompound("S").getString("Name")),
+                    "invalid cell displaced a valid repair");
+            require(saved.getList("Structure", 10).getCompound(0).getLong("P") == 100L,
+                    "same block in crater and structure");
+        }
+        System.out.println("CI_REPAIR_RECOVERY_OK");
+    }
+
     private static void portalOwner(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var visitor = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
@@ -287,6 +337,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        repairLoad();
         portalOwner(level);
         climateRecipient(level);
         cancelPickaxe(level);

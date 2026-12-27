@@ -155,6 +155,20 @@ def main():
             server.condition(f"if entity {ENTITY}", f"CI_UPGRADE_ENTITY_{phase.upper()}")
             if minecraft in ("1.20.1", "1.21.1") and phase != "before":
                 death_drop_check(server, minecraft, phase)
+            if phase == "after":
+                # A malformed record must not claim a position or shadow the legacy B format.
+                broken = ('HomeRepair:{Paused:1b,PendingBlast:[{B:"minecraft:stone"}],'
+                          'Crater:[{P:17L},{P:17L,B:"minecraft:stone"}],'
+                          'Structure:[{P:17L,B:"minecraft:dirt"},{P:18L,S:{Name:"minecraft:oak_planks"}}]}')
+                server.send(f"data merge entity {ENTITY} {{{broken}}}")
+            if phase != "before":
+                plan = ('HomeRepair:{Crater:[{P:17L,S:{Name:"minecraft:stone"}}],'
+                        'Structure:[{P:18L,S:{Name:"minecraft:oak_planks"}}]}')
+                server.condition(f"if entity {ENTITY[:-1]},nbt={{{plan}}}]", f"CI_REPAIR_PLAN_{phase.upper()}")
+                server.condition(f"unless data entity {ENTITY} HomeRepair.PendingBlast[0] "
+                                 f"unless data entity {ENTITY} HomeRepair.Crater[1] "
+                                 f"unless data entity {ENTITY} HomeRepair.Structure[1]",
+                                 f"CI_REPAIR_PLAN_COUNT_{phase.upper()}")
             # Inject a missing item before a valid stack, plus a duplicate and a bad slot.
             # The first readable stack stays usable. Invalid entries survive exactly once.
             count = "count:2" if minecraft == "1.21.1" else "Count:2b"
