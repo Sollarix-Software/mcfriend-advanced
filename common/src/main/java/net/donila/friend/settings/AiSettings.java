@@ -108,7 +108,7 @@ public final class AiSettings {
     }
 
     public static boolean tryTimeout(String text) {
-        if (!AiChecks.validInt(text, 1, 600)) return false;
+        if (!AiChecks.validInt(text, 1, 120)) return false;
         Settings settings = Settings.get();
         settings.timeoutSeconds = AiChecks.parseInt(text);
         settings.save();

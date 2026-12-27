@@ -1,5 +1,6 @@
 package net.donila.friend.settings;
 
+import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import net.donila.friend.mind.Settings;
 
@@ -11,7 +12,7 @@ public final class MindFiles {
     private MindFiles() {
     }
 
-    public static void afterLoad(Settings settings, String json) {
+    public static void afterLoad(Settings settings, JsonObject json) {
         if (settings.provider == null) settings.provider = "";
         if (settings.apiKey == null) settings.apiKey = "";
         if (settings.providerKeys == null) settings.providerKeys = new LinkedHashMap<String, String>();
@@ -28,7 +29,7 @@ public final class MindFiles {
         if (!present(json, "reactToHits")) settings.reactToHits = true;
     }
 
-    private static boolean present(String json, String key) {
-        return json != null && json.contains("\"" + key + "\"");
+    private static boolean present(JsonObject json, String key) {
+        return json != null && json.has(key) && !json.get(key).isJsonNull();
     }
 }

@@ -109,11 +109,12 @@ public class Settings {
 
         try {
             String json = Files.readString(path, StandardCharsets.UTF_8);
-            Settings loaded = GSON.fromJson(json, Settings.class);
+            var fields = GSON.fromJson(json, com.google.gson.JsonObject.class);
+            Settings loaded = GSON.fromJson(fields, Settings.class);
             if (loaded == null) {
                 throw new IOException("пустой файл настроек");
             }
-            MindFiles.afterLoad(loaded, json);
+            MindFiles.afterLoad(loaded, fields);
             McFriend.LOGGER.info("Настройки прочитаны: {}", path);
             return loaded;
         } catch (Exception e) {

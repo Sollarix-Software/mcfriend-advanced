@@ -147,7 +147,7 @@
   "mcfriend.settings.ai.error.key": "Dieser Anbieter braucht einen API-Schlüssel.",
   "mcfriend.settings.ai.error.temperature": "Temperatur von 0 bis 2.",
   "mcfriend.settings.ai.error.tokens": "Tokenlimit von 1 bis 8192.",
-  "mcfriend.settings.ai.error.timeout": "Wartezeit von 1 bis 600 Sekunden.",
+  "mcfriend.settings.ai.error.timeout": "Wartezeit von 1 bis 120 Sekunden.",
   "mcfriend.settings.behavior.hearing": "Hören: %s",
   "mcfriend.settings.behavior.hearing.hint": "Borja spricht nur, wenn ein Spieler innerhalb dieser Blockzahl steht.",
   "mcfriend.settings.behavior.explain": "Erklärungen",

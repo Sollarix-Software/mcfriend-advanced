@@ -15,13 +15,13 @@ public final class AiChecks {
         }
         AiProvider provider = AiProvider.fromId(providerId);
         if (provider == null) provider = AiProvider.COMPATIBLE;
-        String address = provider.fixedUrl() != null ? provider.fixedUrl() : url;
-        if (!validUrl(address)) return "mcfriend.settings.ai.error.url";
+        // The configured address is also used by forRequest(), including explicit proxies.
+        if (!validUrl(url)) return "mcfriend.settings.ai.error.url";
         if (model == null || model.trim().isEmpty()) return "mcfriend.settings.ai.error.model";
         if (provider.requiresKey() && (apiKey == null || apiKey.isEmpty())) return "mcfriend.settings.ai.error.key";
         if (!validTemperature(temperature)) return "mcfriend.settings.ai.error.temperature";
         if (!validInt(maxTokens, 1, 8192)) return "mcfriend.settings.ai.error.tokens";
-        if (!validInt(timeout, 1, 600)) return "mcfriend.settings.ai.error.timeout";
+        if (!validInt(timeout, 1, 120)) return "mcfriend.settings.ai.error.timeout";
         return "mcfriend.settings.ai.ok";
     }
 

@@ -180,7 +180,7 @@
   "mcfriend.settings.ai.error.key": "This provider needs an API key.",
   "mcfriend.settings.ai.error.temperature": "Temperature must be from 0 to 2.",
   "mcfriend.settings.ai.error.tokens": "Token limit must be from 1 to 8192.",
-  "mcfriend.settings.ai.error.timeout": "Wait must be from 1 to 600 seconds.",
+  "mcfriend.settings.ai.error.timeout": "Wait must be from 1 to 120 seconds.",
   "mcfriend.settings.behavior.hearing": "Hearing: %s",
   "mcfriend.settings.behavior.hearing.hint": "Borya speaks only when a player is within this many blocks.",
   "mcfriend.settings.behavior.explain": "Explanations",

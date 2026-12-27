@@ -318,7 +318,7 @@ public final class ModSettingsScreen extends Screen {
             y += 22;
         } else if (urlFixed) {
             captions.add(new Caption(x, y + 6, Component.translatable("mcfriend.settings.line",
-                Component.translatable("mcfriend.settings.ai.url"), Component.literal(shown.fixedUrl()))));
+                Component.translatable("mcfriend.settings.ai.url"), Component.literal(AiSettings.url()))));
             y += 22;
         }
         if (key) {
