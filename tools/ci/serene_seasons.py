@@ -11,6 +11,7 @@ import signal
 import subprocess
 import tempfile
 import time
+import zipfile
 from urllib.parse import urlencode
 
 from cached_download import download_file, download_json
@@ -325,17 +326,30 @@ def run_harvest_and_felling(directory, command):
 def run_fabric_felling(directory, command):
     install_mod(directory, "forge-config-api-port", "v21.1.6-1.21.1-Fabric", "fabric", "1.21.1")
     install_mod(directory, "dynamictrees", "1.7.2-BETA", "fabric", "1.21.1")
+    # Use the pinned mod's own small and large oak fixtures, on separate plots.
+    with zipfile.ZipFile(directory / "mods" / "dynamictrees.jar") as archive:
+        oaks = archive.read("trees/dynamictrees/jo_codes/oak.txt").decode().splitlines()
     with running(directory, command, "fabric-dynamic-trees") as server:
-        server.send("forceload add 16 0 47 15")
-        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
+        server.send("forceload add 0 -16 143 31")
         server.send("gamerule doMobSpawning false")
         server.send("gamerule mobGriefing true")
+        server.condition("if loaded 25 100 8", "CI_FABRIC_DYNAMIC_TREES_SITE_LOADED")
         server.send("fill 16 99 0 31 99 15 minecraft:dirt")
         server.send("dt settree 25 99 8 dynamictrees:oak JP 0 15")
-        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+        server.send('summon mcfriend:borya 21.5 100 8.5 {NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees","ci_stand_only"]}')
         server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", "CI_FABRIC_DYNAMIC_TREES_ENTITY")
         server.send("mcfriend_test_dynamic_trees")
         server.await_log("CI_FABRIC_DYNAMIC_TREES_OK", 12)
+        for x, radius in ((73, 2), (121, 5)):
+            code = next(line.split(":", 1)[1] for line in oaks if line.startswith(f"{radius}:"))
+            server.condition(f"if loaded {x} 100 8", f"CI_DYNAMIC_SITE_{x}")
+            server.send(f"fill {x-16} 99 -8 {x+16} 99 24 minecraft:dirt")
+            server.send(f"dt settree {x} 99 8 dynamictrees:oak {code} 0 15")
+            server.send(f'summon mcfriend:borya {x-4}.5 100 8.5 '
+                        '{NoAI:1b,NoGravity:1b,Tags:["ci_dynamic_trees"]}')
+            server.condition("if entity @e[tag=ci_dynamic_trees,limit=1]", f"CI_DYNAMIC_ENTITY_{x}")
+            server.send("mcfriend_test_dynamic_trees")
+            server.await_log(f"CI_DYNAMIC_HARVEST_OK_{x}", 95)
 
 
 def main():

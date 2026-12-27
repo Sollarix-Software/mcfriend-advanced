@@ -1962,12 +1962,11 @@ public final class Wood implements Task {
                 this.choppedWood2 = null;
                 return false;
             }
-            if (this.tree != null) {
-                dynamicFall = new Grove.Felled(where, this.tree.frameBox().inflate(12, 3, 12),
-                        world3.getGameTime(), false, 0);
-                fallRequest = who.firewood();
-                nextDropScan = 0;
-            }
+            // Dynamic Trees represents the entire trunk by its base cell.
+            dynamicFall = new Grove.Felled(where, new net.minecraft.world.phys.AABB(where).inflate(16, 6, 16),
+                    world3.getGameTime(), false, 0);
+            fallRequest = who.firewood();
+            nextDropScan = 0;
         } else if (!world3.destroyBlock(where, true, who)) {
             this.beat2 = null;
             this.cannotReach2.add(where);

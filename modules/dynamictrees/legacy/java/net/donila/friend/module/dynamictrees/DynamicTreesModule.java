@@ -119,21 +119,21 @@ public final class DynamicTreesModule implements FriendModule {
         return side != null && escape(level, borya.getBlockPos(), side) != null && safeFall(borya, level, cut, side);
     }
 
-    private static Vec3d cuttingPoint(BlockPos cut) {
-        // Центр блока совпадает с центром формы ветки Dynamic Trees: куб радиуса
-        // стоит в середине, а у радиуса 8 занимает весь блок. Точка y+0.7 у близкой
-        // стойки попадала в верхнюю грань, и cutSide отбрасывал удар.
-        return new Vec3d(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5);
-    }
-
     private static Direction cutSide(BoryaEntity borya, ServerWorld level, BlockPos cut, Vec3d eye, BlockPos feet) {
-        if (!seesTrunk(borya, level, cut, eye)) return null;
-        return standingSide(feet, cut);
+        return cuttingPoint(borya, level, cut, eye) == null ? null : standingSide(feet, cut);
     }
 
-    private static boolean seesTrunk(BoryaEntity borya, ServerWorld level, BlockPos cut, Vec3d eye) {
-        Vec3d aim = cuttingPoint(cut);
-        if (eye.distanceTo(aim) > 4.5) return false;
+    private static Vec3d cuttingPoint(BoryaEntity borya, ServerWorld level, BlockPos cut, Vec3d eye) {
+        Vec3d center = new Vec3d(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5);
+        if (eye.distanceTo(center) > 4.5) return null;
+        if (hitsBase(borya, level, cut, eye, center)) return center;
+        // A thick upper branch can obscure the centre from one block away.
+        // The second ray must still hit the base first and stay within reach.
+        Vec3d lower = center.add(0, -0.375, 0);
+        return eye.distanceTo(lower) <= 4.5 && hitsBase(borya, level, cut, eye, lower) ? lower : null;
+    }
+
+    private static boolean hitsBase(BoryaEntity borya, ServerWorld level, BlockPos cut, Vec3d eye, Vec3d aim) {
         BlockHitResult hit = level.raycast(new RaycastContext(eye, aim,
             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, borya));
         // Верхняя или нижняя грань тоже значит, что ствол виден: сторона удара
@@ -160,8 +160,9 @@ public final class DynamicTreesModule implements FriendModule {
     public static boolean fell(BoryaEntity borya, ServerWorld level, BlockPos cut, BlockState branch) {
         if (!trunkBase(level, cut, branch) || borya.getMainHandStack().isEmpty()
                 || !level.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) return false;
-        Vec3d aim = cuttingPoint(cut);
-        Direction side = cutSide(borya, level, cut, new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()), borya.getBlockPos());
+        Vec3d aim = cuttingPoint(borya, level, cut, new Vec3d(borya.getX(), borya.getEyeY(), borya.getZ()));
+        if (aim == null) return false;
+        Direction side = standingSide(borya.getBlockPos(), cut);
         if (side == null) return false;
         BlockPos escape = escape(level, borya.getBlockPos(), side);
         if (escape == null) {

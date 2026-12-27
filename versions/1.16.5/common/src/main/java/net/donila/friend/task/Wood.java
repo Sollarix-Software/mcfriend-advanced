@@ -1852,12 +1852,11 @@ implements Task {
                 this.choppedWood2 = null;
                 return false;
             }
-            if (this.tree != null) {
-                dynamicFall = new Grove.Felled(where, this.tree.frameBox().expand(12, 3, 12),
-                        world3.getTime(), false, 0);
-                fallRequest = who.firewood();
-                nextDropScan = 0;
-            }
+            // Dynamic Trees represents the entire trunk by its base cell.
+            dynamicFall = new Grove.Felled(where, new net.minecraft.util.math.Box(where).expand(16, 6, 16),
+                    world3.getTime(), false, 0);
+            fallRequest = who.firewood();
+            nextDropScan = 0;
         } else if (!world3.breakBlock(where, true, (Entity)who)) {
             this.beat2 = null;
             this.cannotReach2.add(where);
