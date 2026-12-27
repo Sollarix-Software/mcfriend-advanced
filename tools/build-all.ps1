@@ -8,7 +8,7 @@
     JDK 17 для 1.20.1 Gradle подтягивает сам через toolchain.
 
 .PARAMETER Targets
-    Список целей. По умолчанию все четыре цели мода.
+    Список целей. По умолчанию все семь целей мода.
 
 .EXAMPLE
     .\tools\build-all.ps1
@@ -16,7 +16,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string[]] $Targets = @('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1', 'forge-1.20.1')
+    [string[]] $Targets = @('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1', 'forge-1.20.1', 'neoforge-1.20.1', 'fabric-1.16.5', 'forge-1.16.5')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,6 +30,8 @@ $targetDirs = @{
     'forge-1.21.1'    = 'loaders/forge-1.21.1'
     'neoforge-1.21.1' = 'loaders/neoforge-1.21.1'
     'forge-1.20.1'    = 'versions/forge-1.20.1/forge'
+    'neoforge-1.20.1' = 'versions/forge-1.20.1/forge'
+    'forge-1.16.5'    = 'versions/1.16.5/forge'
     'fabric-1.16.5'   = 'versions/1.16.5/fabric'
 }
 
@@ -78,7 +80,13 @@ foreach ($name in $Targets) {
 
     Push-Location $dir
     try {
-        cmd /c "gradlew.bat build --console=plain --no-daemon > `"$log`" 2>&1"
+        if ($name -eq 'forge-1.16.5') {
+            if (-not $env:JAVA_HOME_8_X64) { throw 'Укажите JAVA_HOME_8_X64 для Forge 1.16.5' }
+            & python ../tools/forge_pipeline.py --jdk8 $env:JAVA_HOME_8_X64 --jdk21 $env:JAVA_HOME *> $log
+        } else {
+            $loader = $name.Split('-')[0]
+            cmd /c "gradlew.bat build -Ploader=$loader --build-cache --console=plain > `"$log`" 2>&1"
+        }
         $exit = $LASTEXITCODE
     }
     finally {
@@ -90,13 +98,15 @@ foreach ($name in $Targets) {
 
     $jar = $null
     $jarPath = Join-Path $dir 'build\libs'
-    if (Test-Path $jarPath) {
+    if ($ok -and (Test-Path $jarPath)) {
         $jar = Get-ChildItem $jarPath -Filter '*.jar' |
             Where-Object { $_.Name -notmatch '(-sources|-javadoc|-dev|-slim)' } |
+            Where-Object { if ($name -eq 'neoforge-1.20.1') { $_.Name -like 'mcfriend-neoforge-1.20.1-*' } else { $_.Name -notlike 'mcfriend-neoforge-1.20.1-*' } } |
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 1
     }
 
+    if (-not $jar) { $ok = $false }
     $hash = ''
     $size = ''
     if ($jar) {

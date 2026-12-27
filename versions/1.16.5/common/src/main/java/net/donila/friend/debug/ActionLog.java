@@ -170,9 +170,9 @@ public final class ActionLog {
         float dBody = MathHelper.wrapDegrees((float)(body - was.body));
         float dTilt = tilt - was.tilt;
         boolean bl = moved = Math.abs(dTurns) > 0.3f || Math.abs(dBody) > 0.3f || Math.abs(dTilt) > 0.3f;
-        if (moved || go2) {
+        if (go2) {
             ActionLog.writer2(who, was, now2, "ТИК", ActionLog.tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
-        } else if (moved && (!go2 || (now2 - was.tick0) % 10L == 0L)) {
+        } else if (moved) {
             ActionLog.writer2(who, was, now2, "ПОВОРОТ", String.format(Locale.ROOT, "голова %.1f (%+.1f) тело %.1f (%+.1f) наклон %.1f (%+.1f)", Float.valueOf(turns), Float.valueOf(dTurns), Float.valueOf(body), Float.valueOf(dBody), Float.valueOf(tilt), Float.valueOf(dTilt)));
         }
         was.whereTick = where;

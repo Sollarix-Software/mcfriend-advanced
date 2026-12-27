@@ -174,9 +174,9 @@ public final class ActionLog {
             float dBody = Mth.wrapDegrees(body - was.body);
             float dTilt = tilt - was.tilt;
             boolean moved = Math.abs(dTurns) > 0.3F || Math.abs(dBody) > 0.3F || Math.abs(dTilt) > 0.3F;
-            if (moved || go2) {
+            if (go2) {
                 writer2(who, was, now2, "ТИК", tick(who, turns, dTurns, body, dBody, tilt, dTilt, where, was.whereTick));
-            } else if (moved && (!go2 || (now2 - was.tick0) % 10L == 0L)) {
+            } else if (moved) {
                 writer2(
                     who,
                     was,

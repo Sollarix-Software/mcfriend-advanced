@@ -26,7 +26,11 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/legacy/java', '../../../modules/boats/legacy/java', '../../../modules/dynamictrees/legacy/java', '../../../modules/patpat/legacy/java', '../../../modules/handlight/legacy/java']
+            srcDirs = ['src/main/java', '../common/src/main/java', '../../../modules/api/src/main/java']
+            file('../../../modules').eachDir { module ->
+                def legacy = new File(module, 'legacy/java')
+                if (legacy.isDirectory()) srcDir legacy
+            }
         }
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']

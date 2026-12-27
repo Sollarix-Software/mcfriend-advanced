@@ -16,7 +16,7 @@
 | 1.16.5 | Fabric 0.16.9, API 0.42.0+1.16 | `mcfriend-1.0.0-1.16.5-fabric.jar` | 4,28 МБ | `57801830BAF1E2432124E3BC59203B36EBB9BCE014E84526B85B06CD1412E818` |
 | 1.16.5 | Forge 36.2.39 | `mcfriend-1.0.0-1.16.5-forge.jar` | 4,06 МБ | `DD8B841E60AB23283F4E6B34C6FA6786189546358D1DFA4209FC69F21D5A981F` |
 
-Java: 21 для 1.21.1 и Fabric 1.16.5, 17 для 1.20.1, 8 для Forge 1.16.5.
+Для запуска игры нужна Java 21 на 1.21.1, Java 17 на 1.20.1, Java 16 или новее на Fabric 1.16.5 и Java 8 на Forge 1.16.5. Gradle для Fabric 1.16.5 запускается на JDK 21 и компилирует с `--release 16`.
 
 ## Откуда берётся версия
 
@@ -66,10 +66,7 @@ Fabric указывается обязательная зависимость Fa
 | Fabric 1.16.5 | `versions/1.16.5/fabric/` | `gradlew build` |
 | Forge 1.16.5 | `versions/1.16.5/forge/` | `versions/1.16.5/build.ps1 -Targets forge` |
 
-Четыре Gradle-цели по умолчанию разом — `tools/build-all.ps1`.
-NeoForge 1.20.1 и Fabric 1.16.5 имеют отдельные команды из таблицы выше;
-1.16.5 Forge идёт отдельным скриптом: у него свой конвейер из Java 8 и ремапа,
-см. `versions/1.16.5/DELTA.md`.
+На Windows `tools/build-all.ps1` собирает все семь целей. Укажите JDK 21 в `JAVA_HOME` и JDK 8 в `JAVA_HOME_8_X64`. Для Forge 1.16.5 скрипт вызывает `versions/1.16.5/tools/forge_pipeline.py` через Python 3.
 
 ## Что проверено в игре
 

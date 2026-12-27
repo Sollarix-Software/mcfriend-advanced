@@ -2,7 +2,7 @@
 // no longer exists there. It is not a shipping project -- it exists to turn the "1.21 -> 1.20.1
 // delta" from a guess into a list of file:line:error.
 plugins {
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
 java {

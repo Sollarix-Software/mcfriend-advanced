@@ -51,15 +51,8 @@ def main():
     python_step(env, "build-forge.py", "--tables-only")
     python_step(env, "transpile_java8.py", ROOT / "common" / "src" / "main" / "java", java8_sources)
     modules = ROOT.parents[1] / "modules"
-    for source in (
-        "api/src/main/java",
-        "carryon/legacy/java",
-        "boats/legacy/java",
-        "dynamictrees/legacy/java",
-        "handlight/legacy/java",
-        "patpat/legacy/java",
-    ):
-        python_step(env, "transpile_java8.py", modules / source, java8_sources)
+    for source in [modules / "api/src/main/java", *sorted(modules.glob("*/legacy/java"))]:
+        python_step(env, "transpile_java8.py", source, java8_sources)
     python_step(env, "transpile_switch.py", java8_sources)
     python_step(env, "post_fixes.py")
     python_step(env, "build-forge.py")
