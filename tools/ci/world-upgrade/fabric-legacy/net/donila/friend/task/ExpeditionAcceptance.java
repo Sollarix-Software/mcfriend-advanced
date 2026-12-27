@@ -58,6 +58,28 @@ public final class ExpeditionAcceptance {
         require(OwnMine.placeTorch(who, () -> true) && OwnMine.torches(who) == 15, "successful torch debit");
         who.bag().setStack(0, ItemStack.EMPTY);
         require(!OwnMine.missing(who, OwnMine.Goal.ALL).isEmpty(), "require food");
+        for (var fuel : new net.minecraft.item.Item[]{Items.COAL, Items.CHARCOAL}) {
+            who.bag().clear();
+            who.bag().setStack(0, new ItemStack(Items.BREAD));
+            who.bag().setStack(1, new ItemStack(fuel, 2));
+            who.bag().setStack(2, new ItemStack(Items.STICK, 2));
+            for (int i = 3; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++)
+                who.bag().setStack(i, new ItemStack(Items.DIAMOND));
+            require(!OwnMine.provision(who, OwnMine.Goal.ALL), "no room");
+            require(who.bag().getStack(1).getCount() == 2 && who.bag().getStack(2).getCount() == 2, "no debit");
+            who.bag().setStack(2, new ItemStack(Items.STICK));
+            require(OwnMine.missing(who, OwnMine.Goal.ALL).isEmpty() && OwnMine.torches(who) == 0, "preview");
+            require(OwnMine.provision(who, OwnMine.Goal.ALL) && OwnMine.provision(who, OwnMine.Goal.ALL), "prepare");
+            require(OwnMine.torches(who) == 4 && who.bag().getStack(1).getCount() == 1
+                && who.bag().getStack(2).getItem() == Items.TORCH, "one recipe");
+            who.bag().setStack(2, new ItemStack(Items.TORCH, 3));
+            who.bag().setStack(3, new ItemStack(Items.STICK, 2));
+            require(OwnMine.provision(who, OwnMine.Goal.ALL) && OwnMine.torches(who) == 7, "merge result");
+            require(who.bag().getStack(1).isEmpty() && who.bag().getStack(3).getCount() == 1, "merge debit");
+        }
+        var log = new ItemStack(Items.OAK_LOG, 2);
+        var planks = WoodenThings.plankFrom(world, log);
+        require(planks.getItem() == Items.OAK_PLANKS && planks.getCount() == 4 && log.getCount() == 2, "plank preview");
         var pos = new BlockPos(5, 180, 5);
         var old = world.getBlockState(pos);
         var ore = Blocks.COAL_ORE.getDefaultState();

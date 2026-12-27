@@ -313,6 +313,7 @@ public final class Wheel {
             McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
             return true;
         }
+        if (!OwnMine.provision(borya, goal)) return false;
         Wheel.inMineIWillGo(borya, player.getUuid(), world3.getTime(), goal);
         borya.answer2(Lines.SELF_IN_MINE_GO, (PlayerEntity)player);
         return true;

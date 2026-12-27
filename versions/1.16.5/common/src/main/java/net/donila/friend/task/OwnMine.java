@@ -111,6 +111,10 @@ public final class OwnMine {
     }
 
     public static String missing(BoryaEntity who, Goal goal) {
+        return supplies(who, goal, false);
+    }
+
+    private static String supplies(BoryaEntity who, Goal goal, boolean commit) {
         if (goal == Goal.DIAMOND && (Pickaxe.tierPickaxe() < 3 || !diamondPick(who))) {
             return "Нужна железная кирка или лучше";
         }
@@ -118,8 +122,12 @@ public final class OwnMine {
             return "Нужна каменная кирка или лучше";
         }
         if (!HimselfIntoMine.existsFood(who)) return "Нужна еда в дорогу";
-        if (torches(who) < 4) return "Нужны хотя бы четыре факела";
+        if (!MineTorches.supply(who, commit)) return "Нужны хотя бы четыре факела";
         return "";
+    }
+
+    public static boolean provision(BoryaEntity who, Goal goal) {
+        return supplies(who, goal, true).isEmpty();
     }
 
     static boolean placeTorch(BoryaEntity who, java.util.function.BooleanSupplier place) {
@@ -599,7 +607,7 @@ public final class OwnMine {
         UUID whose = this.afterRainWhose;
         PlayerEntity requester = world3.getPlayerByUuid(whose);
         if (requester == null || !requester.isAlive() || requester.isSpectator()) return;
-        if (!missing(who, this.afterRainGoal).isEmpty()) return;
+        if (!provision(who, this.afterRainGoal)) return;
         McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
         Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
         PlayerEntity playerEntity = world3.getPlayerByUuid(whose);

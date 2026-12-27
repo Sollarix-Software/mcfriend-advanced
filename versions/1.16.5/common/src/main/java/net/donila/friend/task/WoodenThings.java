@@ -599,7 +599,7 @@ public final class WoodenThings {
     }
 
     static ItemStack plankFrom(ServerWorld world3, ItemStack log) {
-        CraftingInventory entrance = new CraftingInventory(null, 1, 1);
+        CraftingInventory entrance = RecipeGrid.square(1);
         entrance.setStack(0, Stacks.copyWithCount(log, 1));
         return world3.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, entrance, (World)world3).map(r2 -> r2.craft(entrance)).filter(WoodenThings::plank).orElse(ItemStack.EMPTY);
     }
