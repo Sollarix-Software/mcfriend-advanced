@@ -8,6 +8,14 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'versions/**'
+      - 'loaders/fabric-26.4.1/**'
+      - 'loaders/forge-1.21.1/**'
+      - 'loaders/neoforge-1.21.1/**'
+      - '.github/workflows/fabric-26.4.1-port.yml'
 
 concurrency:
   group: home-repair-${{ github.ref }}
