@@ -49,6 +49,7 @@ public final class McFriendNeoForge {
         net.donila.friend.task.TaczCombat.enableMagazineAccess();
         McFriend.init(() -> {
             EmotecraftBridge.register();
+            if (platform.isModLoaded("thebrokenscript")) BrokenScriptModule.register();
             net.donila.friend.module.voice.BoryaVoice.register();
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->

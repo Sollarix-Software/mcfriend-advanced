@@ -680,6 +680,7 @@ public final class ModSettingsScreen extends Screen {
             case "carryon" -> Component.translatable("mcfriend.settings.integration.carryon");
             case "farmersdelight" -> Component.translatable("mcfriend.settings.integration.delight");
             case "dynamictrees" -> Component.translatable("mcfriend.settings.integration.dynamictrees");
+            case "thebrokenscript" -> Component.literal("The Broken Script");
             case "emotecraft" -> Component.translatable("mcfriend.settings.integration.emotecraft");
             case "exposure" -> Component.translatable("mcfriend.settings.integration.exposure");
             case "handlight" -> Component.translatable("mcfriend.settings.integration.handlight");
