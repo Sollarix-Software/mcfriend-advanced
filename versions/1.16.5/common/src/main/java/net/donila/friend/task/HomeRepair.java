@@ -1,5 +1,8 @@
 package net.donila.friend.task;
 
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.BarrelBlock;
+import net.donila.friend.home.BoryaBed;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -84,10 +87,7 @@ public final class HomeRepair implements Task {
 
     public boolean interact(BoryaEntity who, PlayerEntity player) {
         if (!offered && !paused && !accepted) return false;
-        if (paused) {
-            if (!eligible(who, player)) return false;
-            requester = player.getUuid();
-        } else if (!player.getUuid().equals(requester)) return false;
+        if (!player.getUuid().equals(requester) || !eligible(who, player)) return false;
         ServerWorld world = (ServerWorld) who.getEntityWorld();
         long now = world.getTime();
         if (player.isSneaking()) {
@@ -305,7 +305,7 @@ public final class HomeRepair implements Task {
         }
         walk.stop(who);
         if (now < nextPlacement) return;
-        if (!world.getOtherEntities(who, new net.minecraft.util.math.Box(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
+        if (!world.getOtherEntities(null, new net.minecraft.util.math.Box(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
             next.skip = true;
             return;
         }
@@ -323,12 +323,23 @@ public final class HomeRepair implements Task {
     public void recordBlast(BoryaEntity who, ServerWorld world, Map<BlockPos, BlockState> before) {
         HomeMemory.Home home = who.home().home();
         if (home == null) return;
-        // A second explosion needs its own confirmation, even during an accepted job.
+        // Supersede overlapping cells. The new snapshot still needs confirmation.
+        java.util.Set<BlockPos> changed = new java.util.HashSet<>();
         for (Map.Entry<BlockPos, BlockState> entry : before.entrySet()) {
-            if (snapshot.size() >= SNAPSHOT_LIMIT) break;
             BlockPos pos = entry.getKey();
+            if (snapshot.size() >= SNAPSHOT_LIMIT && !snapshot.containsKey(pos.asLong())) continue;
             if (inRepairZone(home, pos) && world.getBlockState(pos).isAir() && allowed(world, pos, entry.getValue())) {
+                changed.add(pos);
                 snapshot.put(pos.asLong(), NbtHelper.fromBlockState(entry.getValue()));
+            }
+        }
+        if (!changed.isEmpty()) {
+            structure.removeIf(cell -> changed.contains(cell.pos));
+            crater.removeIf(cell -> changed.contains(cell.pos));
+            chestTarget = null;
+            if (remaining() == 0) {
+                accepted = offered = paused = false;
+                requester = null;
             }
         }
     }
@@ -439,6 +450,8 @@ public final class HomeRepair implements Task {
     }
 
     private long nextSearch;
+    private long nextMissingReport;
+    private int highlightIndex;
     private final java.util.Set<Item> missing = new java.util.HashSet<>();
 
     private boolean needsChest(BoryaEntity who, ServerWorld world) {
@@ -459,14 +472,34 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        Inventory box = Box.at(world, chestTarget);
-        if (box != null) HouseholdChests.takeFromBoxN(who, box, stack -> missing.contains(stack.getItem()), 16);
+        HomeMemory.Home home = who.home().home();
+        Block block = world.getBlockState(chestTarget).getBlock();
+        if (home != null && BoryaBed.inHome(home, chestTarget) && !Box.trapped(world, chestTarget)
+            && (block instanceof ChestBlock || block instanceof BarrelBlock) && (ci || HouseholdChests.mayWork(who))) {
+            Inventory box = Box.at(world, chestTarget);
+            if (box != null) {
+                int budget = 16;
+                for (Item item : missing) {
+                    int need = 0;
+                    for (Cell cell : structure) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
+                    for (Cell cell : crater) if (!cell.done && itemOf(blockOf(cell.state)) == item) need++;
+                    for (int i = 0; i < who.bag().size(); i++) {
+                        net.minecraft.item.ItemStack stack = who.bag().getStack(i);
+                        if (stack.getItem() == item) need -= stack.getCount();
+                    }
+                    if (need <= 0) continue;
+                    budget -= HouseholdChests.takeFromBoxN(who, box, stack -> stack.getItem() == item, Math.min(need, budget));
+                    if (budget <= 0) break;
+                }
+            }
+        }
         chestTarget = null;
         walk.anew(now);
     }
 
     private void reportMissing(PlayerEntity player, long now) {
-        if (player != null && now % 80 == 0) {
+        if (player != null && now >= nextMissingReport) {
+            nextMissingReport = now + 80;
             player.sendMessage(new TranslatableText("mcfriend.repair.remaining", remaining()), true);
         }
     }
@@ -475,6 +508,9 @@ public final class HomeRepair implements Task {
         accepted = false;
         offered = false;
         paused = false;
+        structure.clear();
+        crater.clear();
+        chestTarget = null;
         nextOffer = who.getEntityWorld().getTime() + RETRY_DELAY;
         if (player != null) player.sendMessage(new TranslatableText("mcfriend.repair.done", spent), true);
         McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
@@ -500,8 +536,13 @@ public final class HomeRepair implements Task {
 
     private void mark(ServerWorld world, ServerPlayerEntity player) {
         if (player == null) return;
-        for (Cell cell : structure) show(world, player, cell);
-        for (Cell cell : crater) show(world, player, cell);
+        int total = structure.size() + crater.size();
+        for (int n = 0; n < Math.min(32, total); n++) {
+            highlightIndex %= total;
+            Cell cell = highlightIndex < structure.size() ? structure.get(highlightIndex) : crater.get(highlightIndex - structure.size());
+            show(world, player, cell);
+            highlightIndex++;
+        }
         world.spawnParticles(player, ParticleTypes.HAPPY_VILLAGER, false, minX, minY + 0.2, minZ, 3, 0.1, 0.1, 0.1, 0);
         world.spawnParticles(player, ParticleTypes.HAPPY_VILLAGER, false, maxX + 1, maxY + 0.2, maxZ + 1, 3, 0.1, 0.1, 0.1, 0);
     }
