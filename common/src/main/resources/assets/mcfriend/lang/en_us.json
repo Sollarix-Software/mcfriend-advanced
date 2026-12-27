@@ -226,6 +226,7 @@
   "mcfriend.world.permanent": "This choice is permanent for this world.",
   "mcfriend.storage.allowed": "Borya can use this storage · R",
   "mcfriend.storage.denied": "Borya cannot use this storage · R",
+  "mcfriend.stock.moved": "Items moved: %s",
   "mcfriend.companion.name": "Companion name",
   "mcfriend.companion.save": "Save companion name and skin",
   "mcfriend.companion.skills": "Skills · %s",

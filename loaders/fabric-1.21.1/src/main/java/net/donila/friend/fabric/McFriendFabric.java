@@ -20,6 +20,7 @@ public final class McFriendFabric implements ModInitializer {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
         });
+        if (Platform.get().isModLoaded("sophisticatedcore")) SophisticatedPort.install();
         ServerMessageEvents.CHAT_MESSAGE.register((message, player, parameters) ->
             BoryaChat.onMessage(player, message.signedContent()));
         if (Platform.get().isModLoaded("lootr")) {

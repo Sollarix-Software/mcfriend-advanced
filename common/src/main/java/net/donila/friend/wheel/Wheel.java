@@ -868,6 +868,7 @@ public final class Wheel {
                 var storage = HomeStorage.action(player, borya.home().home(), BlockPos.of(requestWord.look()));
                 if (storage != null) {
                     answers.add(storage);
+                    borya.tasks().storageVisit.actions(answers, player, borya, BlockPos.of(requestWord.look()));
                     target = requestWord.look();
                 }
             }
@@ -897,6 +898,9 @@ public final class Wheel {
             return false;
         }
 
+        if (id.startsWith("stock_") && choice.bed() != Long.MIN_VALUE && !borya.perished()) {
+            return borya.tasks().storageVisit.choose(player, borya, BlockPos.of(choice.bed()), id);
+        }
         if (id.startsWith("storage_") && choice.bed() != Long.MIN_VALUE && !borya.perished()) {
             return HomeStorage.choose(player, borya.home().home(), BlockPos.of(choice.bed()), id);
         }

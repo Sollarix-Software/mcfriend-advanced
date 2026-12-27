@@ -19,6 +19,7 @@ public final class Tasks {
     static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
     private final DeliverCarcass carcasses = new DeliverCarcass();
+    public final StorageVisit storageVisit = new StorageVisit();
     public final KitchenOrder kitchen = new KitchenOrder();
     private final CraftingOrder craftingOrder = new CraftingOrder();
     public final LootrOrder lootr = new LootrOrder();
@@ -31,6 +32,7 @@ public final class Tasks {
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
         this.all.add(0, this.carcasses);
+        this.all.add(this.storageVisit);
         this.all.add(this.kitchen);
         this.all.add(this.craftingOrder);
         this.all.add(this.lootr);
