@@ -20,6 +20,33 @@ import net.minecraft.world.level.block.Blocks;
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
 
+    private static void climateRecipient(ServerLevel level) {
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var creative = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "Builder"),
+                net.minecraft.server.level.ClientInformation.createDefault()) {
+            @Override public boolean isCreative() { return true; }
+        };
+        var survival = new net.minecraft.server.level.ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(OWNER, "Traveller"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        who.moveTo(0, 120, 0, 0, 0);
+        creative.moveTo(1, 120, 0, 0, 0);
+        survival.moveTo(7, 120, 0, 0, 0);
+        level.players().add(creative);
+        level.players().add(survival);
+        try {
+            require(ToughAsNails.recipient(who, java.util.Map.of()) == survival, "creative player cannot mask survival");
+            require(ToughAsNails.recipient(who, java.util.Map.of(OWNER, 1L)) == null, "respect reminder cooldown");
+            who.setOwnerId(creative.getUUID());
+            require(ToughAsNails.recipient(who, java.util.Map.of()) == null, "personal companion ignores other players");
+        } finally {
+            level.players().remove(creative);
+            level.players().remove(survival);
+        }
+        McFriend.LOGGER.info("CI_CLIMATE_RECIPIENT_OK");
+    }
+
     private static void cancelPickaxe(ServerLevel level) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
         var destination = level.getSharedSpawnPos().above(2);
@@ -218,6 +245,7 @@ final class ConservationAcceptance {
     }
 
     static void furnace(ServerLevel level) {
+        climateRecipient(level);
         cancelPickaxe(level);
         occupiedOre(level);
         deathDrops(level);
