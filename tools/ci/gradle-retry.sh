@@ -27,6 +27,15 @@ while true; do
   if [[ "$attempt" -ge "$max" ]] || ! grep -Eq 'status code 429|Too Many Requests' "$log"; then
     exit "$status"
   fi
+  # A restored Gradle cache can be usable even if an online metadata check fails.
+  # Restrict the extra invocation to compilation/packaging before any tasks ran.
+  if [[ "$attempt" -eq 1 && ( "${1:-}" == remapJar || "${1:-}" == classes ) ]] &&
+      ! grep -q '^> Task ' "$log" && grep -Eq 'repo(1\.maven\.org|\.maven\.apache\.org)/maven2/' "$log"; then
+    echo "Maven Central rate limited configuration, checking the restored Gradle cache" >&2
+    if bash "$gradlew" "$@" --offline; then
+      exit 0
+    fi
+  fi
   echo "Gradle got HTTP 429, retry ${attempt}/${max} after ${delay}s" >&2
   if grep -Fq 'repo.maven.apache.org/maven2/' "$log"; then
     retry_args=(--init-script "$(dirname "$0")/central-retry.gradle" --max-workers=2)

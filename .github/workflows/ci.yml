@@ -41,6 +41,9 @@ jobs:
       - name: Dry run release guards without publishing
         run: python3 tools/ci/release_acceptance.py
 
+      - name: Verify Gradle cache fallback on Maven Central rate limiting
+        run: bash tools/ci/gradle-retry-test.sh
+
       - name: Verify isolation of reusable server installations
         run: python3 tools/ci/loader_acceptance.py
 
