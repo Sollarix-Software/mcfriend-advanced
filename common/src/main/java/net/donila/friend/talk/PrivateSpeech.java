@@ -13,4 +13,8 @@ public record PrivateSpeech(int entityId, CompoundTag speech) implements CustomP
         ByteBufCodecs.VAR_INT, PrivateSpeech::entityId, ByteBufCodecs.COMPOUND_TAG, PrivateSpeech::speech, PrivateSpeech::new);
 
     @Override public Type<PrivateSpeech> type() { return TYPE; }
+
+    static boolean supported(net.minecraft.server.level.ServerPlayer player) {
+        return net.donila.friend.platform.Platform.get().canSend(player, TYPE);
+    }
 }

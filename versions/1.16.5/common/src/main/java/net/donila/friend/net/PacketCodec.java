@@ -2,6 +2,17 @@ package net.donila.friend.net;
 
 /** Loader-neutral packet codec (1.16.5 has no vanilla StreamCodec). */
 public interface PacketCodec<B, V> {
+    /** VarInt length followed by packed BlockPos values. The vanilla reader is client-only. */
+    static long[] readPositions(net.minecraft.network.PacketByteBuf buf) {
+        int count = buf.readVarInt();
+        if (count < 0 || count > buf.readableBytes() / Long.BYTES) {
+            throw new IllegalArgumentException("Invalid block position count " + count);
+        }
+        long[] result = new long[count];
+        for (int i = 0; i < count; i++) result[i] = buf.readLong();
+        return result;
+    }
+
     V decode(B buf);
 
     void encode(B buf, V value);
@@ -38,6 +49,17 @@ public interface PacketCodec<B, V> {
     }
 
     interface Decoder<B, V> {
-        V decode(B buf);
+        /** VarInt length followed by packed BlockPos values. The vanilla reader is client-only. */
+    static long[] readPositions(net.minecraft.network.PacketByteBuf buf) {
+        int count = buf.readVarInt();
+        if (count < 0 || count > buf.readableBytes() / Long.BYTES) {
+            throw new IllegalArgumentException("Invalid block position count " + count);
+        }
+        long[] result = new long[count];
+        for (int i = 0; i < count; i++) result[i] = buf.readLong();
+        return result;
+    }
+
+    V decode(B buf);
     }
 }

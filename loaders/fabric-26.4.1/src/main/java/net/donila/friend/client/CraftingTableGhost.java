@@ -2,7 +2,6 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.Client;
 
-
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,22 +22,8 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
 @ClientOnly
-public final class CraftingTableGhost {
-    private static final int ALPHA = 120;
-    private static boolean wait2;
-    private static boolean furnace;
-
-    private CraftingTableGhost() {
-    }
-
-    public static void show(boolean on, boolean furnace2) {
-        wait2 = on;
-        furnace = furnace2;
-    }
-
-    public static void forget() {
-        wait2 = false;
-    }
+public final class CraftingTableGhost extends PlacementPreview {
+    private CraftingTableGhost() {}
 
     public static void render(Client.WorldRender context) {
         if (wait2) {
@@ -59,7 +44,7 @@ public final class CraftingTableGhost {
                 }
                 Vec3 camera = context.camera().position();
                 int light = net.minecraft.util.LightCoordsUtil.getLightCoords(world3, cell);
-                int color = ALPHA << 24 | (may(world3, cell) ? 0xFFFFFF : 0xFF6666);
+                int color = tint(may(world3, cell), 255, 255, 255, 255);
                 context.submit(frame -> {
                     PoseStack stack = frame.poseStack();
                     stack.pushPose();
@@ -82,8 +67,8 @@ public final class CraftingTableGhost {
 
     private static boolean may(ClientLevel world3, BlockPos p) {
         BlockState there2 = world3.getBlockState(p);
-        return there2.canBeReplaced() && there2.getFluidState().isEmpty() && world3.getBlockState(p.below()).isFaceSturdy(world3, p.below(), Direction.UP)
-            ? world3.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e instanceof Player || e instanceof BoryaEntity).isEmpty()
-            : false;
+        return allowed(there2.canBeReplaced(), there2.getFluidState().isEmpty(),
+            () -> world3.getBlockState(p.below()).isFaceSturdy(world3, p.below(), Direction.UP),
+            () -> world3.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e instanceof Player || e instanceof BoryaEntity).isEmpty());
     }
 }

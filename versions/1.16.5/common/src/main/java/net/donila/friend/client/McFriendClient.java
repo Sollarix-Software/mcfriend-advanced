@@ -4,13 +4,17 @@ import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
-import net.donila.friend.talk.Language;
 import net.donila.friend.client.okno.BoryaWindowClient;
 import net.donila.friend.client.skills.SkillsScreen;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.PrivateSpeech;
+import net.donila.friend.talk.ChatReply;
+import net.donila.friend.client.glow.PointerHud;
+import net.donila.friend.glow.TrackPayload;
+import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.RouteReport;
@@ -21,10 +25,8 @@ import net.donila.friend.face.Peepers;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedMarks;
-import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.MineWindow;
 import net.donila.friend.task.CraftingTableShow;
-import net.donila.friend.wheel.WheelAsk;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
@@ -39,13 +41,13 @@ import net.minecraft.util.hit.HitResult;
  */
 @ClientOnly
 public class McFriendClient {
-    private static KeyBinding toggleEyes;
-    private static KeyBinding togglePaths;
-    private static KeyBinding toggleRoute;
-    private static KeyBinding togglePlaced;
-    private static KeyBinding openSkills;
-    private static KeyBinding openWheel;
-    private static KeyBinding openMark;
+    static KeyBinding toggleEyes;
+    static KeyBinding togglePaths;
+    static KeyBinding toggleRoute;
+    static KeyBinding togglePlaced;
+    static KeyBinding openSkills;
+    static KeyBinding openWheel;
+    static KeyBinding openMark;
 
     public static void init() {
         FriendModules.clientStarted();
@@ -65,6 +67,10 @@ public class McFriendClient {
         SkillsScreen.key = openSkills;
         openWheel = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.wheel", InputUtil.Type.KEYSYM, 82, "category.mcfriend"));
         BubbleHud.loadSettings();
+        GlowSettings.load();
+        Platform.get().network().onClient(TrackPayload.TYPE, (payload, context) ->
+            context.client().execute(() -> PointerHud.accept(payload, context.client().world)));
+        Platform.get().client().hud((canvas, delta) -> PointerHud.render(delta));
         BoryaSkin.load();
         Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
         Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
@@ -82,7 +88,19 @@ public class McFriendClient {
         Platform.get().network().onClient(PathReport.TYPE, (payload, context) -> context.client().execute(() -> PathDebugRenderer.accept(payload)));
         Platform.get().network().onClient(RouteReport.TYPE, (payload, context) -> context.client().execute(() -> RouteDebugRenderer.accept(payload)));
         Platform.get().network().onClient(ChiselMode.TYPE, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
+        CompanionProfile.register();
+        Platform.get().network().onClient(PrivateSpeech.TYPE, (payload, context) -> context.execute(() -> {
+            if (context.client().world == null) return;
+            Object target = context.client().world.getEntityById(payload.entityId());
+            if (target instanceof net.donila.friend.entity.BoryaEntity) {
+                net.donila.friend.entity.BoryaEntity borya = (net.donila.friend.entity.BoryaEntity)target;
+                if (borya.ownerId().isPresent() && borya.allowsControl(context.client().player)) {
+                    borya.bubble().acceptPrivateSpeech(payload.speech());
+                }
+            }
+        }));
         Platform.get().network().onClient(CarrySpeech.TYPE, (payload, context) -> context.client().execute(() -> BubbleHud.showCarrySpeech(payload)));
+        Platform.get().network().onClient(ChatReply.TYPE, (payload, context) -> context.client().execute(() -> BubbleHud.showChatReply(payload)));
         Platform.get().network().onClient(TraceMode.TYPE, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on())));
         Platform.get().network().onClient(BoxReport.TYPE, (payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
         Platform.get().network().onClient(PlacedMarks.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
@@ -99,13 +117,7 @@ public class McFriendClient {
             }
         }));
         Platform.get().client().playDisconnect((handler, client) -> {
-            net.donila.friend.debug.ActionLog.close(true);
-            PathDebugRenderer.forget();
-            RouteDebugRenderer.forget();
-            BoxRenderer.forget();
-            PlacedRenderer.forget();
-            BedPawRenderer.forget();
-            CraftingTableGhost.forget();
+            ClientKeys.disconnect();
             client.options.keyForward.setPressed(false);
             client.options.keySprint.setPressed(false);
             client.options.keyJump.setPressed(false);
@@ -114,67 +126,7 @@ public class McFriendClient {
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
         Platform.get().client().hud((canvas, share2) -> BubbleHud.draw(new net.minecraft.client.util.math.MatrixStack()));
-        Platform.get().client().tickEnd(client -> {
-            WalkerWatch.tick(client);
-            Tracer.tick(client);
-            boolean may = SkillsScreen.mayOpens(client);
-            while (openSkills.wasPressed()) {
-                if (may && client.currentScreen == null) {
-                    client.openScreen(new SkillsScreen());
-                }
-            }
-            if (client.currentScreen == null && client.player != null) {
-                if (MineProgress.inGame()) HomeSkillNetwork.notice(HomeSkillNetwork.Notice.RETURN);
-            }
-            if (SkillsScreen.mineAtOnceNow && client.player != null) {
-                if (client.currentScreen == null) {
-                    client.openScreen(new SkillsScreen());
-                } else if (client.currentScreen instanceof SkillsScreen) {
-                    ((SkillsScreen) client.currentScreen).mineIfMay();
-                }
-            }
-            while (openMark.wasPressed()) {
-                if (client.currentScreen == null && client.player != null) {
-                    MarkScreen.opens2(client);
-                }
-            }
-            boolean wheelMay = WheelScreen.mayOpens(client);
-            while (openWheel.wasPressed()) {
-                if (wheelMay && client.currentScreen == null && client.player != null) {
-                    long look = client.crosshairTarget instanceof BlockHitResult
-                            && ((BlockHitResult) client.crosshairTarget).getType() == HitResult.Type.BLOCK
-                            ? ((BlockHitResult) client.crosshairTarget).getBlockPos().asLong()
-                            : Long.MIN_VALUE;
-                    Platform.get().sendToServer(new WheelAsk(look));
-                }
-            }
-            while (togglePlaced != null && togglePlaced.wasPressed()) {
-                int mode2 = PlacedRenderer.toggle();
-                if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Language.tr(mode2 == 1 ? "[дом] поставленное игроком" : mode2 == 2 ? "[дом] примерная зона" : "[дом] скрыто")), true);
-                }
-            }
-            PlacedRenderer.tick(client);
-            while (toggleRoute != null && toggleRoute.wasPressed()) {
-                int mode = RouteDebugRenderer.cycle();
-                FaceLayer.lasers(mode != 0);
-                if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Language.tr(mode == 1 ? "[маршрут] плитки" : mode == 2 ? "[маршрут] плитки с номерами" : "[маршрут] выключено")), true);
-                }
-            }
-            while (togglePaths != null && togglePaths.wasPressed()) {
-                PathDebugRenderer.toggle();
-                if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Language.tr(PathDebugRenderer.isEnabled() ? "[маршруты] показ включён" : "[маршруты] показ выключен")), true);
-                }
-            }
-            while (toggleEyes != null && toggleEyes.wasPressed()) {
-                EyesDebugRenderer.toggle();
-                if (client.player != null) {
-                    client.player.sendMessage(new LiteralText(Language.tr(EyesDebugRenderer.isEnabled() ? "[глаза] показ фильтров включён" : "[глаза] показ фильтров выключен")), true);
-                }
-            }
-        });
+        Platform.get().client().tickEnd(client -> ClientKeys.tick(new Keys(client)));
         Platform.get().client().afterEntities(FrameMeter::frame);
         Platform.get().client().afterEntities(ChiselRenderer::render);
         Platform.get().client().afterEntities(EyesDebugRenderer::render);
@@ -184,5 +136,25 @@ public class McFriendClient {
         Platform.get().client().afterEntities(PlacedRenderer::render);
         Platform.get().client().afterEntities(BedPawRenderer::render);
         Platform.get().client().afterEntities(CraftingTableGhost::render);
+    }
+
+    static final class Keys {
+        final MinecraftClient client;
+
+        Keys(MinecraftClient client) { this.client = client; }
+        boolean pressed(KeyBinding key) { return key != null && key.wasPressed(); }
+        boolean legacyZones() { return true; }
+        Object screen() { return client.currentScreen; }
+        void skills() { client.openScreen(new SkillsScreen()); }
+        void returned() { HomeSkillNetwork.notice(HomeSkillNetwork.Notice.RETURN); }
+        void message(String text) {
+            client.player.sendMessage(new LiteralText(text), true);
+        }
+
+        long look() {
+            return client.crosshairTarget instanceof BlockHitResult
+                && ((BlockHitResult)client.crosshairTarget).getType() == HitResult.Type.BLOCK
+                ? ((BlockHitResult)client.crosshairTarget).getBlockPos().asLong() : Long.MIN_VALUE;
+        }
     }
 }

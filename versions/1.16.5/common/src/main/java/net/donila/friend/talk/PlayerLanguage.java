@@ -1,9 +1,6 @@
 package net.donila.friend.talk;
 
-import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.net.CustomPayload;
@@ -24,20 +21,17 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public record PlayerLanguage(String language) implements CustomPayload {
     public static final CustomPayload.Id<PlayerLanguage> TYPE = new CustomPayload.Id<PlayerLanguage>(McFriend.id("player_language"));
     public static final PacketCodec<PacketByteBuf, PlayerLanguage> CODEC = CustomPayload.codecOf(PlayerLanguage::write, PlayerLanguage::read);
-    private static final int MAX = 32;
-    private static final String ALONG_DEFAULT = "ru_ru";
-    private static final Map<UUID, String> LANGUAGE = new ConcurrentHashMap<>();
 
     public CustomPayload.Id<? extends CustomPayload> getId() {
         return TYPE;
     }
 
     private void write(PacketByteBuf buf) {
-        buf.writeString(this.language, MAX);
+        buf.writeString(this.language, PlayerLocales.MAX);
     }
 
     private static PlayerLanguage read(PacketByteBuf buf) {
-        return new PlayerLanguage(buf.readString(MAX));
+        return new PlayerLanguage(buf.readString(PlayerLocales.MAX));
     }
 
     public static void register() {
@@ -53,35 +47,21 @@ public record PlayerLanguage(String language) implements CustomPayload {
     }
 
     static void remember(UUID player, String name, String language) {
-        if (player == null || language == null || language.isBlank()) {
-            return;
-        }
-
-        if (!Language.validLocale(language)) {
-            // Не похоже на локаль: прежний язык игрока остаётся, в память ничего не пишется.
-            return;
-        }
-
-        String newName = language.trim().toLowerCase(Locale.ROOT);
-        String wasThere = LANGUAGE.put(player, newName);
-        if (!newName.equals(wasThere)) {
-            McFriend.LOGGER.info("Боря: язык игрока {} — {}", name, newName);
-        }
+        PlayerLocales.remember(player, name, language);
     }
 
     /** Забыть игрока (он вышел). */
     static void forgets(UUID player) {
-        LANGUAGE.remove(player);
+        PlayerLocales.forget(player);
     }
 
     /** Код языка игрока; для неизвестного игрока и не-игрока — русский. */
     public static String code(PlayerEntity player) {
-        return player == null ? ALONG_DEFAULT : code(player.getUuid());
+        return player == null ? PlayerLocales.DEFAULT : code(player.getUuid());
     }
 
     public static String code(UUID player) {
-        String code = player == null ? null : LANGUAGE.get(player);
-        return code == null ? ALONG_DEFAULT : code;
+        return PlayerLocales.code(player);
     }
 
     public static boolean english2(PlayerEntity player) {

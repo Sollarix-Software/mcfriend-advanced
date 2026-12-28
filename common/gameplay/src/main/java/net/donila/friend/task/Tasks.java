@@ -1,0 +1,212 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.donila.friend.McFriend;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
+
+/** Stable ordering preserves the catalog order of tasks with equal rank. */
+public final class Tasks extends TaskCatalog {
+    private final List<Task> all;
+    private Task current;
+    private Task pushesOut;
+    private int broken;
+    private final Idle boatIdle = new Idle(true, 50.0F);
+    private int boatTalkIn = -1;
+
+    private Tasks(List<Task> tasks) {
+        this.all = new ArrayList<>(tasks);
+        addOrders(all);
+        this.all.sort(Comparator.comparingInt(Task::rank).reversed());
+    }
+
+    public static Tasks forBorya(HomeBuilding building, HomeRepair repair) {
+        return new Tasks(catalog(building, repair));
+    }
+
+    public boolean withoutDoes() {
+        return this.current == null
+            || this.current instanceof Follow
+            || this.current instanceof NothingToDo
+            || this.current instanceof HomeIdle
+            || this.current instanceof AtEntrance
+            || this.current instanceof Blocks;
+    }
+
+    public boolean standsBehindByYou(BoryaEntity who) {
+        return this.current instanceof Follow && ((Follow)this.current).standsNearby(who);
+    }
+
+    public boolean leadInTunnel(BoryaEntity who) {
+        return this.current instanceof Follow && ((Follow)this.current).leadInTunnel(who);
+    }
+
+    public boolean behindByYou() {
+        return this.current instanceof Follow;
+    }
+
+    public Task current() {
+        return this.current;
+    }
+
+    public Task pushesOut() {
+        return this.pushesOut;
+    }
+
+    public String fromWhere() {
+        if (this.current == null) {
+            return null;
+        }
+
+        String where = this.current.fromWhere();
+        return where != null ? where : this.current.getClass().getSimpleName() + ".claims";
+    }
+
+    public String now() {
+        if (this.current == null) {
+            return "—";
+        }
+
+        String doing = this.current.doing();
+        return doing.isEmpty() ? this.current.name() : this.current.name() + " · " + doing;
+    }
+
+    public void tick(BoryaEntity who) {
+        if (this.broken > 0) {
+            this.broken--;
+        } else {
+            try {
+                if (FriendModules.ridingWithPlayer(who)) {
+                    this.stepInBoat(who);
+                } else {
+                    this.boatTalkIn = -1;
+                    this.step(who);
+                }
+            } catch (RuntimeException fault) {
+                this.fault(who, fault);
+            }
+        }
+    }
+
+    private void stepInBoat(BoryaEntity who) {
+        if (this.boatTalkIn < 0) {
+            this.boatIdle.halt();
+            this.boatTalkIn = 40;
+        }
+        if (this.current instanceof Eat && ((Eat)this.current).eatingInPlace()) {
+            if (this.current.done(who)) {
+                this.drop(who, "закончил есть в лодке", false);
+            } else {
+                ((Eat)this.current).eatInPlace(who);
+            }
+            return;
+        }
+
+        this.drop(who, "едет в лодке", true);
+        for (Task task : this.all) {
+            if (task instanceof Eat && task.claims(who)) {
+                this.current = task;
+                task.begin(who);
+                ((Eat)task).eatInPlace(who);
+                return;
+            }
+        }
+
+        if (who.inFaint() || who.isSleeping() || who.bubble().say()) return;
+        this.boatIdle.tick(who, false);
+        if (--this.boatTalkIn > 0) return;
+
+        this.boatTalkIn = 20;
+        if (!who.angry() && !who.enemy().alert()
+                && hasPlayerPassenger(who)
+                && Remark.say2(who, Lines.THOUGHT, null)) {
+            this.boatTalkIn = 3600;
+        }
+    }
+
+    private void step(BoryaEntity who) {
+        if (who.ordered()) {
+            this.drop(who, "приказ человека", true);
+        } else if (who.fleeing()) {
+            this.drop(who, "жар — отходит", true);
+        } else if (who.getsOut()) {
+            this.drop(who, "застрял — выбирается", true);
+        } else {
+            Task ended = null;
+            if (this.current != null && this.current.done(who)) {
+                ended = this.current;
+                this.drop(who, "кончилось само", false);
+                who.freed();
+            }
+
+            Task next = select(this.all, this.current, ended, who);
+            if (next != null) {
+                this.pushesOut = next;
+                try {
+                    this.drop(who, "важнее «" + next.name() + "»", true);
+                } finally {
+                    this.pushesOut = null;
+                }
+                this.current = next;
+                McFriend.LOGGER.info("Боря: взялся за «{}»", next.name());
+                next.begin(who);
+            }
+
+            if (this.current != null) {
+                this.current.tick(who);
+            }
+        }
+    }
+
+    /** Candidates are ranked highest first. A completed task must yield for one tick. */
+    static Task select(List<Task> candidates, Task current, Task ended, BoryaEntity who) {
+        for (Task task : candidates) {
+            if (current != null && task.rank() <= current.rank()) break;
+            if (task == ended || !task.claims(who)) continue;
+            if (current != null && current.hold2(who) && task.rank() < 60) break;
+            return task;
+        }
+        return null;
+    }
+
+    public void interrupted(BoryaEntity who, String why) {
+        try {
+            this.drop(who, why, true);
+        } catch (RuntimeException fault) {
+            this.fault(who, fault);
+        }
+    }
+
+    private void drop(BoryaEntity who, String why, boolean interrupted) {
+        if (this.current != null) {
+            Task was = this.current;
+            this.current = null;
+            McFriend.LOGGER.info("Боря: бросил «{}» — {}", was.name(), why);
+            if (interrupted && (!(was instanceof Foe) || !(this.pushesOut instanceof Fight))) {
+                who.bubble().breakOff(was);
+            }
+
+            was.end(who);
+        }
+    }
+
+    private void fault(BoryaEntity who, RuntimeException fault) {
+        Task was = this.current;
+        this.current = null;
+        this.broken = BROKEN_TICKS;
+        McFriend.LOGGER.error("Боря: ДЕЛО УПАЛО{} — дела стоят {} с", new Object[]{was == null ? "" : " в «" + was.name() + "»", BROKEN_TICKS / 20, fault});
+        if (was != null) {
+            who.bubble().breakOff(was);
+
+            try {
+                was.end(who);
+            } catch (RuntimeException again) {
+                McFriend.LOGGER.error("Боря: и убрать за делом не вышло", again);
+            }
+        }
+    }
+}

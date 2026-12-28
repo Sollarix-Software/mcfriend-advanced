@@ -3,9 +3,27 @@ import unittest
 from pathlib import Path
 
 from post_fixes import apply_sites
+from mixin_srg import rewrite_selector
+from transpile_java8 import transpile_records
 
 
 class PostFixTests(unittest.TestCase):
+    def test_explicit_record_display_name(self):
+        source = """public record Order(String name) {
+            @Override public String toString() { return name; }
+        }"""
+        converted, count = transpile_records(source)
+        self.assertEqual(count, 1)
+        self.assertEqual(converted.count("String toString()"), 1)
+        self.assertIn("return name;", converted)
+        self.assertIn("public int hashCode()", converted)
+
+    def test_world_constructor_descriptor(self):
+        tiny = {"net/minecraft/world/level/LevelInfo": "net/minecraft/world/WorldSettings"}
+        selector = "<init>(Lnet/minecraft/world/level/LevelInfo;Lcom/mojang/serialization/Lifecycle;)V"
+        result = rewrite_selector(selector, "LevelProperties", {}, {}, tiny, {}, [], "Inject")
+        self.assertEqual(result, "<init>(Lnet/minecraft/world/WorldSettings;Lcom/mojang/serialization/Lifecycle;)V")
+
     def test_partial_conversion_and_repeat(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)

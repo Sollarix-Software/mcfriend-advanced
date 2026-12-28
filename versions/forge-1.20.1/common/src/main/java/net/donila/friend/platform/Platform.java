@@ -20,6 +20,11 @@ public interface Platform {
     /** Directory the game was started from; the mod keeps its own files below it. */
     Path gameDir();
 
+    /** Optional join-time locale until the client's PlayerLanguage packet arrives. */
+    default String initialLanguage(ServerPlayer player) {
+        return null;
+    }
+
     /** True in a dev environment (runClient / IDE), false in a shipped instance. */
     boolean isDevelopment();
 

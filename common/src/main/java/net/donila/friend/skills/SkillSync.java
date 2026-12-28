@@ -74,6 +74,8 @@ public final class SkillSync {
         FriendshipNetwork.refresh(player, force);
     }
 
+    public static void sendNow(ServerPlayer player) { send(player, true); }
+
     public static void send(ServerPlayer player, boolean force) {
         var platform = Platform.get();
         if (!platform.canSend(player, SkillSnapshot.TYPE)) return;
@@ -166,7 +168,7 @@ public final class SkillSync {
 
     @ClientOnly
     public static void mineView(boolean closed) {
-        if (Platform.get().canSendToServer(MineView.TYPE)) Platform.get().sendToServer(new MineView(closed));
+        if (WorldSkills.clientView() && Platform.get().canSendToServer(MineView.TYPE)) Platform.get().sendToServer(new MineView(closed));
     }
 
     private record MineView(boolean closed) implements CustomPacketPayload {

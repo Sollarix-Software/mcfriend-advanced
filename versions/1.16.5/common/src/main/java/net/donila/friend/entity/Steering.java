@@ -1,17 +1,13 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.entity;
 
 import net.donila.friend.entity.Hop;
-import net.minecraft.entity.ai.control.JumpControl;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 
 final class Steering
 extends MoveControl {
-    private boolean ownMove;
+    boolean ownMove;
 
     Steering(MobEntity mob) {
         super(mob);
@@ -32,36 +28,29 @@ extends MoveControl {
         }
     }
 
-    public void tick() {
-        boolean aside;
-        Hop own;
-        JumpControl jumpControl;
-        if (this.state == MoveControl.State.JUMPING && this.afloat()) {
-            this.state = MoveControl.State.WAIT;
-        }
-        Hop hop = (jumpControl = this.entity.getJumpControl()) instanceof Hop ? (own = (Hop)jumpControl) : null;
-        boolean ours = hop != null && hop.pressed();
-        boolean moving = this.state == MoveControl.State.MOVE_TO;
-        boolean bl = aside = this.state == MoveControl.State.STRAFE;
-        if (aside && this.ownMove) {
-            this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
-            this.entity.setForwardSpeed(this.forwardMovement);
-            this.entity.setSidewaysSpeed(this.sidewaysMovement);
-            this.state = MoveControl.State.WAIT;
-        } else {
-            super.tick();
-        }
-        this.ownMove = false;
-        if (!aside) {
-            this.entity.setSidewaysSpeed(0.0f);
-        }
-        if (hop != null && moving && !ours && this.state == MoveControl.State.JUMPING && Hop.needless(this.entity, this.targetY)) {
-            hop.release();
-            this.state = MoveControl.State.MOVE_TO;
-        }
+    @Override
+    public void tick() { SteeringCycle.tick(this); }
+
+    boolean jumping() { return state == MoveControl.State.JUMPING; }
+    boolean moving() { return state == MoveControl.State.MOVE_TO; }
+    boolean strafing() { return state == MoveControl.State.STRAFE; }
+    void waitHere() { state = MoveControl.State.WAIT; }
+    void resume() { state = MoveControl.State.MOVE_TO; }
+    void vanillaTick() { super.tick(); }
+    void clearStrafe() { entity.setSidewaysSpeed(0.0F); }
+    boolean needless() { return Hop.needless(entity, targetY); }
+
+    Hop hop() {
+        return entity.getJumpControl() instanceof Hop ? (Hop)entity.getJumpControl() : null;
     }
 
-    private boolean afloat() {
+    void applyStrafe() {
+        entity.setMovementSpeed((float)(speed * entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
+        entity.setForwardSpeed(forwardMovement);
+        entity.setSidewaysSpeed(sidewaysMovement);
+    }
+
+    boolean afloat() {
         return this.entity.isTouchingWater() || this.entity.isInLava() || this.entity.isClimbing();
     }
 }

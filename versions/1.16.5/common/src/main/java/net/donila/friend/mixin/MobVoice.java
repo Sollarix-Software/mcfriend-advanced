@@ -3,6 +3,8 @@
  */
 package net.donila.friend.mixin;
 
+import net.donila.friend.entity.MobAttention;
+
 import net.donila.friend.task.Enemies;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
@@ -26,7 +28,7 @@ implements Enemies.Voice {
     @Inject(method={"playAmbientSound"}, at={@At(value="HEAD")})
     private void mcfriendAlongGaveVoice(CallbackInfo info) {
         MobEntity self = (MobEntity)(Object)this;
-        if (!self.getEntityWorld().isClient && !self.isSilent() && this.getAmbientSound() != null) {
+        if (MobAttention.audible(self.getEntityWorld().isClient, self.isSilent()) && this.getAmbientSound() != null) {
             this.mcfriendSounded = self.getEntityWorld().getTime();
         }
     }
@@ -34,7 +36,7 @@ implements Enemies.Voice {
     @Inject(method={"playHurtSound"}, at={@At(value="HEAD")})
     private void mcfriendShouted(DamageSource fromWhere, CallbackInfo info) {
         MobEntity self = (MobEntity)(Object)this;
-        if (!self.getEntityWorld().isClient && !self.isSilent()) {
+        if (MobAttention.audible(self.getEntityWorld().isClient, self.isSilent())) {
             this.mcfriendSounded = self.getEntityWorld().getTime();
         }
     }

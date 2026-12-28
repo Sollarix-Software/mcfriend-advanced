@@ -22,7 +22,7 @@ public record PlacedMarks(long[] cells) implements CustomPayload
     }
 
     private static PlacedMarks read(PacketByteBuf buf) {
-        return new PlacedMarks(buf.readLongArray(null));
+        return new PlacedMarks(PacketCodec.readPositions(buf));
     }
 }
 

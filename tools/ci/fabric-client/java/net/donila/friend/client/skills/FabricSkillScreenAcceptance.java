@@ -8,6 +8,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.settings.Onboarding;
 import net.donila.friend.task.Enemies;
+import net.donila.friend.skills.SkillClock;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
@@ -196,10 +197,10 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             } catch (ClassCastException expected) {
                 require(expected == unrelated, "unexpected targeting failure");
             }
-            BoryaProgress.boryaExists(level);
+            SkillClock.boryaExists(level);
             BoryaProgress.timeAdded(6000);
             level.setDayTime(level.getDayTime() + 6000);
-            BoryaProgress.tick(level);
+            SkillClock.tick(level);
             require(BoryaProgress.points() == 1, "skill click fixture needs one point");
             SkillSync.afterPurchase(player);
             sendStorageMark(player);

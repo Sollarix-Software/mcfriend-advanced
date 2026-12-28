@@ -106,7 +106,7 @@ public record BoryaWindowState(
             buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),
-            buf.readString(),
+            buf.readString(32767),
             buf.readItemStack(),
             buf.readByte(),
             buf.readItemStack(),

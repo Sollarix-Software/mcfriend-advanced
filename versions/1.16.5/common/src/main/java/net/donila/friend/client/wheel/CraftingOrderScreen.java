@@ -1,6 +1,5 @@
 package net.donila.friend.client.wheel;
 import net.donila.friend.platform.Platform;
-import net.donila.friend.task.CraftingOrder;
 import net.donila.friend.task.CraftingOrderRequest;
 import net.donila.friend.task.CraftingOrderRequest.Action;
 import net.minecraft.client.util.math.MatrixStack;
@@ -13,59 +12,57 @@ import net.minecraft.util.Identifier;
 import net.minecraft.item.Items;
 
 final class CraftingOrderScreen extends Screen {
-    private static final int PANEL_WIDTH = 230;
+    private OrderForm form;
     private TextFieldWidget item;
     private TextFieldWidget quantity;
 
     CraftingOrderScreen() {
-        super(new net.minecraft.text.TranslatableText("mcfriend.order.title"));
+        super(new net.minecraft.text.TranslatableText(OrderForm.TITLE));
     }
 
     @Override
     protected void init() {
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - 135) / 2;
+        form = new OrderForm(width, height);
 
-        item = new TextFieldWidget(textRenderer, left, top + 28, 176, 20, new net.minecraft.text.TranslatableText("mcfriend.order.item"));
-        item.setMaxLength(128);
-        item.setSuggestion("minecraft:piston");
+        item = new TextFieldWidget(textRenderer, form.left, form.inputY, OrderForm.ITEM_WIDTH, OrderForm.WIDGET_HEIGHT, new net.minecraft.text.TranslatableText(OrderForm.ITEM));
+        item.setMaxLength(OrderForm.ITEM_LIMIT);
+        item.setSuggestion(OrderForm.EXAMPLE);
         addButton(item);
 
-        quantity = new TextFieldWidget(textRenderer, left + 182, top + 28, 48, 20, new net.minecraft.text.TranslatableText("mcfriend.order.quantity"));
-        quantity.setMaxLength(2);
-        quantity.setTextPredicate(text -> text.chars().allMatch(ch -> ch >= '0' && ch <= '9'));
-        quantity.setText("1");
+        quantity = new TextFieldWidget(textRenderer, form.countX, form.inputY, OrderForm.COUNT_WIDTH, OrderForm.WIDGET_HEIGHT, new net.minecraft.text.TranslatableText(OrderForm.QUANTITY));
+        quantity.setMaxLength(OrderForm.COUNT_LIMIT);
+        quantity.setTextPredicate(OrderForm::digits);
+        quantity.setText(OrderForm.DEFAULT_COUNT);
         addButton(quantity);
 
-        ButtonWidget start = addButton(new ButtonWidget(left, top + 70, PANEL_WIDTH, 20,
-            new net.minecraft.text.TranslatableText("mcfriend.order.start"), button -> send(Action.START)));
+        ButtonWidget start = form.buttons(this::addAction);
         start.active = false;
-        item.setChangedListener(text -> { item.setSuggestion(text.isEmpty() ? "minecraft:piston" : ""); start.active = valid(); });
+        item.setChangedListener(text -> { item.setSuggestion(text.isEmpty() ? OrderForm.EXAMPLE : ""); start.active = valid(); });
         quantity.setChangedListener(text -> start.active = valid());
 
-        addButton(new ButtonWidget(left, top + 96, 74, 20,
-            new net.minecraft.text.TranslatableText("mcfriend.order.status"), button -> send(Action.STATUS)));
-        addButton(new ButtonWidget(left + 78, top + 96, 74, 20,
-            new net.minecraft.text.TranslatableText("mcfriend.order.cancel"), button -> send(Action.CANCEL)));
-        addButton(new ButtonWidget(left + 156, top + 96, 74, 20,
-            new net.minecraft.text.TranslatableText("mcfriend.order.collect"), button -> send(Action.COLLECT)));
         setInitialFocus(item);
         item.setTextFieldFocused(true);
     }
 
+    private ButtonWidget addAction(Action action, String label, int x, int y, int width) {
+        return addButton(new ButtonWidget(x, y, width, OrderForm.WIDGET_HEIGHT,
+            new net.minecraft.text.TranslatableText(label), button -> send(action)));
+    }
+
+    private static boolean knownItem(String itemId) {
+        Identifier id = Identifier.tryParse(itemId);
+        return id != null && Registry.ITEM.get(id) != Items.AIR;
+    }
+
     private boolean valid() {
-        Identifier id = Identifier.tryParse(item.getText().trim());
-        if (id == null || Registry.ITEM.get(id) == Items.AIR || quantity.getText().isEmpty()) return false;
-        int count = Integer.parseInt(quantity.getText());
-        return count >= 1 && count <= CraftingOrder.MAX_QUANTITY;
+        return OrderForm.valid(item.getText(), quantity.getText(), CraftingOrderScreen::knownItem);
     }
 
     private void send(Action action) {
-        if (action == Action.START && !valid()) return;
+        CraftingOrderRequest request = OrderForm.request(action, item.getText(), quantity.getText(), CraftingOrderScreen::knownItem);
+        if (request == null) return;
         if (client != null && client.player != null) {
-            Platform.get().sendToServer(new CraftingOrderRequest(action,
-                action == Action.START ? item.getText().trim() : "",
-                action == Action.START ? Integer.parseInt(quantity.getText()) : 0));
+            Platform.get().sendToServer(request);
         }
         onClose();
     }
@@ -74,14 +71,12 @@ final class CraftingOrderScreen extends Screen {
     public void render(MatrixStack graphics, int mouseX, int mouseY, float delta) {
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - 135) / 2;
-        drawCenteredText(graphics, textRenderer, title, width / 2, top - 8, 0xFFFFFF);
-        drawTextWithShadow(graphics, textRenderer, new net.minecraft.text.TranslatableText("mcfriend.order.item"), left, top + 16, 0xDDDDDD);
-        drawTextWithShadow(graphics, textRenderer, new net.minecraft.text.TranslatableText("mcfriend.order.quantity"), left + 182, top + 16, 0xDDDDDD);
+        drawCenteredText(graphics, textRenderer, title, width / 2, form.titleY, 0xFFFFFF);
+        drawTextWithShadow(graphics, textRenderer, new net.minecraft.text.TranslatableText(OrderForm.ITEM), form.left, form.labelY, 0xDDDDDD);
+        drawTextWithShadow(graphics, textRenderer, new net.minecraft.text.TranslatableText(OrderForm.QUANTITY), form.countX, form.labelY, 0xDDDDDD);
         Identifier id = Identifier.tryParse(item.getText().trim());
         if (id != null && Registry.ITEM.get(id) != Items.AIR) {
-            drawTextWithShadow(graphics, textRenderer, Registry.ITEM.get(id).getName(), left, top + 53, 0xFFFFFF);
+            drawTextWithShadow(graphics, textRenderer, Registry.ITEM.get(id).getName(), form.left, form.previewY, 0xFFFFFF);
         }
     }
 

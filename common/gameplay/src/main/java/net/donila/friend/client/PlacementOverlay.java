@@ -1,0 +1,216 @@
+package net.donila.friend.client;
+
+
+import net.donila.friend.platform.ClientOnly;
+
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.List;
+import net.donila.friend.platform.Platform;
+import net.donila.friend.talk.Language;
+import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeZones;
+import net.donila.friend.home.PlacedAsk;
+import net.donila.friend.home.PlacedMarks;
+
+@ClientOnly
+public abstract class PlacementOverlay {
+    private static final int AROUND_SHORT = 48;
+    private static final int EVERY = 20;
+    static final float[] COLOR = new float[]{1.0F, 0.78F, 0.25F};
+    static int mode2;
+    private static int wait2;
+    private static LongOpenHashSet cell2 = new LongOpenHashSet();
+    static int[] rib = new int[0];
+    static List<HomeZones.Zone> zones2 = List.of();
+
+    public static int toggle() {
+        mode2 = (mode2 + 1) % 3;
+        wait2 = 0;
+        if (mode2 == 0) {
+            forget();
+        }
+
+        return mode2;
+    }
+
+    public static boolean toggleZones() {
+        mode2 = mode2 == 2 ? 0 : 2;
+        wait2 = 0;
+        if (mode2 == 0) {
+            forget();
+        }
+
+        return mode2 == 2;
+    }
+
+    public static void forget() {
+        cell2 = new LongOpenHashSet();
+        rib = new int[0];
+        zones2 = List.of();
+    }
+
+    static void update(boolean connected) {
+        if (mode2 != 0 && connected && --wait2 <= 0) {
+            wait2 = EVERY;
+            Platform.get().sendToServer(new PlacedAsk(AROUND_SHORT));
+        }
+    }
+
+    public static void accept(PlacedMarks marks) {
+        if (mode2 != 0) {
+            LongOpenHashSet newOnes = new LongOpenHashSet(marks.cells());
+            if (!newOnes.equals(cell2)) {
+                cell2 = newOnes;
+                rib = outline(newOnes);
+            }
+        }
+    }
+
+    static boolean zones(HomeZones scores) {
+        if (mode2 == 0) return false;
+        zones2 = scores.zones2();
+        return mode2 == 2;
+    }
+
+    static String label(double x, double z) {
+        HomeZones.Zone here = insideWhich(x, z);
+        String text;
+        if (here == null) {
+            boolean hasHome = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.HOME_ROLE);
+            boolean hasCamp = zones2.stream().anyMatch(z2 -> z2.borya() == HomeZones.CAMP_ROLE);
+            if (hasHome) {
+                text = Language.tr(hasCamp ? "[дом] Вне зон (дом: есть, времянка: есть)" : "[дом] Вне зон (дом: есть, времянка: нет)");
+            } else {
+                text = Language.tr(hasCamp ? "[дом] Вне зон (дом: нет, времянка: есть)" : "[дом] Вне зон (дом: нет, времянка: нет)");
+            }
+        } else if (here.borya() == HomeZones.HOME_ROLE) {
+            text = Language.tr("[дом] Ты в: ГЛАВНЫЙ ДОМ (зелёный)");
+        } else if (here.borya() == HomeZones.CAMP_ROLE) {
+            text = Language.tr("[дом] Ты в: ВРЕМЯНКА (оранжевый)");
+        } else if (here.borya() == HomeZones.OLD_HOME_ROLE) {
+            text = Language.tr("[дом] Ты в: СТАРЫЙ ДОМ (красный)");
+        } else {
+            text = Language.tr("[дом] Вне зон");
+        }
+        return text;
+    }
+
+    private static HomeZones.Zone insideWhich(double px, double pz) {
+        HomeZones.Zone special = null;
+        for (HomeZones.Zone z2 : zones2) {
+            if (inside(z2, px, pz)) {
+                special = z2;
+                if (z2.borya() == HomeZones.HOME_ROLE) {
+                    return z2;
+                }
+            }
+        }
+        return special;
+    }
+
+    private static boolean inside(HomeZones.Zone z2, double px, double pz) {
+        int n = z2.x().length;
+
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            if ((z2.x()[j] - z2.x()[i]) * (pz - z2.z()[i]) - (z2.z()[j] - z2.z()[i]) * (px - z2.x()[i]) < 0.0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static int[] outline(LongOpenHashSet s) {
+        IntArrayList out = new IntArrayList();
+        LongOpenHashSet[] saw = new LongOpenHashSet[]{new LongOpenHashSet(), new LongOpenHashSet(), new LongOpenHashSet()};
+        LongIterator var3 = s.iterator();
+
+        while (var3.hasNext()) {
+            long toward = var3.nextLong();
+            int x = PlacedRenderer.getX(toward);
+            int y = PlacedRenderer.getY(toward);
+            int z = PlacedRenderer.getZ(toward);
+
+            for (int axis = 0; axis < 3; axis++) {
+                for (int a = 0; a <= 1; a++) {
+                    for (int b = 0; b <= 1; b++) {
+                        int ex = x + (axis == 0 ? 0 : a);
+                        int ey = y + (axis == 1 ? 0 : (axis == 0 ? a : b));
+                        int ez = z + (axis == 2 ? 0 : b);
+                        if (saw[axis].add(PlacedRenderer.asLong(ex, ey, ez))) {
+                            boolean p00;
+                            boolean p10;
+                            boolean p01;
+                            boolean p11;
+                            if (axis == 0) {
+                                p00 = s.contains(PlacedRenderer.asLong(ex, ey - 1, ez - 1));
+                                p10 = s.contains(PlacedRenderer.asLong(ex, ey, ez - 1));
+                                p01 = s.contains(PlacedRenderer.asLong(ex, ey - 1, ez));
+                                p11 = s.contains(PlacedRenderer.asLong(ex, ey, ez));
+                            } else if (axis == 1) {
+                                p00 = s.contains(PlacedRenderer.asLong(ex - 1, ey, ez - 1));
+                                p10 = s.contains(PlacedRenderer.asLong(ex, ey, ez - 1));
+                                p01 = s.contains(PlacedRenderer.asLong(ex - 1, ey, ez));
+                                p11 = s.contains(PlacedRenderer.asLong(ex, ey, ez));
+                            } else {
+                                p00 = s.contains(PlacedRenderer.asLong(ex - 1, ey - 1, ez));
+                                p10 = s.contains(PlacedRenderer.asLong(ex, ey - 1, ez));
+                                p01 = s.contains(PlacedRenderer.asLong(ex - 1, ey, ez));
+                                p11 = s.contains(PlacedRenderer.asLong(ex, ey, ez));
+                            }
+
+                            int n = (p00 ? 1 : 0) + (p10 ? 1 : 0) + (p01 ? 1 : 0) + (p11 ? 1 : 0);
+                            if (n == 1 || n == 3 || n == 2 && p00 == p11) {
+                                out.add(ex);
+                                out.add(ey);
+                                out.add(ez);
+                                out.add(ex + (axis == 0 ? 1 : 0));
+                                out.add(ey + (axis == 1 ? 1 : 0));
+                                out.add(ez + (axis == 2 ? 1 : 0));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return out.toIntArray();
+    }
+
+    static float[] color2(HomeZones.Zone z2) {
+        if (z2.borya() == HomeZones.HOME_ROLE) {
+            return new float[]{0.15F, 1.0F, 0.35F};
+        }
+        if (z2.borya() == HomeZones.CAMP_ROLE) {
+            return new float[]{1.0F, 0.72F, 0.15F};
+        }
+        if (z2.borya() == HomeZones.OLD_HOME_ROLE) {
+            return new float[]{0.95F, 0.3F, 0.3F};
+        }
+        return color2(z2.chance());
+    }
+
+    private static float[] color2(float p) {
+        switch (HomeGuess.tier(p)) {
+            case BUILDING: {
+                return new float[]{0.6f, 0.6f, 0.6f};
+            }
+            case SHACK: {
+                return new float[]{1.0f, 0.65f, 0.2f};
+            }
+            case ALMOST_HOME: {
+                return new float[]{0.75f, 0.95f, 0.3f};
+            }
+            case HOME: {
+                return new float[]{0.25f, 1.0f, 0.35f};
+            }
+            default: {
+                throw new IncompatibleClassChangeError();
+            }
+        }
+    }
+
+}

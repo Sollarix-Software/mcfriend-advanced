@@ -7,6 +7,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public record WorldLoaded() implements CustomPacketPayload {
     public static final Type<WorldLoaded> TYPE = new Type(McFriend.id("world_loaded"));
+
+    public static Type<WorldLoaded> channel() { return TYPE; }
+
     public static final StreamCodec<FriendlyByteBuf, WorldLoaded> CODEC = CustomPacketPayload.codec(WorldLoaded::write, WorldLoaded::read);
 
     public Type<? extends CustomPacketPayload> type() {

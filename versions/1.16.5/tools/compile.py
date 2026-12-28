@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """javac loop over common + fabric (1.16.5 port). Usage: python tools/compile.py"""
-import os, re, subprocess, collections
+import os, re, subprocess, collections, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-JAVAC = r"D:\need\projects\mods\_tools\jdk\jdk-21.0.13.1+2\bin\javac.exe"
+JAVAC = os.path.join(os.environ["JAVA_HOME"], "bin", "javac") if "JAVA_HOME" in os.environ else "javac"
 CP = os.path.join(ROOT, "cp_local.txt")
 OUT = os.path.join(ROOT, "build", "javac-out")
 def sources():
     files = []
-    for base in ("common/src/main/java", "fabric/src/main/java"):
+    roots = ["common/src/main/java", "fabric/src/main/java", "../../core/src/main/java",
+             "../../common/gameplay/src/main/java", "../../modules/api/src/main/java"]
+    roots.extend(glob.glob(os.path.join(ROOT, "../../modules/*/legacy/java")))
+    for base in roots:
         for dp, _d, fn in os.walk(os.path.join(ROOT, base)):
             for n in fn:
                 if n.endswith(".java"): files.append(os.path.join(dp, n))

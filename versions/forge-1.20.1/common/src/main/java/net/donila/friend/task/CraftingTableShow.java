@@ -6,6 +6,10 @@ import net.donila.friend.McFriend;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 public record CraftingTableShow(boolean on, boolean furnace) implements Network.Payload {
+    public static boolean supported(net.minecraft.server.level.ServerPlayer player) {
+        return net.donila.friend.platform.Platform.get().canSend(player, ID);
+    }
+
     public static final ResourceLocation ID = McFriend.id("table_show");
     public ResourceLocation id() {
         return ID;

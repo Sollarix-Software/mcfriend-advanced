@@ -1,8 +1,6 @@
 package net.donila.friend.skills;
-
 import java.util.List;
 import java.util.UUID;
-import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -23,9 +21,8 @@ public final class FriendshipMind {
     private FriendshipMind() {}
 
     public static final class State {
-        double followWalk;
-        double previousX, previousZ;
-        UUID walker;
+        final FriendshipActivity activity = new FriendshipActivity();
+        long treatUntil;
         UUID lastOwner;
         public final FriendshipLoot loot = new FriendshipLoot();
         long lastDangerLava, lastDangerCliff, lastDangerCreep;
@@ -66,228 +63,135 @@ public final class FriendshipMind {
         State state = who.friendshipState();
         state.gift = gift;
         state.recipient = player.getUuid();
-        state.until = who.getEntityWorld().getTime() + 1200;
-        who.answer2(McFriend.id("friendship_gift"), player);
-        FriendshipProgress.addXp(who, player, FriendshipRules.XP_GIFT_OR_PEACE, "gift", FriendshipRules.CD_GIFT_OR_PEACE);
+        state.until = FriendshipCare.offerGift(who, new FriendshipView(player));
     }
 
     public static boolean acceptGift(BoryaEntity who, PlayerEntity player) {
         State state = who.friendshipState();
-        if (!state.hasGift() || !player.getUuid().equals(state.recipient)
-                || who.distanceTo(player) > 5 || who.getEntityWorld().getTime() > state.until
-                || !FriendshipOwner.isOwner(who, player)) return false;
-        player.inventory.insertStack(state.gift);
-        if (state.hasGift() && who.dropStack(state.gift.copy()) != null) state.gift = ItemStack.EMPTY;
-        return true;
+        return FriendshipCare.acceptGift(who, new FriendshipView(player), state.hasGift(), state.recipient, state.until,
+                () -> player.inventory.insertStack(state.gift), state::hasGift,
+                () -> who.dropStack(state.gift.copy()) != null, () -> state.gift = ItemStack.EMPTY);
     }
 
     public static void tick(BoryaEntity borya) {
-        if (!FriendshipProgress.unlocked() || !(borya.getEntityWorld() instanceof ServerWorld)
-                || !borya.isAlive() || borya.inFaint()) return;
-        ServerWorld world = (ServerWorld) borya.getEntityWorld();
-        State state = borya.friendshipState();
-        if (state.hasGift() && world.getTime() > state.until && borya.dropStack(state.gift.copy()) != null)
-            state.gift = ItemStack.EMPTY;
-        PlayerEntity owner = FriendshipOwner.owner(borya);
-        state.lastOwner = owner == null ? null : owner.getUuid();
-        if (!FriendshipOwner.perkFor(borya, owner)) {
-            borya.friendshipState().walker = null;
-            return;
-        }
-        tickXp(borya, owner, world);
-        if (FriendshipProgress.learned(FriendshipRules.DANGER_SENSE)
-                && (world.getTime() + borya.getEntityId()) % 10 == 0) senseDanger(borya, owner, world);
+        FriendshipCare.tick(borya, borya.getEntityWorld() instanceof ServerWorld);
     }
 
     public static boolean dontGetLost(BoryaEntity borya) {
-        PlayerEntity owner = FriendshipOwner.owner(borya);
-        return FriendshipProgress.active(FriendshipRules.DONT_GET_LOST, borya, owner);
+        return FriendshipCare.dontGetLost(borya);
     }
 
     public static boolean shoulder(BoryaEntity borya) {
-        PlayerEntity owner = FriendshipOwner.owner(borya);
-        return owner != null
-            && FriendshipProgress.active(FriendshipRules.SHOULDER_TO_SHOULDER, borya, owner)
-            && borya.distanceTo(owner) <= 10.0
-            && borya.getHealth() > borya.getMaxHealth() * 0.40F;
+        return FriendshipCare.shoulder(borya);
+    }
+
+    public static boolean preferOwnerOverBurrow(BoryaEntity borya) {
+        return FriendshipCare.preferOwnerOverBurrow(borya);
     }
 
     public static int followGiveUp(BoryaEntity borya) {
-        return dontGetLost(borya) ? FriendshipRules.FOLLOW_GIVE_UP : FriendshipRules.FOLLOW_BASE_GIVE_UP;
+        return FriendshipCare.followGiveUp(borya);
     }
 
     public static double followSearch(BoryaEntity borya) {
-        return dontGetLost(borya) ? 96.0 : 64.0;
+        return FriendshipCare.followSearch(borya);
     }
 
     public static boolean forgiveCombatHit(BoryaEntity borya, PlayerEntity player) {
-        if (!FriendshipProgress.active(FriendshipRules.QUICK_RECONCILE, borya, player)) {
-            return false;
-        }
-        if (hostiles(borya, 8.0).isEmpty()) {
-            return false;
-        }
-        long now = borya.getEntityWorld().getTime();
-        if (now < borya.friendshipState().forgiveHitUntil) {
-            return false;
-        }
-        borya.friendshipState().forgiveHitUntil = now + FriendshipRules.HIT_FORGIVE_COOLDOWN;
-        borya.answer2(McFriend.id("friendship_careful"), player);
-        return true;
+        return FriendshipCare.forgiveCombatHit(borya, new FriendshipView(player));
     }
 
     public static int hitThreshold(BoryaEntity borya, PlayerEntity player) {
-        if (FriendshipProgress.active(FriendshipRules.QUICK_RECONCILE, borya, player)
-            && !hostiles(borya, 8.0).isEmpty()) {
-            return 4;
-        }
-        return 3;
+        return FriendshipCare.hitThreshold(borya, new FriendshipView(player));
     }
 
     public static void fed(BoryaEntity who, PlayerEntity owner) {
-        FriendshipProgress.addXp(who, owner, FriendshipRules.XP_FEED, "feed", FriendshipRules.CD_FEED);
+        FriendshipCare.fed(who, new FriendshipView(owner));
     }
 
     public static boolean apologize(BoryaEntity borya, PlayerEntity player) {
-        if (borya.inFaint() || borya.perished() || borya.distanceTo(player) > 8.0F
-            || !FriendshipProgress.learned(FriendshipRules.QUICK_RECONCILE)
-            || !FriendshipOwner.isOwner(borya, player)
-            || !borya.refusesHelp(player)) {
-            return false;
-        }
-        long now = borya.getEntityWorld().getTime();
-        if (now < borya.friendshipState().apologyUntil) {
-            return false;
-        }
-        borya.shortenRefusal(player, now);
-        borya.friendshipState().apologyUntil = now + FriendshipRules.APOLOGY_COOLDOWN;
-        borya.answer2(McFriend.id("friendship_apology"), player);
-        FriendshipProgress.addXp(borya, player, FriendshipRules.XP_GIFT_OR_PEACE, "peace", FriendshipRules.CD_GIFT_OR_PEACE);
-        return true;
+        return FriendshipCare.apologize(borya, new FriendshipView(player));
     }
 
-    private static void tickXp(BoryaEntity borya, PlayerEntity owner, ServerWorld world) {
-        if (!FriendshipProgress.unlocked() || borya.refusesHelp(owner)) {
-            return;
+    static final class FriendshipView {
+        final PlayerEntity player;
+        FriendshipView(PlayerEntity player) { this.player = player; }
+        boolean sameWorld(BoryaEntity who) { return player.getEntityWorld() == who.getEntityWorld(); }
+        boolean server(BoryaEntity who) { return who.getEntityWorld() instanceof ServerWorld; }
+        static final boolean SEPARATE_GUARD = true;
+        void guard(BoryaEntity borya) {} // The dedicated task handles offline owners.
+        void notifyOwner(BoryaEntity borya) {} // There is no home deposit notice in this format.
+        void expireGift(BoryaEntity borya, long now) {
+            State state = borya.friendshipState();
+            FriendshipCare.expire(state.hasGift(), now, state.until, () -> {
+                if (borya.dropStack(state.gift.copy()) != null) state.gift = ItemStack.EMPTY;
+            });
         }
-        State state = borya.friendshipState();
-        boolean walking = borya.tasks().behindByYou() && borya.distanceTo(owner) < 16.0;
-        if (walking && owner.getUuid().equals(state.walker)) {
-            double step = Math.hypot(owner.getX() - state.previousX, owner.getZ() - state.previousZ);
-            if (step < 4.0) state.followWalk += step;
-            if (state.followWalk >= 120.0) {
-                state.followWalk = 0.0;
-                FriendshipProgress.addXp(borya, owner, FriendshipRules.XP_WALK, "walk", FriendshipRules.CD_WALK);
-            }
-        } else {
-            state.followWalk = 0.0;
+        boolean night(BoryaEntity borya) { return world(borya).isNight(); }
+        long day(BoryaEntity borya) { return world(borya).getTimeOfDay(); }
+        int id(BoryaEntity borya) { return borya.getEntityId(); }
+        java.util.UUID ownerId() { return player.getUuid(); }
+        double speedSquared() {
+            net.minecraft.util.math.Vec3d movement = player.getVelocity();
+            return movement.x * movement.x + movement.z * movement.z;
         }
-        state.walker = walking ? owner.getUuid() : null;
-        state.previousX = owner.getX();
-        state.previousZ = owner.getZ();
-        if ((world.getTime() + borya.getEntityId()) % 20 != 0) return;
-        if (!owner.isSleeping() && world.isNight() && borya.distanceTo(owner) <= 12.0 && (borya.byHome() || borya.isSleeping())) {
-            FriendshipProgress.grantNight(borya, owner);
+        boolean campfire(BoryaEntity borya, int radius) { return nearLitCampfire(world(borya), player.getBlockPos(), radius); }
+        long time(BoryaEntity borya) { return borya.getEntityWorld().getTime(); }
+        void shortenRefusal(BoryaEntity borya, long now) { borya.shortenRefusal(player, now); }
+        void clearRefusal(BoryaEntity borya) { borya.clearRefusal(player); }
+        boolean sneaking() { return player.isSneaking(); }
+        private ServerWorld world(BoryaEntity borya) { return (ServerWorld) borya.getEntityWorld(); }
+        boolean warnCreeper(BoryaEntity borya) { return FriendshipMind.warnCreeper(borya, player, world(borya)); }
+        boolean lava(BoryaEntity borya) {
+            BlockPos ahead = player.getBlockPos().offset(player.getHorizontalFacing(), 2);
+            return lavaNear(world(borya), ahead) && visible(borya, Vec3d.ofCenter(ahead));
         }
-        if (borya.squaredDistanceTo(owner) <= 36.0 && (owner.getVelocity().x * owner.getVelocity().x + owner.getVelocity().z * owner.getVelocity().z) < 0.01
-            && world.getTime() >= WorldSkills.get().friendshipCooldowns.getOrDefault("campfire", 0L)
-
-            && nearLitCampfire(world, owner.getBlockPos(), 6)) {
-            FriendshipProgress.addXp(borya, owner, FriendshipRules.XP_CAMPFIRE, "campfire", FriendshipRules.CD_CAMPFIRE);
-        }
-        if (!hostiles(borya, 12.0).isEmpty() && borya.distanceTo(owner) <= 16.0 && !borya.runsAwayNow()) {
-            FriendshipProgress.addXp(borya, owner, FriendshipRules.XP_FIGHT, "fight", FriendshipRules.CD_FIGHT);
-        }
-        if (borya.byHome() && borya.distanceTo(owner) <= 16.0 && !borya.tasks().withoutDoes()) {
-            FriendshipProgress.addXp(borya, owner, FriendshipRules.XP_CHORES, "chores", FriendshipRules.CD_CHORES);
-        }
-        if (FriendshipProgress.learned(FriendshipRules.WALK_GIFTS) && !borya.byHome()) {
-            WorldSkills.get().rareGiftActiveTicks += 20L;
-            WorldSkills.get().changed();
+        boolean cliff(BoryaEntity borya) {
+            BlockPos ahead = player.getBlockPos().offset(player.getHorizontalFacing(), 2);
+            return FriendshipMind.cliff(world(borya), ahead) && visible(borya, Vec3d.ofCenter(ahead));
         }
     }
 
-    private static void senseDanger(BoryaEntity borya, PlayerEntity owner, ServerWorld world) {
-        if (borya.distanceTo(owner) > 12.0 || borya.isSleeping() || borya.inFaint()) {
-            return;
-        }
-        long now = world.getTime();
-        for (CreeperEntity creeper : world.getEntitiesByClass(CreeperEntity.class, owner.getBoundingBox().expand(7.0), CreeperEntity::isAlive)) {
-            if (creeper.getUuid().equals(borya.friendshipState().warnedCreeper) || !visible(borya, creeper.getPos())) {
-                continue;
-            }
-            Vec3d look = owner.getRotationVec(1.0F);
-            Vec3d to = creeper.getPos().subtract(owner.getPos()).normalize();
-            double angle = Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, look.dotProduct(to)))));
-            if (angle > 95.0) {
+    private static boolean warnCreeper(BoryaEntity borya, PlayerEntity owner, ServerWorld world) {
+        return FriendshipCare.warn(world.getEntitiesByClass(CreeperEntity.class, owner.getBoundingBox().expand(7.0), CreeperEntity::isAlive),
+            creeper -> creeper.getUuid().equals(borya.friendshipState().warnedCreeper), creeper -> visible(borya, creeper.getPos()), creeper -> {
+                Vec3d look = owner.getRotationVec(1.0F);
+                Vec3d to = creeper.getPos().subtract(owner.getPos()).normalize();
+                return look.dotProduct(to);
+            }, creeper -> {
                 borya.friendshipState().warnedCreeper = creeper.getUuid();
                 borya.getLookControl().lookAt(creeper.getPos());
                 world.playSound(null, borya.getBlockPos(), SoundEvents.ENTITY_CREEPER_PRIMED, SoundCategory.NEUTRAL, 0.6F, 1.4F);
-                borya.answer2(McFriend.id("friendship_creeper"), owner);
-                borya.friendshipState().lastDangerCreep = now;
-                return;
-            }
-        }
-        if (now >= borya.friendshipState().lastDangerLava + 300 && !owner.isSneaking()) {
-            BlockPos ahead = owner.getBlockPos().offset(owner.getHorizontalFacing(), 2);
-            if (lavaNear(world, ahead) && visible(borya, Vec3d.ofCenter(ahead))) {
-                borya.friendshipState().lastDangerLava = now;
-                borya.answer2(McFriend.id("friendship_lava"), owner);
-                return;
-            }
-        }
-        if (now >= borya.friendshipState().lastDangerCliff + 300 && !owner.isSneaking()) {
-            BlockPos ahead = owner.getBlockPos().offset(owner.getHorizontalFacing(), 2);
-            if (cliff(world, ahead) && visible(borya, Vec3d.ofCenter(ahead))) {
-                borya.friendshipState().lastDangerCliff = now;
-                borya.answer2(McFriend.id("friendship_cliff"), owner);
-            }
-        }
+            });
     }
 
     public static boolean nearLitCampfire(ServerWorld world, BlockPos center, int radius) {
-        for (BlockPos pos : BlockPos.iterate(center.add(-radius, -2, -radius), center.add(radius, 2, radius))) {
-            if (pos.getSquaredDistance(center) > radius * radius) continue;
+        return FriendshipCare.campfire(BlockPos.iterate(center.add(-radius, -2, -radius), center.add(radius, 2, radius)),
+                radius, pos -> pos.getSquaredDistance(center), pos -> {
             net.minecraft.block.BlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof CampfireBlock && state.get(CampfireBlock.LIT)) return true;
-        }
-        return false;
+            return state.getBlock() instanceof CampfireBlock && state.get(CampfireBlock.LIT);
+        });
     }
 
     private static boolean lavaNear(ServerWorld world, BlockPos pos) {
-        for (BlockPos around : BlockPos.iterate(pos.add(-1, -1, -1), pos.add(1, 1, 1))) {
-            if (world.getFluidState(around).isIn(net.minecraft.tag.FluidTags.LAVA) || world.getBlockState(around).isOf(Blocks.LAVA)) {
-                return true;
-            }
-        }
-        return false;
+        return FriendshipCare.nearby(BlockPos.iterate(pos.add(-1, -1, -1), pos.add(1, 1, 1)), around -> {
+            return world.getFluidState(around).isIn(net.minecraft.tag.FluidTags.LAVA) || world.getBlockState(around).isOf(Blocks.LAVA);
+        });
     }
 
     private static boolean cliff(ServerWorld world, BlockPos pos) {
-        if (!world.getFluidState(pos.down()).isEmpty()) {
-            return false;
-        }
-        for (int i = 1; i <= 6; i++) {
-            BlockPos below = pos.down(i);
-            if (!world.getBlockState(below).isAir() && world.getFluidState(below).isEmpty()) {
-                return i >= 6;
-            }
-            if (!world.getFluidState(below).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
+        return FriendshipCare.cliff(i -> !world.getFluidState(pos.down(i)).isEmpty(),
+            i -> world.getBlockState(pos.down(i)).isAir());
     }
 
     private static boolean visible(BoryaEntity borya, Vec3d target) {
         HitResult hit = borya.getEntityWorld().raycast(new RaycastContext(borya.getCameraPosVec(1.0F), target,
             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, borya));
-        return hit.getType() == HitResult.Type.MISS || hit.getPos().distanceTo(target) < 1.5;
+        return FriendshipCare.visible(hit.getType() == HitResult.Type.MISS, hit.getPos().distanceTo(target));
     }
 
     static List<HostileEntity> hostiles(BoryaEntity borya, double range) {
         return borya.getEntityWorld().getEntitiesByClass(HostileEntity.class, borya.getBoundingBox().expand(range),
             mob -> mob.isAlive());
     }
-
 }

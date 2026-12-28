@@ -105,7 +105,7 @@ tasks.register('checkCommonPurity') {
 check.dependsOn 'checkCommonPurity'
 
 def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
-    source '../../common/src/main/java/net/donila/friend/platform/ClientOnly.java'
+    source '../../core/src/main/java/net/donila/friend/platform/ClientOnly.java'
     source '../../modules/api/src/main/java/net/donila/friend/module/emotecraft/BoryaGesture.java'
     source 'src/main/java/net/donila/friend/client/BoryaModel.java'
     source 'src/main/java/net/donila/friend/client/WalkerRenderState.java'
@@ -195,3 +195,6 @@ level-seed=140
         }
     }
 }
+
+ext.mcFriendTarget = 'fabric-26.4.1'
+apply from: '../../gradle/shared-sources.gradle'

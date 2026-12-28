@@ -1,4 +1,5 @@
 package net.donila.friend.task;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.platform.Platform;
@@ -42,50 +43,22 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
     }
 
     private void handle(ServerPlayerEntity player) {
-        if (player.isSpectator() || !player.isAlive()) return;
-        BoryaEntity who = Wheel.takeSelection(player);
-        if (who == null || player.squaredDistanceTo(who) > 64 || who.getEntityWorld() != player.getEntityWorld()) {
-            reply(player, new net.minecraft.text.TranslatableText("mcfriend.order.nearby"));
-            return;
-        }
-        // Only the original requester can recover their supplies after a change of resident.
-        CraftingOrder order = who.tasks().craftingOrder();
-        if (order.hasRefund(player.getUuid())) {
-            if (action == Action.COLLECT) order.claimRefund(player.getUuid(), player.inventory);
-            reply(player, new net.minecraft.text.TranslatableText(order.hasRefund(player.getUuid())
-                ? "mcfriend.order.refund" : "mcfriend.order.collected"));
-            return;
-        }
-        if (action != Action.START && order.occupied() && !order.belongsTo(player.getUuid())) {
-            reply(player, new net.minecraft.text.TranslatableText("mcfriend.order.busy"));
-            return;
-        }
-        switch (action) {
-            case START -> {
-                Identifier id = Identifier.tryParse(item);
-                net.minecraft.item.Item target = id == null ? Items.AIR : Registry.ITEM.get(id);
-                net.donila.friend.home.HomeMemory.Home home = who.home().home();
-                if (who.perished() || who.inFaint() || who.refusesHelp(player) || order.belongsTo(player.getUuid())
-                    || (home != null && home.whose() != null && !home.whose().equals(player.getUuid()))) {
-                    reply(player, new net.minecraft.text.TranslatableText("mcfriend.order.busy"));
-                    return;
-                }
-                if (!order.startForHome(player.getUuid(), home == null ? null : home.whose(), target, quantity)) {
-                    reply(player, new net.minecraft.text.TranslatableText("mcfriend.order.invalid"));
-                    return;
-                }
-            }
-            case CANCEL -> order.cancel(player.getUuid());
-            case COLLECT -> {
-                boolean hadOrder = order.occupied();
-                order.collect(player);
-                if (hadOrder && !order.occupied()) {
-                    reply(player, new net.minecraft.text.TranslatableText("mcfriend.order.collected"));
-                    return;
-                }
-            }
-            case STATUS -> { }
-        }
-        reply(player, order.status());
+        REQUESTS.handle(player, player.getUuid(), player.isSpectator(), player.isAlive(), action, item, quantity);
     }
+
+    private static final OrderConversation<ServerPlayerEntity> REQUESTS = new OrderConversation<ServerPlayerEntity>() {
+        BoryaEntity selection(ServerPlayerEntity player) { return Wheel.takeSelection(player); }
+        double distance(ServerPlayerEntity player, BoryaEntity who) {
+            return who.getEntityWorld() == player.getEntityWorld() ? player.squaredDistanceTo(who) : Double.POSITIVE_INFINITY;
+        }
+        boolean refuses(BoryaEntity who, ServerPlayerEntity player) { return who.refusesHelp(player); }
+        void refund(CraftingOrder order, UUID owner, ServerPlayerEntity player) { order.claimRefund(owner, player.inventory); }
+        void collect(CraftingOrder order, ServerPlayerEntity player) { order.collect(player); }
+        boolean start(CraftingOrder order, UUID owner, UUID resident, String item, int count) {
+            Identifier id = Identifier.tryParse(item);
+            return order.startForHome(owner, resident, id == null ? Items.AIR : Registry.ITEM.get(id), count);
+        }
+        void respond(ServerPlayerEntity player, String key) { reply(player, new net.minecraft.text.TranslatableText(key)); }
+        void status(ServerPlayerEntity player, CraftingOrder order) { reply(player, order.status()); }
+    };
 }

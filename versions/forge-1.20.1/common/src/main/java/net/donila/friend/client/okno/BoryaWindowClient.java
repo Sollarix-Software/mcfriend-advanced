@@ -1,5 +1,7 @@
 package net.donila.friend.client.okno;
 
+import net.donila.friend.platform.NbtCompat;
+
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -56,7 +58,7 @@ public final class BoryaWindowClient {
         });
         Platform.get().network().onClient(SpeechHistoryPacket.class, (packet, context) -> context.client().execute(() -> {
             if (context.client().screen instanceof BoryaWindowScreen window && packet.data() != null) {
-                window.history = packet.data().getList("entries", 10);
+                window.history = NbtCompat.list(packet.data(), "entries", 10);
             }
         }));
         Platform.get().network().onClient(

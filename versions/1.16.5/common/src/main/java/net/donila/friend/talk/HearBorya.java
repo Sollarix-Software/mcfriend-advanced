@@ -25,7 +25,7 @@ extends Goal {
             this.borya = null;
             return false;
         }
-        this.borya = ((Hears)this.beast).mcfriendWhomGen();
+        this.borya = ((Hears)this.beast).mcfriend$whomGen();
         return this.borya != null;
     }
 

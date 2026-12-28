@@ -1,291 +1,110 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.skills;
-import net.donila.friend.platform.Platform;
 
-import java.util.ArrayList;
-import java.util.List;
-import net.donila.friend.skills.BoryaProgress;
+import java.util.UUID;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.Companions;
+import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtInt;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.PersistentState;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.World;
 
-public final class WorldSkills
-extends PersistentState {
-    public WorldSkills() { super(NAME); }
-    private static final String NAME = "mcfriend_skills";
-    private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
-    private static final List<String> TOOL_ON_PREP_WALL = List.of("borya.и1", "borya.и2", "borya.и3", "borya.и4", "borya.и5");
-    private static volatile WorldSkills now2 = new WorldSkills();
-    volatile List<String> opens2 = List.of();
-    volatile int pointsFear;
-    volatile int levelNFear;
-    volatile int experienceFear;
-    volatile List<Integer> wallShow;
-    volatile List<String> nodeShow;
-    volatile Integer tierFearShow;
-    volatile boolean lockFearBroke;
-    volatile long livedThrough = -1L;
-    volatile long clockWas = -1L;
-    /** Время мира на прошлом тике {@link BoryaProgress#tick}; не сохраняется, после загрузки -1. */
-    volatile long gameClockWas = -1L;
-    /** На прошлом тике в верхнем мире кто-то из игроков спал; не сохраняется. */
-    volatile boolean sleptWas;
-    /** Сколько тиков добавили командой /time add после прошлого тика {@link BoryaProgress#tick}; не сохраняется. */
-    volatile long timeAdded;
-    volatile int pointsBoryaTake;
-    volatile int pointsBoryaShow;
-    volatile Integer tierBoryaShow;
-    volatile int pointsMine;
-    volatile int levelNMine;
-    volatile int experienceMine;
-    volatile List<Integer> wallMineShow;
-    volatile List<String> nodeMineShow;
-    volatile Integer tierMineShow;
-    volatile boolean pickaxeMineShow;
-    volatile long inPlaceInMine;
-    volatile List<String> oreLearns = List.of();
-    volatile boolean firstCoal;
-    volatile boolean firstIron;
-    volatile boolean firstLapis;
-    volatile List<String> firstOre = List.of();
-    volatile boolean firstDigWait;
-    volatile long windowMineOpensMs;
-    volatile boolean returnWiggle;
-    volatile long firstDigWaitSms;
-    volatile int earnedGarden;
-    volatile int buildingPointsEarned;
-    volatile int earnedHerd;
-    volatile Integer tierGardenShow;
-    volatile Integer tierHerdShow;
-    volatile long pointsGardenAfter;
-    volatile long pointsHerdAfter;
-    volatile boolean reactionGardenOpens;
-    volatile boolean reactionHerdOpens;
-    volatile int reactionGardenTier;
-    volatile int earnedFriendship;
-    volatile int friendshipXp;
-    volatile int friendshipDayXp;
-    volatile long friendshipDay = -1L;
-    volatile long lastGiftDay = -1L;
-    volatile long lastRareGiftDay = -1L;
-    volatile long friendshipNightDay = -1L;
-    volatile long rareGiftActiveTicks;
-    final java.util.Map<String, Long> friendshipCooldowns = new java.util.HashMap<>();
+public final class WorldSkills extends SkillState {
+    private static final ThreadLocal<WorldSkills> UNSCOPED = ThreadLocal.withInitial(WorldSkills::new);
+    private static volatile WorldSkills client = new WorldSkills();
+    // Integrated shared worlds keep their original live record on both threads.
+    private static volatile WorldSkills shared;
+    private static volatile MinecraftServer server;
 
-    volatile int reactionHerdTier;
+    private final String key;
+
+    WorldSkills() { this(NAME); }
+
+    private WorldSkills(String key) {
+        this.key = key;
+    }
+
+    @Override public String getId() {
+        return key;
+    }
 
     private static WorldSkills newName() {
-        WorldSkills p = new WorldSkills();
-        if (WALL) {
-            p.opens2 = TOOL_ON_PREP_WALL;
-        }
-        return p;
+        return SkillViews.fresh(new WorldSkills());
     }
 
     public static WorldSkills get() {
-        return now2;
+        return SkillViews.current(shared, WorldSkills::fallback);
     }
 
-    // Integrated clients share the server's live object. Only replace a remote mirror.
-    private static volatile boolean integrated;
+    private static WorldSkills fallback() {
+        MinecraftServer running = server;
+        if (running == null || !running.isOnThread()) return client;
+        return SkillViews.server(Companions.personal(running), () -> legacy(running), UNSCOPED);
+    }
 
-    static void receive(NbtCompound data) {
-        if (integrated) return;
-        WorldSkills next = new WorldSkills();
-        if (data != null) {
-            next.fromTag(data);
-            next.windowMineOpensMs = now2.windowMineOpensMs;
-            next.returnWiggle = now2.returnWiggle;
-            next.firstDigWaitSms = now2.firstDigWaitSms;
+    private static WorldSkills legacy(MinecraftServer server) {
+        return server.getOverworld().getPersistentStateManager().getOrCreate(WorldSkills::newName, NAME);
+    }
+
+    public static WorldSkills forOwner(MinecraftServer server, UUID owner) {
+        if (SkillViews.useOriginal(owner, Companions.personal(server), () -> Companions.legacyOwner(server))) return legacy(server);
+        String key = NAME + "_" + owner;
+        return server.getOverworld().getPersistentStateManager().getOrCreate(() -> new WorldSkills(key), key);
+    }
+
+    public static Scope activate(ServerPlayerEntity player) {
+        return new Scope(forOwner(player.getServerWorld().getServer(), player.getUuid()));
+    }
+
+    public static Scope activate(BoryaEntity borya) {
+        if (borya.getEntityWorld() instanceof ServerWorld && borya.ownerId().isPresent()) {
+            ServerWorld level = (ServerWorld)borya.getEntityWorld();
+            return new Scope(forOwner(level.getServer(), borya.ownerId().get()));
         }
-        now2 = next;
+        return new Scope(get());
     }
 
     public static void register() {
-        Platform.get().events().worldLoad((server, world3) -> {
-            if (world3.getRegistryKey() == World.OVERWORLD) {
-                WorldSkills.opens(world3);
+        Platform.get().events().worldLoad((running, level) -> {
+            if (level.getRegistryKey() == World.OVERWORLD) {
+                server = running;
+                if (!Companions.personal(level)) shared = level.getPersistentStateManager().getOrCreate(WorldSkills::newName, NAME);
             }
         });
-        Platform.get().events().serverStopped(server -> {
-            now2 = new WorldSkills();
-            integrated = false;
+        Platform.get().events().serverStopped(running -> {
+            shared = null;
+            server = null;
+            client = new WorldSkills();
+            SkillViews.stop(UNSCOPED);
         });
-        Platform.get().events().serverTickEnd(server -> BoryaProgress.tick(server.getOverworld()));
-    }
-
-    private static void opens(ServerWorld world3) {
-        integrated = true;
-        now2 = (WorldSkills)world3.getPersistentStateManager().getOrCreate(WorldSkills::newName, NAME);
+        Platform.get().events().serverTickEnd(running -> {
+            if (!Companions.personal(running)) SkillClock.tick(running.getOverworld());
+        });
     }
 
     void changed() {
-        this.markDirty();
+        markDirty();
+    }
+
+    static void receive(NbtCompound data) {
+        if (shared != null) return;
+        WorldSkills next = new WorldSkills();
+        if (data != null) {
+            next.fromTag(data);
+            next.windowMineOpensMs = client.windowMineOpensMs;
+            next.returnWiggle = client.returnWiggle;
+            next.firstDigWaitSms = client.firstDigWaitSms;
+        }
+        client = next;
     }
 
     public void fromTag(NbtCompound TAG) {
-        this.opens2 = WorldSkills.lines2(TAG, "открытые");
-        this.pointsFear = TAG.getInt("очкиБоя");
-        this.levelNFear = TAG.getInt("уровеньБоя");
-        this.experienceFear = TAG.getInt("опытБоя");
-        this.wallShow = TAG.contains("стенкиПоказаны") ? WorldSkills.numbers(TAG, "стенкиПоказаны") : null;
-        this.nodeShow = TAG.contains("узлыПоказаны") ? WorldSkills.lines2(TAG, "узлыПоказаны") : null;
-        this.tierFearShow = TAG.contains("ступеньБояПоказана") ? Integer.valueOf(TAG.getInt("ступеньБояПоказана")) : null;
-        this.lockFearBroke = TAG.getBoolean("замокБояСломан");
-        this.livedThrough = TAG.contains("прожито") ? TAG.getLong("прожито") : -1L;
-        this.clockWas = TAG.contains("часыБыли") ? TAG.getLong("часыБыли") : -1L;
-        this.pointsBoryaTake = TAG.getInt("очкиБориВзято");
-        this.pointsBoryaShow = TAG.getInt("очкиБориПоказано");
-        this.tierBoryaShow = TAG.contains("ступеньБориПоказана") ? Integer.valueOf(TAG.getInt("ступеньБориПоказана")) : null;
-        this.pointsMine = TAG.getInt("очкиШахты");
-        this.levelNMine = TAG.getInt("уровеньШахты");
-        this.experienceMine = TAG.getInt("опытШахты");
-        this.wallMineShow = TAG.contains("стенкиШахтыПоказаны") ? WorldSkills.numbers(TAG, "стенкиШахтыПоказаны") : null;
-        this.nodeMineShow = TAG.contains("узлыШахтыПоказаны") ? WorldSkills.lines2(TAG, "узлыШахтыПоказаны") : null;
-        this.tierMineShow = TAG.contains("ступеньШахтыПоказана") ? Integer.valueOf(TAG.getInt("ступеньШахтыПоказана")) : null;
-        this.pickaxeMineShow = TAG.getBoolean("киркаШахтыПоказана");
-        this.inPlaceInMine = TAG.getLong("вместеВШахте");
-        this.oreLearns = TAG.contains("рудыУчёбы") ? WorldSkills.lines2(TAG, "рудыУчёбы") : List.of();
-        this.firstCoal = TAG.getBoolean("первыйУголь");
-        this.firstIron = TAG.getBoolean("первоеЖелезо");
-        this.firstLapis = TAG.getBoolean("первыйЛазурит");
-        this.firstOre = TAG.contains("первыеРуды") ? WorldSkills.lines2(TAG, "первыеРуды") : List.of();
-        this.firstDigWait = TAG.getBoolean("первоеКопаниеЖдёт");
-        this.earnedGarden = TAG.getInt("заработаноСада");
-        this.buildingPointsEarned = Math.max(0, Math.min(BuildingProgress.MAX_POINTS, TAG.getInt("buildingPointsEarned")));
-        BuildingProgress.migrate(this);
-        this.earnedHerd = TAG.getInt("заработаноСтада");
-        this.tierGardenShow = TAG.contains("ступеньСадаПоказана") ? Integer.valueOf(TAG.getInt("ступеньСадаПоказана")) : null;
-        this.tierHerdShow = TAG.contains("ступеньСтадаПоказана") ? Integer.valueOf(TAG.getInt("ступеньСтадаПоказана")) : null;
-        this.pointsGardenAfter = TAG.getLong("очкоСадаПосле");
-        this.pointsHerdAfter = TAG.getLong("очкоСтадаПосле");
-        this.reactionGardenOpens = TAG.getBoolean("реакцияСадаОткрыт");
-        this.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
-        this.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
-        this.earnedFriendship = Math.max(0, Math.min(FriendshipRules.MAX_POINTS, TAG.getInt("earnedFriendship")));
-        this.friendshipXp = Math.max(0, TAG.getInt("friendshipXp"));
-        NbtCompound cooldowns = TAG.getCompound("friendshipCooldowns");
-        this.friendshipCooldowns.clear();
-        for (String source : cooldowns.getKeys()) {
-            this.friendshipCooldowns.put(source, cooldowns.getLong(source));
-        }
-        this.friendshipDayXp = Math.max(0, TAG.getInt("friendshipDayXp"));
-        this.friendshipDay = TAG.contains("friendshipDay") ? TAG.getLong("friendshipDay") : -1L;
-        this.lastGiftDay = TAG.contains("lastGiftDay") ? TAG.getLong("lastGiftDay") : -1L;
-        this.lastRareGiftDay = TAG.contains("lastRareGiftDay") ? TAG.getLong("lastRareGiftDay") : -1L;
-        this.friendshipNightDay = TAG.contains("friendshipNightDay") ? TAG.getLong("friendshipNightDay") : -1L;
-        this.rareGiftActiveTicks = Math.max(0L, TAG.getLong("rareGiftActiveTicks"));
-        this.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        SkillCodec.read(this, new SkillNbt(TAG));
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
-        NbtList opens2 = new NbtList();
-        this.opens2.forEach(s -> opens2.add(NbtString.of((String)s)));
-        nbt.put("открытые", (NbtElement)opens2);
-        nbt.putInt("очкиБоя", this.pointsFear);
-        nbt.putInt("уровеньБоя", this.levelNFear);
-        nbt.putInt("опытБоя", this.experienceFear);
-        if (this.wallShow != null) {
-            final NbtList wall2 = new NbtList();
-            this.wallShow.forEach(i -> wall2.add(NbtInt.of((int)i)));
-            nbt.put("стенкиПоказаны", (NbtElement)wall2);
-        }
-        if (this.nodeShow != null) {
-            final NbtList node = new NbtList();
-            this.nodeShow.forEach(s -> node.add(NbtString.of((String)s)));
-            nbt.put("узлыПоказаны", (NbtElement)node);
-        }
-        if (this.tierFearShow != null) {
-            nbt.putInt("ступеньБояПоказана", this.tierFearShow.intValue());
-        }
-        nbt.putBoolean("замокБояСломан", this.lockFearBroke);
-        nbt.putLong("прожито", this.livedThrough);
-        nbt.putLong("часыБыли", this.clockWas);
-        nbt.putInt("очкиБориВзято", this.pointsBoryaTake);
-        nbt.putInt("очкиБориПоказано", this.pointsBoryaShow);
-        if (this.tierBoryaShow != null) {
-            nbt.putInt("ступеньБориПоказана", this.tierBoryaShow.intValue());
-        }
-        nbt.putInt("очкиШахты", this.pointsMine);
-        nbt.putInt("уровеньШахты", this.levelNMine);
-        nbt.putInt("опытШахты", this.experienceMine);
-        if (this.wallMineShow != null) {
-            final NbtList wallMine = new NbtList();
-            this.wallMineShow.forEach(i -> wallMine.add(NbtInt.of((int)i)));
-            nbt.put("стенкиШахтыПоказаны", (NbtElement)wallMine);
-        }
-        if (this.nodeMineShow != null) {
-            final NbtList nodeMine = new NbtList();
-            this.nodeMineShow.forEach(s -> nodeMine.add(NbtString.of((String)s)));
-            nbt.put("узлыШахтыПоказаны", (NbtElement)nodeMine);
-        }
-        if (this.tierMineShow != null) {
-            nbt.putInt("ступеньШахтыПоказана", this.tierMineShow.intValue());
-        }
-        nbt.putBoolean("киркаШахтыПоказана", this.pickaxeMineShow);
-        nbt.putLong("вместеВШахте", this.inPlaceInMine);
-        NbtList ore = new NbtList();
-        this.oreLearns.forEach(s -> ore.add(NbtString.of((String)s)));
-        nbt.put("рудыУчёбы", (NbtElement)ore);
-        nbt.putBoolean("первыйУголь", this.firstCoal);
-        nbt.putBoolean("первоеЖелезо", this.firstIron);
-        nbt.putBoolean("первыйЛазурит", this.firstLapis);
-        NbtList FIRST = new NbtList();
-        this.firstOre.forEach(s -> FIRST.add(NbtString.of((String)s)));
-        nbt.put("первыеРуды", (NbtElement)FIRST);
-        nbt.putBoolean("первоеКопаниеЖдёт", this.firstDigWait);
-        nbt.putInt("заработаноСада", this.earnedGarden);
-        nbt.putInt("buildingPointsEarned", this.buildingPointsEarned);
-        nbt.putInt("заработаноСтада", this.earnedHerd);
-        if (this.tierGardenShow != null) {
-            nbt.putInt("ступеньСадаПоказана", this.tierGardenShow.intValue());
-        }
-        if (this.tierHerdShow != null) {
-            nbt.putInt("ступеньСтадаПоказана", this.tierHerdShow.intValue());
-        }
-        nbt.putLong("очкоСадаПосле", this.pointsGardenAfter);
-        nbt.putLong("очкоСтадаПосле", this.pointsHerdAfter);
-        nbt.putBoolean("реакцияСадаОткрыт", this.reactionGardenOpens);
-        nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
-        nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
-        nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
-        nbt.putInt("earnedFriendship", this.earnedFriendship);
-        nbt.putInt("friendshipXp", this.friendshipXp);
-        NbtCompound cooldowns = new NbtCompound();
-        this.friendshipCooldowns.forEach(cooldowns::putLong);
-        nbt.put("friendshipCooldowns", cooldowns);
-        nbt.putInt("friendshipDayXp", this.friendshipDayXp);
-        nbt.putLong("friendshipDay", this.friendshipDay);
-        nbt.putLong("lastGiftDay", this.lastGiftDay);
-        nbt.putLong("lastRareGiftDay", this.lastRareGiftDay);
-        nbt.putLong("friendshipNightDay", this.friendshipNightDay);
-        nbt.putLong("rareGiftActiveTicks", this.rareGiftActiveTicks);
+        SkillCodec.write(this, new SkillNbt(nbt));
         return nbt;
     }
-
-    private static List<String> lines2(NbtCompound TAG, String key) {
-        ArrayList<String> with = new ArrayList<String>();
-        NbtList list2 = TAG.getList(key, 8);
-        for (int i = 0; i < list2.size(); ++i) {
-            with.add(list2.getString(i));
-        }
-        return List.copyOf(with);
-    }
-
-    private static List<Integer> numbers(NbtCompound TAG, String key) {
-        ArrayList<Integer> with = new ArrayList<Integer>();
-        NbtList list2 = TAG.getList(key, 3);
-        for (int i = 0; i < list2.size(); ++i) {
-            with.add(list2.getInt(i));
-        }
-        return List.copyOf(with);
-    }
 }
-

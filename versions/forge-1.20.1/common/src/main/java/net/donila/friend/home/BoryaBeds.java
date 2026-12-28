@@ -7,6 +7,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 public record BoryaBeds(long[] heads) implements Network.Payload {
     public static final ResourceLocation ID = McFriend.id("borya_beds");
+
+    public static ResourceLocation channel() { return ID; }
+
     public ResourceLocation id() {
         return ID;
     }

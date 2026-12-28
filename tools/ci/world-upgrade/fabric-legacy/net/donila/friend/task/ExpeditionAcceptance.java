@@ -124,6 +124,14 @@ public final class ExpeditionAcceptance {
             require(OwnMine.provision(who, OwnMine.Goal.ALL) && OwnMine.torches(who) == 7, "merge result");
             require(who.bag().getStack(1).isEmpty() && who.bag().getStack(3).getCount() == 1, "merge debit");
         }
+        who.bag().clear();
+        who.bag().setStack(0, new ItemStack(Items.CHARCOAL));
+        who.bag().setStack(1, new ItemStack(Items.BIRCH_LOG));
+        require(MineTorches.supply(who, false) && OwnMine.torches(who) == 0
+                && who.bag().count(Items.BIRCH_LOG) == 1 && who.bag().count(Items.CHARCOAL) == 1, "wood preview");
+        require(OwnMine.prepareTorchesFromBag(who) && OwnMine.torches(who) == 4
+                && who.bag().count(Items.BIRCH_PLANKS) == 2 && who.bag().count(Items.STICK) == 3
+                && who.bag().count(Items.CHARCOAL) == 0, "birch recipe and remainders");
         var log = new ItemStack(Items.OAK_LOG, 2);
         var planks = WoodenThings.plankFrom(world, log);
         require(planks.getItem() == Items.OAK_PLANKS && planks.getCount() == 4 && log.getCount() == 2, "plank preview");

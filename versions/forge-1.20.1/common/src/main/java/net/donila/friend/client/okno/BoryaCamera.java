@@ -18,8 +18,6 @@ import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
@@ -67,33 +65,11 @@ import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 
 @ClientOnly
-public final class BoryaCamera {
+public final class BoryaCamera extends CameraOrbit {
+    private static final Motion motion = new Motion();
     static ShaderInstance shader;
-    static final float HALF_TURN = 40.0F;
-    static final float TILT = 15.0F;
-    static final float TILT_MIN = -10.0F;
-    static final float TILT_MAX = 80.0F;
-    static final float FAR = 4.2F;
-    static final float OVERVIEW = 50.0F;
-    static final float FOG_OFF_FROM = 22.0F;
-    static final float FOG_TO = 30.0F;
-    static final float CUTOUT = 1.25F;
-    static final float CUTOUT_NOT_ON_THE_WAY = 0.45F;
-    static final float CUTOUT_HIGHER_FEET = 1.05F;
-    static final float[] GROUND = new float[]{0.07F, 0.06F, 0.055F};
-    static final float GLOW = 0.25F;
-    static final int LIGHT_N_BORYA = 11;
-    static final int LIGHT_N_THING = 9;
-    static final int LIGHT_N_BEING = 9;
     private static final ResourceLocation RAIN = new ResourceLocation("minecraft", "textures/environment/rain.png");
     private static final ResourceLocation SNOW = new ResourceLocation("minecraft", "textures/environment/snow.png");
-    static final int PRECIPITATION_AROUND = 10;
-    private static final float[] TRICKLE_X = new float[1024];
-    private static final float[] TRICKLE_Z = new float[1024];
-    static final long BUILDING_NS = 5000000L;
-    static final float MOUSE_ASIDE = 240.0F;
-    static final float MOUSE_UP = 120.0F;
-    private static final float HAIL = (float) (Math.PI / 180.0);
     private static final Long2ObjectOpenHashMap<BoryaCamera.Grid> GRID;
     // По одному построителю на слой отрисовки, создаются один раз и переиспользуются для каждой секции (как пул
     // ByteBufferBuilder в common/). В 1.20.1 BufferBuilder берёт память прямым malloc LWJGL (MemoryTracker.create)
@@ -103,17 +79,7 @@ public final class BoryaCamera {
     private static BufferBuilder[] builders;
     private static TextureTarget picture2;
     private static TextureTarget mask;
-    private static float base;
-    private static float pullsAside;
-    private static float pullsUp;
-    private static boolean pulls;
-    private static long was;
-    private static float sky;
-    private static float waterTick;
-    private static float waterOffFrom;
-    private static float waterTo;
-    static final float WATER_OFF_FROM = -8.0F;
-    static final float WATER_TO = 96.0F;
+    private static final CameraClimate climate = new CameraClimate();
     private static final BoryaCamera.ParticleCamera CAMERA_PARTICLE;
 
     private BoryaCamera() {
@@ -124,16 +90,15 @@ public final class BoryaCamera {
     }
 
     static void take2() {
-        pulls = true;
+        motion.dragging(true);
     }
 
     static void pulls2(double alongWidth, double alongHeight) {
-        pullsAside += (float)(alongWidth * 240.0);
-        pullsUp = Mth.clamp(pullsUp + (float)(alongHeight * 120.0), -25.0F, 65.0F);
+        motion.drag(alongWidth, alongHeight);
     }
 
     static void release2() {
-        pulls = false;
+        motion.dragging(false);
     }
 
     static void closes2() {
@@ -156,15 +121,8 @@ public final class BoryaCamera {
             mask = null;
         }
 
-        base = Float.NaN;
-        sky = Float.NaN;
-        waterTick = 0.0F;
-        waterTo = 0.0F;
-        waterOffFrom = 0.0F;
-        pullsAside = 0.0F;
-        pullsUp = 0.0F;
-        pulls = false;
-        was = 0L;
+        climate.clear();
+        motion.clear();
     }
 
     private static void freed(BoryaCamera.Grid with) {
@@ -182,19 +140,9 @@ public final class BoryaCamera {
         if (w > 0 && h > 0 && shader != null) {
             g.flush();
             long now2 = Util.getMillis();
-            float dt = was == 0L ? 0.0F : Math.min(0.1F, (float)(now2 - was) / 1000.0F);
-            was = now2;
             Vec3 he = whomGen.getPosition(share2);
-            float goals2 = Mth.rotLerp(share2, whomGen.yBodyRotO, whomGen.yBodyRot) + 180.0F - 40.0F;
-            base = Float.isNaN(base) ? goals2 : base + Mth.wrapDegrees(goals2 - base) * (1.0F - (float)Math.exp(-dt / 0.5F));
-            if (!pulls) {
-                float melts = (float)Math.exp(-dt / 0.25F);
-                pullsAside *= melts;
-                pullsUp *= melts;
-            }
-
-            float turns = base + pullsAside;
-            float tilt = Mth.clamp(15.0F + pullsUp, -10.0F, 80.0F);
+            float dt = motion.frame(now2, Mth.rotLerp(share2, whomGen.yBodyRotO, whomGen.yBodyRot));
+            float turns = motion.turns(), tilt = motion.tilt();
             Vec3 middle = he.add(0.0, whomGen.getBbHeight() * 0.55F, 0.0);
             Vec3 camera = middle.subtract(Vec3.directionFromRotation(tilt, turns).scale(4.2F));
             building3(camera);
@@ -204,9 +152,9 @@ public final class BoryaCamera {
             float storm = with == null ? 0.0F : with.storm();
             WorldCopy world3 = WorldCopy.HE;
             int aboveHead = world3.getBrightness(LightLayer.SKY, BlockPos.containing(he.x, he.y + whomGen.getEyeHeight(), he.z));
-            sky = Float.isNaN(sky) ? aboveHead : sky + (aboveHead - sky) * (1.0F - (float)Math.exp(-dt / 0.6F));
+            float ambient = motion.brightness(aboveHead, dt);
             float[] water = water(world3, camera, dt);
-            float[] background = water != null ? water : background(world3, he, sun, rain, storm, sky / 15.0F);
+            float[] background = water != null ? water : background(world3, he, sun, rain, storm, ambient);
             if (picture2 == null) {
                 picture2 = new TextureTarget(w, h, true, Minecraft.ON_OSX);
                 mask = new TextureTarget(w, h, false, Minecraft.ON_OSX);
@@ -232,113 +180,24 @@ public final class BoryaCamera {
     private static float[] background(WorldCopy world3, Vec3 he, float sun, float rain, float storm, float opens) {
         Biome place3 = world3.place3(Mth.floor(he.x), Mth.floor(he.y), Mth.floor(he.z));
         int color2 = place3 != null ? place3.getSkyColor() : 7907327;
-        float yar = 0.18F + 0.82F * Mth.clamp(Mth.cos(sun * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        float r = (color2 >> 16 & 0xFF) / 255.0F * yar;
-        float g = (color2 >> 8 & 0xFF) / 255.0F * yar;
-        float b = (color2 & 0xFF) / 255.0F * yar;
-        if (rain > 0.0F) {
-            float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.6F;
-            float k = 1.0F - rain * 0.75F;
-            r = r * k + grey * (1.0F - k);
-            g = g * k + grey * (1.0F - k);
-            b = b * k + grey * (1.0F - k);
-        }
-
-        if (storm > 0.0F) {
-            float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.2F;
-            float k = 1.0F - storm * 0.75F;
-            r = r * k + grey * (1.0F - k);
-            g = g * k + grey * (1.0F - k);
-            b = b * k + grey * (1.0F - k);
-        }
-
-        float cave = 0.035F;
-        return new float[]{Mth.lerp(opens, cave, r), Mth.lerp(opens, cave, g), Mth.lerp(opens, cave * 1.25F, b)};
+        return CameraClimate.sky(color2, Mth.cos(sun * (float)(Math.PI * 2)), rain, storm, opens);
     }
 
     private static float[] water(WorldCopy world3, Vec3 camera, float dt) {
         BlockPos where = BlockPos.containing(camera);
         FluidState in = world3.getFluidState(where);
         boolean inWater = in.is(FluidTags.WATER) && camera.y < where.getY() + in.getHeight(world3, where);
-        float tick2 = dt * 20.0F;
-        waterTick = inWater ? Math.min(600.0F, waterTick + tick2) : Math.max(0.0F, waterTick - 10.0F * tick2);
-        if (!inWater) {
-            waterTo = 0.0F;
-            waterOffFrom = 0.0F;
-            return null;
-        }
-
-        float vision = waterTick >= 600.0F
-            ? 1.0F
-            : Mth.clamp(waterTick / 100.0F, 0.0F, 1.0F) * 0.6F
-                + (waterTick < 100.0F ? 0.0F : Mth.clamp((waterTick - 100.0F) / 500.0F, 0.0F, 1.0F)) * 0.39999998F;
-        waterOffFrom = -8.0F;
-        waterTo = 96.0F * Math.max(0.25F, vision);
-        Biome place3 = world3.place3(where.getX(), where.getY(), where.getZ());
-        int color2 = place3 != null ? place3.getWaterFogColor() : 329011;
-        float r = (color2 >> 16 & 0xFF) / 255.0F;
-        float g = (color2 >> 8 & 0xFF) / 255.0F;
-        float b = (color2 & 0xFF) / 255.0F;
-        if (r > 0.0F && g > 0.0F && b > 0.0F) {
-            float w = Math.min(1.0F / r, Math.min(1.0F / g, 1.0F / b));
-            r = r * (1.0F - vision) + r * w * vision;
-            g = g * (1.0F - vision) + g * w * vision;
-            b = b * (1.0F - vision) + b * w * vision;
-        }
-
-        return new float[]{r, g, b};
+        Biome biome = inWater ? world3.place3(where.getX(), where.getY(), where.getZ()) : null;
+        return climate.water(inWater, dt, biome == null ? 329011 : biome.getWaterFogColor());
     }
 
-    private static float waterShare(double offFromCamera) {
-        return waterTo > waterOffFrom ? (float)heldDown((offFromCamera - waterOffFrom) / (waterTo - waterOffFrom), 0.0, 1.0) : 0.0F;
+    private static float waterShare(double distance) {
+        return climate.share(distance);
     }
 
     private static void building3(Vec3 camera) {
-        WorldCopy world3 = WorldCopy.HE;
-
-        for (long where : world3.cleared.toLongArray()) {
-            BoryaCamera.Grid with = (BoryaCamera.Grid)GRID.remove(where);
-            if (with != null) {
-                freed(with);
-            }
-        }
-
-        world3.cleared.clear();
-        long began = System.nanoTime();
-
-        while (!world3.dirty.isEmpty() && System.nanoTime() - began < 5000000L) {
-            long where = nearest2(world3.dirty, camera);
-            world3.dirty.remove(where);
-            BoryaCamera.Grid old = (BoryaCamera.Grid)GRID.remove(where);
-            if (old != null) {
-                freed(old);
-            }
-
-            BoryaCamera.Grid newName = building(world3, where, camera);
-            if (newName != null) {
-                GRID.put(where, newName);
-            }
-        }
-    }
-
-    private static long nearest2(LongOpenHashSet which, Vec3 camera) {
-        long best2 = 0L;
-        double nearest = Double.MAX_VALUE;
-        LongIterator it = which.iterator();
-
-        while (it.hasNext()) {
-            long where = it.nextLong();
-            double dx = SectionPos.sectionToBlockCoord(SectionPos.x(where)) + 8 - camera.x;
-            double dy = SectionPos.sectionToBlockCoord(SectionPos.y(where)) + 8 - camera.y;
-            double dz = SectionPos.sectionToBlockCoord(SectionPos.z(where)) + 8 - camera.z;
-            double d = dx * dx + dy * dy + dz * dz;
-            if (d < nearest) {
-                nearest = d;
-                best2 = where;
-            }
-        }
-
-        return best2;
+        WorldCopy world = WorldCopy.HE;
+        world.rebuild(GRID, camera.x, camera.y, camera.z, BoryaCamera::freed, key -> building(world, key, camera));
     }
 
     private static BoryaCamera.Grid building(WorldCopy world3, long where, Vec3 camera) {
@@ -405,36 +264,32 @@ public final class BoryaCamera {
             ModelBlockRenderer.enableCaching();
 
             try {
-                for (int y = 0; y < 16; y++) {
-                    for (int z = 0; z < 16; z++) {
-                        for (int x = 0; x < 16; x++) {
-                            BlockState block = section.getBlockState(x, y, z);
-                            if (!block.isAir()) {
-                                p.set(ox + x, oy + y, oz + z);
-                                FluidState water = block.getFluidState();
-                                if (!water.isEmpty()) {
-                                    int i = layer2(layer, ItemBlockRenderTypes.getRenderLayer(water));
-                                    block2.renderLiquid(p, world3, building2(build, i), block, water);
-                                }
+                cells((x, y, z) -> {
+                    BlockState block = section.getBlockState(x, y, z);
+                    if (!block.isAir()) {
+                        p.set(ox + x, oy + y, oz + z);
+                        FluidState water = block.getFluidState();
+                        if (!water.isEmpty()) {
+                            int i = layer2(layer, ItemBlockRenderTypes.getRenderLayer(water));
+                            block2.renderLiquid(p, world3, building2(build, i), block, water);
+                        }
 
-                                RenderShape form = block.getRenderShape();
-                                if (form == RenderShape.MODEL) {
-                                    int i = layer2(layer, ItemBlockRenderTypes.getChunkRenderType(block));
-                                    pose.pushPose();
-                                    pose.translate(x, y, z);
-                                    block2.renderBatched(block, p, world3, pose, building2(build, i), true, caseName);
-                                    pose.popPose();
-                                } else if (form == RenderShape.ENTITYBLOCK_ANIMATED && block.getBlock() instanceof EntityBlock entityRef) {
-                                    BlockEntity thing2 = entityRef.newBlockEntity(p.immutable(), block);
-                                    if (thing2 != null) {
-                                        thing2.setLevel(game.level);
-                                        thing.add(thing2);
-                                    }
-                                }
+                        RenderShape form = block.getRenderShape();
+                        if (form == RenderShape.MODEL) {
+                            int i = layer2(layer, ItemBlockRenderTypes.getChunkRenderType(block));
+                            pose.pushPose();
+                            pose.translate(x, y, z);
+                            block2.renderBatched(block, p, world3, pose, building2(build, i), true, caseName);
+                            pose.popPose();
+                        } else if (form == RenderShape.ENTITYBLOCK_ANIMATED && block.getBlock() instanceof EntityBlock entityRef) {
+                            BlockEntity thing2 = entityRef.newBlockEntity(p.immutable(), block);
+                            if (thing2 != null) {
+                                thing2.setLevel(game.level);
+                                thing.add(thing2);
                             }
                         }
                     }
-                }
+                });
             } finally {
                 ModelBlockRenderer.clearCache();
             }
@@ -483,7 +338,7 @@ public final class BoryaCamera {
 
     private static int layer2(List<RenderType> layer, RenderType which2) {
         int i = layer.indexOf(which2);
-        return i < 0 ? 0 : i;
+        return layerIndex(i);
     }
 
     private static void world3(
@@ -502,13 +357,10 @@ public final class BoryaCamera {
     ) {
         ShaderInstance sh = shader;
         List<RenderType> layer = RenderType.chunkBufferLayers();
-        float d3 = 1.0F - Mth.clamp(1.0F - (Mth.cos(sun * (float) (Math.PI * 2)) * 2.0F + 0.2F), 0.0F, 1.0F);
-        d3 *= 1.0F - rain * 5.0F / 16.0F;
-        d3 *= 1.0F - storm * 5.0F / 16.0F;
-        float darkness = d3 * 0.8F + 0.2F;
-        float shade = Mth.lerp(0.35F, darkness, 1.0F);
+        float darkness = daylight(Mth.cos(sun * (float)(Math.PI * 2)), rain, storm);
+        float shade = tint(darkness);
         Vec3 toward = middle.subtract(camera);
-        sh.safeGetUniform("SkyFactor").set(darkness * 0.95F + 0.05F);
+        sh.safeGetUniform("SkyFactor").set(skyFactor(darkness));
         sh.safeGetUniform("SkyTint").set(shade, shade, 1.0F);
         sh.safeGetUniform("Gamma").set(1.0F);
         sh.safeGetUniform("Lift").set(0.25F);
@@ -523,8 +375,8 @@ public final class BoryaCamera {
         sh.safeGetUniform("FogFrom").set(22.0F);
         sh.safeGetUniform("FogTo").set(30.0F);
         sh.safeGetUniform("FogTint").set(background[0], background[1], background[2], 1.0F);
-        sh.safeGetUniform("WaterFrom").set(waterOffFrom);
-        sh.safeGetUniform("WaterTo").set(waterTo);
+        sh.safeGetUniform("WaterFrom").set(climate.waterOffFrom);
+        sh.safeGetUniform("WaterTo").set(climate.waterTo);
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         int atlas = game.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId();
         RenderSystem.enableCull();
@@ -535,11 +387,8 @@ public final class BoryaCamera {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
 
-        for (int i = 0; i < layer.size(); i++) {
-            if (!through(layer.get(i))) {
-                sketch(game, sh, layer, i, 1.0F, atlas, projection, kind, camera);
-            }
-        }
+        layers(layer, false, BoryaCamera::through,
+                i -> sketch(game, sh, layer, i, 1.0F, atlas, projection, kind, camera));
 
         picture2.bindWrite(true);
         RenderSystem.enableDepthTest();
@@ -550,11 +399,8 @@ public final class BoryaCamera {
         GL11.glCullFace(1029);
         RenderSystem.disableBlend();
 
-        for (int i = 0; i < layer.size(); i++) {
-            if (!through(layer.get(i))) {
-                sketch(game, sh, layer, i, 0.0F, atlas, projection, kind, camera);
-            }
-        }
+        layers(layer, false, BoryaCamera::through,
+                i -> sketch(game, sh, layer, i, 0.0F, atlas, projection, kind, camera));
 
         VertexBuffer.unbind();
         RenderSystem.disableBlend();
@@ -576,8 +422,8 @@ public final class BoryaCamera {
             stack.setIdentity();
             stack.mulPoseMatrix(kind);
             RenderSystem.applyModelViewMatrix();
-            RenderSystem.setShaderFogStart(waterTo > waterOffFrom ? waterOffFrom : 26.2F);
-            RenderSystem.setShaderFogEnd(waterTo > waterOffFrom ? Math.min(waterTo, 34.2F) : 34.2F);
+            RenderSystem.setShaderFogStart(climate.particleStart());
+            RenderSystem.setShaderFogEnd(climate.particleEnd());
             RenderSystem.setShaderFogColor(background[0], background[1], background[2], 1.0F);
             RenderSystem.setShaderFogShape(FogShape.SPHERE);
             RenderSystem.enableDepthTest();
@@ -617,11 +463,8 @@ public final class BoryaCamera {
         RenderSystem.blendFuncSeparate(770, 771, 1, 771);
         sh.safeGetUniform("CutRadius").set(0.0F);
 
-        for (int i = 0; i < layer.size(); i++) {
-            if (through(layer.get(i))) {
-                sketch(game, sh, layer, i, 0.0F, atlas, projection, kind, camera);
-            }
-        }
+        layers(layer, true, BoryaCamera::through,
+                i -> sketch(game, sh, layer, i, 0.0F, atlas, projection, kind, camera));
 
         sh.safeGetUniform("CutRadius").set(1.25F);
         VertexBuffer.unbind();
@@ -630,7 +473,7 @@ public final class BoryaCamera {
     }
 
     private static boolean through(RenderType layer2) {
-        return layer2 == RenderType.translucent() || layer2 == RenderType.tripwire();
+        return transparent(layer2 == RenderType.translucent(), layer2 == RenderType.tripwire());
     }
 
     private static void sketch(
@@ -645,7 +488,7 @@ public final class BoryaCamera {
             sh.setSampler("Sampler0", game.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId());
             sh.safeGetUniform("ColorModulator").set(1.0F, 1.0F, 1.0F, 1.0F);
             sh.safeGetUniform("AlphaCut")
-                .set(layer2 == RenderType.cutoutMipped() ? 0.5F : (layer2 != RenderType.cutout() && layer2 != RenderType.tripwire() ? 0.0F : 0.1F));
+                .set(alphaCut(layer2 == RenderType.cutoutMipped(), layer2 == RenderType.cutout(), layer2 == RenderType.tripwire()));
             sh.safeGetUniform("Mode").set(mode2);
             sh.setSampler("MaskSampler", inMask);
             sh.apply();
@@ -739,20 +582,12 @@ public final class BoryaCamera {
     }
 
     private static float haze(Vec3 tr, Vec3 camera, Vec3 he, Vec3 middle) {
-        double dx = tr.x - (he.x - camera.x);
-        double dy = tr.y - (middle.y - camera.y);
-        double dz = tr.z - (he.z - camera.z);
-        double d = Math.max(Math.sqrt(dx * dx + dz * dz), Math.abs(dy));
-        double q = heldDown((d - 22.0) / 8.0, 0.0, 1.0);
-        return Math.max((float)(q * q * (3.0 - 2.0 * q)), waterShare(tr.length()));
-    }
-
-    private static double heldDown(double x, double a, double b) {
-        return Math.max(a, Math.min(b, x));
+        return climate.haze(tr.x - (he.x - camera.x), tr.y - (middle.y - camera.y),
+                tr.z - (he.z - camera.z), tr.length());
     }
 
     private static void inHaze(BufferSource buffer, float share2, float[] background, Runnable what) {
-        if (share2 <= 0.001F) {
+        if (CameraClimate.clear(share2)) {
             what.run();
             buffer.endBatch();
         } else {
@@ -808,7 +643,7 @@ public final class BoryaCamera {
                 BlockEntityRenderer<BlockEntity> r2 = drawsThing.getRenderer(thing2);
                 BlockPos p = thing2.getBlockPos();
                 float fog = haze(p.getCenter().subtract(camera), camera, he, middle);
-                if (r2 != null && !(fog >= 0.999F) && !cutout(p.getCenter().subtract(camera), toward, feet)) {
+                if (r2 != null && visible(fog, () -> cutout(p.getCenter().subtract(camera), toward, feet), () -> false)) {
                     pose.pushPose();
                     pose.translate(p.getX() - camera.x, p.getY() - camera.y, p.getZ() - camera.z);
                     inHaze(buffer, fog, background, () -> {
@@ -833,7 +668,7 @@ public final class BoryaCamera {
             Vec3 middleWho = where.add(0.0, who2.getBbHeight() * 0.5, 0.0).subtract(camera);
             float fog = haze(middleWho, camera, he, middle);
             BlockPos feetWho = BlockPos.containing(where.x, where.y + 0.1, where.z);
-            if (!(fog >= 0.999F) && !cutout(middleWho, toward, feet) && (!world3.exists(feetWho) || !world3.getBlockState(feetWho).isSolidRender(world3, feetWho))) {
+            if (visible(fog, () -> cutout(middleWho, toward, feet), () -> world3.exists(feetWho) && world3.getBlockState(feetWho).isSolidRender(world3, feetWho))) {
                 int lightNWho = lightN(world3, BlockPos.containing(where.x, where.y + who2.getEyeHeight(), where.z), 9);
                 inHaze(
                     buffer,
@@ -877,125 +712,59 @@ public final class BoryaCamera {
     }
 
     private static void precipitation(Minecraft game, WorldCopy world3, Vec3 camera, float share2) {
-        BoryaWindowState with = BoryaWindowScreen.state;
-        float STRENGTH = with == null ? 0.0F : with.rain();
-        if (!(STRENGTH <= 0.0F)) {
-            game.gameRenderer.lightTexture().turnOnLightLayer();
-            int i = Mth.floor(camera.x);
-            int j = Mth.floor(camera.y);
-            int k = Mth.floor(camera.z);
-            int l = 10;
-            int m = -1;
-            long tick2 = Util.getMillis() / 50L;
-            float g = (float)tick2 + share2;
-            Tesselator tr = Tesselator.getInstance();
-            BufferBuilder b = null;
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.setShader(GameRenderer::getParticleShader);
-            MutableBlockPos p = new MutableBlockPos();
+        BoryaWindowState state = BoryaWindowScreen.state;
+        if (state == null || state.rain() <= 0) return;
+        game.gameRenderer.lightTexture().turnOnLightLayer();
+        Tesselator tr = Tesselator.getInstance();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getParticleShader);
+        new WeatherMesh() {
+            private final MutableBlockPos p = new MutableBlockPos();
+            private BufferBuilder buffer;
 
-            for (int n = k - l; n <= k + l; n++) {
-                for (int o = i - l; o <= i + l; o++) {
-                    Biome place3 = world3.place3(o, j, n);
-                    int q = world3.top(o, n);
-                    if (place3 != null && place3.hasPrecipitation() && q != Integer.MIN_VALUE) {
-                        int along = (n - k + 16) * 32 + o - i + 16;
-                        double d = TRICKLE_X[along] * 0.5;
-                        double e = TRICKLE_Z[along] * 0.5;
-                        int r = Math.max(j - l, q);
-                        int s = Math.max(j + l, q);
-                        int t = Math.max(q, j);
-                        if (r != s) {
-                            RandomSource caseName = RandomSource.create(o * o * 3121 + o * 45238971 ^ n * n * 418711 + n * 13761);
-                            p.set(o, r, n);
-                            Precipitation what = place3.getPrecipitationAt(p);
-                            float x1 = (float)(o - camera.x - d + 0.5);
-                            float z1 = (float)(n - camera.z - e + 0.5);
-                            float x2 = (float)(o - camera.x + d + 0.5);
-                            float z2 = (float)(n - camera.z + e + 0.5);
-                            float top = (float)(s - camera.y);
-                            float lower = (float)(r - camera.y);
-                            double dx = o + 0.5 - camera.x;
-                            double dz = n + 0.5 - camera.z;
-                            float far = (float)Math.sqrt(dx * dx + dz * dz) / l;
-                            p.set(o, t, n);
-                            int lightN = LevelRenderer.getLightColor(world3, p);
-                            if (what == Precipitation.RAIN) {
-                                if (m != 0) {
-                                    if (m >= 0) {
-                                        BufferUploader.drawWithShader(b.end());
-                                    }
-
-                                    m = 0;
-                                    RenderSystem.setShaderTexture(0, RAIN);
-                                    b = tr.getBuilder();
-                                    b.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
-                                }
-
-                                int u = (int)(tick2);
-                                int v = o * o * 3121 + o * 45238971 + n * n * 418711 + n * 13761 & 0xFF;
-                                float h = 3.0F + caseName.nextFloat();
-                                float shift = -(u + v + share2) / 32.0F * h % 32.0F;
-                                float a = ((1.0F - far * far) * 0.5F + 0.5F) * STRENGTH;
-                                b.vertex(x1, top, z1).uv(0.0F, r * 0.25F + shift).color(1.0F, 1.0F, 1.0F, a).uv2(lightN).endVertex();
-                                b.vertex(x2, top, z2).uv(1.0F, r * 0.25F + shift).color(1.0F, 1.0F, 1.0F, a).uv2(lightN).endVertex();
-                                b.vertex(x2, lower, z2).uv(1.0F, s * 0.25F + shift).color(1.0F, 1.0F, 1.0F, a).uv2(lightN).endVertex();
-                                b.vertex(x1, lower, z1).uv(0.0F, s * 0.25F + shift).color(1.0F, 1.0F, 1.0F, a).uv2(lightN).endVertex();
-                            } else if (what == Precipitation.SNOW) {
-                                if (m != 1) {
-                                    if (m >= 0) {
-                                        BufferUploader.drawWithShader(b.end());
-                                    }
-
-                                    m = 1;
-                                    RenderSystem.setShaderTexture(0, SNOW);
-                                    b = tr.getBuilder();
-                                    b.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
-                                }
-
-                                float falls = -((float)(tick2) + share2) / 512.0F;
-                                float aside = (float)(caseName.nextDouble() + g * 0.01 * (float)caseName.nextGaussian());
-                                float down = (float)(caseName.nextDouble() + g * (float)caseName.nextGaussian() * 0.001);
-                                float a = ((1.0F - far * far) * 0.3F + 0.5F) * STRENGTH;
-                                int sky = ((lightN >> 16 & 65535) * 3 + 240) / 4;
-                                int torch = ((lightN) * 3 + 240) / 4;
-                                b.vertex(x1, top, z1).uv(0.0F + aside, r * 0.25F + falls + down).color(1.0F, 1.0F, 1.0F, a).uv2(torch, sky).endVertex();
-                                b.vertex(x2, top, z2).uv(1.0F + aside, r * 0.25F + falls + down).color(1.0F, 1.0F, 1.0F, a).uv2(torch, sky).endVertex();
-                                b.vertex(x2, lower, z2).uv(1.0F + aside, s * 0.25F + falls + down).color(1.0F, 1.0F, 1.0F, a).uv2(torch, sky).endVertex();
-                                b.vertex(x1, lower, z1).uv(0.0F + aside, s * 0.25F + falls + down).color(1.0F, 1.0F, 1.0F, a).uv2(torch, sky).endVertex();
-                            }
-                        }
-                    }
-                }
+            Kind kind(int x, int y, int z, int bottom) {
+                Biome biome = world3.place3(x, y, z);
+                if (biome == null || !biome.hasPrecipitation()) return Kind.NONE;
+                p.set(x, bottom, z);
+                Precipitation type = biome.getPrecipitationAt(p);
+                return type == Precipitation.RAIN ? Kind.RAIN : type == Precipitation.SNOW ? Kind.SNOW : Kind.NONE;
             }
 
-            if (m >= 0) {
-                BufferUploader.drawWithShader(b.end());
+            int light(int x, int y, int z) {
+                p.set(x, y, z);
+                return LevelRenderer.getLightColor(world3, p);
             }
 
-            RenderSystem.enableCull();
-            RenderSystem.disableBlend();
-            RenderSystem.depthMask(true);
-            game.gameRenderer.lightTexture().turnOffLightLayer();
-        }
+            void begin(boolean snow) {
+                RenderSystem.setShaderTexture(0, snow ? SNOW : RAIN);
+                buffer = tr.getBuilder();
+                buffer.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
+            }
+
+            void vertex(float x, float y, float z, float u, float v, float alpha, int light) {
+                buffer.vertex(x, y, z).uv(u, v).color(1F, 1F, 1F, alpha).uv2(light).endVertex();
+            }
+
+            void end() {
+                BufferUploader.drawWithShader(buffer.end());
+            }
+        }.draw(world3, camera.x, camera.y, camera.z, state.rain(), Util.getMillis() / 50L, share2, false);
+        RenderSystem.enableCull();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        game.gameRenderer.lightTexture().turnOffLightLayer();
     }
 
     private static int lightN(WorldCopy world3, BlockPos p, int notDarker) {
-        return LightTexture.pack(Math.max(world3.getBrightness(LightLayer.BLOCK, p), notDarker), world3.getBrightness(LightLayer.SKY, p));
+        return LightTexture.pack(brightness(world3.getBrightness(LightLayer.BLOCK, p), notDarker), world3.getBrightness(LightLayer.SKY, p));
     }
 
     private static boolean cutout(Vec3 tr, Vec3 toward, float feet) {
-        double l2 = toward.lengthSqr();
-        if (!(l2 < 1.0E-4) && !(tr.y <= feet + 1.05F)) {
-            double t = tr.dot(toward) / l2;
-            return t > 0.0 && t < 1.0 - 0.45F / Math.sqrt(l2) && tr.distanceTo(toward.scale(t)) < 1.25;
-        } else {
-            return false;
-        }
+        return CameraOrbit.cutout(tr.x, tr.y, tr.z, toward.x, toward.y, toward.z, feet);
     }
 
     private static void insert(GuiGraphics g, Minecraft game, int x1, int y1, int x2, int y2) {
@@ -1020,19 +789,7 @@ public final class BoryaCamera {
     }
 
     static {
-        for (int i = 0; i < 32; i++) {
-            for (int j = 0; j < 32; j++) {
-                float f = j - 16;
-                float g = i - 16;
-                float h = Mth.sqrt(f * f + g * g);
-                TRICKLE_X[i << 5 | j] = -g / h;
-                TRICKLE_Z[i << 5 | j] = f / h;
-            }
-        }
-
         GRID = new Long2ObjectOpenHashMap();
-        base = Float.NaN;
-        sky = Float.NaN;
         CAMERA_PARTICLE = new BoryaCamera.ParticleCamera();
     }
 

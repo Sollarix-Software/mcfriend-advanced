@@ -23,17 +23,19 @@ public final class FriendshipNetwork {
         network.c2s(new Network.Type<>(Buy.class, Buy.ID, buf -> new Buy(buf.readUnsignedByte())));
         network.s2c(new Network.Type<>(State.class, State.ID, State::read));
         network.onServer(Buy.class, (buy, context) -> context.server().execute(() -> {
-            String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
-                ? FriendshipRules.NODES.get(buy.index) : null;
-            ServerPlayer player = context.player();
-            if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
-            if (id == null || !player.isAlive() || player.isSpectator() || !FriendshipProgress.buy(id)) {
-                PurchaseFeedback.rejected(player, FriendshipRules.BRANCH, id);
-                refresh(player, true);
-            } else {
-                broadcast(context.server());
+            try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
+                String id = buy.index >= 0 && buy.index < FriendshipRules.NODES.size()
+                    ? FriendshipRules.NODES.get(buy.index) : null;
+                ServerPlayer player = context.player();
+                if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
+                if (id == null || !player.isAlive() || player.isSpectator() || !SkillPurchases.buyFriendship(id)) {
+                    PurchaseFeedback.rejected(player, FriendshipRules.BRANCH, id);
+                    refresh(player, true);
+                } else {
+                    broadcast(context.server());
+                }
+                SkillSync.sendNow(player);
             }
-            SkillSync.sendNow(player);
         }));
         Platform.get().events().playerJoin((player, server) -> refresh(player, true));
         Platform.get().events().serverTickEnd(server -> {
@@ -120,8 +122,10 @@ public final class FriendshipNetwork {
     }
 
     private static void refresh(ServerPlayer player, boolean force) {
-        State state = snapshot();
-        if (!state.equals(sent.put(player.getUUID(), state)) || force) send(player, state);
+        try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            State state = snapshot();
+            if (!state.equals(sent.put(player.getUUID(), state)) || force) send(player, state);
+        }
     }
 
     private static void send(ServerPlayer player, State state) {

@@ -21,7 +21,7 @@ extends JumpControl {
     }
 
     public static boolean needless(MobEntity mob, double wantedY) {
-        return mob.isClimbing() && wantedY - mob.getY() <= (double)mob.stepHeight;
+        return WalkCycle.needlessJump(mob.isClimbing(), wantedY - mob.getY(), (double)mob.stepHeight);
     }
 }
 

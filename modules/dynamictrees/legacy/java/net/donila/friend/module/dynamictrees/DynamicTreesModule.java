@@ -1,4 +1,5 @@
 package net.donila.friend.module.dynamictrees;
+import net.donila.friend.shim.ServerValues;
 
 import java.lang.reflect.Method;
 import java.util.Map;
@@ -181,7 +182,7 @@ public final class DynamicTreesModule implements FriendModule {
             Remark.say2(borya, McFriend.id("dynamic_tree_falls"), null);
             if (borya.addScoreboardTag("mcfriend.dynamic_tree_learned")) {
                 borya.diary().write(level.getTime(), "научился валить динамические деревья",
-                    "", branch.getBlock().getName().getString(), 1, "Dynamic Trees");
+                    "", ServerValues.blockName(branch.getBlock()).getString(), 1, "Dynamic Trees");
             }
             CLEARING.put(borya, level.getTime() + 120);
             borya.sendTo(escape);

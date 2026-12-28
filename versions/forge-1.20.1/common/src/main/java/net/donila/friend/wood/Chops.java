@@ -1,18 +1,13 @@
 package net.donila.friend.wood;
-
+import net.donila.friend.platform.NbtCompat;
 import net.donila.friend.platform.Platform;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
-
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,8 +26,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class Chops {
-    static final int REMEMBERS = 5;
-    public static final long BREAK_TIME = 600L;
+    static final int REMEMBERS = ChopHistory.REMEMBERS;
+    public static final long BREAK_TIME = ChopHistory.BREAK_TIME;
     private static volatile Chops.Recall now2 = new Chops.Recall();
 
     private Chops() {
@@ -60,26 +55,16 @@ public final class Chops {
     }
 
     static boolean leafNearby(ServerLevel world3, BlockPos where) {
-        for (BlockPos p : BlockPos.betweenClosed(where.offset(-2, -1, -2), where.offset(2, 3, 2))) {
-            if (Trees.aliveLeaf(world3.getBlockState(p))) {
-                return true;
-            }
-        }
-
-        return false;
+        return ChopHistory.leafNearby(BlockPos.betweenClosed(where.offset(-2, -1, -2), where.offset(2, 3, 2)),
+            p -> Trees.aliveLeaf(world3.getBlockState(p)));
     }
 
     public static Set<Block> species(ServerLevel world3, UUID who2) {
-        Set<Block> species = new LinkedHashSet<>(Chops.Recall.of(world3).species(who2));
-        if (who2 != null && world3.getPlayerByUUID(who2) instanceof ServerPlayer player) {
-            for (ItemStack s : player.getInventory().items) {
-                if (s.is(ItemTags.LOGS) && s.getItem() instanceof BlockItem b) {
-                    species.add(b.getBlock());
-                }
-            }
-        }
-
-        return species;
+        Iterable<ItemStack> items = who2 != null && world3.getPlayerByUUID(who2) instanceof ServerPlayer player
+            ? player.getInventory().items : java.util.Collections.emptyList();
+        return ChopHistory.knownSpecies(Recall.of(world3).species(who2), items,
+            stack -> stack.is(ItemTags.LOGS) && stack.getItem() instanceof BlockItem
+                ? ((BlockItem)stack.getItem()).getBlock() : null);
     }
 
     public static long series2(UUID who2) {
@@ -100,9 +85,7 @@ public final class Chops {
 
     public static final class Recall extends SavedData {
         static final String NAME = "mcfriend_chops";
-        private final Map<UUID, Deque<ResourceLocation>> species = new HashMap<>();
-        private final Map<UUID, Deque<Chops.Chop>> choppedWood = new HashMap<>();
-        private final Map<UUID, Long> series = new HashMap<>();
+        private final ChopHistory<Chop, ResourceLocation> history = new ChopHistory<>(Chop::whenName);
         static final String CHOPPED_WOOD = "рубки";
         static final String SERIES = "серии";
 
@@ -110,58 +93,21 @@ public final class Chops {
             return (Chops.Recall)world3.getServer().overworld().getDataStorage().computeIfAbsent(Chops.Recall::load, Chops.Recall::new, "mcfriend_chops");
         }
 
-        void chop(UUID who2, Chops.Chop r2) {
-            Deque<Chops.Chop> my = this.choppedWood.computeIfAbsent(who2, toward -> new ArrayDeque<>());
-            if (my.isEmpty() || r2.whenName() - my.peekFirst().whenName() > 600L) {
-                this.series.put(who2, r2.whenName());
-            }
-
-            my.addFirst(r2);
-
-            while (my.size() > 40) {
-                my.removeLast();
-            }
-
-            this.logHouse(who2, r2.species());
-            this.setDirty();
+        void chop(UUID owner, Chop cut) {
+            history.record(owner, cut, BuiltInRegistries.BLOCK.getKey(cut.species()));
+            setDirty();
         }
 
-        Chops.Chop last2(UUID who2) {
-            Deque<Chops.Chop> my = this.choppedWood.get(who2);
-            return my != null && !my.isEmpty() ? my.peekFirst() : null;
-        }
-
-        long series2(UUID who2) {
-            return this.series.getOrDefault(who2, -1L);
-        }
-
-        void forgets(UUID who2) {
-            boolean was = this.choppedWood.remove(who2) != null;
-            was |= this.series.remove(who2) != null;
-            if (was) {
-                this.setDirty();
-            }
-        }
-
-        void logHouse(UUID who2, Block species) {
-            ResourceLocation name = BuiltInRegistries.BLOCK.getKey(species);
-            Deque<ResourceLocation> my = this.species.computeIfAbsent(who2, toward -> new ArrayDeque<>());
-            if (!name.equals(my.peekFirst())) {
-                my.remove(name);
-                my.addFirst(name);
-
-                while (my.size() > 5) {
-                    my.removeLast();
-                }
-
-                this.setDirty();
-            }
+        Chop last2(UUID owner) { return history.last(owner); }
+        long series2(UUID owner) { return history.started(owner); }
+        void forgets(UUID owner) {
+            if (history.forget(owner)) setDirty();
         }
 
         public List<Block> species(UUID who2) {
             List<Block> all = new ArrayList<>();
 
-            for (ResourceLocation name : this.species.getOrDefault(who2, new ArrayDeque<>())) {
+            for (ResourceLocation name : this.history.species.getOrDefault(who2, new ArrayDeque<>())) {
                 BuiltInRegistries.BLOCK.getOptional(name).ifPresent(all::add);
             }
 
@@ -169,7 +115,7 @@ public final class Chops {
         }
 
         public CompoundTag save(CompoundTag nbt) {
-            for (Entry<UUID, Deque<ResourceLocation>> e : this.species.entrySet()) {
+            for (Entry<UUID, Deque<ResourceLocation>> e : this.history.species.entrySet()) {
                 ListTag list2 = new ListTag();
 
                 for (ResourceLocation name : e.getValue()) {
@@ -181,7 +127,7 @@ public final class Chops {
 
             CompoundTag choppedWood = new CompoundTag();
 
-            for (Entry<UUID, Deque<Chops.Chop>> e : this.choppedWood.entrySet()) {
+            for (Entry<UUID, Deque<Chops.Chop>> e : this.history.choppedWood.entrySet()) {
                 ListTag list2 = new ListTag();
 
                 for (Chops.Chop r2 : e.getValue()) {
@@ -198,7 +144,7 @@ public final class Chops {
 
             nbt.put("рубки", choppedWood);
             CompoundTag series = new CompoundTag();
-            this.series.forEach((who2, with) -> series.putLong(who2.toString(), with));
+            this.history.series.forEach((who2, with) -> series.putLong(who2.toString(), with));
             nbt.put("серии", series);
             return nbt;
         }
@@ -211,7 +157,7 @@ public final class Chops {
                 try {
                     Deque<Chops.Chop> my = new ArrayDeque<>();
 
-                    for (Tag tr : choppedWood.getList(who2, 10)) {
+                    for (Tag tr : NbtCompat.list(choppedWood, who2, 10)) {
                         CompoundTag one = (CompoundTag)tr;
                         ResourceLocation name = ResourceLocation.tryParse(one.getString("порода"));
                         Block species = name == null ? null : (Block)BuiltInRegistries.BLOCK.getOptional(name).orElse(null);
@@ -220,7 +166,7 @@ public final class Chops {
                         }
                     }
 
-                    p.choppedWood.put(UUID.fromString(who2), my);
+                    p.history.choppedWood.put(UUID.fromString(who2), my);
                 } catch (IllegalArgumentException var14) {
                 }
             }
@@ -229,7 +175,7 @@ public final class Chops {
 
             for (String who2 : series.getAllKeys()) {
                 try {
-                    p.series.put(UUID.fromString(who2), series.getLong(who2));
+                    p.history.series.put(UUID.fromString(who2), series.getLong(who2));
                 } catch (IllegalArgumentException var12) {
                 }
             }
@@ -238,14 +184,14 @@ public final class Chops {
                 try {
                     Deque<ResourceLocation> my = new ArrayDeque<>();
 
-                    for (Tag tr : tag.getList(who2, 8)) {
+                    for (Tag tr : NbtCompat.list(tag, who2, 8)) {
                         ResourceLocation name = ResourceLocation.tryParse(tr.getAsString());
                         if (name != null) {
                             my.addLast(name);
                         }
                     }
 
-                    p.species.put(UUID.fromString(who2), my);
+                    p.history.species.put(UUID.fromString(who2), my);
                 } catch (IllegalArgumentException var13) {
                 }
             }

@@ -33,6 +33,9 @@ final class SkillSounds {
         return CASE.nextFloat() - CASE.nextFloat();
     }
 
+    @ClientOnly
+    record Deferred(long whenName, SoundEvent z2, double thunder, double height) {}
+
     static void sound(SoundEvent z2, double thunder, double height) {
         if (hearing != null) {
             hearing.sound(z2.getId().toString(), thunder, height);

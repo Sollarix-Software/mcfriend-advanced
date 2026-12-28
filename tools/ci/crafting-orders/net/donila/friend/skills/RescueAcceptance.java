@@ -121,7 +121,7 @@ public final class RescueAcceptance {
             check(java.util.Objects.equals(skills.friendshipCooldowns.get("peace"), root.getLong("PeaceUntil")),
                     "peace cooldown restored");
             skills.friendshipDayXp = 0; // Isolate the source cooldown from the daily cap.
-            check(!FriendshipProgress.addXp(who, owner, 1, "peace", FriendshipRules.CD_GIFT_OR_PEACE), "relogin cooldown");
+            check(!FriendshipEvents.addXp(who, owner, 1, "peace", FriendshipRules.CD_GIFT_OR_PEACE), "relogin cooldown");
             FriendshipLoot.load(who, root.getCompound("FriendshipProbe"));
             check(who.friendshipState().apologyUntil > level.getGameTime(), "apology cooldown restored");
             check(who.friendshipState().giftOffered && who.friendshipState().giftOfferUntil > level.getGameTime(), "offer restored");

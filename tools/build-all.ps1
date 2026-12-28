@@ -8,7 +8,7 @@
     JDK 17 для 1.20.1 Gradle подтягивает сам через toolchain.
 
 .PARAMETER Targets
-    Список целей. По умолчанию все семь целей мода.
+    Список целей. По умолчанию все восемь целей мода.
 
 .EXAMPLE
     .\tools\build-all.ps1
@@ -16,7 +16,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string[]] $Targets = @('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1', 'forge-1.20.1', 'neoforge-1.20.1', 'fabric-1.16.5', 'forge-1.16.5')
+    [string[]] $Targets = @('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1', 'fabric-1.20.1', 'forge-1.20.1', 'neoforge-1.20.1', 'fabric-1.16.5', 'forge-1.16.5')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +29,7 @@ $targetDirs = @{
     'fabric-1.21.1'   = 'loaders/fabric-1.21.1'
     'forge-1.21.1'    = 'loaders/forge-1.21.1'
     'neoforge-1.21.1' = 'loaders/neoforge-1.21.1'
+    'fabric-1.20.1'   = 'loaders/fabric-1.20.1'
     'forge-1.20.1'    = 'versions/forge-1.20.1/forge'
     'neoforge-1.20.1' = 'versions/forge-1.20.1/forge'
     'forge-1.16.5'    = 'versions/1.16.5/forge'

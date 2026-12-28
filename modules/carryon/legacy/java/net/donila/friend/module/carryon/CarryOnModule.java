@@ -22,6 +22,7 @@ public final class CarryOnModule implements FriendModule {
 
     @Override
     public boolean canPickUp(BoryaEntity borya, UUID player) {
+        if (!borya.sharedCompanion()) return borya.ownedById(player);
         if (!FriendModules.option("carryon.ownerOnly", true)) return true;
         return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }
@@ -38,7 +39,7 @@ public final class CarryOnModule implements FriendModule {
         if (phrase.piece2().isEmpty()) return;
         String mood = phrase.piece2().get(0).voice();
         for (ServerPlayerEntity listener : level.getPlayers()) {
-            if (listener.squaredDistanceTo(borya) > 64) continue;
+            if (!borya.allowsControl(listener) || listener.squaredDistanceTo(borya) > 64) continue;
             StringBuilder message = new StringBuilder();
             for (Lines.Piece piece : phrase.piece2()) {
                 String text = piece.textFor(PlayerLanguage.code(listener));

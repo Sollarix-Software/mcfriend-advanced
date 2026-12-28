@@ -52,18 +52,13 @@ public final class Heads {
 
     private static void goAround(ModelPart detail, PoseStack stack, Heads.Best best2, boolean onlyHead) {
         detail.visit(stack, (pose, path, number, cube) -> {
-            if (!onlyHead || path.contains("head")) {
-                float volume = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
-                if (!(volume <= best2.volume)) {
-                    best2.volume = volume;
-                    best2.middle.set((cube.minX + cube.maxX) / 32.0F, (cube.minY + cube.maxY) / 32.0F, (cube.minZ + cube.maxZ) / 32.0F);
-                    pose.pose().transformPosition(best2.middle);
-                }
+            if (best2.choose(onlyHead, path, cube.minX, cube.minY, cube.minZ, cube.maxX, cube.maxY, cube.maxZ)) {
+                best2.middle.set(best2.x, best2.y, best2.z);
+                pose.pose().transformPosition(best2.middle);
             }
         });
     }
-    private static final class Best {
-        float volume = -1.0F;
+    private static final class Best extends HeadTarget {
         final Vector3f middle = new Vector3f();
     }
 }

@@ -2,57 +2,58 @@ package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.BoryaSkills;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeType;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
-/** Preview on copies for the wheel, then recheck on the server at departure. */
-final class MineTorches {
-    private MineTorches() {}
+final class MineTorches extends TorchInventory {
+    private final BoryaEntity who;
+    private final SimpleInventory staged = new SimpleInventory(BoryaSkills.bagSlots());
+
+    MineTorches(BoryaEntity who) {
+        this.who = who;
+        stage();
+    }
+
+    private static Part part(ItemStack stack) {
+        if (stack.isEmpty() || stack.hasTag()) return null;
+        if (stack.getItem() == Items.COAL || stack.getItem() == Items.CHARCOAL) return Part.FUEL;
+        if (stack.getItem() == Items.STICK) return Part.STICK;
+        if (stack.getItem() == Items.TORCH) return Part.TORCH;
+        if (WoodenThings.plank(stack)) return Part.PLANK;
+        if (WoodenThings.log(stack)) return Part.LOG;
+        return null;
+    }
+
+    int size() { return staged.size(); }
+    void copySlot(int i) { staged.setStack(i, who.bag().getStack(i).copy()); }
+    int amount(int i) { return staged.getStack(i).getCount(); }
+    Part ingredient(int i) { return part(staged.getStack(i)); }
 
     static boolean supply(BoryaEntity who, boolean commit) {
-        if (OwnMine.torches(who) >= 4) return true;
+        return OwnMine.torches(who) >= 4 || new MineTorches(who).batch(commit);
+    }
+
+    @Override boolean craft(Part result, int first, int second) {
         if (!(who.getEntityWorld() instanceof ServerWorld)) return false;
         ServerWorld world = (ServerWorld)who.getEntityWorld();
-        int fuel = -1, stick = -1, output = -1;
-        int slots = BoryaSkills.bagSlots();
-        for (int i = 0; i < slots; i++) {
-            ItemStack item = who.bag().getStack(i);
-            if (item.isEmpty()) {
-                if (output < 0) output = i;
-            } else if (!item.hasTag()) {
-                if (item.getItem() == Items.STICK && (stick < 0 || item.getCount() == 1)) stick = i;
-                if ((item.getItem() == Items.COAL || item.getItem() == Items.CHARCOAL)
-                        && (fuel < 0 || item.getCount() == 1)) fuel = i;
-                if (item.getItem() == Items.TORCH && item.getCount() <= item.getMaxCount() - 4) output = i;
-            }
-        }
-        if (fuel < 0 || stick < 0) return false;
-        ItemStack coal = who.bag().getStack(fuel);
-        ItemStack wood = who.bag().getStack(stick);
-        if (output < 0 && coal.getCount() == 1) output = fuel;
-        if (output < 0 && wood.getCount() == 1) output = stick;
-        if (output < 0) return false;
-
         CraftingInventory grid = RecipeGrid.square(2);
-        grid.setStack(0, new ItemStack(coal.getItem()));
-        grid.setStack(2, new ItemStack(Items.STICK));
+        grid.setStack(0, staged.removeStack(first, 1));
+        if (second >= 0) grid.setStack(2, staged.removeStack(second, 1));
         CraftingRecipe recipe = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, grid, world).orElse(null);
         if (recipe == null) return false;
-        ItemStack result = recipe.craft(grid);
-        if (result.getItem() != Items.TORCH || result.getCount() != 4 || result.hasTag()) return false;
+        ItemStack output = recipe.craft(grid);
+        if (output.getCount() != 4 || part(output) != result) return false;
         for (ItemStack rest : recipe.getRemainder(grid)) if (!rest.isEmpty()) return false;
-        if (!commit) return true;
-
-        coal.decrement(1);
-        wood.decrement(1);
-        ItemStack target = who.bag().getStack(output);
-        if (target.isEmpty()) who.bag().setStack(output, result.copy());
-        else target.increment(4);
-        who.bag().markDirty();
-        return true;
+        return staged.addStack(output.copy()).isEmpty();
     }
+
+    void updateSlot(int i) {
+        if (!ItemStack.areEqual(who.bag().getStack(i), staged.getStack(i))) who.bag().setStack(i, staged.getStack(i));
+    }
+    void changed() { who.bag().markDirty(); }
 }

@@ -14,56 +14,33 @@ import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
-public final class Threat {
-    private static final double RAM = 2.0;
+public final class Threat extends MobIntent<Entity, LivingEntity, MobEntity> {
+    private static final Threat INTENT = new Threat();
+    private Threat() {}
 
-    private Threat() {
+    public static boolean threat(Entity entity) { return entity instanceof MobEntity && INTENT.alert((MobEntity) entity); }
+    public static boolean occupied(MobEntity mob) { return INTENT.busy(mob); }
+    public static LivingEntity onPrepWhomGen(MobEntity mob) { return INTENT.target(mob); }
+
+    boolean alive(Entity entity) { return entity.isAlive(); }
+    boolean dangerous(MobEntity mob) { return IntegrationWorld.dangerous(mob); }
+    LivingEntity direct(MobEntity mob) { return mob.getTarget(); }
+    LivingEntity remembered(MobEntity mob) { return memory(mob.getBrain(), MemoryModuleType.ATTACK_TARGET).orElse(null); }
+    boolean friendlyTarget(Entity entity) { return onPrepUs(entity); }
+
+    boolean angryWithUs(MobEntity mob) {
+        if (!(mob instanceof Angerable)) return false;
+        Angerable neutral = (Angerable) mob;
+        if (!neutral.hasAngerTime()) return false;
+        if (neutral.isUniversallyAngry(mob.getEntityWorld())) return true;
+        UUID onPrep = neutral.getAngryAt();
+        return onPrep != null && mob.getEntityWorld() instanceof ServerWorld && onPrepUs(((ServerWorld) mob.getEntityWorld()).getEntity(onPrep));
     }
 
-    public static boolean threat(Entity who2) {
-        if (who2 instanceof MobEntity && who2.isAlive() && IntegrationWorld.dangerous((MobEntity) who2)) return true;
-        Optional whereTo;
-        Angerable neutral;
-        MobEntity mob;
-        if (!(who2 instanceof MobEntity) || !(mob = (MobEntity)who2).isAlive()) {
-            return false;
-        }
-        if (Threat.onPrepUs((Entity)Threat.goals2(mob))) {
-            return true;
-        }
-        if (mob instanceof Angerable && (neutral = (Angerable)mob).hasAngerTime()) {
-            ServerWorld world3;
-            World world;
-            if (neutral.isUniversallyAngry(mob.getEntityWorld())) {
-                return true;
-            }
-            UUID onPrep = neutral.getAngryAt();
-            if (onPrep != null && (world = mob.getEntityWorld()) instanceof ServerWorld && Threat.onPrepUs((world3 = (ServerWorld)world).getEntity(onPrep))) {
-                return true;
-            }
-        }
-        // 1.16.5: RAM_TARGET (козлы, 1.17+) нет — память тарана всегда пуста.
-        return (whereTo = Optional.<Vec3d>empty()).isPresent() && !mob.getEntityWorld().getOtherEntities((Entity)mob, new Box((Vec3d)whereTo.get(), (Vec3d)whereTo.get()).expand(2.0), Threat::onPrepUs).isEmpty();
-    }
-
-    public static boolean occupied(MobEntity who2) {
-        return Threat.goals2(who2) != null || Optional.<Vec3d>empty().isPresent();
-    }
-
-    public static LivingEntity onPrepWhomGen(MobEntity who2) {
-        return Threat.goals2(who2);
-    }
-
-    private static LivingEntity goals2(MobEntity who2) {
-        LivingEntity goals2 = who2.getTarget();
-        if (goals2 != null && goals2.isAlive()) {
-            return goals2;
-        }
-        return Threat.memory(who2.getBrain(), MemoryModuleType.ATTACK_TARGET).filter(LivingEntity::isAlive).orElse(null);
+    boolean ram(MobEntity mob, boolean checkVictim) {
+        // RAM_TARGET is absent before goats were introduced.
+        return false;
     }
 
     private static <U> Optional<U> memory(Brain<?> brain, MemoryModuleType<U> which) {

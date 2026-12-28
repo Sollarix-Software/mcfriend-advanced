@@ -7,6 +7,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public record BoryaBeds(long[] heads) implements CustomPacketPayload {
     public static final Type<BoryaBeds> TYPE = new Type(McFriend.id("borya_beds"));
+
+    public static Type<BoryaBeds> channel() { return TYPE; }
+
     public static final StreamCodec<FriendlyByteBuf, BoryaBeds> CODEC = CustomPacketPayload.codec(BoryaBeds::write, BoryaBeds::read);
 
     public Type<? extends CustomPacketPayload> type() {

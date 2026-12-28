@@ -1,0 +1,426 @@
+package net.donila.friend.wheel;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import net.donila.friend.platform.Platform;
+import net.donila.friend.McFriend;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.skills.FriendshipRules;
+import net.donila.friend.skills.FriendshipOwner;
+import net.donila.friend.skills.FriendshipProgress;
+import net.donila.friend.skills.WorldSkills;
+import net.donila.friend.wheel.Wheel.Session;
+import net.donila.friend.wheel.WheelShow.Answer;
+import java.util.WeakHashMap;
+import net.donila.friend.entity.Appearance;
+import net.donila.friend.home.BoryaBed;
+import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeMemory;
+import net.donila.friend.meter.Tiredness;
+import net.donila.friend.okno.BoryaWindowServer;
+import net.donila.friend.skills.BranchPoints;
+import net.donila.friend.skills.MineProgress;
+import net.donila.friend.glow.ActiveSearch;
+import net.donila.friend.glow.SearchPlayer;
+import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.Foe;
+import net.donila.friend.task.Sleep;
+import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.OwnMine;
+
+/** Builds the list and rechecks the same rules on selection. Old wire ids and folders remain valid. */
+final class WheelMenu extends WheelRules {
+    private static final WeakHashMap<Object, UUID> selected = new WeakHashMap<>();
+
+    private WheelMenu() {}
+
+    static BoryaEntity select(Session s) {
+        BoryaEntity target = Wheel.nearest2(s.player);
+        selected.remove(s.player);
+        if (target != null) selected.put(s.player, Wheel.uuid(target));
+        return target;
+    }
+
+    private static boolean active(Session s) {
+        return s.player.isAlive() && !s.player.isSpectator();
+    }
+
+    static BoryaEntity take(Session s) {
+        UUID id = selected.remove(s.player);
+        if (id == null || !active(s)) return null;
+        BoryaEntity target = s.find(id);
+        if (target == null || !target.isAlive() || !target.allowsControl(s.player)
+                || s.distanceSquared(target) > BORYA_FAR * BORYA_FAR) return null;
+        return target;
+    }
+
+    static boolean fromWindow(Session s, WheelPick choice) {
+        // A remote wheel grants one tracking toggle, never a remote task or crafting order.
+        if (selected.containsKey(s.player) && active(s)
+                && ActiveSearch.choose(new SearchPlayer(s.player), WheelExtras.action(choice))) {
+            selected.remove(s.player);
+            return true;
+        }
+        BoryaEntity target = take(s);
+        if (target == null) {
+            s.nearby();
+            return false;
+        }
+        return choose(s, choice, target);
+    }
+
+    static boolean ownsHome(BoryaEntity borya, UUID owner) {
+        HomeMemory.Home home = borya.home().home();
+        return home == null || home.whose() == null || owner.equals(home.whose());
+    }
+
+    private static Answer skills(Session s) {
+        int points = BranchPoints.spendableTotal();
+        String text = points > 0 ? String.format(Locale.ROOT, PlayerLanguage.tr(s.player, "Навыки (+%d)"), points)
+            : PlayerLanguage.tr(s.player, "Навыки");
+        return new Answer("навыки", text, true, "");
+    }
+
+    static void open(Session s, WheelAsk request) {
+        try (WorldSkills.Scope scope = WorldSkills.activate(s.player)) {
+            BoryaEntity borya = select(s);
+            List<Answer> options;
+            long target = Long.MIN_VALUE;
+            if (borya == null || !borya.allowsControl(s.player)) {
+                borya = BoryaWindowServer.whose(s.player);
+                if (borya == null && !ActiveSearch.watching(s.owner)) {
+                    s.message(PlayerLanguage.tr(s.player, "Бори в этом мире нет"));
+                    return;
+                }
+                selected.put(s.player, null);
+                options = new ArrayList<>();
+                options.add(skills(s));
+            } else {
+                s.look(request.look());
+                options = answers(s, borya);
+                if (Wheel.CLASSIC) options.add(skills(s));
+                if (s.bed != null) target = s.bed.asLong();
+                if (!borya.perished() && request.look() != Long.MIN_VALUE) {
+                    Answer storage = net.donila.friend.box.HomeStorage.action(s.player, borya.home().home(), s.target);
+                    if (storage != null) {
+                        options.add(storage);
+                        borya.tasks().storageVisit.actions(options, s.player, borya, s.target);
+                        target = request.look();
+                    }
+                }
+            }
+            String name = borya == null ? PlayerLanguage.tr(s.player, "Боря") : borya.getName().getString();
+            Platform.get().sendToPlayer(s.player, new WheelShow(name, options, target));
+        }
+    }
+
+    static boolean choose(Session s, WheelPick choice, BoryaEntity borya) {
+        try (WorldSkills.Scope scope = WorldSkills.activate(s.player)) {
+            if (borya == null || !borya.allowsControl(s.player)) return false;
+            String id = WheelExtras.action(choice);
+            if (id.startsWith("storage_") || id.startsWith("stock_")) {
+                if (borya.perished() || choice.bed() == Long.MIN_VALUE) return false;
+                s.target(choice.bed());
+                return id.startsWith("stock_")
+                    ? borya.tasks().storageVisit.choose(s.player, borya, s.target, id)
+                    : net.donila.friend.box.HomeStorage.choose(s.player, borya.home().home(), s.target, id);
+            }
+            s.look(choice.bed());
+            Answer option = answers(s, borya).stream().filter(o -> o.id().equals(id)).findFirst().orElse(null);
+            if (Wheel.FINISH.equals(id)) {
+                if (WheelExtras.LEGACY_MENU && (option == null || !option.may())) return false;
+                if (Wheel.CLASSIC) borya.cancelMeeting();
+                return canFinish(s) && borya.ownMine().finish(borya, s.owner);
+            }
+            if (option == null || !option.may()) {
+                if (!Wheel.CLASSIC && option != null && id.startsWith(IN_MINE) && Wheel.canOrderMine(s.player, borya)) {
+                    s.message(PlayerLanguage.tr(s.player, option.whySo()));
+                    return true;
+                }
+                McFriend.LOGGER.info("Боря: колесо — «{}» уже нельзя", id);
+                return false;
+            }
+            borya.cancelMeeting();
+            if (Wheel.REVIVE.equals(id)) return s.revive(borya);
+            if (id.startsWith("kitchen_")) return WheelExtras.chooseKitchen(s.player, borya, id);
+            if ("lootr_cancel".equals(id) || "lootr_collect".equals(id)) return WheelExtras.chooseLoot(s.player, borya, id);
+            if (s.recovery(id)) return s.chooseRecovery(borya, id);
+            if ("pingwheel_ore_yes".equals(id) || "pingwheel_ore_no".equals(id)) {
+                s.answerOre(borya, "pingwheel_ore_yes".equals(id));
+                return true;
+            }
+            return WheelActions.perform(s, borya, option);
+        }
+    }
+
+    static List<Answer> answers(Session s, BoryaEntity borya) {
+        List<Answer> options = new ArrayList<>();
+        if (borya.perished() && !Wheel.CLASSIC) {
+            revive(s, borya, options);
+            return options;
+        }
+        String wait = Wheel.wait(borya);
+        if (Wheel.CLASSIC) {
+            guide(s, borya, options, wait);
+        } else {
+            if (WheelExtras.LEGACY_MENU) apology(s, borya, options);
+            Answer cooking = WheelExtras.cooking(s.player, borya);
+            if (cooking != null) options.add(cooking);
+            crafting(s, borya, options);
+            Answer loot = WheelExtras.loot(s.player, borya);
+            if (loot != null) options.add(loot);
+        }
+        follow(s, borya, options, wait);
+        if (Wheel.CLASSIC) ore(borya, options, wait);
+        if (Wheel.CLASSIC || !WheelExtras.LEGACY_MENU) apology(s, borya, options);
+        if (Wheel.CLASSIC) {
+            if (!borya.perished() && active(s)) crafting(s, borya, options);
+        } else {
+            guide(s, borya, options, wait);
+            expedition(s, borya, options);
+            ore(borya, options, wait);
+        }
+        if (borya.perished()) revive(s, borya, options);
+        else if (borya.isSleeping()) {
+            String reason = s.player.distanceTo(borya) > WOKE_HIM_NEARBY ? "Подойди к нему" : wait;
+            options.add(new Answer(WOKE_HIM, "Разбудить Борю", reason.isEmpty(), reason, Wheel.INTERACTION));
+        }
+        house(s, borya, options, wait);
+        if (!Wheel.CLASSIC) options.add(skills(s));
+        responses(s, borya, options, wait);
+        WheelActions.firewood(s, borya, options, wait);
+        if (Wheel.CLASSIC) expedition(s, borya, options);
+        s.recoveryOptions(borya, options);
+        if (Wheel.CLASSIC && borya.guidingHome() && !s.owner.equals(borya.guidedHomePlayer())) {
+            options.removeIf(o -> GO.equals(o.id()) || HOME2.equals(o.id()) || NOT_MOVE.equals(o.id()));
+        }
+        if (WheelExtras.LEGACY_MENU && borya.ownMine().inTrip()
+                && (!active(s) || !s.owner.equals(borya.ownMine().trip().whose))) {
+            options.removeIf(o -> GO.equals(o.id()));
+        }
+        return options;
+    }
+
+    private static boolean canFinish(Session s) {
+        return !WheelExtras.LEGACY_MENU || s.player.isAlive() && !s.player.isSpectator();
+    }
+
+    private static String revival(Session s, BoryaEntity borya) {
+        String blocked = WheelExtras.recoveryBlock(s.player);
+        if (!blocked.isEmpty()) return blocked;
+        String reason = "";
+        if (s.player.distanceTo(borya) > (Wheel.CLASSIC ? 4.0 : 4.5)) reason = "Подойди к нему";
+        else if (!WheelExtras.creative(s.player) && s.player.getHealth() <= 2.0F)
+            reason = Wheel.CLASSIC ? "Не хватает здоровья" : "Нужно больше 1 сердца";
+        return !Wheel.CLASSIC && WheelExtras.LEGACY_MENU && !reason.isEmpty() ? PlayerLanguage.tr(s.player, reason) : reason;
+    }
+
+    private static void revive(Session s, BoryaEntity borya, List<Answer> options) {
+        String reason = revival(s, borya);
+        options.add(new Answer(Wheel.REVIVE, "Воскресить", reason.isEmpty(), reason));
+    }
+
+    private static void crafting(Session s, BoryaEntity borya, List<Answer> options) {
+        boolean near = s.distanceSquared(borya) <= 64 && !s.player.isSpectator();
+        options.add(new Answer("crafting_order", "Заказ на изготовление", near, near ? "" : "Подойди к нему", Wheel.CLASSIC ? "" : Wheel.ASKED));
+    }
+
+    private static void apology(Session s, BoryaEntity borya, List<Answer> options) {
+        if (Wheel.CLASSIC && (borya.perished() || borya.inFaint())) return;
+        if (borya.refusesHelp(s.player) && FriendshipProgress.learned(FriendshipRules.QUICK_RECONCILE)
+                && FriendshipOwner.isOwner(borya, s.player)) {
+            boolean ready = !Wheel.CLASSIC || s.now >= borya.friendshipState().apologyUntil;
+            options.add(new Answer(Wheel.APOLOGY, "Извиниться", ready, ready ? "" : "Подожди немного", Wheel.INTERACTION));
+        }
+    }
+
+    private static void guide(Session s, BoryaEntity borya, List<Answer> options, String wait) {
+        if (Wheel.CLASSIC && (!active(s) || !s.sameWorld(borya))) return;
+        if (borya.guidingHome()) {
+            if (!Wheel.CLASSIC || s.owner.equals(borya.guidedHomePlayer())) options.add(new Answer("хватит_вести", "Хватит вести", true, ""));
+            return;
+        }
+        if (Wheel.CLASSIC) {
+            if (borya.home().home() == null || !ownsHome(borya, s.owner)) return;
+            boolean ready = !borya.perished() && !borya.inFaint() && !borya.isSleeping() && borya.walled() == null
+                && !borya.ordered() && !borya.mine().locked() && s.distanceSquared(borya) <= 64 && !borya.refusesHelp(s.player) && wait.isEmpty();
+            options.add(new Answer("вести_домой", "Выведи нас домой", ready, ready ? "" : s.distanceSquared(borya) > 64 ? "Подойди к нему" : "Сейчас не могу"));
+        } else {
+            HomeMemory.Home home = s.destination(borya);
+            if (home == null || Math.hypot(s.player.getX() - home.x(), s.player.getZ() - home.z()) <= 16.0 && s.onSurface()) return;
+            String reason = immobile(borya, wait);
+            options.add(new Answer("вести_домой", "Выведи нас домой", reason.isEmpty(), reason, Wheel.INTERACTION));
+        }
+    }
+
+    private static String immobile(BoryaEntity borya, String fallback) {
+        if (borya.walled() != null) return "Боря замурован";
+        if (borya.inFaint()) return "Боря в обмороке";
+        return borya.isSleeping() ? "Боря спит" : fallback;
+    }
+
+    private static void follow(Session s, BoryaEntity borya, List<Answer> options, String wait) {
+        if (borya.switched("ходить за мной")) {
+            boolean far = borya.behindMeFar();
+            String reason = borya.mine().locked() ? MINE_LOCKED : far ? immobile(borya, wait) : wait;
+            options.add(new Answer(far ? HOME2 : NOT_MOVE, far ? "Иди домой" : "Можешь не ходить за мной", reason.isEmpty(), reason, Wheel.INTERACTION));
+        } else if (!Appearance.firstBottom(s.level)) {
+            boolean tired = Tiredness.rested(borya) && borya.tired().refusalBehindMe() && Sleep.existsWhereLieDown(borya);
+            boolean angry = borya.angry() && borya.angryRefusal();
+            String reason = immobile(borya, angry ? "Боря злится" : tired ? "Боря без сил"
+                : borya.conduct() == BoryaEntity.SeeOff.CONDUCT ? "Боря и так рядом" : wait);
+            options.add(new Answer(GO, "Иди за мной", reason.isEmpty(), reason, Wheel.INTERACTION));
+        }
+    }
+
+    private static void ore(BoryaEntity borya, List<Answer> options, String wait) {
+        if (Pickaxe.can() && borya.mine().locked()) {
+            String reason = borya.inFaint() ? "Боря в обмороке" : borya.isSleeping() ? "Боря спит"
+                : borya.pickaxe().own2(borya).isEmpty() ? "У Бори нет руды" : wait;
+            options.add(new Answer(GIVING_ORE, "Отдай мне руду", reason.isEmpty(), reason, Wheel.INTERACTION));
+        }
+    }
+
+    private static void expedition(Session s, BoryaEntity borya, List<Answer> options) {
+        OwnMine expedition = borya.ownMine();
+        if (Wheel.CLASSIC) torches(s, expedition, options);
+        String status = s.status(expedition);
+        if (!status.isEmpty()) options.add(new Answer("mine_status", status, false, ""));
+        if (canFinish(s) && expedition.canFinish(s.owner)) {
+            options.add(new Answer(Wheel.FINISH, "Закончить вылазку", true, "", Wheel.CLASSIC ? Wheel.ASKED : ""));
+        }
+        if (!Wheel.CLASSIC) torches(s, expedition, options);
+    }
+
+    private static void torches(Session s, OwnMine expedition, List<Answer> options) {
+        if (!s.owner.equals(expedition.torchRequester())) return;
+        boolean has = s.torches();
+        options.add(new Answer("шахта_факелы_дам", "Держи факелы", has, has ? "" : "У тебя нет факелов"));
+        options.add(new Answer("шахта_факелы_нет", "Нет факелов", true, ""));
+    }
+
+    private static void house(Session s, BoryaEntity borya, List<Answer> options, String wait) {
+        if (s.bed != null) {
+            HomeMemory.Home home = borya.home().home();
+            boolean near = !Wheel.CLASSIC && home != null && Math.hypot(s.bed.getX() + 0.5 - home.x(), s.bed.getZ() + 0.5 - home.z()) <= 28.0;
+            String reason = home == null ? "Дома нет" : !BoryaBed.inHome(home, s.bed) && !near ? "Кровать не в доме"
+                : s.bed.equals(borya.bed().where()) ? "Она и так его" : wait;
+            options.add(new Answer(BED, "Это твоя кровать", reason.isEmpty(), reason, Wheel.CLASSIC ? "" : HOME_FOLDER));
+        }
+        if (borya.perished() || homeQuestion(borya, options, s.now) || !table(s)) return;
+        HomeMemory.Home home = borya.home().primaryHome();
+        if (home == null || !BoryaBed.inHome(home, s.table) || !BoryaBed.inHome(home, s.position)
+                || s.bed != null && !BoryaBed.inHome(home, s.bed)) {
+            options.add(new Answer("наш_дом", "Это наш дом", wait.isEmpty(), wait, HOME_FOLDER));
+        }
+    }
+
+    private static void responses(Session s, BoryaEntity borya, List<Answer> options, String wait) {
+        if (s.oreOffer(borya)) {
+            options.add(new Answer("pingwheel_ore_yes", PlayerLanguage.tr(s.player, "Пойдём к руде"), true, ""));
+            options.add(new Answer("pingwheel_ore_no", PlayerLanguage.tr(s.player, "Пропустим руду"), true, ""));
+        }
+        String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
+        if (borya.mine().waitAnswer()) {
+            options.add(new Answer(MINE_I_WILL_GO, "Пошли", true, ""));
+            options.add(new Answer(MINE_NO, "Нет", true, ""));
+        }
+        if (borya.conduct() == BoryaEntity.SeeOff.ASKED) {
+            options.add(new Answer(CONDUCT, iWillGo, true, ""));
+            options.add(new Answer(NOT_CONDUCT, "Нет", true, ""));
+        } else if (Foe.inBurrow(borya) && s.level.isNight() && s.player.distanceTo(borya) <= 6.0) {
+            options.add(new Answer(CONDUCT, iWillGo, wait.isEmpty(), wait));
+        }
+        if (borya.gear().wait2()) {
+            options.add(new Answer(FOR_NOW_SO, borya.gear().waitArmor() ? "Пока так" : "Пока кулаками", true, ""));
+        }
+        if (borya.hunger().waitAnswer()) {
+            options.add(new Answer(FOOD_NO, "Нет", true, ""));
+        }
+        if (borya.stockTree().waitYourAnswer()) {
+            options.add(new Answer(CRAFTING_TABLE_SHOW, "Сейчас покажу", true, ""));
+            options.add(new Answer(CRAFTING_TABLE_WHERE_WANTED, "Ставь где хочешь", true, ""));
+        }
+        if (borya.throwName2().trashNearby(s.player, borya)) {
+            options.add(new Answer(THIS_YOU_DAT, "Это тебе", wait.isEmpty(), wait, Wheel.INTERACTION));
+        }
+    }
+
+    static void mine(Session s, BoryaEntity borya, List<Answer> options, String conduct, String wait) {
+        if (!Wheel.canOrderMine(s.player, borya) || !MineProgress.take("сам")) return;
+        if (Wheel.CLASSIC && (borya.ownMine().inTrip() || borya.ownMine().preparing())) return;
+        String reason = conduct.isEmpty() ? inMineCannot(borya) : conduct;
+        if (reason.isEmpty()) reason = borya.ownMine().preparing() ? "Готовится к шахте" : wait;
+        if (!Wheel.CLASSIC && !reason.isEmpty()) {
+            options.add(new Answer(IN_MINE, "Сходи в шахту", false, reason, Wheel.ASKED));
+            return;
+        }
+        String folder = Wheel.CLASSIC ? Wheel.ASKED : Wheel.ASKED + "/Сходи в шахту";
+        options.add(new Answer(Wheel.CLASSIC ? IN_MINE : "в_шахту:все", "За разной рудой", reason.isEmpty(), reason, folder));
+        String iron = reason;
+        if (iron.isEmpty() && !OwnMine.hasIronMiningPick(borya)) iron = "Нужна каменная кирка или лучше";
+        options.add(new Answer(Wheel.CLASSIC ? "в_шахту_верх" : "в_шахту:верх", "За углём и железом", iron.isEmpty(), iron, folder));
+        if (reason.isEmpty()) {
+            if (Pickaxe.tierPickaxe() < 3) reason = "Нужен навык железной кирки";
+            else if (!OwnMine.hasDiamondMiningPick(borya) && !OwnMine.canCraftIronPickaxe(borya)) reason = "Нужна железная кирка или 3 слитка дома";
+        }
+        options.add(new Answer(Wheel.CLASSIC ? "в_шахту_алмазы" : "в_шахту:алмазы", "За алмазами", reason.isEmpty(), reason, folder));
+    }
+
+    private static boolean table(Session s) {
+        double nearest = Double.MAX_VALUE;
+        s.table = null;
+        for (int z = -CRAFTING_TABLE_RADIUS; z <= CRAFTING_TABLE_RADIUS; z++) {
+            for (int y = -4; y <= 6; y++) {
+                for (int x = -CRAFTING_TABLE_RADIUS; x <= CRAFTING_TABLE_RADIUS; x++) {
+                    int distance = x * x + y * y + z * z;
+                    if (distance < nearest && s.tableAt(x, y, z)) nearest = distance;
+                }
+            }
+        }
+        return s.table != null;
+    }
+
+    static boolean assignHome(Session s, BoryaEntity borya) {
+        if (!table(s)) return false;
+        double cx = s.table.getX() + 0.5;
+        double cz = s.table.getZ() + 0.5;
+        List<HomeGuess.Score> nearby = HomeGuess.rate(s.level, s.table, 16, s.player);
+        HomeGuess.Score withWalls = null;
+
+        for (HomeGuess.Score o : nearby) {
+            if (o.exists(HomeGuess.Clue.BOX)
+                && o.tier().ordinal() >= HomeGuess.Tier.ALMOST_HOME.ordinal()
+                && (HomeGuess.inside(o.zones(), cx, cz) || HomeGuess.inside(o.zones(), s.player.getX(), s.player.getZ()))) {
+                withWalls = o;
+                break;
+            }
+        }
+
+        HomeMemory.Home newHome;
+        if (withWalls != null) {
+            newHome = new HomeMemory.Home(
+                cx,
+                cz,
+                withWalls.zones().lower(),
+                withWalls.zones().top(),
+                HomeMemory.toFloats(withWalls.zones().x()),
+                HomeMemory.toFloats(withWalls.zones().z()),
+                HomeGuess.Tier.HOME,
+                1.0,
+                withWalls.exists(HomeGuess.Clue.SPENDS_NIGHT),
+                s.now,
+                s.owner
+            );
+        } else {
+            newHome = HomeMemory.clusterArea(s.level, s.table, s.owner, s.now, HomeGuess.Tier.HOME, 1.0);
+        }
+
+        borya.home().assignManually(borya, newHome, s.now);
+        String[] remarks = withWalls != null ? HOME_RECOGNIZED : WALLLESS_HOME;
+        borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);
+        return true;
+    }
+}

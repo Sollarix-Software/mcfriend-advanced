@@ -6,6 +6,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public record CraftingTableShow(boolean on, boolean furnace) implements CustomPacketPayload {
+    public static boolean supported(net.minecraft.server.level.ServerPlayer player) {
+        return net.donila.friend.platform.Platform.get().canSend(player, TYPE);
+    }
+
     public static final Type<CraftingTableShow> TYPE = new Type(McFriend.id("table_show"));
     public static final StreamCodec<FriendlyByteBuf, CraftingTableShow> CODEC = CustomPacketPayload.codec(CraftingTableShow::write, CraftingTableShow::read);
 

@@ -14,7 +14,7 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
 import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.move.Terrain;
-import net.donila.friend.skills.BoryaProgress;
+import net.donila.friend.skills.SkillClock;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -816,7 +816,7 @@ public final class PickaxeCheck {
             with -> {
                 longRun(with, 0, 3.0, 110, 0, false, false);
                 with.world3.getServer().overworld().setDayTime(108600L);
-                BoryaProgress.clockShift(with.world3.getServer().overworld());
+                SkillClock.clockShift(with.world3.getServer().overworld());
                 runBed(with.world3);
             }
         ),
@@ -1780,7 +1780,7 @@ public final class PickaxeCheck {
         with.world3.getChunk(290, -194);
         ledgeStep(with.world3);
         with.world3.getServer().overworld().setDayTime(121500L);
-        BoryaProgress.clockShift(with.world3.getServer().overworld());
+        SkillClock.clockShift(with.world3.getServer().overworld());
         with.home(HomeIdCheck.HOME);
         with.onPrepPlace(new BlockPos(4658, 64, -3094), 90.0F).behindByYou().then(b -> {
             b.teleportTo(4650.5, 62.0, -3093.5);
@@ -1813,7 +1813,7 @@ public final class PickaxeCheck {
         ServerLevel top = with.world3.getServer().overworld();
         long now2 = top.getDayTime();
         top.setDayTime(now2 - Math.floorMod(now2, 24000L) + 12400L);
-        BoryaProgress.clockShift(top);
+        SkillClock.clockShift(top);
         return with.home(HomeIdCheck.HOME).bed().acrossPrep(1, b -> {
             MineProgress.reset();
             sack(b, 0, 10.0);
@@ -1822,7 +1822,7 @@ public final class PickaxeCheck {
         }).acrossPrep(142, b -> {
             long hour = top.getDayTime();
             top.setDayTime(hour - Math.floorMod(hour, 24000L) + 12600L);
-            BoryaProgress.clockShift(top);
+            SkillClock.clockShift(top);
         });
     }
 

@@ -8,22 +8,39 @@ import zipfile
 
 # Client and asset index hashes from Mojang's version manifests. No sound downloads.
 VANILLA = {
+    "26.4.1": ("c51ee711a01fe08367403248f57ab6be85b372ac", "0ce67b61b37acccf33b9851b92095c2b8343f9a9", "36"),
     "1.21.1": ("30c73b1c5da787909b2f73340419fdf13b9def88", "c1feca4b523888876f22164a64feb377e463085f", "17"),
     "1.20.1": ("0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838", "ef481936bccc3dc35f79e95357c2e5d8ea968935", "5"),
     "1.16.5": ("37fd3c903861eeff3bc24b71eed48f828b5269c8", "f3c4aa96e12951cd2781b3e1c0e8ab82bf719cf2", "1.16"),
 }
 ROOT = Path(__file__).resolve().parents[2]
-PORTS = {"1.21.1": ROOT, "1.20.1": ROOT / "versions/forge-1.20.1", "1.16.5": ROOT / "versions/1.16.5"}
+PORTS = {"26.4.1": ROOT, "1.21.1": ROOT, "1.20.1": ROOT / "versions/forge-1.20.1", "1.16.5": ROOT / "versions/1.16.5"}
+
+
+def java_roots(main):
+    roots = [main / "java/net/donila/friend", ROOT / "common/gameplay/src/main/java/net/donila/friend", ROOT / "core/src/main/java/net/donila/friend"]
+    if main != PORTS["1.16.5"] / "common/src/main":
+        roots.append(ROOT / "common/shared/src/main/java/net/donila/friend")
+    return roots
+
+
+def skill_source(main, name):
+    for root in java_roots(main):
+        path = root / "client/skills" / name
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"{main}: missing skill source {name}")
 
 
 def ui_literals(main):
     """Literal translation calls and static branch names/descriptions in this port."""
-    java = main / "java/net/donila/friend"
     calls = re.compile(r'\b(?:tr|Language\.translate)\((?:\w+,\s*)?"([^"\n]*[а-яА-ЯёЁ][^"\n]*)"\s*\)')
-    keys = {key for source in java.rglob("*.java") for key in calls.findall(source.read_text(encoding="utf-8"))}
+    keys = {key for java in java_roots(main) for source in java.rglob("*.java") for key in calls.findall(source.read_text(encoding="utf-8"))}
     # Includes row labels and TextRow tooltips. The single letter и is an ID prefix.
     for name in ("Branches.java", "BranchScreen.java"):
-        source = (java / "client/skills" / name).read_text(encoding="utf-8")
+        source = skill_source(main, name).read_text(encoding="utf-8")
+        # matches() takes a regex for the skill id, not a translated label.
+        source = re.sub(r'\.matches\("[^"\n]*"\)', '', source)
         keys.update(key for key in re.findall(r'"([^"\n]*[а-яА-ЯёЁ][^"\n]*)"', source) if key != "и")
     return keys
 
@@ -57,6 +74,8 @@ def verify_client(jar, mc, resources):
         if resource not in names and resource not in resources:
             raise ValueError(f"{mc}: {origin} references missing {resource}")
 
+    for sprite in ("bar", "arrow_up", "arrow_down", "dot_0", "dot_1", "dot_2", "dot_3"):
+        check("PointerHud", f"mcfriend:gui/glow/{sprite}", "textures", "png")
     for model in sorted(names):
         if not model.startswith(base + "models/") or not model.endswith(".json"):
             continue
@@ -67,7 +86,7 @@ def verify_client(jar, mc, resources):
             if not texture.startswith("#"):
                 check(model, texture, "textures", "png")
     events = json.loads(jar.read(base + "sounds.json"))
-    sounds = PORTS[mc] / "common/src/main/java/net/donila/friend/client/skills/SkillSounds.java"
+    sounds = skill_source(PORTS[mc] / "common/src/main", "SkillSounds.java")
     for event in re.findall(r'McFriend\.id\("(skills\.[a-z_]+)"\)', sounds.read_text(encoding="utf-8")):
         if not events.get(event, {}).get("sounds"):
             raise ValueError(f"{mc}: missing skill sound event {event}")

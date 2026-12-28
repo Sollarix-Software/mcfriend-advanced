@@ -28,7 +28,7 @@ public final class FriendshipNetwork {
             ServerPlayer player = context.player();
             if (!net.donila.friend.entity.Companions.connected(player)) return;
             try (var scope = WorldSkills.activate(player)) {
-                if (id == null || !player.isAlive() || player.isSpectator() || !FriendshipProgress.buy(id)) {
+                if (id == null || !player.isAlive() || player.isSpectator() || !SkillPurchases.buyFriendship(id)) {
                     PurchaseFeedback.rejected(player, FriendshipRules.BRANCH, id);
                 }
             }

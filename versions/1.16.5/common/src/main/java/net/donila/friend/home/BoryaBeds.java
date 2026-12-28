@@ -22,7 +22,7 @@ public record BoryaBeds(long[] heads) implements CustomPayload
     }
 
     private static BoryaBeds read(PacketByteBuf buf) {
-        return new BoryaBeds(buf.readLongArray(null));
+        return new BoryaBeds(PacketCodec.readPositions(buf));
     }
 }
 

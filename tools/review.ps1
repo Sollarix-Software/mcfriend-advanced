@@ -69,6 +69,7 @@ $files = @($files | Where-Object { $_ })
 
 function Group-Of([string] $path) {
     if ($path -like 'common/*') { return 'common (общий код 1.21.1)' }
+    if ($path -like 'loaders/fabric-1.20.1/*') { return 'loaders/fabric-1.20.1' }
     if ($path -like 'loaders/fabric*') { return 'loaders/fabric-1.21.1' }
     if ($path -like 'loaders/forge*') { return 'loaders/forge-1.21.1' }
     if ($path -like 'loaders/neoforge*') { return 'loaders/neoforge-1.21.1' }

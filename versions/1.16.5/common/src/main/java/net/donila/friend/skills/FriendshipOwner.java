@@ -2,45 +2,33 @@ package net.donila.friend.skills;
 
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.home.HomeMemory;
 import net.minecraft.entity.player.PlayerEntity;
 
 /** В общем режиме используем владельца дома или ближайшего игрока. */
+
 public final class FriendshipOwner {
-    private FriendshipOwner() {
+    private FriendshipOwner() {}
+
+    public static UUID ownerId(BoryaEntity who) {
+        return FriendshipCare.ownerId(who);
     }
 
-    public static UUID ownerId(BoryaEntity borya) {
-        if (borya == null) {
-            return null;
-        }
-        HomeMemory.Home home = borya.home().home();
-        if (home != null && home.whose() != null) {
-            return home.whose();
-        }
-        PlayerEntity nearest = borya.getEntityWorld().getClosestPlayer(borya, 64.0);
-        return nearest == null ? null : nearest.getUuid();
+    static UUID nearestId(BoryaEntity who, double range) {
+        PlayerEntity player = who.getEntityWorld().getClosestPlayer(who, range);
+        return player == null ? null : player.getUuid();
     }
 
-    public static PlayerEntity owner(BoryaEntity borya) {
-        UUID id = ownerId(borya);
-        if (id == null || borya == null) {
-            return null;
-        }
-        PlayerEntity player = borya.getEntityWorld().getPlayerByUuid(id);
-        return player;
+    public static PlayerEntity owner(BoryaEntity who) {
+        UUID id = ownerId(who);
+        return id == null ? null : who.getEntityWorld().getPlayerByUuid(id);
     }
 
-    public static boolean isOwner(BoryaEntity borya, PlayerEntity player) {
-        if (borya == null || player == null) {
-            return false;
-        }
-        UUID owner = ownerId(borya);
-        return owner != null && owner.equals(player.getUuid()) && player.isAlive() && !player.isSpectator()
-                && player.getEntityWorld() == borya.getEntityWorld();
+    public static boolean isOwner(BoryaEntity who, PlayerEntity player) {
+        return who != null && player != null && FriendshipCare.eligible(ownerId(who), player.getUuid(),
+            player.isAlive(), player.isSpectator(), player.getEntityWorld() == who.getEntityWorld());
     }
 
-    public static boolean perkFor(BoryaEntity borya, PlayerEntity player) {
-        return isOwner(borya, player) && player != null && !borya.refusesHelp(player);
+    public static boolean perkFor(BoryaEntity who, PlayerEntity player) {
+        return isOwner(who, player) && !who.refusesHelp(player);
     }
 }

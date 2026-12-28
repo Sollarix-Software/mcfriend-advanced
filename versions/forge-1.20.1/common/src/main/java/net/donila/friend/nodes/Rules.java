@@ -1,37 +1,19 @@
 package net.donila.friend.nodes;
-
 import net.donila.friend.food.Food;
 import java.util.function.Predicate;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
-
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 
-final class Rules {
-    static final String EXCESS = "лишнее";
-    static final String FOOD = "еда";
-    static final String ATE_FOOD = "съедобная еда";
-    static final String POISON = "отрава";
-    static final String TOOL = "инструмент";
-    static final String WHAT_SOME = "что-нибудь";
-
-    private Rules() {
-    }
+final class Rules extends ItemRules {
+    private Rules() {}
 
     static Predicate<ItemStack> of(String name) {
-        return switch (name) {
-            case "лишнее" -> stack -> !mine(stack);
-            case "еда" -> stack -> Food.edible(stack);
-            case "съедобная еда" -> stack -> Food.edible(stack) && !poisons(stack);
-            case "отрава" -> Rules::poisons;
-            case "инструмент" -> Rules::tool;
-            case "что-нибудь" -> stack -> !stack.isEmpty();
-            default -> throw new IllegalArgumentException("правила «" + name + "» мод не знает");
-        };
+        return select(name, Rules::tool, Food::edible, Rules::poisons, ItemStack::isEmpty);
     }
 
     private static boolean poisons(ItemStack stack) {
@@ -53,7 +35,4 @@ final class Rules {
         return stack.getItem() instanceof DiggerItem || stack.getItem() instanceof SwordItem || stack.getItem() instanceof ShearsItem;
     }
 
-    private static boolean mine(ItemStack stack) {
-        return tool(stack) || Food.edible(stack);
-    }
 }

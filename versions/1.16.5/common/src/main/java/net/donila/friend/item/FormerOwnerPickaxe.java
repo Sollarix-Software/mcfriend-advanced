@@ -6,8 +6,6 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.text.TranslatableText;
 
-import java.util.List;
-import net.donila.friend.skills.MineProgress;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -15,11 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-public final class FormerOwnerPickaxe {
-    private static final String MARK = "mcfriend_kirka_hozyaiki";
-    public static final int BLOCK = 40;
-    public static final int CRACKLE = 5;
-
+public final class FormerOwnerPickaxe extends PickaxeRules {
     private FormerOwnerPickaxe() {
     }
 
@@ -32,7 +26,7 @@ public final class FormerOwnerPickaxe {
         display.put("Lore", lore);
         s.getOrCreateTag().put("display", display);
         s.getOrCreateTag().putBoolean(MARK, true);
-        s.setDamage(Math.max(0, s.getMaxDamage() - 40));
+        s.setDamage(initialDamage(s.getMaxDamage()));
         return s;
     }
 
@@ -44,11 +38,10 @@ public final class FormerOwnerPickaxe {
     }
 
     public static boolean hid(ItemStack s) {
-        return FormerOwnerPickaxe.she(s) && !MineProgress.take("к1");
+        return hidden(she(s));
     }
 
     public static int remained(ItemStack s) {
         return s.getMaxDamage() - s.getDamage();
     }
 }
-

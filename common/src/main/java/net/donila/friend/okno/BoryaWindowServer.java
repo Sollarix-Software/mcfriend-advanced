@@ -1,12 +1,10 @@
 package net.donila.friend.okno;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.talk.PlayerLanguage;
@@ -14,8 +12,6 @@ import net.donila.friend.task.Task;
 import net.donila.friend.task.BringBack;
 import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.Received;
-
-
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -44,51 +40,13 @@ public final class BoryaWindowServer {
     }
 
     public static BoryaEntity whose(ServerPlayer player) {
-        BoryaEntity owned = net.donila.friend.entity.Companions.ownedBy(player);
-        if (owned != null) return owned;
-        BoryaEntity there = player.serverLevel()
-            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
-            .stream()
-            .min(Comparator.comparingDouble(player::distanceToSqr))
-            .orElse(null);
-        if (there == null && !OtherWorld.top(player.serverLevel())) {
-            for (ServerLevel world3 : player.server.getAllLevels()) {
-                if (there == null && OtherWorld.top(world3)) {
-                    there = (BoryaEntity)world3.getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player)).stream().findFirst().orElse(null);
-                }
-            }
-        }
-
-        return there;
+        return select(new Viewer(player, Platform.get()::sendToPlayer));
     }
 
-    static void opens2(ServerPlayer player) {
-        BoryaEntity borya = whose(player);
-        if (borya != null && BoryaBag.may(player) && BoryaBag.canEdit(player, borya)) {
-            BoryaBag.opens2(player, borya);
-            return;
-        }
-        if (borya == null) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
-        } else {
-            player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaWindow(id, your, borya), borya.getName()));
-            Platform.get().sendToPlayer(player, BoryaWindowState.from(borya));
-            CompoundTag snapshot = new CompoundTag();
-            snapshot.put("entries", borya.bubble().historySnapshot());
-            Platform.get().sendToPlayer(player, new SpeechHistoryPacket(snapshot));
-            Platform.get().sendToPlayer(player, BoryaWindowFigure.from(borya));
-            if (player.containerMenu instanceof BoryaWindow window) {
-                sentOffWorld(player, window);
-                Platform.get().sendToPlayer(player, BoryaWindowBeings.from(borya, window.world3));
-            }
-        }
-    }
-
-    static void sentOffWorld(ServerPlayer player, BoryaWindow window) {
-        BoryaWindowWorld world3 = window.whose() == null ? null : WorldAroundBorya.what(window.world3, window.whose());
-        if (world3 != null) {
-            Platform.get().sendToPlayer(player, world3);
-        }
+    static BoryaEntity select(Viewer viewer) {
+        ServerPlayer player = viewer.player;
+        return WindowSync.select(viewer, player.serverLevel(), player.server.getAllLevels(), true,
+            OtherWorld::top, world -> world.getEntities(ModEntities.BORYA, b -> true), player::distanceToSqr);
     }
 
     static Set<Integer> inHand(BoryaEntity borya) {
@@ -106,29 +64,41 @@ public final class BoryaWindowServer {
         return occupiedTiles;
     }
 
+    static void opens2(ServerPlayer player) {
+        WindowSync.open(new Viewer(player, Platform.get()::sendToPlayer));
+    }
+
+    static final class Viewer {
+        final ServerPlayer player;
+        final java.util.function.BiConsumer<ServerPlayer, net.minecraft.network.protocol.common.custom.CustomPacketPayload> output;
+
+        Viewer(ServerPlayer player, java.util.function.BiConsumer<ServerPlayer, net.minecraft.network.protocol.common.custom.CustomPacketPayload> output) {
+            this.player = player;
+            this.output = output;
+        }
+
+        void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload packet) { output.accept(player, packet); }
+        WorldAroundBorya.Sent sent(BoryaWindow window) { return window.world3; }
+        boolean valid(BoryaWindow window) { return window.stillValid(player); }
+        BoryaWindow window() {
+            return player.containerMenu instanceof BoryaWindow ? (BoryaWindow)player.containerMenu : null;
+        }
+        void notFound() {
+            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
+        }
+        void open(BoryaEntity borya) {
+            player.openMenu(new SimpleMenuProvider((id, your, who2) -> new BoryaWindow(id, your, borya), borya.getName()));
+        }
+        void history(BoryaEntity borya) {
+            CompoundTag snapshot = new CompoundTag();
+            snapshot.put("entries", borya.bubble().historySnapshot());
+            send(new SpeechHistoryPacket(snapshot));
+        }
+    }
+
     static void tick(MinecraftServer server) {
-        // A shared companion can have several viewers. Only scan its surroundings once per update.
-        if (server.getTickCount() % 2 == 0) {
-            var figures = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowFigure>();
-            var beings = new java.util.IdentityHashMap<BoryaEntity, BoryaWindowBeings.Scene>();
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
-                    var who = window.whose();
-                    Platform.get().sendToPlayer(player, figures.computeIfAbsent(who, BoryaWindowFigure::from));
-                    Platform.get().sendToPlayer(player, beings.computeIfAbsent(who, BoryaWindowBeings::nearby).visibleTo(window.world3));
-                }
-            }
-        }
-
-        if (server.getTickCount() % 5 == 0) {
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window && window.stillValid(player)) {
-                    sentOffWorld(player, window);
-                }
-            }
-        }
-
-        if (server.getTickCount() % 10 == 0) {
+        WindowSync.tick(server.getTickCount(), server.getPlayerList().getPlayers(),
+            player -> new Viewer(player, Platform.get()::sendToPlayer), 2, () -> {
             for (ServerLevel world3 : server.getAllLevels()) {
                 for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
                     if (borya.bag() instanceof BoryaSack sack) {
@@ -139,11 +109,6 @@ public final class BoryaWindowServer {
                 }
             }
 
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window && window.whose() != null && window.stillValid(player)) {
-                    Platform.get().sendToPlayer(player, BoryaWindowState.from(window.whose()));
-                }
-            }
-        }
+        });
     }
 }

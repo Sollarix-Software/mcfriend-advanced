@@ -1,5 +1,7 @@
 package net.donila.friend.client.okno;
 
+import static net.donila.friend.client.okno.WindowSession.*;
+
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.talk.Language;
@@ -16,10 +18,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import java.util.ArrayDeque;
 import java.util.List;
-import java.util.Locale;
-import java.util.Random;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.okno.BoryaDoll;
@@ -53,10 +52,8 @@ import org.joml.Matrix4f;
 @ClientOnly
 public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaWindow> {
     static volatile BoryaWindowState state;
-    private static BoryaDoll doll;
-    private static int dollWhose;
-    private static final ArrayDeque<BoryaWindowFigure> waitDoll = new ArrayDeque<>();
-    static final int DOLL_STOCK = 3;
+    private final WindowSession session = new WindowSession();
+    private final WindowPortrait portrait = new WindowPortrait();
     private static final int WIDTH = 370;
     private static final int HEIGHT = 244;
     private static final int MAP_SH = 374;
@@ -84,18 +81,13 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private static final double INSIDE_MS = 150.0;
     private static final double SPRINGY = 1.25;
     private static final double PERIOD = 0.8;
-    private static final double END = Math.max(335.0, 315.0);
     private static final int DARKER = -15527149;
     private static final long BEGAN = Long.MIN_VALUE;
-    private long openShort = Long.MIN_VALUE;
     private boolean fullyRendered;
 
     public boolean fullyRendered() {
-        return fullyRendered && this.close < 0L;
+        return fullyRendered && session.close < 0L;
     }
-    private long close = -1L;
-    private double closeOffFrom;
-    private boolean soundTable;
     private TextureTarget sharp;
     private static final ResourceLocation HEART = ResourceLocation.withDefaultNamespace("hud/heart/full");
     private static final ResourceLocation FOOD = ResourceLocation.withDefaultNamespace("hud/food_full");
@@ -135,57 +127,16 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     };
     private final BoryaWindow menu;
     ListTag history = new ListTag();
-    private boolean historyOpen;
-    private int historyOffset;
-    private int historyRows;
-    private float k = 1.0F;
-    /** Сколько экранных пикселей в одной единице окна (окно масштабируется на целое число пикселей). */
-    private int pixelsPerUnit = 1;
-    private float x0;
-    private float y0;
-    private boolean pulls;
-    private int previousLiveTick = -1;
-    private int liveFrozen;
-    /** Сколько тиков окна подряд живой Боря тикал сам. */
-    private int liveSteady;
-    /**
-     * Окно рисует снимок с сервера вместо живого Бори. Переключение с гистерезисом: моды вроде Entity Culling
-     * тикают сущность вне поля зрения лишь изредка, и без него окно мигало бы между живым Борей и снимком,
-     * а голова прыгала бы между их поворотами.
-     */
-    private boolean onDoll;
-    /** Столько тиков подряд живой Боря должен тикать, чтобы окно вернулось к нему со снимка. */
-    private static final int LIVE_STEADY_TICKS = 20;
-    /** Живой Боря, его тик и углы головы и тела (текущие и старые), какими окно видело их после прошлого тика (см. {@link #oldTurns}). */
-    private int turnsWhose = -1;
-    private int turnsTick;
-    private float lastHead;
-    private float lastBody;
-    private float lastHeadO;
-    private float lastBodyO;
-    /** Запасная защита от урезанного тика уже писала в лог в этой сессии. */
-    private static boolean shortenedLogged;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
-        if (game.level != null && game.screen instanceof BoryaWindowScreen) {
-            if (doll == null || doll.level() != game.level || dollWhose != f.borya()) {
-                doll = new BoryaDoll(game.level);
-                dollWhose = f.borya();
-            }
-
-            waitDoll.add(f);
-
-            while (waitDoll.size() > 3) {
-                waitDoll.poll();
-            }
-        }
+        if (game.level == null || !(game.screen instanceof BoryaWindowScreen)) return;
+        BoryaDoll doll = WindowPortrait.doll;
+        WindowPortrait.offer(f, doll != null && doll.level() == game.level, () -> new BoryaDoll(game.level));
     }
 
     static void forgetsDoll() {
-        waitDoll.clear();
-        doll = null;
-        dollWhose = -1;
+        WindowPortrait.clear();
     }
 
     public BoryaWindowScreen(BoryaWindow menu, Inventory your, Component title) {
@@ -204,221 +155,82 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     }
 
     private void drawHistory(GuiGraphics g) {
-        g.fill(16, 212, 354, 230, 0xff303030);
-        g.drawString(this.font, historyOpen ? Language.tr("‹ назад") : Language.tr("История реплик"), 22, 217, -1, true);
-        if (!this.historyOpen) return;
-
-        g.fill(14, 28, 356, 208, 0xff171717);
-        int row = 0;
-        for (int i = 0; i < history.size(); i++) {
+        WindowPanel.<net.minecraft.util.FormattedCharSequence>history(new Canvas(g), session, history.size(), i -> {
             CompoundTag entry = history.getCompound(i);
             CompoundTag translations = entry.getCompound("tr");
-            String text = translations.getString(Language.lang());
-            if (text.isEmpty()) text = translations.getString("en");
-            if (text.isEmpty() || "ru".equals(Language.lang())) text = entry.getString("text");
-            long seconds = Math.max(0L, (this.minecraft.level.getGameTime() - entry.getLong("tick")) / 20L);
-            String elapsed = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
-            String prefix = Language.tr("%s назад").replace("%s", elapsed) + " · ";
-            String speaker = entry.getString("speaker");
-            prefix += (speaker.isEmpty() ? this.title.getString() : speaker) + " · ";
-            if (entry.getBoolean("addressed")) prefix += Language.tr("говорит тебе") + " · ";
-            for (net.minecraft.util.FormattedCharSequence line : this.font.split(Component.literal(prefix + text), 326)) {
-                if (row >= historyOffset && row < historyOffset + 15) {
-                    g.drawString(this.font, line, 21, 34 + (row - historyOffset) * 11, -1, true);
-                }
-                row++;
-            }
-            row++;
-        }
-        historyRows = row;
-        if (history.isEmpty()) {
-            g.drawString(this.font, Language.tr("Боря пока ничего не сказал"), 21, 34, -1, true);
-        }
+            String text = WindowSession.message(entry.getString("text"), translations.getString(Language.lang()),
+                translations.getString("en"), entry.getString("speaker"), this.title.getString(),
+                entry.getBoolean("addressed"), this.minecraft.level.getGameTime(), entry.getLong("tick"));
+            return this.font.split(Component.literal(text), 326);
+        }, (line, y) -> g.drawString(this.font, line, 21, y, -1, true));
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double amount) {
-        if (!historyOpen) return super.mouseScrolled(mouseX, mouseY, horizontal, amount);
-        historyOffset = Math.max(0, Math.min(Math.max(0, historyRows - 15), historyOffset - (int)Math.signum(amount) * 3));
-        return true;
+        return session.scroll(amount) || super.mouseScrolled(mouseX, mouseY, horizontal, amount);
     }
 
     private void arrangement() {
         Window window = this.minecraft.getWindow();
-        int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * window.getWidth() / 370.0, 0.75 * window.getHeight() / 244.0)));
-        double gs = window.getGuiScale();
-        this.k = (float)(p / gs);
-        this.pixelsPerUnit = p;
-        this.x0 = (float)(Math.floor((window.getWidth() - 370 * p) / 2.0) / gs);
-        this.y0 = (float)(Math.floor((window.getHeight() - 244 * p) / 2.0 + 3 * p) / gs);
+        session.arrange(window.getWidth(), window.getHeight(), window.getGuiScale());
     }
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         double t = this.moment();
-        if (this.close < 0L || !(t <= 0.0)) {
+        if (session.close < 0L || !(t <= 0.0)) {
             this.background(context, mouseX, mouseY, delta, smooth(heldDown(t / 150.0, 0.0, 1.0)));
             this.arrangement();
             BoryaWindowState with = state;
             boolean opened = t >= 160.0;
             PoseStack pose = context.pose();
             pose.pushPose();
-            pose.translate(this.x0, this.y0, 0.0F);
-            pose.scale(this.k, this.k, 1.0F);
+            pose.translate(session.x0, session.y0, 0.0F);
+            pose.scale(session.k, session.k, 1.0F);
             RenderSystem.enableBlend();
             if (opened) {
                 context.blit(FRAME_BOX, -2, -7, 0.0F, 0.0F, 374, 253, 374, 253);
-                if (!historyOpen) {
+                if (!session.historyOpen) {
                     this.boxN(context, 53, 30, 197, 176);
-                    this.armor(context);
-                    this.tool(context, with);
-                    this.right(context, with);
+                    WindowPanel.equipment(new Canvas(context), with);
+                    WindowPanel.right(new Canvas(context), with);
                 }
                 this.drawHistory(context);
             } else {
-                this.frameBox(context, t);
+                WindowPanel.frameBox(new Canvas(context), t);
             }
 
             pose.popPose();
             if (opened) {
-                if (!historyOpen) this.borya(context, with, mouseX, mouseY);
+                if (!session.historyOpen) this.borya(context, with, mouseX, mouseY);
                 double a = 1.0 - smooth(heldDown((t - 165.0) / 150.0, 0.0, 1.0));
                 if (a > 0.002) {
                     pose.pushPose();
-                    pose.translate(this.x0, this.y0, 400.0F);
-                    pose.scale(this.k, this.k, 1.0F);
+                    pose.translate(session.x0, session.y0, 400.0F);
+                    pose.scale(session.k, session.k, 1.0F);
                     context.fill(10, 10, 360, 233, (int)Math.round(a * 255.0) << 24 | 1250067);
                     pose.popPose();
                 }
             }
 
             this.table(context, t);
-            if (t >= END && this.close < 0L) {
-                if (!historyOpen) this.hintText(context, mouseX, mouseY);
-                fullyRendered = !historyOpen && with != null;
+            if (t >= END && session.close < 0L) {
+                if (!session.historyOpen) this.hintText(context, mouseX, mouseY);
+                fullyRendered = !session.historyOpen && with != null;
             }
         }
     }
 
     private double moment() {
-        long now2 = Util.getMillis();
-        if (this.openShort == Long.MIN_VALUE) {
-            this.openShort = now2;
-            sound(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0);
-        }
-
-        double t = Math.min(now2 - this.openShort, END);
-        if (this.close >= 0L) {
-            return Math.max(0.0, this.closeOffFrom - (now2 - this.close));
-        }
-
-        if (!this.soundTable && t >= 125.0) {
-            this.soundTable = true;
-            sound(SoundEvents.ITEM_PICKUP, 0.15, 0.8);
-        }
-
-        return t;
+        return session.moment(Util.getMillis(),
+            () -> sound(SoundEvents.VAULT_OPEN_SHUTTER, 0.25, 1.0),
+            () -> sound(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
     }
+
+    static double heldDown(double x, double a, double b) { return WindowSession.heldDown(x, a, b); }
+    static String far2(double blocks) { return WindowSession.far2(blocks); }
 
     private static void sound(SoundEvent z2, double thunder, double height) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(z2, (float)height, (float)thunder));
-    }
-
-    static double heldDown(double x, double a, double b) {
-        return Math.max(a, Math.min(b, x));
-    }
-
-    private static double smooth(double t) {
-        return t * t * (3.0 - 2.0 * t);
-    }
-
-    private static double withFlight(double t, double c1) {
-        double c3 = c1 + 1.0;
-        return 1.0 + c3 * Math.pow(t - 1.0, 3.0) + c1 * Math.pow(t - 1.0, 2.0);
-    }
-
-    private static double springy(double t, double a, double p) {
-        if (t <= 0.0) {
-            return 0.0;
-        }
-
-        if (t >= 1.0) {
-            return 1.0;
-        }
-
-        a = Math.max(1.0, a);
-        double s = p / (Math.PI * 2) * Math.asin(1.0 / a);
-        return a * Math.pow(2.0, -10.0 * t) * Math.sin((t - s) * 2.0 * Math.PI / p) + 1.0;
-    }
-
-    private static double move2(double t, double t0, double t1) {
-        double p = heldDown((t - t0) / Math.max(1.0, t1 - t0), 0.0, 1.0);
-        return p >= 1.0 ? 1.0 : withFlight(p, 1.4);
-    }
-
-    private static int[] size(double t) {
-        double ex = move2(t, 0.0, 96.0);
-        double ey = move2(t, 64.0, 160.0);
-        return new int[]{(int)Math.round(14.0 + 173.0 * ex), (int)Math.round(14.0 + 110.0 * ey)};
-    }
-
-    private void frameBox(GuiGraphics g, double t) {
-        int[] floor2 = size(t);
-        int x = 185 - floor2[0];
-        int y = 122 - floor2[1];
-        int w = 2 * floor2[0];
-        int h = 2 * floor2[1];
-        if (w > 24 && h > 25) {
-            g.fill(x + 12, y + 12, x + w - 12, y + h - 13, -15527149);
-        }
-
-        this.along(g, x, y, w, 5, 12);
-        this.along(g, x, y + h - 13, w, 240, 13);
-        this.across(g, x, y, h, 0, 12);
-        this.across(g, x + w - 12, y, h, 362, 12);
-        g.blit(FRAME_BOX, x, y, 0.0F, 5.0F, 26, 26, 374, 253);
-        g.blit(FRAME_BOX, x + w - 26, y, 348.0F, 5.0F, 26, 26, 374, 253);
-        g.blit(FRAME_BOX, x, y + h - 26, 0.0F, 227.0F, 26, 26, 374, 253);
-        g.blit(FRAME_BOX, x + w - 26, y + h - 26, 348.0F, 227.0F, 26, 26, 374, 253);
-    }
-
-    private void along(GuiGraphics g, int x, int y, int w, int v, int tt) {
-        int d = x;
-
-        while (d < x + w) {
-            int s = d + 2;
-
-            while (s < 26) {
-                s += 16;
-            }
-
-            while (s >= 348) {
-                s -= 16;
-            }
-
-            int n = Math.min(x + w - d, 348 - s);
-            g.blit(FRAME_BOX, d, y, s, v, n, tt, 374, 253);
-            d += n;
-        }
-    }
-
-    private void across(GuiGraphics g, int x, int y, int h, int u, int tt) {
-        int d = y;
-
-        while (d < y + h) {
-            int s = d + 7;
-
-            while (s < 31) {
-                s += 16;
-            }
-
-            while (s >= 227) {
-                s -= 16;
-            }
-
-            int n = Math.min(y + h - d, 227 - s);
-            g.blit(FRAME_BOX, x, d, u, s, tt, n, 374, 253);
-            d += n;
-        }
     }
 
     private void table(GuiGraphics g, double t) {
@@ -434,8 +246,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 int trY = top - 5;
                 PoseStack pose = g.pose();
                 pose.pushPose();
-                pose.translate(this.x0, this.y0, 500.0F);
-                pose.scale(this.k, this.k, 1.0F);
+                pose.translate(session.x0, session.y0, 500.0F);
+                pose.scale(session.k, session.k, 1.0F);
                 RenderSystem.enableBlend();
                 pose.translate(185.0, trY + 13.0, 0.0);
                 pose.scale((float)m, (float)m, 1.0F);
@@ -504,50 +316,25 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     public void tick() {
         super.tick();
         BeingsInWindow.tick();
-        BoryaWindowFigure f = waitDoll.poll();
-        if (doll != null && doll.level() == this.minecraft.level) {
-            if (f != null) {
-                doll.accepted2(f);
-            } else {
-                doll.freeze();
-            }
-        }
-
-        BoryaWindowState with = state;
-        int whose = with != null ? with.borya() : (doll != null ? dollWhose : -1);
-        if (whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity alive) {
-            if (alive.tickCount == this.previousLiveTick) {
-                this.liveFrozen = Math.min(10, this.liveFrozen + 1);
-                this.liveSteady = 0;
-            } else {
-                this.previousLiveTick = alive.tickCount;
-                this.liveFrozen = 0;
-                this.liveSteady = Math.min(LIVE_STEADY_TICKS, this.liveSteady + 1);
-            }
-
-            if (this.liveFrozen >= 2) {
-                this.onDoll = true;
-            } else if (this.liveSteady >= LIVE_STEADY_TICKS) {
-                this.onDoll = false;
-            }
-        } else {
-            this.previousLiveTick = -1;
-            this.liveFrozen = 0;
-            this.liveSteady = 0;
-            this.onDoll = false;
-        }
-
-        if (this.close >= 0L && this.moment() <= 0.0 && this.minecraft.player != null) {
+        BoryaDoll doll = WindowPortrait.doll;
+        if (doll != null && doll.level() == this.minecraft.level) WindowPortrait.applyFrame();
+        LivingEntity alive = live(state);
+        portrait.liveTick(alive == null ? -1 : alive.tickCount);
+        if (session.close >= 0L && this.moment() <= 0.0 && this.minecraft.player != null) {
             this.minecraft.player.closeContainer();
         }
     }
 
+    private LivingEntity live(BoryaWindowState with) {
+        int whose = WindowPortrait.owner(with);
+        if (whose < 0 || this.minecraft.level == null) return null;
+        net.minecraft.world.entity.Entity found = this.minecraft.level.getEntity(whose);
+        return found instanceof LivingEntity ? (LivingEntity) found : null;
+    }
+
     private void far(GuiGraphics g, BoryaWindowState with, int x, int y) {
         if (this.minecraft.player != null) {
-            double dx = with.x() + 0.5 - this.minecraft.player.getX();
-            double dy = with.y() - this.minecraft.player.getY();
-            double dz = with.z() + 0.5 - this.minecraft.player.getZ();
-            String word = far2(Math.sqrt(dx * dx + dy * dy + dz * dz));
+            String word = WindowPanel.distance(with, this.minecraft.player.getX(), this.minecraft.player.getY(), this.minecraft.player.getZ());
             int fits = 348 - x;
             int width = this.font.width(word);
             if (width <= fits) {
@@ -566,8 +353,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
      * со сдвигом на целые экранные пиксели, а начало строки прижато к сетке пикселей: тень - точная копия текста.
      */
     private void scaledWithShadow(GuiGraphics g, String text, int x, float y, float scale, int color) {
-        float top = (float)Math.round(y * this.pixelsPerUnit) / this.pixelsPerUnit;
-        float shadowShift = (float)Math.max(1, (int)Math.floor(this.pixelsPerUnit * scale)) / this.pixelsPerUnit;
+        float top = (float)Math.round(y * session.pixelsPerUnit) / session.pixelsPerUnit;
+        float shadowShift = (float)Math.max(1, (int)Math.floor(session.pixelsPerUnit * scale)) / session.pixelsPerUnit;
         // Цвет тени как у ванильного Font: каждый канал в четыре раза темнее, прозрачность та же.
         int shadowColor = color & 0xFF000000 | (color & 0xFCFCFC) >> 2;
         PoseStack pose = g.pose();
@@ -593,35 +380,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     }
 
     private void noise(GuiGraphics g, int x1, int y1, int x2, int y2) {
-        g.fill(x1, y1, x2, y2, -15198184);
-        int step2 = Math.max(2, Math.round(this.k));
-        Random lot = new Random(Util.getMillis() / 50L);
-
-        for (int y = y1; y < y2; y += step2) {
-            for (int x = x1; x < x2; x += step2) {
-                int v = 40 + lot.nextInt(200);
-                g.fill(x, y, Math.min(x + step2, x2), Math.min(y + step2, y2), 0xFF000000 | v << 16 | v << 8 | v);
-            }
-        }
-    }
-
-    static String far2(double block) {
-        long n = Math.round(block);
-        if (block < 1.0) {
-            return Language.tr("рядом с тобой");
-        }
-
-        if (!Language.isRussian()) {
-            // Свой формат расстояния у языка из ui_<код>.json; у английского и без перевода — английский с «block/blocks».
-            String format = Language.english2() ? null : Language.lookup(Language.lang(), "в %d блоках от тебя");
-            if (format != null) {
-                return String.format(Locale.ROOT, format, n);
-            }
-            return n + (n == 1L ? " block" : " blocks") + " away";
-        }
-
-        boolean one = n % 10L == 1L && n % 100L != 11L;
-        return "в " + n + (one ? " блоке" : " блоках") + " от тебя";
+        WindowPanel.noise(new Canvas(g), session.k, Util.getMillis(), x1, y1, x2, y2);
     }
 
     private void boxN(GuiGraphics g, int x1, int y1, int x2, int y2) {
@@ -648,152 +407,6 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         }
     }
 
-    private void armor(GuiGraphics g) {
-        for (int i = 0; i < 4; i++) {
-            int x = 17;
-            int y = 30 + i * 38;
-            ItemStack what = this.menu.getSlot(8 + i).getItem();
-            this.cellN(g, x, y, 32);
-            if (what.isEmpty()) {
-                RenderSystem.enableBlend();
-                g.blit(x + 4, y + 4, 0, 24, 24, (TextureAtlasSprite)this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(STRENGTH[i]));
-            } else {
-                this.thing2(g, what, x + 4, y + 4, 1.5F);
-            }
-        }
-    }
-
-    private static int toolX(int i) {
-        return i < 7 ? 17 + i * 22 : 175;
-    }
-
-    private void tool(GuiGraphics g, BoryaWindowState with) {
-        for (int i = 0; i < BoryaSack.IN_WINDOW.length; i++) {
-            int x = toolX(i);
-            int y = 184;
-            ItemStack what = this.menu.getSlot(i).getItem();
-            this.cellN(g, x, y, 22);
-            if (!what.isEmpty()) {
-                this.thing2(g, what, x + 3, y + 3, 1.0F);
-            } else {
-                ItemStack inHand = with == null ? ItemStack.EMPTY : inHandFor(with, BoryaSack.IN_WINDOW[i]);
-                if (!inHand.isEmpty()) {
-                    g.renderOutline(x + 1, y + 1, 20, 20, -1522361);
-                    this.thing2(g, inHand, x + 3, y + 3, 1.0F);
-                } else {
-                    RenderSystem.enableBlend();
-                    g.blit(
-                        x + 3,
-                        y + 3,
-                        0,
-                        16,
-                        16,
-                        (TextureAtlasSprite)this.minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(BoryaSack.outline(BoryaSack.IN_WINDOW[i]))
-                    );
-                }
-            }
-        }
-    }
-
-    private static ItemStack inHandFor(BoryaWindowState with, int cellN) {
-        for (ItemStack what : new ItemStack[]{with.inHand(), with.inLeftSide()}) {
-            int own2 = BoryaSack.own2(what);
-            if (own2 == cellN && own2 != 35) {
-                return what;
-            }
-        }
-
-        return ItemStack.EMPTY;
-    }
-
-    private void right(GuiGraphics g, BoryaWindowState with) {
-        int x = 208;
-        this.boxN(g, 203, 30, 353, 58);
-        String where = Language.tr("Где он:");
-        String what = Language.tr("Что делает:");
-        String need = Language.tr("Ему нужно:");
-        g.drawString(this.font, where, x, 35, -4934476, true);
-        this.boxN(g, 203, 62, 353, 104);
-        g.drawString(this.font, what, x, 67, -4934476, true);
-        this.boxN(g, 203, 108, 353, 170);
-        this.boxN(g, 203, 174, 353, 206);
-        g.drawString(this.font, need, x, 179, -4934476, true);
-        if (with != null) {
-            if (this.inEdge()) {
-                g.drawString(this.font, "X: ?   Y: ?   Z: ?", x, 47, -1, true);
-            } else {
-                g.drawString(this.font, "X: " + with.x() + "   Y: " + with.y() + "   Z: " + with.z(), x, 47, -1, true);
-            }
-
-            if (!this.inOtherWorld()) {
-                this.far(g, with, x + this.font.width(where + " "), 35);
-            }
-
-            int ty = 80;
-            int trX = x + 20;
-            this.iconDoes(g, with, x, ty);
-            List<FormattedCharSequence> lines2 = this.font.split(Component.literal(Language.tr(with.task2())), 348 - trX);
-            if (lines2.size() == 1) {
-                g.drawString(this.font, lines2.get(0), trX, ty + 4, -1, true);
-            } else {
-                for (int i = 0; i < Math.min(2, lines2.size()); i++) {
-                    g.drawString(this.font, lines2.get(i), trX, ty + i * 10, -1, true);
-                }
-            }
-
-            this.stripe(g, HEART, 112, share2(with.health(), with.healthFrom()), -2086872, -38310, -7466992);
-            this.stripe(g, FOOD, 131, share2(with.satiety(), with.satietyFrom()), -1010146, -15254, -6663672);
-            this.stripe(g, LIGHTNING, 150, share2(with.strength(), with.strengthFrom()), -13719312, -7415553, -15442278);
-            if (with.block2() >= 0.0F) {
-                int ny = 188;
-                this.thing2(g, new ItemStack(Items.DIRT), x, ny, 1.0F);
-                g.drawString(this.font, Language.tr("Блоки"), x + 20, ny + 4, -1, true);
-                int full = with.block2() <= 0.0F ? 0 : Math.max(1, Math.round(with.block2() * 10.0F));
-                int px = x + 22 + this.font.width(Language.tr("Блоки")) + 6;
-                int py = ny + 3;
-                int parts2 = Math.max(4, Math.min(12, (348 - px) / 10));
-
-                for (int i = 0; i < 10; i++) {
-                    int x1 = px + i * parts2;
-                    int x2 = x1 + parts2 - 1;
-                    g.fill(x1, py, x2, py + 10, -16119286);
-                    if (i < full) {
-                        g.fill(x1 + 1, py + 1, x2 - 1, py + 9, -7644629);
-                        g.fill(x1 + 1, py + 1, x2 - 1, py + 3, -4617643);
-                        g.fill(x1 + 1, py + 7, x2 - 1, py + 9, -10864616);
-                    } else {
-                        g.fill(x1 + 1, py + 1, x2 - 1, py + 9, -14277082);
-                    }
-                }
-            }
-
-            if (with.thing() != 0) {
-                boolean fine = with.block2() >= 0.0F;
-                float scale = fine ? 0.75F : 1.0F;
-                int step2 = fine ? 13 : 18;
-                int vx = fine ? x + this.font.width(need) + 6 : x;
-                int vy = fine ? 176 : 188;
-
-                for (WoodenThings.Thing in : WoodenThings.Thing.values()) {
-                    for (WoodenThings.Tier st : WoodenThings.Tier.values()) {
-                        WoodenThings.Order z2 = new WoodenThings.Order(in, st);
-                        if ((with.thing() & z2.bit()) != 0 && vx + step2 <= 351) {
-                            this.thing2(g, new ItemStack(z2.object()), vx, vy, scale);
-                            vx += step2;
-                        }
-                    }
-                }
-
-                for (IronThings.ArmorPiece d3 : IronThings.ArmorPiece.values()) {
-                    if ((with.thing() & d3.bit()) != 0 && vx + step2 <= 351) {
-                        this.thing2(g, new ItemStack(d3.object()), vx, vy, scale);
-                        vx += step2;
-                    }
-                }
-            }
-        }
-    }
-
     private void iconDoes(GuiGraphics g, BoryaWindowState with, int x, int y) {
         if (with.iconSpecial() != 1 && with.iconSpecial() != 2) {
             this.thing2(g, with.icon(), x, y, 1.0F);
@@ -803,48 +416,92 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         }
     }
 
-    private static float share2(float howMany, float from) {
-        return from <= 0.0F ? 0.0F : Math.max(0.0F, Math.min(1.0F, howMany / from));
-    }
+    final class Canvas implements WindowPanel.Equipment<ItemStack> {
+        private final GuiGraphics g;
 
-    private void stripe(GuiGraphics g, ResourceLocation icon, int y, float share2, int color2, int lightN, int shadow) {
-        int x = 208;
-        RenderSystem.enableBlend();
-        g.blitSprite(icon, x, y, 18, 18);
-        int full = share2 <= 0.0F ? 0 : Math.max(1, Math.round(share2 * 10.0F));
-        int px = x + 24;
-        int py = y + 4;
+        Canvas(GuiGraphics g) { this.g = g; }
 
-        for (int i = 0; i < 10; i++) {
-            int x1 = px + i * 12;
-            int x2 = x1 + 12 - 1;
-            g.fill(x1, py, x2, py + 10, -16119286);
-            if (i < full) {
-                g.fill(x1 + 1, py + 1, x2 - 1, py + 9, color2);
-                g.fill(x1 + 1, py + 1, x2 - 1, py + 3, lightN);
-                g.fill(x1 + 1, py + 7, x2 - 1, py + 9, shadow);
-            } else {
-                g.fill(x1 + 1, py + 1, x2 - 1, py + 9, -14277082);
+        public ItemStack slot(int index) { return menu.getSlot(index).getItem(); }
+        public ItemStack main(BoryaWindowState state) { return state.inHand(); }
+        public ItemStack offhand(BoryaWindowState state) { return state.inLeftSide(); }
+        public boolean empty(ItemStack stack) { return stack.isEmpty(); }
+        public int own(ItemStack stack) { return BoryaSack.own2(stack); }
+        public void cell(int x, int y, int size) { cellN(g, x, y, size); }
+        public void item(ItemStack stack, int x, int y, float scale) { thing2(g, stack, x, y, scale); }
+        public void highlight(int x, int y) {
+            g.renderOutline( x + 1, y + 1, 20, 20, -1522361);
+        }
+
+        public void armorIcon(int i, int x, int y) {
+                RenderSystem.enableBlend();
+                g.blit(x + 4, y + 4, 0, 24, 24, (TextureAtlasSprite)minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(STRENGTH[i]));
+        }
+
+        public void toolIcon(int i, int x, int y) {
+                    RenderSystem.enableBlend();
+                    g.blit(
+                        x + 3,
+                        y + 3,
+                        0,
+                        16,
+                        16,
+                        (TextureAtlasSprite)minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(BoryaSack.outline(BoryaSack.IN_WINDOW[i]))
+                    );
+        }
+
+        void frame(int x, int y, float u, float v, int width, int height) {
+            g.blit(FRAME_BOX, x, y, u, v, width, height, 374, 253);
+        }
+
+        void fill(int x, int y, int x2, int y2, int color) {
+            g.fill(x, y, x2, y2, color);
+        }
+
+        void label(String text, int x, int y, int color) {
+            g.drawString(font, text, x, y, color, true);
+        }
+
+        void task(String text, int x, int y, int maxWidth) {
+            List<FormattedCharSequence> lines = font.split(Component.literal(text), maxWidth);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) {
+                int top = y + (lines.size() == 1 ? 4 : i * 10);
+                g.drawString(font, lines.get(i), x, top, -1, true);
             }
         }
+
+        void meterIcon(WindowPanel.Meter type, int x, int y) {
+            ResourceLocation icon = type == WindowPanel.Meter.HEALTH ? HEART : type == WindowPanel.Meter.FOOD ? FOOD : LIGHTNING;
+            RenderSystem.enableBlend();
+            g.blitSprite(icon, x, y, 18, 18);
+        }
+
+        boolean inEdge() { return BoryaWindowScreen.this.inEdge(); }
+        boolean inOtherWorld() { return BoryaWindowScreen.this.inOtherWorld(); }
+        int width(String text) { return font.width(text); }
+        void box(int x, int y, int x2, int y2) { boxN(g, x, y, x2, y2); }
+        void distance(BoryaWindowState state, int x, int y) { far(g, state, x, y); }
+        void icon(BoryaWindowState state, int x, int y) { iconDoes(g, state, x, y); }
+        void dirt(int x, int y) { thing2(g, new ItemStack(Items.DIRT), x, y, 1.0F); }
+        void wood(WoodenThings.Order item, int x, int y, float scale) { thing2(g, new ItemStack(item.object()), x, y, scale); }
+        void armor(IronThings.ArmorPiece item, int x, int y, float scale) { thing2(g, new ItemStack(item.object()), x, y, scale); }
     }
 
     private void borya(GuiGraphics g, BoryaWindowState with, int mouseX, int mouseY) {
-        BoryaDoll copies = doll;
-        int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
-        LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
-        LivingEntity whomGen = alive != null && (copies == null || !this.onDoll) ? alive : copies;
-        if (alive != null) {
-            this.oldTurns(alive);
+        BoryaDoll copies = WindowPortrait.doll;
+        LivingEntity alive = live(with);
+        LivingEntity whomGen = alive != null && (copies == null || !portrait.onDoll) ? alive : copies;
+        if (alive != null && portrait.restoreAngles(alive.getId(), alive.tickCount, alive.yHeadRot, alive.yBodyRot,
+                alive.yHeadRotO, alive.yBodyRotO)) {
+            alive.yHeadRotO = portrait.oldHead;
+            alive.yBodyRotO = portrait.oldBody;
         }
-
         if (this.inEdge()) {
             this.noise(
                 g,
-                Math.round(this.x0 + 54.0F * this.k),
-                Math.round(this.y0 + 31.0F * this.k),
-                Math.round(this.x0 + 196.0F * this.k),
-                Math.round(this.y0 + 175.0F * this.k)
+                Math.round(session.x0 + 54.0F * session.k),
+                Math.round(session.y0 + 31.0F * session.k),
+                Math.round(session.x0 + 196.0F * session.k),
+                Math.round(session.y0 + 175.0F * session.k)
             );
         } else if (whomGen != null) {
             if (BoryaCamera.may()) {
@@ -852,169 +509,51 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 BoryaCamera.drawPic(
                     g,
                     whomGen,
-                    (int)Math.round((this.x0 + 54.0F * this.k) * gs),
-                    (int)Math.round((this.y0 + 31.0F * this.k) * gs),
-                    (int)Math.round((this.x0 + 196.0F * this.k) * gs),
-                    (int)Math.round((this.y0 + 175.0F * this.k) * gs),
+                    (int)Math.round((session.x0 + 54.0F * session.k) * gs),
+                    (int)Math.round((session.y0 + 31.0F * session.k) * gs),
+                    (int)Math.round((session.x0 + 196.0F * session.k) * gs),
+                    (int)Math.round((session.y0 + 175.0F * session.k) * gs),
                     this.minecraft.getTimer().getGameTimeDeltaPartialTick(false)
                 );
             } else {
-                int x1 = Math.round(this.x0 + 55.0F * this.k);
-                int y1 = Math.round(this.y0 + 32.0F * this.k);
-                int x2 = Math.round(this.x0 + 195.0F * this.k);
-                int y2 = Math.round(this.y0 + 174.0F * this.k);
+                int x1 = Math.round(session.x0 + 55.0F * session.k);
+                int y1 = Math.round(session.y0 + 32.0F * session.k);
+                int x2 = Math.round(session.x0 + 195.0F * session.k);
+                int y2 = Math.round(session.y0 + 174.0F * session.k);
                 int scale = Math.round((y2 - y1) * 0.42F);
                 InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, whomGen);
             }
         }
     }
 
-    /**
-     * Запасная защита от урезанного тика. Полный тик ({@code LivingEntity.baseTick}) переносит {@code yHeadRotO} и
-     * {@code yBodyRotO} из углов конца прошлого тика, поэтому в первом кадре после него старые углы всегда равны тем,
-     * что окно запомнило тиком раньше. Entity Culling с {@code tickCulling} тикает невидимую в мире сущность без
-     * {@code baseTick}: {@code tickCount} растёт, {@code aiStep} крутит {@code yHeadRot}, а старые углы стоят, и голова
-     * в окне каждый тик откатывается назад. Тогда окно само ставит старые углы, как это сделал бы полный тик. Если
-     * Боря в {@code tickCullWhitelists} ({@link EntityCullingWhitelist}), тик полный и здесь ничего не меняется.
-     */
-    private void oldTurns(LivingEntity alive) {
-        boolean same = alive.getId() == this.turnsWhose;
-        if (same && alive.tickCount == this.turnsTick) {
-            return;
-        }
-
-        // Старый угол «застрял»: он тот же, что окно видело тиком раньше, хотя полный тик взял бы его из угла конца
-        // прошлого тика. Одно лишь отличие от этого угла бывает и в ванили, когда пакет сервера ставит угол напрямую.
-        boolean headStale = alive.yHeadRotO == this.lastHeadO && alive.yHeadRotO != this.lastHead;
-        boolean bodyStale = alive.yBodyRotO == this.lastBodyO && alive.yBodyRotO != this.lastBody;
-        if (same && alive.tickCount == this.turnsTick + 1 && (headStale || bodyStale)) {
-            if (!shortenedLogged) {
-                shortenedLogged = true;
-                McFriend.LOGGER.info(
-                    "H window: shortened update detected (tick {}: yHeadRotO {} / yBodyRotO {} not refreshed from {} / {}),"
-                        + " restoring old head and body angles; Entity Culling tickCulling?",
-                    alive.tickCount, alive.yHeadRotO, alive.yBodyRotO, this.lastHead, this.lastBody
-                );
-            }
-
-            alive.yHeadRotO = this.lastHead;
-            alive.yBodyRotO = this.lastBody;
-        }
-
-        this.turnsWhose = alive.getId();
-        this.turnsTick = alive.tickCount;
-        this.lastHead = alive.yHeadRot;
-        this.lastBody = alive.yBodyRot;
-        this.lastHeadO = alive.yHeadRotO;
-        this.lastBodyO = alive.yBodyRotO;
-    }
-
     private void hintText(GuiGraphics g, int mouseX, int mouseY) {
-        float mx = (mouseX - this.x0) / this.k;
-        float my = (mouseY - this.y0) / this.k;
-        ItemStack above = ItemStack.EMPTY;
-
-        for (int i = 0; i < 4; i++) {
-            int x = 17;
-            int y = 30 + i * 38;
-            if (mx >= x && mx < x + 32 && my >= y && my < y + 32) {
-                above = this.menu.getSlot(8 + i).getItem();
-            }
-        }
-
-        for (int i = 0; i < BoryaSack.IN_WINDOW.length; i++) {
-            int x = toolX(i);
-            if (mx >= x && mx < x + 22 && my >= 184.0F && my < 206.0F) {
-                above = this.menu.getSlot(i).getItem();
-                BoryaWindowState with = state;
-                if (above.isEmpty() && with != null) {
-                    above = inHandFor(with, BoryaSack.IN_WINDOW[i]);
-                }
-            }
-        }
-
-        if (!above.isEmpty()) {
+        ItemStack above = WindowPanel.hover(new Canvas(g), state, session, mouseX, mouseY);
+        if (above != null && !above.isEmpty()) {
             g.renderTooltip(this.font, above, mouseX, mouseY);
         }
     }
 
-    private boolean inCamera(double mouseX, double mouseY) {
-        double mx = (mouseX - this.x0) / this.k;
-        double my = (mouseY - this.y0) / this.k;
-        return mx >= 54.0 && mx < 196.0 && my >= 31.0 && my < 175.0;
-    }
-
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        double tabX = (mouseX - x0) / k;
-        double tabY = (mouseY - y0) / k;
-        if (button == 0 && tabX >= 16 && tabX < 354 && tabY >= 212 && tabY < 230) {
-            historyOpen = !historyOpen;
-            historyOffset = 0;
-            return true;
-        }
-        if (historyOpen) return true;
-
-        if (this.close >= 0L) {
-            return true;
-        } else if (button == 0 && BoryaCamera.may() && this.inCamera(mouseX, mouseY)) {
-            this.pulls = true;
-            BoryaCamera.take2();
-            return true;
-        } else {
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
+        return session.click(mouseX, mouseY, button == 0) || super.mouseClicked(mouseX, mouseY, button);
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.pulls) {
-            BoryaCamera.pulls2(deltaX / (144.0F * this.k), deltaY / (146.0F * this.k));
-            return true;
-        } else {
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        }
+        return session.drag(deltaX, deltaY) || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.pulls) {
-            this.pulls = false;
-            BoryaCamera.release2();
-            return true;
-        } else {
-            return super.mouseReleased(mouseX, mouseY, button);
-        }
+        return session.release(button == 0) || super.mouseReleased(mouseX, mouseY, button);
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.close >= 0L) {
-            return true;
-        }
-
-        if (BoryaWindowClient.key != null && BoryaWindowClient.key.matches(keyCode, scanCode)) {
-            if (!BoryaWindowClient.heldDownWas) {
-                this.onClose();
-            }
-
-            return true;
-        } else if (this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
-            this.onClose();
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
+        if (WindowPanel.key(session, BoryaWindowClient.key != null && BoryaWindowClient.key.matches(keyCode, scanCode),
+                BoryaWindowClient.heldDownWas, this.minecraft.options.keyInventory.matches(keyCode, scanCode), this::onClose)) return true;
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     public void onClose() {
-        if (this.close < 0L) {
-            if (this.openShort == Long.MIN_VALUE) {
-                this.minecraft.player.closeContainer();
-            } else {
-                this.close = Util.getMillis();
-                this.closeOffFrom = Math.min(this.close - this.openShort, END);
-                this.pulls = false;
-                BoryaCamera.release2();
-                sound(SoundEvents.VAULT_CLOSE_SHUTTER, 0.25, 1.0);
-            }
-        }
+        session.close(Util.getMillis(), () -> this.minecraft.player.closeContainer(),
+            () -> sound(SoundEvents.VAULT_CLOSE_SHUTTER, 0.25, 1.0));
     }
 
     public void removed() {
@@ -1022,7 +561,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             this.menu.removed(this.minecraft.player);
         }
 
-        doll = null;
+        forgetsDoll();
         WorldCopy.HE.clearAway();
         BeingsInWindow.clearAway();
         BoryaCamera.closes2();

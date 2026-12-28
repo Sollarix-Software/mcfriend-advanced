@@ -1,10 +1,8 @@
 package net.donila.friend.okno;
 
-
 import net.donila.friend.platform.Network;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -29,8 +27,8 @@ import net.minecraft.world.phys.AABB;
 
 public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements Network.Payload {
     public static final ResourceLocation ID = McFriend.id("borya_window_beings");
-    public static final double AROUND = 30.0;
-    public static final int NOT_MORE = 48;
+    public static final double AROUND = NearbyScene.RANGE;
+    public static final int NOT_MORE = NearbyScene.LIMIT;
     private static final int END = 255;
 
     public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
@@ -38,7 +36,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements N
     }
 
     static Scene nearby(BoryaEntity borya) {
-        AABB where = borya.getBoundingBox().inflate(30.0);
+        AABB where = borya.getBoundingBox().inflate(AROUND);
         List<Entity> nearby = borya.level()
             .getEntities(
                 borya,
@@ -49,31 +47,14 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements N
                     && ex.getType() != EntityType.INTERACTION
                     && ex.getType() != EntityType.AREA_EFFECT_CLOUD
             );
-        nearby.sort(Comparator.<Entity>comparingInt(ex -> ex instanceof LivingEntity ? 0 : 1).thenComparingDouble(borya::distanceToSqr));
-        return new Scene(nearby);
+        return new Scene(nearby, borya);
     }
 
     // Only shared for this tick. Each viewer has its own visibility history.
-    static final class Scene {
-        private final List<Entity> nearby;
-        private BoryaWindowBeings previous;
-        private final java.util.Map<Entity, Being> captured = new java.util.IdentityHashMap<>();
-
-        Scene(List<Entity> nearby) {
-            this.nearby = nearby;
-        }
-
-        BoryaWindowBeings visibleTo(WorldAroundBorya.Sent viewer) {
-            List<Being> visible = new ArrayList<>();
-            for (Entity entity : nearby) {
-                if (!WorldAroundBorya.sawBorya(viewer, entity.getX(), entity.getY() + 0.1, entity.getZ())) continue;
-                visible.add(captured.computeIfAbsent(entity, BoryaWindowBeings::tookOff));
-                if (visible.size() == NOT_MORE) break;
-            }
-            if (previous == null || !visible.equals(previous.who2())) {
-                previous = new BoryaWindowBeings(visible);
-            }
-            return previous;
+    static final class Scene extends NearbyScene<Entity> {
+        Scene(List<Entity> nearby, BoryaEntity borya) {
+            super(nearby, e -> e instanceof LivingEntity, borya::distanceToSqr,
+                BoryaWindowBeings::tookOff, Entity::getX, Entity::getY, Entity::getZ);
         }
     }
 

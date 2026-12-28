@@ -21,12 +21,12 @@ import net.minecraft.server.level.ServerPlayer;
  * Навыки мира на выделенном сервере.
  *
  * <p>Навыки живут в {@link WorldSkills} сервера, а окна навыков читают {@link WorldSkills} своего процесса.
- * В одиночной игре это один объект. Клиенту выделенного сервера сервер шлёт снимок целиком: при входе,
+ * В общем мире на встроенном сервере это один объект. Остальным клиентам сервер шлёт снимок целиком: при входе,
  * раз в секунду, если что-то поменялось, и сразу после каждого запроса.
  *
  * <p>Окно передаёт серверу только ветку и узел. Даже в одиночной игре покупка выполняется
  * в потоке сервера. Для показа ступеней и стенок действуют отдельные сообщения.
- * Сервер проверяет его своими правилами ({@link SkillRules}) и отвечает снимком, который заменяет копию.
+ * Сервер проверяет его своими правилами ({@link SkillPurchases}) и отвечает снимком, который заменяет копию.
  * Пока на запросы нет ответа, снимки старее них клиент не применяет, иначе окно на миг откатывалось бы.
  */
 public final class SkillSync {
@@ -43,7 +43,7 @@ public final class SkillSync {
     public static final int MINE_BACK_IN_GAME = 4;
 
     private static int ticks;
-    private static CompoundTag sent;
+    private static final java.util.Map<java.util.UUID, CompoundTag> sent = new java.util.HashMap<>();
     /** Сервер: сколько запросов каждого игрока уже обработано. */
     private static final Map<UUID, Integer> handled = new HashMap<>();
     /** Клиент: сколько запросов отправлено с входа на сервер и когда последний. */
@@ -63,23 +63,23 @@ public final class SkillSync {
         network.onServer(Buy.class, (buy, context) ->
             answer(context, () -> {
                 ServerPlayer player = context.player();
-                boolean bought = player.isAlive() && !player.isSpectator() && SkillRules.buy(buy.branch, buy.node);
+                boolean bought = player.isAlive() && !player.isSpectator() && SkillPurchases.buy(buy.branch, buy.node);
                 if (!bought) PurchaseFeedback.rejected(player, buy.branch, buy.node);
                 HomeSkillNetwork.refresh(player);
                 return bought;
             }));
-        network.onServer(ShowTier.class, (show, context) -> answer(context, () -> SkillRules.showTier(show.branch, show.tier)));
-        network.onServer(ShowTree.class, (show, context) -> answer(context, () -> SkillRules.showTree(show.branch, show.walls, show.nodes)));
+        network.onServer(ShowTier.class, (show, context) -> answer(context, () -> SkillPurchases.showTier(show.branch, show.tier)));
+        network.onServer(ShowTree.class, (show, context) -> answer(context, () -> SkillPurchases.showTree(show.branch, show.walls, show.nodes)));
         network.onServer(Notice.class, (notice, context) -> answer(context, () -> applyNotice(notice.kind)));
-        Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
-        Platform.get().events().playerDisconnect((player, server) -> handled.remove(player.getUUID()));
+        Platform.get().events().playerJoin((player, server) -> refresh(player, true));
+        Platform.get().events().playerDisconnect((player, server) -> { handled.remove(player.getUUID()); sent.remove(player.getUUID()); });
         Platform.get().events().serverTickEnd(server -> {
             if (++ticks % 20 == 0) {
                 broadcast(server, false);
             }
         });
         Platform.get().events().serverStopped(server -> {
-            sent = null;
+            sent.clear();
             handled.clear();
         });
     }
@@ -114,14 +114,14 @@ public final class SkillSync {
             }
 
             boolean changed = false;
-            try {
+            try (WorldSkills.Scope scope = WorldSkills.activate(player)) {
                 changed = request.getAsBoolean();
             } finally {
                 handled.merge(player.getUUID(), 1, Integer::sum);
                 if (changed) {
                     broadcast(server, true);
                 } else {
-                    send(player, snapshot());
+                    refresh(player, true);
                 }
             }
         });
@@ -138,14 +138,14 @@ public final class SkillSync {
     }
 
     private static void broadcast(MinecraftServer server, boolean always) {
-        CompoundTag data = snapshot();
-        if (!always && data.equals(sent)) {
-            return;
-        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) refresh(player, always);
+    }
 
-        sent = data;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            send(player, data);
+    private static void refresh(ServerPlayer player, boolean force) {
+        try (WorldSkills.Scope scope = WorldSkills.activate(player)) {
+            CompoundTag data = snapshot();
+            data.putBoolean("PersonalCompanions", net.donila.friend.entity.Companions.personal(player.serverLevel().getServer()));
+            if (!data.equals(sent.put(player.getUUID(), data)) || force) send(player, data);
         }
     }
 
@@ -156,12 +156,13 @@ public final class SkillSync {
 
     /** Сервер перед окном шахты: окно должно открыться уже с новыми навыками, а не со снимком секундной давности. */
     public static void sendNow(ServerPlayer player) {
-        send(player, snapshot());
+        refresh(player, true);
     }
 
-    /** Клиент: снимок с сервера. В одиночной игре окно и так видит навыки сервера. */
+    /** Клиент: снимок с сервера. В общем мире на встроенном сервере окно уже видит навыки сервера. */
     @ClientOnly
     private static void accepted(Snapshot snapshot) {
+        net.donila.friend.client.ModSettingsScreen.companionMode(snapshot.data.getBoolean("PersonalCompanions"));
         if (!WorldSkills.remoteClient()) {
             return;
         }

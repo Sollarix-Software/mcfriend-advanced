@@ -213,13 +213,7 @@ processResources {
     }
 }
 
-// Loom 1.9 can retain removed resources when remapping over an existing ZIP.
-// Start from an empty output only when the remap task actually executes.
-tasks.named('remapJar') {
-    doFirst {
-        java.nio.file.Files.deleteIfExists(archiveFile.get().asFile.toPath())
-    }
-}
+apply from: '../../gradle/loom-remap.gradle'
 
 jar {
     from('src/main/resources/LICENSE_mcfriend') {
@@ -278,3 +272,6 @@ if (providers.gradleProperty('companionAcceptance').isPresent()) {
         vmArgs '-Xmx1G'
     }
 }
+
+ext.mcFriendTarget = 'fabric-1.21.1'
+apply from: '../../gradle/shared-sources.gradle'

@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.face;
 import net.minecraft.text.LiteralText;
 
@@ -11,7 +8,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -22,50 +18,29 @@ import net.minecraft.world.World;
 
 public class EyeWand
 extends Item {
-    private static volatile Vec3d target;
-    private static volatile RegistryKey<World> where;
-    private static volatile Entity alive;
+    private static final WandTarget<Entity, Vec3d> TARGET = new WandTarget<>();
 
     public EyeWand(Item.Settings properties) {
         super(properties);
     }
 
     public static Vec3d target(World level) {
-        RegistryKey<World> world3 = where;
-        if (world3 == null || !world3.equals(level.getRegistryKey())) {
-            return null;
-        }
-        Entity who2 = alive;
-        if (who2 != null) {
-            if (who2.removed || who2.getEntityWorld() != level) {
-                alive = null;
-            } else {
-                return new Vec3d(who2.getX(), who2.getEyeY(), who2.getZ());
-            }
-        }
-        return target;
+        return TARGET.target(level.getRegistryKey(), entity ->
+            !entity.removed && entity.getEntityWorld() == level ? new Vec3d(entity.getX(), entity.getEyeY(), entity.getZ()) : null);
     }
 
-    public static boolean alive() {
-        Entity who2 = alive;
-        return who2 != null && !who2.removed;
-    }
+    public static boolean alive() { return TARGET.alive(entity -> !entity.removed); }
 
-    public static void forget() {
-        target = null;
-        where = null;
-        alive = null;
-    }
+    public static void forget() { TARGET.clear(); }
 
     public ActionResult useOnBlock(ItemUsageContext context) {
         World level = context.getWorld();
         if (level.isClient) {
             return ActionResult.SUCCESS;
         }
-        target = context.getHitPos();
-        where = level.getRegistryKey();
-        alive = null;
-        EyeWand.say2(context.getPlayer(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", EyeWand.target.x, EyeWand.target.y, EyeWand.target.z));
+        Vec3d target = context.getHitPos();
+        TARGET.select(level.getRegistryKey(), target, null);
+        EyeWand.say2(context.getPlayer(), String.format("[глаза] смотрит сюда: %.1f %.1f %.1f", target.x, target.y, target.z));
         return ActionResult.CONSUME;
     }
 
@@ -74,9 +49,7 @@ extends Item {
         if (level.isClient) {
             return ActionResult.SUCCESS;
         }
-        alive = entity;
-        target = new Vec3d(entity.getX(), entity.getEyeY(), entity.getZ());
-        where = level.getRegistryKey();
+        TARGET.select(level.getRegistryKey(), new Vec3d(entity.getX(), entity.getEyeY(), entity.getZ()), entity);
         EyeWand.say2(user, "[глаза] смотрит на " + entity.getName().getString() + " — цель живая, плавание слабее");
         return ActionResult.CONSUME;
     }

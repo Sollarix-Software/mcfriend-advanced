@@ -3,11 +3,6 @@ package net.donila.friend.client.okno;
 import net.donila.friend.platform.ClientOnly;
 
 import io.netty.buffer.Unpooled;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.donila.friend.okno.BoryaWindowWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -29,15 +24,8 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 
 @ClientOnly
-public final class WorldCopy implements BlockAndTintGetter {
+public final class WorldCopy extends WindowSections implements BlockAndTintGetter {
     public static final WorldCopy HE = new WorldCopy();
-    private final Long2ObjectOpenHashMap<WorldCopy.Piece> piece2 = new Long2ObjectOpenHashMap();
-    final LongOpenHashSet dirty = new LongOpenHashSet();
-    final LongArrayList cleared = new LongArrayList();
-    private final Long2IntOpenHashMap top2 = new Long2IntOpenHashMap();
-    private int borya = -1;
-    private long lastWhere = Long.MIN_VALUE;
-    private WorldCopy.Piece last;
 
     private WorldCopy() {
     }
@@ -50,118 +38,30 @@ public final class WorldCopy implements BlockAndTintGetter {
     }
 
     void take2(BoryaWindowWorld m, Registry<Biome> place2) {
-        if (m.borya() != this.borya) {
-            this.clearAway();
-            this.borya = m.borya();
-        }
-
-        for (long where : m.byTake()) {
-            if (this.piece2.remove(where) != null) {
-                this.cleared.add(where);
-                this.dirty.remove(where);
-                this.neighbor(where);
-            }
-        }
-
-        for (BoryaWindowWorld.Piece toward : m.piece2()) {
+        apply(m, toward -> {
             LevelChunkSection section = new LevelChunkSection(place2);
-
-            try {
-                section.read(new FriendlyByteBuf(Unpooled.wrappedBuffer(toward.block2())));
-            } catch (RuntimeException e) {
-                continue;
-            }
-
-            this.piece2.put(toward.where(), new WorldCopy.Piece(section, layer2(toward.sky()), layer2(toward.lightN())));
-            this.dirty.add(toward.where());
-            this.neighbor(toward.where());
-        }
-
-        this.lastWhere = Long.MIN_VALUE;
-        this.last = null;
-        this.top2.clear();
+            section.read(new FriendlyByteBuf(Unpooled.wrappedBuffer(toward.block2())));
+            return new Piece(section, layer2(toward.sky()), layer2(toward.lightN()));
+        });
     }
 
-    private void neighbor(long where) {
-        for (Direction d : Direction.values()) {
-            long neighbor = SectionPos.offset(where, d);
-            if (this.piece2.containsKey(neighbor)) {
-                this.dirty.add(neighbor);
-            }
-        }
+    @Override long sectionKey(int x, int y, int z) { return SectionPos.asLong(x, y, z); }
+    @Override int sectionX(long key) { return SectionPos.x(key); }
+    @Override int sectionY(long key) { return SectionPos.y(key); }
+    @Override int sectionZ(long key) { return SectionPos.z(key); }
+
+    @Override boolean solid(Piece piece, int x, int y, int z) {
+        BlockState block = piece.block2.getBlockState(x, y, z);
+        return block.blocksMotion() || !block.getFluidState().isEmpty();
     }
 
     private static DataLayer layer2(byte[] b) {
         return b.length == 2048 ? new DataLayer(b) : new DataLayer(b.length > 0 ? b[0] & 15 : 0);
     }
 
-    void clearAway() {
-        this.cleared.addAll(this.piece2.keySet());
-        this.piece2.clear();
-        this.dirty.clear();
-        this.borya = -1;
-        this.top2.clear();
-        this.lastWhere = Long.MIN_VALUE;
-        this.last = null;
-    }
-
-    boolean exists(long where) {
-        return this.piece2.containsKey(where);
-    }
-
     LevelChunkSection section(long where) {
         WorldCopy.Piece toward = (WorldCopy.Piece)this.piece2.get(where);
         return toward == null ? null : toward.block2;
-    }
-
-    private WorldCopy.Piece piece3(int x, int y, int z) {
-        long where = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
-        if (where != this.lastWhere) {
-            this.last = (WorldCopy.Piece)this.piece2.get(where);
-            this.lastWhere = where;
-        }
-
-        return this.last;
-    }
-
-    int top(int x, int z) {
-        long key = (long)x << 32 ^ z & 4294967295L;
-        if (this.top2.containsKey(key)) {
-            return this.top2.get(key);
-        }
-
-        int sx = x >> 4;
-        int sz = z >> 4;
-        int lower = Integer.MAX_VALUE;
-        int top = Integer.MIN_VALUE;
-        LongIterator answer = this.piece2.keySet().iterator();
-
-        while (answer.hasNext()) {
-            long where = (Long)answer.next();
-            if (SectionPos.x(where) == sx && SectionPos.z(where) == sz) {
-                lower = Math.min(lower, SectionPos.y(where));
-                top = Math.max(top, SectionPos.y(where));
-            }
-        }
-
-        int answerValue = lower == Integer.MAX_VALUE ? Integer.MIN_VALUE : lower << 4;
-
-        label51:
-        for (int sy = top; sy >= lower && lower != Integer.MAX_VALUE; sy--) {
-            WorldCopy.Piece toward = (WorldCopy.Piece)this.piece2.get(SectionPos.asLong(sx, sy, sz));
-            if (toward != null) {
-                for (int ly = 15; ly >= 0; ly--) {
-                    BlockState block = toward.block2.getBlockState(x & 15, ly, z & 15);
-                    if (block.blocksMotion() || !block.getFluidState().isEmpty()) {
-                        answerValue = (sy << 4) + ly + 1;
-                        break label51;
-                    }
-                }
-            }
-        }
-
-        this.top2.put(key, answerValue);
-        return answerValue;
     }
 
     Biome place3(int x, int y, int z) {
@@ -251,6 +151,6 @@ public final class WorldCopy implements BlockAndTintGetter {
     }
 
     @ClientOnly
-    private record Piece(LevelChunkSection block2, DataLayer sky, DataLayer lightN) {
+    record Piece(LevelChunkSection block2, DataLayer sky, DataLayer lightN) {
     }
 }

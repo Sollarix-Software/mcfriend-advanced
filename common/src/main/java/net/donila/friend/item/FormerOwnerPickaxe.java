@@ -1,7 +1,5 @@
 package net.donila.friend.item;
-
 import java.util.List;
-import net.donila.friend.skills.MineProgress;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -11,11 +9,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 
-public final class FormerOwnerPickaxe {
-    private static final String MARK = "mcfriend_kirka_hozyaiki";
-    public static final int BLOCK = 40;
-    public static final int CRACKLE = 5;
-
+public final class FormerOwnerPickaxe extends PickaxeRules {
     private FormerOwnerPickaxe() {
     }
 
@@ -31,7 +25,7 @@ public final class FormerOwnerPickaxe {
         CompoundTag mark = new CompoundTag();
         mark.putBoolean("mcfriend_kirka_hozyaiki", true);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(mark));
-        s.setDamageValue(Math.max(0, s.getMaxDamage() - 40));
+        s.setDamageValue(initialDamage(s.getMaxDamage()));
         return s;
     }
 
@@ -45,7 +39,7 @@ public final class FormerOwnerPickaxe {
     }
 
     public static boolean hid(ItemStack s) {
-        return she(s) && !MineProgress.take("к1");
+        return hidden(she(s));
     }
 
     public static int remained(ItemStack s) {

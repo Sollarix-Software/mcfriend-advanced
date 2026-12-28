@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from changes import (ALL, BACKPORT, CURRENT, F16, F21, G16, G20, G21, LEGACY, N20, N21,
+from changes import (ALL, BACKPORT, CURRENT, F16, F20, F21, G16, G20, G21, LEGACY, N20, N21,
                      affected, changes, live_matrix, plan)
 
 
@@ -22,6 +22,8 @@ class Changes(unittest.TestCase):
             'versions/forge-1.20.1/forge/src/neoforge/java/Entry.java': {N20},
             'versions/forge-1.20.1/common/src/main/java/Order.java': BACKPORT,
             'loaders/neoforge-1.21.1/build.gradle': {N21},
+            'loaders/fabric-1.21.1/src/main/java/net/donila/friend/fabric/client/Entry.java': {F20, F21},
+            'loaders/fabric-1.20.1/build.gradle': {F20},
             'loaders/fabric-1.21.1/src/main/java/Entry.java': {F21},
             'loaders/forge-1.21.1/src/main/resources/META-INF/mods.toml': {G21},
             'modules/boats/legacy/java/Boat.java': LEGACY,
@@ -31,10 +33,10 @@ class Changes(unittest.TestCase):
             'common/src/main/java/Entity.java': CURRENT,
             'common/src/main/resources/assets/mcfriend/lang/en_us.json': ALL,
             'common/src/main/resources/assets/mcfriend/lines_en/gift.md': ALL,
-            'common/src/main/resources/assets/mcfriend/textures/gui/glow/bar.png': CURRENT | BACKPORT,
+            'common/src/main/resources/assets/mcfriend/textures/gui/glow/bar.png': ALL,
             'tools/ci/companions/run.py': set(),
-            'tools/ci/LlmAcceptance.java': {F21, G20},
-            '.github/actions/fabric-gradle/action.yml': {F21, F16},
+            'tools/ci/LlmAcceptance.java': {F16, F20, F21, G20},
+            '.github/actions/fabric-gradle/action.yml': {F21, F16, F20},
             'version.properties': ALL, 'gradle/mod-version.gradle': ALL,
             'new-project/build.gradle': ALL,
         }.items():
@@ -54,7 +56,7 @@ class Changes(unittest.TestCase):
         self.assertEqual(live_matrix(set()), [])
         self.assertEqual(live_matrix({G16}), [])  # dedicated Java 8 job
         rows = live_matrix(ALL)
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 9)
         self.assertEqual({row['target'] for row in rows}, ALL - {G16})
         self.assertEqual({(r['target'], r['suite']) for r in rows if 'suite' in r},
                          {(F21, 'history'), (G20, 'mods')})

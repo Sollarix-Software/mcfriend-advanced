@@ -24,11 +24,13 @@ public final class RecoveryNetwork {
         network.c2s(Buy.TYPE);
         network.s2c(State.TYPE);
         network.onServer(Buy.class, (buy, context) -> context.execute(() -> {
-            String skill = BoryaSkills.fromBit(buy.mask);
-            ServerPlayer player = context.player();
-            if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
-            if (skill != null) RecoveryModule.buy(player, skill);
-            net.donila.friend.skills.SkillSync.afterPurchase(player);
+            try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
+                String skill = BoryaSkills.fromBit(buy.mask);
+                ServerPlayer player = context.player();
+                if (context.server().getPlayerList().getPlayer(player.getUUID()) != player) return;
+                if (skill != null) RecoveryModule.buy(player, skill);
+                net.donila.friend.skills.SkillSync.afterPurchase(player);
+            }
         }));
     }
 
@@ -47,10 +49,12 @@ public final class RecoveryNetwork {
     }
 
     static void sendState(ServerPlayer player, BlockPos marker) {
-        if (!Platform.get().canSend(player, State.ID)) return;
-        int learned = (BoryaSkills.learned(BoryaSkills.FIRST_AID) ? 1 : 0)
-            | (BoryaSkills.learned(BoryaSkills.RETURN_ITEMS) ? 2 : 0);
-        Platform.get().sendToPlayer(player, new State(RecoveryModule.availability(), learned, BoryaProgress.points(), marker));
+        try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(player)) {
+            if (!Platform.get().canSend(player, State.ID)) return;
+            int learned = (BoryaSkills.learned(BoryaSkills.FIRST_AID) ? 1 : 0)
+                | (BoryaSkills.learned(BoryaSkills.RETURN_ITEMS) ? 2 : 0);
+            Platform.get().sendToPlayer(player, new State(RecoveryModule.availability(), learned, BoryaProgress.points(), marker));
+        }
     }
 
     @ClientOnly

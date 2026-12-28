@@ -1,7 +1,7 @@
 package net.donila.friend.task;
 
 import net.minecraft.util.math.Box;
-import net.donila.friend.module.FriendModules;
+import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.SecurityCraftProtection;
 import net.minecraft.util.math.BlockPos;
@@ -14,7 +14,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TameableEntity;
 
-public final class IntegrationWorld {
+public final class IntegrationWorld extends IntegrationReactions<Entity, MobEntity> {
+    private static final IntegrationWorld INSTANCE = new IntegrationWorld();
     private IntegrationWorld() {}
 
     public static boolean legacy() { return true; }
@@ -22,11 +23,6 @@ public final class IntegrationWorld {
     public static long time(BoryaEntity who) { return who.getEntityWorld().getTime(); }
     public static boolean interval(BoryaEntity who, int ticks) { return who.age % ticks == 0; }
     public static boolean night(BoryaEntity who) { return who.getEntityWorld().isNight(); }
-    public static boolean sheltered(BoryaEntity who) {
-        if (!who.burrowOpens().isEmpty()) return true;
-        return who.tasks().current() instanceof Foe && interval(who, 20)
-            && ((Foe) who.tasks().current()).inClosedShelter(who);
-    }
 
     /** Weather2 does not exist for 1.16.5, so there is no upstream position to measure. */
     public static double flatDistance(BoryaEntity who, Object point) {
@@ -42,10 +38,9 @@ public final class IntegrationWorld {
         return false;
     }
 
-    public static boolean noisyWork(BoryaEntity who) {
-        Task work = who.tasks().current();
-        return work instanceof Mines || work instanceof DigsStone || work instanceof Wood
-            || work instanceof Blocks || work instanceof Dismantle;
+    static String vanillaType(MobEntity mob) {
+        Identifier id = species(mob);
+        return id != null && "minecraft".equals(id.getNamespace()) ? id.getPath() : "";
     }
 
     private static Identifier species(MobEntity mob) {
@@ -56,86 +51,42 @@ public final class IntegrationWorld {
         return mob instanceof TameableEntity && ((TameableEntity) mob).isTamed();
     }
 
-    static boolean dangerous(MobEntity mob) {
-        if (mob == null || !WildlifeModule.enabled() || tamed(mob)) return false;
-        Identifier id = species(mob);
-        return WildlifeModule.dangerous(id.getNamespace(), id.getPath());
+    MobEntity mob(Object source) { return source instanceof MobEntity ? (MobEntity)source : null; }
+    Iterable<MobEntity> enemies(BoryaEntity who) { return who.enemy().angry2(); }
+    Iterable<MobEntity> around(BoryaEntity who, double radius, Predicate<MobEntity> filter) {
+        return who.getEntityWorld().getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(radius), filter);
     }
-
-    static MobEntity retreatFrom(BoryaEntity who) {
-        if (!WildlifeModule.enabled() && !ZombieAwarenessModule.alarmed(who)) return null;
-        Object fireThreat = WildlifeModule.fireThreat(who);
-        if (fireThreat instanceof MobEntity) {
-            MobEntity dragon = (MobEntity) fireThreat;
-            if (dragon.isAlive() && dragon.getEntityWorld() == who.getEntityWorld()) return dragon;
-        }
-        MobEntity nearest = nearbyDragon(who);
-        double range = nearest == null ? 12.0 : Math.min(12.0, nearest.distanceTo(who));
-        for (MobEntity mob : who.enemy().angry2()) {
-            double distance = mob.distanceTo(who);
-            if (!mob.isAlive() || mob.isInvisible() || distance >= range) continue;
-            boolean flee = distance <= 7.0 && dangerous(mob) || ZombieAwarenessModule.retreat(who, mob);
-            if (flee && who.canSee(mob)) {
-                range = distance;
-                nearest = mob;
-            }
-        }
-        return nearest;
+    Iterable<Entity> sounds(BoryaEntity who, double radius, Class<?> scent) {
+        return who.getEntityWorld().getOtherEntities(who, who.getBoundingBox().expand(radius), scent::isInstance);
     }
-
-    private static MobEntity nearbyDragon(BoryaEntity who) {
-        if (!FriendModules.enabled(WildlifeModule.ICE_AND_FIRE)
-                || !FriendModules.option(WildlifeModule.ICE_AND_FIRE + ".avoidance", true)) return null;
-        MobEntity nearest = null;
-        double distance = 18.0;
-        for (MobEntity mob : who.getEntityWorld().getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(18),
-                candidate -> candidate.isAlive() && !candidate.isInvisible() && !tamed(candidate))) {
-            Identifier id = species(mob);
-            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
-            double nearby = mob.distanceTo(who);
-            if (nearby < distance && who.canSee(mob)) {
-                nearest = mob;
-                distance = nearby;
-            }
-        }
-        return nearest;
+    Iterable<BoryaEntity> inFire(MobEntity dragon, double x, double y, double z, double r, double h) {
+        Box area = new Box(x - r, y - h, z - r, x + r, y + h, z + r);
+        return dragon.getEntityWorld().getEntitiesByClass(BoryaEntity.class, area, who -> true);
     }
-
-    public static void dragonFire(Object source, double x, double y, double z) {
-        if (!(source instanceof MobEntity)) return;
-        MobEntity dragon = (MobEntity) source;
-        if (dragon.getEntityWorld().isClient) return;
-        Box area = new Box(x - 6, y - 4, z - 6, x + 6, y + 4, z + 6);
-        for (BoryaEntity who : dragon.getEntityWorld().getEntitiesByClass(BoryaEntity.class, area,
-                candidate -> candidate.isAlive() && !candidate.perished())) {
-            WildlifeModule.rememberFire(who, dragon);
-        }
+    boolean serverSide(MobEntity dragon) { return !dragon.getEntityWorld().isClient; }
+    boolean sameWorld(BoryaEntity who, MobEntity other) { return who.getEntityWorld() == other.getEntityWorld(); }
+    boolean alive(MobEntity target) { return target.isAlive(); }
+    boolean invisible(MobEntity target) { return target.isInvisible(); }
+    boolean domesticated(MobEntity target) { return tamed(target); }
+    boolean visible(BoryaEntity who, MobEntity target) { return who.canSee(target); }
+    boolean playerNearby(BoryaEntity who, double radius) {
+        return who.getEntityWorld().getClosestPlayer(who, radius) != null;
     }
+    double distance(BoryaEntity who, Entity target) { return target.distanceTo(who); }
+    String namespace(MobEntity target) { return species(target).getNamespace(); }
+    String kind(MobEntity target) { return species(target).getPath(); }
+    String name(MobEntity target) { return target.getName().getString(); }
 
-    public static void observeWildlife(BoryaEntity who, WildlifeModule module) {
-        if (who.getEntityWorld().getClosestPlayer(who, 16.0) == null) return;
-        for (MobEntity mob : who.getEntityWorld().getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(12.0),
-                other -> other.isAlive() && !other.isInvisible() && module.id().equals(species(other).getNamespace()))) {
-            if (mob.distanceTo(who) <= 12.0 && who.canSee(mob)) {
-                module.observe(who, species(mob).getPath(), mob.getName().getString(), tamed(mob));
-            }
-        }
-    }
-
+    static boolean dangerous(MobEntity other) { return INSTANCE.threat(other); }
+    static MobEntity retreatFrom(BoryaEntity who) { return INSTANCE.retreat(who); }
+    public static void dragonFire(Object source, double x, double y, double z) { INSTANCE.fire(source, x, y, z); }
+    public static void observeWildlife(BoryaEntity who, WildlifeModule module) { INSTANCE.watch(who, module); }
     public static boolean crowd(BoryaEntity who, ZombieAwarenessModule.UpstreamPredicate enhanced)
             throws ReflectiveOperationException {
-        int count = 0;
-        for (MobEntity mob : who.enemy().angry2()) {
-            if (mob.isAlive() && mob.distanceTo(who) <= 12.0 && enhanced.test(mob) && ++count >= 3) return true;
-        }
-        return false;
+        return INSTANCE.crowded(who, enhanced);
     }
-
     public static boolean soundNearby(BoryaEntity who, Class<?> scent, ZombieAwarenessModule.UpstreamPredicate sound)
             throws ReflectiveOperationException {
-        for (Entity entity : who.getEntityWorld().getOtherEntities(who, who.getBoundingBox().expand(10.0), scent::isInstance)) {
-            if (entity.distanceTo(who) <= 10.0 && sound.test(entity)) return true;
-        }
-        return false;
+        return INSTANCE.heard(who, scent, sound);
     }
 }

@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.food;
 
 import net.minecraft.item.FoodComponent;
@@ -29,52 +26,39 @@ public final class Food {
         return food == null ? 0.0 : (double)food.getHunger() / 2.0;
     }
 
+    private static final Rations<Inventory, ItemStack> PORTIONS = new Rations<Inventory, ItemStack>() {
+        protected ItemStack empty() { return ItemStack.EMPTY; }
+        protected int size(Inventory bag) { return bag.size(); }
+        protected ItemStack get(Inventory bag, int slot) { return bag.getStack(slot); }
+        protected boolean edible(ItemStack stack) { return Food.edible(stack); }
+        protected double nutrition(ItemStack stack) { return Food.restores(stack); }
+        protected int count(ItemStack stack) { return stack.getCount(); }
+        protected boolean consumeLast(ItemStack stack) {
+            stack.decrement(1);
+            return stack.isEmpty();
+        }
+        protected void clear(Inventory bag, int slot) { bag.setStack(slot, ItemStack.EMPTY); }
+        protected void changed(Inventory bag) { bag.markDirty(); }
+    };
+
     public static ItemStack best(Inventory bag, double room) {
-        ItemStack best = ItemStack.EMPTY;
-        double most = 0.0;
-        if (bag == null || room <= 0.0) {
-            return best;
-        }
-        for (int slot = 0; slot < bag.size(); ++slot) {
-            double gives;
-            ItemStack stack = bag.getStack(slot);
-            if (!Food.edible(stack) || !((gives = Food.restores(stack)) <= room) || !(gives > most)) continue;
-            most = gives;
-            best = stack;
-        }
-        return best;
+        return PORTIONS.choose(bag, room, false);
     }
 
     public static ItemStack modest(Inventory bag, double room) {
-        ItemStack best = ItemStack.EMPTY;
-        double least = Double.MAX_VALUE;
-        if (bag == null || room <= 0.0) {
-            return best;
-        }
-        for (int slot = 0; slot < bag.size(); ++slot) {
-            double gives;
-            ItemStack stack = bag.getStack(slot);
-            if (!Food.edible(stack) || !((gives = Food.restores(stack)) <= room) || !(gives < least)) continue;
-            least = gives;
-            best = stack;
-        }
-        return best;
+        return PORTIONS.choose(bag, room, true);
+    }
+
+    public static ItemStack modest(Inventory bag, double room, java.util.function.Predicate<ItemStack> allowed) {
+        return PORTIONS.choose(bag, room, true, allowed);
+    }
+
+    public static double stock(Inventory bag, java.util.function.Predicate<ItemStack> allowed) {
+        return PORTIONS.stock(bag, allowed);
     }
 
     public static ItemStack smallest(Inventory bag) {
-        ItemStack best = ItemStack.EMPTY;
-        double least = Double.MAX_VALUE;
-        if (bag == null) {
-            return best;
-        }
-        for (int slot = 0; slot < bag.size(); ++slot) {
-            double gives;
-            ItemStack stack = bag.getStack(slot);
-            if (!Food.edible(stack) || !((gives = Food.restores(stack)) < least)) continue;
-            least = gives;
-            best = stack;
-        }
-        return best;
+        return modest(bag, Double.POSITIVE_INFINITY);
     }
 
     public static int chewTicks(ItemStack stack) {
@@ -87,18 +71,6 @@ public final class Food {
     }
 
     public static double eat(Inventory bag, ItemStack stack) {
-        if (bag == null || !Food.edible(stack)) {
-            return 0.0;
-        }
-        double gives = Food.restores(stack);
-        stack.decrement(1);
-        for (int slot = 0; slot < bag.size(); ++slot) {
-            if (bag.getStack(slot) != stack || !stack.isEmpty()) continue;
-            bag.setStack(slot, ItemStack.EMPTY);
-            break;
-        }
-        bag.markDirty();
-        return gives;
+        return PORTIONS.eat(bag, stack);
     }
 }
-

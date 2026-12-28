@@ -75,6 +75,40 @@ def death_drop_check(server, minecraft, phase):
         server.condition(condition, f"CI_DROP_{count}_{phase.upper()}")
 
 
+def legacy_active_companion(server):
+    """Run the restored companion on a dedicated server after the save assertions."""
+    server.send("time set day")
+    server.send(f"data merge entity {ENTITY} {{NoAI:0b,NoGravity:0b,Invulnerable:0b}}")
+    server.condition(f"if entity {ENTITY} unless entity {ENTITY[:-1]},nbt={{NoAI:1b}}]",
+                     "CI_LIVE_BRAIN_ENABLED")
+    server.send("scoreboard objectives add ci_clock dummy")
+
+    def wait_ticks(ticks):
+        # Count game ticks, including on slow CI hosts where wall time is unreliable.
+        marker = f"CI_LIVE_TICKS_{ticks}"
+        server.send("execute store result score start ci_clock run time query gametime")
+        for _ in range(90):
+            server.send("execute store result score now ci_clock run time query gametime")
+            server.send("scoreboard players operation now ci_clock -= start ci_clock")
+            server.send(f"execute if score now ci_clock matches {ticks}.. if entity {ENTITY} run say {marker}")
+            try:
+                server.await_log(marker, 1)
+                return
+            except RuntimeError:
+                if server.process.poll() is not None:
+                    raise
+        raise RuntimeError(f"Companion did not survive {ticks} ticks")
+
+    wait_ticks(100)
+    server.send(f"effect give {ENTITY} minecraft:instant_damage 1 6 true")
+    server.condition(f'if entity {ENTITY[:-1]},nbt={{"Погиб":1b}}]', "CI_LIVE_FAINT")
+    server.send("borya wakeup")
+    server.condition(f'if entity {ENTITY[:-1]},nbt={{"Погиб":0b}}]', "CI_LIVE_AWAKE")
+    wait_ticks(150)
+    server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan","Погиб":0b}}]',
+                     "CI_LIVE_SCARF")
+
+
 def skills_checkpoint(path):
     data = gzip.decompress(path.read_bytes())
     # Match the named tags in the fixture, including NBT type and key length.
@@ -94,7 +128,7 @@ def skills_checkpoint(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=sorted(DIGESTS))
+    parser.add_argument("target", choices=sorted(set(DIGESTS) | {"fabric-1.20.1"}))
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--baseline", choices=("1.0.8", "1.0.9"), default="1.0.9")
@@ -108,11 +142,17 @@ def main():
     data = directory / WORLD / "data"
     old_skills_file(data, DATA_VERSIONS[minecraft], SKILLS, LIVED, SPENT)
 
-    baseline_name = f"mcfriend-{args.baseline}-{minecraft}-{loader}.jar"
-    baseline = directory / baseline_name
-    download(f"{RELEASE}/v{args.baseline}/{baseline_name}", baseline)
-    if hashlib.sha256(baseline.read_bytes()).hexdigest() != digests[target]:
-        raise RuntimeError(f"Unexpected digest for {baseline_name}")
+    if target == "fabric-1.20.1":
+        # Neither historical release shipped this target. Seed a legacy fixture and
+        # verify two independent restarts with the actual candidate under Java 17.
+        baseline = args.jar
+        print("Fabric 1.20.1: fixture round trip with the candidate JAR", flush=True)
+    else:
+        baseline_name = f"mcfriend-{args.baseline}-{minecraft}-{loader}.jar"
+        baseline = directory / baseline_name
+        download(f"{RELEASE}/v{args.baseline}/{baseline_name}", baseline)
+        if hashlib.sha256(baseline.read_bytes()).hexdigest() != digests[target]:
+            raise RuntimeError(f"Unexpected digest for {baseline_name}")
 
     jdk = "JAVA_HOME_8_X64" if target == "forge-1.16.5" else "JAVA_HOME_17_X64" if minecraft == "1.20.1" else None
     java = "java"
@@ -124,7 +164,7 @@ def main():
     if target == "fabric-1.16.5":
         install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
     elif loader == "fabric":
-        version = "0.116.15+1.21.1"
+        version = "0.92.6+1.20.1" if minecraft == "1.20.1" else "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  mods / "fabric-api.jar")
 
@@ -207,13 +247,18 @@ def main():
                 if minecraft == "1.16.5":
                     gift = ('FriendshipGift:{id:"minecraft:apple",Count:3b},FriendshipRecipient:[I;0,0,0,167],'
                             'FriendshipGiftUntil:9000000L,FriendshipApologyUntil:70000L,'
-                            'RescueOwner:[I;0,0,0,167],RescueSlot0:{id:"minecraft:diamond",Count:1b}')
+                            'FriendshipForgiveUntil:80000L,RescueOwner:[I;0,0,0,167],'
+                            'RescueSlot0:{id:"minecraft:diamond",Count:1b},'
+                            'RescueSlot1:{id:"minecraft:iron_ingot",Count:17b},'
+                            'RescueSlot2:{id:"minecraft:stone",Count:64b}')
                 if phase == "after":
                     server.send(f"data merge entity {ENTITY} {{{gift}}}")
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{gift}}}]", f"CI_FRIENDSHIP_{phase.upper()}")
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")
+            if minecraft == "1.16.5" and phase == "reopen":
+                legacy_active_companion(server)
 
         progress = skills_checkpoint(data / "mcfriend_skills.dat")
         if progress <= last_progress:

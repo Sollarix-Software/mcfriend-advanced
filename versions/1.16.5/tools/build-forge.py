@@ -34,7 +34,7 @@ def exported_classpath(name):
 
 # #70: реплики и переводы общие с 1.21.1 и лежат в корневом common/src/main/resources.
 SHARED_RESOURCES = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "common", "src", "main", "resources")
-SHARED_DIRS = ("assets/mcfriend/lines", "assets/mcfriend/lang")
+SHARED_DIRS = ("assets/mcfriend/textures/gui/glow", "assets/mcfriend/lines", "assets/mcfriend/lang")
 
 
 def shared_dirs():
@@ -177,8 +177,16 @@ def main():
     if not sources:
         sys.exit("no sources in " + SRC8)
 
-    if os.path.isdir(os.path.join(BUILD, "common8")):
-        shutil.rmtree(os.path.join(BUILD, "common8"))
+    # Compile the Java 8 core directly, outside the legacy source transformer.
+    core = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "core", "src", "main", "java")
+    for directory, _, files in os.walk(core):
+        sources.extend(os.path.join(directory, name) for name in files if name.endswith(".java"))
+
+    # MappingTool writes individual files. Reusing its output would package
+    # removed classes (including nested screen classes) on incremental builds.
+    for generated in (os.path.join(BUILD, "common8"), MCP):
+        if os.path.isdir(generated):
+            shutil.rmtree(generated)
     os.makedirs(CLASSES, exist_ok=True)
 
     classpath = exported_classpath("common-classpath.txt")

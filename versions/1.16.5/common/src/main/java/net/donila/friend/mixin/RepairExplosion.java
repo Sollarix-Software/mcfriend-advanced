@@ -1,8 +1,6 @@
 package net.donila.friend.mixin;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.List;
+import net.donila.friend.entity.BlastLog;
 import net.donila.friend.task.HomeRepair;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.world.World;
@@ -22,44 +20,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Explosion.class)
 public abstract class RepairExplosion {
     @Shadow @Final private World world;
-    @Unique private Map<BlockPos, BlockState> mcfriend$before;
-    @Unique private List<BoryaEntity> mcfriend$builders;
+    @Unique private BlastLog<BlockPos, BlockState> mcfriend$blast;
 
     @Inject(method = "affectWorld", at = @At("HEAD"))
     private void mcfriend$capture(boolean particles, CallbackInfo info) {
         if (!(world instanceof ServerWorld)) return;
-        for (BlockPos pos : ((Explosion) (Object) this).getAffectedBlocks()) {
-            BlockState state = world.getBlockState(pos);
-            if (state.isAir()) continue;
-            if (mcfriend$builders == null) {
-                mcfriend$builders = world.getEntitiesByClass(BoryaEntity.class, new Box(pos).expand(96), who -> true);
-                if (mcfriend$builders.isEmpty()) {
-                    mcfriend$builders = null;
-                    return;
-                }
-            }
-            boolean relevant = false;
-            for (BoryaEntity who : mcfriend$builders) {
-                net.donila.friend.home.HomeMemory.Home home = who.home().home();
-                if (home != null && HomeRepair.inRepairZone(home, pos)) {
-                    relevant = true;
-                    break;
-                }
-            }
-            if (!relevant) continue;
-            if (mcfriend$before == null) mcfriend$before = new LinkedHashMap<>();
-            mcfriend$before.put(pos.toImmutable(), state);
-        }
+        mcfriend$blast = new BlastLog<>();
+        mcfriend$blast.capture(((Explosion) (Object) this).getAffectedBlocks(), world::getBlockState, BlockState::isAir,
+            pos -> world.getEntitiesByClass(BoryaEntity.class, new Box(pos).expand(BlastLog.SEARCH_RADIUS), who -> true),
+            HomeRepair::inRepairZone, BlockPos::toImmutable);
     }
 
     @Inject(method = "affectWorld", at = @At("RETURN"))
     private void mcfriend$damage(boolean particles, CallbackInfo info) {
-        if (mcfriend$builders == null) return;
-        for (BoryaEntity who : mcfriend$builders) {
-            if (mcfriend$before == null || !who.isAlive()) continue;
-            who.homeRepair().recordBlast(who, (ServerWorld) world, mcfriend$before);
-        }
-        mcfriend$before = null;
-        mcfriend$builders = null;
+        if (mcfriend$blast == null) return;
+        mcfriend$blast.record((who, before) -> who.homeRepair().recordBlast(who, (ServerWorld) world, before));
+        mcfriend$blast = null;
     }
 }

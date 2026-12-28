@@ -40,18 +40,6 @@ SITES = [
         '        return was instanceof ItemStack && arrived instanceof ItemStack ? ItemStack.areEqual((ItemStack) was, (ItemStack) arrived) : Objects.equals(was, arrived);',
     ),
     (
-        "net/donila/friend/okno/WorldAroundBorya.java",
-        """        if (!(borya.getEntityWorld() instanceof ServerWorld world3)) {
-            return null;
-        } else {
-""",
-        """        if (!(borya.getEntityWorld() instanceof ServerWorld)) {
-            return null;
-        } else {
-            ServerWorld world3 = (ServerWorld) borya.getEntityWorld();
-""",
-    ),
-    (
         "net/donila/friend/okno/BoryaWindowBeings.java",
         """        if (e instanceof LivingEntity alive) {
             return tookOffAlive(alive);
@@ -83,46 +71,6 @@ SITES = [
 """,
     ),
     (
-        "net/donila/friend/client/skills/SkillHover.java",
-        """        SkillSounds.sound(switch (with.soundSword() == null ? "weak" : with.soundSword()) {
-            case "strong" -> SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
-            case "sweep" -> SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP;
-            default -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
-        }, this.n2.thunderIcon(), 1.0);
-""",
-        """        String soundKind = with.soundSword() == null ? "weak" : with.soundSword();
-        SkillSounds.sound("strong".equals(soundKind) ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
-                : "sweep".equals(soundKind) ? SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
-                : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, this.n2.thunderIcon(), 1.0);
-""",
-    ),
-    (
-        "net/donila/friend/place/Book.java",
-        """        out.append(switch (note.whose.ordinal()) {
-            default -> throw new IllegalStateException(null, null);
-            case 0 -> "твой";
-            case 1 -> "чужой";
-            case 2 -> "чей — не знаю";
-        });
-""",
-        """        String ownership;
-        switch (note.whose.ordinal()) {
-            case 0:
-                ownership = "твой";
-                break;
-            case 1:
-                ownership = "чужой";
-                break;
-            case 2:
-                ownership = "чей — не знаю";
-                break;
-            default:
-                throw new IllegalStateException(null, null);
-        }
-        out.append(ownership);
-""",
-    ),
-    (
         "net/donila/friend/okno/TaskLine.java",
         '        ItemStack what = b.tasks().current() instanceof Crafts m ? m.master() : ItemStack.EMPTY;',
         '        ItemStack what = b.tasks().current() instanceof Crafts ? ((Crafts) b.tasks().current()).master() : ItemStack.EMPTY;',
@@ -132,26 +80,11 @@ SITES = [
         'e instanceof PlayerEntity player ? player.getGameProfile() : null,',
         'e instanceof PlayerEntity ? ((PlayerEntity) e).getGameProfile() : null,',
     ),
-    (
-        "net/donila/friend/face/FacePanel.java",
-        'exchange.getRequestBody().readNBytes(0x100001)',
-        'net.donila.friend.J8.readNBytes(exchange.getRequestBody(), 0x100001)',
-    ),
-    (
-        "net/donila/friend/talk/Lines.java",
-        'text.append(text.isEmpty() ? "" : " ")',
-        'text.append(text.length() == 0 ? "" : " ")',
-    ),
-    (
-        "net/donila/friend/entity/BoryaEntity.java",
-        'this.getSleepingPosition().isEmpty()',
-        '!this.getSleepingPosition().isPresent()',
-    ),
 ]
 
 # The one switch expression that lives inside a parenthesised assignment in an
 # `if` condition: `if (yes = (switch (condition = iterator.next()) { ... })) {`.
-LINES_FILE = "net/donila/friend/talk/Lines.java"
+LINES_FILE = "net/donila/friend/talk/LineWorld.java"
 LINES_PREFIX = "if (yes = (switch (condition = iterator.next()) {"
 
 
@@ -221,35 +154,11 @@ def fix_lines():
     return 1
 
 
-def fix_stackwalker():
-    """`FromWhere` uses StackWalker (Java 9); Java 8 has Throwable#getStackTrace."""
-    path = ROOT / "net/donila/friend/debug/FromWhere.java"
-    text = path.read_text(encoding="utf-8")
-    field = "    private static final StackWalker MOVE = StackWalker.getInstance();\n"
-    if field not in text:
-        return 0
-    text = text.replace(field, "", 1)
-    m = re.search(r"return MOVE\.walk\((.*?)\);\n", text, re.DOTALL)
-    if not m:
-        return 0
-    body = m.group(1)
-    open_idx = body.index("->") + 2
-    chain = body[open_idx:].strip()
-    # The lambda parameter (`frames.`) must go: we stream a StackTraceElement[].
-    chain = re.sub(r'^[A-Za-z_]\w*\.', '', chain, count=1)
-    replacement = ("return java.util.Arrays.stream(new Throwable().getStackTrace())\n"
-                   "                ." + chain + ";\n")
-    text = text[:m.start()] + replacement + text[m.end():]
-    path.write_text(text, encoding="utf-8")
-    return 1
-
-
 def main():
     changed, already = apply_sites()
     lines_fixed = fix_lines()
-    stackwalker = fix_stackwalker()
-    print("post-fix sites applied: %d, already converted: %d, Lines switch: %d, stackwalker: %d"
-          % (changed, already, lines_fixed, stackwalker))
+    print("post-fix sites applied: %d, already converted: %d, Lines switch: %d"
+          % (changed, already, lines_fixed))
 
 
 if __name__ == "__main__":

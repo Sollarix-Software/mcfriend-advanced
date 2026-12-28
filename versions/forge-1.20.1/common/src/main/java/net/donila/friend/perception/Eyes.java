@@ -2,8 +2,6 @@ package net.donila.friend.perception;
 
 import net.donila.friend.platform.Platform;
 
-import java.util.ArrayList;
-import java.util.List;
 import net.donila.friend.entity.FriendEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,12 +14,17 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
-public final class Eyes {
-    private static final int RADIUS = 6;
-    private static final double FIELD_OF_VIEW = 0.5;
-    private static final int MIN_LIGHT = 5;
+public final class Eyes extends OreSight<BlockPos, Vec3, Block> {
+    private final FriendEntity friend;
+    private final Level level;
+    private final Vec3 eye;
+    private final Vec3 look;
 
-    private Eyes() {
+    Eyes(FriendEntity friend) {
+        this.friend = friend;
+        this.level = friend.level();
+        this.eye = friend.getEyePosition();
+        this.look = gaze(friend);
     }
 
     public static boolean isOre(BlockState state) {
@@ -36,57 +39,29 @@ public final class Eyes {
             .yRot(-friend.getYHeadRot() * ((float)Math.PI / 180.0F));
     }
 
-    public static List<Eyes.Sighting> look(FriendEntity friend) {
-        List<Eyes.Sighting> seen = new ArrayList<>();
-
-        for (Eyes.Sighting sighting : inspect(friend)) {
-            if (sighting.verdict() == Eyes.Verdict.SEEN) {
-                seen.add(sighting);
-            }
-        }
-
-        return seen;
-    }
-
-    public static List<Eyes.Sighting> inspect(FriendEntity friend) {
-        Level level = friend.level();
+    Iterable<BlockPos> area() {
         BlockPos center = friend.blockPosition();
-        Vec3 eye = friend.getEyePosition();
-        Vec3 look = gaze(friend);
-        List<Eyes.Sighting> result = new ArrayList<>();
-
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-6, -6, -6), center.offset(6, 6, 6))) {
-            BlockState state = level.getBlockState(pos);
-            if (isOre(state)) {
-                BlockPos here = pos.immutable();
-                Block block = state.getBlock();
-                Vec3 target = Vec3.atCenterOf(here);
-                double distance = eye.distanceTo(target);
-                BlockPos air = exposedFace(level, here);
-                if (air == null) {
-                    result.add(new Eyes.Sighting(here, block, Eyes.Verdict.BURIED, distance));
-                } else {
-                    Vec3 toTarget = target.subtract(eye).normalize();
-                    if (look.dot(toTarget) < 0.5) {
-                        result.add(new Eyes.Sighting(here, block, Eyes.Verdict.OUT_OF_VIEW, distance));
-                    } else {
-                        BlockHitResult hit = level.clip(new ClipContext(eye, target, net.minecraft.world.level.ClipContext.Block.COLLIDER, Fluid.NONE, friend));
-                        if (hit.getType() != Type.BLOCK || !hit.getBlockPos().equals(here)) {
-                            result.add(new Eyes.Sighting(here, block, Eyes.Verdict.BLOCKED, distance));
-                        } else if (level.getMaxLocalRawBrightness(air) < 5) {
-                            result.add(new Eyes.Sighting(here, block, Eyes.Verdict.TOO_DARK, distance));
-                        } else {
-                            result.add(new Eyes.Sighting(here, block, Eyes.Verdict.SEEN, distance));
-                        }
-                    }
-                }
-            }
-        }
-
-        return result;
+        return BlockPos.betweenClosed(center.offset(-RADIUS, -RADIUS, -RADIUS), center.offset(RADIUS, RADIUS, RADIUS));
     }
 
-    private static BlockPos exposedFace(Level level, BlockPos pos) {
+    BlockPos frozen(BlockPos pos) { return pos.immutable(); }
+    Block ore(BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return isOre(state) ? state.getBlock() : null;
+    }
+    Vec3 target(BlockPos pos) { return Vec3.atCenterOf(pos); }
+    double distance(Vec3 target) { return eye.distanceTo(target); }
+    double alignment(Vec3 target) { return look.dot(target.subtract(eye).normalize()); }
+    int light(BlockPos air) { return level.getMaxLocalRawBrightness(air); }
+    Sighting sighting(BlockPos pos, Block block, Verdict verdict, double distance) {
+        return new Sighting(pos, block, verdict, distance);
+    }
+    boolean hit(Vec3 target, BlockPos here) {
+        BlockHitResult hit = level.clip(new ClipContext(eye, target, net.minecraft.world.level.ClipContext.Block.COLLIDER, Fluid.NONE, friend));
+        return hit.getType() == Type.BLOCK && hit.getBlockPos().equals(here);
+    }
+
+    BlockPos exposed(BlockPos pos) {
         for (Direction dir : Direction.values()) {
             BlockPos side = pos.relative(dir);
             if (level.getBlockState(side).isAir()) {

@@ -4,6 +4,8 @@
 	"package": "net.donila.friend.mixin",
 	"compatibilityLevel": "JAVA_16",
 	"mixins": [
+		"CompanionLevelSettings",
+		"CompanionWorldData",
 		"ExampleMixin",
 		"DeathDropOrigin",
 		"PlayerDeathDrops",
@@ -28,6 +30,13 @@
 		"HangingAccess",
 		"OrbAccess",
 		"ItemAgeAccess",
+		"HitSoundAccess",
+		"CreeperTimerAccess",
+		"CartTimerAccess",
+		"EffectTypeAccess",
+		"SignLinesAccess",
+		"RecipeStacksAccess",
+		"SwimPoseAccess",
 		"SpawnNearBorya",
 		"DespawnNearBorya"
 	],

@@ -5,7 +5,6 @@ package net.donila.friend.wood;
 
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.item.Enchantments;
-import net.donila.friend.skills.OpenSkills;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
@@ -13,7 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ToolItem;
 import net.minecraft.item.ToolMaterials;
 
-public final class Axes {
+public final class Axes extends AxeChoice {
     private Axes() {
     }
 
@@ -23,29 +22,11 @@ public final class Axes {
             return 0;
         }
         ToolItem t = (ToolItem)item;
-        if (t.getMaterial() == ToolMaterials.WOOD) {
-            return 1;
-        }
-        if (t.getMaterial() == ToolMaterials.STONE || t.getMaterial() == ToolMaterials.GOLD) {
-            return 2;
-        }
-        if (t.getMaterial() == ToolMaterials.IRON) {
-            return 3;
-        }
-        if (t.getMaterial() == ToolMaterials.DIAMOND) {
-            return 4;
-        }
-        return 5;
+        return grade(t.getMaterial(), ToolMaterials.WOOD, ToolMaterials.STONE, ToolMaterials.GOLD,
+                ToolMaterials.IRON, ToolMaterials.DIAMOND);
     }
 
-    public static int can() {
-        return OpenSkills.tool();
-    }
-
-    public static boolean fit(ItemStack than) {
-        int with = Axes.tier(than);
-        return with > 0 && with <= Axes.can();
-    }
+    public static boolean fit(ItemStack axe) { return allowed(tier(axe)); }
 
     public static double speed(ItemStack axe) {
         double with = axe.getMiningSpeedMultiplier(Blocks.OAK_LOG.getDefaultState());
@@ -53,11 +34,7 @@ public final class Axes {
     }
 
     public static int rank(ItemStack axe) {
-        if (Axes.tier(axe) == 0) {
-            return 0;
-        }
-        int fast = (int)Math.min(499L, Math.round(Axes.speed(axe) * 10.0));
-        return (Axes.gold(axe) ? 1 : 500) + fast;
+        return tier(axe) == 0 ? 0 : score(gold(axe), speed(axe));
     }
 
     private static boolean gold(ItemStack axe) {
@@ -67,31 +44,11 @@ public final class Axes {
     }
 
     public static ItemStack best2(WalkerEntity who) {
-        ItemStack best2 = Axes.fit(who.getMainHandStack()) ? who.getMainHandStack() : ItemStack.EMPTY;
-        for (int i = 0; i < who.bag().size(); ++i) {
-            ItemStack s = who.bag().getStack(i);
-            if (!Axes.fit(s) || Axes.rank(s) <= Axes.rank(best2)) continue;
-            best2 = s;
-        }
-        return best2;
+        return choose(who.getMainHandStack(), ItemStack.EMPTY, who.bag().size(),
+                who.bag()::getStack, Axes::tier, Axes::rank);
     }
 
     public static int tierBy(WalkerEntity who) {
-        int with = Axes.fit(who.getMainHandStack()) ? Axes.tier(who.getMainHandStack()) : 0;
-        for (int i = 0; i < who.bag().size(); ++i) {
-            ItemStack s = who.bag().getStack(i);
-            if (!Axes.fit(s)) continue;
-            with = Math.max(with, Axes.tier(s));
-        }
-        return with;
-    }
-
-    public static int howMany(int tier, int choice) {
-        if (tier >= 4) {
-            boolean may = choice == 16 || choice == 32 || choice == 64 || tier >= 5 && choice == 128;
-            return may ? choice : 32;
-        }
-        return tier >= 2 ? 32 : 16;
+        return highest(who.getMainHandStack(), who.bag().size(), who.bag()::getStack, Axes::tier);
     }
 }
-

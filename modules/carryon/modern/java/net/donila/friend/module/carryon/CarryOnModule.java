@@ -1,5 +1,7 @@
 package net.donila.friend.module.carryon;
 
+import net.donila.friend.platform.NbtCompat;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.donila.friend.platform.Platform;
@@ -32,7 +34,7 @@ public final class CarryOnModule implements FriendModule {
     // Only the copy owned by Carry On receives the marker.
     public static void markCarried(CompoundTag saved, BoryaEntity borya) {
         if (!FriendModules.enabled("carryon")) return;
-        ListTag tags = saved.getList("Tags", 8);
+        ListTag tags = NbtCompat.list(saved, "Tags", 8);
         tags.add(StringTag.valueOf(CARRIED));
         saved.put("Tags", tags);
         if (!FriendModules.option("carryon.remarks", true) || !(borya.level() instanceof ServerLevel)) return;

@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -46,8 +45,8 @@ import net.minecraft.util.registry.Registry;
 public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements CustomPayload {
     public static final CustomPayload.Id<BoryaWindowBeings> TYPE = new CustomPayload.Id<>(McFriend.id("borya_window_beings"));
     public static final PacketCodec<PacketByteBuf, BoryaWindowBeings> CODEC = CustomPayload.codecOf(BoryaWindowBeings::written2, BoryaWindowBeings::readIt);
-    public static final double AROUND = 30.0;
-    public static final int NOT_MORE = 48;
+    public static final double AROUND = NearbyScene.RANGE;
+    public static final int NOT_MORE = NearbyScene.LIMIT;
     private static final int END = 255;
 
     public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
@@ -55,7 +54,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
     }
 
     static Scene nearby(BoryaEntity borya) {
-        Box where = borya.getBoundingBox().expand(30.0);
+        Box where = borya.getBoundingBox().expand(AROUND);
         List<Entity> nearby = borya.getEntityWorld()
             .getOtherEntities(
                 borya,
@@ -65,31 +64,14 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
                     // MARKER/INTERACTION в 1.16.5 нет; остаётся фильтр облаков эффектов
                     && ex.getType() != EntityType.AREA_EFFECT_CLOUD
             );
-        nearby.sort(Comparator.<Entity>comparingInt(ex -> ex instanceof LivingEntity ? 0 : 1).thenComparingDouble(borya::squaredDistanceTo));
-        return new Scene(nearby);
+        return new Scene(nearby, borya);
     }
 
     // Only shared for this tick. Each viewer has its own visibility history.
-    static final class Scene {
-        private final List<Entity> nearby;
-        private BoryaWindowBeings previous;
-        private final java.util.Map<Entity, Being> captured = new java.util.IdentityHashMap<>();
-
-        Scene(List<Entity> nearby) {
-            this.nearby = nearby;
-        }
-
-        BoryaWindowBeings visibleTo(WorldAroundBorya.Sent viewer) {
-            List<Being> visible = new ArrayList<>();
-            for (Entity entity : nearby) {
-                if (!WorldAroundBorya.sawBorya(viewer, entity.getX(), entity.getY() + 0.1, entity.getZ())) continue;
-                visible.add(captured.computeIfAbsent(entity, BoryaWindowBeings::tookOff));
-                if (visible.size() == NOT_MORE) break;
-            }
-            if (previous == null || !visible.equals(previous.who2())) {
-                previous = new BoryaWindowBeings(visible);
-            }
-            return previous;
+    static final class Scene extends NearbyScene<Entity> {
+        Scene(List<Entity> nearby, BoryaEntity borya) {
+            super(nearby, e -> e instanceof LivingEntity, borya::squaredDistanceTo,
+                BoryaWindowBeings::tookOff, Entity::getX, Entity::getY, Entity::getZ);
         }
     }
 
@@ -272,12 +254,12 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements C
     }
 
     private static GameProfile profileReadIt(PacketByteBuf buf) {
-        GameProfile profile = new GameProfile(buf.readUuid(), buf.readString());
+        GameProfile profile = new GameProfile(buf.readUuid(), buf.readString(32767));
         int howMany = buf.readVarInt();
         for (int i = 0; i < howMany; i++) {
-            String name = buf.readString();
-            String value = buf.readString();
-            String signature = buf.readBoolean() ? buf.readString() : null;
+            String name = buf.readString(32767);
+            String value = buf.readString(32767);
+            String signature = buf.readBoolean() ? buf.readString(32767) : null;
             profile.getProperties().put(name, new Property(name, value, signature));
         }
         return profile;

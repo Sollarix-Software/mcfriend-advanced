@@ -3,6 +3,8 @@
  */
 package net.donila.friend.mixin;
 
+import net.donila.friend.entity.MobAttention;
+
 import net.donila.friend.task.Enemies;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
@@ -27,7 +29,7 @@ public abstract class TargetGoalSwitch {
     private void mcfriendTowardNearest(CallbackInfoReturnable<Boolean> info) {
         Enemies.Goal goals2;
         TargetGoalSwitch targetGoalSwitch = this;
-        if (!(targetGoalSwitch instanceof Enemies.Goal) || !(goals2 = (Enemies.Goal)(targetGoalSwitch)).mcfriendOnPrepPlayer() || this.mob.getEntityWorld().isClient || this.mob.age - this.mcfriendCheck < 10) {
+        if (!(targetGoalSwitch instanceof Enemies.Goal) || !(goals2 = (Enemies.Goal)(targetGoalSwitch)).mcfriendOnPrepPlayer() || this.mob.getEntityWorld().isClient || !MobAttention.recheck(this.mob.age, this.mcfriendCheck)) {
             return;
         }
         this.mcfriendCheck = this.mob.age;

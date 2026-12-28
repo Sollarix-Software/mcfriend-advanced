@@ -2,10 +2,13 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.task;
+
+import net.donila.friend.shim.ServerValues;
 import net.minecraft.block.OreBlock;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Spots;
@@ -23,7 +26,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.PaneBlock;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.block.TransparentBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.enums.BedPart;
@@ -36,7 +38,6 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import java.util.Random;
@@ -46,11 +47,7 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class Sights {
-    private static final int LIMIT = 256;
     static final double FLOOR = 60.0;
-    private static final double SKY_FAR = 96.0;
-    private static final int BRIGHT = 10;
-    private static final int WILL_NOTICE_KIND = 12;
 
     private Sights() {
     }
@@ -73,11 +70,7 @@ public final class Sights {
 
     public static boolean beforeEye(Entity who, Vec3d point) {
         Vec3d to = point.subtract(new Vec3d(who.getX(), who.getEyeY(), who.getZ()));
-        double length = to.length();
-        if (length < 0.01) {
-            return true;
-        }
-        return who.getRotationVec(1.0f).dotProduct(to) / length >= Math.cos(Math.toRadians(60.0));
+        return SightSurvey.inCone(to.length(), who.getRotationVec(1.0F).dotProduct(to));
     }
 
     static boolean saw2(Entity who, Entity whomGen) {
@@ -85,60 +78,30 @@ public final class Sights {
     }
 
     static boolean sawParts(Entity who, Entity whomGen) {
-        if (whomGen.getEntityWorld() != who.getEntityWorld()) {
-            return false;
-        }
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        for (Vec3d point : Sights.point2(whomGen.getBoundingBox())) {
-            if (!Sights.beforeEye(who, point) || !Sights.sawPoint2(who, eye2, point)) continue;
-            return true;
-        }
-        return false;
+        return visible(who, whomGen, SightSurvey.View.CONE);
     }
 
     static boolean sawParts2(Entity who, Entity whomGen) {
-        if (whomGen.getEntityWorld() != who.getEntityWorld()) {
-            return false;
-        }
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        for (Vec3d point : Sights.point2(whomGen.getBoundingBox())) {
-            if (!Sights.sawPoint2(who, eye2, point)) continue;
-            return true;
-        }
-        return false;
+        return visible(who, whomGen, SightSurvey.View.ANY);
     }
 
     static boolean sawPartsAhead(Entity who, Entity whomGen) {
-        if (whomGen.getEntityWorld() != who.getEntityWorld()) {
-            return false;
-        }
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        double look3X = -Math.sin(Math.toRadians(who.getHeadYaw()));
-        double look3Z = Math.cos(Math.toRadians(who.getHeadYaw()));
-        for (Vec3d point : Sights.point2(whomGen.getBoundingBox())) {
-            double dx = point.x - eye2.x;
-            double dz = point.z - eye2.z;
-            boolean front = dx * dx + dz * dz < 1.0E-4 || look3X * dx + look3Z * dz >= 0.0;
-            if (!front || !Sights.sawPoint2(who, eye2, point)) continue;
-            return true;
-        }
-        return false;
+        return visible(who, whomGen, SightSurvey.View.AHEAD);
+    }
+
+    private static boolean visible(Entity who, Entity target, SightSurvey.View view) {
+        if (target.getEntityWorld() != who.getEntityWorld()) return false;
+        Vec3d eye = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
+        return SightSurvey.visible(view, point2(target.getBoundingBox()), who.getHeadYaw(),
+            point -> point.x - eye.x, point -> point.z - eye.z,
+            point -> beforeEye(who, point), point -> sawPoint2(who, eye, point));
     }
 
     private static List<Vec3d> point2(Box box) {
         Box inside = box.contract(0.1);
         Vec3d middle = box.getCenter();
-        ArrayList<Vec3d> point2 = new ArrayList<Vec3d>();
-        point2.add(middle);
-        point2.add(new Vec3d(middle.x, inside.maxY, middle.z));
-        for (double x : new double[]{inside.minX, inside.maxX}) {
-            for (double y : new double[]{inside.minY, inside.maxY}) {
-                for (double z : new double[]{inside.minZ, inside.maxZ}) {
-                    point2.add(new Vec3d(x, y, z));
-                }
-            }
-        }
-        return point2;
+        return SightSurvey.samples(middle, middle.x, middle.z, inside.minX, inside.minY,
+                inside.minZ, inside.maxX, inside.maxY, inside.maxZ, Vec3d::new);
     }
 
     static boolean sawPoint(Entity who, Vec3d point) {
@@ -216,13 +179,8 @@ public final class Sights {
     }
 
     public static boolean sawInCell(Entity who, BlockPos where) {
-        Vec3d[] point2;
         Vec3d with = Vec3d.ofCenter((Vec3i)where);
-        for (Vec3d point : point2 = new Vec3d[]{with, with.add(0.0, 0.45, 0.0), with.add(0.45, 0.2, 0.0), with.add(-0.45, 0.2, 0.0), with.add(0.0, 0.2, 0.45), with.add(0.0, 0.2, -0.45)}) {
-            if (!Sights.sawToCell(who, where, point)) continue;
-            return true;
-        }
-        return false;
+        return SightSurvey.visibleCell(with, with::add, point -> sawToCell(who, where, point));
     }
 
     private static boolean sawToCell(Entity who, BlockPos where, Vec3d to) {
@@ -244,23 +202,45 @@ public final class Sights {
         return blocked == false;
     }
 
+    private static final SightSurvey<World, WorldChunk, ChunkSection, BlockState> SURVEY = new SightSurvey<World, WorldChunk, ChunkSection, BlockState>() {
+        int minY(World level) { return 0; }
+        int maxY(World level) { return level.getHeight() - 1; }
+        WorldChunk loaded(World level, int cx, int cz) { return level.getChunkManager().getWorldChunk(cx, cz); }
+
+        ChunkSection section(WorldChunk chunk, int sy) {
+            return sy >= 0 && sy < chunk.getSectionArray().length ? chunk.getSectionArray()[sy] : null;
+        }
+
+        boolean mayContain(ChunkSection section, Predicate<BlockState> match) {
+            return !section.isEmpty() && section.hasAny(match);
+        }
+
+        boolean leaves(BlockState state) { return state.getBlock().isIn(BlockTags.LEAVES); }
+        boolean water(BlockState state) { return state.isOf(Blocks.WATER); }
+        int light(BlockState state) { return state.getLuminance(); }
+        boolean flower(BlockState state) {
+            return state.getBlock().isIn(BlockTags.SMALL_FLOWERS) || state.getBlock().isIn(BlockTags.TALL_FLOWERS)
+                || state.isOf(Blocks.RED_MUSHROOM) || state.isOf(Blocks.BROWN_MUSHROOM);
+        }
+
+        BlockState state(ChunkSection section, int x, int y, int z) {
+            return section.getBlockState(x, y, z);
+        }
+
+        boolean ore(BlockState state) { return Sights.ore(state); }
+        boolean curious(BlockState state) { return Sights.curious(state); }
+
+        Notable notable(Landmark kind, int x, int y, int z) {
+            return new Notable(kind, new BlockPos(x, y, z));
+        }
+
+        Thing thing(BlockState state, int x, int y, int z) {
+            return new Thing(ServerValues.blockName(state.getBlock()).getString(), new BlockPos(x, y, z), null);
+        }
+    };
+
     static Landmark landmark(BlockState state) {
-        if (state.getBlock().isIn(BlockTags.LEAVES)) {
-            return Landmark.LEAF;
-        }
-        if (state.isOf(Blocks.WATER)) {
-            return Landmark.WATER;
-        }
-        if (state.getLuminance() >= 10) {
-            return Landmark.LIGHT_N;
-        }
-        if (state.getBlock().isIn(BlockTags.SMALL_FLOWERS) || state.getBlock().isIn(BlockTags.TALL_FLOWERS) || state.isOf(Blocks.RED_MUSHROOM) || state.isOf(Blocks.BROWN_MUSHROOM)) {
-            return Landmark.FLOWER;
-        }
-        if (Sights.ore(state)) {
-            return Landmark.ORE;
-        }
-        return Sights.curious(state) ? Landmark.THING : null;
+        return SURVEY.landmark(state);
     }
 
     private static boolean ore(BlockState state) {
@@ -268,61 +248,8 @@ public final class Sights {
     }
 
     static List<Notable> landmark2(World level, Entity who, int radius, int height, Random lot) {
-        Landmark[] all = Landmark.values();
-        ArrayList<List<Notable>> along = new ArrayList<List<Notable>>();
-        int[] all2 = new int[all.length];
-        for (int i = 0; i < all.length; ++i) {
-            along.add(new ArrayList());
-        }
         BlockPos centre = who.getBlockPos();
-        int minX = centre.getX() - radius;
-        int maxX = centre.getX() + radius;
-        int minZ = centre.getZ() - radius;
-        int maxZ = centre.getZ() + radius;
-        int minY = Math.max(0, centre.getY() - height);
-        int maxY = Math.min(level.getHeight() - 1, centre.getY() + height);
-        for (int cx = minX >> 4; cx <= maxX >> 4; ++cx) {
-            for (int cz = minZ >> 4; cz <= maxZ >> 4; ++cz) {
-                WorldChunk worldChunk = level.getChunkManager().getWorldChunk(cx, cz);
-                if (worldChunk == null) continue;
-                for (int sy = minY >> 4; sy <= maxY >> 4; ++sy) {
-                    ChunkSection section;
-                    int index = sy;
-                    if (index < 0 || index >= worldChunk.getSectionArray().length || (section = worldChunk.getSectionArray()[index]).isEmpty() || !section.hasAny(state -> Sights.landmark(state) != null)) continue;
-                    int x0 = Math.max(minX, ChunkSectionPos.getBlockCoord((int)cx));
-                    int x1 = Math.min(maxX, ChunkSectionPos.getBlockCoord((int)cx) + 15);
-                    int y0 = Math.max(minY, ChunkSectionPos.getBlockCoord((int)sy));
-                    int y1 = Math.min(maxY, ChunkSectionPos.getBlockCoord((int)sy) + 15);
-                    int z0 = Math.max(minZ, ChunkSectionPos.getBlockCoord((int)cz));
-                    int z1 = Math.min(maxZ, ChunkSectionPos.getBlockCoord((int)cz) + 15);
-                    for (int y = y0; y <= y1; ++y) {
-                        for (int x = x0; x <= x1; ++x) {
-                            for (int z = z0; z <= z1; ++z) {
-                                Landmark kind = Sights.landmark(section.getBlockState(x & 0xF, y & 0xF, z & 0xF));
-                                if (kind == null) continue;
-                                int i = kind.ordinal();
-                                List take = (List)along.get(i);
-                                Notable thisName = new Notable(kind, new BlockPos(x, y, z));
-                                int n = i;
-                                all2[n] = all2[n] + 1;
-                                if (take.size() < 12) {
-                                    take.add(thisName);
-                                    continue;
-                                }
-                                int whereTo = lot.nextInt(all2[i]);
-                                if (whereTo >= 12) continue;
-                                take.set(whereTo, thisName);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        ArrayList<Notable> cameOut = new ArrayList<Notable>();
-        for (List<Notable> list : along) {
-            cameOut.addAll(list);
-        }
-        return cameOut;
+        return SURVEY.landmarks(level, centre.getX(), centre.getY(), centre.getZ(), radius, height, lot::nextInt);
     }
 
     static boolean through(BlockState block) {
@@ -337,40 +264,8 @@ public final class Sights {
         for (MobEntity alive : level.getEntitiesByClass(MobEntity.class, box, who2 -> Sights.alive((Entity)who2) && !Lines.fromAfar((Entity)who2))) {
             found.add(new Thing(alive.getType().getName().getString(), null, (Entity)alive));
         }
-        int minX = centre.getX() - radius;
-        int maxX = centre.getX() + radius;
-        int minZ = centre.getZ() - radius;
-        int maxZ = centre.getZ() + radius;
-        int minY = Math.max(0, centre.getY() - height);
-        int maxY = Math.min(level.getHeight() - 1, centre.getY() + height);
-        for (int cx = minX >> 4; cx <= maxX >> 4; ++cx) {
-            for (int cz = minZ >> 4; cz <= maxZ >> 4; ++cz) {
-                WorldChunk chunk = level.getChunkManager().getWorldChunk(cx, cz);
-                if (chunk == null) continue;
-                for (int sy = minY >> 4; sy <= maxY >> 4; ++sy) {
-                    ChunkSection section;
-                    int index = sy;
-                    if (index < 0 || index >= chunk.getSectionArray().length || (section = chunk.getSectionArray()[index]).isEmpty() || !section.hasAny(Sights::curious) || !Sights.scan(section, found, Math.max(minX, ChunkSectionPos.getBlockCoord((int)cx)), Math.min(maxX, ChunkSectionPos.getBlockCoord((int)cx) + 15), Math.max(minY, ChunkSectionPos.getBlockCoord((int)sy)), Math.min(maxY, ChunkSectionPos.getBlockCoord((int)sy) + 15), Math.max(minZ, ChunkSectionPos.getBlockCoord((int)cz)), Math.min(maxZ, ChunkSectionPos.getBlockCoord((int)cz) + 15))) continue;
-                    return found;
-                }
-            }
-        }
+        SURVEY.collect(level, centre.getX(), centre.getY(), centre.getZ(), radius, height, found);
         return found;
-    }
-
-    private static boolean scan(ChunkSection section, List<Thing> found, int x0, int x1, int y0, int y1, int z0, int z1) {
-        for (int y = y0; y <= y1; ++y) {
-            for (int x = x0; x <= x1; ++x) {
-                for (int z = z0; z <= z1; ++z) {
-                    BlockState state = section.getBlockState(x & 0xF, y & 0xF, z & 0xF);
-                    if (!Sights.curious(state)) continue;
-                    found.add(new Thing(state.getBlock().getName().getString(), new BlockPos(x, y, z), null));
-                    if (found.size() < 256) continue;
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     static boolean curious(BlockState state) {
