@@ -312,9 +312,10 @@ public final class ForgeClientAcceptance {
         BoryaEntity miner = ModEntities.BORYA.create(level);
         require(miner != null, "could not create the torch transfer fixture");
         miner.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
-        for (int slot = 0; slot < 27; slot++) {
+        for (int slot = 0; slot < BoryaSkills.bagSlots(); slot++) {
             miner.bag().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
+        require(!miner.hasBagOverflow(), "fixture must only fill unlocked bag slots");
         var inventory = player.getInventory();
         ItemStack original = inventory.getItem(0);
         try {
@@ -324,9 +325,20 @@ public final class ForgeClientAcceptance {
             require(inventory.getItem(0).getCount() == 16 && OwnMine.carriedTorchCount(miner) == 0,
                 "a full bag must leave all torches with the player");
 
+            // Donations top up to 16. Test the request and the physical slot limit separately.
+            miner.bag().setItem(0, new ItemStack(Items.TORCH, 12));
+            miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
+            miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 12 && OwnMine.carriedTorchCount(miner) == 16,
+                "a request must only take the four missing torches");
+
+            inventory.setItem(0, new ItemStack(Items.TORCH, 16));
             miner.bag().setItem(0, new ItemStack(Items.TORCH, 60));
             miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
             miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 16 && OwnMine.carriedTorchCount(miner) == 60,
+                "a stocked miner must leave donations alone");
+            net.donila.friend.task.TorchTransferAcceptance.offerStack(miner, player);
             require(inventory.getItem(0).getCount() == 12 && OwnMine.carriedTorchCount(miner) == 64,
                 "a nearly full bag must transfer only the four torches that fit");
         } finally {
