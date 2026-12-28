@@ -1,5 +1,7 @@
 package net.donila.friend.debug;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.function.IntSupplier;
 import net.donila.friend.entity.Companions;
@@ -18,6 +20,10 @@ public final class SkillsCommand extends SkillCommands<CommandSourceStack> {
     public static void register() {
         Platform.get().events().registerCommands((dispatcher, registry, environment) ->
             dispatcher.register(new SkillsCommand().tree(Commands.literal("skills").requires(source -> source.hasPermission(2)))));
+    }
+
+    @Override ArgumentType<Integer> amountType(int min, int max) {
+        return IntegerArgumentType.integer(min, max);
     }
 
     @Override int scoped(CommandSourceStack source, IntSupplier command) throws CommandSyntaxException {

@@ -55,8 +55,14 @@ abstract class WalkerSurface<W, P, D, S> {
         int y = (int)Math.floor(who.getY() + 0.01);
         P best = null;
         double nearest = Double.MAX_VALUE;
-        for (int x = (int)Math.floor(who.getBoundingBox().minX + 0.001); x <= Math.floor(who.getBoundingBox().maxX - 0.001); x++) {
-            for (int z = (int)Math.floor(who.getBoundingBox().minZ + 0.001); z <= Math.floor(who.getBoundingBox().maxZ - 0.001); z++) {
+        int minX = (int)Math.floor(who.getBoundingBox().minX + 0.001);
+        int minZ = (int)Math.floor(who.getBoundingBox().minZ + 0.001);
+        int maxX = (int)Math.floor(who.getBoundingBox().maxX - 0.001);
+        int maxZ = (int)Math.floor(who.getBoundingBox().maxZ - 0.001);
+        // An invalid box outside the world must not wrap a loop counter.
+        if (maxX == Integer.MAX_VALUE || maxZ == Integer.MAX_VALUE) return null;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
                 for (int dy = 0; dy >= -1; dy--) {
                     P cell = at(x, y + dy, z);
                     if (!standable(world, cell, height) || Math.abs(floor(world, cell) - who.getY()) > 0.05) continue;

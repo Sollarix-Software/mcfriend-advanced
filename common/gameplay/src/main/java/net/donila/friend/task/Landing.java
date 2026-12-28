@@ -234,7 +234,8 @@ public abstract class Landing<P> extends CatchUp {
         }
         double dx = home.x() - who.getX(), dz = home.z() - who.getZ();
         double length = Math.hypot(dx, dz);
-        for (int r = CHOICE_OFF_FROM; r <= Math.min(CHOICE_TO, length); r += 8) {
+        int maxRadius = (int)Math.min(CHOICE_TO, length);
+        for (int r = CHOICE_OFF_FROM; r <= maxRadius; r += 8) {
             for (double angle : new double[]{0, 0.35, -0.35, 0.7, -0.7}) {
                 double c = Math.cos(angle), s = Math.sin(angle);
                 int x = (int)Math.floor(who.getX() + (dx * c - dz * s) / length * r);

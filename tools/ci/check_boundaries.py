@@ -37,6 +37,7 @@ MAPPED_CALL = re.compile(
     r'\.\s*(?:isDay|isNight|getDayTime|setDayTime|getMaxBuildHeight|getMinBuildHeight|'
     r'getSoundType|displayClientMessage|chunkPosition)\s*\('
 )
+COMMAND_ARGUMENT = re.compile(r'\b(?:Integer|String|Long|Bool|Double|Float)ArgumentType\b')
 LOADER_API = re.compile(
     rf'\b(?:net{DOT}(?:fabricmc|minecraftforge|neoforged)|org{DOT}quiltmc|'
     rf'net{DOT}donila{DOT}friend{DOT}{LOADER})\b', re.I,
@@ -82,6 +83,7 @@ def violations(source, layer):
         # its own stable API; mapped world, item and entity names stay outside.
         checks.append((MINECRAFT, "mapped Minecraft types belong in a version adapter"))
         checks.append((MAPPED_CALL, "delegate the version-specific Minecraft call to an adapter"))
+        checks.append((COMMAND_ARGUMENT, "create serializable command argument types in a version adapter"))
     for pattern, reason in checks:
         for match in pattern.finditer(code):
             yield code.count("\n", 0, match.start()) + 1, reason

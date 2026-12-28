@@ -1,6 +1,6 @@
 package net.donila.friend.debug;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,6 +9,8 @@ import net.donila.friend.skills.*;
 
 /** The platform supplies permissions, the active player's scope and translated feedback. */
 abstract class SkillCommands<S> {
+    // The game must be able to serialize this argument when sending the command tree.
+    abstract ArgumentType<Integer> amountType(int min, int max);
     abstract int scoped(S source, IntSupplier command) throws CommandSyntaxException;
     abstract String tr(S source, String text);
     abstract void reply(S source, String text);
@@ -87,9 +89,9 @@ abstract class SkillCommands<S> {
             action.accept(c.getSource(), 1);
             return 1;
         }));
-        return literal.then(RequiredArgumentBuilder.<S, Integer>argument("amount", IntegerArgumentType.integer(min, max))
+        return literal.then(RequiredArgumentBuilder.<S, Integer>argument("amount", amountType(min, max))
             .executes(c -> scoped(c.getSource(), () -> {
-                action.accept(c.getSource(), IntegerArgumentType.getInteger(c, "amount"));
+                action.accept(c.getSource(), c.getArgument("amount", Integer.class));
                 return 1;
             })));
     }

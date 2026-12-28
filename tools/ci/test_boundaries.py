@@ -33,6 +33,7 @@ class Boundaries(unittest.TestCase):
 
     def test_indirect_mapped_calls(self):
         self.reject(GAMEPLAY, "if (s.level.isNight()) offer();",
+                    "builder.argument(name, IntegerArgumentType.integer(1, 100));",
                     "long time = world(actor).getDayTime();",
                     "player.displayClientMessage(message, true);")
         self.assertEqual(list(violations("if (s.night()) offer();", GAMEPLAY)), [])
