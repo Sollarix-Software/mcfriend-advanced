@@ -187,7 +187,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y xvfb xauth libgl1-mesa-dri
           mkdir -p run/saves
-          cp -a "$RUNNER_TEMP/world-upgrade/ci-upgrade" run/saves/
+          world=ci-upgrade
+          if [[ "${{ matrix.target }}" == fabric-1.16.5 ]]; then
+            world=ci-upgrade-client
+          fi
+          cp -a "$RUNNER_TEMP/world-upgrade/$world" run/saves/ci-upgrade
           printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
             'pauseOnLostFocus:false' 'maxFps:45' > run/options.txt
           timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \

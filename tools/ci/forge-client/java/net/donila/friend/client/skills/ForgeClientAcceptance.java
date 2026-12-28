@@ -58,7 +58,7 @@ public final class ForgeClientAcceptance {
     private static int boryaPointsAfterUnlock;
 
     private enum Stage {
-        TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
+        TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
         OPEN_BUILDING, AWARD_BUILDING_POINTS, BUY_BUILDING_I, BUY_BUILDING_II, CLOSE_BUILDING,
         AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL, DONE
     }
@@ -109,7 +109,11 @@ public final class ForgeClientAcceptance {
                 }
             }
             case CREATE_WORLD -> {
-                if (press(game.screen, "selectWorld.create")) next(Stage.LOAD_WORLD);
+                if (press(game.screen, "selectWorld.create")) next(Stage.COMPANION_MODE);
+            }
+            case COMPANION_MODE -> {
+                if (game.screen instanceof net.donila.friend.client.CompanionModeScreen
+                        && press(game.screen, "mcfriend.world.shared")) next(Stage.LOAD_WORLD);
             }
             case LOAD_WORLD -> {
                 if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {

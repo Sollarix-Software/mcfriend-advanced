@@ -257,6 +257,9 @@ def main():
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")
+            if target == "fabric-1.16.5" and phase == "after":
+                server.condition(f"if entity {ENTITY[:-1]},x=5.5,y=101,z=5.5,distance=..0.01,nbt={{NoAI:1b}}]",
+                                 "CI_UPGRADE_CLIENT_FIXTURE")
             if minecraft == "1.16.5" and phase == "reopen":
                 legacy_active_companion(server)
 
@@ -264,6 +267,10 @@ def main():
         if progress <= last_progress:
             raise RuntimeError(f"{target} {phase}: saved lived time did not advance from {last_progress} to {progress}")
         last_progress = progress
+        if target == "fabric-1.16.5" and phase == "after":
+            # Copy only after clean shutdown. The dedicated reopen exercises movement,
+            # fainting and revival, while the client must read the stationary save.
+            shutil.copytree(directory / WORLD, directory / "ci-upgrade-client")
 
     print(f"CI_WORLD_UPGRADE_OK {target}", flush=True)
 
