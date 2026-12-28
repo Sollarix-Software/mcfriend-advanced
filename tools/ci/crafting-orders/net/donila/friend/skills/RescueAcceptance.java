@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ClientInformation;
@@ -18,23 +19,25 @@ public final class RescueAcceptance {
     public static void run(ServerLevel level) {
         for (int initial : new int[]{63, 64}) {
             var owner = player(level, 1);
-            var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
-            who.setOwnerId(owner.getUUID());
+            var who = companion(level, owner);
             who.bag().setItem(0, new ItemStack(Items.DIAMOND, initial));
             check(FriendshipLoot.rescue(who, new ItemStack(Items.DIAMOND)).isEmpty(), "rescue");
             CompoundTag saved = new CompoundTag();
             FriendshipLoot.save(who, saved);
             FriendshipLoot.load(who, saved);
-            check(!FriendshipLoot.returnTo(who, player(level, 2)), "foreign player");
-            check(FriendshipLoot.returnTo(who, owner), "owner");
+            check(FriendshipLoot.hasRescued(who), "saved rescue");
+            check(!FriendshipLoot.returnTo(who, player(level, 2)), "nearby foreign player");
+            owner.moveTo(who.getX() + 6, who.getY(), who.getZ(), 0, 0);
+            check(!FriendshipLoot.returnTo(who, owner), "owner outside handover range");
+            owner.moveTo(who.getX() + 5, who.getY(), who.getZ(), 0, 0);
+            check(FriendshipLoot.returnTo(who, owner), "owner at handover range");
             check(!FriendshipLoot.returnTo(who, owner), "repeat");
             check(owner.getInventory().countItem(Items.DIAMOND) == 1, "only new diamond returned");
             check(who.bag().getItem(0).getCount() == initial, "old stack intact");
         }
 
         var owner = player(level, 3);
-        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
-        who.setOwnerId(owner.getUUID());
+        var who = companion(level, owner);
         who.bag().setItem(0, new ItemStack(Items.DIAMOND, 2));
         CompoundTag old = new CompoundTag();
         old.putIntArray("rescuedLootOwner", new int[]{0, 0, 1, -1, 999});
@@ -54,10 +57,7 @@ public final class RescueAcceptance {
 
     private static void checkGift(ServerLevel level, int apples) {
         var owner = player(level, 4);
-        var pos = level.getSharedSpawnPos().above(8);
-        owner.moveTo(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
-        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
-        who.setOwnerId(owner.getUUID());
+        var who = companion(level, owner);
         for (int i = 0; i < 36; i++) owner.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
         owner.getInventory().setItem(1, new ItemStack(Items.APPLE, apples));
         who.friendshipState().pendingGift = new ItemStack(Items.APPLE, 3);
@@ -74,8 +74,7 @@ public final class RescueAcceptance {
 
     public static void beforeRestart(ServerLevel level, CompoundTag root) {
         var owner = player(level, 81);
-        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
-        who.setOwnerId(owner.getUUID());
+        var who = companion(level, owner);
         long now = level.getGameTime();
         try (var scope = WorldSkills.activate(who)) {
             OpenSkills.opens2(OpenSkills.BORYA, FriendshipRules.UNLOCK);
@@ -113,8 +112,7 @@ public final class RescueAcceptance {
 
     public static void afterRestart(ServerLevel level, CompoundTag root) {
         var owner = player(level, 81);
-        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
-        who.setOwnerId(owner.getUUID());
+        var who = companion(level, owner);
         try (var scope = WorldSkills.activate(who)) {
             var skills = WorldSkills.get();
             check(skills.friendshipDayXp == FriendshipRules.DAILY_XP_CAP, "daily cap restored");
@@ -136,8 +134,19 @@ public final class RescueAcceptance {
     }
 
     private static ServerPlayer player(ServerLevel level, long id) {
-        return new ServerPlayer(level.getServer(), level, new GameProfile(new UUID(0, id), "Owner" + id),
+        var player = new ServerPlayer(level.getServer(), level, new GameProfile(new UUID(0, id), "Owner" + id),
             ClientInformation.createDefault());
+        var pos = level.getSharedSpawnPos().above(8);
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        return player;
+    }
+
+    // EntityType.create leaves the companion at the origin, while a player starts near world spawn.
+    private static BoryaEntity companion(ServerLevel level, ServerPlayer owner) {
+        var who = Objects.requireNonNull(ModEntities.BORYA.create(level));
+        who.setOwnerId(owner.getUUID());
+        who.moveTo(owner.getX() + 1, owner.getY(), owner.getZ(), 0, 0);
+        return who;
     }
 
     private static void check(boolean ok, String label) {

@@ -1,6 +1,7 @@
 package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.platform.FabricPortPlayer;
 import net.donila.friend.home.HomeZones;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,7 @@ public final class PlacedRenderer extends PlacementOverlay {
         Minecraft client = Minecraft.getInstance();
         if (zones(scores) && client.player != null) {
             String text = label(client.player.getX(), client.player.getZ());
-            client.player.displayClientMessage(Component.literal(text), true);
+            FabricPortPlayer.message(client.player, Component.literal(text), true);
         }
     }
 

@@ -37,10 +37,12 @@ def names = [
     'new ChunkPos(where)': 'ChunkPos.containing(where)',
     'new ChunkPos(packed)': 'ChunkPos.unpack(packed)',
     'ChunkPos.asLong': 'ChunkPos.pack',
+    'new ChunkPos(x, z).toLong()': 'ChunkPos.pack(x, z)',
     'getChunkPos().toLong()': 'getChunkPos().pack()',
     'here.toLong()': 'here.pack()',
     'toward.toLong()': 'toward.pack()',
-    'this.chunkPosition().x, this.chunkPosition().z': 'this.chunkPosition().x(), this.chunkPosition().z()',
+    'chunkPosition().x': 'chunkPosition().x()',
+    'chunkPosition().z': 'chunkPosition().z()',
     'ts.x + dx, ts.z + dz': 'ts.x() + dx, ts.z() + dz',
     'middle.x + dx, middle.z + dz': 'middle.x() + dx, middle.z() + dz',
     'getChunkNow(ch.x, ch.z)': 'getChunkNow(ch.x(), ch.z())',
@@ -180,7 +182,7 @@ def sourceReceiver = /[a-zA-Z_$][a-zA-Z0-9_$]*(?:\(\))?(?:\.[a-zA-Z_$][a-zA-Z0-9
 def portStorage = ~/(${sourceReceiver})\.getDataStorage\(\)/
 def playerMessage = ~/(${sourceReceiver})\.displayClientMessage\(/
 def vanillaEntityType = ~/(?<![\w$.])(?:net\.minecraft\.world\.entity\.)?EntityType\.([A-Z][A-Z_0-9]*)\b/
-def worldTimeRead = ~/(${sourceReceiver})\.getDayTime\(\)/
+def worldTimeRead = ~/(${sourceReceiver}|world\(\w+\))\.getDayTime\(\)/
 def worldTimeWrite = ~/(${sourceReceiver})\.setDayTime\(/
 def maxBuildHeight = ~/(${sourceReceiver})\.getMaxBuildHeight\(\)/
 def nbtUuidRead = ~/\.(has|get)UUID\(\s*(${nbtKey})\s*\)/
@@ -723,8 +725,12 @@ tasks.register('preparePortSources', Sync) {
                         .replace('super.mouseClicked(mouseX, mouseY, button)', 'super.mouseClicked(mouseEvent, doubleClick)')
                         .replace('super.mouseReleased(mouseX, mouseY, button)', 'super.mouseReleased(mouseEvent)')
                         .replace('super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)', 'super.mouseDragged(mouseEvent, deltaX, deltaY)')
-                        .replace('mouseHandler.xpos() * window.getWidth() / Math.max(1, window.getScreenWidth())', 'mouseHandler.getScaledXPos(window) * window.getWidth() / Math.max(1, window.getGuiScaledWidth())')
-                        .replace('mouseHandler.ypos() * window.getHeight() / Math.max(1, window.getScreenHeight())', 'mouseHandler.getScaledYPos(window) * window.getHeight() / Math.max(1, window.getGuiScaledHeight())')
+                    if (fileName == 'SkillsScreen.java') {
+                        // SkillPainting converts these coordinates from GUI units to framebuffer pixels.
+                        line = line.replace('mouseHandler.xpos()', 'mouseHandler.getScaledXPos(window)')
+                            .replace('mouseHandler.ypos()', 'mouseHandler.getScaledYPos(window)')
+                            .replace('window.getScreenWidth(), window.getScreenHeight(), s)', 'window.getGuiScaledWidth(), window.getGuiScaledHeight(), s)')
+                    }
                     if (line.contains('net.minecraft.client.input.MouseButtonEvent mouseEvent')) {
                         line += '\n        double mouseX = mouseEvent.x(), mouseY = mouseEvent.y();'
                     }
@@ -749,9 +755,9 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replaceAll(typedItem) { all, kind -> ".is(net.minecraft.tags.ItemTags.${typeTags[kind]})" }
                         .replace('what instanceof PickaxeItem', 'what.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.PICKAXES)')
                 }
-                if (line.contains('((BedItem)bed.getItem()).getBlock()')) {
-                    adapted = line.replace('((BedItem)bed.getItem()).getBlock();',
-                        'Block.byItem(bed.getItem()); if (!(which instanceof BedBlock)) return false;')
+                if (fileName == 'BoryaBed.java') {
+                    adapted = adapted.replace(' ? ((BedItem)stack.getItem()).getBlock() : null;',
+                        ' && Block.byItem(stack.getItem()) instanceof BedBlock bed ? bed : null;')
                 }
                 if (adapted.contains(' instanceof TieredItem') || adapted.contains(' instanceof ArmorItem')) {
                     adapted = adapted.replaceAll(/(\w+)\.getItem\(\) instanceof (TieredItem|ArmorItem)/) { all, stack, type ->
@@ -783,7 +789,7 @@ tasks.register('preparePortSources', Sync) {
                     adapted = line.replace('.getSoundType()', ".getSounds(${soundLevel})") +
                         " if (sound.${soundKind}().isPresent())"
                 } else if (line.contains('.getSoundType().getPlaceSound()')) {
-                    adapted = line.replaceAll(/(\w+)\.playSound\(null, (.+?), (\w+)\.getSoundType\(\)\.getPlaceSound\(\),/) { all, level, pos, state ->
+                    adapted = line.replaceAll(/(${sourceReceiver})\.playSound\(null, (.+?), (\w+)\.getSoundType\(\)\.getPlaceSound\(\),/) { all, level, pos, state ->
                         "if (${state}.getSounds(${level}).placeSound().isPresent()) ${level}.playSound(null, ${pos}, ${state}.getSounds(${level}).placeSound().orElseThrow().value(),"
                     }
                 }

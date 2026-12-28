@@ -223,7 +223,8 @@ public final class MiningAcceptance implements ClientModInitializer {
         task.begin(borya);
         Mines digging = new Mines();
         digging.begin(borya);
-        Method strike = Mines.class.getDeclaredMethod("beat", BoryaEntity.class, ServerLevel.class, Pickaxe.class, BlockPos.class);
+        // VeinWork declares the private operation. Its world and position type parameters erase to Object.
+        Method strike = VeinWork.class.getDeclaredMethod("beat", BoryaEntity.class, Object.class, Pickaxe.class, Object.class);
         strike.setAccessible(true);
         for (int tick = 0; tick < 200 && level.getBlockState(first).is(Blocks.COAL_ORE); tick++) {
             strike.invoke(digging, borya, level, pickaxe, first);
@@ -231,8 +232,8 @@ public final class MiningAcceptance implements ClientModInitializer {
         require(level.getBlockState(first).isAir(), "Borya did not mine the first block");
         int loot = pickaxe.own2(borya, Items.COAL);
         require(loot > 0, "Borya did not collect the coal");
-        field(HimselfIntoMine.class, "mines2").set(task, digging);
-        field(HimselfIntoMine.class, "minesOreVein").set(task, pickaxe.oreVein);
+        task.mines2 = digging;
+        task.minesOreVein = pickaxe.oreVein;
         task.end(borya);
 
         level.setBlockAndUpdate(first, Blocks.IRON_ORE.defaultBlockState());
@@ -248,12 +249,12 @@ public final class MiningAcceptance implements ClientModInitializer {
         Mines resumed = new Mines();
         resumed.begin(borya);
         strike.invoke(resumed, borya, level, pickaxe, remaining);
-        require(remaining.equals(field(Mines.class, "beat2").get(resumed)), "remaining ore did not start breaking");
-        field(HimselfIntoMine.class, "mines2").set(task, resumed);
-        field(HimselfIntoMine.class, "minesOreVein").set(task, pickaxe.oreVein);
+        require(remaining.equals(resumed.beat2), "remaining ore did not start breaking");
+        task.mines2 = resumed;
+        task.minesOreVein = pickaxe.oreVein;
         field(Tasks.class, "current").set(borya.tasks(), task);
         require(Wheel.choice(player, FINISH), "could not finish during mining");
-        require(pickaxe.oreVein == null && field(HimselfIntoMine.class, "mines2").get(task) == null, "mining kept its target");
+        require(pickaxe.oreVein == null && task.mines2 == null, "mining kept its target");
         require(trip.step2 == OwnMine.Step.UP && level.getBlockState(remaining).is(Blocks.COAL_ORE), "cancellation did not stop digging");
         require(!Wheel.choice(player, FINISH) && pickaxe.own2(borya, Items.COAL) == loot, "finishing twice changed the loot");
         task.tick(borya);

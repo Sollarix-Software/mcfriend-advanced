@@ -154,6 +154,7 @@ public final class Wheel extends WheelRules {
         }
 
         boolean day() { return level.isDay(); }
+        boolean night() { return level.isNight(); }
         void stopped(BoryaEntity borya) { borya.bubble().say2("Ладно, дальше сам!"); }
 
         void look(long packed) {

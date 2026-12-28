@@ -330,7 +330,7 @@ final class WheelMenu extends WheelRules {
         if (borya.conduct() == BoryaEntity.SeeOff.ASKED) {
             options.add(new Answer(CONDUCT, iWillGo, true, ""));
             options.add(new Answer(NOT_CONDUCT, "Нет", true, ""));
-        } else if (Foe.inBurrow(borya) && s.level.isNight() && s.player.distanceTo(borya) <= 6.0) {
+        } else if (Foe.inBurrow(borya) && s.night() && s.player.distanceTo(borya) <= 6.0) {
             options.add(new Answer(CONDUCT, iWillGo, wait.isEmpty(), wait));
         }
         if (borya.gear().wait2()) {
