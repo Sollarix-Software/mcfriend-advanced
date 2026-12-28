@@ -1,6 +1,5 @@
 """Regression cases for the adapter checks, runnable without Minecraft or Git."""
 import unittest
-from unittest.mock import patch
 
 import check_adapters as guard
 
@@ -89,36 +88,15 @@ class AdapterTest(unittest.TestCase):
         other = sample(NATIVE + copy.replace("-1", "-2"), guard.MODERN)
         self.assertFalse(list(guard.violations(original + other)))
 
-    def test_new_modern_duplicate_including_synchronized_edit(self):
-        pair = sample(NATIVE + RULE, "common") + sample(NATIVE + RULE, guard.BACKPORT)
-        self.assertTrue(list(guard.violations(pair, lambda files: {})))
-        baseline = {(m.file, m.name): {m.body} for m in pair}
-        self.assertFalse(list(guard.violations(pair, lambda files: baseline)))
-        modified = [sample(NATIVE + RULE.replace("-1", "-3"), m.source)[0] for m in pair]
-        self.assertTrue(list(guard.violations(modified, lambda files: baseline)))
+    def test_modern_duplicates_are_checked_without_history(self):
+        for path in ("task/Sample.java", "client/Screen.java", "entity/Data.java"):
+            pair = sample(NATIVE + RULE, "common", path) + sample(NATIVE + RULE, guard.BACKPORT, path)
+            self.assertTrue(list(guard.violations(pair)), path)
 
     def test_port_overlay_and_adapter_copies_need_no_git_history(self):
         for source in (guard.PORT, "adapters/nbt/v26"):
             pair = sample(NATIVE + RULE, "common") + sample(NATIVE + RULE, source)
             self.assertTrue(list(guard.violations(pair)))
-
-    def test_git_batch_handles_missing_and_utf8(self):
-        item, = sample(NATIVE + RULE, "common")
-        text = ("// мир\n" + NATIVE + RULE).encode("utf-8")
-        batch = b"abc:a.java missing\n" + f"abc blob {len(text)}\n".encode() + text + b"\n"
-        with patch("check_adapters.subprocess.check_output", side_effect=["abc\n", batch]):
-            actual = guard.previous(".", "HEAD^1", {"a.java", item.file})
-        self.assertEqual({(item.file, item.name): {item.body}}, actual)
-
-    def test_move_preserves_original_method_for_comparison(self):
-        item, = sample(NATIVE + RULE, guard.BACKPORT)
-        text = (NATIVE + RULE).encode()
-        moved = f"R100\0old/Sample.java\0{item.file}\0".encode()
-        batch = f"abc blob {len(text)}\n".encode() + text + b"\n"
-        with patch("check_adapters.subprocess.check_output", side_effect=["abc\n", moved, batch]) as git:
-            actual = guard.previous(".", "HEAD^1", {item.file})
-        self.assertEqual(b"abc:old/Sample.java\n", git.call_args.kwargs["input"])
-        self.assertEqual({(item.file, item.name): {item.body}}, actual)
 
 
 if __name__ == "__main__":

@@ -7,20 +7,15 @@ import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 import net.minecraft.client.gui.Font;
 
 @ClientOnly
 final class WheelDrawing {
-    private static final ResourceLocation BUTTON = new ResourceLocation("minecraft", "widget/button");
-    private static final ResourceLocation BUTTON_ABOVE = new ResourceLocation("minecraft", "widget/button_highlighted");
-    private static final ResourceLocation BUTTON_CANNOT = new ResourceLocation("minecraft", "widget/button_disabled");
-
     private WheelDrawing() {}
 
     static void button(GuiGraphics g, boolean may, boolean aimed, int w, int h, float o) {
-        Sprites.blitImage(g, !may ? BUTTON_CANNOT : (aimed ? BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);
+        Sprites.blitImage(g, WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h);
     }
 
     static void portrait(GuiGraphics g, BoryaEntity borya, int scale, int mouseX, int mouseY,

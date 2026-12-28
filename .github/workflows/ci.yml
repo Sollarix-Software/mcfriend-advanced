@@ -134,19 +134,7 @@ jobs:
         run: python3 tools/ci/check_boundaries.py
 
       - name: Check adapters for gameplay rules and cross-version copies
-        shell: bash
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            args=(--base HEAD^1)
-          elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]]; then
-            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BEFORE"
-            args=(--base "$BEFORE")
-          fi
-          python3 tools/ci/check_adapters.py "${args[@]}"
+        run: python3 tools/ci/check_adapters.py
 
       - name: Нет кириллицы в идентификаторах
         run: python3 tools/find_cyrillic_identifiers.py --list

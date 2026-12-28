@@ -35,7 +35,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, PURCHASE, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -82,6 +82,15 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     if (elapsed < 450 || !showsStorageMark(game)) return;
                     screenshot(game, "storage-owner");
                     System.out.println("CI_STORAGE_OWNER_OVERLAY_OK");
+                    // Both owner feedback and the first skill point use the action bar.
+                    // Give the point only after capturing the real storage notification.
+                    var server = game.getSingleplayerServer();
+                    var playerId = game.player.getUUID();
+                    server.submit(() -> prepareSkillPoint(server.getPlayerList().getPlayer(playerId))).join();
+                    next(Stage.SKILL_POINT);
+                }
+                case SKILL_POINT -> {
+                    if (BoryaProgress.points() != 1) return;
                     require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
                     this.tree = new SkillsScreen();
                     game.setScreen(this.tree);
@@ -200,16 +209,21 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             } catch (ClassCastException expected) {
                 require(expected == unrelated, "unexpected targeting failure");
             }
-            SkillClock.boryaExists(level);
-            BoryaProgress.timeAdded(6000);
-            level.setDayTime(level.getDayTime() + 6000);
-            SkillClock.tick(level);
-            require(BoryaProgress.points() == 1, "skill click fixture needs one point");
-            SkillSync.afterPurchase(player);
             sendStorageMark(player);
         } finally {
             borya.discard();
         }
+    }
+
+    private static void prepareSkillPoint(ServerPlayer player) {
+        require(player != null, "player still connected for skill purchase");
+        var level = player.serverLevel();
+        SkillClock.boryaExists(level);
+        BoryaProgress.timeAdded(6000);
+        level.setDayTime(level.getDayTime() + 6000);
+        SkillClock.tick(level);
+        require(BoryaProgress.points() == 1, "skill click fixture needs one point");
+        SkillSync.afterPurchase(player);
     }
 
     private static void sendStorageMark(ServerPlayer player) {

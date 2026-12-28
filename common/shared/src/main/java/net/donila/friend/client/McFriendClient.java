@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.platform.NbtCompat;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.recovery.RecoveryHud;
 import net.donila.friend.module.recovery.RecoveryNetwork;
@@ -19,18 +20,11 @@ import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.TraceMode;
-import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.face.Peepers;
 import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.glow.TrackPayload;
-import net.donila.friend.home.BoryaBeds;
-import net.donila.friend.home.HomeZones;
-import net.donila.friend.home.PlacedMarks;
-import net.donila.friend.skills.MineWindow;
 import net.donila.friend.skills.SkillSync;
-import net.donila.friend.skills.SkillSnapshot;
-import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.wheel.WheelShow;
 
 import net.minecraft.client.KeyMapping;
@@ -55,7 +49,7 @@ public class McFriendClient {
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.BORYA, BoryaRenderer::new);
-        Platform.get().client().registerMenuScreen(BoryaBag.TYPE, BoryaBagScreen::new);
+        ClientBindings.bag();
         Platform.get().client().registerEntityRenderer(Peepers.PEEPER, PeeperRenderer::new);
         if (Platform.get().isDevelopment()) {
             toggleEyes = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_eyes", Type.KEYSYM, 295, "category.mcfriend"));
@@ -74,7 +68,7 @@ public class McFriendClient {
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
         net.donila.friend.skills.FriendshipNetwork.registerClient();
-        Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
+        ClientBindings.onMineWindow((payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         WheelShow.KIND.onClient((payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
                 context.client().setScreen(new WheelScreen(payload));
@@ -96,12 +90,11 @@ public class McFriendClient {
         TraceMode.KIND.onClient((payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );
         BoxReport.KIND.onClient((payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
-        Platform.get().network().onClient(PlacedMarks.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
-        Platform.get().network().onClient(BoryaBeds.TYPE, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
-        Platform.get().network().onClient(
-            CraftingTableShow.TYPE, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
+        ClientBindings.onPlacedMarks((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        ClientBindings.onBoryaBeds((payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
+        ClientBindings.onCraftingTableShow((payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
-        Platform.get().network().onClient(HomeZones.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        ClientBindings.onHomeZones((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         GlowSettings.load();
         Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
         Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
@@ -117,29 +110,31 @@ public class McFriendClient {
                 client.player.setSprinting(payload.sprint());
             }
         });
-        Platform.get().network().onClient(SkillSnapshot.TYPE, (payload, context) -> context.client().execute(() -> {
-            if (context.client().getConnection() != null) {
-                ModSettingsScreen.companionMode(payload.data().getBoolean("PersonalCompanions"));
-                SkillSync.accepted2(payload.data(), context.client().getConnection().registryAccess());
+        ClientBindings.snapshot((client, data) -> {
+            if (client.getConnection() != null) {
+                ModSettingsScreen.companionMode(NbtCompat.flag(data, "PersonalCompanions"));
+                SkillSync.accepted2(data, client.getConnection().registryAccess());
             }
-        }));
+        });
         Platform.get().client().playDisconnect((handler, client) -> {
             ClientKeys.disconnect();
-            SkillSync.forgets();
+            ClientBindings.disconnect();
             client.options.keyUp.setDown(false);
             client.options.keySprint.setDown(false);
             client.options.keyJump.setDown(false);
         });
         Platform.get().client().tickEnd(ClientLanguage::tick);
-        Platform.get().client().tickEnd(client -> {
-            if (client.player != null && client.player.tickCount % 40 == 0) SkillSync.savePresentation();
-        });
+        if (ClientBindings.LOCAL_PRESENTATION) {
+            Platform.get().client().tickEnd(client -> {
+                if (client.player != null && client.player.tickCount % 40 == 0) SkillSync.savePresentation();
+            });
+        }
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
-        Platform.get().client().hud((canvas, share2) -> {
+        ClientBindings.hud((canvas, share2) -> {
             BubbleHud.draw(canvas);
-            PointerHud.render(canvas, share2.getGameTimeDeltaPartialTick(false));
+            PointerHud.render(canvas, share2);
             RecoveryHud.render(canvas);
         });
         Platform.get().client().tickEnd(client -> ClientKeys.tick(new Keys(client)));
@@ -162,7 +157,7 @@ public class McFriendClient {
         boolean legacyZones() { return false; }
         Object screen() { return client.screen; }
         void skills() { client.setScreen(new SkillsScreen()); }
-        void returned() { SkillSync.mineView(true); }
+        void returned() { ClientBindings.mineView(); }
         void message(String text) {
             client.player.displayClientMessage(Component.literal(text), true);
         }

@@ -18,7 +18,7 @@ public final class FormerOwnerPickaxe extends PickaxeRules {
     }
 
     public static boolean she(ItemStack s) {
-        return !s.isEmpty() && s.is(Items.WOODEN_PICKAXE) && PickaxeData.marked(s);
+        return !s.isEmpty() && s.is(Items.WOODEN_PICKAXE) && PickaxeData.marked(s, MARK);
     }
 
     public static boolean hid(ItemStack s) {

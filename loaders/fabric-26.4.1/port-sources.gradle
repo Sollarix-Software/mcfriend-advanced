@@ -857,7 +857,6 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'McFriendClient.java') {
                     if (adapted.contains("afterEntities(ChiselRenderer::render)")) return "        net.donila.friend.client.WorldMarks.register();"
                     if (adapted =~ /afterEntities\((EyesDebug|PathDebug|Box|RouteDebug|Placed)Renderer::render\)/) return ""
-                    adapted = adapted.replace('payload.data().getBoolean("PersonalCompanions")', 'payload.data().getBooleanOr("PersonalCompanions", false)')
                     if (adapted.trim() == 'client.player') adapted = '                            net.donila.friend.platform.FabricPortPlayer.message(client.player,'
                     if (adapted.trim().startsWith('.displayClientMessage(')) adapted = adapted.replace('.displayClientMessage(', '')
                 }
@@ -977,7 +976,7 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('VertexConsumer brush', 'WheelGeometry brush')
                         .replace('g.bufferSource().getBuffer(RenderType.gui())', 'new WheelGeometry()')
                         .replace('g.nextStratum();', 'brush.submit(g); g.nextStratum();')
-                        .replace('BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);', 'BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h, o);')
+                        .replace('WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h);', 'WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h, o);')
                         .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
                         .replace('0.0625F, mouseX, mouseY, borya)', '0.0625F, borya)')
                 }
@@ -1222,8 +1221,8 @@ tasks.register('preparePortSources', Sync) {
                         .replace('.setInvulnerable(true)', '.setPermanentlyInvulnerable(true)')
                         .replace('new DustParticleOptions(new Vector3f(0.6F, 0.3F, 1.0F), 2.0F),', 'new DustParticleOptions(0x994DFF, 2.0F), true,')
                 }
-                if (fileName == 'FoodData.java') {
-                    adapted = adapted.replace('Math.round(food.eatSeconds() * 20.0F)', 'stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE) instanceof net.minecraft.world.item.component.Consumable edible ? edible.consumeTicks() : 1')
+                if (fileName == 'MealProperties.java') {
+                    adapted = adapted.replace('Math.round(food.eatSeconds() * 20.0F)', 'java.util.Optional.ofNullable(stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE)).map(net.minecraft.world.item.component.Consumable::consumeTicks).orElse(1)')
                 }
                 if (fileName == 'FriendshipLoot.java') adapted = adapted.replace('player.drop(leftover, false)', 'player.drop(leftover, false, net.minecraft.util.Prediction.SERVER_ONLY)')
                 if (fileName == 'FriendshipMind.java') adapted = adapted.replace('player.drop(gift.copy(), false)', 'player.drop(gift.copy(), false, net.minecraft.util.Prediction.SERVER_ONLY)')

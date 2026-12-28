@@ -4,13 +4,11 @@ This is a source-level tripwire, not a Java parser. Check task entry points for
 local decision trees, and look for nontrivial copied method bodies across source
 sets. Do not equate differing field names, APIs, constants or string literals.
 """
-import argparse
 from collections import defaultdict
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 import re
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,44 +131,7 @@ def substantial(method):
                 or "NetworkInterface" in body)
 
 
-def previous(root, base, files):
-    """Read only the candidate files at the base, without a second checkout."""
-    revision = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "--end-of-options", base + "^{commit}"],
-        cwd=root, text=True).strip()
-    if not files:
-        return {}
-    names = sorted(files)
-    # Compare moved bindings to their actual predecessors. Only Git-detected
-    # moves qualify, and violations() still checks the exact method bodies.
-    moved = {}
-    if any(file.startswith(BACKPORT + "/") for file in names):
-        changes = subprocess.check_output(
-            ["git", "diff", "--diff-filter=R", "-M", "--name-status", "-z", revision, "--", "*.java"],
-            cwd=root).decode("utf-8").split("\0")
-        for old, new in zip(changes[1::3], changes[2::3]):
-            moved[new] = old
-    batch = "".join(f"{revision}:{moved.get(file, file)}\n" for file in names).encode()
-    output = subprocess.check_output(["git", "cat-file", "--batch"], cwd=root, input=batch)
-    offset = 0
-    known = defaultdict(set)
-    for file in names:
-        end = output.index(b"\n", offset)
-        header = output[offset:end]
-        offset = end + 1
-        if header.endswith(b" missing"):
-            continue
-        size = int(header.split()[-1])
-        text = output[offset:offset + size].decode("utf-8")
-        offset += size + 1
-        source, path = file.split(f"/{PACKAGE}/")
-        for m in methods(source, path, text):
-            if substantial(m):
-                known[file, m.name].add(m.body)
-    return known
-
-
-def violations(items, baseline=None):
+def violations(items):
     groups = defaultdict(list)
     for m in items:
         if local_decision(m):
@@ -178,38 +139,11 @@ def violations(items, baseline=None):
         if substantial(m):
             groups[m.body].append(m)
 
-    # The legacy migration and shared code must stay clean even in a shallow
-    # checkout. Existing 1.20/1.21 platform copies are checked for regressions.
-    pairs = []
     for group in groups.values():
         for left, right in combinations(group, 2):
             roots = {left.source, right.source}
             if len(roots) == 1 or roots <= {GAMEPLAY, "core"}:
                 continue
-            if roots != {"common", BACKPORT}:
-                yield duplicate(left, right)
-            # Small modern bindings often use the same Mojang names (pose,
-            # entity data, etc.). Apply the tighter threshold to task code.
-            elif baseline and (len(left.body) >= 70 or any(
-                    m.path.startswith(("task/", "move/")) for m in (left, right))):
-                pairs.append((left, right))
-    if baseline:
-        old = baseline({m.file for pair in pairs for m in pair})
-        for left, right in pairs:
-            a = old.get((left.file, left.name), set())
-            b = old.get((right.file, right.name), set())
-            if left.body in a and right.body in b:
-                continue
-            # The 1.20/1.21 port still has paired UI and NBT implementations.
-            # Allow maintaining those bindings and extracting shorter wrappers,
-            # but never grandfather matching edits to task/navigation rules.
-            if (left.native and right.native and left.path == right.path and left.name == right.name
-                    and not left.path.startswith(("task/", "move/"))):
-                if a & b and (left.path.startswith("client/") or left.name in {"load", "save"}):
-                    continue
-                if (any(len(x) > len(left.body) for x in a)
-                        and any(len(x) > len(right.body) for x in b)):
-                    continue
             yield duplicate(left, right)
 
 
@@ -218,11 +152,7 @@ def duplicate(left, right):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", help="also catch new 1.20.1/1.21.1 copies since this commit")
-    args = parser.parse_args()
-    baseline = (lambda files: previous(ROOT, args.base, files)) if args.base else None
-    errors = list(violations(scan(ROOT), baseline))
+    errors = list(violations(scan(ROOT)))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

@@ -1,4 +1,5 @@
 package net.donila.friend.item;
+import net.donila.friend.platform.NbtCompat;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -18,8 +19,8 @@ final class PickaxeData extends PickaxeRules {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(mark));
     }
 
-    static boolean marked(ItemStack stack) {
+    static boolean marked(ItemStack stack, String key) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.copyTag().getBoolean(MARK);
+        return data != null && NbtCompat.flag(data.copyTag(), key);
     }
 }
