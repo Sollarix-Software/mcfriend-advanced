@@ -5,7 +5,6 @@ package net.donila.friend.item;
 import net.donila.friend.platform.Platform;
 import net.minecraft.text.LiteralText;
 
-import net.donila.friend.McFriend;
 import net.donila.friend.debug.TraceMode;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -21,7 +20,6 @@ import net.minecraft.world.World;
 
 public class Recorder
 extends Item {
-    private static boolean writing;
 
     public Recorder(Item.Settings properties) {
         super(properties);
@@ -44,14 +42,10 @@ extends Item {
     }
 
     private static void toggle(PlayerEntity player) {
-        writing = !writing;
-        String line = writing ? "самописец: пишу каждый тик — иди и прыгай" : "самописец: остановлен, итог в логе";
-        McFriend.LOGGER.info(line);
-        player.sendMessage((Text)new LiteralText((String)line), true);
+        boolean writing = WalkerControls.toggle(line -> player.sendMessage((Text)new LiteralText((String)line), true));
         if (player instanceof ServerPlayerEntity) {
             ServerPlayerEntity server = (ServerPlayerEntity)player;
             Platform.get().sendToPlayer((ServerPlayerEntity)server, (CustomPayload)new TraceMode(writing));
         }
     }
 }
-

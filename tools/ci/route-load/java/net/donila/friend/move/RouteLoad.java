@@ -71,7 +71,11 @@ public final class RouteLoad implements ModInitializer {
         Field executor = owner.getDeclaredField("POOL");
         executor.setAccessible(true);
         pool = (ThreadPoolExecutor) executor.get(null);
-        snapshot = Thinker.class.getDeclaredField("world");
+        try {
+            snapshot = Thinker.class.getDeclaredField("world");
+        } catch (NoSuchFieldException sharedWorker) {
+            snapshot = Thinker.class.getSuperclass().getDeclaredField("world");
+        }
         snapshot.setAccessible(true);
         var level = server.overworld();
         for (int x = -2; x <= 2; x++) {

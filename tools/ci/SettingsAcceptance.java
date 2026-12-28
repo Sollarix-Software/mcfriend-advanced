@@ -20,6 +20,13 @@ class SettingsAcceptance {
         require(reload().hearingRange == defaults.hearingRange, "defaults round trip");
 
         boolean legacy = args[1].equals("fabric-1.16.5");
+        require(defaults.enabled == !legacy, "chat defaults match the config format");
+        String chatKey = legacy ? "chatEnabled" : "enabled";
+        Files.writeString(file, "{\"" + chatKey + "\":" + legacy + "}");
+        Settings explicit = reload();
+        require(explicit.enabled == legacy, "explicit chat flag");
+        explicit.save();
+        require(reload().enabled == legacy, "explicit chat flag after save");
         if (legacy) legacySkills();
         String phase = System.getenv("MCFRIEND_SETTINGS_PHASE");
         if (phase != null) roundTrip(file, phase, legacy);
@@ -131,7 +138,7 @@ class SettingsAcceptance {
         buy.setAccessible(true);
         var receive = skills.getDeclaredMethod("receive", tag);
         receive.setAccessible(true);
-        var points = skills.getDeclaredField("pointsFear");
+        var points = skills.getSuperclass().getDeclaredField("pointsFear");
         points.setAccessible(true);
         Object state = skills.getMethod("get").invoke(null);
         points.setInt(state, 3);
@@ -145,7 +152,7 @@ class SettingsAcceptance {
         require((boolean) buy.invoke(null, "fight", "б1"), "first armor");
         require((boolean) buy.invoke(null, "fight", "м2"), "second tier unlocked");
         require(!(boolean) buy.invoke(null, "fight", "б2"), "no points remaining");
-        var show = rules.getDeclaredMethod("showTree", String.class, java.util.List.class, java.util.List.class);
+        var show = Class.forName("net.donila.friend.skills.SkillPurchases").getDeclaredMethod("showTree", String.class, java.util.List.class, java.util.List.class);
         show.setAccessible(true);
         var fight = Class.forName("net.donila.friend.skills.FightProgress");
         show.invoke(null, "fight", java.util.List.of(1, 4), java.util.List.of("м1", "м5", "unknown"));

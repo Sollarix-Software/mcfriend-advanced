@@ -315,7 +315,7 @@ def convert_one(src, m):
 
     if not explicit_ctor:
         def defined(signature):
-            return re.search(r'(?:^|\n)[ \t]*(?:public\s+|protected\s+|private\s+)?' +
+            return re.search(r'(?:^|\n)[ \t]*(?:@Override\s+)?(?:public\s+|protected\s+|private\s+)?' +
                              signature + r'\s*\(', body_rest) is not None
 
         if not defined(r'boolean\s+equals'):

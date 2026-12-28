@@ -84,15 +84,8 @@ public final class Heads {
         ObjectList<ModelPart.Cuboid> cube2 = access.mcfriend$cuboids();
         for (int number = 0; number < cube2.size(); ++number) {
             ModelPart.Cuboid cube = cube2.get(number);
-            if (onlyHead && !path.contains("head")) {
-                continue;
-            }
-            float volume = (cube.maxX - cube.minX) * (cube.maxY - cube.minY) * (cube.maxZ - cube.minZ);
-            if (volume <= best2.volume) {
-                continue;
-            }
-            best2.volume = volume;
-            best2.middle.set((cube.minX + cube.maxX) / 32.0f, (cube.minY + cube.maxY) / 32.0f, (cube.minZ + cube.maxZ) / 32.0f);
+            if (!best2.choose(onlyHead, path, cube.minX, cube.minY, cube.minZ, cube.maxX, cube.maxY, cube.maxZ)) continue;
+            best2.middle.set(best2.x, best2.y, best2.z);
             Heads.shift(pose.getModel(), best2.middle);
         }
         ObjectList<ModelPart> children = access.mcfriend$children();
@@ -120,8 +113,7 @@ public final class Heads {
     }
 
     @ClientOnly
-    private static final class Best {
-        float volume = -1.0f;
+    private static final class Best extends HeadTarget {
         final Vec3f middle = new Vec3f();
 
         private Best() {

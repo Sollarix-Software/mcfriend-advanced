@@ -3,6 +3,8 @@
  */
 package net.donila.friend.mixin;
 
+import net.donila.friend.entity.MobAttention;
+
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Enemies;
 import net.minecraft.entity.LivingEntity;
@@ -49,7 +51,8 @@ implements Enemies.Goal {
         double z = this.mob.getZ();
         BoryaEntity borya2 = Enemies.nearestBorya(this.mob, this.targetPredicate,
             this.getSearchBox(this.getFollowRange()), x, y, z);
-        if (borya2 != null && (this.targetEntity == null || borya2.squaredDistanceTo(x, y, z) < this.targetEntity.squaredDistanceTo(x, y, z))) {
+        if (borya2 != null && MobAttention.prefer(borya2.squaredDistanceTo(x, y, z),
+                this.targetEntity != null, this.targetEntity == null ? 0 : this.targetEntity.squaredDistanceTo(x, y, z))) {
             this.targetEntity = borya2;
         }
     }

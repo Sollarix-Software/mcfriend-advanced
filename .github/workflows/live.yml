@@ -156,7 +156,7 @@ jobs:
             ${{ runner.temp }}/addressed-chat/fabric-client.log
             loaders/fabric-1.21.1/run/logs/latest.log
 
-      - name: Save and reopen a world from the previous release
+      - name: Save and reopen a world from the previous release or first-port fixture
         if: matrix.suite != 'mods' && matrix.suite != 'history'
         env:
           TARGET: ${{ matrix.target }}
@@ -169,7 +169,7 @@ jobs:
           test -n "$jar"
           python3 -u tools/world_upgrade_smoke.py "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
-          if [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          if [[ "$TARGET" != fabric-1.20.1 && ( "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ) ]]; then
             python3 -u tools/world_upgrade_smoke.py --baseline 1.0.8 "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade-old" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade-old.log"
           fi
@@ -270,7 +270,7 @@ jobs:
       - name: Exercise packaged integrations and inventory migration
         env:
           MCFRIEND_TEST_CORPSE: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '1' || '0' }}
-        if: matrix.suite != 'mods' && matrix.suite != 'history' && matrix.target != 'neoforge-1.20.1'
+        if: matrix.suite != 'mods' && matrix.suite != 'history' && matrix.target != 'neoforge-1.20.1' && matrix.target != 'fabric-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"

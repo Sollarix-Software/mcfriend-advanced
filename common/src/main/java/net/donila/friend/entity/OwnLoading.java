@@ -1,13 +1,10 @@
 package net.donila.friend.entity;
 
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Map;
+import net.donila.friend.platform.CompanionTag;
 import java.util.UUID;
-import java.util.Map.Entry;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
-import net.donila.friend.mind.Settings;
 
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
@@ -25,88 +22,69 @@ public final class OwnLoading extends SavedData {
     public static final TicketType<UUID> TICKET = TicketType.create("mcfriend_borya", UUID::compareTo);
     private static final int WAKE = 1200;
     public static final TicketType<ChunkPos> ALARM = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
-    private final Map<UUID, Long> where = new HashMap<>();
+    final ChunkRetention positions = new ChunkRetention();
 
     public static OwnLoading of(ServerLevel level) {
         return (OwnLoading)level.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_own_loading");
     }
 
-    boolean hasUnregisteredCompanion(java.util.Collection<UUID> registered) {
-        return this.where.keySet().stream().anyMatch(id -> !registered.contains(id));
-    }
+    boolean hasSavedCompanion() { return positions.hasSavedCompanion(); }
+    boolean hasUnregisteredCompanion(CompanionRegistry registry) { return positions.unregistered(registry); }
 
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }
 
     private static void wokeHim(MinecraftServer server) {
-        int radius = Settings.get().ownLoading();
-
         for (ServerLevel level : server.getAllLevels()) {
-            for (Entry<UUID, Long> e : of(level).where.entrySet()) {
-                ChunkPos piece3 = new ChunkPos(e.getValue());
+            of(level).positions.wake((id, packed, radius) -> {
+                ChunkPos piece3 = new ChunkPos(packed);
                 level.getChunkSource().addRegionTicket(ALARM, piece3, radius, piece3);
-                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{e.getKey(), level.dimension().location(), piece3});
-            }
+                McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", id, level.dimension().location(), piece3);
+            });
         }
+    }
+
+    void changed() { setDirty(); }
+
+    static OwnLoading current(BoryaEntity borya) {
+        return of((ServerLevel)borya.level());
+    }
+
+    static final class Claim {
+        final ChunkPos here;
+        Claim(BoryaEntity borya) { here = borya.chunkPosition(); }
+
+        long packed() { return here.toLong(); }
+
+        void acquire(BoryaEntity borya, int radius) {
+            ServerLevel level = (ServerLevel)borya.level();
+            ServerChunkCache piece2 = level.getChunkSource();
+            piece2.addRegionTicket(TICKET, here, radius, borya.getUUID());
+        }
+    }
+
+    static void drop(BoryaEntity borya) {
+        ServerLevel level = (ServerLevel)borya.level();
+        level.getChunkSource().removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUUID());
     }
 
     static void hold(BoryaEntity borya) {
-        ServerLevel level = (ServerLevel)borya.level();
-        ChunkPos here = borya.chunkPosition();
-        int radius = Settings.get().ownLoading();
-        if (!here.equals(borya.ticketWhere) || radius != borya.ticketRadius) {
-            ServerChunkCache piece2 = level.getChunkSource();
-            piece2.addRegionTicket(TICKET, here, radius, borya.getUUID());
-            if (borya.ticketWhere != null) {
-                piece2.removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUUID());
-            }
-
-            borya.ticketWhere = here;
-            borya.ticketRadius = radius;
-            OwnLoading data = of(level);
-            data.where.put(borya.getUUID(), here.toLong());
-            data.setDirty();
-        }
+        ChunkRetention.hold(borya, new Claim(borya));
     }
 
     static void release2(BoryaEntity borya, RemovalReason whySo) {
-        ServerLevel level = (ServerLevel)borya.level();
-        if (borya.ticketWhere != null) {
-            level.getChunkSource().removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUUID());
-            borya.ticketWhere = null;
-        }
-
-        if (whySo != RemovalReason.UNLOADED_TO_CHUNK && whySo != RemovalReason.UNLOADED_WITH_PLAYER) {
-            OwnLoading data = of(level);
-            if (data.where.remove(borya.getUUID()) != null) {
-                data.setDirty();
-            }
-        }
+        ChunkRetention.release(borya, whySo == RemovalReason.UNLOADED_TO_CHUNK || whySo == RemovalReason.UNLOADED_WITH_PLAYER);
     }
 
     public CompoundTag save(CompoundTag nbt, Provider registryLookup) {
-        CompoundTag all = new CompoundTag();
-
-        for (Entry<UUID, Long> e : this.where.entrySet()) {
-            all.putLong(e.getKey().toString(), e.getValue());
-        }
-
-        nbt.put("borya", all);
+        positions.write(new CompanionTag(nbt));
         return nbt;
     }
 
     public static OwnLoading load(CompoundTag tag, Provider registries) {
         OwnLoading data = new OwnLoading();
-        CompoundTag all = tag.getCompound("borya");
-
-        for (String key : all.getAllKeys()) {
-            try {
-                data.where.put(UUID.fromString(key), all.getLong(key));
-            } catch (IllegalArgumentException var7) {
-            }
-        }
-
+        data.positions.read(new CompanionTag(tag));
         return data;
     }
 }

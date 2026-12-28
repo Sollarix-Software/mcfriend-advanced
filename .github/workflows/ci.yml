@@ -1,15 +1,14 @@
 name: ci
 
 # Быстрый контур на каждый пуш и PR в main: проверки common/, сборка целей
-# и лёгкие acceptance без живого клиента и выделенного сервера Minecraft.
-# Тяжёлые прогоны игры живут в live.yml.
+# и лёгкие acceptance. На PR также открываем старые миры на готовых JAR 1.16.5.
+# Полный набор игровых прогонов живёт в live.yml.
 # Имена job-ов — это имена обязательных статус-чеков в ruleset на main:
 #   checkCommonPurity, fabric-1.21.1, forge-1.21.1, neoforge-1.21.1,
 #   forge-1.20.1, fabric-1.16.5
 #
 # Релизы здесь НЕ публикуются: только артефакты на 14 дней.
-# checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
-# (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
+# checkCommonPurity проверяет границы общих исходников до запуска сборок.
 
 on:
   workflow_dispatch:
@@ -85,29 +84,11 @@ jobs:
           javac -d "$RUNNER_TEMP" modules/api/src/main/java/net/donila/friend/debug/DepartureWorld.java tools/ci/DepartureWorldAcceptance.java
           java -cp "$RUNNER_TEMP" DepartureWorldAcceptance
 
-      - name: Verify default URLs when switching AI providers
-        shell: bash
+      - name: Verify Java 8 core and build registry
         run: |
-          set -euo pipefail
-          for root in common versions/forge-1.20.1/common; do
-            output="$(mktemp -d)"
-            javac -encoding UTF-8 -d "$output" "$root/src/main/java/net/donila/friend/settings/AiProvider.java" \
-              tools/ci/AiProviderAcceptance.java
-            java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
-          done
-
-      - name: Verify friendship skill rules and NBT defaults
-        shell: bash
-        run: |
-          set -euo pipefail
-          for root in common versions/forge-1.20.1/common; do
-            output="$(mktemp -d)"
-            javac -encoding UTF-8 -d "$output" \
-              "$root/src/main/java/net/donila/friend/skills/FriendshipRules.java" \
-              tools/ci/FriendshipAcceptance.java
-            java -cp "$output" net.donila.friend.skills.FriendshipAcceptance | tee "$output/friendship-rules.log"
-            grep -F 'CI_FRIENDSHIP_RULES_OK' "$output/friendship-rules.log"
-          done
+          python3 tools/build.py test --core
+          python3 tools/ci/test_targets.py
+          python3 tools/ci/test_gameplay.py
 
       - name: Validate dialogue and interface translations
         run: python3 tools/check_lang.py
@@ -118,6 +99,10 @@ jobs:
           set -euo pipefail
           roots=(
             modules
+            adapters
+            core/src/main/java
+            common/gameplay/src/main/java
+            common/shared/src/main/java
             common/src/main/java
             versions/forge-1.20.1/common/src/main/java
             versions/1.16.5/common/src/main/java
@@ -141,6 +126,29 @@ jobs:
             fi
           done
           exit "$fail"
+
+      - name: Test architecture checks
+        run: |
+          python3 tools/ci/test_boundaries.py
+          python3 tools/ci/test_adapters.py
+
+      - name: Check shared code for loader and Minecraft version dependencies
+        run: python3 tools/ci/check_boundaries.py
+
+      - name: Check adapters for gameplay rules and cross-version copies
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            args=(--base HEAD^1)
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]]; then
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BEFORE"
+            args=(--base "$BEFORE")
+          fi
+          python3 tools/ci/check_adapters.py "${args[@]}"
 
       - name: Нет кириллицы в идентификаторах
         run: python3 tools/find_cyrillic_identifiers.py --list
@@ -171,7 +179,7 @@ jobs:
         if: startsWith(env.BUILD_TARGET, 'fabric-')
         with:
           project: ${{ env.PROJECT }}
-          minecraft: ${{ env.BUILD_TARGET == 'fabric-1.16.5' && '1.16.5' || '1.21.1' }}
+          minecraft: ${{ env.BUILD_TARGET == 'fabric-1.16.5' && '1.16.5' || env.BUILD_TARGET == 'fabric-1.20.1' && '1.20.1' || '1.21.1' }}
       - uses: ./.github/actions/forge-gradle
         if: env.BUILD_TARGET == 'forge-1.21.1'
       - name: Gradle
@@ -199,11 +207,9 @@ jobs:
           set -euo pipefail
           args=(--build-cache --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER")
           tasks=()
-          if [[ "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 || "$TARGET" == fabric-1.16.5 ]]; then
+          if [[ "$TARGET" == fabric-1.20.1 || "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 || "$TARGET" == fabric-1.16.5 ]]; then
             args+=(-I "$GITHUB_WORKSPACE/tools/ci/settings-acceptance.gradle")
             tasks+=(settingsAcceptance)
-          fi
-          if [[ "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 ]]; then
             args+=(-I "$GITHUB_WORKSPACE/tools/ci/llm-acceptance.gradle")
             tasks+=(llmAcceptance)
           fi
@@ -261,6 +267,16 @@ jobs:
             !${{ env.PROJECT }}/build/libs/*-slim.jar
           if-no-files-found: error
           retention-days: 14
+
+  fabric-1-20-1:
+    name: fabric-1.20.1
+    needs: check-common-purity
+    if: contains(fromJSON(needs.check-common-purity.outputs.targets), 'fabric-1.20.1')
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TARGET: fabric-1.20.1
+      PROJECT: loaders/fabric-1.20.1
+    steps: *build_steps
 
   forge-1-21-1:
     name: forge-1.21.1
@@ -336,6 +352,13 @@ jobs:
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
           PYTHONPATH=tools/ci python3 -c 'from release_assets import verify; import sys; verify("versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar", sys.argv[1], "1.16.5", "forge", check_client=True)' "$version"
+      - name: Verify skill migration on Java 8
+        run: |
+          set -euo pipefail
+          build="$PWD/versions/1.16.5/forge/build"
+          classes="$build/common8/classes:$(paste -sd: "$build/common-classpath.txt")"
+          javac --release 8 -encoding UTF-8 -proc:none -cp "$classes" -d "$RUNNER_TEMP" versions/1.16.5/tools/LegacySkillRoundTrip.java
+          "$JAVA_HOME_8_X64/bin/java" -cp "$RUNNER_TEMP:$classes" net.donila.friend.skills.LegacySkillRoundTrip
       - name: Verify Forge 1.16.5 JAR
         run: |
           python3 - <<'PY'
@@ -380,9 +403,48 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  upgrade-fabric-legacy:
+    if: github.event_name == 'pull_request'
+    needs: fabric-1-16-5
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: fabric-1.16.5
+    steps: &upgrade_steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.TARGET }}
+          path: incoming
+      - name: Reopen a 1.0.9 world with the packaged PR artifact
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/ci
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(incoming/mcfriend-*.jar)
+          [[ ${#jars[@]} == 1 ]]
+          python3 -u tools/world_upgrade_smoke.py "$TARGET" "${jars[0]}" "$RUNNER_TEMP/world-upgrade"
+
+  upgrade-forge-legacy:
+    if: github.event_name == 'pull_request'
+    needs: forge-legacy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: forge-1.16.5
+    steps: *upgrade_steps
+
   candidate:
     if: inputs.candidate
-    needs: [fabric-1-21-1, forge-1-21-1, neoforge-1-21-1, forge-1-20-1, neoforge-1-20-1, fabric-1-16-5, forge-legacy]
+    needs: [fabric-1-20-1, fabric-1-21-1, forge-1-21-1, neoforge-1-21-1, forge-1-20-1, neoforge-1-20-1, fabric-1-16-5, forge-legacy]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -390,7 +452,7 @@ jobs:
         with:
           pattern: candidate-*
           path: incoming
-      - name: Verify all seven transferred JARs without publishing
+      - name: Verify all eight transferred JARs without publishing
         run: |
           set -euo pipefail
           version="$(bash tools/ci/build-version.sh)"

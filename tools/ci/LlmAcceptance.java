@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.settings.AiSettings;
+import net.donila.friend.settings.AiProvider;
 import net.donila.friend.settings.AiChecks;
 import net.donila.friend.platform.Platform;
 
@@ -61,6 +62,29 @@ class LlmAcceptance {
             Path config = directory.resolve("mcfriend.json");
             var current = Settings.class.getDeclaredField("current");
             current.setAccessible(true);
+            boolean legacy = args.length > 1 && args[1].equals("fabric-1.16.5");
+            if (legacy) {
+                Files.writeString(config, "{\"enabled\":true,\"unrelated\":42}");
+                current.set(null, null);
+                require(!Settings.get().enabled, "legacy opt-in");
+                AiSettings.toggleEnabled();
+                String migrated = Files.readString(config).replaceAll("\\s", "");
+                require(migrated.contains("\"chatEnabled\":true") && migrated.contains("\"unrelated\":42"),
+                    "preserve legacy config");
+                current.set(null, null);
+                require(Settings.get().enabled, "legacy flag on reload");
+            }
+            AiSettings.select(AiProvider.OPENAI);
+            AiSettings.setApiKey("fixture-one");
+            AiSettings.select(AiProvider.OPENROUTER);
+            require(AiSettings.apiKey().isEmpty(), "key followed provider switch");
+            AiSettings.setApiKey("fixture-two");
+            AiSettings.select(AiProvider.OLLAMA);
+            require(AiSettings.apiKey().isEmpty(), "local provider inherited a key");
+            AiSettings.select(AiProvider.OPENAI);
+            require(AiSettings.apiKey().equals("fixture-one"), "restore provider key");
+            System.out.println("CI_LLM_PROVIDER_KEYS_OK");
+
             for (int timeout : new int[]{0, -1, Integer.MAX_VALUE}) {
                 Files.writeString(config, "{\"provider\":\"openai\",\"extra\":{\"url\":\"ignored\"},\"timeoutSeconds\":" + timeout + "}");
                 current.set(null, null);

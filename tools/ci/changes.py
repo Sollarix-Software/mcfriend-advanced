@@ -5,10 +5,13 @@ import subprocess
 from pathlib import Path
 
 F16, G16 = "fabric-1.16.5", "forge-1.16.5"
-G20, N20 = "forge-1.20.1", "neoforge-1.20.1"
+F20, G20, N20 = "fabric-1.20.1", "forge-1.20.1", "neoforge-1.20.1"
 F21, G21, N21 = "fabric-1.21.1", "forge-1.21.1", "neoforge-1.21.1"
-LEGACY, BACKPORT, CURRENT = {F16, G16}, {G20, N20}, {F21, G21, N21}
-ALL = LEGACY | BACKPORT | CURRENT
+TARGETS = json.loads((Path(__file__).resolve().parents[2] / "targets.json").read_text(encoding="utf-8"))
+ALL = {name for name, row in TARGETS.items() if row["status"] == "stable"}
+LEGACY = {name for name in ALL if name.endswith("-1.16.5")}
+BACKPORT = {name for name in ALL if name.endswith("-1.20.1")}
+CURRENT = ALL - LEGACY - BACKPORT
 ASSETS = "common/src/main/resources/assets/mcfriend/"
 
 
@@ -19,9 +22,20 @@ def affected(path):
     } or ("/" not in path and path.endswith(".md")):
         return set()
     # Dialogue .md files are packaged resources, unlike repository documentation.
-    if path.startswith((ASSETS + "lang/", ASSETS + "lines/", ASSETS + "lines_")):
+    if path.startswith((ASSETS + "textures/gui/glow/", ASSETS + "lang/", ASSETS + "lines/", ASSETS + "lines_")):
         return ALL
-    if path.startswith((ASSETS + "textures/entity/skins/", ASSETS + "textures/gui/glow/")):
+    if path.startswith(ASSETS + "textures/entity/skins/"):
+        return CURRENT | BACKPORT
+    if path.startswith(("core/", "common/gameplay/")) or path in {"targets.json", "tools/build.py"}:
+        return ALL
+    if path.startswith("tests/companions/"):
+        return {F16, F20}
+    if path.startswith("tests/nbt/"):
+        return {name for name in ALL if name.startswith("fabric-") and "nbt" in TARGETS[name].get("adapters", {})}
+    if path.startswith("adapters/"):
+        return {name for name in ALL if any(path.startswith(f"adapters/{kind}/{variant}/")
+                for kind, variant in TARGETS[name].get("adapters", {}).items())}
+    if path.startswith("common/shared/"):
         return CURRENT | BACKPORT
     if path.startswith("common/"):
         return CURRENT
@@ -34,8 +48,12 @@ def affected(path):
             if path.startswith(f"versions/forge-1.20.1/forge/src/{loader}/"):
                 return {target}
         return BACKPORT
+    if path.startswith("loaders/fabric-1.20.1/"):
+        return {F20}
+    if path.startswith(tuple(TARGETS[F20]["inputs"])) and path.startswith("loaders/"):
+        return {F20, F21}
     if path.startswith("loaders/fabric-26.4.1/"):
-        return set()  # Separate Java 25 workflow.
+        return set()  # Experimental builds have their own CI jobs.
     for target in CURRENT:
         if path.startswith(f"loaders/{target}/"):
             return {target}
@@ -48,19 +66,37 @@ def affected(path):
             return CURRENT | BACKPORT
         return ALL
     if path.startswith(".github/actions/fabric-gradle/"):
-        return {F16, F21}
+        return {F16, F20, F21}
     if path.startswith(".github/actions/forge-gradle/"):
         return {G21}
-    if path in {".github/workflows/ci.yml", "tools/ci/changes.py", "tools/ci/client_assets.py", "tools/ci/release_assets.py",
+    if path in {".github/workflows/ci.yml", "tools/ci/changes.py", "tools/ci/shared_classes.py", "tools/ci/client_assets.py", "tools/ci/release_assets.py",
                 "tools/ci/gradle-retry.sh", "tools/ci/central-retry.gradle"}:
         return ALL
-    if path in {"tools/ci/SettingsAcceptance.java", "tools/ci/settings-acceptance.gradle"}:
-        return {F16, F21, G20}
-    if path in {"tools/ci/LlmAcceptance.java", "tools/ci/llm-acceptance.gradle"}:
-        return {F21, G20}
+    if path in {"tools/ci/SettingsAcceptance.java", "tools/ci/settings-acceptance.gradle",
+                "tools/ci/LlmAcceptance.java", "tools/ci/llm-acceptance.gradle"}:
+        return {F16, F20, F21, G20}
     if path.startswith((".github/workflows/", "tools/ci/", "tools/review", "tools/affected-targets")):
         return set()
     return ALL  # New build inputs and unknown layouts must not silently lose coverage.
+
+
+def experimental_targets(paths):
+    ports = {name for name, row in TARGETS.items() if row["status"] in {"experimental", "testing"}}
+    if paths is None:
+        return ports
+    selected = set()
+    for path in paths:
+        if path.startswith(("core/", "common/gameplay/", "modules/", "gradle/", "tests/nbt/", "common/shared/", "common/src/main/resources/")) or path in {
+            "tools/build.py", "tools/ci/changes.py", "tools/ci/shared_classes.py", "targets.json", "version.properties",
+        }:
+            return ports
+        for name in ports:
+            row = TARGETS[name]
+            if path.startswith(row["project"] + "/") or any(
+                path.startswith(f"adapters/{kind}/{variant}/") for kind, variant in row.get("adapters", {}).items()
+            ) or path.startswith(tuple(row.get("inputs", []))):
+                selected.add(name)
+    return selected
 
 
 def changes(event, before):
@@ -95,11 +131,7 @@ def plan(paths):
 def live_matrix(targets):
     rows = []
     for target in sorted(targets - {G16}):
-        directory = "loaders/" + target
-        if target in BACKPORT:
-            directory = "versions/forge-1.20.1/forge"
-        elif target == F16:
-            directory = "versions/1.16.5/fabric"
+        directory = TARGETS[target]["project"]
         row = dict(target=target, dir=directory, java="21")
         if target == N20:
             row["loader"] = "neoforge"
@@ -114,11 +146,12 @@ if __name__ == "__main__":
     if files is not None and os.environ.get("LIVE") == "1":
         # Changing the PR selector or a packaging check does not change the game.
         files = [p for p in files if not p.startswith((".github/workflows/", "tools/ci/changes.py",
-                                                        "tools/ci/client_assets.py", "tools/ci/release_assets.py"))]
+                                                        "tools/ci/shared_classes.py", "tools/ci/client_assets.py", "tools/ci/release_assets.py"))]
     targets, analyze = plan(files)
     rows = live_matrix(targets)
     print("Selected builds:", sorted(targets), "CodeQL:", analyze)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+        print("experimental=" + json.dumps(sorted(experimental_targets(files))), file=out)
         print("targets=" + json.dumps(sorted(targets)), file=out)
         print("codeql=" + json.dumps(analyze), file=out)
         print("live=" + json.dumps(rows), file=out)

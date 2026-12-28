@@ -2,7 +2,6 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.home;
-
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
@@ -17,22 +16,20 @@ public record HomeZones(List<Zone> zones2) implements CustomPayload
     public static final CustomPayload.Id<HomeZones> TYPE = new CustomPayload.Id(McFriend.id("home_zones"));
     public static final PacketCodec<PacketByteBuf, HomeZones> CODEC = CustomPayload.codecOf(HomeZones::write, HomeZones::read);
 
+    public static final int HOME_ROLE = HomeMarkers.HOME_ROLE;
+    public static final int CAMP_ROLE = HomeMarkers.CAMP_ROLE;
+    public static final int OLD_HOME_ROLE = HomeMarkers.OLD_HOME_ROLE;
+
     public static HomeZones from(List<HomeGuess.Score> scores) {
-        return HomeZones.from(scores, null);
+        return from(scores, (HomeMemory.Home)null);
+    }
+
+    public static HomeZones from(List<HomeGuess.Score> scores, HomeMemory memory) {
+        return HomeMarkers.from(memory);
     }
 
     public static HomeZones from(List<HomeGuess.Score> scores, HomeMemory.Home home) {
-        ArrayList<Zone> zones2 = new ArrayList<Zone>();
-        for (HomeGuess.Score o : scores) {
-            float[] x = new float[o.zones().x().length];
-            float[] z = new float[x.length];
-            for (int i = 0; i < x.length; ++i) {
-                x[i] = (float)o.zones().x()[i];
-                z[i] = (float)o.zones().z()[i];
-            }
-            zones2.add(new Zone(x, z, o.zones().lower(), o.zones().top(), (float)o.chance(), o.clue(), (float[])o.features().share().clone(), o.features().nature(), o.features().livedIn(), home != null && HomeGuess.inside(o.zones(), home.x(), home.z()) ? home.tier().ordinal() : -1));
-        }
-        return new HomeZones(zones2);
+        return HomeMarkers.from(scores, home);
     }
 
     public CustomPayload.Id<? extends CustomPayload> getId() {
@@ -89,4 +86,3 @@ public record HomeZones(List<Zone> zones2) implements CustomPayload
     public record Zone(float[] x, float[] z, int lower, int top, float chance, int clue, float[] share, float nature, float livedIn, int borya) {
     }
 }
-

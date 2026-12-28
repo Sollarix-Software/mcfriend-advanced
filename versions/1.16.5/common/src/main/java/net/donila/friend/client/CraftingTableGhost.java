@@ -29,25 +29,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockRenderView;
-import net.minecraft.world.BlockView;
 
 @ClientOnly
-public final class CraftingTableGhost {
-    private static final int ALPHA = 120;
-    private static boolean wait2;
-    private static boolean furnace;
-
-    private CraftingTableGhost() {
-    }
-
-    public static void show(boolean on, boolean furnace2) {
-        wait2 = on;
-        furnace = furnace2;
-    }
-
-    public static void forget() {
-        wait2 = false;
-    }
+public final class CraftingTableGhost extends PlacementPreview {
+    private CraftingTableGhost() {}
 
     public static void render(Client.WorldRender context) {
         BlockHitResult sight2;
@@ -78,18 +63,16 @@ public final class CraftingTableGhost {
 
     private static boolean may(ClientWorld world3, BlockPos p) {
         BlockState there2 = world3.getBlockState(p);
-        if (!(there2.getMaterial().isReplaceable() && there2.getFluidState().isEmpty() && world3.getBlockState(p.down()).isSideSolidFullSquare((BlockView)world3, p.down(), Direction.UP))) {
-            return false;
-        }
-        return world3.getEntitiesByClass(LivingEntity.class, new Box(p), e -> e instanceof PlayerEntity || e instanceof BoryaEntity).isEmpty();
+        return allowed(there2.getMaterial().isReplaceable(), there2.getFluidState().isEmpty(),
+            () -> world3.getBlockState(p.down()).isSideSolidFullSquare(world3, p.down(), Direction.UP),
+            () -> world3.getEntitiesByClass(LivingEntity.class, new Box(p), e -> e instanceof PlayerEntity || e instanceof BoryaEntity).isEmpty());
     }
 
     @ClientOnly
     private record ClearView(VertexConsumer brush, boolean may) implements VertexConsumer
     {
         private int color2(int a, int r, int g, int b) {
-            int ALPHA = a * 120 / 255;
-            return this.may ? ALPHA << 24 | r << 16 | g << 8 | b : ALPHA << 24 | r << 16 | g * 2 / 5 << 8 | b * 2 / 5;
+            return tint(this.may, a, r, g, b);
         }
 
         public VertexConsumer vertex(double x, double y, double z) {

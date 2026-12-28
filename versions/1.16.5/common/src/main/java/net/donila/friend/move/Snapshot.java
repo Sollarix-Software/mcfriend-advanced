@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.move;
 
 import net.donila.friend.shim.SectionCopy;
@@ -15,90 +12,40 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
-public final class Snapshot
-implements BlockView {
+public final class Snapshot extends RouteSnapshot<World, ChunkSection, BlockState> implements BlockView {
     private static final BlockState AIR = Blocks.AIR.getDefaultState();
     private static final BlockState UNKNOWN = Blocks.BARRIER.getDefaultState();
-    private static final java.util.Map<World, RouteColumns.TickCache<Column>> CACHES = new java.util.WeakHashMap<>();
+    private static final Cache<World, ChunkSection> CACHES = new Cache<>();
 
-    public static void clearCopies() {
-        for (RouteColumns.TickCache<Column> cache : CACHES.values()) cache.clear();
-    }
+    public static void clearCopies() { CACHES.clear(); }
 
-    private final RouteColumns<World, Column> chunks;
-    private final int minY;
-    private final int height;
-    private final boolean ultraWarm;
-    private int unknown;
-
-    private Snapshot(RouteColumns<World, Column> chunks, int minY, int height, boolean ultraWarm) {
-        this.chunks = chunks;
-        this.minY = minY;
-        this.height = height;
-        this.ultraWarm = ultraWarm;
-    }
-
-    public boolean ultraWarm() {
-        return this.ultraWarm;
-    }
-
-    public ChunkSection section(int x, int y, int z) {
-        Column column = chunks.get(x, z);
-        int index = y - (minY >> 4);
-        return column == null || index < 0 || index >= column.sections.length ? null : column.sections[index];
+    private Snapshot(RouteColumns<World, Column<ChunkSection>> chunks, int minY, int height, boolean ultraWarm) {
+        super(chunks, minY, height, ultraWarm, AIR, UNKNOWN);
     }
 
     public static Snapshot around(World level, BlockPos centre, int radius) {
-        RouteColumns<World, Column> columns = new RouteColumns<>(level, level.getServer(),
-            centre.getX(), centre.getZ(), radius,
-            CACHES.computeIfAbsent(level, ignored -> new RouteColumns.TickCache<>()), Snapshot::capture);
-        return new Snapshot(columns, 0, level.getHeight(), level.getDimension().isUltrawarm());
+        return new Snapshot(CACHES.around(level, level.getServer(), centre.getX(), centre.getZ(), radius, Snapshot::capture),
+                0, level.getHeight(), level.getDimension().isUltrawarm());
     }
 
-    void cancel() {
-        chunks.cancel();
-    }
-
-    private static Column capture(World level, int x, int z) {
+    private static Column<ChunkSection> capture(World level, int x, int z) {
         WorldChunk chunk = level.getChunkManager().getWorldChunk(x, z);
-        return chunk == null ? null : new Column(chunk);
-    }
-
-    private static final class Column {
-        final ChunkSection[] sections;
-        final int[] tops = new int[256];
-
-        Column(WorldChunk chunk) {
-            ChunkSection[] source = chunk.getSectionArray();
-            sections = new ChunkSection[source.length];
-            for (int i = 0; i < source.length; i++) {
-                ChunkSection section = source[i];
-                if (section != null && !section.isEmpty()) sections[i] = SectionCopy.copy(section);
-            }
-            for (int i = 0; i < tops.length; i++) {
-                tops[i] = chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, i & 15, i >> 4) + 1;
-            }
+        if (chunk == null) return null;
+        ChunkSection[] source = chunk.getSectionArray();
+        ChunkSection[] sections = new ChunkSection[source.length];
+        for (int i = 0; i < source.length; i++) {
+            ChunkSection section = source[i];
+            if (section != null && !section.isEmpty()) sections[i] = SectionCopy.copy(section);
         }
+        return new Column<>(sections, (dx, dz) -> chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, dx, dz));
     }
 
-    public int unknown() {
-        return this.unknown;
-    }
-
-    public int size() {
-        return this.chunks.size();
+    @Override BlockState read(ChunkSection section, int x, int y, int z) {
+        return section.getBlockState(x, y, z);
     }
 
     public BlockState getBlockState(BlockPos pos) {
-        int y = pos.getY();
-        if (y < minY || y >= minY + height) return AIR;
-        Column column = chunks.get(pos.getX() >> 4, pos.getZ() >> 4);
-        if (column == null) {
-            unknown++;
-            return UNKNOWN;
-        }
-        ChunkSection section = column.sections[(y - minY) >> 4];
-        return section == null ? AIR : section.getBlockState(pos.getX() & 15, y & 15, pos.getZ() & 15);
+        return block(pos.getX(), pos.getY(), pos.getZ());
     }
 
     public FluidState getFluidState(BlockPos pos) {
@@ -115,10 +62,5 @@ implements BlockView {
 
     public int getHeight() {
         return this.height;
-    }
-
-    public int top(int x, int z) {
-        Column column = chunks.get(x >> 4, z >> 4);
-        return column == null ? Integer.MIN_VALUE : column.tops[(z & 15) * 16 + (x & 15)];
     }
 }

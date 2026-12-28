@@ -1,0 +1,409 @@
+Исходный путь 1.16.5	Статус	Что общее и что осталось локальным
+McFriend.java	адаптер	Привязка событий и пакетов к загрузчику. CompanionEvents задаёт порядок обработки тика и выбор спутника для дома и сна.
+Probe.java	адаптер	Доступ к миру игрока или сущности по типам 1.16.5.
+box/Box.java	адаптер	StorageMoves ведёт подсчёт и перенос, адаптер открывает контейнеры и работает со слотами.
+box/HomeStorage.java	адаптер	StorageAccess, StorageLedger и StockRouting управляют доступом и запасами. Сторона игры читает состояние мира, контейнер и NBT.
+client/BedPawRenderer.java	адаптер	Рендер положения кровати через стек матриц и игровую камеру
+client/BoryaBagScreen.java	адаптер	Экран контейнера, фон, текст и границы клика Minecraft
+client/BoryaModel.java	адаптер	Части модели, матрицы и получение поз из Minecraft. Общие жесты, хвост и плавное дыхание в BodyMotion
+client/BoryaRenderer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
+client/BoryaSkin.java	адаптер	Старые идентификаторы текстур и доступ к Minecraft, выбор локального скина в LocalCoats
+client/BoxRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
+client/BubbleHud.java	адаптер	Видоискатель, локальный игрок, камера, шрифты. Отбор и раскладка субтитров в SpeechOverlay
+client/Bubbles.java	адаптер	Вывод текста в мир и вызов звуков. Зона слышимости, нумерация фраз и подпись Бори в SpeechOverlay
+client/ChiselRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
+client/ClientCheck.java	адаптер	Регистрация клавиш, открытие и удаление уровня через Minecraft. Сценарий и контроль временного мира в ClientScenario и DepartureWorld, серверный Check на 1.16.5 остаётся заглушкой
+client/ClientLanguage.java	адаптер	Состояние входа и отправка языка общие в ClientPresence, здесь поля Minecraft и проверка канала
+client/ClientWorldLoaded.java	адаптер	Состояние входа и отправка языка общие в ClientPresence, здесь поля Minecraft и проверка канала
+client/CompanionModeScreen.java	адаптер	Переключатели и локализация описания режима на экране создания мира
+client/CraftingTableGhost.java	адаптер	Цель луча, свойства блока и рендер через API. Состояние, правила размещения и цвет подсказки в PlacementPreview
+client/EyesDebugRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
+client/FaceLayer.java	адаптер	Матричное преобразование модели, буферы и координаты цели. Общие расчёты геометрии, движения глаз, бликов и лучей в EyeMesh
+client/FriendRenderer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
+client/Heads.java	адаптер	Иерархия моделей, матрицы и анимация зависят от API. Выбор кубоида и координаты центра в HeadTarget
+client/MarkScreen.java	адаптер	Ввод отладочной метки, обработка клавиш и возврат в игру
+client/McFriendClient.java	адаптер	Регистрация событий, сетевых обработчиков и привязок API. Приоритеты клавиш, ограничения и реакции в ClientKeys
+client/ModSettingsScreen.java	адаптер	Нативные поля, кнопки, подписи и отрисовка. Общие SettingsPanel, AiForm и ProviderPanel определяют страницы, доступность полей, изменения и проверку значений
+client/PathDebugRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
+client/PeeperRenderer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
+client/PlacedRenderer.java	адаптер	Преобразование BlockPos и отрисовка линий, контуры и выбор зоны в PlacementOverlay
+client/ProfilePlatform.java	адаптер	Доступность профиля, получение клиентского скина и обработчик канала
+client/ReplayCamera.java	адаптер	Привязка камеры, обработка клавиш и игровая сущность. Правила перемещения в ReplayView, серверный Replay не перенесён
+client/RouteDebugRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
+client/ScarfLayer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
+client/Tracer.java	адаптер	Получение состояния клавиш и отправка общей телеметрии MovementTrace
+client/WalkerRenderer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
+client/WalkerWatch.java	адаптер	Только выбор источника сущностей мира для WalkerCadence
+client/glow/GlowConfigScreen.java	адаптер	Виджеты RGB и переход между экранами, расчёт цветов в GlowPalette
+client/glow/PointerHud.java	адаптер	Координаты игрового объекта, параметры камеры и визуализация указателя
+client/mixin/BoryaOptions.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/CompanionWorldCreation.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/ExampleClientMixin.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/GuiTexts.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/ModelCuboids.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/ModelHeads.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/mixin/ParticleLightFromWindow.java	адаптер	Mixin для классов и сигнатур Minecraft конкретной версии
+client/okno/BeingsInWindow.java	адаптер	Профили, экипировка, создание и позы клиентских сущностей через Minecraft. Состояние копий и цикл обновления в WindowCast
+client/okno/BoryaCamera.java	адаптер	CameraOrbit, CameraClimate и WeatherMesh ведут поворот и плавность камеры, отсечение, туман, освещение, обход секций и слоёв. Здесь получение блоков и сущностей, системы частиц и версионные шейдеры, буферы и матрицы
+client/okno/BoryaWindowClient.java	адаптер	Регистрация окна и обработчиков пакетов, клавиши открытия
+client/okno/BoryaWindowScreen.java	адаптер	Состояние и отрисовка окна через WindowSession, WindowPanel и WindowPortrait. Остаются графика Minecraft, меню, доступ к истории и переводам NBT, текстуры и матрицы
+client/okno/WorldCopy.java	адаптер	Декодирование чанков и биомы клиента, дельты, кеш высот и соседей в WindowSections
+client/skills/BranchScreen.java	адаптер	Отображение спрайтов, шрифты и сигналы для доступных интеграций. Общие правила, анимация и наведение в BranchHints, BranchMotion и SkillTooltip
+client/skills/Branches.java	адаптер	Каталог веток и узлов задаётся в BranchCatalog. Зависят от версии доступность интеграций, типы предметов, перевод и идентификаторы ресурсов
+client/skills/FightScreen.java	адаптер	Рисование нативных предметов и текстур, шрифты, звуки, матрицы, сетевой обмен. Состояние, связи дерева, осколки, анимация и подсказки в SkillScene, SkillReveal и SkillTooltip
+client/skills/MineScreen.java	адаптер	Рисование нативных предметов, фонаря и текстур, шрифты, звуки, матрицы, сетевой обмен. Состояние, движение, эффекты и подсказки в SkillScene, SkillReveal, SkillTooltip и LanternMotion
+client/skills/SkillArt.java	адаптер	Доступ к текстурам Minecraft и загрузка пикселей. Алгоритмы обработки изображения в SkillPixels
+client/skills/SkillEffects.java	адаптер	Клиентские ресурсы, звуки, текстуры и виджеты навыков
+client/skills/SkillPanel.java	адаптер	Клиентские ресурсы, звуки, текстуры и виджеты навыков
+client/skills/SkillResources.java	адаптер	Клиентские ресурсы, звуки, текстуры и виджеты навыков
+client/skills/SkillSounds.java	адаптер	Клиентские ресурсы, звуки, текстуры и виджеты навыков
+client/skills/SkillsScreen.java	адаптер	SkillPainting, SkillBadge и SkillHub управляют переходами, раскладкой, отрисовкой слоёв, анимацией замка, бликами, трещинами и значками. Здесь события окна, загрузка ресурсов, операции с предметами, вызовы рендера и превью сущности
+client/wheel/CraftingOrderScreen.java	адаптер	Экран, виджеты и отправка команды, состояние и выбор обрабатывает общая модель
+client/wheel/WheelScreen.java	адаптер	Экран, виджеты и отправка команды, состояние и выбор обрабатывает общая модель
+debug/ActionLog.java	адаптер	Игровые события урона и геометрия цели, все циклы записи и сравнение в ActionTimeline
+debug/BetaLog.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/BoryaCommand.java	адаптер	Регистрация, права, спавн и поиск опоры через API, правила выбора и радиуса в CompanionCommands
+debug/BoxReport.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+debug/Check.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/ChiselMode.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+debug/ChiselTest.java	адаптер	Скорость добычи, зачарование, состояния блока и отправка замеров, общий ChiselTrial
+debug/Cut.java	адаптер	Сериализация идентификатора блока, остальное в VolumeCapture
+debug/HoldKeys.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+debug/HomePlots.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/HomeRepairCommand.java	адаптер	Команды и выбор доступной сущности, работа с предметами и миром, сценарий в RepairScenario
+debug/JumpTest.java	адаптер	Входы команд с типами игрока и координат. Прогоны общие в MotionTrack, JumpTrial и SpeedTrial
+debug/Mark.java	адаптер	Снимок в FieldMark, клиентские и серверные API. В 1.16.5 нет расширений BetaLog и WorldMark
+debug/Panel.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/PathReport.java	адаптер	Кодек пакета и преобразование списка точек либо вариантов для сети
+debug/PlayerTrace.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/Replay.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/RouteReport.java	адаптер	Кодек пакета и преобразование списка точек либо вариантов для сети
+debug/SkillsCommand.java	адаптер	Обёртка Brigadier и вывод сообщений, команды в SkillCommands
+debug/SkillsPanel.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/Slice.java	адаптер	Коллизия, прочность, координаты и API маршрута, обход и отчёт в TerrainSlice
+debug/SpeedTest.java	адаптер	Входы команд с типами игрока и координат. Прогоны общие в MotionTrack, JumpTrial и SpeedTrial
+debug/TraceMode.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+debug/TryGift.java	адаптер	Отладочный вызов выдачи предмета через Minecraft
+debug/VillagerInBed.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+debug/WeatherPanel.java	заглушка	Старая заглушка 1.16.5, современная диагностическая функция не портирована
+diary/When.java	адаптер	DiaryClock выбирает часть суток, адаптер получает время мира.
+diary/Where.java	адаптер	Landscape определяет окружение, адаптер читает блоки, биомы и высоты мира.
+drop/Drops.java	адаптер	ItemGathering ведёт подбор и начисление опыта. На стороне игры метка смерти и привязка XP к старому событию.
+drop/Toss.java	адаптер	ItemFlight рассчитывает бросок, локально создаётся сущность и проверяются столкновения.
+entity/AiStorage.java	адаптер	Загрузка и сохранение режима ИИ из PersistentState.
+entity/Appearance.java	адаптер	Создание сущности, спавн и формат PersistentState для FirstAppearance.
+entity/BoryaBag.java	адаптер	ScreenHandler и Slot. Доступ, перенос и индексы задаёт BagLayout.
+entity/BoryaEntity.java	адаптер	CompanionBody, CompanionInteraction, CompanionVitality, CompanionRest, CompanionOrders, CompanionRewards, CompanionTransfer, CompanionHooks и CompanionRecovery ведут поведение спутника. Адаптер подключает события, источник урона, позы, инвентарь, отслеживаемые поля и старые сохранения.
+entity/BoryaSack.java	адаптер	SackRules и BagLayout определяют правила мешка. Адаптер читает типы предметов и переносит стеки.
+entity/CompanionStorage.java	адаптер	Привязка сохранённого реестра спутников к серверу и NBT.
+entity/CompanionStyle.java	адаптер	StyleSync проверяет права и отправляет изменения, сторона Minecraft отвечает за пакеты и подключение.
+entity/CompanionWorld.java	адаптер	Поиск игроков и загруженных сущностей сервера для Companions.
+entity/FriendEntity.java	адаптер	FriendWork и SearchGoal отвечают за команды, выбор руды, подбор, отчёты и обзор. Здесь Goal, пути, предметы, NBT и отправка сообщений.
+entity/Hop.java	адаптер	Контроллер прыжка, состояние клавиши и высота шага для WalkCycle.
+entity/HostilesAroundBorya.java	адаптер	HostileSpawning выбирает чанки, исключает радиус игроков и проверяет лимит. Версия получает мобов и запускает спавн.
+entity/MeetingWorld.java	адаптер	Привязка CompanionMeetings к обзору, лучам, игрокам, чанкам и блокам мира.
+entity/MineGoal.java	адаптер	Навигация, инструменты, частицы и разрушение блоков для MineAction.
+entity/ModEntities.java	адаптер	Регистрация типов сущностей и атрибутов.
+entity/MusicReaction.java	адаптер	Поиск проигрывателя в загруженных чанках, чтение состояния записи.
+entity/OwnLoading.java	адаптер	Привязка списка сохранённых позиций к PersistentState и загрузке чанков.
+entity/PickupPlatform.java	адаптер	Определение владельца предмета и доступ к возрасту через API игры.
+entity/PlayingRecord.java	адаптер	Интерфейс отсутствующего в версии статуса проигрывателя.
+entity/SackContainer.java	адаптер	Базовый SimpleInventory для SackRules.
+entity/SearchGoal.java	общий	Автомат поиска, перемещение и направление взгляда в общем SearchGoal. Вызовы Goal и навигации в SearchControl.
+entity/Steering.java	адаптер	Доступ к MoveControl, Hop и физическим состояниям моба.
+entity/WalkerEntity.java	адаптер	WalkerPath, WalkerSurface, WalkerEquipment, WalkerActions, WalkerWater, WalkerFooting, WalkerDoorPlan, WalkerShelter и WalkerEscape ведут маршрут, выбор инструментов и движение. Адаптер обслуживает события сущности, контейнер, NBT, чтение мира и выполнение действий.
+entity/WorldLoaded.java	адаптер	Проверка загрузки чанков средствами сервера.
+face/EyeWand.java	адаптер	Обработчики предмета и игровые координаты, состояние цели в WandTarget
+face/Eyes.java	адаптер	Мост между EyeMotion, игровыми векторами, головой и синхронизируемыми данными
+face/Peeper.java	адаптер	Регистрация и жизненный цикл диагностической сущности Minecraft
+face/Peepers.java	адаптер	Регистрация и жизненный цикл диагностической сущности Minecraft
+face/SkinPaths.java	адаптер	Пути к ресурсам чёрной текстуры в исходниках и сборке
+food/Food.java	адаптер	Rations выбирает еду и ведёт запас, адаптер читает эффекты и меняет ItemStack.
+glow/SearchPlayer.java	адаптер	SearchSight проверяет доступность цели и видимость, локально чтение позиции и направления.
+glow/TrackPayload.java	адаптер	Кодек пакета указателя для PacketByteBuf.
+home/BoryaBed.java	адаптер	BedRoutine отвечает за выбор, владение и размещение кровати. Локально блоки, реестры, инвентарь и NBT.
+home/BoryaBedSync.java	адаптер	BedSchedule задаёт ритм обновления, локально игроки и сетевые пакеты.
+home/BoryaBeds.java	адаптер	Кодирование пакета кроватей через старый сетевой API.
+home/HomeAccess.java	адаптер	CampSurvey и HomeState управляют распознаванием дома, локально получение данных мира, запись и события.
+home/HomeEvents.java	адаптер	FurnishingSurvey и HomeHistory объединяют обход, память и выбор фраз. Локально типы мебели и вызов реплик.
+home/HomeSurvey.java	адаптер	SurveyPlan и SurveyBlocks выбирают признаки, материалы и проходимость. Адаптер читает теги, классы блоков и формы.
+home/HomeZones.java	адаптер	HomeMarkers вычисляет метки, локально кодирование координат.
+home/NightSkip.java	адаптер	BedSchedule задаёт правила, локально часы мира и состояние сна.
+home/PackedPosition.java	адаптер	Преобразование координат в ключ чанка.
+home/Placed.java	адаптер	PlacementLog ведёт историю, локально NBT и хранилище мира.
+home/PlacedAsk.java	адаптер	Кодек запроса поставленных блоков.
+home/PlacedMarks.java	адаптер	Кодек ответа с координатами блоков.
+home/Presence.java	адаптер	PresenceMeter ведёт посещения, локально обмен с NBT.
+home/Structures.java	адаптер	StructureNames и StructureSurvey объединяют имена и поиск. Локально API структур, постановка setDown2 в 1.16.5 остаётся заглушкой.
+item/Call.java	адаптер	WalkerControls выбирает ближайшего ходока и действие, локально телепортация и звуки.
+item/Chisel.java	адаптер	WalkerControls выбирает дамп или тест движения. Локально события предмета.
+item/Enchantments.java	адаптер	Получение уровня чар из API, общая формула PickaxeRules.
+item/Exit.java	адаптер	WalkerControls выбирает выход и запускает дальний поиск. Локально координаты и API мира.
+item/FormerOwnerPickaxe.java	адаптер	PickaxeRules задаёт начальную прочность и скрытие, локально имя и метка NBT.
+item/Frame.java	адаптер	RouteFrame обрабатывает выделение и запись, локально работа с координатами, пакетами и окружением.
+item/Gauge.java	адаптер	RouteGauge выбирает замер, точки и режим трассировки, локально запускается игровой тест.
+item/Marker.java	адаптер	RouteMarkers разбирает маршрут и проверяет отрезки, локально взаимодействие с игроком и миром.
+item/ModItems.java	адаптер	RouteWand и WalkerControls управляют маршрутом, перестроением, режимом и приказами. Локально регистрация и доступ к миру.
+item/Recorder.java	адаптер	WalkerControls переключает запись, локально сообщение и пакет.
+item/Stamp.java	адаптер	TraceStamp ведёт выбор файла, размещение и отчёт, локально декодирование и установка блоков.
+meter/Activity.java	адаптер	Часы мира и проверка движения в воде через API сущности.
+mind/ChatDefaults.java	адаптер	Разное исходное значение согласия на чат и старое имя сериализованного поля
+mixin/BiomeForced.java	адаптер	Подстановка настроенного биома через API игры.
+mixin/BlockItemPlacing.java	адаптер	Перехват установки блока до и после вызова Minecraft.
+mixin/ChunkBlockChange.java	адаптер	Уведомление об изменении блока серверного чанка.
+mixin/CloudPotionReaction.java	адаптер	Перенаправление эффектов облака зелья в обработчик Бори.
+mixin/CompanionLevelSettings.java	адаптер	Хранение выбора режима при создании мира.
+mixin/CompanionWorldData.java	адаптер	Чтение и запись типа мира при его сохранении.
+mixin/DeathDropOrigin.java	адаптер	Сохранение UUID в NBT и сравнение стопок через API игры. Проверка принадлежности в DropOrigin.
+mixin/DespawnNearBorya.java	адаптер	Перехват расстояния при исчезновении моба, расчёт в HostileSpawning.
+mixin/ExampleMixin.java	адаптер	Пустая точка внедрения без игрового поведения.
+mixin/FallingBlockAccess.java	адаптер	Доступ к закрытым полям Minecraft через FallingBlockAccess.
+mixin/GoalSelectorAccess.java	адаптер	Доступ к закрытым полям Minecraft через GoalSelectorAccess.
+mixin/HangingAccess.java	адаптер	Доступ к закрытым полям Minecraft через HangingAccess.
+mixin/ItemAgeAccess.java	адаптер	Доступ к закрытым полям Minecraft через ItemAgeAccess.
+mixin/LegacyJukeboxPlayback.java	адаптер	У 1.16.5 нет серверного таймера проигрывателя. Здесь эмулируется длительность старых дисков для общего MusicReaction.
+mixin/LookAtPlayerGoalAccess.java	адаптер	Доступ к закрытым полям Minecraft через LookAtPlayerGoalAccess.
+mixin/MobHearsBorya.java	адаптер	MobAttention задаёт приоритет и выбор доступной цели. Привязка нативной памяти и целей моба.
+mixin/MobTargetsBorya.java	адаптер	Получение нативной цели и сопоставление расстояний через MobAttention.
+mixin/MobVoice.java	адаптер	Перехват звуков моба, время и проверка слышимости через MobAttention.
+mixin/OrbAccess.java	адаптер	Доступ к закрытым полям Minecraft через OrbAccess.
+mixin/PlayerDeathDrops.java	адаптер	Получение предметов, выпавших при смерти игрока.
+mixin/RepairExplosion.java	адаптер	Захват блоков и вызов общего BlastLog из события взрыва.
+mixin/SecurityCraftBreakGuard.java	адаптер	Соединение обработчика разрушения с защитой SecurityCraft.
+mixin/SkipNightWithBorya.java	адаптер	Перехват проверки сна игроков сервером.
+mixin/SpawnNearBorya.java	адаптер	Перехват расстояния при спавне, расчёт в HostileSpawning.
+mixin/SplashPotionReaction.java	адаптер	Передача источника и эффекта взрывного зелья в обработчик Бори.
+mixin/SynchedEntityDataAccess.java	адаптер	Доступ к закрытым полям Minecraft через SynchedEntityDataAccess.
+mixin/TargetGoalSwitch.java	адаптер	Перехват продолжения цели моба. Интервал проверки в MobAttention.
+mixin/TimeAddLived.java	адаптер	Перехват /time add, обработка времени в Companions.addLivedTime.
+module/emotecraft/EmotecraftBridge.java	адаптер	EmoteListener управляет подпиской и событиями сервера. Локально получение игрока.
+module/emotecraft/EmotecraftModule.java	адаптер	EmoteReactions ведёт жесты, время реакции и приветствие дома. Локально сущности и сервер мира.
+move/Breaking.java	адаптер	Расчёт скорости и стоимости в BreakCost, здесь API блоков, инструмента и атрибутов
+move/Campfires.java	адаптер	Состояние блока и свойство зажжённого костра
+move/Carved.java	адаптер	Чтение снимка блоков, жидкостей и сущностей с подменой изменённых клеток
+move/Construction.java	адаптер	Тип BlockPos, общая проверка габаритов в BlockClearance
+move/Danger.java	адаптер	Общий ThreatDistance, привязка к Vec3 и BlockPos
+move/Escape.java	адаптер	Очередь и критерии выхода в EscapeSearch, здесь чтение огня, жидкости и создание Carved
+move/Flood.java	адаптер	WaterSpread сканирует область, прогнозирует течение и считает риск. Адаптер читает секции и очередь обновления воды.
+move/Hazard.java	адаптер	Интерфейс оценки риска в точке BlockPos
+move/Heat.java	адаптер	HeatMap отбирает источники, рассчитывает распространение лавы и риски. Здесь доступны блоки, жидкости и палитра секции.
+move/Move.java	адаптер	Запись шага с BlockPos и перечнем его типов
+move/Moves.java	адаптер	StepSearch и MovementPhysics рассчитывают шаги, прыжки, препятствия, стоимость разрушения и возможность установки. Адаптер связывает координаты, блоки, предметы и снимок мира с поиском.
+move/RoutePositions.java	адаптер	Связка общей последовательности Waypoints с BlockPos
+move/Router.java	адаптер	Настройка RoutePlanner и операции над снимком, блоками и координатами
+move/Snapshot.java	адаптер	RouteSnapshot выбирает границы и обрабатывает отсутствующие чанки, RouteColumns кэширует. Местный код копирует секции.
+move/Surface.java	адаптер	Поиск столбов и суши в SurfaceSearch, здесь высота, генератор и жидкости
+move/Terrain.java	адаптер	TerrainRules определяет проходимость, опору, высоту, опасность, затопление и доступность механизмов. Адаптер читает состояния блоков, теги, жидкости и формы столкновений.
+move/Thinker.java	адаптер	Мировой снимок и запуск RouteWorker, настройка в RoutePlanner
+move/Tools.java	адаптер	Доступ к инструменту и блоку для ToolKit
+net/CustomPayload.java	адаптер	Старый контракт пакетов, отсутствующий в игре.
+net/PacketCodec.java	адаптер	Адаптация кодеков пакетов для старой версии.
+nodes/ChestWords.java	адаптер	ChestActions ведёт подход, ожидание и перемещение вещей, локально работа с контейнером.
+nodes/Rules.java	адаптер	ItemRules выбирает фильтры, локально классы инструментов и свойства эффектов.
+nodes/Run.java	адаптер	Игровой контекст дерева поведения.
+nodes/Words.java	адаптер	ItemActions управляет действиями, локально операции с игроком и предметами.
+okno/BoryaDoll.java	адаптер	Заполнение нативных полей копии, игровых анимаций и экипировки. Проверки изменения состояния и интерполяция в ReplicaUpdates
+okno/BoryaWindow.java	адаптер	Слоты брони и контейнер, обработчики кликов и закрытия меню Minecraft
+okno/BoryaWindowBeings.java	адаптер	Чтение параметров окружающих сущностей через Minecraft и запись в пакеты. Отбор и порядок обновлений в NearbyScene
+okno/BoryaWindowFigure.java	адаптер	Снимок игровых атрибутов, позы, экипировки и состояния для сетевого пакета
+okno/BoryaWindowOpen.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+okno/BoryaWindowServer.java	адаптер	Доступ к серверным измерениям, миру и сети. Выбор Бори и цикл отправки в WindowSync
+okno/BoryaWindowState.java	адаптер	Снимок игровых атрибутов, позы, экипировки и состояния для сетевого пакета
+okno/BoryaWindowWorld.java	адаптер	Кодек секций и дельты, расчёт видимости и лимита перенесён в WindowTerrain
+okno/SpeechHistoryPacket.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+okno/TaskLine.java	адаптер	Иконки и API копирования стека, названия и приоритеты общие в TaskLabels
+okno/WindowParticles.java	адаптер	Частицы игрового движка и преобразование сетевого пакета
+okno/WorldAroundBorya.java	адаптер	Секции, палитры и свет мира, общие обход видимости, дельты и упаковка света в WindowTerrain
+perception/Descriptions.java	адаптер	Привязка доступных блоков к общему словарю OrePattern
+perception/Ears.java	адаптер	NearbySounds и SoundMemory выбирают события, исключают повторы и хранят историю. 1.16.5 получает события и считывает взрыватели.
+perception/Eyes.java	адаптер	Вектор взгляда, луч и яркость для общего цикла OreSight
+perception/Weather.java	адаптер	Сводка и оценка укрытия в WeatherStudy. Адаптер читает свойства биома, интеграцию сезонов и высоту.
+place/AimsAtBorya.java	адаптер	Подписка на установку и разрушение блоков и поиск Бори по Box
+place/Book.java	адаптер	Хранилище мира и NBT для общего индекса PlaceNotes
+place/Watch.java	адаптер	Событие установки контейнера и проверка его типа для ContainerWatch
+platform/Client.java	адаптер	Интерфейс загрузчика для Client, типы Minecraft 1.16.5.
+platform/CompanionTag.java	адаптер	Интерфейс загрузчика для CompanionTag, типы Minecraft 1.16.5.
+platform/Events.java	адаптер	Интерфейс загрузчика для Events, типы Minecraft 1.16.5.
+platform/Network.java	адаптер	Интерфейс загрузчика для Network, типы Minecraft 1.16.5.
+platform/Platform.java	адаптер	Интерфейс загрузчика для Platform, типы Minecraft 1.16.5.
+platform/Registry.java	адаптер	Интерфейс загрузчика для Registry, типы Minecraft 1.16.5.
+shim/Angles.java	адаптер	Совместимость с API 1.16.5 для Angles.
+shim/Boxes.java	адаптер	Совместимость с API 1.16.5 для Boxes.
+shim/Collisions.java	адаптер	Совместимость с API 1.16.5 для Collisions.
+shim/FuzzyTargeting.java	адаптер	Совместимость с API 1.16.5 для FuzzyTargeting.
+shim/Heads.java	адаптер	Совместимость с API 1.16.5 для Heads.
+shim/ItemOwner.java	адаптер	Совместимость с API 1.16.5 для ItemOwner.
+shim/Poi.java	адаптер	Совместимость с API 1.16.5 для Poi.
+shim/Raycasts.java	адаптер	Совместимость с API 1.16.5 для Raycasts.
+shim/RemovalReason.java	адаптер	Совместимость с API 1.16.5 для RemovalReason.
+shim/SectionCopy.java	адаптер	Совместимость с API 1.16.5 для SectionCopy.
+shim/Stacks.java	адаптер	Совместимость с API 1.16.5 для Stacks.
+shim/Vecs.java	адаптер	Совместимость с API 1.16.5 для Vecs.
+skills/BranchEvents.java	адаптер	BranchReactions задаёт условия реакций, локально сообщения и частицы.
+skills/FriendshipChests.java	адаптер	ChestLabels ранжирует таблички и рамки, защищает личные сундуки. Адаптер читает половины, блоки и ItemStack.
+skills/FriendshipEvents.java	адаптер	FriendshipCare обрабатывает события, локально данные сервера.
+skills/FriendshipLoot.java	адаптер	LootRecovery и RescueStore ведут охрану, возврат, таймеры, выбор владельца и сохранность вещей. Здесь отдельное хранилище из трёх ячеек для старых миров, метки выпадения, NBT и проверка загруженных чанков
+skills/FriendshipMind.java	адаптер	FriendshipCare ведёт прогресс, заботу, проверку и передачу подарка. Версионные события, NBT, чтение состояния мира и выдача предмета
+skills/FriendshipNetwork.java	адаптер	Регистрация сетевого протокола старой версии.
+skills/FriendshipOwner.java	адаптер	FriendshipCare выбирает владельца, локально получение игроков мира.
+skills/HomeSkillLayout.java	адаптер	Сохранён порядок битов старого сетевого протокола.
+skills/HomeSkillNetwork.java	адаптер	HomeSkillView проверяет покупки, подтверждения и изменения состояния. Локально форматы пакетов и способ обновления клиента.
+skills/MineWindow.java	адаптер	Пустой пакет открытия окна через старый сетевой API.
+skills/PurchaseFeedback.java	адаптер	Отображение отказа покупки игроку.
+skills/SkillClock.java	адаптер	BoryaProgress ведёт время, локально часы мира и получение спящих игроков.
+skills/SkillIntegrations.java	адаптер	Проверка доступных в сборке интеграций.
+skills/SkillNbt.java	адаптер	Адаптер списков и значений NBT для общего SkillCodec.
+skills/SkillRules.java	адаптер	Разбор ветки единого пакета старой версии с вызовом SkillPurchases.
+skills/SkillStorage.java	адаптер	Базовый тип хранилища мира для SkillState.
+skills/WorldSkills.java	адаптер	SkillViews, SkillState.Scope и SkillCodec общие. Локально тип хранилища, вызовы событий мира и снимок клиента.
+talk/BoryaChat.java	адаптер	Соединение игрока, выбор ближайшего Бори и доставка сообщений
+talk/Bubble.java	адаптер	Мост синхронизации, канала владельца и NBT. История и приватность в SpeechDisplay
+talk/CarrySpeech.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+talk/ChatReply.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+talk/HearBorya.java	адаптер	Цель Minecraft для реакции моба на реплику
+talk/LineWorld.java	адаптер	Реестры и свойства мира, каталог, наборы тем, метки и выбор реплик в LineTopics, LineCatalog и LineGrammar
+talk/Met.java	адаптер	Тип идентификатора игры для общей памяти встреч и реплик
+talk/PlayerLanguage.java	адаптер	Регистрация канала и UUID игрока, коды языков хранятся в PlayerLocales
+talk/PrivateSpeech.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+talk/Remark.java	адаптер	Проверка реплики через общий каталог, перегрузки с игровым типом темы
+talk/Said.java	адаптер	Тип идентификатора игры для общей памяти встреч и реплик
+talk/Sounds.java	адаптер	Реестр звуков и вызовы воспроизведения для общего VoiceBank
+talk/Talk.java	адаптер	Чат-компоненты, аргументы команд, выброшенные предметы и доступ к миру, сессия в Conversation
+talk/TalkCommand.java	адаптер	Чат-компоненты, аргументы команд, выброшенные предметы и доступ к миру, сессия в Conversation
+talk/TalkPanel.java	адаптер	Чат-компоненты, аргументы команд, выброшенные предметы и доступ к миру, сессия в Conversation
+talk/TalkWorld.java	адаптер	Чат-компоненты, аргументы команд, выброшенные предметы и доступ к миру, сессия в Conversation
+task/AfarWorld.java	адаптер	Доступ к игроку и состоянию мира для Afar
+task/AfterSleep.java	адаптер	MineBedReturn управляет получением, показом и возвратом кровати. Нативно выполняются действия с блоком, руками и слотом.
+task/AlongTunnel.java	адаптер	Поиск прохода и боковой позиции в TunnelPath, здесь координаты, направление, проходимость
+task/AngryInMine.java	адаптер	Сущности, мировая геометрия, события и вызовы MineDanger
+task/AsksHimself.java	адаптер	Время, доступ к игроку и отправка сообщений для MineInvitation
+task/BedShelter.java	адаптер	BedSite проверяет основание, место кровати, двери и выход. Здесь состояния блоков, координаты, проверка чанков и установка кровати
+task/BedWorld.java	адаптер	Коллизии и свойства кровати
+task/BerryAccess.java	адаптер	BerrySearch выбирает кусты и подбираемые предметы. Версия обращается к блокам, позициям и сущностям.
+task/BlockStock.java	адаптер	ExcavationSite и BlockReserve общие. Доступ к рельефу и блокам, геометрия, сумка, сервер, NBT
+task/Blocks.java	адаптер	Инвентарь, луч и мир для GatherBlocks, BlockTransfer и HouseholdStock
+task/Boom.java	адаптер	BlastResponse выбирает реакцию на взрыв и порядок угроз. Здесь запал, чтение событий, состояния мира и сущностей
+task/Breach.java	адаптер	Данные дверей, секций и коллизий для общего поиска проломов BreachSearch
+task/Building.java	адаптер	Привязка сохранённой постройки к координатам и NBT
+task/Buildings.java	адаптер	LandmarkScan, LandmarkInspection, LandmarkEvents и LandmarkSurvey ведут обследование, события и память, адаптер распознаёт типы блоков, существ и структур и запрашивает мир
+task/Bunker.java	адаптер	BunkerPlan выбирает площадку, строит и разбирает укрытие. Остались координаты, коллизии и нативное движение.
+task/Burrow.java	адаптер	BurrowSites и BurrowPlan отбирают клетки внутри границы дома, исключают двери, рассчитывают позицию и центрирование. Привязка к зонам, блокам и коллизиям мира.
+task/CampWorld.java	адаптер	Навыки, лечение и временные эффекты для CampRest
+task/ChestSite.java	адаптер	ChestRoute выбирает цель. Локально проверяются доступность чанка, тип контейнера и ссылка на BlockEntity.
+task/Confidence.java	адаптер	Чтение характеристик мобов для CombatRating
+task/CraftingOrder.java	адаптер	CraftingJob ведёт обход запасов, проверку дальности, статус и исполнение заказа. Нативны доступ к блокам, меню, рецепты и сериализация предметов.
+task/CraftingOrderRequest.java	адаптер	Сетевой пакет, реестры и отправка сообщения для OrderConversation
+task/CraftingTableShow.java	адаптер	Сетевой формат показа верстака или печи
+task/Crafts.java	адаптер	Контракт выдачи результата ItemStack
+task/Cramped.java	адаптер	CaveRoom оценивает проходы и потолок. Проверка сталактитов в 1.16.5 всегда возвращает false, поскольку таких блоков нет.
+task/Departure.java	адаптер	DepartureRules выбирает адресатов и порядок ухода. Локально остаются PersistentState, эффекты и сообщения игрокам.
+task/DigsStone.java	адаптер	StoneLadder проверяет дистанцию, управляет добычей и списывает износ только той же кирке. Привязка к материалам и тегам, урону предмета, геометрии и событиям.
+task/Dismantle.java	адаптер	RemovalReach и StructureRemoval решают доступность, право разбора и порядок работ. Остались коллизии игроков, мир и инвентарь.
+task/DropAccess.java	адаптер	Доступ к выпавшим предметам и владельцу
+task/Eat.java	адаптер	MealRoutine и MealSelection отвечают за выбор еды, охоту и поиск, адаптер работает с существами, ручными слотами и эффектами
+task/Enemies.java	адаптер	ThreatWatch управляет поиском и приоритетами угроз. Здесь сопоставление классов мобов, оружия и состояний с их категориями
+task/ErrandWorld.java	адаптер	Обёртки для координат, позы, видимости, мира, игрока и предмета
+task/Excess.java	адаптер	StockReserve и StockTransfer выбирают излишки и объём передачи. Здесь остались типы предметов и доступ к слотам.
+task/Faint.java	адаптер	Позы, запрос ближайшего моба, удаление блока и отправка для Exhaustion
+task/Fear.java	адаптер	FrightReaction управляет отступлением и разворотом. Здесь координаты и применение команд перемещения
+task/Fight.java	адаптер	BattleMoves и CombatSession выбирают действия, проверяют стрелка, союзников, соседние цели, гнев голема и снаряжение. Здесь нативные предметы, попадания и эффекты.
+task/Fish.java	адаптер	Распознавание рыбы и NBT, окно ожидания и реакция в FishRequest
+task/Flower.java	адаптер	Типизированная привязка к общей FlowerReaction
+task/Flowers.java	адаптер	Реестры, ближайшие предметы и NBT, очередь букетов и выбор реплики в FlowerQueue
+task/Foe.java	адаптер	HomeDefence и базовые классы ведут распознавание угроз, выбор укрытия, реакцию на врага, очередность реплик и защиту дома. Здесь типы мобов и блоков, мир и его сущности, механика урона и передвижения
+task/FollowWorld.java	адаптер	FollowTarget выбирает точку у хозяина, проверяет воду, высоту и место столба. Версия получает состояния игрока, геометрию, звук и наличие кислорода.
+task/Furnace.java	адаптер	FurnaceWork, FurnaceSearch и WorkshopMaterials ведут выбор, установку и обслуживание печи, адаптер работает с чанками, блоками и предметами
+task/GardenAccess.java	адаптер	GardenPlan планирует работы. Местный код определяет культуры 1.16.5 и изменяет состояние грядок.
+task/Gaze.java	адаптер	GazeRules решает смену цели, расчёт угла, границы зрачка и поворот тела. Здесь векторы, чтение позы и применение поворотов Minecraft
+task/Gear.java	адаптер	EquipmentRoutine и CombatLoadout задают пригодность, выбор и возврат оружия. Сопоставление тегов, материалов и API слотов.
+task/GiftAccess.java	адаптер	Доступ к рукам, показ и восстановление предмета
+task/GivesWay.java	адаптер	Проверка высоты игрока для MakeRoom
+task/GoesOutWorld.java	адаптер	Получение следующей точки и мира для GoesOut
+task/Grove.java	адаптер	GrovePlan ведёт посадку, в том числе группы саженцев, и отсеивает дроп по высоте. Остались свойства почвы и листвы, события и поддержка Dynamic Trees.
+task/HelpMovement.java	адаптер	Тики, квадрат расстояния и вызов навигатора
+task/HideWorld.java	адаптер	Hide выбирает область укрытия и проверяет отсутствие дождя. Версия читает осадки и поддержку мода погоды.
+task/HimselfIntoMine.java	адаптер	MineFieldwork и ExpeditionSurvey проверяют еду, принимают вход, ищут угрозы, управляют киркой и собирают обзор. Привязка к физике, предметам, количеству слотов и старому правилу обычного золотого яблока.
+task/HomeBuilding.java	адаптер	BuildingRoutine ищет пролёт, проверяет продолжение, расходует материал после установки. Нативны свойства блока, разрешения и работа с миром.
+task/HomeRepair.java	адаптер	RepairRoutine выбирает допустимые блоки и читает старый и полный снимок ремонта, адаптер обращается к состояниям блоков и NBT
+task/HostileMove.java	адаптер	Общий ThreatReach ищет пути и толщину стены, здесь высота, коллизии и упаковка координат
+task/HouseholdAccess.java	адаптер	Операции календаря, контейнера и рабочего места для хозяйственных задач
+task/HouseholdChests.java	адаптер	Слоты, урон инструменту, загрузка чанков и проверка сундука для HouseholdStock
+task/HouseholdHelp.java	адаптер	ChoreRoutine определяет пополнение и безопасное количество, адаптер читает слоты и свойства печи
+task/Hunger.java	адаптер	Видимость игрока и сообщение о голоде для HungerRoutine
+task/Husbandry.java	адаптер	HerdRoutine управляет стадом и действиями. Вызываются нативные методы животных, стрижки и кормления.
+task/IdleWorld.java	адаптер	Координаты и повороты в ожидании
+task/IntegrationWorld.java	адаптер	IntegrationReactions выбирает угрозу, проверяет огонь, запах, толпу и шум. Версия опрашивает моды, получает сущности, время и координаты.
+task/Inventory.java	адаптер	Операции ItemStack, контейнеров и NBT для BagRequests
+task/IronStock.java	адаптер	FurnaceLedger сопоставляет состояния печи, определяет расход топлива, долг и восстановление. Нативны слоты печи, выдача предметов, ключи и сообщения.
+task/IronThings.java	адаптер	IronOrders считает запасы, определяет потребность в броне и оплачивает изготовление. Нативны типы руды, экипировки и создание предмета.
+task/LeadHome.java	адаптер	Доступ к игроку, направлению и проходимости для HomeEscort
+task/LearnsToDig.java	адаптер	LessonPick и MiningLesson выбирают кирку и показывают её. Остались слоты, частицы, окно и сеть.
+task/Listens.java	адаптер	События звука и поворот головы для ListeningTask
+task/LongRunWorld.java	адаптер	Данные движения и NBT
+task/LooksOver.java	адаптер	CaveInspection отбирает точки интереса. В 1.16.5 отсутствуют блоки пышных и карстовых пещер.
+task/LootGuard.java	общий	Единая задача LootGuard в gameplay, доступ к таймеру и владельцу через LootAccess
+task/MakesThings.java	адаптер	StationWork и ProductionPlan управляют заказом и местом работ, адаптер работает с миром и инвентарём
+task/Mine.java	адаптер	Доступ к миру и игроку для SharedDescent
+task/MinePort.java	адаптер	MineStock и MinePacking выбирают запасы, проверяют владельца и учитывают передачу. Нативны доступ к контейнеру и распознавание предметов по типам и тегам.
+task/MineTorches.java	адаптер	Слоты, типы предметов и API рецептов для TorchInventory и TorchBatch
+task/Mines.java	адаптер	VeinWork определяет начало жилы, опору, смену кирки, поводы и порядок демонстрации руды. Привязка к предметам, формам блоков, слотам, эффектам и добыче.
+task/NewPickaxe.java	адаптер	Установка верстака и приём результата ReplacementPick
+task/NothingToDo.java	адаптер	IdleRoutine выбирает цель, место и направление взгляда, звуки, поведение у дома и видимость солнца и луны. Здесь типы событий Minecraft, фаза луны, координаты, нативная трассировка и вызовы навигации
+task/OrderPlanner.java	адаптер	CraftingPlan и RecipeAssembly ведут поиск, индексирование, заполнение сетки и оплату топлива. Нативны сброс индекса, ингредиенты и применение рецепта.
+task/OreAccess.java	адаптер	Привязка руды к блоку, предмету и реестру
+task/OreForYou.java	адаптер	Подход, предмет в руке и выдача руды для OreDelivery
+task/OtherWorld.java	адаптер	DimensionTravel управляет переходом, возвратом, удержанием чанков и NBT. Версия обрабатывает события мира, теги и билеты загрузки.
+task/Outing.java	адаптер	Поиск ветки в BranchWalk, здесь проверки рельефа и ограничений шахты
+task/OwnMine.java	адаптер	MineState ведёт снабжение, этапы, высоты и расчёт статуса. В версии остались границы высот и набор пород, форматы NBT, названия ключей и доступ к миру.
+task/Parcel.java	адаптер	Типы позиций и векторов для DeliveryPath
+task/Passage.java	адаптер	PassageSearch и TunnelCost рассчитывают путь, стоимость пола и жары. Остались геометрия и обращение к миру.
+task/Pickaxe.java	адаптер	Предметы, геометрия, перехват событий и вызовы MineProspector, MineTools, OreSafety
+task/Pillar.java	адаптер	PillarPlan ведёт поиск позиции, подъём и разбор. Остались нативные действия с блоками и перемещение.
+task/PlantingWorld.java	адаптер	Состояние блока и посадка деревьев
+task/PlaysWithCrystals.java	адаптер	Луч, звук и позиция кристалла для CrystalRoutine
+task/ProductionSite.java	адаптер	ToolProduction проверяет вместимость после расхода материалов, комплект и поиск готовой вещи. Нативны образцы предметов и проверка станций в мире.
+task/RainTalk.java	адаптер	WeatherSpeech выбирает точку на улице и направление взгляда. Здесь проверяются высота, погода, освещение и луч.
+task/RecipeGrid.java	адаптер	Игровая сетка крафта и ScreenHandler
+task/RestWorld.java	адаптер	Показания времени суток и позы для сна
+task/Road.java	адаптер	Общий RoadProbe исследует обход в обе стороны, здесь Terrain и координаты
+task/Route.java	адаптер	StairRoute и TunnelCost ведут поиск и оценку прохода. Остались координаты, свойства блоков и доступ к миру.
+task/SeasonalWork.java	адаптер	SeasonCycle считает запасы, заказывает дрова и проверяет укрытие культур. Нативны календарь, биом, тег стекла и чтение контейнера.
+task/Separation.java	адаптер	Игровая привязка к Reunion
+task/ShareSupplies.java	адаптер	SupplySharing выбирает место, проверяет условия передачи и отката. Версия измеряет свет и ставит факел.
+task/Shelter.java	адаптер	HomeShelter и ShelterPaths выбирают место, печь, укрытие под крышей или листвой, обход неудачных точек. Здесь чтение карты высот, блоков, биомов и координат
+task/ShowsOre.java	адаптер	Позиция, направление взгляда и игрок для OreDisplay
+task/Sights.java	адаптер	SightSurvey ведёт обход и выбор точек видимости сущности и ячейки. Здесь трассировка лучей, геометрия, карта блоков и чтение чанков
+task/Sleep.java	адаптер	SleepCycle и его BedSearch и BedGeometry ведут поиск и выдачу кровати, проверки занятости, парности, расстояний, ночного времени и угроз. Здесь POI, типы блоков, лучи, игроки, жители, частицы и звук
+task/Smeltery.java	адаптер	Звуки установки и снятия печи для SmeltingRoutine
+task/Spots.java	адаптер	Выбор места в StandingSpots, здесь чтение пола, высоты и состояния блока
+task/StorageVisit.java	адаптер	StockOrder и StockTransfer определяют действия и последовательность переноса. Адаптер получает инвентари версионных хранилищ.
+task/Survey.java	адаптер	Позиция наблюдения и взгляд для SurveyPattern
+task/TaskCatalog.java	адаптер	TaskOrders и TaskRoster управляют порядком и задержкой повтора. Версия регистрирует доступные команды, интеграции и типы пассажиров.
+task/TaskRegistry.java	адаптер	Вход совместимости, возвращает общий TaskRoster.legacy()
+task/Teleport.java	адаптер	Landing задаёт пороги безопасности и видимости, места поиска и проверку луча. Версия предоставляет коллизии, жидкость, свет, окно и перемещение.
+task/Tell.java	адаптер	Доступ к игроку и точкам комнаты для HouseReport
+task/Threat.java	адаптер	Чтение памяти, цели и агрессии для MobIntent, на 1.16 нет тарана
+task/Throws.java	адаптер	GiftTracker отслеживает предметы, получателя и решение о подарке. Здесь типы сущностей, поиск и операции с предметами
+task/ToTheChest.java	адаптер	Доступ к открываемому контейнеру для ChestTransfer
+task/Tools.java	адаптер	ToolGifts ведёт приём подарков и выбор реплики. Версия получает событие, материал и кодирует стек.
+task/ToughAsNails.java	адаптер	Игрок и проверка состояния стороннего мода для SurvivalReminders
+task/TowardTheChest.java	адаптер	Мировые типы сундука и цели подхода для ChestRoute
+task/Underground.java	адаптер	CaveSight, CaveEvents и CaveMemory ведут поиск жидкости, видимость руд, реакцию на добычу и встречи. Привязка к освещению, тегам, трассировке, событиям, ключам NBT и старой приватности предупреждения о гравии.
+task/Valuables.java	адаптер	Типы ценных вещей и метки реплик, очередь и паузы в ValuableQueue
+task/VillagerHome.java	адаптер	VillageSearch обследует окрестности и выбирает место. В версии остались доступ к деревням, проверка типов блоков и формы коллизий.
+task/WalkGifts.java	адаптер	WalkingGiftTask выбирает уровень, тип и количество. У старой версии четыре замены отсутствующих в игре предметов.
+task/WalledIn.java	адаптер	WallEscape и WallSearch ищут проход через стену и проверяют опасности. Остались координаты, формы блоков и запросы сущностей.
+task/Watched.java	адаптер	Направление взгляда игрока для GazeResponse
+task/WaterWorld.java	адаптер	Состояние воды, реплики и частицы
+task/Wood.java	адаптер	LoggingTask, TimberSupplies и ForestTerrain определяют получателя, опоры, препятствия и дроп. Привязка к состояниям блоков, биомам, инвентарю, анимации и звукам.
+task/WoodStock.java	адаптер	Типы древесины, направления, события и NBT для WoodOrders
+task/WoodenThings.java	адаптер	ToolOrders, WorkshopStock и Workbench общие. Предметы и теги, рецепты, чанки, размещение и звуки Minecraft
+task/Workshop.java	адаптер	BenchRoutine управляет крафтом. Версия воспроизводит звук, меняет предмет в руке и сбрасывает остаток.
+wheel/Wheel.java	адаптер	Мост к уровню, предметам и игроку. Генерация, подтверждение, выбор цели и дом в WheelMenu
+wheel/WheelAsk.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+wheel/WheelPick.java	адаптер	Формат сетевого пакета, регистрация и кодек версии
+wheel/WheelShow.java	адаптер	Кодек пакета и преобразование списка точек либо вариантов для сети
+wood/Axes.java	адаптер	Ранги в AxeChoice, здесь материалы инструментов, скорость и получение стеков
+wood/Chops.java	адаптер	События мира, теги листвы, реестр и NBT для общего ChopHistory
+wood/Request.java	адаптер	Координаты заказа на рубку и сериализация LoggingRequest
+wood/Trees.java	адаптер	TreeSurvey и TreeSearch ведут обследование, поиск, защиту и подсчёт. Адаптер сопоставляет грунт, растения и API Dynamic Trees.

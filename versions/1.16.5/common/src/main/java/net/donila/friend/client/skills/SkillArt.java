@@ -13,8 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import net.donila.friend.McFriend;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.ShaderEffect;
 import net.minecraft.client.gui.DrawableHelper;
@@ -33,13 +31,10 @@ import net.minecraft.util.math.Matrix4f;
 import org.lwjgl.opengl.GL30;
 
 @ClientOnly
-final class SkillArt
-implements AutoCloseable {
+final class SkillArt extends SkillPixels implements AutoCloseable {
     private final List<Integer> my = new ArrayList<Integer>();
     private final Map<String, Texture> texture3 = new HashMap<String, Texture>();
     private final Map<String, Picture> picture3 = new HashMap<String, Picture>();
-    private static final double SCYTHE = Math.cos(0.17453292);
-    private static final double SYNC = Math.sin(0.17453292);
 
     SkillArt() {
     }
@@ -111,22 +106,7 @@ implements AutoCloseable {
         int w = toward.w() * large + 2 * floor;
         int h = toward.h() * large + 2 * floor;
         try (NativeImage im = new NativeImage(w, h, true);){
-            for (int y = 0; y < toward.h(); ++y) {
-                for (int x = 0; x < toward.w(); ++x) {
-                    int c = toward.p()[y * toward.w() + x];
-                    int a = c >>> 24;
-                    if (a == 0) continue;
-                    int r = (c >> 16 & 0xFF) * a / 255;
-                    int g = (c >> 8 & 0xFF) * a / 255;
-                    int b = (c & 0xFF) * a / 255;
-                    int abgr = a << 24 | b << 16 | g << 8 | r;
-                    for (int j = 0; j < large; ++j) {
-                        for (int i = 0; i < large; ++i) {
-                            im.setPixelColor(floor + x * large + i, floor + y * large + j, abgr);
-                        }
-                    }
-                }
-            }
+            upload(toward, large, floor, true, im::setPixelColor);
             im.upload(0, 0, 0, 0, 0, w, h, smooth, true, smooth, false);
         }
         if (smooth) {
@@ -218,27 +198,6 @@ implements AutoCloseable {
         }
     }
 
-    static Picture dimmer(Picture toward, double k, double grayness) {
-        int[] p = new int[toward.p().length];
-        for (int i = 0; i < p.length; ++i) {
-            int c = toward.p()[i];
-            int r = c >> 16 & 0xFF;
-            int g = c >> 8 & 0xFF;
-            int b = c & 0xFF;
-            double m = (double)(r + g + b) / 3.0;
-            p[i] = c & 0xFF000000 | (int)(((double)r + (m - (double)r) * grayness) * k) << 16 | (int)(((double)g + (m - (double)g) * grayness) * k) << 8 | (int)(((double)b + (m - (double)b) * grayness) * k);
-        }
-        return new Picture(toward.w(), toward.h(), p);
-    }
-
-    static Picture white2(Picture toward) {
-        int[] p = new int[toward.p().length];
-        for (int i = 0; i < p.length; ++i) {
-            p[i] = toward.p()[i] & 0xFF000000 | 0xFFFFFF;
-        }
-        return new Picture(toward.w(), toward.h(), p);
-    }
-
     @Override
     public void close() {
         for (int id : this.my) {
@@ -247,132 +206,6 @@ implements AutoCloseable {
         this.my.clear();
         this.texture3.clear();
         this.picture3.clear();
-    }
-
-    static int[] underReadyShine(Picture tr) {
-        int[] out = new int[tr.w() * tr.h()];
-        for (int i = 0; i < out.length; ++i) {
-            int c = tr.p()[i];
-            int r = (int)(Math.pow((double)(c >> 16 & 0xFF) * 0.75, 2.0) / 255.0);
-            int g = (int)(Math.pow((double)(c >> 8 & 0xFF) * 0.75, 2.0) / 255.0);
-            int b = (int)(Math.pow((double)(c & 0xFF) * 0.75, 2.0) / 255.0);
-            out[i] = 0xFF000000 | r << 16 | g << 8 | b;
-        }
-        return out;
-    }
-
-    static void shine(int[] texture2, int T, boolean[] mask, float[] color2, long now, int[] out) {
-        long l = now * 4L;
-        double ox = (double)(-T) * ((double)(l % 110000L) / 110000.0);
-        double oy = (double)T * ((double)(l % 30000L) / 30000.0);
-        int i = 0;
-        for (int j = 0; j < 32; ++j) {
-            int k = 0;
-            while (k < 32) {
-                if (!mask[i]) {
-                    out[i] = 0;
-                } else {
-                    double px = ((double)k + 0.5) / 2.0;
-                    double py = ((double)j + 0.5) / 2.0;
-                    double u = SCYTHE * px - SYNC * py + ox - 0.5;
-                    double v = SYNC * px + SCYTHE * py + oy - 0.5;
-                    int u0 = (int)Math.floor(u);
-                    int v0 = (int)Math.floor(v);
-                    double fu = u - (double)u0;
-                    double fv = v - (double)v0;
-                    int x0 = Math.floorMod(u0, T);
-                    int y0 = Math.floorMod(v0, T);
-                    int x1 = (x0 + 1) % T;
-                    int y1 = (y0 + 1) % T;
-                    int[] toward = new int[3];
-                    int c = 0;
-                    int shift = 16;
-                    while (c < 3) {
-                        double a = texture2[y0 * T + x0] >> shift & 0xFF;
-                        double b1 = texture2[y0 * T + x1] >> shift & 0xFF;
-                        double c1 = texture2[y1 * T + x0] >> shift & 0xFF;
-                        double d1 = texture2[y1 * T + x1] >> shift & 0xFF;
-                        toward[c] = SkillArt.byteName((a * (1.0 - fu) + b1 * fu) * (1.0 - fv) + (c1 * (1.0 - fu) + d1 * fu) * fv);
-                        ++c;
-                        shift -= 8;
-                    }
-                    if (color2 != null) {
-                        double y = (double)(toward[0] + toward[1] + toward[2]) / 3.0;
-                        for (int c2 = 0; c2 < 3; ++c2) {
-                            toward[c2] = SkillArt.byteName(y * (double)color2[c2]);
-                        }
-                    }
-                    out[i] = 0xFF000000 | toward[0] << 16 | toward[1] << 8 | toward[2];
-                }
-                ++k;
-                ++i;
-            }
-        }
-    }
-
-    private static int byteName(double v) {
-        return (int)Math.max(0.0, Math.min(255.0, Math.rint(v)));
-    }
-
-    static Picture cracks(Picture icon, Picture stage) {
-        int w = icon.w();
-        int h = icon.h();
-        int[] p = new int[w * h];
-        for (int y = 0; y < h; ++y) {
-            for (int x = 0; x < w; ++x) {
-                int c = icon.p()[y * w + x];
-                int a = c >>> 24;
-                if (a == 0) continue;
-                int t = stage.p()[y * stage.h() / h * stage.w() + x * stage.w() / w];
-                double ta = (double)(t >>> 24) / 255.0 * 0.9;
-                int r = (int)Math.round((double)(t >> 16 & 0xFF) * ta + (double)(c >> 16 & 0xFF) * (1.0 - ta));
-                int g = (int)Math.round((double)(t >> 8 & 0xFF) * ta + (double)(c >> 8 & 0xFF) * (1.0 - ta));
-                int b = (int)Math.round((double)(t & 0xFF) * ta + (double)(c & 0xFF) * (1.0 - ta));
-                p[y * w + x] = a << 24 | r << 16 | g << 8 | b;
-            }
-        }
-        return new Picture(w, h, p);
-    }
-
-    static Picture cracksCircle(Picture stage, Picture locket) {
-        int w = locket.w();
-        int h = locket.h();
-        int[] p = new int[w * h];
-        for (int y = 0; y < h; ++y) {
-            for (int x = 0; x < w; ++x) {
-                int t = stage.p()[y % stage.h() * stage.w() + x % stage.w()];
-                int a = (t >>> 24) * (locket.p()[y * w + x] >>> 24) / 255;
-                if (a == 0) continue;
-                int r = Math.min(255, 2 * (t >> 16 & 0xFF));
-                int g = Math.min(255, 2 * (t >> 8 & 0xFF));
-                int b = Math.min(255, 2 * (t & 0xFF));
-                p[y * w + x] = a << 24 | r << 16 | g << 8 | b;
-            }
-        }
-        return new Picture(w, h, p);
-    }
-
-    static Picture circle(int n) {
-        int[] p = new int[n * n];
-        double r = (double)n / 2.0;
-        for (int y = 0; y < n; ++y) {
-            for (int x = 0; x < n; ++x) {
-                double d = Math.hypot((double)x + 0.5 - r, (double)y + 0.5 - r);
-                double a = Math.max(0.0, Math.min(1.0, r - d + 0.5));
-                p[y * n + x] = (int)Math.round(a * 255.0) << 24 | 0xFFFFFF;
-            }
-        }
-        return new Picture(n, n, p);
-    }
-
-    static boolean[] mask32(Picture toward) {
-        boolean[] m = new boolean[1024];
-        for (int j = 0; j < 32; ++j) {
-            for (int k = 0; k < 32; ++k) {
-                m[j * 32 + k] = toward.p()[j * toward.h() / 32 * toward.w() + k * toward.w() / 32] >>> 24 > 127;
-            }
-        }
-        return m;
     }
 
     @ClientOnly

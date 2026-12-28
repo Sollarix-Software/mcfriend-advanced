@@ -3,6 +3,7 @@
 	"package": "net.donila.friend.client.mixin",
 	"compatibilityLevel": "JAVA_16",
 	"client": [
+		"CompanionWorldCreation",
 		"BoryaOptions",
 		"ExampleClientMixin",
 		"GuiTexts",

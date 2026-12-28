@@ -9,11 +9,12 @@ import zipfile
 HOME = "https://github.com/Sollarix-Software/mcfriend-advanced"
 ICON = "assets/mcfriend/icon.png"
 DESCRIPTION = "Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета."
-TARGETS = {
-    "1.21.1": {"fabric": 65, "forge": 65, "neoforge": 65},
-    "1.20.1": {"forge": 61, "neoforge": 61},
-    "1.16.5": {"fabric": 60, "forge": 52},
-}
+REGISTRY = json.loads((Path(__file__).resolve().parents[2] / "targets.json").read_text(encoding="utf-8"))
+TARGETS = {}
+for target, row in REGISTRY.items():
+    if row["status"] == "stable":
+        loader_id, minecraft = target.split("-", 1)
+        TARGETS.setdefault(minecraft, {})[loader_id] = 44 + row["java"]
 
 
 def require(condition, message):
@@ -22,11 +23,15 @@ def require(condition, message):
 
 
 def verify(path, version, mc, loader, *, check_client=False):
+    target = REGISTRY[f"{loader}-{mc}"]
+    require("project" in target, f"Unimplemented target: {loader}-{mc}")
     with zipfile.ZipFile(path) as jar:
         if check_client:
             from client_assets import vanilla, verify_client
             verify_client(jar, mc, vanilla(mc))
+        from shared_classes import verify_classes
         names = set(jar.namelist())
+        verify_classes(names, target)
         require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
         require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
         # BedPawRenderer draws directly. A block sprite here disables atlas mipmaps.
@@ -68,7 +73,8 @@ def verify(path, version, mc, loader, *, check_client=False):
                     require(resource in names, f"{path}: {event} references missing {resource}")
         if loader == "fabric":
             mod = json.loads(jar.read("fabric.mod.json"))
-            require(mod["depends"]["minecraft"] == "~" + mc and mod["id"] == "mcfriend"
+            constraint = mc if target.get("exactMinecraft") or target["status"] == "experimental" else "~" + mc
+            require(mod["depends"]["minecraft"] == constraint and mod["id"] == "mcfriend"
                     and mod["name"] == "Боря" and mod["authors"] == ["DoNila"]
                     and mod["license"] == "All-Rights-Reserved" and mod["icon"] == ICON
                     and mod["contact"]["issues"] == HOME + "/issues"
@@ -96,7 +102,7 @@ def verify(path, version, mc, loader, *, check_client=False):
             if name.startswith("net/donila/") and name.endswith(".class"):
                 header = jar.read(name)[:8]
                 require(header[:4] == b"\xca\xfe\xba\xbe" and int.from_bytes(header[6:], "big")
-                        == TARGETS[mc][loader], f"{path}: {name}")
+                        == 44 + target["java"], f"{path}: {name}")
 
 
 def feeds(version):

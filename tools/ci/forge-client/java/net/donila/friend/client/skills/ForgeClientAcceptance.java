@@ -456,7 +456,8 @@ public final class ForgeClientAcceptance {
     }
 
     private static Field field(Object target, String name) throws ReflectiveOperationException {
-        Field field = target.getClass().getDeclaredField(name);
+        Class<?> type = target instanceof WorldSkills ? WorldSkills.class.getSuperclass() : target.getClass();
+        Field field = type.getDeclaredField(name);
         field.setAccessible(true);
         return field;
     }

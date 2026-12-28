@@ -9,7 +9,16 @@ on:
     paths:
       - 'loaders/fabric-26.4.1/**'
       - 'loaders/fabric-1.21.1/src/main/java/**'
-      - 'common/src/main/java/**'
+      - 'common/**'
+      - 'core/**'
+      - 'adapters/**'
+      - 'targets.json'
+      - 'tests/nbt/**'
+      - 'tools/build.py'
+      - 'tools/ci/shared_classes.py'
+      - 'tools/ci/release_assets.py'
+      - 'tools/ci/client_assets.py'
+      - 'tools/ci/cached_download.py'
       - 'modules/**/java/**'
       - '!modules/*/legacy/**'
       - 'gradle/**'
@@ -68,6 +77,17 @@ jobs:
         run: |
           set -o pipefail
           bash tools/ci/gradle-retry.sh "$(command -v gradle)" -p loaders/fabric-26.4.1 savedDataAcceptance build runServer -PserverAcceptance --build-cache --console=plain 2>&1 | tee fabric-port.log
+      - name: Check shared classes, metadata and client assets in the port JAR
+        run: |
+          PYTHONPATH=tools/ci python3 - <<'PY'
+          from pathlib import Path
+          from release_assets import verify
+
+          version, = (line.split("=", 1)[1] for line in Path("version.properties").read_text().splitlines()
+                      if line.startswith("mod_version="))
+          jar, = Path("loaders/fabric-26.4.1/build/libs").glob("mcfriend-*-26.4.1-fabric.jar")
+          verify(jar, version, "26.4.1", "fabric", check_client=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

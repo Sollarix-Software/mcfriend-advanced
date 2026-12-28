@@ -1,5 +1,7 @@
 package net.donila.friend.module.exposure;
 
+import net.donila.friend.platform.NbtCompat;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -122,7 +124,7 @@ public final class ExposureModule implements FriendModule {
             CompoundTag frame = (CompoundTag)event.getClass().getField("frame").get(event);
             ServerPlayer player = (ServerPlayer)event.getClass().getField("player").get(event);
             ServerLevel level = player.serverLevel();
-            ListTag subjects = frame.getList(SUBJECTS, 10);
+            ListTag subjects = NbtCompat.list(frame, SUBJECTS, 10);
             for (int i = 0; i < subjects.size(); i++) {
                 CompoundTag subject = subjects.getCompound(i);
                 if (subject.hasUUID("uuid") && level.getEntity(subject.getUUID("uuid")) instanceof BoryaEntity borya) {
@@ -161,7 +163,7 @@ public final class ExposureModule implements FriendModule {
             String photographerName = photographer instanceof ServerPlayer player ? player.getName().getString() : "";
             String frameId = call(frame, "identifier").toString();
             CompoundTag exposure = (CompoundTag)call(frame, "getExtraDataForReading");
-            ListTag subjects = exposure.getList(SUBJECTS, 10);
+            ListTag subjects = NbtCompat.list(exposure, SUBJECTS, 10);
             for (Object entity : entities) {
                 if (!(entity instanceof BoryaEntity borya) || borya.level().isClientSide) continue;
                 CompoundTag subject = ownSubject(borya, subjects);
@@ -263,7 +265,7 @@ public final class ExposureModule implements FriendModule {
                     || !borya.hasLineOfSight(display)) continue;
             try {
                 Photograph photo = photograph(displayedItem(display));
-                if (photo == null || photo.id().isEmpty() || ownSubject(borya, photo.data().getList(SUBJECTS, 10)) == null) continue;
+                if (photo == null || photo.id().isEmpty() || ownSubject(borya, NbtCompat.list(photo.data(), SUBJECTS, 10)) == null) continue;
                 Set<String> seen = noticedPhotographs.computeIfAbsent(borya, ignored -> new HashSet<>());
                 if (seen.contains(photo.id())) continue;
                 if (Remark.say2(borya, McFriend.id("exposure_displayed"), null)) {
@@ -297,10 +299,10 @@ public final class ExposureModule implements FriendModule {
         if (!type.startsWith(SOURCE)) return null;
         if (legacyPhotographTag != null) {
             CompoundTag tag = legacyPhotographTag.apply(item);
-            return tag != null && tag.contains(SUBJECTS, 9) ? new Photograph(tag.getString("Id"), tag) : null;
+            return tag != null && NbtCompat.contains(tag, SUBJECTS, 9) ? new Photograph(tag.getString("Id"), tag) : null;
         }
         Object frame = item.getItem().getClass().getMethod("getFrame", ItemStack.class).invoke(item.getItem(), item);
-        if (!(call(frame, "getExtraDataForReading") instanceof CompoundTag tag) || !tag.contains(SUBJECTS, 9)) return null;
+        if (!(call(frame, "getExtraDataForReading") instanceof CompoundTag tag) || !NbtCompat.contains(tag, SUBJECTS, 9)) return null;
         return new Photograph(call(frame, "identifier").toString(), tag);
     }
 
@@ -321,7 +323,7 @@ public final class ExposureModule implements FriendModule {
         try {
             Photograph photo = photograph(item);
             if (photo == null) return;
-            ListTag subjects = photo.data().getList(SUBJECTS, 10);
+            ListTag subjects = NbtCompat.list(photo.data(), SUBJECTS, 10);
             if (subjects.isEmpty() || !subjects.getCompound(0).contains("name", 8)) return;
             List<String> names = new ArrayList<>();
             for (int i = 0; i < subjects.size(); i++) names.add(subjects.getCompound(i).getString("name"));

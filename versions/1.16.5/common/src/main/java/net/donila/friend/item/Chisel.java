@@ -2,7 +2,6 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.item;
-
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.Slice;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,12 +32,7 @@ extends Item {
         if (context.getWorld().isClient || player == null) {
             return ActionResult.SUCCESS;
         }
-        if (player.isSneaking()) {
-            Slice.dump(player, context.getBlockPos());
-        } else {
-            ChiselTest.toggle(player);
-        }
+        WalkerControls.chisel(player.isSneaking(), () -> Slice.dump(player, context.getBlockPos()), () -> ChiselTest.toggle(player));
         return ActionResult.SUCCESS;
     }
 }
-

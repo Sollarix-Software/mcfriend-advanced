@@ -1,0 +1,67 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+base { archivesName = 'mcfriend' }
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+}
+
+def backport = file('../../versions/forge-1.20.1/common/src/main')
+sourceSets.main {
+    java.srcDirs new File(backport, 'java'), '../../modules/api/src/main/java'
+    ['carryon', 'boats', 'dynamictrees', 'patpat', 'handlight', 'simplevoice',
+     'adastra', 'emotecraft', 'combat'].each { name ->
+        java.srcDir "../../modules/${name}/modern/java"
+    }
+    ['delight', 'exposure', 'pingwheel', 'recovery', 'create'].each { name ->
+        java.srcDir "../../modules/${name}/java"
+    }
+    resources.srcDir new File(backport, 'resources')
+}
+
+loom { mixin { defaultRefmapName = 'mcfriend.refmap.json' } }
+tasks.withType(JavaCompile).configureEach {
+    // Loom 1.9 can leave obsolete nested classes after moving code between source roots.
+    // Recompile the main source set as a unit when it changes. Up-to-date builds still skip it.
+    if (name == 'compileJava') {
+        options.incremental = false
+        inputs.property('incrementalCompilation', options.incremental)
+    }
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+    from('../../versions/forge-1.20.1/forge/src/main/resources') {
+        include 'mcfriend.mixins.json', 'mcfriend.client.mixins.json', 'LICENSE_mcfriend'
+    }
+    from('../../common/src/main/resources') {
+        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**',
+                'assets/mcfriend/textures/entity/skins/**', 'assets/mcfriend/textures/gui/glow/**'
+        exclude { entry -> new File(backport, "resources/${entry.path}").isFile() }
+    }
+}
+
+// Share the client command with 1.21.1.
+sourceSets.main.java.srcDir '../fabric-1.21.1/src/main/java/net/donila/friend/fabric/client'
+
+ext.mcFriendTarget = 'fabric-1.20.1'
+apply from: '../../gradle/shared-sources.gradle'
+apply from: '../../gradle/loom-remap.gradle'

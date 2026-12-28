@@ -1,11 +1,8 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.mixin;
 
-import java.util.ArrayList;
+import net.donila.friend.entity.MobAttention;
+
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.mixin.LookAtPlayerGoalAccess;
 import net.donila.friend.talk.HearBorya;
 import net.donila.friend.talk.Hears;
 import net.donila.friend.talk.Lines;
@@ -45,40 +42,33 @@ implements Hears {
     @Inject(method={"<init>"}, at={@At(value="TAIL")})
     private void mcfriendNoticedBorya(EntityType<? extends MobEntity> type, World level, CallbackInfo info) {
         MobEntity self = (MobEntity)(Object)this;
-        if (level == null || level.isClient || !Lines.know((Entity)self)) {
-            return;
-        }
-        ArrayList<PrioritizedGoal> onPrepPlayer = new ArrayList<PrioritizedGoal>();
-        for (PrioritizedGoal task2 : ((GoalSelectorAccess)this.goalSelector).mcfriend$getGoals()) {
-            if (task2.getGoal().getClass() != LookAtEntityGoal.class || ((LookAtPlayerGoalAccess)task2.getGoal()).mcfriendOnPrepWhomGen() != PlayerEntity.class) continue;
-            onPrepPlayer.add(task2);
-        }
-        for (PrioritizedGoal task2 : onPrepPlayer) {
+        if (level == null || level.isClient || !Lines.know(self)) return;
+        for (PrioritizedGoal task2 : MobAttention.mirror(((GoalSelectorAccess)this.goalSelector).mcfriend$getGoals(),
+                goal -> goal.getGoal().getClass() == LookAtEntityGoal.class
+                    && ((LookAtPlayerGoalAccess)goal.getGoal()).mcfriendOnPrepWhomGen() == PlayerEntity.class)) {
             LookAtPlayerGoalAccess numbers = (LookAtPlayerGoalAccess)task2.getGoal();
             this.goalSelector.add(task2.getPriority(), (Goal)new LookAtEntityGoal(self, BoryaEntity.class, numbers.mcfriendHowFar(), numbers.mcfriendOften()));
         }
-        this.goalSelector.add(1, (Goal)new HearBorya(self));
+        this.goalSelector.add(MobAttention.LISTEN_PRIORITY, new HearBorya(self));
     }
 
     @Override
-    public void mcfriendListen(BoryaEntity borya, long to) {
+    public void mcfriend$listen(BoryaEntity borya, long to) {
         this.mcfriendBorya = borya;
         this.mcfriendTo = to;
         Brain brain = ((MobEntity)(Object)this).getBrain();
-        if (brain.isMemoryInState(MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED) && !Threat.occupied((MobEntity)(Object)this)) {
+        if (MobAttention.canLook(brain.isMemoryInState(MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED), () -> Threat.occupied((MobEntity)(Object)this))) {
             brain.remember(MemoryModuleType.LOOK_TARGET, new EntityLookTarget((Entity)borya, true));
         }
     }
 
     @Override
-    public BoryaEntity mcfriendWhomGen() {
+    public BoryaEntity mcfriend$whomGen() {
         MobEntity self = (MobEntity)(Object)this;
         BoryaEntity borya = this.mcfriendBorya;
-        if (borya == null || !borya.isAlive() || borya.getEntityWorld() != self.getEntityWorld() || self.getEntityWorld().getTime() > this.mcfriendTo) {
-            this.mcfriendBorya = null;
-            return null;
-        }
-        return borya;
+        if (borya != null && MobAttention.heard(borya.isAlive(), borya.getEntityWorld() == self.getEntityWorld(),
+                self.getEntityWorld().getTime(), this.mcfriendTo)) return borya;
+        this.mcfriendBorya = null;
+        return null;
     }
 }
-

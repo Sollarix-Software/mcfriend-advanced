@@ -220,7 +220,7 @@ def rewrite_selector(selector, owner, members, member_desc, tiny, supers, report
         return selector
     name, tail = m.group(1), m.group(2)
     if name == "<init>":
-        return selector
+        return name + (descriptor_to_mcp(tail, tiny) if tail else "")
     srg = lookup(members, member_desc, owner, name, tail or None, supers)
     if not srg:
         report.append("  ! no mapping: %s in %s (%s)" % (name, owner, where))

@@ -48,6 +48,10 @@ EOF
 1.20.1-neoforge 1.20.1 neoforge 17
 1.16.5-forge 1.16.5 forge 8
 EOF
+  case "${TAG:-}" in
+    v1.0.*) return 0 ;;
+  esac
+  echo '1.20.1-fabric 1.20.1 fabric 17'
 }
 
 json_has_error_duplicate() {

@@ -82,6 +82,7 @@
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
+| Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
@@ -89,13 +90,10 @@
 
 На 1.20.1 и 1.16.5 откройте R, чтобы увидеть цель и этап вылазки в шахту. Завершить её может игрок, который отправил Борю.
 
-У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
-расходятся слишком сильно для одной папки. Расхождение описано
-в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
-
-У 1.16.5 тоже своя копия (`versions/1.16.5/common/`) на два лоадера: Fabric собирается
-`gradlew build` на JDK 21, Forge — конвейером `versions/1.16.5/build.ps1` (транспайл в Java 8,
-ремап yarn→MCP, `reobfJar`). Подробности — [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
+Все версии используют ядро `core/`, а 1.20.1 и 1.21.1 также разделяют исходники
+в `common/shared/`. Код с отличиями Minecraft пока остаётся в каталогах конкретных версий.
+Список целей доступен через `python3 tools/build.py list`. Fabric 1.20.1 входит в релиз.
+Fabric 26.4.1 пока экспериментальный. Подробности см. в [архитектуре](docs/ARCHITECTURE.md).
 
 Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
 `common/src/main/resources`: сборки 1.20.1 и 1.16.5 подтягивают их сами. Если версии нужен свой

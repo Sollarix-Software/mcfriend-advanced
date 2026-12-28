@@ -47,7 +47,7 @@ public final class TalkCommand {
         double best = 1024.0;
         for (BoryaEntity one : player.getServerWorld().getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(32.0))) {
             double distance = one.squaredDistanceTo((Entity)player);
-            if (!(distance < best)) continue;
+            if (!one.allowsControl(player) || !(distance < best)) continue;
             best = distance;
             who = one;
         }

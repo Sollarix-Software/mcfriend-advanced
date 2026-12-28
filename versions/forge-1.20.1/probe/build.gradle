@@ -43,3 +43,6 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 17
 }
+
+ext.mcFriendTarget = 'forge-1.20.1'
+apply from: '../../../gradle/shared-sources.gradle'

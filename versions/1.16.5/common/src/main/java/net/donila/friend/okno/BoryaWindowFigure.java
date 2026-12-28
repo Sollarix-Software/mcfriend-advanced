@@ -10,6 +10,7 @@
  * - attackAnim/swingingArm/useItemRemaining/tickCount -> handSwingProgress/preferredHand/itemUseTimeLeft/age.
  */
 package net.donila.friend.okno;
+import net.donila.friend.shim.ServerValues;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -79,7 +80,7 @@ public record BoryaWindowFigure(
             b.preferredHand != Hand.OFF_HAND,
             b.hurtTime,
             b.deathTime,
-            b.getLeaningPitch(1.0F),
+            ServerValues.swimPose(b),
             b.isTouchingWater(),
             b.getItemUseTimeLeft(),
             bed == null ? -1 : bed.getHorizontal(),

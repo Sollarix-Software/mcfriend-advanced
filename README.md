@@ -82,6 +82,7 @@ a violation fails the build.
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
+| Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
@@ -89,13 +90,10 @@ a violation fails the build.
 
 On 1.20.1 and 1.16.5, press R to see the mining goal and current stage. The player who sent Borya can end the expedition.
 
-1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
-differ too much for one folder. The differences are described
-in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
-
-1.16.5 also has its own copy (`versions/1.16.5/common/`) for two loaders: Fabric is built with
-`gradlew build` on JDK 21, Forge with the `versions/1.16.5/build.ps1` pipeline (transpile to Java 8,
-yarn→MCP remap, `reobfJar`). Details are in [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
+All targets use the Java 8 compatible `core/`. Minecraft 1.20.1 and 1.21.1 also share
+`common/shared/` and retain version-specific sources for differing APIs. Run
+`python3 tools/build.py list` for the [build matrix](targets.json). Fabric 1.20.1 is included in releases.
+Fabric 26.4.1 remains experimental.
 
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
 `common/src/main/resources`: the 1.20.1 and 1.16.5 builds pick them up on their own. If a version needs its own

@@ -1,5 +1,4 @@
 package net.donila.friend.skills;
-
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
@@ -13,9 +12,8 @@ import net.donila.friend.platform.Network;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
-public final class HomeSkillNetwork {
-    private static volatile State client;
-    private static State sent;
+public final class HomeSkillNetwork extends HomeSkillView {
+    private static final Sent<State> sent = new Sent<>();
     private static int ticks;
 
     private HomeSkillNetwork() {}
@@ -26,42 +24,38 @@ public final class HomeSkillNetwork {
         network.s2c(State.TYPE, State.CODEC);
         network.c2s(Shown.TYPE, Shown.CODEC);
         network.onServer(Shown.TYPE, (shown, context) -> context.execute(() -> {
-            if (!context.player().isAlive() || context.player().isSpectator()) return;
-            switch (shown.kind) {
-                case TREE -> SkillRules.showTree(shown.branch, shown.walls, shown.nodes);
-                case TIER -> SkillRules.showTier(shown.branch, shown.tier);
-                case LOCK -> FightProgress.lockBroke(OpenSkills.fight());
-                case PICKAXE -> {
-                    if (MineProgress.take(MineProgress.PICKAXE)) MineProgress.showPickaxe();
-                }
-                case WINDOW -> MineProgress.windowMineOpens();
-                case RETURN -> MineProgress.inGame();
+            if (context.server().getPlayerManager().getPlayer(context.player().getUuid()) != context.player()) return;
+            try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
+                if (!context.player().isAlive() || context.player().isSpectator()) return;
+                acknowledge(shown.kind, shown.branch, shown.tier, shown.walls, shown.nodes);
             }
         }));
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
-            ServerPlayerEntity player = context.player();
-            if (context.server().getPlayerManager().getPlayer(player.getUuid()) != player) return;
-            if (player.isAlive() && !player.isSpectator()
-                    && SkillRules.buy(buy.branch, buy.node)) broadcast(context.server());
-            else {
-                String branch = OpenSkills.BORYA.equals(buy.branch) && BuildingProgress.upgrade(buy.node)
-                    ? BuildingProgress.BRANCH : buy.branch;
-                PurchaseFeedback.rejected(player, branch, buy.node);
-                send(player, snapshot());
+            try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
+                ServerPlayerEntity player = context.player();
+                if (context.server().getPlayerManager().getPlayer(player.getUuid()) != player) return;
+                if (request(buy.branch, buy.node, player.isAlive(), player.isSpectator())) broadcast(context.server());
+                else {
+                    String branch = rejectedBranch(buy.branch, buy.node);
+                    PurchaseFeedback.rejected(player, branch, buy.node);
+                    refresh(player, true);
+                }
             }
         }));
-        Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));
+        Platform.get().events().playerDisconnect((player, server) -> sent.remove(player.getUuid()));
+        Platform.get().events().playerJoin((player, server) -> refresh(player, true));
         Platform.get().events().serverTickEnd(server -> {
             if (++ticks % 20 == 0) broadcast(server);
         });
-        Platform.get().events().serverStopped(server -> sent = null);
+        Platform.get().events().serverStopped(server -> sent.clear());
     }
 
     @ClientOnly
     public static void registerClient() {
         Platform.get().network().onClient(State.TYPE, (state, context) -> context.execute(() -> {
+            net.donila.friend.client.ModSettingsScreen.companionMode(state.data.getBoolean("PersonalCompanions"));
             WorldSkills.receive(state.data);
-            client = state;
+            client = new Values(state.learned, state.reachable, state.points, state.buildingEarned);
         }));
         Platform.get().client().playDisconnect((handler, minecraft) -> {
             client = null;
@@ -70,76 +64,34 @@ public final class HomeSkillNetwork {
     }
 
     private static State snapshot() {
-        int learned = 0;
-        int reachable = 0;
-        for (int i = 0; i < BoryaSkills.homeSkillCount(); i++) {
-            String id = BoryaSkills.homeSkill(i);
-            if (serverLearned(id)) learned |= 1 << i;
-            if (serverReachable(id)) reachable |= 1 << i;
-        }
-        return new State(learned, reachable, BoryaProgress.points(), BuildingProgress.earned(),
+        Values values = capture();
+        int reachable = values.reachable();
+        return new State(values.learned(), reachable, values.points(), values.buildingEarned(),
                 WorldSkills.get().writeNbt(new NbtCompound()));
     }
 
     private static void broadcast(MinecraftServer server) {
-        State state = snapshot();
-        if (state.equals(sent)) return;
-        sent = state;
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) send(player, state);
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) refresh(player, false);
+    }
+
+    public static void sendNow(ServerPlayerEntity player) { refresh(player, true); }
+
+    private static void refresh(ServerPlayerEntity player, boolean force) {
+        try (WorldSkills.Scope scope = WorldSkills.activate(player)) {
+            State data = snapshot();
+            data.data.putBoolean("PersonalCompanions", net.donila.friend.entity.Companions.personal(player.getServer()));
+            if (sent.update(player.getUuid(), data, force)) send(player, data);
+        }
     }
 
     private static void send(ServerPlayerEntity player, State state) {
         if (Platform.get().canSend(player, State.TYPE)) Platform.get().sendToPlayer(player, state);
     }
 
-    private static boolean serverLearned(String id) {
-        return BuildingProgress.upgrade(id) ? BuildingProgress.learned(id) : BoryaSkills.learned(id);
-    }
-
-    private static boolean serverReachable(String id) {
-        return BuildingProgress.upgrade(id) ? BuildingProgress.reachable(id) : BoryaProgress.reachable(id);
-    }
-
-    public static int buildingEarned() {
-        State state = client;
-        return state == null ? BuildingProgress.earned() : state.buildingEarned;
-    }
-
-    public static int buildingPoints() {
-        State state = client;
-        if (state == null) {
-            return BuildingProgress.points();
-        }
-        int spent = (has(state.learned, BoryaSkills.BUILD_I) ? 1 : 0)
-            + (has(state.learned, BoryaSkills.BUILD_II) ? 1 : 0);
-        return Math.max(0, state.buildingEarned - spent);
-    }
-
-    public static boolean learned(String id) {
-        State state = client;
-        return state == null ? serverLearned(id) : has(state.learned, id);
-    }
-
-    public static boolean reachable(String id) {
-        State state = client;
-        return state == null ? serverReachable(id) : has(state.reachable, id);
-    }
-
-    public static int points(int fallback) {
-        State state = client;
-        return state == null ? fallback : state.points;
-    }
-
-    public static int slots() {
-        if (learned(BoryaSkills.BAG_III)) return 27;
-        return learned(BoryaSkills.BAG_II) ? 18 : 9;
-    }
-
     @ClientOnly
     public static boolean buy(String id) {
         int index = BoryaSkills.homeSkillIndex(id);
-        int available = BuildingProgress.upgrade(id) ? buildingPoints() : points(BoryaProgress.points());
-        if (index < 0 || !reachable(id) || available <= 0
+        if (!affordable(id, index, points(BoryaProgress.points()))
                 || !Platform.get().canSendToServer(Buy.TYPE)) return false;
         return buy(OpenSkills.BORYA, id);
     }
@@ -150,13 +102,6 @@ public final class HomeSkillNetwork {
         Platform.get().sendToServer(new Buy(branch, node));
         return true;
     }
-
-    private static boolean has(int mask, String id) {
-        int index = BoryaSkills.homeSkillIndex(id);
-        return index >= 0 && (mask & (1 << index)) != 0;
-    }
-
-    public enum Notice { TREE, TIER, LOCK, PICKAXE, WINDOW, RETURN }
 
     @ClientOnly
     public static void notice(Notice kind) {

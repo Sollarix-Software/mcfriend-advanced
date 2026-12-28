@@ -1,8 +1,5 @@
 package net.donila.friend.entity;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.platform.Platform;
@@ -12,9 +9,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class CompanionStyle {
-    public static final int MAX_NAME = 24;
-    public static final int SKINS = 6;
-    private static final Map<UUID, State> SENT = new HashMap<>();
+    public static final int MAX_NAME = CompanionLooks.MAX_NAME;
+    public static final int SKINS = CompanionLooks.SKINS;
 
     private CompanionStyle() {}
 
@@ -24,37 +20,21 @@ public final class CompanionStyle {
         platform.network().s2c(State.TYPE, State.CODEC);
         platform.network().onServer(Update.TYPE, (update, context) -> context.execute(() ->
             update(context.player(), update.name(), update.skin())));
-        platform.events().serverTickEnd(server -> {
-            if (server.getTickCount() % 20 == 0) {
-                for (ServerPlayer player : server.getPlayerList().getPlayers()) send(player);
-            }
-        });
-        platform.events().playerDisconnect((player, server) -> SENT.remove(player.getUUID()));
-        platform.events().serverStopped(server -> SENT.clear());
+        StyleSync.register();
     }
 
     static boolean update(ServerPlayer player, String name, int skin) {
-        if (!Companions.connected(player) || !Companions.personal(player.serverLevel().getServer()) || !player.isAlive() || player.isSpectator()) return false;
-        BoryaEntity borya = BoryaWindowServer.whose(player);
-        if (borya == null || !borya.allowsControl(player) || skin < 0 || skin >= SKINS) return false;
-        String cleaned = name.strip();
-        if (cleaned.codePointCount(0, cleaned.length()) > MAX_NAME
-                || cleaned.codePoints().anyMatch(code -> Character.isISOControl(code)
-                    || Character.getType(code) == Character.FORMAT || code == 0xa7)) return false;
-        borya.setPersonalStyle(cleaned, skin);
+        if (!StyleSync.editable(Companions.connected(player), player.isAlive(), player.isSpectator())) return false;
+        if (!StyleSync.update(player.serverLevel().getServer(), player.getUUID(), BoryaWindowServer.whose(player), name, skin)) return false;
         send(player);
         return true;
     }
 
     public static void send(ServerPlayer player) {
-        var platform = Platform.get();
-        if (!Companions.personal(player.serverLevel().getServer()) || !platform.canSend(player, State.TYPE)) return;
-        BoryaEntity borya = BoryaWindowServer.whose(player);
-        if (borya == null) return;
-        State state = new State(
-            borya.hasCustomName() ? borya.getCustomName().getString() : "",
-            borya.named(), borya.coat(), borya.baseSkin());
-        if (!state.equals(SENT.put(player.getUUID(), state))) platform.sendToPlayer(player, state);
+        Platform platform = Platform.get();
+        StyleSync.send(player.serverLevel().getServer(), player.getUUID(),
+            () -> platform.canSend(player, State.TYPE),
+            () -> BoryaWindowServer.whose(player), state -> platform.sendToPlayer(player, state));
     }
 
     public record Update(String name, int skin) implements CustomPacketPayload {

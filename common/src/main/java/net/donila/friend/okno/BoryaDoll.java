@@ -1,7 +1,8 @@
 package net.donila.friend.okno;
 
-import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import java.util.Objects;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
@@ -11,7 +12,6 @@ import net.minecraft.network.syncher.SynchedEntityData.DataItem;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -26,29 +26,20 @@ public class BoryaDoll extends BoryaEntity {
         super(ModEntities.BORYA, world3);
     }
 
+    public static void sync(Entity entity, List<ItemStack> equipment, List<DataValue<?>> numbers) {
+        if (entity instanceof LivingEntity) {
+            LivingEntity living = (LivingEntity)entity;
+            ReplicaUpdates.equipment(BoryaWindowFigure.PLACE, equipment, living::getItemBySlot, ItemStack::matches,
+                (slot, item) -> living.setItemSlot(slot, item.copy()));
+        }
+        DataItem<?>[] my = ((SynchedEntityDataAccess)entity.getEntityData()).mcfriend$all();
+        ReplicaUpdates.<DataValue<?>, DataItem<?>>tracked(numbers, ch -> ch.id(),
+            id -> id < my.length ? my[id] : null, local -> local.getAccessor().serializer(), ch -> ch.serializer(),
+            local -> local.getValue(), ch -> ch.value(), BoryaDoll::equal, changes -> entity.getEntityData().assignValues(changes));
+    }
+
     public void accepted2(BoryaWindowFigure f) {
-        for (int i = 0; i < BoryaWindowFigure.PLACE.size() && i < f.thing().size(); i++) {
-            EquipmentSlot place3 = BoryaWindowFigure.PLACE.get(i);
-            ItemStack came = f.thing().get(i);
-            if (!ItemStack.matches(this.getItemBySlot(place3), came)) {
-                this.setItemSlot(place3, came.copy());
-            }
-        }
-
-        DataItem<?>[] my = ((SynchedEntityDataAccess)this.getEntityData()).mcfriend$all();
-        List<DataValue<?>> newOnes = new ArrayList<>();
-
-        for (DataValue<?> ch : f.numbers()) {
-            DataItem<?> my2 = ch.id() >= 0 && ch.id() < my.length ? my[ch.id()] : null;
-            if (my2 != null && my2.getAccessor().serializer() == ch.serializer() && !equal(my2.getValue(), ch.value())) {
-                newOnes.add(ch);
-            }
-        }
-
-        if (!newOnes.isEmpty()) {
-            this.getEntityData().assignValues(newOnes);
-        }
-
+        sync(this, f.thing(), f.numbers());
         if (this.accepted) {
             this.xo = this.getX();
             this.yo = this.getY();

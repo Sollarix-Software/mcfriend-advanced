@@ -30,8 +30,10 @@ public final class FriendshipAcceptance {
             HouseholdHelp.fuel(world, at, first, fuel);
             if (fuel.getCount() != 4 || !next.getStack(1).isEmpty()) throw new IllegalStateException("replacement");
             HouseholdHelp.fuel(world, at, next, fuel);
-            HouseholdHelp.fuel(world, at, next, fuel);
-            if (fuel.getCount() != 3 || next.getStack(1).getCount() != 1) throw new IllegalStateException("fuel debit");
+            if (!fuel.isEmpty() || next.getStack(1).getCount() != 4) throw new IllegalStateException("fuel count");
+            ItemStack second = new ItemStack(Items.COAL, 9);
+            HouseholdHelp.fuel(world, at, next, second);
+            if (second.getCount() != 9 || next.getStack(1).getCount() != 4) throw new IllegalStateException("fuel debit");
         } finally {
             ((AbstractFurnaceBlockEntity) world.getBlockEntity(at)).clear();
             world.setBlockState(at, Blocks.AIR.getDefaultState(), 3);
@@ -103,7 +105,7 @@ public final class FriendshipAcceptance {
             if (!after.returnTo(who, player) || after.returnTo(who, player) || inventory.count(Items.DIAMOND) != 64)
                 throw new IllegalStateException("rescued loot was lost or returned twice");
             System.out.println("CI_LEGACY_LOOT_OK foreign=7 rescued=64 left=5");
-            System.out.println("CI_LEGACY_FRIENDSHIP_ITEMS_OK gift=1+2 food=2+2 fuel=3+1");
+            System.out.println("CI_LEGACY_FRIENDSHIP_ITEMS_OK gift=1+2 food=2+2 fuel=0+4");
         } finally {
             inventory.clear();
             inventory.readNbt(slots);

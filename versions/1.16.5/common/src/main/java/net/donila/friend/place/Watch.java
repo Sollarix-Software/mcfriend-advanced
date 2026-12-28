@@ -4,10 +4,6 @@
 package net.donila.friend.place;
 import net.donila.friend.platform.Platform;
 
-import java.util.ArrayList;
-import java.util.List;
-import net.donila.friend.McFriend;
-import net.donila.friend.place.Book;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,9 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 
-public final class Watch {
-    private static final List<Pending> waiting = new ArrayList<Pending>();
-
+public final class Watch extends ContainerWatch {
     private Watch() {
     }
 
@@ -45,31 +39,16 @@ public final class Watch {
     }
 
     private static void watch(ServerWorld level, BlockPos where, PlayerEntity who) {
-        if (Watch.box(level, where) != null) {
-            return;
-        }
-        waiting.add(new Pending(level, where.toImmutable(), who));
+        watch(new Pending(level, where.toImmutable(), who));
     }
 
-    private static void look() {
-        if (waiting.isEmpty()) {
-            return;
-        }
-        for (Pending one : waiting) {
-            if (Watch.box(one.level(), one.where()) == null) continue;
-            Book.of(one.level()).own(one.where(), Book.Whose.OWN);
-            McFriend.LOGGER.info("Места: {} поставил ящик в {} — теперь он хозяйский", one.who().getName().getString(), one.where().toShortString());
-        }
-        waiting.clear();
-    }
-
-    private static Inventory box(ServerWorld level, BlockPos where) {
+    static Inventory box(ServerWorld level, BlockPos where) {
         Inventory container;
         BlockEntity blockEntity = level.getBlockEntity(where);
         return blockEntity instanceof Inventory ? (container = (Inventory)blockEntity) : null;
     }
 
-    private record Pending(ServerWorld level, BlockPos where, PlayerEntity who) {
+    record Pending(ServerWorld level, BlockPos where, PlayerEntity who) {
     }
 }
 

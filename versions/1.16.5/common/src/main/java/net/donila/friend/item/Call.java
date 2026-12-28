@@ -4,10 +4,8 @@
 package net.donila.friend.item;
 import net.minecraft.text.LiteralText;
 
-import java.util.Comparator;
 import java.util.List;
 import net.donila.friend.entity.WalkerEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -36,19 +34,10 @@ extends Item {
             return TypedActionResult.success(held);
         }
         List<WalkerEntity> walkers = world.getNonSpectatingEntities(WalkerEntity.class, user.getBoundingBox().expand(1024.0));
-        if (walkers.isEmpty()) {
-            Call.say(user, "Ходока поблизости нет — может, кусок мира не загружен");
-            return TypedActionResult.fail(held);
-        }
-        walkers.sort(Comparator.comparingDouble(arg_0 -> ((PlayerEntity)user).squaredDistanceTo(arg_0)));
-        WalkerEntity walker = (WalkerEntity)(walkers.get(0));
-        int away = (int)Math.round(Math.sqrt(user.squaredDistanceTo((Entity)walker)));
-        if (user.isSneaking()) {
-            this.bring(world, user, walker, away);
-        } else {
-            this.go(world, user, walker, away);
-        }
-        return TypedActionResult.success(held);
+        boolean ok = WalkerControls.call(walkers, user::squaredDistanceTo, user.isSneaking(),
+            (walker, away) -> bring(world, user, walker, away),
+            (walker, away) -> go(world, user, walker, away), text -> say(user, text));
+        return ok ? TypedActionResult.success(held) : TypedActionResult.fail(held);
     }
 
     private void go(World level, PlayerEntity player, WalkerEntity walker, int away) {
@@ -86,4 +75,3 @@ extends Item {
         player.sendMessage((Text)new LiteralText((String)("[зов] " + text)), true);
     }
 }
-

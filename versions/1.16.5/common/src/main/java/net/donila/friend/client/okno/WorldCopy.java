@@ -17,13 +17,6 @@ import net.donila.friend.platform.ClientOnly;
 
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
-import java.util.Iterator;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongCollection;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.donila.friend.okno.BoryaWindowWorld;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -44,16 +37,9 @@ import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.level.ColorResolver;
 
 @ClientOnly
-public final class WorldCopy
+public final class WorldCopy extends WindowSections
 implements BlockRenderView {
     public static final WorldCopy HE = new WorldCopy();
-    private final Long2ObjectOpenHashMap<Piece> piece2 = new Long2ObjectOpenHashMap();
-    final LongOpenHashSet dirty = new LongOpenHashSet();
-    final LongArrayList cleared = new LongArrayList();
-    private final Long2IntOpenHashMap top2 = new Long2IntOpenHashMap();
-    private int borya = -1;
-    private long lastWhere = Long.MIN_VALUE;
-    private Piece last;
 
     private WorldCopy() {
     }
@@ -71,41 +57,21 @@ implements BlockRenderView {
      * биом для место() читается из клиентского мира (та же карта вокруг Бори).
      */
     void take2(BoryaWindowWorld m, Registry<Biome> place2) {
-        if (m.borya() != this.borya) {
-            this.clearAway();
-            this.borya = m.borya();
-        }
-        for (long where : m.byTake()) {
-            if (this.piece2.remove(where) == null) continue;
-            this.cleared.add(where);
-            this.dirty.remove(where);
-            this.neighbor(where);
-        }
-        Iterator<BoryaWindowWorld.Piece> iterator = m.piece2().iterator();
-        while (iterator.hasNext()) {
-            BoryaWindowWorld.Piece toward = iterator.next();
+        apply(m, toward -> {
             ChunkSection section = new ChunkSection(ChunkSectionPos.unpackY(toward.where()));
-            try {
-                section.fromPacket(new PacketByteBuf(Unpooled.wrappedBuffer((byte[])toward.block2())));
-            }
-            catch (RuntimeException e) {
-                continue;
-            }
-            this.piece2.put(toward.where(), new Piece(section, WorldCopy.layer2(toward.sky()), WorldCopy.layer2(toward.lightN())));
-            this.dirty.add(toward.where());
-            this.neighbor(toward.where());
-        }
-        this.lastWhere = Long.MIN_VALUE;
-        this.last = null;
-        this.top2.clear();
+            section.fromPacket(new PacketByteBuf(Unpooled.wrappedBuffer(toward.block2())));
+            return new Piece(section, layer2(toward.sky()), layer2(toward.lightN()));
+        });
     }
 
-    private void neighbor(long where) {
-        for (Direction d : Direction.values()) {
-            long neighbor = ChunkSectionPos.offset(where, d);
-            if (!this.piece2.containsKey(neighbor)) continue;
-            this.dirty.add(neighbor);
-        }
+    @Override long sectionKey(int x, int y, int z) { return ChunkSectionPos.asLong(x, y, z); }
+    @Override int sectionX(long key) { return ChunkSectionPos.unpackX(key); }
+    @Override int sectionY(long key) { return ChunkSectionPos.unpackY(key); }
+    @Override int sectionZ(long key) { return ChunkSectionPos.unpackZ(key); }
+
+    @Override boolean solid(Piece piece, int x, int y, int z) {
+        BlockState block = piece.block2.getBlockState(x, y, z);
+        return block.getMaterial().blocksMovement() || !block.getFluidState().isEmpty();
     }
 
     /*
@@ -122,63 +88,9 @@ implements BlockRenderView {
         return new ChunkNibbleArray(full);
     }
 
-    void clearAway() {
-        this.cleared.addAll((LongCollection)this.piece2.keySet());
-        this.piece2.clear();
-        this.dirty.clear();
-        this.borya = -1;
-        this.top2.clear();
-        this.lastWhere = Long.MIN_VALUE;
-        this.last = null;
-    }
-
-    boolean exists(long where) {
-        return this.piece2.containsKey(where);
-    }
-
     ChunkSection section(long where) {
         Piece toward = (Piece)this.piece2.get(where);
         return toward == null ? null : toward.block2;
-    }
-
-    private Piece piece3(int x, int y, int z) {
-        long where = ChunkSectionPos.asLong(x >> 4, y >> 4, z >> 4);
-        if (where != this.lastWhere) {
-            this.last = (Piece)this.piece2.get(where);
-            this.lastWhere = where;
-        }
-        return this.last;
-    }
-
-    int top(int x, int z) {
-        long key = (long)x << 32 ^ (long)z & 0xFFFFFFFFL;
-        if (this.top2.containsKey(key)) {
-            return this.top2.get(key);
-        }
-        int sx = x >> 4;
-        int sz = z >> 4;
-        int lower = Integer.MAX_VALUE;
-        int top = Integer.MIN_VALUE;
-        LongIterator longIterator = this.piece2.keySet().iterator();
-        while (longIterator.hasNext()) {
-            long where = (Long)longIterator.next();
-            if (ChunkSectionPos.unpackX(where) != sx || ChunkSectionPos.unpackZ(where) != sz) continue;
-            lower = Math.min(lower, ChunkSectionPos.unpackY(where));
-            top = Math.max(top, ChunkSectionPos.unpackY(where));
-        }
-        int answer = lower == Integer.MAX_VALUE ? Integer.MIN_VALUE : lower << 4;
-        block1: for (int sy = top; sy >= lower && lower != Integer.MAX_VALUE; --sy) {
-            Piece toward = (Piece)this.piece2.get(ChunkSectionPos.asLong(sx, sy, sz));
-            if (toward == null) continue;
-            for (int ly = 15; ly >= 0; --ly) {
-                BlockState block = toward.block2.getBlockState(x & 0xF, ly, z & 0xF);
-                if (!block.getMaterial().blocksMovement() && block.getFluidState().isEmpty()) continue;
-                answer = (sy << 4) + ly + 1;
-                break block1;
-            }
-        }
-        this.top2.put(key, answer);
-        return answer;
     }
 
     /*
@@ -274,6 +186,6 @@ implements BlockRenderView {
     }
 
     @ClientOnly
-    private record Piece(ChunkSection block2, ChunkNibbleArray sky, ChunkNibbleArray lightN) {
+    record Piece(ChunkSection block2, ChunkNibbleArray sky, ChunkNibbleArray lightN) {
     }
 }

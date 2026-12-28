@@ -6,8 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.client.mixin.GuiStateAccess;
@@ -48,11 +46,9 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /** Orbit the remote companion without replacing the main camera or accessing live chunks on the render thread. */
-public final class BoryaCamera {
+public final class BoryaCamera extends CameraOrbit {
+    private static final Motion motion = new Motion();
     private static final Long2ObjectOpenHashMap<Grid> GRID = new Long2ObjectOpenHashMap<>();
-    private static boolean pulls;
-    private static float pullsAside, pullsUp, base = Float.NaN, sky = Float.NaN;
-    private static long was;
     private static Object models;
 
     private BoryaCamera() {}
@@ -66,25 +62,21 @@ public final class BoryaCamera {
     }
 
     static void take2() {
-        pulls = true;
+        motion.dragging(true);
     }
 
     static void pulls2(double alongWidth, double alongHeight) {
-        pullsAside += (float)(alongWidth * 240.0);
-        pullsUp = Math.clamp(pullsUp + (float)(alongHeight * 120.0), -25.0F, 65.0F);
+        motion.drag(alongWidth, alongHeight);
     }
 
     static void release2() {
-        pulls = false;
+        motion.dragging(false);
     }
 
     static void closes2() {
         GRID.clear();
         models = null;
-        pulls = false;
-        pullsAside = pullsUp = 0;
-        sky = base = Float.NaN;
-        was = 0;
+        motion.clear();
     }
 
     record Scene(int x0, int y0, int x1, int y1, ScreenRectangle bounds, CameraRenderState camera,
@@ -101,24 +93,16 @@ public final class BoryaCamera {
         Minecraft game = Minecraft.getInstance();
         if (right <= left || bottom <= top || game.level == null) return;
         long now = Util.getMillis();
-        float dt = was == 0 ? 0 : Math.min(0.1F, (now - was) / 1000F);
-        was = now;
         Vec3 feet = actor.getPosition(partial);
-        float goal = Mth.rotLerp(partial, actor.yBodyRotO, actor.yBodyRot) + 140;
-        base = Float.isNaN(base) ? goal : base + Mth.wrapDegrees(goal - base) * (1 - (float)Math.exp(-dt / 0.5));
-        if (!pulls) {
-            float decay = (float)Math.exp(-dt / 0.25);
-            pullsAside *= decay;
-            pullsUp *= decay;
-        }
+        float dt = motion.frame(now, Mth.rotLerp(partial, actor.yBodyRotO, actor.yBodyRot));
         Vec3 center = feet.add(0, actor.getBbHeight() * 0.55, 0);
-        CameraRenderState camera = orbit(center, base + pullsAside, Math.clamp(15 + pullsUp, -10F, 80F), partial);
+        CameraRenderState camera = orbit(center, motion.turns(), motion.tilt(), partial);
         WorldCopy world = WorldCopy.HE;
         refresh(game, world, camera.pos);
         List<Grid> terrain = new ArrayList<>();
         List<BlockEntityRenderState> fixtures = new ArrayList<>();
         for (Grid grid : GRID.values()) {
-            if (grid.origin.offset(8, 8, 8).distToCenterSqr(center) > 46 * 46) continue;
+            if (!withinGrid(grid.origin.offset(8, 8, 8).distToCenterSqr(center))) continue;
             terrain.add(grid);
             for (BlockEntity block : grid.fixtures) {
                 var pos = block.getBlockPos();
@@ -133,18 +117,18 @@ public final class BoryaCamera {
         List<EntityRenderState> actors = new ArrayList<>();
         for (Entity other : BeingsInWindow.whomGen()) {
             Vec3 pos = other.getPosition(partial);
-            if (pos.distanceToSqr(center) > 900 || cutout(pos.add(0, other.getBbHeight() * 0.5, 0).subtract(camera.pos),
+            if (!withinScene(pos.distanceToSqr(center), FOG_TO) || cutout(pos.add(0, other.getBbHeight() * 0.5, 0).subtract(camera.pos),
                     center.subtract(camera.pos), (float)(feet.y - camera.pos.y))) continue;
             if (world.getBlockState(BlockPos.containing(pos.add(0, 0.1, 0))).isSolidRender()) continue;
             actors.add(extract(game, world, other, partial, 9));
         }
         actors.add(extract(game, world, actor, partial, 11));
         int light = world.getBrightness(LightLayer.SKY, BlockPos.containing(feet.add(0, actor.getEyeHeight(), 0)));
-        sky = Float.isNaN(sky) ? light : sky + (light - sky) * (1 - (float)Math.exp(-dt / 0.6));
+        float ambient = motion.brightness(light, dt);
         var weather = BoryaWindowScreen.state;
         boolean submerged = world.getFluidState(camera.blockPos).is(FluidTags.WATER);
         int color = submerged ? 0xff04334e : background(world, feet, weather == null ? 0 : weather.sun(),
-            weather == null ? 0 : weather.rain(), weather == null ? 0 : weather.storm(), sky / 15F);
+            weather == null ? 0 : weather.rain(), weather == null ? 0 : weather.storm(), ambient);
         double scale = game.getWindow().getGuiScale();
         int x0 = (int)Math.round(left / scale), y0 = (int)Math.round(top / scale);
         int x1 = (int)Math.round(right / scale), y1 = (int)Math.round(bottom / scale);
@@ -157,7 +141,7 @@ public final class BoryaCamera {
         gui.nextStratum();
         var bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0);
         ((GuiStateAccess)(Object)gui).mcfriend$guiState().addPicturesInPictureState(new Scene(x0, y0, x1, y1,
-            bounds, camera, center, feet.y, List.copyOf(terrain), List.copyOf(actors), List.copyOf(fixtures), submerged ? 12 : 30));
+            bounds, camera, center, feet.y, List.copyOf(terrain), List.copyOf(actors), List.copyOf(fixtures), visibility(submerged)));
         gui.nextStratum();
     }
 
@@ -182,60 +166,15 @@ public final class BoryaCamera {
 
     private static int background(WorldCopy world3, Vec3 he, float sun, float rain, float storm, float opens) {
         int color2 = 7907327;
-        float yar = 0.18F + 0.82F * Math.clamp(Mth.cos(sun * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        float r = (color2 >> 16 & 0xFF) / 255.0F * yar;
-        float g = (color2 >> 8 & 0xFF) / 255.0F * yar;
-        float b = (color2 & 0xFF) / 255.0F * yar;
-        if (rain > 0.0F) {
-            float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.6F;
-            float k = 1.0F - rain * 0.75F;
-            r = r * k + grey * (1.0F - k);
-            g = g * k + grey * (1.0F - k);
-            b = b * k + grey * (1.0F - k);
-        }
-
-        if (storm > 0.0F) {
-            float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * 0.2F;
-            float k = 1.0F - storm * 0.75F;
-            r = r * k + grey * (1.0F - k);
-            g = g * k + grey * (1.0F - k);
-            b = b * k + grey * (1.0F - k);
-        }
-
-        float cave = 0.035F;
-        return ARGB.colorFromFloat(1, Mth.lerp(opens, cave, r), Mth.lerp(opens, cave, g), Mth.lerp(opens, cave * 1.25F, b));
-    }
-    private static long nearest2(LongOpenHashSet which, Vec3 camera) {
-        long best2 = 0L;
-        double nearest = Double.MAX_VALUE;
-        LongIterator it = which.iterator();
-
-        while (it.hasNext()) {
-            long where = it.nextLong();
-            double dx = SectionPos.sectionToBlockCoord(SectionPos.x(where)) + 8 - camera.x;
-            double dy = SectionPos.sectionToBlockCoord(SectionPos.y(where)) + 8 - camera.y;
-            double dz = SectionPos.sectionToBlockCoord(SectionPos.z(where)) + 8 - camera.z;
-            double d = dx * dx + dy * dy + dz * dz;
-            if (d < nearest) {
-                nearest = d;
-                best2 = where;
-            }
-        }
-
-        return best2;
+        float[] rgb = CameraClimate.sky(color2, Mth.cos(sun * (float)(Math.PI * 2)), rain, storm, opens);
+        return ARGB.colorFromFloat(1, rgb[0], rgb[1], rgb[2]);
     }
     private static int lightN(WorldCopy world3, BlockPos p, int notDarker) {
-        return LightCoordsUtil.pack(Math.max(world3.getBrightness(LightLayer.BLOCK, p), notDarker), world3.getBrightness(LightLayer.SKY, p));
+        return LightCoordsUtil.pack(brightness(world3.getBrightness(LightLayer.BLOCK, p), notDarker), world3.getBrightness(LightLayer.SKY, p));
     }
 
     private static boolean cutout(Vec3 tr, Vec3 toward, float feet) {
-        double l2 = toward.lengthSqr();
-        if (!(l2 < 1.0E-4) && !(tr.y <= feet + 1.05F)) {
-            double t = tr.dot(toward) / l2;
-            return t > 0.0 && t < 1.0 - 0.45F / Math.sqrt(l2) && tr.distanceTo(toward.scale(t)) < 1.25;
-        } else {
-            return false;
-        }
+        return CameraOrbit.cutout(tr.x, tr.y, tr.z, toward.x, toward.y, toward.z, feet);
     }
 
     private static void refresh(Minecraft game, WorldCopy world, Vec3 eye) {
@@ -245,16 +184,7 @@ public final class BoryaCamera {
             GRID.clear();
             models = current;
         }
-        for (long key : world.cleared.toLongArray()) GRID.remove(key);
-        world.cleared.clear();
-        long start = System.nanoTime();
-        while (!world.dirty.isEmpty() && System.nanoTime() - start < 5_000_000L) {
-            long key = nearest2(world.dirty, eye);
-            world.dirty.remove(key);
-            GRID.remove(key);
-            Grid next = build(game, world, key);
-            if (next != null) GRID.put(key, next);
-        }
+        world.rebuild(GRID, eye.x, eye.y, eye.z, unused -> {}, key -> build(game, world, key));
     }
 
     private static Grid build(Minecraft game, WorldCopy world, long key) {
@@ -268,9 +198,9 @@ public final class BoryaCamera {
         var translucent = new ArrayList<Face>();
         var fixtures = new ArrayList<BlockEntity>();
         var pos = new BlockPos.MutableBlockPos();
-        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+        cells((x, y, z) -> {
             var state = section.getBlockState(x, y, z);
-            if (state.isAir()) continue;
+            if (state.isAir()) return;
             pos.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
             var fluid = state.getFluidState();
             if (!fluid.isEmpty()) {
@@ -304,7 +234,7 @@ public final class BoryaCamera {
                     fixtures.add(fixture);
                 }
             }
-        }
+        });
         return new Grid(origin, List.copyOf(opaque), List.copyOf(translucent), List.copyOf(fixtures));
     }
 
@@ -365,7 +295,7 @@ public final class BoryaCamera {
             PoseStack.Pose moved = pose.copy();
             for (Face face : faces) {
                 Vec3 relative = origin.add(face.x + 0.5, face.y + 0.5, face.z + 0.5);
-                if (relative.distanceToSqr(toward) > scene.visibility * scene.visibility || cutout(relative, toward, floor)) continue;
+                if (!withinScene(relative.distanceToSqr(toward), scene.visibility) || cutout(relative, toward, floor)) continue;
                 moved.pose().set(pose.pose()).translate(face.x, face.y, face.z);
                 brush.putBakedQuad(moved, face.quad, face.lighting);
             }

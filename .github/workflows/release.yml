@@ -10,7 +10,7 @@ name: release
 #
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
-#   2. сборка семи целей с -Pmod_version=<версия тега>;
+#   2. сборка восьми целей с -Pmod_version=<версия тега>;
 #   3. build provenance attestation для всех jar;
 #   4. найти черновик Release Drafter с тем же tag_name, иначе создать новый;
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
@@ -110,6 +110,10 @@ jobs:
             dir: loaders/neoforge-1.21.1
             java: "21"
             asset_suffix: 1.21.1-neoforge
+          - target: fabric-1.20.1
+            dir: loaders/fabric-1.20.1
+            java: "21"
+            asset_suffix: 1.20.1-fabric
           - target: forge-1.20.1
             dir: versions/forge-1.20.1/forge
             java: "21"
@@ -232,7 +236,7 @@ jobs:
           VER: ${{ needs.verify-version.outputs.version }}
         run: |
           set -euo pipefail
-          (cd dist && test "$(find . -name '*.sha256' | wc -l)" = 7 && sha256sum --strict -c *.sha256)
+          (cd dist && test "$(find . -name '*.sha256' | wc -l)" = 8 && sha256sum --strict -c *.sha256)
           mv dist/*.sha256 "$RUNNER_TEMP/"
           python3 tools/ci/release_assets.py dist "$VER" "$(git rev-parse HEAD)"
 

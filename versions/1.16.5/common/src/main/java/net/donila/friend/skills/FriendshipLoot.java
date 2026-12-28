@@ -1,5 +1,5 @@
 package net.donila.friend.skills;
-
+import net.donila.friend.shim.ServerValues;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -15,15 +15,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
 /** Чужие вещи хранятся отдельно от расходников, с UUID исходного владельца. */
-public final class FriendshipLoot {
+public final class FriendshipLoot extends LootRecovery.Guard<BlockPos> {
     public interface Origin {
         void mcfriendMark(UUID owner);
         UUID mcfriendOrigin();
     }
 
-    private UUID owner;
-    private BlockPos death;
-    private long until;
     private final ItemStack[] saved = { ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY };
 
     public static UUID origin(ItemEntity drop) {
@@ -32,111 +29,98 @@ public final class FriendshipLoot {
 
     static boolean enabled() {
         Platform p = Platform.get();
-        return FriendshipProgress.learned(FriendshipRules.LOOT_GUARD)
-            && FriendshipRules.lootGuardAllowed(p.isModLoaded("corpse") || p.isModLoaded("gravestone")
+        return LootRecovery.enabled(p.isModLoaded("corpse") || p.isModLoaded("gravestone")
                 || p.isModLoaded("tombstone") || p.isModLoaded("gravestones") || p.isModLoaded("simpletomb")
                 || p.isModLoaded("universal_graves") || p.isModLoaded("yigd"));
     }
 
     public static void remember(PlayerEntity player, ItemEntity drop) {
-        if (!(player.getEntityWorld() instanceof ServerWorld) || !enabled() || !(drop instanceof Origin)) return;
+        if (!(player instanceof net.minecraft.server.network.ServerPlayerEntity) || !(drop instanceof Origin)) return;
+        try (WorldSkills.Scope scope = WorldSkills.activate((net.minecraft.server.network.ServerPlayerEntity)player)) {
+            if (!enabled()) return;
+        }
         UUID id = player.getUuid();
         ((Origin) drop).mcfriendMark(id);
         ServerWorld world = (ServerWorld) player.getEntityWorld();
-        for (BoryaEntity who : world.getEntitiesByClass(BoryaEntity.class, player.getBoundingBox().expand(48),
-                b -> b.isAlive() && !b.inFaint() && b.distanceTo(player) <= 48 && !b.refusesHelp(player))) {
-            UUID homeOwner = who.home().home() == null ? null : who.home().home().whose();
-            if (homeOwner != null && !id.equals(homeOwner)) continue;
-            if (homeOwner == null && !id.equals(who.friendshipState().lastOwner)) continue;
-            FriendshipLoot loot = who.friendshipState().loot;
-            if (loot.owner != null && !loot.owner.equals(id)) continue;
-            loot.owner = id;
-            loot.death = player.getBlockPos();
-            loot.until = world.getTime() + FriendshipRules.LOOT_GUARD_TICKS;
-        }
+        LootRecovery.begin(world.getEntitiesByClass(BoryaEntity.class, player.getBoundingBox().expand(48),
+                b -> b.isAlive() && !b.inFaint()), new FriendshipMind.FriendshipView(player), world.getTime(),
+            who -> who.friendshipState().loot.lootOwner,
+            (who, until) -> who.friendshipState().loot.beginGuard(id, player.getBlockPos(), until));
     }
 
     public BlockPos target(BoryaEntity who) {
-        if (death == null) return null;
-        if (who.getEntityWorld().getTime() >= until || !enabled()) finish();
-        return death;
+        return target(FriendshipLoot::enabled, () -> who.getEntityWorld().getTime(), () -> STORE.empty(saved));
     }
 
     private void finish() {
-        death = null;
-        for (ItemStack stack : saved) if (!stack.isEmpty()) return;
-        owner = null;
+        finishGuard(STORE.empty(saved));
     }
 
     public void guard(BoryaEntity who) {
-        if (target(who) == null || who.age % 10 != 0) return;
+        if (!patrol(target(who), who.age, lootOwner)) return;
         ServerWorld world = (ServerWorld) who.getEntityWorld();
-        Box area = new Box(death).expand(5);
-        if (!world.getChunkManager().isChunkLoaded(death.getX() >> 4, death.getZ() >> 4)) return;
-        boolean danger = world.getEntitiesByClass(HostileEntity.class, area, HostileEntity::isAlive).size() >= 2;
-        for (BlockPos pos : BlockPos.iterate(death.add(-2, -1, -2), death.add(2, 1, 2))) {
-            if (world.getBlockState(pos).isOf(Blocks.CACTUS) || world.getBlockState(pos).isOf(Blocks.FIRE)
-                || world.getBlockState(pos).isOf(Blocks.LAVA)) { danger = true; break; }
-        }
-        for (ItemEntity drop : world.getEntitiesByClass(ItemEntity.class, area, e -> owner.equals(origin(e)))) {
-            if (who.distanceTo(drop) > 3.0F || !drop.isOnGround()) continue;
-            if (danger) rescue(drop);
-            else if (drop.getItemAge() > 5000) ((net.donila.friend.mixin.ItemAgeAccess) drop).mcfriendAge(5000);
-        }
+        Box area = new Box(lootDeath).expand(5);
+        if (!world.getChunkManager().isChunkLoaded(lootDeath.getX() >> 4, lootDeath.getZ() >> 4)) return;
+        boolean danger = LootRecovery.danger(world.getEntitiesByClass(HostileEntity.class, area, HostileEntity::isAlive).size(),
+            BlockPos.iterate(lootDeath.add(-2, -1, -2), lootDeath.add(2, 1, 2)),
+            pos -> world.getBlockState(pos).isOf(Blocks.CACTUS) || world.getBlockState(pos).isOf(Blocks.FIRE)
+                || world.getBlockState(pos).isOf(Blocks.LAVA));
+        LootRecovery.watch(who, lootOwner, () -> new FriendshipMind.FriendshipView(world.getPlayerByUuid(lootOwner)),
+            world.getEntitiesByClass(ItemEntity.class, area, e -> lootOwner.equals(origin(e))), danger,
+            drop -> LootRecovery.reachable(drop.isAlive(), drop.isOnGround(), drop.getStack().getCount(), who.distanceTo(drop)),
+            this::rescue, drop -> LootRecovery.preserve(ServerValues.age(drop),
+                age -> ((net.donila.friend.mixin.ItemAgeAccess) drop).mcfriendAge(age)), () -> {});
     }
 
-    public void rescue(ItemEntity drop) {
-        if (owner == null || !owner.equals(origin(drop)) || !drop.isAlive()) return;
-        ItemStack rest = drop.getStack().copy();
-        for (int i = 0; i < saved.length && !rest.isEmpty(); i++) {
-            if (saved[i].isEmpty()) saved[i] = rest.split(Math.min(rest.getCount(), rest.getMaxCount()));
-            else if (BoryaSack.canMerge(saved[i], rest)) {
-                int move = Math.min(rest.getCount(), saved[i].getMaxCount() - saved[i].getCount());
-                if (move > 0) {
-                    saved[i].increment(move);
-                    rest.decrement(move);
-                }
-            }
-        }
-        if (rest.isEmpty()) drop.remove();
-        else if (rest.getCount() < drop.getStack().getCount()) drop.setStack(rest);
+    public boolean rescue(ItemEntity drop) {
+        if (!LootRecovery.originMatches(lootOwner, origin(drop), drop.isAlive(), drop.getStack().isEmpty())) return false;
+        return LootRecovery.rescue(drop.getStack(), ItemStack::getCount, this::store, drop::remove, drop::setStack);
     }
+
+    private ItemStack store(ItemStack incoming) {
+        return STORE.insert(saved, incoming);
+    }
+
+    private static final RescueStore<ItemStack[], ItemStack> STORE = new RescueStore<ItemStack[], ItemStack>() {
+        int size(ItemStack[] items) { return items.length; }
+        ItemStack get(ItemStack[] items, int slot) { return items[slot]; }
+        void set(ItemStack[] items, int slot, ItemStack stack) { items[slot] = stack; }
+        ItemStack copy(ItemStack stack) { return stack.copy(); }
+        int count(ItemStack stack) { return stack.getCount(); }
+        int limit(ItemStack stack) { return stack.getMaxCount(); }
+        boolean compatible(ItemStack first, ItemStack second) { return BoryaSack.canMerge(first, second); }
+        ItemStack split(ItemStack stack, int amount) { return stack.split(amount); }
+        void increase(ItemStack stack, int amount) { stack.increment(amount); }
+        void decrease(ItemStack stack, int amount) { stack.decrement(amount); }
+        void changed(ItemStack[] items) {  }
+        ItemStack emptyStack() { return ItemStack.EMPTY; }
+    };
 
     public boolean returnTo(BoryaEntity who, PlayerEntity player) {
-        if (!player.getUuid().equals(owner) || !player.isAlive() || player.isSpectator()
-                || player.getEntityWorld() != who.getEntityWorld() || who.distanceTo(player) > 5.0F) return false;
-        boolean handled = false;
-        for (ItemStack stack : saved) {
-            if (stack.isEmpty()) continue;
-            handled = true;
-            player.inventory.insertStack(stack);
-        }
-        finish();
-        return handled;
+        return LootRecovery.deliver(who, new FriendshipMind.FriendshipView(player), lootOwner, new int[]{0, 1, 2}, slot ->
+            STORE.giveSeparate(saved, slot, player.inventory::insertStack), this::finish);
     }
 
     public void release(BoryaEntity who) {
-        for (int i = 0; i < saved.length; i++) {
-            if (!saved[i].isEmpty() && who.dropStack(saved[i].copy()) != null) saved[i] = ItemStack.EMPTY;
-        }
+        STORE.release(saved, item -> who.dropStack(item) != null);
         finish();
     }
 
     public void write(NbtCompound tag) {
-        if (owner == null) return;
-        tag.putUuid("RescueOwner", owner);
-        if (death != null) {
-            tag.putLong("RescueAt", death.asLong());
-            tag.putLong("RescueUntil", until);
+        if (lootOwner == null) return;
+        tag.putUuid("RescueOwner", lootOwner);
+        if (lootDeath != null) {
+            tag.putLong("RescueAt", lootDeath.asLong());
+            tag.putLong("RescueUntil", lootGuardUntil);
         }
         for (int i = 0; i < saved.length; i++)
             if (!saved[i].isEmpty()) tag.put("RescueSlot" + i, saved[i].writeNbt(new NbtCompound()));
     }
 
     public void read(NbtCompound tag) {
-        owner = tag.containsUuid("RescueOwner") ? tag.getUuid("RescueOwner") : null;
-        death = owner != null && tag.contains("RescueAt") ? BlockPos.fromLong(tag.getLong("RescueAt")) : null;
-        until = tag.getLong("RescueUntil");
+        lootOwner = tag.containsUuid("RescueOwner") ? tag.getUuid("RescueOwner") : null;
+        lootDeath = lootOwner != null && tag.contains("RescueAt") ? BlockPos.fromLong(tag.getLong("RescueAt")) : null;
+        lootGuardUntil = tag.getLong("RescueUntil");
         for (int i = 0; i < saved.length; i++)
             saved[i] = tag.contains("RescueSlot" + i) ? ItemStack.fromNbt(tag.getCompound("RescueSlot" + i)) : ItemStack.EMPTY;
     }

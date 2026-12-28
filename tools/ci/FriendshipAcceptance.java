@@ -1,7 +1,7 @@
 package net.donila.friend.skills;
 
+import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 
 /** Проверка правил ветки «Дружба» без Minecraft: CI компилирует этот класс вместе с FriendshipRules. */
 public final class FriendshipAcceptance {
@@ -12,13 +12,16 @@ public final class FriendshipAcceptance {
         expect(FriendshipRules.applyDailyCap(100, 40) == 20, "daily cap");
         expect(FriendshipRules.applyDailyCap(120, 10) == 0, "daily cap full");
 
-        expect(!FriendshipRules.reachable(FriendshipRules.SHARE_SUPPLIES, Set.of(), false), "locked branch");
-        expect(FriendshipRules.reachable(FriendshipRules.SHARE_SUPPLIES, Set.of(), true), "root node");
-        expect(!FriendshipRules.reachable(FriendshipRules.DANGER_SENSE, Set.of(), true), "needs parent");
-        expect(FriendshipRules.reachable(FriendshipRules.DANGER_SENSE, Set.of(FriendshipRules.SHARE_SUPPLIES), true), "top line");
-        expect(FriendshipRules.reachable(FriendshipRules.QUICK_RECONCILE, Set.of(FriendshipRules.DONT_GET_LOST), true), "either parent");
-        expect(FriendshipRules.reachable(FriendshipRules.LOOT_GUARD, Set.of(FriendshipRules.SHOULDER_TO_SHOULDER), true), "loot guard");
-        expect(!FriendshipRules.reachable(FriendshipRules.WALK_GIFTS, Set.of(FriendshipRules.CAMP_REST), true), "gifts need household");
+        expect(!FriendshipRules.reachable(FriendshipRules.SHARE_SUPPLIES, Collections.emptySet(), false), "locked branch");
+        expect(FriendshipRules.reachable(FriendshipRules.SHARE_SUPPLIES, Collections.emptySet(), true), "root node");
+        expect(!FriendshipRules.reachable(FriendshipRules.DANGER_SENSE, Collections.emptySet(), true), "needs parent");
+        expect(FriendshipRules.reachable(FriendshipRules.DANGER_SENSE, Collections.singleton(FriendshipRules.SHARE_SUPPLIES), true), "top line");
+        expect(FriendshipRules.reachable(FriendshipRules.QUICK_RECONCILE, Collections.singleton(FriendshipRules.DONT_GET_LOST), true), "either parent");
+        expect(FriendshipRules.reachable(FriendshipRules.LOOT_GUARD, Collections.singleton(FriendshipRules.SHOULDER_TO_SHOULDER), true), "loot guard");
+        expect(!FriendshipRules.reachable(FriendshipRules.WALK_GIFTS, Collections.singleton(FriendshipRules.CAMP_REST), true), "gifts need household");
+
+        expect(FriendshipRules.alternatives("missing").isEmpty(), "unknown skill");
+        expect(FriendshipRules.alternatives(FriendshipRules.QUICK_RECONCILE).size() == 2, "two alternatives");
 
         expect("ores".equals(FriendshipRules.categoryOfSign("Руды!")), "sign ores");
         expect("wood".equals(FriendshipRules.categoryOfSign("§aLogs")), "sign wood");

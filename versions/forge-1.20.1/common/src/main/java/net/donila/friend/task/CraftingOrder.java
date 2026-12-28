@@ -1,12 +1,11 @@
 package net.donila.friend.task;
-
+import net.donila.friend.platform.NbtCompat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.UUID;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.platform.CompanionTag;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
@@ -32,254 +31,91 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-public final class CraftingOrder implements Task {
-    public static final int MAX_QUANTITY = 64;
-    private static final int RETRY_TICKS = 20;
-    private static final int MAX_BUFFER_STACKS = 128;
-    private static final String SAVE_KEY = "CraftingOrder";
+public final class CraftingOrder extends CraftingJob<ServerLevel, ServerPlayer, Item, ItemStack, Component, BlockPos, Container> {
+    public CraftingOrder() { super(Items.AIR, Component.empty()); }
 
-    private final List<ItemStack> supplies = new ArrayList<>();
-    private final List<ItemStack> products = new ArrayList<>();
-    private final Map<UUID, List<ItemStack>> refunds = new LinkedHashMap<>();
-    private UUID owner;
-
-    boolean hasRefund(UUID requester) {
-        return refunds.containsKey(requester);
+    @Override Component message(String key) { return Component.translatable(key); }
+    @Override Item missing(OrderPlanner.Plan plan) { return plan.missing(); }
+    @Override long time(ServerLevel level) { return level.getGameTime(); }
+    @Override Component shortage(OrderPlanner.Plan plan) {
+        return plan.fuelMissing() ? Component.translatable("mcfriend.order.fuel")
+            : Component.translatable("mcfriend.order.missing", (plan.missing() == null ? item : plan.missing()).getDescription());
     }
 
     boolean claimRefund(UUID requester, Container inventory) {
-        List<ItemStack> pending = refunds.get(requester);
-        if (pending == null) return false;
-        give(inventory, pending);
-        inventory.setChanged();
-        if (pending.isEmpty()) refunds.remove(requester);
-        return true;
+        return refundTo(requester, pending -> {
+            give(inventory, pending);
+            inventory.setChanged();
+        });
     }
 
-    boolean startForHome(UUID requester, UUID resident, Item target, int count) {
-        if (resident != null && !resident.equals(requester)) return false;
-        if (refunds.containsKey(requester) || target == Items.AIR || count < 1 || count > MAX_QUANTITY) return false;
-        if (owner != null) {
-            if (resident == null || owner.equals(requester)) return false;
-            if (!products.isEmpty() || !supplies.isEmpty()) {
-                if (refunds.size() >= 16 || refunds.containsKey(owner)) return false;
-                List<ItemStack> pending = new ArrayList<>(products);
-                pending.addAll(supplies);
-                refunds.put(owner, pending);
-                products.clear();
-                supplies.clear();
-            }
-            owner = null;
-            heating = null;
-            station = null;
-            trip = -1;
-        }
-        return start(requester, target, count);
-    }
-    private Item item = Items.AIR;
-    private int quantity;
-    private int produced;
-    private int heat;
-    private boolean cancelled;
-    private Component wait = Component.empty();
-    private long retryAt;
-    private int trip = -1;
-    private long reachBy;
-    private Item missingMaterial;
-    private BlockPos station;
-    private OrderPlanner.Step heating;
-    private long readyAt;
-
-    public boolean start(UUID requester, Item target, int count) {
-        if (owner != null || target == Items.AIR || count < 1 || count > MAX_QUANTITY) return false;
-        owner = requester;
-        item = target;
-        quantity = count;
-        produced = 0;
-        heat = 0;
-        cancelled = false;
-        retryAt = 0;
-        wait = Component.translatable("mcfriend.order.working");
-        missingMaterial = null;
-        return true;
+    @Override void drop(BoryaEntity who, ItemStack stack) {
+        who.spawnAtLocation(stack);
     }
 
-    boolean active() {
-        return owner != null && !cancelled && produced < quantity;
-    }
+    public void collect(ServerPlayer player) { collect(player, player.getUUID()); }
 
-    public boolean belongsTo(UUID requester) {
-        return requester.equals(owner);
-    }
-
-    /** Optional supply integrations can inspect this while an order is waiting. */
-    public Item missingMaterial() {
-        return active() ? missingMaterial : null;
-    }
-
-    public boolean occupied() {
-        return owner != null;
-    }
-
-    public void cancel(UUID requester) {
-        if (belongsTo(requester)) cancelled = true;
-    }
-
-    public void dropOnDeath(BoryaEntity who) {
-        List<ItemStack> drops = new ArrayList<>(products);
-        drops.addAll(supplies);
-        refunds.values().forEach(drops::addAll);
-        refunds.clear();
-        products.clear();
-        supplies.clear();
-        owner = null;
-        heating = null;
-        for (ItemStack stack : drops) {
-            if (!stack.isEmpty()) who.spawnAtLocation(stack);
-        }
-    }
-
-    public void collect(ServerPlayer player) {
-        if (!belongsTo(player.getUUID()) || !occupied()) return;
-        give(player, products);
-        if (!active()) {
-            give(player, supplies);
-            if (supplies.isEmpty() && products.isEmpty()) owner = null;
-        }
-    }
-
-    private static void give(ServerPlayer player, List<ItemStack> stacks) {
+    @Override void deliver(ServerPlayer player, List<ItemStack> stacks) {
         give(player.getInventory(), stacks);
         player.getInventory().setChanged();
     }
 
+    private static final OrderDelivery<Container, ItemStack> DELIVERY = new OrderDelivery<Container, ItemStack>() {
+        int size(Container inventory) { return inventory.getContainerSize(); }
+        ItemStack get(Container inventory, int slot) { return inventory.getItem(slot); }
+        boolean empty(ItemStack item) { return item.isEmpty(); }
+        boolean same(ItemStack a, ItemStack b) { return ItemStack.isSameItemSameTags(a, b); }
+        int limit(ItemStack item) { return item.getMaxStackSize(); }
+        int count(ItemStack item) { return item.getCount(); }
+        void merge(ItemStack present, ItemStack item, int n) { present.grow(n); item.shrink(n); }
+        void fill(Container inventory, int slot, ItemStack item, int n) { inventory.setItem(slot, item.split(n)); }
+    };
+
     static void give(Container inventory, List<ItemStack> stacks) {
-        for (ItemStack stack : stacks) {
-            for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
-                for (int slot = 0; slot < Math.min(36, inventory.getContainerSize()) && !stack.isEmpty(); slot++) {
-                    ItemStack present = inventory.getItem(slot);
-                    if (pass == 0 && !present.isEmpty() && ItemStack.isSameItemSameTags(present, stack)) {
-                        int moved = Math.min(stack.getCount(), present.getMaxStackSize() - present.getCount());
-                        if (moved > 0) {
-                            present.grow(moved);
-                            stack.shrink(moved);
-                        }
-                    } else if (pass == 1 && present.isEmpty()) {
-                        inventory.setItem(slot, stack.split(stack.getMaxStackSize()));
-                    }
-                }
-            }
-        }
-        stacks.removeIf(ItemStack::isEmpty);
+        DELIVERY.give(inventory, stacks);
     }
 
-    public Component status() {
-        if (owner == null) return Component.translatable("mcfriend.order.empty");
-        Component state = cancelled ? Component.translatable("mcfriend.order.cancelled")
-            : active() ? wait : Component.translatable("mcfriend.order.complete");
-        int ready = products.stream().mapToInt(ItemStack::getCount).sum();
+    @Override int amount(ItemStack stack) { return stack.getCount(); }
+    @Override Component progress(int ready, Component state) {
         return Component.translatable("mcfriend.order.progress",
             item.getDescription(), produced, quantity, ready, state);
     }
 
-    @Override public String name() { return "Изготавливает заказ"; }
-    @Override public int rank() { return 12; }
+    @Override ServerLevel server(BoryaEntity who) { return MinePort.server(who); }
+    @Override void finished(ServerPlayer player) { player.sendSystemMessage(status()); }
 
-    @Override
-    public boolean claims(BoryaEntity who) {
-        return active() && who.level() instanceof ServerLevel level
-            && level.getGameTime() >= retryAt && requester(level, who) != null
-            && HouseholdChests.mayWork(who);
+    @Override ServerPlayer ownerPlayer(ServerLevel level) { return level.getServer().getPlayerList().getPlayer(owner); }
+    @Override boolean inWorld(ServerLevel level, ServerPlayer player) {
+        return player.serverLevel() == level && player.isAlive()
+            && !player.isSpectator();
     }
+    @Override double range(BoryaEntity who, ServerPlayer player) { return who.distanceToSqr(player); }
 
-    @Override public void begin(BoryaEntity who) {}
-
-    @Override
-    public boolean done(BoryaEntity who) {
-        return !claims(who);
-    }
-
-    @Override
-    public void end(BoryaEntity who) {
-        stopWalking(who);
-        heating = null;
-    }
-
-    private ServerPlayer requester(ServerLevel level, BoryaEntity who) {
-        HomeMemory.Home home = who.home().home();
-        if (home != null && home.whose() != null && !owner.equals(home.whose())) return null;
-        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
-        return player != null && player.serverLevel() == level && player.isAlive()
-            && !player.isSpectator() && who.distanceToSqr(player) <= 64 * 64 ? player : null;
-    }
-
-    @Override
-    public void tick(BoryaEntity who) {
-        if (!(who.level() instanceof ServerLevel level) || !claims(who) || who.tickCount % RETRY_TICKS != 0) return;
-        ServerPlayer player = requester(level, who);
-        if (player == null) return;
-        work(who, level, player);
-        if (!active()) player.sendSystemMessage(status());
-    }
-
-    void work(BoryaEntity who, ServerLevel level, ServerPlayer player) {
+    @Override void work(BoryaEntity who, ServerLevel level, ServerPlayer player) {
         List<Slot> slots = stock(who, level, player);
         OrderPlanner.Plan plan = plan(level, slots);
-        OrderPlanner.Step step = plan.step();
-        if (step == null) {
-            missingMaterial = plan.fuelMissing() ? null : plan.missing();
-            Component shortage = plan.fuelMissing() ? Component.translatable("mcfriend.order.fuel")
-                : Component.translatable("mcfriend.order.missing", (plan.missing() == null ? item : plan.missing()).getDescription());
-            pause(level, shortage);
-            return;
-        }
+        execute(who, level, player, slots, plan);
+    }
 
-        missingMaterial = null;
-        boolean smelting = step.ticks() > 0;
-        if (!usable(level, player, station, smelting)) {
-            stopWalking(who);
-            heating = null;
-            BlockPos center = who.blockPosition();
-            station = smelting ? Furnace.freeNearby(level, center, null)
-                : WoodenThings.craftingTableNearby(level, center);
-        }
-        if (!usable(level, player, station, smelting)) {
-            pause(level, Component.translatable(smelting ? "mcfriend.order.furnace" : "mcfriend.order.table"));
-            return;
-        }
+    @Override BlockPos locate(ServerLevel level, BoryaEntity who, boolean smelting) {
+        BlockPos center = who.blockPosition();
+        return smelting ? Furnace.freeNearby(level, center, null) : WoodenThings.craftingTableNearby(level, center);
+    }
 
-        if (station.distToCenterSqr(who.position()) > 9 || !Box.visible(level, who.getEyePosition(), station)) {
-            heating = null;
-            if (trip >= 0 && level.getGameTime() >= reachBy) {
-                pause(level, Component.translatable("mcfriend.order.unreachable"));
-                return;
-            }
-            if (trip < 0 || who.trip() != trip) {
-                BlockPos approach = WoodenThings.whereGettingUp(level, who, station);
-                if (approach == null || !who.sendTo(approach)) {
-                    pause(level, Component.translatable("mcfriend.order.unreachable"));
-                } else {
-                    trip = who.trip();
-                    reachBy = level.getGameTime() + 1200;
-                }
-            }
-            return;
-        }
-        stopWalking(who);
-        if (smelting && !sameWork(heating, step)) {
-            heating = step;
-            readyAt = level.getGameTime() + step.ticks();
-            wait = Component.translatable("mcfriend.order.smelting");
-            return;
-        }
-        if (smelting && level.getGameTime() < readyAt) return;
+    @Override boolean inReach(ServerLevel level, BoryaEntity who) {
+        return closeEnough(station.distToCenterSqr(who.position()), () -> Box.visible(level, who.getEyePosition(), station));
+    }
 
-        if (!commit(slots, step)) {
-            pause(level, Component.translatable("mcfriend.order.buffer"));
-            return;
-        }
-        heating = null;
-        wait = Component.translatable("mcfriend.order.working");
+    @Override boolean approach(ServerLevel level, BoryaEntity who) {
+        BlockPos approach = WoodenThings.whereGettingUp(level, who, station);
+        return approach != null && who.sendTo(approach);
+    }
+
+    @Override boolean currentRecipe(ServerLevel level, OrderPlanner.Step step) {
+        return true;
+    }
+
+    @Override void completed(ServerLevel level, BoryaEntity who, boolean smelting) {
         Gaze.eye3(who, Vec3.atCenterOf(station));
         who.swing(InteractionHand.MAIN_HAND);
         level.playSound(null, station, smelting ? SoundEvents.FURNACE_FIRE_CRACKLE : SoundEvents.WOOD_HIT,
@@ -287,30 +123,12 @@ public final class CraftingOrder implements Task {
         Gaze.release2(who, Vec3.atCenterOf(station));
     }
 
-    private void pause(ServerLevel level, Component reason) {
-        wait = reason;
-        retryAt = level.getGameTime() + 100;
-        heating = null;
-    }
-
-    private void stopWalking(BoryaEntity who) {
-        if (trip >= 0 && who.trip() == trip) who.stop();
-        trip = -1;
-    }
-
-    private static boolean usable(ServerLevel level, ServerPlayer player, BlockPos pos, boolean smelting) {
+    @Override boolean usable(ServerLevel level, ServerPlayer player, BlockPos pos, boolean smelting) {
         return pos != null && level.isLoaded(pos) && level.mayInteract(player, pos)
             && (smelting ? Furnace.free(level, pos) : level.getBlockState(pos).is(Blocks.CRAFTING_TABLE));
     }
 
-    private static boolean sameWork(OrderPlanner.Step previous, OrderPlanner.Step next) {
-        if (previous == null || previous.recipe() != next.recipe() || previous.debits().size() != next.debits().size()
-            || !ItemStack.matches(previous.output(), next.output())) return false;
-        for (int i = 0; i < next.debits().size(); i++) {
-            if (!ItemStack.matches(previous.debits().get(i).stack(), next.debits().get(i).stack())) return false;
-        }
-        return true;
-    }
+    static boolean equal(ItemStack a, ItemStack b) { return ItemStack.matches(a, b); }
 
     record Slot(Container container, int index, List<ItemStack> buffer) {
         ItemStack get() { return container == null ? buffer.get(index) : container.getItem(index); }
@@ -325,131 +143,66 @@ public final class CraftingOrder implements Task {
         }
     }
 
-    List<Slot> stock(BoryaEntity who, ServerLevel level, ServerPlayer player) {
-        List<Slot> slots = new ArrayList<>();
-        addSupplies(slots);
-        addSlots(slots, who.bag(), HouseholdChests.SLOT_SACK);
-
-        HomeMemory.Home home = who.home().home();
-        if (home == null || !owner.equals(home.whose()) || !who.byHome()) return slots;
-        int x = (int) Math.floor(home.x());
-        int z = (int) Math.floor(home.z());
-        for (int cx = (x - 24) >> 4; cx <= (x + 24) >> 4; cx++) {
-            for (int cz = (z - 24) >> 4; cz <= (z + 24) >> 4; cz++) {
-                var chunk = level.getChunkSource().getChunkNow(cx, cz);
-                if (chunk == null) continue;
-                for (BlockPos pos : chunk.getBlockEntities().keySet().stream().sorted().toList()) {
-                    if (!BoryaBed.inHome(home, pos) || !level.mayInteract(player, pos) || Box.trapped(level, pos)) continue;
-                    var entity = chunk.getBlockEntities().get(pos);
-                    if (!(entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)) continue;
-                    CompoundTag tag = entity.saveWithoutMetadata();
-                    if (tag.contains("Lock") || tag.contains("LootTable")) continue;
-                    var state = level.getBlockState(pos);
-                    if (state.getBlock() instanceof ChestBlock chest
-                        && ChestBlock.getContainer(chest, state, level, pos, false) == null) continue;
-                    Container container = (Container) entity;
-                    addSlots(slots, container, container.getContainerSize());
-                }
-            }
-        }
-        return slots;
+    @Override Container bag(BoryaEntity who) { return who.bag(); }
+    @Override int bagLimit() { return HouseholdChests.SLOT_SACK; }
+    @Override int size(Container inventory) { return inventory.getContainerSize(); }
+    @Override ItemStack get(Container inventory, int index) { return inventory.getItem(index); }
+    @Override Slot slot(Container inventory, int index, List<ItemStack> buffer) { return new Slot(inventory, index, buffer); }
+    @Override Iterable<BlockPos> positions(ServerLevel level, int cx, int cz) {
+        var chunk = level.getChunkSource().getChunkNow(cx, cz);
+        if (chunk == null) return java.util.Collections.emptyList();
+        return chunk.getBlockEntities().keySet().stream().sorted().toList();
     }
-
-    void addSupplies(List<Slot> slots) {
-        for (int i = 0; i < supplies.size(); i++) slots.add(new Slot(null, i, supplies));
+    @Override boolean authorized(ServerLevel level, ServerPlayer player, BlockPos pos, HomeMemory.Home home) {
+        return BoryaBed.inHome(home, pos) && level.mayInteract(player, pos)
+            && net.donila.friend.box.HomeStorage.allowed(level, pos, home);
     }
-
-    private static void addSlots(List<Slot> slots, Container container, int limit) {
-        for (int i = 0; i < Math.min(limit, container.getContainerSize()); i++) {
-            if (!container.getItem(i).isEmpty()) slots.add(new Slot(container, i, null));
-        }
+    @Override Container storage(ServerLevel level, BlockPos pos) {
+        var entity = level.getBlockEntity(pos);
+        if (!(entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)) return null;
+        CompoundTag tag = entity.saveWithoutMetadata();
+        if (locked(tag.contains("Lock"), tag.contains("LootTable"))) return null;
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock chest
+            && ChestBlock.getContainer(chest, state, level, pos, false) == null) return null;
+        return (Container) entity;
     }
 
     OrderPlanner.Plan plan(ServerLevel level, List<Slot> slots) {
         return new OrderPlanner(level).plan(item, snapshot(slots), heat);
     }
 
-    private static List<ItemStack> snapshot(List<Slot> slots) {
+    @Override List<ItemStack> snapshot(List<Slot> slots) {
         return new ArrayList<>(slots.stream().map(slot -> slot.get().copy()).toList());
     }
 
-    boolean commit(List<Slot> slots, OrderPlanner.Step step) {
-        if (!active() || step.output().isEmpty()) return false;
-        List<ItemStack> after = snapshot(slots);
-        var changed = new java.util.LinkedHashSet<Integer>();
-        for (OrderPlanner.Debit debit : step.debits()) {
-            if (debit.slot() >= slots.size()) return false;
-            ItemStack stack = after.get(debit.slot());
-            if (!ItemStack.isSameItemSameTags(stack, debit.stack()) || stack.getCount() < debit.stack().getCount()) return false;
-            stack.shrink(debit.stack().getCount());
-            changed.add(debit.slot());
-        }
-        int retained = supplies.size();
-        for (int slot : changed) {
-            if (slots.get(slot).buffer() == supplies && after.get(slot).isEmpty()) retained--;
-        }
-        if (retained + step.remainders().size() + (step.target() ? 0 : 1) > MAX_BUFFER_STACKS) return false;
-
-        for (int slot : changed) slots.get(slot).set(after.get(slot));
-        supplies.removeIf(ItemStack::isEmpty);
-        for (ItemStack remainder : step.remainders()) supplies.add(remainder.copy());
-        if (step.target()) {
-            products.add(step.output().copy());
-            produced += step.output().getCount();
-        } else {
-            supplies.add(step.output().copy());
-        }
-        heat = step.heat();
+    @Override boolean consume(ItemStack stack, OrderPlanner.Debit debit) {
+        if (!ItemStack.isSameItemSameTags(stack, debit.stack()) || stack.getCount() < debit.stack().getCount()) return false;
+        stack.shrink(debit.stack().getCount());
         return true;
     }
 
+    @Override boolean empty(ItemStack stack) { return stack.isEmpty(); }
+    @Override void apply(Slot slot, ItemStack value) { slot.set(value); }
+    @Override ItemStack result(OrderPlanner.Step step) { return step.output().copy(); }
+    @Override void returnRemainders(OrderPlanner.Step step) {
+        for (ItemStack remainder : step.remainders()) supplies.add(remainder.copy());
+    }
+
     public void save(CompoundTag entity, RegistryAccess registries) {
-        if (owner == null && refunds.isEmpty()) return;
-        CompoundTag tag = new CompoundTag();
-        ListTag archived = new ListTag();
-        refunds.forEach((requester, stacks) -> {
-            CompoundTag entry = new CompoundTag();
-            entry.putUUID("Requester", requester);
-            entry.put("Stacks", saveStacks(stacks, registries));
-            archived.add(entry);
-        });
-        tag.put("Refunds", archived);
-        entity.put(SAVE_KEY, tag);
-        if (owner == null) return;
-        tag.putUUID("Owner", owner);
-        tag.putString("Item", BuiltInRegistries.ITEM.getKey(item).toString());
-        tag.putInt("Quantity", quantity);
-        tag.putInt("Produced", produced);
-        tag.putInt("Heat", heat);
-        tag.putBoolean("Cancelled", cancelled);
-        tag.put("Supplies", saveStacks(supplies, registries));
-        tag.put("Products", saveStacks(products, registries));
+        writeOrder(new CompanionTag(entity), (tag, key, stacks) ->
+            tag.value().put(key, saveStacks(stacks, registries)));
     }
 
     public void load(CompoundTag entity, RegistryAccess registries) {
-        CompoundTag tag = entity.getCompound(SAVE_KEY);
-        supplies.clear();
-        products.clear();
-        refunds.clear();
-        ListTag archived = tag.getList("Refunds", Tag.TAG_COMPOUND);
-        for (int i = 0; i < archived.size(); i++) {
-            CompoundTag entry = archived.getCompound(i);
-            if (!entry.hasUUID("Requester")) continue;
-            List<ItemStack> pending = new ArrayList<>();
-            readStacks(entry.getList("Stacks", Tag.TAG_COMPOUND), pending, registries);
-            if (!pending.isEmpty()) refunds.computeIfAbsent(entry.getUUID("Requester"), key -> new ArrayList<>()).addAll(pending);
-        }
-        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
-        if (owner == null) return;
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString("Item"));
-        item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-        quantity = net.minecraft.util.Mth.clamp(tag.getInt("Quantity"), 1, MAX_QUANTITY);
-        produced = Math.max(0, tag.getInt("Produced"));
-        heat = Math.max(0, tag.getInt("Heat"));
-        cancelled = item == Items.AIR || tag.getBoolean("Cancelled");
-        wait = Component.translatable("mcfriend.order.working");
-        readStacks(tag.getList("Supplies", Tag.TAG_COMPOUND), supplies, registries);
-        readStacks(tag.getList("Products", Tag.TAG_COMPOUND), products, registries);
+        readOrder(new CompanionTag(entity), (tag, key, stacks) ->
+            readStacks(NbtCompat.list(tag.value(), key, Tag.TAG_COMPOUND), stacks, registries));
+    }
+
+    @Override String itemName() { return BuiltInRegistries.ITEM.getKey(item).toString(); }
+    @Override Item itemByKey(String name) {
+        ResourceLocation id = ResourceLocation.tryParse(name);
+        return id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
     }
 
     private static ListTag saveStacks(List<ItemStack> stacks, RegistryAccess registries) {

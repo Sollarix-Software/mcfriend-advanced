@@ -10,10 +10,9 @@ package net.donila.friend.client;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
 
-import java.io.IOException;
 import java.util.OptionalLong;
-import net.donila.friend.McFriend;
 import net.donila.friend.debug.Check;
+import net.donila.friend.debug.DepartureWorld;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -34,10 +33,7 @@ import net.minecraft.world.level.storage.LevelStorage;
 @ClientOnly
 public final class ClientCheck {
     private static KeyBinding key;
-    private static int enteredTick;
-    private static final int GIVE_LOAD_THROUGH = 40;
-    private static boolean deleteDeparture;
-    private static int deleteAcrossPrep;
+    private static final ClientScenario scenario = new ClientScenario();
 
     private ClientCheck() {
     }
@@ -52,11 +48,7 @@ public final class ClientCheck {
             if (SCREEN_N instanceof TitleScreen) {
                 Platform.get().client().screenKeyPress(SCREEN_N, (eh, code, scan, mods) -> {
                     if (key.matchesKey(code, scan) && game.currentScreen == eh) {
-                        if (Screen.hasControlDown() && Screen.hasShiftDown()) {
-                            ClientCheck.opensDeparture(game);
-                        } else {
-                            ClientCheck.opens2(game);
-                        }
+                        open(game, Screen.hasControlDown() && Screen.hasShiftDown());
                     }
                 });
             }
@@ -65,21 +57,9 @@ public final class ClientCheck {
 
     private static void tick(MinecraftClient game) {
         IntegratedServer go2 = game.getServer();
-        if (go2 != null && Check.trash((MinecraftServer)go2)) {
-            deleteDeparture = true;
-        }
-        if (deleteDeparture && go2 == null && game.currentScreen instanceof TitleScreen && --deleteAcrossPrep <= 0) {
-            deleteAcrossPrep = 20;
-            boolean bl = deleteDeparture = !ClientCheck.deleteWorldLeave(game);
-        }
-        while (key.wasPressed()) {
-            if (game.currentScreen != null || game.player == null) continue;
-            ClientCheck.setDown2(game, Screen.hasShiftDown());
-        }
-        if (enteredTick >= 0 && game.player != null && game.currentScreen == null && ++enteredTick >= 40) {
-            enteredTick = -1;
-            ClientCheck.setDown2(game, false);
-        }
+        scenario.tick(go2 != null && Check.trash(go2), go2 == null && game.currentScreen instanceof TitleScreen,
+            () -> deleteWorldLeave(game), key::wasPressed, game.player != null && game.currentScreen == null,
+            Screen.hasShiftDown(), far -> setDown2(game, far));
     }
 
     private static void setDown2(MinecraftClient game, boolean far2) {
@@ -89,38 +69,28 @@ public final class ClientCheck {
         }
     }
 
-    private static void opensDeparture(MinecraftClient game) {
-        if (!ClientCheck.deleteWorldLeave(game)) {
-            return;
-        }
-        enteredTick = 0;
-        LevelInfo settings = new LevelInfo("Боря: проверка ухода", GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackSettings.SAFE_MODE);
-        ClientCheck.createWorld(game, "borya-uhod-proverka", settings);
+    private static void opensDeparture(MinecraftClient game, String name) {
+        LevelInfo settings = new LevelInfo(ClientScenario.DEPARTURE, GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackSettings.SAFE_MODE);
+        ClientCheck.createWorld(game, name, settings);
     }
 
     private static boolean deleteWorldLeave(MinecraftClient game) {
-        if (!game.getLevelStorage().levelExists("borya-uhod-proverka")) {
-            return true;
-        }
-        try (LevelStorage.Session access = game.getLevelStorage().createSession("borya-uhod-proverka")) {
-            access.deleteSessionLock();
-            McFriend.LOGGER.info("ПРОВЕРКА | мусорный мир «{}» удалён", "Боря: проверка ухода");
-            return true;
-        }
-        catch (IOException | RuntimeException trouble) {
-            McFriend.LOGGER.warn("ПРОВЕРКА | мусорный мир «{}» не удалил: {}", "Боря: проверка ухода", trouble.toString());
-            return false;
-        }
+        return scenario.delete(game.getLevelStorage().getSavesDirectory(), (name, target) -> {
+            try (LevelStorage.Session access = game.getLevelStorage().createSession(name)) {
+                return DepartureWorld.deleteIfOwned(Platform.get().isDevelopment(), target, access::deleteSessionLock);
+            }
+        });
     }
 
-    private static void opens2(MinecraftClient game) {
-        enteredTick = 0;
-        if (game.getLevelStorage().levelExists("Проверка")) {
-            game.startIntegratedServer("Проверка");
-            return;
-        }
-        LevelInfo settings = new LevelInfo("Проверка", GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackSettings.SAFE_MODE);
-        ClientCheck.createWorld(game, "Проверка", settings);
+    private static void open(MinecraftClient game, boolean departure) {
+        scenario.open(departure, game.getLevelStorage().getSavesDirectory(), name -> opensDeparture(game, name),
+            () -> game.getLevelStorage().levelExists(ClientScenario.WORLD),
+            () -> game.startIntegratedServer(ClientScenario.WORLD), () -> createCheckWorld(game));
+    }
+
+    private static void createCheckWorld(MinecraftClient game) {
+        LevelInfo settings = new LevelInfo(ClientScenario.WORLD, GameMode.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), DataPackSettings.SAFE_MODE);
+        ClientCheck.createWorld(game, ClientScenario.WORLD, settings);
     }
 
     /*
@@ -134,11 +104,8 @@ public final class ClientCheck {
                 registries.get(Registry.DIMENSION_TYPE_KEY),
                 registries.get(Registry.BIOME_KEY),
                 registries.get(Registry.NOISE_SETTINGS_WORLDGEN))
-            .withHardcore(false, OptionalLong.of(20261031L));
+            .withHardcore(false, OptionalLong.of(ClientScenario.SEED));
         game.createWorld(name, settings, registries, dimensions);
     }
 
-    static {
-        enteredTick = -1;
-    }
 }

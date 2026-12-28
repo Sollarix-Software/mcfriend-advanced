@@ -63,6 +63,11 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
+    public String initialLanguage(ServerPlayer player) {
+        return player.getLanguage();
+    }
+
+    @Override
     public Path gameDir() {
         return FMLPaths.GAMEDIR.get();
     }

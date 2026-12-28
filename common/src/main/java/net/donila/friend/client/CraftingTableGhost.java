@@ -2,7 +2,6 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.Client;
 
-import net.donila.friend.platform.Platform;
 
 import net.donila.friend.platform.ClientOnly;
 
@@ -28,22 +27,8 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
 @ClientOnly
-public final class CraftingTableGhost {
-    private static final int ALPHA = 120;
-    private static boolean wait2;
-    private static boolean furnace;
-
-    private CraftingTableGhost() {
-    }
-
-    public static void show(boolean on, boolean furnace2) {
-        wait2 = on;
-        furnace = furnace2;
-    }
-
-    public static void forget() {
-        wait2 = false;
-    }
+public final class CraftingTableGhost extends PlacementPreview {
+    private CraftingTableGhost() {}
 
     public static void render(Client.WorldRender context) {
         if (wait2) {
@@ -76,16 +61,15 @@ public final class CraftingTableGhost {
 
     private static boolean may(ClientLevel world3, BlockPos p) {
         BlockState there2 = world3.getBlockState(p);
-        return there2.canBeReplaced() && there2.getFluidState().isEmpty() && world3.getBlockState(p.below()).isFaceSturdy(world3, p.below(), Direction.UP)
-            ? world3.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e instanceof Player || e instanceof BoryaEntity).isEmpty()
-            : false;
+        return allowed(there2.canBeReplaced(), there2.getFluidState().isEmpty(),
+            () -> world3.getBlockState(p.below()).isFaceSturdy(world3, p.below(), Direction.UP),
+            () -> world3.getEntitiesOfClass(LivingEntity.class, new AABB(p), e -> e instanceof Player || e instanceof BoryaEntity).isEmpty());
     }
 
     @ClientOnly
     private record ClearView(VertexConsumer brush, boolean may) implements VertexConsumer {
         private int color2(int a, int r, int g, int b) {
-            int ALPHA = a * 120 / 255;
-            return this.may ? ALPHA << 24 | r << 16 | g << 8 | b : ALPHA << 24 | r << 16 | g * 2 / 5 << 8 | b * 2 / 5;
+            return tint(this.may, a, r, g, b);
         }
 
         public VertexConsumer addVertex(float x, float y, float z) {

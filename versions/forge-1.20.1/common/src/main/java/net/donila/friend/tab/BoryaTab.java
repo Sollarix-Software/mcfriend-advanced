@@ -82,7 +82,15 @@ public final class BoryaTab {
         GameProfile profile = new GameProfile(id, PROFILE_NAME);
         profile.getProperties().put(ICON_MARK, new Property(ICON_MARK, "1"));
         // Имя берём компонентом: перевод «Боря»/«Borya» клиент сделает по своему языку.
-        Entry entry = new Entry(id, profile, true, LATENCY_MS, GameType.SURVIVAL, borya.getName(), null);
+        var name = borya.getName();
+        UUID owner = borya.ownerId().orElse(null);
+        if (owner != null) {
+            ServerPlayer online = server.getPlayerList().getPlayer(owner);
+            GameProfile ownerProfile = online == null
+                ? server.getProfileCache().get(owner).orElse(null) : online.getGameProfile();
+            if (ownerProfile != null) name = name.copy().append(" · ").append(ownerProfile.getName());
+        }
+        Entry entry = new Entry(id, profile, true, LATENCY_MS, GameType.SURVIVAL, name, null);
 
         Packet<?> packet = addPacket(entry);
         if (packet == null) {

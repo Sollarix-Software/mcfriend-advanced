@@ -1,20 +1,8 @@
 package net.donila.friend.entity;
 
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.item.FormerOwnerPickaxe;
-import net.donila.friend.talk.Lines;
-import net.donila.friend.talk.Remark;
-import net.donila.friend.task.Spots;
-import net.donila.friend.task.Teleport;
-import net.donila.friend.task.Departure;
-
-
-
-
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
@@ -35,11 +23,10 @@ public final class Appearance extends SavedData {
     private static final Factory<Appearance> FACTORY = new Factory<>(Appearance::new, Appearance::load, null);
     public static boolean firstBottomOnPrepWall;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
-    private boolean decision;
-    private static final Set<UUID> LOADED = ConcurrentHashMap.newKeySet();
+    boolean decision;
 
     public static boolean firstBottom(Level world3) {
-        return (!WALL || firstBottomOnPrepWall) && world3.getGameTime() / 24000L < 1L && world3.getDayTime() / 24000L < 1L;
+        return FirstAppearance.firstDay(!WALL || firstBottomOnPrepWall, world3.getGameTime(), world3.getDayTime());
     }
 
     static boolean testWorld() {
@@ -62,101 +49,86 @@ public final class Appearance extends SavedData {
 
     public static void register() {
         Companions.register();
-        Platform.get().events().serverTickEnd(Appearance::tick);
+        Platform.get().events().serverStopped(server -> FirstAppearance.LOADED.clear());
         Platform.get().events().playerJoin((connection, server) -> entered(connection, server));
-        Platform.get().events().playerDisconnect((connection, server) -> LOADED.remove(connection.getUUID()));
+        Platform.get().events().playerDisconnect((connection, server) -> FirstAppearance.LOADED.remove(connection.getUUID()));
         Platform.get().network().c2s(WorldLoaded.TYPE, WorldLoaded.CODEC);
         Platform.get().network().onServer(WorldLoaded.TYPE, (sign, context) -> context.server().execute(() -> loaded2(context.player())));
     }
 
     public static void loaded2(ServerPlayer player) {
         if (player != null) {
-            LOADED.add(player.getUUID());
+            FirstAppearance.LOADED.add(player.getUUID());
         }
     }
 
     static boolean loaded(Player player) {
-        return LOADED.contains(player.getUUID());
-    }
-
-    public static void greet(BoryaEntity borya) {
-        if (!Lines.know(Lines.FIRST_PHRASE)) {
-            borya.greet(false);
-        } else {
-            for (Player player : borya.level().players()) {
-                if (borya.allowsControl(player) && player.isAlive()
-                    && !player.isSpectator()
-                    && loaded(player)
-                    && Teleport.onPrepScreenN(player, borya)
-                    && Remark.say2(borya, Lines.FIRST_PHRASE, null)) {
-                    borya.greet(false);
-                    McFriend.LOGGER.info("Боря: новый мир — ты меня увидел, первая фраза");
-                    return;
-                }
-            }
-        }
-    }
-
-    private static void entered(ServerPlayer player, MinecraftServer server) {
-        LOADED.remove(player.getUUID());
-        if (WALL || Companions.personal(server)) return;
-        ServerLevel level = server.overworld();
-        Appearance memory = level.getDataStorage().computeIfAbsent(FACTORY, NAME);
-        if (memory.decision) return;
-        memory.decision = true;
-        memory.setDirty();
-        if (level.getGameTime() >= 1200L || player.serverLevel() != level) return;
-        for (ServerLevel dimension : server.getAllLevels()) {
-            if (OwnLoading.of(dimension).hasUnregisteredCompanion(Set.of())
-                    || !dimension.getEntities(ModEntities.BORYA, b -> b.isAlive()).isEmpty()) return;
-        }
-        BoryaEntity borya = appeared(player);
-        if (borya != null) borya.greet(true);
+        return FirstAppearance.LOADED.contains(player.getUUID());
     }
 
     static boolean legacySave(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME).decision;
     }
 
-    private static void tick(MinecraftServer server) {
-        if (WALL || !Companions.personal(server) || server.getTickCount() % 20 != 0) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.isAlive() && !player.isSpectator() && Companions.shouldSpawn(player, server)) {
-                BoryaEntity borya = appeared(player);
-                if (borya != null) borya.greet(true);
-            }
-        }
+    void changed() { setDirty(); }
+
+    static java.util.List<? extends Player> viewers(BoryaEntity who) { return who.level().players(); }
+
+    public static void greet(BoryaEntity borya) {
+        FirstAppearance.greet(borya);
+    }
+
+    private static void entered(ServerPlayer player, MinecraftServer server) {
+        FirstAppearance.entered(new Arrival(player, server));
     }
 
     public static BoryaEntity appeared(ServerPlayer player) {
-        ServerLevel world3 = player.serverLevel().getServer().overworld();
-        boolean personal = Companions.personal(world3.getServer());
-        if (personal ? Departure.left(player) : Departure.leave2(world3)) {
-            McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
-            return null;
+        return FirstAppearance.spawn(new Arrival(player, player.serverLevel().getServer()));
+    }
+
+    static final class Arrival {
+        final ServerPlayer player;
+        final MinecraftServer server;
+        final ServerLevel overworld;
+        final ServerLevel world3;
+        final BlockPos origin;
+        BlockPos place;
+
+        Arrival(ServerPlayer player, MinecraftServer server) {
+            this.player = player;
+            this.server = server;
+            overworld = server.overworld();
+            world3 = overworld;
+            origin = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
         }
 
-        BoryaEntity borya = (BoryaEntity)ModEntities.BORYA.create(world3);
-        if (borya == null) {
-            return null;
+        ServerLevel worldOfPlayer() { return player.serverLevel(); }
+        long time() { return overworld.getGameTime(); }
+        Appearance memory() { return overworld.getDataStorage().computeIfAbsent(FACTORY, NAME); }
+        BoryaEntity create() { return (BoryaEntity)ModEntities.BORYA.create(world3); }
+        float height(BoryaEntity borya) { return borya.getBbHeight(); }
+        void dirt(BoryaEntity borya, int slot, int count) { borya.bag().setItem(slot, new ItemStack(Items.DIRT, count)); }
+        void pickaxe(BoryaEntity borya, int slot) { borya.bag().setItem(slot, FormerOwnerPickaxe.newName()); }
+
+        boolean hasCompanion() {
+            for (ServerLevel level : server.getAllLevels()) {
+                if (OwnLoading.of(level).hasSavedCompanion()
+                    || !level.getEntities(ModEntities.BORYA, borya -> borya.isAlive()).isEmpty()) {
+                    return true;
+                }
+            }
+            return false;
         }
 
-        if (personal) {
-            borya.setOwnerId(player.getUUID());
-            borya.prepareNewCoat();
+        BoryaEntity add(BoryaEntity borya) {
+            Vec3 where = Vec3.atBottomCenterOf(place);
+            float turns = FirstAppearance.yaw(player.getX() - where.x, player.getZ() - where.z);
+            borya.moveTo(where.x, where.y, where.z, turns, 0.0F);
+            borya.setYHeadRot(turns);
+            borya.finalizeSpawn(world3, world3.getCurrentDifficultyAt(borya.blockPosition()), MobSpawnType.COMMAND, null);
+            if (!world3.addFreshEntity(borya) || borya.isRemoved()) return null;
+            McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", borya.blockPosition().toShortString());
+            return borya;
         }
-        borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
-        borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
-        borya.bag().setItem(27, FormerOwnerPickaxe.newName());
-        BlockPos ya = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
-        BlockPos place3 = Spots.near(world3, Spots.of(world3), ya, 2, 4, 4, 3, ya, borya.getBbHeight());
-        Vec3 where = Vec3.atBottomCenterOf(place3 != null ? place3 : ya);
-        float turns = (float)(Math.atan2(player.getZ() - where.z, player.getX() - where.x) * 180.0 / Math.PI) - 90.0F;
-        borya.moveTo(where.x, where.y, where.z, turns, 0.0F);
-        borya.setYHeadRot(turns);
-        borya.finalizeSpawn(world3, world3.getCurrentDifficultyAt(borya.blockPosition()), MobSpawnType.COMMAND, null);
-        if (!world3.addFreshEntity(borya) || borya.isRemoved()) return null;
-        McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", borya.blockPosition().toShortString());
-        return borya;
     }
 }

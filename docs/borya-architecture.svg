@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="864" viewBox="0 0 1200 864"><title>Боря — как из общей кодовой базы получаются девять сборок</title>
+<rect x="0" y="0" width="1200" height="864" rx="0" fill="#f5f8fb" stroke="none" stroke-width="2"/>
+<text x="42" y="57" font-family="DejaVu Sans, sans-serif" font-size="36" fill="#142c40" font-weight="700" text-anchor="start">Боря  /  от общего кода до сборок</text>
+<text x="1158" y="54" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#425971" font-weight="700" text-anchor="end">4 версии  •  9 JAR</text>
+<rect x="40" y="90" width="1120" height="182" rx="16" fill="#142c40" stroke="none" stroke-width="2"/>
+<text x="600" y="129" font-family="DejaVu Sans, sans-serif" font-size="25" fill="white" font-weight="700" text-anchor="middle">511 общих Java-файлов для всех четырёх версий</text>
+<path d="M600 150v96" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<text x="320" y="173" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#80e5cd" font-weight="700" text-anchor="middle">core  ·  22</text>
+<text x="320" y="207" font-family="DejaVu Sans, sans-serif" font-size="20" fill="white" font-weight="400" text-anchor="middle">Выбор цели, поиск пути,</text>
+<text x="320" y="235" font-family="DejaVu Sans, sans-serif" font-size="20" fill="white" font-weight="400" text-anchor="middle">расчёт опыта и запасов</text>
+<text x="880" y="173" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#80e5cd" font-weight="700" text-anchor="middle">common/gameplay  ·  489</text>
+<text x="880" y="207" font-family="DejaVu Sans, sans-serif" font-size="20" fill="white" font-weight="400" text-anchor="middle">Тактика боя, задачи, вылазки,</text>
+<text x="880" y="235" font-family="DejaVu Sans, sans-serif" font-size="20" fill="white" font-weight="400" text-anchor="middle">настройки и встречи спутников</text>
+<path d="M171 272v230" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M164 498h14l-7 10Z" fill="#688196"/>
+<path d="M743 272v30" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M736 298h14l-7 10Z" fill="#688196"/>
+<rect x="326" y="308" width="834" height="102" rx="16" fill="#dcf4eb" stroke="#96cdbc" stroke-width="2"/>
+<text x="743" y="348" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#087965" font-weight="700" text-anchor="middle">common/shared  ·  ещё 329 файлов</text>
+<text x="743" y="384" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Слух, события мира, работа с сундуками и часть интерфейса</text>
+<path d="M457 410v92" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M450 498h14l-7 10Z" fill="#688196"/>
+<path d="M886 410v21" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M879 427h14l-7 10Z" fill="#688196"/>
+<rect x="612" y="437" width="548" height="42" rx="12" fill="#e1ebfe" stroke="#b4ccef" stroke-width="2"/>
+<text x="886" y="465" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#285a9c" font-weight="700" text-anchor="middle">Исходники 1.21.1  ·  common/src/main/java</text>
+<path d="M743 479v23" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M736 498h14l-7 10Z" fill="#688196"/>
+<path d="M1029 479v23" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M1022 498h14l-7 10Z" fill="#688196"/>
+<rect x="40" y="508" width="262" height="116" rx="16" fill="white" stroke="#c5d5e4" stroke-width="2"/>
+<text x="171" y="547" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#142c40" font-weight="700" text-anchor="middle">1.16.5</text>
+<text x="171" y="579" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">Блоки, сущности</text>
+<text x="171" y="602" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">и старые сохранения</text>
+<path d="M171 624v27" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M164 647h14l-7 10Z" fill="#688196"/>
+<rect x="40" y="657" width="262" height="146" rx="16" fill="#e4eefc" stroke="none" stroke-width="2"/>
+<text x="171" y="689" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#285a9c" font-weight="700" text-anchor="middle">2 JAR</text>
+<text x="171" y="723" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Fabric</text>
+<text x="171" y="752" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Forge</text>
+<rect x="326" y="508" width="262" height="116" rx="16" fill="white" stroke="#c5d5e4" stroke-width="2"/>
+<text x="457" y="547" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#142c40" font-weight="700" text-anchor="middle">1.20.1</text>
+<text x="457" y="579" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">Адаптеры предметов,</text>
+<text x="457" y="602" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">сети и сохранений</text>
+<path d="M457 624v27" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M450 647h14l-7 10Z" fill="#688196"/>
+<rect x="326" y="657" width="262" height="146" rx="16" fill="#e4eefc" stroke="none" stroke-width="2"/>
+<text x="457" y="689" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#285a9c" font-weight="700" text-anchor="middle">3 JAR</text>
+<text x="457" y="723" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="700" text-anchor="middle">Fabric</text>
+<text x="457" y="752" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Forge</text>
+<text x="457" y="781" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">NeoForge</text>
+<rect x="612" y="508" width="262" height="116" rx="16" fill="white" stroke="#c5d5e4" stroke-width="2"/>
+<text x="743" y="547" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#142c40" font-weight="700" text-anchor="middle">1.21.1</text>
+<text x="743" y="579" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">Игровые API</text>
+<text x="743" y="602" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">версии 1.21.1</text>
+<path d="M743 624v27" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M736 647h14l-7 10Z" fill="#688196"/>
+<rect x="612" y="657" width="262" height="146" rx="16" fill="#e4eefc" stroke="none" stroke-width="2"/>
+<text x="743" y="689" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#285a9c" font-weight="700" text-anchor="middle">3 JAR</text>
+<text x="743" y="723" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Fabric</text>
+<text x="743" y="752" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Forge</text>
+<text x="743" y="781" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">NeoForge</text>
+<rect x="898" y="508" width="262" height="116" rx="16" fill="white" stroke="#c5d5e4" stroke-width="2"/>
+<text x="1029" y="547" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#142c40" font-weight="700" text-anchor="middle">26.4.1</text>
+<text x="1029" y="579" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">Преобразование кода</text>
+<text x="1029" y="602" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#425971" font-weight="400" text-anchor="middle">и адаптеры 26.4.1</text>
+<path d="M1029 624v27" fill="none" stroke="#688196" stroke-linejoin="round" stroke-width="3"/>
+<path d="M1022 647h14l-7 10Z" fill="#688196"/>
+<rect x="898" y="657" width="262" height="146" rx="16" fill="#fff0d9" stroke="none" stroke-width="2"/>
+<text x="1029" y="689" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#97500c" font-weight="700" text-anchor="middle">1 JAR</text>
+<text x="1029" y="723" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#142c40" font-weight="400" text-anchor="middle">Fabric</text>
+<text x="1029" y="770" font-family="DejaVu Sans, sans-serif" font-size="17" fill="#97500c" font-weight="700" text-anchor="middle">Экспериментальная</text>
+<text x="600" y="842" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#425971" font-weight="400" text-anchor="middle">Каждый загрузчик получает отдельный JAR. Fabric 1.20.1 входит в восемь основных сборок.</text>
+</svg>

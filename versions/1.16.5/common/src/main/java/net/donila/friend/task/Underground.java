@@ -2,86 +2,89 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.task;
+
+import net.donila.friend.platform.PositionText;
 import net.donila.friend.shim.Vecs;
 import net.donila.friend.shim.ItemOwner;
 import net.donila.friend.platform.Platform;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.donila.friend.McFriend;
+import net.donila.friend.platform.CompanionTag;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
-import net.donila.friend.talk.Remark;
 import net.donila.friend.task.Enemies;
-import net.donila.friend.task.Fight;
-import net.donila.friend.task.Follow;
-import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.Pickup;
-import net.donila.friend.task.Task;
 import net.donila.friend.task.Blocks;
-import net.donila.friend.task.BlockStock;
 import net.donila.friend.task.Pickaxe;
-import net.donila.friend.task.PicksUpOre;
 import net.donila.friend.task.LooksOver;
 import net.donila.friend.task.Cramped;
 import net.donila.friend.task.Confidence;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.FluidState;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeKeys;
 
-public final class Underground {
-    public static volatile boolean hintNow;
+public final class Underground extends CaveMemory<ServerWorld, BlockPos, PlayerEntity, Vec3d, BlockPos.Mutable, MobEntity, Entity, Identifier> {
+    BlockPos freeze(BlockPos p) { return p.toImmutable(); }
+    int x(BlockPos p) { return p.getX(); }
+    int y(BlockPos p) { return p.getY(); }
+    int z(BlockPos p) { return p.getZ(); }
+    String label(BlockPos p) { return PositionText.format(p); }
+    Vec3d eyes(BoryaEntity who) { return ErrandWorld.eyes(who); }
+    BlockPos point(Vec3d eye) { return new BlockPos(eye); }
+    BlockPos.Mutable cursor() { return new BlockPos.Mutable(); }
+    void set(BlockPos.Mutable cursor, int x, int y, int z) { cursor.set(x, y, z); }
+    Underground.Ore oreAt(ServerWorld level, BlockPos p) { return ore(level.getBlockState(p)); }
+    boolean visible(ServerWorld level, BoryaEntity who, BlockPos p) { return saw2(level, who, p); }
+    double squared(BlockPos p, Vec3d point) { return ErrandWorld.center(p).squaredDistanceTo(point); }
+    PlayerEntity player(BoryaEntity who, double range) { return who.nearbyOwner(range); }
+    Pickaxe.Decision choice(ServerWorld level, BoryaEntity who, PlayerEntity player, BlockPos pos) { return Pickaxe.inPlaceShow(level, who, player, pos); }
+
+    String relative(BoryaEntity who, BlockPos p) { return where(who, p); }
+    boolean wouldMine(ServerWorld level, BoryaEntity who, BlockPos p) { return Pickaxe.wasWould(who, level.getBlockState(p)); }
+    boolean mine(BoryaEntity who, BlockPos p) { return who.pickaxe().myOreVein(p); }
+    boolean dim(ServerWorld level, BlockPos p) { return dark(level, p); }
+    String needed(ServerWorld level, BlockPos p) { return Pickaxe.whichNeed(level.getBlockState(p)); }
+    int roll(BoryaEntity who, int bound) { return who.getEntityWorld().random.nextInt(bound); }
+    Display display(BlockPos pos, Topic topic, Set<String> tags, Map<String, String> words, long tick, String gaze, String voice, BoryaEntity who) {
+        Identifier kind;
+        switch (topic) {
+            case LAVA_BY: kind = Lines.MINE_LAVA_BY; break;
+            case LAVA_BEHIND: kind = Lines.MINE_LAVA_BEHIND; break;
+            case NEED_PICK: kind = Lines.MINE_NOT_TAKE2; break;
+            default: kind = Lines.MINE_NOTICED;
+        }
+        return new Display(pos, ErrandWorld.center(pos), kind, tags, words, tick, gaze, voice, ErrandWorld.position(who));
+    }
+
     static final double FAR = 16.0;
     static final double YOU_FAR = 16.0;
     static final long KIND_TIME_N_IN = 2400L;
@@ -91,55 +94,97 @@ public final class Underground {
     static final int FULL = 3;
     static final int LOOK_EVERY = 40;
     static final int DARK = 3;
-    private final Map<Ore, Long> namedIn = new EnumMap<Ore, Long>(Ore.class);
-    private final Set<Ore> named3 = EnumSet.noneOf(Ore.class);
-    private final Set<BlockPos> named2 = new HashSet<BlockPos>();
-    private final Set<BlockPos> youBreaks2 = new HashSet<BlockPos>();
     static final int ORE_VEIN_FAR = 8;
     static final int ORE_VEIN_BLOCK = 64;
     static final long LAVA_TIME_N_IN = 1200L;
-    private long lavaIn = -1200L;
-    private long manyIn = -2400L;
-    private Display wait2;
-    public static volatile boolean lastLavaUnder;
-    static final double DROPPED_ITEM = 10.0;
-    static final long REMEMBERS_DIGGING_OUT = 6000L;
-    static final long UP = 40L;
-    private final List<DugOut> diggingOut = new ArrayList<DugOut>();
-    private ItemEntity droppedItem;
-    private final Set<UUID> cannotReach = new HashSet<UUID>();
-    private final Map<Item, Integer> your2 = new LinkedHashMap<Item, Integer>();
-    private long youUpWith = -1L;
+    BlockPos markPosition(Display p) { return p.where(); }
+    double moved(BoryaEntity who, Display p) { return p.fromWhere() == null ? 0.0 : ErrandWorld.position(who).distanceTo(p.fromWhere()); }
+    Display relocate(Display p, BlockPos block, Map<String, String> words) {
+        return new Display(block, ErrandWorld.center(block), p.kind(), p.need(), Map.copyOf(words), p.whenName(), p.gaze(), p.voice(), p.fromWhere());
+    }
+    boolean lavaBelow(ServerWorld level, BlockPos p) { return Pickaxe.oreVeinAboveLava(level, p); }
+    void lookOre(BoryaEntity who, BlockPos p) { who.lookForNowSay(ErrandWorld.center(p), this); }
+    void showOre(BoryaEntity who, BlockPos p, Underground.Ore ore) { who.pickaxe().show(who, p, ore); }
+    Iterable<BlockPos> sides(BlockPos p) {
+        List<BlockPos> sides = new java.util.ArrayList<>(6);
+        for (Direction side : Direction.values()) sides.add(p.offset(side));
+        return sides;
+    }
+    private final CaveLoot<ServerWorld, BlockPos, ItemEntity, PlayerEntity, Item> oreDrops = new CaveLoot<ServerWorld, BlockPos, ItemEntity, PlayerEntity, Item>() {
+        long time(ServerWorld level) { return level.getTime(); }
+        boolean below(ServerWorld level, BoryaEntity who) { return Cramped.underGround(level, ErrandWorld.block(who)); }
+        boolean surface(ServerWorld level, PlayerEntity player) { return !Cramped.underGround(level, player.getBlockPos()) && !Where.inMine(level, player.getBlockPos()); }
+        PlayerEntity owner(BoryaEntity who, double range) { return who.nearbyOwner(range); }
+        UUID id(ItemEntity drop) { return drop.getUuid(); }
+        boolean alive(ItemEntity drop) { return drop.isAlive(); }
+        boolean lying(ItemEntity drop) { return Pickup.lying(drop); }
+        boolean visible(ServerWorld level, BoryaEntity who, ItemEntity drop) { return sawThing(level, who, drop); }
+        double ownerDistance(ItemEntity drop, PlayerEntity player) { return drop.distanceTo(player); }
+        double squared(ItemEntity drop, BoryaEntity who) { return drop.squaredDistanceTo(who); }
+        double dx(ItemEntity drop, BlockPos pos) { return drop.getX() - (pos.getX() + 0.5); }
+        double dz(ItemEntity drop, BlockPos pos) { return drop.getZ() - (pos.getZ() + 0.5); }
+        double dy(ItemEntity drop, BlockPos pos) { return drop.getY() - pos.getY(); }
+        Iterable<ItemEntity> drops(ServerWorld level, BoryaEntity who) {
+            return level.getEntitiesByClass(ItemEntity.class, who.getBoundingBox().expand(16.0),
+                e -> e.isAlive() && ItemOwner.of(e) == null && ore2(e.getStack()));
+        }
+        String key(Item item) { return Registry.ITEM.getId(item).toString(); }
+        Item readItem(String key) {
+            Identifier id = Identifier.tryParse(key);
+            return id != null && Registry.ITEM.getIds().contains(id) ? Registry.ITEM.get(id) : null;
+        }
+        int handOver(BoryaEntity who, PlayerEntity player, Item item, int count) {
+            ItemStack take = Toss.take(who.bag(), new ItemStack(item), Math.min(count, item.getMaxCount()));
+            if (take.isEmpty()) return 0;
+            int amount = take.getCount();
+            Toss.toss(who, take, player.getPos());
+            return amount;
+        }
+    };
+
     static final double FROM_GIVE_SEARCH = 64.0;
-    private final Map<UUID, Long> listen2 = new HashMap<UUID, Long>();
-    static final long LISTEN_TIME_N_IN = 400L;
-    private long listenIn = -400L;
-    static final double BEHIND_WALL = 8.0;
-    static final int MANY_ANGRY = 3;
-    private MobEntity listen3;
-    static final double NAMED = 0.6666666666666666;
-    static final long DARK_TIME_N_IN = 1800L;
-    static final double DARK_NEAREST = 16.0;
-    static final long DARK_REMEMBERS = 6000L;
-    private final Map<String, Long> darkKind = new HashMap<String, Long>();
-    private final Map<UUID, Long> darkAboutIt = new HashMap<UUID, Long>();
-    private Vec3d youWhere;
-    private Vec3d youWent = Vec3d.ZERO;
-    static final double GO = 0.4;
-    static final double BEAST_FAR = 12.0;
-    static final long CALM = 100L;
-    private Meeting met;
-    private final Map<Identifier, String> recall = new LinkedHashMap<Identifier, String>();
-    private long angryWaitIn = -4611686018427387904L;
-    static final long LANDMARK_TIME_N_IN = 2400L;
-    static final long GRAVEL_TIME_N_IN = 1200L;
-    static final int DRIPPED_FAR = 8;
-    static final int LAVA_LISTEN = 8;
-    private final Map<String, Long> landmarkIn = new HashMap<String, Long>();
-    private final Set<BlockPos> drippedWhere = new HashSet<BlockPos>();
-    static final double UP_WITH = 3.0;
-    static final double DOWN_TO = -2.0;
-    static final double UNDER_FEET = 4.0;
+    double playerX(PlayerEntity you) { return you.getX(); }
+    double playerZ(PlayerEntity you) { return you.getZ(); }
+    double mobX(MobEntity m) { return m.getX(); }
+    double mobZ(MobEntity m) { return m.getZ(); }
+    void lookMob(BoryaEntity who, MobEntity m, Object whose) { who.lookForNowSay(new Vec3d(m.getX(), m.getEyeY(), m.getZ()), whose); }
+    double chance(BoryaEntity who) { return who.getEntityWorld().random.nextDouble(); }
+    boolean skip(MobEntity m) { return false; }
+    Set<String> attributes(MobEntity m) { return Enemies.aboutIt(m); }
+
+    Identifier parseKind(String key) { return Identifier.tryParse(key); }
+    UUID id(MobEntity m) { return m.getUuid(); }
+    long mobTime(MobEntity m) { return m.getEntityWorld().getTime(); }
+    MobEntity listenUnseen(BoryaEntity who, java.util.function.Predicate<MobEntity> filter) { return who.enemy().listenUnseen2(who, filter); }
+    boolean living(MobEntity m) { return m.isAlive(); }
+    boolean bold(BoryaEntity who, MobEntity m) { return notAfraid(who, m); }
+    boolean alert(BoryaEntity who, MobEntity m, Object task, boolean bold) { return sayAboutItAngry(who, m, task, true, bold); }
+    double range(BoryaEntity who, MobEntity m) { return toYouAll(who, m); }
+    String enemyKey(MobEntity m) { return kindAngry(m); }
+    Iterable<MobEntity> enemies(Enemies enemy) { return enemy.angry2(); }
+    boolean noticed(Enemies enemy, MobEntity m) { return enemy.noticed2(m); }
+    boolean saw(Enemies enemy, MobEntity m) { return enemy.saw2(m); }
+    boolean darkMob(BoryaEntity who, MobEntity m) { return inDark(who, m); }
+    MobEntity angry(BoryaEntity who) { return who.enemy().angryNearby(who, 16.0); }
+    String mobName(MobEntity m) { return m.getType().getName().getString(); }
+    double mobDistance(BoryaEntity who, MobEntity m) { return m.distanceTo(who); }
+    Identifier caveKey(ServerWorld level, BoryaEntity who) { return cave(level, ErrandWorld.block(who)); }
+    boolean unseen(BoryaEntity who, Identifier key) { return who.met().met2(key) == 0; }
+    boolean goals(BoryaEntity who, Identifier key) { return !LooksOver.goalsInCave(who, key).isEmpty(); }
+    Meeting meeting(Manner manner, Identifier key, String mark, Entity mob) { return new Meeting(manner, key, mark, mob); }
+    Meeting building(ServerWorld level, BoryaEntity who) { return who.building22().met(level, who); }
+    Entity beast(ServerWorld level, BoryaEntity who) { return sawBeast(level, who); }
+    Identifier kind(Entity beast) { return Lines.name(beast); }
+    boolean may(BoryaEntity who, Identifier key, long tick) { return who.said().may(key, tick); }
+    String mark(Identifier key) { return markRecall(key); }
+    String path(Identifier key) { return key.getPath(); }
+    boolean still(ServerWorld level, BoryaEntity who, Identifier key) { return sawStill(level, who, key); }
+    Vec3d ceiling(BlockPos p) { return new Vec3d(p.getX() + 0.5, p.getY() - 0.05, p.getZ() + 0.5); }
+    Vec3d center(BlockPos p) { return ErrandWorld.center(p); }
+    void lookAt(BoryaEntity who, Vec3d point) { who.lookForNowSay(point, this); }
+    void lookBehind(BoryaEntity who) { who.eyes().lookedAround2(new Vec3d(who.getX(), who.getEyeY(), who.getZ()).add(who.getRotationVector().multiply(-4.0)), 30); }
+    boolean lavaHeard(ServerWorld level, BoryaEntity who) { return lavaBehindWall(level, who); }
+    boolean sawLava(ServerWorld level, BoryaEntity who) { return lavaYouDatSaw(level, who); }
 
     public static Ore ore(BlockState state) {
         if (state.getBlock() == net.minecraft.block.Blocks.COAL_ORE) {
@@ -166,405 +211,91 @@ public final class Underground {
         return null;
     }
 
-    public Display wait2() {
-        return this.wait2;
-    }
-
-    public Display take2() {
-        Display p = this.wait2;
-        this.wait2 = null;
-        return p;
-    }
-
-    public boolean showFit(BoryaEntity who, double offFromPlace2) {
-        Display p = this.wait2;
-        if (p == null) {
-            return false;
+    static final CaveEvents<ServerWorld, BlockPos, PlayerEntity, BlockState, ItemStack, ItemEntity, MobEntity, Entity> EVENTS = new CaveEvents<ServerWorld, BlockPos, PlayerEntity, BlockState, ItemStack, ItemEntity, MobEntity, Entity>() {
+        boolean spectator(PlayerEntity player) { return player.isSpectator(); }
+        boolean controls(BoryaEntity who, PlayerEntity player) { return who.allowsControl(player); }
+        boolean privateGravelWarning() { return true; }
+        Iterable<BoryaEntity> nearPlayer(ServerWorld w, PlayerEntity player, double radius) {
+            return w.getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(radius));
         }
-        boolean MANY = p.need().contains("много");
-        if (!MANY && Underground.ore(who.getEntityWorld().getBlockState(p.where())) == null) {
-            McFriend.LOGGER.info("Боря: под землёй — руды {} уже нет, молчу про неё", p.where().toShortString());
-            this.wait2 = null;
-            return false;
+        Iterable<BoryaEntity> nearOre(ServerWorld w, BlockPos p, double radius) {
+            return w.getNonSpectatingEntities(BoryaEntity.class, new Box(p).expand(radius));
         }
-        if (p.fromWhere() != null && who.getPos().distanceTo(p.fromWhere()) > offFromPlace2) {
-            McFriend.LOGGER.info("Боря: под землёй — ушёл от места, где заметил руду {}, дальше {} бл, молчу про неё", p.where().toShortString(), ((int)offFromPlace2));
-            this.wait2 = null;
-            return false;
+        BlockPos above(BlockPos p) { return p.up(); }
+        boolean gravel(ServerWorld w, BlockPos p) { return w.getBlockState(p).isOf(net.minecraft.block.Blocks.GRAVEL); }
+        Ore veinType(ServerWorld w, BlockPos p) { return ore(w.getBlockState(p)); }
+        Ore type(BlockState state) { return ore(state); }
+        Set<BlockPos> vein(ServerWorld w, BlockPos p, Ore kind) { return oreVein(w, p, kind); }
+        void warn(BoryaEntity who, BlockPos p) { who.underGround().gravelAbove(who, p); }
+        void breaking(BoryaEntity who, BlockPos p, Set<BlockPos> blocks) { who.underGround().youBreaks(who, p, blocks); }
+        void broken(BoryaEntity who, PlayerEntity player, BlockPos p) { who.underGround().youBroke(who, player, p); }
+        void mined(Underground memory, ServerWorld world, BlockPos p) { memory.oreDrops.mined(p.toImmutable(), memory.oreDrops.time(world)); }
+        boolean raw(ItemStack stack) { return false; }
+        boolean mineral(ItemStack stack) {
+            Item item = stack.getItem();
+            return item == Items.COAL || item == Items.REDSTONE || item == Items.LAPIS_LAZULI || item == Items.EMERALD || item == Items.DIAMOND;
         }
-        return true;
-    }
-
-    public Display takeNow(BoryaEntity who) {
-        Display p = this.take2();
-        if (p == null || p.need().contains("много")) {
-            return p;
+        boolean oreBlock(ItemStack stack) {
+            return stack.getItem() instanceof BlockItem && ore(((BlockItem)stack.getItem()).getBlock().getDefaultState()) != null;
         }
-        World world3 = who.getEntityWorld();
-        BlockPos block = Underground.nearestInVein(world3, who, p.where());
-        HashMap<String, String> word = new HashMap<String, String>(p.word());
-        if (word.containsKey("где")) {
-            word.put("где", Underground.where(who, block));
+        ItemStack item(Drops.Taken take) { return take.what(); }
+        void recordPickup(Underground memory, BoryaEntity who, ItemStack stack) {
+            memory.oreDrops.pickedUp(who, stack.getItem(), stack.getCount(), stack.getName().getString());
         }
-        return new Display(block, Vec3d.ofCenter((Vec3i)block), p.kind(), p.need(), Map.copyOf(word), p.whenName(), p.gaze(), p.voice(), p.fromWhere());
-    }
-
-    static BlockPos nearestInVein(World world3, BoryaEntity who, BlockPos where) {
-        Ore which = Underground.ore(world3.getBlockState(where));
-        if (which == null) {
-            return where;
-        }
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        BlockPos best = where;
-        double nearest = Vec3d.ofCenter((Vec3i)where).squaredDistanceTo(eye2);
-        int r = (int)Math.ceil(3.0);
-        BlockPos.Mutable toward = new BlockPos.Mutable();
-        for (int dx = -r; dx <= r; ++dx) {
-            for (int dy = -r; dy <= r; ++dy) {
-                for (int dz = -r; dz <= r; ++dz) {
-                    double d3;
-                    toward.set(where.getX() + dx, where.getY() + dy, where.getZ() + dz);
-                    if (toward.getSquaredDistance((Vec3i)where) > 9.0 || Underground.ore(world3.getBlockState((BlockPos)toward)) != which || !((d3 = Vec3d.ofCenter((Vec3i)toward).squaredDistanceTo(eye2)) < nearest) || !Underground.saw2(world3, who, (BlockPos)toward)) continue;
-                    nearest = d3;
-                    best = toward.toImmutable();
-                }
-            }
-        }
-        return best;
-    }
+        boolean stone(ItemEntity item) { return stone2(item.getStack()); }
+        boolean below(ItemEntity item) { return Cramped.underGround(item.getEntityWorld(), item.getBlockPos()); }
+        boolean underground(BoryaEntity who) { return Cramped.underGround(who.getEntityWorld(), who.getBlockPos()); }
+        PlayerEntity owner(BoryaEntity who) { return Underground.you(who); }
+        boolean peaceful(BoryaEntity who) { return who.getScoreboardTags().contains("mcfriend.без_драки"); }
+        boolean manageable(BoryaEntity who, MobEntity mob) { return Confidence.RULES.canManage(who, mob); }
+        boolean dim(BoryaEntity who, MobEntity mob) { return darkIn(who.getEntityWorld(), new BlockPos(mob.getX(), mob.getEyeY(), mob.getZ())); }
+        boolean warned(BoryaEntity who, MobEntity mob, Object whose) { return who.underGround().warned2(who, mob, whose); }
+        double selfRange(BoryaEntity who, MobEntity mob) { return mob.distanceTo(who); }
+        double ownerRange(PlayerEntity player, MobEntity mob) { return mob.distanceTo(player); }
+        String recognizeMob(MobEntity mob) { return whoThis(mob); }
+        String group(MobEntity mob) { return Enemies.group(mob); }
+        String key(MobEntity mob) { return Registry.ENTITY_TYPE.getId(mob.getType()).getPath(); }
+        boolean known(Entity beast) { return Lines.know(beast); }
+        boolean unseen(BoryaEntity who, Entity beast) { return who.met().met2(Lines.name(beast)) == 0; }
+    };
 
     public static void underKey() {
         Platform.get().events().attackBlock((you, world3, hand, where, sides) -> {
-            if (world3 instanceof ServerWorld) {
-                ServerWorld server = (ServerWorld)world3;
-                if (!you.isSpectator()) {
-                    Ore which;
-                    if (world3.getBlockState(where.up()).isOf(net.minecraft.block.Blocks.GRAVEL)) {
-                        for (BoryaEntity borya : server.getNonSpectatingEntities(BoryaEntity.class, you.getBoundingBox().expand(16.0))) {
-                            borya.underGround().gravelAbove(borya, where.up());
-                        }
-                    }
-                    if ((which = Underground.ore(world3.getBlockState(where))) != null) {
-                        Set<BlockPos> oreVein = Underground.oreVein(world3, where, which);
-                        for (BoryaEntity borya : server.getNonSpectatingEntities(BoryaEntity.class, new Box(where).expand(18.0))) {
-                            borya.underGround().youBreaks(borya, where, oreVein);
-                        }
-                    }
-                }
-            }
+            if (world3 instanceof ServerWorld) EVENTS.attack((ServerWorld)world3, you, where);
             return ActionResult.PASS;
         });
         Platform.get().events().blockBroken((world3, you, where, what, block) -> {
-            ServerWorld server;
-            block4: {
-                block3: {
-                    if (!(world3 instanceof ServerWorld)) break block3;
-                    server = (ServerWorld)world3;
-                    if (!you.isSpectator()) break block4;
-                }
-                return;
-            }
-            for (BoryaEntity borya : server.getNonSpectatingEntities(BoryaEntity.class, you.getBoundingBox().expand(16.0))) {
-                borya.underGround().youBroke(borya, you, where);
-                borya.underGround().youDiggingOut(server, where, what);
-            }
+            if (world3 instanceof ServerWorld) EVENTS.blockBroken((ServerWorld)world3, you, where, what);
         });
-    }
-
-    void youBreaks(BoryaEntity who, BlockPos where, Set<BlockPos> oreVein) {
-        this.youBreaks2.addAll(oreVein);
-        Display p = this.wait2;
-        if (p != null && !p.need().contains("много") && oreVein.stream().anyMatch(b -> b.getSquaredDistance((Vec3i)p.where()) <= 9.0)) {
-            this.wait2 = null;
-            McFriend.LOGGER.info("Боря: под землёй — ты начал ломать руду {}, молчу про неё", where.toShortString());
-        }
-    }
-
-    boolean lavaShow(ServerWorld world3, BoryaEntity who, BlockPos where, Pickaxe.Decision which) {
-        long now2 = world3.getTime();
-        Ore rl = Underground.ore(world3.getBlockState(where));
-        if (rl == null || this.wait2 != null || now2 - this.lavaIn < 1200L || this.named2.stream().anyMatch(n2 -> n2.getSquaredDistance((Vec3i)where) <= 9.0) || Underground.you(who) == null) {
-            return false;
-        }
-        this.wait2 = new Display(where.toImmutable(), Vec3d.ofCenter((Vec3i)where), which == Pickaxe.Decision.LAVA_BY ? Lines.MINE_LAVA_BY : Lines.MINE_LAVA_BEHIND, Underground.lavaMark(world3, which, where), Map.of("где", Underground.where(who, where), "руда", rl.name), now2, null, null, who.getPos());
-        this.named(now2, rl, where);
-        this.lavaIn = now2;
-        McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю, говорю сразу", new Object[]{rl.mark, where.toShortString(), which == Pickaxe.Decision.LAVA_BY ? "видна" : "за камнем"});
-        return true;
-    }
-
-    static Set<String> lavaMark(ServerWorld world3, Pickaxe.Decision which, BlockPos where) {
-        boolean under;
-        lastLavaUnder = under = which == Pickaxe.Decision.LAVA_BY && Pickaxe.oreVeinAboveLava(world3, where);
-        McFriend.LOGGER.info("Боря: под землёй — лава у жилы {}: {}", where.toShortString(), (under ? "под ней" : "сбоку"));
-        return under ? Set.of("под") : Set.of();
-    }
-
-    boolean youBreaksOreVein(BlockPos where) {
-        return this.youBreaks2.stream().anyMatch(n2 -> n2.getSquaredDistance((Vec3i)where) <= 9.0);
     }
 
     static Set<BlockPos> oreVein(World world3, BlockPos where, Ore which) {
-        HashSet<BlockPos> oreVein = new HashSet<BlockPos>();
-        ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
-        oreVein.add(where.toImmutable());
-        queue.add(where.toImmutable());
-        int r = (int)Math.ceil(3.0);
-        while (!queue.isEmpty() && oreVein.size() < 64) {
-            BlockPos b = (BlockPos)queue.poll();
-            for (int dx = -r; dx <= r; ++dx) {
-                for (int dy = -r; dy <= r; ++dy) {
-                    for (int dz = -r; dz <= r; ++dz) {
-                        BlockPos toward = b.add(dx, dy, dz);
-                        if (toward.getSquaredDistance((Vec3i)b) > 9.0 || toward.getSquaredDistance((Vec3i)where) > 64.0 || oreVein.contains(toward) || Underground.ore(world3.getBlockState(toward)) != which) continue;
-                        oreVein.add(toward);
-                        queue.add(toward);
-                    }
-                }
-            }
-        }
-        return oreVein;
+        return connected(where.toImmutable(), (p, x, y, z) -> p.add(x, y, z),
+            ErrandWorld::distanceSquared, p -> ore(world3.getBlockState(p)) == which);
     }
 
-    void youBroke(BoryaEntity who, PlayerEntity you, BlockPos where) {
-        if (!Underground.free(who) || !Cramped.underGround(who.getEntityWorld(), who.getBlockPos())) {
-            return;
-        }
-        World world3 = who.getEntityWorld();
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        BlockPos best = null;
-        Ore which = null;
-        for (Direction d : Direction.values()) {
-            BlockPos toward = where.offset(d);
-            Ore r2 = Underground.ore(world3.getBlockState(toward));
-            if (r2 == null || which != null && which.price >= r2.price || Vec3d.ofCenter((Vec3i)toward).distanceTo(eye2) > 16.0 || !Underground.saw2(world3, who, toward)) continue;
-            best = toward;
-            which = r2;
-        }
-        if (best == null || who.pickaxe().myOreVein(best) || !this.mayNamed(world3.getTime(), which, best)) {
-            return;
-        }
-        Set<String> need = Set.of(which.mark);
-        Set<String> exists = this.named3.contains(which) ? Set.of(which.mark, "снова") : Set.of(which.mark);
-        who.lookForNowSay(Vec3d.ofCenter(best), this);
-        if (Remark.say2(who, Lines.MINE_OPENED, this, exists, need)) {
-            this.named(world3.getTime(), which, best);
-            who.pickaxe().show(who, best, which);
-            McFriend.LOGGER.info("Боря: под землёй — ты вскрыл руду: {} в {}", which.mark, best.toShortString());
-        }
-    }
-
-    public void tick(BoryaEntity who) {
-        World world = who.getEntityWorld();
-        if (!(world instanceof ServerWorld)) {
-            return;
-        }
-        ServerWorld world3 = (ServerWorld)world;
-        if (who.age % 10 == 0) {
-            this.searchDroppedItem(world3, who);
-            this.trackUp(world3, who);
-        }
-        if (who.age % 10 == 0) {
-            this.trackBehindByYou(who);
-        }
-        if (who.age % 20 == 0) {
-            this.alive(world3, who);
-            this.darkNearest(who);
-        }
-        if (who.age % 40 != 0) {
-            return;
-        }
-        this.landmark2(world3, who);
-        if (this.wait2 != null && world3.getTime() - this.wait2.whenName() > 600L) {
-            this.wait2 = null;
-        }
-        this.named2.removeIf(toward -> toward.getSquaredDistance((Vec3i)who.getBlockPos()) > 4096.0);
-        this.youBreaks2.removeIf(toward -> toward.getSquaredDistance((Vec3i)who.getBlockPos()) > 4096.0);
-        if (this.wait2 != null || this.met != null || who.building22().existsMet() || !Underground.free(who) || !Cramped.underGround((World)world3, who.getBlockPos())) {
-            return;
-        }
-        PlayerEntity you = world3.getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
-        if (you == null) {
-            return;
-        }
-        this.inspects(world3, who);
-    }
-
-    private void inspects(ServerWorld world3, BoryaEntity who) {
-        Enum r22;
-        Enum which;
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        BlockPos center = new BlockPos(eye2);
-        int r = 16;
-        ArrayList<BlockPos> saw22 = new ArrayList<BlockPos>();
-        BlockPos.Mutable toward = new BlockPos.Mutable();
-        for (int dx = -r; dx <= r; ++dx) {
-            for (int dy = -r; dy <= r; ++dy) {
-                for (int dz = -r; dz <= r; ++dz) {
-                    if (dx * dx + dy * dy + dz * dz > r * r) continue;
-                    toward.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    if (Underground.ore(world3.getBlockState((BlockPos)toward)) == null || !Underground.saw2((World)world3, who, (BlockPos)toward)) continue;
-                    saw22.add(toward.toImmutable());
-                }
-            }
-        }
-        if (saw22.isEmpty()) {
-            return;
-        }
-        saw22.sort(Comparator.comparingDouble(r2 -> Vec3d.ofCenter((Vec3i)r2).squaredDistanceTo(eye2)));
-        ArrayList<BlockPos> oreVein = new ArrayList<BlockPos>();
-        for (BlockPos r3 : saw22) {
-            if (!oreVein.stream().noneMatch(emph -> emph.getSquaredDistance((Vec3i)r3) <= 9.0)) continue;
-            oreVein.add(r3);
-        }
-        oreVein.removeIf(emph -> this.named2.stream().anyMatch(n2 -> n2.getSquaredDistance((Vec3i)emph) <= 9.0));
-        oreVein.removeIf(emph -> this.youBreaks2.stream().anyMatch(n2 -> n2.getSquaredDistance((Vec3i)emph) <= 9.0));
-        PlayerEntity youInMine = Pickaxe.you(world3, who, 64.0);
-        HashMap decision = new HashMap();
-        oreVein.removeIf(emph -> {
-            Pickaxe.Decision r2 = Pickaxe.inPlaceShow(world3, who, youInMine, emph);
-            if (r2 != null) {
-                decision.put(emph, r2);
-            }
-            return r2 == Pickaxe.Decision.WILL_GET || r2 == Pickaxe.Decision.SILENT;
-        });
-        if (oreVein.isEmpty()) {
-            return;
-        }
-        long now2 = world3.getTime();
-        if (now2 - this.lavaIn >= 1200L) {
-            Ore rl;
-            BlockPos byLava = null;
-            which = null;
-            for (BlockPos emph2 : oreVein) {
-                r22 = (Pickaxe.Decision)(decision.get(emph2));
-                if (r22 != Pickaxe.Decision.LAVA_BY && r22 != Pickaxe.Decision.LAVA_BEHIND || byLava != null && !(Vec3d.ofCenter((Vec3i)emph2).squaredDistanceTo(eye2) < Vec3d.ofCenter((Vec3i)byLava).squaredDistanceTo(eye2))) continue;
-                byLava = emph2;
-                which = r22;
-            }
-            rl = byLava == null ? null : Underground.ore(world3.getBlockState(byLava));
-            if (rl != null) {
-                this.wait2 = new Display(byLava, Vec3d.ofCenter(byLava), which == Pickaxe.Decision.LAVA_BY ? Lines.MINE_LAVA_BY : Lines.MINE_LAVA_BEHIND, Underground.lavaMark(world3, (Pickaxe.Decision)which, byLava), Map.of("где", Underground.where(who, byLava), "руда", ((Ore)(rl)).name), now2, null, null, who.getPos());
-                this.named(now2, (Ore)(rl), byLava);
-                this.lavaIn = now2;
-                McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{((Ore)(rl)).mark, byLava.toShortString(), which == Pickaxe.Decision.LAVA_BY ? "видна" : "за камнем"});
-                return;
-            }
-        }
-        if (oreVein.size() >= 3 && now2 - this.manyIn >= 2400L) {
-            BlockPos nearest2 = Underground.nearest2(oreVein, eye2);
-            this.wait2 = new Display(nearest2, Vec3d.ofCenter((Vec3i)nearest2), Lines.MINE_NOTICED, Set.of("много"), Map.of(), now2, null, null, who.getPos());
-            this.manyIn = now2;
-            this.named2.addAll(oreVein);
-            return;
-        }
-        BlockPos best = null;
-        which = null;
-        for (BlockPos emph2 : oreVein) {
-            r22 = Underground.ore(world3.getBlockState(emph2));
-            if (r22 == null || which != null && ((Ore)which).price >= ((Ore)r22).price) continue;
-            best = emph2;
-            which = r22;
-        }
-        boolean otherNearby = saw22.stream().anyMatch(r2 -> Underground.ore(world3.getBlockState(r2)) != Ore.COAL);
-        if (which == null || which == Ore.COAL && (oreVein.size() > 1 || otherNearby) || who.pickaxe().myOreVein(best) || !this.mayNamed(now2, (Ore)which, best)) {
-            return;
-        }
-        Pickaxe.Decision decision2 = (Pickaxe.Decision)(decision.get(best));
-        if (decision2 == Pickaxe.Decision.LAVA_BY || decision2 == Pickaxe.Decision.LAVA_BEHIND) {
-            this.wait2 = new Display(best, Vec3d.ofCenter((Vec3i)best), decision2 == Pickaxe.Decision.LAVA_BY ? Lines.MINE_LAVA_BY : Lines.MINE_LAVA_BEHIND, Underground.lavaMark(world3, decision2, best), Map.of("где", Underground.where(who, best), "руда", ((Ore)which).name), now2, null, null, who.getPos());
-            this.named(now2, (Ore)which, best);
-            McFriend.LOGGER.info("Боря: под землёй — {} в {}, а у неё лава ({}): не трогаю", new Object[]{((Ore)which).mark, best.toShortString(), decision2 == Pickaxe.Decision.LAVA_BY ? "видна" : "за камнем"});
-            return;
-        }
-        BlockState howExists = world3.getBlockState(best);
-        if (Pickaxe.wasWould(who, howExists) && (hintNow || who.getEntityWorld().random.nextInt(5) == 0)) {
-            hintNow = false;
-            this.wait2 = new Display(best, Vec3d.ofCenter((Vec3i)best), Lines.MINE_NOT_TAKE2, Set.of(), Map.of("где", Underground.where(who, best), "руда", ((Ore)which).name, "кирка", Pickaxe.whichNeed(howExists)), now2, null, null, who.getPos());
-            this.named(now2, (Ore)which, best);
-            McFriend.LOGGER.info("Боря: под землёй — {} в {}: была бы у меня {}", new Object[]{((Ore)which).mark, best.toShortString(), Pickaxe.whichNeed(howExists)});
-            return;
-        }
-        this.wait2 = Underground.dark((World)world3, best) ? new Display(best, Vec3d.ofCenter((Vec3i)best), Lines.MINE_NOTICED, Set.of("в темноте"), Map.of("где", Underground.where(who, best), "руда", ((Ore)which).name), now2, ((Ore)which).gaze, ((Ore)which).voice, who.getPos()) : new Display(best, Vec3d.ofCenter((Vec3i)best), Lines.MINE_NOTICED, Set.of(((Ore)which).mark), Map.of("где", Underground.where(who, best)), now2, null, null, who.getPos());
-        this.named(now2, (Ore)which, best);
-        McFriend.LOGGER.info("Боря: под землёй — заметил руду: {} в {}, жил {}", new Object[]{((Ore)which).mark, best.toShortString(), oreVein.size()});
-    }
-
-    private boolean mayNamed(long now2, Ore which, BlockPos where) {
-        if (this.named2.stream().anyMatch(n2 -> n2.getSquaredDistance((Vec3i)where) <= 9.0)) {
-            return false;
-        }
-        if (which.always()) {
-            return true;
-        }
-        Long was = this.namedIn.get(which);
-        return was == null || now2 - was >= (which == Ore.COAL ? 3600L : 2400L);
-    }
-
-    private void named(long now2, Ore which, BlockPos where) {
-        this.namedIn.put(which, now2);
-        this.named3.add(which);
-        this.named2.add(where);
-    }
+    @Override ServerWorld world(BoryaEntity who) { return MinePort.server(who); }
+    @Override double distance(BlockPos pos, BlockPos other) { return ErrandWorld.distanceSquared(pos, other); }
+    @Override boolean far(BoryaEntity who, BlockPos pos) { return distance(pos, ErrandWorld.block(who)) > 4096.0; }
 
     void cannotReach(ItemEntity e) {
-        if (this.cannotReach.size() > 64) {
-            this.cannotReach.clear();
-        }
-        this.cannotReach.add(e.getUuid());
+        oreDrops.cannotReach(e);
     }
 
     static boolean ore2(ItemStack s) {
-        BlockItem block;
-        if (s.getItem() == Items.COAL || s.getItem() == Items.REDSTONE || s.getItem() == Items.LAPIS_LAZULI || s.getItem() == Items.EMERALD || s.getItem() == Items.DIAMOND) {
-            return true;
-        }
-        Item item = s.getItem();
-        return item instanceof BlockItem && Underground.ore((block = (BlockItem)item).getBlock().getDefaultState()) != null;
+        return EVENTS.ore2(s);
     }
 
     void youDiggingOut(ServerWorld world3, BlockPos where, BlockState what) {
-        if (Underground.ore(what) == null) {
-            return;
-        }
-        this.diggingOut.add(new DugOut(where.toImmutable(), world3.getTime()));
-        while (this.diggingOut.size() > 64) {
-            this.diggingOut.remove(0);
-        }
+        EVENTS.digging(this, world3, where, what);
     }
 
     public ItemEntity droppedItem() {
-        return this.droppedItem != null && this.droppedItem.isAlive() ? this.droppedItem : null;
+        return oreDrops.target();
     }
 
-    private boolean fromDiggingOut(ItemEntity e) {
-        for (DugOut in : this.diggingOut) {
-            double dx = e.getX() - ((double)in.where().getX() + 0.5);
-            double dz = e.getZ() - ((double)in.where().getZ() + 0.5);
-            double dy = e.getY() - (double)in.where().getY();
-            if (!(dx * dx + dz * dz <= 6.25) || !(dy >= -3.0) || !(dy <= 1.5)) continue;
-            return true;
-        }
-        return false;
-    }
-
-    private void searchDroppedItem(ServerWorld world3, BoryaEntity who) {
-        long now2 = world3.getTime();
-        this.diggingOut.removeIf(in -> now2 - in.whenName() > 6000L);
-        this.droppedItem = null;
-        if (this.diggingOut.isEmpty() || !Underground.free(who) || !Cramped.underGround((World)world3, who.getBlockPos())) {
-            return;
-        }
-        PlayerEntity you = world3.getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
-        if (you == null) {
-            return;
-        }
-        ItemEntity best = null;
-        for (ItemEntity e2 : world3.getEntitiesByClass(ItemEntity.class, who.getBoundingBox().expand(16.0), e -> e.isAlive() && ItemOwner.of(e) == null && Underground.ore2(e.getStack()))) {
-            if ((double)e2.distanceTo((Entity)you) < 10.0 || this.cannotReach.contains(e2.getUuid()) || !Pickup.lying(e2) || !this.fromDiggingOut(e2) || !Underground.sawThing((World)world3, who, e2) || best != null && !(e2.squaredDistanceTo((Entity)who) < best.squaredDistanceTo((Entity)who))) continue;
-            best = e2;
-        }
-        this.droppedItem = best;
+    @Override void searchDroppedItem(ServerWorld world3, BoryaEntity who) {
+        oreDrops.search(world3, who);
     }
 
     private static boolean sawThing(World world3, BoryaEntity who, ItemEntity e) {
@@ -573,313 +304,87 @@ public final class Underground {
     }
 
     public void pickedUp(BoryaEntity who, Drops.Taken take) {
-        if (take.from() != null || !Underground.ore2(take.what()) || !(who.tasks().current() instanceof PicksUpOre)) {
-            return;
-        }
-        this.your2.merge(take.what().getItem(), take.what().getCount(), Integer::sum);
-        McFriend.LOGGER.info("Боря: под землёй — подобрал твою руду: {} ×{}, отдам на выходе", take.what().getName().getString(), take.what().getCount());
+        EVENTS.pickedUp(this, who, take);
     }
 
     public int your(Item what) {
-        return this.your2.getOrDefault(what, 0);
+        return oreDrops.amount(what);
     }
 
     public boolean existsYour() {
-        return !this.your2.isEmpty();
+        return oreDrops.any();
     }
 
     static PlayerEntity youForOre(BoryaEntity who) {
-        return who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        return who.nearbyOwner(64.0);
     }
 
-    private void trackUp(ServerWorld world3, BoryaEntity who) {
-        PlayerEntity you;
-        PlayerEntity playerEntity = you = this.your2.isEmpty() ? null : Underground.youForOre(who);
-        if (you == null || Cramped.underGround((World)world3, you.getBlockPos()) || Where.inMine(world3, you.getBlockPos())) {
-            this.youUpWith = -1L;
-            return;
-        }
-        if (this.youUpWith < 0L) {
-            this.youUpWith = world3.getTime();
-        }
+    @Override void trackUp(ServerWorld world3, BoryaEntity who) {
+        oreDrops.track(world3, who);
     }
 
     public boolean timeToFromGive(BoryaEntity who) {
-        return !this.your2.isEmpty() && this.youUpWith >= 0L && who.getEntityWorld().getTime() - this.youUpWith >= 40L && Underground.youForOre(who) != null;
+        return oreDrops.ready(who);
     }
 
     int fromGive(BoryaEntity who, PlayerEntity you) {
-        int throwName = 0;
-        for (Map.Entry<Item, Integer> e : this.your2.entrySet()) {
-            ItemStack take;
-            int remained = e.getValue();
-            while (remained > 0 && !(take = Toss.take(who.bag(), new ItemStack((ItemConvertible)e.getKey()), Math.min(remained, e.getKey().getMaxCount()))).isEmpty()) {
-                remained -= take.getCount();
-                throwName += take.getCount();
-                Toss.toss((LivingEntity)who, take, you.getPos());
-            }
-        }
-        this.your2.clear();
-        this.youUpWith = -1L;
-        if (throwName > 0) {
-            Remark.say2(who, Lines.MINE_GIVING, this);
-            McFriend.LOGGER.info("Боря: вышли наверх — отдал тебе руду, что подобрал за тобой: {} шт.", throwName);
-        }
-        return throwName;
+        return oreDrops.give(who, you);
     }
 
     public void save(NbtCompound tag) {
-        NbtList list2 = new NbtList();
-        for (Map.Entry<Item, Integer> entry : this.your2.entrySet()) {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putString("id", Registry.ITEM.getId(entry.getKey()).toString());
-            nbtCompound.putInt("n", entry.getValue().intValue());
-            list2.add(nbtCompound);
-        }
-        tag.put("ШахтаТвояРуда", (NbtElement)list2);
-        NbtCompound recall = new NbtCompound();
-        for (Map.Entry<Identifier, String> entry : this.recall.entrySet()) {
-            recall.putString(entry.getKey().toString(), entry.getValue());
-        }
-        tag.put("ШахтаВспомнить", (NbtElement)recall);
-        NbtCompound nbtCompound = new NbtCompound();
-        for (Map.Entry<String, Long> e : this.darkKind.entrySet()) {
-            nbtCompound.putLong(e.getKey(), e.getValue().longValue());
-        }
-        tag.put("ШахтаТемнота", (NbtElement)nbtCompound);
+        CompanionTag data = new CompanionTag(tag);
+        oreDrops.save(data);
+        saveMemory(data);
     }
 
     public void load(NbtCompound tag) {
-        this.darkKind.clear();
-        NbtCompound darkness = tag.getCompound("ШахтаТемнота");
-        for (String kind : darkness.getKeys()) {
-            this.darkKind.put(kind, darkness.getLong(kind));
-        }
-        this.recall.clear();
-        NbtCompound recall = tag.getCompound("ШахтаВспомнить");
-        for (String key : recall.getKeys()) {
-            Identifier kind = Identifier.tryParse((String)key);
-            if (kind == null) continue;
-            this.recall.put(kind, recall.getString(key));
-        }
-        this.your2.clear();
-        for (NbtElement tr : tag.getList("ШахтаТвояРуда", 10)) {
-            NbtCompound toward = (NbtCompound)tr;
-            Identifier id = Identifier.tryParse((String)toward.getString("id"));
-            if (id == null || !Registry.ITEM.containsId(id) || toward.getInt("n") <= 0) continue;
-            this.your2.merge((Item)Registry.ITEM.get(id), toward.getInt("n"), Integer::sum);
-        }
+        CompanionTag data = new CompanionTag(tag);
+        oreDrops.load(data);
+        loadMemory(data);
     }
 
     static PlayerEntity you(BoryaEntity who) {
-        return who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), 16.0, who2 -> EntityPredicates.EXCEPT_SPECTATOR.test(who2) && who2.isAlive());
+        return who.nearbyOwner(16.0);
     }
 
     public static boolean listenSelf(BoryaEntity who) {
-        return Cramped.underGround(who.getEntityWorld(), who.getBlockPos()) && Underground.you(who) != null;
-    }
-
-    public MobEntity heard(BoryaEntity who) {
-        ServerWorld world3;
-        World world = who.getEntityWorld();
-        if (!(world instanceof ServerWorld) || (world3 = (ServerWorld)world).getTime() - this.listenIn < 400L || !Underground.free(who) || !Underground.listenSelf(who) || who.bubble().say()) {
-            return null;
-        }
-        long now2 = world3.getTime();
-        this.listen2.values().removeIf(whenName -> now2 - whenName > 600L);
-        this.darkAboutIt.values().removeIf(whenName -> now2 - whenName > 6000L);
-        this.listen3 = who.enemy().listenUnseen2(who, m -> !this.listen2.containsKey(m.getUuid()) && !this.darkAboutIt.containsKey(m.getUuid()));
-        return this.listen3;
-    }
-
-    MobEntity takeHeard() {
-        MobEntity m = this.listen3;
-        this.listen3 = null;
-        return m != null && m.isAlive() ? m : null;
-    }
-
-    void listen(BoryaEntity who, MobEntity m) {
-        long now2 = who.getEntityWorld().getTime();
-        this.listen2.put(m.getUuid(), now2);
-        this.listenIn = now2;
+        return EVENTS.listenSelf(who);
     }
 
     static boolean notAfraid(BoryaEntity who, MobEntity m) {
-        boolean fightHim = (Fight.always || OpenSkills.fight()) && !who.getScoreboardTags().contains("mcfriend.без_драки");
-        return fightHim && Confidence.canManage(who, m);
+        return EVENTS.notAfraid(who, m);
     }
 
     static String whoThis(MobEntity m) {
-        Set<String> aboutIt = Enemies.aboutIt(m);
-        if (aboutIt.contains("утопленник")) {
-            return "утопленник";
-        }
-        for (String toward : List.of("зомби", "скелет", "паук")) {
-            if (!aboutIt.contains(toward)) continue;
-            return toward;
-        }
-        return null;
+        return recognize(Enemies.aboutIt(m));
     }
 
     static boolean sayAboutItAngry(BoryaEntity who, MobEntity m, Object whose, boolean inDark, boolean notAfraid) {
-        Identifier kind;
-        HashSet<String> exists = new HashSet<String>();
-        HashSet<String> need = new HashSet<String>();
-        String who2 = Underground.whoThis(m);
-        exists.add("кто-то");
-        if (inDark) {
-            exists.add("в темноте");
-            need.add("в темноте");
-            if (who.underGround().youGoToward(m)) {
-                exists.add("туда");
-            }
-        } else {
-            if (who.enemy().listenUnseen() >= 3) {
-                exists.add("много");
-                need.add("много");
-            }
-            if ((double)m.distanceTo((Entity)who) <= 8.0) {
-                exists.add("за стеной");
-            }
-        }
-        Identifier identifier = kind = notAfraid ? Lines.MINE_LISTEN_NOT_AFRAID : Lines.MINE_LISTEN_AFRAID;
-        if (who2 != null && who.getEntityWorld().random.nextDouble() < 0.6666666666666666) {
-            HashSet<String> withHim = new HashSet<String>(need);
-            withHim.add(who2);
-            if (Lines.withMark(kind, withHim)) {
-                exists.add(who2);
-                need = withHim;
-            }
-        }
-        who.lookForNowSay(new Vec3d(m.getX(), m.getEyeY(), m.getZ()), whose);
-        return Remark.say2(who, kind, whose, exists, need);
+        return who.underGround().warnMob(who, m, whose, inDark, notAfraid);
     }
 
     static boolean inDark(BoryaEntity who, MobEntity m) {
-        return m != null && Underground.listenSelf(who) && Underground.darkIn(who.getEntityWorld(), new BlockPos(new BlockPos(m.getX(), m.getEyeY(), m.getZ())));
+        return EVENTS.inDark(who, m);
     }
 
     static boolean inDarkWillSay(BoryaEntity who, MobEntity m, Object whose) {
-        return Underground.inDark(who, m) && who.underGround().warned2(who, m, whose);
-    }
-
-    public void willSayAboutIt(MobEntity m) {
-        this.darkAboutIt.put(m.getUuid(), m.getEntityWorld().getTime());
-    }
-
-    boolean warned2(BoryaEntity who, MobEntity m, Object whose) {
-        long now2 = who.getEntityWorld().getTime();
-        this.darkAboutIt.values().removeIf(whenName -> now2 - whenName > 6000L);
-        if (this.darkAboutIt.containsKey(m.getUuid())) {
-            return false;
-        }
-        double far = Underground.toYouAll(who, m);
-        String kind = Underground.kindAngry(m);
-        if (far > 16.0) {
-            McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл, дальше {}: молчу, подойдёт — скажу", new Object[]{kind, String.format(Locale.ROOT, "%.1f", far), 16});
-            return false;
-        }
-        Long was = this.darkKind.get(kind);
-        if (was != null && now2 - was < 1800L) {
-            this.darkAboutIt.put(m.getUuid(), now2);
-            McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте — {} в {} бл: про {} говорил {} с назад, молчу", new Object[]{kind, String.format(Locale.ROOT, "%.1f", far), kind, (now2 - was) / 20L});
-            return false;
-        }
-        boolean notAfraid = Underground.notAfraid(who, m);
-        if (!Underground.sayAboutItAngry(who, m, whose, true, notAfraid)) {
-            return false;
-        }
-        this.darkAboutIt.put(m.getUuid(), now2);
-        this.darkKind.put(kind, now2);
-        McFriend.LOGGER.info("Боря: под землёй вижу злого в темноте, тебе не видно — {} в {} бл, {}", new Object[]{kind, String.format(Locale.ROOT, "%.1f", far), notAfraid ? "не боюсь" : "тревожно"});
-        return true;
-    }
-
-    long aboutItKindEarly(BoryaEntity who, MobEntity m) {
-        Long was = this.darkKind.get(Underground.kindAngry(m));
-        long now2 = who.getEntityWorld().getTime();
-        return was != null && now2 - was < 1800L ? (now2 - was) / 20L : -1L;
-    }
-
-    void aboutItKindWillSay(BoryaEntity who, MobEntity m) {
-        this.darkKind.put(Underground.kindAngry(m), who.getEntityWorld().getTime());
+        return EVENTS.inDarkWillSay(who, m, whose);
     }
 
     private static double toYouAll(BoryaEntity who, MobEntity m) {
-        PlayerEntity you = Underground.you(who);
-        return Math.min((double)m.distanceTo((Entity)who), you == null ? Double.MAX_VALUE : (double)m.distanceTo((Entity)you));
+        return EVENTS.toYouAll(who, m);
     }
 
     static String kindAngry(MobEntity m) {
-        String who2 = Underground.whoThis(m);
-        if (who2 != null) {
-            return who2;
-        }
-        String group = Enemies.group(m);
-        return group != null ? group : Registry.ENTITY_TYPE.getId(m.getType()).getPath();
-    }
-
-    private void darkNearest(BoryaEntity who) {
-        if (!Underground.listenSelf(who) || who.bubble().say() || who.isSleeping() || who.inFaint() || who.perished()) {
-            return;
-        }
-        Enemies enemy = who.enemy();
-        for (MobEntity m : enemy.angry2()) {
-            if (!m.isAlive() || !enemy.noticed2(m) || !enemy.saw2(m) || this.darkAboutIt.containsKey(m.getUuid()) || !(Underground.toYouAll(who, m) <= 16.0) || !Underground.inDark(who, m) || !this.warned2(who, m, this)) continue;
-            return;
-        }
-    }
-
-    private void trackBehindByYou(BoryaEntity who) {
-        PlayerEntity you = Underground.you(who);
-        if (you == null) {
-            this.youWhere = null;
-            this.youWent = Vec3d.ZERO;
-            return;
-        }
-        Vec3d where = you.getPos();
-        this.youWent = this.youWhere == null ? Vec3d.ZERO : new Vec3d(where.x - this.youWhere.x, 0.0, where.z - this.youWhere.z);
-        this.youWhere = where;
-    }
-
-    boolean youGoToward(MobEntity m) {
-        if (this.youWhere == null || this.youWent.length() < 0.4) {
-            return false;
-        }
-        Vec3d toward = new Vec3d(m.getX() - this.youWhere.x, 0.0, m.getZ() - this.youWhere.z);
-        return toward.length() > 0.01 && this.youWent.dotProduct(toward) / (this.youWent.length() * toward.length()) >= 0.5;
+        return EVENTS.kindAngry(m);
     }
 
     public static boolean firstLeftBehind(BoryaEntity who, Entity beast) {
-        return beast != null && Cramped.underGround(who.getEntityWorld(), who.getBlockPos()) && Lines.know(beast) && who.met().met2(Lines.name(beast)) == 0;
-    }
-
-    public Meeting met() {
-        return this.met;
-    }
-
-    Meeting takeMet() {
-        Meeting in = this.met;
-        this.met = null;
-        return in;
-    }
-
-    void interrupted(Identifier kind, String mark) {
-        this.recall.put(kind, mark);
-        McFriend.LOGGER.info("Боря: под землёй — первую встречу ({}) перебили, вспомню, когда будет спокойно", kind.getPath());
-    }
-
-    void tookPlace(Identifier kind) {
-        this.recall.remove(kind);
+        return EVENTS.firstLeftBehind(who, beast);
     }
 
     static String markRecall(Identifier kind) {
-        return switch (kind.getPath()) {
-            case "bat" -> "летучая мышь";
-            case "glow_squid" -> "спрут";
-            case "axolotl" -> "аксолотль";
-            default -> "общее";
-        };
+        return recallLabel(kind.getPath());
     }
 
     static Identifier cave(World world3, BlockPos where) {
@@ -888,22 +393,10 @@ public final class Underground {
     }
 
     static Entity sawBeast(ServerWorld world3, BoryaEntity who) {
-        MobEntity nearest2 = null;
-        MobEntity nearest2NewName = null;
-        double nearest = Double.MAX_VALUE;
-        double nearestNewName = Double.MAX_VALUE;
-        for (MobEntity m2 : world3.getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(12.0), m -> m.isAlive() && !(m instanceof Monster) && Lines.know((Entity)m))) {
-            double far = m2.squaredDistanceTo((Entity)who);
-            if (far > 144.0 || far >= nearest && far >= nearestNewName || !Underground.sawHis((World)world3, who, (Entity)m2)) continue;
-            if (who.met().met2(Lines.name((Entity)m2)) == 0 && far < nearestNewName) {
-                nearestNewName = far;
-                nearest2NewName = m2;
-            }
-            if (!(far < nearest)) continue;
-            nearest = far;
-            nearest2 = m2;
-        }
-        return nearest2NewName != null ? nearest2NewName : nearest2;
+        return nearestBeast(world3.getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(12.0), m -> m.isAlive() && !(m instanceof Monster) && Lines.know((Entity)m)),
+            candidate -> candidate.squaredDistanceTo(who),
+            candidate -> sawHis(world3, who, candidate),
+            candidate -> who.met().met2(Lines.name(candidate)) == 0);
     }
 
     static boolean sawHis(World world3, BoryaEntity who, Entity who2) {
@@ -918,171 +411,79 @@ public final class Underground {
     }
 
     private static boolean sawStill(ServerWorld world3, BoryaEntity who, Identifier kind) {
-        if (Lines.MINE_LUSH.equals(kind) || Lines.MINE_KARST.equals(kind)) {
-            return kind.equals(Underground.cave((World)world3, who.getBlockPos()));
-        }
-        for (MobEntity m2 : world3.getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(16.0), m -> m.isAlive() && kind.equals(Lines.name((Entity)m)))) {
-            if (!Underground.sawHis((World)world3, who, (Entity)m2)) continue;
-            return true;
-        }
-        return false;
+        return stillVisible(kind, () -> cave(world3, who.getBlockPos()),
+            () -> world3.getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(16.0), m -> m.isAlive() && kind.equals(Lines.name((Entity)m))).stream()
+                .anyMatch(candidate -> sawHis(world3, who, candidate)));
     }
 
-    private void alive(ServerWorld world3, BoryaEntity who) {
-        this.met = null;
-        if (!Underground.free(who) || !Cramped.underGround((World)world3, who.getBlockPos()) || Underground.you(who) == null) {
-            return;
-        }
-        MobEntity angry = who.enemy().angryNearby((Entity)who, 16.0);
-        if (angry != null) {
-            if (world3.getTime() - this.angryWaitIn >= 100L) {
-                this.angryWaitIn = world3.getTime();
-                McFriend.LOGGER.info("Боря: под землёй злой рядом — «впервые» подождёт ({} в {} бл)", angry.getType().getName().getString(), String.format(Locale.ROOT, "%.1f", Float.valueOf(angry.distanceTo((Entity)who))));
-            }
-            return;
-        }
-        long now2 = world3.getTime();
-        Identifier cave = Underground.cave((World)world3, who.getBlockPos());
-        if (cave != null && who.met().met2(cave) == 0 && !LooksOver.goalsInCave(who, cave).isEmpty()) {
-            this.met = new Meeting(Manner.FIRST, cave, Lines.MINE_LUSH.equals(cave) ? "пышная" : "карстовая", null);
-            return;
-        }
-        Meeting place3 = who.building22().met(world3, who);
-        if (place3 != null) {
-            this.met = place3;
-            return;
-        }
-        Entity beast = Underground.sawBeast(world3, who);
-        if (beast != null) {
-            Identifier kind = Lines.name(beast);
-            if (who.met().met2(kind) == 0) {
-                this.met = new Meeting(Manner.FIRST, kind, Underground.markRecall(kind), beast);
-                return;
-            }
-            if (who.said().may(kind, now2) && !who.bubble().say()) {
-                if (Follow.onPrepMove(who)) {
-                    this.sayOnPrepMove(who, beast, kind);
-                    return;
-                }
-                if (who.tasks().current() instanceof Follow) {
-                    this.met = new Meeting(Manner.STANDS, kind, Underground.markRecall(kind), beast);
-                    return;
-                }
-            }
-        }
-        if (!this.recall.isEmpty() && who.enemy().quiet() >= 100L && !who.bubble().say()) {
-            for (Map.Entry<Identifier, String> e : this.recall.entrySet()) {
-                if (Underground.sawStill(world3, who, e.getKey())) continue;
-                this.met = new Meeting(Manner.RECALL, e.getKey(), e.getValue(), null);
-                return;
-            }
-        }
+    @Override Lines.Phrase about(BoryaEntity who, Entity beast) {
+        return Lines.aboutIt(beast, who.met(), who.getEntityWorld().random);
     }
-
-    private void sayOnPrepMove(BoryaEntity who, Entity beast, Identifier kind) {
-        Lines.Phrase phrase = Lines.aboutIt(beast, who.met(), who.getEntityWorld().random);
-        if (phrase.empty()) {
-            return;
-        }
-        long now2 = who.getEntityWorld().getTime();
-        who.said().willSay(kind, now2);
+    @Override void remember(BoryaEntity who, Identifier kind, long now) {
+        who.said().willSay(kind, now);
         who.met().met(kind);
+    }
+    @Override void face(BoryaEntity who, Entity beast) {
         who.eyes().look(new Vec3d(beast.getX(), beast.getEyeY(), beast.getZ()));
-        who.bubble().sayWithFaceSkin(phrase, who.tasks().current(), kind.getPath());
-        McFriend.LOGGER.info("Боря: под землёй на ходу — {}: «{}»", kind.getPath(), phrase.text());
     }
 
-    private void landmark2(ServerWorld world3, BoryaEntity who) {
-        if (!Underground.free(who) || who.bubble().say() || !Cramped.underGround((World)world3, who.getBlockPos()) || Underground.you(who) == null) {
-            return;
+    static final CaveSight<World, BlockPos, Direction, Vec3d, BlockPos.Mutable, PlayerEntity, BlockState> SIGHT = new CaveSight<World, BlockPos, Direction, Vec3d, BlockPos.Mutable, PlayerEntity, BlockState>() {
+        BlockPos foot(BoryaEntity who) { return who.getBlockPos(); }
+        World world(BoryaEntity who) { return who.getEntityWorld(); }
+        boolean here(PlayerEntity player, World world) { return player.getEntityWorld() == world; }
+        Vec3d eye(BoryaEntity who) { return new Vec3d(who.getX(), who.getEyeY(), who.getZ()); }
+        Vec3d eyes(PlayerEntity player) { return new Vec3d(player.getX(), player.getEyeY(), player.getZ()); }
+        int x(BlockPos p) { return p.getX(); }
+        int y(BlockPos p) { return p.getY(); }
+        int z(BlockPos p) { return p.getZ(); }
+        BlockPos offset(BlockPos p, int dx, int dy, int dz) { return p.add(dx, dy, dz); }
+        BlockPos above(BlockPos p) { return p.up(); }
+        BlockPos below(BlockPos p) { return p.down(); }
+        Direction[] directions() { return Direction.values(); }
+        BlockPos side(BlockPos p, Direction f) { return p.offset(f); }
+        Vec3d normal(Direction f) { return new Vec3d(f.getOffsetX(), f.getOffsetY(), f.getOffsetZ()); }
+        Iterable<BlockPos> between(BlockPos min, BlockPos max) { return BlockPos.iterate(min, max); }
+        BlockState state(World world, BlockPos p) { return world.getBlockState(p); }
+        boolean clear(World world, BlockPos p) { return world.getBlockState(p).getCollisionShape(world, p).isEmpty(); }
+        boolean air(BlockState s) { return s.isAir(); }
+        boolean dry(BlockState s) { return s.getFluidState().isEmpty(); }
+        boolean impermeable(BlockState s) { return s.getBlock().isIn(BlockTags.IMPERMEABLE); }
+        boolean full(World world, BlockPos p, BlockState s) { return s.isFullCube(world, p); }
+        boolean lava(World world, BlockPos p) { return world.getFluidState(p).isIn(FluidTags.LAVA); }
+        boolean water(World world, BlockPos p) { return world.getFluidState(p).isIn(FluidTags.WATER); }
+        boolean waterlogged(BlockState s) { return s.getFluidState().isIn(FluidTags.WATER); }
+        Vec3d point(BlockPos p, double dy) { return new Vec3d(p.getX() + 0.5, p.getY() + dy, p.getZ() + 0.5); }
+        Vec3d toward(Vec3d v, Vec3d dir, double scale) { return v.add(dir.multiply(scale)); }
+        Vec3d difference(Vec3d a, Vec3d b) { return a.subtract(b); }
+        double dot(Vec3d a, Vec3d b) { return a.dotProduct(b); }
+        double length(Vec3d v) { return v.length(); }
+        double distance(Vec3d a, Vec3d b) { return a.distanceTo(b); }
+        double squared(Vec3d a, Vec3d b) { return a.squaredDistanceTo(b); }
+        BlockPos.Mutable cursor() { return new BlockPos.Mutable(); }
+        void interpolate(BlockPos.Mutable at, Vec3d a, Vec3d b, double t) {
+            Vec3d v = Vecs.lerp(a, b, t);
+            at.set(MathHelper.floor(v.x), MathHelper.floor(v.y), MathHelper.floor(v.z));
         }
-        long now2 = world3.getTime();
-        this.drippedWhere.removeIf(toward -> toward.getSquaredDistance((Vec3i)who.getBlockPos()) > 4096.0);
-        for (boolean lava : new boolean[]{true, false}) {
-            BlockPos CEILING;
-            String mark;
-            String string = mark = lava ? "лава сверху" : "вода сверху";
-            if (now2 - this.landmarkIn.getOrDefault(mark, -2400L) < 2400L || lava && Underground.lavaYouDatSaw(world3, who) || (CEILING = this.dripped(world3, who, lava)) == null) continue;
-            this.drippedWhere.add(CEILING);
-            this.sayLandmark(who, mark, new Vec3d((double)CEILING.getX() + 0.5, (double)CEILING.getY() - 0.05, (double)CEILING.getZ() + 0.5));
-            return;
+        boolean visible(World world, BoryaEntity who, Vec3d a, Vec3d b) {
+            return world.raycast(new RaycastContext(a, b, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, who)).getType() == HitResult.Type.MISS;
         }
-        if (now2 - this.landmarkIn.getOrDefault("лава звук", -2400L) >= 2400L && Underground.lavaBehindWall(world3, who) && !Underground.lavaYouDatSaw(world3, who)) {
-            who.eyes().lookedAround2(new Vec3d(who.getX(), who.getEyeY(), who.getZ()).add(who.getRotationVector().multiply(-4.0)), 30);
-            this.sayLandmark(who, "лава звук", null);
+        boolean visibleToPlayer(World world, PlayerEntity player, Vec3d a, Vec3d b) {
+            return world.raycast(new RaycastContext(a, b, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player)).getType() == HitResult.Type.MISS;
         }
-    }
+        int blockLight(World world, BlockPos p) { return world.getLightLevel(LightType.BLOCK, p); }
+        int skyLight(World world, BlockPos p) { return world.getLightLevel(LightType.SKY, p); }
+    };
 
-    private BlockPos dripped(ServerWorld world3, BoryaEntity who, boolean lava) {
-        BlockPos ya = who.getBlockPos();
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        BlockPos best2 = null;
-        double nearest = Double.MAX_VALUE;
-        for (int dx = -8; dx <= 8; ++dx) {
-            for (int dz = -8; dz <= 8; ++dz) {
-                for (int dy = 1; dy <= 8; ++dy) {
-                    Vec3d dripped3;
-                    double far;
-                    FluidState liquid;
-                    BlockState what;
-                    BlockPos CEILING = ya.add(dx, dy, dz);
-                    if (this.drippedWhere.contains(CEILING) || (what = world3.getBlockState(CEILING)).isAir() || !what.getFluidState().isEmpty() || what.getBlock().isIn(BlockTags.IMPERMEABLE) || !what.isFullCube((BlockView)world3, CEILING) || (liquid = world3.getFluidState(CEILING.up())).isEmpty()) continue;
-                    if (lava) {
-                        if (!liquid.isIn(FluidTags.LAVA)) continue;
-                    } else if (!liquid.isIn(FluidTags.WATER)) continue;
-                    BlockState under = world3.getBlockState(CEILING.down());
-                    if (!under.getFluidState().isEmpty() || under.isFullCube((BlockView)world3, CEILING.down()) || (far = (dripped3 = new Vec3d((double)CEILING.getX() + 0.5, (double)CEILING.getY() - 0.05, (double)CEILING.getZ() + 0.5)).squaredDistanceTo(eye2)) >= nearest || world3.raycast(new RaycastContext(eye2, dripped3, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)who)).getType() != HitResult.Type.MISS) continue;
-                    nearest = far;
-                    best2 = CEILING;
-                }
-            }
-        }
-        return best2;
+    @Override BlockPos dripped(ServerWorld world3, BoryaEntity who, boolean lava) {
+        return SIGHT.dripped(world3, who, lava, drippedWhere);
     }
 
     private static boolean lavaBehindWall(ServerWorld world3, BoryaEntity who) {
-        BlockPos ya = who.getBlockPos();
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        for (BlockPos toward : BlockPos.iterate((BlockPos)ya.add(-8, -8, -8), (BlockPos)ya.add(8, 8, 8))) {
-            Vec3d above;
-            if (!world3.getFluidState(toward).isIn(FluidTags.LAVA) || !world3.getBlockState(toward.up()).isAir() || Vec3d.ofCenter((Vec3i)toward).distanceTo(eye2) > 8.0 || world3.raycast(new RaycastContext(eye2, above = Vec3d.ofCenter((Vec3i)toward.up()), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)who)).getType() == HitResult.Type.MISS) continue;
-            return true;
-        }
-        return false;
+        return SIGHT.lavaBehindWall(world3, who);
     }
 
     private static boolean lavaYouDatSaw(ServerWorld world3, BoryaEntity who) {
-        PlayerEntity you = Underground.you(who);
-        if (you == null || you.getEntityWorld() != world3) {
-            return false;
-        }
-        BlockPos ya = who.getBlockPos();
-        Vec3d hisEye = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        Vec3d yourEye = new Vec3d(you.getX(), you.getEyeY(), you.getZ());
-        for (BlockPos toward : BlockPos.iterate((BlockPos)ya.add(-8, -8, -8), (BlockPos)ya.add(8, 8, 8))) {
-            Vec3d top;
-            if (!world3.getFluidState(toward).isIn(FluidTags.LAVA) || !world3.getBlockState(toward.up()).isAir() || Vec3d.ofCenter((Vec3i)toward).distanceTo(hisEye) > 8.0 || world3.raycast(new RaycastContext(yourEye, top = new Vec3d((double)toward.getX() + 0.5, (double)toward.getY() + 0.95, (double)toward.getZ() + 0.5), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)you)).getType() != HitResult.Type.MISS) continue;
-            return true;
-        }
-        return false;
-    }
-
-    void gravelAbove(BoryaEntity who, BlockPos gravel) {
-        long now2 = who.getEntityWorld().getTime();
-        if (now2 - this.landmarkIn.getOrDefault("гравий", -1200L) < 1200L || !Underground.free(who) || who.bubble().say() || !Cramped.underGround(who.getEntityWorld(), who.getBlockPos()) || Underground.you(who) == null) {
-            return;
-        }
-        this.sayLandmark(who, "гравий", Vec3d.ofCenter((Vec3i)gravel));
-    }
-
-    private void sayLandmark(BoryaEntity who, String mark, Vec3d whereTo) {
-        if (whereTo != null) {
-            who.lookForNowSay(whereTo, this);
-        }
-        if (Remark.say2(who, Lines.MINE_LANDMARK, this, Set.of(mark), Set.of(mark))) {
-            this.landmarkIn.put(mark, who.getEntityWorld().getTime());
-            McFriend.LOGGER.info("Боря: под землёй примета — {}", mark);
-        }
+        return SIGHT.lavaYouDatSaw(world3, who, you(who));
     }
 
     public static boolean stone2(ItemStack s) {
@@ -1090,90 +491,39 @@ public final class Underground {
     }
 
     public static boolean judgmentStone(ItemEntity e) {
-        return Underground.stone2(e.getStack()) && Cramped.underGround(e.getEntityWorld(), e.getBlockPos());
+        return EVENTS.judgmentStone(e);
     }
 
     public static boolean excessStone(BoryaEntity who, ItemEntity e) {
-        return Underground.judgmentStone(e) && BlockStock.all2(who) >= 128;
-    }
-
-    static boolean free(BoryaEntity who) {
-        if (who.isSleeping() || who.inFaint() || who.ordered() || who.notToTalk()) {
-            return false;
-        }
-        Task task2 = who.tasks().current();
-        return task2 == null || task2 instanceof NothingToDo || task2 instanceof Follow || task2 instanceof Blocks;
+        return EVENTS.excessStone(who, e);
     }
 
     static boolean saw2(World world3, BoryaEntity who, BlockPos ore) {
-        Vec3d eye2 = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
-        for (Direction d : Direction.values()) {
-            Vec3d slightlyTo;
-            BlockHitResult hit;
-            Vec3d facet;
-            Vec3d towardEyes;
-            BlockPos BEFORE = ore.offset(d);
-            BlockState what = world3.getBlockState(BEFORE);
-            if (!what.isAir() && !what.getFluidState().isIn(FluidTags.WATER) || (towardEyes = eye2.subtract(facet = Vec3d.ofCenter((Vec3i)ore).add((double)d.getOffsetX() * 0.5, (double)d.getOffsetY() * 0.5, (double)d.getOffsetZ() * 0.5))).dotProduct(new Vec3d((double)d.getOffsetX(), (double)d.getOffsetY(), (double)d.getOffsetZ())) <= 0.0 || towardEyes.length() > 16.0 || (hit = world3.raycast(new RaycastContext(eye2, slightlyTo = facet.add(new Vec3d((double)d.getOffsetX(), (double)d.getOffsetY(), (double)d.getOffsetZ()).multiply(0.05)), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, (Entity)who))).getType() != HitResult.Type.MISS || Underground.lavaOnPrepRay(world3, eye2, slightlyTo)) continue;
-            return true;
-        }
-        return false;
+        return SIGHT.saw2(world3, who, ore);
     }
 
     static boolean lavaOnPrepRay(World world3, Vec3d offFrom, Vec3d to) {
-        double length = offFrom.distanceTo(to);
-        int step2 = Math.max(1, (int)Math.ceil(length / 0.2));
-        BlockPos.Mutable toward = new BlockPos.Mutable();
-        for (int i = 1; i <= step2; ++i) {
-            Vec3d tr = Vecs.lerp(offFrom, to, (double)i / (double)step2);
-            toward.set(MathHelper.floor((double)tr.x), MathHelper.floor((double)tr.y), MathHelper.floor((double)tr.z));
-            if (!world3.getFluidState((BlockPos)toward).isIn(FluidTags.LAVA)) continue;
-            return true;
-        }
-        return false;
+        return SIGHT.lavaOnPrepRay(world3, offFrom, to);
     }
 
     static boolean darkIn(World world3, BlockPos where) {
-        return Math.max(world3.getLightLevel(LightType.BLOCK, where), world3.getLightLevel(LightType.SKY, where)) <= 3;
+        return SIGHT.darkIn(world3, where);
     }
 
     static boolean dark(World world3, BlockPos ore) {
-        int lightN = 0;
-        for (Direction d : Direction.values()) {
-            BlockPos BEFORE = ore.offset(d);
-            if (!world3.getBlockState(BEFORE).isAir()) continue;
-            lightN = Math.max(lightN, Math.max(world3.getLightLevel(LightType.BLOCK, BEFORE), world3.getLightLevel(LightType.SKY, BEFORE)));
-        }
-        return lightN <= 3;
+        return SIGHT.dark(world3, ore);
     }
 
     static String where(BoryaEntity who, BlockPos ore) {
-        double higher = (double)ore.getY() + 0.5 - who.getY();
-        double aside = Math.hypot((double)ore.getX() + 0.5 - who.getX(), (double)ore.getZ() + 0.5 - who.getZ());
-        if (higher >= 3.0) {
-            return "наверху";
-        }
-        if (higher <= -2.0) {
-            return "внизу";
-        }
-        if (higher <= -0.5 && Underground.topOpens(who.getEntityWorld(), ore)) {
-            return aside <= 4.0 ? "под ногами" : "на полу";
-        }
-        return "на стене";
+        return SIGHT.where(who, ore);
     }
 
     static boolean topOpens(World world3, BlockPos ore) {
-        BlockPos above = ore.up();
-        return world3.getBlockState(above).getCollisionShape((BlockView)world3, above).isEmpty();
+        return SIGHT.topOpens(world3, ore);
     }
 
     private static BlockPos nearest2(List<BlockPos> what, Vec3d toward) {
-        BlockPos best = what.get(0);
-        for (BlockPos r2 : what) {
-            if (!(Vec3d.ofCenter((Vec3i)r2).squaredDistanceTo(toward) < Vec3d.ofCenter((Vec3i)best).squaredDistanceTo(toward))) continue;
-            best = r2;
-        }
-        return best;
+        return SIGHT.nearest2(what, toward);
     }
 
     public static enum Ore {
@@ -1211,9 +561,6 @@ public final class Underground {
         public Meeting(Manner how, Identifier kind, String mark, Entity mob) {
             this(how, kind, mark, mob, Set.of(), Set.of());
         }
-    }
-
-    private record DugOut(BlockPos where, long whenName) {
     }
 
     public static enum Manner {

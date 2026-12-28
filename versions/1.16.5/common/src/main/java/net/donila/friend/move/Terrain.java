@@ -1,10 +1,6 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.donila.friend.move;
 
 import net.donila.friend.module.SecurityCraftProtection;
-import net.donila.friend.move.Moves;
 import net.minecraft.block.AbstractPressurePlateBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -28,62 +24,96 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 public final class Terrain {
-    private static final double FULL = 0.99;
-    private static final double SHALLOW = 0.4;
-    private static final double SIDEWAYS = 0.05;
-    public static final int FALLING_STACK = 32;
-    public static final double SLIPPERY = 0.61;
-    private static final int CLIMB_COLUMN = 64;
-    private static final int RANK_PLATE = 0;
-    private static final int RANK_LEVER = 1;
-    private static final int RANK_BUTTON = 2;
-    private static final int RANK_NONE = 3;
+    public static final int FALLING_STACK = TerrainRules.FALLING_STACK;
+    public static final double SLIPPERY = TerrainRules.SLIPPERY;
+    static final TerrainRules<BlockView, BlockPos, BlockState, Direction, ?, ?> RULES = new Native();
+
+    private static final class Native extends TerrainRules<BlockView, BlockPos, BlockState, Direction, VoxelShape, Box> {
+        @Override BlockState state(BlockView level, BlockPos pos) { return level.getBlockState(pos); }
+        @Override int x(BlockPos p) { return p.getX(); }
+        @Override int y(BlockPos p) { return p.getY(); }
+        @Override int z(BlockPos p) { return p.getZ(); }
+        @Override BlockPos shift(BlockPos p, int dx, int dy, int dz) { return p.add(dx, dy, dz); }
+        @Override BlockPos vertical(BlockPos p, int dy) { return p.up(dy); }
+        @Override BlockPos beside(BlockPos p, Direction side) { return p.offset(side); }
+        @Override Iterable<Direction> horizontal() { return Direction.Type.HORIZONTAL; }
+        @Override boolean air(BlockState state) { return state.isAir(); }
+        @Override boolean trap(BlockState state) { return SecurityCraftProtection.trap(state.getBlock()); }
+        @Override boolean hazard(BlockView level, BlockPos pos, BlockState state) { return false; }
+        @Override boolean stonePlate(BlockState state) { return state.isOf(Blocks.STONE_PRESSURE_PLATE); }
+        @Override boolean fluid(BlockState state) { return !state.getFluidState().isEmpty(); }
+        @Override boolean dry(BlockView level, BlockPos pos) { return level.getFluidState(pos).isEmpty(); }
+        @Override double waterHeight(BlockView level, BlockPos pos) { return level.getFluidState(pos).getHeight(level, pos); }
+        @Override boolean runningWater(BlockState state) { return state.getFluidState().isIn(FluidTags.WATER) && !state.getFluidState().isStill(); }
+        @Override boolean runningAbove(BlockView level, BlockPos pos) { FluidState f = level.getFluidState(pos); return f.isIn(FluidTags.WATER) && !f.isStill(); }
+        @Override boolean source(BlockState state) { return state.getFluidState().isStill(); }
+        @Override boolean falling(BlockState state) { return state.getBlock() instanceof FallingBlock; }
+        @Override boolean fallsThrough(BlockState state) { return FallingBlock.canFallThrough(state); }
+        @Override boolean fragile(BlockState state) { return state.isOf(Blocks.ICE) || state.getBlock() instanceof InfestedBlock; }
+        @Override double friction(BlockState state) { return state.getBlock().getSlipperiness(); }
+        @Override boolean lever(BlockState state) { return state.getBlock() instanceof LeverBlock; }
+        @Override boolean button(BlockState state) { return state.getBlock() instanceof AbstractButtonBlock; }
+        @Override boolean tnt(BlockState state) { return state.isOf(Blocks.TNT); }
+        @Override double horizontalSquared(BlockView level, BlockPos pos) { Vec3d v = Terrain.sweep(level, pos); return v.x * v.x + v.z * v.z; }
+        @Override VoxelShape shape(BlockState state, BlockView level, BlockPos pos) { return state.getCollisionShape(level, pos); }
+        @Override boolean empty(VoxelShape shape) { return shape.isEmpty(); }
+        @Override double high(VoxelShape shape) { return shape.getMax(Direction.Axis.Y); }
+        @Override double wide(VoxelShape shape) { return shape.getMax(Direction.Axis.X) - shape.getMin(Direction.Axis.X); }
+        @Override double depth(VoxelShape shape) { return shape.getMax(Direction.Axis.Z) - shape.getMin(Direction.Axis.Z); }
+        @Override Iterable<Box> boxes(VoxelShape shape) { return shape.getBoundingBoxes(); }
+        @Override double maxY(Box part) { return part.maxY; }
+        @Override double maxX(Box part) { return part.maxX; }
+        @Override double minX(Box part) { return part.minX; }
+        @Override double maxZ(Box part) { return part.maxZ; }
+        @Override double minZ(Box part) { return part.minZ; }
+        @Override int dx(Direction side) { return side.getOffsetX(); }
+        @Override int dz(Direction side) { return side.getOffsetZ(); }
+        @Override double minSide(VoxelShape shape, Direction side) { return shape.getMin(side.rotateYClockwise().getAxis()); }
+        @Override double maxSide(VoxelShape shape, Direction side) { return shape.getMax(side.rotateYClockwise().getAxis()); }
+        @Override double minAlong(VoxelShape shape, Direction side) { return shape.getMin(side.getAxis()); }
+        @Override double maxAlong(VoxelShape shape, Direction side) { return shape.getMax(side.getAxis()); }
+        @Override boolean forward(Direction side) { return side.getDirection() == Direction.AxisDirection.POSITIVE; }
+        @Override boolean litCampfire(BlockState state) { return Terrain.litCampfire(state); }
+        @Override boolean unknown(BlockState state) { return Terrain.unknown(state); }
+        @Override boolean wet(BlockView level, BlockPos pos) { return Terrain.wet(level, pos); }
+        @Override boolean wet(BlockState state) { return Terrain.wet(state); }
+        @Override boolean burning(BlockView level, BlockPos pos) { return Terrain.burning(level, pos); }
+        @Override boolean natural(BlockState state) { return Terrain.natural(state); }
+        @Override boolean climbable(BlockView level, BlockPos pos) { return Terrain.climbable(level, pos); }
+        @Override boolean climbable(BlockState state) { return Terrain.climbable(state); }
+        @Override double top(BlockView level, BlockPos pos) { return Terrain.top(level, pos); }
+        @Override double top(BlockView level, BlockPos pos, BlockState state) { return Terrain.top(level, pos, state); }
+        @Override double bottom(BlockView level, BlockPos pos, BlockState state) { return Terrain.bottom(level, pos, state); }
+        @Override boolean openableDoor(BlockState state) { return Terrain.openableDoor(state); }
+        @Override boolean doorBlock(BlockState state) { return state.getBlock() instanceof DoorBlock; }
+        @Override boolean openableGate(BlockState state) { return Terrain.openableGate(state); }
+        @Override boolean shutGate(BlockView level, BlockPos pos) { return Terrain.shutGate(level, pos); }
+        @Override boolean plate(BlockState state) { return Terrain.plate(state); }
+        @Override BlockPos doorTwin(BlockView level, BlockPos pos) { return Terrain.doorTwin(level, pos); }
+        @Override boolean shut(BlockState state) { return Terrain.shut(state); }
+        @Override boolean hurts(BlockState state) { return Terrain.hurts(state); }
+        @Override boolean burns(BlockState state) { return Terrain.burns(state); }
+        @Override boolean contactDanger(BlockState state) { return Terrain.contactDanger(state); }
+        @Override boolean floorDanger(BlockState state) { return Terrain.floorDanger(state); }
+    }
 
     private Terrain() {
     }
 
     public static boolean passable(BlockView level, BlockPos pos) {
-        return Terrain.passable(level, pos, level.getBlockState(pos));
+        return RULES.passable(level, pos);
     }
 
     public static boolean passable(BlockView level, BlockPos pos, BlockState state) {
-        if (SecurityCraftProtection.trap(state.getBlock())) return false;
-        if (state.isAir()) {
-            return true;
-        }
-        if (state.getBlock().isIn(BlockTags.CLIMBABLE)) {
-            return true;
-        }
-        if (Terrain.burning(level, pos) || Terrain.hurts(state)) {
-            return false;
-        }
-        if (Terrain.litCampfire(state)) {
-            return false;
-        }
-        if (state.isOf(Blocks.STONE_PRESSURE_PLATE) && Terrain.tntBelow(level, pos)) {
-            return false;
-        }
-        if (!Terrain.wet(level, pos) && !state.getFluidState().isEmpty()) {
-            return false;
-        }
-        if (Terrain.openableDoor(state)) {
-            return true;
-        }
-        if (Terrain.openableGate(state)) {
-            return true;
-        }
-        return Terrain.top(level, pos, state) < 0.99;
+        return RULES.passable(level, pos, state);
     }
 
     public static boolean fits(BlockView level, BlockPos feet, double height) {
-        return Terrain.fits(level, feet, height, level.getBlockState(feet));
+        return RULES.fits(level, feet, height);
     }
 
     public static boolean fits(BlockView level, BlockPos feet, double height, BlockState state) {
-        if (Terrain.litCampfire(state)) {
-            return false;
-        }
-        return Terrain.enters(level, feet, Terrain.footHeight(level, feet, state) + height, state);
+        return RULES.fits(level, feet, height, state);
     }
 
     public static boolean litCampfire(BlockState state) {
@@ -91,49 +121,23 @@ public final class Terrain {
     }
 
     public static boolean enters(BlockView level, BlockPos feet, double head) {
-        return Terrain.enters(level, feet, head, level.getBlockState(feet));
+        return RULES.enters(level, feet, head);
     }
 
     public static boolean enters(BlockView level, BlockPos feet, double head, BlockState feetState) {
-        if (!Terrain.passable(level, feet, feetState)) {
-            return false;
-        }
-        int y = feet.getY() + 1;
-        while ((double)y < head) {
-            BlockPos cell = new BlockPos(feet.getX(), y, feet.getZ());
-            BlockState state = level.getBlockState(cell);
-            if (Terrain.hurts(state) || Terrain.burning(level, cell)) {
-                return false;
-            }
-            if (!Terrain.wet(level, cell) && !state.getFluidState().isEmpty()) {
-                return false;
-            }
-            if (!Terrain.openableDoor(state) && !state.getBlock().isIn(BlockTags.CLIMBABLE) && Terrain.bottom(level, cell, state) < head - (double)y) {
-                return false;
-            }
-            ++y;
-        }
-        return true;
+        return RULES.enters(level, feet, head, feetState);
     }
 
     public static double footHeight(BlockView level, BlockPos feet) {
-        return Terrain.footHeight(level, feet, level.getBlockState(feet));
+        return RULES.footHeight(level, feet);
     }
 
     public static double footHeight(BlockView level, BlockPos feet, BlockState state) {
-        double inside = Terrain.top(level, feet, state);
-        if (inside > 0.0 && inside < 0.99) {
-            return (double)feet.getY() + inside;
-        }
-        double under = Terrain.top(level, feet.down());
-        if (under > 1.0) {
-            return (double)feet.getY() + (under - 1.0);
-        }
-        return feet.getY();
+        return RULES.footHeight(level, feet, state);
     }
 
     public static boolean supported(BlockView level, BlockPos feet) {
-        return Terrain.supported(level, feet, level.getBlockState(feet));
+        return RULES.supported(level, feet);
     }
 
     public static boolean unknown(BlockState state) {
@@ -141,108 +145,31 @@ public final class Terrain {
     }
 
     public static boolean supported(BlockView level, BlockPos feet, BlockState state) {
-        if (Terrain.holds(level, feet, state) && Terrain.top(level, feet, state) < 0.99) {
-            return !Terrain.drowned(level, feet, state);
-        }
-        return Terrain.holds(level, feet.down()) && Terrain.top(level, feet.down()) >= 0.99;
-    }
-
-    private static boolean drowned(BlockView level, BlockPos feet, BlockState state) {
-        BlockPos above = feet.up();
-        FluidState water = level.getFluidState(above);
-        if (!water.isIn(FluidTags.WATER)) {
-            return false;
-        }
-        return 1.0 + (double)water.getHeight(level, above) - Terrain.top(level, feet, state) > 0.4;
-    }
-
-    private static boolean holds(BlockView level, BlockPos pos) {
-        return Terrain.holds(level, pos, level.getBlockState(pos));
-    }
-
-    private static boolean holds(BlockView level, BlockPos pos, BlockState state) {
-        if (Terrain.unknown(state)) {
-            return false;
-        }
-        if (state.isAir() || Terrain.hurts(state) || Terrain.burns(state)) {
-            return false;
-        }
-        if (!Terrain.wet(level, pos) && !state.getFluidState().isEmpty()) {
-            return false;
-        }
-        if (state.getBlock().isIn(BlockTags.CLIMBABLE)) {
-            return false;
-        }
-        return Terrain.top(level, pos, state) > 0.0;
+        return RULES.supported(level, feet, state);
     }
 
     public static boolean clearBand(BlockView level, BlockPos column, double low, double high) {
-        for (int y = (int)Math.floor(low); y <= (int)Math.floor(high); ++y) {
-            if (!Terrain.intrudes(level, new BlockPos(column.getX(), y, column.getZ()), low, high)) continue;
-            return false;
-        }
-        return true;
+        return RULES.clearBand(level, column, low, high);
     }
 
     public static boolean intrudes(BlockView level, BlockPos cell, double low, double high) {
-        BlockState state = level.getBlockState(cell);
-        if (SecurityCraftProtection.trap(state.getBlock())) return true;
-        if (state.isAir()) {
-            return false;
-        }
-        if (Terrain.hurts(state) || Terrain.burning(level, cell)) {
-            return true;
-        }
-        if (!Terrain.wet(level, cell) && !state.getFluidState().isEmpty()) {
-            return true;
-        }
-        if (state.getBlock().isIn(BlockTags.CLIMBABLE)) {
-            return false;
-        }
-        return (double)cell.getY() + Terrain.bottom(level, cell, state) < high && (double)cell.getY() + Terrain.top(level, cell, state) > low;
+        return RULES.intrudes(level, cell, low, high);
     }
 
     public static BlockPos footing(BlockView level, BlockPos pos, double height) {
-        for (int drop = 0; drop <= 2; ++drop) {
-            BlockPos cell = pos.down(drop);
-            if (!Terrain.standable(level, cell, height)) continue;
-            return cell;
-        }
-        return pos;
+        return RULES.footing(level, pos, height);
     }
 
     public static boolean standable(BlockView level, BlockPos feet, double height) {
-        return Terrain.standable(level, feet, height, level.getBlockState(feet));
+        return RULES.standable(level, feet, height);
     }
 
     public static boolean standable(BlockView level, BlockPos feet, double height, BlockState state) {
-        if (Terrain.climbable(state) && !Terrain.hanging(level, feet)) {
-            return Terrain.fits(level, feet, height, state);
-        }
-        if (Terrain.wet(state)) {
-            if (Terrain.painUnder(level, feet.down())) {
-                return false;
-            }
-            if (!Terrain.wet(level, feet.up())) {
-                return Terrain.fits(level, feet, height, state);
-            }
-            return Moves.WATER_REPAIRS && Terrain.underTrickle(level, feet, state) && Terrain.fits(level, feet, height, state);
-        }
-        return Terrain.fits(level, feet, height, state) && Terrain.supported(level, feet, state);
+        return RULES.standable(level, feet, height, state);
     }
 
     public static boolean underTrickle(BlockView level, BlockPos feet, BlockState state) {
-        FluidState there = state.getFluidState();
-        if (!there.isIn(FluidTags.WATER) || there.isStill()) {
-            return false;
-        }
-        FluidState above = level.getFluidState(feet.up());
-        if (!above.isIn(FluidTags.WATER) || above.isStill()) {
-            return false;
-        }
-        BlockPos lower = feet.down();
-        BlockState floor2 = level.getBlockState(lower);
-        return !Terrain.wet(floor2) && Terrain.holds(level, lower, floor2) && Terrain.top(level, lower, floor2) >= 0.99;
+        return RULES.underTrickle(level, feet, state);
     }
 
     public static boolean wet(BlockView level, BlockPos pos) {
@@ -254,8 +181,7 @@ public final class Terrain {
     }
 
     public static boolean flowing(BlockView level, BlockPos pos) {
-        Vec3d flow = Terrain.sweep(level, pos);
-        return flow.x * flow.x + flow.z * flow.z > 0.0025000000000000005;
+        return RULES.flowing(level, pos);
     }
 
     public static Vec3d sweep(BlockView level, BlockPos pos) {
@@ -272,22 +198,11 @@ public final class Terrain {
     }
 
     public static boolean surface(BlockView level, BlockPos pos) {
-        return Terrain.wet(level, pos) && !Terrain.wet(level, pos.up());
+        return RULES.surface(level, pos);
     }
 
     public static boolean pocket(BlockView level, BlockPos feet) {
-        if (!(level.getBlockState(feet).getBlock() instanceof DoorBlock)) {
-            return false;
-        }
-        if (Terrain.wet(level, feet.up(2))) {
-            return true;
-        }
-        int around = 0;
-        for (Direction side : Direction.Type.HORIZONTAL) {
-            if (!Terrain.wet(level, feet.offset(side))) continue;
-            ++around;
-        }
-        return around >= 3;
+        return RULES.pocket(level, feet);
     }
 
     public static boolean natural(BlockState state) {
@@ -295,43 +210,7 @@ public final class Terrain {
     }
 
     public static boolean leaky(BlockView level, BlockPos pos, BlockState state) {
-        if (state.isOf(Blocks.ICE) || state.getBlock() instanceof InfestedBlock) {
-            return true;
-        }
-        if (Terrain.sides(level, pos)) {
-            return true;
-        }
-        BlockPos up = pos.up();
-        for (int i = 0; i < 32 && level.getBlockState(up).getBlock() instanceof FallingBlock; ++i) {
-            if (Terrain.sides(level, up)) {
-                return true;
-            }
-            up = up.up();
-        }
-        if (level.getBlockState(up).getBlock() instanceof DoorBlock) {
-            BlockPos top = up.up();
-            return Terrain.sides(level, up) || Terrain.sides(level, top) || Terrain.leaks(level, top.up(), true);
-        }
-        return Terrain.leaks(level, up, true);
-    }
-
-    private static boolean sides(BlockView level, BlockPos pos) {
-        return Terrain.leaks(level, pos.east(), false) || Terrain.leaks(level, pos.west(), false) || Terrain.leaks(level, pos.south(), false) || Terrain.leaks(level, pos.north(), false);
-    }
-
-    private static boolean leaks(BlockView level, BlockPos pos, boolean above) {
-        BlockState state = level.getBlockState(pos);
-        if (!above && state.getBlock() instanceof FallingBlock && FallingBlock.canFallThrough((BlockState)level.getBlockState(pos.down()))) {
-            return true;
-        }
-        FluidState fluid = state.getFluidState();
-        if (fluid.isEmpty()) {
-            return false;
-        }
-        if (above || fluid.isStill()) {
-            return true;
-        }
-        return level.getFluidState(pos.down()).isEmpty();
+        return RULES.leaky(level, pos, state);
     }
 
     public static boolean climbable(BlockView level, BlockPos pos) {
@@ -339,7 +218,7 @@ public final class Terrain {
     }
 
     public static boolean slippery(BlockView level, BlockPos feet) {
-        return (double)level.getBlockState(feet.down()).getBlock().getSlipperiness() > 0.61;
+        return RULES.slippery(level, feet);
     }
 
     public static boolean climbable(BlockState state) {
@@ -347,117 +226,39 @@ public final class Terrain {
     }
 
     public static boolean climbTop(BlockView level, BlockPos pos) {
-        return Terrain.climbSafe(level, pos) && !Terrain.climbable(level, pos.up());
+        return RULES.climbTop(level, pos);
     }
 
     public static boolean climbFoot(BlockView level, BlockPos pos) {
-        return Terrain.climbSafe(level, pos) && !Terrain.climbable(level, pos.down());
+        return RULES.climbFoot(level, pos);
     }
 
     public static boolean climbSafe(BlockView level, BlockPos pos) {
-        return Terrain.climbable(level, pos) && !Terrain.hanging(level, pos);
+        return RULES.climbSafe(level, pos);
     }
 
     public static boolean hanging(BlockView level, BlockPos pos) {
-        BlockPos foot = pos;
-        for (int i = 0; i < 64 && Terrain.climbable(level, foot.down()); ++i) {
-            foot = foot.down();
-        }
-        for (int depth = 0; depth <= 3; ++depth) {
-            BlockPos feet = foot.down(depth);
-            BlockState state = level.getBlockState(feet);
-            if (!Terrain.wet(state) && !Terrain.supported(level, feet, state)) continue;
-            return false;
-        }
-        return true;
+        return RULES.hanging(level, pos);
     }
 
     public static BlockPos support(BlockView level, BlockPos feet) {
-        return Terrain.holds(level, feet) ? feet : feet.down();
+        return RULES.support(level, feet);
     }
 
     public static double edgeHeight(BlockView level, BlockPos pos, Direction from) {
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return 0.0;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        if (shape.isEmpty()) {
-            return 0.0;
-        }
-        double highest = 0.0;
-        boolean reaches = false;
-        for (Box box : shape.getBoundingBoxes()) {
-            if (!Terrain.touches(box, from)) continue;
-            reaches = true;
-            highest = Math.max(highest, box.maxY);
-        }
-        return reaches ? highest : shape.getMax(Direction.Axis.Y);
+        return RULES.edgeHeight(level, pos, from);
     }
 
     public static double supportReach(BlockView level, BlockPos pos, double ux, double uz, double top) {
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return 0.0;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        if (shape.isEmpty()) {
-            return 0.0;
-        }
-        double furthest = 0.0;
-        for (Box box : shape.getBoundingBoxes()) {
-            if (box.maxY < top - 1.0E-4) continue;
-            double x = (ux > 0.0 ? box.maxX : box.minX) - 0.5;
-            double z = (uz > 0.0 ? box.maxZ : box.minZ) - 0.5;
-            furthest = Math.max(furthest, x * ux + z * uz);
-        }
-        return furthest;
+        return RULES.supportReach(level, pos, ux, uz, top);
     }
 
     public static double footingReach(BlockView level, BlockPos feet, double ux, double uz) {
-        BlockPos stands = Terrain.support(level, feet);
-        double top = Terrain.footHeight(level, feet) - (double)stands.getY();
-        return Terrain.supportReach(level, stands, ux, uz, top);
+        return RULES.footingReach(level, feet, ux, uz);
     }
 
     public static double supportReach(BlockView level, BlockPos pos, double ux, double uz) {
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return 0.0;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        return shape.isEmpty() ? 0.0 : Terrain.supportReach(level, pos, ux, uz, shape.getMax(Direction.Axis.Y));
-    }
-
-    private static boolean touches(Box box, Direction side) {
-        double edge = 1.0E-4;
-        return switch (side) {
-            case NORTH -> {
-                if (box.minZ <= edge) {
-                    yield true;
-                }
-                yield false;
-            }
-            case SOUTH -> {
-                if (box.maxZ >= 1.0 - edge) {
-                    yield true;
-                }
-                yield false;
-            }
-            case WEST -> {
-                if (box.minX <= edge) {
-                    yield true;
-                }
-                yield false;
-            }
-            case EAST -> {
-                if (box.maxX >= 1.0 - edge) {
-                    yield true;
-                }
-                yield false;
-            }
-            default -> true;
-        };
+        return RULES.supportReach(level, pos, ux, uz);
     }
 
     static double top(BlockView level, BlockPos pos) {
@@ -486,7 +287,7 @@ public final class Terrain {
     }
 
     public static boolean door(BlockView level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof DoorBlock;
+        return RULES.door(level, pos);
     }
 
     public static boolean openableGate(BlockState state) {
@@ -500,76 +301,23 @@ public final class Terrain {
     }
 
     public static BlockPos mechPos(BlockView level, BlockPos door, BlockPos from) {
-        if (!Terrain.door(level, door)) {
-            return null;
-        }
-        BlockPos found = null;
-        int best = 3;
-        for (int dy = 0; dy <= 1; ++dy) {
-            for (int dx = -1; dx <= 1; ++dx) {
-                for (int dz = -1; dz <= 1; ++dz) {
-                    int rank;
-                    BlockPos cell;
-                    if (dx == 0 && dz == 0 || !Terrain.onSide(cell = door.add(dx, dy, dz), from) || (rank = Terrain.rank(level.getBlockState(cell))) == 0 && !cell.equals(from) || rank >= best) continue;
-                    best = rank;
-                    found = cell;
-                }
-            }
-        }
-        return found;
-    }
-
-    private static int rank(BlockState state) {
-        if (state.getBlock() instanceof AbstractPressurePlateBlock) {
-            return 0;
-        }
-        if (state.getBlock() instanceof LeverBlock) {
-            return 1;
-        }
-        if (state.getBlock() instanceof AbstractButtonBlock) {
-            return 2;
-        }
-        return 3;
+        return RULES.mechPos(level, door, from);
     }
 
     public static boolean tntBelow(BlockView level, BlockPos plate) {
-        for (int dy = 1; dy <= 3; ++dy) {
-            for (int dx = -1; dx <= 1; ++dx) {
-                for (int dz = -1; dz <= 1; ++dz) {
-                    if (!level.getBlockState(plate.add(dx, -dy, dz)).isOf(Blocks.TNT)) continue;
-                    return true;
-                }
-            }
-        }
-        return false;
+        return RULES.tntBelow(level, plate);
     }
 
     public static boolean plate(BlockState state) {
         return state.getBlock() instanceof AbstractPressurePlateBlock;
     }
 
-    private static boolean onSide(BlockPos mech, BlockPos from) {
-        int dy = mech.getY() - from.getY();
-        return Math.abs(mech.getX() - from.getX()) <= 1 && Math.abs(mech.getZ() - from.getZ()) <= 1 && dy >= 0 && dy <= 1;
-    }
-
     public static boolean mechNear(BlockView level, BlockPos door) {
-        if (!Terrain.door(level, door)) {
-            return false;
-        }
-        for (int dy = 0; dy <= 1; ++dy) {
-            for (int dx = -1; dx <= 1; ++dx) {
-                for (int dz = -1; dz <= 1; ++dz) {
-                    if (dx == 0 && dz == 0 || !Terrain.mechanism(level.getBlockState(door.add(dx, dy, dz)))) continue;
-                    return true;
-                }
-            }
-        }
-        return false;
+        return RULES.mechNear(level, door);
     }
 
     public static boolean mechanism(BlockState state) {
-        return state.getBlock() instanceof AbstractPressurePlateBlock || state.getBlock() instanceof AbstractButtonBlock || state.getBlock() instanceof LeverBlock;
+        return RULES.mechanism(state);
     }
 
     public static BlockPos doorTwin(BlockView level, BlockPos pos) {
@@ -585,56 +333,15 @@ public final class Terrain {
     }
 
     public static boolean doorBars(BlockView level, BlockPos cell, Direction side, boolean entering, double width) {
-        BlockState state = level.getBlockState(cell);
-        if (!(state.getBlock() instanceof DoorBlock)) {
-            return false;
-        }
-        VoxelShape shape = state.getCollisionShape(level, cell);
-        if (shape.isEmpty()) {
-            return false;
-        }
-        double half = width / 2.0;
-        Direction.Axis aside = side.rotateYClockwise().getAxis();
-        if (shape.getMax(aside) <= 0.5 - half || shape.getMin(aside) >= 0.5 + half) {
-            return false;
-        }
-        Direction.Axis along = side.getAxis();
-        boolean forward = side.getDirection() == Direction.AxisDirection.POSITIVE;
-        boolean low = entering == forward;
-        double from = low ? 0.0 : 0.5 - half;
-        double to = low ? 0.5 + half : 1.0;
-        return shape.getMax(along) > from && shape.getMin(along) < to;
+        return RULES.doorBars(level, cell, side, entering, width);
     }
 
     public static boolean narrow(BlockView level, BlockPos pos) {
-        double deep;
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return false;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        if (shape.isEmpty()) {
-            return false;
-        }
-        double wide = shape.getMax(Direction.Axis.X) - shape.getMin(Direction.Axis.X);
-        return Math.min(wide, deep = shape.getMax(Direction.Axis.Z) - shape.getMin(Direction.Axis.Z)) < 0.5;
+        return RULES.narrow(level, pos);
     }
 
     public static boolean uneven(BlockView level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (state.isAir()) {
-            return false;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        if (shape.isEmpty()) {
-            return false;
-        }
-        double high = shape.getMax(Direction.Axis.Y);
-        for (Box part : shape.getBoundingBoxes()) {
-            if (!(part.maxY < high - 1.0E-6)) continue;
-            return true;
-        }
-        return false;
+        return RULES.uneven(level, pos);
     }
 
     private static boolean hurts(BlockState state) {
@@ -643,50 +350,32 @@ public final class Terrain {
     }
 
     public static boolean wounded(BlockView level, BlockPos cell) {
-        BlockState state = level.getBlockState(cell);
-        if (SecurityCraftProtection.trap(state.getBlock())) return true;
-        return !state.isAir() && (Terrain.hurts(state) || Terrain.burning(level, cell));
+        return RULES.wounded(level, cell);
     }
 
     public static boolean painIn(BlockView level, BlockPos cell) {
-        if (Terrain.burning(level, cell)) {
-            return true;
-        }
-        BlockState state = level.getBlockState(cell);
-        return state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state);
+        return RULES.painIn(level, cell);
     }
 
     public static boolean painUnder(BlockView level, BlockPos under) {
-        if (Terrain.burning(level, under)) {
-            return true;
-        }
-        BlockState state = level.getBlockState(under);
-        return state.isOf(Blocks.MAGMA_BLOCK) || state.isOf(Blocks.CACTUS) || Terrain.litCampfire(state);
+        return RULES.painUnder(level, under);
     }
 
     public static boolean painStands(BlockView level, BlockPos feet) {
-        return Terrain.painIn(level, feet) || Terrain.painIn(level, feet.up()) || Terrain.painUnder(level, feet.down());
+        return RULES.painStands(level, feet);
     }
 
     public static boolean byThorns(BlockView level, BlockPos feet) {
-        if (Terrain.painStands(level, feet)) {
-            return true;
-        }
-        for (int dx = -1; dx <= 1; ++dx) {
-            for (int dz = -1; dz <= 1; ++dz) {
-                if (dx != 0 || dz != 0) {
-                    BlockPos near = feet.add(dx, 0, dz);
-                    if (Terrain.painIn(level, near) || Terrain.painIn(level, near.up())) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
+        return RULES.byThorns(level, feet);
     }
 
     private static boolean burns(BlockState state) {
         return state.isOf(Blocks.MAGMA_BLOCK) || state.isOf(Blocks.CAMPFIRE) || state.isOf(Blocks.SOUL_CAMPFIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.HONEY_BLOCK);
     }
+    private static boolean contactDanger(BlockState state) {
+        return state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.CACTUS) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.WITHER_ROSE) || Terrain.litCampfire(state);
+    }
+    private static boolean floorDanger(BlockState state) {
+        return state.isOf(Blocks.MAGMA_BLOCK) || state.isOf(Blocks.CACTUS) || Terrain.litCampfire(state);
+    }
 }
-

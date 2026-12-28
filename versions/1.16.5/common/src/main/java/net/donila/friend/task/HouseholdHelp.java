@@ -1,25 +1,17 @@
 package net.donila.friend.task;
-
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.home.HomeGuess;
-import net.donila.friend.home.HomeMemory;
-import net.donila.friend.home.Zones;
-import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.FriendshipChests;
-import net.donila.friend.skills.FriendshipOwner;
-import net.donila.friend.skills.FriendshipProgress;
-import net.donila.friend.skills.FriendshipRules;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.enums.ChestType;
+import net.donila.friend.box.HomeStorage;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.inventory.Inventory;
@@ -32,83 +24,79 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.registry.Registry;
 
 /** Действуем только внутри запомненного дома и перепроверяем цель после подхода. */
-final class HouseholdHelp implements Task {
-    private final HelpApproach approach = new HelpApproach();
-    private HomeMemory.Home home;
-    private BlockPos target;
+final class HouseholdHelp extends ChoreRoutine<BlockPos> {
+    @Override double x(BlockPos pos) { return pos.getX(); }
+    @Override double y(BlockPos pos) { return pos.getY(); }
+    @Override double z(BlockPos pos) { return pos.getZ(); }
+    @Override double distance(BoryaEntity who, double x, double y, double z) { return who.squaredDistanceTo(x, y, z); }
+
+    @Override Iterable<BlockPos> around(BoryaEntity who, int radius) {
+        BlockPos center = center(who);
+        return BlockPos.iterate(center.add(-radius, -3, -radius), center.add(radius, 3, radius));
+    }
+
+    @Override boolean loaded(BoryaEntity who, BlockPos pos) {
+        return loaded(HouseholdAccess.world(who), pos) && net.donila.friend.home.BoryaBed.inHome(home, pos);
+    }
+    @Override boolean canClose(BoryaEntity who, BlockPos pos) {
+        ServerWorld world = HouseholdAccess.world(who);
+        return canClose(world, pos, world.getBlockState(pos), who);
+    }
     private BlockEntity selected;
     private BlockState state;
-    private long nextScan;
-    private int source;
 
-    public String name() { return "Помощь по хозяйству"; }
-    public int rank() { return 8; }
-    public boolean done(BoryaEntity who) { return target == null; }
-    public void begin(BoryaEntity who) { approach.begin(who); }
-    public void end(BoryaEntity who) {
-        target = null;
-        selected = null;
-        home = null;
-        state = null;
+    @Override void release() { selected = null; state = null; }
+    @Override BlockPos remember(BoryaEntity who, BlockPos pos) {
+        ServerWorld world = HouseholdAccess.world(who);
+        selected = world.getBlockEntity(pos);
+        state = world.getBlockState(pos);
+        return pos.toImmutable();
+    }
+    @Override Stove stove(BoryaEntity who, BlockPos pos) {
+        ServerWorld world = HouseholdAccess.world(who);
+        BlockState block = world.getBlockState(pos);
+        if (!block.isOf(Blocks.FURNACE) && !block.isOf(Blocks.BLAST_FURNACE) && !block.isOf(Blocks.SMOKER)) return null;
+        BlockEntity entity = world.getBlockEntity(pos);
+        return entity instanceof AbstractFurnaceBlockEntity ? new Stove(world, pos, (AbstractFurnaceBlockEntity)entity) : null;
     }
 
-    private static double[] coordinates(float[] values) {
-        double[] result = new double[values.length];
-        for (int i = 0; i < values.length; i++) result[i] = values[i];
-        return result;
+    static boolean rescued(BoryaEntity who, int slot) { return false; } // 1.16.5 stores rescues outside the bag.
+
+    @Override int sortable(BoryaEntity who, BlockPos pos, int best) {
+        ServerWorld world = HouseholdAccess.world(who);
+        if (!storage(world.getBlockState(pos))) return -1;
+        BlockEntity entity = world.getBlockEntity(pos);
+        if (!(entity instanceof Inventory) || !unlocked(entity)) return -1;
+        Inventory box = storageAt(world, pos);
+        if (box == null) return -1;
+        return bestSlot(who, best, i -> FriendshipChests.rank(world, pos, who.bag().getStack(i)),
+                i -> Excess.placeExists(box, java.util.Collections.singletonList(who.bag().getStack(i))));
+    }
+    @Override boolean tracksSlot() { return true; }
+    @Override BlockPos center(BoryaEntity who) { return new BlockPos(home.x(), who.getY(), home.z()); }
+    @Override boolean unchanged(BoryaEntity who) {
+        ServerWorld world = HouseholdAccess.world(who);
+        return state == world.getBlockState(target) && selected == world.getBlockEntity(target);
+    }
+    @Override void close(BoryaEntity who) {
+        HouseholdAccess.world(who).setBlockState(target, state.with(Properties.OPEN, false), 3);
     }
 
-    private static boolean visible(BoryaEntity who, BlockPos target) {
+    @Override boolean unlockedTarget() { return unlocked(selected); }
+
+    @Override void sortContents(BoryaEntity who) {
+        ServerWorld world = HouseholdAccess.world(who);
+        ItemStack stack = who.bag().getStack(source);
+        Inventory into = storageAt(world, target);
+        placeSelected(who, Excess.ACCESS, into, stack, () -> FriendshipChests.rank(world, target, stack),
+            net.donila.friend.entity.BoryaSack::canMerge);
+    }
+
+    @Override boolean visible(BoryaEntity who, BlockPos target) {
         Vec3d eye = new Vec3d(who.getX(), who.getEyeY(), who.getZ());
         BlockHitResult hit = who.getEntityWorld().raycast(new RaycastContext(eye, Vec3d.ofCenter(target),
             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, who));
         return hit.getType() == HitResult.Type.MISS || target.equals(hit.getBlockPos());
-    }
-
-    private static boolean allowed(BoryaEntity who) {
-        return who.byHome() && HouseholdChests.mayWork(who)
-            && FriendshipProgress.active(FriendshipRules.HOUSEHOLD_HELP, who, FriendshipOwner.owner(who));
-    }
-
-    public boolean claims(BoryaEntity who) {
-        if (!(who.getEntityWorld() instanceof ServerWorld) || !approach.ready(who)
-                || !FriendshipProgress.learned(FriendshipRules.HOUSEHOLD_HELP)) return false;
-        ServerWorld world = (ServerWorld) who.getEntityWorld();
-        if (world.getTime() < nextScan || !allowed(who)) return false;
-        nextScan = world.getTime() + 200;
-        home = who.home().home();
-        if (home == null || home.cornerX().length < 3 || home.cornerX().length != home.cornerZ().length) return false;
-        Zones.Zone area = new Zones.Zone(coordinates(home.cornerX()), coordinates(home.cornerZ()), home.lower(), home.top(), 0);
-        BlockPos center = new BlockPos(home.x(), who.getY(), home.z());
-        for (BlockPos pos : BlockPos.iterate(center.add(-12, -3, -12), center.add(12, 3, 12))) {
-            if (pos.getY() < home.lower() || pos.getY() > home.top() || !loaded(world, pos)) continue;
-            BlockState block = world.getBlockState(pos);
-            if (!storage(block) && !block.isOf(Blocks.FURNACE) && !block.isOf(Blocks.BLAST_FURNACE)
-                    && !block.isOf(Blocks.SMOKER) && !(block.getBlock() instanceof DoorBlock)
-                    && !(block.getBlock() instanceof FenceGateBlock)) continue;
-            if (!HomeGuess.inside(area, pos.getX() + 0.5, pos.getZ() + 0.5)) continue;
-            BlockEntity entity = world.getBlockEntity(pos);
-            source = -1;
-            if (entity instanceof Inventory && unlocked(entity)) {
-                boolean furnace = entity instanceof AbstractFurnaceBlockEntity;
-                if (!furnace && !storage(block)) continue;
-                for (int i = furnace ? 0 : 2; i < BoryaSkills.bagSlots(); i++) {
-                    ItemStack stack = who.bag().getStack(i);
-                    if (stack.isEmpty()) continue;
-                    if (furnace ? canFuel((Inventory) entity, stack) : FriendshipChests.accepts(world, pos, stack)) {
-                        source = i;
-                        break;
-                    }
-                }
-                if (source < 0) continue;
-            } else if (!canClose(world, pos, block, who)) continue;
-            target = pos.toImmutable();
-            state = block;
-            selected = entity;
-            return true;
-        }
-        end(who);
-        return false;
     }
 
     private static boolean loaded(ServerWorld world, BlockPos pos) {
@@ -116,74 +104,54 @@ final class HouseholdHelp implements Task {
     }
 
     private static boolean storage(BlockState block) {
-        return block.isOf(Blocks.BARREL) || block.isOf(Blocks.CHEST) && block.get(Properties.CHEST_TYPE) == ChestType.SINGLE;
+        return block.isOf(Blocks.BARREL) || block.isOf(Blocks.CHEST);
+    }
+
+    private Inventory storageAt(ServerWorld world, BlockPos pos) {
+        if (!HomeStorage.allowed(world, pos, home)) return null;
+        BlockEntity other = world.getBlockEntity(HomeStorage.other(world, pos));
+        if (other == null || !unlocked(other)) return null;
+        return net.donila.friend.box.Box.at(world, home, pos);
     }
 
     private static boolean unlocked(BlockEntity entity) {
         NbtCompound data = entity.writeNbt(new NbtCompound());
-        return !data.contains("LootTable") && data.getString("Lock").isEmpty();
+        return ChoreRoutine.unlocked(data.contains("LootTable"), data.getString("Lock"));
     }
 
     private static boolean canClose(ServerWorld world, BlockPos pos, BlockState block, BoryaEntity who) {
         boolean door = block.getBlock() instanceof DoorBlock && !block.isOf(Blocks.IRON_DOOR)
             && block.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
-        return (door || block.getBlock() instanceof FenceGateBlock) && block.get(Properties.OPEN)
-            && !block.get(Properties.POWERED) && !world.isReceivingRedstonePower(pos)
-            && (!door || !world.isReceivingRedstonePower(pos.up()))
-            && world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(1.0), e -> e != who && e.isAlive()).isEmpty();
-    }
-
-    private static boolean canFuel(Inventory furnace, ItemStack stack) {
-        return !furnace.getStack(0).isEmpty() && furnace.getStack(1).isEmpty() && furnace.isValid(1, stack)
-            && !stack.hasTag() && FriendshipRules.safeFurnaceFuel(Registry.ITEM.getId(stack.getItem()).toString(), stack.getCount());
-    }
-
-    public void tick(BoryaEntity who) {
-        ServerWorld world = (ServerWorld) who.getEntityWorld();
-        if (target == null || !allowed(who) || home != who.home().home() || !loaded(world, target)
-                || state != world.getBlockState(target) || selected != world.getBlockEntity(target)) {
-            end(who);
-            return;
-        }
-        double x = target.getX() + 0.5, y = target.getY(), z = target.getZ() + 0.5;
-        if (who.squaredDistanceTo(x, y, z) > 6.25
-                || !visible(who, target)) {
-            if (!approach.advance(who, x, y, z, 1.0)) end(who);
-            return;
-        }
-        if (source == -1) {
-            if (canClose(world, target, state, who)) world.setBlockState(target, state.with(Properties.OPEN, false), 3);
-        } else if (source < BoryaSkills.bagSlots() && unlocked(selected)) {
-            ItemStack stack = who.bag().getStack(source);
-            Inventory into = (Inventory) selected;
-            if (selected instanceof AbstractFurnaceBlockEntity) {
-                fuel(world, target, (AbstractFurnaceBlockEntity) selected, stack);
-            } else if (FriendshipChests.accepts(world, target, stack)) {
-                for (int slot = 0; slot < into.size() && !stack.isEmpty(); slot++)
-                    transfer(into, slot, stack, stack.getCount());
-            }
-            who.bag().markDirty();
-        }
-        end(who);
+        return closable(door, block.getBlock() instanceof FenceGateBlock, () -> block.get(Properties.OPEN),
+                () -> block.get(Properties.POWERED) || world.isReceivingRedstonePower(pos)
+                        || door && world.isReceivingRedstonePower(pos.up()),
+                () -> world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(1.0), e -> e != who && e.isAlive()).isEmpty());
     }
 
     static void fuel(ServerWorld world, BlockPos pos, AbstractFurnaceBlockEntity furnace, ItemStack stack) {
-        if (furnace != null && loaded(world, pos) && world.getBlockEntity(pos) == furnace
-                && unlocked(furnace) && canFuel(furnace, stack)) transfer(furnace, 1, stack, 1);
+        new Stove(world, pos, furnace).refillSelected(stack);
     }
 
     static void transfer(Inventory into, int slot, ItemStack source, int limit) {
-        ItemStack old = into.getStack(slot);
-        if (!into.isValid(slot, source) || !old.isEmpty() && !net.donila.friend.entity.BoryaSack.canMerge(old, source)) return;
-        int before = old.getCount();
-        int room = Math.min(into.getMaxCountPerStack(), source.getMaxCount()) - before;
-        int amount = Math.min(room, Math.min(source.getCount(), limit));
-        if (amount <= 0) return;
-        ItemStack next = source.copy();
-        next.setCount(before + amount);
-        into.setStack(slot, next);
-        ItemStack actual = into.getStack(slot);
-        if (net.donila.friend.entity.BoryaSack.canMerge(actual, source)) source.decrement(Math.max(0, Math.min(amount, actual.getCount() - before)));
-        into.markDirty();
+        transferStack(Excess.ACCESS, into, slot, source, limit, net.donila.friend.entity.BoryaSack::canMerge, true);
+    }
+
+    static final class Stove extends Refuelling<ItemStack, Inventory> {
+        private final ServerWorld world;
+        private final BlockPos pos;
+
+        Stove(ServerWorld world, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
+            super(Excess.ACCESS, furnace, true);
+            this.world = world;
+            this.pos = pos;
+        }
+
+        boolean present() { return loaded(world, pos) && world.getBlockEntity(pos) == furnace; }
+        boolean unlocked() { return HouseholdHelp.unlocked((AbstractFurnaceBlockEntity)furnace); }
+        boolean burning() { return false; }
+        boolean protectedFuel(BoryaEntity who, int slot, ItemStack stack) { return stack.hasTag(); }
+        boolean coalBlock(ItemStack stack) { return stack.getItem() == net.minecraft.item.Items.COAL_BLOCK; }
+        boolean same(ItemStack a, ItemStack b) { return net.donila.friend.entity.BoryaSack.canMerge(a, b); }
+        String key(ItemStack stack) { return Registry.ITEM.getId(stack.getItem()).toString(); }
     }
 }

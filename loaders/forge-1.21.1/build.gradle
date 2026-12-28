@@ -145,3 +145,6 @@ if (providers.gradleProperty('companionAcceptance').isPresent()) {
 if (project.hasProperty('conservationAcceptance')) {
     sourceSets.main.java.srcDirs '../../tools/ci/conservation/shared', '../../tools/ci/conservation/forge'
 }
+
+ext.mcFriendTarget = 'forge-1.21.1'
+apply from: '../../gradle/shared-sources.gradle'

@@ -1,0 +1,93 @@
+// Applied after project-specific source sets. Keep these sources outside all port filters.
+def root = buildscript.sourceFile.parentFile.parentFile
+def registry = new groovy.json.JsonSlurper().parse(new File(root, 'targets.json'))
+def target = registry[project.ext.mcFriendTarget]
+if (!target?.project) throw new GradleException("Unknown build target: ${project.ext.mcFriendTarget}")
+def sources = sourceSets.main.java
+sources.srcDir new File(root, 'core/src/main/java')
+sources.srcDir new File(root, 'common/gameplay/src/main/java')
+if (target.java >= 17 && target.java < 25) {
+    sources.srcDir new File(root, 'common/shared/src/main/java')
+}
+target.adapters?.each { kind, variant ->
+    def path = new File(root, "adapters/${kind}/${variant}/src/main/java")
+    if (!path.directory) throw new GradleException("Missing adapter: ${path}")
+    sources.srcDir path
+}
+
+// Test both variants on the mapped game classpath without packaging the probe.
+if (target.adapters?.nbt && project.ext.mcFriendTarget.startsWith('fabric-')) {
+    def probe = tasks.register('compileNbtProbe', JavaCompile) {
+        source new File(root, 'tests/nbt/NbtAcceptance.java')
+        source new File(root, 'core/src/main/java/net/donila/friend/skills/SkillTag.java')
+        source new File(root, "adapters/nbt/${target.adapters.nbt}/src/main/java")
+        classpath = sourceSets.main.compileClasspath
+        destinationDirectory.set(layout.buildDirectory.dir('nbt-probe'))
+    }
+    def acceptance = tasks.register('nbtAcceptance', JavaExec) {
+        group = 'verification'
+        classpath = files(probe) + sourceSets.main.compileClasspath
+        mainClass.set('NbtAcceptance')
+    }
+    tasks.named('check') { dependsOn acceptance }
+}
+
+// Both backports use the same ownership contract with different vanilla storage APIs.
+if (project.ext.mcFriendTarget in ['fabric-1.16.5', 'fabric-1.20.1']) {
+    def probe = tasks.register('compileCompanionProbe', JavaCompile) {
+        source new File(root, 'tests/companions/CompanionAcceptance.java')
+        source new File(root, 'tests/companions/TaskAcceptance.java')
+        source new File(root, 'tests/companions/ExpeditionProbe.java')
+        source new File(root, 'tests/companions/WheelAcceptance.java')
+        source new File(root, 'tests/companions/SpeechProbe.java')
+        source new File(root, 'tests/companions/TrackingProbe.java')
+        source new File(root, "tests/companions/${project.ext.mcFriendTarget}/CommandProbe.java")
+        source new File(root, "tests/companions/${project.ext.mcFriendTarget}/StockProbe.java")
+        source new File(root, 'tests/companions/SkillTreeAcceptance.java')
+        source new File(root, 'tests/companions/StockAcceptance.java')
+        source new File(root, 'tests/companions/BattleAcceptance.java')
+        source new File(root, 'tests/companions/ThreatAcceptance.java')
+        source new File(root, 'tests/companions/LoggingAcceptance.java')
+        source new File(root, 'tests/companions/FoodAcceptance.java')
+        source new File(root, 'tests/companions/RestAcceptance.java')
+        source new File(root, 'tests/companions/MineWorkAcceptance.java')
+        source new File(root, 'tests/companions/HouseholdAcceptance.java')
+        source new File(root, 'tests/companions/InteractionAcceptance.java')
+        source new File(root, 'tests/companions/SkillScreenAcceptance.java')
+        source new File(root, 'tests/companions/WindowAcceptance.java')
+        source new File(root, 'tests/companions/MovementAcceptance.java')
+        source new File(root, 'tests/companions/WalkerMotionAcceptance.java')
+        source new File(root, 'tests/companions/CompanionBodyAcceptance.java')
+        source new File(root, 'tests/companions/MiningBindingsAcceptance.java')
+        source new File(root, 'tests/companions/BedChoiceAcceptance.java')
+        source new File(root, 'tests/companions/LandmarkAcceptance.java')
+        source new File(root, 'tests/companions/OrbitAcceptance.java')
+        source new File(root, 'tests/companions/SkillPaintingAcceptance.java')
+        if (project.ext.mcFriendTarget == 'fabric-1.16.5') {
+            source new File(root, 'tests/companions/fabric-1.16.5/RouteProbe.java')
+        }
+        source new File(root, 'tests/companions/CompanionLifecycleAcceptance.java')
+        source new File(root, 'tests/companions/BondAcceptance.java')
+        source new File(root, 'tests/companions/SurvivalAcceptance.java')
+        source new File(root, 'tests/companions/HeatAcceptance.java')
+        source new File(root, "tests/companions/SpeechSequenceAcceptance.java")
+        classpath = sourceSets.main.runtimeClasspath
+        destinationDirectory.set(layout.buildDirectory.dir('companion-probe'))
+        options.compilerArgs.add('-proc:none')
+    }
+    def acceptance = tasks.register('companionAcceptance', JavaExec) {
+        group = 'verification'
+        classpath = files(probe) + sourceSets.main.runtimeClasspath
+        mainClass.set('net.donila.friend.skills.CompanionAcceptance')
+        args project.ext.mcFriendTarget
+    }
+    if (project.ext.mcFriendTarget == 'fabric-1.16.5') {
+        def routes = tasks.register('routeAcceptance', JavaExec) {
+            group = 'verification'
+            classpath = files(probe) + sourceSets.main.runtimeClasspath
+            mainClass.set('net.donila.friend.move.RouteProbe')
+        }
+        tasks.named('check') { dependsOn routes }
+    }
+    tasks.named('check') { dependsOn acceptance }
+}

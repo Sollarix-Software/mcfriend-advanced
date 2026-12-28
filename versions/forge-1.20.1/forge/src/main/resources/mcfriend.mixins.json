@@ -6,6 +6,8 @@
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "mcfriend.refmap.json",
 	"mixins": [
+		"CompanionLevelSettings",
+		"CompanionWorldData",
 		"ExampleMixin",
 		"PlayerDeathDrops",
 		"DeathDropOrigin",

@@ -5,7 +5,6 @@ import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.module.AdAstraConditions;
 import net.donila.friend.module.CreateTerrain;
 import net.donila.friend.task.CombatIntegrations;
-import java.util.Comparator;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
@@ -15,7 +14,6 @@ import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
 import net.donila.friend.debug.HomeRepairCommand;
-import net.donila.friend.debug.JumpTest;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.PlayerTrace;
@@ -23,7 +21,6 @@ import net.donila.friend.debug.Replay;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.SkillsCommand;
 import net.donila.friend.debug.SkillsPanel;
-import net.donila.friend.debug.SpeedTest;
 import net.donila.friend.debug.TickMeter;
 import net.donila.friend.debug.TraceMode;
 import net.donila.friend.debug.VillagerInBed;
@@ -60,7 +57,6 @@ import net.donila.friend.tab.BoryaTab;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.talk.Sounds;
-import net.donila.friend.talk.Talk;
 import net.donila.friend.talk.TalkCommand;
 import net.donila.friend.talk.TalkPanel;
 import net.donila.friend.task.Fight;
@@ -153,14 +149,12 @@ public class McFriend {
                 .execute(
                     () -> {
                         ServerPlayer player = context.player();
-                        int radius = Math.max(8, Math.min(64, ask.radius()));
+                        int radius = CompanionEvents.radius(ask.radius());
                         long[] cell2 = Placed.of(player.serverLevel()).nearby(player.blockPosition(), radius);
                         Platform.get().sendToPlayer(player, new PlacedMarks(cell2));
-                        BoryaEntity borya = player.serverLevel()
-                            .getEntities(ModEntities.BORYA, b -> b.isAlive() && b.allowsControl(player))
-                            .stream()
-                            .min(Comparator.comparingDouble(player::distanceToSqr))
-                            .orElse(null);
+                        BoryaEntity borya = CompanionEvents.nearest(
+                            player.serverLevel().getEntities(ModEntities.BORYA, b -> b.isAlive()),
+                            who -> who.allowsControl(player), player::distanceToSqr);
                         Platform.get().sendToPlayer(
                             player,
                             HomeZones.from(HomeGuess.rate(player.serverLevel(), player.blockPosition(), radius, player), borya == null ? null : borya.home())
@@ -192,7 +186,7 @@ public class McFriend {
         Platform.get().events().serverStopped(server -> ActiveSearch.clear());
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
-            ActiveSearch.disconnect(handler);
+            ActiveSearch.disconnect(handler.getUUID());
         });
         Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
             if (!world3.isClientSide && world3 instanceof ServerLevel server) {
@@ -204,12 +198,10 @@ public class McFriend {
 
                 BlockPos head = s.getValue(BedBlock.PART) == BedPart.HEAD ? where : where.relative((Direction)s.getValue(BedBlock.FACING));
 
-                for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0))) {
-                    if (borya.allowsControl(player) && Sleep.yields3(borya, head, player)) {
-                        return InteractionResult.SUCCESS;
-                    }
+                if (CompanionEvents.yieldBed(server.getEntitiesOfClass(BoryaEntity.class, new AABB(head).inflate(2.0)),
+                        who -> who.allowsControl(player), who -> Sleep.yields3(who, head, player))) {
+                    return InteractionResult.SUCCESS;
                 }
-
                 return InteractionResult.PASS;
             } else {
                 return InteractionResult.PASS;
@@ -219,7 +211,7 @@ public class McFriend {
         Platform.get().events().serverTickEnd(Presence::tick);
         Platform.get().events().serverTickEnd(net.donila.friend.box.HomeStorage::tick);
         Platform.get().events().worldTickEnd(HostilesAroundBorya::tick);
-        Platform.get().events().serverTickStart(TickMeter::begin);
+        Platform.get().events().serverTickStart(server -> TickMeter.begin());
         TalkCommand.register();
         Fight.register();
         WorldSkills.register();
@@ -230,13 +222,7 @@ public class McFriend {
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
-        Platform.get().events().serverTickEnd(server -> {
-            Talk.tick(server);
-            SpeedTest.tickAll();
-            JumpTest.tickAll();
-            ModItems.Wand.watchTools(server);
-            TickMeter.end(server);
-        });
+        Platform.get().events().serverTickEnd(server -> CompanionEvents.endTick(server, (name, job) -> job.run()));
         Platform.get().events().attackBlock((player, level, hand, pos, side) -> {
             ChiselTest.began(player, level, pos);
             return InteractionResult.PASS;

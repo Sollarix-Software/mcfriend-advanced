@@ -71,7 +71,7 @@ extends ScreenHandler {
 
     public boolean canUse(PlayerEntity player) {
         return this.whose == null || this.whose.isAlive() && !this.whose.removed
-                && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
+                && this.whose.allowsControl(player) && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
     }
 
     public static final class Armor

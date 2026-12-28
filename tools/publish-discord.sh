@@ -122,6 +122,7 @@ order = [
     "1.21.1-fabric",
     "1.21.1-forge",
     "1.21.1-neoforge",
+    "1.20.1-fabric",
     "1.20.1-forge",
     "1.20.1-neoforge",
     "1.16.5-fabric",

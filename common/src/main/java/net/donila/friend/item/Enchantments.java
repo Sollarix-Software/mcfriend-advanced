@@ -1,5 +1,4 @@
 package net.donila.friend.item;
-
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -22,6 +21,6 @@ public final class Enchantments {
 
     public static double efficiency(ItemStack thing2) {
         int by = levelN(thing2, net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY);
-        return by > 0 ? by * by + 1.0 : 0.0;
+        return PickaxeRules.efficiency(by);
     }
 }

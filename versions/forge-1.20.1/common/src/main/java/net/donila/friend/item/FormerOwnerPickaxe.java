@@ -1,6 +1,5 @@
 package net.donila.friend.item;
 
-import net.donila.friend.skills.MineProgress;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -9,11 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-public final class FormerOwnerPickaxe {
-    private static final String MARK = "mcfriend_kirka_hozyaiki";
-    public static final int BLOCK = 40;
-    public static final int CRACKLE = 5;
-
+public final class FormerOwnerPickaxe extends PickaxeRules {
     private FormerOwnerPickaxe() {
     }
 
@@ -27,7 +22,7 @@ public final class FormerOwnerPickaxe {
         )));
         s.getOrCreateTagElement("display").put("Lore", lore);
         s.getOrCreateTag().putBoolean(MARK, true);
-        s.setDamageValue(Math.max(0, s.getMaxDamage() - 40));
+        s.setDamageValue(initialDamage(s.getMaxDamage()));
         return s;
     }
 
@@ -41,7 +36,7 @@ public final class FormerOwnerPickaxe {
     }
 
     public static boolean hid(ItemStack s) {
-        return she(s) && !MineProgress.take("к1");
+        return hidden(she(s));
     }
 
     public static int remained(ItemStack s) {

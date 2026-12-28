@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.platform.Platform;
@@ -16,6 +17,8 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
     public enum Action { START, STATUS, CANCEL, COLLECT }
 
     public static final ResourceLocation ID = McFriend.id("crafting_order");
+
+    public static ResourceLocation channel() { return ID; }
 
     public static void register() {
         Platform.get().events().serverStopped(server -> OrderPlanner.clearIndex());
@@ -38,49 +41,22 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
     }
 
     private void handle(ServerPlayer player) {
-        if (player.isSpectator() || !player.isAlive()) return;
-        BoryaEntity who = Wheel.takeSelection(player);
-        if (who == null || player.distanceToSqr(who) > 64) {
-            player.sendSystemMessage(Component.translatable("mcfriend.order.nearby"));
-            return;
-        }
-        CraftingOrder order = who.tasks().craftingOrder();
-        if (order.hasRefund(player.getUUID())) {
-            if (action == Action.COLLECT) order.claimRefund(player.getUUID(), player.getInventory());
-            player.sendSystemMessage(Component.translatable(order.hasRefund(player.getUUID())
-                ? "mcfriend.order.refund" : "mcfriend.order.collected"));
-            return;
-        }
-        if (action != Action.START && order.occupied() && !order.belongsTo(player.getUUID())) {
-            player.sendSystemMessage(Component.translatable("mcfriend.order.busy"));
-            return;
-        }
-        switch (action) {
-            case START -> {
-                ResourceLocation id = ResourceLocation.tryParse(item);
-                var target = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-                var home = who.home().home();
-                if (who.perished() || who.inFaint() || who.refusesHelp(player) || order.belongsTo(player.getUUID())
-                    || (home != null && home.whose() != null && !home.whose().equals(player.getUUID()))) {
-                    player.sendSystemMessage(Component.translatable("mcfriend.order.busy"));
-                    return;
-                }
-                if (!order.startForHome(player.getUUID(), home == null ? null : home.whose(), target, quantity)) {
-                    player.sendSystemMessage(Component.translatable("mcfriend.order.invalid"));
-                    return;
-                }
-            }
-            case CANCEL -> order.cancel(player.getUUID());
-            case COLLECT -> {
-                boolean hadOrder = order.occupied();
-                order.collect(player);
-                if (hadOrder && !order.occupied()) {
-                    player.sendSystemMessage(Component.translatable("mcfriend.order.collected"));
-                    return;
-                }
-            }
-            case STATUS -> { }
-        }
-        player.sendSystemMessage(order.status());
+        REQUESTS.handle(player, player.getUUID(), player.isSpectator(), player.isAlive(), action, item, quantity);
     }
+
+    private static final OrderConversation<ServerPlayer> REQUESTS = new OrderConversation<ServerPlayer>() {
+        BoryaEntity selection(ServerPlayer player) { return Wheel.takeSelection(player); }
+        double distance(ServerPlayer player, BoryaEntity who) {
+            return who.level() == player.level() ? player.distanceToSqr(who) : Double.POSITIVE_INFINITY;
+        }
+        boolean refuses(BoryaEntity who, ServerPlayer player) { return who.refusesHelp(player); }
+        void refund(CraftingOrder order, UUID owner, ServerPlayer player) { order.claimRefund(owner, player.getInventory()); }
+        void collect(CraftingOrder order, ServerPlayer player) { order.collect(player); }
+        boolean start(CraftingOrder order, UUID owner, UUID resident, String item, int count) {
+            ResourceLocation id = ResourceLocation.tryParse(item);
+            return order.startForHome(owner, resident, id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id), count);
+        }
+        void respond(ServerPlayer player, String key) { player.sendSystemMessage(Component.translatable(key)); }
+        void status(ServerPlayer player, CraftingOrder order) { player.sendSystemMessage(order.status()); }
+    };
 }

@@ -17,6 +17,21 @@ WORKFLOW = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
 
 class ReleaseSafety(unittest.TestCase):
+    def test_publication_matrix(self):
+        expected = {f"{mc}-{loader} {mc} {loader} {bytecode - 44}"
+                    for mc, loaders in candidate.TARGETS.items() for loader, bytecode in loaders.items()}
+        for tag, count in (("v1.0.4", 5), ("v1.0.9", 7), ("v1.1.0-rc.1", len(expected))):
+            rows = subprocess.check_output(
+                ["bash", "-ec", "source tools/publish-common.sh; publish_targets"],
+                env=dict(os.environ, TAG=tag), text=True).splitlines()
+            self.assertEqual(len(rows), count)
+            if tag.startswith("v1.1."):
+                self.assertEqual(set(rows), expected)
+        for mc, loaders in candidate.TARGETS.items():
+            for loader in loaders:
+                if (mc, loader) != ("1.16.5", "forge"):
+                    self.assertIn(f"asset_suffix: {mc}-{loader}", WORKFLOW)
+
     def test_candidate_transfer(self):
         for fault in ("none", "corrupt", "extra", "missing"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp, chdir(temp):
@@ -40,7 +55,7 @@ class ReleaseSafety(unittest.TestCase):
                     if fault == "none":
                         candidate.check("1.1.0", "a" * 40)
                         prepare_dist.assert_called_once_with(Path("dist"), "1.1.0", "a" * 40)
-                        self.assertEqual(len(list(Path("dist").glob("*.jar"))), 7)
+                        self.assertEqual(len(list(Path("dist").glob("*.jar"))), 8)
                     else:
                         with self.assertRaises(ValueError):
                             candidate.check("1.1.0", "a" * 40)

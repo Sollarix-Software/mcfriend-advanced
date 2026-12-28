@@ -1,5 +1,7 @@
 package net.donila.friend.module.recovery;
 
+import net.donila.friend.platform.NbtCompat;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -28,7 +30,7 @@ record RecoveryTarget(String provider, UUID owner, UUID death, ResourceLocation 
 
     static Map<UUID, RecoveryTarget> loadAll(CompoundTag tag) {
         Map<UUID, RecoveryTarget> targets = new HashMap<>();
-        for (var entry : tag.getList("targets", 10)) {
+        for (var entry : NbtCompat.list(tag, "targets", 10)) {
             if (!(entry instanceof CompoundTag saved) || !saved.hasUUID("owner") || !saved.hasUUID("death")) continue;
             String provider = saved.getString("provider");
             ResourceLocation dimension = ResourceLocation.tryParse(saved.getString("dimension"));

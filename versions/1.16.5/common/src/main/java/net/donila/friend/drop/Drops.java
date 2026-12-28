@@ -2,10 +2,9 @@
  * Decompiled with CFR 0.152.
  */
 package net.donila.friend.drop;
+import net.donila.friend.shim.ServerValues;
 import net.donila.friend.shim.ItemOwner;
 import net.donila.friend.shim.Stacks;
-
-import java.util.ArrayList;
 import net.donila.friend.entity.BoryaEntity;
 import java.util.List;
 import java.util.function.Predicate;
@@ -27,35 +26,31 @@ public final class Drops {
     }
 
     public static List<Taken> gather(LivingEntity who, Box where, UnaryOperator<ItemStack> into, Predicate<ItemEntity> wanted) {
-        ArrayList<Taken> took = new ArrayList<Taken>();
-        for (ItemEntity dropped : who.getEntityWorld().getNonSpectatingEntities(ItemEntity.class, where)) {
-            PlayerEntity thrower;
-            ItemStack left;
-            ItemStack lying;
-            int had;
-            int taken;
-            if (who instanceof BoryaEntity && net.donila.friend.skills.FriendshipLoot.origin(dropped) != null) continue;
-            if (!dropped.isAlive() || !wanted.test(dropped) || (taken = (had = (lying = dropped.getStack()).getCount()) - (left = (ItemStack)into.apply(lying)).getCount()) <= 0) continue;
-            who.sendPickup((Entity)dropped, taken);
-            if (left.isEmpty()) {
-                dropped.remove();
-            } else {
-                dropped.setStack(left);
+        return new ItemGathering<ItemEntity, ItemStack>() {
+            boolean alive(ItemEntity dropped) { return dropped.isAlive(); }
+            boolean reserved(ItemEntity dropped) {
+                return who instanceof BoryaEntity && net.donila.friend.skills.FriendshipLoot.origin(dropped) != null;
             }
-            Drops.pop(who);
-            Entity entity = ItemOwner.of(dropped);
-            took.add(new Taken(Stacks.copyWithCount(lying, taken), entity instanceof PlayerEntity ? (thrower = (PlayerEntity)entity) : null, dropped.getItemAge(),
-                        who instanceof BoryaEntity && ((BoryaEntity) who).throwName2().isGift(dropped)));
-            Taken pickup = took.get(took.size() - 1);
-            if (pickup.gift() && pickup.from() != null && pickup.what().getItem().getFoodComponent() != null) {
-                net.donila.friend.skills.FriendshipMind.fed((BoryaEntity) who, pickup.from());
+            boolean foodGift(Taken item) { return item.what().getItem().getFoodComponent() != null; }
+            void fed(Taken item) { net.donila.friend.skills.FriendshipMind.fed((BoryaEntity)who, item.from()); }
+            ItemStack stack(ItemEntity dropped) { return dropped.getStack(); }
+            int count(ItemStack stack) { return stack.getCount(); }
+            void pickup(ItemEntity dropped, int taken) { who.sendPickup(dropped, taken); }
+            void discard(ItemEntity dropped) { dropped.remove(); }
+            void replace(ItemEntity dropped, ItemStack left) { dropped.setStack(left); }
+
+            Taken received(ItemEntity dropped, ItemStack lying, int taken) {
+                pop(who);
+                Entity owner = ItemOwner.of(dropped);
+                Taken pickup = new Taken(Stacks.copyWithCount(lying, taken), owner instanceof PlayerEntity ? (PlayerEntity)owner : null,
+                    ServerValues.age(dropped), who instanceof BoryaEntity && ((BoryaEntity)who).throwName2().isGift(dropped));
+                return pickup;
             }
-        }
-        return took;
+        }.collect(who.getEntityWorld().getNonSpectatingEntities(ItemEntity.class, where), into, wanted);
     }
 
     private static void pop(LivingEntity who) {
-        float pitch = ((who.getEntityWorld().random.nextFloat() - who.getEntityWorld().random.nextFloat()) * 0.7f + 1.0f) * 2.0f;
+        float pitch = ItemGathering.pitch(who.getEntityWorld().random.nextFloat(), who.getEntityWorld().random.nextFloat());
         who.getEntityWorld().playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.2f, pitch);
     }
 
@@ -66,4 +61,3 @@ public final class Drops {
     public record Taken(ItemStack what, PlayerEntity from, int age, boolean gift) {
     }
 }
-

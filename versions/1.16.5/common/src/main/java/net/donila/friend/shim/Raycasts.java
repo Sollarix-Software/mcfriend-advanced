@@ -2,6 +2,10 @@ package net.donila.friend.shim;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
@@ -66,6 +70,30 @@ public final class Raycasts {
             pos.set(x, y, z);
             result = blockHit.apply(ctx, pos);
         } while (result == null);
+        return result;
+    }
+
+    /** Pick the nearest entity before a block. Ignore the viewer's vehicle unless already inside it. */
+    public static EntityHitResult entity(Entity viewer, Vec3d from, Vec3d to, Box area,
+                                         Predicate<Entity> visible, double maxSquared) {
+        EntityHitResult result = null;
+        for (Entity target : viewer.getEntityWorld().getOtherEntities(viewer, area, visible)) {
+            Box bounds = target.getBoundingBox().expand(target.getTargetingMargin());
+            Optional<Vec3d> contact = bounds.raycast(from, to);
+            if (bounds.contains(from) && maxSquared >= 0.0) {
+                result = new EntityHitResult(target, contact.orElse(from));
+                maxSquared = 0.0;
+            } else if (contact.isPresent()) {
+                double d = from.squaredDistanceTo(contact.get());
+                if (d >= maxSquared && maxSquared != 0.0) continue;
+                if (target.getRootVehicle() == viewer.getRootVehicle()) {
+                    if (maxSquared == 0.0) result = new EntityHitResult(target, contact.get());
+                } else {
+                    result = new EntityHitResult(target, contact.get());
+                    maxSquared = d;
+                }
+            }
+        }
         return result;
     }
 }
