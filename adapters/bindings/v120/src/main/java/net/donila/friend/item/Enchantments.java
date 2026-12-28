@@ -15,4 +15,8 @@ public final class Enchantments {
         int by = levelN(thing2, net.minecraft.world.item.enchantment.Enchantments.BLOCK_EFFICIENCY);
         return PickaxeRules.efficiency(by);
     }
+
+    public static double mining(net.minecraft.world.entity.player.Player player) {
+        return efficiency(player.getMainHandItem());
+    }
 }

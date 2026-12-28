@@ -1,6 +1,6 @@
 package net.donila.friend.skills;
 
-import net.minecraft.world.level.saveddata.SavedData;
+import net.donila.friend.platform.SavedRecord;
 
-abstract class SkillStorage extends SavedData {
+abstract class SkillStorage extends SavedRecord {
 }

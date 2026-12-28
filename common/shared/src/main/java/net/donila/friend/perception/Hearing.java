@@ -96,4 +96,18 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
         this.remember(new Ears.Sound(GameEvent.ENTITY_PLACE, cart.position(), source, world.getGameTime(), cart));
         return true;
     }
+
+    final boolean heard(ServerLevel world, Context emitter, Ears.Sound sound) {
+        if (sound.thisName(GameEvent.EXPLODE)) {
+            if (sound.where().equals(FIREWORK_ORIGIN.get())) return false;
+        } else if (sound.thisName(GameEvent.ENTITY_PLACE)) {
+            return placedCart(world, emitter, sound.where());
+        } else if (!sound.thisName(GameEvent.PRIME_FUSE) && !sound.thisName(GameEvent.BLOCK_DESTROY)
+                && !sound.thisName(GameEvent.BLOCK_PLACE) && !sound.thisName(GameEvent.CONTAINER_OPEN)
+                && !sound.thisName(GameEvent.BLOCK_OPEN) && !sound.thisName(GameEvent.EAT)) {
+            return false;
+        }
+        remember(sound);
+        return true;
+    }
 }

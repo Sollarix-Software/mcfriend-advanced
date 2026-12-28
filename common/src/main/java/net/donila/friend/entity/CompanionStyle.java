@@ -24,17 +24,16 @@ public final class CompanionStyle {
     }
 
     static boolean update(ServerPlayer player, String name, int skin) {
-        if (!StyleSync.editable(Companions.connected(player), player.isAlive(), player.isSpectator())) return false;
-        if (!StyleSync.update(player.serverLevel().getServer(), player.getUUID(), BoryaWindowServer.whose(player), name, skin)) return false;
-        send(player);
-        return true;
+        return StyleUpdates.apply(player, name, skin);
     }
+
+    static BoryaEntity companion(ServerPlayer player) { return BoryaWindowServer.whose(player); }
 
     public static void send(ServerPlayer player) {
         Platform platform = Platform.get();
         StyleSync.send(player.serverLevel().getServer(), player.getUUID(),
             () -> platform.canSend(player, State.TYPE),
-            () -> BoryaWindowServer.whose(player), state -> platform.sendToPlayer(player, state));
+            () -> companion(player), state -> platform.sendToPlayer(player, state));
     }
 
     public record Update(String name, int skin) implements CustomPacketPayload {

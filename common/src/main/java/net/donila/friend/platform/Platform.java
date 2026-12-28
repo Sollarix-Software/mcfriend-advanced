@@ -72,4 +72,8 @@ public interface Platform {
         private Holder() {
         }
     }
+
+    default String initialLanguage(ServerPlayer player) {
+        return player.clientInformation().language();
+    }
 }

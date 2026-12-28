@@ -11,7 +11,7 @@ public record MineWindow() implements CustomPacketPayload {
     }
 
     public static void open(net.minecraft.server.level.ServerPlayer player) {
-        net.donila.friend.platform.Platform.get().sendToPlayer(player, new MineWindow());
+        SkillSync.openMineWindow(player);
     }
 
     public static final Type<MineWindow> TYPE = new Type(McFriend.id("mine_window_open"));

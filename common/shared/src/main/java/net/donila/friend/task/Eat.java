@@ -1,4 +1,6 @@
 package net.donila.friend.task;
+
+import net.donila.friend.food.FoodSafety;
 import net.donila.friend.platform.GameCompat;
 import java.util.List;
 import java.util.Set;
@@ -228,7 +230,8 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     }
 
     static boolean bad(ItemStack s) {
-        return Meal.bad(s);
+        // The raw chicken exception applies only to Borya, not to the storage filter.
+        return !s.is(Items.CHICKEN) && FoodSafety.poisons(s);
     }
 
     static boolean special(ItemStack s) {

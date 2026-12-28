@@ -9,7 +9,7 @@ final class WheelExtras {
 
     static final boolean LEGACY_MENU = false;
 
-    static String action(WheelPick choice) { return choice.id(); }
+    static String action(WheelPick choice) { return choice.choice(); }
 
     static String recoveryBlock(ServerPlayer player) {
         return net.donila.friend.module.recovery.RecoveryModule.revivalBlock(player);

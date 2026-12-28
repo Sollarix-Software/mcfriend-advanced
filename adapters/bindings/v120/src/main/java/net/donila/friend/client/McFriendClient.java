@@ -78,16 +78,16 @@ public class McFriendClient {
         SkillSync.registerClient();
         net.donila.friend.skills.FriendshipNetwork.registerClient();
         Platform.get().network().onClient(MineWindow.class, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
-        Platform.get().network().onClient(WheelShow.class, (payload, context) -> context.client().execute(() -> {
+        WheelShow.KIND.onClient((payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
                 context.client().setScreen(new WheelScreen(payload));
             }
         }));
-        Platform.get().network().onClient(PathReport.class, (payload, context) -> PathDebugRenderer.accept(payload));
-        Platform.get().network().onClient(RouteReport.class, (payload, context) -> RouteDebugRenderer.accept(payload));
-        Platform.get().network().onClient(ChiselMode.class, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
+        PathReport.KIND.onClient((payload, context) -> PathDebugRenderer.accept(payload));
+        RouteReport.KIND.onClient((payload, context) -> RouteDebugRenderer.accept(payload));
+        ChiselMode.KIND.onClient((payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
         CompanionProfile.register();
-        Platform.get().network().onClient(PrivateSpeech.class, (payload, context) -> context.execute(() -> {
+        PrivateSpeech.KIND.onClient((payload, context) -> context.execute(() -> {
             if (context.client().level == null) return;
             Object target = context.client().level.getEntity(payload.entityId());
             if (target instanceof net.donila.friend.entity.BoryaEntity) {
@@ -97,12 +97,11 @@ public class McFriendClient {
                 }
             }
         }));
-        Platform.get().network().onClient(CarrySpeech.class, (payload, context) -> context.client().execute(() -> BubbleHud.showCarrySpeech(payload)));
-        Platform.get().network().onClient(ChatReply.class, (payload, context) -> context.client().execute(() -> BubbleHud.showChatReply(payload)));
-        Platform.get().network().onClient(
-            TraceMode.class, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
+        CarrySpeech.KIND.onClient((payload, context) -> context.client().execute(() -> BubbleHud.showCarrySpeech(payload)));
+        ChatReply.KIND.onClient((payload, context) -> context.client().execute(() -> BubbleHud.showChatReply(payload)));
+        TraceMode.KIND.onClient((payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );
-        Platform.get().network().onClient(BoxReport.class, (payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
+        BoxReport.KIND.onClient((payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
         Platform.get().network().onClient(PlacedMarks.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(BoryaBeds.class, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
         Platform.get().network().onClient(
@@ -110,10 +109,10 @@ public class McFriendClient {
         );
         Platform.get().network().onClient(HomeZones.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         GlowSettings.load();
-        Platform.get().network().onClient(TrackPayload.class, (payload, context) -> context.client().execute(() -> {
+        TrackPayload.KIND.onClient((payload, context) -> context.client().execute(() -> {
             PointerHud.accept(payload, context.client().level);
         }));
-        Platform.get().network().onClient(HoldKeys.class, (payload, context) -> {
+        HoldKeys.KIND.onClient((payload, context) -> {
             Minecraft client = Minecraft.getInstance();
             client.options.keyUp.setDown(payload.forward());
             client.options.keySprint.setDown(payload.sprint());

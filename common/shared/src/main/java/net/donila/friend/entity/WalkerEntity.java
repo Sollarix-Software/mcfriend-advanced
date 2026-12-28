@@ -1,7 +1,8 @@
 package net.donila.friend.entity;
 
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.PathfinderMob;
 import net.donila.friend.platform.NbtCompat;
-
 import net.donila.friend.module.AdAstraConditions;
 import net.donila.friend.module.CreateTerrain;
 import java.util.ArrayList;
@@ -32,7 +33,6 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
 import net.donila.friend.talk.PlayerLanguage;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -101,6 +101,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WalkerEntity extends WalkingState {
+    public static AttributeSupplier.Builder createAttributes() {
+        return extraAttributes(PathfinderMob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 20.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534));
+    }
+
     /** 0 — хвост качается, 1 — прижат к телу. tailTuckO — значение на прошлом тике, для кадра. */
 
     private float tailTuckO;

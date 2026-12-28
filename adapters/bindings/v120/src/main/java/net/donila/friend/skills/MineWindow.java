@@ -11,8 +11,7 @@ public record MineWindow() implements Network.Payload {
     }
 
     public static void open(net.minecraft.server.level.ServerPlayer player) {
-        SkillSync.sendNow(player);
-        net.donila.friend.platform.Platform.get().sendToPlayer(player, new MineWindow());
+        SkillSync.openMineWindow(player);
     }
 
     public static final ResourceLocation ID = McFriend.id("mine_window_open");

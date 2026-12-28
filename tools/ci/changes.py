@@ -130,14 +130,18 @@ def plan(paths):
 
 
 def review_clients(paths):
-    """Run the same client probes as main when their inputs change."""
+    """Run client probes and exercise all 1.20.1 save formats on persistence changes."""
     clients = {F16, F21, G20}
+    upgrades = clients | BACKPORT
     if paths is None:
-        return clients
+        return upgrades
     selected = set()
     for path in paths:
         if path in {".github/workflows/live.yml", "tools/world_upgrade_smoke.py"}:
-            return clients
+            return upgrades
+        if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
+                          "/CompanionBindings.java", "/McFriend.java")) or path.startswith("adapters/nbt/"):
+            selected.update(BACKPORT & affected(path))
         if path.startswith("tools/ci/fabric-client/"):
             selected.add(F21)
         if path.startswith("tools/ci/forge-client/"):

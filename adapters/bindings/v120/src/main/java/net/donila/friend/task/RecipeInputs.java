@@ -1,0 +1,28 @@
+package net.donila.friend.task;
+
+import net.minecraft.world.item.crafting.RecipeManager;
+import java.util.stream.Stream;
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.SimpleContainer;
+
+final class RecipeInputs {
+    private RecipeInputs() {}
+
+    static Stream<OrderPlanner.Entry> entries(RecipeManager manager) {
+        return manager.getRecipes().stream()
+            .map(holder -> new OrderPlanner.Entry(holder.getId().toString(), holder));
+    }
+
+    static SimpleContainer furnace(ItemStack stack) {
+        return new SimpleContainer(stack);
+    }
+
+    static TransientCraftingContainer grid(int width, int height, List<ItemStack> inputs) {
+        // Fill before constructing the container. A null menu cannot receive slotsChanged.
+        var cells = net.minecraft.core.NonNullList.withSize(inputs.size(), ItemStack.EMPTY);
+        for (int i = 0; i < inputs.size(); i++) cells.set(i, inputs.get(i));
+        return new TransientCraftingContainer(null, width, height, cells);
+    }
+}

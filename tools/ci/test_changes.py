@@ -53,6 +53,9 @@ class Changes(unittest.TestCase):
             self.assertEqual(plan(changes('push', 'missing')), (ALL, True))
 
     def test_review_clients(self):
+        self.assertEqual(review_clients(["common/shared/src/main/java/entity/BoryaEntity.java"]), BACKPORT)
+        self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/platform/SavedRecord.java"]), BACKPORT)
+        self.assertEqual(review_clients([".github/workflows/live.yml"]), BACKPORT | {F16, F21})
         self.assertEqual(review_clients(["docs/REVIEW.md"]), set())
         self.assertEqual(review_clients(["tools/ci/forge-client/java/Probe.java"]), {G20})
         self.assertEqual(review_clients(["adapters/bindings/v116/src/main/java/okno/Window.java"]), {F16})

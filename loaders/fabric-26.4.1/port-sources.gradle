@@ -216,7 +216,12 @@ tasks.register('preparePortSources', Sync) {
     from(shared) {
         // Lootr has no 26.4.1 API artifact. Leave the optional order unregistered.
         exclude '**/fabric/LootrPort.java'
+        exclude '**/task/RecipeInputs.java' // The 26.4.1 OrderPlanner overlay uses FabricPortRecipes.
         exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
+        // The corresponding renderers use render states and submit nodes in the overlay.
+        exclude '**/client/WalkerRotations.java', '**/client/CoatModel.java',
+            '**/client/SceneVertices.java', '**/client/PreviewVertices.java'
+        exclude '**/client/okno/WindowBackdrop.java', '**/client/okno/CameraBuffers.java'
         include '**/*.java'
         exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
         eachFile { details ->
@@ -347,10 +352,7 @@ tasks.register('preparePortSources', Sync) {
         float delta = context.partialTicks();'''
                     }
                     if (line.contains('RenderSystem.')) return ''
-                    line = line.replace('SkillPanel.backdrop(context, this.width, this.height);', 'SkillCanvas.color(context, 1, 1, 1, opacity); SkillPanel.backdrop(context, this.width, this.height); SkillCanvas.reset(context);')
-                        .replace('ModEntities.BORYA.create(this.minecraft.level)', 'ModEntities.BORYA.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
-                        .replace('cx - 4 + dx, cy - 6 + dy, 10, 14);', 'cx - 4 + dx, cy - 6 + dy, 10, 14, 0xB3000000);')
-                        .replace('(int)o[1], 0, 0, 2, 2);', '(int)o[1], 0, 0, 2, 2, FightScreen.withAlpha(-1, (900.0 - timeOffset) / 300.0));')
+                    line = line.replace('ModEntities.BORYA.create(this.minecraft.level)', 'ModEntities.BORYA.create(this.minecraft.level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED)')
                 }
                 if (skillSheet) {
                     if (line.contains('public void render(GuiGraphics context,')) skillMainPass = true
@@ -378,19 +380,6 @@ tasks.register('preparePortSources', Sync) {
                         untilSkillMethod = 'private static void sprite('
                         return '''    private static void lightN(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier tex, double x0, double y0, double x1, double y1) {
         SkillCanvas.region(g, tex, x0, y0, x1, y1, 0, 0, 1, 1, 1, 1);
-    }'''
-                    }
-                    if (line.contains('private static void sprite(')) {
-                        untilSkillMethod = 'private static void flood('
-                        return '''    private static void sprite(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier s, int x, int y, int w, int h) {
-        g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, s, x, y, w, h, SkillCanvas.tint(g));
-    }
-
-    private static void spriteFromTheLeft(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.resources.Identifier s, int x, int y, int w, int h, int parts2) {
-        if (parts2 <= 0) return;
-        g.enableScissor(x, y, x + Math.min(parts2, w), y + h);
-        sprite(g, s, x, y, w, h);
-        g.disableScissor();
     }'''
                     }
                     if (line.contains('private static void color2(')) {
@@ -423,10 +412,9 @@ tasks.register('preparePortSources', Sync) {
                     line = line.replace('piece3(g,', 'SkillCanvas.region(g,')
                         .replace('color2(', 'SkillCanvas.color(g, ')
                         .replace('resetColor();', skillMainPass ? 'SkillCanvas.reset(context);' : 'SkillCanvas.reset(g);')
-                        .replace('o.u(), o.v(), 0, 0, 2, 2);', 'o.u(), o.v(), 0, 0, 2, 2, SkillCanvas.tint(g));')
                 }
 
-                if (fileName == 'BoryaWindowScreen.java') {
+                if (fileName in ['BoryaWindowScreen.java', 'WindowScreenBase.java']) {
                     // Screen now extracts the background automatically before drawing widgets.
                     if (line.contains('private void background(GuiGraphics ')) {
                         oldWindowBackground = true
@@ -568,8 +556,13 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'WalkerEntity.java') {
                     line = line.replace('.placeItemBackInInventory(held)', '.placeItemBackInInventory(held, net.minecraft.util.Prediction.SERVER_ONLY)')
                 }
+                if (fileName == 'CompanionBindings.java') {
+                    line = line.replace('void onEquippedItemBroken(Item item,', 'void onEquippedItemBroken(ItemStack item,')
+                        .replace('brokenSlot(item, slot,', 'brokenSlot(item.getItem(), slot,')
+                        .replace('getSlotForHand(hand)', 'hand')
+                }
                 if (fileName == 'BoryaEntity.java') {
-                    line = line.replace('this.pickaxe.broke(this, item);', 'this.pickaxe.broke(this, item.getItem());')
+                    line = line
                         .replace('public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {', '''@Override
     public void onInterpolationStart(net.minecraft.world.entity.InterpolationHandler handler) {
         var target = handler.target().position();
@@ -609,7 +602,6 @@ tasks.register('preparePortSources', Sync) {
                         .replace('void startSleeping(BlockPos pos)', 'boolean startSleeping(BlockPos pos)')
                         .replace('super.startSleeping(pos);', 'return super.startSleeping(pos);')
                         .replace('this.dropLeash(true, true)', 'this.dropLeash()')
-                        .replace('void onEquippedItemBroken(Item item,', 'void onEquippedItemBroken(ItemStack item,')
                         .replace('whomDat.hurt(this.changeDueHit()', 'whomDat.hurtOrSimulate(this.changeDueHit()')
                         .replace('whomDat.hurtMarked = true', 'whomDat.syncVelocity = true')
                         .replace('whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ());', 'whomDat.knockback(0.4, this.getX() - whomDat.getX(), this.getZ() - whomDat.getZ(), this.changeDueHit(), 1.0F);')
@@ -663,7 +655,7 @@ tasks.register('preparePortSources', Sync) {
                 } else if (fileName == 'Fight.java') {
                     line = line.replace('setPersistentAngerTarget(wasThereOnPrep.getUUID())', 'setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(wasThereOnPrep.getUUID()))')
                 }
-                if (fileName in ['BoryaEntity.java', 'Peeper.java']) {
+                if (fileName in ['BoryaEntity.java', 'CompanionBindings.java', 'Peeper.java']) {
                     line = line.replace('EntityDataSerializers.COMPOUND_TAG', 'net.donila.friend.platform.FabricPortEntityData.COMPOUND')
                         .replace('EntityDataSerializers.OPTIONAL_UUID', 'EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE')
                         .replace('EntityDataAccessor<java.util.Optional<UUID>> OWNER', 'EntityDataAccessor<java.util.Optional<net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.LivingEntity>>> OWNER')
@@ -892,7 +884,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'Boom.java') adapted = adapted.replace('who.hasImpulse = true', 'who.needsSync = true')
                 if (fileName == 'Threat.java') adapted = adapted.replace('neutral.isAngryAtAllPlayers(mob.level())',
                         'mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel && neutral.isAngryAtAllPlayers(serverLevel)')
-                if (fileName == 'GiftsCheck.java') adapted = adapted.replace('.getHolderOrThrow(Enchantments.', '.getOrThrow(Enchantments.')
+                if (fileName == 'SceneItems.java') adapted = adapted.replace('.getHolderOrThrow(key)', '.getOrThrow(key)')
                 if (fileName == 'Call.java') adapted = adapted.replace('server.teleportTo(world, x, walker.getY(), z, server.getYRot(), server.getXRot())',
                         'server.teleportTo(world, x, walker.getY(), z, java.util.Set.of(), server.getYRot(), server.getXRot(), false)')
                 if (fileName == 'BetaCheck.java') adapted = adapted.replace('-3100.5, 90.0F, 0.0F))', '-3100.5, java.util.Set.of(), 90.0F, 0.0F, false))')
@@ -926,10 +918,10 @@ tasks.register('preparePortSources', Sync) {
                         .replace('profile.getProperties().put(ICON_MARK, new Property(ICON_MARK, "1"));', '    new com.mojang.authlib.properties.PropertyMap(com.google.common.collect.ImmutableMultimap.of(ICON_MARK, new Property(ICON_MARK, "1"))));')
                         .replace('GameType.SURVIVAL, name, null);', 'GameType.SURVIVAL, name, true, 0, null);')
                 }
-                if (fileName == 'BoryaTabIcon.java') {
+                if (fileName in ['BoryaTabIcon.java', 'TabTexture.java']) {
                     adapted = adapted.replace('getProfile().getProperties()', 'getProfile().properties()')
                         .replace('new PlayerSkin(TEXTURE, null, null, null, PlayerSkin.Model.WIDE, true)',
-                            'new PlayerSkin(new net.minecraft.core.ClientAsset.ResourceTexture(McFriend.id("gui/borya_tab"), TEXTURE), null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, true)')
+                            'new PlayerSkin(new net.minecraft.core.ClientAsset.ResourceTexture(net.donila.friend.McFriend.id("gui/borya_tab"), TEXTURE), null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, true)')
                 }
                 if (fileName == 'SelfCheck.java' && adapted.contains('Direction.fromDelta(')) {
                     adapted = adapted.replace('Direction.fromDelta(', 'Direction.getNearest(').replace('));', '), null);')
@@ -1049,7 +1041,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('in.getEquipmentSlot()', 'in.slot()')
                         .replace('super(boxN, place3, 0, 0);', 'super(boxN, place3, 0, 0, Slot.Section.EQUIPMENT);')
                 }
-                if (fileName in ['Eat.java', 'Meal.java', 'Rules.java']) {
+                if (fileName in ['Eat.java', 'Meal.java', 'Rules.java', 'FoodEffects.java']) {
                     def foodStack = fileName == 'Rules.java' ? 'stack' : 's'
                     adapted = adapted.replace('import net.minecraft.world.food.FoodProperties.PossibleEffect;', '')
                         .replace('import net.minecraft.world.item.DiggerItem;', '')
@@ -1208,7 +1200,7 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('.addRegionTicket(OwnLoading.ALARM, piece3, Settings.get().ownLoading(), piece3)', '.addTicketWithRadius(net.donila.friend.platform.FabricPortTickets.WAKE, piece3, Settings.get().ownLoading())')
                         .replace('.BOAT.create(', '.OAK_BOAT.create(')
                 }
-                if (fileName == 'ClientCheck.java') {
+                if (fileName in ['ClientCheck.java', 'CheckWorldFlow.java']) {
                     adapted = adapted.replace('Function<RegistryAccess, WorldDimensions>', 'Function<net.minecraft.core.HolderLookup.Provider, WorldDimensions>')
                         .replace('false, Difficulty.NORMAL, true, new GameRules(),', 'new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,')
                 }
@@ -1278,7 +1270,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
                 if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
                 if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
-                if (fileName == 'BuildingsCheck.java') {
+                if (fileName in ['BuildingsCheck.java', 'SceneItems.java']) {
                     adapted = adapted.replace('!world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid()', 'world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)) == null')
                         .replace('getStructureWithPieceAt(toward, StructureTags.MINESHAFT).isValid()', 'getStructureWithPieceAt(toward, StructureTags.MINESHAFT) != null')
                 }
@@ -1307,7 +1299,7 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('FarmBlock', 'FarmlandBlock')
                         .replace('sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false,', 'sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, false,')
                 }
-                if (fileName == 'Buildings.java') {
+                if (fileName in ['Buildings.java', 'StructureBindings.java']) {
                     adapted = adapted.replace('return s.isValid() ? s : null;', 'return s;')
                         .replace('Blocks.WAXED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().unaffected()')
                         .replace('Blocks.WAXED_OXIDIZED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().oxidized()')

@@ -9,7 +9,6 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -21,10 +20,8 @@ abstract class WalkerBase extends PathfinderMob {
         super(type, level);
     }
 
-    public static Builder createAttributes() {
-        return PathfinderMob.createMobAttributes()
-            .add(Attributes.MAX_HEALTH, 20.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534);
+    static Builder extraAttributes(Builder builder) {
+        return builder;
     }
 
     @Override

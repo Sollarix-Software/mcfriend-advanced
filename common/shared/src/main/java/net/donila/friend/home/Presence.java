@@ -1,0 +1,49 @@
+package net.donila.friend.home;
+import net.donila.friend.platform.CompanionTag;
+
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.donila.friend.platform.SavedRecord;
+
+public final class Presence extends SavedRecord {
+    private static final String NAME = "mcfriend_presence";
+    public static final long SEMI = PresenceMeter.SEMI;
+    final PresenceMeter meter = new PresenceMeter(this::setDirty);
+
+    public static Presence of(ServerLevel level) {
+        return fetch(level, NAME, Presence::new, Presence::load, false);
+    }
+
+    public static void tick(MinecraftServer server) {
+        PresenceMeter.tick(server.getTickCount(), server.getPlayerList().getPlayers(), server.getAllLevels(),
+            player -> !player.isSpectator(), player -> {
+                ServerLevel level = player.serverLevel();
+                BlockPos where = player.blockPosition();
+                if (Placed.of(level).existsNearby(where, 6)) {
+                    PresenceMeter.visit(of(level), player.getUUID(), where.asLong(), level.getGameTime(), level.isNight());
+                }
+            }, level -> of(level).underPlace(level.getGameTime()));
+    }
+
+    public void stayABit(UUID id, BlockPos where, double seconds, long now) { meter.stayABit(id, where.asLong(), seconds, now); }
+    public double howMany(UUID id, Zones.Zone zone, int stock, long now) { return meter.howMany(id, zone, stock, now); }
+    public long last(UUID id, double x, double z, int lower, int top, double radius) {
+        return meter.last(id, x, z, lower, top, radius);
+    }
+    public void underPlace(long now) { meter.underPlace(now); }
+
+    public CompoundTag save(CompoundTag nbt) {
+        meter.write(new CompanionTag(nbt));
+        return nbt;
+    }
+
+    public static Presence load(CompoundTag tag) {
+        Presence data = new Presence();
+        data.meter.read(new CompanionTag(tag));
+        return data;
+    }
+}

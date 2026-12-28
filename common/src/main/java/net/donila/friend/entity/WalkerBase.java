@@ -23,10 +23,8 @@ abstract class WalkerBase extends PathfinderMob {
         super(type, level);
     }
 
-    public static Builder createAttributes() {
-        return PathfinderMob.createMobAttributes()
-            .add(Attributes.MAX_HEALTH, 20.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534)
+    static Builder extraAttributes(Builder builder) {
+        return builder
             .add(Attributes.STEP_HEIGHT, 0.6)
             .add(Attributes.MINING_EFFICIENCY)
             .add(Attributes.BLOCK_BREAK_SPEED);
