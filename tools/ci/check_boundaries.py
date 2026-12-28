@@ -12,7 +12,6 @@ CORE = "core/src/main/java"
 GAMEPLAY = "common/gameplay/src/main/java"
 ROOTS = (
     CORE, GAMEPLAY, "common/shared/src/main/java", "common/src/main/java",
-    "versions/1.16.5/common/src/main/java", "versions/forge-1.20.1/common/src/main/java",
     "modules", "adapters",
 )
 

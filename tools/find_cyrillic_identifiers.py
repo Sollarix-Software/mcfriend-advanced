@@ -2,7 +2,7 @@
 """Найти кириллические идентификаторы Java.
 
 Сканирует .java в четырёх целях: common/, loaders/ (обёртки 1.21.1),
-versions/forge-1.20.1 и versions/1.16.5. Строковые литералы, символы
+adapters/bindings/v120 и adapters/bindings/v116. Строковые литералы, символы
 и комментарии пропускаются: русский текст там остаётся.
 
 Код возврата 0, если не осталось ни кириллических идентификаторов, ни кириллических
@@ -34,8 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGETS = (
     ("common", (ROOT / "common",)),
     ("loaders", (ROOT / "loaders",)),
-    ("forge-1.20.1", (ROOT / "versions" / "forge-1.20.1",)),
-    ("1.16.5", (ROOT / "versions" / "1.16.5",)),
+    ("forge-1.20.1", (ROOT / "adapters/bindings/v120",)),
+    ("1.16.5", (ROOT / "adapters/bindings/v116",)),
 )
 
 SKIP_DIRS = {"build", "run", ".gradle", "bin", "out", ".git"}

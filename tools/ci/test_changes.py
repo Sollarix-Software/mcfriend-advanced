@@ -7,20 +7,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 from changes import (ALL, BACKPORT, CURRENT, F16, F20, F21, G16, G20, G21, LEGACY, N20, N21,
-                     affected, changes, live_matrix, plan)
+                     affected, changes, live_matrix, plan, review_clients)
 
 
 class Changes(unittest.TestCase):
     def test_isolated_changes(self):
         for path, want in {
             'README.ru.md': set(), 'docs/RELEASES.md': set(),
-            'versions/1.16.5/DELTA.md': set(),
+            'docs/ports/1.16.5.md': set(),
             'loaders/fabric-26.4.1/build.gradle': set(),
-            'versions/1.16.5/common/src/main/java/Example.java': LEGACY,
-            'versions/1.16.5/fabric/build.gradle': LEGACY,
-            'versions/1.16.5/tools/forge_pipeline.py': {G16},
-            'versions/forge-1.20.1/forge/src/neoforge/java/Entry.java': {N20},
-            'versions/forge-1.20.1/common/src/main/java/Order.java': BACKPORT,
+            'adapters/bindings/v116/src/main/java/Example.java': LEGACY,
+            'loaders/fabric-1.16.5/build.gradle': LEGACY,
+            'tools/legacy/1.16.5/forge_pipeline.py': {G16},
+            'loaders/forge-1.20.1/src/neoforge/java/Entry.java': {N20},
+            'adapters/bindings/v120/src/main/java/Order.java': BACKPORT,
             'loaders/neoforge-1.21.1/build.gradle': {N21},
             'loaders/fabric-1.21.1/src/main/java/net/donila/friend/fabric/client/Entry.java': {F20, F21},
             'loaders/fabric-1.20.1/build.gradle': {F20},
@@ -45,12 +45,21 @@ class Changes(unittest.TestCase):
 
     def test_scope_and_fallback(self):
         self.assertEqual(plan(['docs/Guide.md']), (set(), False))
-        self.assertEqual(plan(['versions/1.16.5/common/Old.java', 'common/Main.java']), (LEGACY | CURRENT, True))
+        self.assertEqual(plan(['adapters/bindings/v116/Old.java', 'common/Main.java']), (LEGACY | CURRENT, True))
         self.assertEqual(plan(None), (ALL, True))
         for event in ('workflow_dispatch', 'schedule'):
             self.assertEqual(plan(changes(event, '')), (ALL, True))
         with patch('builtins.print'), patch('changes.subprocess.run', return_value=subprocess.CompletedProcess([], 128)):
             self.assertEqual(plan(changes('push', 'missing')), (ALL, True))
+
+    def test_review_clients(self):
+        self.assertEqual(review_clients(["docs/REVIEW.md"]), set())
+        self.assertEqual(review_clients(["tools/ci/forge-client/java/Probe.java"]), {G20})
+        self.assertEqual(review_clients(["adapters/bindings/v116/src/main/java/okno/Window.java"]), {F16})
+        self.assertEqual(review_clients(["common/shared/src/main/java/client/skills/Hub.java"]), {F21, G20})
+        self.assertEqual(review_clients(["common/gameplay/src/main/java/skills/A.java"]), {F16, F21, G20})
+        self.assertEqual(affected("common/legacy/backports.json"), LEGACY | BACKPORT)
+        self.assertEqual(affected("common/src/main/resources/assets/mcfriend/textures/entity/skins/borya.png"), ALL)
 
     def test_live_matrix(self):
         self.assertEqual(live_matrix(set()), [])
@@ -75,7 +84,7 @@ class Changes(unittest.TestCase):
                     subprocess.run(['git', *args], check=True, stdout=subprocess.DEVNULL)
                 git('init', '-q')
                 source = Path('loaders/forge-1.21.1/Old file.java')
-                target = Path('versions/1.16.5/common/Новый.java')
+                target = Path('adapters/bindings/v116/Новый.java')
                 source.parent.mkdir(parents=True)
                 source.write_text('class Moved {}')
                 git('add', '.')

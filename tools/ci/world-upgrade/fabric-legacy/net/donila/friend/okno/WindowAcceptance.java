@@ -24,7 +24,8 @@ public final class WindowAcceptance {
         var second = new BoryaWindow(2, b.inventory, who);
         a.currentScreenHandler = first;
         b.currentScreenHandler = second;
-        var scene = new BoryaWindowBeings.Scene(List.of(who));
+        // NearbyScene sorts the mutable entity list returned by the world.
+        var scene = new BoryaWindowBeings.Scene(new ArrayList<>(List.of(who)), who);
         var hidden = new WorldAroundBorya.Sent();
         hidden.saw22 = new WorldAroundBorya.Seen(0, 0, 0, 1, 1);
         if (scene.visibleTo(first.sent).who2().size() != 1 || !scene.visibleTo(hidden).who2().isEmpty()

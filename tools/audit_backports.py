@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "net/donila/friend/"
 VERSIONS = {
     "1.21.1": "common",
-    "1.20.1": "versions/forge-1.20.1/common",
-    "1.16.5": "versions/1.16.5/common",
+    "1.20.1": "adapters/bindings/v120",
+    "1.16.5": "adapters/bindings/v116",
 }
 
 

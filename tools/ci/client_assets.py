@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import zipfile
 
 # Client and asset index hashes from Mojang's version manifests. No sound downloads.
@@ -14,12 +15,15 @@ VANILLA = {
     "1.16.5": ("37fd3c903861eeff3bc24b71eed48f828b5269c8", "f3c4aa96e12951cd2781b3e1c0e8ab82bf719cf2", "1.16"),
 }
 ROOT = Path(__file__).resolve().parents[2]
-PORTS = {"26.4.1": ROOT, "1.21.1": ROOT, "1.20.1": ROOT / "versions/forge-1.20.1", "1.16.5": ROOT / "versions/1.16.5"}
+sys.path.insert(0, str(ROOT / "tools"))
+from backport_resources import BINDINGS, pack_files
+
+PORTS = {mc: BINDINGS.get(mc, ROOT / "common") / "src/main" for mc in VANILLA}
 
 
 def java_roots(main):
     roots = [main / "java/net/donila/friend", ROOT / "common/gameplay/src/main/java/net/donila/friend", ROOT / "core/src/main/java/net/donila/friend"]
-    if main != PORTS["1.16.5"] / "common/src/main":
+    if main != PORTS["1.16.5"]:
         roots.append(ROOT / "common/shared/src/main/java/net/donila/friend")
     return roots
 
@@ -57,11 +61,38 @@ def vanilla(mc):
         return set(archive.namelist()) | {"assets/" + key for key in json.loads(assets)["objects"]}
 
 
+def verify_backport(jar, mc):
+    """Check all pack files, not just paths referenced by the client code."""
+    expected = pack_files(mc)
+    actual = [name for name in jar.namelist() if name.startswith(("assets/", "data/"))
+              and not name.endswith("/") and name != "assets/mcfriend/beta.txt"]
+    if len(actual) != len(set(actual)):
+        raise ValueError(f"{mc}: duplicate pack entries in JAR")
+    mismatch = set(actual) ^ expected.keys()
+    if mismatch:
+        raise ValueError(f"{mc}: unexpected or missing pack entries: {sorted(mismatch)[:10]}")
+    for path, source in expected.items():
+        data = jar.read(path)
+        # Fabric and Forge serialize the same merged translations with different indentation.
+        if path.startswith("assets/mcfriend/lang/"):
+            extra = BINDINGS[mc] / "lang-extra" / source.name
+            if extra.is_file():
+                values = json.loads(source.read_bytes())
+                values.update(json.loads(extra.read_bytes()))
+                if json.loads(data) != values:
+                    raise ValueError(f"{mc}: incorrect merged translations in {path}")
+                continue
+        if data != source.read_bytes():
+            raise ValueError(f"{mc}: packaged {path} differs from {source}")
+
+
 def verify_client(jar, mc, resources):
+    if mc in BINDINGS:
+        verify_backport(jar, mc)
     base = "assets/mcfriend/"
     names = set(jar.namelist())
     ui = json.loads(jar.read(base + "lang/ui_en.json"))
-    for key in sorted(ui_literals(PORTS[mc] / "common/src/main")):
+    for key in sorted(ui_literals(PORTS[mc])):
         if not ui.get(key, "").strip() or ui[key] == key:
             raise ValueError(f"{mc}: missing English UI text for {key}")
     languages = [json.loads(jar.read(base + f"lang/{lang}.json")) for lang in ("en_us", "ru_ru")]
@@ -86,7 +117,7 @@ def verify_client(jar, mc, resources):
             if not texture.startswith("#"):
                 check(model, texture, "textures", "png")
     events = json.loads(jar.read(base + "sounds.json"))
-    sounds = skill_source(PORTS[mc] / "common/src/main", "SkillSounds.java")
+    sounds = skill_source(PORTS[mc], "SkillSounds.java")
     for event in re.findall(r'McFriend\.id\("(skills\.[a-z_]+)"\)', sounds.read_text(encoding="utf-8")):
         if not events.get(event, {}).get("sounds"):
             raise ValueError(f"{mc}: missing skill sound event {event}")

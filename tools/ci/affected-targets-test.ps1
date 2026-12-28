@@ -23,8 +23,8 @@ Assert-BuildTargets @('adapters/minecraft/v26/ResourceIds.java') @()
 Assert-BuildTargets @('common/shared/Example.java') ($modern + $backport)
 Assert-BuildTargets @('README.md', 'docs/SCARVES.md') @()
 Assert-BuildTargets @('common/src/main/java/Example.java') $modern
-Assert-BuildTargets @('versions/forge-1.20.1/common/src/main/java/Example.java') $backport
-Assert-BuildTargets @('versions\1.16.5\common\src\main\java\Example.java') $legacy
+Assert-BuildTargets @('adapters/bindings/v120/src/main/java/Example.java') $backport
+Assert-BuildTargets @('adapters\bindings\v116\src\main\java\Example.java') $legacy
 Assert-BuildTargets @('modules/api/src/main/java/Example.java') $all
 Assert-BuildTargets @('common/src/main/resources/assets/example.png', 'loaders/forge-1.21.1/build.gradle') $all
 Assert-BuildTargets @('version.properties') $all

@@ -41,10 +41,10 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 
 ## 1. Правка общего кода
 
-Код в `common/` (и его копии в `versions/*/common/`) — общий для всех лоадеров.
+Код в `common/` (и его копии в `adapters/bindings/*/`) — общий для всех лоадеров.
 
-1. Код идёт в `common/src/main/java`; для 1.20.1 — `versions/forge-1.20.1/common`,
-   для 1.16.5 — `versions/1.16.5/common`.
+1. Код идёт в `common/src/main/java`; для 1.20.1 — `adapters/bindings/v120`,
+   для 1.16.5 — `adapters/bindings/v116`.
 2. Никаких `net.fabricmc` / `net.minecraftforge` / `net.neoforged` в `common/`:
    `checkCommonPurity` валит сборку. Нужен лоадерный вызов — добавьте метод в SPI
    и реализуйте его в обёртках.
@@ -78,9 +78,9 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 Порт — это обёртка, а не копия мода.
 
 1. Скопируйте ближайшую обёртку: `loaders/neoforge-1.21.1` → `loaders/<новый>`,
-   или `versions/forge-1.20.1/forge`, если меняется версия MC.
+   или `loaders/forge-1.20.1`, если меняется версия MC.
 2. В `build.gradle` поправьте путь к общему коду: `../../common/src/main/java` (для
-   `loaders/*`) или `../common/src/main/java` (для `versions/*`).
+   `loaders/*`) или `../../adapters/bindings/v120/src/main/java` (для `adapters/bindings/*`).
 3. Реализуйте интерфейсы SPI: `Platform`, `Registry`, `Network`, `Events`, `Client`
    (+ маркер `ClientOnly` для клиентских классов). Ни одного `if (лоадер)` в `common/`.
 4. Объявите миксины **так, как требует лоадер**: Fabric — `fabric.mod.json`, Forge — манифест
@@ -180,9 +180,9 @@ PR сливается, когда:
   русским. Ответы нейросети для всех языков, кроме русского, идут на английском (промпт есть только
   на двух языках). Строки, которые есть только у 1.16.5 (свой `ui_en.json` у версии), на других языках
   покажутся по-английски.
-- Реплики и переводы правятся только в корневом `common/src/main/resources`: `versions/forge-1.20.1`
-  и `versions/1.16.5` берут их оттуда при сборке (`lines/`, все `lines_<код>/` и `lang/`). Свой вариант
-  файла для версии кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий
+- Реплики и переводы правятся только в корневом `common/src/main/resources`: `adapters/bindings/v120`
+  и `adapters/bindings/v116` берут их оттуда при сборке (`lines/`, все `lines_<код>/` и `lang/`). Свой вариант
+  файла для версии кладётся по тому же пути в `adapters/bindings/*/src/main/resources` и перекрывает общий
   (сейчас так только `ui_en.json` у 1.16.5).
 
 ### Как добавить язык
@@ -218,8 +218,8 @@ PR сливается, когда:
    для `pt_br` и `pt_pt` нужны два файла (`pt_br.json`, `pt_pt.json`), иначе вторая локаль покажет английский.
    Пустые файлы-заглушки не добавляйте.
 4. **Новый код языка** (не из `en`, `fr`, `pt`, `de`, `zh`, `ja`) — допишите его в `Язык.LANGUAGES`
-   (`talk/Язык.java`) во всех трёх деревьях (`common/`, `versions/forge-1.20.1/common/`,
-   `versions/1.16.5/common/`): из этого списка сервер берёт папки `lines_<код>/`. Строкам интерфейса
+   (`talk/Язык.java`) во всех трёх деревьях (`common/`, `adapters/bindings/v120/`,
+   `adapters/bindings/v116/`): из этого списка сервер берёт папки `lines_<код>/`. Строкам интерфейса
    и `lang/<локаль>.json` список не нужен.
 5. **Проверка** перед PR, из корня репозитория:
 

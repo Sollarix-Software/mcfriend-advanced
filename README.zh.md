@@ -81,22 +81,22 @@
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
-| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
-| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9，API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `loaders/forge-1.20.1/` | 17 |
+| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `loaders/forge-1.20.1/` (`-Ploader=neoforge`) | 17 |
+| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9，API 0.42.0+1.16 | `loaders/fabric-1.16.5/` | 21 |
+| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `loaders/forge-1.16.5/` | 8 |
 
-1.20.1 有**自己的一份**通用代码副本（`versions/forge-1.20.1/common/`）：1.20.1 与 1.21.1 的 API
+1.20.1 有**自己的一份**通用代码副本（`adapters/bindings/v120/`）：1.20.1 与 1.21.1 的 API
 差异太大，无法共用一个目录。差异见
-[`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md)。
+[`docs/ports/1.20.1.md`](docs/ports/1.20.1.md)。
 
-1.16.5 同样有自己的副本（`versions/1.16.5/common/`），供两个加载器使用：Fabric 在 JDK 21 上用
-`gradlew build` 构建，Forge 则通过 `versions/1.16.5/build.ps1` 流水线构建（转译为 Java 8、
-yarn→MCP 重映射、`reobfJar`）。详情见 [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md)。
+1.16.5 同样有自己的副本（`adapters/bindings/v116/`），供两个加载器使用：Fabric 在 JDK 21 上用
+`gradlew build` 构建，Forge 则通过 `tools/legacy/1.16.5/build.ps1` 流水线构建（转译为 Java 8、
+yarn→MCP 重映射、`reobfJar`）。详情见 [`docs/ports/1.16.5.md`](docs/ports/1.16.5.md)。
 
 台词（`lines/`、翻译 `lines_<代码>/`）和翻译（`lang/`）为所有版本共用，只存放在根目录的
 `common/src/main/resources` 中：1.20.1 和 1.16.5 的构建会自行获取。如果某个版本需要文件的专属
-变体，就把它放在 `versions/*/common/src/main/resources` 下的同一路径，它会覆盖通用文件。
+变体，就把它放在 `adapters/bindings/*/src/main/resources` 下的同一路径，它会覆盖通用文件。
 
 ### 目录结构
 
@@ -112,10 +112,18 @@ loaders/
   fabric-1.21.1/               入口、调整、网络、事件、注册表
   forge-1.21.1/                Mojang 官方映射名，无 reobf
   neoforge-1.21.1/             mixin 在 neoforge.mods.toml 中声明
+  fabric-1.16.5/   forge-1.16.5/
+  fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
+  fabric-26.4.1/
 
-versions/
-  forge-1.20.1/                common/ + forge/ + probe/（查找与 1.20.1 API 的不兼容之处）
-  1.16.5/                      common/ + fabric/ + forge/
+core/
+common/gameplay/
+common/shared/
+common/legacy/
+adapters/bindings/v116/
+adapters/bindings/v120/
+tools/legacy/1.16.5/
+tools/probe-1.20.1/
 
 docs/                          架构、贡献指南、评审、作者许可
 tools/                         build-all.ps1、review.ps1
@@ -143,7 +151,7 @@ cmd /c "gradlew.bat build --console=plain"
 
 一次构建四个默认 Gradle 目标并得到包含 jar 和 SHA-256 的表格：`.\tools\build-all.ps1`。
 NeoForge 1.20.1 和 Fabric 1.16.5 也是 Gradle 目标，但不在默认列表中；Forge 1.16.5 使用
-`.\versions\1.16.5\build.ps1 -Targets forge` 单独构建。
+`.\tools\legacy\1.16.5\build.ps1 -Targets forge` 单独构建。
 
 在游戏中运行（开发）：
 
@@ -151,7 +159,7 @@ NeoForge 1.20.1 和 Fabric 1.16.5 也是 Gradle 目标，但不在默认列表�
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
 cd loaders/forge-1.21.1 ;   cmd /c "gradlew.bat runClient"
 cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
-cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
+cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 ```
 
 `runClient` 开着时不要构建项目：`build` 会清空 `build/classes`，正在运行的
@@ -170,7 +178,7 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 5. 使用 squash 合并，合并后删除分支。
 
 详情见 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) 和 [`docs/REVIEW.md`](docs/REVIEW.md)。
-面向新加载器或新版本的移植放在 `loaders/` 或 `versions/` 中，无必要时
+面向新加载器或新版本的移植放在 `loaders/` 或 `adapters/` 中，无必要时
 不改动通用代码。
 
 错误报告和建议请提交到 [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues)。

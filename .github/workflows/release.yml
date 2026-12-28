@@ -115,15 +115,15 @@ jobs:
             java: "21"
             asset_suffix: 1.20.1-fabric
           - target: forge-1.20.1
-            dir: versions/forge-1.20.1/forge
+            dir: loaders/forge-1.20.1
             java: "21"
             asset_suffix: 1.20.1-forge
           - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
+            dir: loaders/fabric-1.16.5
             java: "21"
             asset_suffix: 1.16.5-fabric
           - target: neoforge-1.20.1
-            dir: versions/forge-1.20.1/forge
+            dir: loaders/forge-1.20.1
             java: "21"
             loader: neoforge
             asset_suffix: 1.20.1-neoforge
@@ -196,12 +196,12 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          python3 -u versions/1.16.5/tools/forge_pipeline.py \
+          python3 -u tools/legacy/1.16.5/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
 
           mkdir -p dist
-          cp versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
+          cp loaders/forge-1.16.5/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
           (cd dist && sha256sum *.jar > 1.16.5-forge.sha256)
       - uses: actions/upload-artifact@v4
         with:

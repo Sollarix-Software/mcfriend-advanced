@@ -47,7 +47,7 @@ if __name__ == "__main__":
         ]
         subprocess.run(["javac", "--release", "8", "-encoding", "UTF-8", "-d", output, *sources], check=True)
         subprocess.run(["java", "-cp", output, "net.donila.friend.glow.SearchAcceptance"], check=True)
-    verify("legacy", "versions/1.16.5/common")
+    verify("legacy", "adapters/bindings/v116")
     verify("modern", "common/shared")
     with tempfile.TemporaryDirectory() as output:
         sources = [

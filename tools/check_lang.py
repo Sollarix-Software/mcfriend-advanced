@@ -19,7 +19,7 @@
      метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики, а также служебные
      строки («взгляд …», «голос …»). Русский файл без перевода — предупреждение (покажется английский или
      русский). Папка lines_<код> для языка, которого нет в Language.LANGUAGES, — ошибка: сервер её не прочитает.
-  4. versions/*/common: свои lines/, lines_<код>/, lang/ версии (перекрывают общие из common/, #70) —
+  4. adapters/bindings/*: свои lines/, lines_<код>/, lang/ версии (перекрывают общие из common/, #70) —
      валидный JSON, у lines_<код> есть русский двойник; точная копия общего файла — предупреждение.
 
 Запуск из корня репозитория:
@@ -37,7 +37,7 @@ from ci.client_assets import PORTS as TARGET_ROOTS, java_roots, ui_literals
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common" / "src" / "main"
-PORTS = sorted((ROOT / "versions").glob("*/common/src/main"))
+PORTS = sorted(set(TARGET_ROOTS.values()) - {COMMON})
 RES = COMMON / "resources" / "assets" / "mcfriend"
 LANG = RES / "lang"
 SOURCE, FALLBACK = "ru", "en"
@@ -122,8 +122,7 @@ ru_files = {p.name for p in ru_dir.glob("*.md")}
 ui_en = load(LANG / "ui_en.json") if (LANG / "ui_en.json").is_file() else {}
 ui_keys = set(ui_en)
 # Словарь порта заменяет общий файл целиком.
-for mc, root in TARGET_ROOTS.items():
-    main = root / "common/src/main"
+for mc, main in TARGET_ROOTS.items():
     overlay = main / "resources/assets/mcfriend/lang/ui_en.json"
     dictionary = load(overlay) if overlay.is_file() else ui_en
     for key in sorted(ui_literals(main)):
@@ -227,10 +226,12 @@ for lang in languages:
             warnings.append(f"{lang}: нет lines_{lang}/ — реплики Бори покажутся по-английски")
     summary.append(f"{lang}: " + "; ".join(parts))
 
-# 4. Оверлеи версий (#70). forge-1.20.1 и 1.16.5 при сборке берут lines/, lines_<код>/ и lang/ из корневого
-# common/; в versions/*/common остаются только свои отличия, и они перекрывают общий файл.
+# 4. У старых версий свои файлы перекрывают общие переводы.
 overlays = 0
-for ver in sorted((ROOT / "versions").glob("*/common/src/main/resources/assets/mcfriend")):
+for main in PORTS:
+    ver = main / "resources/assets/mcfriend"
+    if not ver.is_dir():
+        continue
     for sub in sorted(x for x in ver.iterdir() if x.is_dir() and (x.name == "lang" or x.name.startswith("lines"))):
         d = sub.name
         for p in sorted(x for x in sub.iterdir() if x.is_file()):

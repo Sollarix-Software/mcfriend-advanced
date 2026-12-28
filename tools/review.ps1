@@ -68,12 +68,8 @@ $files = & git -C $repo diff --name-only ("{0}...{1}" -f $Base, $Branch) 2>$null
 $files = @($files | Where-Object { $_ })
 
 function Group-Of([string] $path) {
-    if ($path -like 'common/*') { return 'common (общий код 1.21.1)' }
-    if ($path -like 'loaders/fabric-1.20.1/*') { return 'loaders/fabric-1.20.1' }
-    if ($path -like 'loaders/fabric*') { return 'loaders/fabric-1.21.1' }
-    if ($path -like 'loaders/forge*') { return 'loaders/forge-1.21.1' }
-    if ($path -like 'loaders/neoforge*') { return 'loaders/neoforge-1.21.1' }
-    if ($path -like 'versions/forge-1.20.1*') { return 'versions/forge-1.20.1' }
+    if ($path -like 'common/*') { return 'common' }
+    if ($path -match '^(loaders/[^/]+|adapters/[^/]+/[^/]+)/') { return $Matches[1] }
     if ($path -like 'docs/*') { return 'docs' }
     if ($path -like 'tools/*') { return 'tools' }
     if ($path -like '.github/*') { return '.github (CI/ревью)' }
@@ -90,7 +86,7 @@ foreach ($group in $grouped) {
 Write-Output ''
 
 $commonTouched = @($files | Where-Object { $_ -like 'common/*.java' })
-$versionCommonTouched = @($files | Where-Object { $_ -like 'versions/forge-1.20.1/common/*.java' })
+$versionCommonTouched = @($files | Where-Object { $_ -like 'adapters/bindings/v120/*.java' })
 
 if ($commonTouched.Count -gt 0 -or $versionCommonTouched.Count -gt 0) {
     Write-Output '### Чистота common/'

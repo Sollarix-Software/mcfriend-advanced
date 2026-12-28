@@ -27,7 +27,7 @@ def verify_classes(names, target):
             "client/wheel/WheelScreen$Button", "client/wheel/WheelScreen$Body",
         )
     }
-    if target["project"].startswith("versions/1.16.5/"):
+    if target["project"].endswith("-1.16.5"):
         obsolete.update("net/donila/friend/" + path + ".class" for path in (
             "entity/WalkerEntity$LeapFailure", "move/Escape$Node", "task/LootWatch",
             "home/BoryaBed$Place", "home/Presence$PiggyBank", "place/Book$Note",

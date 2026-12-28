@@ -15,10 +15,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = Path("src/main/java/net/donila/friend")
-LEGACY = "versions/1.16.5/common"
+LEGACY = "adapters/bindings/v116"
 MODERN = "common/shared"
 GAMEPLAY = "common/gameplay"
-BACKPORT = "versions/forge-1.20.1/common"
+BACKPORT = "adapters/bindings/v120"
 PORT = "loaders/fabric-26.4.1"  # Source overlays only, never the generated port tree.
 SOURCES = (LEGACY, MODERN, "common", BACKPORT, PORT, GAMEPLAY, "core")
 
@@ -89,7 +89,7 @@ def methods(source, path, text):
 
 
 def scan(root):
-    variants = [p.relative_to(root).as_posix() for p in sorted((root / "adapters").glob("*/*")) if p.is_dir()]
+    variants = [p.relative_to(root).as_posix() for p in sorted((root / "adapters").glob("*/*")) if p.is_dir() and p.parent.name != "bindings"]
     for source in (*SOURCES, *variants):
         folder = root / source / PACKAGE
         if not folder.is_dir():
@@ -99,7 +99,7 @@ def scan(root):
 
 
 def local_decision(method):
-    adapter = method.source.startswith("adapters/")
+    adapter = method.source.startswith("adapters/") and method.source not in {LEGACY, BACKPORT}
     if method.source in {GAMEPLAY, "core"} or not (adapter or method.path.startswith(("task/", "move/"))):
         return False
     body = method.body
@@ -141,7 +141,16 @@ def previous(root, base, files):
     if not files:
         return {}
     names = sorted(files)
-    batch = "".join(f"{revision}:{file}\n" for file in names).encode()
+    # Compare moved bindings to their actual predecessors. Only Git-detected
+    # moves qualify, and violations() still checks the exact method bodies.
+    moved = {}
+    if any(file.startswith(BACKPORT + "/") for file in names):
+        changes = subprocess.check_output(
+            ["git", "diff", "--diff-filter=R", "-M", "--name-status", "-z", revision, "--", "*.java"],
+            cwd=root).decode("utf-8").split("\0")
+        for old, new in zip(changes[1::3], changes[2::3]):
+            moved[new] = old
+    batch = "".join(f"{revision}:{moved.get(file, file)}\n" for file in names).encode()
     output = subprocess.check_output(["git", "cat-file", "--batch"], cwd=root, input=batch)
     offset = 0
     known = defaultdict(set)

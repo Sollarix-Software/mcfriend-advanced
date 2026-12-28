@@ -63,12 +63,12 @@ Fabric указывается обязательная зависимость Fa
 | Fabric 1.21.1 | `loaders/fabric-1.21.1/` | `gradlew build` |
 | Forge 1.21.1 | `loaders/forge-1.21.1/` | `gradlew build` |
 | NeoForge 1.21.1 | `loaders/neoforge-1.21.1/` | `gradlew build` |
-| Forge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build` |
-| NeoForge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build -Ploader=neoforge` |
-| Fabric 1.16.5 | `versions/1.16.5/fabric/` | `gradlew build` |
-| Forge 1.16.5 | `versions/1.16.5/forge/` | `versions/1.16.5/build.ps1 -Targets forge` |
+| Forge 1.20.1 | `loaders/forge-1.20.1/` | `gradlew build` |
+| NeoForge 1.20.1 | `loaders/forge-1.20.1/` | `gradlew build -Ploader=neoforge` |
+| Fabric 1.16.5 | `loaders/fabric-1.16.5/` | `gradlew build` |
+| Forge 1.16.5 | `loaders/forge-1.16.5/` | `tools/legacy/1.16.5/build.ps1 -Targets forge` |
 
-На Windows `tools/build-all.ps1` собирает все семь целей. Укажите JDK 21 в `JAVA_HOME` и JDK 8 в `JAVA_HOME_8_X64`. Для Forge 1.16.5 скрипт вызывает `versions/1.16.5/tools/forge_pipeline.py` через Python 3.
+На Windows `tools/build-all.ps1` собирает все семь целей. Укажите JDK 21 в `JAVA_HOME` и JDK 8 в `JAVA_HOME_8_X64`. Для Forge 1.16.5 скрипт вызывает `tools/legacy/1.16.5/forge_pipeline.py` через Python 3.
 
 ## Проверки при подготовке 1.1.0
 

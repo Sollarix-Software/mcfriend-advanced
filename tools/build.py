@@ -35,7 +35,7 @@ def affected_targets():
 
 def command(name, row, testing):
     if "pipeline" in row:
-        script = ROOT / row["project"] / "../tools" / row["pipeline"]
+        script = ROOT / row["pipeline"]
         return [sys.executable, str(script), "--jdk8", os.environ["JAVA_HOME_8_X64"],
                 "--jdk21", os.environ["JAVA_HOME_21_X64"]]
     if "gradle" in row:

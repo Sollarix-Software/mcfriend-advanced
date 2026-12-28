@@ -83,10 +83,10 @@ a violation fails the build.
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
-| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
-| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `loaders/forge-1.20.1/` | 17 |
+| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `loaders/forge-1.20.1/` (`-Ploader=neoforge`) | 17 |
+| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `loaders/fabric-1.16.5/` | 21 |
+| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `loaders/forge-1.16.5/` | 8 |
 
 On 1.20.1 and 1.16.5, press R to see the mining goal and current stage. The player who sent Borya can end the expedition.
 
@@ -97,7 +97,7 @@ Fabric 26.4.1 remains experimental.
 
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
 `common/src/main/resources`: the 1.20.1 and 1.16.5 builds pick them up on their own. If a version needs its own
-variant of a file, it is placed at the same path in `versions/*/common/src/main/resources` and overrides the shared one.
+variant of a file, it is placed at the same path in `adapters/bindings/*/src/main/resources` and overrides the shared one.
 
 ### Structure
 
@@ -113,10 +113,18 @@ loaders/
   fabric-1.21.1/               entry point, tweaks, network, events, registry
   forge-1.21.1/                official Mojang names, no reobf
   neoforge-1.21.1/             mixins are declared in neoforge.mods.toml
+  fabric-1.16.5/   forge-1.16.5/
+  fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
+  fabric-26.4.1/
 
-versions/
-  forge-1.20.1/                common/ + forge/ + probe/ (looking for incompatibilities with the 1.20.1 API)
-  1.16.5/                      common/ + fabric/ + forge/
+core/
+common/gameplay/
+common/shared/
+common/legacy/
+adapters/bindings/v116/
+adapters/bindings/v120/
+tools/legacy/1.16.5/
+tools/probe-1.20.1/
 
 docs/                          architecture, contributing, review, the author's permission
 tools/                         build-all.ps1, review.ps1
@@ -145,7 +153,7 @@ cmd /c "gradlew.bat build --console=plain"
 To build the four default Gradle targets at once and get a table of jars and SHA-256 sums:
 `.\tools\build-all.ps1`. NeoForge 1.20.1 and Fabric 1.16.5 are also Gradle targets, but are not
 included in the script's default list; Forge 1.16.5 is built separately by
-`.\versions\1.16.5\build.ps1 -Targets forge`.
+`.\tools\legacy\1.16.5\build.ps1 -Targets forge`.
 
 Running in game (dev):
 
@@ -153,7 +161,7 @@ Running in game (dev):
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
 cd loaders/forge-1.21.1 ;   cmd /c "gradlew.bat runClient"
 cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
-cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
+cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 ```
 
 Do not build the project while `runClient` is open: `build` cleans `build/classes`, and the running
@@ -172,7 +180,7 @@ Ready-made files, checksums and the test matrix are in [`docs/RELEASES.md`](docs
 5. Squash merge, the branch is deleted.
 
 Details are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) and [`docs/REVIEW.md`](docs/REVIEW.md).
-A port to a new loader or version lives in `loaders/` or `versions/`, and the shared code
+A port to a new loader or version lives in `loaders/` or `adapters/`, and the shared code
 is not touched without need.
 
 Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).

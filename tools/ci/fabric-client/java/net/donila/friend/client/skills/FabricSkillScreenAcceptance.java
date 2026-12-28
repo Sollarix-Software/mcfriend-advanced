@@ -154,20 +154,23 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
         var nodes = Branches.BORYA.node();
         var bag = nodes.stream().filter(n -> BoryaSkills.BAG_III.equals(n.id())).findFirst().orElseThrow();
         var required = nodes.stream().filter(n -> BoryaSkills.BAG_II.equals(n.id())).findFirst().orElseThrow();
-        var previous = BranchScreen.class.getDeclaredMethod("previous", Branches.Node.class);
+        Field hints = BranchScreen.class.getDeclaredField("hints");
+        hints.setAccessible(true);
+        var previous = BranchHints.class.getDeclaredMethod("previous", Branches.Node.class);
         previous.setAccessible(true);
-        require(required.name().equalsIgnoreCase((String) previous.invoke(screen, bag)), "wrong bag prerequisite");
+        require(required.name().equalsIgnoreCase((String) previous.invoke(hints.get(screen), bag)), "wrong bag prerequisite");
         var mine = nodes.stream().filter(n -> "шахта".equals(n.id())).findFirst().orElseThrow();
         var fight = nodes.stream().filter(n -> "бой".equals(n.id())).findFirst().orElseThrow();
-        Field under = BranchScreen.class.getDeclaredField("under");
-        under.setAccessible(true);
-        under.set(screen, mine);
-        require(!screen.mouseClicked(0, 0, 0) && under.get(screen) == null, "empty click used old hover");
-        under.set(screen, mine);
+        Field motionField = BranchScreen.class.getDeclaredField("motion");
+        motionField.setAccessible(true);
+        BranchMotion motion = (BranchMotion) motionField.get(screen);
+        motion.under = mine;
+        require(!screen.mouseClicked(0, 0, 0) && motion.under == null, "empty click used old hover");
+        motion.under = mine;
         float scale = frame(screen, "frameScale");
         require(screen.mouseClicked(frame(screen, "frameX") + (70 * fight.st() - 25) * scale,
             frame(screen, "frameY") + (72 + 46 * fight.row()) * scale, 0), "fight click ignored");
-        require(under.get(screen) == fight, "click used stale hover");
+        require(motion.under == fight, "click used stale hover");
     }
 
     private static void verifyMobTargeting(ServerPlayer player) {

@@ -1,0 +1,35 @@
+// Forge 1.16.5 packages the same layers in common-mcp.jar via tools/backport_resources.py.
+def root = buildscript.sourceFile.parentFile.parentFile
+def manifest = new File(root, 'common/legacy/backports.json')
+def minecraft = project.ext.mcFriendTarget.split('-', 2)[1]
+def rules = new groovy.json.JsonSlurper().parse(manifest)[minecraft]
+if (!rules) throw new GradleException("Missing backport resource rules for ${minecraft}")
+def overlay = new File(root, "adapters/bindings/${rules.binding}/src/main/resources")
+def legacy = new File(root, 'common/legacy/src/main/resources')
+sourceSets.main.resources.srcDir overlay
+
+tasks.named('processResources') {
+    inputs.file(manifest)
+    // Only the pack directories are shared. Root metadata is loader-specific.
+    from(new File(root, 'common/src/main/resources')) {
+        include 'assets/**', 'data/**'
+        includeEmptyDirs = false
+        eachFile { entry ->
+            String path = entry.path
+            if (rules.exclude.contains(path)) {
+                entry.exclude()
+                return
+            }
+            def prefix = rules.renamePrefixes.find { key, value -> path.startsWith(key) }
+            if (prefix) {
+                path = prefix.value + path.substring(prefix.key.length())
+                entry.path = path
+            }
+            if (new File(legacy, path).isFile() || new File(overlay, path).isFile()) entry.exclude()
+        }
+    }
+    from(legacy) {
+        include 'assets/**', 'data/**'
+        exclude { entry -> new File(overlay, entry.path).isFile() }
+    }
+}

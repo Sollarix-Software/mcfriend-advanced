@@ -110,6 +110,16 @@ class AdapterTest(unittest.TestCase):
             actual = guard.previous(".", "HEAD^1", {"a.java", item.file})
         self.assertEqual({(item.file, item.name): {item.body}}, actual)
 
+    def test_move_preserves_original_method_for_comparison(self):
+        item, = sample(NATIVE + RULE, guard.BACKPORT)
+        text = (NATIVE + RULE).encode()
+        moved = f"R100\0old/Sample.java\0{item.file}\0".encode()
+        batch = f"abc blob {len(text)}\n".encode() + text + b"\n"
+        with patch("check_adapters.subprocess.check_output", side_effect=["abc\n", moved, batch]) as git:
+            actual = guard.previous(".", "HEAD^1", {item.file})
+        self.assertEqual(b"abc:old/Sample.java\n", git.call_args.kwargs["input"])
+        self.assertEqual({(item.file, item.name): {item.body}}, actual)
+
 
 if __name__ == "__main__":
     unittest.main()

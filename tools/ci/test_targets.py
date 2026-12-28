@@ -23,6 +23,8 @@ class TargetTests(unittest.TestCase):
                 self.assertNotIn("project", row)
             else:
                 self.assertTrue((ROOT / row["project"] / "build.gradle").is_file(), name)
+                if "pipeline" in row:
+                    self.assertTrue((ROOT / row["pipeline"]).is_file(), name)
 
     def test_routing(self):
         self.assertEqual(affected("core/src/main/java/Rules.java"), ALL)
@@ -63,7 +65,7 @@ class TargetTests(unittest.TestCase):
             r"\.toShortString\s*\(|::toShortString\b|\bVec3d\.fromPolar\s*\(|"
             r"\.(getItemAge|getHitSound|getClientFuseTime|getMatchingStacksClient|readString)\(\)"
         )
-        for root in ("common/gameplay", "versions/1.16.5/common"):
+        for root in ("common/gameplay", "adapters/bindings/v116"):
             sources = ROOT / root / "src/main/java/net/donila/friend"
             for path in sources.rglob("*.java"):
                 if "client" not in path.relative_to(sources).parts:
@@ -81,8 +83,8 @@ class TargetTests(unittest.TestCase):
                     names.add(path.stem)
             return names
 
-        legacy = cycles("versions/1.16.5/common")
-        for root in ("common/shared", "common", "versions/forge-1.20.1/common"):
+        legacy = cycles("adapters/bindings/v116")
+        for root in ("common/shared", "common", "adapters/bindings/v120"):
             self.assertEqual(legacy & cycles(root), set(), root)
 
     def test_stale_nested_classes(self):
@@ -123,7 +125,7 @@ class TargetTests(unittest.TestCase):
         core |= gameplay
         shared = files("common/shared")
         self.assertFalse(core & shared)
-        by_version = {"1.16.5": "versions/1.16.5/common", "1.20.1": "versions/forge-1.20.1/common",
+        by_version = {"1.16.5": "adapters/bindings/v116", "1.20.1": "adapters/bindings/v120",
                       "1.21.1": "common", "26.4.1": "common"}
         variants = {}
         for name, row in TARGETS.items():
