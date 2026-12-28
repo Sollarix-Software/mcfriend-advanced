@@ -24,6 +24,8 @@ def ui_literals(main):
     # Includes row labels and TextRow tooltips. The single letter и is an ID prefix.
     for name in ("Branches.java", "BranchScreen.java"):
         source = (java / "client/skills" / name).read_text(encoding="utf-8")
+        # The player never sees a regex: matches("и[2-5]") tests an ID.
+        source = re.sub(r'\.matches\("[^"\n]*"\)', ".matches()", source)
         keys.update(key for key in re.findall(r'"([^"\n]*[а-яА-ЯёЁ][^"\n]*)"', source) if key != "и")
     return keys
 
