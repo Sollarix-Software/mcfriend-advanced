@@ -8,6 +8,7 @@ import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.entity.Companions;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.glow.ActiveSearch;
+import net.donila.friend.glow.SearchPlayer;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.wheel.Wheel;
@@ -211,19 +212,22 @@ public final class CompanionServerProbe {
     }
 
     private static void verifySearchGlow(ServerPlayer player, BoryaEntity actor) {
+        var search = new SearchPlayer(player);
         for (boolean before : new boolean[]{true, false}) {
             var external = new MobEffectInstance(MobEffects.GLOWING, 15, 1);
             if (before) actor.addEffect(external);
-            ActiveSearch.toggle(player);
+            require(ActiveSearch.choose(search, "актив"), "active search action rejected");
             require(actor.isCurrentlyGlowing(), "active search has no outline");
             if (!before) actor.addEffect(external);
-            ActiveSearch.stop(player, false);
+            ActiveSearch.stop(search, false);
             require(actor.getEffect(MobEffects.GLOWING) == external && external.getDuration() == 15,
                 "search changed an external glow");
             actor.removeEffect(MobEffects.GLOWING);
             require(!actor.isCurrentlyGlowing(), "outline after search and effect ended");
         }
         System.out.println("CI_SEARCH_GLOW_OK");
+    }
+
     private static void verifyRepair(ServerLevel world, ServerPlayer owner, ServerPlayer visitor) {
         var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(world));
         who.setOwnerId(owner.getUUID());

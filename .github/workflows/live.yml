@@ -698,7 +698,7 @@ jobs:
           python3 -u tools/world_upgrade_smoke.py forge-1.16.5 \
             versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
-          if [[ "$TARGET" != fabric-1.20.1 && ( "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ) ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             python3 -u tools/world_upgrade_smoke.py --baseline 1.0.8 forge-1.16.5 \
             versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade-old" \
             2>&1 | tee "$RUNNER_TEMP/world-upgrade-old.log"

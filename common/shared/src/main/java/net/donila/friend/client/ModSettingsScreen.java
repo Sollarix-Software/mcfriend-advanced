@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.donila.friend.client.glow.GlowConfigScreen;
+import net.donila.friend.entity.CompanionLooks;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.AiSettings;
 import net.donila.friend.settings.BoryaPreferences;
@@ -110,8 +111,11 @@ public final class ModSettingsScreen extends SettingsBase {
     }
 
     void nameField(int x, int y, int w) {
-        companionName = input(x, y, w, "mcfriend.companion.name", CompanionProfile.name(), 24);
+        companionName = new EditBox(this.font, x, y, w, 20, Component.translatable("mcfriend.companion.name"));
+        companionName.setMaxLength(CompanionLooks.MAX_NAME);
+        companionName.setValue(CompanionProfile.name());
         companionName.setHint(CompanionProfile.displayName());
+        addRenderableWidget(companionName);
     }
 
     void speechButton(int x, int y, int w) {

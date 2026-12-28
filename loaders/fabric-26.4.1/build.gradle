@@ -107,6 +107,7 @@ check.dependsOn 'checkCommonPurity'
 def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
     source '../../core/src/main/java/net/donila/friend/platform/ClientOnly.java'
     source '../../modules/api/src/main/java/net/donila/friend/module/emotecraft/BoryaGesture.java'
+    source '../../common/gameplay/src/main/java/net/donila/friend/client/BodyMotion.java'
     source 'src/main/java/net/donila/friend/client/BoryaModel.java'
     source 'src/main/java/net/donila/friend/client/WalkerRenderState.java'
     source 'src/acceptance/java/Model26Acceptance.java'
