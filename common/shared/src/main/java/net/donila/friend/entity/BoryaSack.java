@@ -3,6 +3,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.item.Enchantments;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.donila.friend.task.StockTools;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TieredItem;
@@ -39,7 +40,7 @@ public final class BoryaSack extends SackSlots {
         boolean axe() { return stack.is(ItemTags.AXES); }
         boolean hoe() { return stack.is(ItemTags.HOES); }
         boolean shovel() { return stack.is(ItemTags.SHOVELS); }
-        boolean sword() { return stack.is(ItemTags.SWORDS); }
+        boolean sword() { return StockTools.sword(stack); }
         boolean arrows() { return stack.is(ItemTags.ARROWS); }
         boolean bow() { return stack.is(Items.BOW); }
         boolean shield() { return stack.is(Items.SHIELD); }
@@ -77,8 +78,7 @@ public final class BoryaSack extends SackSlots {
     @Override boolean empty(ItemStack value) { return value.isEmpty(); }
     @Override boolean compatible(ItemStack first, ItemStack second) { return net.donila.friend.platform.GameCompat.same(first, second); }
     @Override int amount(ItemStack value) { return value.getCount(); }
-    @Override int maximum(ItemStack value) { return value.getMaxStackSize(); }
-    @Override int limitPerSlot() { return getMaxStackSize(); }
+    @Override int capacity(ItemStack value) { return net.donila.friend.box.Box.capacity(this, value); }
     @Override void move(ItemStack from, ItemStack to, int amount) {
         to.grow(amount);
         from.shrink(amount);

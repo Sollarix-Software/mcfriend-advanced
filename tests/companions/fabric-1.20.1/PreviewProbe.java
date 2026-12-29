@@ -45,7 +45,8 @@ public final class PreviewProbe {
         List<List<?>> colors = new ArrayList<>();
         VertexConsumer brush = (VertexConsumer)Proxy.newProxyInstance(PreviewProbe.class.getClassLoader(),
             new Class<?>[]{VertexConsumer.class}, (proxy, method, args) -> {
-                if (method.getParameterCount() == 4) colors.add(List.of(args));
+                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
+                if (method.getName().equals("color") && method.getParameterCount() == 4) colors.add(List.of(args));
                 return proxy;
             });
         PreviewVertices preview = new PreviewVertices(brush, allowed);

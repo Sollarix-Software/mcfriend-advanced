@@ -76,6 +76,10 @@ public final class CompanionServerProbe {
         extended.put("ForgeCaps", capabilities);
         require(StoredItems.read(access, extended).isEmpty()
             && capabilities.equals(extended.getCompound("ForgeCaps")), "legacy capability data silently dropped");
+        CompoundTag foreign = saved.copy();
+        foreign.put("ForgeCaps", capabilities.copy());
+        require(StoredItems.read(access, foreign).isEmpty()
+            && capabilities.equals(foreign.getCompound("ForgeCaps")), "component stack discarded unknown root data");
         old.putString("id", "removed:tool");
         require(StoredItems.read(access, old).isEmpty(), "unknown item accepted as a usable stack");
     }

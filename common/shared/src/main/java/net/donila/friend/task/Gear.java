@@ -20,7 +20,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
 
@@ -28,7 +27,7 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
     public Gear() { super(ItemStack.EMPTY); }
 
     public static int tierSword(ItemStack than) {
-        if (than.isEmpty() || !(than.getItem() instanceof SwordItem) || !(than.getItem() instanceof TieredItem t)) return 0;
+        if (than.isEmpty() || !StockTools.sword(than) || !(than.getItem() instanceof TieredItem t)) return 0;
         return bladeTier(t.getTier() == Tiers.WOOD, t.getTier() == Tiers.STONE,
                 t.getTier() == Tiers.IRON || t.getTier() == Tiers.GOLD, t.getTier() == Tiers.DIAMOND);
     }

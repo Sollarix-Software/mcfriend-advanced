@@ -2,7 +2,6 @@ package net.donila.friend.entity;
 
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
-import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -12,12 +11,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,9 +40,13 @@ public abstract class CompanionBindings extends CompanionState {
     static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> BASE_SKIN = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
 
-    private static final String SLOW_SHIELD_NAME = "mcfriend:shield_slow";
-    private static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(SLOW_SHIELD_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    private static final String SLOW_SHIELD_NAME = CompanionDefaults.SHIELD_SLOW.toString();
+    static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(SLOW_SHIELD_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
+    static final AttributeModifier SHIELD_MODIFIER =
+        new AttributeModifier(SHIELD_SLOW, SLOW_SHIELD_NAME, SHIELD_SPEED_PENALTY, Operation.MULTIPLY_TOTAL);
+
+    @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         CompanionDefaults.apply(this.entityData::define, FALLEN_STATE);
@@ -62,34 +62,30 @@ public abstract class CompanionBindings extends CompanionState {
 
     @Override
     public double getMyRidingOffset() {
-        return this.getVehicle() instanceof Boat ? -0.35 : super.getMyRidingOffset();
+        return CompanionBody.ridingOffset(CompanionWorld.boat(getVehicle()) != null, super::getMyRidingOffset);
     }
 
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
-        super.lerpTo(x, y, z, yaw, pitch, interpolationSteps, false);
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean teleport) {
+        snapIfDistant(x, y, z);
+        super.lerpTo(x, y, z, yaw, pitch, interpolationSteps, teleport);
     }
 
+    abstract void snapIfDistant(double x, double y, double z);
+
+    @Override
     public boolean canChangeDimensions() {
         return true;
     }
 
+    @Override
     public Entity changeDimension(ServerLevel newName) {
-        return CompanionTransfer.permitted(OtherWorld.top(newName), () -> newName.dimension().location().getPath())
+        return CompanionWorld.permits(newName)
             ? super.changeDimension(newName) : null;
     }
 
     final void transferHome(ServerLevel top, double x, double y, double z) {
         Platform.get().moveToDimension(this, top, new Vec3(x, y, z), getYRot(), getXRot());
-    }
-
-    public abstract boolean shieldLifts();
-
-    void shieldSlows() {
-        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        AttributeModifier slowly = new AttributeModifier(SHIELD_SLOW, SLOW_SHIELD_NAME, SHIELD_SPEED_PENALTY, Operation.MULTIPLY_TOTAL);
-        if (speed != null) CompanionVitality.syncPenalty(shieldLifts(), speed.hasModifier(slowly),
-                () -> speed.addTransientModifier(slowly),
-                () -> speed.removeModifier(SHIELD_SLOW));
     }
 
     void wearShield(InteractionHand hand, int wear) {
@@ -111,12 +107,4 @@ public abstract class CompanionBindings extends CompanionState {
     abstract void brokenSlot(Item item, EquipmentSlot slot, boolean armor);
 
     static final boolean WATCH_EXTERNAL_WEAR = true;
-
-    abstract void dropOrder();
-
-    @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
-        dropOrder();
-    }
 }

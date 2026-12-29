@@ -2,13 +2,11 @@ package net.donila.friend.okno;
 
 import net.donila.friend.platform.PacketKind;
 import net.donila.friend.platform.WirePacket;
-import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.syncher.SynchedEntityData.DataItem;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,23 +38,9 @@ public record BoryaWindowFigure(
     public static final List<EquipmentSlot> PLACE = List.of(
         EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
     );
-    private static final int END = 255;
 
     public static BoryaWindowFigure from(BoryaEntity b) {
-        List<DataValue<?>> numbers = new ArrayList<>();
-
-        for (DataItem<?> ch : WindowData.all(b)) {
-            if (ch != null) {
-                numbers.add(ch.value());
-            }
-        }
-
-        List<ItemStack> thing = new ArrayList<>(PLACE.size());
-
-        for (EquipmentSlot place3 : PLACE) {
-            thing.add(b.getItemBySlot(place3).copy());
-        }
-
+        WindowFields fields = WindowFields.capture(b);
         Direction bed = b.getBedOrientation();
         return new BoryaWindowFigure(
             b.getId(),
@@ -64,8 +48,8 @@ public record BoryaWindowFigure(
             b.getY(),
             b.getZ(),
             b.tickCount,
-            numbers,
-            thing,
+            fields.values(),
+            fields.equipment(),
             b.attackAnim,
             b.swingingArm != InteractionHand.OFF_HAND,
             b.hurtTime,
@@ -88,15 +72,7 @@ public record BoryaWindowFigure(
         buf.writeDouble(f.z);
         buf.writeVarInt(f.tick);
 
-        for (DataValue<?> ch : f.numbers) {
-            WindowData.write(buf, ch);
-        }
-
-        buf.writeByte(255);
-
-        for (ItemStack thing2 : f.thing) {
-            WindowData.write(buf, thing2);
-        }
+        WindowFields.write(buf, f.numbers, f.thing);
 
         buf.writeFloat(f.windup);
         buf.writeBoolean(f.rightSide);
@@ -118,18 +94,7 @@ public record BoryaWindowFigure(
         double y = buf.readDouble();
         double z = buf.readDouble();
         int tick = buf.readVarInt();
-        List<DataValue<?>> numbers = new ArrayList<>();
-
-        for (int number = buf.readUnsignedByte(); number != 255; number = buf.readUnsignedByte()) {
-            numbers.add(WindowData.value(buf, number));
-        }
-
-        List<ItemStack> thing = new ArrayList<>(PLACE.size());
-
-        for (int i = 0; i < PLACE.size(); i++) {
-            thing.add(WindowData.item(buf));
-        }
-
+        WindowFields fields = WindowFields.read(buf);
         float windup = buf.readFloat();
         boolean rightSide = buf.readBoolean();
         int pain = buf.readVarInt();
@@ -142,7 +107,7 @@ public record BoryaWindowFigure(
         float tilt = buf.readFloat();
         float body = buf.readFloat();
         float head = buf.readFloat();
-        return new BoryaWindowFigure(borya, x, y, z, tick, numbers, thing, windup, rightSide, pain, deaths, swim, inWater, pulls, bed, turns, tilt, body, head);
+        return new BoryaWindowFigure(borya, x, y, z, tick, fields.values(), fields.equipment(), windup, rightSide, pain, deaths, swim, inWater, pulls, bed, turns, tilt, body, head);
     }
 
     public PacketKind<?> kind() {

@@ -10,6 +10,8 @@ import net.donila.friend.client.mixin.PlayerInfoTextures;
 import net.donila.friend.client.skills.LockFragment;
 import net.donila.friend.entity.CompanionLooks;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.resources.ResourceLocation;
 
@@ -18,6 +20,9 @@ public final class ClientRenderingProbe {
     private ClientRenderingProbe() {}
 
     public static void verify() {
+        net.donila.friend.client.okno.CameraPoolProbe.verify();
+        net.donila.friend.client.skills.SkillSliceProbe.verify();
+        checkPortrait();
         if (CompanionLooks.tintArgb(0x802060ff, 0xffffff) != 0x802060ff
                 || CompanionLooks.tintArgb(0x80ffffff, 0x00ff80) != 0x803fff9f
                 || CompanionLooks.tint(0.0F) != 0.25F || CompanionLooks.tint(1.0F) != 1.0F) {
@@ -32,6 +37,11 @@ public final class ClientRenderingProbe {
                 || ModSettingsScreen.OPTIONS_GAP != 8 || ModSettingsScreen.optionsWidth(0) < 1) {
             throw new AssertionError("settings button width");
         }
+        Button done = Button.builder(CommonComponents.GUI_DONE, ignored -> {}).width(200).build();
+        Button settings = ModSettingsScreen.optionsButton(null, 240, done).build();
+        if (done.getWidth() != 112 || settings.getWidth() != done.getWidth()) {
+            throw new AssertionError("options footer widths");
+        }
         try {
             ResourceLocation id = new ResourceLocation("mcfriend", "probe");
             TabEntry entry = new TabEntry();
@@ -43,6 +53,32 @@ public final class ClientRenderingProbe {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
+    }
+
+    private static void checkPortrait() {
+        PortraitFrame frame = new PortraitFrame(3, 10, 74, 91);
+        if (frame.centerX() != 38 || frame.centerY() != 50) throw new AssertionError("portrait center");
+        class Clip extends GuiGraphics {
+            int depth = 1;
+            Clip() { super(null, null); }
+            @Override public void enableScissor(int left, int top, int right, int bottom) {
+                if (left != 3 || top != 10 || right != 74 || bottom != 91) throw new AssertionError("portrait bounds");
+                depth++;
+            }
+            @Override public void disableScissor() { depth--; }
+        }
+        Clip canvas = new Clip();
+        PortraitRenderer.clipped(canvas, frame, () -> {
+            if (canvas.depth != 2) throw new AssertionError("missing portrait clip");
+        });
+        RuntimeException failure = new IllegalStateException();
+        try {
+            PortraitRenderer.clipped(canvas, frame, () -> { throw failure; });
+            throw new AssertionError("render failure swallowed");
+        } catch (RuntimeException expected) {
+            if (expected != failure) throw expected;
+        }
+        if (canvas.depth != 1) throw new AssertionError("outer clip lost");
     }
 
     private static Field field(Class<?> owner, String name) throws ReflectiveOperationException {

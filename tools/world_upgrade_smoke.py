@@ -232,6 +232,13 @@ def main():
             reserved = f'{{"Место":0b,id:"minecraft:lapis_lazuli",{count}}}'
             oversized_count = "count:70" if minecraft == "1.21.1" else "Count:70b"
             oversized = f'{{"Место":2b,id:"minecraft:cobblestone",{oversized_count}}}'
+            unreadable = [missing, duplicate, invalid, unplaced, wrong_tool, oversized]
+            # A valid vanilla item in a free slot must not be stripped of data from another loader.
+            if target == "fabric-1.20.1":
+                capabilities = '{"Место":3b,id:"minecraft:redstone",Count:2b,ForgeCaps:{"ci:charge":123}}'
+                unreadable.append(capabilities)
+                if phase == "after":
+                    server.send(f'data modify entity {ENTITY} "Мешок" append value {capabilities}')
             if phase == "after":
                 server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
                 for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid),
@@ -241,9 +248,13 @@ def main():
             if phase != "before":
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{"Мешок":[{reserved}]}}]', f"CI_BAG_RESERVED_{phase.upper()}")
-                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced},{wrong_tool},{oversized}]'
+                recovery = f'"МешокВосстановление":[{",".join(unreadable)}]'
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
-                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[6]', f"CI_BAG_COUNT_{phase.upper()}")
+                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[{len(unreadable)}]',
+                                 f"CI_BAG_COUNT_{phase.upper()}")
+                if target == "fabric-1.20.1":
+                    server.condition(f'unless data entity {ENTITY} "Мешок"[{{id:"minecraft:redstone"}}]',
+                                     f"CI_BAG_FOREIGN_DATA_{phase.upper()}")
             if minecraft in ("1.16.5", "1.20.1") and phase != "before":
                 order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
                          'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'

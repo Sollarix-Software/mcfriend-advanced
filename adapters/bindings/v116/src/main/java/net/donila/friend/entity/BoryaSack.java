@@ -78,13 +78,15 @@ public final class BoryaSack extends SackRules<ItemStack> {
     public boolean canInsert(ItemStack stack) { return roomFor(stack); }
 
     @Override ItemStack readSlot(int slot) { return getStack(slot); }
-    @Override void writeSlot(int slot, ItemStack value) { super.setStack(slot, value); }
+    @Override public void markDirty() {
+        if (!writingSlot()) super.markDirty();
+    }
+    @Override void storeSlot(int slot, ItemStack value) { super.setStack(slot, value); }
     @Override ItemStack emptyStack() { return ItemStack.EMPTY; }
     @Override boolean empty(ItemStack value) { return value.isEmpty(); }
     @Override boolean compatible(ItemStack first, ItemStack second) { return canMerge(first, second); }
     @Override int amount(ItemStack value) { return value.getCount(); }
-    @Override int maximum(ItemStack value) { return value.getMaxCount(); }
-    @Override int limitPerSlot() { return getMaxCountPerStack(); }
+    @Override int capacity(ItemStack value) { return net.donila.friend.box.Box.capacity(this, value); }
     @Override void move(ItemStack from, ItemStack to, int amount) {
         to.increment(amount);
         from.decrement(amount);

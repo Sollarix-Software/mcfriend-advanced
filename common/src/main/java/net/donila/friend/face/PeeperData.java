@@ -14,6 +14,6 @@ abstract class PeeperData extends PathfinderMob {
     @Override
     protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(Peeper.FACE, Eyes.began());
+        Peeper.defineFace(builder::define);
     }
 }

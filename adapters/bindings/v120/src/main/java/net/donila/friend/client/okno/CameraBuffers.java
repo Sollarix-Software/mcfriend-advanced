@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -23,33 +22,13 @@ import org.joml.Matrix4f;
 final class CameraBuffers {
     private CameraBuffers() {}
 
-    // Retain the native builders across sessions: this API has no explicit free().
-    private static BufferBuilder[] builders;
-
-    static void allocate(List<RenderType> layer) {
-        if (builders == null) {
-            builders = new BufferBuilder[layer.size()];
-
-            for (int i = 0; i < layer.size(); i++) {
-                builders[i] = newBuilder(layer.get(i));
-            }
-        }
-    }
-
-    static void close() {
-    }
-
-    static void clear() {
-        if (builders != null) {
-            for (int i = 0; i < builders.length; i++) readyForNext(i);
-        }
-    }
+    static final CameraPool<RenderType, BufferBuilder> POOL = new CameraPool<>(
+        CameraBuffers::newBuilder, CameraBuffers::readyForNext, null);
 
     // Готовит построитель из пула к следующему begin(). После исключения он может остаться в состоянии building
     // (следующий begin() бросил бы "Already building!") или держать незагруженную партию. После обычной сборки он уже
     // завершён и освобождён, и discard() только сбрасывает позицию записи.
-    private static void readyForNext(int i) {
-        BufferBuilder builder = builders[i];
+    private static BufferBuilder readyForNext(RenderType layer, BufferBuilder builder) {
         if (builder.building()) {
             try {
                 BufferBuilder.RenderedBuffer rest = builder.endOrDiscardIfEmpty();
@@ -58,12 +37,12 @@ final class CameraBuffers {
                 }
             } catch (RuntimeException e) {
                 // Партию не удаётся даже завершить: бросаем этот построитель (его память теряется) и берём новый.
-                builders[i] = newBuilder(RenderType.chunkBufferLayers().get(i));
-                return;
+                return newBuilder(layer);
             }
         }
 
         builder.discard();
+        return builder;
     }
 
     private static BufferBuilder newBuilder(RenderType layer2) {
@@ -73,8 +52,9 @@ final class CameraBuffers {
     }
 
     static BufferBuilder begin(int i) {
-        builders[i].begin(Mode.QUADS, DefaultVertexFormat.BLOCK);
-        return builders[i];
+        BufferBuilder builder = POOL.get(i);
+        builder.begin(Mode.QUADS, DefaultVertexFormat.BLOCK);
+        return builder;
     }
 
     static BufferBuilder.RenderedBuffer finish(BufferBuilder builder, int index, VertexSorting sorting) {

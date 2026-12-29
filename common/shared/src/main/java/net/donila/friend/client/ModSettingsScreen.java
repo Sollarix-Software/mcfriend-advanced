@@ -32,9 +32,11 @@ public final class ModSettingsScreen extends SettingsBase {
         return Math.max(1, Math.min(150, width / 2 - OPTIONS_GAP));
     }
 
-    public static Button.Builder optionsButton(Screen parent, int width) {
+    public static Button.Builder optionsButton(Screen parent, int width, Button done) {
+        int buttonWidth = optionsWidth(width);
+        done.setWidth(buttonWidth);
         return Button.builder(Component.translatable("mcfriend.settings.title"),
-            button -> Minecraft.getInstance().setScreen(new ModSettingsScreen(parent))).width(optionsWidth(width));
+            button -> Minecraft.getInstance().setScreen(new ModSettingsScreen(parent))).width(buttonWidth);
     }
 
     private final SettingsPanel panel;

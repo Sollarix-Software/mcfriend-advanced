@@ -30,15 +30,20 @@ public abstract class StoredItems {
         return FriendshipStacks.encode(registries, stack, prefix);
     }
 
-    // A component codec only sees id, count and components. Never silently strip
-    // extra legacy root payloads (e.g. ForgeCaps) while converting Count/tag.
-    // Место, Slot and Даритель belong to the outer inventory or gift record.
-    private static boolean migratable(CompoundTag stored) {
+    // A valid item ID and count do not prove that the local loader understood
+    // extra root fields (e.g. ForgeCaps). Check the codec actually used here,
+    // also when the game version did not change. Slot and donor belong to the
+    // enclosing record and are deliberately absent from a bare stack.
+    static boolean retainsExtras(CompoundTag stored, java.util.function.Supplier<Tag> encode) {
+        CompoundTag written = null;
         for (String key : stored.getAllKeys()) {
             switch (key) {
-                case "id", "Count", "tag", "DataVersion", "Место", "Slot", "Даритель" -> {}
+                case "id", "Count", "tag", "count", "components", "DataVersion", "Место", "Slot", "Даритель" -> {}
                 default -> {
-                    if (!(stored.get(key) instanceof CompoundTag extra) || !extra.isEmpty()) return false;
+                    // Legacy worlds may include empty capability containers on ordinary items.
+                    if (stored.get(key) instanceof CompoundTag empty && empty.isEmpty()) continue;
+                    if (written == null) written = (CompoundTag)encode.get();
+                    if (!java.util.Objects.equals(stored.get(key), written.get(key))) return false;
                 }
             }
         }
@@ -53,15 +58,13 @@ public abstract class StoredItems {
             if (modern && (legacy || !FriendshipStacks.COMPONENTS)) return ItemStack.EMPTY;
             int count = legacy ? stored.getInt("Count") : stored.contains("count") ? stored.getInt("count") : 1;
             if (count < 1) return ItemStack.EMPTY;
-            CompoundTag data = stored;
-            if (legacy && FriendshipStacks.COMPONENTS) {
-                if (!migratable(stored)) return ItemStack.EMPTY;
-                data = FriendshipStacks.upgrade(stored);
-            }
+            // Some native readers mutate their input. Keep the recovery record pristine.
+            CompoundTag data = legacy && FriendshipStacks.COMPONENTS ? FriendshipStacks.upgrade(stored) : stored.copy();
             // Do not feed an unconverted item to a codec that would accept only its id.
             if (FriendshipStacks.COMPONENTS && (data.contains("Count") || data.contains("tag"))) return ItemStack.EMPTY;
             ItemStack item = FriendshipStacks.decode(registries, data).orElse(ItemStack.EMPTY);
-            return item.getCount() == count ? item : ItemStack.EMPTY;
+            if (item.getCount() != count) return ItemStack.EMPTY;
+            return retainsExtras(stored, () -> save(registries, item)) ? item : ItemStack.EMPTY;
         } catch (RuntimeException invalid) {
             McFriend.LOGGER.warn("Could not decode stored item, retaining original data", invalid);
             return ItemStack.EMPTY;

@@ -1,15 +1,11 @@
 package net.donila.friend.client.okno;
 
-import static net.donila.friend.client.okno.WindowSession.*;
+import java.util.function.BooleanSupplier;
 
 import net.donila.friend.platform.ClientOnly;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 
 @ClientOnly
 abstract class WindowScreenBase extends Screen {
@@ -17,15 +13,11 @@ abstract class WindowScreenBase extends Screen {
         super(title);
     }
 
-    protected abstract boolean scrollHistory(double amount);
+    protected abstract boolean scrollHistory(double amount, BooleanSupplier fallback);
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double amount) {
-        return scrollHistory(amount) || super.mouseScrolled(mouseX, mouseY, horizontal, amount);
-    }
-
-    static void iconSprite(GuiGraphics g, ResourceLocation id, int x, int y, int width, int height) {
-        g.blitSprite(id, x, y, width, height);
+        return scrollHistory(amount, () -> super.mouseScrolled(mouseX, mouseY, horizontal, amount));
     }
 
     protected float frameTime() {
@@ -33,9 +25,5 @@ abstract class WindowScreenBase extends Screen {
     }
 
     protected void restoreLight() {
-    }
-
-    protected void fallbackPortrait(GuiGraphics g, int x1, int y1, int x2, int y2, int scale, int mouseX, int mouseY, LivingEntity whomGen) {
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, whomGen);
     }
 }

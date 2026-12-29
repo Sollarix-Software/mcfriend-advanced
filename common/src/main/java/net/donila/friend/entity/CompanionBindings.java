@@ -1,7 +1,6 @@
 package net.donila.friend.entity;
 
 import java.util.UUID;
-import net.donila.friend.McFriend;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,12 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,9 +44,13 @@ public abstract class CompanionBindings extends CompanionState {
         SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
 
-    private static final ResourceLocation SHIELD_SLOW = McFriend.id("shield_slow");
+    static final ResourceLocation SHIELD_SLOW = CompanionDefaults.SHIELD_SLOW;
+    static final AttributeModifier SHIELD_MODIFIER =
+        new AttributeModifier(SHIELD_SLOW, SHIELD_SPEED_PENALTY, Operation.ADD_MULTIPLIED_TOTAL);
+
     boolean perished;
 
+    @Override
     protected void defineSynchedData(Builder builder) {
         super.defineSynchedData(builder);
         CompanionDefaults.apply(builder::define, null);
@@ -66,30 +66,31 @@ public abstract class CompanionBindings extends CompanionState {
 
     @Override
     public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
-        return vehicle instanceof Boat ? Player.DEFAULT_VEHICLE_ATTACHMENT : super.getVehicleAttachmentPoint(vehicle);
+        return CompanionWorld.boat(vehicle) != null ? Player.DEFAULT_VEHICLE_ATTACHMENT : super.getVehicleAttachmentPoint(vehicle);
     }
 
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
+        snapIfDistant(x, y, z);
+        super.lerpTo(x, y, z, yaw, pitch, interpolationSteps);
+    }
+
+    abstract void snapIfDistant(double x, double y, double z);
+
+    @Override
     public boolean canChangeDimensions(Level from, Level to) {
         return OtherWorld.top(to);
     }
 
+    @Override
     public Entity changeDimension(DimensionTransition teleportTarget) {
-        return CompanionTransfer.permitted(OtherWorld.top(teleportTarget.newLevel()), () -> teleportTarget.newLevel().dimension().location().getPath())
+        return CompanionWorld.permits(teleportTarget.newLevel())
             ? super.changeDimension(teleportTarget) : null;
     }
 
     final void transferHome(ServerLevel top, double x, double y, double z) {
         this.changeDimension(new DimensionTransition(top, new Vec3(x, y, z), Vec3.ZERO,
             getYRot(), getXRot(), DimensionTransition.DO_NOTHING));
-    }
-
-    public abstract boolean shieldLifts();
-
-    void shieldSlows() {
-        AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) CompanionVitality.syncPenalty(shieldLifts(), speed.hasModifier(SHIELD_SLOW),
-                () -> speed.addTransientModifier(new AttributeModifier(SHIELD_SLOW, SHIELD_SPEED_PENALTY, Operation.ADD_MULTIPLIED_TOTAL)),
-                () -> speed.removeModifier(SHIELD_SLOW));
     }
 
     void wearShield(InteractionHand hand, int wear) {
@@ -108,12 +109,4 @@ public abstract class CompanionBindings extends CompanionState {
     }
 
     static final boolean WATCH_EXTERNAL_WEAR = false;
-
-    abstract void dropOrder();
-
-    @Override
-    protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
-        super.dropCustomDeathLoot(world, source, causedByPlayer);
-        dropOrder();
-    }
 }

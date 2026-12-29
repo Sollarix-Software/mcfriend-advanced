@@ -1,5 +1,7 @@
 package net.donila.friend.client.okno;
 
+import net.donila.friend.client.PortraitFrame;
+import net.donila.friend.client.Sprites;
 import static net.donila.friend.client.okno.WindowSession.*;
 
 import net.minecraft.nbt.ListTag;
@@ -157,8 +159,8 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
     }
 
     @Override
-    protected boolean scrollHistory(double amount) {
-        return session.scroll(amount);
+    protected boolean scrollHistory(double amount, java.util.function.BooleanSupplier fallback) {
+        return session.scroll(amount) || fallback.getAsBoolean();
     }
 
     private void arrangement() {
@@ -366,7 +368,7 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
             this.thing2(g, with.icon(), x, y, 1.0F);
         } else {
             RenderSystem.enableBlend();
-            iconSprite(g, with.iconSpecial() == 1 ? HEART : LIGHTNING, x - 1, y - 1, 18, 18);
+            Sprites.blitImage(g, with.iconSpecial() == 1 ? HEART : LIGHTNING, x - 1, y - 1, 18, 18);
         }
     }
 
@@ -426,7 +428,7 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
         void meterIcon(WindowPanel.Meter type, int x, int y) {
             ResourceLocation icon = type == WindowPanel.Meter.HEALTH ? HEART : type == WindowPanel.Meter.FOOD ? FOOD : LIGHTNING;
             RenderSystem.enableBlend();
-            iconSprite(g, icon, x, y, 18, 18);
+            Sprites.blitImage(g, icon, x, y, 18, 18);
         }
 
         boolean inEdge() { return BoryaWindowScreen.this.inEdge(); }
@@ -484,7 +486,7 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
             int x2 = Math.round(session.x0 + 195.0F * session.k);
             int y2 = Math.round(session.y0 + 174.0F * session.k);
             int scale = Math.round((y2 - y1) * 0.42F);
-            fallbackPortrait(g, x1, y1, x2, y2, scale, mouseX, mouseY, whomGen);
+            new PortraitFrame(x1, y1, x2, y2).draw(g, whomGen, scale, mouseX, mouseY);
         }
     }
 

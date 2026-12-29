@@ -60,7 +60,9 @@ class Changes(unittest.TestCase):
         self.assertEqual(review_clients(["common/shared/src/main/java/entity/BoryaEntity.java"]), BACKPORT)
         self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/platform/SavedRecord.java"]), BACKPORT)
         for path in ("entity/AiStorage.java", "entity/Appearance.java", "entity/CompanionStorage.java",
-                     "entity/ArrivalHooks.java", "PacketRegistration.java", "platform/PacketProtocol.java",
+                     "entity/ArrivalHooks.java", "entity/SpawnApi.java", "PacketRegistration.java", "platform/PacketProtocol.java",
+                     "entity/WalkerBase.java", "entity/SackSlots.java", "entity/BoryaSack.java",
+                     "entity/CompanionWorld.java", "task/StockItems.java", "task/StockTools.java",
                      "platform/PacketFormat.java", "entity/CompanionWear.java", "entity/CompanionDefaults.java",
                      "entity/WalkerEntity.java", "entity/ArrivalPolicy.java", "platform/PacketTransport.java",
                      "platform/PlatformTransport.java", "platform/Platform.java", "platform/Network.java"):
@@ -70,9 +72,10 @@ class Changes(unittest.TestCase):
                 self.assertEqual(review_clients(["common/src/main/java/" + path]), set())
         for path in ("SkillSnapshot", "SkillSync", "SkillReplies", "SkillRequests", "StoredItems", "FriendshipStacks"):
             self.assertEqual(review_clients([f"common/shared/src/main/java/skills/{path}.java"]), BACKPORT | {F21})
-        for name in ("FirstAppearance", "CompanionRegistry", "CompanionState"):
+        for name in ("FirstAppearance", "CompanionRegistry", "CompanionState", "SackRules", "CompanionBody"):
             self.assertEqual(review_clients([f"common/gameplay/src/main/java/entity/{name}.java"]), BACKPORT)
-        for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures", "mixin/BoryaOptions", "SceneVertices", "WalkerAppearance"):
+        for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures", "mixin/BoryaOptions",
+                     "SceneVertices", "WalkerAppearance", "PortraitRenderer", "PortraitFrame", "PreviewVertices"):
             self.assertEqual(review_clients([f"adapters/bindings/v120/src/main/java/client/{name}.java"]), {G20})
         self.assertEqual(review_clients(["common/shared/src/main/java/client/GuiQuads.java"]), {F21, G20})
         for path in (".github/workflows/live.yml", ".github/actions/upload-evidence/action.yml",

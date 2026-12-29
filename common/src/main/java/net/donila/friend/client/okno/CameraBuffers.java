@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -23,43 +22,20 @@ import org.joml.Matrix4fStack;
 final class CameraBuffers {
     private CameraBuffers() {}
 
-    private static ByteBufferBuilder[] buffers;
-
-    static void allocate(List<RenderType> layer) {
-        if (buffers == null) {
-            buffers = new ByteBufferBuilder[layer.size()];
-
-            for (int i = 0; i < layer.size(); i++) {
-                buffers[i] = new ByteBufferBuilder(layer.get(i).bufferSize());
-            }
-        }
-    }
-
-    static void close() {
-        if (buffers != null) {
-            for (ByteBufferBuilder b : buffers) {
-                b.close();
-            }
-
-            buffers = null;
-        }
-    }
-
-    static void clear() {
-        if (buffers != null) {
-            for (ByteBufferBuilder buffer : buffers) buffer.clear();
-        }
-    }
+    static final CameraPool<RenderType, ByteBufferBuilder> POOL = new CameraPool<>(
+        layer -> new ByteBufferBuilder(layer.bufferSize()),
+        (layer, buffer) -> { buffer.clear(); return buffer; },
+        ByteBufferBuilder::close);
 
     static BufferBuilder begin(int i) {
-        return new BufferBuilder(buffers[i], Mode.QUADS, DefaultVertexFormat.BLOCK);
+        return new BufferBuilder(POOL.get(i), Mode.QUADS, DefaultVertexFormat.BLOCK);
     }
 
     static MeshData finish(BufferBuilder builder, int index, VertexSorting sorting) {
         MeshData grid = builder.build();
         if (grid != null && sorting != null) {
             try {
-                grid.sortQuads(buffers[index], sorting);
+                grid.sortQuads(POOL.get(index), sorting);
             } catch (RuntimeException | Error failure) {
                 grid.close();
                 throw failure;

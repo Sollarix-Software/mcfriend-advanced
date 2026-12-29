@@ -1,5 +1,6 @@
 package net.donila.friend.client.wheel;
 
+import net.donila.friend.client.PortraitFrame;
 import net.donila.friend.client.wheel.WheelLayout.Button;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
@@ -132,8 +133,8 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
             int halfWidth = Math.round(44.0F * session.scale);
             int halfHeight = Math.round(48.0F * session.scale);
             if (halfWidth > 0 && halfHeight > 0) {
-                WheelDrawing.portrait(g, borya, scale, mouseX, mouseY,
-                    cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight);
+                new PortraitFrame(cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight)
+                    .draw(g, borya, scale, mouseX, mouseY);
             }
             g.drawCenteredString(font, title, Math.round(session.cx), Math.round(session.cy + 28 * session.scale), -1);
             return true;

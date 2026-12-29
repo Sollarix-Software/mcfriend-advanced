@@ -103,7 +103,7 @@ public final class BoryaCamera extends CameraOrbit {
 
         GRID.clear();
         WorldCopy.HE.cleared.clear();
-        CameraBuffers.close();
+        CameraBuffers.POOL.close();
         if (picture2 != null) {
             picture2.destroyBuffers();
             picture2 = null;
@@ -197,7 +197,7 @@ public final class BoryaCamera extends CameraOrbit {
         try {
             return buildingSection(world3, where, camera);
         } finally {
-            CameraBuffers.clear();
+            CameraBuffers.POOL.clear();
         }
     }
 
@@ -207,7 +207,7 @@ public final class BoryaCamera extends CameraOrbit {
             Minecraft game = Minecraft.getInstance();
             BlockRenderDispatcher block2 = game.getBlockRenderer();
             List<RenderType> layer = RenderType.chunkBufferLayers();
-            CameraBuffers.allocate(layer);
+            CameraBuffers.POOL.allocate(layer);
             BufferBuilder[] build = new BufferBuilder[layer.size()];
             PoseStack pose = new PoseStack();
             RandomSource caseName = RandomSource.create();

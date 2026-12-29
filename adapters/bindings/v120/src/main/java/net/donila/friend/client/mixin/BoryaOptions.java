@@ -24,10 +24,10 @@ public abstract class BoryaOptions extends Screen {
     private void mcfriend$addSettings(CallbackInfo ci) {
         for (GuiEventListener widget : children()) {
             if (widget instanceof Button done && CommonComponents.GUI_DONE.equals(done.getMessage())) {
-                int buttonWidth = ModSettingsScreen.optionsWidth(width);
-                done.setWidth(buttonWidth);
+                Button.Builder settings = ModSettingsScreen.optionsButton(this, width, done);
+                int buttonWidth = done.getWidth();
                 done.setX(width / 2 + ModSettingsScreen.OPTIONS_GAP / 2);
-                addRenderableWidget(ModSettingsScreen.optionsButton(this, width)
+                addRenderableWidget(settings
                     .bounds(width / 2 - ModSettingsScreen.OPTIONS_GAP / 2 - buttonWidth, done.getY(), buttonWidth, done.getHeight()).build());
                 return;
             }

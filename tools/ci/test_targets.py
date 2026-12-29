@@ -121,7 +121,7 @@ class TargetTests(unittest.TestCase):
             with self.subTest(target=name):
                 with self.assertRaisesRegex(ValueError, "skills/SkillSnapshot.class"):
                     verify_classes([], TARGETS[name])
-                for obsolete in ("client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Type",
+                for obsolete in ("task/OrderFactories", "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Type",
                                  "platform/Network$Reader", "debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
                                  "platform/GameIds", "module/recovery/RecoveryChannel", "skills/SkillPackets$Purchase",
                                  "skills/SkillPackets$Buy", "skills/SkillPackets$Notice", "skills/SkillPackets$ShowTier",

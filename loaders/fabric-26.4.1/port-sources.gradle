@@ -216,7 +216,6 @@ tasks.register('preparePortSources', Sync) {
     from(shared) {
         // Lootr has no 26.4.1 API artifact. Leave the optional order unregistered.
         exclude '**/fabric/LootrPort.java'
-        exclude '**/task/RecipeInputs.java' // The 26.4.1 OrderPlanner overlay uses FabricPortRecipes.
         exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
         // The corresponding renderers use render states and submit nodes in the overlay.
         exclude '**/client/WalkerRotations.java', '**/client/CoatModel.java',
@@ -446,8 +445,6 @@ tasks.register('preparePortSources', Sync) {
                     line = line.replace('translations.getString(Language.lang())', 'translations.getStringOr(Language.lang(), "")')
                         .replace('g.renderOutline(', 'g.outline(')
                         .replace('this.minecraft.getTimer()', 'this.minecraft.getDeltaTracker()')
-                        .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
-                        .replace('0.0625F, mouseX, mouseY, whomGen)', '0.0625F, whomGen)')
                 }
                 if (fileName == 'BoryaSack.java' && line.contains('"item/empty_')) {
                     line = line.replace('item/empty_armor_slot_', 'container/slot/').replace('item/empty_slot_', 'container/slot/')
@@ -557,17 +554,16 @@ tasks.register('preparePortSources', Sync) {
                 }
                 if (fileName == 'CompanionBindings.java') {
                     line = line.replace('void onEquippedItemBroken(Item item,', 'void onEquippedItemBroken(ItemStack item,')
+                        .replace('canChangeDimensions(Level from, Level to)', 'canTeleport(Level from, Level to)')
                         .replace('brokenSlot(item, slot,', 'brokenSlot(item.getItem(), slot,')
                         .replace('getSlotForHand(hand)', 'hand')
-                }
-                if (fileName == 'BoryaEntity.java') {
-                    line = line
-                        .replace('public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {', '''@Override
-    public void onInterpolationStart(net.minecraft.world.entity.InterpolationHandler handler) {
+                        .replace('public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {', '''public void onInterpolationStart(net.minecraft.world.entity.InterpolationHandler handler) {
         var target = handler.target().position();
         double x = target.x, y = target.y, z = target.z;''')
                         .replace('super.lerpTo(x, y, z, yaw, pitch, interpolationSteps);', 'super.onInterpolationStart(handler);')
-                        .replace('getSlotForHand(hand)', 'hand')
+                }
+                if (fileName == 'BoryaEntity.java') {
+                    line = line.replace('getSlotForHand(hand)', 'hand')
                         .replace('.getHolder(CHANGE_DUE_KIND)', '.get(CHANGE_DUE_KIND)')
                         .replace('held.getItem() instanceof net.minecraft.world.item.DyeItem dye', 'held.has(net.minecraft.core.component.DataComponents.DYE)')
                         .replace('dye.getDyeColor().getId()', 'held.get(net.minecraft.core.component.DataComponents.DYE).getId()')
@@ -978,8 +974,6 @@ tasks.register('preparePortSources', Sync) {
                         .replace('g.bufferSource().getBuffer(RenderType.gui())', 'new WheelGeometry()')
                         .replace('g.nextStratum();', 'brush.submit(g); g.nextStratum();')
                         .replace('sprite, x, y, w, h);', 'sprite, x, y, w, h, o);')
-                        .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
-                        .replace('0.0625F, mouseX, mouseY, borya)', '0.0625F, borya)')
                 }
                 adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
                 adapted = adapted.replaceAll(playerMessage) { match, player ->

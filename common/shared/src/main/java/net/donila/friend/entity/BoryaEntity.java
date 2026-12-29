@@ -386,7 +386,8 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     @Override
     public void rideTick() {
         super.rideTick();
-        if (this.getVehicle() instanceof Boat boat) {
+        Boat boat = CompanionWorld.boat(getVehicle());
+        if (boat != null) {
             float yaw = boat.getYRot();
             float limit = this.getMaxHeadYRot();
             this.setYHeadRot(CompanionBody.boatHead(headBeforeBoatPosition, yaw, limit));
@@ -441,6 +442,12 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
 
     public boolean canBeLeashed() {
         return false;
+    }
+
+    void shieldSlows() {
+        var speed = getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed != null) CompanionVitality.syncPenalty(shieldLifts(), speed.getModifier(SHIELD_SLOW) != null,
+            () -> speed.addTransientModifier(SHIELD_MODIFIER), () -> speed.removeModifier(SHIELD_SLOW));
     }
 
     public boolean shieldLifts() {
@@ -715,15 +722,14 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         return CompanionInteraction.answer(this, sign -> Remark.say2(this, kind, sign, exists), () -> answer4 = whomDat);
     }
 
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
+    @Override
+    final void snapIfDistant(double x, double y, double z) {
         if (CompanionBody.snap(this, () -> distanceToSqr(x, y, z))) {
             this.setPos(x, y, z);
             this.xo = this.xOld = x;
             this.yo = this.yOld = y;
             this.zo = this.zOld = z;
         }
-
-        super.lerpTo(x, y, z, yaw, pitch, interpolationSteps);
     }
 
     public void youDatSounded(Lines.Phrase phrase, Object whose) {
@@ -972,7 +978,8 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         CompanionHooks.hurt(this, source.getEntity() instanceof Player, () -> super.actuallyHurt(source, amount));
     }
 
-    @Override void dropOrder() {
+    @Override void dropWalkerBag() {
+        super.dropWalkerBag();
         this.tasks.craftingOrder().dropOnDeath(this);
     }
 

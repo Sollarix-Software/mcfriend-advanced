@@ -9,13 +9,11 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.syncher.SynchedEntityData.DataItem;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -30,7 +28,6 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
         BoryaWindowBeings.class, McFriend.id("borya_window_beings"), BoryaWindowBeings::written2, BoryaWindowBeings::readIt);
     public static final double AROUND = NearbyScene.RANGE;
     public static final int NOT_MORE = NearbyScene.LIMIT;
-    private static final int END = 255;
 
     public static BoryaWindowBeings from(BoryaEntity borya, WorldAroundBorya.Sent viewer) {
         return nearby(borya).visibleTo(viewer);
@@ -63,20 +60,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
         if (e instanceof LivingEntity alive) {
             return tookOffAlive(alive);
         } else {
-            List<DataValue<?>> numbers = new ArrayList<>();
-
-            for (DataItem<?> ch : WindowData.all(e)) {
-                if (ch != null) {
-                    numbers.add(ch.value());
-                }
-            }
-
-            List<ItemStack> empty = new ArrayList<>(BoryaWindowFigure.PLACE.size());
-
-            for (int i = 0; i < BoryaWindowFigure.PLACE.size(); i++) {
-                empty.add(ItemStack.EMPTY);
-            }
-
+            WindowFields fields = WindowFields.capture(e);
             return new BoryaWindowBeings.Being(
                 e.getId(),
                 BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()),
@@ -88,8 +72,8 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
                 e.getYRot(),
                 e.getYRot(),
                 e.tickCount,
-                numbers,
-                empty,
+                fields.values(),
+                fields.equipment(),
                 0.0F,
                 true,
                 0,
@@ -111,20 +95,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
     }
 
     static BoryaWindowBeings.Being tookOffAlive(LivingEntity e) {
-        List<DataValue<?>> numbers = new ArrayList<>();
-
-        for (DataItem<?> ch : WindowData.all(e)) {
-            if (ch != null) {
-                numbers.add(ch.value());
-            }
-        }
-
-        List<ItemStack> thing = new ArrayList<>(BoryaWindowFigure.PLACE.size());
-
-        for (EquipmentSlot place3 : BoryaWindowFigure.PLACE) {
-            thing.add(e.getItemBySlot(place3).copy());
-        }
-
+        WindowFields fields = WindowFields.capture(e);
         return new BoryaWindowBeings.Being(
             e.getId(),
             BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()),
@@ -136,8 +107,8 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
             e.yBodyRot,
             e.yHeadRot,
             e.tickCount,
-            numbers,
-            thing,
+            fields.values(),
+            fields.equipment(),
             e.attackAnim,
             e.swingingArm != InteractionHand.OFF_HAND,
             e.hurtTime,
@@ -148,6 +119,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
     }
 
     private static void written2(FriendlyByteBuf buf, BoryaWindowBeings with) {
+        if (with.who2.size() > NOT_MORE) throw new io.netty.handler.codec.EncoderException("Too many window entities");
         buf.writeVarInt(with.who2.size());
 
         for (BoryaWindowBeings.Being toward : with.who2) {
@@ -162,15 +134,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
             buf.writeFloat(toward.head);
             buf.writeVarInt(toward.tick);
 
-            for (DataValue<?> ch : toward.numbers) {
-                WindowData.write(buf, ch);
-            }
-
-            buf.writeByte(255);
-
-            for (ItemStack thing2 : toward.thing) {
-                WindowData.write(buf, thing2);
-            }
+            WindowFields.write(buf, toward.numbers, toward.thing);
 
             buf.writeFloat(toward.windup);
             buf.writeBoolean(toward.rightSide);
@@ -185,8 +149,11 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
         }
     }
 
-    private static BoryaWindowBeings readIt(FriendlyByteBuf buf) {
+    static BoryaWindowBeings readIt(FriendlyByteBuf buf) {
         int howMany = buf.readVarInt();
+        if (howMany < 0 || howMany > NOT_MORE) {
+            throw new io.netty.handler.codec.DecoderException("Invalid window entity count " + howMany);
+        }
         List<BoryaWindowBeings.Being> who2 = new ArrayList<>(howMany);
 
         for (int n = 0; n < howMany; n++) {
@@ -200,18 +167,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
             float body = buf.readFloat();
             float head = buf.readFloat();
             int tick = buf.readVarInt();
-            List<DataValue<?>> numbers = new ArrayList<>();
-
-            for (int numberIndex = buf.readUnsignedByte(); numberIndex != 255; numberIndex = buf.readUnsignedByte()) {
-                numbers.add(WindowData.value(buf, numberIndex));
-            }
-
-            List<ItemStack> thing = new ArrayList<>(BoryaWindowFigure.PLACE.size());
-
-            for (int i = 0; i < BoryaWindowFigure.PLACE.size(); i++) {
-                thing.add(WindowData.item(buf));
-            }
-
+            WindowFields fields = WindowFields.read(buf);
             float windup = buf.readFloat();
             boolean rightSide = buf.readBoolean();
             int pain = buf.readVarInt();
@@ -220,7 +176,7 @@ public record BoryaWindowBeings(List<BoryaWindowBeings.Being> who2) implements W
             int special = buf.readVarInt();
             who2.add(
                 new BoryaWindowBeings.Being(
-                    number, kind, x, y, z, turns, tilt, body, head, tick, numbers, thing, windup, rightSide, pain, deaths, profile, special
+                    number, kind, x, y, z, turns, tilt, body, head, tick, fields.values(), fields.equipment(), windup, rightSide, pain, deaths, profile, special
                 )
             );
         }

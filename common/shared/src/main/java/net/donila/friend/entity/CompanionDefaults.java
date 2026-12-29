@@ -1,5 +1,7 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.McFriend;
+import net.minecraft.resources.ResourceLocation;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.talk.Bubble;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -7,6 +9,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** Accessors are allocated by the binding in wire order. Their initial values are shared. */
 final class CompanionDefaults {
+    static final ResourceLocation SHIELD_SLOW = McFriend.id("shield_slow");
+
     private CompanionDefaults() {}
 
     interface Sink {

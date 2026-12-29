@@ -29,7 +29,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.opengl.GL11;
 
 @ClientOnly
 public class BranchScreen extends Screen {
@@ -133,11 +132,7 @@ public class BranchScreen extends Screen {
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         this.backdrop(context, delta);
-        if (SkillPlatform.CLEAR_AFTER_BLUR) {
-            context.flush();
-            RenderSystem.depthMask(true);
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        }
+        SkillGraphics.finishBranch(context);
         long now = Util.getMillis();
         float k = this.frameScale;
         float x0 = this.frameX;

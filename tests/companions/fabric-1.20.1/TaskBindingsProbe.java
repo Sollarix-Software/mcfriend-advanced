@@ -37,7 +37,7 @@ public final class TaskBindingsProbe {
         var input = RecipeInputs.grid(1, 1, List.of(log));
         check(input.getContainerSize() == 1 && input.getItem(0) == log, "single log input");
         check(!TrialContent.trialKey(ResourceIds.of("minecraft", "trial_chambers")), "missing trial blocks");
-        check(OrderFactories.kitchen() == null && OrderFactories.lootr() == null, "absent order providers");
+        check(KitchenOrder.create() == null && LootrOrder.create() == null, "absent order providers");
         System.out.println("CI_TASK_BINDINGS_OK");
     }
 
@@ -65,6 +65,11 @@ public final class TaskBindingsProbe {
     }
 
     private static void containers() {
+        SimpleContainer small = new SimpleContainer(1) {
+            @Override public int getMaxStackSize() { return 7; }
+        };
+        check(Box.capacity(small, new ItemStack(Items.DIRT)) == 7, "container capacity");
+        check(Box.capacity(small, new ItemStack(Items.IRON_SWORD)) == 1, "item capacity");
         // 1.20 snapshots need no level. Never call getItem on a chest with pending loot.
         var chest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState());
         CompoundTag loot = new CompoundTag();

@@ -41,7 +41,7 @@ public final class Throws extends GiftTracker {
         Offering(ItemStack stack) { this.stack = stack; }
         boolean edible() { return GameCompat.edible(stack); }
         boolean axe() { return stack.is(ItemTags.AXES); }
-        boolean sword() { return stack.is(ItemTags.SWORDS); }
+        boolean sword() { return StockTools.sword(stack); }
         boolean armor() { return stack.getItem() instanceof ArmorItem; }
     }
 

@@ -2,7 +2,7 @@ package net.donila.friend.client;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import net.donila.friend.platform.ClientOnly;
@@ -12,8 +12,7 @@ import org.joml.Matrix4f;
 public final class QuadVertices {
     private QuadVertices() {}
 
-    static BufferBuilder begin(boolean tint) {
-        var format = tint ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_TEX;
+    static BufferBuilder begin(VertexFormat format) {
         return Tesselator.getInstance().begin(Mode.QUADS, format);
     }
 

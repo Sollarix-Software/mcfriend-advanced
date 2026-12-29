@@ -35,12 +35,32 @@ public final class StoredItemsProbe {
         missing.putString("id", "removed:tool");
         missing.putByte("Count", (byte)1);
         missing.put("tag", pick.getTag().copy());
+        CompoundTag charged = pick.save(new CompoundTag());
+        CompoundTag caps = new CompoundTag();
+        charged.put("ForgeCaps", caps);
+        if (!ItemStack.matches(pick, StoredItems.read(access, charged))) {
+            throw new AssertionError("an empty legacy capability container blocked an ordinary item");
+        }
+        caps.putInt("other:charge", 137);
+        charged.putString("other:material", "copper");
+        CompoundTag original = charged.copy();
+        if (!StoredItems.read(access, charged).isEmpty() || !charged.equals(original)) {
+            throw new AssertionError("Fabric accepted or mutated an unreadable root payload");
+        }
+        int[] writes = {0};
+        if (!StoredItems.retainsExtras(original, () -> { writes[0]++; return charged; }) || writes[0] != 1) {
+            throw new AssertionError("native preservation rejected or encoded more than once");
+        }
+        CompoundTag partial = charged.copy();
+        partial.getCompound("ForgeCaps").putInt("other:charge", 136);
+        if (StoredItems.retainsExtras(original, () -> partial)) throw new AssertionError("altered payload accepted");
         CompoundTag order = new CompoundTag();
         UUID owner = UUID.randomUUID();
         order.putUUID("Owner", owner);
         order.putString("Item", "minecraft:stick");
         ListTag supplies = new ListTag();
         supplies.add(missing.copy());
+        supplies.add(charged.copy());
         supplies.add(StoredItems.save(access, new ItemStack(Items.DIRT, 64)));
         order.put("Supplies", supplies);
         UUID requester = UUID.randomUUID();
@@ -60,7 +80,7 @@ public final class StoredItemsProbe {
             entity = new CompoundTag();
             job.save(entity, access);
             ListTag recovery = entity.getList("CraftingOrderRecovery", 10);
-            if (recovery.size() != 2 || !requester.equals(recovery.getCompound(0).getUUID("Requester"))
+            if (recovery.size() != 3 || !requester.equals(recovery.getCompound(0).getUUID("Requester"))
                     || !missing.equals(recovery.getCompound(0).getCompound("Stacks"))) {
                 throw new AssertionError("lost unknown refund or requester");
             }
@@ -68,6 +88,9 @@ public final class StoredItemsProbe {
                     || !"minecraft:stick".equals(recovery.getCompound(1).getString("Item"))
                     || !missing.equals(recovery.getCompound(1).getCompound("Supplies"))) {
                 throw new AssertionError("lost unknown ingredient or owner");
+            }
+            if (!original.equals(recovery.getCompound(2).getCompound("Supplies"))) {
+                throw new AssertionError("lost unknown root data on a registered item");
             }
             ListTag active = entity.getCompound("CraftingOrder").getList("Supplies", 10);
             if (active.size() != 1 || active.getCompound(0).getByte("Count") != 64) {

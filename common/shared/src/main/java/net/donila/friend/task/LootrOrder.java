@@ -9,6 +9,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.platform.GameCompat;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.FriendshipOwner;
 import net.donila.friend.wheel.WheelShow;
@@ -39,6 +40,10 @@ public final class LootrOrder implements WheelOrder {
     public static void register(Access adapter) {
         FriendModules.define("lootr", "true");
         access = adapter;
+    }
+
+    static LootrOrder create() {
+        return access == null ? null : new LootrOrder();
     }
 
     private static boolean enabled() {
@@ -160,7 +165,7 @@ public final class LootrOrder implements WheelOrder {
                 if (slot < 0 || !authorized(player, who) || !access.eligible(player, be) || !personal.stillValid(player)) break;
                 ItemStack stack = personal.getItem(i);
                 if (stack.isEmpty() || !who.bag().canPlaceItem(slot, stack)) continue;
-                ItemStack moved = personal.removeItem(i, Math.min(stack.getMaxStackSize(), who.bag().getMaxStackSize()));
+                ItemStack moved = personal.removeItem(i, Box.capacity(who.bag(), stack));
                 if (moved.isEmpty()) continue;
                 who.bag().setItem(slot, moved);
                 cargo.add(new Cargo(slot, moved.copy()));
@@ -183,7 +188,7 @@ public final class LootrOrder implements WheelOrder {
         int received = 0;
         for (Cargo entry : cargo) {
             var stack = who.bag().getItem(entry.slot);
-            if (stack.isEmpty() || !ItemStack.isSameItemSameComponents(stack, entry.stack)) continue;
+            if (stack.isEmpty() || !GameCompat.same(stack, entry.stack)) continue;
             var destination = player.getInventory();
             int remaining = Math.min(stack.getCount(), entry.stack.getCount());
             while (remaining > 0) {
@@ -191,7 +196,7 @@ public final class LootrOrder implements WheelOrder {
                 if (slot < 0) slot = destination.getFreeSlot();
                 if (slot < 0) break;
                 var there = destination.getItem(slot);
-                int count = Math.min(remaining, Math.min(stack.getMaxStackSize(), destination.getMaxStackSize()) - there.getCount());
+                int count = Math.min(remaining, Box.capacity(destination, stack) - there.getCount());
                 if (count <= 0) break;
                 destination.setItem(slot, stack.copyWithCount(there.getCount() + count));
                 who.bag().removeItem(entry.slot, count);

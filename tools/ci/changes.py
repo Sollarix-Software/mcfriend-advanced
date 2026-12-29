@@ -148,7 +148,9 @@ def review_clients(paths):
             return upgrades
         if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
                           "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",
-                          "/ArrivalHooks.java", "/CompanionStorage.java", "/CompanionTags.java", "/CompanionMode.java",
+                          "/ArrivalHooks.java", "/SpawnApi.java", "/CompanionStorage.java", "/CompanionTags.java", "/CompanionMode.java",
+                          "/WalkerBase.java", "/SackSlots.java", "/SackRules.java", "/BoryaSack.java",
+                          "/StockItems.java", "/StockTools.java", "/CompanionBody.java", "/CompanionWorld.java",
                           "/PacketRegistration.java", "/PacketProtocol.java", "/PacketFormat.java", "/SkillSnapshot.java",
                           "/StoredItems.java", "/FriendshipStacks.java", "/WalkerEntity.java", "/SavedBag.java",
                           "/ArrivalPolicy.java", "/CompanionWear.java", "/CompanionDefaults.java",
@@ -159,6 +161,7 @@ def review_clients(paths):
             selected.update(BACKPORT & affected(path))
         if path.endswith(("/mcfriend.client.mixins.json", "/PlayerInfoTextures.java", "/TabTexture.java",
                           "/Sprites.java", "/Blur.java", "/GuiQuads.java", "/QuadVertices.java",
+                          "/PortraitRenderer.java", "/PortraitFrame.java", "/PreviewVertices.java",
                           "/CoatModel.java", "/CompanionLooks.java", "/ClientBindings.java",
                           "/WalkerAppearance.java", "/SceneVertices.java", "/BoryaOptions.java",
                           "/SettingsBase.java", "/ClientApi.java", "/Client.java")):

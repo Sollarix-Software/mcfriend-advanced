@@ -28,9 +28,8 @@ public abstract class BoryaOptions extends Screen {
             return footer;
         }
 
-        done.setWidth(ModSettingsScreen.optionsWidth(width));
         LinearLayout row = LinearLayout.horizontal().spacing(ModSettingsScreen.OPTIONS_GAP);
-        row.addChild(ModSettingsScreen.optionsButton(this, width).build());
+        row.addChild(ModSettingsScreen.optionsButton(this, width, done).build());
         row.addChild(done);
         return row;
     }

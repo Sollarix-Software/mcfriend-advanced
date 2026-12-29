@@ -453,7 +453,7 @@ Speaks, net.donila.friend.module.CompanionOwnership {
 
     @Override
     public double getHeightOffset() {
-        return this.getVehicle() instanceof BoatEntity ? -0.35 : super.getHeightOffset();
+        return CompanionBody.ridingOffset(getVehicle() instanceof BoatEntity, super::getHeightOffset);
     }
 
     // Vanilla repositions the rider after tick() and aligns the head with the hull.

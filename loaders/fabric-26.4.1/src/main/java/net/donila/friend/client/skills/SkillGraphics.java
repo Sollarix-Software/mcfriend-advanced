@@ -43,6 +43,7 @@ final class SkillGraphics {
     }
 
     static void prepareBranch(Minecraft client, float partialTick) {}
+    static void finishBranch(GuiGraphicsExtractor graphics) {}
 
     void transition(GuiGraphicsExtractor context, Minecraft client, int width, int height, double opacity) {}
 

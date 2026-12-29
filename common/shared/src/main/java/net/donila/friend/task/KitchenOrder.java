@@ -27,6 +27,10 @@ public final class KitchenOrder implements WheelOrder {
         factory = provider;
     }
 
+    static KitchenOrder create() {
+        return factory == null ? null : new KitchenOrder();
+    }
+
     private static boolean enabled() {
         return factory != null && FriendModules.enabled("farmersdelight")
             && FriendModules.option("farmersdelight", true);

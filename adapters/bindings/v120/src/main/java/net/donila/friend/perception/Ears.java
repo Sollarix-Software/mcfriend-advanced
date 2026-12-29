@@ -19,10 +19,15 @@ public final class Ears extends Hearing {
     }
 
     public static String word(GameEvent what) {
-        return java.util.Objects.toString(BuiltInRegistries.GAME_EVENT.getKey(what), "?");
+        return eventName(BuiltInRegistries.GAME_EVENT.getKey(what));
     }
 
-    public record Sound(GameEvent what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) {
+    @FunctionalInterface
+    public interface Match {
+        boolean thisName(GameEvent expected);
+    }
+
+    public record Sound(GameEvent what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) implements Match {
         public boolean thisName(GameEvent which2) {
             return this.what == which2;
         }

@@ -1,13 +1,11 @@
 package net.donila.friend.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -18,7 +16,7 @@ abstract class WalkerBase extends PathfinderMob {
         super(type, level);
     }
 
-    static Builder extraAttributes(Builder builder) {
+    static Builder extraAttributes(Builder builder, double stepHeight) {
         return builder;
     }
 
@@ -29,10 +27,6 @@ abstract class WalkerBase extends PathfinderMob {
     }
 
     abstract void dropWalkerBag();
-
-    static int stackLimit(SimpleContainer bag, ItemStack stack) {
-        return Math.min(bag.getMaxStackSize(), stack.getMaxStackSize());
-    }
 
     static float heightOf(EntityDimensions size) {
         return size.height;

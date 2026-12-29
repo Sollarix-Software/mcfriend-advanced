@@ -12,8 +12,4 @@ final class StockItems {
     static boolean tool(ItemStack stack) {
         return stack.getItem() instanceof net.minecraft.world.item.DiggerItem;
     }
-
-    static boolean sword(ItemStack stack) {
-        return stack.getItem() instanceof net.minecraft.world.item.SwordItem;
-    }
 }

@@ -17,7 +17,9 @@ public final class ClientBindings {
     public static SoundEvent opening() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
     public static SoundEvent closing() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
 
+    public static float frameTime(Minecraft client) { return client.getFrameTime(); }
+
     static void hud(BiConsumer<GuiGraphics, Float> draw) {
-        Platform.get().client().hud(canvas -> draw.accept(canvas, Minecraft.getInstance().getFrameTime()));
+        Platform.get().client().hud(canvas -> draw.accept(canvas, frameTime(Minecraft.getInstance())));
     }
 }

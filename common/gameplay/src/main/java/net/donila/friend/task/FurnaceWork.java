@@ -116,7 +116,7 @@ abstract class FurnaceWork {
         final int fill(BoryaEntity who, int index, int count) {
             S current = slot(index);
             S sample = sample(material);
-            int room = access.max(access.empty(current) ? sample : current) - access.count(current);
+            int room = access.capacity(box, access.empty(current) ? sample : current) - access.count(current);
             if (room <= 0 || count <= 0) return 0;
             S take = take(who, sample, Math.min(count, room));
             if (access.empty(take)) return 0;

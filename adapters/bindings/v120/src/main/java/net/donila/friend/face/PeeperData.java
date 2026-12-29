@@ -12,6 +12,6 @@ abstract class PeeperData extends PathfinderMob {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(Peeper.FACE, Eyes.began());
+        Peeper.defineFace(this.entityData::define);
     }
 }

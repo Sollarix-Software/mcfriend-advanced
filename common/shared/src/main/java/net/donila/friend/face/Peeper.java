@@ -19,6 +19,10 @@ public class Peeper extends PeeperData implements Faced {
     static final EntityDataAccessor<CompoundTag> FACE = SynchedEntityData.defineId(Peeper.class, EntityDataSerializers.COMPOUND_TAG);
     private final Eyes eyes = new Eyes(this, FACE);
 
+    static void defineFace(java.util.function.BiConsumer<EntityDataAccessor<CompoundTag>, CompoundTag> sink) {
+        sink.accept(FACE, Eyes.began());
+    }
+
     public Peeper(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setCustomName(Component.literal("Лупоглазыч"));

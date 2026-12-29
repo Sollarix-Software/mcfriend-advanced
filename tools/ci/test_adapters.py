@@ -43,6 +43,14 @@ class AdapterTest(unittest.TestCase):
                     self.assertEqual(1, len(errors))
                     self.assertIn("Sample.java:2", errors[0])
 
+    def test_optional_task_exemption_is_limited_to_shared_source(self):
+        code = NATIVE + "boolean claims() { return kitchen.ready() && kitchen.hasOrder(); }"
+        path = "task/KitchenOrder.java"
+        self.assertFalse(list(guard.violations(sample(code, guard.MODERN, path))))
+        for source in (guard.BACKPORT, "common", "adapters/game/v121", guard.PORT):
+            with self.subTest(source=source):
+                self.assertTrue(list(guard.violations(sample(code, source, path))))
+
     def test_pure_decisions_belong_in_gameplay(self):
         for source, path in [(guard.LEGACY, "move/Jump.java"),
                              ("adapters/minecraft/v26", "platform/EntityCompat.java")]:
@@ -61,7 +69,9 @@ class AdapterTest(unittest.TestCase):
             self.assertTrue(list(guard.violations(sample(code, source, path))))
 
     def test_short_decisions_and_native_expressions(self):
-        for expression in ("food.isFastFood() ? 16 : 32", "amount * 4", "amount < 5", "amount - 1"):
+        for expression in ("food.isFastFood() ? 16 : 32", "amount * 4", "amount < 5", "amount - 1",
+                           "Math.floor(amount) < 6", "5.5F >= entity.getHealth()",
+                           "entity.getHealth() < -0.5", "entity.inBoat() ? -0.35 : super.offset()"):
             method = NATIVE + "int value(int amount) { return " + expression + "; }"
             with self.subTest(expression=expression):
                 self.assertTrue(list(guard.violations(sample(method, guard.BACKPORT))))
@@ -70,6 +80,39 @@ class AdapterTest(unittest.TestCase):
         graphics = """import com.mojang.blaze3d.vertex.VertexConsumer;
             void finish(VertexConsumer v, boolean tint) { if (tint) v.color(255); v.endVertex(); }"""
         self.assertFalse(list(guard.violations(sample(graphics, guard.BACKPORT))))
+
+    def test_numeric_fields_and_shift_operands(self):
+        source = NATIVE + """
+            // static final int FAKE = 10;
+            private static final double OFFSET = -0.35;
+            final static int LIMIT = Math.max(1, count());
+            static final int alpha(int argb) { return argb >>> 24; }
+        """
+        self.assertEqual(["OFFSET", "LIMIT"], list(guard.numeric_fields(source)))
+        self.assertFalse(guard.numeric_test(sample(source)[0].body))
+
+    def test_interpolation_requires_overrides_per_version(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = "entity/CompanionBindings.java"
+            six = "@Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {}"
+            seven = six.replace("steps)", "steps, boolean teleport)")
+            def write(tree, name, text):
+                file = root / tree / guard.PACKAGE / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(text, encoding="utf-8")
+            write("common", path, six)
+            write(guard.MODERN, "entity/BoryaEntity.java", "class BoryaEntity {}")
+            write(guard.BACKPORT, path, seven)
+            self.assertFalse(list(guard.interpolation_violations(root)))
+            for wrong in (six, six + seven, seven.replace("@Override", "/* @Override */"),
+                          seven.replace("boolean teleport", "int teleport"), ""):
+                with self.subTest(wrong=wrong):
+                    write(guard.BACKPORT, path, wrong)
+                    self.assertIn("expected one @Override", " ".join(guard.interpolation_violations(root)))
+            write(guard.BACKPORT, path, seven)
+            write(guard.MODERN, "entity/BoryaEntity.java", six)
+            self.assertIn("use the native override", " ".join(guard.interpolation_violations(root)))
 
     def test_branchless_same_signature_copy(self):
         code = NATIVE + "void paint(Gui g) { tint(0.7F); blit(g, 10, 14); tint(1); }"
@@ -89,7 +132,7 @@ class AdapterTest(unittest.TestCase):
             inventory = root / "docs/ADAPTERS_120.tsv"
             inventory.parent.mkdir()
             header = "adapter\tshared_owners\tconditional_methods\tnative_requirement\n"
-            row = "client/Options\tclient/Screen\tmod$add\tNative widget lookup\n"
+            row = "client/Options\tclient/Screen\tmod$add() if\tNative widget lookup\n"
             inventory.write_text(header, encoding="utf-8")
             self.assertIn("no binding contract", " ".join(guard.contract_violations(root)))
             inventory.write_text(header + row, encoding="utf-8")
@@ -98,7 +141,7 @@ class AdapterTest(unittest.TestCase):
             owner.parent.mkdir(parents=True)
             owner.touch()
             self.assertFalse(list(guard.contract_violations(root)))
-            inventory.write_text(header + row.replace("mod$add", "-"), encoding="utf-8")
+            inventory.write_text(header + row.replace("mod$add() if", "-"), encoding="utf-8")
             self.assertIn("new conditional", " ".join(guard.contract_violations(root)))
             path.write_text("void mod$add() { shared.add(); }", encoding="utf-8")
             inventory.write_text(header + row + row, encoding="utf-8")
@@ -107,6 +150,31 @@ class AdapterTest(unittest.TestCase):
             self.assertIn("duplicate contract", errors)
             path.unlink()
             self.assertIn("obsolete binding", " ".join(guard.contract_violations(root)))
+
+    def test_allowed_method_cannot_gain_another_condition_or_overload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            owner = root / guard.MODERN / guard.PACKAGE / "entity/Rules.java"
+            owner.parent.mkdir(parents=True)
+            owner.touch()
+            path = root / guard.BACKPORT / guard.PACKAGE / "entity/Vehicle.java"
+            path.parent.mkdir(parents=True)
+            inventory = root / "docs/ADAPTERS_120.tsv"
+            inventory.parent.mkdir()
+            inventory.write_text("adapter\tshared_owners\tconditional_methods\tnative_requirement\n"
+                                 "entity/Vehicle\tentity/Rules\tgetMyRidingOffset() ?:\tNative vehicle offset\n",
+                                 encoding="utf-8")
+            base = "double getMyRidingOffset() { return vehicle.boat() ? nativeOffset() : super.offset(); }"
+            path.write_text(NATIVE + base, encoding="utf-8")
+            self.assertFalse(list(guard.contract_violations(root)))
+            for code in (base.replace("return", "if (this.getHealth() < 5) return -1.0; return"),
+                         base + base.replace("getMyRidingOffset()", "getMyRidingOffset(float hp)"),
+                         base + "boolean shouldEat(double hp) { return Math.floor(hp) < 6; }",
+                         base + "boolean injured() { return entity.hp() < limit; }",
+                         base + "static final float CUTOFF = 0.1F;"):
+                with self.subTest(code=code):
+                    path.write_text(NATIVE + code, encoding="utf-8")
+                    self.assertTrue(list(guard.contract_violations(root)))
 
     def test_anonymous_override_and_literals(self):
         code = r'''

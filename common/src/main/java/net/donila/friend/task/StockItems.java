@@ -12,8 +12,4 @@ final class StockItems {
     static boolean tool(ItemStack stack) {
         return stack.has(net.minecraft.core.component.DataComponents.TOOL);
     }
-
-    static boolean sword(ItemStack stack) {
-        return stack.is(net.minecraft.tags.ItemTags.SWORDS);
-    }
 }

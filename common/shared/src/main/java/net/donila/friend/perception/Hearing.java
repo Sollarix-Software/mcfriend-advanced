@@ -44,7 +44,11 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
         return new Ears.Sound(GameEvent.EXPLODE, source.position(), source, now, null);
     }
 
-    @Override boolean isExplosion(Ears.Sound sound) { return sound.thisName(GameEvent.EXPLODE); }
+    static String eventName(Object key) { return java.util.Objects.toString(key, "?"); }
+
+    private static boolean explosion(Ears.Match event) { return event.thisName(GameEvent.EXPLODE); }
+
+    @Override boolean isExplosion(Ears.Sound sound) { return explosion(sound); }
 
     @Override Ears.Sound strike(Entity source, long now) {
         return new Ears.Sound(GameEvent.LIGHTNING_STRIKE, source.position(), source, now, null);
@@ -70,8 +74,8 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
             e -> e.isAlive() && e.distanceTo(who) <= radius);
     }
 
-    public static void emitFirework(boolean explosion, Vec3 position, Runnable emit) {
-        if (!explosion) {
+    public static void emitFirework(Ears.Match event, Vec3 position, Runnable emit) {
+        if (!explosion(event)) {
             emit.run();
             return;
         }
@@ -108,7 +112,7 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
 
     final <E> boolean heard(ServerLevel world, E event, Context emitter, Vec3 position, SoundFactory<E> factory) {
         Ears.Sound sound = factory.create(event, position, emitter.sourceEntity(), world.getGameTime(), null);
-        if (sound.thisName(GameEvent.EXPLODE)) {
+        if (explosion(sound)) {
             if (sound.where().equals(FIREWORK_ORIGIN.get())) return false;
         } else if (sound.thisName(GameEvent.ENTITY_PLACE)) {
             return placedCart(world, emitter, sound.where());

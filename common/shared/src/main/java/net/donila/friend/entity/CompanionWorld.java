@@ -6,10 +6,18 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.donila.friend.task.OtherWorld;
 
 /** Minecraft access for the shared companion lifecycle. */
 final class CompanionWorld {
     private CompanionWorld() {}
+
+    static Boat boat(Entity vehicle) { return vehicle instanceof Boat boat ? boat : null; }
+
+    static boolean permits(ServerLevel destination) {
+        return CompanionTransfer.permitted(OtherWorld.top(destination), () -> destination.dimension().location().getPath());
+    }
 
     static UUID id(Entity entity) { return entity.getUUID(); }
     static void discard(BoryaEntity entity) { entity.discard(); }

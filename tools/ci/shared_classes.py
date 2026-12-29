@@ -44,7 +44,7 @@ def verify_classes(names, target):
             "skills/SkillPackets$Snapshot", "skills/SkillPackets$Buy", "skills/SkillPackets$ShowTier",
             "skills/SkillPackets$ShowTree", "skills/SkillPackets$Notice", "skills/SkillPackets$MineView",
             "skills/SkillPackets$Purchase",
-            "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Reader",
+            "task/OrderFactories", "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Reader",
             "platform/Network$Type",
         ))
     stale = obsolete.intersection(names)

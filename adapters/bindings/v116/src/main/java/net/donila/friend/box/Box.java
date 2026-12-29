@@ -99,11 +99,15 @@ public final class Box {
         level.playSound(null, (double)where.getX() + 0.5, (double)where.getY() + 0.5, (double)where.getZ() + 0.5, what, SoundCategory.BLOCKS, 0.5f, level.getRandom().nextFloat() * 0.1f + 0.9f);
     }
 
+    public static int capacity(Inventory box, ItemStack stack) {
+        return StorageMoves.limit(stack.getMaxCount(), box.getMaxCountPerStack());
+    }
+
     private static final StorageMoves<Inventory, ItemStack> MOVES = new StorageMoves<Inventory, ItemStack>() {
         int size(Inventory box) { return box.size(); }
         ItemStack get(Inventory box, int slot) { return box.getStack(slot); }
         int count(ItemStack stack) { return stack.getCount(); }
-        int capacity(Inventory box, ItemStack stack) { return Math.min(stack.getMaxCount(), box.getMaxCountPerStack()); }
+        int capacity(Inventory box, ItemStack stack) { return Box.capacity(box, stack); }
         boolean accepts(Inventory box, int slot, ItemStack item) { return box.isValid(slot, item); }
         boolean compatible(ItemStack first, ItemStack second) { return HomeStorage.same(first, second); }
         ItemStack copy(ItemStack stack, int amount) { return Stacks.copyWithCount(stack, amount); }

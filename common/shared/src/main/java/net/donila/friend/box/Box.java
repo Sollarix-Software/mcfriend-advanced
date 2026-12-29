@@ -104,11 +104,15 @@ public final class Box {
         );
     }
 
+    public static int capacity(Container box, ItemStack stack) {
+        return StorageMoves.limit(stack.getMaxStackSize(), ContainerAccess.stackLimit(box, stack));
+    }
+
     private static final StorageMoves<Container, ItemStack> MOVES = new StorageMoves<Container, ItemStack>() {
         int size(Container box) { return box.getContainerSize(); }
         ItemStack get(Container box, int slot) { return box.getItem(slot); }
         int count(ItemStack stack) { return stack.getCount(); }
-        int capacity(Container box, ItemStack stack) { return Math.min(stack.getMaxStackSize(), box.getMaxStackSize()); }
+        int capacity(Container box, ItemStack stack) { return Box.capacity(box, stack); }
         boolean accepts(Container box, int slot, ItemStack item) { return box.canPlaceItem(slot, item); }
         boolean compatible(ItemStack first, ItemStack second) { return HomeStorage.same(first, second); }
         ItemStack copy(ItemStack stack, int amount) { return stack.copyWithCount(amount); }

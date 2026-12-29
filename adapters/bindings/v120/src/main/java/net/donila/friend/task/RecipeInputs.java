@@ -1,9 +1,9 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeManager;
-import java.util.stream.Stream;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.TransientCraftingContainer;
@@ -12,9 +12,15 @@ import net.minecraft.world.SimpleContainer;
 final class RecipeInputs {
     private RecipeInputs() {}
 
-    static Stream<OrderPlanner.Entry> entries(RecipeManager manager) {
-        return manager.getRecipes().stream()
-            .map(holder -> new OrderPlanner.Entry(holder.getId().toString(), holder));
+    static String id(Recipe<?> recipe) { return recipe.getId().toString(); }
+    static Recipe<?> value(Recipe<?> recipe) { return recipe; }
+
+    static List<ItemStack> remainders(SmeltingRecipe recipe, SimpleContainer input) {
+        return recipe.getRemainingItems(input);
+    }
+
+    static ItemStack smelt(SmeltingRecipe recipe, SimpleContainer input, ServerLevel level) {
+        return recipe.assemble(input, level.registryAccess());
     }
 
     static SimpleContainer furnace(ItemStack stack) {

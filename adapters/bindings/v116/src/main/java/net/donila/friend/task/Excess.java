@@ -147,13 +147,12 @@ public final class Excess extends StockTransfer<ItemStack, Inventory, BlockPos, 
     @Override Inventory open(BoryaEntity who, ServerWorld world, BlockPos p) { return Box.at(world, who.home().home(), p); }
     @Override int preference(BoryaEntity who, BlockPos p, Inventory box, ItemStack stack) { return rank(who, p, box, stack); }
     @Override int size(Inventory box) { return box.size(); }
-    @Override int limit(Inventory box) { return box.getMaxCountPerStack(); }
+    @Override int capacity(Inventory box, ItemStack stack) { return Box.capacity(box, stack); }
     @Override ItemStack get(Inventory box, int i) { return box.getStack(i); }
     @Override void set(Inventory box, int i, ItemStack stack) { box.setStack(i, stack); }
     @Override boolean valid(Inventory box, int i, ItemStack stack) { return box.isValid(i, stack); }
     @Override boolean same(ItemStack a, ItemStack b) { return HomeStorage.same(a, b); }
     @Override int count(ItemStack stack) { return stack.getCount(); }
-    @Override int max(ItemStack stack) { return stack.getMaxCount(); }
     @Override ItemStack copy(ItemStack stack, int n) { return Stacks.copyWithCount(stack, n); }
     @Override boolean empty(ItemStack stack) { return stack.isEmpty(); }
     @Override void add(ItemStack stack, int n) { stack.increment(n); }

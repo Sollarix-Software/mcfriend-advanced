@@ -14,8 +14,20 @@ public final class PortraitRenderer {
         return cy + Math.round(height * scale / 2.0F);
     }
 
-    public static void draw(GuiGraphics g, LivingEntity entity, int cx, int cy, int scale, int mouseX, int mouseY) {
-        int feet = feetY(cy, entity.getBbHeight(), scale);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feet, scale, cx - mouseX, cy - mouseY, entity);
+    static void draw(GuiGraphics g, LivingEntity entity, PortraitFrame frame, int scale, int mouseX, int mouseY) {
+        clipped(g, frame, () -> {
+            int cx = frame.centerX(), cy = frame.centerY();
+            int feet = feetY(cy, entity.getBbHeight(), scale);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feet, scale, cx - mouseX, cy - mouseY, entity);
+        });
+    }
+
+    static void clipped(GuiGraphics g, PortraitFrame frame, Runnable render) {
+        g.enableScissor(frame.left(), frame.top(), frame.right(), frame.bottom());
+        try {
+            render.run();
+        } finally {
+            g.disableScissor();
+        }
     }
 }

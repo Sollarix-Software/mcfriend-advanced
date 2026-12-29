@@ -4,7 +4,7 @@ This is a source-level tripwire, not a Java parser. Check task entry points for
 local decision trees, and look for nontrivial copied method bodies across source
 sets. Ignore parameter and local renames, but retain member names and literals.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 from dataclasses import dataclass
 from itertools import combinations
@@ -25,7 +25,7 @@ SOURCES = (LEGACY, MODERN, "common", BACKPORT, PORT, GAMEPLAY, "core")
 # must neither create a branch nor close a method.
 TOKEN = re.compile(
     r'//[^\n]*|/\*.*?\*/|"""(?:\\.|(?!""")[^\\])*"""|"(?:\\.|[^"\\])*"'
-    r"|'(?:\\.|[^'\\])*'|[\w$]+|&&|\|\||->|::|==|!=|<=|>=|\+\+|--|\S", re.S)
+    r"|'(?:\\.|[^'\\])*'|\d[\d_]*\.\d[\d_]*[fFdD]?|[\w$]+|&&|\|\||->|::|==|!=|<=|>=|\+\+|--|\S", re.S)
 CONTROL = {"if", "for", "while", "catch", "switch", "synchronized", "try"}
 BRANCHES = {"if", "for", "while", "switch"}
 
@@ -39,6 +39,7 @@ class Method:
     body: tuple
     native: bool
     params: tuple
+    override: bool = False
 
     @property
     def file(self):
@@ -88,7 +89,73 @@ def methods(source, path, text):
             if tokens[index - 1] in {"new", ".", "@", "record"}:
                 continue
             params = tuple(tokens[closed[tail] + 1:tail])
-            yield Method(source, path, lines[index], tokens[index], tuple(tokens[start + 1:i]), native, params)
+            declaration = index
+            while declaration > 0 and tokens[declaration - 1] not in {";", "{", "}"}:
+                declaration -= 1
+            override = any(tokens[j:j+2] == ["@", "Override"] for j in range(declaration, index))
+            yield Method(source, path, lines[index], tokens[index], tuple(tokens[start + 1:i]), native, params, override)
+
+
+def signature(method):
+    """Keep overloads distinct without recording argument names in the contract."""
+    types = []
+    param = []
+    depth = 0
+    for token in (*method.params, ","):
+        if token == "," and not depth:
+            if param:
+                types.append("".join(param[:-1]))
+                param.clear()
+            continue
+        if token in {"<", "("}:
+            depth += 1
+        elif token in {">", ")"}:
+            depth -= 1
+        if token != "final":
+            param.append(token)
+    return f"{method.name}({','.join(types)})"
+
+
+def condition_contract(method):
+    """Review the decision operators per overload, including branchless predicates."""
+    body = method.body
+    operators = Counter()
+    for i, t in enumerate(body):
+        if t in BRANCHES or t in {"case", "else", "&&", "||", "==", "!=", "instanceof", "<=", ">="}:
+            operators[t] += 1
+        elif t == "?" and ":" in body:
+            operators["?:"] += 1
+        elif t in {"<", ">"} and comparison(body, i):
+            operators[t] += 1
+    if operators:
+        counts = " ".join(k if v == 1 else f"{k}*{v}" for k, v in sorted(operators.items()))
+        return f"{signature(method)} {counts}"
+    return None
+
+
+def comparison(body, i):
+    """Distinguish a comparison from shifts, diamonds and common type arguments."""
+    if not i or i+1 == len(body):
+        return False
+    before, after = body[i-1], body[i+1]
+    if before in {"<", ">"} or after in {"<", ">"}:
+        return False
+    return (before in {")", "]"} or before[0].isdigit() or after[0].isdigit()
+            or after in {"-", "+"} or before[0].islower() and after.isidentifier())
+
+
+def numeric_test(body):
+    """Detect numeric cutoffs even when a native call or a decimal contains a dot."""
+    for i, token in enumerate(body):
+        if token in {"<", ">", "<=", ">=", "==", "!="}:
+            if token in {"<", ">"} and not comparison(body, i):
+                continue
+            right = i + 1
+            if right < len(body) and body[right] in {"+", "-"}:
+                right += 1
+            if (i and body[i-1][0].isdigit()) or (right < len(body) and body[right][0].isdigit()):
+                return True
+    return False
 
 
 def normalized(method):
@@ -134,6 +201,10 @@ def local_decision(method):
     # in adapters that import Minecraft for unrelated methods.
     pure = not method.native or (adapter and "." not in body and "::" not in body)
     if method.source == BACKPORT:
+        # A renderer can clamp UVs or loop over shader units. Its individual
+        # decisions are reviewed in the per-overload contract below.
+        if numeric_test(body) and (not method.path.startswith("client/") or not set(body) & (BRANCHES | {"?"})):
+            return True
         # A constant gameplay threshold can fit in one expression even when the
         # enclosing class also uses Minecraft. Ignore unary signs on API defaults.
         if pure and "new" not in body and (set(body) & (BRANCHES | {"?", "&&", "||", ">", "<", ">=", "<=", "*", "/", "%", "+"})
@@ -141,14 +212,17 @@ def local_decision(method):
             return True
         if "?" in body and ":" in body:
             yes = body[body.index("?") + 1:body.index(":")]
-            if len(yes) == 1 and yes[0].isdecimal():
+            if yes and yes[0] in {"+", "-"}:
+                yes = yes[1:]
+            if len(yes) == 1 and yes[0][0].isdigit():
                 return True
     if pure and sum(t in BRANCHES for t in body) >= 2:
         return True
     if method.name not in {"claims", "tick"} or not (adapter or method.path.startswith("task/")):
         return False
-    # Modern-only integrations do not have a legacy implementation.
-    if method.source != LEGACY and method.path in {
+    # Optional tasks live in shared code. An adapter with the same name must
+    # still delegate its decisions, even when the provider is version-specific.
+    if method.source == MODERN and method.path in {
         "task/Ae2Module.java", "task/DeliverCarcass.java", "task/FogRetreat.java",
         "task/KitchenOrder.java", "task/LootrOrder.java",
     }:
@@ -226,6 +300,16 @@ def duplicate(left, right):
     return f"{left.location()}: duplicate of {right.location()}; share the method body"
 
 
+def numeric_fields(source):
+    """Flag thresholds moved to constants, ignoring comments and method declarations."""
+    tokens = [m.group() for m in TOKEN.finditer(source) if not m.group().startswith(("//", "/*"))]
+    for i, t in enumerate(tokens[:-4]):
+        if (t, tokens[i+1]) not in {("static", "final"), ("final", "static")}:
+            continue
+        if tokens[i+2] in {"byte", "short", "int", "long", "double", "float"} and tokens[i+4] == "=":
+            yield tokens[i+3]
+
+
 def contract_violations(root):
     """Keep the backport inventory and the shared owners reviewable together."""
     inventory = Path("docs/ADAPTERS_120.tsv")
@@ -256,18 +340,39 @@ def contract_violations(root):
             if (root / MODERN / PACKAGE / (name + ".java")).is_file():
                 yield f"{name}: binding shadows a class already in common/shared"
             source = files[name].read_text(encoding="utf-8")
-            declared = set(row["conditional_methods"].split(",")) - {"-"}
+            # Moving a cutoff to a field must not bypass method checks. Protocol
+            # limits are part of the 1.20.1 wire format, covered by PacketProbe.
+            for field in numeric_fields(source):
+                if name != "platform/PacketFormat" or field not in {"SKILL_BRANCH_LIMIT", "SKILL_NODE_LIMIT"}:
+                    yield f"{name}.{field}: numeric binding constant requires a shared owner"
+            declared = set(row["conditional_methods"].split("; ")) - {"-"}
             actual = set()
             for method in methods(BACKPORT, name + ".java", source):
-                if set(method.body) & (BRANCHES | {"&&", "||"}) or ("?" in method.body and ":" in method.body):
-                    actual.add(method.name)
-                    if method.name not in declared:
-                        yield (f"{method.location()}: new conditional logic in a binding. "
+                contract = condition_contract(method)
+                if contract:
+                    actual.add(contract)
+                    if contract not in declared:
+                        yield (f"{method.location()}: new conditional logic in a binding ({contract}). "
                                f"Move the rule to {row['shared_owners']} or document the native API requirement in {inventory}")
             for unused in sorted(declared - actual):
                 yield f"{inventory}:{number}: remove obsolete conditional method {name}.{unused}"
     for name in sorted(files.keys() - seen):
         yield f"{files[name].relative_to(root)}: no binding contract in {inventory}"
+
+
+def interpolation_violations(root):
+    # An overload compiles but never receives packets dispatched via Entity.
+    for tree, flag in ((BACKPORT, ",boolean"), ("common", "")):
+        path = root / tree / PACKAGE / "entity/CompanionBindings.java"
+        expected = f"lerpTo(double,double,double,float,float,int{flag})"
+        hooks = [m for m in methods(tree, "entity/CompanionBindings.java", path.read_text(encoding="utf-8"))
+                 if m.name == "lerpTo"]
+        if len(hooks) != 1 or not hooks[0].override or signature(hooks[0]) != expected:
+            yield f"{path.relative_to(root)}: expected one @Override {expected} for network movement"
+    path = root / MODERN / PACKAGE / "entity/BoryaEntity.java"
+    for hook in methods(MODERN, "entity/BoryaEntity.java", path.read_text(encoding="utf-8")):
+        if hook.name == "lerpTo":
+            yield f"{hook.location()}: use the native override in CompanionBindings for network movement"
 
 
 def packet_ids(text):
@@ -302,6 +407,7 @@ def main():
     errors = list(violations(scan(ROOT)))
     errors.extend(packet_violations(ROOT))
     errors.extend(contract_violations(ROOT))
+    errors.extend(interpolation_violations(ROOT))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

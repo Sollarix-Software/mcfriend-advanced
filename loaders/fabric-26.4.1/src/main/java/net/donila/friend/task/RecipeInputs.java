@@ -1,5 +1,8 @@
 package net.donila.friend.task;
 
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -10,11 +13,30 @@ import net.minecraft.world.item.crafting.CraftingInput;
 final class RecipeInputs {
     private RecipeInputs() {}
 
+    static String id(RecipeHolder<?> recipe) { return recipe.id().toString(); }
+    static Recipe<?> value(RecipeHolder<?> recipe) { return recipe.value(); }
+
+    static List<ItemStack> remainders(SmeltingRecipe recipe, SingleRecipeInput input) {
+        return List.of();
+    }
+
+    static ItemStack smelt(SmeltingRecipe recipe, SingleRecipeInput input, ServerLevel level) {
+        return recipe.assemble(input);
+    }
+
+    static SingleRecipeInput furnace(ItemStack stack) {
+        return new SingleRecipeInput(stack);
+    }
+
     static CraftingInput grid(int width, int height, List<ItemStack> inputs) {
         return CraftingInput.of(width, height, inputs);
     }
 
     static ItemStack assemble(RecipeHolder<?> recipe, CraftingInput input, ServerLevel level) {
-        return ((CraftingRecipe)recipe.value()).assemble(input);
+        return assemble((CraftingRecipe)recipe.value(), input, level);
+    }
+
+    static ItemStack assemble(CraftingRecipe recipe, CraftingInput input, ServerLevel level) {
+        return recipe.assemble(input);
     }
 }

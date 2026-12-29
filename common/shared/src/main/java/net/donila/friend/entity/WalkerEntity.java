@@ -105,7 +105,7 @@ public class WalkerEntity extends WalkingState {
     public static AttributeSupplier.Builder createAttributes() {
         return extraAttributes(PathfinderMob.createMobAttributes()
             .add(Attributes.MAX_HEALTH, 20.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534));
+            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534), STEP_HEIGHT);
     }
 
     /** 0 — хвост качается, 1 — прижат к телу. tailTuckO — значение на прошлом тике, для кадра. */
@@ -1072,7 +1072,7 @@ public class WalkerEntity extends WalkingState {
         @Override ItemStack nothing() { return ItemStack.EMPTY; }
         @Override boolean empty(ItemStack t) { return t.isEmpty(); }
         @Override int count(ItemStack t) { return t.getCount(); }
-        @Override int limit(ItemStack t) { return stackLimit(bag, t); }
+        @Override int limit(ItemStack t) { return net.donila.friend.box.Box.capacity(bag, t); }
         @Override int size() { return bag.getContainerSize(); }
         @Override ItemStack slot(int i) { return bag.getItem(i); }
         @Override void store(int i, ItemStack t) { bag.setItem(i, t); }

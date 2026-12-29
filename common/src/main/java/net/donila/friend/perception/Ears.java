@@ -22,10 +22,15 @@ public final class Ears extends Hearing {
     }
 
     public static String word(Holder<GameEvent> what) {
-        return what.unwrapKey().<ResourceLocation>map(ResourceKey::location).map(Object::toString).orElse("?");
+        return eventName(what.unwrapKey().<ResourceLocation>map(ResourceKey::location).orElse(null));
     }
 
-    public record Sound(Holder<GameEvent> what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) {
+    @FunctionalInterface
+    public interface Match {
+        boolean thisName(Reference<GameEvent> expected);
+    }
+
+    public record Sound(Holder<GameEvent> what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) implements Match {
         public boolean thisName(Reference<GameEvent> which2) {
             return this.what.is(which2.key());
         }

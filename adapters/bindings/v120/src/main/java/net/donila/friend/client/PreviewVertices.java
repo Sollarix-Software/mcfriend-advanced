@@ -13,8 +13,7 @@ record PreviewVertices(VertexConsumer brush, boolean may) implements VertexConsu
 
     @Override
     public VertexConsumer color(int red, int green, int blue, int alpha) {
-        int ts = PlacementPreview.tint(may, alpha, red, green, blue);
-        this.brush.color(ts >> 16 & 0xFF, ts >> 8 & 0xFF, ts & 0xFF, ts >>> 24);
+        this.brush.color(PlacementPreview.tint(may, alpha, red, green, blue));
         return this;
     }
 
