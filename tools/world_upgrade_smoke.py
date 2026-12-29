@@ -104,7 +104,7 @@ def legacy_active_companion(server):
             server.send("scoreboard players operation now ci_clock -= start ci_clock")
             server.send(f"execute if score now ci_clock matches {ticks}.. if entity {ENTITY} run say {marker}")
             try:
-                server.await_log(marker, 1)
+                server.await_log(marker, 1, announcement=True)
                 return
             except RuntimeError:
                 if server.process.poll() is not None:

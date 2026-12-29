@@ -141,7 +141,7 @@ def review_clients(paths):
         return upgrades
     selected = set()
     for path in paths:
-        if path in {".github/workflows/live.yml", "tools/world_upgrade_smoke.py"}:
+        if path in {".github/workflows/live.yml", "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"}:
             return upgrades
         if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
                           "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",

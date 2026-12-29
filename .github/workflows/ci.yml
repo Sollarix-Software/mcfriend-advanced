@@ -129,6 +129,7 @@ jobs:
         run: |
           python3 tools/ci/test_boundaries.py
           python3 tools/ci/test_adapters.py
+          python3 tools/ci/test_server_output.py
 
       - name: Check shared code for loader and Minecraft version dependencies
         run: python3 tools/ci/check_boundaries.py

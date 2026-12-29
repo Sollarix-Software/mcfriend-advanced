@@ -134,6 +134,12 @@ def install_forge(directory, installer, java):
         raise last_error
 
 
+def announced(log, marker):
+    # Brigadier echoes the failed command, including "run say CI_...".
+    # Only an actual server announcement can satisfy an execute condition.
+    return any(line.rstrip().endswith("[Server] " + marker) for line in log.splitlines())
+
+
 class Server:
     def __init__(self, process, log):
         self.process = process
@@ -143,10 +149,12 @@ class Server:
         self.process.stdin.write(line + "\n")
         self.process.stdin.flush()
 
-    def await_log(self, marker, seconds=100):
+    def await_log(self, marker, seconds=100, *, announcement=False):
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline and self.process.poll() is None:
-            if marker in self.log.read_text(encoding="utf-8", errors="replace"):
+            log = self.log.read_text(encoding="utf-8", errors="replace")
+            found = announced(log, marker) if announcement else marker in log
+            if found:
                 print(marker)
                 return
             time.sleep(0.5)
@@ -156,7 +164,7 @@ class Server:
         for _ in range(35):
             self.send(f"execute {expr} run say {marker}")
             try:
-                self.await_log(marker, 1)
+                self.await_log(marker, 1, announcement=True)
                 return
             except RuntimeError:
                 if self.process.poll() is not None:
