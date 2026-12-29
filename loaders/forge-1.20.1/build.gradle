@@ -161,6 +161,11 @@ tasks.register('checkCommonPurity') {
 
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
+    // MixinGradle 0.7.38 writes the refmap, its renamed copy and the reobf
+    // mappings outside classesDir. Restore them with compileJava on cache hits.
+    outputs.file(new File(temporaryDir, 'compileJava-refmap.json')).withPropertyName('mixinRefmap')
+    outputs.file(new File(temporaryDir, 'mcfriend.refmap.json')).withPropertyName('packagedRefmap')
+    outputs.file(new File(temporaryDir, 'compileJava-mappings.tsrg')).withPropertyName('mixinMappings')
 }
 
 // Build the separate server acceptance mod only when explicitly requested by CI.
