@@ -1,0 +1,9 @@
+// A source-only subproject. Applying Loom here would choose the wrong game classpath.
+def (loader, game) = providers.gradleProperty('port').get().split('-', 2)
+ext.minecraft_version = game.startsWith('26.') ? game : '26.4.1'
+// The source audit prepares one tree. Independent loader builds must not write
+// to each other's Sync destinations when running in parallel.
+def directory = providers.gradleProperty('sourcesOnly').isPresent() ? 'modern' : "modern-${loader}"
+layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build/${directory}"))
+apply from: 'port-sources.gradle'
+apply from: 'release-sources.gradle'

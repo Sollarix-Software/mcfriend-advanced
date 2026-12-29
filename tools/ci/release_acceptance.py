@@ -1,4 +1,5 @@
 """Offline publication checks. No token, repository writes or release API calls."""
+import hashlib
 import json
 from contextlib import chdir
 from unittest.mock import patch
@@ -11,7 +12,7 @@ from textwrap import dedent
 import unittest
 import zipfile
 
-from release_assets import feeds, prepare, verify_revision
+from release_assets import build_matrix, feeds, prepare, publication_targets, verify_revision
 
 WORKFLOW = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
@@ -20,17 +21,73 @@ class ReleaseSafety(unittest.TestCase):
     def test_publication_matrix(self):
         expected = {f"{mc}-{loader} {mc} {loader} {bytecode - 44}"
                     for mc, loaders in candidate.TARGETS.items() for loader, bytecode in loaders.items()}
-        for tag, count in (("v1.0.4", 5), ("v1.0.9", 7), ("v1.1.0-rc.1", len(expected))):
+        games = [f"1.21.{n}" for n in range(1, 12)] + ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"]
+        rc2 = expected | {f"{mc}-{loader} {mc} {loader} {25 if mc.startswith('26.') else 21}"
+                          for mc in games for loader in ("fabric", "forge", "neoforge")
+                          if (mc, loader) != ("1.21.2", "forge")}
+        self.assertEqual(len(rc2), 58)
+        previous = expected - {"1.20.1-fabric 1.20.1 fabric 17"}
+        for tag, assets in (("v1.0.4", previous - {"1.16.5-forge 1.16.5 forge 8",
+                                                    "1.20.1-neoforge 1.20.1 neoforge 17"}),
+                            ("v1.0.9", previous), ("v1.1.0-rc.1", previous),
+                            ("v1.1.0-rc.2", rc2), ("v1.1.0", expected)):
             rows = subprocess.check_output(
                 ["bash", "-ec", "source tools/publish-common.sh; publish_targets"],
                 env=dict(os.environ, TAG=tag), text=True).splitlines()
-            self.assertEqual(len(rows), count)
-            if tag.startswith("v1.1."):
-                self.assertEqual(set(rows), expected)
-        for mc, loaders in candidate.TARGETS.items():
-            for loader in loaders:
-                if (mc, loader) != ("1.16.5", "forge"):
-                    self.assertIn(f"asset_suffix: {mc}-{loader}", WORKFLOW)
+            self.assertCountEqual(rows, assets)
+        matrix = build_matrix("1.1.0-rc.2")
+        self.assertCountEqual([row["asset_suffix"] for row in matrix] + ["1.16.5-forge"],
+                              [item.split()[0] for item in rc2])
+        self.assertEqual(sum(row["modern"] for row in matrix), 53)
+        for row in matrix:
+            mc, loader = row["asset_suffix"].split("-")
+            self.assertEqual(row["target"], f"{loader}-{mc}")
+            self.assertEqual(row["loader"], loader)
+            self.assertTrue(Path(row["dir"], "build.gradle").is_file())
+            self.assertEqual(row["modern"], mc in games)
+            self.assertEqual(bool(row["gradle"]), mc in games[1:])
+        self.assertIn("fromJSON(needs.verify-version.outputs.builds)", WORKFLOW)
+
+    def test_rehearsal_cannot_publish(self):
+        rehearsal, publish = WORKFLOW.split("\n  publish:\n")
+        self.assertNotIn("environment: release", rehearsal)
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.rehearse", rehearsal)
+        self.assertIn("if: github.event_name == 'push'\n", publish.split("\n  publish-modrinth:")[0])
+        self.assertEqual(publish.count("|| (github.event_name == 'workflow_dispatch' && !inputs.rehearse)"), 3)
+        self.assertEqual(WORKFLOW.count('release_assets.py --verify-dist dist "$VER" "$GITHUB_SHA"'), 2)
+
+    def test_release_transfer(self):
+        version = "1.1.0-rc.2"
+        for fault in ("none", "corrupt", "extra", "missing", "malformed", "mixed"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                for target in publication_targets(version):
+                    loader, mc = target.split("-")
+                    jar = root / f"mcfriend-{version}-{mc}-{loader}.jar"
+                    revision = "b" if fault == "mixed" and target == "forge-26.4" else "a"
+                    with zipfile.ZipFile(jar, "w") as archive:
+                        archive.writestr("assets/mcfriend/beta.txt", revision * 40 + "\n")
+                    signature = root / f"{mc}-{loader}.sha256"
+                    digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+                    signature.write_text(f"{digest}  {jar.name}\n")
+                if fault == "corrupt":
+                    jar.write_text("changed")
+                elif fault == "extra":
+                    (root / "extra.jar").touch()
+                elif fault == "missing":
+                    signature.unlink()
+                elif fault == "malformed":
+                    signature.write_text(f"{digest}  another.jar\n")
+                with patch("release_assets.verify") as verify_jar:
+                    if fault == "none":
+                        prepare(root, version, "a" * 40, publication=True)
+                        self.assertEqual(verify_jar.call_count, 58)
+                        self.assertEqual(len(list(root.iterdir())), 58)
+                        self.assertFalse(list(root.glob("*.sha256")))
+                    else:
+                        with self.assertRaises(ValueError):
+                            prepare(root, version, "a" * 40, publication=True)
+                        verify_jar.assert_not_called()
 
     def test_candidate_transfer(self):
         for fault in ("none", "corrupt", "extra", "missing"):

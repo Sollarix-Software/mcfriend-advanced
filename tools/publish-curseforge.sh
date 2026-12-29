@@ -15,7 +15,7 @@
 #   GH_REPO                по умолчанию Sollarix-Software/mcfriend-advanced
 #   DRY_RUN=1              только показать, что было бы загружено
 #
-# Зависимости: bash, jq, curl, sha1sum, sha256sum, gh (если нужно скачать
+# Зависимости: bash, python3, jq, curl, sha1sum, sha256sum, gh (если нужно скачать
 # ассеты или заметки).
 set -euo pipefail
 
@@ -61,7 +61,7 @@ curseforge_request() {
     args+=(-H "X-Api-Token: ${CURSEFORGE_TOKEN}")
   fi
   local code
-  if ! code="$(curl "${args[@]}" "$@")"; then
+  if ! code="$(request_with_rate_limit "${args[@]}" "$@")"; then
     echo "curl не смог обратиться к CurseForge." >&2
     rm -f "$CF_HTTP_BODY"
     CF_HTTP_BODY=""
@@ -73,7 +73,7 @@ curseforge_request() {
 load_game_endpoint() {
   local endpoint="$1"
   local out="$2"
-  curseforge_request -G "${API_BASE}${endpoint}"
+  curseforge_request -G "${API_BASE}${endpoint}" || return 1
   case "$CF_HTTP_STATUS" in
     200)
       if ! jq -e 'type=="array"' "$CF_HTTP_BODY" >/dev/null 2>&1; then
@@ -105,6 +105,7 @@ seed_mock_game_metadata() {
   local versions_out="$2"
   cat > "$types_out" <<'EOF'
 [
+  {"id": 60260, "name": "Minecraft 26", "slug": "minecraft-26"},
   {"id": 77784, "name": "Minecraft 1.21", "slug": "minecraft-1-21"},
   {"id": 9990,  "name": "Minecraft 1.20", "slug": "minecraft-1-20"},
   {"id": 70886, "name": "Minecraft 1.16", "slug": "minecraft-1-16"},
@@ -123,10 +124,24 @@ EOF
   {"id": 10150, "gameVersionTypeID": 68441, "name": "NeoForge", "slug": "neoforge"},
   {"id": 10726, "gameVersionTypeID": 75208, "name": "Client",   "slug": "client"},
   {"id": 10727, "gameVersionTypeID": 75208, "name": "Server",   "slug": "server"},
+  {"id": 60250, "gameVersionTypeID": 73242, "name": "Java 25",  "slug": "java-25"},
   {"id": 11135, "gameVersionTypeID": 73242, "name": "Java 21",  "slug": "java-21"},
   {"id": 9366,  "gameVersionTypeID": 73242, "name": "Java 17",  "slug": "java-17"}
 ]
 EOF
+  # Only offline fixtures get synthetic IDs. Use the same Minecraft list
+  # as the release, including patch versions and the 26.x family.
+  python3 - "$versions_out" "$3" <<'PYTHON'
+import json, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+versions = json.loads(path.read_text())
+known = {v["name"] for v in versions}
+for mc in sorted({line.split()[1] for line in sys.argv[2].splitlines()} - known):
+    versions.append({"id": 80000 + len(versions), "name": mc, "slug": mc.replace(".", "-"),
+                     "gameVersionTypeID": 77784 if mc.startswith("1.21.") else 60260})
+path.write_text(json.dumps(versions))
+PYTHON
 }
 
 # Подбирает массив числовых id для gameVersions: MC, лоадер, опционально Client/Server и Java.
@@ -232,6 +247,14 @@ build_metadata_json() {
   fi
 }
 
+# Restrict skip handling to uploaded files. A metadata conflict such as
+# "duplicate game version ID" must never count as a successful retry.
+curseforge_file_duplicate() {
+  local error
+  error="$(jq -er '.errorMessage // .message // .error // empty' "$1" 2>/dev/null)" || error="$(cat "$1")"
+  grep -Eiq 'duplicate file|file (is )?a duplicate|file (with [^.]*)?(has )?already (exists|been uploaded|uploaded)|already uploaded (this |the |a )?file' <<< "$error"
+}
+
 # Возвращает 0 при успехе или дубле (skipped), 1 при ошибке.
 # Выставляет CF_UPLOAD_OUTCOME=uploaded|skipped
 upload_curseforge_file() {
@@ -244,22 +267,30 @@ upload_curseforge_file() {
   meta_file="$(mktemp)"
   printf '%s' "$metadata_json" > "$meta_file"
   # Отправляем metadata через '<' как строковое поле формы без filename=...
-  curseforge_request -X POST "${API_BASE}/api/projects/${PROJECT_ID}/upload-file" \
+  if ! curseforge_request -X POST "${API_BASE}/api/projects/${PROJECT_ID}/upload-file" \
     -F "metadata=<${meta_file}" \
-    -F "file=@${jar_path};type=application/java-archive"
+    -F "file=@${jar_path};type=application/java-archive"; then
+    rm -f "$meta_file"
+    return 1
+  fi
   rm -f "$meta_file"
 
   case "$CF_HTTP_STATUS" in
     200|201)
       local id
       id="$(jq -r '.id // empty' "$CF_HTTP_BODY" 2>/dev/null || true)"
-      echo "Загружено на CurseForge: ${file_name} (id ${id:-?})"
+      if [[ ! "$id" =~ ^[1-9][0-9]*$ ]]; then
+        echo "CurseForge не подтвердил ID сборки $file_name." >&2
+        rm -f "$CF_HTTP_BODY"
+        return 1
+      fi
+      echo "Загружено на CurseForge: ${file_name} (id $id)"
       rm -f "$CF_HTTP_BODY"
       CF_UPLOAD_OUTCOME="uploaded"
       return 0
       ;;
     400|409|422)
-      if json_has_error_duplicate "$CF_HTTP_BODY"; then
+      if curseforge_file_duplicate "$CF_HTTP_BODY"; then
         echo "::notice::Пропускаем ${file_name}: CurseForge ответил, что такой файл уже существует (HTTP $CF_HTTP_STATUS)"
         cat "$CF_HTTP_BODY" >&2 || true
         rm -f "$CF_HTTP_BODY"
@@ -301,7 +332,7 @@ self_test() {
   local types_tmp versions_tmp
   types_tmp="$(mktemp)"
   versions_tmp="$(mktemp)"
-  seed_mock_game_metadata "$types_tmp" "$versions_tmp"
+  seed_mock_game_metadata "$types_tmp" "$versions_tmp" "26.4.1-neoforge 26.4.1 neoforge 25"
   # Проверка защиты от коллизий с чужими типами (например Bukkit 1.21.1).
   jq '. + [{"id": 999999, "name": "Bukkit", "slug": "bukkit"}]' "$types_tmp" > "${types_tmp}.2"
   mv "${types_tmp}.2" "$types_tmp"
@@ -326,6 +357,15 @@ self_test() {
     echo "ok resolve_game_versions 1.16.5 fabric -> $got_16"
   fi
 
+  local got_26
+  got_26="$(resolve_game_versions "$types_tmp" "$versions_tmp" "26.4.1" "neoforge" "25")"
+  if ! jq -e 'length == 5 and index(60250) and index(10150) and any(. >= 80000)' <<< "$got_26" >/dev/null; then
+    echo "FAIL resolve_game_versions 26.4.1 NeoForge Java 25: $got_26" >&2
+    failed=1
+  else
+    echo "ok resolve_game_versions 26.4.1 NeoForge Java 25 -> $got_26"
+  fi
+
   local meta_fab meta_forge
   meta_fab="$(build_metadata_json "1.0.2+1.21.1-fabric" "notes" "release" "$got_gv" "fabric")"
   if [ "$(printf '%s' "$meta_fab" | jq -r '.relations.projects[0].slug')" != "fabric-api" ]; then
@@ -342,6 +382,12 @@ self_test() {
     echo "ok forge без relations"
   fi
 
+  echo '{"errorMessage":"This file has already been uploaded."}' > "$types_tmp"
+  echo '{"errorMessage":"Duplicate game version ID"}' > "$versions_tmp"
+  if ! curseforge_file_duplicate "$types_tmp" || curseforge_file_duplicate "$versions_tmp"; then
+    echo "FAIL duplicate file detection" >&2
+    failed=1
+  fi
   rm -f "$types_tmp" "$versions_tmp"
 
   if [ "$failed" -ne 0 ]; then
@@ -373,21 +419,9 @@ publish_all() {
     return 1
   fi
 
-  ensure_assets "$tag" "$ver" "$DIST_DIR" "$REPO" "CurseForge"
-
-  local missing=0
-  local suffix mc loader java_ver name
-  while read -r suffix mc loader java_ver; do
-    name="mcfriend-${ver}-${suffix}.jar"
-    if [ ! -f "${DIST_DIR}/${name}" ]; then
-      echo "НЕТ АССЕТА: $name" >&2
-      missing=1
-    fi
-  done < <(publish_targets)
-  if [ "$missing" -ne 0 ]; then
-    echo "На CurseForge ничего не публикую: нет полного комплекта jar." >&2
-    return 1
-  fi
+  local rows suffix mc loader java_ver name
+  rows="$(publish_targets "$tag")" || return 1
+  ensure_assets "$tag" "$ver" "$DIST_DIR" "$REPO" "CurseForge" "$rows" || return 1
 
   local changelog
   changelog="$(load_changelog "$tag" "$REPO")"
@@ -402,8 +436,19 @@ publish_all() {
     fi
   else
     echo "dry-run: без CURSEFORGE_TOKEN используем встроенную таблицу версий CurseForge"
-    seed_mock_game_metadata "$types_file" "$versions_file"
+    seed_mock_game_metadata "$types_file" "$versions_file" "$rows"
   fi
+
+  # Resolve the full matrix before the first POST. A missing patch ID
+  # should not silently turn one release into a partial one.
+  local -A game_versions=()
+  while read -r suffix mc loader java_ver; do
+    if ! game_versions[$suffix]="$(resolve_game_versions "$types_file" "$versions_file" "$mc" "$loader" "$java_ver")"; then
+      rm -f "$types_file" "$versions_file"
+      return 1
+    fi
+  done <<< "$rows"
+  rm -f "$types_file" "$versions_file"
 
   local uploaded=0
   local skipped=0
@@ -422,14 +467,8 @@ publish_all() {
     echo "sha1: $sha1"
     echo "sha256: $sha256"
 
-    local game_versions_json
-    if ! game_versions_json="$(resolve_game_versions "$types_file" "$versions_file" "$mc" "$loader" "$java_ver")"; then
-      failed=$((failed + 1))
-      continue
-    fi
-
     local meta
-    meta="$(build_metadata_json "$display" "$changelog" "$rtype" "$game_versions_json" "$loader")"
+    meta="$(build_metadata_json "$display" "$changelog" "$rtype" "${game_versions[$suffix]}" "$loader")"
 
     if [ "$DRY_RUN" = "1" ]; then
       echo "dry-run: загрузили бы $name как $display ($rtype)"
@@ -447,9 +486,8 @@ publish_all() {
     else
       failed=$((failed + 1))
     fi
-  done < <(publish_targets)
+  done <<< "$rows"
 
-  rm -f "$types_file" "$versions_file"
   echo "Итого: загружено $uploaded, пропущено $skipped, ошибок $failed"
   if [ "$failed" -ne 0 ]; then
     return 1

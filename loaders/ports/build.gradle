@@ -1,0 +1,106 @@
+// Source composition also runs without any loader plugin via -PsourcesOnly.
+def target = providers.gradleProperty('port').get()
+def (loader, game) = target.split('-', 2)
+ext.gameVersion = game
+ext.profile = new groovy.json.JsonSlurper().parse(file('../../targets.json'))[target]
+layout.buildDirectory.set(layout.projectDirectory.dir("build/${target}"))
+def baseline = null
+if (findProject(':modern') != null) {
+    evaluationDependsOn(':modern')
+    baseline = project(':modern').ext.releaseSources
+}
+def composed = layout.buildDirectory.dir('generated/port')
+def prepare = tasks.register('prepareMinecraftPort', Exec) {
+    def python = providers.environmentVariable('PYTHON').getOrElse('python3')
+    inputs.property('target', target)
+    inputs.file('../../targets.json')
+    inputs.files(fileTree('../../tools/ports') { include '*.py' })
+    inputs.files(fileTree('../../adapters') { include '**/*.java', '**/api.json' })
+    inputs.files(fileTree('events') { include '**/*.java' })
+    inputs.files(fileTree(loader) { include '**/*.java' })
+    inputs.files(fileTree('../../modules') { include '**/*.java' })
+    inputs.files('../../core/src/main/java', '../../common/src/main/java', '../../common/shared/src/main/java',
+        '../../common/gameplay/src/main/java', "../${loader}-1.21.1/src/main", '../fabric-26.4.1/src/main/java')
+    outputs.dir(composed)
+    commandLine python, '-B', '../../tools/ports/compose.py', target, '--direct-shared'
+    if (baseline != null) {
+        dependsOn baseline
+        inputs.files(baseline)
+        args '--base', baseline.get().outputs.files.singleFile
+    }
+}
+if (providers.gradleProperty('sourcesOnly').isPresent()) return
+
+apply from: '../../gradle/mod-version.gradle'
+group = 'net.donila'
+base { archivesName = 'mcfriend' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(profile.java as int)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '1500']
+}
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+    maven {
+        url = 'https://repo.plasmoverse.com/releases'
+        content { includeGroupByRegex 'su[.]plo.*' }
+    }
+}
+dependencies {
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    if (loader != 'forge') compileOnly 'su.plo.voice.api:server:2.2.1'
+}
+def patch = game.startsWith('26.') ? 26 : game.tokenize('.').last().toInteger()
+sourceSets.main.java.setSrcDirs([composed.map { it.dir('java') }, '../../core/src/main/java',
+                                '../../common/gameplay/src/main/java'])
+sourceSets.main.resources.setSrcDirs([composed.map { it.dir('resources') }, '../../common/src/main/resources'])
+// Only publish WTHIT entrypoints when the module is compiled (currently 1.21.1).
+sourceSets.main.resources.exclude 'waila_plugins.json'
+compileJava.dependsOn prepare
+apply from: '../../gradle/port-worlds.gradle'
+processResources {
+    dependsOn prepare
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand version: project.version
+    }
+    if (patch >= 4) {
+        from('../fabric-26.4.1/src/main/resources') { include 'assets/mcfriend/items/**' }
+    }
+    if (patch <= 4) {
+        filesMatching('assets/mcfriend/shaders/core/okno_mir.json') {
+            filter { it.replace('"mcfriend:okno_mir"', '"mcfriend:core/okno_mir"') }
+        }
+    }
+    if (patch == 5) {
+        // The 1.21.5 reverse pass uses a two-sided pipeline.
+        filesMatching('assets/mcfriend/shaders/core/okno_mir.fsh') {
+            filter { it.replace('if (Mode > 1.5) {', 'if (Mode > 1.5) {\n        if (gl_FrontFacing) discard;') }
+        }
+    }
+    if (patch >= 2) {
+        from('../../common/src/main/resources/assets/mcfriend/textures/item') {
+            include 'empty_slot_*.png'
+            rename { it.substring('empty_slot_'.length()) }
+            into 'assets/mcfriend/textures/gui/sprites/container/slot'
+        }
+    }
+    if (patch >= 9) {
+        filesMatching('assets/mcfriend/lang/*.json') {
+            filter { it.replace('"category.mcfriend"', '"key.category.mcfriend.general"') }
+        }
+    }
+}
+jar {
+    archiveClassifier = "${game}-${loader}"
+    // An incremental build can retain the old descriptor in build/resources.
+    exclude 'waila_plugins.json'
+    from('../../LICENSE') { rename { 'LICENSE_mcfriend' } }
+    if (loader == 'forge') {
+        manifest.attributes('MixinConfigs': 'mcfriend.mixins.json,mcfriend.client.mixins.json')
+    }
+}

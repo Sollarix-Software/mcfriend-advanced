@@ -8,7 +8,7 @@
 [![Issues](https://img.shields.io/github/issues/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/Sollarix-Software/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/Sollarix-Software/mcfriend-advanced/stargazers)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16.5%20%7C%201.20.1%20%7C%201.21.x%20%7C%2026.x%20RC-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![Telegram](https://img.shields.io/badge/Telegram-%40sollarixsoftware-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/sollarixsoftware)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
@@ -16,8 +16,8 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
 
 **mcfriend-advanced** is a continuation of the **“Borya”** (mcfriend) mod for Minecraft by the
-[Sollarix Software](https://github.com/Sollarix-Software) team. One shared mod codebase with thin wrappers
-for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
+[Sollarix Software](https://github.com/Sollarix-Software) team. Borya shares gameplay code across
+Minecraft versions, with adapters for the game, Fabric, Forge and NeoForge.
 
 The project is non-commercial: by the author's condition, the mod is not monetized.
 
@@ -62,7 +62,7 @@ The interface and Borya's lines follow the player's language: Russian (`ru_*`) g
 On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
 Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
 The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-English is available on all builds: 1.21.1, 1.20.1 and 1.16.5.
+All builds use the same English translation resources.
 
 ## How the repository is organized
 
@@ -76,9 +76,26 @@ a violation fails the build.
 
 ### Build targets
 
+**1.1.0-rc.2 is planned for 20 Minecraft versions and 58 separate JARs.**
+The eight regular CI targets below retain their `stable` status. The other
+50 builds are release candidate ports with limited gameplay and integration testing.
+
+| Minecraft | Fabric | Forge | NeoForge | JARs |
+|---|---:|---:|---:|---:|
+| 1.16.5 and 1.20.1 | 2 | 2 | 1 | 5 |
+| 1.21.1 through 1.21.11 | 11 | 10 | 11 | 32 |
+| 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1 | 7 | 7 | 7 | 21 |
+| **Total** | **20** | **19** | **19** | **58** |
+
+Use the exact game version and loader on both client and server. There is no
+Forge build for 1.21.2 or NeoForge build for 1.16.5. Back up your world before
+testing a candidate. Check the [integration matrix](docs/ports/MODERN.md#сторонние-моды)
+before relying on another mod. The new ports omit several providers, including Jade and WTHIT.
+
+#### Regular CI targets
+
 | Target | MC | Loader | Folder | Java |
 |---|---|---|---|---|
-| `common` | 1.21.1 | — (neutral code) | `common/` | 21 |
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
@@ -92,8 +109,12 @@ On 1.20.1 and 1.16.5, press R to see the mining goal and current stage. The play
 
 All targets use the Java 8 compatible `core/`. Minecraft 1.20.1 and 1.21.1 also share
 `common/shared/` and retain version-specific sources for differing APIs. Run
-`python3 tools/build.py list` for the [build matrix](targets.json). Fabric 1.20.1 is included in releases.
-Fabric 26.4.1 remains experimental.
+`python3 tools/build.py list` for the [build matrix](targets.json).
+The [modern adapter matrix](docs/ports/MODERN.md)
+covers Minecraft 1.21.1 through 26.4.1. Run `python3 tools/build.py adapters --all`
+to check the vanilla APIs and save formats. Run `python3 tools/build.py matrix --all`
+to assemble and check the 53 modern JARs. This checks saved data on disk.
+Client gameplay, server startup and compatibility with other mods need separate tests.
 
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
 `common/src/main/resources`: the 1.20.1 and 1.16.5 builds pick them up on their own. If a version needs its own
@@ -115,7 +136,8 @@ loaders/
   neoforge-1.21.1/             mixins are declared in neoforge.mods.toml
   fabric-1.16.5/   forge-1.16.5/
   fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
-  fabric-26.4.1/
+  fabric-26.4.1/               Fabric 26.x
+  ports/                       remaining modern RC ports
 
 core/
 common/gameplay/
@@ -133,7 +155,8 @@ tools/                         build-all.ps1, review.ps1
 
 ## Building
 
-You need JDK 21 (for 1.20.1 Gradle fetches 17 itself via a toolchain).
+The examples below use JDK 21. For 1.20.1 Gradle fetches JDK 17 via a toolchain.
+The full modern matrix also needs JDK 25 and Gradle 9.9.4.
 
 Linux / macOS:
 
@@ -164,7 +187,8 @@ cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 Do not build the project while `runClient` is open: `build` cleans `build/classes`, and the running
 client crashes with `NoClassDefFoundError`. This is the most common false “breakage” here.
 
-Ready-made files, checksums and the test matrix are in [`docs/RELEASES.md`](docs/RELEASES.md).
+Download published builds and checksums from [GitHub Releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases).
+See [`docs/RELEASES.md`](docs/RELEASES.md) for the test matrix and candidate checks.
 
 ## Contributing
 

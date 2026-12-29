@@ -6,6 +6,9 @@ if (!target?.project) throw new GradleException("Unknown build target: ${project
 def sources = sourceSets.main.java
 sources.srcDir new File(root, 'core/src/main/java')
 sources.srcDir new File(root, 'common/gameplay/src/main/java')
+if (target.java >= 21) {
+    apply from: new File(root, 'gradle/port-worlds.gradle')
+}
 if (target.java >= 17 && target.java < 25) {
     sources.srcDir new File(root, 'common/shared/src/main/java')
 }

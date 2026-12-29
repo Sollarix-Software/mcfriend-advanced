@@ -86,12 +86,14 @@ limit = int(sys.argv[2])
 suffix = "\n\n…\n\nПолный список изменений — на GitHub"
 if url:
     suffix += f": {url}"
-if len(text) <= limit:
+def short(text, count):
+    return text.encode("utf-16-le")[:2 * max(0, count)].decode("utf-16-le", errors="ignore")
+prefix = short(text, limit)
+if prefix == text:
     sys.stdout.write(text)
-    raise SystemExit(0)
-keep = max(0, limit - len(suffix))
-cut = text[:keep].rstrip()
-sys.stdout.write(cut + suffix)
+else:
+    suffix = short(suffix, limit)
+    sys.stdout.write(short(text, limit - len(suffix.encode("utf-16-le")) // 2).rstrip() + suffix)
 ' "$url" "$DESC_LIMIT"
 }
 
@@ -99,38 +101,29 @@ sys.stdout.write(cut + suffix)
 format_builds() {
   local ver="$1"
   python3 -c '
-import json, sys
-ver = sys.argv[1]
-assets = json.load(sys.stdin)
-prefix = f"mcfriend-{ver}-"
-lines = []
-for asset in assets:
+import json, re, sys
+prefix = f"mcfriend-{sys.argv[1]}-"
+loaders = {"fabric": "Fabric", "forge": "Forge", "neoforge": "NeoForge"}
+games = {}
+for asset in json.load(sys.stdin):
     name = asset.get("name") or ""
-    if not name.endswith(".jar"):
+    if not name.startswith(prefix):
         continue
-    label = name
-    key = name
-    if name.startswith(prefix):
-        key = name[len(prefix):-4]
-        # 1.21.1-fabric -> 1.21.1 Fabric
-        if "-" in key:
-            mc, loader = key.rsplit("-", 1)
-            pretty = {"fabric": "Fabric", "forge": "Forge", "neoforge": "NeoForge"}.get(loader, loader)
-            label = f"{mc} {pretty}"
-    lines.append((key, label))
-order = [
-    "1.21.1-fabric",
-    "1.21.1-forge",
-    "1.21.1-neoforge",
-    "1.20.1-fabric",
-    "1.20.1-forge",
-    "1.20.1-neoforge",
-    "1.16.5-fabric",
-    "1.16.5-forge",
-]
-rank = {key: i for i, key in enumerate(order)}
-lines.sort(key=lambda item: (rank.get(item[0], len(order)), item[1]))
-print(" · ".join(label for _, label in lines) if lines else "список jar в релизе пуст")
+    part = re.fullmatch(r"([0-9]+(?:[.][0-9]+)+)-(fabric|forge|neoforge)[.]jar", name[len(prefix):])
+    if part:
+        mc, loader = part.groups()
+        games.setdefault(mc, set()).add(loader)
+if not games:
+    sys.exit("В релизе нет JAR указанной версии.")
+lines = []
+for mc in sorted(games, key=lambda version: tuple(map(int, version.split("."))), reverse=True):
+    names = ", ".join(label for key, label in loaders.items() if key in games[mc])
+    lines.append(f"{mc} {names}")
+text = "\n".join(lines)
+# Keep one Discord field below 1024 characters, even as the matrix grows.
+if len(text) > 1024:
+    text = " · ".join(f"{label} × {sum(k in row for row in games.values())}" for k, label in loaders.items())
+print(text)
 ' "$ver"
 }
 
@@ -217,7 +210,7 @@ build_payload() {
   changelog="$(printf '%s' "$changelog" | truncate_description "$html_url")"
 
   local builds
-  builds="$(printf '%s' "$assets_json" | format_builds "${tag#v}")"
+  builds="$(printf '%s' "$assets_json" | format_builds "${tag#v}")" || return 1
 
   local links
   links="[GitHub Release](${html_url})"
@@ -342,6 +335,17 @@ self_test() {
     failed=1
   else
     echo "ok format_builds"
+  fi
+
+  if printf '[]' | format_builds "1.1.0-rc.2" >/dev/null 2>&1; then
+    echo "FAIL empty release accepted" >&2
+    failed=1
+  fi
+  builds="$(jq -n '[range(1; 22) as $i | ("fabric", "forge", "neoforge") as $loader |
+    {name: "mcfriend-1.1.0-rc.2-26.\($i)-\($loader).jar"}]' | format_builds "1.1.0-rc.2")"
+  if [[ "${#builds}" -gt 1024 || "$builds" != "26.21 Fabric, Forge, NeoForge"* ]]; then
+    echo "FAIL grouped release list" >&2
+    failed=1
   fi
 
   local fixture payload

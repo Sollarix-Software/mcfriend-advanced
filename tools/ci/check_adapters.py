@@ -186,6 +186,8 @@ def scan(root):
     for source in (*SOURCES, *variants):
         folder = root / source / PACKAGE
         if not folder.is_dir():
+            if source.startswith("adapters/ports/") and (root / source / "api.json").is_file():
+                continue  # Some API changes only rename a native method.
             raise ValueError(f"Missing Java sources in {folder}")
         for path in sorted(folder.rglob("*.java")):
             yield from methods(source, path.relative_to(folder).as_posix(), path.read_text(encoding="utf-8"))
@@ -248,7 +250,8 @@ def binding_sets(source):
     # can use distinct, incompatible native types with the same spelling.
     if source in (BACKPORT, "adapters/game/v120", "adapters/minecraft/v120", "adapters/nbt/v120"):
         yield BACKPORT
-    if source in ("common", "adapters/game/v121", "adapters/minecraft/v121", "adapters/nbt/v120"):
+    if source in ("common", "adapters/game/v121", "adapters/minecraft/v121", "adapters/nbt/v120",
+                  "adapters/ids/v121", "adapters/furnace/v121", "adapters/bag/v121"):
         yield "common"
 
 

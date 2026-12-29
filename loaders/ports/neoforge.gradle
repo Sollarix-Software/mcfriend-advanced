@@ -1,0 +1,9 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+apply from: 'build.gradle'
+neoForge {
+    version = profile.loaderVersion
+    mods { mcfriend { sourceSet sourceSets.main } }
+}

@@ -21,15 +21,26 @@ repositories {
     }
 }
 
+// Fabric API is tied to individual releases, even when Minecraft's APIs match.
+def gameVersion = project.minecraft_version
+ext.mcFriendTarget = "fabric-${gameVersion}".toString()
+def target = new groovy.json.JsonSlurper().parse(file('../../targets.json'))[project.ext.mcFriendTarget]
+if (!gameVersion.startsWith('26.') || !target?.fabricApi || !target?.loaderVersion) {
+    throw new GradleException("Unsupported 26.x game version: ${gameVersion}")
+}
+
+def gameMinor = gameVersion.tokenize('.')[1].toInteger()
+
 dependencies {
     compileOnly 'su.plo.voice.api:server:2.2.1'
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${target.loaderVersion}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${target.fabricApi}"
 }
 
 apply from: 'port-sources.gradle'
+apply from: 'release-sources.gradle'
 
 // Multiloader layout: the platform-independent code lives in ../common and is
 // compiled by every loader project. Nothing in common may reference a loader API.
@@ -37,10 +48,12 @@ sourceSets {
     main {
         java {
             setSrcDirs([])
-            srcDir tasks.named('preparePortSources')
+            srcDir project.ext.releaseSources
         }
         resources {
             srcDirs = ['src/main/resources', '../../common/src/main/resources']
+            // This profile does not compile the optional modules/wthit provider.
+            exclude 'waila_plugins.json'
         }
     }
 }
@@ -63,6 +76,11 @@ processResources {
         into 'assets/mcfriend/textures/gui/sprites/container/slot'
     }
     def windowMixins = ['GuiStateAccess', 'WindowSwing', 'WindowSwingValues', 'SkillItemState', 'SkillItemAtlas', 'CompanionRenderer']
+    if (gameMinor <= 3) windowMixins.add('GuiPipelineAccess')
+    if (gameMinor <= 2) {
+        windowMixins.removeAll(['WindowSwing', 'WindowSwingValues'])
+        windowMixins.add('WindowInterpolation')
+    }
     inputs.property('windowMixins', windowMixins)
     from('../fabric-1.21.1/src/main/resources') {
         exclude 'fabric.mod.json', 'LICENSE_mcfriend'
@@ -74,13 +92,16 @@ processResources {
         filter { String line -> line.replace('"category.mcfriend"', '"key.category.mcfriend.general"') }
     }
     inputs.property 'version', project.version
+    inputs.property 'minecraft_version', gameVersion
     filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
-        expand 'version': project.version
+        expand 'version': project.version, 'minecraft_version': gameVersion
     }
 }
 
 jar {
-    archiveClassifier = '26.4.1-fabric'
+    archiveClassifier = "${gameVersion}-fabric"
+    // An incremental build can retain the old descriptor in build/resources.
+    exclude 'waila_plugins.json'
     from('../../LICENSE') {
         rename { "LICENSE_${project.base.archivesName.get()}" }
     }
@@ -104,25 +125,41 @@ tasks.register('checkCommonPurity') {
 
 check.dependsOn 'checkCommonPurity'
 
+// The baseline probe can still run independently of the full port. Older
+// releases must test the exact adapted classes used in their production JAR.
+def probeBindings = gameMinor >= 4 ? fileTree('src/main/java') : files(project.ext.releaseSources).asFileTree
+def probeFixtures = fileTree('src/acceptance/java')
+if (gameMinor <= 2) {
+    probeFixtures = tasks.register('prepareSavedDataFixtures', Sync) {
+        from('src/acceptance/java') {
+            filesMatching('SavedData26Acceptance.java') {
+                filter { String line -> line.replace('VanillaRegistries.createWorldLookup()', 'VanillaRegistries.createLookup()') }
+            }
+        }
+        into(layout.buildDirectory.dir('generated/sources/probe-fixtures'))
+    }
+}
 def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
     source '../../core/src/main/java/net/donila/friend/platform/ClientOnly.java'
     source '../../core/src/main/java/net/donila/friend/entity/CompanionLooks.java'
     source '../../modules/api/src/main/java/net/donila/friend/module/emotecraft/BoryaGesture.java'
     source '../../common/gameplay/src/main/java/net/donila/friend/client/BodyMotion.java'
     source '../../common/shared/src/main/java/net/donila/friend/client/WalkerAppearance.java'
-    source 'src/main/java/net/donila/friend/client/BoryaModel.java'
-    source 'src/main/java/net/donila/friend/client/WalkerRenderState.java'
-    source 'src/acceptance/java/Model26Acceptance.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortGui.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortTickets.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortFood.java'
-    source 'src/main/java/net/donila/friend/task/FabricPortRecipes.java', 'src/acceptance/java/Recipe26Acceptance.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortEntitySave.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortPlayer.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortEntityData.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortStacks.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortGear.java'
-    source 'src/main/java/net/donila/friend/platform/FabricPortSavedData.java', 'src/acceptance/java/SavedData26Acceptance.java'
+    source probeFixtures
+    source probeBindings.matching {
+        include 'net/donila/friend/client/BoryaModel.java'
+        include 'net/donila/friend/client/WalkerRenderState.java'
+        include 'net/donila/friend/platform/FabricPortGui.java'
+        include 'net/donila/friend/platform/FabricPortTickets.java'
+        include 'net/donila/friend/platform/FabricPortFood.java'
+        include 'net/donila/friend/task/FabricPortRecipes.java'
+        include 'net/donila/friend/platform/FabricPortEntitySave.java'
+        include 'net/donila/friend/platform/FabricPortPlayer.java'
+        include 'net/donila/friend/platform/FabricPortEntityData.java'
+        include 'net/donila/friend/platform/FabricPortStacks.java'
+        include 'net/donila/friend/platform/FabricPortGear.java'
+        include 'net/donila/friend/platform/FabricPortSavedData.java'
+    }
     classpath = sourceSets.main.compileClasspath
     destinationDirectory.set(layout.buildDirectory.dir('saved-data-probe'))
 }
@@ -199,5 +236,4 @@ level-seed=140
     }
 }
 
-ext.mcFriendTarget = 'fabric-26.4.1'
 apply from: '../../gradle/shared-sources.gradle'

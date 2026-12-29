@@ -18,7 +18,7 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(stable["fabric-1.20.1"], 17)
         self.assertEqual(stable, {name: TARGETS[name]["java"] for name in ALL})
         for name, row in TARGETS.items():
-            self.assertIn(row["status"], {"planned", "unavailable", "experimental", "testing", "stable"})
+            self.assertIn(row["status"], {"planned", "unavailable", "adapters", "experimental", "testing", "stable"})
             if row["status"] in {"planned", "unavailable"}:
                 self.assertNotIn("project", row)
             else:
@@ -39,15 +39,17 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(experimental_targets([path]), set())
 
     def test_ports(self):
-        ports = {"fabric-26.4.1"}
+        ports = {name for name, row in TARGETS.items() if row["status"] in {"experimental", "testing"}}
+        self.assertIn("fabric-26.4.1", ports)
+        modern = {name for name in ports if "-26." in name}
         self.assertEqual(experimental_targets(["core/Rules.java"]), ports)
         self.assertEqual(experimental_targets(["common/gameplay/Tree.java"]), ports)
         self.assertEqual(affected("adapters/game/v121/GameCompat.java"), CURRENT)
         self.assertEqual(affected("adapters/minecraft/v120/EntityCompat.java"), BACKPORT)
-        self.assertEqual(experimental_targets(["adapters/game/v121/GameCompat.java"]), {"fabric-26.4.1"})
-        self.assertEqual(experimental_targets(["adapters/minecraft/v26/FurnaceData.java"]), {"fabric-26.4.1"})
+        self.assertEqual(experimental_targets(["adapters/game/v121/GameCompat.java"]), ports)
+        self.assertEqual(experimental_targets(["adapters/furnace/v26/FurnaceData.java"]), modern)
         self.assertEqual(experimental_targets(["common/shared/Skills.java"]), ports)
-        self.assertEqual(experimental_targets(["common/src/main/java/Skills.java"]), {"fabric-26.4.1"})
+        self.assertEqual(experimental_targets(["common/src/main/java/Skills.java"]), ports)
         self.assertEqual(experimental_targets(["adapters/nbt/v120/Tag.java"]), set())
         self.assertEqual(affected("adapters/nbt/v120/Tag.java"), CURRENT | BACKPORT)
         self.assertEqual(affected("loaders/fabric-1.20.1/build.gradle"), {"fabric-1.20.1"})
@@ -141,8 +143,7 @@ class TargetTests(unittest.TestCase):
         core |= gameplay
         shared = files("common/shared")
         self.assertFalse(core & shared)
-        by_version = {"1.16.5": "adapters/bindings/v116", "1.20.1": "adapters/bindings/v120",
-                      "1.21.1": "common", "26.4.1": "common"}
+        by_version = {"1.16.5": "adapters/bindings/v116", "1.20.1": "adapters/bindings/v120"}
         variants = {}
         for name, row in TARGETS.items():
             if "project" not in row:
@@ -151,13 +152,15 @@ class TargetTests(unittest.TestCase):
             sources = core.copy()
             if version != "1.16.5":
                 sources.update(shared)
-            local = files(by_version[version])
+            local = files(by_version.get(version, "common"))
             self.assertFalse(sources & local, name)
             sources.update(local)
             for kind, variant in row.get("adapters", {}).items():
                 adapter = files(f"adapters/{kind}/{variant}")
                 self.assertFalse(sources & adapter, name)
-                self.assertEqual(variants.setdefault(kind, adapter), adapter, name)
+                # The 1.20 binding has IDs and furnace data in the same source set.
+                group = (kind, version == "1.20.1" and kind == "minecraft")
+                self.assertEqual(variants.setdefault(group, adapter), adapter, name)
                 sources.update(adapter)
 
 

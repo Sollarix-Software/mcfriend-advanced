@@ -15,7 +15,7 @@
 #   GH_REPO               по умолчанию Sollarix-Software/mcfriend-advanced
 #   DRY_RUN=1             только показать, что было бы загружено
 #
-# Зависимости: bash, jq, curl, sha1sum, sha512sum, gh (если нужно скачать
+# Зависимости: bash, python3, jq, curl, sha1sum, sha512sum, gh (если нужно скачать
 # ассеты или заметки).
 set -euo pipefail
 
@@ -50,7 +50,7 @@ modrinth_request() {
   fi
   local code
   # Сеть/DNS — отдельная ошибка, чтобы не молча проглатывать сбой curl.
-  if ! code="$(curl "${args[@]}" "$@")"; then
+  if ! code="$(request_with_rate_limit "${args[@]}" "$@")"; then
     echo "curl не смог обратиться к Modrinth." >&2
     rm -f "$MR_HTTP_BODY"
     MR_HTTP_BODY=""
@@ -61,10 +61,10 @@ modrinth_request() {
 
 # Загружает список версий проекта в указанный файл (JSON-массив).
 # При 404 с токеном или без — пустой массив и предупреждение, не падаем:
-# проект может быть ещё на модерации, тогда дубли ловим по хешу и по 400.
+# проект может быть ещё на модерации, тогда проверяем версию по SHA-512.
 load_project_versions() {
   local out="$1"
-  modrinth_request -G "${API_BASE}/project/${PROJECT_ID}/version"
+  modrinth_request -G "${API_BASE}/project/${PROJECT_ID}/version" || return 1
   case "$MR_HTTP_STATUS" in
     200)
       if jq -e 'type=="array"' "$MR_HTTP_BODY" >/dev/null 2>&1; then
@@ -94,48 +94,17 @@ load_project_versions() {
   rm -f "$MR_HTTP_BODY"
 }
 
-# Ищет версию проекта с тем же version_number. Печатает id или пусто.
-find_version_by_number() {
-  local versions_file="$1"
-  local number="$2"
-  jq -r --arg n "$number" '.[] | select(.version_number==$n) | .id' "$versions_file" | head -1
-}
-
-# GET /version_file/{hash}?algorithm=sha1|sha512
-# Печатает: FOUND <id> <version_number>  или  MISS  или  ERROR
-lookup_version_by_hash() {
-  local algorithm="$1"
-  local hash="$2"
-  modrinth_request -G "${API_BASE}/version_file/${hash}" --data-urlencode "algorithm=${algorithm}"
-  case "$MR_HTTP_STATUS" in
-    200)
-      local id number proj
-      id="$(jq -r '.id // empty' "$MR_HTTP_BODY")"
-      number="$(jq -r '.version_number // empty' "$MR_HTTP_BODY")"
-      proj="$(jq -r '.project_id // empty' "$MR_HTTP_BODY")"
-      if [ -z "$id" ]; then
-        echo "ERROR"
-        rm -f "$MR_HTTP_BODY"
-        return 0
-      fi
-      if [ -n "$proj" ] && [ "$proj" != "$PROJECT_ID" ]; then
-        # Тот же файл на чужом проекте — это не наш дубль.
-        echo "MISS"
-        rm -f "$MR_HTTP_BODY"
-        return 0
-      fi
-      printf 'FOUND %s %s\n' "$id" "$number"
-      ;;
-    404)
-      echo "MISS"
-      ;;
-    *)
-      echo "Не удалось проверить файл по $algorithm (HTTP $MR_HTTP_STATUS)." >&2
-      cat "$MR_HTTP_BODY" >&2 || true
-      echo "ERROR"
-      ;;
-  esac
-  rm -f "$MR_HTTP_BODY"
+# A number collision alone cannot prove this JAR was published. Check
+# responses from the project list, hash endpoint and upload identically.
+matches_version() {
+  jq -e --arg project "$PROJECT_ID" --arg number "$2" --arg hash "$3" --arg mc "$4" --arg loader "$5" '
+    (if type == "array" then . else [.] end)
+    | any(.[]; .project_id == $project and .version_number == $number
+      and (.id | type == "string" and length > 0)
+      and (.game_versions | index($mc) != null)
+      and (.loaders | index($loader) != null)
+      and any(.files[]; .hashes.sha512 == $hash))
+  ' "$1" >/dev/null
 }
 
 build_data_json() {
@@ -181,73 +150,70 @@ build_data_json() {
 
 # Возвращает 0, если это дубль (и печатает notice). 1 — не дубль. 2 — ошибка запроса.
 is_duplicate() {
-  local versions_file="$1"
-  local number="$2"
-  local sha1="$3"
-  local sha512="$4"
-  local existing
-
-  existing="$(find_version_by_number "$versions_file" "$number")"
-  if [ -n "$existing" ]; then
-    echo "::notice::Пропускаем $number: на Modrinth уже есть версия с этим номером (id $existing)"
-    return 0
+  local versions_file="$1" number="$2" sha512="$3" mc="$4" loader="$5"
+  if jq -e --arg n "$number" 'any(.[]; .version_number == $n)' "$versions_file" >/dev/null; then
+    if matches_version "$versions_file" "$number" "$sha512" "$mc" "$loader"; then
+      echo "::notice::Пропускаем $number, совпадает SHA-512 в проекте Modrinth"
+      return 0
+    fi
+    echo "На Modrinth номер $number уже занят другой сборкой." >&2
+    return 2
   fi
 
-  local result
-  result="$(lookup_version_by_hash sha512 "$sha512")"
-  case "$result" in
-    FOUND*)
-      echo "::notice::Пропускаем $number: такой же файл (sha512) уже в версии ${result#FOUND }"
-      return 0
+  # A project may not be listed yet, or the version list may be cached.
+  modrinth_request -G "${API_BASE}/version_file/${sha512}" --data-urlencode "algorithm=sha512" || return 2
+  local outcome=2
+  case "$MR_HTTP_STATUS" in
+    200)
+      if matches_version "$MR_HTTP_BODY" "$number" "$sha512" "$mc" "$loader"; then
+        echo "::notice::Пропускаем $number, проект и SHA-512 на Modrinth совпадают"
+        outcome=0
+      else
+        echo "SHA-512 сборки $number уже связан с другой версией или проектом." >&2
+      fi
       ;;
-    MISS) ;;
-    *)
-      return 2
-      ;;
+    404) outcome=1 ;;
+    *) echo "Не удалось проверить SHA-512 (HTTP $MR_HTTP_STATUS)." >&2 ;;
   esac
-
-  result="$(lookup_version_by_hash sha1 "$sha1")"
-  case "$result" in
-    FOUND*)
-      echo "::notice::Пропускаем $number: такой же файл (sha1) уже в версии ${result#FOUND }"
-      return 0
-      ;;
-    MISS) ;;
-    *)
-      return 2
-      ;;
-  esac
-  return 1
+  rm -f "$MR_HTTP_BODY"
+  return "$outcome"
 }
 
 upload_version() {
   local data_json="$1"
   local jar_path="$2"
-  local file_part="$3"
+  local file_part="$3" number="$4" sha512="$5" mc="$6" loader="$7"
   # Поля формы: data (JSON) и часть с именем file_part, равным имени файла.
   local data_file
   data_file="$(mktemp)"
   printf '%s' "$data_json" > "$data_file"
-  modrinth_request -X POST "${API_BASE}/version" \
+  if ! modrinth_request -X POST "${API_BASE}/version" \
     -F "data=@${data_file};type=application/json" \
-    -F "${file_part}=@${jar_path};type=application/java-archive"
+    -F "${file_part}=@${jar_path};type=application/java-archive"; then
+    rm -f "$data_file"
+    return 1
+  fi
   rm -f "$data_file"
   case "$MR_HTTP_STATUS" in
     200)
-      local id number
-      id="$(jq -r '.id // empty' "$MR_HTTP_BODY")"
-      number="$(jq -r '.version_number // empty' "$MR_HTTP_BODY")"
-      echo "Загружено: $number (id ${id:-?})"
+      if ! matches_version "$MR_HTTP_BODY" "$number" "$sha512" "$mc" "$loader"; then
+        echo "Modrinth не подтвердил содержимое $file_part. Проверьте релиз перед повтором." >&2
+        rm -f "$MR_HTTP_BODY"
+        return 1
+      fi
+      echo "Загружено: $number (id $(jq -r '.id' "$MR_HTTP_BODY"))"
       rm -f "$MR_HTTP_BODY"
       return 0
       ;;
     400)
-      if json_has_error_duplicate "$MR_HTTP_BODY"; then
-        echo "::notice::Пропускаем ${file_part}: Modrinth ответил, что такая версия или файл уже есть (HTTP 400)"
-        cat "$MR_HTTP_BODY" >&2 || true
+      if jq -e '.error == "limit_reached"' "$MR_HTTP_BODY" >/dev/null 2>&1; then
+        echo "Modrinth исчерпал квоту публикаций. После восстановления квоты повторите тот же тег." >&2
+        cat "$MR_HTTP_BODY" >&2
         rm -f "$MR_HTTP_BODY"
-        return 0
+        return 2
       fi
+      # Modrinth also rejects files uploaded to a different project as
+      # duplicates. Only the verified hash check above can count a skip.
       echo "Modrinth отклонил ${file_part} (HTTP 400)." >&2
       cat "$MR_HTTP_BODY" >&2 || true
       rm -f "$MR_HTTP_BODY"
@@ -300,20 +266,62 @@ self_test() {
     echo "ok reject v1.2.0.1"
   fi
 
+  local metadata
+  metadata="$(build_data_json "rc" "1.1.0-rc.2+26.4.1-neoforge" "notes" beta "26.4.1" neoforge "mod.jar" false)"
+  if ! jq -e '.loaders == ["neoforge"] and .game_versions == ["26.4.1"] and .dependencies == [] and (.featured | not)' <<< "$metadata" >/dev/null; then
+    echo "FAIL metadata for 26.4.1 NeoForge" >&2
+    failed=1
+  fi
+  if (python3() { :; }; publish_targets v1.1.0-rc.2) 2>/dev/null; then
+    echo "FAIL empty matrix accepted" >&2
+    failed=1
+  fi
+  if (python3() { echo "26.1-fabric 26.1 fabric 25"; return 1; }; publish_targets v1.1.0-rc.2) 2>/dev/null; then
+    echo "FAIL partial matrix accepted" >&2
+    failed=1
+  fi
+  local retry_result
+  retry_result="$(
+    curl() {
+      if [[ ! -s "$2" ]]; then
+        printf 'Retry-After: 2\r\n' > "$2"
+        printf 429
+      else
+        printf 200
+      fi
+    }
+    sleep() { printf 'wait%s-' "$1"; }
+    request_with_rate_limit
+  )"
+  if [[ "$retry_result" != wait2-200 ]]; then
+    echo "FAIL Retry-After: $retry_result" >&2
+    failed=1
+  fi
   local tmp
   tmp="$(mktemp)"
-  jq -n '[{id:"z0ibm3FV",version_number:"1.0.0"},{id:"abc",version_number:"1.0.0+1.21.1-fabric"}]' > "$tmp"
-  if [ "$(find_version_by_number "$tmp" "1.0.0")" != "z0ibm3FV" ]; then
-    echo "FAIL find_version_by_number 1.0.0" >&2
+  jq -n --arg project "$PROJECT_ID" '[{project_id:$project,id:"abc",version_number:"1.0.0+1.21.1-fabric",
+     game_versions:["1.21.1"],loaders:["fabric"],files:[{hashes:{sha512:"abc"}}]}]' > "$tmp"
+  is_duplicate "$tmp" "1.0.0+1.21.1-fabric" abc 1.21.1 fabric || failed=1
+  local rc=0
+  is_duplicate "$tmp" "1.0.0+1.21.1-fabric" other 1.21.1 fabric 2>/dev/null || rc=$?
+  if [[ "$rc" != 2 ]] || (PROJECT_ID=other; matches_version "$tmp" "1.0.0+1.21.1-fabric" abc 1.21.1 fabric); then
+    echo "FAIL number collision or foreign file treated as a successful upload" >&2
     failed=1
-  else
-    echo "ok find_version_by_number 1.0.0 -> z0ibm3FV"
   fi
-  if [ -n "$(find_version_by_number "$tmp" "1.0.0+1.21.1-forge")" ]; then
-    echo "FAIL find_version_by_number несуществующего номера" >&2
+  # The limit is a 400 response, unlike a transient HTTP 429. Do not retry
+  # every remaining file against the same daily or project quota.
+  rc=0
+  (
+    modrinth_request() {
+      MR_HTTP_BODY="$(mktemp)"
+      MR_HTTP_STATUS=400
+      echo '{"error":"limit_reached"}' > "$MR_HTTP_BODY"
+    }
+    upload_version "{}" "$tmp" "mod.jar" "version" abc 1.21.1 fabric
+  ) 2>/dev/null || rc=$?
+  if [[ "$rc" != 2 ]]; then
+    echo "FAIL hard quota not detected" >&2
     failed=1
-  else
-    echo "ok find_version_by_number miss"
   fi
   rm -f "$tmp"
 
@@ -342,21 +350,15 @@ publish_all() {
     return 0
   fi
 
-  ensure_assets "$tag" "$ver" "$DIST_DIR" "$REPO" "Modrinth"
-
-  local missing=0
-  local suffix mc loader java_ver name
+  local rows suffix mc loader java_ver name
+  rows="$(publish_targets "$tag")" || return 1
   while read -r suffix mc loader java_ver; do
-    name="mcfriend-${ver}-${suffix}.jar"
-    if [ ! -f "${DIST_DIR}/${name}" ]; then
-      echo "НЕТ АССЕТА: $name" >&2
-      missing=1
+    if (( ${#ver} + 1 + ${#suffix} > 32 )); then
+      echo "Номер ${ver}+${suffix} превышает 32 символа Modrinth." >&2
+      return 1
     fi
-  done < <(publish_targets)
-  if [ "$missing" -ne 0 ]; then
-    echo "На Modrinth ничего не публикую: нет полного комплекта jar." >&2
-    return 1
-  fi
+  done <<< "$rows"
+  ensure_assets "$tag" "$ver" "$DIST_DIR" "$REPO" "Modrinth" "$rows" || return 1
 
   local changelog
   changelog="$(load_changelog "$tag" "$REPO")"
@@ -364,21 +366,13 @@ publish_all() {
   local versions_file
   versions_file="$(mktemp)"
   echo '[]' > "$versions_file"
-  # В dry-run без токена публичный API у непубличного проекта отвечает 404 —
-  # это ожидаемо, список версий считаем пустым и всё равно считаем хеши.
-  if [ -n "${MODRINTH_TOKEN:-}" ] || [ "$DRY_RUN" = "1" ]; then
-    if ! load_project_versions "$versions_file"; then
-      if [ "$DRY_RUN" = "1" ] && [ -z "${MODRINTH_TOKEN:-}" ]; then
-        echo "dry-run: без токена список версий недоступен, продолжаем с пустым списком"
-        echo '[]' > "$versions_file"
-      else
-        rm -f "$versions_file"
-        return 1
-      fi
-    fi
+  # A dry run without a token works even for private projects.
+  if [ -n "${MODRINTH_TOKEN:-}" ] && ! load_project_versions "$versions_file"; then
+    rm -f "$versions_file"
+    return 1
   fi
 
-  local uploaded=0
+  local upload_rc uploaded=0
   local skipped=0
   local failed=0
 
@@ -396,8 +390,8 @@ publish_all() {
     echo "sha512: $sha512"
 
     local dup_rc=1
-    if [ -n "${MODRINTH_TOKEN:-}" ] || [ "$DRY_RUN" = "1" ]; then
-      is_duplicate "$versions_file" "$number" "$sha1" "$sha512" && dup_rc=0 || dup_rc=$?
+    if [ -n "${MODRINTH_TOKEN:-}" ]; then
+      is_duplicate "$versions_file" "$number" "$sha512" "$mc" "$loader" && dup_rc=0 || dup_rc=$?
       if [ "$dup_rc" -eq 2 ]; then
         echo "Проверка дубля для $number завершилась ошибкой." >&2
         failed=$((failed + 1))
@@ -419,12 +413,14 @@ publish_all() {
       continue
     fi
 
-    if upload_version "$data" "$path" "$name"; then
+    if upload_version "$data" "$path" "$name" "$number" "$sha512" "$mc" "$loader"; then
       uploaded=$((uploaded + 1))
     else
+      upload_rc=$?
       failed=$((failed + 1))
+      if [[ "$upload_rc" == 2 ]]; then break; fi
     fi
-  done < <(publish_targets)
+  done <<< "$rows"
 
   rm -f "$versions_file"
   echo "Итого: загружено $uploaded, пропущено $skipped, ошибок $failed"

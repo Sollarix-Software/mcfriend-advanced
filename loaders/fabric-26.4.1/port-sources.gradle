@@ -214,7 +214,7 @@ tasks.register('preparePortSources', Sync) {
     inputs.file('port-sources.gradle')
     filteringCharset = 'UTF-8'
     from(shared) {
-        // Lootr has no 26.4.1 API artifact. Leave the optional order unregistered.
+        // The 26.x profiles do not include a verified Lootr provider.
         exclude '**/fabric/LootrPort.java'
         exclude '**/client/mixin/ModelHeads.java' // 26.4 models expose root() directly.
         // The corresponding renderers use render states and submit nodes in the overlay.
@@ -949,7 +949,7 @@ tasks.register('preparePortSources', Sync) {
                     }
                 }
                 if (fileName == 'McFriendFabric.java' && adapted.contains('LootrPort.install();')) {
-                    return '                McFriend.LOGGER.warn("Lootr orders are unavailable on Fabric 26.4.1 until a compatible Lootr API is released");'
+                    return '                McFriend.LOGGER.warn("Lootr orders are unavailable in this Fabric build");'
                 }
                 if (fileName == 'ParticleLightFromWindow.java') {
                     adapted = adapted.replace('method = "getLightColor"', 'method = "getLightCoords"')
@@ -976,11 +976,15 @@ tasks.register('preparePortSources', Sync) {
                         .replace('sprite, x, y, w, h);', 'sprite, x, y, w, h, o);')
                 }
                 adapted = adapted.replace('.getTags().contains(', '.entityTags().contains(')
-                adapted = adapted.replaceAll(playerMessage) { match, player ->
-                    "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
+                if (adapted.contains('.displayClientMessage(')) {
+                    adapted = adapted.replaceAll(playerMessage) { match, player ->
+                        "net.donila.friend.platform.FabricPortPlayer.message(${player}, "
+                    }
                 }
-                adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
-                    "net.minecraft.world.entity.EntityTypes.${constant}"
+                if (adapted.contains('EntityType.')) {
+                    adapted = adapted.replaceAll(vanillaEntityType) { match, constant ->
+                        "net.minecraft.world.entity.EntityTypes.${constant}"
+                    }
                 }
                 if (adapted.contains('.swing(')) {
                     adapted = adapted.replaceAll(/\.swing\((InteractionHand\.(?:MAIN|OFF)_HAND)\)/,
@@ -998,14 +1002,20 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replaceAll(/(\.teleportTo\((?:(?:\w+\.)?world3|edge|\(ServerLevel\)b\.level\(\)), [^,]+, (?:ground\([^)]*\)|[^,]+), [^,]+), ([^,]+), ([^,]+)\);$/,
                         '$1, java.util.Set.of(), $2, $3, false);')
                 }
-                adapted = adapted.replaceAll(worldTimeRead) { match, level ->
-                    "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
+                if (adapted.contains('.getDayTime()')) {
+                    adapted = adapted.replaceAll(worldTimeRead) { match, level ->
+                        "net.donila.friend.platform.FabricPortWorld.dayTime(${level})"
+                    }
                 }
-                adapted = adapted.replaceAll(worldTimeWrite) { match, level ->
-                    "net.donila.friend.platform.FabricPortWorld.setDayTime(${level}, "
+                if (adapted.contains('.setDayTime(')) {
+                    adapted = adapted.replaceAll(worldTimeWrite) { match, level ->
+                        "net.donila.friend.platform.FabricPortWorld.setDayTime(${level}, "
+                    }
                 }
-                adapted = adapted.replaceAll(maxBuildHeight) { match, level ->
-                    "(${level}.getMaxY() + 1)"
+                if (adapted.contains('.getMaxBuildHeight()')) {
+                    adapted = adapted.replaceAll(maxBuildHeight) { match, level ->
+                        "(${level}.getMaxY() + 1)"
+                    }
                 }
                 adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
                 adapted = adapted.replace('.getMinSection()', '.getMinSectionY()')

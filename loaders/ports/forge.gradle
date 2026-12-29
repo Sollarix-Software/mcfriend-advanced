@@ -1,0 +1,17 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+apply from: 'build.gradle'
+if (gameVersion.startsWith('1.21.')) {
+    minecraft { mappings channel: 'official', version: gameVersion }
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${gameVersion}-${profile.loaderVersion}")
+}

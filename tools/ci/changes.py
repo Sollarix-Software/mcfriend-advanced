@@ -57,7 +57,7 @@ def affected(path):
         return {F20}
     if path.startswith(tuple(TARGETS[F20]["inputs"])) and path.startswith("loaders/"):
         return {F20, F21}
-    if path.startswith("loaders/fabric-26.4.1/"):
+    if path.startswith(("loaders/fabric-26.4.1/", "loaders/ports/", "tools/ports/", "tests/ports/")):
         return set()  # Experimental builds have their own CI jobs.
     for target in CURRENT:
         if path.startswith(f"loaders/{target}/"):

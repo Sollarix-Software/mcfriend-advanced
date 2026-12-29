@@ -1,0 +1,14 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+}
+
+apply from: 'build.gradle'
+dependencies {
+    minecraft "com.mojang:minecraft:${gameVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${profile.loaderVersion}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${profile.fabricApi}"
+}
+jar { archiveClassifier = "${gameVersion}-fabric-dev" }
+remapJar { archiveClassifier = "${gameVersion}-fabric" }
+apply from: '../../gradle/loom-remap.gradle'

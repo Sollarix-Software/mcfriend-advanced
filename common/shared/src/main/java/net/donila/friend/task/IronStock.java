@@ -35,7 +35,7 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
         return player == null ? null : player.getUUID();
     }
     @Override UUID giver(BoryaEntity.PickedUp pickup) { return pickup.offFrom().getUUID(); }
-    @Override boolean matchesDebt(BoryaEntity.PickedUp pickup) { return approachDebt(pickup.what()); }
+    @Override boolean matchesDebt(BoryaEntity who, BoryaEntity.PickedUp pickup) { return approachDebt(who, pickup.what()); }
 
     @Override boolean noFurnace(BoryaEntity who, ServerLevel world) {
         return smelter2() == null && Furnace.choice(who, world, ProductionSite.centerOf(who.home().home())) == null;
@@ -67,7 +67,7 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
     }
 
     @Override boolean iron(ItemStack s) { return IronThings.iron(s); }
-    @Override boolean depositFuel(ItemStack s) {
+    @Override boolean depositFuel(BoryaEntity who, ItemStack s) {
         return s.is(debtThing) || AbstractFurnaceBlockEntity.isFuel(s);
     }
 

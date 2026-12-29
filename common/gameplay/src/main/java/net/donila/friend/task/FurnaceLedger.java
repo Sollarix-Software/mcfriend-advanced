@@ -30,7 +30,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     abstract I fuelType(F furnace);
     abstract int fullDuration(W world, F furnace);
     abstract int burnTime(W world, F furnace);
-    abstract boolean depositFuel(S stack);
+    abstract boolean depositFuel(BoryaEntity who, S stack);
     abstract boolean iron(S stack);
     abstract boolean mayReplace(W world, BoryaEntity who, P pos);
     abstract P replacement(W world, BoryaEntity who, P pos);
@@ -49,12 +49,12 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
         wasFuel2 = fuelType(furnace);
     }
 
-    final boolean approachDebt(S stack) {
-        return debtWhat == IronStock.What.FUEL ? depositFuel(stack) : iron(stack);
+    final boolean approachDebt(BoryaEntity who, S stack) {
+        return debtWhat == IronStock.What.FUEL ? depositFuel(who, stack) : iron(stack);
     }
 
     public final boolean asked3(BoryaEntity who, S stack) {
-        return requested(debt > 0 && approachDebt(stack), iron(stack));
+        return requested(debt > 0 && approachDebt(who, stack), iron(stack));
     }
 
     final void check(BoryaEntity who, W world) { track(who, world); }
@@ -78,7 +78,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     }
     abstract UUID user(W world, P pos);
     abstract UUID giver(BoryaEntity.PickedUp pickup);
-    abstract boolean matchesDebt(BoryaEntity.PickedUp pickup);
+    abstract boolean matchesDebt(BoryaEntity who, BoryaEntity.PickedUp pickup);
 
     private final I air;
     private final I ironIngot;
@@ -307,7 +307,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
 
         for (BoryaEntity.PickedUp p : newOne) {
             if (p.offFrom() != null) {
-                if (this.debt > 0 && this.debtWho != null && this.debtWho.equals(giver(p)) && matchesDebt(p)) {
+                if (this.debt > 0 && this.debtWho != null && this.debtWho.equals(giver(p)) && matchesDebt(who, p)) {
                     int n = Math.min(this.debt, p.what().getCount());
                     this.debt -= n;
                     this.recount();

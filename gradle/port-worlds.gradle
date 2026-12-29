@@ -1,0 +1,62 @@
+// A port must use the original files even when its generated API layer
+// contains a byte-for-byte copy. Check javac's inputs, not only the JAR names.
+def gameplay = files(['core', 'common/gameplay'].collect { path ->
+    fileTree("../../${path}/src/main/java") { include '**/*.java' }
+})
+def mainCompiler = tasks.named('compileJava', JavaCompile)
+def mainSources = mainCompiler.map { it.source }
+def verifyShared = tasks.register('verifySharedGameplay') {
+    group = 'verification'
+    dependsOn mainCompiler
+    doLast {
+        def originals = gameplay.files
+        def missing = originals - mainSources.get().files
+        if (originals.empty || !missing.empty) {
+            throw new GradleException("Missing direct shared gameplay inputs: ${missing.take(10)}")
+        }
+        println "CI_SHARED_GAMEPLAY_OK ${originals.size()} direct sources"
+    }
+}
+tasks.named('check') { dependsOn verifyShared }
+
+// Use the very same compiled mod classes that will be packaged. Tests and their
+// generated save files live outside the production source sets.
+if (providers.environmentVariable('CI').getOrElse('false') == 'true') {
+    // Each matrix entry has a different Minecraft classpath. A one-shot CI
+    // build cannot reuse the incremental compiler's classpath snapshot.
+    tasks.withType(JavaCompile).configureEach { options.incremental = false }
+}
+
+def probe = tasks.register('compilePortProbes', JavaCompile) {
+    source '../../tests/worlds/WorldSaveAcceptance.java'
+    source '../../tests/ports/mixins/MixinTargets.java'
+    javaCompiler.set(javaToolchains.compilerFor(java.toolchain))
+    options.release.set(javaCompiler.map { it.metadata.languageVersion.asInt() })
+    classpath = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('port-probes'))
+    options.compilerArgs.add('-proc:none')
+    options.encoding = 'UTF-8'
+}
+
+// A missed constructor hook can change an existing world's companion mode
+// even if the NBT code still round-trips correctly.
+def hooks = tasks.register('verifyMixinTargets', JavaExec) {
+    group = 'verification'
+    classpath = files(probe) + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass.set('MixinTargets')
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    maxHeapSize = '256m'
+}
+
+tasks.register('worldSaveAcceptance', JavaExec) {
+    group = 'verification'
+    dependsOn verifyShared, hooks
+    classpath = files(probe) + sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+    mainClass.set('net.donila.friend.entity.WorldSaveAcceptance')
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    maxHeapSize = '384m'
+    doFirst {
+        workingDir temporaryDir
+        args temporaryDir.absolutePath
+    }
+}

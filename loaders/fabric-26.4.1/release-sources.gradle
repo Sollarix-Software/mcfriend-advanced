@@ -1,0 +1,61 @@
+// The 26.4 baseline is produced once by preparePortSources. Earlier APIs inherit
+// each intervening change, with native replacements taking priority over generated files.
+def minor = project.minecraft_version.tokenize('.')[1].toInteger()
+def ports = file('../../adapters/ports')
+def layers = [3, 2, 1].findAll { it >= minor }.collect { new File(ports, "v26${it}") }
+def baseline = tasks.named('preparePortSources')
+if (layers.empty) {
+    ext.releaseSources = baseline
+    return
+}
+
+def generated = layout.buildDirectory.dir("generated/sources/release-${project.minecraft_version}")
+ext.releaseSources = tasks.register('prepareReleaseSources') {
+    dependsOn baseline
+    inputs.files(baseline)
+    inputs.files(layers)
+    inputs.files(fileTree("api") { include "**/api.json" })
+    inputs.file('release-sources.gradle')
+    inputs.property('minecraft_version', project.minecraft_version)
+    outputs.dir(generated)
+    doLast {
+        def rules = layers.collectMany { dir ->
+            def parser = new groovy.json.JsonSlurper()
+            def fabric = file("api/${dir.name}/api.json")
+            def loaderRules = fabric.exists() ? parser.parse(fabric) : []
+            loaderRules + parser.parse(new File(dir, 'api.json'))
+        }
+        // A missed match can silently preserve the newer behavior even when
+        // javac accepts both APIs (for example StructureStart.INVALID_START).
+        def unmatched = new LinkedHashSet(rules)
+        def roots = [baseline.get().destinationDir] + layers.collect { new File(it, 'src/main/java') }
+        def destination = generated.get().asFile
+        def written = [] as Set
+        for (def root : roots.reverse()) {
+            if (!root.isDirectory()) continue
+            root.eachFileRecurse(groovy.io.FileType.FILES) { source ->
+                if (!source.name.endsWith('.java')) return
+                if (minor <= 2 && source.name in ['WindowSwing.java', 'WindowSwingValues.java']) return
+                def relative = root.toPath().relativize(source.toPath()).toString()
+                if (!written.add(relative)) return
+                def output = new File(destination, relative)
+                String text = source.getText('UTF-8').replace('\r\n', '\n')
+                for (def rule : rules) {
+                    if (rule[0] && rule[0] != source.name) continue
+                    if (!text.contains(rule[1])) continue
+                    unmatched.remove(rule)
+                    text = text.replace(rule[1], rule[2])
+                }
+                output.parentFile.mkdirs()
+                if (!output.exists() || output.getText('UTF-8') != text) output.setText(text, 'UTF-8')
+            }
+        }
+        if (!unmatched.empty) {
+            def details = unmatched.collect { rule -> "${rule[0] ?: '*.java'}: ${rule[1].take(140)}" }.join('\n')
+            throw new GradleException("Unmatched API rules for ${project.minecraft_version}:\n${details}")
+        }
+        destination.eachFileRecurse(groovy.io.FileType.FILES) { output ->
+            if (!written.contains(destination.toPath().relativize(output.toPath()).toString())) output.delete()
+        }
+    }
+}
