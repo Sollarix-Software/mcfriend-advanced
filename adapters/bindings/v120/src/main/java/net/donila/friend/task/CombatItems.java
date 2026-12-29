@@ -1,7 +1,6 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.item.Enchantments;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlot.Type;
@@ -17,18 +16,6 @@ final class CombatItems {
 
     static AbstractArrow arrow(BoryaEntity who, ItemStack bow) {
         return ProjectileUtil.getMobArrow(who, new ItemStack(Items.ARROW), 1.0F);
-    }
-
-    static int power(ItemStack stack) {
-        return Enchantments.levelN(stack, net.minecraft.world.item.enchantment.Enchantments.POWER_ARROWS);
-    }
-
-    static int infinity(ItemStack stack) {
-        return Enchantments.levelN(stack, net.minecraft.world.item.enchantment.Enchantments.INFINITY_ARROWS);
-    }
-
-    static int protection(ItemStack stack) {
-        return Enchantments.levelN(stack, net.minecraft.world.item.enchantment.Enchantments.ALL_DAMAGE_PROTECTION);
     }
 
     static boolean smite(Entity target) {

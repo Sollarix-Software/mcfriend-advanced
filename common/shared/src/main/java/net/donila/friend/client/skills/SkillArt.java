@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -163,7 +164,7 @@ final class SkillArt extends SkillPixels implements AutoCloseable {
             RenderSystem.blendFunc(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
         }
 
-        SkillGraphics.colored(m, x0, y0, x1, y1, r, g, b, a, false);
+        GuiQuads.colored(m, x0, y0, x1, y1, r, g, b, a, false);
         RenderSystem.defaultBlendFunc();
     }
 

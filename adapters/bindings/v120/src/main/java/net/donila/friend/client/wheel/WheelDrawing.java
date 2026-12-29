@@ -6,9 +6,7 @@ import net.donila.friend.platform.ClientOnly;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
-import net.minecraft.client.gui.Font;
 
 @ClientOnly
 final class WheelDrawing {
@@ -19,7 +17,7 @@ final class WheelDrawing {
     }
 
     static void portrait(GuiGraphics g, BoryaEntity borya, int scale, int mouseX, int mouseY,
-                         float cx, float cy, float share2, Font font, Component title) {
+                         float cx, float cy, float share2) {
         PortraitRenderer.draw(g, borya, Math.round(cx), Math.round(cy), scale, mouseX, mouseY);
     }
 

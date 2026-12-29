@@ -7,8 +7,24 @@ public final class ArrivalProbe {
 
     public static void verify() {
         // The serialized level carries the creation marker even before the first tick.
-        if (!ArrivalHooks.SPAWN_IN_PLAYER_DIMENSION || !ArrivalHooks.USE_CREATION_MARKER) {
+        if (!ArrivalHooks.PREFER_LOCAL_SPAWN || !ArrivalHooks.USE_CREATION_MARKER) {
             throw new AssertionError("changed first-appearance or AI defaults");
+        }
+        for (String current : new String[]{"overworld", "nether", "end", "custom"}) {
+            boolean supported = current.equals("overworld") || current.equals("custom");
+            String actual = FirstAppearance.destination(current, "overworld", ArrivalHooks.PREFER_LOCAL_SPAWN,
+                    world -> world.equals("overworld") || world.equals("custom"));
+            if (!actual.equals(supported ? current : "overworld")) throw new AssertionError("spawn in " + current);
+            if (!FirstAppearance.destination(current, "overworld", false, world -> true).equals("overworld")) {
+                throw new AssertionError("overworld-only arrival");
+            }
+        }
+        var registry = new CompanionRegistry();
+        var owner = java.util.UUID.randomUUID();
+        var saved = java.util.UUID.randomUUID();
+        registry.restore(null, java.util.Map.of(owner, saved), null, null);
+        if (registry.maySpawn(owner, () -> false) || !saved.equals(registry.entity(owner))) {
+            throw new AssertionError("unloaded personal companion must retain its UUID");
         }
         for (Choice choice : Choice.values()) {
             for (long ticks : new long[]{0L, 24000L}) {

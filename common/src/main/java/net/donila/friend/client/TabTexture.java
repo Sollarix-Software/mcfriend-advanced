@@ -1,6 +1,8 @@
 package net.donila.friend.client;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
 import java.util.function.Supplier;
 import net.donila.friend.platform.ClientOnly;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -24,12 +26,16 @@ final class TabTexture {
     }
 
     private static Field findSkinField() throws NoSuchFieldException {
+        Field match = null;
         for (Field field : PlayerInfo.class.getDeclaredFields()) {
-            if (field.getType() == Supplier.class) {
-                field.setAccessible(true);
-                return field;
-            }
+            if (Modifier.isStatic(field.getModifiers()) || field.getType() != Supplier.class) continue;
+            if (!(field.getGenericType() instanceof ParameterizedType type)
+                || type.getActualTypeArguments()[0] != PlayerSkin.class) continue;
+            if (match != null) throw new NoSuchFieldException("Ambiguous PlayerInfo skin suppliers");
+            match = field;
         }
-        throw new NoSuchFieldException("Supplier field in " + PlayerInfo.class.getName());
+        if (match == null) throw new NoSuchFieldException("PlayerInfo skin supplier unavailable");
+        match.setAccessible(true);
+        return match;
     }
 }

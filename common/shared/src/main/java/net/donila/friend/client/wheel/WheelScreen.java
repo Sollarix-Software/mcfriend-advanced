@@ -128,7 +128,8 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
         session.drawCenter(scale -> {
             BoryaEntity borya = centeredBorya();
             if (borya == null) return false;
-            WheelDrawing.portrait(g, borya, scale, mouseX, mouseY, session.cx, session.cy, session.scale, font, title);
+            WheelDrawing.portrait(g, borya, scale, mouseX, mouseY, session.cx, session.cy, session.scale);
+            g.drawCenteredString(font, title, Math.round(session.cx), Math.round(session.cy + 28 * session.scale), -1);
             return true;
         }, (x, y, zoom, text, offset, color) -> {
             g.pose().pushPose();

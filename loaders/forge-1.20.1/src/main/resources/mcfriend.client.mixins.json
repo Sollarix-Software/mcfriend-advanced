@@ -12,6 +12,7 @@
 		"GuiTexts",
 		"LegacyExposureViewfinderSpeech",
 		"ModelHeads",
+		"PlayerInfoTextures",
 		"ParticleLightFromWindow"
 	],
 	"injectors": {

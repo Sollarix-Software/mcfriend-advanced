@@ -65,7 +65,13 @@ class Changes(unittest.TestCase):
                 self.assertEqual(review_clients(["common/shared/src/main/java/" + path]), BACKPORT)
                 self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/" + path]), BACKPORT)
                 self.assertEqual(review_clients(["common/src/main/java/" + path]), set())
-        self.assertEqual(review_clients(["common/shared/src/main/java/skills/SkillSnapshot.java"]), BACKPORT | {F21})
+        for path in ("SkillSnapshot", "SkillSync", "SkillReplies", "SkillRequests"):
+            self.assertEqual(review_clients([f"common/shared/src/main/java/skills/{path}.java"]), BACKPORT | {F21})
+        for name in ("FirstAppearance", "CompanionRegistry", "CompanionState"):
+            self.assertEqual(review_clients([f"common/gameplay/src/main/java/entity/{name}.java"]), BACKPORT)
+        for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures"):
+            self.assertEqual(review_clients([f"adapters/bindings/v120/src/main/java/client/{name}.java"]), {G20})
+        self.assertEqual(review_clients(["common/shared/src/main/java/client/GuiQuads.java"]), {F21, G20})
         self.assertEqual(review_clients([".github/workflows/live.yml"]), BACKPORT | {F16, F21})
         self.assertEqual(review_clients(["docs/REVIEW.md"]), set())
         self.assertEqual(review_clients(["tools/ci/forge-client/java/Probe.java"]), {G20})

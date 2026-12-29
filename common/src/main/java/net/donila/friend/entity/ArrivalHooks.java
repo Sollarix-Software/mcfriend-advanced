@@ -1,16 +1,17 @@
 package net.donila.friend.entity;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 
-final class ArrivalHooks {
+public final class ArrivalHooks {
     private ArrivalHooks() {}
 
     // Defaults for saves predating per-world AI and for the original spawn location.
     static final boolean USE_CREATION_MARKER = false;
-    static final boolean SPAWN_IN_PLAYER_DIMENSION = false;
+    static final boolean PREFER_LOCAL_SPAWN = false;
 
-    static void spawn(BoryaEntity borya, ServerLevel world3) {
-        borya.finalizeSpawn(world3, world3.getCurrentDifficultyAt(borya.blockPosition()), MobSpawnType.COMMAND, null);
+    public static void spawn(ServerLevel world3, Mob mob) {
+        mob.finalizeSpawn(world3, world3.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.COMMAND, null);
     }
 }

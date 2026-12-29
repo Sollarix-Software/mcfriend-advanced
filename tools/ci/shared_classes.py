@@ -40,7 +40,10 @@ def verify_classes(names, target):
         ))
     else:
         obsolete.update("net/donila/friend/" + path + ".class" for path in (
-            "debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
+            "debug/CommandPlatform", "wheel/WheelIntegrations", "platform/GameIds", "module/recovery/RecoveryChannel",
+            "skills/SkillPackets$Snapshot", "skills/SkillPackets$Buy", "skills/SkillPackets$ShowTier",
+            "skills/SkillPackets$ShowTree", "skills/SkillPackets$Notice", "skills/SkillPackets$MineView",
+            "skills/SkillPackets$Purchase",
         ))
     stale = obsolete.intersection(names)
     if stale:

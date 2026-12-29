@@ -7,9 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import net.donila.friend.client.ScreenCapture;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -27,7 +25,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -40,7 +37,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.joml.Matrix4f;
 
 @ClientOnly
 public final class BoryaWindowScreen extends WindowScreenBase implements MenuAccess<BoryaWindow> {
@@ -82,9 +78,9 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
     public boolean fullyRendered() {
         return fullyRendered && session.close < 0L;
     }
-    private TextureTarget sharp;
-    private static final ResourceLocation HEART = net.donila.friend.platform.GameIds.vanilla("hud/heart/full");
-    private static final ResourceLocation FOOD = net.donila.friend.platform.GameIds.vanilla("hud/food_full");
+    private final ScreenCapture capture = new ScreenCapture();
+    private static final ResourceLocation HEART = net.donila.friend.platform.ResourceIds.vanilla("hud/heart/full");
+    private static final ResourceLocation FOOD = net.donila.friend.platform.ResourceIds.vanilla("hud/food_full");
     private static final ResourceLocation LIGHTNING = McFriend.id("okno/energy");
     private static final int ARMOR_X = 17;
     private static final int ARMOR_Y = 30;
@@ -264,42 +260,10 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
     }
 
     private void background(GuiGraphics g, int mouseX, int mouseY, float share2, double af) {
-        RenderTarget world3 = this.minecraft.getMainRenderTarget();
-        boolean melt = af < 1.0;
-        if (melt) {
-            if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
-                if (this.sharp != null) {
-                    this.sharp.destroyBuffers();
-                }
-
-                this.sharp = new TextureTarget(world3.width, world3.height, false, Minecraft.ON_OSX);
-            }
-
-            GlStateManager._glBindFramebuffer(36008, world3.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.sharp.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, world3.width, world3.height, 0, 0, world3.width, world3.height, 16384, 9728);
-            this.sharp.bindWrite(false);
-            RenderSystem.colorMask(false, false, false, true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.clear(16384, Minecraft.ON_OSX);
-            RenderSystem.colorMask(true, true, true, true);
-            world3.bindWrite(false);
-        } else if (this.sharp != null) {
-            this.sharp.destroyBuffers();
-            this.sharp = null;
-        }
-
+        capture.capture(minecraft, af);
         WindowBackdrop.render(this, g, mouseX, mouseY, share2);
         g.flush();
-        if (melt) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, this.sharp.getColorTextureId());
-            Matrix4f m = g.pose().last().pose();
-            float a = (float)(1.0 - af);
-            WindowBackdrop.blend(m, this.width, this.height, a);
-        }
+        capture.blend(g, width, height, af);
     }
 
     public void tick() {
@@ -562,9 +526,6 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
         WorldCopy.HE.clearAway();
         BeingsInWindow.clearAway();
         BoryaCamera.closes2();
-        if (this.sharp != null) {
-            this.sharp.destroyBuffers();
-            this.sharp = null;
-        }
+        capture.close();
     }
 }

@@ -19,7 +19,7 @@ abstract class CoatModel extends PlayerModel<WalkerEntity> {
     @Override
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer vertices,
             int light, int overlay, float red, float green, float blue, float alpha) {
-        if (coat >= 0 && coat < 16) {
+        if (CompanionLooks.coat(coat) >= 0) {
             float[] color = net.minecraft.world.item.DyeColor.byId(coat).getTextureDiffuseColors();
             red *= CompanionLooks.tint(color[0]);
             green *= CompanionLooks.tint(color[1]);

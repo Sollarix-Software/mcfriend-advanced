@@ -235,6 +235,6 @@ public class McFriend {
     }
 
     public static ResourceLocation id(String path) {
-        return net.donila.friend.platform.GameIds.named(MOD_ID, path);
+        return net.donila.friend.platform.ResourceIds.of(MOD_ID, path);
     }
 }

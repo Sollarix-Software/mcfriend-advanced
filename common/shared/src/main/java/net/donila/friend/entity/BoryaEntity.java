@@ -465,6 +465,15 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         ActionLog.roadNo(this, whereTo);
     }
 
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+        EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
+    };
+
+    @Override
+    public void hurtArmor(DamageSource source, float amount) {
+        if (amount > 0.0F) wearArmor(source, amount, ARMOR_SLOTS);
+    }
+
     public void hurtCurrentlyUsedShield(float amount) {
         CompanionVitality.damageShield(this, amount, useItem.is(Items.SHIELD), this::getUsedItemHand,
                 this::wearShield,

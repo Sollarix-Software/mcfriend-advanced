@@ -33,7 +33,7 @@ import net.minecraft.world.phys.AABB;
 
 public class ModItems {
     public static final Item WAND = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("wand"), new ModItems.Wand(new Properties().stacksTo(1)));
-    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, net.donila.friend.platform.GameIds.vanilla("tools_and_utilities"));
+    private static final ResourceKey<CreativeModeTab> TOOLS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, net.donila.friend.platform.ResourceIds.vanilla("tools_and_utilities"));
     public static final Item MARKER = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("marker"), new Marker(new Properties().stacksTo(1)));
     public static final Item GAUGE = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("gauge"), new Gauge(new Properties().stacksTo(1)));
     public static final Item CHISEL = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("chisel"), new Chisel(new Properties().stacksTo(1)));
@@ -61,7 +61,7 @@ public class ModItems {
         private static final RouteWand<BlockPos, Player, Item> ROUTES = new RouteWand<BlockPos, Player, Item>() {
             @Override UUID id(Player player) { return player.getUUID(); }
             @Override Item tool(Player player) { return player.getOffhandItem().getItem(); }
-            @Override double mining(Player player) { return Enchantments.mining(player); }
+            @Override double mining(Player player) { return Breaking.bonus(player.getOffhandItem(), Breaking.mining(player)); }
             @Override double distance(BlockPos from, BlockPos to) { return Math.sqrt(from.distSqr(to)); }
             @Override String label(BlockPos point) { return point.toShortString(); }
             @Override String toolName(Player player) {

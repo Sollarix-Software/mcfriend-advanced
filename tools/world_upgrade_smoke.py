@@ -75,6 +75,18 @@ def death_drop_check(server, minecraft, phase):
         server.condition(condition, f"CI_DROP_{count}_{phase.upper()}")
 
 
+def armor_check(server):
+    """Check actual Mob armor damage after the 1.20.1 save has been reopened."""
+    server.send(f"item replace entity {ENTITY} armor.feet with minecraft:iron_boots")
+    server.send(f"item replace entity {ENTITY} armor.head with minecraft:iron_helmet{{Damage:164}}")
+    server.send(f"item replace entity {ENTITY} armor.chest with minecraft:iron_chestplate{{Unbreakable:1b}}")
+    server.condition(f'if data entity {ENTITY} ArmorItems[3].tag{{Damage:164}}', "CI_ARMOR_READY")
+    server.send(f"damage {ENTITY} 4 minecraft:mob_attack")
+    server.condition(f'if data entity {ENTITY} ArmorItems[0].tag{{Damage:1}} '
+                     f'if data entity {ENTITY} ArmorItems[2].tag{{Unbreakable:1b,Damage:0}} '
+                     f'unless data entity {ENTITY} ArmorItems[3].id', "CI_ARMOR_WEAR_OK")
+
+
 def legacy_active_companion(server):
     """Run the restored companion on a dedicated server after the save assertions."""
     server.send("time set day")
@@ -260,6 +272,8 @@ def main():
             if target == "fabric-1.16.5" and phase == "after":
                 server.condition(f"if entity {ENTITY[:-1]},x=5.5,y=101,z=5.5,distance=..0.01,nbt={{NoAI:1b}}]",
                                  "CI_UPGRADE_CLIENT_FIXTURE")
+            if minecraft == "1.20.1" and phase == "reopen":
+                armor_check(server)
             if minecraft == "1.16.5" and phase == "reopen":
                 legacy_active_companion(server)
 

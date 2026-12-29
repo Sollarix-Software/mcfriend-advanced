@@ -185,14 +185,4 @@ final class CameraBuffers {
     static void draw(BufferBuilder buffer) {
         BufferUploader.drawWithShader(buffer.end());
     }
-
-    static void quad(Matrix4f m, float ax, float ay, float bx, float by) {
-        BufferBuilder b = Tesselator.getInstance().getBuilder();
-        b.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        b.vertex(m, ax, ay, 0.0F).uv(0.0F, 1.0F).endVertex();
-        b.vertex(m, ax, by, 0.0F).uv(0.0F, 0.0F).endVertex();
-        b.vertex(m, bx, by, 0.0F).uv(1.0F, 0.0F).endVertex();
-        b.vertex(m, bx, ay, 0.0F).uv(1.0F, 1.0F).endVertex();
-        BufferUploader.drawWithShader(b.end());
-    }
 }

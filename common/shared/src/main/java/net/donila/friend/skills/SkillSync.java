@@ -1,5 +1,14 @@
 package net.donila.friend.skills;
 
+import java.util.List;
+import net.donila.friend.platform.NbtCompat;
+import net.donila.friend.platform.PacketProtocol;
+import net.donila.friend.platform.WirePacket;
+import net.donila.friend.skills.SkillRequests.Buy;
+import net.donila.friend.skills.SkillRequests.MineView;
+import net.donila.friend.skills.SkillRequests.Notice;
+import net.donila.friend.skills.SkillRequests.ShowTier;
+import net.donila.friend.skills.SkillRequests.ShowTree;
 import net.minecraft.server.MinecraftServer;
 import java.util.function.Consumer;
 import java.util.function.BooleanSupplier;
@@ -21,11 +30,8 @@ public final class SkillSync extends SkillPackets {
     private static java.nio.file.Path presentation;
     private static CompoundTag lastShown;
 
-    // The request-counter protocol can receive an older snapshot before a
-    // purchase is acknowledged. Do not roll back the window while waiting.
-    private static final long ANSWER_WAIT_MS = 3000L;
-    private static volatile int requested;
-    private static volatile long requestedAtMs;
+    static final boolean LIVE_RECORD = PacketProtocol.LIVE_RECORD;
+    private static final SkillReplies replies = new SkillReplies();
 
     public static final int FIGHT_LOCK_BROKE = 0;
     public static final int FIGHT_LOCK_CLOSED = 1;
@@ -37,7 +43,32 @@ public final class SkillSync extends SkillPackets {
 
     public static void register() {
         SkillSnapshot.KIND.s2c();
-        registerPackets();
+        Buy.KIND.c2s();
+        if (PacketProtocol.SEND_TREE) {
+            ShowTier.KIND.c2s();
+            ShowTree.KIND.c2s();
+        }
+        if (LIVE_RECORD) Notice.KIND.c2s();
+        else MineView.KIND.c2s();
+
+        Buy.KIND.onServer((buy, context) -> context.execute(() -> {
+            ServerPlayer player = context.player();
+            if (LIVE_RECORD) answer(player, context.server(), () -> buyFor(player, buy.branch(), buy.node()));
+            else purchase(player, buy.branch(), buy.node());
+        }));
+        if (PacketProtocol.SEND_TREE) {
+            ShowTier.KIND.onServer((show, context) -> context.execute(() ->
+                answer(context.player(), context.server(), () -> SkillPurchases.showTier(show.branch(), show.tier()))));
+            ShowTree.KIND.onServer((show, context) -> context.execute(() ->
+                answer(context.player(), context.server(), () -> SkillPurchases.showTree(show.branch(), show.walls(), show.nodes()))));
+        }
+        if (LIVE_RECORD) {
+            Notice.KIND.onServer((notice, context) -> context.execute(() ->
+                answer(context.player(), context.server(), () -> applyNotice(notice.code()))));
+        } else {
+            MineView.KIND.onServer((notice, context) -> context.execute(() -> mineView(context.player(), notice.closed())));
+        }
+
         var events = Platform.get().events();
         events.playerJoin((player, server) -> send(player, true));
         events.playerDisconnect((player, server) -> {
@@ -172,26 +203,61 @@ public final class SkillSync extends SkillPackets {
     }
 
     @ClientOnly
-    static void pending() {
-        if (WorldSkills.remoteClient()) {
-            requested++;
-            requestedAtMs = System.currentTimeMillis();
+    public static void registerClient() {
+        SkillSnapshot.KIND.onClient((snapshot, context) -> {
+            var client = context.client();
+            var connection = client.getConnection();
+            if (connection == null) return;
+            context.execute(() -> {
+                if (client.getConnection() != connection) return;
+                if (LIVE_RECORD && !replies.accept(snapshot.answered())) return;
+                CompoundTag data = snapshot.data();
+                net.donila.friend.client.ModSettingsScreen.companionMode(NbtCompat.flag(data, "PersonalCompanions"));
+                if (PacketProtocol.LOCAL_PRESENTATION) accepted2(data, connection.registryAccess());
+                else if (WorldSkills.remoteClient()) substitute(WorldSkills.load(data), WorldSkills.get());
+            });
+        });
+    }
+
+    @ClientOnly
+    private static boolean sendRequest(WirePacket packet) {
+        if (!packet.kind().canSendToServer()) return false;
+        if (LIVE_RECORD && WorldSkills.remoteClient()) replies.pending();
+        Platform.get().sendToServer(packet);
+        return true;
+    }
+
+    @ClientOnly
+    public static boolean request(String branch, String skill) {
+        return sendRequest(new Buy(branch, skill));
+    }
+
+    @ClientOnly
+    public static boolean buy(String branch, String node) {
+        return request(branch, node);
+    }
+
+    @ClientOnly
+    public static void showTier(String branch, int tier) {
+        if (PacketProtocol.SEND_TREE && WorldSkills.remoteClient()) sendRequest(new ShowTier(branch, tier));
+    }
+
+    @ClientOnly
+    public static void showTree(String branch, List<Integer> walls, List<String> nodes) {
+        if (PacketProtocol.SEND_TREE && WorldSkills.remoteClient() && walls != null && nodes != null) {
+            sendRequest(new ShowTree(branch, List.copyOf(walls), List.copyOf(nodes)));
         }
     }
 
     @ClientOnly
-    static void acknowledge(CompoundTag data, int answered) {
-        net.donila.friend.client.ModSettingsScreen.companionMode(data.getBoolean("PersonalCompanions"));
-        if (!WorldSkills.remoteClient()) return;
-        if (answered < requested && System.currentTimeMillis() - requestedAtMs < ANSWER_WAIT_MS) return;
-        substitute(WorldSkills.load(data), WorldSkills.get());
+    public static void notice(int kind) {
+        if (LIVE_RECORD && WorldSkills.remoteClient()) sendRequest(new Notice(kind));
     }
 
     @ClientOnly
-    static void forget() {
-        if (WorldSkills.remoteClient()) WorldSkills.resetClient();
-        requested = 0;
-        requestedAtMs = 0L;
+    public static void mineView(boolean closed) {
+        if (LIVE_RECORD) notice(closed ? MINE_BACK_IN_GAME : MINE_WINDOW_OPENED);
+        else if (WorldSkills.clientView()) sendRequest(new MineView(closed));
     }
 
     public static void accepted2(CompoundTag data, HolderLookup.Provider registries) {
@@ -256,10 +322,13 @@ public final class SkillSync extends SkillPackets {
     }
 
     public static void forgets() {
-        savePresentation();
-        presentation = null;
-        lastShown = null;
-        WorldSkills.resetClient();
+        replies.reset();
+        if (PacketProtocol.LOCAL_PRESENTATION) {
+            savePresentation();
+            presentation = null;
+            lastShown = null;
+        }
+        if (!LIVE_RECORD || WorldSkills.remoteClient()) WorldSkills.resetClient();
     }
 
     private static void substitute(WorldSkills snapshot, WorldSkills previous) {

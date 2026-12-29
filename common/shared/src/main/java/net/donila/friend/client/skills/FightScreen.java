@@ -8,12 +8,11 @@ import net.donila.friend.client.skills.SkillReveal.Unlock;
 import net.donila.friend.client.skills.SkillTree.Node;
 
 import net.donila.friend.talk.Language;
+import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.ResourceIds;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
+import net.donila.friend.client.ScreenCapture;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -28,7 +27,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.skills.FightProgress;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.opengl.GL11;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
@@ -128,7 +126,7 @@ public class FightScreen extends Screen {
     private static final int DEPARTURE = 160;
     private static final int RETURN = 120;
     private static final int HINT_TEXT_MS = 160;
-    private TextureTarget sharp;
+    private final ScreenCapture capture = new ScreenCapture();
     private static final double INSIDE = 0.015625;
     private final Deque<int[]> shears = new ArrayDeque<>();
     private static final double GROWTH_ICON = 0.12;
@@ -180,10 +178,7 @@ public class FightScreen extends Screen {
 
     public void removed() {
         this.reveal.countedAll();
-        if (this.sharp != null) {
-            this.sharp.destroyBuffers();
-            this.sharp = null;
-        }
+        capture.close();
 
         if (!this.back) {
             this.parent.release2();
@@ -281,11 +276,6 @@ public class FightScreen extends Screen {
         double sight = this.reveal.unlock != null && this.reveal.unlock.t0 >= 0L ? now - this.reveal.unlock.t0 : -1.0;
         double af = Double.isInfinite(t) ? 1.0 : SkillAnimation.smooth(heldDown(t / 300.0, 0.0, 1.0));
         this.background(context, delta, af);
-        if (SkillPlatform.CLEAR_AFTER_BLUR) {
-            context.flush();
-            RenderSystem.depthMask(true);
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        }
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate(this.x0, this.y0, 0.0F);
@@ -302,47 +292,7 @@ public class FightScreen extends Screen {
     }
 
     private void background(GuiGraphics g, float partialTick, double af) {
-        this.parent.render(g, -10000, -10000, partialTick);
-        g.flush();
-        if (!SkillPlatform.CLEAR_AFTER_BLUR) {
-            RenderSystem.depthMask(true);
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        }
-        RenderTarget world3 = this.minecraft.getMainRenderTarget();
-        boolean melt = af < 1.0;
-        if (melt) {
-            if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
-                if (this.sharp != null) {
-                    this.sharp.destroyBuffers();
-                }
-
-                this.sharp = new TextureTarget(world3.width, world3.height, false, Minecraft.ON_OSX);
-            }
-
-            GlStateManager._glBindFramebuffer(36008, world3.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.sharp.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, world3.width, world3.height, 0, 0, world3.width, world3.height, 16384, 9728);
-            this.sharp.bindWrite(false);
-            RenderSystem.colorMask(false, false, false, true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.clear(16384, Minecraft.ON_OSX);
-            RenderSystem.colorMask(true, true, true, true);
-        } else if (this.sharp != null) {
-            this.sharp.destroyBuffers();
-            this.sharp = null;
-        }
-
-        SkillGraphics.blur(this.minecraft, partialTick);
-        world3.bindWrite(false);
-        picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
-        if (melt) {
-            mix();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, this.sharp.getColorTextureId());
-            Matrix4f m = g.pose().last().pose();
-            float a = (float)(1.0 - af);
-            SkillGraphics.colored(m, 0, 0, width, height, 1, 1, 1, a, true);
-        }
+        SkillBackdrop.draw(g, minecraft, capture, parent, DIMMING, width, height, partialTick, af);
     }
 
     static void mix() {
@@ -362,7 +312,7 @@ public class FightScreen extends Screen {
             float a1 = (float)(u1 / tw);
             float b0 = (float)(v0 / th);
             float b1 = (float)(v1 / th);
-            SkillGraphics.texture(m, (float)x0, (float)y0, (float)x1, (float)y1, a0, b0, a1, b1);
+            GuiQuads.texture(m, (float)x0, (float)y0, (float)x1, (float)y1, a0, b0, a1, b1);
         }
     }
 
@@ -488,7 +438,7 @@ public class FightScreen extends Screen {
                     push();
                     move(x, y, 0);
                     mix();
-                    SkillGraphics.shard(g, LOCK, o.u(), o.v(), -1);
+                    SkillGraphics.shard(g, LOCK, new LockFragment(o.u(), o.v()), -1);
                     pop();
                 }
             }

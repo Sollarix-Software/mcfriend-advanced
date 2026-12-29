@@ -60,7 +60,7 @@ public final class ChiselTest extends ChiselTrial {
         boolean needs = state.requiresCorrectToolForDrops();
         boolean suitable = !needs || !tool.isEmpty() && tool.isCorrectToolForDrops(state);
         double predicted = Breaking.ticks(level, pos, state, player);
-        double bonus = net.donila.friend.item.Enchantments.mining(player);
+        double bonus = Breaking.bonus(tool, Breaking.mining(player));
         report(line -> tell(player, line), actual, state.getBlock().getName().getString(),
             tool.isEmpty() ? null : tool.getHoverName().getString(), hardness, speed, bonus, needs, suitable, predicted,
             SAMPLE, item -> item == null ? ItemStack.EMPTY : new ItemStack(item), stack -> stack.getHoverName().getString(),

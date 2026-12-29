@@ -9,6 +9,9 @@ public final class Food {
     private Food() {
     }
 
+    /** Stock classification includes drinks that Borya will not eat. */
+    public static boolean hasProperties(ItemStack stack) { return MealProperties.get(stack) != null; }
+
     public static boolean edible(ItemStack stack) { return FoodData.edible(stack); }
     public static boolean brew(ItemStack stack) { return FoodData.brew(stack); }
     public static double restores(ItemStack stack) { return FoodData.restores(stack); }

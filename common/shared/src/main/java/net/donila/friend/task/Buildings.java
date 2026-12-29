@@ -164,8 +164,8 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         if (s.is(Blocks.BOOKSHELF)) return Marker.BOOKS;
         if (s.is(Blocks.END_PORTAL_FRAME)) return Marker.FRAME;
         if (s.is(Blocks.SCULK_SHRIEKER)) return Marker.SHRIEKER;
-        if (StructureBindings.spawner(s)) return Marker.TRIAL;
-        if (StructureBindings.vault(s)) return Marker.VAULT;
+        if (TrialContent.matches(s, true)) return Marker.TRIAL;
+        if (TrialContent.matches(s, false)) return Marker.VAULT;
         if (crystal(s)) return Marker.CRYSTAL;
         if (s.is(Blocks.AMETHYST_BLOCK) || s.is(Blocks.BUDDING_AMETHYST)) return Marker.AMETHYST;
         if (s.is(Blocks.BONE_BLOCK)) return Marker.BONE;
@@ -182,7 +182,7 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
 
     private static boolean hallDecoration(BlockState state) {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return StructureBindings.trialNamespace(id.getNamespace()) && HALL_DECORATIONS.contains(id.getPath());
+        return HALL_DECORATIONS.contains(id.getPath()) && TrialContent.provider(id.getNamespace());
     }
 
     public static boolean crystal(BlockState s) {
@@ -291,7 +291,7 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         return under.is(Blocks.AMETHYST_BLOCK) || under.is(Blocks.BUDDING_AMETHYST);
     }
     @Override Boolean active(ServerLevel world, BlockPos pos, boolean isTrial) {
-        return StructureBindings.active(world.getBlockState(pos), isTrial);
+        return TrialContent.active(world.getBlockState(pos), isTrial);
     }
     @Override String positionText(BlockPos pos) { return net.donila.friend.platform.PositionText.format(pos); }
 
@@ -315,7 +315,7 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         Encounter(Mob mob) {
             this.mob = mob;
             kind = LandmarkScan.warning(mob instanceof Slime, mob instanceof MagmaCube,
-                StructureBindings.breeze(mob.getType()), mob.getType() == EntityType.WARDEN,
+                TrialContent.breeze(mob.getType()), mob.getType() == EntityType.WARDEN,
                 Lines.MINE_SLIME, Lines.MINE_BREEZE, Lines.MINE_WARDEN);
         }
     }

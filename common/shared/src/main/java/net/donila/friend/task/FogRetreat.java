@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModules;
+import net.donila.friend.platform.ResourceIds;
 import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -67,7 +68,11 @@ final class FogRetreat implements Task {
     private static int readAdvancements(ServerLevel level, ServerPlayer player) {
         int observed = 0;
         for (int i = 0; i < ENCOUNTERS.length; ++i) {
-            if (EncounterProgress.done(level, player, ENCOUNTERS[i])) observed |= 1 << i;
+            var id = ResourceIds.of(ID, "main/" + ENCOUNTERS[i]);
+            var advancement = EncounterProgress.find(level, id);
+            if (advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+                observed |= 1 << i;
+            }
         }
         return observed;
     }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.item.EnchantmentAccess;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.skills.OpenSkills;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,7 @@ final class GiftsCheck {
 
     private static ItemStack efficiency(Check.Scene with, Item what) {
         ItemStack thing2 = new ItemStack(what);
-        SceneItems.enchant(with.world3, thing2, SceneItems.EFFICIENCY, 5);
+        SceneItems.enchant(with.world3, thing2, EnchantmentAccess.EFFICIENCY, 5);
         return thing2;
     }
 

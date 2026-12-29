@@ -5,7 +5,7 @@ import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.PlacedMarks;
 import net.donila.friend.skills.MineWindow;
-import net.donila.friend.platform.NbtCompat;
+import net.donila.friend.platform.PacketProtocol;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.recovery.RecoveryHud;
 import net.donila.friend.module.recovery.RecoveryNetwork;
@@ -115,21 +115,16 @@ public class McFriendClient {
                 client.player.setSprinting(payload.sprint());
             }
         });
-        ClientBindings.snapshot((client, data) -> {
-            if (client.getConnection() != null) {
-                ModSettingsScreen.companionMode(NbtCompat.flag(data, "PersonalCompanions"));
-                SkillSync.accepted2(data, client.getConnection().registryAccess());
-            }
-        });
+        SkillSync.registerClient();
         Platform.get().client().playDisconnect((handler, client) -> {
             ClientKeys.disconnect();
-            ClientBindings.disconnect();
+            SkillSync.forgets();
             client.options.keyUp.setDown(false);
             client.options.keySprint.setDown(false);
             client.options.keyJump.setDown(false);
         });
         Platform.get().client().tickEnd(ClientLanguage::tick);
-        if (ClientBindings.LOCAL_PRESENTATION) {
+        if (PacketProtocol.LOCAL_PRESENTATION) {
             Platform.get().client().tickEnd(client -> {
                 if (client.player != null && client.player.tickCount % 40 == 0) SkillSync.savePresentation();
             });
@@ -162,7 +157,7 @@ public class McFriendClient {
         boolean legacyZones() { return false; }
         Object screen() { return client.screen; }
         void skills() { client.setScreen(new SkillsScreen()); }
-        void returned() { ClientBindings.mineView(); }
+        void returned() { SkillSync.mineView(true); }
         void message(String text) {
             client.player.displayClientMessage(Component.literal(text), true);
         }

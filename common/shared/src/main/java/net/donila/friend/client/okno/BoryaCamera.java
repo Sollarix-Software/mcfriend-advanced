@@ -1,5 +1,6 @@
 package net.donila.friend.client.okno;
 
+import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -64,8 +65,8 @@ import org.lwjgl.opengl.GL11;
 public final class BoryaCamera extends CameraOrbit {
     private static final Motion motion = new Motion();
     static ShaderInstance shader;
-    private static final ResourceLocation RAIN = net.donila.friend.platform.GameIds.vanilla("textures/environment/rain.png");
-    private static final ResourceLocation SNOW = net.donila.friend.platform.GameIds.vanilla("textures/environment/snow.png");
+    private static final ResourceLocation RAIN = net.donila.friend.platform.ResourceIds.vanilla("textures/environment/rain.png");
+    private static final ResourceLocation SNOW = net.donila.friend.platform.ResourceIds.vanilla("textures/environment/snow.png");
     private static final Long2ObjectOpenHashMap<BoryaCamera.Grid> GRID;
     private static TextureTarget picture2;
     private static TextureTarget mask;
@@ -636,7 +637,7 @@ public final class BoryaCamera extends CameraOrbit {
         RenderSystem.disableBlend();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, picture2.getColorTextureId());
-        CameraBuffers.quad(m, ax, ay, bx, by);
+        GuiQuads.texture(m, ax, ay, bx, by, 0, 1, 1, 0);
         RenderSystem.enableDepthTest();
     }
 

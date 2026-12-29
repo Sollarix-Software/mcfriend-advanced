@@ -8,7 +8,8 @@ public final class FoodSafety {
     private FoodSafety() {}
 
     public static boolean poisons(ItemStack stack) {
-        return FoodEffects.poisons(stack);
+        var food = MealProperties.get(stack);
+        return food != null && FoodEffects.poisons(stack, food);
     }
 
     static <E> boolean unsafe(Iterable<E> possible, Function<E, MobEffect> effect) {

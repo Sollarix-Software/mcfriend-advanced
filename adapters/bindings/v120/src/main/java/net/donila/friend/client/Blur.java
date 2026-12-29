@@ -29,7 +29,26 @@ public final class Blur {
     private Blur() {
     }
 
+    static void reset() {
+        didNotWork = false;
+        dispose();
+    }
+
+    private static void dispose() {
+        PostChain old = chain;
+        chain = null;
+        width = height = -1;
+        if (old != null) {
+            try {
+                old.close();
+            } catch (RuntimeException failure) {
+                McFriend.LOGGER.warn("Не удалось освободить цепочку размытия", failure);
+            }
+        }
+    }
+
     public static void applied(float partialValues) {
+        Sprites.listen();
         Minecraft game = Minecraft.getInstance();
         RenderTarget goals2 = game.getMainRenderTarget();
         if (didNotWork || goals2 == null) {
@@ -51,10 +70,7 @@ public final class Blur {
             chain.process(partialValues);
         } catch (Exception couldNot) {
             didNotWork = true;
-            if (chain != null) {
-                chain.close();
-                chain = null;
-            }
+            dispose();
 
             McFriend.LOGGER.warn("Размытие фона недоступно, экран рисуется без него", couldNot);
         }

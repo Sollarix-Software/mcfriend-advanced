@@ -1,6 +1,7 @@
 package net.donila.friend.client.skills;
 
 import net.donila.friend.platform.ClientOnly;
+import static net.donila.friend.client.skills.LockFragment.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -17,8 +18,8 @@ final class SkillGraphics {
         g.blitSprite(GuiPipeline.TEXTURED, id, 182, 5, 0, 0, x, y, pixels, 5);
     }
 
-    static void shard(GuiGraphicsExtractor g, Identifier id, int u, int v, int color) {
-        g.blitSprite(GuiPipeline.TEXTURED, id, 10, 14, u, v, 0, 0, 2, 2,
+    static void shard(GuiGraphicsExtractor g, Identifier id, LockFragment part, int color) {
+        g.blitSprite(GuiPipeline.TEXTURED, id, WIDTH, HEIGHT, part.u(), part.v(), X, Y, SIZE, SIZE,
                 color == -1 ? SkillCanvas.tint(g) : color);
     }
 

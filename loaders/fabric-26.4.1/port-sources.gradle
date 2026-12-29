@@ -222,6 +222,9 @@ tasks.register('preparePortSources', Sync) {
         exclude '**/client/WalkerRotations.java', '**/client/CoatModel.java',
             '**/client/SceneVertices.java', '**/client/PreviewVertices.java'
         exclude '**/client/okno/WindowBackdrop.java', '**/client/okno/CameraBuffers.java'
+        // Extracted GUIs use the game's own backdrop and no immediate-mode vertex buffers.
+        exclude '**/client/ScreenCapture.java', '**/client/GuiQuads.java', '**/client/QuadVertices.java',
+            '**/client/skills/SkillBackdrop.java'
         include '**/*.java'
         exclude { element -> !element.directory && overlay.file(element.relativePath.pathString).asFile.isFile() }
         eachFile { details ->
@@ -306,6 +309,12 @@ tasks.register('preparePortSources', Sync) {
                         cameraRegistration = false
                         return '        BoryaCamera.register();'
                     }
+                }
+                if (skillSheet || fileName in ['SkillsScreen.java', 'BoryaWindowScreen.java']) {
+                    if (line == 'import net.donila.friend.client.GuiQuads;' ||
+                        line == 'import net.donila.friend.client.ScreenCapture;' ||
+                        line.contains('private final ScreenCapture capture =') ||
+                        line.trim() == 'capture.close();') return ''
                 }
                 if (fileName == 'BranchScreen.java' || fileName == 'SkillPanel.java') {
                     if (line.contains('RenderSystem.setShaderColor(tone,')) return '        SkillCanvas.color(g, tone, tone, tone, 1);'
@@ -393,12 +402,7 @@ tasks.register('preparePortSources', Sync) {
         g.disableScissor();
     }'''
                     }
-                    if (line.contains('if (this.sharp != null)')) oldWindowCleanup = true
-                    if (oldWindowCleanup) {
-                        if (line == '        }') oldWindowCleanup = false
-                        return ''
-                    }
-                    if (line.contains('private TextureTarget sharp;') || line.contains('Deque<int[]> shears') ||
+                    if (line.contains('Deque<int[]> shears') ||
                         line.contains('RenderSystem.') || line.trim() == 'mix();' ||
                         line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem|GuiSpriteManager|DestFactor|SourceFactor|GL11);$/) return ''
                     if (line.contains('g.drawManaged(() -> {')) {
@@ -428,12 +432,7 @@ tasks.register('preparePortSources', Sync) {
                         if (line == '    }') oldWindowBackground = false
                         return ''
                     }
-                    if (line.contains('if (this.sharp != null)')) oldWindowCleanup = true
-                    if (oldWindowCleanup) {
-                        if (line == '        }') oldWindowCleanup = false
-                        return ''
-                    }
-                    if (line.contains('private TextureTarget sharp;') || line.contains('this.background(context,') ||
+                    if (line.contains('this.background(context,') ||
                         line.contains('RenderSystem.enableBlend();') || line =~ /^import .*\.(GlStateManager|BufferUploader|Tesselator|Mode|TextureTarget|RenderTarget|BufferBuilder|RenderSystem);$/) return ''
                     if (line.contains('getTextureAtlas(') && line.contains('STRENGTH[i]')) {
                         return '                g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, STRENGTH[i], x + 4, y + 4, 24, 24);'
@@ -1040,13 +1039,8 @@ tasks.register('preparePortSources', Sync) {
                         .replace('in.getEquipmentSlot()', 'in.slot()')
                         .replace('super(boxN, place3, 0, 0);', 'super(boxN, place3, 0, 0, Slot.Section.EQUIPMENT);')
                 }
-                if (fileName in ['Eat.java', 'Meal.java', 'Rules.java', 'FoodEffects.java']) {
-                    def foodStack = fileName == 'Rules.java' ? 'stack' : 's'
-                    adapted = adapted.replace('import net.minecraft.world.food.FoodProperties.PossibleEffect;', '')
-                        .replace('import net.minecraft.world.item.DiggerItem;', '')
-                        .replace('stack.getItem() instanceof DiggerItem', 'stack.has(net.minecraft.core.component.DataComponents.TOOL)')
-                        .replace('for (PossibleEffect ', 'for (var ')
-                        .replace('food.effects()', "net.donila.friend.platform.FabricPortFood.effects(${foodStack})")
+                if (fileName in ['Eat.java', 'Meal.java', 'FoodEffects.java']) {
+                    adapted = adapted.replace('food.effects()', 'net.donila.friend.platform.FabricPortFood.effects(s)')
                         .replace('.effect().getEffect().value()', '.getEffect().value()')
                         .replace('var properties = portion.get(DataComponents.FOOD);', '')
                         .replace('return properties == null ? ItemStack.EMPTY : properties.usingConvertsTo().orElse(ItemStack.EMPTY);', 'return net.donila.friend.platform.FabricPortFood.remainder(portion);')

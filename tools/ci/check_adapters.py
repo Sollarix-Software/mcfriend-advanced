@@ -156,8 +156,18 @@ def substantial(method):
                 or "NetworkInterface" in body)
 
 
+def binding_sets(source):
+    # Compare co-compiled adapters only. A 1.21 method and its 1.20 equivalent
+    # can use distinct, incompatible native types with the same spelling.
+    if source in (BACKPORT, "adapters/game/v120", "adapters/minecraft/v120", "adapters/nbt/v120"):
+        yield BACKPORT
+    if source in ("common", "adapters/game/v121", "adapters/minecraft/v121", "adapters/nbt/v120"):
+        yield "common"
+
+
 def violations(items):
     groups = defaultdict(list)
+    wrappers = defaultdict(list)
     for m in items:
         if local_decision(m):
             yield f"{m.location()}: move decisions to shared code; delegate from the adapter"
@@ -165,7 +175,18 @@ def violations(items):
             for key in {m.body, tuple(normalized(m))}:
                 groups[key].append(m)
 
+        # Small factories and enchantment lookups can have no branches at all.
+        # Keep field reads and trivial delegation out of this check.
+        if len(m.body) >= 9 and m.body[0] == "return" and m.body.count(";") == 1 and "(" in m.body:
+            for binding in binding_sets(m.source):
+                wrappers[binding, tuple(normalized(m))].append(m)
+
     reported = set()
+    for group in wrappers.values():
+        for left, right in combinations(group, 2):
+            if left.file != right.file and (left, right) not in reported:
+                reported.add((left, right))
+                yield duplicate(left, right)
     for group in groups.values():
         for left, right in combinations(group, 2):
             roots = {left.source, right.source}
@@ -184,14 +205,21 @@ def packet_ids(text):
     tokens = [m.group() for m in TOKEN.finditer(text) if not m.group().startswith(("//", "/*"))]
     if not {"Payload", "CustomPacketPayload", "WirePacket"}.intersection(tokens):
         return set()
-    return {t for i, t in enumerate(tokens) if t.startswith('"')
-            and tokens[i-4:i] == ["McFriend", ".", "id", "("] and tokens[i+1:i+2] == [")"]}
+    names = set()
+    for i, token in enumerate(tokens):
+        if tokens[i-4:i] != ["McFriend", ".", "id", "("]:
+            continue
+        if token.startswith('"') and tokens[i+1:i+2] == [")"]:
+            names.add(token)
+        if tokens[i:i+2] == ["PacketProtocol", "."] and tokens[i+3:i+4] == [")"]:
+            names.add("PacketProtocol." + tokens[i+2])
+    return names
 
 
 def packet_violations(root):
     """The two alternative bindings must share payloads with the same wire ID."""
     registered = {}
-    for source in ("common", BACKPORT):
+    for source in ("common", BACKPORT, MODERN):
         for path in sorted((root / source / PACKAGE).rglob("*.java")):
             for name in sorted(packet_ids(path.read_text(encoding="utf-8"))):
                 if name in registered:

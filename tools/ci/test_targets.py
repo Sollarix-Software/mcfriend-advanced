@@ -118,7 +118,10 @@ class TargetTests(unittest.TestCase):
             with self.subTest(target=name):
                 with self.assertRaisesRegex(ValueError, "skills/SkillSnapshot.class"):
                     verify_classes([], TARGETS[name])
-                for obsolete in ("debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot"):
+                for obsolete in ("debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
+                                 "platform/GameIds", "module/recovery/RecoveryChannel", "skills/SkillPackets$Purchase",
+                                 "skills/SkillPackets$Buy", "skills/SkillPackets$Notice", "skills/SkillPackets$ShowTier",
+                                 "skills/SkillPackets$ShowTree", "skills/SkillPackets$MineView"):
                     with self.assertRaisesRegex(ValueError, "Stale classes"):
                         verify_classes(["net/donila/friend/" + obsolete + ".class"], TARGETS[name])
 

@@ -147,8 +147,14 @@ def review_clients(paths):
                           "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",
                           "/ArrivalHooks.java", "/CompanionStorage.java", "/CompanionTags.java", "/CompanionMode.java",
                           "/PacketRegistration.java", "/PacketProtocol.java", "/SkillSnapshot.java",
+                          "/FirstAppearance.java", "/CompanionRegistry.java", "/CompanionState.java",
+                          "/CompanionStyle.java", "/SkillRequests.java", "/SkillReplies.java", "/SkillSync.java",
                           "/SkillPackets.java")) or path.startswith("adapters/nbt/"):
             selected.update(BACKPORT & affected(path))
+        if path.endswith(("/mcfriend.client.mixins.json", "/PlayerInfoTextures.java", "/TabTexture.java",
+                          "/Sprites.java", "/Blur.java", "/GuiQuads.java", "/QuadVertices.java",
+                          "/CoatModel.java", "/CompanionLooks.java", "/ClientBindings.java")):
+            selected.update(clients & affected(path))
         if path.startswith("tools/ci/fabric-client/"):
             selected.add(F21)
         if path.startswith("tools/ci/forge-client/"):

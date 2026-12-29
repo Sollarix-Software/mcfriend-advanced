@@ -30,6 +30,11 @@ public final class PacketProbe {
         check("placed_ask", "ac02", new PlacedAsk(300));
         check("placed_marks", "01ffffffffffffffff", new PlacedMarks(new long[] {-1L}));
         check("skills_snapshot", "ac020a000000", new SkillSnapshot(300, new CompoundTag()));
+        check("skill_buy", "046d696e6503d0ba31", new SkillRequests.Buy("mine", "к1"));
+        check("skill_show_tier", "056669676874ac02", new SkillRequests.ShowTier("fight", 300));
+        check("skill_show_tree", "046d696e650201ac020103d0ba31",
+            new SkillRequests.ShowTree("mine", List.of(1, 300), List.of("к1")));
+        check("skill_notice", "ff", new SkillRequests.Notice(255));
         check("mine_window_open", "", new MineWindow());
         check("friendship_buy", "fe", new FriendshipPackets.Buy(254));
         check("friendship_state", "8001ff020304fa01", new FriendshipPackets.State(32769, 65282, 3, 4, 250, true));

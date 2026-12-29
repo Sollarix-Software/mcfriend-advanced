@@ -24,6 +24,11 @@ final class FirstAppearance {
         return time < 1200L && inOverworld;
     }
 
+    // Never register a new personal companion in a dimension it must leave on its first tick.
+    static <W> W destination(W current, W overworld, boolean preferLocal, java.util.function.Predicate<W> supported) {
+        return preferLocal && supported.test(current) ? current : overworld;
+    }
+
     static void entered(Appearance.Arrival arrival) {
         LOADED.remove(CompanionWorld.id(arrival.player));
         if (Appearance.testWorld() || Companions.personal(arrival.server)) return;

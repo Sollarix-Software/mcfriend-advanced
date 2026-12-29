@@ -7,7 +7,7 @@ public abstract class TaskCatalog extends TaskIntegrations {
     private final DeliverCarcass carcasses = new DeliverCarcass();
     static List<Task> catalog(HomeBuilding building, HomeRepair repair) {
         return TaskRoster.create(building, repair, new net.donila.friend.module.recovery.RecoveryTask(),
-            new FogRetreat(), RECOVERY_FIRST);
+            new FogRetreat());
     }
 
     @Override Task cooking() { return kitchen; }

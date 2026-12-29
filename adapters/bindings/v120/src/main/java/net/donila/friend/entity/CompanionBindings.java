@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -110,53 +112,38 @@ public abstract class CompanionBindings extends CompanionState {
         this.useItem.hurtAndBreak(wear, this, entity -> {});
     }
 
-    public void hurtArmor(DamageSource source, float amount) {
-        super.hurtArmor(source, amount);
+    void wearArmor(DamageSource source, float amount, EquipmentSlot[] slots) {
+        int wear = armorWear(amount);
+        boolean fire = source.is(DamageTypeTags.IS_FIRE);
+        for (EquipmentSlot slot : slots) {
+            ItemStack stack = getItemBySlot(slot);
+            if (!canWear(stack, fire)) continue;
+            Item item = stack.getItem();
+            stack.hurtAndBreak(wear, this, entity -> entity.broadcastBreakEvent(slot));
+            // The vanilla callback runs BEFORE shrink. Gear can safely fill the slot only afterwards.
+            if (stack.isEmpty()) brokenSlot(item, slot, true);
+        }
+    }
+
+    static boolean canWear(ItemStack stack, boolean fire) {
+        return stack.getItem() instanceof ArmorItem && stack.isDamageableItem()
+            && !(fire && stack.getItem().isFireResistant());
     }
 
     abstract void brokenSlot(Item item, EquipmentSlot slot, boolean armor);
 
-    public void broken(Item item, EquipmentSlot slot) {
-        brokenSlot(item, slot, slot.getType() == EquipmentSlot.Type.ARMOR);
-    }
+    // Vanilla has no onEquippedItemBroken in 1.20.1. Tool damage can originate
+    // outside this class. Moving a tool to the sack leaves the original stack intact.
+    private ItemStack lastTool = ItemStack.EMPTY;
+    private Item lastItem;
 
-    /** Slots whose contents are watched for a break: both hands and the four armour pieces. */
-    private static final EquipmentSlot[] TRACKING = new EquipmentSlot[]{
-        EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD
-    };
-
-    private ItemStack[] was = null;
-    private Item[] wasItem = null;
-    private int[] wasDamage = null;
-
-    // hurtAndBreak ломает предмет на месте: тот же стек в слоте становится пустым, а его износ сбрасывается в 0.
-    // Так поломка отличается от предмета, который просто убрали из руки в сумку (тот стек не пустеет).
     void noticeBreakage() {
-        if (this.level().isClientSide) {
-            return;
+        if (level().isClientSide) return;
+        if (lastItem != null && lastTool.isEmpty() && lastTool.getDamageValue() == 0) {
+            brokenSlot(lastItem, EquipmentSlot.MAINHAND, false);
         }
-
-        ItemStack[] now2 = new ItemStack[TRACKING.length];
-        Item[] nowItem = new Item[TRACKING.length];
-        int[] nowDamage = new int[TRACKING.length];
-        for (int i = 0; i < TRACKING.length; i++) {
-            now2[i] = this.getItemBySlot(TRACKING[i]);
-            nowItem[i] = now2[i].isDamageableItem() ? now2[i].getItem() : null;
-            nowDamage[i] = now2[i].getDamageValue();
-        }
-
-        if (this.was != null) {
-            for (int i = 0; i < TRACKING.length; i++) {
-                ItemStack previous = this.was[i];
-                if (this.wasItem[i] != null && previous.isEmpty() && this.wasDamage[i] > 0 && previous.getDamageValue() == 0) {
-                    this.broken(this.wasItem[i], TRACKING[i]);
-                }
-            }
-        }
-
-        this.was = now2;
-        this.wasItem = nowItem;
-        this.wasDamage = nowDamage;
+        lastTool = getMainHandItem();
+        lastItem = lastTool.isDamageableItem() && lastTool.getDamageValue() > 0 ? lastTool.getItem() : null;
     }
 
     abstract void dropOrder();

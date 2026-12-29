@@ -106,6 +106,31 @@ class AdapterTest(unittest.TestCase):
                         copy.replace("int count, int wanted", "int wanted, int count")):
             self.assertFalse(list(guard.violations(first + sample(changed, guard.BACKPORT))))
 
+    def test_co_compiled_factories_and_short_lookups(self):
+        ids = "Object named(String ns, String path) { return new ResourceLocation(ns, path); }"
+        one = sample(NATIVE + ids, guard.BACKPORT, "platform/GameIds.java")
+        two = ids.replace("named", "of").replace("path", "id")
+        for version in ("v120", "v121"):
+            other = sample(NATIVE + two, "adapters/minecraft/" + version, "platform/ResourceIds.java")
+            self.assertEqual(len(list(guard.violations(one + other))), int(version == "v120"))
+        power = "int power(ItemStack stack) { return Enchantments.levelN(stack, Keys.POWER); }"
+        for root in (guard.BACKPORT, "common"):
+            first = sample(NATIVE + power, root, "entity/SackSlots.java")
+            second = power.replace("power", "bowPower").replace("stack", "tool")
+            self.assertEqual(1, len(list(guard.violations(first + sample(NATIVE + second, root)))))
+            self.assertFalse(list(guard.violations(first + sample(NATIVE + second.replace("POWER", "SMITE"), root))))
+
+    def test_packet_constants_also_checked_against_shared_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for source in (guard.BACKPORT, guard.MODERN):
+                folder = root / source / guard.PACKAGE
+                folder.mkdir(parents=True)
+                (folder / "Request.java").write_text(
+                    "record Request() implements WirePacket { Object id() { return McFriend.id(PacketProtocol.SKILL_BUY); } }",
+                    encoding="utf-8")
+            self.assertEqual(1, len(list(guard.packet_violations(root))))
+
     def test_packets_share_one_declaration_per_id(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 
 @ClientOnly
 public class WalkerRenderer extends WalkerRotations {
-    private static final ResourceLocation TEXTURE = net.donila.friend.platform.GameIds.vanilla("textures/entity/player/slim/alex.png");
+    private static final ResourceLocation TEXTURE = net.donila.friend.platform.ResourceIds.vanilla("textures/entity/player/slim/alex.png");
     private final ResourceLocation skin;
 
     public WalkerRenderer(Context context) {

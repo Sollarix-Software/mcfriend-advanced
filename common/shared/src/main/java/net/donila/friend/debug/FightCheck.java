@@ -7,6 +7,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.item.EnchantmentAccess;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
@@ -751,7 +752,7 @@ final class FightCheck {
             "Ничего не делай, смотри. У Бори в мешке только алмазный меч с «Остротой» V, брони нет. Через 5 секунд к нему пойдут четыре кадавра кучей. Здоровье Боре сцена возвращает: побитый, он бы отступил.",
             "Лезет в драку со всеми четырьмя и бьёт, пока не убьёт: с «Остротой» он сильнее. С простым алмазным мечом на четверых не полез бы.",
             with -> brawl(with, "м1", "м2", "м3", "м4")
-                .acrossPrep(0, b -> b.bag().setItem(0, SceneItems.enchant((ServerLevel)b.level(), new ItemStack(Items.DIAMOND_SWORD), SceneItems.SHARPNESS, 5)))
+                .acrossPrep(0, b -> b.bag().setItem(0, SceneItems.enchant((ServerLevel)b.level(), new ItemStack(Items.DIAMOND_SWORD), EnchantmentAccess.SHARPNESS, 5)))
                 .acrossPrep(0, b -> withoutDamage(with))
                 .acrossPrep(100, b -> {
                     List<Husk> corpses = new ArrayList<>();
@@ -776,7 +777,7 @@ final class FightCheck {
             "Не лезет на крипера, хоть и в незерите с «Остротой»: без навыка «Крипер» никогда. Уходит от него, как раньше.",
             with -> brawl(with, "м1", "м2", "м3", "м4", "м5", "б1", "б2", "б3", "б4", "лук", "щит").acrossPrep(0, b -> {
                 ServerLevel world3 = (ServerLevel)b.level();
-                b.bag().setItem(0, SceneItems.enchant(world3, new ItemStack(Items.NETHERITE_SWORD), SceneItems.SHARPNESS, 5));
+                b.bag().setItem(0, SceneItems.enchant(world3, new ItemStack(Items.NETHERITE_SWORD), EnchantmentAccess.SHARPNESS, 5));
                 b.bag().setItem(1, new ItemStack(Items.BOW));
                 b.bag().setItem(2, new ItemStack(Items.ARROW, 32));
                 b.bag().setItem(3, new ItemStack(Items.SHIELD));
@@ -794,7 +795,7 @@ final class FightCheck {
                 });
                 int cellN = with.you.getInventory().selected;
                 with.you.getInventory().setItem(cellN, new ItemStack(Items.CHAINMAIL_LEGGINGS));
-                with.you.getInventory().setItem((cellN + 1) % 9, SceneItems.enchant(with.world3, new ItemStack(Items.IRON_CHESTPLATE), SceneItems.PROTECTION, 4));
+                with.you.getInventory().setItem((cellN + 1) % 9, SceneItems.enchant(with.world3, new ItemStack(Items.IRON_CHESTPLATE), EnchantmentAccess.PROTECTION, 4));
             }
         ),
         new Check.Entry(
@@ -819,7 +820,7 @@ final class FightCheck {
                 ServerLevel world3 = (ServerLevel)b.level();
                 b.bag().setItem(0, new ItemStack(Items.STONE_SWORD));
                 b.bag().setItem(1, new ItemStack(Items.BOW));
-                b.bag().setItem(2, SceneItems.enchant(world3, SceneItems.enchant(world3, new ItemStack(Items.BOW), SceneItems.POWER, 5), SceneItems.INFINITY, 1));
+                b.bag().setItem(2, SceneItems.enchant(world3, SceneItems.enchant(world3, new ItemStack(Items.BOW), EnchantmentAccess.POWER, 5), EnchantmentAccess.INFINITY, 1));
                 b.bag().setItem(3, new ItemStack(Items.ARROW, 1));
             }).acrossPrep(100, b -> angry(b, CADAVER, -16, 0, b)).acrossPrep(160, b -> angry(b, CADAVER, -16, 2, b))
         ),
@@ -831,13 +832,13 @@ final class FightCheck {
                 OpenSkills.opens2("borya", "и5");
                 ServerLevel world3 = (ServerLevel)b.level();
                 b.bag().setItem(0, new ItemStack(Items.NETHERITE_SWORD));
-                b.bag().setItem(1, SceneItems.enchant(world3, new ItemStack(Items.DIAMOND_SWORD), SceneItems.SHARPNESS, 5));
+                b.bag().setItem(1, SceneItems.enchant(world3, new ItemStack(Items.DIAMOND_SWORD), EnchantmentAccess.SHARPNESS, 5));
                 b.bag().setItem(2, new ItemStack(Items.GOLDEN_SWORD));
                 b.bag().setItem(3, new ItemStack(Items.DIAMOND_AXE));
                 b.bag().setItem(4, new ItemStack(Items.GOLDEN_AXE));
-                b.bag().setItem(5, SceneItems.enchant(world3, new ItemStack(Items.IRON_AXE), SceneItems.EFFICIENCY, 5));
+                b.bag().setItem(5, SceneItems.enchant(world3, new ItemStack(Items.IRON_AXE), EnchantmentAccess.EFFICIENCY, 5));
                 b.bag().setItem(6, new ItemStack(Items.BOW));
-                b.bag().setItem(7, SceneItems.enchant(world3, new ItemStack(Items.BOW), SceneItems.POWER, 5));
+                b.bag().setItem(7, SceneItems.enchant(world3, new ItemStack(Items.BOW), EnchantmentAccess.POWER, 5));
             })
         )
     );
@@ -858,7 +859,7 @@ final class FightCheck {
 
     private static ItemStack defense(BoryaEntity b, Item what) {
         ItemStack thing2 = new ItemStack(what);
-        SceneItems.enchant(b.level(), thing2, SceneItems.PROTECTION, 4);
+        SceneItems.enchant(b.level(), thing2, EnchantmentAccess.PROTECTION, 4);
         return thing2;
     }
 
@@ -909,8 +910,8 @@ final class FightCheck {
 
     private static void twoSword(BoryaEntity b) {
         ServerLevel world3 = (ServerLevel)b.level();
-        b.bag().setItem(0, SceneItems.enchant(world3, new ItemStack(Items.DIAMOND_SWORD), SceneItems.SHARPNESS, 5));
-        b.bag().setItem(1, SceneItems.enchant(world3, new ItemStack(Items.IRON_SWORD), SceneItems.SMITE, 5));
+        b.bag().setItem(0, SceneItems.enchant(world3, new ItemStack(Items.DIAMOND_SWORD), EnchantmentAccess.SHARPNESS, 5));
+        b.bag().setItem(1, SceneItems.enchant(world3, new ItemStack(Items.IRON_SWORD), EnchantmentAccess.SMITE, 5));
     }
 
     private static <T extends Mob> T burns(T angry) {

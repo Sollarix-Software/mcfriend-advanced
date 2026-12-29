@@ -25,8 +25,13 @@ public final class Breaking extends BreakCost {
         return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), true);
     }
 
+    /** Extra speed independent of the selected tool. Plans may swap the main hand. */
     public static double mining(LivingEntity holder) {
         return BreakSpeed.mining(holder);
+    }
+
+    public static double bonus(ItemStack tool, double holderBonus) {
+        return Math.max(0.0, holderBonus + Enchantments.efficiency(tool));
     }
 
     public static double haste(LivingEntity holder) {
@@ -55,7 +60,7 @@ public final class Breaking extends BreakCost {
 
     public static double perHardness(BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {
         double speed = tool.isEmpty() ? 1.0 : tool.getDestroySpeed(state);
-        return speedCost(speed, speed > 1.0 ? Enchantments.efficiency(tool) : 0.0, haste, onGround, withMines(state, tool));
+        return speedCost(speed, speed > 1.0 ? bonus(tool, efficiency) : 0.0, haste, onGround, withMines(state, tool));
     }
 
     public static boolean withMines(BlockState state, ItemStack tool) {

@@ -1,6 +1,5 @@
 package net.donila.friend.entity;
 
-import net.donila.friend.platform.PacketProtocol;
 import net.donila.friend.platform.PacketKind;
 import net.donila.friend.platform.WirePacket;
 import net.donila.friend.McFriend;
@@ -37,17 +36,18 @@ public final class CompanionStyle {
     }
 
     public record Update(String name, int skin) implements WirePacket {
+        private static final int WIRE_LIMIT = CompanionLooks.MAX_NAME * 2;
         public static final PacketKind<Update> KIND = new PacketKind<>(
             Update.class, McFriend.id("companion_style_update"), (buf, packet) -> packet.write(buf), Update::read);
 
         @Override public PacketKind<?> kind() { return KIND; }
 
         public void write(FriendlyByteBuf buf) {
-            buf.writeUtf(name, PacketProtocol.STYLE_NAME_LIMIT);
+            buf.writeUtf(name, WIRE_LIMIT);
             buf.writeByte(skin);
         }
         static Update read(FriendlyByteBuf buf) {
-            return new Update(buf.readUtf(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte());
+            return new Update(buf.readUtf(WIRE_LIMIT), buf.readUnsignedByte());
         }
     }
 

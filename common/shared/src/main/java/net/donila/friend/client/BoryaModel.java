@@ -28,7 +28,7 @@ import net.minecraft.world.item.Items;
 @ClientOnly
 public final class BoryaModel extends CoatModel {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
-        net.donila.friend.platform.GameIds.named("mcfriend", "borya"), "main");
+        net.donila.friend.platform.ResourceIds.of("mcfriend", "borya"), "main");
     /** Покой: назад и чуть вверх, затем загиб. Углы в радианах. */
     /** Сон и плавание: хвост вдоль ног, кончик чуть внутрь. */
 

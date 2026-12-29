@@ -45,7 +45,7 @@ public final class BoryaSack extends SackSlots {
         boolean shield() { return stack.is(Items.SHIELD); }
         boolean empty() { return stack.isEmpty(); }
         boolean blocks() { return block(stack); }
-        int power() { return SackSlots.bowPower(stack); }
+        int power() { return Enchantments.power(stack); }
         int durability() { return stack.getMaxDamage() - stack.getDamageValue(); }
         int stoneSpeed() { return fast(stack, Blocks.STONE.defaultBlockState()); }
     }

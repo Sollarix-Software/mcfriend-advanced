@@ -3,6 +3,7 @@ package net.donila.friend.entity;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.item.FormerOwnerPickaxe;
+import net.donila.friend.task.OtherWorld;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -92,7 +93,8 @@ public final class Appearance extends SavedRecord {
             this.player = player;
             this.server = server;
             overworld = server.overworld();
-            world3 = ArrivalHooks.SPAWN_IN_PLAYER_DIMENSION ? player.serverLevel() : overworld;
+            world3 = FirstAppearance.destination(player.serverLevel(), overworld,
+                ArrivalHooks.PREFER_LOCAL_SPAWN, OtherWorld::top);
             origin = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
         }
 
@@ -119,7 +121,7 @@ public final class Appearance extends SavedRecord {
             float turns = FirstAppearance.yaw(player.getX() - where.x, player.getZ() - where.z);
             borya.moveTo(where.x, where.y, where.z, turns, 0.0F);
             borya.setYHeadRot(turns);
-            ArrivalHooks.spawn(borya, world3);
+            ArrivalHooks.spawn(world3, borya);
             if (!world3.addFreshEntity(borya) || borya.isRemoved()) return null;
             McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", borya.blockPosition().toShortString());
             return borya;

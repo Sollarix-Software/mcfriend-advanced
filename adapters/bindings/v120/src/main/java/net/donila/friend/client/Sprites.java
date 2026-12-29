@@ -8,6 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 /**
  * Drawing of the mod's own UI pictures.
@@ -20,7 +22,7 @@ import net.minecraft.server.packs.resources.Resource;
  * ({@code mcfriend:skills/glow}), and vanilla resolved it into the GUI atlas, i.e. into the file
  * {@code textures/gui/sprites/skills/glow.png}. 1.20.1 has no such atlas, so the same id handed
  * to {@code blit} points at {@code textures/skills/glow.png} — a file that does not exist, which
- * is exactly the magenta picture. {@link #текстура} restores the 1.21 resolution rule.
+ * is exactly the magenta picture. {@link #texture2} restores the 1.21 resolution rule.
  */
 public final class Sprites {
 
@@ -30,7 +32,23 @@ public final class Sprites {
     private static final Map<ResourceLocation, int[]> SIZES = new HashMap<>();
     private static final Map<ResourceLocation, ResourceLocation> TEXTURES = new HashMap<>();
 
-    private Sprites() {
+    private Sprites() {}
+
+    // Both loaders may initialize the mod before Minecraft has constructed its resource manager.
+    // Register once on first use, before either cache or the blur chain can become populated.
+    private static boolean listening;
+
+    static void listen() {
+        if (!listening && Minecraft.getInstance().getResourceManager() instanceof ReloadableResourceManager manager) {
+            manager.registerReloadListener((ResourceManagerReloadListener)resources -> reset());
+            listening = true;
+        }
+    }
+
+    static void reset() {
+        TEXTURES.clear();
+        SIZES.clear();
+        Blur.reset();
     }
 
     /**
@@ -41,6 +59,7 @@ public final class Sprites {
      * missing picture still shows as missing instead of silently drawing something else.
      */
     public static ResourceLocation texture2(ResourceLocation id) {
+        listen();
         ResourceLocation wasThere = TEXTURES.get(id);
         if (wasThere != null) {
             return wasThere;

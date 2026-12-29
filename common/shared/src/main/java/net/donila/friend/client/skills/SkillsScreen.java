@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.ResourceIds;
 import net.donila.friend.client.skills.SkillHub.Place;
@@ -425,7 +426,7 @@ public class SkillsScreen extends Screen {
             g.pose().pushPose();
             g.pose().translate(0.0F, 0.0F, 400.0F);
             Matrix4f m = g.pose().last().pose();
-            SkillGraphics.texture(m, x0, y0, x1, y1, 0, 1, 1, 0);
+            GuiQuads.texture(m, x0, y0, x1, y1, 0, 1, 1, 0);
             g.pose().popPose();
             RenderSystem.defaultBlendFunc();
         }
@@ -513,7 +514,7 @@ public class SkillsScreen extends Screen {
             SkillGraphics.blit(g, LOCK, cx - 5 + dx, cy - 7 + dy, 10, 14);
         }
         void shard(GuiGraphics g, double[] o, double timeOffset) {
-            SkillGraphics.shard(g, LOCK, (int)o[0], (int)o[1], SkillAnimation.withAlpha(-1, (900.0 - timeOffset) / 300.0));
+            SkillGraphics.shard(g, LOCK, new LockFragment((int)o[0], (int)o[1]), SkillAnimation.withAlpha(-1, (900.0 - timeOffset) / 300.0));
         }
         void opacity(float alpha) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);

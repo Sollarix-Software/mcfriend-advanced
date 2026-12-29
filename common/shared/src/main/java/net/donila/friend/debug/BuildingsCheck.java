@@ -9,6 +9,9 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Buildings;
+import net.donila.friend.task.TrialContent;
+import net.donila.friend.platform.ResourceIds;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -271,31 +274,37 @@ public final class BuildingsCheck {
             "Постройки: испытательные залы впервые",
             "Ты в испытательных залах, Боря рядом, «Иди за мной» включена. Иди по залам блоков 15.",
             "Пройдя 6 блоков внутри, останавливается, оглядывается и говорит про залы. Больше в этом мире не говорит.",
-            with -> there(with, HALL, 0.0F).behindByYou().then(b -> boryaNearby(with, b))
+            with -> there(with, HALL, 0.0F).behindByYou().then(b -> boryaNearby(with, b)),
+            level -> TrialContent.hall(level, HALL)
         ),
         new Check.Entry(
             "Постройки: испытание началось",
             "Ты в испытательных залах, в 15 блоках испытательный спавнер, залы Боря уже видел. «Иди за мной» включена. Подойди к спавнеру. Отработавший спавнер игра снова будит только через полчаса.",
             "Спавнер ожил, полезли мобы: Боря говорит, что началось, и дальше дерётся или прячется, как всегда.",
-            with -> trial(with, TRIAL)
+            with -> trial(with, TRIAL),
+            level -> TrialContent.active(level.getBlockState(TRIAL), true) != null
         ),
         new Check.Entry(
             "Постройки: бриз",
             "Ты в испытательных залах, в 15 блоках спавнер бризов, залы Боря уже видел. «Иди за мной» включена. Подойди к спавнеру: появятся бризы. Отработавший спавнер игра снова будит только через полчаса.",
             "Первый раз видит бриза: удивляется ветру. Дальше бриз для него враг, как все.",
-            with -> trial(with, BREEZE)
+            with -> trial(with, BREEZE),
+            level -> TrialContent.active(level.getBlockState(BREEZE), true) != null
         ),
         new Check.Entry(
             "Постройки: хранилище",
             "Ты у хранилища в испытательных залах, у тебя испытательный ключ и зловещий ключ (какой подойдёт). Боря рядом, залы он уже видел, «Иди за мной» включена. Открой хранилище ключом (ПКМ ключом). Хранилище игра открывает каждому игроку один раз: второй раз эта сцена не сработает.",
             "Хранилище открылось: Боря радуется вместе с тобой, до того как что-то выпало.",
             with -> {
-                there(with, STORAGE_GETTING_UP, 180.0F).behindByYou().inHand(SceneItems.key(false)).then(b -> {
+                VaultKeys keys = vaultKeys(with.world3);
+                if (keys == null) return;
+                there(with, STORAGE_GETTING_UP, 180.0F).behindByYou().inHand(keys.normal()).then(b -> {
                     boryaNearby(with, b);
                     saw(b, Lines.MINE_HALL);
                 });
-                give(with, SceneItems.key(true), 1);
-            }
+                give(with, keys.ominous(), 1);
+            },
+            level -> vaultKeys(level) != null
         ),
         new Check.Entry(
             "Постройки: разрушенный портал",
@@ -408,7 +417,8 @@ public final class BuildingsCheck {
             "Постройки: слизень впервые",
             "Ты в испытательных залах, в 15 блоках испытательный спавнер слизней (4035 -27 -3065), залы Боря уже видел. «Иди за мной» включена. Подойди к спавнеру: он оживёт, игра выпустит слизней. Отработавший спавнер игра снова будит только через полчаса.",
             "Спавнер ожил, полезли слизни. Первый раз видит слизня: особая фраза (вроде «Ого, слизень! Какой прыгучий!»). И говорит, что началось (до фразы про слизня или после). Дальше слизень для него враг, как все.",
-            with -> trial(with, SPAWNER_SLIME)
+            with -> trial(with, SPAWNER_SLIME),
+            level -> TrialContent.active(level.getBlockState(SPAWNER_SLIME), true) != null
         ),
         new Check.Entry(
             "Постройки: плита в храме",
@@ -849,6 +859,27 @@ public final class BuildingsCheck {
             boryaNearby(with, b);
             saw(b, Lines.MINE_DARKNESS, Lines.MINE_CITY, Lines.MINE_SCREAMER);
         });
+    }
+
+    private record VaultKeys(Item normal, Item ominous) {}
+
+    private static VaultKeys vaultKeys(ServerLevel level) {
+        // The scene starts by the vault, not inside it. Use its own namespace even
+        // when two backports register keys with the same path.
+        String namespace = null;
+        for (BlockPos pos : BlockPos.betweenClosed(STORAGE_GETTING_UP.offset(-4, -2, -4),
+                STORAGE_GETTING_UP.offset(4, 2, 4))) {
+            BlockState state = level.getBlockState(pos);
+            if (TrialContent.active(state, false) == null) continue;
+            String candidate = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
+            if (namespace != null && !namespace.equals(candidate)) return null;
+            namespace = candidate;
+        }
+        if (namespace == null) return null;
+        Item normal = BuiltInRegistries.ITEM.get(ResourceIds.of(namespace, "trial_key"));
+        Item ominous = BuiltInRegistries.ITEM.get(ResourceIds.of(namespace, "ominous_trial_key"));
+        return normal == null || normal == Items.AIR || ominous == null || ominous == Items.AIR
+            ? null : new VaultKeys(normal, ominous);
     }
 
     private static void trial(Check.Scene with, BlockPos spawner) {

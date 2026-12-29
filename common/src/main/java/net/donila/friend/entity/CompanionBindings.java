@@ -111,8 +111,8 @@ public abstract class CompanionBindings extends CompanionState {
         this.useItem.hurtAndBreak(wear, this, getSlotForHand(hand));
     }
 
-    public void hurtArmor(DamageSource source, float amount) {
-        this.doHurtEquipment(source, amount, new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD});
+    void wearArmor(DamageSource source, float amount, EquipmentSlot[] slots) {
+        doHurtEquipment(source, amount, slots);
     }
 
     abstract void brokenSlot(Item item, EquipmentSlot slot, boolean armor);

@@ -4,14 +4,8 @@ import static net.donila.friend.client.okno.WindowSession.*;
 
 import net.donila.friend.platform.ClientOnly;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import org.joml.Matrix4f;
 
 @ClientOnly
 final class WindowBackdrop {
@@ -19,14 +13,5 @@ final class WindowBackdrop {
 
     static void render(Screen screen, GuiGraphics g, int mouseX, int mouseY, float share2) {
         screen.renderBackground(g, mouseX, mouseY, share2);
-    }
-
-    static void blend(Matrix4f m, int width, int height, float a) {
-        BufferBuilder bb = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bb.addVertex(m, 0.0F, 0.0F, 0.0F).setUv(0.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
-        bb.addVertex(m, 0.0F, height, 0.0F).setUv(0.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-        bb.addVertex(m, width, height, 0.0F).setUv(1.0F, 0.0F).setColor(1.0F, 1.0F, 1.0F, a);
-        bb.addVertex(m, width, 0.0F, 0.0F).setUv(1.0F, 1.0F).setColor(1.0F, 1.0F, 1.0F, a);
-        BufferUploader.drawWithShader(bb.buildOrThrow());
     }
 }

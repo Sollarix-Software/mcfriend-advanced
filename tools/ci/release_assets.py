@@ -38,6 +38,14 @@ def verify(path, version, mc, loader, *, check_client=False):
         require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
         require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
         require("mcfriend.mixins.json" in names, f"{path}: missing common mixin configuration")
+        if mc == "1.20.1":
+            client = json.loads(jar.read("mcfriend.client.mixins.json"))
+            require("PlayerInfoTextures" in client["client"], f"{path}: tab skin accessor is not registered")
+            refmap = json.loads(jar.read(client["refmap"]))
+            accessor = "net/donila/friend/client/mixin/PlayerInfoTextures"
+            fields = refmap["mappings"].get(accessor, {})
+            for field, descriptor in (("pendingTextures", ":Z"), ("textureLocations", ":Ljava/util/Map;")):
+                require(fields.get(field, "").endswith(descriptor), f"{path}: missing mapping for {accessor}.{field}")
         for resource in sorted(name for name in names if name.endswith("mixins.json")):
             config = json.loads(jar.read(resource))
             classes = [config["package"] + "." + mixin for side in ("mixins", "client", "server")

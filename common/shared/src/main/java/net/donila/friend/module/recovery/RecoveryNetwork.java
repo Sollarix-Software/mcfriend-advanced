@@ -1,5 +1,6 @@
 package net.donila.friend.module.recovery;
 
+import net.donila.friend.platform.PacketProtocol;
 import net.donila.friend.platform.PacketKind;
 import net.donila.friend.platform.WirePacket;
 import net.donila.friend.McFriend;
@@ -96,7 +97,7 @@ public final class RecoveryNetwork {
     }
 
     private record Buy(int mask) implements WirePacket {
-        static final PacketKind<Buy> KIND = new PacketKind<>(Buy.class, RecoveryChannel.BUY,
+        static final PacketKind<Buy> KIND = new PacketKind<>(Buy.class, McFriend.id(PacketProtocol.RECOVERY_BUY),
             (buf, buy) -> buf.writeByte(buy.mask), buf -> new Buy(buf.readUnsignedByte()));
         @Override public PacketKind<?> kind() { return KIND; }
     }
