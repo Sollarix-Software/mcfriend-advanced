@@ -56,7 +56,14 @@ public final class GameCompat {
     }
 
     public static void wearMainHand(ItemStack stack, LivingEntity who) {
-        stack.hurtAndBreak(1, who, entity -> {});
+        Item item = stack.getItem();
+        boolean held = stack == who.getMainHandItem() && !stack.isEmpty();
+        stack.hurtAndBreak(1, who, entity -> {
+            if (held) entity.broadcastBreakEvent(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        });
+        if (held && stack.isEmpty() && who instanceof net.donila.friend.entity.BoryaEntity borya) {
+            borya.toolConsumed(stack, item);
+        }
     }
 
     public static boolean edible(ItemStack stack) {

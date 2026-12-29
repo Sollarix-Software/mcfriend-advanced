@@ -30,10 +30,10 @@ $targetDirs = @{
     'forge-1.21.1'    = 'loaders/forge-1.21.1'
     'neoforge-1.21.1' = 'loaders/neoforge-1.21.1'
     'fabric-1.20.1'   = 'loaders/fabric-1.20.1'
-    'forge-1.20.1'    = 'versions/forge-1.20.1/forge'
-    'neoforge-1.20.1' = 'versions/forge-1.20.1/forge'
-    'forge-1.16.5'    = 'versions/1.16.5/forge'
-    'fabric-1.16.5'   = 'versions/1.16.5/fabric'
+    'forge-1.20.1'    = 'loaders/forge-1.20.1'
+    'neoforge-1.20.1' = 'loaders/forge-1.20.1'
+    'forge-1.16.5'    = 'loaders/forge-1.16.5'
+    'fabric-1.16.5'   = 'loaders/fabric-1.16.5'
 }
 
 if ($Targets.Count -eq 1 -and $Targets[0] -like '*,*') { $Targets = $Targets[0] -split ',' }
@@ -83,7 +83,7 @@ foreach ($name in $Targets) {
     try {
         if ($name -eq 'forge-1.16.5') {
             if (-not $env:JAVA_HOME_8_X64) { throw 'Укажите JAVA_HOME_8_X64 для Forge 1.16.5' }
-            & python ../tools/forge_pipeline.py --jdk8 $env:JAVA_HOME_8_X64 --jdk21 $env:JAVA_HOME *> $log
+            & python ../../tools/legacy/1.16.5/forge_pipeline.py --jdk8 $env:JAVA_HOME_8_X64 --jdk21 $env:JAVA_HOME *> $log
         } else {
             $loader = $name.Split('-')[0]
             cmd /c "gradlew.bat build -Ploader=$loader --build-cache --console=plain > `"$log`" 2>&1"

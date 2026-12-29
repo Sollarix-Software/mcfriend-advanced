@@ -27,13 +27,12 @@ public abstract class StockTransfer<S, B, P, W> extends StockReserve {
     abstract B open(BoryaEntity who, W world, P pos);
     abstract int preference(BoryaEntity who, P pos, B box, S stack);
     abstract int size(B box);
-    abstract int limit(B box);
+    abstract int capacity(B box, S stack);
     abstract S get(B box, int i);
     abstract void set(B box, int i, S stack);
     abstract boolean valid(B box, int i, S stack);
     abstract boolean same(S a, S b);
     abstract int count(S stack);
-    abstract int max(S stack);
     abstract S copy(S stack, int n);
     abstract boolean empty(S stack);
     abstract void add(S stack, int n);
@@ -118,8 +117,8 @@ public abstract class StockTransfer<S, B, P, W> extends StockReserve {
             S there = get(box, i);
             for (S stack : what) {
                 if (!accepts(stack, meat)) continue;
-                if ((empty(there) || same(there, stack) && count(there) < Math.min(max(there), limit(box)))
-                        && valid(box, i, stack)) return true;
+                if ((empty(there) || same(there, stack)) && valid(box, i, stack)
+                        && count(there) < capacity(box, empty(there) ? stack : there)) return true;
             }
         }
         return false;
@@ -134,7 +133,7 @@ public abstract class StockTransfer<S, B, P, W> extends StockReserve {
             boolean compatible(int i) { return same(get(box, i), stack); }
             int room(int i) {
                 S current = get(box, i);
-                return Math.min(limit(box), max(StockTransfer.this.empty(current) ? stack : current)) - count(current);
+                return capacity(box, StockTransfer.this.empty(current) ? stack : current) - count(current);
             }
             void store(int i, int n, boolean vacant) {
                 if (vacant) set(box, i, copy(stack, n));

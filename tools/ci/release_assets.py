@@ -1,4 +1,5 @@
 """Verify the assembled release before touching GitHub. Requires Python 3.11+."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -22,6 +23,47 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def publication_targets(version):
+    """Keep earlier GitHub inventories reproducible on manual storefront retries."""
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?", version),
+            f"Invalid release version: {version}")
+    selected = {name: row for name, row in REGISTRY.items() if row["status"] == "stable"}
+    if re.fullmatch(r"1\.0\.[0-4](?:-.*)?", version):
+        selected.pop("neoforge-1.20.1")
+        selected.pop("forge-1.16.5")
+    if version.startswith("1.0.") or version == "1.1.0-rc.1":
+        selected.pop("fabric-1.20.1")
+    # Opt in to this candidate explicitly. A tag for a stable release must
+    # never silently publish experimental or newly added development ports.
+    if version == "1.1.0-rc.2":
+        selected.update((name, row) for name, row in REGISTRY.items()
+                        if row["status"] in {"adapters", "experimental"}
+                        and "project" in row and name.split("-", 1)[1].startswith(("1.21.", "26.")))
+        require(len(selected) == 58, "RC.2 needs exactly 58 builds")
+    return selected
+
+
+def build_matrix(version):
+    selected = publication_targets(version)
+    require(selected["forge-1.16.5"].get("pipeline"), "Missing Forge 1.16.5 pipeline")
+    result = []
+    for name, row in selected.items():
+        if name == "forge-1.16.5":
+            continue
+        loader, mc = name.split("-", 1)
+        result.append(dict(target=name, dir=row["project"], asset_suffix=f"{mc}-{loader}",
+                           loader=loader, modern=mc.startswith(("1.21.", "26.")),
+                           gradle=row.get("gradle", "")))
+    return result
+
+
+def publish_targets(tag):
+    require(tag.startswith("v"), "Expected a v-prefixed release tag")
+    for name, row in publication_targets(tag[1:]).items():
+        loader, mc = name.split("-", 1)
+        print(f"{mc}-{loader} {mc} {loader} {row['java']}")
+
+
 def verify(path, version, mc, loader, *, check_client=False):
     target = REGISTRY[f"{loader}-{mc}"]
     require("project" in target, f"Unimplemented target: {loader}-{mc}")
@@ -38,6 +80,14 @@ def verify(path, version, mc, loader, *, check_client=False):
         require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
         require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
         require("mcfriend.mixins.json" in names, f"{path}: missing common mixin configuration")
+        if mc == "1.20.1":
+            client = json.loads(jar.read("mcfriend.client.mixins.json"))
+            require("PlayerInfoTextures" in client["client"], f"{path}: tab skin accessor is not registered")
+            refmap = json.loads(jar.read(client["refmap"]))
+            accessor = "net/donila/friend/client/mixin/PlayerInfoTextures"
+            fields = refmap["mappings"].get(accessor, {})
+            for field, descriptor in (("pendingTextures", ":Z"), ("textureLocations", ":Ljava/util/Map;")):
+                require(fields.get(field, "").endswith(descriptor), f"{path}: missing mapping for {accessor}.{field}")
         for resource in sorted(name for name in names if name.endswith("mixins.json")):
             config = json.loads(jar.read(resource))
             classes = [config["package"] + "." + mixin for side in ("mixins", "client", "server")
@@ -82,12 +132,13 @@ def verify(path, version, mc, loader, *, check_client=False):
                     and "net.donila.friend.fabric.McFriendFabric" in mod["entrypoints"]["main"], path)
             entry = "fabric/McFriendFabric"
         else:
-            neo = loader == "neoforge" and mc == "1.21.1"
+            neo = loader == "neoforge" and mc != "1.20.1"
             file = "neoforge.mods.toml" if neo else "mods.toml"
             config = tomllib.loads(jar.read("META-INF/" + file).decode())
             mod, = config["mods"]
             deps = {d["modId"]: d["versionRange"] for d in config["dependencies"]["mcfriend"]}
-            require(deps["minecraft"].startswith("[" + mc + ",")
+            minecraft = deps["minecraft"]
+            require((minecraft == f"[{mc}]" if target.get("exactMinecraft") else minecraft.startswith("[" + mc + ","))
                     and ("neoforge" if neo else "forge") in deps
                     and config["issueTrackerURL"] == HOME + "/issues"
                     and config["license"] == "All-Rights-Reserved"
@@ -132,10 +183,27 @@ def verify_revision(directory, names, expected=None):
         require(revisions == {expected}, f"Expected {expected}, got {sorted(revisions)}")
 
 
-def prepare(directory, version, revision=None):
-    expected = {f"mcfriend-{version}-{mc}-{loader}.jar": (mc, loader)
-                for mc, loaders in TARGETS.items() for loader in loaders}
+def prepare(directory, version, revision=None, *, publication=False):
+    # The regular CI candidate job still exercises the stable projects only.
+    targets = (publication_targets(version) if publication else
+               {name for name, row in REGISTRY.items() if row["status"] == "stable"})
+    expected = {}
+    for target in targets:
+        loader, mc = target.split("-", 1)
+        expected[f"mcfriend-{version}-{mc}-{loader}.jar"] = (mc, loader)
     actual = {p.name for p in directory.iterdir()}
+    if publication:
+        signatures = {f"{mc}-{loader}.sha256": name for name, (mc, loader) in expected.items()}
+        require(actual == expected.keys() | signatures.keys(),
+                f"Unexpected or missing release files: {actual ^ (expected.keys() | signatures.keys())}")
+        for signature, name in signatures.items():
+            with (directory / name).open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            require((directory / signature).read_text().splitlines() == [f"{digest}  {name}"],
+                    f"{name}: transfer checksum mismatch")
+        for signature in signatures:
+            (directory / signature).unlink()
+        actual = {p.name for p in directory.iterdir()}
     require(actual == expected.keys(), f"Unexpected or missing assets: {actual ^ expected.keys()}")
     verify_revision(directory, expected, revision)
     for name, (mc, loader) in expected.items():
@@ -145,4 +213,11 @@ def prepare(directory, version, revision=None):
 
 
 if __name__ == "__main__":
-    prepare(Path(sys.argv[1]), sys.argv[2], *sys.argv[3:])
+    if sys.argv[1] == "--publish-targets":
+        publish_targets(sys.argv[2])
+    elif sys.argv[1] == "--matrix":
+        print(json.dumps(build_matrix(sys.argv[2]), separators=(",", ":")))
+    elif sys.argv[1] == "--verify-dist":
+        prepare(Path(sys.argv[2]), sys.argv[3], sys.argv[4], publication=True)
+    else:
+        prepare(Path(sys.argv[1]), sys.argv[2], *sys.argv[3:])

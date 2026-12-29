@@ -35,7 +35,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, TREE, BRANCH, PURCHASE, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -82,6 +82,15 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     if (elapsed < 450 || !showsStorageMark(game)) return;
                     screenshot(game, "storage-owner");
                     System.out.println("CI_STORAGE_OWNER_OVERLAY_OK");
+                    // Both owner feedback and the first skill point use the action bar.
+                    // Give the point only after capturing the real storage notification.
+                    var server = game.getSingleplayerServer();
+                    var playerId = game.player.getUUID();
+                    server.submit(() -> prepareSkillPoint(server.getPlayerList().getPlayer(playerId))).join();
+                    next(Stage.SKILL_POINT);
+                }
+                case SKILL_POINT -> {
+                    if (BoryaProgress.points() != 1) return;
                     require(game.options.menuBackgroundBlurriness().get() > 0, "vanilla menu blur is enabled");
                     this.tree = new SkillsScreen();
                     game.setScreen(this.tree);
@@ -154,20 +163,23 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
         var nodes = Branches.BORYA.node();
         var bag = nodes.stream().filter(n -> BoryaSkills.BAG_III.equals(n.id())).findFirst().orElseThrow();
         var required = nodes.stream().filter(n -> BoryaSkills.BAG_II.equals(n.id())).findFirst().orElseThrow();
-        var previous = BranchScreen.class.getDeclaredMethod("previous", Branches.Node.class);
+        Field hints = BranchScreen.class.getDeclaredField("hints");
+        hints.setAccessible(true);
+        var previous = BranchHints.class.getDeclaredMethod("previous", Branches.Node.class);
         previous.setAccessible(true);
-        require(required.name().equalsIgnoreCase((String) previous.invoke(screen, bag)), "wrong bag prerequisite");
+        require(required.name().equalsIgnoreCase((String) previous.invoke(hints.get(screen), bag)), "wrong bag prerequisite");
         var mine = nodes.stream().filter(n -> "шахта".equals(n.id())).findFirst().orElseThrow();
         var fight = nodes.stream().filter(n -> "бой".equals(n.id())).findFirst().orElseThrow();
-        Field under = BranchScreen.class.getDeclaredField("under");
-        under.setAccessible(true);
-        under.set(screen, mine);
-        require(!screen.mouseClicked(0, 0, 0) && under.get(screen) == null, "empty click used old hover");
-        under.set(screen, mine);
+        Field motionField = BranchScreen.class.getDeclaredField("motion");
+        motionField.setAccessible(true);
+        BranchMotion motion = (BranchMotion) motionField.get(screen);
+        motion.under = mine;
+        require(!screen.mouseClicked(0, 0, 0) && motion.under == null, "empty click used old hover");
+        motion.under = mine;
         float scale = frame(screen, "frameScale");
         require(screen.mouseClicked(frame(screen, "frameX") + (70 * fight.st() - 25) * scale,
             frame(screen, "frameY") + (72 + 46 * fight.row()) * scale, 0), "fight click ignored");
-        require(under.get(screen) == fight, "click used stale hover");
+        require(motion.under == fight, "click used stale hover");
     }
 
     private static void verifyMobTargeting(ServerPlayer player) {
@@ -197,16 +209,21 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             } catch (ClassCastException expected) {
                 require(expected == unrelated, "unexpected targeting failure");
             }
-            SkillClock.boryaExists(level);
-            BoryaProgress.timeAdded(6000);
-            level.setDayTime(level.getDayTime() + 6000);
-            SkillClock.tick(level);
-            require(BoryaProgress.points() == 1, "skill click fixture needs one point");
-            SkillSync.afterPurchase(player);
             sendStorageMark(player);
         } finally {
             borya.discard();
         }
+    }
+
+    private static void prepareSkillPoint(ServerPlayer player) {
+        require(player != null, "player still connected for skill purchase");
+        var level = player.serverLevel();
+        SkillClock.boryaExists(level);
+        BoryaProgress.timeAdded(6000);
+        level.setDayTime(level.getDayTime() + 6000);
+        SkillClock.tick(level);
+        require(BoryaProgress.points() == 1, "skill click fixture needs one point");
+        SkillSync.afterPurchase(player);
     }
 
     private static void sendStorageMark(ServerPlayer player) {

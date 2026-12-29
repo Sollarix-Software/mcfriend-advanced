@@ -1,0 +1,54 @@
+package net.donila.friend.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+abstract class WalkerBase extends PathfinderMob {
+    WalkerBase(EntityType<? extends WalkerEntity> type, Level level) {
+        super(type, level);
+    }
+
+    static Builder extraAttributes(Builder builder, double stepHeight) {
+        return builder;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(source, looting, causedByPlayer);
+        dropWalkerBag();
+    }
+
+    abstract void dropWalkerBag();
+
+    static float heightOf(EntityDimensions size) {
+        return size.height;
+    }
+
+    static float widthOf(EntityDimensions size) {
+        return size.width;
+    }
+
+    final double stepHeightValue() {
+        return this.maxUpStep();
+    }
+
+    final void pressButton(ButtonBlock button, BlockState state, BlockPos pos) {
+        button.press(state, this.level(), pos);
+    }
+
+    final void pullLever(LeverBlock lever, BlockState state, BlockPos pos) {
+        lever.pull(state, this.level(), pos);
+    }
+
+    static boolean campfire(DamageSource source) {
+        return false;
+    }
+}

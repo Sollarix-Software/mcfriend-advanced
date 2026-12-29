@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Rebuilds build/common-mcp.jar: rewrite mixins to SRG, compile for Java 8, remap to MCP.
+
+Usage: python tools/build-forge.py [--skip-mixin]
+"""
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
+BINDINGS = os.path.join(ROOT, "adapters", "bindings", "v116")
+BUILD = os.path.join(ROOT, "loaders", "forge-1.16.5", "build")
+SRC8 = os.path.join(BUILD, "src8")
+CLASSES = os.path.join(BUILD, "common8", "classes")
+MCP = os.path.join(BUILD, "common8-mcp")
+COMMON_JAR = os.path.join(BUILD, "common-mcp.jar")
+JDK = os.path.join(os.environ.get("MCFRIEND_JDK21", os.environ.get("JAVA_HOME", "")), "bin")
+EXE = ".exe" if os.name == "nt" else ""
+JAVAC = os.path.join(JDK, "javac" + EXE)
+JAVA = os.path.join(JDK, "java" + EXE)
+JAR = os.path.join(JDK, "jar" + EXE)
+
+
+def exported_classpath(name):
+    with io.open(os.path.join(BUILD, name), encoding="utf-8") as file:
+        return os.pathsep.join(file.read().splitlines())
+
+
+def stage_shared_resources(own):
+    """Stage pack assets without the binding files already copied to the common jar."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from backport_resources import pack_files
+
+    stage = os.path.join(BUILD, "shared-resources")
+    if os.path.isdir(stage):
+        shutil.rmtree(stage)
+    for path, src in pack_files("1.16.5").items():
+        if os.path.isfile(os.path.join(own, path)):
+            continue
+        dst = os.path.join(stage, path)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+    merge_lang_extra(stage)
+    return stage
+
+
+def merge_lang_extra(stage):
+    """Apply the legacy skin-name overrides after resolving common languages."""
+    extra_dir = os.path.join(BINDINGS, "lang-extra")
+    lang_dir = os.path.join(stage, "assets", "mcfriend", "lang")
+    if not os.path.isdir(extra_dir):
+        return
+    for name in sorted(os.listdir(extra_dir)):
+        if not name.endswith(".json"):
+            continue
+        with io.open(os.path.join(extra_dir, name), encoding="utf-8") as fh:
+            extra = json.load(fh)
+        target = os.path.join(lang_dir, name)
+        if not os.path.isfile(target):
+            sys.exit("lang file missing before skin-key merge: " + target)
+        with io.open(target, encoding="utf-8") as fh:
+            base = json.load(fh)
+        base.update(extra)
+        with io.open(target, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(base, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        print("lang extra: %s (%d keys)" % (name, len(extra)))
+
+
+def dump_hierarchy():
+    """class -> supertypes, so the remapper can resolve inherited member calls."""
+    sys.path.insert(0, HERE)
+    import mixin_srg
+    supers = mixin_srg.load_supers(mixin_srg.find_mc_jar(ROOT))
+    path = os.path.join(BUILD, "mc-hierarchy.tsv")
+    with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
+        for name, parents in supers.items():
+            clean = [p for p in (parents or []) if p]
+            fh.write(name + "\t" + ",".join(clean) + "\n")
+    print("hierarchy rows: %d" % len(supers))
+    return path
+
+
+def run(cmd, **kwargs):
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kwargs)
+    text = None
+    for enc in ("utf-8", "cp1251", "cp866"):
+        try:
+            text = proc.stdout.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    if text is None:
+        text = proc.stdout.decode("utf-8", "replace")
+    return proc.returncode, text
+
+
+
+def build_mapping_tables():
+    """Runs MappingTool over an empty directory: only the yarn->SRG tables are written.
+
+    tools/mixin_srg.py needs those tables before the sources can be compiled, and the
+    regular pass needs compiled classes, so the tables are produced once up front.
+    """
+    asm_cp = exported_classpath("mapping-classpath.txt")
+    tool_classes = os.path.join(BUILD, "mapping-tool-classes")
+    os.makedirs(tool_classes, exist_ok=True)
+    code, out = run([JAVAC, "-nowarn", "-encoding", "UTF-8", "-cp", asm_cp,
+                     "-d", tool_classes, os.path.join(HERE, "MappingTool.java")])
+    if code != 0:
+        print(out)
+        sys.exit("MappingTool compile failed")
+    empty = os.path.join(BUILD, "empty")
+    os.makedirs(empty, exist_ok=True)
+    code, out = run([JAVA, "-cp", os.pathsep.join([tool_classes, asm_cp]), "MappingTool",
+                     os.path.join(BUILD, "mappings", "intermediary.tiny"),
+                     os.path.join(BUILD, "mappings", "yarn.tiny"),
+                     os.path.join(BUILD, "extractSrg", "output.srg"),
+                     os.path.join(BUILD, "createMcpToSrg", "output.tsrg"),
+                     empty, os.path.join(BUILD, "empty-out"),
+                     os.path.join(BUILD, "mappings", "joined-mcp.tiny"),
+                     os.path.join(BUILD, "mcfriend.refmap.json"),
+                     os.path.join(BUILD, "named-to-srg.tsrg"),
+                     os.path.join(BUILD, "named-members.tsv")])
+    print(out.strip())
+    if code != 0:
+        sys.exit("mapping tables failed")
+
+
+def main():
+    skip_mixin = "--skip-mixin" in sys.argv
+    if "--tables-only" in sys.argv:
+        build_mapping_tables()
+        return
+
+    if not skip_mixin:
+        code, out = run([sys.executable, os.path.join(HERE, "mixin_srg.py")])
+        print(out.strip().splitlines()[-1] if out.strip() else "")
+        if code != 0:
+            print(out)
+            sys.exit("mixin rewrite failed")
+
+    sources = []
+    for dirpath, _dirs, files in os.walk(SRC8):
+        for entry in files:
+            if entry.endswith(".java"):
+                sources.append(os.path.join(dirpath, entry))
+    if not sources:
+        sys.exit("no sources in " + SRC8)
+
+    # Compile the Java 8 core directly, outside the legacy source transformer.
+    core = os.path.join(ROOT, "core", "src", "main", "java")
+    for directory, _, files in os.walk(core):
+        sources.extend(os.path.join(directory, name) for name in files if name.endswith(".java"))
+
+    # MappingTool writes individual files. Reusing its output would package
+    # removed classes (including nested screen classes) on incremental builds.
+    for generated in (os.path.join(BUILD, "common8"), MCP):
+        if os.path.isdir(generated):
+            shutil.rmtree(generated)
+    os.makedirs(CLASSES, exist_ok=True)
+
+    classpath = exported_classpath("common-classpath.txt")
+    argfile = os.path.join(BUILD, "javac-args8.txt")
+    with io.open(argfile, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(' -cp "' + classpath.replace("\\", "/") + '"\n')
+        fh.write("\n".join('"%s"' % s.replace("\\", "/") for s in sources))
+
+    cmd = [JAVAC, "-J-Dstdout.encoding=UTF-8", "-J-Dstderr.encoding=UTF-8",
+           "-encoding", "UTF-8", "--release", "8", "-proc:none", "-nowarn",
+           "-Xmaxerrs", "10000", "-d", CLASSES, "@" + argfile]
+    code, out = run(cmd, cwd=ROOT)
+    io.open(os.path.join(BUILD, "javac8.log"), "w", encoding="utf-8", newline="\n").write(out)
+    errors = out.count(": error:")
+    print("javac: exit %d, errors %d, sources %d" % (code, errors, len(sources)))
+    if code != 0:
+        print(out)
+        sys.exit("compile failed")
+
+    asm_cp = exported_classpath("mapping-classpath.txt")
+    tool_classes = os.path.join(BUILD, "mapping-tool-classes")
+    os.makedirs(tool_classes, exist_ok=True)
+    code, out = run([JAVAC, "-nowarn", "-encoding", "UTF-8", "-cp", asm_cp,
+                     "-d", tool_classes, os.path.join(HERE, "MappingTool.java")])
+    if code != 0:
+        print(out)
+        sys.exit("MappingTool compile failed")
+
+    code, out = run([JAVA, "-cp", os.pathsep.join([tool_classes, asm_cp]), "MappingTool",
+                     os.path.join(BUILD, "mappings", "intermediary.tiny"),
+                     os.path.join(BUILD, "mappings", "yarn.tiny"),
+                     os.path.join(BUILD, "extractSrg", "output.srg"),
+                     os.path.join(BUILD, "createMcpToSrg", "output.tsrg"),
+                     CLASSES, MCP,
+                     os.path.join(BUILD, "mappings", "joined-mcp.tiny"),
+                     os.path.join(BUILD, "mcfriend.refmap.json"),
+                     os.path.join(BUILD, "named-to-srg.tsrg"),
+                     os.path.join(BUILD, "named-members.tsv"),
+                     dump_hierarchy()])
+    print(out.strip())
+    if code != 0:
+        sys.exit("remap failed")
+
+    if os.path.exists(COMMON_JAR):
+        os.remove(COMMON_JAR)
+    code, out = run([JAR, "cf", COMMON_JAR, "-C", MCP, "."])
+    if code != 0:
+        print(out)
+        sys.exit("jar failed")
+    resources = os.path.join(BINDINGS, "src", "main", "resources")
+    code, out = run([JAR, "uf", COMMON_JAR, "-C", resources, "."])
+    if code != 0:
+        print(out)
+        sys.exit("jar resources failed")
+    shared = stage_shared_resources(resources)
+    code, out = run([JAR, "uf", COMMON_JAR, "-C", shared, "."])
+    if code != 0:
+        print(out)
+        sys.exit("jar shared resources failed")
+    print("common-mcp.jar: %.2f MB" % (os.path.getsize(COMMON_JAR) / 1048576.0))
+
+
+if __name__ == "__main__":
+    main()

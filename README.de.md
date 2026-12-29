@@ -82,22 +82,22 @@ Ein Verstoß lässt den Build scheitern.
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
-| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
-| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `loaders/forge-1.20.1/` | 17 |
+| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `loaders/forge-1.20.1/` (`-Ploader=neoforge`) | 17 |
+| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `loaders/fabric-1.16.5/` | 21 |
+| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `loaders/forge-1.16.5/` | 8 |
 
-1.20.1 hat eine **eigene Kopie** des gemeinsamen Codes (`versions/forge-1.20.1/common/`): Die APIs von 1.20.1 und 1.21.1
+1.20.1 hat eine **eigene Kopie** des gemeinsamen Codes (`adapters/bindings/v120/`): Die APIs von 1.20.1 und 1.21.1
 weichen für einen einzigen Ordner zu stark voneinander ab. Die Unterschiede sind
-in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md) beschrieben.
+in [`docs/ports/1.20.1.md`](docs/ports/1.20.1.md) beschrieben.
 
-1.16.5 hat ebenfalls eine eigene Kopie (`versions/1.16.5/common/`) für zwei Loader: Fabric wird mit
-`gradlew build` unter JDK 21 gebaut, Forge mit der Pipeline `versions/1.16.5/build.ps1` (Transpilierung nach Java 8,
-yarn→MCP-Remapping, `reobfJar`). Einzelheiten stehen in [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
+1.16.5 hat ebenfalls eine eigene Kopie (`adapters/bindings/v116/`) für zwei Loader: Fabric wird mit
+`gradlew build` unter JDK 21 gebaut, Forge mit der Pipeline `tools/legacy/1.16.5/build.ps1` (Transpilierung nach Java 8,
+yarn→MCP-Remapping, `reobfJar`). Einzelheiten stehen in [`docs/ports/1.16.5.md`](docs/ports/1.16.5.md).
 
 Die Dialogzeilen (`lines/`, Übersetzungen `lines_<Code>/`) und Übersetzungen (`lang/`) gelten für alle Versionen und liegen nur im Wurzelordner
 `common/src/main/resources`: Die Builds für 1.20.1 und 1.16.5 holen sie sich selbst. Braucht eine Version eine eigene
-Variante einer Datei, wird sie unter demselben Pfad in `versions/*/common/src/main/resources` abgelegt und überlagert die gemeinsame.
+Variante einer Datei, wird sie unter demselben Pfad in `adapters/bindings/*/src/main/resources` abgelegt und überlagert die gemeinsame.
 
 ### Struktur
 
@@ -113,10 +113,18 @@ loaders/
   fabric-1.21.1/               Einstieg, Tweaks, Netzwerk, Ereignisse, Registry
   forge-1.21.1/                offizielle Mojang-Namen, ohne reobf
   neoforge-1.21.1/             Mixins werden in neoforge.mods.toml deklariert
+  fabric-1.16.5/   forge-1.16.5/
+  fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
+  fabric-26.4.1/
 
-versions/
-  forge-1.20.1/                common/ + forge/ + probe/ (Suche nach Inkompatibilitäten mit der 1.20.1-API)
-  1.16.5/                      common/ + fabric/ + forge/
+core/
+common/gameplay/
+common/shared/
+common/legacy/
+adapters/bindings/v116/
+adapters/bindings/v120/
+tools/legacy/1.16.5/
+tools/probe-1.20.1/
 
 docs/                          Architektur, Mitwirken, Review, Erlaubnis des Autors
 tools/                         build-all.ps1, review.ps1
@@ -145,7 +153,7 @@ cmd /c "gradlew.bat build --console=plain"
 Die vier Standard-Gradle-Ziele auf einmal bauen und eine Tabelle mit den JARs und
 SHA-256-Summen erhalten: `.\tools\build-all.ps1`. NeoForge 1.20.1 und Fabric 1.16.5 sind
 ebenfalls Gradle-Ziele, stehen aber nicht in der Standardliste; Forge 1.16.5 wird separat
-mit `.\versions\1.16.5\build.ps1 -Targets forge` gebaut.
+mit `.\tools\legacy\1.16.5\build.ps1 -Targets forge` gebaut.
 
 Start im Spiel (Dev):
 
@@ -153,7 +161,7 @@ Start im Spiel (Dev):
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
 cd loaders/forge-1.21.1 ;   cmd /c "gradlew.bat runClient"
 cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
-cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
+cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 ```
 
 Bauen Sie das Projekt nicht, solange `runClient` läuft: `build` räumt `build/classes` auf, und der laufende
@@ -172,7 +180,7 @@ Fertige Dateien, Prüfsummen und die Prüfmatrix stehen in [`docs/RELEASES.md`](
 5. Squash-Merge, der Zweig wird gelöscht.
 
 Einzelheiten stehen in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) und [`docs/REVIEW.md`](docs/REVIEW.md).
-Eine Portierung auf einen neuen Loader oder eine neue Version liegt in `loaders/` oder `versions/`, und der gemeinsame Code
+Eine Portierung auf einen neuen Loader oder eine neue Version liegt in `loaders/` oder `adapters/`, und der gemeinsame Code
 wird nicht ohne Not angefasst.
 
 Fehler und Vorschläge gehören in die [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).

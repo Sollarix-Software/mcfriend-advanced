@@ -8,6 +8,10 @@ on:
     paths:
       - 'loaders/neoforge-1.21.1/**/DelightKitchen.java'
       - 'common/**/KitchenOrder.java'
+      - 'common/**/TaskIntegrations.java'
+      - 'common/**/TaskCatalog.java'
+      - 'common/**/WheelExtras.java'
+      - 'common/**/WheelOrder.java'
       - 'modules/delight/**'
       - 'tools/ci/kitchen/**'
 

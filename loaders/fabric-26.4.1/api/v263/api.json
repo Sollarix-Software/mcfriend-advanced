@@ -1,0 +1,9 @@
+[
+  ["", "LevelSubmitContext", "LevelRenderContext"],
+  ["FabricClient.java", "import net.minecraft.client.core.registries.BuiltInClientRegistries;", "import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;"],
+  ["FabricClient.java", "net.minecraft.core.Registry.register(BuiltInClientRegistries.MENU_SCREEN, net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), screen);", "MenuScreens.register(type, screen);"],
+  ["FabricClient.java", "net.minecraft.core.Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);", "EntityRendererRegistry.register(type, provider);"],
+  ["FabricClient.java", "gui -> callback.accept(gui, gui.deltaTracker())", "callback::accept"],
+  ["", "net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canManageAi(stack); }, false)", "BoryaCommand::canManageAi"],
+  ["", "net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canUseRoot(stack); }, false)", "BoryaCommand::canUseRoot"]
+]

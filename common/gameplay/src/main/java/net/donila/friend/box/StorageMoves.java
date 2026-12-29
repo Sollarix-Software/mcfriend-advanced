@@ -3,6 +3,10 @@ import java.util.function.Predicate;
 
 /** Chest operations preserve slot order, components and per-container stack limits. */
 abstract class StorageMoves<C, S> {
+    static int limit(int item, int container) {
+        return Math.max(0, Math.min(item, container));
+    }
+
     abstract int size(C box);
     abstract S get(C box, int slot);
     abstract int count(S stack);

@@ -75,6 +75,18 @@ def death_drop_check(server, minecraft, phase):
         server.condition(condition, f"CI_DROP_{count}_{phase.upper()}")
 
 
+def armor_check(server):
+    """Check actual Mob armor damage after the 1.20.1 save has been reopened."""
+    server.send(f"item replace entity {ENTITY} armor.feet with minecraft:iron_boots")
+    server.send(f"item replace entity {ENTITY} armor.head with minecraft:iron_helmet{{Damage:164}}")
+    server.send(f"item replace entity {ENTITY} armor.chest with minecraft:iron_chestplate{{Unbreakable:1b}}")
+    server.condition(f'if data entity {ENTITY} ArmorItems[3].tag{{Damage:164}}', "CI_ARMOR_READY")
+    server.send(f"damage {ENTITY} 4 minecraft:mob_attack")
+    server.condition(f'if data entity {ENTITY} ArmorItems[0].tag{{Damage:1}} '
+                     f'if data entity {ENTITY} ArmorItems[2].tag{{Unbreakable:1b,Damage:0}} '
+                     f'unless data entity {ENTITY} ArmorItems[3].id', "CI_ARMOR_WEAR_OK")
+
+
 def legacy_active_companion(server):
     """Run the restored companion on a dedicated server after the save assertions."""
     server.send("time set day")
@@ -92,7 +104,7 @@ def legacy_active_companion(server):
             server.send("scoreboard players operation now ci_clock -= start ci_clock")
             server.send(f"execute if score now ci_clock matches {ticks}.. if entity {ENTITY} run say {marker}")
             try:
-                server.await_log(marker, 1)
+                server.await_log(marker, 1, announcement=True)
                 return
             except RuntimeError:
                 if server.process.poll() is not None:
@@ -220,6 +232,13 @@ def main():
             reserved = f'{{"Место":0b,id:"minecraft:lapis_lazuli",{count}}}'
             oversized_count = "count:70" if minecraft == "1.21.1" else "Count:70b"
             oversized = f'{{"Место":2b,id:"minecraft:cobblestone",{oversized_count}}}'
+            unreadable = [missing, duplicate, invalid, unplaced, wrong_tool, oversized]
+            # A valid vanilla item in a free slot must not be stripped of data from another loader.
+            if target == "fabric-1.20.1":
+                capabilities = '{"Место":3b,id:"minecraft:redstone",Count:2b,ForgeCaps:{"ci:charge":123}}'
+                unreadable.append(capabilities)
+                if phase == "after":
+                    server.send(f'data modify entity {ENTITY} "Мешок" append value {capabilities}')
             if phase == "after":
                 server.send(f'data merge entity {ENTITY} {{CompanionScarf:"cyan"}}')
                 for op, record in (("prepend", missing), ("append", duplicate), ("append", invalid),
@@ -229,9 +248,13 @@ def main():
             if phase != "before":
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{CompanionScarf:"cyan"}}]', f"CI_SCARF_{phase.upper()}")
                 server.condition(f'if entity {ENTITY[:-1]},nbt={{"Мешок":[{reserved}]}}]', f"CI_BAG_RESERVED_{phase.upper()}")
-                recovery = f'"МешокВосстановление":[{missing},{duplicate},{invalid},{unplaced},{wrong_tool},{oversized}]'
+                recovery = f'"МешокВосстановление":[{",".join(unreadable)}]'
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{recovery}}}]", f"CI_BAG_RECOVERY_{phase.upper()}")
-                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[6]', f"CI_BAG_COUNT_{phase.upper()}")
+                server.condition(f'unless data entity {ENTITY} "МешокВосстановление"[{len(unreadable)}]',
+                                 f"CI_BAG_COUNT_{phase.upper()}")
+                if target == "fabric-1.20.1":
+                    server.condition(f'unless data entity {ENTITY} "Мешок"[{{id:"minecraft:redstone"}}]',
+                                     f"CI_BAG_FOREIGN_DATA_{phase.upper()}")
             if minecraft in ("1.16.5", "1.20.1") and phase != "before":
                 order = ('CraftingOrder:{Owner:[I;0,0,0,167],Item:"minecraft:piston",Quantity:2,'
                          'Produced:1,Heat:17,Cancelled:0b,Supplies:[{id:"minecraft:iron_ingot",Count:3b}],'
@@ -257,6 +280,11 @@ def main():
             server.send(f"data get entity {ENTITY}")
             for marker, fragment in fixture(minecraft).items():
                 server.condition(f"if entity {ENTITY[:-1]},nbt={{{fragment}}}]", f"CI_UPGRADE_{marker}_{phase.upper()}")
+            if target == "fabric-1.16.5" and phase == "after":
+                server.condition(f"if entity {ENTITY[:-1]},x=5.5,y=101,z=5.5,distance=..0.01,nbt={{NoAI:1b}}]",
+                                 "CI_UPGRADE_CLIENT_FIXTURE")
+            if minecraft == "1.20.1" and phase == "reopen":
+                armor_check(server)
             if minecraft == "1.16.5" and phase == "reopen":
                 legacy_active_companion(server)
 
@@ -264,6 +292,10 @@ def main():
         if progress <= last_progress:
             raise RuntimeError(f"{target} {phase}: saved lived time did not advance from {last_progress} to {progress}")
         last_progress = progress
+        if target == "fabric-1.16.5" and phase == "after":
+            # Copy only after clean shutdown. The dedicated reopen exercises movement,
+            # fainting and revival, while the client must read the stationary save.
+            shutil.copytree(directory / WORLD, directory / "ci-upgrade-client")
 
     print(f"CI_WORLD_UPGRADE_OK {target}", flush=True)
 

@@ -1,0 +1,34 @@
+pluginManagement {
+    def selected = providers.gradleProperty('port').getOrElse('')
+    repositories {
+        if (selected.startsWith('fabric-')) maven { url = 'https://maven.fabricmc.net/' }
+        if (selected.startsWith('neoforge-')) maven { url = 'https://maven.neoforged.net/releases' }
+        if (selected.startsWith('forge-')) maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'net.fabricmc.fabric-loom-remap') {
+                useModule("net.fabricmc:fabric-loom:${requested.version}")
+            }
+        }
+    }
+}
+
+def port = providers.gradleProperty('port').getOrElse('')
+def registry = new groovy.json.JsonSlurper().parse(file('../../targets.json'))
+if (registry[port]?.project != 'loaders/ports') {
+    throw new GradleException('Select a development target with -Pport=<loader>-<minecraft>')
+}
+def (loader, game) = port.split('-', 2)
+rootProject.name = "mcfriend-${port}"
+if (!providers.gradleProperty('sourcesOnly').isPresent()) {
+    def binary = loader == 'forge' && providers.gradleProperty('forgeBinary').isPresent()
+    rootProject.buildFileName = binary ? 'forge-binary.gradle' : "${loader}.gradle"
+}
+if (game.startsWith('26.') || game.tokenize('.').last().toInteger() >= 6) {
+    include 'modern'
+    project(':modern').projectDir = file('../fabric-26.4.1')
+    project(':modern').buildFileName = 'api.gradle'
+}

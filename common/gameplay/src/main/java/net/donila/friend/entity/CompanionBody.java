@@ -189,9 +189,17 @@ final class CompanionBody {
         return narrow.getAsBoolean() && underground.getAsBoolean() && near.test(CompanionState.UNDER_GROUND_TOWARD_YOU_DAT);
     }
 
+    static double ridingOffset(boolean boat, DoubleSupplier vanilla) {
+        return boat ? -0.35 : vanilla.getAsDouble();
+    }
+
     static boolean snap(BoryaEntity who, DoubleSupplier distanceSquared) {
+        return snap(who.clientWorld(), distanceSquared);
+    }
+
+    static boolean snap(boolean client, DoubleSupplier distanceSquared) {
         double threshold = CompanionState.JUMP_WITHOUT_FLIGHT;
-        return who.clientWorld() && distanceSquared.getAsDouble() > threshold * threshold;
+        return client && distanceSquared.getAsDouble() > threshold * threshold;
     }
 
     static void vein(BoryaEntity who, float seconds, Consumer<Float> hold, IntConsumer pulse) {

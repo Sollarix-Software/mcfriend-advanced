@@ -1,5 +1,6 @@
 package net.donila.friend.client.wheel;
 
+import net.donila.friend.client.PortraitFrame;
 import net.donila.friend.client.wheel.WheelLayout.Button;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
@@ -101,7 +102,7 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             g.setColor(1.0F, 1.0F, 1.0F, o);
-            WheelDrawing.button(g, may, aimed, w, h, o);
+            WheelDrawing.button(g, WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h, o);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (o > 0.1F) {
                 String text = Language.tr(TrackingWheel.shownText(toward.answer));
@@ -128,7 +129,14 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
         session.drawCenter(scale -> {
             BoryaEntity borya = centeredBorya();
             if (borya == null) return false;
-            WheelDrawing.portrait(g, borya, scale, mouseX, mouseY, session.cx, session.cy, session.scale, font, title);
+            int cx = Math.round(session.cx), cy = Math.round(session.cy);
+            int halfWidth = Math.round(44.0F * session.scale);
+            int halfHeight = Math.round(48.0F * session.scale);
+            if (halfWidth > 0 && halfHeight > 0) {
+                new PortraitFrame(cx - halfWidth, cy - halfHeight, cx + halfWidth, cy + halfHeight)
+                    .draw(g, borya, scale, mouseX, mouseY);
+            }
+            g.drawCenteredString(font, title, Math.round(session.cx), Math.round(session.cy + 28 * session.scale), -1);
             return true;
         }, (x, y, zoom, text, offset, color) -> {
             g.pose().pushPose();

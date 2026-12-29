@@ -24,16 +24,11 @@ final class TaskRoster {
         return complete(tasks, true);
     }
 
-    // Tasks.select uses the first match for equal priorities. Keep the saved-world
-    // behaviour of both original registries even when an integration is absent.
-    static List<Task> create(HomeBuilding building, HomeRepair repair, Task recovery,
-                             Task fog, boolean recoveryFirst) {
+    // Tasks.select uses the first match for equal priorities. Keep MinePrep before HomeBuilding.
+    static List<Task> create(HomeBuilding building, HomeRepair repair, Task recovery, Task fog) {
         List<Task> tasks = firstTasks();
-        tasks.add(new LeadHome());
-        if (recoveryFirst) tasks.add(recovery);
-        Collections.addAll(tasks, new MinePrep(), repair, building, new Unload());
-        if (!recoveryFirst) tasks.add(recovery);
-        Collections.addAll(tasks, new WalkHome(), fog);
+        Collections.addAll(tasks, new LeadHome(), recovery, new MinePrep(), repair, building, new Unload(),
+            new WalkHome(), fog);
         return complete(tasks, false);
     }
 

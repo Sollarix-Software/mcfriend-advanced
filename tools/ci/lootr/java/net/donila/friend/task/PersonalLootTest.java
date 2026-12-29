@@ -40,7 +40,9 @@ public final class PersonalLootTest {
             new float[]{x-3, x+4, x+4, x-3}, new float[]{z-3, z-3, z+4, z+4},
             HomeGuess.Tier.HOME, 1, true, 1, first.getUUID()));
         who.home2();
-        LootrOrder order = who.tasks().lootr;
+        if (!(who.tasks().lootr instanceof LootrOrder order)) {
+            throw new AssertionError("Expected the companion's Lootr integration");
+        }
         require(order.action(second, who) == null, "foreign profile");
         FriendModules.setOption("lootr", false);
         require(order.action(first, who) == null, "disabled");

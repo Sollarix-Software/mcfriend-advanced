@@ -41,13 +41,17 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
     @Override boolean discarded(Entity source) { return source.getRemovalReason() == RemovalReason.DISCARDED; }
 
     @Override Ears.Sound explosion(Entity source, long now) {
-        return new Ears.Sound(GameEvent.EXPLODE, source.position(), source, now);
+        return new Ears.Sound(GameEvent.EXPLODE, source.position(), source, now, null);
     }
 
-    @Override boolean isExplosion(Ears.Sound sound) { return sound.thisName(GameEvent.EXPLODE); }
+    static String eventName(Object key) { return java.util.Objects.toString(key, "?"); }
+
+    private static boolean explosion(Ears.Match event) { return event.thisName(GameEvent.EXPLODE); }
+
+    @Override boolean isExplosion(Ears.Sound sound) { return explosion(sound); }
 
     @Override Ears.Sound strike(Entity source, long now) {
-        return new Ears.Sound(GameEvent.LIGHTNING_STRIKE, source.position(), source, now);
+        return new Ears.Sound(GameEvent.LIGHTNING_STRIKE, source.position(), source, now, null);
     }
 
     @Override int fuse(Entity entity) {
@@ -70,7 +74,11 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
             e -> e.isAlive() && e.distanceTo(who) <= radius);
     }
 
-    public static void emitFirework(Vec3 position, Runnable emit) {
+    public static void emitFirework(Ears.Match event, Vec3 position, Runnable emit) {
+        if (!explosion(event)) {
+            emit.run();
+            return;
+        }
         Vec3 previous = FIREWORK_ORIGIN.get();
         FIREWORK_ORIGIN.set(position);
         try {
@@ -94,6 +102,26 @@ abstract class Hearing extends NearbySounds<Entity> implements GameEventListener
             return false;
         }
         this.remember(new Ears.Sound(GameEvent.ENTITY_PLACE, cart.position(), source, world.getGameTime(), cart));
+        return true;
+    }
+
+    @FunctionalInterface
+    interface SoundFactory<E> {
+        Ears.Sound create(E event, Vec3 position, Entity source, long tick, MinecartTNT placedCart);
+    }
+
+    final <E> boolean heard(ServerLevel world, E event, Context emitter, Vec3 position, SoundFactory<E> factory) {
+        Ears.Sound sound = factory.create(event, position, emitter.sourceEntity(), world.getGameTime(), null);
+        if (explosion(sound)) {
+            if (sound.where().equals(FIREWORK_ORIGIN.get())) return false;
+        } else if (sound.thisName(GameEvent.ENTITY_PLACE)) {
+            return placedCart(world, emitter, sound.where());
+        } else if (!sound.thisName(GameEvent.PRIME_FUSE) && !sound.thisName(GameEvent.BLOCK_DESTROY)
+                && !sound.thisName(GameEvent.BLOCK_PLACE) && !sound.thisName(GameEvent.CONTAINER_OPEN)
+                && !sound.thisName(GameEvent.BLOCK_OPEN) && !sound.thisName(GameEvent.EAT)) {
+            return false;
+        }
+        remember(sound);
         return true;
     }
 }

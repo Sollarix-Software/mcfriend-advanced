@@ -342,6 +342,17 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
         writer.transfer(tag, "Products", products);
     }
 
+    /** Attach a failed stack to its original requester or order even after the job ends. */
+    static CompanionTag recoveryRecord(CompanionTag source) {
+        CompanionTag recovery = new CompanionTag();
+        UUID requester = source.uuid("Requester");
+        UUID owner = source.uuid("Owner");
+        if (requester != null) recovery.putUuid("Requester", requester);
+        if (owner != null) recovery.putUuid("Owner", owner);
+        if (source.contains("Item")) recovery.putString("Item", source.getString("Item"));
+        return recovery;
+    }
+
     final void readOrder(CompanionTag entity, StackTransfer<S> reader) {
         CompanionTag tag = entity.child(SAVE_KEY);
         supplies.clear();
@@ -410,7 +421,7 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
         }
     }
 
-    static boolean locked(boolean lock, boolean lootTable) { return lock || lootTable; }
+    static boolean locked(boolean lock, boolean lootTable) { return net.donila.friend.box.ContainerProtection.locked(lock, lootTable); }
     static boolean closeEnough(double squared, java.util.function.BooleanSupplier visible) {
         return squared <= 9 && visible.getAsBoolean();
     }

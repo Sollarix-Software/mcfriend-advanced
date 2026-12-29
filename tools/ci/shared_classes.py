@@ -27,7 +27,7 @@ def verify_classes(names, target):
             "client/wheel/WheelScreen$Button", "client/wheel/WheelScreen$Body",
         )
     }
-    if target["project"].startswith("versions/1.16.5/"):
+    if target["project"].endswith("-1.16.5"):
         obsolete.update("net/donila/friend/" + path + ".class" for path in (
             "entity/WalkerEntity$LeapFailure", "move/Escape$Node", "task/LootWatch",
             "home/BoryaBed$Place", "home/Presence$PiggyBank", "place/Book$Note",
@@ -38,10 +38,25 @@ def verify_classes(names, target):
             "nodes/ChestWords$Walk", "nodes/Words$PlayerWalk", "okno/WorldAroundBorya$Snapshot",
             "skills/HomeSkillNetwork$Notice",
         ))
+    else:
+        obsolete.update("net/donila/friend/" + path + ".class" for path in (
+            "debug/CommandPlatform", "wheel/WheelIntegrations", "platform/GameIds", "module/recovery/RecoveryChannel",
+            "skills/SkillPackets$Snapshot", "skills/SkillPackets$Buy", "skills/SkillPackets$ShowTier",
+            "skills/SkillPackets$ShowTree", "skills/SkillPackets$Notice", "skills/SkillPackets$MineView",
+            "skills/SkillPackets$Purchase",
+            "task/OrderFactories", "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Reader",
+            "platform/Network$Type",
+        ))
     stale = obsolete.intersection(names)
     if stale:
         raise ValueError(f"Stale classes in {target['project']}: {sorted(stale)}")
     roots = [ROOT / "core", ROOT / "common/gameplay"]
+    # These projects consume the complete tree. The experimental port uses
+    # source overlays and filters some mapped classes before compilation.
+    if target["project"].endswith(("-1.20.1", "-1.21.1")):
+        roots.append(ROOT / "common/shared")
+    if target["project"].endswith("-1.20.1"):
+        roots.append(ROOT / "adapters/bindings/v120")
     for kind, variant in target.get("adapters", {}).items():
         roots.append(ROOT / "adapters" / kind / variant)
     required = set()

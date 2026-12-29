@@ -3,14 +3,13 @@ name: release
 # Релиз на GitHub — ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.).
 # Не срабатывает на PR и main.
 #
-# workflow_dispatch есть только для повтора публикации на Modrinth, CurseForge
-# и уведомления в Discord, если какой-то из этих шагов упал после уже вышедшего
-# GitHub-релиза: Gradle не запускается, GitHub-релиз не создаётся и не меняется.
-# Опечатка в теге не создаст пустой immutable-релиз.
+# При ручном запуске rehearse проверяет полную сборку по выбранному ref
+# без публикации. Без rehearse повторяются только шаги внешних площадок
+# для уже опубликованного тега. GitHub-релиз вручную не меняется.
 #
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
-#   2. сборка восьми целей с -Pmod_version=<версия тега>;
+#   2. сборка всех целей для тега с -Pmod_version=<версия тега>;
 #   3. build provenance attestation для всех jar;
 #   4. найти черновик Release Drafter с тем же tag_name, иначе создать новый;
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
@@ -35,34 +34,44 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Существующий тег (например v1.2.0), если шаг Modrinth, CurseForge или Discord упал и его нужно повторить"
+        description: "Тег кандидата для проверки или опубликованный тег для повтора внешних площадок"
         required: true
         type: string
+      rehearse:
+        description: "Проверить сборку всего релиза без публикации"
+        type: boolean
+        default: false
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref }}
+  group: release-${{ inputs.rehearse && 'check-' || '' }}${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify-version:
     name: verify-version
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || inputs.rehearse
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
       prerelease: ${{ steps.ver.outputs.prerelease }}
+      builds: ${{ steps.ver.outputs.builds }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Тег должен совпасть с version.properties
         id: ver
+        env:
+          CHECK_TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]]; then
+            tag="$CHECK_TAG"
+          fi
           if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
             echo "Ожидался тег vX.Y.Z или vX.Y.Z-rc.1, пришёл: $tag" >&2
             exit 1
@@ -88,69 +97,65 @@ jobs:
             exit 1
           fi
           echo "ok: version.properties -> $base"
+          builds="$(python3 -B tools/ci/release_assets.py --matrix "$ver")"
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.target }}
     needs: verify-version
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || inputs.rehearse
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        include:
-          - target: fabric-1.21.1
-            dir: loaders/fabric-1.21.1
-            java: "21"
-            asset_suffix: 1.21.1-fabric
-          - target: forge-1.21.1
-            dir: loaders/forge-1.21.1
-            java: "21"
-            asset_suffix: 1.21.1-forge
-          - target: neoforge-1.21.1
-            dir: loaders/neoforge-1.21.1
-            java: "21"
-            asset_suffix: 1.21.1-neoforge
-          - target: fabric-1.20.1
-            dir: loaders/fabric-1.20.1
-            java: "21"
-            asset_suffix: 1.20.1-fabric
-          - target: forge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-            asset_suffix: 1.20.1-forge
-          - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
-            java: "21"
-            asset_suffix: 1.16.5-fabric
-          - target: neoforge-1.20.1
-            dir: versions/forge-1.20.1/forge
-            java: "21"
-            loader: neoforge
-            asset_suffix: 1.20.1-neoforge
+        include: ${{ fromJSON(needs.verify-version.outputs.builds) }}
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Бит исполнения у gradlew
-        run: chmod +x "${{ matrix.dir }}/gradlew"
-
-      - name: JDK ${{ matrix.java }}
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          java-version: '21'
+      - uses: actions/setup-java@v4
+        if: matrix.gradle != ''
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: ./.github/actions/forge-gradle
+        if: matrix.target == 'forge-1.21.1'
+      - uses: gradle/actions/setup-gradle@v4
+        if: matrix.target != 'forge-1.21.1'
+        with:
+          gradle-version: ${{ matrix.gradle }}
 
-      - name: Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Build modern JAR and verify shared sources, Minecraft hooks and old saves
+        if: matrix.modern
+        env:
+          TARGET: ${{ matrix.target }}
+          SUFFIX: ${{ matrix.asset_suffix }}
+          VER: ${{ needs.verify-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 -Bu tools/build.py matrix "$TARGET"
+          shopt -s nullglob
+          jars=(build/ports/matrix-*/"mcfriend-$VER-$SUFFIX.jar")
+          test "${#jars[@]}" = 1
+          mkdir dist
+          cp "${jars[0]}" dist/
+          cp "$(dirname "${jars[0]}")/SHA256SUMS" "dist/$SUFFIX.sha256"
 
-      - name: build
+      - name: Build backport
+        if: ${{ !matrix.modern }}
         working-directory: ${{ matrix.dir }}
         env:
           VER: ${{ needs.verify-version.outputs.version }}
-          LOADER: ${{ matrix.loader || 'forge' }}
-        run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VER" -Ploader="$LOADER"
+          LOADER: ${{ matrix.loader }}
+        run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain --no-daemon -Pmod_version="$VER" -Ploader="$LOADER"
 
       - name: Переименовать jar по схеме docs/RELEASES.md
+        if: ${{ !matrix.modern }}
         env:
           VER: ${{ needs.verify-version.outputs.version }}
           DIR: ${{ matrix.dir }}
@@ -180,7 +185,7 @@ jobs:
   forge-legacy:
     name: forge-1.16.5
     needs: verify-version
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || inputs.rehearse
     env:
       VER: ${{ needs.verify-version.outputs.version }}
     runs-on: ubuntu-latest
@@ -196,12 +201,12 @@ jobs:
       - name: Build Forge 1.16.5
         run: |
           set -euo pipefail
-          python3 -u versions/1.16.5/tools/forge_pipeline.py \
+          python3 -u tools/legacy/1.16.5/forge_pipeline.py \
             --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
             2>&1 | tee "$RUNNER_TEMP/forge-build.log"
 
           mkdir -p dist
-          cp versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
+          cp loaders/forge-1.16.5/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
           (cd dist && sha256sum *.jar > 1.16.5-forge.sha256)
       - uses: actions/upload-artifact@v4
         with:
@@ -210,6 +215,26 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
+
+  rehearse:
+    name: Verify all release artifacts without publishing
+    needs: [verify-version, build, forge-legacy]
+    if: github.event_name == 'workflow_dispatch' && inputs.rehearse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачать все jar
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Verify the exact set, SHA-256, checkout, loader metadata and bytecode
+        env:
+          VER: ${{ needs.verify-version.outputs.version }}
+        run: python3 -B tools/ci/release_assets.py --verify-dist dist "$VER" "$GITHUB_SHA"
 
   publish:
     name: publish
@@ -231,14 +256,10 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Verify transfer, loader metadata and bytecode
+      - name: Verify the exact set, SHA-256, checkout, loader metadata and bytecode
         env:
           VER: ${{ needs.verify-version.outputs.version }}
-        run: |
-          set -euo pipefail
-          (cd dist && test "$(find . -name '*.sha256' | wc -l)" = 8 && sha256sum --strict -c *.sha256)
-          mv dist/*.sha256 "$RUNNER_TEMP/"
-          python3 tools/ci/release_assets.py dist "$VER" "$(git rev-parse HEAD)"
+        run: python3 -B tools/ci/release_assets.py --verify-dist dist "$VER" "$GITHUB_SHA"
 
       - name: Build provenance attestation
         uses: actions/attest-build-provenance@v4
@@ -260,7 +281,11 @@ jobs:
           releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --slurp)"
           matches="$(jq '[.[][] | select(.tag_name == env.TAG)]' <<< "$releases")"
           if jq -e 'length == 0' <<< "$matches" >/dev/null; then
-            printf 'Build %s.\n' "$TAG" > "$notes"
+            if [[ -f "docs/releases/$TAG.md" ]]; then
+              cp "docs/releases/$TAG.md" "$notes"
+            else
+              printf 'Build %s.\n' "$TAG" > "$notes"
+            fi
             reuse=false
           elif jq -e 'length == 1 and .[0].draft' <<< "$matches" >/dev/null; then
             jq -r '.[0].body // ""' <<< "$matches" > "$notes"
@@ -339,7 +364,7 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success')
-        || github.event_name == 'workflow_dispatch'
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
       )
     steps:
       - uses: actions/checkout@v4
@@ -369,7 +394,7 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success' && needs.publish-modrinth.result != 'cancelled')
-        || github.event_name == 'workflow_dispatch'
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
       )
     steps:
       - uses: actions/checkout@v4
@@ -400,7 +425,7 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success')
-        || github.event_name == 'workflow_dispatch'
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
       )
     steps:
       - uses: actions/checkout@v4

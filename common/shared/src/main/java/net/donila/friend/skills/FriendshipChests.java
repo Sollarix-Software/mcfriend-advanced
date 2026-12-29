@@ -63,7 +63,7 @@ public final class FriendshipChests {
     }
 
     private static boolean hasSpace(Container box, ItemStack stack) {
-        int limit = Math.min(box.getMaxStackSize(), stack.getMaxStackSize());
+        int limit = Box.capacity(box, stack);
         for (int i = 0; i < box.getContainerSize(); i++) {
             if (!box.canPlaceItem(i, stack)) continue;
             ItemStack existing = box.getItem(i);

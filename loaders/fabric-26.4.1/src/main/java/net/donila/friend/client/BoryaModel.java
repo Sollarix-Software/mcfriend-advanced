@@ -39,14 +39,14 @@ public final class BoryaModel extends PlayerModel {
     private final ModelPart tail3;
     /** Сглаженный вес прижатия на этот кадр, 0…1. */
     BoryaModel(ModelPart root) {
-        super(root, true);
+        super(root, WalkerAppearance.SLIM);
         this.tail1 = this.body.getChild("tail_1");
         this.tail2 = this.tail1.getChild("tail_2");
         this.tail3 = this.tail2.getChild("tail_3");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+        MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, WalkerAppearance.SLIM);
         PartDefinition body = mesh.getRoot().getChild("body");
         PartDefinition tail1 = body.addOrReplaceChild(
             "tail_1",

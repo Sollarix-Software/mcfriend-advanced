@@ -18,10 +18,6 @@ abstract class FireworkGameEvent extends Projectile {
 
     @Override
     public void gameEvent(Holder<GameEvent> event, Entity source) {
-        if (event.is(GameEvent.EXPLODE)) {
-            Ears.emitFirework(position(), () -> super.gameEvent(event, source));
-            return;
-        }
-        super.gameEvent(event, source);
+        Ears.emitFirework(event::is, position(), () -> super.gameEvent(event, source));
     }
 }

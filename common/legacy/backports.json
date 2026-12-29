@@ -1,0 +1,14 @@
+{
+  "1.16.5": {
+    "binding": "v116",
+    "exclude": ["assets/mcfriend/textures/gui/borya_tab.png"],
+    "renamePrefixes": {
+      "assets/mcfriend/textures/entity/skins/borya_": "assets/mcfriend/textures/entity/borya/"
+    }
+  },
+  "1.20.1": {
+    "binding": "v120",
+    "exclude": [],
+    "renamePrefixes": {}
+  }
+}

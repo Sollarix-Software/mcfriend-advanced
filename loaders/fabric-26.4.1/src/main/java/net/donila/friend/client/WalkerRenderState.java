@@ -8,7 +8,7 @@ public class WalkerRenderState extends AvatarRenderState {
     java.util.List<net.minecraft.util.FormattedCharSequence> speech = java.util.List.of();
     float tailBlend;
     float spin;
-    int coat;
+    int coat = WalkerAppearance.NO_COAT;
     int baseSkin;
     boolean showOffhand;
     BoryaGesture gesture;

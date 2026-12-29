@@ -1,0 +1,55 @@
+adapter	shared_owners	conditional_methods	native_requirement
+box/ContainerAccess	box/ContainerProtection,box/Box	-	Снимок без реестров и API лимита контейнера без предмета
+client/Blur	client/skills/SkillBackdrop	applied(float) !=*2 ==*2 else if*3 ||*2; dispose() != if	Старый PostChain, размеры и освобождение при смене ресурсов
+client/CheckWorldFlow	client/ClientCheck	-	Сигнатуры создания и открытия тестового мира
+client/ClientBindings	client/McFriendClient	-	Реестр звуков створки и время кадра HUD
+client/CoatModel	client/WalkerAppearance	renderToBuffer(com.mojang.blaze3d.vertex.PoseStack,com.mojang.blaze3d.vertex.VertexConsumer,int,int,float,float,float,float) != if	Каналы цвета модели до ARGB
+client/PortraitRenderer	client/PortraitFrame	-	Обрезка кадра, относительное положение мыши и координаты ног
+client/PreviewVertices	client/PlacementPreview	-	Методы VertexConsumer, упаковка цвета и завершение старой вершины
+client/QuadVertices	client/GuiQuads	point(BufferBuilder,Matrix4f,float,float,float,float,boolean,float,float,float,float) if	Начало буфера с готовым форматом, цвет и завершение вершин
+client/SceneVertices	client/FaceLayer	-	Матрицы вершин и нормалей
+client/SettingsBase	client/ModSettingsScreen	-	Старый цикл отрисовки фона экрана
+client/Sprites	client/skills/SkillPanel	blitImage(GuiGraphics,ResourceLocation,int,int,int,int) <=*2 ==*2 ?:*2 ||*2; blitImage(GuiGraphics,ResourceLocation,int,int,int,int,int,int,int,int) <=*2 ?:*2; listen() && if instanceof; readIt(ResourceLocation) == if; size(ResourceLocation) if; texture2(ResourceLocation) != else*3 if*4	Поиск и кеширование текстур без атласа GUI
+client/TabTexture	client/BoryaTabIcon	set(PlayerInfo,ResourceLocation) if instanceof	Модификация карты текстур PlayerInfo
+client/WalkerRotations	client/WalkerRenderer	-	Сигнатура поворота модели без параметра масштаба
+client/mixin/BoryaOptions	client/ModSettingsScreen	mcfriend$addSettings(CallbackInfo) && for if instanceof	Точка вставки в OptionsScreen
+client/mixin/ExposureViewfinderSpeech	client/BubbleHud	-	Событие Exposure с GuiGraphics
+client/mixin/LegacyExposureViewfinderSpeech	client/BubbleHud	-	Статическое событие Exposure без GuiGraphics
+client/mixin/PlayerInfoTextures	client/BoryaTabIcon	-	Доступ к полям старого PlayerInfo
+client/okno/CameraBuffers	client/okno/CameraPool,client/okno/BoryaCamera	finish(BufferBuilder,int,VertexSorting) != if; installDefaults(ShaderInstance,Matrix4f,Matrix4f,Window) !=*12 < for if*12; readyForNext(RenderType,BufferBuilder) != if*2	Восстановление BufferBuilder, сортировка до end и параметры шейдеров
+client/okno/WindowBackdrop	client/okno/BoryaWindowScreen	-	Сигнатура старого renderBackground
+client/okno/WindowScreenBase	client/okno/BoryaWindowScreen	-	Колесо мыши с одной осью, свет и время кадра
+client/skills/SkillApi	client/skills/SkillPlatform	-	Звуковое событие, очистка глубины и блеск предмета
+client/skills/SkillGraphics	client/skills/SkillPanel,client/skills/SkillSlice,client/skills/SkillBackdrop	-	Отдельные текстуры, модель и PostChain до появления атласа
+client/wheel/WheelDrawing	client/wheel/WheelScreen,client/PortraitFrame	-	Отрисовка кнопки и завершение вершины
+debug/SceneApi	debug/BuildingsCheck	-	Запись NBT, зачарования и создание стрелы
+entity/CompanionBindings	entity/CompanionDefaults,entity/CompanionWear,entity/CompanionBody,entity/BoryaEntity	canWear(ItemStack,boolean) instanceof; changeDimension(ServerLevel) ?:; getMyRidingOffset() !=	Индексы полей, флаг lerpTo, старые API перехода между мирами, износа и атрибутов
+entity/SackSlots	entity/SackRules	setChanged() if	Подавление промежуточного setChanged при записи через SimpleContainer.setItem
+entity/SpawnApi	entity/ArrivalHooks,entity/ArrivalPolicy	-	Профиль старого мира и пятый аргумент finalizeSpawn
+entity/WalkerBase	entity/WalkerEntity	-	Сигнатура выпадения добычи, размеры, атрибуты и методы сущности
+face/PeeperData	face/Peeper	-	Регистрация синхронизируемого поля без Builder
+food/FoodEffects	food/FoodSafety	-	Извлечение эффекта из нативной пары
+food/MealProperties	food/FoodData	-	Свойства еды и длительность использования предмета
+item/EnchantmentAccess	item/Enchantments	-	Нативные объекты зачарований
+item/PickaxeData	item/PickaxeRules	marked(ItemStack,String) != &&	Старые ключи имени, описания и метки кирки
+mixin/FireworkGameEvent	perception/Hearing	gameEvent(GameEvent,Entity) ==	Сигнатура GameEvent вместо Holder
+mixin/SynchedEntityDataAccess	okno/ReplicaUpdates	-	Доступ к карте синхронизированных данных
+move/BreakSpeed	move/Breaking	-	Нейтральные значения отсутствующих атрибутов добычи
+okno/WindowData	okno/WindowFields,okno/ReplicaUpdates	-	Карта полей, сериализация ItemStack, GameProfile и DataValue
+perception/Ears	perception/Hearing	thisName(GameEvent) ==	Тип события, поиск ключа и сравнение без Holder
+platform/ClientApi	platform/Client	-	Сигнатуры HUD и регистрации меню
+platform/PacketFormat	platform/PacketProtocol	-	Идентификаторы, пределы полей, порядок каналов и профиль протокола
+platform/PacketKind	platform/Network	-	Связка класса сообщения с его ID и кодеком
+platform/PacketTransport	platform/Network	-	Контракт старого канала на основе FriendlyByteBuf
+platform/PlatformTransport	platform/Platform	-	Типы сообщений, язык клиента и перемещение между измерениями
+platform/SavedRecord	entity/AiStorage	-	Сигнатуры сохранения и загрузки SavedData
+platform/WirePacket	platform/Network	-	Старые методы id и write
+skills/FriendshipStacks	skills/StoredItems	-	Кодирование предметов через save и of
+skills/SkillPackets	skills/SkillSnapshot	-	Файловый NBT и префикс подтверждения у снимка
+task/CombatItems	task/Fight	armorSlot(EquipmentSlot) ==; bane(Entity) && == instanceof; smite(Entity) && == instanceof	Тип цели через MobType, слот брони и вызов ProjectileUtil
+task/EncounterProgress	task/FogRetreat	-	Старый тип достижения
+task/Meal	task/Eat	bowlFood(ItemStack) instanceof*2 ||; remainder(ItemStack) ?:	Типы супа и остаток предмета до компонентов еды
+task/RecipeInputs	task/OrderPlanner,task/PlankRecipe	grid(int,int,List<ItemStack>) < for	Плоский Recipe без holder, сборка результата и предварительное заполнение сетки
+task/RepairState	task/HomeRepair	-	Реестр для чтения сохранённого состояния блока
+task/StockItems	task/StockTools	tool(ItemStack) instanceof	Класс DiggerItem и прежнее имя травы
+task/StructureBindings	task/TrialContent	-	Получение ключей по ссылкам текущего чанка

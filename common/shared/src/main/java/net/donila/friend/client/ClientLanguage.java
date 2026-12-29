@@ -1,7 +1,6 @@
 package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
-import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.client.Minecraft;
 
@@ -11,7 +10,7 @@ public final class ClientLanguage {
     private ClientLanguage() {}
 
     static boolean supported() {
-        return Platform.get().canSendToServer(PlayerLanguage.channel());
+        return PlayerLanguage.KIND.canSendToServer();
     }
 
     public static void tick(Minecraft game) {

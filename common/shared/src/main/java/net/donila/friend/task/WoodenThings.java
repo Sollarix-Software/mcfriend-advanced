@@ -304,7 +304,8 @@ public final class WoodenThings extends ToolOrders {
     }
 
     static ItemStack plankFrom(ServerLevel world3, ItemStack log) {
-        return PlankRecipe.plankFrom(world3, log);
+        ItemStack result = PlankRecipe.craftSingle(world3, log.copyWithCount(1));
+        return !result.isEmpty() && plank(result) ? result : ItemStack.EMPTY;
     }
 
     static int inPlank(BoryaEntity who, ServerLevel world, int must) {

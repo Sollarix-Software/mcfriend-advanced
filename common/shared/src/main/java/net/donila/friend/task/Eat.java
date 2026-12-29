@@ -1,8 +1,11 @@
 package net.donila.friend.task;
+
+import net.donila.friend.food.FoodSafety;
 import net.donila.friend.platform.GameCompat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -106,11 +109,25 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     ItemStack oneMeal(ItemStack what) { return what.copyWithCount(1); }
     void clearSlot(BoryaEntity who, int i) { who.bag().setItem(i, ItemStack.EMPTY); }
     double consume(BoryaEntity who) {
-        ItemStack portion = this.food.copyWithCount(1);
-        double give = Food.eat(who.bag(), this.food);
-        if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-            Meal.remainder(who, portion);
+        // Normally the animation stops one tick early. Some items finish on the visual
+        // copy anyway and have already produced their container.
+        boolean finishedInHand = inHand && (costume.isEmpty() || handStack(who) != costume);
+        return consume(who.bag(), food, finishedInHand,
+            portion -> net.donila.friend.module.delight.DelightModule.ate(who, portion),
+            rest -> HouseholdChests.placedThing(who, rest));
+    }
+
+    static double consume(Container bag, ItemStack food, boolean finishedInHand,
+                          Consumer<ItemStack> reaction, Consumer<ItemStack> store) {
+        ItemStack portion = food.copyWithCount(1);
+        double give = Food.eat(bag, food);
+        if (give <= 0) return give;
+        if (!finishedInHand) {
+            ItemStack rest = Meal.bowlFood(portion) ? new ItemStack(Items.BOWL) : Meal.remainder(portion);
+            // Never mutate a component's own stack or manufacture another portion of the food.
+            if (!rest.isEmpty() && !rest.is(portion.getItem())) store.accept(rest.copyWithCount(1));
         }
+        reaction.accept(portion);
         return give;
     }
 
@@ -162,7 +179,7 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     BlockPos fixed(BlockPos pos) { return pos.immutable(); }
     int age(BoryaEntity who) { return who.tickCount; }
     void eatApple(BoryaEntity who, ServerLevel world, ItemStack s) {
-        Meal.finish(who, world, s);
+        Meal.finish(who, world, s.copyWithCount(1));
         s.shrink(1);
     }
     int random(BoryaEntity who, int bound) { return who.getRandom().nextInt(bound); }
@@ -228,7 +245,8 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     }
 
     static boolean bad(ItemStack s) {
-        return Meal.bad(s);
+        // The raw chicken exception applies only to Borya, not to the storage filter.
+        return !s.is(Items.CHICKEN) && FoodSafety.poisons(s);
     }
 
     static boolean special(ItemStack s) {

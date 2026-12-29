@@ -18,11 +18,13 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(stable["fabric-1.20.1"], 17)
         self.assertEqual(stable, {name: TARGETS[name]["java"] for name in ALL})
         for name, row in TARGETS.items():
-            self.assertIn(row["status"], {"planned", "unavailable", "experimental", "testing", "stable"})
+            self.assertIn(row["status"], {"planned", "unavailable", "adapters", "experimental", "testing", "stable"})
             if row["status"] in {"planned", "unavailable"}:
                 self.assertNotIn("project", row)
             else:
                 self.assertTrue((ROOT / row["project"] / "build.gradle").is_file(), name)
+                if "pipeline" in row:
+                    self.assertTrue((ROOT / row["pipeline"]).is_file(), name)
 
     def test_routing(self):
         self.assertEqual(affected("core/src/main/java/Rules.java"), ALL)
@@ -37,15 +39,17 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(experimental_targets([path]), set())
 
     def test_ports(self):
-        ports = {"fabric-26.4.1"}
+        ports = {name for name, row in TARGETS.items() if row["status"] in {"experimental", "testing"}}
+        self.assertIn("fabric-26.4.1", ports)
+        modern = {name for name in ports if "-26." in name}
         self.assertEqual(experimental_targets(["core/Rules.java"]), ports)
         self.assertEqual(experimental_targets(["common/gameplay/Tree.java"]), ports)
         self.assertEqual(affected("adapters/game/v121/GameCompat.java"), CURRENT)
         self.assertEqual(affected("adapters/minecraft/v120/EntityCompat.java"), BACKPORT)
-        self.assertEqual(experimental_targets(["adapters/game/v121/GameCompat.java"]), {"fabric-26.4.1"})
-        self.assertEqual(experimental_targets(["adapters/minecraft/v26/FurnaceData.java"]), {"fabric-26.4.1"})
+        self.assertEqual(experimental_targets(["adapters/game/v121/GameCompat.java"]), ports)
+        self.assertEqual(experimental_targets(["adapters/furnace/v26/FurnaceData.java"]), modern)
         self.assertEqual(experimental_targets(["common/shared/Skills.java"]), ports)
-        self.assertEqual(experimental_targets(["common/src/main/java/Skills.java"]), {"fabric-26.4.1"})
+        self.assertEqual(experimental_targets(["common/src/main/java/Skills.java"]), ports)
         self.assertEqual(experimental_targets(["adapters/nbt/v120/Tag.java"]), set())
         self.assertEqual(affected("adapters/nbt/v120/Tag.java"), CURRENT | BACKPORT)
         self.assertEqual(affected("loaders/fabric-1.20.1/build.gradle"), {"fabric-1.20.1"})
@@ -63,7 +67,7 @@ class TargetTests(unittest.TestCase):
             r"\.toShortString\s*\(|::toShortString\b|\bVec3d\.fromPolar\s*\(|"
             r"\.(getItemAge|getHitSound|getClientFuseTime|getMatchingStacksClient|readString)\(\)"
         )
-        for root in ("common/gameplay", "versions/1.16.5/common"):
+        for root in ("common/gameplay", "adapters/bindings/v116"):
             sources = ROOT / root / "src/main/java/net/donila/friend"
             for path in sources.rglob("*.java"):
                 if "client" not in path.relative_to(sources).parts:
@@ -81,8 +85,8 @@ class TargetTests(unittest.TestCase):
                     names.add(path.stem)
             return names
 
-        legacy = cycles("versions/1.16.5/common")
-        for root in ("common/shared", "common", "versions/forge-1.20.1/common"):
+        legacy = cycles("adapters/bindings/v116")
+        for root in ("common/shared", "common", "adapters/bindings/v120"):
             self.assertEqual(legacy & cycles(root), set(), root)
 
     def test_stale_nested_classes(self):
@@ -111,6 +115,22 @@ class TargetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "skills/BoryaSkills.class"):
             verify_classes([], TARGETS["fabric-1.16.5"])
 
+    def test_modern_jars(self):
+        for name in sorted(BACKPORT):
+            with self.subTest(target=name), self.assertRaisesRegex(ValueError, "platform/PacketTransport.class"):
+                verify_classes([], TARGETS[name])
+        for name in sorted(BACKPORT | CURRENT):
+            with self.subTest(target=name):
+                with self.assertRaisesRegex(ValueError, "skills/SkillSnapshot.class"):
+                    verify_classes([], TARGETS[name])
+                for obsolete in ("task/OrderFactories", "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Type",
+                                 "platform/Network$Reader", "debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
+                                 "platform/GameIds", "module/recovery/RecoveryChannel", "skills/SkillPackets$Purchase",
+                                 "skills/SkillPackets$Buy", "skills/SkillPackets$Notice", "skills/SkillPackets$ShowTier",
+                                 "skills/SkillPackets$ShowTree", "skills/SkillPackets$MineView"):
+                    with self.assertRaisesRegex(ValueError, "Stale classes"):
+                        verify_classes(["net/donila/friend/" + obsolete + ".class"], TARGETS[name])
+
     def test_sources(self):
         def files(root):
             base = ROOT / root / "src/main/java"
@@ -123,8 +143,7 @@ class TargetTests(unittest.TestCase):
         core |= gameplay
         shared = files("common/shared")
         self.assertFalse(core & shared)
-        by_version = {"1.16.5": "versions/1.16.5/common", "1.20.1": "versions/forge-1.20.1/common",
-                      "1.21.1": "common", "26.4.1": "common"}
+        by_version = {"1.16.5": "adapters/bindings/v116", "1.20.1": "adapters/bindings/v120"}
         variants = {}
         for name, row in TARGETS.items():
             if "project" not in row:
@@ -133,13 +152,15 @@ class TargetTests(unittest.TestCase):
             sources = core.copy()
             if version != "1.16.5":
                 sources.update(shared)
-            local = files(by_version[version])
+            local = files(by_version.get(version, "common"))
             self.assertFalse(sources & local, name)
             sources.update(local)
             for kind, variant in row.get("adapters", {}).items():
                 adapter = files(f"adapters/{kind}/{variant}")
                 self.assertFalse(sources & adapter, name)
-                self.assertEqual(variants.setdefault(kind, adapter), adapter, name)
+                # The 1.20 binding has IDs and furnace data in the same source set.
+                group = (kind, version == "1.20.1" and kind == "minecraft")
+                self.assertEqual(variants.setdefault(group, adapter), adapter, name)
                 sources.update(adapter)
 
 

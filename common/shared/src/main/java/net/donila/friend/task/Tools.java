@@ -31,6 +31,7 @@ import net.minecraft.world.item.Tiers;
 
 public final class Tools extends ToolGifts {
     private ListTag raw;
+    private final ListTag unavailable = new ListTag();
     private Provider registries;
 
     static final class Pending {
@@ -92,10 +93,12 @@ public final class Tools extends ToolGifts {
             for (int i = 0; i < this.raw.size(); i++) {
                 CompoundTag entry = this.raw.getCompound(i);
                 CompoundTag stored = NbtCompat.contains(entry, "Предмет", 10) ? entry.getCompound("Предмет") : entry;
-                ItemStack stack = net.donila.friend.skills.FriendshipStacks.read(this.registries, stored);
+                ItemStack stack = net.donila.friend.skills.StoredItems.read(this.registries, stored);
                 if (!stack.isEmpty()) {
                     UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
                     pending.temporaryGifts.put(stack, giver);
+                } else {
+                    unavailable.add(entry.copy());
                 }
             }
             this.raw = null;
@@ -180,14 +183,14 @@ public final class Tools extends ToolGifts {
 
         writePhrases(whenName::putLong);
         i2.put("Фраза", whenName);
-        ListTag thing = this.raw != null ? this.raw.copy() : new ListTag();
+        ListTag thing = this.raw != null ? this.raw.copy() : unavailable.copy();
         if (this.registries != null) {
             for (Map.Entry<ItemStack, UUID> entry : pending.temporaryGifts.entrySet()) {
                 CompoundTag stored = new CompoundTag();
                 if (entry.getValue() != null) {
                     stored.putUUID("Даритель", entry.getValue());
                 }
-                stored.put("Предмет", net.donila.friend.skills.FriendshipStacks.save(this.registries, entry.getKey()));
+                stored.put("Предмет", net.donila.friend.skills.StoredItems.save(this.registries, entry.getKey()));
                 thing.add(stored);
             }
         }
@@ -202,6 +205,7 @@ public final class Tools extends ToolGifts {
         CompoundTag i2 = TAG.getCompound("Инструменты");
         CompoundTag whenName = i2.getCompound("Фраза");
         reset(whenName::contains, r2 -> whenName.getLong(r2.name));
+        unavailable.clear();
         this.raw = i2.contains("Некуда") ? NbtCompat.list(i2, "Некуда", 10).copy() : null;
     }
 

@@ -332,7 +332,7 @@ public final class Fight extends BattleMoves<Mob, BlockPos, LivingEntity, Abstra
     ItemStack held(BoryaEntity who) { return who.getMainHandItem(); }
     boolean unarmed(BoryaEntity who) { return who.getMainHandItem().isEmpty(); }
     AbstractArrow createArrow(BoryaEntity who, ItemStack bow) {
-        AbstractArrow arrow = CombatItems.arrow(who, bow);
+        AbstractArrow arrow = CombatItems.arrow(who, bow, new ItemStack(Items.ARROW), 1.0F);
         arrow.pickup = Gear.endless(bow) ? Pickup.CREATIVE_ONLY : Pickup.ALLOWED;
         return arrow;
     }

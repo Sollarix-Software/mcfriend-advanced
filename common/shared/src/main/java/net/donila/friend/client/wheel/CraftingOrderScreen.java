@@ -61,7 +61,7 @@ final class CraftingOrderScreen extends Screen {
     private void send(Action action) {
         CraftingOrderRequest request = OrderForm.request(action, item.getValue(), quantity.getValue(), CraftingOrderScreen::knownItem);
         if (request == null) return;
-        if (Platform.get().canSendToServer(CraftingOrderRequest.channel())) {
+        if (CraftingOrderRequest.KIND.canSendToServer()) {
             Platform.get().sendToServer(request);
         }
         onClose();

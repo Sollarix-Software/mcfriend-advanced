@@ -76,6 +76,15 @@ public final class SkillPurchases {
         return true;
     }
 
+    static boolean knownNode(String branch, String id) {
+        return node(OpenSkills.FIGHT.equals(branch) ? FIGHT : MINE, id) != null;
+    }
+
+    static boolean knownWall(String branch, int wall) {
+        int count = OpenSkills.FIGHT.equals(branch) ? FightProgress.NEED.length : MineProgress.NEED.length;
+        return wall >= 1 && wall <= count;
+    }
+
     /**
      * Окно боя или шахты показало стенки и узлы. Список только растёт, и в него попадает лишь то, что
      * окно и само туда кладёт: открытые стенки, доступные и взятые узлы.
@@ -93,7 +102,7 @@ public final class SkillPurchases {
         Set<Integer> newWalls = new LinkedHashSet<>(oldWalls == null ? List.of() : oldWalls);
         Set<String> newNodes = new LinkedHashSet<>(oldNodes == null ? List.of() : oldNodes);
         for (int wall : walls) {
-            if (wall >= 1 && wall <= need.length && wallOpens(tree, need, branch, wall)) {
+            if (knownWall(branch, wall) && wallOpens(tree, need, branch, wall)) {
                 newWalls.add(wall);
             }
         }

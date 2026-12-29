@@ -14,7 +14,7 @@ public final class BoryaBedSync {
     public static void tick(MinecraftServer server) {
         BedSchedule.sync(server.getTickCount(), server.getAllLevels(), ServerLevel::players,
             BoryaBedSync::bed, ServerPlayer::getUUID, (player, bed) -> {
-                if (!Platform.get().canSend(player, BoryaBeds.channel())) return false;
+                if (!BoryaBeds.KIND.canSend(player)) return false;
                 Platform.get().sendToPlayer(player, new BoryaBeds(bed));
                 return true;
             });

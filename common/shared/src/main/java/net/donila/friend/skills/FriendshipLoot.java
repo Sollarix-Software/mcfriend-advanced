@@ -53,11 +53,12 @@ public final class FriendshipLoot {
 
     public static void save(BoryaEntity borya, CompoundTag nbt) {
         State state = borya.friendshipState();
+        state.unread.save(nbt);
         if (state.lootOwner != null && (state.lootDeath != null || hasRescued(borya) || !state.pendingLootNotice.isEmpty())) {
             nbt.putUUID("lootGuardOwner", state.lootOwner);
         }
         if (state.giftOffered && !state.pendingGift.isEmpty()) {
-            nbt.put("pendingGift", FriendshipStacks.save(borya, state.pendingGift));
+            nbt.put("pendingGift", StoredItems.save(borya, state.pendingGift));
             nbt.putLong("giftOfferUntil", state.giftOfferUntil);
         }
         nbt.putLong("apologyUntil", state.apologyUntil);
@@ -66,7 +67,7 @@ public final class FriendshipLoot {
             state.rescuedAmounts.forEach((slot, stack) -> {
                 CompoundTag entry = new CompoundTag();
                 entry.putInt("Slot", slot);
-                entry.put("Stack", FriendshipStacks.save(borya, stack));
+                entry.put("Stack", StoredItems.save(borya, stack));
                 amounts.add(entry);
             });
             nbt.put("rescuedAmounts", amounts);
@@ -83,12 +84,19 @@ public final class FriendshipLoot {
 
     public static void load(BoryaEntity borya, CompoundTag nbt) {
         State state = borya.friendshipState();
+        state.unread.load(nbt);
         state.lootOwner = nbt.hasUUID("lootGuardOwner") ? nbt.getUUID("lootGuardOwner") : null;
         state.apologyUntil = nbt.getLong("apologyUntil");
         state.pendingGift = NbtCompat.contains(nbt, "pendingGift", 10)
-            ? FriendshipStacks.load(borya, nbt.getCompound("pendingGift")).orElse(ItemStack.EMPTY)
+            ? StoredItems.load(borya, nbt.getCompound("pendingGift")).orElse(ItemStack.EMPTY)
             : ItemStack.EMPTY;
         state.giftOffered = !state.pendingGift.isEmpty();
+        if (!state.giftOffered && NbtCompat.contains(nbt, "pendingGift", 10)) {
+            CompoundTag entry = new CompoundTag();
+            entry.put("pendingGift", nbt.getCompound("pendingGift"));
+            entry.putLong("giftOfferUntil", nbt.getLong("giftOfferUntil"));
+            state.unread.keep(entry);
+        }
         state.giftOfferUntil = nbt.getLong("giftOfferUntil");
         state.rescuedSlots.clear();
         state.rescuedAmounts.clear();
@@ -96,8 +104,12 @@ public final class FriendshipLoot {
         for (int i = 0; i < amounts.size(); i++) {
             CompoundTag entry = amounts.getCompound(i);
             int slot = entry.getInt("Slot");
-            FriendshipStacks.load(borya, entry.getCompound("Stack"))
-                .ifPresent(stack -> state.rescuedAmounts.put(slot, stack));
+            StoredItems.load(borya, entry.getCompound("Stack"))
+                .ifPresentOrElse(stack -> state.rescuedAmounts.put(slot, stack), () -> {
+                    CompoundTag saved = entry.copy();
+                    if (state.lootOwner != null) saved.putUUID("lootGuardOwner", state.lootOwner);
+                    state.unread.keep(saved);
+                });
         }
         if (nbt.contains("rescuedLootOwner")) {
             STORE.restore(borya.bag(), state.marks, nbt.getIntArray("rescuedLootOwner"), !nbt.contains("rescuedAmounts"));
@@ -165,6 +177,7 @@ public final class FriendshipLoot {
     };
 
     public static final class State extends LootRecovery.Guard<BlockPos> {
+        private final StoredItems.Recovery unread = new StoredItems.Recovery("FriendshipItemRecovery");
         private final RescueStore.Marks<ItemStack> marks = new RescueStore.Marks<>();
         private final Map<Integer, ItemStack> rescuedAmounts = marks.amounts;
         public final List<Integer> rescuedSlots = marks.slots;

@@ -15,6 +15,10 @@ public final class NbtCompat {
         return compound.getLongArray(key);
     }
 
+    public static boolean flag(CompoundTag compound, String key) {
+        return compound.getBoolean(key);
+    }
+
     public static boolean contains(CompoundTag compound, String key, int type) {
         return compound.contains(key, type);
     }

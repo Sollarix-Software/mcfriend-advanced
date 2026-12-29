@@ -1,0 +1,110 @@
+package net.donila.friend.entity;
+
+import java.util.UUID;
+import net.donila.friend.platform.Platform;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+public abstract class CompanionBindings extends CompanionState {
+    CompanionBindings(WalkerEntity.Spawn spawn) { super(spawn); }
+
+    // Keep the original data accessor order for this wire protocol.
+    static final EntityDataAccessor<java.util.Optional<UUID>> OWNER =
+        SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.OPTIONAL_UUID);
+    static final EntityDataAccessor<CompoundTag> FACE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.COMPOUND_TAG);
+    static final EntityDataAccessor<CompoundTag> SAYS = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.COMPOUND_TAG);
+    static final EntityDataAccessor<Integer> VEIN = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Float> VEIN_HOLD = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.FLOAT);
+    static final EntityDataAccessor<Integer> LIE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Boolean> SHOWS = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Boolean> LOOKS = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Boolean> TIGHT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Boolean> FALLEN_STATE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.FLOAT);
+    static final EntityDataAccessor<ItemStack> HAND_LIGHT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.ITEM_STACK);
+    static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> BASE_SKIN = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+
+    private static final String SLOW_SHIELD_NAME = CompanionDefaults.SHIELD_SLOW.toString();
+    static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(SLOW_SHIELD_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+    static final AttributeModifier SHIELD_MODIFIER =
+        new AttributeModifier(SHIELD_SLOW, SLOW_SHIELD_NAME, SHIELD_SPEED_PENALTY, Operation.MULTIPLY_TOTAL);
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        CompanionDefaults.apply(this.entityData::define, FALLEN_STATE);
+    }
+
+    public boolean perished() {
+        return this.entityData.get(FALLEN_STATE);
+    }
+
+    void restoreDeath(boolean dead) {
+        this.entityData.set(FALLEN_STATE, dead);
+    }
+
+    @Override
+    public double getMyRidingOffset() {
+        return CompanionBody.ridingOffset(CompanionWorld.boat(getVehicle()) != null, super::getMyRidingOffset);
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean teleport) {
+        snapIfDistant(x, y, z);
+        super.lerpTo(x, y, z, yaw, pitch, interpolationSteps, teleport);
+    }
+
+    abstract void snapIfDistant(double x, double y, double z);
+
+    @Override
+    public boolean canChangeDimensions() {
+        return true;
+    }
+
+    @Override
+    public Entity changeDimension(ServerLevel newName) {
+        return CompanionWorld.permits(newName)
+            ? super.changeDimension(newName) : null;
+    }
+
+    final void transferHome(ServerLevel top, double x, double y, double z) {
+        Platform.get().moveToDimension(this, top, new Vec3(x, y, z), getYRot(), getXRot());
+    }
+
+    void wearShield(InteractionHand hand, int wear) {
+        this.useItem.hurtAndBreak(wear, this, entity -> {});
+    }
+
+    void wearArmor(DamageSource source, float amount, EquipmentSlot[] slots) {
+        int wear = armorWear(amount);
+        boolean fire = source.is(DamageTypeTags.IS_FIRE);
+        CompanionWear.manual(slots, this::getItemBySlot, stack -> canWear(stack, fire),
+            (stack, slot) -> stack.hurtAndBreak(wear, this, entity -> entity.broadcastBreakEvent(slot)),
+            (item, slot) -> brokenSlot(item, slot, true));
+    }
+
+    static boolean canWear(ItemStack stack, boolean fire) {
+        return CompanionWear.eligible(stack, stack.getItem() instanceof ArmorItem, fire, stack.getItem().isFireResistant());
+    }
+
+    abstract void brokenSlot(Item item, EquipmentSlot slot, boolean armor);
+
+    static final boolean WATCH_EXTERNAL_WEAR = true;
+}

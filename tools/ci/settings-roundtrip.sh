@@ -13,5 +13,5 @@ run_probe() (
   bash gradlew -I "$root/tools/ci/settings-acceptance.gradle" settingsAcceptance "$@"
 )
 run_probe loaders/fabric-1.21.1 fabric-1.21.1 write "$@"
-run_probe versions/1.16.5/fabric fabric-1.16.5 edit "$@"
+run_probe loaders/fabric-1.16.5 fabric-1.16.5 edit "$@"
 run_probe loaders/fabric-1.21.1 fabric-1.21.1 read "$@"

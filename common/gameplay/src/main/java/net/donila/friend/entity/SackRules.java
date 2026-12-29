@@ -12,13 +12,27 @@ import net.donila.friend.wood.Axes;
  */
 public abstract class SackRules<S> extends SackContainer {
     abstract S readSlot(int slot);
-    abstract void writeSlot(int slot, S value);
+    abstract void storeSlot(int slot, S value);
+
+    // Native setters can call setChanged/markDirty before both halves of a swap are stored.
+    // Only the enclosing operation may notify listeners after the bag is consistent.
+    private boolean writingSlot;
+    final boolean writingSlot() { return writingSlot; }
+
+    private void writeSlot(int slot, S value) {
+        writingSlot = true;
+        try {
+            storeSlot(slot, value);
+        } finally {
+            writingSlot = false;
+        }
+    }
+
     abstract S emptyStack();
     abstract boolean empty(S value);
     abstract boolean compatible(S first, S second);
     abstract int amount(S value);
-    abstract int maximum(S value);
-    abstract int limitPerSlot();
+    abstract int capacity(S value);
     abstract void move(S from, S to, int amount);
     abstract S split(S value, int amount);
     abstract int kind(S value);
@@ -116,7 +130,7 @@ public abstract class SackRules<S> extends SackContainer {
         for (int i = 0; i < ALL; i++) {
             if (!availableSlot(i)) continue;
             S there2 = readSlot(i);
-            if (empty(there2) ? fits(i, stack) : compatible(there2, stack) && amount(there2) < maximum(there2)) {
+            if (empty(there2) ? fits(i, stack) && capacity(stack) > 0 : compatible(there2, stack) && amount(there2) < capacity(there2)) {
                 return true;
             }
         }
@@ -142,7 +156,7 @@ public abstract class SackRules<S> extends SackContainer {
 
             S there2 = readSlot(i);
             if (!empty(there2) && compatible(there2, s)) {
-                int fits = Math.min(maximum(there2), limitPerSlot()) - amount(there2);
+                int fits = capacity(there2) - amount(there2);
                 if (fits > 0) {
                     int n = Math.min(fits, amount(s));
                     move(s, there2, n);
@@ -157,7 +171,8 @@ public abstract class SackRules<S> extends SackContainer {
             }
 
             if (empty(readSlot(i))) {
-                int max = Math.min(maximum(s), limitPerSlot());
+                int max = capacity(s);
+                if (max == 0) continue;
                 if (amount(s) <= max) {
                     writeSlot(i, s);
                     return emptyStack();
@@ -227,7 +242,7 @@ public abstract class SackRules<S> extends SackContainer {
             }
         }
 
-        was |= this.collectMoreBlock();
+        was |= this.gatherBlocks();
         if (was) {
             changedBag();
         }
@@ -288,6 +303,12 @@ public abstract class SackRules<S> extends SackContainer {
     }
 
     public boolean collectMoreBlock() {
+        boolean moved = gatherBlocks();
+        if (moved) changedBag();
+        return moved;
+    }
+
+    private boolean gatherBlocks() {
         boolean movedOver = false;
 
         for (int material = 0; material < 2; material++) {
@@ -296,8 +317,14 @@ public abstract class SackRules<S> extends SackContainer {
                     for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
                         S s = readSlot(i);
                         if (matchesBlock(s, material == 0)) {
-                            writeSlot(ya, s);
-                            writeSlot(i, emptyStack());
+                            int max = capacity(s);
+                            if (max == 0) continue;
+                            if (amount(s) > max) {
+                                writeSlot(ya, split(s, max));
+                            } else {
+                                writeSlot(ya, s);
+                                writeSlot(i, emptyStack());
+                            }
                             movedOver = true;
                             break;
                         }
@@ -309,10 +336,10 @@ public abstract class SackRules<S> extends SackContainer {
         for (int ya : BLOCK) {
             S there2 = readSlot(ya);
             if (buildingBlock(there2)) {
-                for (int i = 0; i < USUALLY2 && amount(there2) < maximum(there2); i++) {
+                for (int i = 0; i < USUALLY2 && amount(there2) < capacity(there2); i++) {
                     S s = readSlot(i);
                     if (!empty(s) && compatible(there2, s)) {
-                        int n = Math.min(maximum(there2) - amount(there2), amount(s));
+                        int n = Math.min(capacity(there2) - amount(there2), amount(s));
                         move(s, there2, n);
                         if (empty(s)) {
                             writeSlot(i, emptyStack());
@@ -322,10 +349,6 @@ public abstract class SackRules<S> extends SackContainer {
                     }
                 }
             }
-        }
-
-        if (movedOver) {
-            changedBag();
         }
 
         return movedOver;

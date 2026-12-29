@@ -35,13 +35,16 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
         return player == null ? null : player.getUUID();
     }
     @Override UUID giver(BoryaEntity.PickedUp pickup) { return pickup.offFrom().getUUID(); }
-    @Override boolean matchesDebt(BoryaEntity.PickedUp pickup) { return approachDebt(pickup.what()); }
+    @Override boolean matchesDebt(BoryaEntity who, BoryaEntity.PickedUp pickup) { return approachDebt(who, pickup.what()); }
 
     @Override boolean noFurnace(BoryaEntity who, ServerLevel world) {
-        return Furnace.choice(who, world, ProductionSite.centerOf(who.home().home())) == null;
+        return smelter2() == null && Furnace.choice(who, world, ProductionSite.centerOf(who.home().home())) == null;
     }
     @Override boolean loaded(ServerLevel world, BlockPos pos) { return world.isLoaded(pos); }
     @Override AbstractFurnaceBlockEntity station(ServerLevel world, BlockPos pos) { return Furnace.there(world, pos); }
+    @Override boolean locked(ServerLevel world, AbstractFurnaceBlockEntity furnace) {
+        return !net.donila.friend.box.Box.unlocked(world, furnace);
+    }
     @Override int ore(AbstractFurnaceBlockEntity furnace) { return Furnace.ore(furnace); }
     @Override int ingots(AbstractFurnaceBlockEntity furnace) { return Furnace.ingot(furnace); }
     @Override int fuelCount(AbstractFurnaceBlockEntity furnace) { return furnace.getItem(1).getCount(); }
@@ -64,7 +67,7 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
     }
 
     @Override boolean iron(ItemStack s) { return IronThings.iron(s); }
-    @Override boolean depositFuel(ItemStack s) {
+    @Override boolean depositFuel(BoryaEntity who, ItemStack s) {
         return s.is(debtThing) || AbstractFurnaceBlockEntity.isFuel(s);
     }
 

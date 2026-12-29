@@ -364,6 +364,11 @@ public abstract class CompanionState extends WalkerEntity {
         stopShieldUse();
     }
 
+    // Vanilla doHurtEquipment, for versions that only implement armor wear on players.
+    static int armorWear(float amount) {
+        return amount > 0.0F ? (int)Math.max(1.0F, amount / 4.0F) : 0;
+    }
+
     static int shieldWear(float amount) {
         return amount < 3.0F ? 0 : 1 + (int)Math.floor(amount);
     }

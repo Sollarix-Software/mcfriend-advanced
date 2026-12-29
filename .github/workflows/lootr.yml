@@ -8,6 +8,10 @@ on:
     paths:
       - 'loaders/fabric-1.21.1/**/Lootr*.java'
       - 'common/**/Lootr*.java'
+      - 'common/**/TaskIntegrations.java'
+      - 'common/**/TaskCatalog.java'
+      - 'common/**/WheelExtras.java'
+      - 'common/**/WheelOrder.java'
       - 'tools/ci/lootr/**'
       - 'tools/ci/lootr_server.py'
 

@@ -1,5 +1,7 @@
 package net.donila.friend.client;
 
+import net.donila.friend.entity.CompanionLooks;
+
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -38,16 +40,10 @@ public class BoryaRenderer extends WalkerRenderer {
     @Override
     protected int getModelTint(AvatarRenderState state) {
         int color = super.getModelTint(state);
-        int coat = ((WalkerRenderState)state).coat;
-        if (coat < 0 || coat >= 16) return color;
-        int dye = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(net.minecraft.world.item.DyeColor.byId(coat));
-        int red = ((dye >> 16 & 255) * 3 + 255) / 4;
-        int green = ((dye >> 8 & 255) * 3 + 255) / 4;
-        int blue = ((dye & 255) * 3 + 255) / 4;
-        return color & 0xff000000
-                | ((color >> 16 & 255) * red / 255) << 16
-                | ((color >> 8 & 255) * green / 255) << 8
-                | (color & 255) * blue / 255;
+        var coat = WalkerAppearance.dye(((WalkerRenderState)state).coat);
+        if (coat == null) return color;
+        int dye = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(coat);
+        return CompanionLooks.tintArgb(color, dye);
     }
 
     @Override

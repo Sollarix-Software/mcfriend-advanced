@@ -83,10 +83,10 @@
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
-| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
-| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `loaders/forge-1.20.1/` | 17 |
+| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `loaders/forge-1.20.1/` (`-Ploader=neoforge`) | 17 |
+| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `loaders/fabric-1.16.5/` | 21 |
+| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `loaders/forge-1.16.5/` | 8 |
 
 На 1.20.1 и 1.16.5 откройте R, чтобы увидеть цель и этап вылазки в шахту. Завершить её может игрок, который отправил Борю.
 
@@ -97,7 +97,7 @@ Fabric 26.4.1 пока экспериментальный. Подробност�
 
 Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
 `common/src/main/resources`: сборки 1.20.1 и 1.16.5 подтягивают их сами. Если версии нужен свой
-вариант файла, он кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий.
+вариант файла, он кладётся по тому же пути в `adapters/bindings/*/src/main/resources` и перекрывает общий.
 
 ### Структура
 
@@ -113,10 +113,18 @@ loaders/
   fabric-1.21.1/               вход, твики, сеть, события, реестр
   forge-1.21.1/                официальные имена Mojang, без reobf
   neoforge-1.21.1/             миксины объявляются в neoforge.mods.toml
+  fabric-1.16.5/   forge-1.16.5/
+  fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
+  fabric-26.4.1/
 
-versions/
-  forge-1.20.1/                common/ + forge/ + probe/ (поиск несовместимостей с API 1.20.1)
-  1.16.5/                      common/ + fabric/ + forge/
+core/
+common/gameplay/
+common/shared/
+common/legacy/
+adapters/bindings/v116/
+adapters/bindings/v120/
+tools/legacy/1.16.5/
+tools/probe-1.20.1/
 
 docs/                          архитектура, вклад, ревью, разрешение автора
 tools/                         build-all.ps1, review.ps1
@@ -142,10 +150,7 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Собрать четыре Gradle-цели по умолчанию сразу и получить таблицу с jar-ами и SHA-256:
-`.\tools\build-all.ps1`. NeoForge 1.20.1 и Fabric 1.16.5 тоже собираются Gradle, но не входят
-в набор целей по умолчанию; Forge 1.16.5 собирается отдельно:
-`.\versions\1.16.5\build.ps1 -Targets forge`.
+Команда `.\tools\build-all.ps1` собирает все восемь целей и выводит размеры и SHA-256 каждого JAR.
 
 Запуск в игре (dev):
 
@@ -153,7 +158,7 @@ cmd /c "gradlew.bat build --console=plain"
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
 cd loaders/forge-1.21.1 ;   cmd /c "gradlew.bat runClient"
 cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
-cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
+cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 ```
 
 Не собирайте проект, пока открыт `runClient`: `build` чистит `build/classes`, и живой
@@ -172,7 +177,7 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 5. Слияние squash-ом, ветка удаляется.
 
 Подробно — [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) и [`docs/REVIEW.md`](docs/REVIEW.md).
-Порт на новый лоадер или версию живёт в `loaders/` или `versions/`, общий код при этом
+Порт на новый лоадер или версию живёт в `loaders/` или `adapters/`, общий код при этом
 не трогается без необходимости.
 
 Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).

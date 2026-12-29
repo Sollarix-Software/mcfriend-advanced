@@ -50,4 +50,17 @@ public final class CompanionLooks {
     public static int skin(int id) { return id >= 0 && id < SKINS ? id : -1; }
     public static int coat(int id) { return id >= 0 && id < 16 ? id : -1; }
     public static float tint(float channel) { return (channel * 3.0F + 1.0F) / 4.0F; }
+
+    /** Apply the same three-parts-dye, one-part-white tint to packed channels. */
+    public static int tintArgb(int argb, int dye) {
+        return argb & 0xff000000
+            | tinted(argb >>> 16, dye >>> 16) << 16
+            | tinted(argb >>> 8, dye >>> 8) << 8
+            | tinted(argb, dye);
+    }
+
+    private static int tinted(int color, int dye) {
+        int multiplier = ((dye & 255) * 3 + 255) / 4;
+        return (color & 255) * multiplier / 255;
+    }
 }

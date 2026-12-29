@@ -21,7 +21,7 @@ abstract class GiftAccess {
     static ItemStack offhand(BoryaEntity who) { return who.getOffhandItem(); }
     static void swing(BoryaEntity who) { who.swing(InteractionHand.OFF_HAND); }
     static boolean same(ItemStack a, ItemStack b) { return GameCompat.same(a, b); }
-    static boolean tool(ItemStack in) { return in.is(ItemTags.SWORDS) || in.is(ItemTags.AXES); }
+    static boolean tool(ItemStack in) { return StockTools.sword(in) || in.is(ItemTags.AXES); }
     static boolean sameWorld(BoryaEntity who, Player player) { return player.level() == who.level(); }
 
     static void display(BoryaEntity who, ItemStack stack) {

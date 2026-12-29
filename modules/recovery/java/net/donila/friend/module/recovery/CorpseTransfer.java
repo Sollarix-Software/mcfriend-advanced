@@ -1,5 +1,6 @@
 package net.donila.friend.module.recovery;
 
+import net.donila.friend.box.Box;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -90,7 +91,7 @@ final class CorpseTransfer {
             ItemStack existing = slots.get(slot);
             if (existing.isEmpty() != empty || !bag.canPlaceItem(slot, remaining)
                     || (!empty && !RecoveryVersion.sameStack(existing, remaining))) continue;
-            int space = Math.min(remaining.getMaxStackSize(), bag.getMaxStackSize()) - existing.getCount();
+            int space = Box.capacity(bag, remaining) - existing.getCount();
             int count = Math.min(space, remaining.getCount());
             if (count <= 0) continue;
             if (empty) {

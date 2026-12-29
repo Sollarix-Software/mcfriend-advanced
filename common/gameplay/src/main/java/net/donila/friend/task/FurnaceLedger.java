@@ -22,6 +22,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     abstract I itemByKey(String name);
     abstract F station(W world, P pos);
     abstract boolean loaded(W world, P pos);
+    boolean locked(W world, F furnace) { return false; }
     abstract boolean noFurnace(BoryaEntity who, W world);
     abstract int ore(F furnace);
     abstract int ingots(F furnace);
@@ -29,7 +30,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     abstract I fuelType(F furnace);
     abstract int fullDuration(W world, F furnace);
     abstract int burnTime(W world, F furnace);
-    abstract boolean depositFuel(S stack);
+    abstract boolean depositFuel(BoryaEntity who, S stack);
     abstract boolean iron(S stack);
     abstract boolean mayReplace(W world, BoryaEntity who, P pos);
     abstract P replacement(W world, BoryaEntity who, P pos);
@@ -41,18 +42,19 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
             wasOre = -1;
             return;
         }
+        if (locked(world, furnace)) return;
         wasOre = ore(furnace);
         wasIngot = ingots(furnace);
         wasFuel = fuelCount(furnace);
         wasFuel2 = fuelType(furnace);
     }
 
-    final boolean approachDebt(S stack) {
-        return debtWhat == IronStock.What.FUEL ? depositFuel(stack) : iron(stack);
+    final boolean approachDebt(BoryaEntity who, S stack) {
+        return debtWhat == IronStock.What.FUEL ? depositFuel(who, stack) : iron(stack);
     }
 
     public final boolean asked3(BoryaEntity who, S stack) {
-        return requested(debt > 0 && approachDebt(stack), iron(stack));
+        return requested(debt > 0 && approachDebt(who, stack), iron(stack));
     }
 
     final void check(BoryaEntity who, W world) { track(who, world); }
@@ -61,6 +63,9 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
         F furnace = station(world, smelter2);
         if (furnace == null) {
             furnaceBroke(who, world);
+        } else if (locked(world, furnace)) {
+            // Access may return later. Preserve the active station and all deposits.
+            return;
         } else if (wasOre < 0) {
             tookOff(world);
         } else {
@@ -73,7 +78,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     }
     abstract UUID user(W world, P pos);
     abstract UUID giver(BoryaEntity.PickedUp pickup);
-    abstract boolean matchesDebt(BoryaEntity.PickedUp pickup);
+    abstract boolean matchesDebt(BoryaEntity who, BoryaEntity.PickedUp pickup);
 
     private final I air;
     private final I ironIngot;
@@ -302,7 +307,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
 
         for (BoryaEntity.PickedUp p : newOne) {
             if (p.offFrom() != null) {
-                if (this.debt > 0 && this.debtWho != null && this.debtWho.equals(giver(p)) && matchesDebt(p)) {
+                if (this.debt > 0 && this.debtWho != null && this.debtWho.equals(giver(p)) && matchesDebt(who, p)) {
                     int n = Math.min(this.debt, p.what().getCount());
                     this.debt -= n;
                     this.recount();
@@ -469,6 +474,11 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     }
 
     void punish(BoryaEntity who, W world3, U who2) {
+        if (smelter2 != null && myInFurnace() > 0) {
+            if (!loaded(world3, smelter2)) return;
+            F furnace = station(world3, smelter2);
+            if (furnace == null || locked(world3, furnace)) return;
+        }
         int tookAway = who2 == null ? 0 : recoverDebt(who2);
         int my2 = this.myInFurnace();
         int ingot = my2 + (this.debtWhat == IronStock.What.FUEL ? 0 : this.debt);

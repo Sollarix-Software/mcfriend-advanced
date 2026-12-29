@@ -3,6 +3,7 @@ import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.item.EnchantmentAccess;
 import net.donila.friend.item.Enchantments;
 import net.donila.friend.talk.Lines;
 import net.minecraft.ChatFormatting;
@@ -19,7 +20,6 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
 
@@ -27,7 +27,7 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
     public Gear() { super(ItemStack.EMPTY); }
 
     public static int tierSword(ItemStack than) {
-        if (than.isEmpty() || !(than.getItem() instanceof SwordItem) || !(than.getItem() instanceof TieredItem t)) return 0;
+        if (than.isEmpty() || !StockTools.sword(than) || !(than.getItem() instanceof TieredItem t)) return 0;
         return bladeTier(t.getTier() == Tiers.WOOD, t.getTier() == Tiers.STONE,
                 t.getTier() == Tiers.IRON || t.getTier() == Tiers.GOLD, t.getTier() == Tiers.DIAMOND);
     }
@@ -46,7 +46,7 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
     static void minusArrow(BoryaEntity who, ItemStack bow) { who.gear().shoot(who, bow); }
 
     static boolean endless(ItemStack BOW) {
-        return CombatItems.infinity(BOW) > 0;
+        return Enchantments.infinity(BOW) > 0;
     }
 
     static ItemStack bestBow(BoryaEntity who) { return who.gear().chooseBow(who); }
@@ -57,9 +57,9 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
 
     public static float damage(ItemStack sword, Entity goals2) {
         return enchanted(damageWithoutEnchant(sword),
-                Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.SHARPNESS),
-                CombatItems.smite(goals2) ? Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.SMITE) : 0,
-                CombatItems.bane(goals2) ? Enchantments.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.BANE_OF_ARTHROPODS) : 0);
+                EnchantmentAccess.levelN(sword, EnchantmentAccess.SHARPNESS),
+                CombatItems.smite(goals2) ? EnchantmentAccess.levelN(sword, EnchantmentAccess.SMITE) : 0,
+                CombatItems.bane(goals2) ? EnchantmentAccess.levelN(sword, net.minecraft.world.item.enchantment.Enchantments.BANE_OF_ARTHROPODS) : 0);
     }
 
     public static float strengthSword(ItemStack sword) { return damage(sword, null); }
@@ -72,7 +72,7 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
 
     static double pointsArmor(ItemStack parts2) {
         return parts2.getItem() instanceof ArmorItem armor
-                ? armorScore(armor.getDefense(), armor.getToughness(), CombatItems.protection(parts2)) : 0;
+                ? armorScore(armor.getDefense(), armor.getToughness(), Enchantments.protection(parts2)) : 0;
     }
 
     static double bonus(BoryaEntity who, boolean arrows, Entity target) {
@@ -201,7 +201,7 @@ public final class Gear extends CombatLoadout<ItemStack, Entity, EquipmentSlot, 
     @Override boolean arrow(ItemStack stack) { return stack.is(Items.ARROW); }
     @Override boolean infinite(ItemStack stack) { return endless(stack); }
     @Override void consume(ItemStack stack) { stack.shrink(1); }
-    @Override int power(ItemStack stack) { return CombatItems.power(stack); }
+    @Override int power(ItemStack stack) { return Enchantments.power(stack); }
     @Override int swordTier(ItemStack stack) { return tierSword(stack); }
     @Override float attack(ItemStack stack, Entity target) { return damage(stack, target); }
     @Override EquipmentSlot[] slots() { return EquipmentSlot.values(); }

@@ -3,11 +3,10 @@ package net.donila.friend.client.skills;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
+import net.donila.friend.glow.TrackPayload;
 import java.util.UUID;
 import net.donila.friend.client.glow.PointerHud;
 import net.donila.friend.client.wheel.WheelScreen;
@@ -59,7 +58,7 @@ public final class ForgeClientAcceptance {
     private static int boryaPointsAfterUnlock;
 
     private enum Stage {
-        TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
+        TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
         OPEN_BUILDING, AWARD_BUILDING_POINTS, BUY_BUILDING_I, BUY_BUILDING_II, CLOSE_BUILDING,
         AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL, DONE
     }
@@ -110,7 +109,11 @@ public final class ForgeClientAcceptance {
                 }
             }
             case CREATE_WORLD -> {
-                if (press(game.screen, "selectWorld.create")) next(Stage.LOAD_WORLD);
+                if (press(game.screen, "selectWorld.create")) next(Stage.COMPANION_MODE);
+            }
+            case COMPANION_MODE -> {
+                if (game.screen instanceof net.donila.friend.client.CompanionModeScreen
+                        && press(game.screen, "mcfriend.world.shared")) next(Stage.LOAD_WORLD);
             }
             case LOAD_WORLD -> {
                 if (game.player != null && game.getSingleplayerServer() != null && game.screen == null) {
@@ -153,7 +156,7 @@ public final class ForgeClientAcceptance {
             case OPEN_BUILDING -> {
                 if (!HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK)) {
                     if (elapsed < 500 || HomeSkillNetwork.points(BoryaProgress.points()) == 0) return;
-                    require(SkillsScreen.locked(BuildingProgress.BRANCH), "Building opens before the unlock");
+                    require(SkillOverview.locked(BuildingProgress.BRANCH), "Building opens before the unlock");
                     require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "Building I is available while locked");
                     boryaPointsAfterUnlock = HomeSkillNetwork.points(BoryaProgress.points()) - 1;
                     require(HomeSkillNetwork.buy(BoryaSkills.BUILD_UNLOCK), "could not buy the building unlock");
@@ -161,7 +164,7 @@ public final class ForgeClientAcceptance {
                 }
             }
             case AWARD_BUILDING_POINTS -> {
-                if (SkillsScreen.locked(BuildingProgress.BRANCH)) return;
+                if (SkillOverview.locked(BuildingProgress.BRANCH)) return;
                 require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "Building I accepts Borya points");
                 game.getSingleplayerServer().execute(() -> {
                     require(BuildingProgress.completedProject(), "first project gave no building point");
@@ -295,10 +298,10 @@ public final class ForgeClientAcceptance {
 
     private static void checkTrackingReset() {
         PointerHud.reset();
-        PointerHud.onSearchStart();
+        PointerHud.accept(new TrackPayload(TrackPayload.SEARCH_ON), Minecraft.getInstance().level);
         require(PointerHud.searching() && !PointerHud.passiveOn(), "active search must not enable the passive subscription");
-        PointerHud.toggle();
-        PointerHud.onSearchStop();
+        PointerHud.accept(new TrackPayload(TrackPayload.PASSIVE), Minecraft.getInstance().level);
+        PointerHud.accept(new TrackPayload(TrackPayload.SEARCH_OFF), Minecraft.getInstance().level);
         require(PointerHud.passiveOn(), "ending active search must keep a separately enabled passive subscription");
         PointerHud.reset();
         require(!PointerHud.passiveOn() && !PointerHud.searching(), "tracking state survives logout");
@@ -309,9 +312,10 @@ public final class ForgeClientAcceptance {
         BoryaEntity miner = ModEntities.BORYA.create(level);
         require(miner != null, "could not create the torch transfer fixture");
         miner.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
-        for (int slot = 0; slot < 27; slot++) {
+        for (int slot = 0; slot < BoryaSkills.bagSlots(); slot++) {
             miner.bag().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
+        require(!miner.hasBagOverflow(), "fixture must only fill unlocked bag slots");
         var inventory = player.getInventory();
         ItemStack original = inventory.getItem(0);
         try {
@@ -321,9 +325,20 @@ public final class ForgeClientAcceptance {
             require(inventory.getItem(0).getCount() == 16 && OwnMine.carriedTorchCount(miner) == 0,
                 "a full bag must leave all torches with the player");
 
+            // Donations top up to 16. Test the request and the physical slot limit separately.
+            miner.bag().setItem(0, new ItemStack(Items.TORCH, 12));
+            miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
+            miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 12 && OwnMine.carriedTorchCount(miner) == 16,
+                "a request must only take the four missing torches");
+
+            inventory.setItem(0, new ItemStack(Items.TORCH, 16));
             miner.bag().setItem(0, new ItemStack(Items.TORCH, 60));
             miner.ownMine().requestTorches(miner, player, OwnMine.Goal.ALL);
             miner.ownMine().answerTorchRequest(miner, player, true);
+            require(inventory.getItem(0).getCount() == 16 && OwnMine.carriedTorchCount(miner) == 60,
+                "a stocked miner must leave donations alone");
+            net.donila.friend.task.TorchTransferAcceptance.offerStack(miner, player);
             require(inventory.getItem(0).getCount() == 12 && OwnMine.carriedTorchCount(miner) == 64,
                 "a nearly full bag must transfer only the four torches that fit");
         } finally {
@@ -378,19 +393,15 @@ public final class ForgeClientAcceptance {
     }
 
     private static boolean hoverBuilding(Minecraft game) throws Exception {
-        Map<?, ?> above = (Map<?, ?>) field(skills, "above").get(skills);
-        if (Boolean.TRUE.equals(above.get(BuildingProgress.BRANCH))) return true;
-        Method arrangement = SkillsScreen.class.getDeclaredMethod("arrangement");
-        arrangement.setAccessible(true);
-        Object layout = arrangement.invoke(skills);
-        List<?> places = (List<?>) field(layout, "place2").get(layout);
-        for (Object place : places) {
-            SkillBranches.Branch branch = (SkillBranches.Branch) field(place, "branch").get(place);
-            if (!BuildingProgress.BRANCH.equals(branch.id())) continue;
+        SkillHub hub = (SkillHub) field(skills, "hub").get(skills);
+        if (Boolean.TRUE.equals(hub.above.get(BuildingProgress.BRANCH))) return true;
+        var layout = SkillHub.arrangement(field(skills, "W").getInt(skills), field(skills, "H").getInt(skills));
+        for (var place : layout.place2()) {
+            if (!BuildingProgress.BRANCH.equals(place.branch().id())) continue;
             var display = game.getWindow();
             int scale = field(skills, "s").getInt(skills);
-            double x = field(place, "x").getInt(place) * scale * display.getScreenWidth() / (double) display.getWidth();
-            double y = field(place, "y").getInt(place) * scale * display.getScreenHeight() / (double) display.getHeight();
+            double x = place.x() * scale * display.getScreenWidth() / (double) display.getWidth();
+            double y = place.y() * scale * display.getScreenHeight() / (double) display.getHeight();
             // Xvfb does not always focus the window. Set the coordinates that the screen reads.
             field(game.mouseHandler, "xpos").setDouble(game.mouseHandler, x);
             field(game.mouseHandler, "ypos").setDouble(game.mouseHandler, y);

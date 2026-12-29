@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import net.donila.friend.box.Box;
 import net.donila.friend.platform.GameCompat;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -138,7 +139,7 @@ public final class Ae2Module implements FriendModule {
         if (slot < 0) slot = inventory.getFreeSlot();
         if (slot < 0) return false;
         ItemStack existing = inventory.getItem(slot);
-        if (existing.getCount() >= Math.min(inventory.getMaxStackSize(), stack.getMaxStackSize())) return false;
+        if (existing.getCount() >= Box.capacity(inventory, stack)) return false;
         try {
             var port = storage.port(level.getBlockEntity(pos), player);
             if (port == null || storage.transfer(port, stack, 1, false) != 1) return false;

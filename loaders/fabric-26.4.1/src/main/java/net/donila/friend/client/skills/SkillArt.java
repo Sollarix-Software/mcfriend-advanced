@@ -3,18 +3,9 @@ package net.donila.friend.client.skills;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import static com.mojang.renderpearl.api.pipeline.BlendFactor.*;
 import net.donila.friend.client.mixin.GuiStateAccess;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.pipeline.variant.GuiRenderPipelineVariant;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureProviderMipped2d;
-import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,10 +23,6 @@ import org.joml.Matrix4f;
 final class SkillArt extends SkillPixels implements AutoCloseable {
     static final ScopedValue<GuiGraphicsExtractor> FRAME = ScopedValue.newInstance();
     private static long serial;
-    private static final GuiPipeline ADD = GuiPipeline.of(new GuiRenderPipelineVariant("mcfriend_add", true,
-        new ColorTargetState(new BlendFunction(ONE, ONE))));
-    private static final GuiPipeline MULTIPLY = GuiPipeline.of(new GuiRenderPipelineVariant("mcfriend_multiply", true,
-        new ColorTargetState(new BlendFunction(DST_COLOR, ONE_MINUS_SRC_ALPHA, ZERO, ONE))));
     private final List<Identifier> my = new ArrayList<>();
     private final Map<String, SkillArt.Texture> texture3 = new HashMap<>();
     private final Map<String, SkillArt.Picture> picture3 = new HashMap<>();
@@ -111,14 +98,8 @@ final class SkillArt extends SkillPixels implements AutoCloseable {
         int[] pixels = picture.p().clone();
         int width = picture.w() * large + 2 * floor;
         int height = picture.h() * large + 2 * floor;
-        int levels = smooth ? 31 - Integer.numberOfLeadingZeros(Math.min(width, height)) : 0;
-        Minecraft.getInstance().getTextureManager().registerProvider(tr.id(), new TextureProviderMipped2d(levels) {
-            @Override public TextureContents prepareState(ResourceManager resources, Identifier id) {
-                NativeImage image = new NativeImage(width, height, true);
-                SkillPixels.upload(new Picture(picture.w(), picture.h(), pixels), large, floor, false, image::setPixel);
-                return new TextureContents(image, new TextureMetadataSection(smooth, true, MipmapStrategy.MEAN, 1));
-            }
-        });
+        SkillGpu.upload(tr.id(), width, height, smooth, image ->
+            SkillPixels.upload(new Picture(picture.w(), picture.h(), pixels), large, floor, false, image::setPixel));
     }
 
     static void quad(Matrix4f m, SkillArt.Texture tr, float x0, float y0, float x1, float y1, float r, float g, float b, float a, boolean stackUp) {
@@ -142,7 +123,7 @@ final class SkillArt extends SkillPixels implements AutoCloseable {
         pose.set(m.m00(), m.m01(), m.m10(), m.m11(), m.m30(), m.m31());
         pose.translate(x0, y0);
         pose.scale(x1 - x0, y1 - y0);
-        GuiPipeline pipeline = mix == 1 ? ADD : mix == 2 ? MULTIPLY : GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA;
+        GuiPipeline pipeline = mix == 1 ? SkillGpu.ADD : mix == 2 ? SkillGpu.MULTIPLY : GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA;
         ((GuiStateAccess) (Object)gui).mcfriend$blit(pipeline, tr.id(), 0, 1, 0, 1, 0, 1, 0, 1,
             ARGB.colorFromFloat(a, r, g, b));
         pose.popMatrix();

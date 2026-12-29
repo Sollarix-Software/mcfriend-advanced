@@ -356,6 +356,11 @@ public final class Check {
     }
 
     public static BoryaEntity setDown2(ServerLevel world3, ServerPlayer you, Check.Entry entry) {
+        if (!entry.available(world3, you)) return null;
+        return placeScene(world3, you, entry);
+    }
+
+    private static BoryaEntity placeScene(ServerLevel world3, ServerPlayer you, Check.Entry entry) {
         Check.Scene scene = new Check.Scene(world3, you);
         MinecraftServer server = world3.getServer();
         WAIT.clear();
@@ -454,11 +459,12 @@ public final class Check {
                         written2(file, circle, number);
                         Check.InCircle in = circle.get(number);
                         Check.Entry entry = scenes.stream().filter(x -> x.name().equals(in.scene())).findFirst().orElseThrow();
+                        if (!entry.available(world3, you)) return;
                         if (trash) {
                             Departure.forgetsForCheck(world3);
                         }
 
-                        setDown2(world3, you, entry);
+                        placeScene(world3, you, entry);
                         you.displayClientMessage(
                             Component.literal("Пункт " + in.entry() + ": " + entry.name() + " (" + (number + 1) + " из " + circle.size() + ")")
                                 .withStyle(ChatFormatting.GOLD),
@@ -578,7 +584,20 @@ public final class Check {
     private record Awaits(Predicate<BoryaEntity> whenName, Consumer<BoryaEntity> what) {
     }
 
-    public record Entry(String name, String withDoes, String must, Consumer<Check.Scene> places) {
+    public record Entry(String name, String withDoes, String must, Consumer<Check.Scene> places,
+                        Predicate<ServerLevel> supported) {
+        public Entry(String name, String withDoes, String must, Consumer<Check.Scene> places) {
+            this(name, withDoes, must, places, level -> true);
+        }
+
+        // Check before changing time, player inventory or the companion.
+        boolean available(ServerLevel level, ServerPlayer player) {
+            if (supported.test(level)) return true;
+            player.displayClientMessage(Component.literal("Пропуск «" + name
+                + "»: в этом мире нет нужных блоков или предметов. Shift и клавиша: следующая.")
+                .withStyle(ChatFormatting.YELLOW), false);
+            return false;
+        }
     }
 
     public static final class Scene {

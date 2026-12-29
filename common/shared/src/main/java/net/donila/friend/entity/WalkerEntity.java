@@ -1,7 +1,9 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.skills.StoredItems;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.PathfinderMob;
 import net.donila.friend.platform.NbtCompat;
-
 import net.donila.friend.module.AdAstraConditions;
 import net.donila.friend.module.CreateTerrain;
 import java.util.ArrayList;
@@ -32,7 +34,6 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
 import net.donila.friend.talk.PlayerLanguage;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -101,6 +102,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WalkerEntity extends WalkingState {
+    public static AttributeSupplier.Builder createAttributes() {
+        return extraAttributes(PathfinderMob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 20.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534), STEP_HEIGHT);
+    }
+
     /** 0 — хвост качается, 1 — прижат к телу. tailTuckO — значение на прошлом тике, для кадра. */
 
     private float tailTuckO;
@@ -181,7 +188,7 @@ public class WalkerEntity extends WalkingState {
         equipmentRules.save((slot, stack) -> {
             CompoundTag one = new CompoundTag();
             one.putByte(SavedBag.SLOT, slot.byteValue());
-            saveBagItem(list, stack, one);
+            list.add(StoredItems.save(level().registryAccess(), stack, one));
         });
         tag.put(SavedBag.ITEMS, list);
         if (!unreadBag.isEmpty()) tag.put(SavedBag.RECOVERY, unreadBag.copy());
@@ -197,7 +204,7 @@ public class WalkerEntity extends WalkingState {
         String key = SavedBag.SLOT;
         SavedBag.restore(this.bag.getContainerSize(), list.size(), i -> list.getCompound(i),
             one -> NbtCompat.contains(one, SavedBag.SLOT, 1) ? one.getByte(key) & 255 : -1,
-            this::readBagItem,
+            one -> StoredItems.read(level().registryAccess(), one),
             equipmentRules::fits,
             this.bag::setItem, one -> unreadBag.add(one.copy()));
     }
@@ -1065,7 +1072,7 @@ public class WalkerEntity extends WalkingState {
         @Override ItemStack nothing() { return ItemStack.EMPTY; }
         @Override boolean empty(ItemStack t) { return t.isEmpty(); }
         @Override int count(ItemStack t) { return t.getCount(); }
-        @Override int limit(ItemStack t) { return stackLimit(bag, t); }
+        @Override int limit(ItemStack t) { return net.donila.friend.box.Box.capacity(bag, t); }
         @Override int size() { return bag.getContainerSize(); }
         @Override ItemStack slot(int i) { return bag.getItem(i); }
         @Override void store(int i, ItemStack t) { bag.setItem(i, t); }

@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import net.donila.friend.box.Box;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
@@ -109,7 +110,7 @@ final class DeliverCarcass implements Task {
         if (slotInInventory < 0) slotInInventory = inventory.getFreeSlot();
         if (slotInInventory < 0) return;
         ItemStack existing = inventory.getItem(slotInInventory);
-        int room = Math.min(offered.getMaxStackSize(), inventory.getMaxStackSize()) - existing.getCount();
+        int room = Box.capacity(inventory, offered) - existing.getCount();
         int moved = Math.min(room, before);
         if (moved <= 0) return;
         inventory.setItem(slotInInventory, offered.copyWithCount(existing.getCount() + moved));

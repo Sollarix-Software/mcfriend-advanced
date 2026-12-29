@@ -1,0 +1,82 @@
+package net.donila.friend.client.okno;
+
+import net.donila.friend.platform.ClientOnly;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
+
+@ClientOnly
+final class CameraBuffers {
+    private CameraBuffers() {}
+
+    static final CameraPool<RenderType, ByteBufferBuilder> POOL = new CameraPool<>(
+        layer -> new ByteBufferBuilder(layer.bufferSize()),
+        (layer, buffer) -> { buffer.clear(); return buffer; },
+        ByteBufferBuilder::close);
+
+    static BufferBuilder begin(int i) {
+        return new BufferBuilder(POOL.get(i), Mode.QUADS, DefaultVertexFormat.BLOCK);
+    }
+
+    static MeshData finish(BufferBuilder builder, int index, VertexSorting sorting) {
+        MeshData grid = builder.build();
+        if (grid != null && sorting != null) {
+            try {
+                grid.sortQuads(POOL.get(index), sorting);
+            } catch (RuntimeException | Error failure) {
+                grid.close();
+                throw failure;
+            }
+        }
+        return grid;
+    }
+
+    static void discard(MeshData grid) {
+        grid.close();
+    }
+
+    static void push(Matrix4f kind) {
+        Matrix4fStack stack = RenderSystem.getModelViewStack();
+        stack.pushMatrix();
+        stack.set(kind);
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    static void pop() {
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    static void lighting(Matrix4f kind) {
+        Lighting.setupLevel();
+    }
+
+    static void particles(Minecraft game, Camera camera, float partial) {
+        net.donila.friend.platform.Platform.get().client().renderParticles(game, camera, partial);
+    }
+
+    static void defaults(Minecraft game, ShaderInstance sh, Matrix4f kind, Matrix4f projection) {
+        sh.setDefaultUniforms(Mode.QUADS, kind, projection, game.getWindow());
+    }
+
+    static BufferBuilder weather(Tesselator tr) {
+        return tr.begin(Mode.QUADS, DefaultVertexFormat.PARTICLE);
+    }
+
+    static void vertex(BufferBuilder buffer, float x, float y, float z, float u, float v, float alpha, int light) {
+        buffer.addVertex(x, y, z).setUv(u, v).setColor(1F, 1F, 1F, alpha).setLight(light);
+    }
+}

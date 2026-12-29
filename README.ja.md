@@ -82,22 +82,22 @@ MOD のコードは共通の 1 本で、1.21.1 では Fabric・Forge・NeoForge 
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Fabric 1.20.1 | 1.20.1 | Fabric Loader 0.16.14 + Fabric API 0.92.6 | `loaders/fabric-1.20.1/` | 17 |
-| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
-| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9、API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+| Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `loaders/forge-1.20.1/` | 17 |
+| NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `loaders/forge-1.20.1/` (`-Ploader=neoforge`) | 17 |
+| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9、API 0.42.0+1.16 | `loaders/fabric-1.16.5/` | 21 |
+| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `loaders/forge-1.16.5/` | 8 |
 
-1.20.1 には共通コードの**専用コピー**（`versions/forge-1.20.1/common/`）があります。1.20.1 と 1.21.1 の API は
+1.20.1 には共通コードの**専用コピー**（`adapters/bindings/v120/`）があります。1.20.1 と 1.21.1 の API は
 差が大きすぎて、1 つのフォルダーにまとめられないためです。差分は
-[`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md) に記載しています。
+[`docs/ports/1.20.1.md`](docs/ports/1.20.1.md) に記載しています。
 
-1.16.5 にも 2 つのローダー用の専用コピー（`versions/1.16.5/common/`）があります。Fabric は JDK 21 上の
-`gradlew build` で、Forge は `versions/1.16.5/build.ps1` のパイプライン（Java 8 へのトランスパイル、
-yarn→MCP のリマップ、`reobfJar`）でビルドします。詳細は [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md) をご覧ください。
+1.16.5 にも 2 つのローダー用の専用コピー（`adapters/bindings/v116/`）があります。Fabric は JDK 21 上の
+`gradlew build` で、Forge は `tools/legacy/1.16.5/build.ps1` のパイプライン（Java 8 へのトランスパイル、
+yarn→MCP のリマップ、`reobfJar`）でビルドします。詳細は [`docs/ports/1.16.5.md`](docs/ports/1.16.5.md) をご覧ください。
 
 セリフ（`lines/`、翻訳 `lines_<コード>/`）と翻訳（`lang/`）は全バージョン共通で、ルートの
 `common/src/main/resources` にのみ置かれます。1.20.1 と 1.16.5 のビルドは自動的にそれを取り込みます。あるバージョンに専用の
-ファイルが必要な場合は、`versions/*/common/src/main/resources` の同じパスに置くと、共通のものを上書きします。
+ファイルが必要な場合は、`adapters/bindings/*/src/main/resources` の同じパスに置くと、共通のものを上書きします。
 
 ### 構造
 
@@ -113,10 +113,18 @@ loaders/
   fabric-1.21.1/               エントリーポイント、調整、ネットワーク、イベント、レジストリ
   forge-1.21.1/                Mojang 公式名、reobf なし
   neoforge-1.21.1/             Mixin は neoforge.mods.toml で宣言
+  fabric-1.16.5/   forge-1.16.5/
+  fabric-1.20.1/   forge-1.20.1/  (Forge + NeoForge)
+  fabric-26.4.1/
 
-versions/
-  forge-1.20.1/                common/ + forge/ + probe/（1.20.1 API との非互換の探索）
-  1.16.5/                      common/ + fabric/ + forge/
+core/
+common/gameplay/
+common/shared/
+common/legacy/
+adapters/bindings/v116/
+adapters/bindings/v120/
+tools/legacy/1.16.5/
+tools/probe-1.20.1/
 
 docs/                          アーキテクチャ、貢献方法、レビュー、作者の許可
 tools/                         build-all.ps1、review.ps1
@@ -145,7 +153,7 @@ cmd /c "gradlew.bat build --console=plain"
 デフォルトの4つの Gradle ターゲットを一度にビルドして、jar と SHA-256 の表を得るには：
 `.\tools\build-all.ps1`。NeoForge 1.20.1 と Fabric 1.16.5 も Gradle ターゲットですが、
 デフォルトリストには含まれません。Forge 1.16.5 は
-`.\versions\1.16.5\build.ps1 -Targets forge` で別途ビルドします。
+`.\tools\legacy\1.16.5\build.ps1 -Targets forge` で別途ビルドします。
 
 ゲーム内での実行（開発用）：
 
@@ -153,7 +161,7 @@ cmd /c "gradlew.bat build --console=plain"
 cd loaders/fabric-1.21.1 ;  cmd /c "gradlew.bat runClient"
 cd loaders/forge-1.21.1 ;   cmd /c "gradlew.bat runClient"
 cd loaders/neoforge-1.21.1; cmd /c "gradlew.bat runClient"
-cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
+cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 ```
 
 `runClient` を起動している間はプロジェクトをビルドしないでください。`build` は `build/classes` を消去するため、
@@ -172,7 +180,7 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 5. squash マージを行い、ブランチは削除します。
 
 詳細は [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) と [`docs/REVIEW.md`](docs/REVIEW.md) をご覧ください。
-新しいローダーやバージョンへの移植は `loaders/` または `versions/` に置き、共通コードは
+新しいローダーやバージョンへの移植は `loaders/` または `adapters/` に置き、共通コードは
 必要がない限り変更しません。
 
 バグや提案は [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues) へお寄せください。
