@@ -9,7 +9,7 @@ import net.donila.friend.platform.ClientOnly;
 import org.joml.Matrix4f;
 
 @ClientOnly
-final class QuadVertices {
+public final class QuadVertices {
     private QuadVertices() {}
 
     static BufferBuilder begin(boolean tint) {
@@ -23,7 +23,7 @@ final class QuadVertices {
         if (tint) out.setColor(r, g, b, a);
     }
 
-    static void finish(BufferBuilder out) {
+    public static void finish(BufferBuilder out) {
         BufferUploader.drawWithShader(out.buildOrThrow());
     }
 }

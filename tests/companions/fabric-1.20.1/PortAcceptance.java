@@ -8,6 +8,7 @@ import net.donila.friend.debug.CommandAccessProbe;
 import net.donila.friend.entity.ArmorProbe;
 import net.donila.friend.entity.ArrivalProbe;
 import net.donila.friend.task.WorldRulesProbe;
+import net.donila.friend.task.TaskBindingsProbe;
 import net.donila.friend.move.ModernMiningAcceptance;
 import net.donila.friend.move.MiningToolProbe;
 
@@ -18,7 +19,10 @@ public final class PortAcceptance {
         ArrivalProbe.verify();
         ArmorProbe.verify();
         WorldRulesProbe.verify();
+        TaskBindingsProbe.verify();
+        StoredItemsProbe.verify();
         ProtocolProbe.verify();
+        net.donila.friend.perception.HearingProbe.verify();
         ClientRenderingProbe.verify();
         CommandAccessProbe.verify();
         PacketProbe.verify();

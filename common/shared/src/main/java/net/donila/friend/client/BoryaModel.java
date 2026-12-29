@@ -4,6 +4,7 @@ import net.donila.friend.platform.ClientOnly;
 
 import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
+import net.minecraft.world.item.DyeColor;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.minecraft.client.model.PlayerModel;
@@ -37,15 +38,22 @@ public final class BoryaModel extends CoatModel {
     private final ModelPart tail3;
     /** Сглаженный вес прижатия на этот кадр, 0…1. */
     private float tailBlend;
+    private int coat = WalkerAppearance.NO_COAT;
+
+    @Override
+    protected DyeColor coatDye() {
+        return WalkerAppearance.dye(coat);
+    }
+
     BoryaModel(ModelPart root) {
-        super(root);
+        super(root, WalkerAppearance.SLIM);
         this.tail1 = this.body.getChild("tail_1");
         this.tail2 = this.tail1.getChild("tail_2");
         this.tail3 = this.tail2.getChild("tail_3");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, true);
+        MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, WalkerAppearance.SLIM);
         PartDefinition body = mesh.getRoot().getChild("body");
         PartDefinition tail1 = body.addOrReplaceChild(
             "tail_1",
@@ -74,12 +82,12 @@ public final class BoryaModel extends CoatModel {
         this.leftArmPose = who.isUsingItem() && who.getUsedItemHand() == InteractionHand.OFF_HAND && who.getUseItem().is(Items.SHIELD) ? ArmPose.BLOCK : ArmPose.EMPTY;
         super.prepareMobModel(who, step2, span, share2);
         float raw = who.tailTuckAmount(share2);
-        this.tailBlend = raw * raw * (3.0F - 2.0F * raw);
+        this.tailBlend = WalkerAppearance.tailBlend(raw);
     }
 
     public void setupAnim(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
         super.setupAnim(who, step2, span, time, head, tilt);
-        this.coat = who instanceof BoryaEntity borya ? borya.coat() : -1;
+        this.coat = who instanceof BoryaEntity borya ? borya.coat() : WalkerAppearance.NO_COAT;
         if (who.hasPose(Pose.SLEEPING)) {
             for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
                 parts2.xRot = 0.0F;
@@ -93,11 +101,8 @@ public final class BoryaModel extends CoatModel {
             this.leftPants.copyFrom(this.leftLeg);
         } else {
             boolean show3 = who instanceof BoryaEntity borya && borya.show3();
-            if (show3
-                || who.getOffhandItem().is(ItemTags.FLOWERS)
-                || who.getOffhandItem().is(ItemTags.FISHES)
-                || who.getOffhandItem().is(ItemTags.SWORDS)
-                || who.getOffhandItem().is(ItemTags.AXES)) {
+            var item = who.getOffhandItem();
+            if (WalkerAppearance.showOffhand(item, item.is(ItemTags.FLOWERS), show3)) {
                 this.leftArm.xRot = -0.8F;
                 this.leftArm.yRot = 0.0F;
                 this.leftArm.zRot = 0.0F;

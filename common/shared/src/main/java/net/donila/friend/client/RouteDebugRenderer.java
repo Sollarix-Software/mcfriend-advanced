@@ -255,7 +255,7 @@ public final class RouteDebugRenderer {
                 edge(buffer, stack, thread[0].x, thread[0].y, thread[0].z, thread[1].x, thread[1].y, thread[1].z, WALK_THROUGH);
             }
 
-            SceneVertices.draw(buffer);
+            QuadVertices.finish(buffer);
             RenderSystem.enableDepthTest();
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);

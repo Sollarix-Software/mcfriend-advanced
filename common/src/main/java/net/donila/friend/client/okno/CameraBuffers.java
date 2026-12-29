@@ -5,13 +5,10 @@ import net.donila.friend.platform.ClientOnly;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.List;
@@ -58,14 +55,21 @@ final class CameraBuffers {
         return new BufferBuilder(buffers[i], Mode.QUADS, DefaultVertexFormat.BLOCK);
     }
 
-    static VertexBuffer upload(BufferBuilder builder, int index, VertexSorting sorting) {
+    static MeshData finish(BufferBuilder builder, int index, VertexSorting sorting) {
         MeshData grid = builder.build();
-        if (grid == null) return null;
-        if (sorting != null) grid.sortQuads(buffers[index], sorting);
-        VertexBuffer vb = new VertexBuffer(Usage.STATIC);
-        vb.bind();
-        vb.upload(grid);
-        return vb;
+        if (grid != null && sorting != null) {
+            try {
+                grid.sortQuads(buffers[index], sorting);
+            } catch (RuntimeException | Error failure) {
+                grid.close();
+                throw failure;
+            }
+        }
+        return grid;
+    }
+
+    static void discard(MeshData grid) {
+        grid.close();
     }
 
     static void push(Matrix4f kind) {
@@ -98,9 +102,5 @@ final class CameraBuffers {
 
     static void vertex(BufferBuilder buffer, float x, float y, float z, float u, float v, float alpha, int light) {
         buffer.addVertex(x, y, z).setUv(u, v).setColor(1F, 1F, 1F, alpha).setLight(light);
-    }
-
-    static void draw(BufferBuilder buffer) {
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 }

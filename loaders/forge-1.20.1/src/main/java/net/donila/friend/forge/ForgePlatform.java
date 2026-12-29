@@ -111,6 +111,11 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
+    public boolean submitRequest(net.donila.friend.platform.WirePacket packet) {
+        return network.sendToServer(packet);
+    }
+
+    @Override
     public boolean canSendToServer(ResourceLocation id) {
         return network.canSendToServer(id);
     }

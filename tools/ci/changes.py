@@ -146,14 +146,19 @@ def review_clients(paths):
         if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
                           "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",
                           "/ArrivalHooks.java", "/CompanionStorage.java", "/CompanionTags.java", "/CompanionMode.java",
-                          "/PacketRegistration.java", "/PacketProtocol.java", "/SkillSnapshot.java",
+                          "/PacketRegistration.java", "/PacketProtocol.java", "/PacketFormat.java", "/SkillSnapshot.java",
+                          "/StoredItems.java", "/FriendshipStacks.java", "/WalkerEntity.java", "/SavedBag.java",
+                          "/ArrivalPolicy.java", "/CompanionWear.java", "/CompanionDefaults.java",
+                          "/PlatformTransport.java", "/PacketTransport.java", "/Platform.java", "/Network.java",
                           "/FirstAppearance.java", "/CompanionRegistry.java", "/CompanionState.java",
                           "/CompanionStyle.java", "/SkillRequests.java", "/SkillReplies.java", "/SkillSync.java",
                           "/SkillPackets.java")) or path.startswith("adapters/nbt/"):
             selected.update(BACKPORT & affected(path))
         if path.endswith(("/mcfriend.client.mixins.json", "/PlayerInfoTextures.java", "/TabTexture.java",
                           "/Sprites.java", "/Blur.java", "/GuiQuads.java", "/QuadVertices.java",
-                          "/CoatModel.java", "/CompanionLooks.java", "/ClientBindings.java")):
+                          "/CoatModel.java", "/CompanionLooks.java", "/ClientBindings.java",
+                          "/WalkerAppearance.java", "/SceneVertices.java", "/BoryaOptions.java",
+                          "/SettingsBase.java", "/ClientApi.java", "/Client.java")):
             selected.update(clients & affected(path))
         if path.startswith("tools/ci/fabric-client/"):
             selected.add(F21)

@@ -8,8 +8,11 @@ package net.donila.friend.skills;
 final class SkillReplies {
     private int minimum;
 
-    void pending() {
+    /** Client-thread replies run after dispatch. Failed writes must never reserve a reply. */
+    boolean send(java.util.function.BooleanSupplier dispatch) {
+        if (!dispatch.getAsBoolean()) return false;
         minimum++;
+        return true;
     }
 
     boolean accept(int answered) {

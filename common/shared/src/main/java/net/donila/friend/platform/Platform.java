@@ -1,8 +1,6 @@
 package net.donila.friend.platform;
 
 import java.nio.file.Path;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Everything the shared code needs from the mod loader.
@@ -12,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
  * of the mod talks to {@link #get()}. That is what lets the same code be compiled by both
  * the Fabric and the Forge build.
  */
-public interface Platform {
+public interface Platform extends PlatformTransport {
 
     /** Directory the game was started from; the mod keeps its own files below it. */
     Path gameDir();
@@ -41,17 +39,11 @@ public interface Platform {
     /** Client-side services; only reachable from {@link ClientOnly} code. */
     Client client();
 
-    /** Send a payload to one player, if that player's client can receive it. */
-    void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
-
-    /** True when the given player's client has this payload type registered. */
-    boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type);
-
-    /** Client side: send a payload to the server. */
-    void sendToServer(CustomPacketPayload payload);
-
-    /** Client side: true when the server accepts this payload type. */
-    boolean canSendToServer(CustomPacketPayload.Type<?> type);
+    /** Return false when a loader declined the packet before handing it to the network. */
+    default boolean submitRequest(WirePacket packet) {
+        sendToServer(packet);
+        return true;
+    }
 
     static Platform get() {
         Platform platform = Holder.INSTANCE;
@@ -71,9 +63,5 @@ public interface Platform {
 
         private Holder() {
         }
-    }
-
-    default String initialLanguage(ServerPlayer player) {
-        return player.clientInformation().language();
     }
 }

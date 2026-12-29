@@ -60,16 +60,19 @@ class Changes(unittest.TestCase):
         self.assertEqual(review_clients(["common/shared/src/main/java/entity/BoryaEntity.java"]), BACKPORT)
         self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/platform/SavedRecord.java"]), BACKPORT)
         for path in ("entity/AiStorage.java", "entity/Appearance.java", "entity/CompanionStorage.java",
-                     "entity/ArrivalHooks.java", "PacketRegistration.java", "platform/PacketProtocol.java"):
+                     "entity/ArrivalHooks.java", "PacketRegistration.java", "platform/PacketProtocol.java",
+                     "platform/PacketFormat.java", "entity/CompanionWear.java", "entity/CompanionDefaults.java",
+                     "entity/WalkerEntity.java", "entity/ArrivalPolicy.java", "platform/PacketTransport.java",
+                     "platform/PlatformTransport.java", "platform/Platform.java", "platform/Network.java"):
             with self.subTest(path=path):
                 self.assertEqual(review_clients(["common/shared/src/main/java/" + path]), BACKPORT)
                 self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/" + path]), BACKPORT)
                 self.assertEqual(review_clients(["common/src/main/java/" + path]), set())
-        for path in ("SkillSnapshot", "SkillSync", "SkillReplies", "SkillRequests"):
+        for path in ("SkillSnapshot", "SkillSync", "SkillReplies", "SkillRequests", "StoredItems", "FriendshipStacks"):
             self.assertEqual(review_clients([f"common/shared/src/main/java/skills/{path}.java"]), BACKPORT | {F21})
         for name in ("FirstAppearance", "CompanionRegistry", "CompanionState"):
             self.assertEqual(review_clients([f"common/gameplay/src/main/java/entity/{name}.java"]), BACKPORT)
-        for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures"):
+        for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures", "mixin/BoryaOptions", "SceneVertices", "WalkerAppearance"):
             self.assertEqual(review_clients([f"adapters/bindings/v120/src/main/java/client/{name}.java"]), {G20})
         self.assertEqual(review_clients(["common/shared/src/main/java/client/GuiQuads.java"]), {F21, G20})
         for path in (".github/workflows/live.yml", "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"):

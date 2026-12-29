@@ -2,8 +2,6 @@ package net.donila.friend.entity;
 
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
-import net.donila.friend.face.Eyes;
-import net.donila.friend.talk.Bubble;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -51,21 +49,7 @@ public abstract class CompanionBindings extends CompanionState {
 
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(OWNER, java.util.Optional.empty());
-        this.entityData.define(FALLEN_STATE, false);
-        this.entityData.define(FACE, Eyes.began());
-        this.entityData.define(SAYS, Bubble.began());
-        this.entityData.define(VEIN, 0);
-        this.entityData.define(SCARF, -1);
-        this.entityData.define(COAT, -1);
-        this.entityData.define(BASE_SKIN, -1);
-        this.entityData.define(VEIN_HOLD, 0.0F);
-        this.entityData.define(LIE, -1);
-        this.entityData.define(SHOWS, false);
-        this.entityData.define(HUNT, 0.0F);
-        this.entityData.define(LOOKS, false);
-        this.entityData.define(TIGHT, false);
-        this.entityData.define(HAND_LIGHT, ItemStack.EMPTY);
+        CompanionDefaults.apply(this.entityData::define, FALLEN_STATE);
     }
 
     public boolean perished() {
@@ -115,36 +99,18 @@ public abstract class CompanionBindings extends CompanionState {
     void wearArmor(DamageSource source, float amount, EquipmentSlot[] slots) {
         int wear = armorWear(amount);
         boolean fire = source.is(DamageTypeTags.IS_FIRE);
-        for (EquipmentSlot slot : slots) {
-            ItemStack stack = getItemBySlot(slot);
-            if (!canWear(stack, fire)) continue;
-            Item item = stack.getItem();
-            stack.hurtAndBreak(wear, this, entity -> entity.broadcastBreakEvent(slot));
-            // The vanilla callback runs BEFORE shrink. Gear can safely fill the slot only afterwards.
-            if (stack.isEmpty()) brokenSlot(item, slot, true);
-        }
+        CompanionWear.manual(slots, this::getItemBySlot, stack -> canWear(stack, fire),
+            (stack, slot) -> stack.hurtAndBreak(wear, this, entity -> entity.broadcastBreakEvent(slot)),
+            (item, slot) -> brokenSlot(item, slot, true));
     }
 
     static boolean canWear(ItemStack stack, boolean fire) {
-        return stack.getItem() instanceof ArmorItem && stack.isDamageableItem()
-            && !(fire && stack.getItem().isFireResistant());
+        return CompanionWear.eligible(stack, stack.getItem() instanceof ArmorItem, fire, stack.getItem().isFireResistant());
     }
 
     abstract void brokenSlot(Item item, EquipmentSlot slot, boolean armor);
 
-    // Vanilla has no onEquippedItemBroken in 1.20.1. Tool damage can originate
-    // outside this class. Moving a tool to the sack leaves the original stack intact.
-    private ItemStack lastTool = ItemStack.EMPTY;
-    private Item lastItem;
-
-    void noticeBreakage() {
-        if (level().isClientSide) return;
-        if (lastItem != null && lastTool.isEmpty() && lastTool.getDamageValue() == 0) {
-            brokenSlot(lastItem, EquipmentSlot.MAINHAND, false);
-        }
-        lastTool = getMainHandItem();
-        lastItem = lastTool.isDamageableItem() && lastTool.getDamageValue() > 0 ? lastTool.getItem() : null;
-    }
+    static final boolean WATCH_EXTERNAL_WEAR = true;
 
     abstract void dropOrder();
 

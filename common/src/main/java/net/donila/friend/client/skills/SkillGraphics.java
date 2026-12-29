@@ -4,6 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.platform.ClientOnly;
 import static net.donila.friend.client.skills.LockFragment.*;
+import static net.donila.friend.client.skills.SkillPanel.BAR_WIDTH;
+import static net.donila.friend.client.skills.SkillPanel.BAR_HEIGHT;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiSpriteManager;
@@ -17,7 +19,7 @@ import org.joml.Vector3f;
 
 /** Native model, sprite and vertex operations used by all four skill screens. */
 @ClientOnly
-final class SkillGraphics {
+final class SkillGraphics extends SkillBackdrop {
     static void preview(GuiGraphics g, int x, int foot, double size, BoryaEntity borya) {
         InventoryScreen.renderEntityInInventory(g, x, foot, (float)size, new Vector3f(),
                 new Quaternionf().rotateZ((float)Math.PI), new Quaternionf(), borya);
@@ -28,23 +30,16 @@ final class SkillGraphics {
     }
 
     static void progress(GuiGraphics g, ResourceLocation id, int x, int y, int pixels) {
-        g.blitSprite(id, 182, 5, 0, 0, x, y, pixels, 5);
+        g.blitSprite(id, BAR_WIDTH, BAR_HEIGHT, 0, 0, x, y, pixels, BAR_HEIGHT);
     }
 
     static void shard(GuiGraphics g, ResourceLocation id, LockFragment part, int color) {
         g.blitSprite(id, WIDTH, HEIGHT, part.u(), part.v(), X, Y, SIZE, SIZE);
     }
 
-    static void shadow(GuiGraphics g, ResourceLocation id, int x, int y) {
-        RenderSystem.setShaderColor(0, 0, 0, 0.7F);
-        blit(g, id, x, y, 10, 14);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-    }
-
-    static void branchBackdrop(GuiGraphics g, Minecraft client, int width, int height, float partialTick) {
+    static void prepareBranch(Minecraft client, float partialTick) {
         RenderSystem.depthMask(true);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-        SkillPanel.backdrop(g, width, height);
     }
 
     static void blur(Minecraft client, float partialTick) {
@@ -69,15 +64,7 @@ final class SkillGraphics {
         double du = (sp.getU1() - sp.getU0()) / sp.contents().width() * 0.015625;
         double dv = (sp.getV1() - sp.getV0()) / sp.contents().height() * 0.015625;
         double u1 = parts2 >= w ? sp.getU1() - du : sp.getU0() + (sp.getU1() - sp.getU0()) * parts2 / w;
-        FightScreen.piece3(g, sp.atlasLocation(), x, y, x + Math.min(parts2, w), y + h, sp.getU0() + du, sp.getV0() + dv, u1, sp.getV1() - dv, 1, 1);
-    }
-
-    void backdrop(GuiGraphics context, Minecraft client, int width, int height, double opacity) {
-        context.flush();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)opacity);
-        SkillPanel.backdrop(context, width, height);
-        context.flush();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        FightScreen.piece3(g, sp.atlasLocation(), x, y, x + parts2, y + h, sp.getU0() + du, sp.getV0() + dv, u1, sp.getV1() - dv, 1, 1);
     }
 
     void close() {}

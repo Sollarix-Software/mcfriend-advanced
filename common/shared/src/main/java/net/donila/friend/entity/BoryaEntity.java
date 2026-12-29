@@ -471,7 +471,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
 
     @Override
     public void hurtArmor(DamageSource source, float amount) {
-        if (amount > 0.0F) wearArmor(source, amount, ARMOR_SLOTS);
+        if (amount > 0.0F) equipmentWear.damageArmor(() -> wearArmor(source, amount, ARMOR_SLOTS));
     }
 
     public void hurtCurrentlyUsedShield(float amount) {
@@ -909,8 +909,23 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         }.recover(this);
     }
 
+    private final CompanionWear equipmentWear = new CompanionWear();
+
+    private void noticeBreakage() {
+        if (WATCH_EXTERNAL_WEAR && serverSide()) equipmentWear.observe(getMainHandItem(), this::brokenTool);
+    }
+
+    public void toolConsumed(ItemStack stack, Item item) {
+        equipmentWear.consumed(stack, item, this::brokenTool);
+    }
+
+    private void brokenTool(Item item) {
+        brokenSlot(item, EquipmentSlot.MAINHAND, false);
+    }
+
     @Override void brokenSlot(Item item, EquipmentSlot slot, boolean armor) {
-        CompanionHooks.broken(this, item, armor, slot == EquipmentSlot.MAINHAND, () -> this.pickaxe.broke(this, item));
+        equipmentWear.broken(() -> CompanionHooks.broken(this, item, armor, slot == EquipmentSlot.MAINHAND,
+            () -> this.pickaxe.broke(this, item)));
     }
 
     private final CompanionRewards rewards = new CompanionRewards();

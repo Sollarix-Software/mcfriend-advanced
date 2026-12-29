@@ -6,12 +6,9 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.List;
@@ -80,14 +77,13 @@ final class CameraBuffers {
         return builders[i];
     }
 
-    static VertexBuffer upload(BufferBuilder builder, int index, VertexSorting sorting) {
+    static BufferBuilder.RenderedBuffer finish(BufferBuilder builder, int index, VertexSorting sorting) {
         if (sorting != null) builder.setQuadSorting(sorting);
-        BufferBuilder.RenderedBuffer grid = builder.endOrDiscardIfEmpty();
-        if (grid == null) return null;
-        VertexBuffer vb = new VertexBuffer(Usage.STATIC);
-        vb.bind();
-        vb.upload(grid);
-        return vb;
+        return builder.endOrDiscardIfEmpty();
+    }
+
+    static void discard(BufferBuilder.RenderedBuffer grid) {
+        grid.release();
     }
 
     static void push(Matrix4f kind) {
@@ -180,9 +176,5 @@ final class CameraBuffers {
 
     static void vertex(BufferBuilder buffer, float x, float y, float z, float u, float v, float alpha, int light) {
         buffer.vertex(x, y, z).uv(u, v).color(1F, 1F, 1F, alpha).uv2(light).endVertex();
-    }
-
-    static void draw(BufferBuilder buffer) {
-        BufferUploader.drawWithShader(buffer.end());
     }
 }

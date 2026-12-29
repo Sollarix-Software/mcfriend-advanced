@@ -11,7 +11,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -31,11 +30,11 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
     }
 
     protected WalkerRenderer(Context context, Identifier skin) {
-        this(context, skin, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true));
+        this(context, skin, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), WalkerAppearance.SLIM));
     }
 
     protected WalkerRenderer(Context context, Identifier skin, PlayerModel model) {
-        super(context, model, 0.5F);
+        super(context, model, WalkerAppearance.SHADOW_RADIUS);
         this.skin = skin;
     }
 
@@ -65,12 +64,11 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
         frame.scarf = who instanceof net.donila.friend.entity.BoryaEntity borya ? borya.scarf() : "";
         frame.face = FaceLayer.extract(who, partial, state.xRot);
         float raw = who.tailTuckAmount(partial);
-        frame.tailBlend = raw * raw * (3.0F - 2.0F * raw);
+        frame.tailBlend = WalkerAppearance.tailBlend(raw);
         var item = who.getOffhandItem();
-        frame.showOffhand = item.is(ItemTags.FISHES) || item.is(ItemTags.SWORDS) || item.is(ItemTags.AXES)
-                || item.getItem() instanceof BlockItem block && block.getBlock().defaultBlockState().is(BlockTags.FLOWERS);
+        boolean flower = item.getItem() instanceof BlockItem block && block.getBlock().defaultBlockState().is(BlockTags.FLOWERS);
+        frame.showOffhand = WalkerAppearance.showOffhand(item, flower, who instanceof BoryaEntity companion && companion.show3());
         if (who instanceof BoryaEntity borya) {
-            frame.showOffhand |= borya.show3();
             frame.gesture = borya.currentGesture();
             frame.gestureStart = borya.gestureStartedAt();
             frame.coat = borya.coat();
@@ -79,7 +77,8 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
         } else {
             frame.gesture = null;
             frame.gestureStart = frame.spin = 0;
-            frame.coat = frame.baseSkin = -1;
+            frame.coat = WalkerAppearance.NO_COAT;
+            frame.baseSkin = -1;
         }
     }
 

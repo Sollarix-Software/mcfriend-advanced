@@ -138,7 +138,9 @@ jobs:
         run: python3 tools/ci/check_adapters.py
 
       - name: Нет кириллицы в идентификаторах
-        run: python3 tools/find_cyrillic_identifiers.py --list
+        run: |
+          python3 tools/find_cyrillic_identifiers.py --self-test
+          python3 tools/find_cyrillic_identifiers.py --list
 
   # Job-level conditions keep required check names visible without allocating idle runners.
   fabric-1-21-1:

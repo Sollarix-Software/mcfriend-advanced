@@ -1,5 +1,8 @@
 package net.donila.friend.task;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import java.util.stream.Stream;
 import java.util.List;
@@ -21,5 +24,9 @@ final class RecipeInputs {
 
     static CraftingInput grid(int width, int height, List<ItemStack> inputs) {
         return CraftingInput.of(width, height, inputs);
+    }
+
+    static ItemStack assemble(RecipeHolder<?> recipe, CraftingInput input, ServerLevel level) {
+        return ((CraftingRecipe)recipe.value()).assemble(input, level.registryAccess());
     }
 }

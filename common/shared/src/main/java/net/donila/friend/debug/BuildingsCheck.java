@@ -483,7 +483,7 @@ public final class BuildingsCheck {
                     entireArea &= world3.getBiome(with).is(Biomes.DEEP_DARK);
                 }
 
-                if (entireArea && SceneItems.outsideCity(world3, toward)) {
+                if (entireArea && !net.donila.friend.task.Buildings.inAncientCity(world3, toward)) {
                     nearest = d3;
                     best = toward.immutable();
                 }

@@ -13,6 +13,6 @@ final class MealProperties {
     static boolean specialBottle(ItemStack stack) { return false; }
     static int nutrition(FoodProperties food) { return food.getNutrition(); }
     static int ticks(ItemStack stack, FoodProperties food) {
-        return (food.isFastFood() ? 16 : 32);
+        return stack.getUseDuration();
     }
 }

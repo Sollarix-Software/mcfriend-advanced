@@ -290,7 +290,7 @@ tasks.register('preparePortSources', Sync) {
                         line += '\n        net.donila.friend.client.BoryaModel.registerLayer();'
                     }
                 }
-                if (fileName in ['Client.java', 'FabricClient.java']) {
+                if (fileName in ['Client.java', 'ClientApi.java', 'FabricClient.java']) {
                     if (fileName == 'FabricClient.java' && ++clientLine == shaderOverride) {
                         shaderMethod = true
                     }
@@ -668,6 +668,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('stack.save(borya.registryAccess())', stacks + '.save(stack, borya.registryAccess())')
                         .replace('stack.save(this.registryAccess(), one)', stacks + '.save(stack, this.registryAccess(), one)')
                         .replace('stack.save(registries)', stacks + '.save(stack, registries)')
+                        .replace('stack.save(registries, prefix)', stacks + '.save(stack, registries, prefix)')
                         .replace('entry.getKey().save(this.registries)', stacks + '.save(entry.getKey(), this.registries)')
                         .replace('whenName.getLong(r2.name)', 'whenName.getLongOr(r2.name, 0L)')
                 }
@@ -792,6 +793,7 @@ tasks.register('preparePortSources', Sync) {
                 }
                 if (fileName == 'ModSettingsScreen.java') {
                     adapted = adapted.replace('setFormatter(', 'addFormatter(')
+                        .replace('super.renderBackground(graphics, mouseX, mouseY, delta);', 'super.extractBackground(graphics);')
                 }
                 if (fileName == 'BoryaBagScreen.java') {
                     adapted = adapted.replace('super(menu, your, title);', 'super(menu, your, title, 176, 204);')
@@ -975,7 +977,7 @@ tasks.register('preparePortSources', Sync) {
                     adapted = adapted.replace('VertexConsumer brush', 'WheelGeometry brush')
                         .replace('g.bufferSource().getBuffer(RenderType.gui())', 'new WheelGeometry()')
                         .replace('g.nextStratum();', 'brush.submit(g); g.nextStratum();')
-                        .replace('WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h);', 'WheelButtons.sprite(may, aimed), -w / 2, -h / 2, w, h, o);')
+                        .replace('sprite, x, y, w, h);', 'sprite, x, y, w, h, o);')
                         .replace('InventoryScreen.renderEntityInInventoryFollowsMouse(', 'net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(')
                         .replace('0.0625F, mouseX, mouseY, borya)', '0.0625F, borya)')
                 }
@@ -1014,9 +1016,6 @@ tasks.register('preparePortSources', Sync) {
                 adapted = adapted.replace('.setWeatherParameters(', '.getServer().setWeatherParameters(')
                 adapted = adapted.replace('.getMinSection()', '.getMinSectionY()')
                     .replace('.getRecipeManager()', '.recipeAccess()')
-                if (fileName == 'PlankRecipe.java') {
-                    adapted = adapted.replace('assemble(entrance, world3.registryAccess())', 'assemble(entrance)')
-                }
                 if (adapted.contains('_ORES)')) {
                     adapted = adapted.replaceAll(~/(world3\.getBlockState\(n2\)|\bstate|\bs)\.is\(BlockTags\.(COAL|DIAMOND|LAPIS|EMERALD|REDSTONE)_ORES\)/) { match, state, ore ->
                         "(${state}.is(net.minecraft.world.level.block.Blocks.${ore}_ORE) || ${state}.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_${ore}_ORE))"
@@ -1264,9 +1263,8 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
                 if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
                 if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
-                if (fileName in ['BuildingsCheck.java', 'SceneApi.java']) {
-                    adapted = adapted.replace('!world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid()', 'world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)) == null')
-                        .replace('getStructureWithPieceAt(toward, StructureTags.MINESHAFT).isValid()', 'getStructureWithPieceAt(toward, StructureTags.MINESHAFT) != null')
+                if (fileName == 'BuildingsCheck.java') {
+                    adapted = adapted.replace('getStructureWithPieceAt(toward, StructureTags.MINESHAFT).isValid()', 'getStructureWithPieceAt(toward, StructureTags.MINESHAFT) != null')
                 }
                 if (fileName == 'IronCheck.java') adapted = adapted.replace('Clearable.tryClear(world3.getBlockEntity(p));', 'if (world3.getBlockEntity(p) instanceof Clearable contents) contents.clearContent();')
                 if (fileName in ['ExposureModule.java', 'BoatModule.java']) adapted = adapted.replace('borya.getTags()', 'borya.entityTags()')

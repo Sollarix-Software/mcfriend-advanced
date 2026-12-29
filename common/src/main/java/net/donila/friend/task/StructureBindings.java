@@ -13,8 +13,8 @@ final class StructureBindings {
         return world3.structureManager().getStructureWithPieceAt(where, h -> h.is(which));
     }
 
-    static StructureStart trials(ServerLevel level, BlockPos pos) {
-        return Buildings.building2(level, pos, BuiltinStructures.TRIAL_CHAMBERS);
+    static java.util.stream.Stream<ResourceKey<Structure>> candidates(ServerLevel level, BlockPos pos) {
+        return java.util.stream.Stream.of(BuiltinStructures.TRIAL_CHAMBERS);
     }
 
     static boolean nativeTrials() { return true; }

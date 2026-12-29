@@ -188,7 +188,7 @@ public class SkillsScreen extends Screen {
             this.opens = now;
         }
 
-        graphics.backdrop(context, this.minecraft, width, height, SkillPainting.fade(now, opens));
+        SkillPanel.hubBackdrop(graphics, context, this.minecraft, width, height, SkillPainting.fade(now, opens));
         this.scale();
         Arrangement L = SkillHub.arrangement(this.W, this.H);
         double[] mouse = this.mouse();
@@ -510,8 +510,7 @@ public class SkillsScreen extends Screen {
             RenderSystem.defaultBlendFunc();
         }
         void drawLock(GuiGraphics g, int cx, int cy, int dx, int dy) {
-            SkillGraphics.shadow(g, LOCK, cx - 4 + dx, cy - 6 + dy);
-            SkillGraphics.blit(g, LOCK, cx - 5 + dx, cy - 7 + dy, 10, 14);
+            SkillPanel.lock(g, LOCK, cx + dx, cy + dy);
         }
         void shard(GuiGraphics g, double[] o, double timeOffset) {
             SkillGraphics.shard(g, LOCK, new LockFragment((int)o[0], (int)o[1]), SkillAnimation.withAlpha(-1, (900.0 - timeOffset) / 300.0));

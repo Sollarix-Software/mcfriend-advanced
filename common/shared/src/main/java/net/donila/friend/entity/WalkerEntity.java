@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import net.donila.friend.skills.StoredItems;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.PathfinderMob;
 import net.donila.friend.platform.NbtCompat;
@@ -187,7 +188,7 @@ public class WalkerEntity extends WalkingState {
         equipmentRules.save((slot, stack) -> {
             CompoundTag one = new CompoundTag();
             one.putByte(SavedBag.SLOT, slot.byteValue());
-            saveBagItem(list, stack, one);
+            list.add(StoredItems.save(level().registryAccess(), stack, one));
         });
         tag.put(SavedBag.ITEMS, list);
         if (!unreadBag.isEmpty()) tag.put(SavedBag.RECOVERY, unreadBag.copy());
@@ -203,7 +204,7 @@ public class WalkerEntity extends WalkingState {
         String key = SavedBag.SLOT;
         SavedBag.restore(this.bag.getContainerSize(), list.size(), i -> list.getCompound(i),
             one -> NbtCompat.contains(one, SavedBag.SLOT, 1) ? one.getByte(key) & 255 : -1,
-            this::readBagItem,
+            one -> StoredItems.read(level().registryAccess(), one),
             equipmentRules::fits,
             this.bag::setItem, one -> unreadBag.add(one.copy()));
     }

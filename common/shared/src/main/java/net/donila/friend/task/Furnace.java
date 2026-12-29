@@ -43,6 +43,12 @@ public final class Furnace extends FurnaceWork {
         }
     }
 
+    // A locked furnace still exists for ownership tracking, but cannot be used or removed.
+    static AbstractFurnaceBlockEntity accessible(ServerLevel world, BlockPos pos) {
+        AbstractFurnaceBlockEntity furnace = there(world, pos);
+        return Box.unlocked(world, furnace) ? furnace : null;
+    }
+
     static int ore(AbstractFurnaceBlockEntity furnace2) { return new Load(furnace2).oreCount(); }
     static int ingot(AbstractFurnaceBlockEntity furnace2) { return new Load(furnace2).ingotCount(); }
 
@@ -56,7 +62,7 @@ public final class Furnace extends FurnaceWork {
     }
 
     static boolean free(ServerLevel world3, BlockPos p) {
-        AbstractFurnaceBlockEntity furnace = there(world3, p);
+        AbstractFurnaceBlockEntity furnace = accessible(world3, p);
         return isolated(furnace == null ? null : new Load(furnace), Direction.values(),
             d -> world3.getBlockState(p.relative(d)).is(Blocks.HOPPER));
     }
@@ -76,6 +82,7 @@ public final class Furnace extends FurnaceWork {
 
     static BlockPos choice(BoryaEntity who, ServerLevel world3, BlockPos byHome) {
         IronStock ledger = who.stockIron();
+        if (ledger.smelter2() != null && accessible(world3, ledger.smelter2()) == null) return null;
         return choose(ledger.smelter2(), ledger.furnace(), pos -> world3.isLoaded(pos),
             pos -> there(world3, pos) != null, pos -> free(world3, pos),
             () -> ledger.furnace(null, false), () -> freeNearby(world3, byHome, null));
@@ -102,7 +109,7 @@ public final class Furnace extends FurnaceWork {
         final BlockPos pos;
         Site(ServerLevel world, BlockPos pos) { this.world = world; this.pos = pos; }
         boolean empty() {
-            AbstractFurnaceBlockEntity furnace = there(world, pos);
+            AbstractFurnaceBlockEntity furnace = accessible(world, pos);
             return furnace != null && furnace.isEmpty();
         }
         boolean remove(BoryaEntity who) { return world.destroyBlock(pos, false, who); }

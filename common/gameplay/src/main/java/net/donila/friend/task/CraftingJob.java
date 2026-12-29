@@ -410,7 +410,7 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
         }
     }
 
-    static boolean locked(boolean lock, boolean lootTable) { return lock || lootTable; }
+    static boolean locked(boolean lock, boolean lootTable) { return net.donila.friend.box.ContainerProtection.locked(lock, lootTable); }
     static boolean closeEnough(double squared, java.util.function.BooleanSupplier visible) {
         return squared <= 9 && visible.getAsBoolean();
     }

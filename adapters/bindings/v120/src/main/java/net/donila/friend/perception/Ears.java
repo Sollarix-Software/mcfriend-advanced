@@ -13,19 +13,16 @@ public final class Ears extends Hearing {
         super(who);
     }
 
+    @Override
     public boolean handleGameEvent(ServerLevel world, GameEvent event, Context emitter, Vec3 emitterPos) {
-        return heard(world, emitter, new Sound(event, emitterPos, emitter.sourceEntity(), world.getGameTime()));
+        return heard(world, event, emitter, emitterPos, Sound::new);
     }
 
     public static String word(GameEvent what) {
-        return BuiltInRegistries.GAME_EVENT.getKey(what).toString();
+        return java.util.Objects.toString(BuiltInRegistries.GAME_EVENT.getKey(what), "?");
     }
 
     public record Sound(GameEvent what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) {
-        public Sound(GameEvent what, Vec3 where, Entity who2, long whenName) {
-            this(what, where, who2, whenName, null);
-        }
-
         public boolean thisName(GameEvent which2) {
             return this.what == which2;
         }

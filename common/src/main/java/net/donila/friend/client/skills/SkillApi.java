@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 abstract class SkillApi {
     static final boolean CLEAR_AFTER_BLUR = false;
 
-    static SoundEvent shutter() { return SoundEvents.VAULT_OPEN_SHUTTER; }
     static SoundEvent chain() { return SoundEvents.ARMOR_EQUIP_CHAIN.value(); }
     static void glint(ItemStack icon) { icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); }
 }

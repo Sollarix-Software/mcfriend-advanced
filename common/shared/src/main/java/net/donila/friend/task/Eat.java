@@ -5,6 +5,7 @@ import net.donila.friend.platform.GameCompat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -108,12 +109,25 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     ItemStack oneMeal(ItemStack what) { return what.copyWithCount(1); }
     void clearSlot(BoryaEntity who, int i) { who.bag().setItem(i, ItemStack.EMPTY); }
     double consume(BoryaEntity who) {
-        ItemStack portion = this.food.copyWithCount(1);
-        double give = Food.eat(who.bag(), this.food);
-        if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-            ItemStack remainder = Meal.remainder(portion);
-            if (!remainder.isEmpty()) HouseholdChests.placedThing(who, remainder);
+        // Normally the animation stops one tick early. Some items finish on the visual
+        // copy anyway and have already produced their container.
+        boolean finishedInHand = inHand && (costume.isEmpty() || handStack(who) != costume);
+        return consume(who.bag(), food, finishedInHand,
+            portion -> net.donila.friend.module.delight.DelightModule.ate(who, portion),
+            rest -> HouseholdChests.placedThing(who, rest));
+    }
+
+    static double consume(Container bag, ItemStack food, boolean finishedInHand,
+                          Consumer<ItemStack> reaction, Consumer<ItemStack> store) {
+        ItemStack portion = food.copyWithCount(1);
+        double give = Food.eat(bag, food);
+        if (give <= 0) return give;
+        if (!finishedInHand) {
+            ItemStack rest = Meal.bowlFood(portion) ? new ItemStack(Items.BOWL) : Meal.remainder(portion);
+            // Never mutate a component's own stack or manufacture another portion of the food.
+            if (!rest.isEmpty() && !rest.is(portion.getItem())) store.accept(rest.copyWithCount(1));
         }
+        reaction.accept(portion);
         return give;
     }
 

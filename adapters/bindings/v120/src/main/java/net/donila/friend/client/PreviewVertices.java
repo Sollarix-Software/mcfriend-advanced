@@ -5,10 +5,6 @@ import net.donila.friend.platform.ClientOnly;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 @ClientOnly
 record PreviewVertices(VertexConsumer brush, boolean may) implements VertexConsumer {
-    private int color2(int a, int r, int g, int b) {
-        return PlacementPreview.tint(this.may, a, r, g, b);
-    }
-
     @Override
     public VertexConsumer vertex(double x, double y, double z) {
         this.brush.vertex(x, y, z);
@@ -17,7 +13,7 @@ record PreviewVertices(VertexConsumer brush, boolean may) implements VertexConsu
 
     @Override
     public VertexConsumer color(int red, int green, int blue, int alpha) {
-        int ts = this.color2(alpha, red, green, blue);
+        int ts = PlacementPreview.tint(may, alpha, red, green, blue);
         this.brush.color(ts >> 16 & 0xFF, ts >> 8 & 0xFF, ts & 0xFF, ts >>> 24);
         return this;
     }

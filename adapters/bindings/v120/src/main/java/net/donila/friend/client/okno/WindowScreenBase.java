@@ -11,8 +11,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 
 @ClientOnly
@@ -31,9 +29,6 @@ abstract class WindowScreenBase extends Screen {
     static void iconSprite(GuiGraphics g, ResourceLocation id, int x, int y, int width, int height) {
         Sprites.blitImage(g, id, x, y, width, height);
     }
-
-    static SoundEvent opening() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
-    static SoundEvent closing() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
 
     protected float frameTime() {
         return this.minecraft.getFrameTime();

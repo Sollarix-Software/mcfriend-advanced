@@ -1,6 +1,7 @@
 package net.donila.friend.client;
 
 import net.donila.friend.home.HomeZones;
+import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.PlacedMarks;
@@ -54,7 +55,7 @@ public class McFriendClient {
         Platform.get().client().registerEntityRenderer(ModEntities.FRIEND, FriendRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.WALKER, WalkerRenderer::new);
         Platform.get().client().registerEntityRenderer(ModEntities.BORYA, BoryaRenderer::new);
-        ClientBindings.bag();
+        Platform.get().client().registerMenuScreen(BoryaBag.TYPE, BoryaBagScreen::new);
         Platform.get().client().registerEntityRenderer(Peepers.PEEPER, PeeperRenderer::new);
         if (Platform.get().isDevelopment()) {
             toggleEyes = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.toggle_eyes", Type.KEYSYM, 295, "category.mcfriend"));

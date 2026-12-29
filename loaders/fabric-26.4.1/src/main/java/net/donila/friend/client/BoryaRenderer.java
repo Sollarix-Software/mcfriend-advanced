@@ -40,9 +40,9 @@ public class BoryaRenderer extends WalkerRenderer {
     @Override
     protected int getModelTint(AvatarRenderState state) {
         int color = super.getModelTint(state);
-        int coat = ((WalkerRenderState)state).coat;
-        if (CompanionLooks.coat(coat) < 0) return color;
-        int dye = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(net.minecraft.world.item.DyeColor.byId(coat));
+        var coat = WalkerAppearance.dye(((WalkerRenderState)state).coat);
+        if (coat == null) return color;
+        int dye = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(coat);
         return CompanionLooks.tintArgb(color, dye);
     }
 

@@ -10,6 +10,7 @@ import net.donila.friend.client.skills.SkillTree.Node;
 import net.donila.friend.talk.Language;
 import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.client.ClientBindings;
 import net.donila.friend.platform.ResourceIds;
 
 import net.donila.friend.client.ScreenCapture;
@@ -96,8 +97,6 @@ public class MineScreen extends Screen {
     private static final ResourceLocation[] CORNER = new ResourceLocation[]{tr("corner_tl"), tr("corner_tr"), tr("corner_bl"), tr("corner_br")};
     private static final ResourceLocation LOCK = ResourceIds.vanilla("container/cartography_table/locked");
     private static final ResourceLocation SHADOW_MUG = McFriend.id("skills/branch_shadow");
-    private static final ResourceLocation EXPERIENCE_BACKGROUND = ResourceIds.vanilla("hud/experience_bar_background");
-    private static final ResourceLocation EXPERIENCE = ResourceIds.vanilla("hud/experience_bar_progress");
     private static final int SHADOW_SH = 832;
     private static final int SHADOW_IN = 580;
     private static final double BACKGROUND_MS = 300.0;
@@ -280,7 +279,7 @@ public class MineScreen extends Screen {
     }
 
     private void soundOpens(double t) {
-        SkillAnimation.timeN(this.wasOpenShort, "уголки", 0.0, t, () -> z2(SkillPlatform.shutter(), 0.25, 1.0));
+        SkillAnimation.timeN(this.wasOpenShort, "уголки", 0.0, t, () -> z2(ClientBindings.opening(), 0.25, 1.0));
         SkillAnimation.timeN(this.wasOpenShort, "табличка", 250.0, t, () -> z2(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
 
         for (int i = 0; i < 5; i++) {
@@ -294,7 +293,7 @@ public class MineScreen extends Screen {
         if (o.with > 0) {
             SkillAnimation.timeN(o.was, "тряска", 0.0, sight, () -> z2(SkillPlatform.chain(), 0.25, SkillAnimation.scatter(0.05)));
             SkillAnimation.timeN(o.was, "поломка", 450.0, sight, () -> z2(SoundEvents.ITEM_BREAK, 0.25, 0.9));
-            SkillAnimation.timeN(o.was, "цепь", 530.0, sight, () -> z2(SkillPlatform.shutter(), 0.25, 1.0));
+            SkillAnimation.timeN(o.was, "цепь", 530.0, sight, () -> z2(ClientBindings.opening(), 0.25, 1.0));
         }
 
         for (int j = 0; j < o.breaks.size(); j++) {
@@ -382,11 +381,7 @@ public class MineScreen extends Screen {
     }
 
     private static void sprite(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h) {
-        SkillGraphics.sprite(g, s, x, y, w, h);
-    }
-
-    private static void spriteFromTheLeft(GuiGraphics g, ResourceLocation s, int x, int y, int w, int h, int parts2) {
-        SkillGraphics.spriteFromTheLeft(g, s, x, y, w, h, parts2);
+        SkillPanel.sprite(g, s, x, y, w, h);
     }
 
     private static void flood(GuiGraphics g, double x0, double y0, double x1, double y1, int argb) {
@@ -589,11 +584,7 @@ public class MineScreen extends Screen {
         int ox = 188;
         int oy = 43;
         color2(1.0, 1.0, 1.0, a);
-        sprite(g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
-        int pW = (int)Math.floor(182.0F * MineProgress.share2());
-        if (pW > 0) {
-            spriteFromTheLeft(g, EXPERIENCE, ox - 91, oy, 182, 5, pW);
-        }
+        SkillPanel.experience(g, ox, oy, MineProgress.share2(), true);
 
         resetColor();
         String lvl = String.valueOf(MineProgress.levelN());

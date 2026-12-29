@@ -2,7 +2,6 @@ package net.donila.friend.debug;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +16,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 
 /** Vanilla API used to prepare debug scenes. */
 abstract class SceneApi {
@@ -38,9 +36,5 @@ abstract class SceneApi {
 
     static void write(CompoundTag tag, Path path) throws IOException {
         NbtIo.writeCompressed(tag, path);
-    }
-
-    static boolean outsideCity(ServerLevel world3, BlockPos toward) {
-        return !world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid();
     }
 }

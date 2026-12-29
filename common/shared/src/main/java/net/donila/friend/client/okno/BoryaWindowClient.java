@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.okno.BoryaWindowWorld;
+import net.donila.friend.okno.BoryaWindow;
 import net.donila.friend.okno.BoryaWindowOpen;
 import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.okno.SpeechHistoryPacket;
@@ -38,7 +39,7 @@ public final class BoryaWindowClient {
     }
 
     public static void register() {
-        WindowMenu.register();
+        Platform.get().client().registerMenuScreen(BoryaWindow.TYPE, BoryaWindowScreen::new);
         key = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.borya_window", Type.KEYSYM, 72, "category.mcfriend"));
         EntityCullingWhitelist.register();
         Platform.get().client().tickEnd(client -> {

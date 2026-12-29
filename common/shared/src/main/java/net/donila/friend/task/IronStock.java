@@ -42,6 +42,9 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
     }
     @Override boolean loaded(ServerLevel world, BlockPos pos) { return world.isLoaded(pos); }
     @Override AbstractFurnaceBlockEntity station(ServerLevel world, BlockPos pos) { return Furnace.there(world, pos); }
+    @Override boolean locked(ServerLevel world, AbstractFurnaceBlockEntity furnace) {
+        return !net.donila.friend.box.Box.unlocked(world, furnace);
+    }
     @Override int ore(AbstractFurnaceBlockEntity furnace) { return Furnace.ore(furnace); }
     @Override int ingots(AbstractFurnaceBlockEntity furnace) { return Furnace.ingot(furnace); }
     @Override int fuelCount(AbstractFurnaceBlockEntity furnace) { return furnace.getItem(1).getCount(); }

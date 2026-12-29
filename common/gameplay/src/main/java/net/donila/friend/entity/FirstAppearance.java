@@ -34,12 +34,23 @@ final class FirstAppearance {
         if (Appearance.testWorld() || Companions.personal(arrival.server)) return;
         Appearance memory = arrival.memory();
         if (memory.decision) return;
-        // An old world must stay decided even if nobody is awake or the first join is in another dimension.
-        memory.decision = true;
+        boolean overworld = arrival.worldOfPlayer() == arrival.overworld;
+        if (memory.retry && !overworld) return;
+        // A cancelled insertion is retried on the next overworld join, even after day one.
+        // Old saves with no retry marker still use the original freshness rule.
+        boolean eligible = (memory.retry || fresh(arrival.time(), overworld)) && !arrival.hasCompanion();
+        memory.decision = resolve(eligible, () -> {
+            BoryaEntity who = spawn(arrival);
+            if (who == null) return false;
+            who.greet(true);
+            return true;
+        });
+        memory.retry = !memory.decision;
         memory.changed();
-        if (!fresh(arrival.time(), arrival.worldOfPlayer() == arrival.overworld) || arrival.hasCompanion()) return;
-        BoryaEntity who = spawn(arrival);
-        if (who != null) who.greet(true);
+    }
+
+    static boolean resolve(boolean eligible, java.util.function.BooleanSupplier insert) {
+        return !eligible || insert.getAsBoolean();
     }
 
     static BoryaEntity spawn(Appearance.Arrival arrival) {

@@ -9,7 +9,11 @@ final class StockItems {
         return stack.is(net.minecraft.world.item.Items.SHORT_GRASS);
     }
 
-    static boolean nativeTool(ItemStack stack) {
-        return stack.has(net.minecraft.core.component.DataComponents.TOOL) || stack.is(net.minecraft.tags.ItemTags.SWORDS);
+    static boolean tool(ItemStack stack) {
+        return stack.has(net.minecraft.core.component.DataComponents.TOOL);
+    }
+
+    static boolean sword(ItemStack stack) {
+        return stack.is(net.minecraft.tags.ItemTags.SWORDS);
     }
 }

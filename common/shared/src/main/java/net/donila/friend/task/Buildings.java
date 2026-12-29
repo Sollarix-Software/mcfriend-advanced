@@ -70,7 +70,7 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         switch (site) {
             case STRONGHOLD: start = building2(level, pos, BuiltinStructures.STRONGHOLD); break;
             case CITY: start = building2(level, pos, BuiltinStructures.ANCIENT_CITY); break;
-            case HALL: start = StructureBindings.trials(level, pos); break;
+            case HALL: start = TrialContent.trials(level, pos); break;
             case MINESHAFT: start = building2(level, pos, StructureTags.MINESHAFT); break;
             case PORTAL: start = building2(level, pos, StructureTags.RUINED_PORTAL); break;
             default: return null;
@@ -102,6 +102,10 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
     @Override boolean web(BoryaEntity who) {
         BlockPos feet = pos(who);
         return who.level().getBlockState(feet).is(Blocks.COBWEB) || who.level().getBlockState(feet.above()).is(Blocks.COBWEB);
+    }
+
+    public static boolean inAncientCity(ServerLevel level, BlockPos pos) {
+        return building2(level, pos, BuiltinStructures.ANCIENT_CITY) != null;
     }
 
     static StructureStart building2(ServerLevel world3, BlockPos where, ResourceKey<Structure> which) {

@@ -2,6 +2,9 @@ package net.donila.friend.box;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -20,19 +23,24 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
 public final class Box {
-    public static boolean mineAccessible(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
-        if (trapped(level, pos)) return false;
-        net.minecraft.world.level.block.entity.BlockEntity entity = level.getBlockEntity(pos);
+    public static boolean mineAccessible(ServerLevel level, BlockPos pos) {
+        if (trapped(level, pos) || !unlocked(level, level.getBlockEntity(pos))) return false;
+        BlockPos second = HomeStorage.other(level, pos);
+        return pos.equals(second) || level.hasChunkAt(second) && !trapped(level, second)
+            && unlocked(level, level.getBlockEntity(second));
+    }
+
+    public static boolean unlocked(ServerLevel level, BlockEntity entity) {
         if (entity == null) return false;
-        net.minecraft.nbt.CompoundTag tag = ContainerAccess.snapshot(entity, level);
-        return !tag.contains("Lock") && !tag.contains("LootTable");
+        CompoundTag tag = ContainerAccess.snapshot(entity, level);
+        return !ContainerProtection.locked(tag::contains);
     }
 
     private Box() {
     }
 
     public static Container at(net.minecraft.server.level.ServerLevel level, net.donila.friend.home.HomeMemory.Home home, BlockPos pos) {
-        return HomeStorage.allowed(level, pos, home) ? at(level, pos) : null;
+        return HomeStorage.allowed(level, pos, home) && mineAccessible(level, pos) ? at(level, pos) : null;
     }
 
     public static Container at(Level level, BlockPos where) {

@@ -34,7 +34,7 @@ public final class CompanionModeScreen extends SettingsBase {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        prepareBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
         int top = height / 2 - 88;
         graphics.drawCenteredString(font, title, width / 2, top, 0xFFFFFF);

@@ -34,6 +34,15 @@ final class SkillRequests {
     private static final int MAX_WALLS = 8;
     private static final int MAX_NODES = 32;
 
+    static boolean validBuy(String branch, String skill) {
+        return branch != null && branch.length() <= PacketProtocol.SKILL_BRANCH_LIMIT
+            && skill != null && skill.length() <= PacketProtocol.SKILL_NODE_LIMIT;
+    }
+
+    static boolean validName(String name) {
+        return name != null && name.length() <= MAX_NAME;
+    }
+
     private static int readCount(FriendlyByteBuf buf, int max) {
         int count = buf.readVarInt();
         if (count < 0 || count > max) {
@@ -60,6 +69,26 @@ final class SkillRequests {
     record ShowTree(String branch, List<Integer> walls, List<String> nodes) implements WirePacket {
         static final PacketKind<ShowTree> KIND = new PacketKind<>(ShowTree.class, McFriend.id("skill_show_tree"),
             (buf, packet) -> packet.write(buf), ShowTree::read);
+
+        ShowTree {
+            if (!validName(branch) || walls.size() > MAX_WALLS || nodes.size() > MAX_NODES
+                    || !nodes.stream().allMatch(SkillRequests::validName)) {
+                throw new IllegalArgumentException("Invalid skill presentation packet");
+            }
+            walls = List.copyOf(walls);
+            nodes = List.copyOf(nodes);
+        }
+
+        // Old saves can contain duplicate or retired nodes. Normalize only the
+        // outgoing view, leaving the original world record untouched.
+        static ShowTree presentation(String branch, List<Integer> walls, List<String> nodes) {
+            if (!OpenSkills.FIGHT.equals(branch) && !OpenSkills.MINE.equals(branch)) return null;
+            return new ShowTree(branch,
+                walls.stream().filter(wall -> wall != null && SkillPurchases.knownWall(branch, wall))
+                    .distinct().limit(MAX_WALLS).toList(),
+                nodes.stream().filter(node -> validName(node) && SkillPurchases.knownNode(branch, node))
+                    .distinct().limit(MAX_NODES).toList());
+        }
 
         private static ShowTree read(FriendlyByteBuf buf) {
             String branch = buf.readUtf(MAX_NAME);

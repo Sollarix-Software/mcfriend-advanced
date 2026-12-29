@@ -79,7 +79,7 @@ public final class PlacedRenderer extends PlacementOverlay {
             }
         }
 
-        SceneVertices.draw(buffer);
+        QuadVertices.finish(buffer);
     }
 
     private static void line(

@@ -1,22 +1,21 @@
 package net.donila.friend.client;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import java.util.function.BiConsumer;
 import net.donila.friend.platform.ClientOnly;
 
 import net.donila.friend.platform.Platform;
-import net.donila.friend.entity.BoryaBag;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 
 @ClientOnly
-final class ClientBindings {
+public final class ClientBindings {
     private ClientBindings() {}
 
-    static void bag() {
-        MenuScreens.register(BoryaBag.TYPE, BoryaBagScreen::new);
-    }
+    public static SoundEvent opening() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
+    public static SoundEvent closing() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
 
     static void hud(BiConsumer<GuiGraphics, Float> draw) {
         Platform.get().client().hud(canvas -> draw.accept(canvas, Minecraft.getInstance().getFrameTime()));

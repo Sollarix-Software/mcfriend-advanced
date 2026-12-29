@@ -44,6 +44,8 @@ def verify_classes(names, target):
             "skills/SkillPackets$Snapshot", "skills/SkillPackets$Buy", "skills/SkillPackets$ShowTier",
             "skills/SkillPackets$ShowTree", "skills/SkillPackets$Notice", "skills/SkillPackets$MineView",
             "skills/SkillPackets$Purchase",
+            "client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Reader",
+            "platform/Network$Type",
         ))
     stale = obsolete.intersection(names)
     if stale:
@@ -53,6 +55,8 @@ def verify_classes(names, target):
     # source overlays and filters some mapped classes before compilation.
     if target["project"].endswith(("-1.20.1", "-1.21.1")):
         roots.append(ROOT / "common/shared")
+    if target["project"].endswith("-1.20.1"):
+        roots.append(ROOT / "adapters/bindings/v120")
     for kind, variant in target.get("adapters", {}).items():
         roots.append(ROOT / "adapters" / kind / variant)
     required = set()

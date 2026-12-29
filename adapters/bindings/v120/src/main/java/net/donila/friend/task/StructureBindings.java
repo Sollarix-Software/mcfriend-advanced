@@ -13,18 +13,11 @@ final class StructureBindings {
         return world3.structureManager().getStructureWithPieceAt(where, which);
     }
 
-    static StructureStart trials(ServerLevel level, BlockPos pos) {
-        // Only inspect structure references in the current chunk, not the entire registry.
+    static java.util.stream.Stream<ResourceKey<Structure>> candidates(ServerLevel level, BlockPos pos) {
+        // Only inspect structure references in the current chunk.
         var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (Structure structure : level.structureManager().getAllStructuresAt(pos).keySet()) {
-            var key = structures.getResourceKey(structure).orElse(null);
-            if (key == null || !"trial_chambers".equals(key.location().getPath())
-                    || !TrialContent.provider(key.location().getNamespace())) continue;
-            // The structure bounding box includes gaps between rooms.
-            StructureStart start = Buildings.building2(level, pos, key);
-            if (start != null) return start;
-        }
-        return null;
+        return level.structureManager().getAllStructuresAt(pos).keySet().stream()
+            .map(structures::getResourceKey).flatMap(java.util.Optional::stream);
     }
 
     static boolean nativeTrials() { return false; }

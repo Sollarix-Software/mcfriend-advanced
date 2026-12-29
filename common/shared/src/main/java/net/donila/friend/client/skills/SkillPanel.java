@@ -3,6 +3,8 @@ package net.donila.friend.client.skills;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.platform.ResourceIds;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -12,6 +14,10 @@ import net.minecraft.resources.ResourceLocation;
  */
 @ClientOnly
 final class SkillPanel {
+    static final int BAR_WIDTH = 182, BAR_HEIGHT = 5;
+    static final float LOCK_SHADOW_ALPHA = 0.7F;
+    private static final ResourceLocation EXPERIENCE_BACKGROUND = ResourceIds.vanilla("hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE = ResourceIds.vanilla("hud/experience_bar_progress");
     static final int WIDTH = 370;
     static final int HEIGHT = 244;
     static final int PLAQUE_W = 144;
@@ -30,6 +36,43 @@ final class SkillPanel {
     private static final ResourceLocation PLAQUE_SHADOW = tex("mine/plaque_shadow");
 
     private SkillPanel() {
+    }
+
+    static void sprite(GuiGraphics g, ResourceLocation id, int x, int y, int width, int height) {
+        if (width > 0 && height > 0) SkillGraphics.sprite(g, id, x, y, width, height);
+    }
+
+    static int progressPixels(float share) {
+        return Math.max(0, Math.min(BAR_WIDTH, (int)Math.floor(BAR_WIDTH * share)));
+    }
+
+    /** The branch uses the native HUD sprite, the zoomed sheets sample the atlas directly. */
+    static void experience(GuiGraphics g, int cx, int y, float share, boolean zoomed) {
+        int x = cx - BAR_WIDTH / 2;
+        int pixels = progressPixels(share);
+        if (zoomed) {
+            sprite(g, EXPERIENCE_BACKGROUND, x, y, BAR_WIDTH, BAR_HEIGHT);
+            if (pixels > 0) SkillGraphics.spriteFromTheLeft(g, EXPERIENCE, x, y, BAR_WIDTH, BAR_HEIGHT, pixels);
+        } else {
+            SkillGraphics.blit(g, EXPERIENCE_BACKGROUND, x, y, BAR_WIDTH, BAR_HEIGHT);
+            if (pixels > 0) SkillGraphics.progress(g, EXPERIENCE, x, y, pixels);
+        }
+    }
+
+    static void lock(GuiGraphics g, ResourceLocation id, int cx, int cy) {
+        int x = cx - LockFragment.WIDTH / 2;
+        int y = cy - LockFragment.HEIGHT / 2;
+        SkillGraphics.shadow(g, id, x + 1, y + 1);
+        SkillGraphics.blit(g, id, x, y, LockFragment.WIDTH, LockFragment.HEIGHT);
+    }
+
+    static void hubBackdrop(SkillGraphics graphics, GuiGraphics g, Minecraft client, int width, int height, double opacity) {
+        if (opacity < 1.0 && client.level != null) {
+            graphics.transition(g, client, width, height, opacity);
+        } else {
+            graphics.close();
+        }
+        graphics.backdrop(g, width, height, opacity);
     }
 
     static void backdrop(GuiGraphics g, int width, int height) {

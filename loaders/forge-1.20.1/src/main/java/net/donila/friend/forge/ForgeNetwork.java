@@ -164,11 +164,10 @@ public final class ForgeNetwork implements Network {
         return connection != null && channel.isRemotePresent(connection);
     }
 
-    void sendToServer(Payload payload) {
-        if (!prepared(payload)) {
-            return;
-        }
+    boolean sendToServer(Payload payload) {
+        if (!prepared(payload)) return false;
         channel.send(PacketDistributor.SERVER.noArg(), payload);
+        return true;
     }
 
     boolean canSendToServer(ResourceLocation id) {

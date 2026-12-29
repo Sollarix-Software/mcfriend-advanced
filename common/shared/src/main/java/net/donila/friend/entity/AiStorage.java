@@ -33,7 +33,7 @@ public abstract class AiStorage extends SavedRecord {
 
     private static CompanionAi create(ServerLevel level) {
         CompanionAi data = new CompanionAi();
-        if (inheritConfig(ArrivalHooks.USE_CREATION_MARKER, CompanionWorld.choice(level.getServer()),
+        if (inheritConfig(ArrivalHooks.POLICY.useCreationMarker, CompanionWorld.choice(level.getServer()),
                 level.getGameTime(), () -> Appearance.legacySave(level.getServer()))) {
             data.enabled = Settings.get().enabled;
         }

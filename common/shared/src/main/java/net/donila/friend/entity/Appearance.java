@@ -22,6 +22,7 @@ public final class Appearance extends SavedRecord {
     public static boolean firstBottomOnPrepWall;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     boolean decision;
+    boolean retry;
 
     public static boolean firstBottom(Level world3) {
         return FirstAppearance.firstDay(!WALL || firstBottomOnPrepWall, world3.getGameTime(), world3.getDayTime());
@@ -33,11 +34,13 @@ public final class Appearance extends SavedRecord {
     private static Appearance load(CompoundTag TAG) {
         Appearance memory = new Appearance();
         memory.decision = TAG.getBoolean("решено");
+        memory.retry = TAG.getBoolean("повторитьПоявление");
         return memory;
     }
 
     public CompoundTag save(CompoundTag nbt) {
         nbt.putBoolean("решено", this.decision);
+        if (retry) nbt.putBoolean("повторитьПоявление", true);
         return nbt;
     }
 
@@ -94,7 +97,7 @@ public final class Appearance extends SavedRecord {
             this.server = server;
             overworld = server.overworld();
             world3 = FirstAppearance.destination(player.serverLevel(), overworld,
-                ArrivalHooks.PREFER_LOCAL_SPAWN, OtherWorld::top);
+                ArrivalHooks.POLICY.preferLocalSpawn, OtherWorld::top);
             origin = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
         }
 

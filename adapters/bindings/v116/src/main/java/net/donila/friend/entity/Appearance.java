@@ -32,6 +32,7 @@ extends PersistentState {
     public static boolean firstBottomOnPrepWall;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     boolean decision;
+    boolean retry;
 
     public static boolean firstBottom(World world3) {
         return FirstAppearance.firstDay(!WALL || firstBottomOnPrepWall, world3.getTime(), world3.getTimeOfDay());
@@ -39,10 +40,12 @@ extends PersistentState {
 
     public void fromTag(NbtCompound TAG) {
         this.decision = TAG.getBoolean("решено");
+        this.retry = TAG.getBoolean("повторитьПоявление");
     }
 
     public NbtCompound writeNbt(NbtCompound nbt) {
         nbt.putBoolean("решено", this.decision);
+        if (retry) nbt.putBoolean("повторитьПоявление", true);
         return nbt;
     }
 

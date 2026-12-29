@@ -2,6 +2,8 @@ package net.donila.friend.client.skills;
 
 import net.donila.friend.platform.ClientOnly;
 import static net.donila.friend.client.skills.LockFragment.*;
+import static net.donila.friend.client.skills.SkillPanel.BAR_WIDTH;
+import static net.donila.friend.client.skills.SkillPanel.BAR_HEIGHT;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -15,7 +17,7 @@ final class SkillGraphics {
     }
 
     static void progress(GuiGraphicsExtractor g, Identifier id, int x, int y, int pixels) {
-        g.blitSprite(GuiPipeline.TEXTURED, id, 182, 5, 0, 0, x, y, pixels, 5);
+        g.blitSprite(GuiPipeline.TEXTURED, id, BAR_WIDTH, BAR_HEIGHT, 0, 0, x, y, pixels, BAR_HEIGHT);
     }
 
     static void shard(GuiGraphicsExtractor g, Identifier id, LockFragment part, int color) {
@@ -24,7 +26,7 @@ final class SkillGraphics {
     }
 
     static void shadow(GuiGraphicsExtractor g, Identifier id, int x, int y) {
-        g.blitSprite(GuiPipeline.TEXTURED, id, x, y, 10, 14, 0xB3000000);
+        g.blitSprite(GuiPipeline.TEXTURED, id, x, y, WIDTH, HEIGHT, Math.round(255 * SkillPanel.LOCK_SHADOW_ALPHA) << 24);
     }
 
     static void sprite(GuiGraphicsExtractor g, Identifier id, int x, int y, int width, int height) {
@@ -32,22 +34,27 @@ final class SkillGraphics {
     }
 
     static void spriteFromTheLeft(GuiGraphicsExtractor g, Identifier id, int x, int y, int width, int height, int part) {
-        if (part <= 0) return;
-        g.enableScissor(x, y, x + Math.min(part, width), y + height);
-        sprite(g, id, x, y, width, height);
-        g.disableScissor();
+        g.enableScissor(x, y, x + part, y + height);
+        try {
+            sprite(g, id, x, y, width, height);
+        } finally {
+            g.disableScissor();
+        }
     }
 
-    static void branchBackdrop(GuiGraphicsExtractor g, Minecraft client, int width, int height, float partialTick) {
-        SkillPanel.backdrop(g, width, height);
-    }
+    static void prepareBranch(Minecraft client, float partialTick) {}
 
-    void backdrop(GuiGraphicsExtractor context, Minecraft client, int width, int height, double opacity) {
+    void transition(GuiGraphicsExtractor context, Minecraft client, int width, int height, double opacity) {}
+
+    void backdrop(GuiGraphicsExtractor context, int width, int height, double opacity) {
         context.nextStratum();
         SkillCanvas.color(context, 1, 1, 1, opacity);
-        SkillPanel.backdrop(context, width, height);
-        SkillCanvas.reset(context);
-        context.nextStratum();
+        try {
+            SkillPanel.backdrop(context, width, height);
+        } finally {
+            SkillCanvas.reset(context);
+            context.nextStratum();
+        }
     }
 
     void close() {}

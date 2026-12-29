@@ -1,4 +1,5 @@
 package net.donila.friend.task;
+import net.donila.friend.box.Box;
 import net.donila.friend.platform.FurnaceData;
 import net.donila.friend.platform.GameCompat;
 import net.minecraft.world.level.ClipContext;
@@ -103,11 +104,11 @@ final class HouseholdHelp extends ChoreRoutine<BlockPos> {
         Stove(ServerLevel world, BlockPos pos, AbstractFurnaceBlockEntity furnace) {
             super(Excess.ACCESS, furnace, false);
             this.world = world;
-            this.pos = pos;
+            this.pos = pos.immutable();
         }
 
         boolean present() { return world.hasChunkAt(pos) && world.getBlockEntity(pos) == furnace; }
-        boolean unlocked() { return true; }
+        boolean unlocked() { return Box.unlocked(world, (AbstractFurnaceBlockEntity)furnace); }
         boolean burning() { return FurnaceData.burnTime(world, (AbstractFurnaceBlockEntity)furnace) > 0; }
         boolean protectedFuel(BoryaEntity who, int slot, ItemStack stack) { return rescued(who, slot); }
         boolean coalBlock(ItemStack stack) { return stack.is(net.minecraft.world.item.Items.COAL_BLOCK); }

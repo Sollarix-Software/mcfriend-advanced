@@ -9,7 +9,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -25,16 +24,13 @@ import net.minecraft.world.entity.EntityType;
  * <p>Everything here is client-only by definition: the classes that use it are marked
  * {@link ClientOnly} and must never be reached from a dedicated server.
  */
-public interface Client {
+public interface Client extends ClientApi {
 
     /** Once per frame, after entities have been drawn: the usual place for debug overlays. */
     void afterEntities(Consumer<WorldRender> callback);
 
     /** End of the client tick, every tick. */
     void tickEnd(Consumer<Minecraft> callback);
-
-    /** Draw on top of the HUD. */
-    void hud(Consumer<GuiGraphics> callback);
 
     /** Register a key binding and return it, so callers can keep the instance. */
     KeyMapping registerKeyBinding(KeyMapping mapping);

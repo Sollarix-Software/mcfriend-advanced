@@ -9,8 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 
 @ClientOnly
@@ -29,9 +27,6 @@ abstract class WindowScreenBase extends Screen {
     static void iconSprite(GuiGraphics g, ResourceLocation id, int x, int y, int width, int height) {
         g.blitSprite(id, x, y, width, height);
     }
-
-    static SoundEvent opening() { return SoundEvents.VAULT_OPEN_SHUTTER; }
-    static SoundEvent closing() { return SoundEvents.VAULT_CLOSE_SHUTTER; }
 
     protected float frameTime() {
         return this.minecraft.getTimer().getGameTimeDeltaPartialTick(false);

@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -25,8 +26,20 @@ public final class TrialContent {
             : provider(namespace, BuiltInRegistries.BLOCK::containsKey);
     }
 
+    static boolean trialKey(ResourceLocation key) {
+        return "trial_chambers".equals(key.getPath()) && provider(key.getNamespace());
+    }
+
+    static StructureStart trials(ServerLevel level, BlockPos pos) {
+        // A start's bounding box can include gaps between rooms. Require an actual piece.
+        return StructureBindings.candidates(level, pos)
+            .filter(key -> trialKey(key.location()))
+            .map(key -> Buildings.building2(level, pos, key))
+            .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     public static boolean hall(ServerLevel level, BlockPos pos) {
-        return StructureBindings.trials(level, pos) != null;
+        return trials(level, pos) != null;
     }
 
     static boolean breeze(EntityType<?> type) {

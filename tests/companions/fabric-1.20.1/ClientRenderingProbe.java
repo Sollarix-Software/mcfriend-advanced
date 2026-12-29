@@ -23,6 +23,15 @@ public final class ClientRenderingProbe {
                 || CompanionLooks.tint(0.0F) != 0.25F || CompanionLooks.tint(1.0F) != 1.0F) {
             throw new AssertionError("coat tint or alpha");
         }
+        if (WalkerAppearance.dye(-1) != null || WalkerAppearance.dye(16) != null
+                || WalkerAppearance.dye(0) == null || WalkerAppearance.dye(15) == null
+                || WalkerAppearance.tailBlend(0.5F) != 0.5F) {
+            throw new AssertionError("walker coat bounds or tail motion");
+        }
+        if (ModSettingsScreen.optionsWidth(480) != 150 || ModSettingsScreen.optionsWidth(240) != 112
+                || ModSettingsScreen.OPTIONS_GAP != 8 || ModSettingsScreen.optionsWidth(0) < 1) {
+            throw new AssertionError("settings button width");
+        }
         try {
             ResourceLocation id = new ResourceLocation("mcfriend", "probe");
             TabEntry entry = new TabEntry();
@@ -60,6 +69,13 @@ public final class ClientRenderingProbe {
             render.invoke(null, capture, id, new LockFragment(8, 12), -1);
             if (!capture.called) throw new AssertionError("missing lock fragment");
 
+            // With no texture entry or game instance a second lookup would fail.
+            textures.remove(id);
+            sizes.put(id, null);
+            if (Sprites.size(id) != null || textures.containsKey(id)) {
+                throw new AssertionError("missing sprite must stay cached until reload");
+            }
+            textures.put(id, id);
             failed.setBoolean(null, true);
             Sprites.reset();
             if (textures.containsKey(id) || sizes.containsKey(id) || failed.getBoolean(null)) {

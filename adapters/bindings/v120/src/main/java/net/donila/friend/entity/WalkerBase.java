@@ -1,8 +1,6 @@
 package net.donila.friend.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
@@ -31,14 +29,6 @@ abstract class WalkerBase extends PathfinderMob {
     }
 
     abstract void dropWalkerBag();
-
-    final void saveBagItem(ListTag list, ItemStack stack, CompoundTag one) {
-        list.add(stack.save(one));
-    }
-
-    final ItemStack readBagItem(CompoundTag one) {
-        return ItemStack.of(one);
-    }
 
     static int stackLimit(SimpleContainer bag, ItemStack stack) {
         return Math.min(bag.getMaxStackSize(), stack.getMaxStackSize());

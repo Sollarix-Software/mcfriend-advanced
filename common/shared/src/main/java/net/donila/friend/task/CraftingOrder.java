@@ -1,7 +1,6 @@
 package net.donila.friend.task;
 
-import net.donila.friend.box.ContainerAccess;
-import net.donila.friend.skills.FriendshipStacks;
+import net.donila.friend.skills.StoredItems;
 import net.donila.friend.platform.GameCompat;
 import net.donila.friend.platform.NbtCompat;
 import java.util.ArrayList;
@@ -164,8 +163,7 @@ public final class CraftingOrder extends CraftingJob<ServerLevel, ServerPlayer, 
     @Override Container storage(ServerLevel level, BlockPos pos) {
         var entity = level.getBlockEntity(pos);
         if (!(entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)) return null;
-        CompoundTag tag = ContainerAccess.snapshot(entity, level);
-        if (locked(tag.contains("Lock"), tag.contains("LootTable"))) return null;
+        if (!Box.mineAccessible(level, pos)) return null;
         var state = level.getBlockState(pos);
         if (state.getBlock() instanceof ChestBlock chest
             && ChestBlock.getContainer(chest, state, level, pos, false) == null) return null;
@@ -193,14 +191,17 @@ public final class CraftingOrder extends CraftingJob<ServerLevel, ServerPlayer, 
         for (ItemStack remainder : step.remainders()) supplies.add(remainder.copy());
     }
 
+    private final StoredItems.Recovery unread = new StoredItems.Recovery("CraftingOrderRecovery");
+
     public void save(CompoundTag entity, HolderLookup.Provider registries) {
+        unread.save(entity);
         writeOrder(new CompanionTag(entity), (tag, key, stacks) ->
             tag.value().put(key, saveStacks(stacks, registries)));
     }
 
     public void load(CompoundTag entity, HolderLookup.Provider registries) {
-        readOrder(new CompanionTag(entity), (tag, key, stacks) ->
-            readStacks(NbtCompat.list(tag.value(), key, Tag.TAG_COMPOUND), stacks, registries));
+        unread.load(entity);
+        readOrder(new CompanionTag(entity), (tag, key, stacks) -> readStacks(tag, key, stacks, registries));
     }
 
     @Override String itemName() { return BuiltInRegistries.ITEM.getKey(item).toString(); }
@@ -211,14 +212,25 @@ public final class CraftingOrder extends CraftingJob<ServerLevel, ServerPlayer, 
 
     private static ListTag saveStacks(List<ItemStack> stacks, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
-        for (ItemStack stack : stacks) list.add(FriendshipStacks.save(registries, stack));
+        for (ItemStack stack : stacks) list.add(StoredItems.save(registries, stack));
         return list;
     }
 
-    private static void readStacks(ListTag list, List<ItemStack> stacks, HolderLookup.Provider registries) {
+    private void readStacks(CompanionTag tag, String key, List<ItemStack> stacks, HolderLookup.Provider registries) {
+        ListTag list = NbtCompat.list(tag.value(), key, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = FriendshipStacks.read(registries, list.getCompound(i));
-            if (!stack.isEmpty()) stacks.add(stack);
+            CompoundTag entry = list.getCompound(i);
+            ItemStack stack = StoredItems.read(registries, entry);
+            if (!stack.isEmpty()) {
+                stacks.add(stack);
+            } else {
+                CompanionTag recovery = new CompanionTag();
+                if (tag.uuid("Requester") != null) recovery.putUuid("Requester", tag.uuid("Requester"));
+                if (tag.uuid("Owner") != null) recovery.putUuid("Owner", tag.uuid("Owner"));
+                if (tag.contains("Item")) recovery.putString("Item", tag.getString("Item"));
+                recovery.value().put(key, entry);
+                unread.keep(recovery.value());
+            }
         }
     }
 }

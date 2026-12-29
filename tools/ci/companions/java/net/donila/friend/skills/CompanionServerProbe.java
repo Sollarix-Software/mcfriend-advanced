@@ -14,6 +14,7 @@ import net.donila.friend.task.Inventory;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,6 +37,48 @@ public final class CompanionServerProbe {
     private static boolean interrupted;
 
     private CompanionServerProbe() {}
+
+    /** Embedded mod items do not have a parent entity schema in vanilla's data fixer. */
+    private static void verifyEmbeddedItems(ServerLevel world) {
+        var access = world.registryAccess();
+        CompoundTag dirt = new CompoundTag();
+        dirt.putString("id", "minecraft:dirt");
+        dirt.putByte("Count", (byte)64);
+        dirt.putByte("Место", (byte)35);
+        ItemStack stack = StoredItems.read(access, dirt);
+        require(stack.is(Items.DIRT) && stack.getCount() == 64, "legacy stack lost its count");
+        require(dirt.getByte("Count") == 64 && dirt.getByte("Место") == 35, "legacy source was modified");
+
+        CompoundTag old = new CompoundTag();
+        old.putString("id", "minecraft:diamond_pickaxe");
+        old.putByte("Count", (byte)1);
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("Damage", 123);
+        CompoundTag display = new CompoundTag();
+        display.putString("Name", "{\"text\":\"Кирка\"}");
+        tag.put("display", display);
+        CompoundTag enchantment = new CompoundTag();
+        enchantment.putString("id", "minecraft:efficiency");
+        enchantment.putShort("lvl", (short)2);
+        ListTag enchantments = new ListTag();
+        enchantments.add(enchantment);
+        tag.put("Enchantments", enchantments);
+        old.put("tag", tag);
+        CompoundTag original = old.copy();
+        ItemStack pick = StoredItems.read(access, old);
+        require(old.equals(original) && pick.is(Items.DIAMOND_PICKAXE) && pick.getDamageValue() == 123
+            && pick.isEnchanted() && "Кирка".equals(pick.getHoverName().getString()), "legacy item lost components");
+        CompoundTag saved = (CompoundTag) StoredItems.save(access, pick);
+        require(ItemStack.matches(pick, StoredItems.read(access, saved)), "migrated item did not survive reloading");
+        CompoundTag capabilities = new CompoundTag();
+        capabilities.putInt("other:charge", 123);
+        CompoundTag extended = old.copy();
+        extended.put("ForgeCaps", capabilities);
+        require(StoredItems.read(access, extended).isEmpty()
+            && capabilities.equals(extended.getCompound("ForgeCaps")), "legacy capability data silently dropped");
+        old.putString("id", "removed:tool");
+        require(StoredItems.read(access, old).isEmpty(), "unknown item accepted as a usable stack");
+    }
 
     public static void tick(MinecraftServer server) {
         if (MODE == null || "shared-ui".equals(MODE)) return;
@@ -66,6 +109,7 @@ public final class CompanionServerProbe {
             }
             require(!CompanionAi.enabled(server), "new world AI must be disabled");
             if ("dedicated".equals(MODE)) {
+                verifyEmbeddedItems(world);
                 CompoundTag data = new CompoundTag();
                 data.putInt("уровеньБоя", 2);
                 data.putLong("прожито", 6000L);

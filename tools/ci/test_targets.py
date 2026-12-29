@@ -114,11 +114,15 @@ class TargetTests(unittest.TestCase):
             verify_classes([], TARGETS["fabric-1.16.5"])
 
     def test_modern_jars(self):
+        for name in sorted(BACKPORT):
+            with self.subTest(target=name), self.assertRaisesRegex(ValueError, "platform/PacketTransport.class"):
+                verify_classes([], TARGETS[name])
         for name in sorted(BACKPORT | CURRENT):
             with self.subTest(target=name):
                 with self.assertRaisesRegex(ValueError, "skills/SkillSnapshot.class"):
                     verify_classes([], TARGETS[name])
-                for obsolete in ("debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
+                for obsolete in ("client/okno/WindowMenu", "platform/Network$Payload", "platform/Network$Type",
+                                 "platform/Network$Reader", "debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
                                  "platform/GameIds", "module/recovery/RecoveryChannel", "skills/SkillPackets$Purchase",
                                  "skills/SkillPackets$Buy", "skills/SkillPackets$Notice", "skills/SkillPackets$ShowTier",
                                  "skills/SkillPackets$ShowTree", "skills/SkillPackets$MineView"):

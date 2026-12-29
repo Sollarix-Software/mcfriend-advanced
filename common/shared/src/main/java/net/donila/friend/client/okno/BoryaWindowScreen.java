@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.CompoundTag;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.client.ClientBindings;
 
 import net.donila.friend.client.ScreenCapture;
 import com.mojang.blaze3d.platform.Window;
@@ -212,7 +213,7 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
 
     private double moment() {
         return session.moment(Util.getMillis(),
-            () -> sound(opening(), 0.25, 1.0),
+            () -> sound(ClientBindings.opening(), 0.25, 1.0),
             () -> sound(SoundEvents.ITEM_PICKUP, 0.15, 0.8));
     }
 
@@ -514,7 +515,7 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
 
     public void onClose() {
         session.close(Util.getMillis(), () -> this.minecraft.player.closeContainer(),
-            () -> sound(closing(), 0.25, 1.0));
+            () -> sound(ClientBindings.closing(), 0.25, 1.0));
     }
 
     public void removed() {

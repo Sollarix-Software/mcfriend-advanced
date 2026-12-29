@@ -16,8 +16,9 @@ public final class Ears extends Hearing {
         super(who);
     }
 
+    @Override
     public boolean handleGameEvent(ServerLevel world, Holder<GameEvent> event, Context emitter, Vec3 emitterPos) {
-        return heard(world, emitter, new Sound(event, emitterPos, emitter.sourceEntity(), world.getGameTime()));
+        return heard(world, event, emitter, emitterPos, Sound::new);
     }
 
     public static String word(Holder<GameEvent> what) {
@@ -25,10 +26,6 @@ public final class Ears extends Hearing {
     }
 
     public record Sound(Holder<GameEvent> what, Vec3 where, Entity who2, long whenName, MinecartTNT placedCart) {
-        public Sound(Holder<GameEvent> what, Vec3 where, Entity who2, long whenName) {
-            this(what, where, who2, whenName, null);
-        }
-
         public boolean thisName(Reference<GameEvent> which2) {
             return this.what.is(which2.key());
         }

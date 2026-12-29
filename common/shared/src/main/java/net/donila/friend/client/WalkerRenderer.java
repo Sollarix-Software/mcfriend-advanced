@@ -21,11 +21,11 @@ public class WalkerRenderer extends WalkerRotations {
     }
 
     protected WalkerRenderer(Context context, ResourceLocation skin) {
-        this(context, skin, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true));
+        this(context, skin, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), WalkerAppearance.SLIM));
     }
 
     protected WalkerRenderer(Context context, ResourceLocation skin, PlayerModel<WalkerEntity> model) {
-        super(context, model);
+        super(context, model, WalkerAppearance.SHADOW_RADIUS);
         this.skin = skin;
     }
 

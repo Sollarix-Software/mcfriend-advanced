@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import java.util.stream.Stream;
 import java.util.List;
@@ -24,5 +26,9 @@ final class RecipeInputs {
         var cells = net.minecraft.core.NonNullList.withSize(inputs.size(), ItemStack.EMPTY);
         for (int i = 0; i < inputs.size(); i++) cells.set(i, inputs.get(i));
         return new TransientCraftingContainer(null, width, height, cells);
+    }
+
+    static ItemStack assemble(CraftingRecipe recipe, TransientCraftingContainer input, ServerLevel level) {
+        return recipe.assemble(input, level.registryAccess());
     }
 }

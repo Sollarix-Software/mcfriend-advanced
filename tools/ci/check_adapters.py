@@ -5,6 +5,7 @@ local decision trees, and look for nontrivial copied method bodies across source
 sets. Ignore parameter and local renames, but retain member names and literals.
 """
 from collections import defaultdict
+import csv
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
@@ -61,7 +62,9 @@ def methods(source, path, text):
         line += value.count("\n")
         end = match.end()
 
-    native = any(t == "minecraft" and tokens[i-2:i] == ["net", "."] for i, t in enumerate(tokens))
+    native = any((t == "minecraft" and tokens[i-2:i] == ["net", "."])
+                 or (t == "blaze3d" and tokens[i-4:i] == ["com", ".", "mojang", "."])
+                 for i, t in enumerate(tokens))
     parens, braces = [], []
     closed = {}
     for i, t in enumerate(tokens):
@@ -80,7 +83,7 @@ def methods(source, path, text):
                 if tail not in closed or tokens[tail + 1] != "throws":
                     continue
             index = closed[tail] - 1
-            if index < 1 or tokens[index] in CONTROL or not tokens[index].isidentifier():
+            if index < 1 or tokens[index] in CONTROL or not tokens[index].replace("$", "_").isidentifier():
                 continue
             if tokens[index - 1] in {"new", ".", "@", "record"}:
                 continue
@@ -130,6 +133,16 @@ def local_decision(method):
     # platform reason to live here. Also check self-contained computations
     # in adapters that import Minecraft for unrelated methods.
     pure = not method.native or (adapter and "." not in body and "::" not in body)
+    if method.source == BACKPORT:
+        # A constant gameplay threshold can fit in one expression even when the
+        # enclosing class also uses Minecraft. Ignore unary signs on API defaults.
+        if pure and "new" not in body and (set(body) & (BRANCHES | {"?", "&&", "||", ">", "<", ">=", "<=", "*", "/", "%", "+"})
+                     or any(t == "-" and i and body[i-1] != "return" for i, t in enumerate(body))):
+            return True
+        if "?" in body and ":" in body:
+            yes = body[body.index("?") + 1:body.index(":")]
+            if len(yes) == 1 and yes[0].isdecimal():
+                return True
     if pure and sum(t in BRANCHES for t in body) >= 2:
         return True
     if method.name not in {"claims", "tick"} or not (adapter or method.path.startswith("task/")):
@@ -168,12 +181,20 @@ def binding_sets(source):
 def violations(items):
     groups = defaultdict(list)
     wrappers = defaultdict(list)
+    paired = defaultdict(list)
     for m in items:
         if local_decision(m):
             yield f"{m.location()}: move decisions to shared code; delegate from the adapter"
         if substantial(m):
             for key in {m.body, tuple(normalized(m))}:
                 groups[key].append(m)
+
+        # Bindings with the same native signature often repeat small pieces of
+        # rendering or event code without a single branch. Parameter names vary.
+        if m.source in {BACKPORT, "common"} and len(m.body) >= 7 and m.body[0] != "super":
+            types = tuple(t for i, t in enumerate(m.params)
+                          if not ((i + 1 == len(m.params) or m.params[i + 1] == ",") and t.isidentifier()))
+            paired[m.path, types, tuple(normalized(m))].append(m)
 
         # Small factories and enchantment lookups can have no branches at all.
         # Keep field reads and trivial delegation out of this check.
@@ -195,9 +216,58 @@ def violations(items):
             reported.add((left, right))
             yield duplicate(left, right)
 
+    for group in paired.values():
+        for left, right in combinations(group, 2):
+            if left.source != right.source and (left, right) not in reported:
+                yield duplicate(left, right)
+
 
 def duplicate(left, right):
     return f"{left.location()}: duplicate of {right.location()}; share the method body"
+
+
+def contract_violations(root):
+    """Keep the backport inventory and the shared owners reviewable together."""
+    inventory = Path("docs/ADAPTERS_120.tsv")
+    folder = root / BACKPORT / PACKAGE
+    files = {path.relative_to(folder).with_suffix("").as_posix(): path
+             for path in folder.rglob("*.java")}
+    seen = set()
+    with (root / inventory).open(encoding="utf-8", newline="") as stream:
+        rows = csv.DictReader(stream, delimiter="\t")
+        for number, row in enumerate(rows, 2):
+            name = row.get("adapter")
+            if not name or not all((row.get(field) or "").strip() for field in
+                                   ("shared_owners", "conditional_methods", "native_requirement")):
+                yield f"{inventory}:{number}: incomplete binding contract"
+                continue
+            if name in seen:
+                yield f"{inventory}:{number}: duplicate contract for {name}"
+                continue
+            seen.add(name)
+            if name not in files:
+                yield f"{inventory}:{number}: obsolete binding {name}"
+                continue
+            for owner in row["shared_owners"].split(","):
+                if not re.fullmatch(r"[\w/]+", owner) or owner.startswith("/") or not any(
+                        (root / source / PACKAGE / (owner + ".java")).is_file()
+                        for source in ("core", GAMEPLAY, MODERN)):
+                    yield f"{inventory}:{number}: {name} has no shared owner {owner}"
+            if (root / MODERN / PACKAGE / (name + ".java")).is_file():
+                yield f"{name}: binding shadows a class already in common/shared"
+            source = files[name].read_text(encoding="utf-8")
+            declared = set(row["conditional_methods"].split(",")) - {"-"}
+            actual = set()
+            for method in methods(BACKPORT, name + ".java", source):
+                if set(method.body) & (BRANCHES | {"&&", "||"}) or ("?" in method.body and ":" in method.body):
+                    actual.add(method.name)
+                    if method.name not in declared:
+                        yield (f"{method.location()}: new conditional logic in a binding. "
+                               f"Move the rule to {row['shared_owners']} or document the native API requirement in {inventory}")
+            for unused in sorted(declared - actual):
+                yield f"{inventory}:{number}: remove obsolete conditional method {name}.{unused}"
+    for name in sorted(files.keys() - seen):
+        yield f"{files[name].relative_to(root)}: no binding contract in {inventory}"
 
 
 def packet_ids(text):
@@ -231,6 +301,7 @@ def packet_violations(root):
 def main():
     errors = list(violations(scan(ROOT)))
     errors.extend(packet_violations(ROOT))
+    errors.extend(contract_violations(ROOT))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

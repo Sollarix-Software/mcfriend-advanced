@@ -60,6 +60,54 @@ class AdapterTest(unittest.TestCase):
                              (guard.BACKPORT, "entity/ArrivalHooks.java")):
             self.assertTrue(list(guard.violations(sample(code, source, path))))
 
+    def test_short_decisions_and_native_expressions(self):
+        for expression in ("food.isFastFood() ? 16 : 32", "amount * 4", "amount < 5", "amount - 1"):
+            method = NATIVE + "int value(int amount) { return " + expression + "; }"
+            with self.subTest(expression=expression):
+                self.assertTrue(list(guard.violations(sample(method, guard.BACKPORT))))
+        native = NATIVE + "int ticks(ItemStack stack) { return stack.getUseDuration(); }"
+        self.assertFalse(list(guard.violations(sample(native, guard.BACKPORT))))
+        graphics = """import com.mojang.blaze3d.vertex.VertexConsumer;
+            void finish(VertexConsumer v, boolean tint) { if (tint) v.color(255); v.endVertex(); }"""
+        self.assertFalse(list(guard.violations(sample(graphics, guard.BACKPORT))))
+
+    def test_branchless_same_signature_copy(self):
+        code = NATIVE + "void paint(Gui g) { tint(0.7F); blit(g, 10, 14); tint(1); }"
+        other = code.replace("Gui g", "Gui canvas").replace("blit(g,", "blit(canvas,")
+        pair = sample(code, "common", "client/Graphics.java")
+        compare = lambda text: list(guard.violations(pair + sample(text, guard.BACKPORT, "client/Graphics.java")))
+        self.assertEqual(len(compare(other)), 1)
+        self.assertFalse(compare(other.replace("Gui canvas", "OldGui canvas")))
+        self.assertFalse(compare(other.replace("0.7F", "0.5F")))
+
+    def test_backport_contracts_require_a_shared_owner_and_explain_mixin_branches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / guard.BACKPORT / guard.PACKAGE / "client/Options.java"
+            path.parent.mkdir(parents=True)
+            path.write_text(NATIVE + "void mod$add() { if (button.active) addWidget(); }", encoding="utf-8")
+            inventory = root / "docs/ADAPTERS_120.tsv"
+            inventory.parent.mkdir()
+            header = "adapter\tshared_owners\tconditional_methods\tnative_requirement\n"
+            row = "client/Options\tclient/Screen\tmod$add\tNative widget lookup\n"
+            inventory.write_text(header, encoding="utf-8")
+            self.assertIn("no binding contract", " ".join(guard.contract_violations(root)))
+            inventory.write_text(header + row, encoding="utf-8")
+            self.assertIn("no shared owner", " ".join(guard.contract_violations(root)))
+            owner = root / guard.MODERN / guard.PACKAGE / "client/Screen.java"
+            owner.parent.mkdir(parents=True)
+            owner.touch()
+            self.assertFalse(list(guard.contract_violations(root)))
+            inventory.write_text(header + row.replace("mod$add", "-"), encoding="utf-8")
+            self.assertIn("new conditional", " ".join(guard.contract_violations(root)))
+            path.write_text("void mod$add() { shared.add(); }", encoding="utf-8")
+            inventory.write_text(header + row + row, encoding="utf-8")
+            errors = " ".join(guard.contract_violations(root))
+            self.assertIn("obsolete conditional", errors)
+            self.assertIn("duplicate contract", errors)
+            path.unlink()
+            self.assertIn("obsolete binding", " ".join(guard.contract_violations(root)))
+
     def test_anonymous_override_and_literals(self):
         code = r'''
             class Example {

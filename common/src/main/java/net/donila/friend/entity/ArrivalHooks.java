@@ -7,9 +7,7 @@ import net.minecraft.world.entity.MobSpawnType;
 public final class ArrivalHooks {
     private ArrivalHooks() {}
 
-    // Defaults for saves predating per-world AI and for the original spawn location.
-    static final boolean USE_CREATION_MARKER = false;
-    static final boolean PREFER_LOCAL_SPAWN = false;
+    static final ArrivalPolicy POLICY = ArrivalPolicy.ARRIVAL_HISTORY;
 
     public static void spawn(ServerLevel world3, Mob mob) {
         mob.finalizeSpawn(world3, world3.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.COMMAND, null);

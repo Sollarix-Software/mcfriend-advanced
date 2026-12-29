@@ -1,0 +1,56 @@
+adapter	shared_owners	conditional_methods	native_requirement
+box/ContainerAccess	box/ContainerProtection	-	Снимок блока без аргумента реестра
+client/Blur	client/skills/SkillBackdrop	applied,dispose	Старый PostChain, размеры и освобождение при смене ресурсов
+client/CheckWorldFlow	client/ClientCheck	-	Сигнатуры создания и открытия тестового мира
+client/ClientBindings	client/McFriendClient	-	Реестр звуков створки и время кадра HUD
+client/CoatModel	client/WalkerAppearance	renderToBuffer	Каналы цвета модели до ARGB
+client/PortraitRenderer	client/wheel/WheelScreen	-	Преобразование центра портрета в координаты ног
+client/PreviewVertices	client/PlacementPreview	-	Порядок записи каналов VertexConsumer
+client/QuadVertices	client/GuiQuads	begin,point	Начало буфера, формат цвета и завершение вершин
+client/SceneVertices	client/FaceLayer	-	Матрицы вершин и нормалей
+client/SettingsBase	client/ModSettingsScreen	-	Старый цикл отрисовки фона экрана
+client/Sprites	client/skills/SkillPanel	blitImage,listen,readIt,size,texture2	Поиск и кеширование текстур без атласа GUI
+client/TabTexture	client/BoryaTabIcon	set	Модификация карты текстур PlayerInfo
+client/WalkerRotations	client/WalkerRenderer	-	Сигнатура поворота модели без параметра масштаба
+client/mixin/BoryaOptions	client/ModSettingsScreen	mcfriend$addSettings	Точка вставки в OptionsScreen
+client/mixin/ExposureViewfinderSpeech	client/BubbleHud	-	Событие Exposure с GuiGraphics
+client/mixin/LegacyExposureViewfinderSpeech	client/BubbleHud	-	Статическое событие Exposure без GuiGraphics
+client/mixin/PlayerInfoTextures	client/BoryaTabIcon	-	Доступ к полям старого PlayerInfo
+client/okno/CameraBuffers	client/okno/BoryaCamera	allocate,clear,finish,installDefaults,readyForNext	Пул BufferBuilder, сортировка и параметры шейдеров
+client/okno/WindowBackdrop	client/okno/BoryaWindowScreen	-	Сигнатура старого renderBackground
+client/okno/WindowScreenBase	client/okno/BoryaWindowScreen	mouseScrolled	Колесо мыши с одной осью, свет и отрисовка портрета
+client/skills/SkillApi	client/skills/SkillPlatform	-	Звуковое событие, очистка глубины и блеск предмета
+client/skills/SkillGraphics	client/skills/SkillPanel	prepareBranch	Координаты текстуры, модель и захват кадра
+client/wheel/WheelDrawing	client/wheel/WheelScreen	-	Нативное ограничение области портрета и отрисовка
+debug/SceneApi	debug/BuildingsCheck	-	Запись NBT, зачарования и создание стрелы
+entity/ArrivalHooks	entity/ArrivalPolicy	-	Выбор профиля старого мира и вызов finalizeSpawn
+entity/CompanionBindings	entity/CompanionDefaults,entity/CompanionWear	changeDimension,getMyRidingOffset,shieldSlows	Индексы полей, старые хуки перемещения и износа, атрибуты
+entity/SackSlots	entity/SackRules	-	Доступ к слотам SimpleContainer
+entity/WalkerBase	entity/WalkerEntity	-	Размеры, лимит стака, атрибуты и методы сущности
+face/PeeperData	face/Peeper	-	Регистрация синхронизируемого поля без Builder
+food/FoodEffects	food/FoodSafety	-	Извлечение эффекта из нативной пары
+food/MealProperties	food/FoodData	-	Свойства еды и длительность использования предмета
+item/EnchantmentAccess	item/Enchantments	-	Нативные объекты зачарований
+item/PickaxeData	item/PickaxeRules	marked	Старые ключи имени, описания и метки кирки
+mixin/FireworkGameEvent	perception/Hearing	-	Сигнатура GameEvent вместо Holder
+mixin/SynchedEntityDataAccess	okno/ReplicaUpdates	-	Доступ к карте синхронизированных данных
+move/BreakSpeed	move/Breaking	-	Нейтральные значения отсутствующих атрибутов добычи
+okno/WindowData	okno/ReplicaUpdates	-	Сериализация ItemStack, GameProfile и полей сущности
+perception/Ears	perception/Hearing	-	Тип события, поиск ключа и сравнение без Holder
+platform/ClientApi	platform/Client	-	Сигнатуры HUD и регистрации меню
+platform/PacketFormat	platform/PacketProtocol	-	Идентификаторы, пределы полей, порядок каналов и профиль протокола
+platform/PacketKind	platform/Network	-	Связка класса сообщения с его ID и кодеком
+platform/PacketTransport	platform/Network	-	Контракт старого канала на основе FriendlyByteBuf
+platform/PlatformTransport	platform/Platform	-	Типы сообщений, язык клиента и перемещение между измерениями
+platform/SavedRecord	entity/AiStorage	-	Сигнатуры сохранения и загрузки SavedData
+platform/WirePacket	platform/Network	-	Старые методы id и write
+skills/FriendshipStacks	skills/StoredItems	-	Кодирование предметов через save и of
+skills/SkillPackets	skills/SkillSnapshot	-	Файловый NBT и префикс подтверждения у снимка
+task/CombatItems	task/Fight	bane,smite	Тип цели через MobType, слот брони и вызов ProjectileUtil
+task/EncounterProgress	task/FogRetreat	-	Старый тип достижения
+task/Meal	task/Eat	bowlFood,remainder	Типы супа и остаток предмета до компонентов еды
+task/OrderFactories	task/TaskIntegrations	-	Доступность фабрик кухонного заказа и Lootr
+task/RecipeInputs	task/PlankRecipe	grid	Рецепт без holder и предварительное заполнение сетки
+task/RepairState	task/HomeRepair	-	Реестр для чтения сохранённого состояния блока
+task/StockItems	task/StockTools	-	Классы инструментов, мечей и прежнее имя травы
+task/StructureBindings	task/TrialContent	-	Получение ключей по ссылкам текущего чанка

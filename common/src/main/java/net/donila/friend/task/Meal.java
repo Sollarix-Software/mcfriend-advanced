@@ -9,6 +9,9 @@ import net.minecraft.world.item.ItemStack;
 final class Meal {
     private Meal() {}
 
+    // Bowls are already represented by the food/use remainder component.
+    static boolean bowlFood(ItemStack portion) { return false; }
+
     static ItemStack remainder(ItemStack portion) {
         var properties = portion.get(DataComponents.FOOD);
         return properties == null ? ItemStack.EMPTY : properties.usingConvertsTo().orElse(ItemStack.EMPTY);

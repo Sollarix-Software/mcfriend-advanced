@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 
 @ClientOnly
 abstract class WalkerRotations extends HumanoidMobRenderer<WalkerEntity, PlayerModel<WalkerEntity>> {
-    WalkerRotations(Context context, PlayerModel<WalkerEntity> model) {
-        super(context, model, 0.5F);
+    WalkerRotations(Context context, PlayerModel<WalkerEntity> model, float shadowRadius) {
+        super(context, model, shadowRadius);
     }
 
     protected abstract void adjust(WalkerEntity walker, PoseStack stack, float partial);

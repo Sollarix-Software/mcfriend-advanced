@@ -1,27 +1,24 @@
 package net.donila.friend.skills;
 
 import java.util.Optional;
-import net.donila.friend.entity.BoryaEntity;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
-public final class FriendshipStacks {
+/** Native stack codec for items embedded in mod-owned NBT. */
+public final class FriendshipStacks extends StoredItems {
     private FriendshipStacks() {}
 
-    static Tag save(BoryaEntity borya, ItemStack stack) {
-        return stack.save(new CompoundTag());
+    static final boolean COMPONENTS = false;
+
+    static CompoundTag upgrade(CompoundTag stored) { return stored; }
+
+    static Tag encode(HolderLookup.Provider registries, ItemStack stack, CompoundTag prefix) {
+        return stack.save(prefix);
     }
 
-    static Optional<ItemStack> load(BoryaEntity borya, CompoundTag tag) {
-        return Optional.of(ItemStack.of(tag)).filter(stack -> !stack.isEmpty());
-    }
-
-    public static Tag save(net.minecraft.core.HolderLookup.Provider registries, ItemStack stack) {
-        return stack.save(new CompoundTag());
-    }
-
-    public static ItemStack read(net.minecraft.core.HolderLookup.Provider registries, CompoundTag stored) {
-        return ItemStack.of(stored);
+    static Optional<ItemStack> decode(HolderLookup.Provider registries, CompoundTag stored) {
+        return Optional.of(ItemStack.of(stored));
     }
 }

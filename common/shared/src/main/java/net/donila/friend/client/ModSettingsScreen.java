@@ -26,6 +26,17 @@ import net.minecraft.util.FormattedCharSequence;
 
 @ClientOnly
 public final class ModSettingsScreen extends SettingsBase {
+    public static final int OPTIONS_GAP = 8;
+
+    public static int optionsWidth(int width) {
+        return Math.max(1, Math.min(150, width / 2 - OPTIONS_GAP));
+    }
+
+    public static Button.Builder optionsButton(Screen parent, int width) {
+        return Button.builder(Component.translatable("mcfriend.settings.title"),
+            button -> Minecraft.getInstance().setScreen(new ModSettingsScreen(parent))).width(optionsWidth(width));
+    }
+
     private final SettingsPanel panel;
     private EditBox companionName;
 
@@ -205,13 +216,18 @@ public final class ModSettingsScreen extends SettingsBase {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        super.renderBackground(graphics, mouseX, mouseY, delta);
         drawPanel(graphics);
         if (panel.ruleY >= 0) {
             graphics.fill(panel.innerX(), panel.ruleY, panel.innerX() + panel.innerW(), panel.ruleY + 1, 0xFF5A4520);
         }
         drawHeader(graphics);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        prepareBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
         for (Caption caption : captions) {
             graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xFFC8B48A);

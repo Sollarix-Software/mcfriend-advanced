@@ -628,7 +628,7 @@ class Parser:
                     self.i = body
                     self.parse_class_body("<anon>")
                     continue
-            if token.value in TYPE_WORDS and self._previous_value() != ".":
+            if self.starts_local_type():
                 self.parse_type()
                 continue
             if token.value == "{":
@@ -650,6 +650,13 @@ class Parser:
             return ""
         return self.ts[self.i - 1].value
 
+    def starts_local_type(self) -> bool:
+        word = self.tok().value
+        # A local record declaration has a name. record(...) and record.run()
+        # may refer to a method and a variable respectively.
+        return (word in TYPE_WORDS and self._previous_value() != "."
+                and (word != "record" or self.peek(1).kind in {"ident", "kw"}))
+
     def scan_block(self) -> None:
         if self.tok().value != "{":
             self.error("ожидался блок")
@@ -668,7 +675,7 @@ class Parser:
         if token.value == "{":
             self.scan_block()
             return
-        if token.value in TYPE_WORDS and self._previous_value() != ".":
+        if self.starts_local_type():
             self.parse_type()
             return
         if token.value == "@" and self.peek(1).value == "interface":
@@ -1040,6 +1047,17 @@ def self_test() -> int:
                 private Supplier<Обстановка> обстановка = () -> Обстановка.НЕ_ЗНАЕМ;
             }
         """,
+        "contextual-record": """
+            class Holder {
+                int count = record();
+                int record() { return 1; }
+                void run(Runnable record) {
+                    record.run();
+                    record();
+                    record Запись(int число) {}
+                }
+            }
+        """,
         "string-brace": """
             package a;
             class Box {
@@ -1059,6 +1077,7 @@ def self_test() -> int:
         "record": {("field", "вопрос"), ("field", "ответы"), ("type", "Ответ"), ("field", "текст"), ("field", "папка")},
         "anon": {("method", "бежать"), ("method", "внутри")},
         "lambda": {("field", "обстановка")},
+        "contextual-record": {("type", "Запись"), ("field", "число")},
         "string-brace": set(),
     }
     failed = 0
@@ -1132,7 +1151,7 @@ def main(argv: list[str]) -> int:
             print(f"{name}\t{kinds}\t{targets}")
     else:
         print(summary_text(data))
-    if data["errors"] and args.json:
+    if data["errors"] and (args.json or args.list):
         return 2
     return 1 if has_leftovers(data) else 0
 

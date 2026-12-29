@@ -286,8 +286,8 @@ abstract class ChoreRoutine<P> implements Task {
         }
 
         final int select(BoryaEntity who) {
+            if (!unlocked()) return -1;
             if (selectedSlot) {
-                if (!unlocked()) return -1;
                 return firstFuel(slot -> acceptsSelected(access.bag(who, slot)));
             }
             if (!inputReady() || !access.empty(access.get(furnace, 1)) || burning()) return -1;
@@ -301,7 +301,7 @@ abstract class ChoreRoutine<P> implements Task {
         }
 
         final void refillFromBag(BoryaEntity who) {
-            if (furnace == null || !present() || !inputReady() || !HouseholdChests.mayWork(who)) return;
+            if (furnace == null || !present() || !unlocked() || !inputReady() || !HouseholdChests.mayWork(who)) return;
             int slot = firstFuel(i -> {
                 S stack = access.bag(who, i);
                 if (!safe(who, i, stack)) return false;
@@ -314,7 +314,7 @@ abstract class ChoreRoutine<P> implements Task {
         }
     }
 
-    static boolean unlocked(boolean loot, String lock) { return !loot && lock.isEmpty(); }
+    static boolean unlocked(boolean loot, String lock) { return !net.donila.friend.box.ContainerProtection.locked(!lock.isEmpty(), loot); }
 
     static <S> void closeDoor(S lower, java.util.function.Predicate<S> open, java.util.function.BooleanSupplier powered,
             Runnable close, java.util.function.Predicate<S> door, Runnable upper, Runnable marked) {

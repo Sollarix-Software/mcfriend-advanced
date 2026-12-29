@@ -13,9 +13,7 @@ public abstract class SkillPackets {
     }
 
     static SkillSnapshot readSnapshot(FriendlyByteBuf buf) {
-        int answered = buf.readVarInt();
-        CompoundTag data = buf.readNbt();
-        return new SkillSnapshot(answered, data == null ? new CompoundTag() : data);
+        return new SkillSnapshot(buf.readVarInt(), buf.readNbt());
     }
 
     static void writeSnapshot(FriendlyByteBuf buf, SkillSnapshot snapshot) {

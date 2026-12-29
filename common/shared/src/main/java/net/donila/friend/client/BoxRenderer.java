@@ -80,7 +80,7 @@ public final class BoxRenderer {
             RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
             BufferBuilder buffer = SceneVertices.lines();
             edges(buffer, stack, whole(box.a(), box.b()));
-            SceneVertices.draw(buffer);
+            QuadVertices.finish(buffer);
             RenderSystem.enableDepthTest();
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);

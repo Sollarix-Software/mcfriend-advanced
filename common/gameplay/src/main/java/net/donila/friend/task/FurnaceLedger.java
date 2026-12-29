@@ -22,6 +22,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     abstract I itemByKey(String name);
     abstract F station(W world, P pos);
     abstract boolean loaded(W world, P pos);
+    boolean locked(W world, F furnace) { return false; }
     abstract boolean noFurnace(BoryaEntity who, W world);
     abstract int ore(F furnace);
     abstract int ingots(F furnace);
@@ -41,6 +42,7 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
             wasOre = -1;
             return;
         }
+        if (locked(world, furnace)) return;
         wasOre = ore(furnace);
         wasIngot = ingots(furnace);
         wasFuel = fuelCount(furnace);
@@ -61,6 +63,9 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
         F furnace = station(world, smelter2);
         if (furnace == null) {
             furnaceBroke(who, world);
+        } else if (locked(world, furnace)) {
+            // Access may return later. Preserve the active station and all deposits.
+            return;
         } else if (wasOre < 0) {
             tookOff(world);
         } else {
@@ -469,6 +474,11 @@ public abstract class FurnaceLedger<W, P, I, D, U, F, S> {
     }
 
     void punish(BoryaEntity who, W world3, U who2) {
+        if (smelter2 != null && myInFurnace() > 0) {
+            if (!loaded(world3, smelter2)) return;
+            F furnace = station(world3, smelter2);
+            if (furnace == null || locked(world3, furnace)) return;
+        }
         int tookAway = who2 == null ? 0 : recoverDebt(who2);
         int my2 = this.myInFurnace();
         int ingot = my2 + (this.debtWhat == IronStock.What.FUEL ? 0 : this.debt);

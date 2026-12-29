@@ -172,8 +172,10 @@ public final class SkillSync extends SkillPackets {
             tag.putUUID("Viewer", player.getUUID());
         }
         tag.putBoolean("PersonalCompanions", Companions.personal(server));
-        if (tag.equals(SENT.put(player.getUUID(), tag)) && !force) return;
-        Platform.get().sendToPlayer(player, new SkillSnapshot(handled.getOrDefault(player.getUUID(), 0), tag));
+        UUID id = player.getUUID();
+        if (!force && tag.equals(SENT.get(id))) return;
+        Platform.get().sendToPlayer(player, new SkillSnapshot(handled.getOrDefault(id, 0), tag));
+        SENT.put(id, tag);
     }
 
     static boolean applyNotice(int kind) {
@@ -191,14 +193,24 @@ public final class SkillSync extends SkillPackets {
     }
 
     static void answer(ServerPlayer player, MinecraftServer server, BooleanSupplier request) {
-        if (server == null || !Companions.connected(player)) return;
+        if (server == null || player == null) return;
+        UUID id = player.getUUID();
+        ServerPlayer current = server.getPlayerList().getPlayer(id);
+        // Respawn replaces the player but keeps the connection. Acknowledge the
+        // old request without charging the replacement or a new login.
+        if (current == null || current.connection != player.connection) return;
         boolean changed = false;
-        try (var scope = WorldSkills.activate(player)) {
-            changed = request.getAsBoolean();
+        try {
+            if (current == player) {
+                try (var scope = WorldSkills.activate(current)) {
+                    changed = request.getAsBoolean();
+                }
+            }
         } finally {
-            handled.merge(player.getUUID(), 1, Integer::sum);
+            handled.merge(id, 1, Integer::sum);
+            SENT.remove(id); // retry on the next broadcast if the channel is temporarily unavailable
             if (changed) broadcast(server, true);
-            else sendNow(player);
+            else sendNow(current);
         }
     }
 
@@ -222,14 +234,19 @@ public final class SkillSync extends SkillPackets {
     @ClientOnly
     private static boolean sendRequest(WirePacket packet) {
         if (!packet.kind().canSendToServer()) return false;
-        if (LIVE_RECORD && WorldSkills.remoteClient()) replies.pending();
-        Platform.get().sendToServer(packet);
-        return true;
+        Platform platform = Platform.get();
+        try {
+            if (LIVE_RECORD && WorldSkills.remoteClient()) return replies.send(() -> platform.submitRequest(packet));
+            return platform.submitRequest(packet);
+        } catch (RuntimeException error) {
+            McFriend.LOGGER.warn("Could not send skill request {}", packet.getClass().getSimpleName(), error);
+            return false;
+        }
     }
 
     @ClientOnly
     public static boolean request(String branch, String skill) {
-        return sendRequest(new Buy(branch, skill));
+        return SkillRequests.validBuy(branch, skill) && sendRequest(new Buy(branch, skill));
     }
 
     @ClientOnly
@@ -239,13 +256,16 @@ public final class SkillSync extends SkillPackets {
 
     @ClientOnly
     public static void showTier(String branch, int tier) {
-        if (PacketProtocol.SEND_TREE && WorldSkills.remoteClient()) sendRequest(new ShowTier(branch, tier));
+        if (PacketProtocol.SEND_TREE && WorldSkills.remoteClient() && SkillRequests.validName(branch)) {
+            sendRequest(new ShowTier(branch, tier));
+        }
     }
 
     @ClientOnly
     public static void showTree(String branch, List<Integer> walls, List<String> nodes) {
         if (PacketProtocol.SEND_TREE && WorldSkills.remoteClient() && walls != null && nodes != null) {
-            sendRequest(new ShowTree(branch, List.copyOf(walls), List.copyOf(nodes)));
+            ShowTree tree = ShowTree.presentation(branch, walls, nodes);
+            if (tree != null) sendRequest(tree);
         }
     }
 

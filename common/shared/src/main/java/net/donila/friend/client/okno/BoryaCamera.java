@@ -2,6 +2,7 @@ package net.donila.friend.client.okno;
 
 import net.donila.friend.client.GuiQuads;
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.client.QuadVertices;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
@@ -248,17 +249,33 @@ public final class BoryaCamera extends CameraOrbit {
                 ModelBlockRenderer.clearCache();
             }
 
-            VertexBuffer[] var28 = new VertexBuffer[layer.size()];
-
-            for (int i = 0; i < layer.size(); i++) {
-                if (build[i] == null) continue;
-                VertexSorting sorting = layer.get(i) == RenderType.translucent()
-                    ? VertexSorting.byDistance((float)(camera.x - ox), (float)(camera.y - oy), (float)(camera.z - oz)) : null;
-                var28[i] = CameraBuffers.upload(build[i], i, sorting);
+            Grid grid = new Grid(new VertexBuffer[layer.size()], thing);
+            try {
+                try {
+                    for (int i = 0; i < layer.size(); i++) {
+                        if (build[i] == null) continue;
+                        VertexSorting sorting = layer.get(i) == RenderType.translucent()
+                            ? VertexSorting.byDistance((float)(camera.x - ox), (float)(camera.y - oy), (float)(camera.z - oz)) : null;
+                        var mesh = CameraBuffers.finish(build[i], i, sorting);
+                        if (mesh == null) continue;
+                        try {
+                            grid.layer()[i] = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                            grid.layer()[i].bind();
+                        } catch (RuntimeException | Error failure) {
+                            CameraBuffers.discard(mesh);
+                            throw failure;
+                        }
+                        // upload consumes the mesh even when it throws on 1.20 and 1.21.
+                        grid.layer()[i].upload(mesh);
+                    }
+                } finally {
+                    VertexBuffer.unbind();
+                }
+                return grid;
+            } catch (RuntimeException | Error failure) {
+                freed(grid);
+                throw failure;
             }
-            VertexBuffer.unbind();
-
-            return new BoryaCamera.Grid(var28, thing);
         } else {
             return null;
         }
@@ -609,7 +626,7 @@ public final class BoryaCamera extends CameraOrbit {
             }
 
             void end() {
-                CameraBuffers.draw(buffer);
+                QuadVertices.finish(buffer);
             }
         }.draw(world3, camera.x, camera.y, camera.z, state.rain(), Util.getMillis() / 50L, share2, false);
         RenderSystem.enableCull();

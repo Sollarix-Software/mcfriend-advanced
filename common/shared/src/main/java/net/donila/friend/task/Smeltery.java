@@ -15,7 +15,7 @@ final class Smeltery extends SmeltingRoutine {
         final AbstractFurnaceBlockEntity block;
         Kiln(ServerLevel world, BlockPos pos) {
             super(world);
-            block = Furnace.there(world, pos);
+            block = Furnace.accessible(world, pos);
         }
     }
 

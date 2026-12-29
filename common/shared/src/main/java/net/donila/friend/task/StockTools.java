@@ -13,6 +13,6 @@ public final class StockTools {
     static boolean grass(ItemStack stack) { return StockItems.grass(stack); }
 
     public static boolean tool(ItemStack stack) {
-        return stack.getItem() instanceof ShearsItem || StockItems.nativeTool(stack);
+        return stack.getItem() instanceof ShearsItem || StockItems.tool(stack) || StockItems.sword(stack);
     }
 }

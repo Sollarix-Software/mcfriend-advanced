@@ -14,6 +14,6 @@ public abstract class SettingsBase extends Screen {
     }
 
     protected final void prepareBackground(net.minecraft.client.gui.GuiGraphics graphics) {
-        super.renderBackground(graphics);
+        renderBackground(graphics, 0, 0, 0);
     }
 }

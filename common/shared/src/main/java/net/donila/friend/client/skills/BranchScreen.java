@@ -43,8 +43,6 @@ public class BranchScreen extends Screen {
     private static final int MAP_IN = 253;
     private static final ResourceLocation CRIT = ResourceIds.vanilla("textures/particle/critical_hit.png");
     private static final ResourceLocation SWING = ResourceIds.vanilla("textures/particle/sweep_3.png");
-    private static final ResourceLocation EXPERIENCE_BACKGROUND = ResourceIds.vanilla("hud/experience_bar_background");
-    private static final ResourceLocation EXPERIENCE = ResourceIds.vanilla("hud/experience_bar_progress");
     private final SkillsScreen parent;
     private boolean back;
     private final Branches.Branch branch;
@@ -188,7 +186,8 @@ public class BranchScreen extends Screen {
             this.parent.render(g, -10000, -10000, partialTick);
         }
         g.flush();
-        SkillGraphics.branchBackdrop(g, this.minecraft, this.width, this.height, partialTick);
+        SkillGraphics.prepareBranch(this.minecraft, partialTick);
+        SkillPanel.backdrop(g, this.width, this.height);
     }
 
     private void linkN(GuiGraphics g) {
@@ -312,16 +311,12 @@ public class BranchScreen extends Screen {
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        SkillGraphics.blit(g, EXPERIENCE_BACKGROUND, ox - 91, oy, 182, 5);
         boolean own2 = BranchPoints.own2(this.branch.id());
         boolean building = this.branch == Branches.BUILDING;
         boolean friendship = this.branch == Branches.FRIENDSHIP;
         int earned = friendship ? FriendshipNetwork.earned() : building ? HomeSkillNetwork.buildingEarned() : own2 ? BranchPoints.earned(this.branch.id()) : BoryaProgress.earned();
         float share2 = friendship ? FriendshipNetwork.share() : building ? earned / (float)BuildingProgress.MAX_POINTS : own2 ? (float)earned / 5.0F : BoryaProgress.share2();
-        int pW = (int)Math.floor(182.0F * share2);
-        if (pW > 0) {
-            SkillGraphics.progress(g, EXPERIENCE, ox - 91, oy, pW);
-        }
+        SkillPanel.experience(g, ox, oy, share2, false);
 
         int points = friendship ? FriendshipNetwork.points() : building ? HomeSkillNetwork.buildingPoints() : own2 ? BranchPoints.points(this.branch.id()) : BoryaProgress.points();
         if (points > 0) {

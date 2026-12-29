@@ -2,8 +2,6 @@ package net.donila.friend.entity;
 
 import java.util.UUID;
 import net.donila.friend.McFriend;
-import net.donila.friend.face.Eyes;
-import net.donila.friend.talk.Bubble;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -55,20 +53,7 @@ public abstract class CompanionBindings extends CompanionState {
 
     protected void defineSynchedData(Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(OWNER, java.util.Optional.empty());
-        builder.define(COAT, -1);
-        builder.define(BASE_SKIN, -1);
-        builder.define(FACE, Eyes.began());
-        builder.define(SAYS, Bubble.began());
-        builder.define(VEIN, 0);
-        builder.define(SCARF, -1);
-        builder.define(VEIN_HOLD, 0.0F);
-        builder.define(LIE, -1);
-        builder.define(SHOWS, false);
-        builder.define(HUNT, 0.0F);
-        builder.define(LOOKS, false);
-        builder.define(TIGHT, false);
-        builder.define(HAND_LIGHT, ItemStack.EMPTY);
+        CompanionDefaults.apply(builder::define, null);
     }
 
     public boolean perished() {
@@ -122,7 +107,7 @@ public abstract class CompanionBindings extends CompanionState {
         brokenSlot(item, slot, slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR);
     }
 
-    void noticeBreakage() {}
+    static final boolean WATCH_EXTERNAL_WEAR = false;
 
     abstract void dropOrder();
 

@@ -95,9 +95,8 @@ public final class Sprites {
 
     /** Width and height of the picture file, or {@code null} when it cannot be read. */
     public static int[] size(ResourceLocation id) {
-        int[] wasThere = SIZES.get(id);
-        if (wasThere != null) {
-            return wasThere;
+        if (SIZES.containsKey(id)) {
+            return SIZES.get(id);
         }
 
         int[] found = readIt(texture2(id));

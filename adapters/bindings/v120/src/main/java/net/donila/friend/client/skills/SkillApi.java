@@ -11,7 +11,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 abstract class SkillApi {
     static final boolean CLEAR_AFTER_BLUR = true;
 
-    static SoundEvent shutter() { return SoundEvents.IRON_TRAPDOOR_CLOSE; }
     static SoundEvent chain() { return SoundEvents.ARMOR_EQUIP_CHAIN; }
     static void glint(ItemStack icon) { icon.enchant(Enchantments.UNBREAKING, 1); }
 }
