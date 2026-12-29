@@ -28,6 +28,9 @@ if (providers.environmentVariable('CI').getOrElse('false') == 'true') {
 }
 
 def probe = tasks.register('compilePortProbes', JavaCompile) {
+    // Forge and NeoForge 1.21.1 write resources to the classes directory.
+    // Reading it requires both producers to have finished, even on a clean build.
+    dependsOn tasks.named('classes')
     source '../../tests/worlds/WorldSaveAcceptance.java'
     source '../../tests/ports/mixins/MixinTargets.java'
     javaCompiler.set(javaToolchains.compilerFor(java.toolchain))
