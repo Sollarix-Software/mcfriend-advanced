@@ -43,6 +43,15 @@ public final class StoredItemsProbe {
         supplies.add(missing.copy());
         supplies.add(StoredItems.save(access, new ItemStack(Items.DIRT, 64)));
         order.put("Supplies", supplies);
+        UUID requester = UUID.randomUUID();
+        CompoundTag refund = new CompoundTag();
+        refund.putUUID("Requester", requester);
+        ListTag returned = new ListTag();
+        returned.add(missing.copy());
+        refund.put("Stacks", returned);
+        ListTag refunds = new ListTag();
+        refunds.add(refund);
+        order.put("Refunds", refunds);
         CompoundTag entity = new CompoundTag();
         entity.put("CraftingOrder", order);
         for (int attempt = 0; attempt < 2; attempt++) {
@@ -51,8 +60,13 @@ public final class StoredItemsProbe {
             entity = new CompoundTag();
             job.save(entity, access);
             ListTag recovery = entity.getList("CraftingOrderRecovery", 10);
-            if (recovery.size() != 1 || !owner.equals(recovery.getCompound(0).getUUID("Owner"))
-                    || !missing.equals(recovery.getCompound(0).getCompound("Supplies"))) {
+            if (recovery.size() != 2 || !requester.equals(recovery.getCompound(0).getUUID("Requester"))
+                    || !missing.equals(recovery.getCompound(0).getCompound("Stacks"))) {
+                throw new AssertionError("lost unknown refund or requester");
+            }
+            if (!owner.equals(recovery.getCompound(1).getUUID("Owner"))
+                    || !"minecraft:stick".equals(recovery.getCompound(1).getString("Item"))
+                    || !missing.equals(recovery.getCompound(1).getCompound("Supplies"))) {
                 throw new AssertionError("lost unknown ingredient or owner");
             }
             ListTag active = entity.getCompound("CraftingOrder").getList("Supplies", 10);

@@ -45,6 +45,7 @@ public final class Furnace extends FurnaceWork {
 
     // A locked furnace still exists for ownership tracking, but cannot be used or removed.
     static AbstractFurnaceBlockEntity accessible(ServerLevel world, BlockPos pos) {
+        if (pos == null || !world.hasChunkAt(pos)) return null;
         AbstractFurnaceBlockEntity furnace = there(world, pos);
         return Box.unlocked(world, furnace) ? furnace : null;
     }

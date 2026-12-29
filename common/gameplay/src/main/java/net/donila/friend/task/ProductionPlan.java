@@ -251,17 +251,18 @@ abstract class ProductionPlan extends ProductionSite {
             return null;
         }
 
-        probe.candidate = Furnace.choice(who, area.world, centerOf(home));
+        // An active deposit reserves its station until the ledger observes a break or withdrawal.
+        // Never start a second furnace merely because the first is locked or its chunk is unloaded.
+        IronStock ledger = who.stockIron();
+        probe.candidate = ledger.smelter2();
         if (probe.candidate == null) {
-            return this.furnacePlaces(who, area);
+            probe.candidate = Furnace.choice(who, area.world, centerOf(home));
+            if (probe.candidate == null) return this.furnacePlaces(who, area);
         }
-
-        if (underRain(who, area.world, home, probe.candidate)) {
-            return null;
-        }
-
+        if (!loaded(area, probe.candidate) || underRain(who, area.world, home, probe.candidate)) return null;
         probe.block = Furnace.there(area.world, probe.candidate);
-        if (probe.block != null && Furnace.fire(area.world, probe.block) < (Furnace.ore(probe.block) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
+        if (!usableFurnace(area, ledger, probe)) return null;
+        if (Furnace.fire(area.world, probe.block) < (Furnace.ore(probe.block) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
             probe.with = WoodenThings.chestWith(who, area.world, s -> fuel(s) && bagTakes(who, s));
             if (probe.with == null) {
                 return null;
@@ -274,6 +275,10 @@ abstract class ProductionPlan extends ProductionSite {
             this.furnace = probe.candidate;
             return Step.SMELTER;
         }
+    }
+
+    static boolean usableFurnace(HouseholdAccess.Area area, IronStock ledger, Smelting probe) {
+        return probe.block != null && !ledger.locked(area.world, probe.block);
     }
 
     private Step furnacePlaces(BoryaEntity who, HouseholdAccess.Area area) {
@@ -304,7 +309,8 @@ abstract class ProductionPlan extends ProductionSite {
         IronStock emph = who.stockIron();
         if (emph.smelter2() != null && home != null && loaded(area, emph.smelter2())) {
             probe.block = Furnace.there(area.world, emph.smelter2());
-            if (probe.block != null && !underRain(who, area.world, home, emph.smelter2()) && !ingotNowhere(who, probe.block, emph)) {
+            if (!usableFurnace(area, emph, probe)) return null;
+            if (!underRain(who, area.world, home, emph.smelter2()) && !ingotNowhere(who, probe.block, emph)) {
                 boolean READY = Math.min(Furnace.ingot(probe.block), emph.myInFurnace()) > 0;
                 if (READY || Furnace.fire(area.world, probe.block) > 0 || Furnace.existsThanHeatIt(who) || emph.fuelTookAway() > 0) {
                     this.furnace = emph.smelter2();

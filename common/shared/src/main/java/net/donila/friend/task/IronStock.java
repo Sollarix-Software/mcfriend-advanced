@@ -38,7 +38,7 @@ public final class IronStock extends FurnaceLedger<ServerLevel, BlockPos, Item, 
     @Override boolean matchesDebt(BoryaEntity.PickedUp pickup) { return approachDebt(pickup.what()); }
 
     @Override boolean noFurnace(BoryaEntity who, ServerLevel world) {
-        return Furnace.choice(who, world, ProductionSite.centerOf(who.home().home())) == null;
+        return smelter2() == null && Furnace.choice(who, world, ProductionSite.centerOf(who.home().home())) == null;
     }
     @Override boolean loaded(ServerLevel world, BlockPos pos) { return world.isLoaded(pos); }
     @Override AbstractFurnaceBlockEntity station(ServerLevel world, BlockPos pos) { return Furnace.there(world, pos); }

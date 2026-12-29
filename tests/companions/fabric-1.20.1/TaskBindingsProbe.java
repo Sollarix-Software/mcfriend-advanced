@@ -88,6 +88,31 @@ public final class TaskBindingsProbe {
             boolean same(ItemStack a, ItemStack b) { throw new AssertionError(); }
             String key(ItemStack stack) { throw new AssertionError(); }
         }.refillFromBag(null);
+        activeFurnace(stove);
+    }
+
+    private static void activeFurnace(FurnaceBlockEntity stove) {
+        CompoundTag old = new CompoundTag();
+        old.putLong("ЖелезоПлавит", BlockPos.ZERO.asLong());
+        old.putInt("ЖелезоПоложил", 4);
+        old.putInt("ЖелезоЗабрал", 1);
+        IronStock ledger = new IronStock();
+        ledger.readIt(old);
+        // No world is available: looking for a new furnace (or asking for stone) would fail.
+        check(!ledger.noFurnace(null, null), "active station prevents replacement while unloaded");
+        var area = new HouseholdAccess.Area(null);
+        var probe = new ProductionSite.Smelting();
+        probe.block = stove;
+        check(!ProductionPlan.usableFurnace(area, ledger, probe), "locked station cannot be refuelled");
+        check(ledger.myInFurnace() == 3, "locked deposits retained");
+        CompoundTag saved = stove.saveWithoutMetadata();
+        saved.remove("Lock");
+        stove.load(saved);
+        check(ProductionPlan.usableFurnace(area, ledger, probe), "resume after unlocking");
+        probe.block = null;
+        check(!ProductionPlan.usableFurnace(area, ledger, probe), "missing station cannot be used");
+        ledger.ended(); // furnaceBroke releases the reservation after recording recoverable drops.
+        check(ledger.smelter2() == null, "destroyed furnace no longer reserves the station");
     }
 
     private static void check(boolean ok, String message) {

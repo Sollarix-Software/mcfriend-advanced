@@ -224,10 +224,7 @@ public final class CraftingOrder extends CraftingJob<ServerLevel, ServerPlayer, 
             if (!stack.isEmpty()) {
                 stacks.add(stack);
             } else {
-                CompanionTag recovery = new CompanionTag();
-                if (tag.uuid("Requester") != null) recovery.putUuid("Requester", tag.uuid("Requester"));
-                if (tag.uuid("Owner") != null) recovery.putUuid("Owner", tag.uuid("Owner"));
-                if (tag.contains("Item")) recovery.putString("Item", tag.getString("Item"));
+                CompanionTag recovery = recoveryRecord(tag);
                 recovery.value().put(key, entry);
                 unread.keep(recovery.value());
             }
