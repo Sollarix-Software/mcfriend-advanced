@@ -231,12 +231,15 @@ final class SeasonsTest {
         stocked.bag().setItem(0, new ItemStack(Items.MELON_SEEDS));
         stocked.bag().setItem(1, new ItemStack(Items.WHEAT_SEEDS));
         try {
-            Method seed = Farming.class.getDeclaredMethod("plantableSeed", BoryaEntity.class, ServerLevel.class, BlockPos.class);
+            // GardenAccess owns the private selector used by Farming when planting.
+            Method seed = Farming.class.getSuperclass().getDeclaredMethod("plantableSeed",
+                BoryaEntity.class, ServerLevel.class, BlockPos.class);
             seed.setAccessible(true);
             ItemStack choice = (ItemStack)seed.invoke(null, stocked, world, new BlockPos(5, 100, 5));
             require(choice.is(Items.WHEAT_SEEDS), "autumn planting skips melon seeds and chooses wheat");
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not call the seed selection", e);
+            Throwable cause = e.getCause() == null ? e : e.getCause();
+            throw new SimpleCommandExceptionType(Component.literal("Could not call the seed selection: " + cause)).create();
         }
     }
 

@@ -64,6 +64,28 @@ def publish_targets(tag):
         print(f"{mc}-{loader} {mc} {loader} {row['java']}")
 
 
+def verify_refmaps(jar, mc, loader):
+    """Check remapping data in the packaged JAR, including cache-restored outputs."""
+    names = set(jar.namelist())
+    required = set()
+    if mc == "1.20.1" or (loader == "fabric" and mc in {"1.16.5", "1.21.1"}):
+        required.update(("mcfriend.mixins.json",
+                         "mcfriend-client.mixins.json" if mc == "1.16.5" else "mcfriend.client.mixins.json"))
+    require(required <= names, f"{jar.filename}: missing mixin configuration {required - names}")
+    maps = {}
+    for resource in sorted(name for name in names if name.endswith("mixins.json")):
+        config = json.loads(jar.read(resource))
+        if resource not in required and "refmap" not in config:
+            continue
+        ref = config.get("refmap")
+        require(isinstance(ref, str) and ref in names, f"{jar.filename}: {resource} has missing refmap {ref!r}")
+        if ref not in maps:
+            maps[ref] = json.loads(jar.read(ref))
+            mappings = maps[ref].get("mappings")
+            require(isinstance(mappings, dict) and mappings, f"{jar.filename}: empty mappings in {ref}")
+    return maps
+
+
 def verify(path, version, mc, loader, *, check_client=False):
     target = REGISTRY[f"{loader}-{mc}"]
     require("project" in target, f"Unimplemented target: {loader}-{mc}")
@@ -80,14 +102,23 @@ def verify(path, version, mc, loader, *, check_client=False):
         require("assets/mcfriend/textures/block/borya_paw.png" not in names, path)
         require(jar.read("assets/mcfriend/textures/entity/borya_paw.png").startswith(b"\x89PNG\r\n\x1a\n"), path)
         require("mcfriend.mixins.json" in names, f"{path}: missing common mixin configuration")
+        refmaps = verify_refmaps(jar, mc, loader)
         if mc == "1.20.1":
             client = json.loads(jar.read("mcfriend.client.mixins.json"))
             require("PlayerInfoTextures" in client["client"], f"{path}: tab skin accessor is not registered")
-            refmap = json.loads(jar.read(client["refmap"]))
+            refmap = refmaps[client["refmap"]]
             accessor = "net/donila/friend/client/mixin/PlayerInfoTextures"
             fields = refmap["mappings"].get(accessor, {})
             for field, descriptor in (("pendingTextures", ":Z"), ("textureLocations", ":Ljava/util/Map;")):
                 require(fields.get(field, "").endswith(descriptor), f"{path}: missing mapping for {accessor}.{field}")
+            if loader in ("forge", "neoforge"):
+                entrypoint = "net/donila/friend/forge/McFriendEntrypoint.class"
+                require(entrypoint in names, f"{path}: missing {entrypoint}")
+                forge = b"(Lnet/minecraftforge/fml/javafmlmod/FMLJavaModLoadingContext;)V" in jar.read(entrypoint)
+                require(forge == (loader == "forge"), f"{path}: wrong 1.20.1 loader entrypoint")
+                for item in ("mcfriend.tacz-forge.mixins.json", "net/donila/friend/forge/TaczBoryaAmmoSlots.class",
+                             "net/donila/friend/forge/mixin/TaczAmmoCapability.class"):
+                    require((item in names) == forge, f"{path}: unexpected loader contents for {item}")
         for resource in sorted(name for name in names if name.endswith("mixins.json")):
             config = json.loads(jar.read(resource))
             classes = [config["package"] + "." + mixin for side in ("mixins", "client", "server")

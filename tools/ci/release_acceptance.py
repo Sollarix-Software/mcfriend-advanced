@@ -12,12 +12,33 @@ from textwrap import dedent
 import unittest
 import zipfile
 
-from release_assets import build_matrix, feeds, prepare, publication_targets, verify_revision
+from release_assets import build_matrix, feeds, prepare, publication_targets, verify_refmaps, verify_revision
 
 WORKFLOW = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
 
 
 class ReleaseSafety(unittest.TestCase):
+    def test_refmaps_after_cache_restore(self):
+        for mc, loader in (("1.16.5", "fabric"), ("1.20.1", "forge"), ("1.20.1", "neoforge"),
+                           ("1.20.1", "fabric"), ("1.21.1", "fabric")):
+            for fault in ("none", "missing", "no_reference", "empty"):
+                with self.subTest(mc=mc, loader=loader, fault=fault), tempfile.TemporaryDirectory() as temp:
+                    path = Path(temp, "mod.jar")
+                    client = "mcfriend-client.mixins.json" if mc == "1.16.5" else "mcfriend.client.mixins.json"
+                    with zipfile.ZipFile(path, "w") as jar:
+                        config = json.dumps({"refmap": "test.json"})
+                        jar.writestr("mcfriend.mixins.json", config)
+                        jar.writestr(client, "{}" if fault == "no_reference" else config)
+                        if fault != "missing":
+                            mappings = {} if fault == "empty" else {"path/Mixin": {"method": "mapped"}}
+                            jar.writestr("test.json", json.dumps({"mappings": mappings}))
+                    with zipfile.ZipFile(path) as jar:
+                        if fault == "none":
+                            self.assertIn("test.json", verify_refmaps(jar, mc, loader))
+                        else:
+                            with self.assertRaises(ValueError):
+                                verify_refmaps(jar, mc, loader)
+
     def test_publication_matrix(self):
         expected = {f"{mc}-{loader} {mc} {loader} {bytecode - 44}"
                     for mc, loaders in candidate.TARGETS.items() for loader, bytecode in loaders.items()}
