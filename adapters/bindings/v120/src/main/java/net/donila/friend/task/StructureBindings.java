@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -14,51 +13,35 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 final class StructureBindings {
     private StructureBindings() {}
-    static final boolean HALL_ENTRANCE = false;
 
     static StructureStart find(ServerLevel world3, BlockPos where, ResourceKey<Structure> which) {
         return world3.structureManager().getStructureWithPieceAt(where, which);
     }
 
     static StructureStart trials(ServerLevel level, BlockPos pos) {
-        return building2(level, pos, "trial_chambers");
+        // Only inspect structure references in the current chunk, not the entire registry.
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for (Structure structure : level.structureManager().getAllStructuresAt(pos).keySet()) {
+            ResourceLocation key = structures.getKey(structure);
+            if (key == null || !key.getPath().equals("trial_chambers")) continue;
+            StructureStart start = level.structureManager().getStructureAt(pos, structure);
+            if (start.isValid()) return start;
+        }
+        return null;
     }
 
     static boolean spawner(BlockState s) { return block(s, "trial_spawner"); }
     static boolean vault(BlockState s) { return block(s, "vault"); }
     static boolean breeze(EntityType<?> type) { return creature(type, "breeze"); }
 
-    static boolean decoration(BlockState s) {
-        return block(s, "waxed_copper_bulb")
-                || block(s, "waxed_oxidized_copper_bulb")
-                || block(s, "waxed_chiseled_copper")
-                || block(s, "chiseled_tuff")
-                || block(s, "chiseled_tuff_bricks");
+    static boolean trialNamespace(String namespace) {
+        // Trial chambers on this version are supplied by backport mods.
+        return true;
     }
 
     static Boolean active(BlockState s, boolean isTrial) {
         if (!block(s, isTrial ? "trial_spawner" : "vault")) return null;
         return (isTrial ? "active" : "unlocking").equals(state(s));
-    }
-
-    /**
-     * Structure by its registry name.
-     *
-     * <p>Needed for the structures that only exist in later versions: the check stays as written
-     * and simply finds nothing when the game has no such structure.
-     */
-    static StructureStart building2(ServerLevel world3, BlockPos where, String name) {
-        for (Structure structure : world3.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
-            ResourceLocation key = world3.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(structure);
-            if (key != null && key.getPath().equals(name)) {
-                StructureStart s = world3.structureManager().getStructureAt(where, structure);
-                if (s.isValid()) {
-                    return s;
-                }
-            }
-        }
-
-        return null;
     }
 
     /** True when the block is the one with this registry name. */

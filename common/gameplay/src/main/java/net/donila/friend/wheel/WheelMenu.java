@@ -130,9 +130,9 @@ final class WheelMenu extends WheelRules {
             s.look(choice.bed());
             Answer option = answers(s, borya).stream().filter(o -> o.id().equals(id)).findFirst().orElse(null);
             if (Wheel.FINISH.equals(id)) {
-                if (WheelExtras.LEGACY_MENU && (option == null || !option.may())) return false;
+                if (option == null || !option.may()) return false;
                 if (Wheel.CLASSIC) borya.cancelMeeting();
-                return canFinish(s) && borya.ownMine().finish(borya, s.owner);
+                return active(s) && borya.ownMine().finish(borya, s.owner);
             }
             if (option == null || !option.may()) {
                 if (!Wheel.CLASSIC && option != null && id.startsWith(IN_MINE) && Wheel.canOrderMine(s.player, borya)) {
@@ -165,7 +165,6 @@ final class WheelMenu extends WheelRules {
         if (Wheel.CLASSIC) {
             guide(s, borya, options, wait);
         } else {
-            if (WheelExtras.LEGACY_MENU) apology(s, borya, options);
             Answer cooking = WheelExtras.cooking(s.player, borya);
             if (cooking != null) options.add(cooking);
             crafting(s, borya, options);
@@ -174,7 +173,7 @@ final class WheelMenu extends WheelRules {
         }
         follow(s, borya, options, wait);
         if (Wheel.CLASSIC) ore(borya, options, wait);
-        if (Wheel.CLASSIC || !WheelExtras.LEGACY_MENU) apology(s, borya, options);
+        apology(s, borya, options);
         if (Wheel.CLASSIC) {
             if (!borya.perished() && active(s)) crafting(s, borya, options);
         } else {
@@ -196,15 +195,11 @@ final class WheelMenu extends WheelRules {
         if (Wheel.CLASSIC && borya.guidingHome() && !s.owner.equals(borya.guidedHomePlayer())) {
             options.removeIf(o -> GO.equals(o.id()) || HOME2.equals(o.id()) || NOT_MOVE.equals(o.id()));
         }
-        if (WheelExtras.LEGACY_MENU && borya.ownMine().inTrip()
+        if (borya.ownMine().inTrip()
                 && (!active(s) || !s.owner.equals(borya.ownMine().trip().whose))) {
             options.removeIf(o -> GO.equals(o.id()));
         }
         return options;
-    }
-
-    private static boolean canFinish(Session s) {
-        return !WheelExtras.LEGACY_MENU || s.player.isAlive() && !s.player.isSpectator();
     }
 
     private static String revival(Session s, BoryaEntity borya) {
@@ -214,7 +209,7 @@ final class WheelMenu extends WheelRules {
         if (s.player.distanceTo(borya) > (Wheel.CLASSIC ? 4.0 : 4.5)) reason = "Подойди к нему";
         else if (!WheelExtras.creative(s.player) && s.player.getHealth() <= 2.0F)
             reason = Wheel.CLASSIC ? "Не хватает здоровья" : "Нужно больше 1 сердца";
-        return !Wheel.CLASSIC && WheelExtras.LEGACY_MENU && !reason.isEmpty() ? PlayerLanguage.tr(s.player, reason) : reason;
+        return !Wheel.CLASSIC && !reason.isEmpty() ? PlayerLanguage.tr(s.player, reason) : reason;
     }
 
     private static void revive(Session s, BoryaEntity borya, List<Answer> options) {
@@ -288,7 +283,7 @@ final class WheelMenu extends WheelRules {
         if (Wheel.CLASSIC) torches(s, expedition, options);
         String status = s.status(expedition);
         if (!status.isEmpty()) options.add(new Answer("mine_status", status, false, ""));
-        if (canFinish(s) && expedition.canFinish(s.owner)) {
+        if (active(s) && expedition.canFinish(s.owner)) {
             options.add(new Answer(Wheel.FINISH, "Закончить вылазку", true, "", Wheel.CLASSIC ? Wheel.ASKED : ""));
         }
         if (!Wheel.CLASSIC) torches(s, expedition, options);

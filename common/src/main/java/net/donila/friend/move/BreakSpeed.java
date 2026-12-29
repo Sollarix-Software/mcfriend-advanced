@@ -13,7 +13,7 @@ final class BreakSpeed {
         return value(holder, Attributes.MINING_EFFICIENCY, 0.0);
     }
 
-    public static double haste(LivingEntity holder) {
+    public static double blockSpeed(LivingEntity holder) {
         return value(holder, Attributes.BLOCK_BREAK_SPEED, 1.0);
     }
 

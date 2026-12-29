@@ -29,6 +29,7 @@ import net.donila.friend.move.Danger;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.perception.Weather;
+import net.donila.friend.skills.FriendshipMind;
 import net.donila.friend.skills.SkillClock;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.talk.Bubble;
@@ -397,7 +398,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         CompanionBody.tick(this, () -> SkillClock.tick(((ServerLevel)level()).getServer().overworld()),
                 this::notInOwnWorld, this::isRemoved, super::tick,
                 this::noticeBreakage, () -> OtherWorld.top(level()),
-                () -> tickFriendship(this), null, this::getYHeadRot);
+                () -> FriendshipMind.tick(this), null, this::getYHeadRot);
     }
 
     boolean nearCrampedPlayer() {
@@ -922,7 +923,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         if (!(recipient instanceof ServerPlayer)) return;
         ServerPlayer player = (ServerPlayer)recipient;
         player.displayClientMessage(
-            waitingHint(Component.translatable("mcfriend.wheel.waiting", Component.keybind("key.mcfriend.wheel"))),
+            getName().copy().append(" · ").append(Component.translatable("mcfriend.wheel.waiting", Component.keybind("key.mcfriend.wheel"))),
             true
         );
     }
@@ -972,7 +973,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     }
 
     public String revivalUnavailable(Player player) {
-        return TimedRescue.unavailable(this, player, REVIVE_CLOSE, REVIVE_HEALTH);
+        return TimedRescue.unavailable(this, player);
     }
 
     public boolean startRevival(Player player) { return TimedRescue.begin(this, player, revivalTick); }
@@ -1023,7 +1024,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!allowsControl(player)) return InteractionResult.PASS;
-        try (var scope = interactionSkills(this)) {
+        try (var scope = WorldSkills.activate(this)) {
             return interactCompanion(player, hand);
         }
     }
@@ -1334,7 +1335,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     }
 
     static {
-        CompanionHooks.diary(DIARY_EVENTS);
+        CompanionHooks.diary(true);
     }
 
     public record PickedUp(ItemStack what, Player offFrom, long whenName, long throwName3) {

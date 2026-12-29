@@ -3,6 +3,7 @@ package net.donila.friend.move;
 import net.donila.friend.item.Enchantments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -29,7 +30,14 @@ public final class Breaking extends BreakCost {
     }
 
     public static double haste(LivingEntity holder) {
-        return BreakSpeed.haste(holder);
+        // Vanilla chooses the strongest of Haste and Conduit Power. The attribute
+        // is an independent multiplier, not a replacement for the effects.
+        int amplifier = MobEffectUtil.hasDigSpeed(holder) ? MobEffectUtil.getDigSpeedAmplification(holder) : -1;
+        return haste(amplifier, BreakSpeed.blockSpeed(holder));
+    }
+
+    static double haste(int amplifier, double attribute) {
+        return attribute * (1.0 + (amplifier + 1) * 0.2);
     }
 
     public static double ticks(BlockGetter level, BlockPos pos, BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {

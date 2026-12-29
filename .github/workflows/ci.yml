@@ -133,7 +133,7 @@ jobs:
       - name: Check shared code for loader and Minecraft version dependencies
         run: python3 tools/ci/check_boundaries.py
 
-      - name: Check adapters for gameplay rules and cross-version copies
+      - name: Check adapters for gameplay rules, copied methods and duplicate packet IDs
         run: python3 tools/ci/check_adapters.py
 
       - name: Нет кириллицы в идентификаторах
@@ -200,7 +200,10 @@ jobs:
             tasks+=(llmAcceptance)
           fi
           tasks+=(build)
-          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew "${tasks[@]}" "${args[@]}"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew "${tasks[@]}" "${args[@]}" | tee "$RUNNER_TEMP/build.log"
+          if [[ "$TARGET" == fabric-1.20.1 ]]; then
+            grep -F "CI_PORT_BINDINGS_OK $TARGET" "$RUNNER_TEMP/build.log"
+          fi
 
       - name: Verify packaged metadata and bytecode
         env:

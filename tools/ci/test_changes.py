@@ -21,6 +21,10 @@ class Changes(unittest.TestCase):
             'tools/legacy/1.16.5/forge_pipeline.py': {G16},
             'loaders/forge-1.20.1/src/neoforge/java/Entry.java': {N20},
             'adapters/bindings/v120/src/main/java/Order.java': BACKPORT,
+            'tests/companions/fabric-1.20.1/PacketProbe.java': {F20},
+            'tests/companions/fabric-1.16.5/RouteProbe.java': {F16},
+            'tests/companions/ModernMiningAcceptance.java': {F20},
+            'tests/companions/CompanionAcceptance.java': {F16, F20},
             'loaders/neoforge-1.21.1/build.gradle': {N21},
             'loaders/fabric-1.21.1/src/main/java/net/donila/friend/fabric/client/Entry.java': {F20, F21},
             'loaders/fabric-1.20.1/build.gradle': {F20},
@@ -55,6 +59,13 @@ class Changes(unittest.TestCase):
     def test_review_clients(self):
         self.assertEqual(review_clients(["common/shared/src/main/java/entity/BoryaEntity.java"]), BACKPORT)
         self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/platform/SavedRecord.java"]), BACKPORT)
+        for path in ("entity/AiStorage.java", "entity/Appearance.java", "entity/CompanionStorage.java",
+                     "entity/ArrivalHooks.java", "PacketRegistration.java", "platform/PacketProtocol.java"):
+            with self.subTest(path=path):
+                self.assertEqual(review_clients(["common/shared/src/main/java/" + path]), BACKPORT)
+                self.assertEqual(review_clients(["adapters/bindings/v120/src/main/java/" + path]), BACKPORT)
+                self.assertEqual(review_clients(["common/src/main/java/" + path]), set())
+        self.assertEqual(review_clients(["common/shared/src/main/java/skills/SkillSnapshot.java"]), BACKPORT | {F21})
         self.assertEqual(review_clients([".github/workflows/live.yml"]), BACKPORT | {F16, F21})
         self.assertEqual(review_clients(["docs/REVIEW.md"]), set())
         self.assertEqual(review_clients(["tools/ci/forge-client/java/Probe.java"]), {G20})

@@ -2,7 +2,7 @@
 
 This is a source-level tripwire, not a Java parser. Check task entry points for
 local decision trees, and look for nontrivial copied method bodies across source
-sets. Do not equate differing field names, APIs, constants or string literals.
+sets. Ignore parameter and local renames, but retain member names and literals.
 """
 from collections import defaultdict
 from dataclasses import dataclass
@@ -37,6 +37,7 @@ class Method:
     name: str
     body: tuple
     native: bool
+    params: tuple
 
     @property
     def file(self):
@@ -83,7 +84,31 @@ def methods(source, path, text):
                 continue
             if tokens[index - 1] in {"new", ".", "@", "record"}:
                 continue
-            yield Method(source, path, lines[index], tokens[index], tuple(tokens[start + 1:i]), native)
+            params = tuple(tokens[closed[tail] + 1:tail])
+            yield Method(source, path, lines[index], tokens[index], tuple(tokens[start + 1:i]), native, params)
+
+
+def normalized(method):
+    """Compare by parameter position and declaration order across ports."""
+    names = {}
+    depth = 0
+    for i, t in enumerate((*method.params, ",")):
+        if t in {"<", "(", "{"}:
+            depth += 1
+        elif t in {">", ")", "}"}:
+            depth -= 1
+        elif t == "," and not depth and i and method.params[i - 1].isidentifier():
+            names[method.params[i - 1]] = f"#arg{len(names)}"
+    body = method.body
+    local_types = {"var", "boolean", "byte", "short", "int", "long", "double", "float", "char"}
+    for i, t in enumerate(body):
+        prev = body[i - 1] if i else None
+        if prev in local_types and t.isidentifier() and body[i + 1:i + 2] == ("=",):
+            names[t] = f"#local{i}"
+        if prev in {".", "::"} or body[i + 1:i + 2] == ("(",):
+            yield t
+        else:
+            yield names.get(t, t)
 
 
 def scan(root):
@@ -97,7 +122,7 @@ def scan(root):
 
 
 def local_decision(method):
-    adapter = method.source.startswith("adapters/") and method.source not in {LEGACY, BACKPORT}
+    adapter = method.source.startswith("adapters/") and method.source != LEGACY
     if method.source in {GAMEPLAY, "core"} or not (adapter or method.path.startswith(("task/", "move/"))):
         return False
     body = method.body
@@ -135,15 +160,18 @@ def violations(items):
     groups = defaultdict(list)
     for m in items:
         if local_decision(m):
-            yield f"{m.location()}: move task decisions to common/gameplay; delegate from the adapter"
+            yield f"{m.location()}: move decisions to shared code; delegate from the adapter"
         if substantial(m):
-            groups[m.body].append(m)
+            for key in {m.body, tuple(normalized(m))}:
+                groups[key].append(m)
 
+    reported = set()
     for group in groups.values():
         for left, right in combinations(group, 2):
             roots = {left.source, right.source}
-            if len(roots) == 1 or roots <= {GAMEPLAY, "core"}:
+            if len(roots) == 1 or roots <= {GAMEPLAY, "core"} or (left, right) in reported:
                 continue
+            reported.add((left, right))
             yield duplicate(left, right)
 
 
@@ -151,8 +179,30 @@ def duplicate(left, right):
     return f"{left.location()}: duplicate of {right.location()}; share the method body"
 
 
+def packet_ids(text):
+    """Find literal message IDs, including records with no methods or state."""
+    tokens = [m.group() for m in TOKEN.finditer(text) if not m.group().startswith(("//", "/*"))]
+    if not {"Payload", "CustomPacketPayload", "WirePacket"}.intersection(tokens):
+        return set()
+    return {t for i, t in enumerate(tokens) if t.startswith('"')
+            and tokens[i-4:i] == ["McFriend", ".", "id", "("] and tokens[i+1:i+2] == [")"]}
+
+
+def packet_violations(root):
+    """The two alternative bindings must share payloads with the same wire ID."""
+    registered = {}
+    for source in ("common", BACKPORT):
+        for path in sorted((root / source / PACKAGE).rglob("*.java")):
+            for name in sorted(packet_ids(path.read_text(encoding="utf-8"))):
+                if name in registered:
+                    yield (f"{path.relative_to(root)}: packet {name} also in {registered[name]}; "
+                           "use a single WirePacket in common/shared")
+                registered[name] = path.relative_to(root)
+
+
 def main():
     errors = list(violations(scan(ROOT)))
+    errors.extend(packet_violations(ROOT))
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1

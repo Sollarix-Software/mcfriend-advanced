@@ -1,5 +1,6 @@
 package net.donila.friend.box;
 import java.util.function.Predicate;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Box {
     public static boolean mineAccessible(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        if (trapped(level, pos)) return false;
         net.minecraft.world.level.block.entity.BlockEntity entity = level.getBlockEntity(pos);
         if (entity == null) return false;
         net.minecraft.nbt.CompoundTag tag = ContainerAccess.snapshot(entity, level);
@@ -49,7 +51,7 @@ public final class Box {
     public static boolean trapped(Level level, BlockPos where) {
         var block = level.getBlockState(where).getBlock();
         return block instanceof TrappedChestBlock
-            || ContainerAccess.ownedLoot(block);
+            || "lootr".equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
     }
 
     public static boolean visible(Level level, Vec3 eyes, BlockPos where) {

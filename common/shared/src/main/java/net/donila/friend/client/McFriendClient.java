@@ -1,5 +1,10 @@
 package net.donila.friend.client;
 
+import net.donila.friend.home.HomeZones;
+import net.donila.friend.task.CraftingTableShow;
+import net.donila.friend.home.BoryaBeds;
+import net.donila.friend.home.PlacedMarks;
+import net.donila.friend.skills.MineWindow;
 import net.donila.friend.platform.NbtCompat;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.recovery.RecoveryHud;
@@ -68,7 +73,7 @@ public class McFriendClient {
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
         net.donila.friend.skills.FriendshipNetwork.registerClient();
-        ClientBindings.onMineWindow((payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
+        MineWindow.KIND.onClient((payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         WheelShow.KIND.onClient((payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
                 context.client().setScreen(new WheelScreen(payload));
@@ -90,11 +95,11 @@ public class McFriendClient {
         TraceMode.KIND.onClient((payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );
         BoxReport.KIND.onClient((payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
-        ClientBindings.onPlacedMarks((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
-        ClientBindings.onBoryaBeds((payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
-        ClientBindings.onCraftingTableShow((payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
+        PlacedMarks.KIND.onClient((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        BoryaBeds.KIND.onClient((payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
+        CraftingTableShow.KIND.onClient((payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
-        ClientBindings.onHomeZones((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        HomeZones.KIND.onClient((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         GlowSettings.load();
         Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
         Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);

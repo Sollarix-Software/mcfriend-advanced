@@ -36,6 +36,7 @@ public final class SkillSync extends SkillPackets {
     private SkillSync() {}
 
     public static void register() {
+        SkillSnapshot.KIND.s2c();
         registerPackets();
         var events = Platform.get().events();
         events.playerJoin((player, server) -> send(player, true));
@@ -128,7 +129,7 @@ public final class SkillSync extends SkillPackets {
     public static void sendNow(ServerPlayer player) { send(player, true); }
 
     public static void send(ServerPlayer player, boolean force) {
-        if (!LIVE_RECORD && !canSendSnapshot(player)) return;
+        if (!SkillSnapshot.KIND.canSend(player)) return;
         var server = player.serverLevel().getServer();
         CompoundTag tag;
         if (LIVE_RECORD) {
@@ -141,9 +142,7 @@ public final class SkillSync extends SkillPackets {
         }
         tag.putBoolean("PersonalCompanions", Companions.personal(server));
         if (tag.equals(SENT.put(player.getUUID(), tag)) && !force) return;
-        if (!LIVE_RECORD || canSendSnapshot(player)) {
-            snapshot(player, tag, handled.getOrDefault(player.getUUID(), 0));
-        }
+        Platform.get().sendToPlayer(player, new SkillSnapshot(handled.getOrDefault(player.getUUID(), 0), tag));
     }
 
     static boolean applyNotice(int kind) {

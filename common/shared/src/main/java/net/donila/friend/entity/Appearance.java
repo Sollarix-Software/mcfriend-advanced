@@ -45,7 +45,7 @@ public final class Appearance extends SavedRecord {
         Platform.get().events().serverStopped(server -> FirstAppearance.LOADED.clear());
         Platform.get().events().playerJoin((connection, server) -> entered(connection, server));
         Platform.get().events().playerDisconnect((connection, server) -> FirstAppearance.LOADED.remove(connection.getUUID()));
-        ArrivalHooks.register();
+        WorldLoaded.register();
     }
 
     public static void loaded2(ServerPlayer player) {
@@ -92,7 +92,7 @@ public final class Appearance extends SavedRecord {
             this.player = player;
             this.server = server;
             overworld = server.overworld();
-            world3 = ArrivalHooks.destination(player, overworld);
+            world3 = ArrivalHooks.SPAWN_IN_PLAYER_DIMENSION ? player.serverLevel() : overworld;
             origin = player.level() == world3 ? player.blockPosition() : world3.getSharedSpawnPos();
         }
 

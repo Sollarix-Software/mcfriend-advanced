@@ -1,4 +1,6 @@
 """Regression cases for the adapter checks, runnable without Minecraft or Git."""
+from pathlib import Path
+import tempfile
 import unittest
 
 import check_adapters as guard
@@ -32,7 +34,7 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual([], list(guard.violations(sample(code))))
 
     def test_task_selection_and_loop(self):
-        for source in (guard.LEGACY, guard.MODERN, guard.PORT, "adapters/game/v121"):
+        for source in (guard.LEGACY, guard.MODERN, guard.BACKPORT, guard.PORT, "adapters/game/v121"):
             for method in ("boolean claims() { return hungry() && !fleeing(); }",
                            "void tick() { for (Task t : tasks) if (t.urgent()) t.run(); }",
                            "void tick() throws Exception { if (ready()) start(); else waitMore(); }"):
@@ -54,8 +56,9 @@ class AdapterTest(unittest.TestCase):
             if (risk > 20) return 2;
             return 0;
         }"""
-        items = sample(code, "adapters/game/v121", "platform/GameCompat.java")
-        self.assertTrue(list(guard.violations(items)))
+        for source, path in (("adapters/game/v121", "platform/GameCompat.java"),
+                             (guard.BACKPORT, "entity/ArrivalHooks.java")):
+            self.assertTrue(list(guard.violations(sample(code, source, path))))
 
     def test_anonymous_override_and_literals(self):
         code = r'''
@@ -92,6 +95,34 @@ class AdapterTest(unittest.TestCase):
         for path in ("task/Sample.java", "client/Screen.java", "entity/Data.java"):
             pair = sample(NATIVE + RULE, "common", path) + sample(NATIVE + RULE, guard.BACKPORT, path)
             self.assertTrue(list(guard.violations(pair)), path)
+
+    def test_renamed_parameters_and_locals(self):
+        body = NATIVE + RULE.replace("int stock", "Map<K, V> bag, int stock").replace(
+            "stock = stock + reserve();", "int delta = bag.reserve(); stock = stock + delta;")
+        copy = body.replace("bag", "inventory").replace("stock", "count").replace("delta", "spare")
+        first = sample(body, "common")
+        self.assertEqual(1, len(list(guard.violations(first + sample(copy, guard.BACKPORT)))))
+        for changed in (copy.replace("reserve()", "available()"), copy.replace("return -1", "return 0"),
+                        copy.replace("int count, int wanted", "int wanted, int count")):
+            self.assertFalse(list(guard.violations(first + sample(changed, guard.BACKPORT))))
+
+    def test_packets_share_one_declaration_per_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for source, filename, contract in (("common", "Show.java", "CustomPacketPayload"),
+                                               (guard.BACKPORT, "Open.java", "Network.Payload")):
+                folder = root / source / guard.PACKAGE
+                folder.mkdir(parents=True)
+                path = folder / filename
+                path.write_text(f'record Show() implements {contract} {{' +
+                                'static final Object TYPE = McFriend.id("show"); }', encoding="utf-8")
+            errors = list(guard.packet_violations(root))
+            self.assertEqual(1, len(errors))
+            self.assertIn("Open.java", errors[0])
+            self.assertIn("Show.java", errors[0])
+            path.write_text('record Open() implements WirePacket { /* McFriend.id("show") */' +
+                            'static final Object TYPE = McFriend.id("open"); }', encoding="utf-8")
+            self.assertFalse(list(guard.packet_violations(root)))
 
     def test_port_overlay_and_adapter_copies_need_no_git_history(self):
         for source in (guard.PORT, "adapters/nbt/v26"):

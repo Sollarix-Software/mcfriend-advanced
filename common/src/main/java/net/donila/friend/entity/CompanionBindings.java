@@ -1,13 +1,11 @@
 package net.donila.friend.entity;
 
 import java.util.UUID;
-import net.donila.friend.skills.WorldSkills;
 import net.donila.friend.McFriend;
 import net.donila.friend.face.Eyes;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -133,15 +131,4 @@ public abstract class CompanionBindings extends CompanionState {
         super.dropCustomDeathLoot(world, source, causedByPlayer);
         dropOrder();
     }
-
-    static void tickFriendship(BoryaEntity who) {}
-
-    static net.donila.friend.skills.WorldSkills.Scope interactionSkills(BoryaEntity who) {
-        return null;
-    }
-
-    Component waitingHint(Component hint) { return this.getName().copy().append(" · ").append(hint); }
-    static final boolean DIARY_EVENTS = true;
-    static final String REVIVE_CLOSE = "Подойди ближе к Боре";
-    static final String REVIVE_HEALTH = "Слишком мало здоровья, чтобы поднять Борю";
 }

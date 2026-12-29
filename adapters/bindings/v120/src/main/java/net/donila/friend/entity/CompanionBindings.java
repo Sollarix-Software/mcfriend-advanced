@@ -6,7 +6,6 @@ import net.donila.friend.face.Eyes;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -167,15 +166,4 @@ public abstract class CompanionBindings extends CompanionState {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         dropOrder();
     }
-
-    static void tickFriendship(BoryaEntity who) { net.donila.friend.skills.FriendshipMind.tick(who); }
-
-    static net.donila.friend.skills.WorldSkills.Scope interactionSkills(BoryaEntity who) {
-        return net.donila.friend.skills.WorldSkills.activate(who);
-    }
-
-    Component waitingHint(Component hint) { return hint; }
-    static final boolean DIARY_EVENTS = false;
-    static final String REVIVE_CLOSE = "Подойди к нему";
-    static final String REVIVE_HEALTH = "Нужно больше 1 сердца";
 }

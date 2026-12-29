@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-public final class KitchenOrder implements Task {
+public final class KitchenOrder implements WheelOrder {
     public interface Kitchen {
         BlockPos target();
         boolean valid(ServerPlayer player, BoryaEntity who);
@@ -32,6 +32,7 @@ public final class KitchenOrder implements Task {
             && FriendModules.option("farmersdelight", true);
     }
 
+    @Override
     public WheelShow.Answer action(ServerPlayer player, BoryaEntity who) {
         if (player.isSpectator() || !player.isAlive()) return null;
         if (kitchen != null) return player.getUUID().equals(owner)
@@ -41,6 +42,7 @@ public final class KitchenOrder implements Task {
         return new WheelShow.Answer("kitchen_stew", "Приготовить рагу", true, "", "Поручения…");
     }
 
+    @Override
     public boolean choose(ServerPlayer player, BoryaEntity who, String id) {
         var action = action(player, who);
         if (action == null || !action.id().equals(id)) return false;

@@ -29,10 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public final class BoryaCommand {
@@ -41,7 +38,7 @@ public final class BoryaCommand {
 
     public static void register() {
         Platform.get().events().registerCommands((dispatcher, registry, environment) -> dispatcher.register(
-            CommandPlatform.root()
+            Commands.literal("borya").requires(BoryaCommand::canUseRoot)
                 .then(Commands.literal("wakeup").requires(who2 -> FOR_KIDS || who2.hasPermission(2))
                     .executes(c -> wakeUp(c.getSource())))
                 .then(Commands.literal("ai").requires(BoryaCommand::canManageAi)
@@ -58,6 +55,15 @@ public final class BoryaCommand {
                     .then(CompanionCommands.placements(Commands.argument("entity", ResourceArgument.resource(registry, Registries.ENTITY_TYPE))
                             .suggests(SuggestionProviders.SUMMONABLE_ENTITIES),
                         Commands.argument("blocks", IntegerArgumentType.integer(1, 64)), BoryaCommand::mob)))));
+    }
+
+    // The host may manage world AI even when cheats are off. Child permissions remain independent.
+    private static boolean canUseRoot(CommandSourceStack source) {
+        return rootAllowed(source.hasPermission(2), canManageAi(source));
+    }
+
+    static boolean rootAllowed(boolean operator, boolean managesAi) {
+        return FOR_KIDS || operator || managesAi;
     }
 
     static boolean canManageAi(CommandSourceStack source) {
@@ -96,7 +102,7 @@ public final class BoryaCommand {
             return 0;
         }
 
-        double growth = CommandPlatform.height(who2.value());
+        double growth = SceneItems.height(who2.value());
         RandomSource lot = world3.getRandom();
         BlockPos feet = where == Where.HOME ? inHome(world3, borya, growth, lot) : outside(fromWhere, borya, where, block, growth, lot);
         if (feet == null) {
@@ -107,10 +113,7 @@ public final class BoryaCommand {
         Entity mob = SummonCommand.createEntity(fromWhere, who2, Vec3.atBottomCenterOf(feet), new CompoundTag(), true);
         boolean wearingHelmet = helmet && mob instanceof Mob;
         if (wearingHelmet) {
-            ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
-            CommandPlatform.prepareHelmet(helmetItem);
-            ((Mob)mob).setItemSlot(EquipmentSlot.HEAD, helmetItem);
-            ((Mob)mob).setDropChance(EquipmentSlot.HEAD, 0.0F);
+            SceneItems.equipHelmet((Mob)mob);
         }
 
         Vec3 offFrom = where.offFromYouDat() ? ya : borya.position();

@@ -2,7 +2,6 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
 
-import net.donila.friend.platform.Platform;
 import net.donila.friend.entity.WorldLoaded;
 import net.minecraft.client.Minecraft;
 
@@ -11,7 +10,7 @@ public final class ClientWorldLoaded {
     private ClientWorldLoaded() {}
 
     static boolean supported() {
-        return Platform.get().canSendToServer(WorldLoaded.channel());
+        return WorldLoaded.KIND.canSendToServer();
     }
 
     public static void tick(Minecraft game) {

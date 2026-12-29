@@ -15,7 +15,6 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 final class StructureBindings {
     private StructureBindings() {}
-    static final boolean HALL_ENTRANCE = true;
 
     static StructureStart find(ServerLevel world3, BlockPos where, ResourceKey<Structure> which) {
         return world3.structureManager().getStructureWithPieceAt(where, h -> h.is(which));
@@ -29,12 +28,8 @@ final class StructureBindings {
     static boolean vault(BlockState s) { return s.is(Blocks.VAULT); }
     static boolean breeze(EntityType<?> type) { return type == EntityType.BREEZE; }
 
-    static boolean decoration(BlockState s) {
-        return s.is(Blocks.WAXED_COPPER_BULB)
-                || s.is(Blocks.WAXED_OXIDIZED_COPPER_BULB)
-                || s.is(Blocks.WAXED_CHISELED_COPPER)
-                || s.is(Blocks.CHISELED_TUFF)
-                || s.is(Blocks.CHISELED_TUFF_BRICKS);
+    static boolean trialNamespace(String namespace) {
+        return "minecraft".equals(namespace);
     }
 
     static Boolean active(BlockState s, boolean isTrial) {

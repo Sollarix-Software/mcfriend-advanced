@@ -1640,10 +1640,7 @@ public final class PickaxeCheck {
         skeleton.moveTo(x + 0.5, ground(world3, x, z), z + 0.5, -90.0F, 0.0F);
         SceneItems.spawn(world3, skeleton);
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
-        SceneItems.helmet(helmetItem);
-        skeleton.setItemSlot(EquipmentSlot.HEAD, helmetItem);
-        skeleton.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        SceneItems.equipHelmet(skeleton);
         skeleton.setPersistenceRequired();
         skeleton.setNoAi(true);
         skeleton.setTarget(b);

@@ -41,8 +41,7 @@ if (project.ext.mcFriendTarget in ['fabric-1.16.5', 'fabric-1.20.1']) {
         source new File(root, 'tests/companions/WheelAcceptance.java')
         source new File(root, 'tests/companions/SpeechProbe.java')
         source new File(root, 'tests/companions/TrackingProbe.java')
-        source new File(root, "tests/companions/${project.ext.mcFriendTarget}/CommandProbe.java")
-        source new File(root, "tests/companions/${project.ext.mcFriendTarget}/StockProbe.java")
+        source new File(root, "tests/companions/${project.ext.mcFriendTarget}")
         source new File(root, 'tests/companions/SkillTreeAcceptance.java')
         source new File(root, 'tests/companions/StockAcceptance.java')
         source new File(root, 'tests/companions/BattleAcceptance.java')
@@ -63,8 +62,8 @@ if (project.ext.mcFriendTarget in ['fabric-1.16.5', 'fabric-1.20.1']) {
         source new File(root, 'tests/companions/LandmarkAcceptance.java')
         source new File(root, 'tests/companions/OrbitAcceptance.java')
         source new File(root, 'tests/companions/SkillPaintingAcceptance.java')
-        if (project.ext.mcFriendTarget == 'fabric-1.16.5') {
-            source new File(root, 'tests/companions/fabric-1.16.5/RouteProbe.java')
+        if (project.ext.mcFriendTarget == 'fabric-1.20.1') {
+            source new File(root, 'tests/companions/ModernMiningAcceptance.java')
         }
         source new File(root, 'tests/companions/CompanionLifecycleAcceptance.java')
         source new File(root, 'tests/companions/BondAcceptance.java')
@@ -78,7 +77,9 @@ if (project.ext.mcFriendTarget in ['fabric-1.16.5', 'fabric-1.20.1']) {
     def acceptance = tasks.register('companionAcceptance', JavaExec) {
         group = 'verification'
         classpath = files(probe) + sourceSets.main.runtimeClasspath
-        mainClass.set('net.donila.friend.skills.CompanionAcceptance')
+        mainClass.set(project.ext.mcFriendTarget == 'fabric-1.20.1'
+            ? 'net.donila.friend.skills.PortAcceptance'
+            : 'net.donila.friend.skills.CompanionAcceptance')
         args project.ext.mcFriendTarget
     }
     if (project.ext.mcFriendTarget == 'fabric-1.16.5') {

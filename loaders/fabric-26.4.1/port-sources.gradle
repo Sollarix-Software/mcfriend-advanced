@@ -883,7 +883,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'Boom.java') adapted = adapted.replace('who.hasImpulse = true', 'who.needsSync = true')
                 if (fileName == 'Threat.java') adapted = adapted.replace('neutral.isAngryAtAllPlayers(mob.level())',
                         'mob.level() instanceof net.minecraft.server.level.ServerLevel serverLevel && neutral.isAngryAtAllPlayers(serverLevel)')
-                if (fileName == 'SceneItems.java') adapted = adapted.replace('.getHolderOrThrow(key)', '.getOrThrow(key)')
+                if (fileName == 'SceneApi.java') adapted = adapted.replace('.getHolderOrThrow(key)', '.getOrThrow(key)')
                 if (fileName == 'Call.java') adapted = adapted.replace('server.teleportTo(world, x, walker.getY(), z, server.getYRot(), server.getXRot())',
                         'server.teleportTo(world, x, walker.getY(), z, java.util.Set.of(), server.getYRot(), server.getXRot(), false)')
                 if (fileName == 'BetaCheck.java') adapted = adapted.replace('-3100.5, 90.0F, 0.0F))', '-3100.5, java.util.Set.of(), 90.0F, 0.0F, false))')
@@ -1048,9 +1048,9 @@ tasks.register('preparePortSources', Sync) {
                         .replace('for (PossibleEffect ', 'for (var ')
                         .replace('food.effects()', "net.donila.friend.platform.FabricPortFood.effects(${foodStack})")
                         .replace('.effect().getEffect().value()', '.getEffect().value()')
-                        .replace('var properties = portion.get(net.minecraft.core.component.DataComponents.FOOD);', 'var bowl = net.donila.friend.platform.FabricPortFood.remainder(portion);')
-                        .replace('if (properties != null) properties.usingConvertsTo().ifPresent(stack -> HouseholdChests.placedThing(who, stack));', 'if (!bowl.isEmpty()) HouseholdChests.placedThing(who, bowl);')
-                        .replace('who.eat(world3, s.copyWithCount(1), (FoodProperties)s.get(DataComponents.FOOD));', 's.copyWithCount(1).finishUsingItem(world3, who);')
+                        .replace('var properties = portion.get(DataComponents.FOOD);', '')
+                        .replace('return properties == null ? ItemStack.EMPTY : properties.usingConvertsTo().orElse(ItemStack.EMPTY);', 'return net.donila.friend.platform.FabricPortFood.remainder(portion);')
+                        .replace('who.eat(world3, s, (FoodProperties)s.get(DataComponents.FOOD));', 's.finishUsingItem(world3, who);')
                         .replace('z2.hurt(who.damageSources().mobAttack(who), STRENGTH)', 'z2.level() instanceof ServerLevel server && z2.hurtServer(server, who.damageSources().mobAttack(who), STRENGTH)')
                 }
                 if (fileName in ['ModEntities.java', 'Peepers.java']) {
@@ -1130,6 +1130,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('.requires(who2 -> who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
                         .replace('.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
                         .replace('.requires(who2 -> FOR_KIDS || who2.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))', '.requires(FOR_KIDS ? net.minecraft.server.permissions.PermissionProviderCheck.ALWAYS_PASS.cast() : Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))')
+                        .replace('BoryaCommand::canUseRoot', 'net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canUseRoot(stack); }, false)')
                         .replace('BoryaCommand::canManageAi', 'net.fabricmc.fabric.api.permission.v1.PermissionPredicates.custom(ctx -> { var stack = ctx.get(net.fabricmc.fabric.api.permission.v1.PermissionContext.COMMAND_SOURCE_STACK); return stack != null && canManageAi(stack); }, false)')
                 }
                 if (fileName == 'GuiTexts.java') adapted = adapted.replace('@Mixin(Gui.class)', '@Mixin(net.minecraft.client.gui.Hud.class)')
@@ -1269,7 +1270,7 @@ tasks.register('preparePortSources', Sync) {
                 if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
                 if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
                 if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
-                if (fileName in ['BuildingsCheck.java', 'SceneItems.java']) {
+                if (fileName in ['BuildingsCheck.java', 'SceneApi.java']) {
                     adapted = adapted.replace('!world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)).isValid()', 'world3.structureManager().getStructureWithPieceAt(toward, h -> h.is(BuiltinStructures.ANCIENT_CITY)) == null')
                         .replace('getStructureWithPieceAt(toward, StructureTags.MINESHAFT).isValid()', 'getStructureWithPieceAt(toward, StructureTags.MINESHAFT) != null')
                 }
@@ -1300,9 +1301,6 @@ tasks.register('preparePortSources', Sync) {
                 }
                 if (fileName in ['Buildings.java', 'StructureBindings.java']) {
                     adapted = adapted.replace('return s.isValid() ? s : null;', 'return s;')
-                        .replace('Blocks.WAXED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().unaffected()')
-                        .replace('Blocks.WAXED_OXIDIZED_COPPER_BULB', 'Blocks.COPPER_BULB.waxed().oxidized()')
-                        .replace('Blocks.WAXED_CHISELED_COPPER', 'Blocks.CHISELED_COPPER.waxed().unaffected()')
                         .replace('this.said.add(with.getAsString());', 'with.asString().ifPresent(this.said::add);')
                 }
                 if (fileName == 'Structures.java') {

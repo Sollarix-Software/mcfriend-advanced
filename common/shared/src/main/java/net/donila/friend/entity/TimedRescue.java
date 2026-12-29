@@ -25,11 +25,11 @@ final class TimedRescue {
 
     private TimedRescue() {}
 
-    static String unavailable(BoryaEntity who, Player player, String tooFar, String tooWeak) {
+    static String unavailable(BoryaEntity who, Player player) {
         String blocked = RecoveryModule.revivalBlock(player);
         if (!blocked.isEmpty()) return blocked;
-        if (player.distanceTo(who) > 4.5) return PlayerLanguage.tr(player, tooFar);
-        if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) return PlayerLanguage.tr(player, tooWeak);
+        if (player.distanceTo(who) > 4.5) return PlayerLanguage.tr(player, "Подойди ближе к Боре");
+        if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) return PlayerLanguage.tr(player, "Слишком мало здоровья, чтобы поднять Борю");
         return "";
     }
 

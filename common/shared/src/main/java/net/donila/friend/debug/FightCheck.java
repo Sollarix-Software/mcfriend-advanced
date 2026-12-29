@@ -1070,10 +1070,7 @@ final class FightCheck {
 
     private static Drowned drowned(BoryaEntity borya, int dx, int dz, boolean trident) {
         Drowned he = angry(borya, EntityType.DROWNED, dx, dz, borya);
-        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
-        SceneItems.helmet(helmetItem);
-        he.setItemSlot(EquipmentSlot.HEAD, helmetItem);
-        he.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        SceneItems.equipHelmet(he);
         he.setItemSlot(EquipmentSlot.MAINHAND, trident ? new ItemStack(Items.TRIDENT) : ItemStack.EMPTY);
         he.setTarget(borya);
         return he;
@@ -1208,10 +1205,7 @@ final class FightCheck {
         ServerLevel world3 = (ServerLevel)borya.level();
         Skeleton skeleton = angry(borya, EntityType.SKELETON, dx, dz, borya);
         SceneItems.spawn(world3, skeleton);
-        ItemStack helmetItem = new ItemStack(Items.LEATHER_HELMET);
-        SceneItems.helmet(helmetItem);
-        skeleton.setItemSlot(EquipmentSlot.HEAD, helmetItem);
-        skeleton.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        SceneItems.equipHelmet(skeleton);
         skeleton.setTarget(borya);
         return skeleton;
     }

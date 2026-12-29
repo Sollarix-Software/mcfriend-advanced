@@ -111,7 +111,8 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
         ItemStack portion = this.food.copyWithCount(1);
         double give = Food.eat(who.bag(), this.food);
         if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-            Meal.remainder(who, portion);
+            ItemStack remainder = Meal.remainder(portion);
+            if (!remainder.isEmpty()) HouseholdChests.placedThing(who, remainder);
         }
         return give;
     }
@@ -164,7 +165,7 @@ public final class Eat extends MealSelection<ServerLevel, ServerPlayer, Animal, 
     BlockPos fixed(BlockPos pos) { return pos.immutable(); }
     int age(BoryaEntity who) { return who.tickCount; }
     void eatApple(BoryaEntity who, ServerLevel world, ItemStack s) {
-        Meal.finish(who, world, s);
+        Meal.finish(who, world, s.copyWithCount(1));
         s.shrink(1);
     }
     int random(BoryaEntity who, int bound) { return who.getRandom().nextInt(bound); }

@@ -27,6 +27,10 @@ def affected(path):
         return LEGACY | BACKPORT
     if path.startswith(("core/", "common/gameplay/")) or path in {"targets.json", "tools/build.py"}:
         return ALL
+    if path.startswith("tests/companions/fabric-1.20.1/") or path == "tests/companions/ModernMiningAcceptance.java":
+        return {F20}
+    if path.startswith("tests/companions/fabric-1.16.5/"):
+        return {F16}
     if path.startswith("tests/companions/"):
         return {F16, F20}
     if path.startswith("tests/nbt/"):
@@ -140,7 +144,10 @@ def review_clients(paths):
         if path in {".github/workflows/live.yml", "tools/world_upgrade_smoke.py"}:
             return upgrades
         if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
-                          "/CompanionBindings.java", "/McFriend.java")) or path.startswith("adapters/nbt/"):
+                          "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",
+                          "/ArrivalHooks.java", "/CompanionStorage.java", "/CompanionTags.java", "/CompanionMode.java",
+                          "/PacketRegistration.java", "/PacketProtocol.java", "/SkillSnapshot.java",
+                          "/SkillPackets.java")) or path.startswith("adapters/nbt/"):
             selected.update(BACKPORT & affected(path))
         if path.startswith("tools/ci/fabric-client/"):
             selected.add(F21)

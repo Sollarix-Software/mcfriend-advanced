@@ -20,7 +20,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-public final class LootrOrder implements Task {
+public final class LootrOrder implements WheelOrder {
     public interface Access {
         boolean eligible(ServerPlayer player, BlockEntity target);
         Container personal(ServerPlayer player, BlockEntity target);
@@ -50,6 +50,7 @@ public final class LootrOrder implements Task {
             && player.getUUID().equals(FriendshipOwner.ownerId(who)) && !who.refusesHelp(player);
     }
 
+    @Override
     public WheelShow.Answer action(ServerPlayer player, BoryaEntity who) {
         if (owner != null) return owner.equals(player.getUUID())
             ? new WheelShow.Answer("lootr_cancel", "Завершить сбор лута", true, "", "Поручения…") : null;
@@ -57,6 +58,7 @@ public final class LootrOrder implements Task {
         return new WheelShow.Answer("lootr_collect", "Собрать мой лут", true, "", "Поручения…");
     }
 
+    @Override
     public boolean choose(ServerPlayer player, BoryaEntity who, String id) {
         var option = action(player, who);
         if (option == null || !option.id().equals(id)) return false;

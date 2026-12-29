@@ -7,13 +7,12 @@ import net.minecraft.world.item.ItemStack;
 final class Meal {
     private Meal() {}
 
-    static void remainder(BoryaEntity who, ItemStack portion) {
-        if (portion.getItem().hasCraftingRemainingItem()) {
-            HouseholdChests.placedThing(who, new ItemStack(portion.getItem().getCraftingRemainingItem()));
-        }
+    static ItemStack remainder(ItemStack portion) {
+        return portion.getItem().hasCraftingRemainingItem()
+            ? new ItemStack(portion.getItem().getCraftingRemainingItem()) : ItemStack.EMPTY;
     }
 
     static void finish(BoryaEntity who, ServerLevel world3, ItemStack s) {
-        who.eat(world3, s.copyWithCount(1));
+        who.eat(world3, s);
     }
 }

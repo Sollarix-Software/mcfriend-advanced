@@ -23,9 +23,18 @@ public abstract class AiStorage extends SavedRecord {
         return tag;
     }
 
+    // Loading level.dat is distinct from creating a world, even at game time zero.
+    // The other save convention uses the first-arrival record and elapsed time.
+    static boolean inheritConfig(boolean useCreationMarker, CompanionMode.Choice choice, long gameTime,
+                                 java.util.function.BooleanSupplier alreadyDecided) {
+        if (useCreationMarker) return choice == CompanionMode.Choice.EXISTING;
+        return gameTime > 0 || alreadyDecided.getAsBoolean();
+    }
+
     private static CompanionAi create(ServerLevel level) {
         CompanionAi data = new CompanionAi();
-        if (ArrivalHooks.existing(level)) {
+        if (inheritConfig(ArrivalHooks.USE_CREATION_MARKER, CompanionWorld.choice(level.getServer()),
+                level.getGameTime(), () -> Appearance.legacySave(level.getServer()))) {
             data.enabled = Settings.get().enabled;
         }
         data.changed();

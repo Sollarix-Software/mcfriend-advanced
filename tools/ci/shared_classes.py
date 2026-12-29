@@ -38,10 +38,18 @@ def verify_classes(names, target):
             "nodes/ChestWords$Walk", "nodes/Words$PlayerWalk", "okno/WorldAroundBorya$Snapshot",
             "skills/HomeSkillNetwork$Notice",
         ))
+    else:
+        obsolete.update("net/donila/friend/" + path + ".class" for path in (
+            "debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot",
+        ))
     stale = obsolete.intersection(names)
     if stale:
         raise ValueError(f"Stale classes in {target['project']}: {sorted(stale)}")
     roots = [ROOT / "core", ROOT / "common/gameplay"]
+    # These projects consume the complete tree. The experimental port uses
+    # source overlays and filters some mapped classes before compilation.
+    if target["project"].endswith(("-1.20.1", "-1.21.1")):
+        roots.append(ROOT / "common/shared")
     for kind, variant in target.get("adapters", {}).items():
         roots.append(ROOT / "adapters" / kind / variant)
     required = set()

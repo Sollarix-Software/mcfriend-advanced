@@ -10,12 +10,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 final class PlankRecipe {
     private PlankRecipe() {}
 
-    static ItemStack plankFrom(ServerLevel world3, ItemStack log) {
-        CraftingInput entrance = CraftingInput.of(1, 1, List.of(log.copyWithCount(1)));
+    static ItemStack craftSingle(ServerLevel world3, ItemStack input) {
+        CraftingInput entrance = CraftingInput.of(1, 1, List.of(input));
         return world3.getRecipeManager()
             .getRecipeFor(RecipeType.CRAFTING, entrance, world3)
             .map(r2 -> ((CraftingRecipe)r2.value()).assemble(entrance, world3.registryAccess()))
-            .filter(WoodenThings::plank)
             .orElse(ItemStack.EMPTY);
     }
 }

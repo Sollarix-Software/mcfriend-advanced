@@ -7,7 +7,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 public abstract class SkillPackets {
     static final boolean LIVE_RECORD = false;
@@ -20,14 +21,16 @@ public abstract class SkillPackets {
         net.minecraft.nbt.NbtIo.write(tag, path);
     }
 
-    static boolean canSendSnapshot(ServerPlayer player) { return Platform.get().canSend(player, SkillSnapshot.TYPE); }
-    static void snapshot(ServerPlayer player, CompoundTag tag, int answered) {
-        Platform.get().sendToPlayer(player, new SkillSnapshot(tag));
+    static SkillSnapshot readSnapshot(FriendlyByteBuf buf) {
+        return new SkillSnapshot(0, ByteBufCodecs.COMPOUND_TAG.decode(buf));
+    }
+
+    static void writeSnapshot(FriendlyByteBuf buf, SkillSnapshot snapshot) {
+        ByteBufCodecs.COMPOUND_TAG.encode(buf, snapshot.data());
     }
 
     static void registerPackets() {
         var platform = Platform.get();
-        platform.network().s2c(SkillSnapshot.TYPE, SkillSnapshot.CODEC);
         platform.network().c2s(Purchase.TYPE, Purchase.CODEC);
         platform.network().c2s(MineView.TYPE, MineView.CODEC);
         platform.network().onServer(MineView.TYPE, (notice, context) -> context.execute(() ->

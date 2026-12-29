@@ -80,11 +80,9 @@ record PreviewVertices(VertexConsumer brush, boolean may) implements VertexConsu
         float normalY,
         float normalZ
     ) {
-        // Та же семантика, что у прежнего addVertex в 1.21: цвет приходит упакованными каналами,
-        // прогоняется через цвет() и уходит в кисть по одному каналу за вызов.
-        int ts = this.color2((int)(alpha * 255.0F), (int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F));
         this.vertex(x, y, z);
-        this.color(ts >> 16 & 0xFF, ts >> 8 & 0xFF, ts & 0xFF, ts >>> 24);
+        // color() applies the placement tint once for both vertex paths.
+        this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
         this.uv(u, v);
         this.overlayCoords(overlay & 0xFFFF, overlay >>> 16 & 0xFFFF);
         this.uv2(light & 0xFFFF, light >>> 16 & 0xFFFF);

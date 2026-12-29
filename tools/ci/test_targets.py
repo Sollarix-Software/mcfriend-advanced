@@ -113,6 +113,15 @@ class TargetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "skills/BoryaSkills.class"):
             verify_classes([], TARGETS["fabric-1.16.5"])
 
+    def test_modern_jars(self):
+        for name in sorted(BACKPORT | CURRENT):
+            with self.subTest(target=name):
+                with self.assertRaisesRegex(ValueError, "skills/SkillSnapshot.class"):
+                    verify_classes([], TARGETS[name])
+                for obsolete in ("debug/CommandPlatform", "wheel/WheelIntegrations", "skills/SkillPackets$Snapshot"):
+                    with self.assertRaisesRegex(ValueError, "Stale classes"):
+                        verify_classes(["net/donila/friend/" + obsolete + ".class"], TARGETS[name])
+
     def test_sources(self):
         def files(root):
             base = ROOT / root / "src/main/java"

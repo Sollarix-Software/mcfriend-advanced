@@ -73,9 +73,8 @@ public class BranchScreen extends Screen {
         int pixels = FightScreen.pixelsOnPrepPoint(window, WIDTH, HEIGHT);
         double guiScale = window.getGuiScale();
         this.frameScale = (float)(pixels / guiScale);
-        double span = SkillPlatform.FIXED_BRANCH_BUTTON ? this.frameScale * guiScale : pixels;
-        this.frameX = (float)(Math.floor((window.getWidth() - WIDTH * span) / 2.0) / guiScale);
-        this.frameY = (float)(Math.floor((window.getHeight() - HEIGHT * span) / 2.0 + 3.0 * span) / guiScale);
+        this.frameX = (float)(Math.floor((window.getWidth() - WIDTH * pixels) / 2.0) / guiScale);
+        this.frameY = (float)(Math.floor((window.getHeight() - HEIGHT * pixels) / 2.0 + 3.0 * pixels) / guiScale);
 
         if (this.branch == Branches.BORYA && HomeSkillNetwork.taczAvailable()) {
             addBranchButton("mcfriend.tacz.branch", () -> {
@@ -87,10 +86,6 @@ public class BranchScreen extends Screen {
 
     private void addBranchButton(String key, Runnable action) {
         Component label = Component.translatable(key);
-        if (SkillPlatform.FIXED_BRANCH_BUTTON) {
-            this.addRenderableWidget(Button.builder(label, button -> action.run()).bounds(this.width - 132, 4, 128, 20).build());
-            return;
-        }
         int width = Math.max(this.font.width(label) + 10, Math.round(120 * this.frameScale));
         int height = Math.max(14, Math.round(20 * this.frameScale));
         int x = Math.round(this.frameX + 16 * this.frameScale);

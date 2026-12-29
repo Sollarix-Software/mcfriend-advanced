@@ -11,7 +11,6 @@ import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 
 public abstract class SkillPackets {
     static final boolean LIVE_RECORD = true;
@@ -28,14 +27,19 @@ public abstract class SkillPackets {
     private static final int MAX_WALLS = 8;
     private static final int MAX_NODES = 32;
 
-    static boolean canSendSnapshot(ServerPlayer player) { return Platform.get().canSend(player, Snapshot.ID); }
-    static void snapshot(ServerPlayer player, CompoundTag tag, int answered) {
-        Platform.get().sendToPlayer(player, new Snapshot(answered, tag));
+    static SkillSnapshot readSnapshot(FriendlyByteBuf buf) {
+        int answered = buf.readVarInt();
+        CompoundTag data = buf.readNbt();
+        return new SkillSnapshot(answered, data == null ? new CompoundTag() : data);
+    }
+
+    static void writeSnapshot(FriendlyByteBuf buf, SkillSnapshot snapshot) {
+        buf.writeVarInt(snapshot.answered());
+        buf.writeNbt(snapshot.data());
     }
 
     static void registerPackets() {
         var network = Platform.get().network();
-        network.s2c(Snapshot.TYPE);
         network.c2s(Buy.TYPE);
         network.c2s(ShowTier.TYPE);
         network.c2s(ShowTree.TYPE);
@@ -53,7 +57,8 @@ public abstract class SkillPackets {
 
     @ClientOnly
     public static void registerClient() {
-        Platform.get().network().onClient(Snapshot.class, (snapshot, context) -> context.execute(() -> SkillSync.acknowledge(snapshot.data, snapshot.answered)));
+        SkillSnapshot.KIND.onClient((snapshot, context) ->
+            context.execute(() -> SkillSync.acknowledge(snapshot.data(), snapshot.answered())));
         Platform.get().client().playDisconnect((handler, minecraft) -> SkillSync.forget());
     }
 
@@ -97,27 +102,6 @@ public abstract class SkillPackets {
         }
 
         return count;
-    }
-
-    /** Сервер → клиент: навыки мира в том же виде, что в mcfriend_skills, и сколько запросов игрока учтено. */
-    private record Snapshot(int answered, CompoundTag data) implements Network.Payload {
-        static final ResourceLocation ID = McFriend.id("skills_snapshot");
-        static final Network.Type<Snapshot> TYPE = new Network.Type<>(Snapshot.class, ID, buf -> {
-            int answered = buf.readVarInt();
-            CompoundTag data = buf.readNbt();
-            return new Snapshot(answered, data == null ? new CompoundTag() : data);
-        });
-
-        @Override
-        public ResourceLocation id() {
-            return ID;
-        }
-
-        @Override
-        public void write(FriendlyByteBuf buf) {
-            buf.writeVarInt(this.answered);
-            buf.writeNbt(this.data);
-        }
     }
 
     /** Клиент → сервер: купить узел ветки. */

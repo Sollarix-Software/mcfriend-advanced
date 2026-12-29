@@ -11,6 +11,7 @@ import net.donila.friend.talk.Lines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -135,7 +136,7 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         return LandmarkScan.quiet(who instanceof BoryaEntity && inDarkness(who));
     }
 
-    @Override boolean hasHallEntrance() { return StructureBindings.HALL_ENTRANCE; }
+    @Override boolean hasHallEntrance() { return true; }
     @Override BlockPos unpack(long pos) { return BlockPos.of(pos); }
     @Override double squared(BlockPos a, BlockPos b) { return a.distSqr(b); }
     @Override Vec3 eyes(BoryaEntity who) { return who.getEyePosition(); }
@@ -171,8 +172,17 @@ public final class Buildings extends LandmarkInspection<ServerLevel, BlockPos, V
         if (s.is(Blocks.OBSIDIAN) || s.is(Blocks.CRYING_OBSIDIAN)) return Marker.OBSIDIAN;
         if (s.is(Blocks.MOSSY_COBBLESTONE)) return Marker.MOSS;
         if (s.is(Blocks.SCULK) || s.is(Blocks.SCULK_SENSOR) || s.is(Blocks.SCULK_CATALYST) || s.is(Blocks.SCULK_VEIN)) return Marker.SCULK;
-        if (s.is(Blocks.DECORATED_POT) || StructureBindings.decoration(s)) return Marker.HALL;
+        if (s.is(Blocks.DECORATED_POT) || hallDecoration(s)) return Marker.HALL;
         return null;
+    }
+
+    private static final Set<String> HALL_DECORATIONS = Set.of(
+        "waxed_copper_bulb", "waxed_oxidized_copper_bulb", "waxed_chiseled_copper",
+        "chiseled_tuff", "chiseled_tuff_bricks");
+
+    private static boolean hallDecoration(BlockState state) {
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return StructureBindings.trialNamespace(id.getNamespace()) && HALL_DECORATIONS.contains(id.getPath());
     }
 
     public static boolean crystal(BlockState s) {
