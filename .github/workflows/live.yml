@@ -130,7 +130,7 @@ jobs:
 
       - name: Upload Fabric skill screen evidence
         if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-evidence
         with:
           name: fabric-1.21.1-skill-screen
           path: |
@@ -151,7 +151,7 @@ jobs:
 
       - name: Upload Fabric chat evidence
         if: always() && (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-evidence
         with:
           name: fabric-1.21.1-addressed-chat
           path: |
@@ -220,7 +220,7 @@ jobs:
 
       - name: Upload world update evidence
         if: always() && matrix.suite != 'mods' && matrix.suite != 'history'
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-evidence
         with:
           name: world-upgrade-${{ matrix.target }}
           if-no-files-found: ignore
@@ -260,7 +260,7 @@ jobs:
 
       - name: Upload Forge client screenshots and log
         if: always() && matrix.suite != 'mods' && matrix.target == 'forge-1.20.1'
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-evidence
         with:
           name: forge-1.20.1-client-acceptance
           path: |
@@ -711,7 +711,7 @@ jobs:
           fi
       - name: Upload Forge 1.16.5 world update evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-evidence
         with:
           name: world-upgrade-forge-1.16.5
           if-no-files-found: ignore

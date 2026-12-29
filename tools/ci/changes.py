@@ -70,6 +70,8 @@ def affected(path):
         if "/modern/" in path or path.split("/")[2:3] == ["java"]:
             return CURRENT | BACKPORT
         return ALL
+    if path == ".github/actions/upload-evidence/action.yml":
+        return set()  # Selection for the live scenarios is handled by review_clients.
     if path.startswith(".github/actions/fabric-gradle/"):
         return {F16, F20, F21}
     if path.startswith(".github/actions/forge-gradle/"):
@@ -141,7 +143,8 @@ def review_clients(paths):
         return upgrades
     selected = set()
     for path in paths:
-        if path in {".github/workflows/live.yml", "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"}:
+        if path in {".github/workflows/live.yml", ".github/actions/upload-evidence/action.yml",
+                    "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"}:
             return upgrades
         if path.endswith(("/BoryaEntity.java", "/WorldSkills.java", "/SavedRecord.java",
                           "/CompanionBindings.java", "/McFriend.java", "/AiStorage.java", "/Appearance.java",

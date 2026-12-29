@@ -75,7 +75,8 @@ class Changes(unittest.TestCase):
         for name in ("Blur", "Sprites", "TabTexture", "mixin/PlayerInfoTextures", "mixin/BoryaOptions", "SceneVertices", "WalkerAppearance"):
             self.assertEqual(review_clients([f"adapters/bindings/v120/src/main/java/client/{name}.java"]), {G20})
         self.assertEqual(review_clients(["common/shared/src/main/java/client/GuiQuads.java"]), {F21, G20})
-        for path in (".github/workflows/live.yml", "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"):
+        for path in (".github/workflows/live.yml", ".github/actions/upload-evidence/action.yml",
+                    "tools/world_upgrade_smoke.py", "tools/ci/serene_seasons.py"):
             self.assertEqual(review_clients([path]), BACKPORT | {F16, F21})
         self.assertEqual(review_clients(["docs/REVIEW.md"]), set())
         self.assertEqual(review_clients(["tools/ci/forge-client/java/Probe.java"]), {G20})
