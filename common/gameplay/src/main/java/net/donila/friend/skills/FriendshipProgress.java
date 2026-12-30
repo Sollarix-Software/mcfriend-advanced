@@ -2,6 +2,7 @@ package net.donila.friend.skills;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /** Progress in the currently active world or companion record. */
 public final class FriendshipProgress {
@@ -50,17 +51,26 @@ public final class FriendshipProgress {
         return true;
     }
 
+    private static boolean eligible(WorldSkills skills, long day, long now, String source) {
+        return skills.earnedFriendship < FriendshipRules.MAX_POINTS
+            && (skills.friendshipDay != day || skills.friendshipDayXp < FriendshipRules.DAILY_XP_CAP)
+            && now >= skills.friendshipCooldowns.getOrDefault(source, 0L);
+    }
+
+    static void awardIf(long day, long now, int amount, String source, int cooldown, BooleanSupplier active) {
+        // Keep world queries outside the lock. Recheck the limits when granting XP.
+        if (eligible(WorldSkills.get(), day, now, source) && active.getAsBoolean()) {
+            award(day, now, amount, source, cooldown);
+        }
+    }
+
     static synchronized boolean award(long day, long now, int amount, String source, int cooldown) {
         if (!unlocked() || amount <= 0 || cooldown < 0 || source == null || source.isEmpty()) return false;
         WorldSkills skills = WorldSkills.get();
-        if (skills.earnedFriendship >= FriendshipRules.MAX_POINTS) return false;
+        if (!eligible(skills, day, now, source)) return false;
         if (skills.friendshipDay != day) {
             skills.friendshipDay = day;
             skills.friendshipDayXp = 0;
-        }
-        Long last = skills.friendshipCooldowns.get(source);
-        if (last != null && now < last) {
-            return false;
         }
         int gained = FriendshipRules.applyDailyCap(skills.friendshipDayXp, amount);
         if (gained <= 0) {

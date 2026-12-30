@@ -42,15 +42,12 @@ final class FriendshipActivity {
             if (skills.rareGiftActiveTicks % 20 == 0) skills.changed();
         }
         if ((now + entityId) % 20 != 0) return;
-        if (distance <= 6 && speedSquared < 0.01 && now >= skills.friendshipCooldowns.getOrDefault("campfire", 0L)
-                && campfire.getAsBoolean()) {
-            FriendshipProgress.award(day, now, FriendshipRules.XP_CAMPFIRE, "campfire", FriendshipRules.CD_CAMPFIRE);
+        if (distance <= 6 && speedSquared < 0.01) {
+            FriendshipProgress.awardIf(day, now, FriendshipRules.XP_CAMPFIRE, "campfire", FriendshipRules.CD_CAMPFIRE, campfire);
         }
-        if (distance <= 16 && fighting.getAsBoolean()) {
-            FriendshipProgress.award(day, now, FriendshipRules.XP_FIGHT, "fight", FriendshipRules.CD_FIGHT);
-        }
-        if (home && distance <= 16 && chores.getAsBoolean()) {
-            FriendshipProgress.award(day, now, FriendshipRules.XP_CHORES, "chores", FriendshipRules.CD_CHORES);
+        if (distance <= 16) {
+            FriendshipProgress.awardIf(day, now, FriendshipRules.XP_FIGHT, "fight", FriendshipRules.CD_FIGHT, fighting);
+            if (home) FriendshipProgress.awardIf(day, now, FriendshipRules.XP_CHORES, "chores", FriendshipRules.CD_CHORES, chores);
         }
     }
 

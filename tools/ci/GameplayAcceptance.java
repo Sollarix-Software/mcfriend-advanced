@@ -111,6 +111,31 @@ public final class GameplayAcceptance {
         check(WorldSkills.get() == shared && shared.writes == 0, "shared save unaffected");
     }
 
+    private static void activityScans() {
+        WorldSkills world = WorldSkills.fresh();
+        OpenSkills.opens2("borya", FriendshipRules.UNLOCK);
+        FriendshipActivity activity = new FriendshipActivity();
+        UUID owner = UUID.randomUUID();
+        int[] calls = new int[3];
+        java.util.function.LongConsumer tick = now -> activity.tick(owner, 0, 0, now, now, 0,
+            5, true, true, false, false, 0, () -> ++calls[0] > 0, () -> ++calls[1] > 0, () -> ++calls[2] > 0);
+        tick.accept(0);
+        tick.accept(20);
+        check(java.util.Arrays.equals(calls, new int[]{1, 1, 1}), "skip probes on cooldown");
+        tick.accept(FriendshipRules.CD_FIGHT);
+        check(java.util.Arrays.equals(calls, new int[]{1, 2, 2}), "independent cooldowns");
+        world.friendshipDayXp = FriendshipRules.DAILY_XP_CAP - 1;
+        tick.accept(FriendshipRules.CD_CAMPFIRE);
+        check(world.friendshipDayXp == FriendshipRules.DAILY_XP_CAP, "last partial reward");
+        tick.accept(FriendshipRules.DAY_TICKS - 20);
+        check(java.util.Arrays.equals(calls, new int[]{2, 2, 2}), "stop at daily cap within the tick");
+        tick.accept(FriendshipRules.DAY_TICKS);
+        check(java.util.Arrays.equals(calls, new int[]{3, 3, 3}), "resume on new day");
+        world.earnedFriendship = FriendshipRules.MAX_POINTS;
+        tick.accept(2L * FriendshipRules.DAY_TICKS);
+        check(java.util.Arrays.equals(calls, new int[]{3, 3, 3}), "skip probes at maximum level");
+    }
+
     private static void friendship() {
         WorldSkills world = WorldSkills.fresh();
         check(!FriendshipProgress.award(0, 10, 60, "walk", 20), "locked friendship");
@@ -224,6 +249,7 @@ public final class GameplayAcceptance {
         clock();
         activity();
         friendship();
+        activityScans();
         trees();
         persistence();
         ownership();
