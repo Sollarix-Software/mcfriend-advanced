@@ -55,6 +55,7 @@
   "mcfriend.ears.mood.3": "Tức giận",
   "mcfriend.ears.mood.4": "Tò mò",
   "mcfriend.ears.mood.5": "Ngủ",
+  "mcfriend.skill.incompatible": "Phiên bản McFriend không tương thích. Hãy cài phiên bản McFriend mà máy chủ đang dùng.",
   "mcfriend.skill.denied.player": "Bạn không thể mua kỹ năng trong trạng thái hiện tại.",
   "mcfriend.skill.denied.learned": "Đã học kỹ năng này.",
   "mcfriend.skill.denied.points": "Nhánh này đã hết điểm kỹ năng.",
