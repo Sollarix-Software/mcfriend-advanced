@@ -125,6 +125,12 @@ ui_keys = set(ui_en)
 for mc, main in TARGET_ROOTS.items():
     overlay = main / "resources/assets/mcfriend/lang/ui_en.json"
     dictionary = load(overlay) if overlay.is_file() else ui_en
+    extra = main.parents[1] / "lang-extra/ui_en.json"
+    if extra.is_file():
+        dictionary = {**dictionary, **load(extra)}
+    # Составные строки, например этап и цель вылазки, не попадают в ui_literals.
+    for key in sorted(ui_keys - dictionary.keys()):
+        errors.append(f"{mc}: английский словарь порта потерял общий ключ «{key}»")
     for key in sorted(ui_literals(main)):
         if not dictionary.get(key, "").strip() or dictionary[key] == key:
             errors.append(f"{mc}: нет английского перевода для «{key}»")
