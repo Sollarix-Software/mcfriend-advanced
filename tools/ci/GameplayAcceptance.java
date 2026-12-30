@@ -176,6 +176,33 @@ public final class GameplayAcceptance {
         public void putLongs(String key, Map<String, Long> map) { values.put(key, Map.copyOf(map)); }
     }
 
+    private static void mixedBuildingSave() {
+        MemoryTag old = new MemoryTag();
+        old.putStrings("открытые", List.of("borya.build_fence", "borya.build_fence", "borya.build_unlock",
+            "building.build_fence", "borya.bag_2", "retired.node"));
+        old.putInt("buildingPointsEarned", 2);
+        old.putInt("очкиБориВзято", 2);
+        for (int load = 0; load < 2; load++) {
+            WorldSkills world = WorldSkills.fresh();
+            SkillCodec.read(world, old);
+            check(BuildingProgress.points() == 1, "migration preserves unspent building point");
+            check(world.opens2.equals(List.of("borya.build_unlock", "building.build_fence", "borya.bag_2",
+                "retired.node")), "migrate duplicate old and current keys once");
+            check(world.pointsBoryaTake == 2, "no extra refund");
+            old = new MemoryTag();
+            SkillCodec.write(world, old);
+        }
+        check(BuildingProgress.buy("build_wall"), "spend preserved point");
+
+        old.putStrings("открытые", List.of("borya.build_fence", "borya.build_wall",
+            "borya.build_fence", "borya.build_wall"));
+        WorldSkills world = WorldSkills.fresh();
+        SkillCodec.read(world, old);
+        SkillCodec.write(world, old);
+        SkillCodec.read(world, old);
+        check(world.pointsBoryaTake == 1 && world.opens2.size() == 3, "refund old pair only once");
+    }
+
     private static void persistence() {
         MemoryTag old = new MemoryTag();
         old.putStrings("открытые", List.of("borya.build_fence", "borya.и1"));
@@ -226,6 +253,7 @@ public final class GameplayAcceptance {
         friendship();
         trees();
         persistence();
+        mixedBuildingSave();
         ownership();
         System.out.println("CI_GAMEPLAY_OK " + args[0]);
     }
