@@ -129,7 +129,20 @@ public final class GameplayAcceptance {
         check(!FriendshipProgress.award(2, 200, 1, "walk", 10) && world.writes == writes, "max level");
     }
 
+    private static void miningReminders() {
+        WorldSkills.fresh();
+        OpenSkills.opens2("borya", "шахта");
+        for (int i = 0; i < MineProgress.LAST; i++) MineProgress.plusLevelN();
+        for (String id : List.of("к2", "к3", "сам", "удача1", "к4", "удача2", "к5", "удача3")) {
+            check(BranchPoints.spendableTotal() == MineProgress.points(), "available mining purchase");
+            check(SkillPurchases.buy("mine", id), "buy " + id);
+        }
+        check(MineProgress.points() == 1 && SkillPurchases.mineReachable("находки"), "saved point and preview");
+        check(BranchPoints.spendableTotal() == 0, "no reminder for preview-only mining node");
+    }
+
     private static void trees() {
+        miningReminders();
         WorldSkills world = WorldSkills.fresh();
         world.pointsFear = 3;
         check(!SkillPurchases.buy("fight", "м1"), "branch locked");

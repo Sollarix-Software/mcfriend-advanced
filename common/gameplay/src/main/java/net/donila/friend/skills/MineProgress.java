@@ -41,16 +41,20 @@ public final class MineProgress {
     }
 
     public static boolean existsOnPrepWhatSpend() {
-        return points() > 0 && OpenSkills.mine();
+        return points() > 0 && OpenSkills.mine() && SkillPurchases.hasMiningPurchase();
     }
 
     public static boolean soon(String id) {
         return "находки".equals(id);
     }
 
+    static boolean costsPoint(String id) {
+        return !PICKAXE.equals(id) && !soon(id);
+    }
+
     public static synchronized boolean take2(String id) {
         WorldSkills n2 = WorldSkills.get();
-        if (!"к1".equals(id) && !soon(id) && n2.pointsMine > 0 && !take(id)) {
+        if (costsPoint(id) && n2.pointsMine > 0 && !take(id)) {
             n2.pointsMine--;
             OpenSkills.opens2("mine", id);
             n2.changed();
