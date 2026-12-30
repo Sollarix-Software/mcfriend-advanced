@@ -306,7 +306,7 @@ public final class CompanionClientProbe {
                 stage++;
             }
             case 1 -> {
-                if (!(game.screen instanceof WheelScreen screen) || ++wait < 5) return;
+                if (!(game.screen instanceof WheelScreen screen) || ++wait < 100) return;
                 var field = WheelScreen.class.getDeclaredField("wheel");
                 field.setAccessible(true);
                 var wheel = (net.donila.friend.wheel.WheelShow) field.get(screen);
@@ -333,6 +333,14 @@ public final class CompanionClientProbe {
                 if (name.equals("Gamma")) {
                     require(!(game.screen instanceof BoryaWindowScreen), "guest received the camera");
                     if (game.screen == null || !game.screen.getClass().getSimpleName().equals("GuestHistoryScreen")) return;
+                    var pagesField = game.screen.getClass().getDeclaredField("pages");
+                    pagesField.setAccessible(true);
+                    var pages = pagesField.get(game.screen);
+                    var friendsField = pages.getClass().getDeclaredField("friends");
+                    friendsField.setAccessible(true);
+                    var friends = (java.util.List<?>) friendsField.get(pages);
+                    require(friends.size() == 1 && friends.get(0).toString().startsWith(name + " · "),
+                        "concurrent greeting missing or unrelated friendship exposed: " + friends);
                 } else if (!(game.screen instanceof BoryaWindowScreen)) return;
                 screenshot(game, "household-h");
                 stage = 10;

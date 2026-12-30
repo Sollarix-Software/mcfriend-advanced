@@ -283,20 +283,20 @@ public final class LivingSocial {
                 w.tell(bond(actor, c));
                 return true;
             case "life_peace":
-                if (c == null || c.points() >= 0 || now < who.life.nextPet) return false;
-                who.life.nextPet = now + 1200;
+                if (c == null || c.points() >= 0 || now < c.nextPet) return false;
+                c.nextPet = now + 1200;
                 record(who, actor, "peace", "");
                 tell(w, "Ладно. Давай мириться.");
                 return true;
             case "life_pet": case "life_sit": case "life_comfort":
-                if (now < who.life.nextPet || who.getTarget() != null) return false;
-                who.life.nextPet = now + 40;
+                if ((c != null && now < c.nextPet) || who.getTarget() != null) return false;
                 boolean calm = who.isSleeping() && life.dream == 5 && !life.soothed;
                 if (calm) {
                     life.soothed = true;
                     life.dreamFriend = actor;
                 }
                 record(who, actor, calm ? "comfort" : "pet", "");
+                life.contact(actor).nextPet = now + 40;
                 if (!who.isSleeping()) attention(who, actor, now);
                 who.earReaction(EarStyle.PET, 40);
                 tell(w, calm ? "Уже лучше…" : "Мур-р-р…");
@@ -322,10 +322,10 @@ public final class LivingSocial {
                 tell(w, held.equals(FAVOURITES[life.favourite]) ? "Как ты угадал? Это же моё любимое!" : "Спасибо за подарок!");
                 return true;
             case "life_talk":
-                if (who.isSleeping() || now < who.life.nextTalk) return false;
-                who.life.nextTalk = now + 40;
+                if (who.isSleeping() || (c != null && now < c.nextTalk)) return false;
                 boolean returning = c != null && now - c.seen >= SocialLife.DAY * 5;
                 record(who, actor, "talk", "");
+                life.contact(actor).nextTalk = now + 40;
                 who.startGesture(BoryaGesture.WAVE);
                 if (c == null) tell(w, life.has(Trait.SHY) ? "Привет… Ты к нам в гости?" : "Привет! Давай знакомиться!");
                 else if (c.points() < -20) tell(w, "Давай сегодня без твоих шуточек.");

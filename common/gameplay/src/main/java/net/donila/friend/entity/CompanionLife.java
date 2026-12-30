@@ -13,9 +13,7 @@ final class CompanionLife {
     final SocialLife story = new SocialLife();
     final PersonalRoom room = new PersonalRoom();
     final CompanionVisits visits = new CompanionVisits();
-    long nextTalk;
     long nextVisit;
-    long nextPet;
     long nextRecall;
     boolean asleep;
     boolean sleepingLine;

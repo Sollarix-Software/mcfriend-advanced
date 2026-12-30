@@ -35,6 +35,9 @@ public final class SocialLife {
         int gain;
         long seen = -1;
         long lastRescue = -1;
+        // Short-lived interaction delays belong to this player, not the entire household.
+        long nextTalk;
+        long nextPet;
         boolean companion;
 
         public int points() { return points; }
