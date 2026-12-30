@@ -33,3 +33,5 @@ foreach ($target in $modern) {
     Assert-BuildTargets @("loaders/$target/build.gradle") @($target)
 }
 Write-Output 'CI_AFFECTED_TARGETS_OK'
+
+& (Join-Path $PSScriptRoot 'review-test.ps1')
