@@ -89,8 +89,7 @@ final class SkillHub {
 
         for (Place m : L.place2()) {
             SkillHover h = this.aim.get(m.branch().id());
-            boolean above = !this.hidden(m) && SkillSelection.aboveBranch(h, m.x(), m.y(),
-                width.applyAsInt(m.branch().name()), mouse[0], mouse[1]);
+            boolean above = hit(m, mouse, width);
             if (SkillOverview.locked(m.branch().id())) {
                 if (above && !Boolean.TRUE.equals(this.aboveLocked.get(m.branch().id()))) {
                     h.twitch = now;
@@ -181,9 +180,14 @@ final class SkillHub {
         return true;
     }
 
+    boolean hit(Place m, double[] mouse, ToIntFunction<String> width) {
+        return !hidden(m) && SkillSelection.aboveBranch(aim.get(m.branch().id()), m.x(), m.y(),
+            width.applyAsInt(m.branch().name()), mouse[0], mouse[1]);
+    }
+
     boolean hidden(Place m) {
         double[] d3 = this.shift.get(m.branch().id());
-        return d3 != null && d3[2] != 0.0;
+        return d3 == null || d3[2] != 0.0;
     }
 
     private void lockFear(long now) {

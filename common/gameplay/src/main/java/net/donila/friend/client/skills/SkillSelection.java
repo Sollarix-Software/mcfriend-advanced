@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.skills.BranchPerks;
@@ -25,33 +26,36 @@ final class SkillSelection {
             || Math.abs(mX - x) <= halfWidth && mY >= y && mY <= y + 31 + padding;
     }
 
-    static boolean click(SkillsScreen screen, double[] mouse, int bx, int by, boolean locked,
-                         Map<String, Boolean> above, Map<String, SkillHover> aim) {
+    static boolean click(SkillsScreen screen, double[] mouse, int width, int height, boolean locked,
+                         SkillHub hub, ToIntFunction<String> labelWidth) {
+        int bx = SkillPainting.plaqueX(width);
+        int by = SkillPainting.doneY(height);
         if (mouse[0] >= bx && mouse[0] < bx + SkillPanel.PLAQUE_W && mouse[1] >= by && mouse[1] < by + SkillPanel.PLAQUE_H) {
             if (!locked) screen.finish();
             return true;
         }
         if (locked) return false;
-        if (Boolean.TRUE.equals(above.get("fight")) && OpenSkills.fight() && !darker(aim.get("fight"))) {
-            screen.openFight();
-            return true;
-        }
-        if (Boolean.TRUE.equals(above.get("mine")) && !darker(aim.get("mine"))) {
-            screen.openMine();
-            return true;
-        }
-        if (Boolean.TRUE.equals(above.get("borya"))) {
-            screen.openBranch(Branches.BORYA);
-            return true;
-        }
-        for (SkillBranches.Branch in : SkillBranches.ALL) {
-            String id = in.id();
-            if ((BuildingProgress.BRANCH.equals(id) || BranchPoints.own2(id) || "friend".equals(id))
-                && Boolean.TRUE.equals(above.get(id)) && !darker(aim.get(id))) {
-                screen.openBranch(BuildingProgress.BRANCH.equals(id) ? Branches.BUILDING
-                    : "friend".equals(id) ? Branches.FRIENDSHIP : branchFor(in));
-                return true;
+
+        // A move and a click can arrive between frames. Hover belongs to the last frame.
+        for (SkillHub.Place place : SkillHub.arrangement(width, height).place2()) {
+            String id = place.branch().id();
+            if (!hub.hit(place, mouse, labelWidth) || darker(hub.aim.get(id))) continue;
+            if (OpenSkills.FIGHT.equals(id) && OpenSkills.fight()) {
+                screen.openFight();
+            } else if (OpenSkills.MINE.equals(id)) {
+                screen.openMine();
+            } else if (OpenSkills.BORYA.equals(id)) {
+                screen.openBranch(Branches.BORYA);
+            } else if (BuildingProgress.BRANCH.equals(id)) {
+                screen.openBranch(Branches.BUILDING);
+            } else if ("friend".equals(id)) {
+                screen.openBranch(Branches.FRIENDSHIP);
+            } else if (BranchPoints.own2(id)) {
+                screen.openBranch(branchFor(place.branch()));
+            } else {
+                continue;
             }
+            return true;
         }
         return false;
     }
