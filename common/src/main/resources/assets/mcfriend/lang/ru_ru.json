@@ -1,4 +1,5 @@
 {
+  "mcfriend.skill.incompatible": "Версии McFriend несовместимы. Установите ту же версию мода, что и на сервере.",
   "mcfriend.skill.denied.player": "В этом состоянии нельзя покупать навыки.",
   "mcfriend.skill.denied.learned": "Навык уже изучен.",
   "mcfriend.skill.denied.points": "В этой ветке нет свободных очков.",

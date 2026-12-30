@@ -6,6 +6,8 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.BoryaChat;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.S2CPlayChannelEvents;
+import net.minecraft.network.chat.Component;
 
 /**
  * Fabric entrypoint. Installs the loader services and then runs the shared initialisation,
@@ -16,6 +18,13 @@ public final class McFriendFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.install(new FabricPlatform());
+        // Клиент 1.0.9 тратит очки локально до ответа сервера. Ключ ванильный, чтобы его знал и старый клиент.
+        S2CPlayChannelEvents.REGISTER.register((handler, sender, server, channels) -> {
+            if (channels.contains(McFriend.id("home_skill_state"))) {
+                server.execute(() -> handler.disconnect(
+                    Component.translatable("multiplayer.disconnect.incompatible", "McFriend " + Platform.get().modVersion())));
+            }
+        });
         McFriend.init(() -> {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
