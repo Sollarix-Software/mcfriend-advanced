@@ -6,6 +6,7 @@ from unittest.mock import patch
 import candidate
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from textwrap import dedent
@@ -74,8 +75,29 @@ class ReleaseSafety(unittest.TestCase):
         self.assertNotIn("environment: release", rehearsal)
         self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.rehearse", rehearsal)
         self.assertIn("if: github.event_name == 'push'\n", publish.split("\n  publish-modrinth:")[0])
-        self.assertEqual(publish.count("|| (github.event_name == 'workflow_dispatch' && !inputs.rehearse)"), 3)
         self.assertEqual(WORKFLOW.count('release_assets.py --verify-dist dist "$VER" "$GITHUB_SHA"'), 2)
+
+    def test_manual_retry_only_publishes_to_selected_destination(self):
+        sites = ("modrinth", "curseforge", "discord")
+        choice = WORKFLOW.split("\n      destination:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("        type: choice\n", choice)
+        self.assertIn("        default: all\n", choice)
+        self.assertCountEqual(re.findall(r"^          - (.+)$", choice, re.MULTILINE), ("all", *sites))
+        jobs = WORKFLOW.split("\n  publish-")[1:]
+        self.assertCountEqual([job.split(":", 1)[0] for job in jobs], sites)
+        for job in jobs:
+            site = job.split(":", 1)[0]
+            with self.subTest(site=site):
+                header, steps = job.split("\n    steps:\n", 1)
+                self.assertIn("\n    environment: release\n", header)
+                guard = " ".join(header.split("\n    if: >-\n")[1].split())
+                push = "github.event_name == 'push' && needs.publish.result == 'success'"
+                if site == "curseforge":
+                    push += " && needs.publish-modrinth.result != 'cancelled'"
+                manual = ("github.event_name == 'workflow_dispatch' && !inputs.rehearse "
+                          f"&& (inputs.destination == 'all' || inputs.destination == '{site}')")
+                self.assertEqual(guard, f"always() && ( ({push}) || ({manual}) )")
+                self.assertEqual(re.findall(r"tools/publish-([a-z]+)\.sh", steps), [site])
 
     def test_release_transfer(self):
         version = "1.1.0-rc.2"
