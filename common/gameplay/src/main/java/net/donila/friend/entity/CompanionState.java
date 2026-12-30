@@ -298,8 +298,6 @@ public abstract class CompanionState extends WalkerEntity {
         return relations.friend(player) && !CompanionInteraction.refuses(companion(), player);
     }
 
-    void prepareNewCoat() { looks.prepareNewCoat(); }
-
     public boolean named() {
         return looks.named() || hasCustomName();
     }
