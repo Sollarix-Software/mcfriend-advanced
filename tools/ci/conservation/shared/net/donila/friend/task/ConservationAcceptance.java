@@ -590,6 +590,12 @@ final class ConservationAcceptance {
         var pos = level.getSharedSpawnPos().above(20);
         who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         who.tasks().craftingOrder().load(saved, level.registryAccess());
+        // The entity can tick on world startup before its customer has joined the server.
+        var before = tag(level, who.tasks().craftingOrder());
+        who.tasks().queue.tick(who);
+        require(who.tasks().craftingOrder().active() && !who.tasks().queue.busy(who)
+                && before.equals(tag(level, who.tasks().craftingOrder())),
+                "loading offline changed the saved batch or blocked the shared queue");
         who.bag().setItem(0, new ItemStack(Items.POTATO));
         require(level.addFreshEntity(who), "spawn order holder");
         who.die(level.damageSources().generic());

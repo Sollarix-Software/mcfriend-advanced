@@ -27,7 +27,7 @@ public final class OrderQueue {
             || id.startsWith("fun_fish_") && !"fun_fish_stop".equals(id);
     }
 
-    private UUID active(BoryaEntity who) {
+    private UUID currentErrand(BoryaEntity who) {
         UUID extra = WheelExtras.extraRequester(who);
         if (extra != null) return extra;
         UUID storage = who.tasks().storageVisit.requester();
@@ -39,7 +39,17 @@ public final class OrderQueue {
         if (wood != null && !wood.oneself && wood.go2()) return wood.whose;
         if (who.foundFood() != null) return who.foundFood();
         if (farm != null && (who.askedBed2() || who.askedBeast2())) return farm;
-        return who.tasks().craftingOrder().activeRequester();
+        return null;
+    }
+
+    private UUID active(BoryaEntity who) {
+        UUID actor = currentErrand(who);
+        if (actor != null) return actor;
+        // A saved batch owns its materials even while its requester is offline. CraftingJob
+        // checks access again before working. A paused order must not block other errands.
+        UUID crafter = who.tasks().craftingOrder().activeRequester();
+        return crafter != null && SharedAccess.orders(who, crafter) && Wheel.Session.online(who, crafter) != null
+            ? crafter : null;
     }
 
     public boolean busy(BoryaEntity who) {
@@ -105,7 +115,8 @@ public final class OrderQueue {
         if (!id.startsWith("queue_stop_")) return false;
         UUID actor = queue.active(who);
         if (actor == null || !("queue_stop_" + actor).equals(id)) return false;
-        queue.cancel(who, actor);
+        if (queue.currentErrand(who) == null) who.tasks().craftingOrder().cancel(actor);
+        else queue.cancel(who, actor);
         return true;
     }
 
@@ -121,18 +132,17 @@ public final class OrderQueue {
             who.resetRequestWordBeast();
             farm = null;
         }
-        who.tasks().craftingOrder().cancel(actor);
     }
 
     public void tick(BoryaEntity who) {
         if (!who.sharedCompanion()) return;
-        UUID actor = active(who);
+        UUID actor = currentErrand(who);
         if (actor != null && (!SharedAccess.orders(who, actor) || Wheel.Session.online(who, actor) == null)) {
             cancel(who, actor);
         }
         if (waiting.empty()) return;
         waiting.retain(player -> SharedAccess.orders(who, player) && Wheel.Session.online(who, player) != null);
-        if (actor != null || waiting.empty() || !who.tasks().withoutDoes() || who.isSleeping() || who.inFaint()
+        if (waiting.empty() || active(who) != null || !who.tasks().withoutDoes() || who.isSleeping() || who.inFaint()
             || who.perished() || who.angry() || Tiredness.tired(who) || Foe.nearbyDangerous(who)
             || who.meters().value("сытость") < 5.0 || !Wheel.wait(who).isEmpty()) return;
         waiting.next((player, action) -> {
