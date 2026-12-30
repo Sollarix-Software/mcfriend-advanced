@@ -14,7 +14,7 @@
     База сравнения. По умолчанию main.
 
 .PARAMETER Build
-    Собрать затронутые цели через tools/build-all.ps1.
+    Собрать затронутые цели через tools/build-all.ps1, когда HEAD совпадает с проверяемой ревизией.
 
 .EXAMPLE
     .\tools\review.ps1
@@ -46,8 +46,14 @@ if (-not $Branch) {
     $Branch = (& git -C $repo rev-parse --abbrev-ref HEAD).Trim()
 }
 
-$baseExists = (& git -C $repo rev-parse --verify $Base 2>$null)
-if (-not $baseExists) {
+$tip = (& git -C $repo rev-parse --verify --quiet "${Branch}^{commit}")
+if (-not $tip) { throw "Нет ревизии $Branch" }
+if ($Build -and $tip -ne $head) {
+    throw "Для -Build сначала переключите HEAD на $Branch. Сборка использует текущую рабочую копию."
+}
+
+$baseCommit = (& git -C $repo rev-parse --verify --quiet "${Base}^{commit}")
+if (-not $baseCommit) {
     Write-Output ("Нет ветки " + $Base + " — не с чем сравнивать.")
     exit 1
 }
@@ -56,7 +62,7 @@ Write-Output ("Ревью: " + $Branch + "  →  " + $Base)
 Write-Output ''
 
 Write-Output '### Коммиты'
-$commits = & git -C $repo log --oneline ("{0}..{1}" -f $Base, $Branch) 2>$null
+$commits = & git -C $repo log --oneline ("{0}..{1}" -f $baseCommit, $tip) 2>$null
 if (-not $commits) {
     Write-Output '  (нет коммитов — ветка совпадает с базой)'
     exit 0
@@ -64,7 +70,8 @@ if (-not $commits) {
 $commits | ForEach-Object { Write-Output ('  ' + $_) }
 Write-Output ''
 
-$files = & git -C $repo diff --name-only ("{0}...{1}" -f $Base, $Branch) 2>$null
+$files = & git -C $repo -c core.quotepath=false diff --no-renames --name-only ("{0}...{1}" -f $baseCommit, $tip) 2>$null
+if ($LASTEXITCODE -ne 0) { throw "Не удалось сравнить $Base и $Branch" }
 $files = @($files | Where-Object { $_ })
 
 function Group-Of([string] $path) {
@@ -85,16 +92,16 @@ foreach ($group in $grouped) {
 }
 Write-Output ''
 
-$commonTouched = @($files | Where-Object { $_ -like 'common/*.java' })
-$versionCommonTouched = @($files | Where-Object { $_ -like 'adapters/bindings/v120/*.java' })
-
-if ($commonTouched.Count -gt 0 -or $versionCommonTouched.Count -gt 0) {
+# Удалённые файлы учитываем для выбора сборок, но в проверяемой ревизии их уже нет.
+$commonTouched = @(& git -C $repo -c core.quotepath=false diff --no-renames --name-only --diff-filter=d "$baseCommit...$tip" -- 'common/*.java' 'adapters/bindings/v120/*.java')
+if ($LASTEXITCODE -ne 0) { throw "Не удалось сравнить $Base и $Branch" }
+if ($commonTouched.Count -gt 0) {
     Write-Output '### Чистота common/'
     $offenders = @()
-    foreach ($file in ($commonTouched + $versionCommonTouched)) {
-        $full = Join-Path $repo $file
-        if (-not (Test-Path $full)) { continue }
-        $hit = Select-String -Path $full -Pattern 'net\.fabricmc|net\.minecraftforge|net\.neoforged' -ErrorAction SilentlyContinue
+    foreach ($file in $commonTouched) {
+        $contents = & git -C $repo show "${tip}:$file"
+        if ($LASTEXITCODE -ne 0) { throw "Не удалось прочитать $file в $Branch" }
+        $hit = $contents | Select-String -Pattern 'net\.fabricmc|net\.minecraftforge|net\.neoforged'
         if ($hit) {
             $offenders += [pscustomobject]@{ Файл = $file; Строка = $hit[0].LineNumber; Код = $hit[0].Line.Trim() }
         }
@@ -135,9 +142,9 @@ Write-Output '### Чек-лист владельца'
     '[ ] в игре проверено то, что затронуто правкой (инварианты ARCHITECTURE §7)',
     '[ ] непроверенное названо честно, а не выдано за проверенное',
     '[ ] нет потери фич: старые возможности живы',
-    '[ ] поведение мода не менялось: правка только про совместимость',
+    '[ ] изменения поведения мода указаны в описании PR',
     '[ ] нет мусора: build/, run/, *.log, .bak, закомментированный код',
-    '[ ] русские идентификаторы сохранены, форматирование не перемешано со смыслом'
+    '[ ] идентификаторы записаны латиницей, форматирование не перемешано со смыслом'
 ) | ForEach-Object { Write-Output ('  ' + $_) }
 
 Write-Output ''
