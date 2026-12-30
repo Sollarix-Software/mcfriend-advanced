@@ -62,6 +62,7 @@ import net.donila.friend.task.Wood;
 import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.Building;
 import net.donila.friend.task.Cramped;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
@@ -861,7 +862,18 @@ Speaks, net.donila.friend.module.CompanionOwnership {
     }
 
     public Direction getSleepingDirection() {
-        return CompanionRest.orientation(super.getSleepingDirection(), sleepingPose(), getSleepingPosition().isPresent(),
+        BlockPos pos = getSleepingPosition().orElse(null);
+        Direction bed = null;
+        // Forge 1.16.5 strips LivingEntity.getSleepingDirection from dedicated servers.
+        if (clientWorld()) {
+            bed = super.getSleepingDirection();
+        } else if (pos != null) {
+            BlockState state = getEntityWorld().getBlockState(pos);
+            if (state.getBlock() instanceof BedBlock && state.contains(BedBlock.FACING)) {
+                bed = state.get(BedBlock.FACING);
+            }
+        }
+        return CompanionRest.orientation(bed, sleepingPose(), pos != null,
             () -> dataTracker.get(LIE), Direction::fromHorizontal);
     }
 
