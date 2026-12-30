@@ -12,24 +12,33 @@ public final class WheelAcceptance {
     }
 
     public static void visit(ServerPlayer player, BoryaEntity own, BoryaEntity other) {
-        float oldX = player.getXRot(), oldY = player.getYRot();
+        float oldX = player.getXRot(), oldY = player.getYRot(), head = player.getYHeadRot();
         try {
             // The test platform places both companions east of the viewer, the visitor's target first.
             double vertical = player.getEyeY() - other.getBoundingBox().getCenter().y;
             player.setYRot(-90);
+            // LivingEntity.getViewYRot(1) uses head rotation even when the body has just teleported.
+            player.setYHeadRot(-90);
             player.setXRot((float)Math.toDegrees(Math.atan2(vertical, other.getX() - player.getX())));
-            if (Wheel.selectForWindow(player) != other || Wheel.nearest2(player) != own
-                    || !offers(player, other, "life_talk") || !offers(player, other, "life_gift")
-                    || offers(player, other, "навыки") || offers(player, other, "life_room")
-                    || Wheel.takeSelection(player) != null) throw new IllegalStateException("foreign personal wheel");
-            if (Wheel.selectForWindow(player) != other
-                    || Wheel.chooseFromWindow(player, new WheelPick(Wheel.GO, Long.MIN_VALUE))
-                    || Wheel.chooseFromWindow(player, new WheelPick("life_pet", Long.MIN_VALUE))) {
-                throw new IllegalStateException("guest command or replay accepted");
+            if (Wheel.selectForWindow(player) != other) throw new IllegalStateException("visitor aim missed the companion");
+            if (Wheel.nearest2(player) != own) throw new IllegalStateException("aim changed the default companion");
+            var ids = Wheel.answer(player, other, null).stream().map(WheelShow.Answer::id).toList();
+            if (!ids.contains("life_talk") || !ids.contains("life_gift")) {
+                throw new IllegalStateException("missing guest social actions " + ids);
+            }
+            if (ids.contains("навыки") || ids.contains("life_room")) throw new IllegalStateException("owner actions in guest menu " + ids);
+            if (Wheel.takeSelection(player) != null) throw new IllegalStateException("guest obtained a crafting target");
+            if (Wheel.selectForWindow(player) != other) throw new IllegalStateException("visitor could not reselect");
+            if (Wheel.chooseFromWindow(player, new WheelPick(Wheel.GO, Long.MIN_VALUE))) {
+                throw new IllegalStateException("guest command accepted");
+            }
+            if (Wheel.chooseFromWindow(player, new WheelPick("life_pet", Long.MIN_VALUE))) {
+                throw new IllegalStateException("guest selection replay accepted");
             }
         } finally {
             player.setXRot(oldX);
             player.setYRot(oldY);
+            player.setYHeadRot(head);
         }
         System.out.println("CI_PERSONAL_VISIT_OK");
     }
