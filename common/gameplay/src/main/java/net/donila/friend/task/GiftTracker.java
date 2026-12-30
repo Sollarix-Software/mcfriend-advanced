@@ -212,6 +212,14 @@ public abstract class GiftTracker {
         return gift != null && gift.judgment == result;
     }
 
+    // Requested items skip the ordinary gift dialogue. Only count a successful pickup.
+    public final void receivedRequest(BoryaEntity who, UUID drop, net.donila.friend.drop.Drops.Taken item) {
+        if (matches(drop, Throws.Judgment.REQUEST_WORD) && item.from() != null && !item.from().isSpectator()
+                && ErrandWorld.server(who)) {
+            who.relations().gift(ErrandWorld.id(item.from()), net.donila.friend.food.Food.edible(item.what()), ErrandWorld.time(who));
+        }
+    }
+
     final Boolean decided(UUID id) {
         Throws.Throw gift = all.get(id);
         return gift == null || gift.judgment == Throws.Judgment.FLIES ? null : gift.take2();

@@ -33,6 +33,7 @@ final class LineCatalog<K> extends LineGrammar {
         "za_blood", "za_crowd", "weather2_storm", "weather2_tornado", "weather2_shelter", "season_spring",
         "season_summer", "season_autumn", "season_winter", "season_dry", "season_wet", "season_low_supplies",
         "season_low_wood", "player_hit_first", "player_hit_warning", "player_hit_refuse", "inventory_overflow",
+        "relation_first", "relation_known", "relation_warm", "relation_close", "relation_wary", "relation_distrust",
         "build_offer", "repair_offer", "tan_player_thirst", "tan_player_hot", "tan_player_cold",
         "tan_ambient_hot", "tan_ambient_cold", "adastra_no_oxygen", "adastra_climate", "create_moving",
         "combat_roll_notice", "season_low_food", "patpat_admire", "emotecraft_notice", "securitycraft_trap",

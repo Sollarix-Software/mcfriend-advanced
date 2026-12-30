@@ -13,6 +13,10 @@ import net.minecraft.world.phys.Vec3;
 final class ErrandWorld {
     private ErrandWorld() {}
 
+    static boolean activePlayer(BoryaEntity who, Player player) {
+        return active(player) && !player.isSpectator() && sameLevel(who, player);
+    }
+
     static final class Recipient {
         BlockPos current;
         Player player;

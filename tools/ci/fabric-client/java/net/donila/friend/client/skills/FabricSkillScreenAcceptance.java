@@ -15,6 +15,7 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.skills.SkillSync;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -97,8 +98,11 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     next(Stage.TREE);
                 }
                 case TREE -> {
-                    if (elapsed < 1000) return;
                     require(game.screen == this.tree, "skill tree stayed open");
+                    Field field = SkillsScreen.class.getDeclaredField("hub");
+                    field.setAccessible(true);
+                    SkillHub hub = (SkillHub) field.get(this.tree);
+                    if (!hub.appeared.gettingUp(Util.getMillis())) return;
                     screenshot(game, "tree");
                     var window = game.getWindow();
                     int scale = SkillHub.scale(window.getWidth(), window.getHeight());
@@ -165,6 +169,9 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
 
     private static void verifyClick(BranchScreen screen) throws ReflectiveOperationException {
         var nodes = Branches.BORYA.node();
+        var ids = nodes.stream().map(Branches.Node::id).toList();
+        require(ids.contains(BoryaSkills.FIRST_AID) && ids.contains(BoryaSkills.RETURN_ITEMS), "missing recovery skills");
+        require(ids.stream().distinct().count() == nodes.size(), "duplicate skill in Borya branch");
         var bag = nodes.stream().filter(n -> BoryaSkills.BAG_III.equals(n.id())).findFirst().orElseThrow();
         var required = nodes.stream().filter(n -> BoryaSkills.BAG_II.equals(n.id())).findFirst().orElseThrow();
         Field hints = BranchScreen.class.getDeclaredField("hints");

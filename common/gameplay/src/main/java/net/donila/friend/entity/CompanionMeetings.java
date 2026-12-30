@@ -1,5 +1,7 @@
 package net.donila.friend.entity;
 
+import java.util.UUID;
+import net.donila.friend.entity.PlayerRelations.Greeting;
 import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.donila.friend.mind.Settings;
 
@@ -11,12 +13,41 @@ public final class CompanionMeetings {
     private static final int SCENE_TICKS = 174;
     private long next;
     private long nextSearch;
-    private long nextVisitor;
+    private long nextLook;
+    private long nextGreeting;
     private int nextGame;
     private Scene scene;
 
     public boolean tick(BoryaEntity who) {
         long time = MeetingWorld.time(who);
+        boolean playing = play(who, time);
+        if (time >= nextLook && !who.isSleeping() && !who.inFaint() && !who.perished()) {
+            nextLook = time + 20;
+            boolean available = !playing && enabled() && MeetingWorld.grounded(who) && !who.bubble().say()
+                && ready(who, false);
+            Appearance.viewers(who).forEach(player -> {
+                if (!player.isAlive() || player.isSpectator() || player.distanceTo(who) > RANGE
+                        || !MeetingWorld.visible(who, player)) return;
+                UUID id = CompanionWorld.id(player);
+                Greeting greeting = who.relations().see(id, time);
+                if (greeting == null) return;
+                if (who.greet() || greeting == Greeting.FIRST && who.ownedById(id)) {
+                    who.relations().greeted(id);
+                    return;
+                }
+                if (!available || time < nextGreeting || who.refusesHelp(player)) return;
+                if (CompanionInteraction.greet(who, greeting, player.getName().getString(), () -> who.answer4 = player)) {
+                    who.relations().greeted(id);
+                    nextGreeting = time + 160;
+                    if (greeting == Greeting.CLOSE) who.startGesture(BoryaGesture.CHEER);
+                    else if (greeting != Greeting.WARY && greeting != Greeting.DISTRUST) who.startGesture(BoryaGesture.WAVE);
+                }
+            });
+        }
+        return playing;
+    }
+
+    private boolean play(BoryaEntity who, long time) {
         if (scene != null) {
             if (!scene.valid()) {
                 scene.finish();
@@ -41,15 +72,7 @@ public final class CompanionMeetings {
         }
         if (who.bubble().say()) return false;
         if (partner == null) {
-            nextSearch = time + 20;
-            if (time < nextVisitor) return false;
-            if (MeetingWorld.hasVisitor(who, RANGE)) {
-                nextVisitor = time + COOLDOWN_TICKS;
-                who.startGesture(BoryaGesture.WAVE);
-                who.bubble().say2("О, привет! Ты к нам в гости?", "спокойно", this);
-            } else {
-                nextSearch = time + 40;
-            }
+            nextSearch = time + 40;
             return false;
         }
         next = time + COOLDOWN_TICKS;
@@ -73,9 +96,13 @@ public final class CompanionMeetings {
     }
 
     private static boolean ready(BoryaEntity who) {
+        return ready(who, true);
+    }
+
+    private static boolean ready(BoryaEntity who, boolean requireOwner) {
         try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(who)) {
-            return MeetingWorld.aiEnabled(who) && who.ownerId().isPresent()
-                && who.nearbyOwner(24.0) != null && who.freeForMeeting();
+            return MeetingWorld.aiEnabled(who) && (!requireOwner || who.ownerId().isPresent()
+                && who.nearbyOwner(24.0) != null) && who.freeForMeeting();
         }
     }
 

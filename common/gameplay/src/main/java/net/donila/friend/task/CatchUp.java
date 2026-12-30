@@ -63,6 +63,7 @@ public abstract class CatchUp {
                 Task task2 = who.tasks().current();
                 ErrandWorld.Recipient route = new ErrandWorld.Recipient();
                 route.player = who.nearbyOwner(-1.0);
+                if (route.player != null && who.keepsDistance(ErrandWorld.id(route.player))) route.player = null;
                 boolean notWillReach = task2 instanceof Follow && ((Follow)task2).notWillReach(who);
                 boolean run2 = route.player != null && running(who, route);
                 boolean onPrepRun = run2

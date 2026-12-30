@@ -1,0 +1,16 @@
+# fight_creeper_pit
+взгляд испуг
+1. Khiên đâu! Nhanh lấy khiên! [взгляд испуг]
+2. Mình đỡ đây! [взгляд испуг]
+3. Mong là khiên chịu được! [взгляд испуг]
+4. Mẹ ơi! [взгляд испуг]
+5. Không chạy kịp rồi! Khiên đâu! [взгляд испуг]
+6. Ráng lên, khiên ơi! [взгляд настороженный]
+7. Ối, phải giơ khiên lên thôi! [взгляд испуг]
+8. Mình nấp sau khiên đây! [взгляд испуг]
+9. Được rồi, mình trụ được! [взгляд настороженный]
+10. Đừng nhắm vào mình! [взгляд испуг]
+11. Khiên ơi, đừng làm mình thất vọng nhé! [взгляд настороженный]
+12. Hết đường chạy rồi! [взгляд испуг]
+13. Cố lên, khiên ơi, cố lên! [взгляд настороженный]
+14. Sắp nổ rồi! [взгляд испуг]

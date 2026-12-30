@@ -16,6 +16,7 @@ import java.util.function.ToDoubleFunction;
 import net.donila.friend.McFriend;
 import net.donila.friend.settings.HitReactions;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 
 /** Selection of a player, short-lived responses and memory of player interactions. */
 final class CompanionInteraction {
@@ -112,6 +113,11 @@ final class CompanionInteraction {
         remember.run();
         CompanionBehavior.answered(who, sign);
         return true;
+    }
+
+    static boolean greet(BoryaEntity who, PlayerRelations.Greeting greeting, String name, Runnable lookAtPlayer) {
+        return answer(who, sign -> Remark.say2(who, McFriend.id(greeting.topic), sign,
+            Collections.emptySet(), Collections.emptySet(), Collections.singletonMap("player", name)), lookAtPlayer);
     }
 
     static <P> void sounded(BoryaEntity who, Lines.Phrase phrase, Object whose, DoubleFunction<P> owner,

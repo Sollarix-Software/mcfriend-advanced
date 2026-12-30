@@ -32,7 +32,7 @@ public abstract class SpeechHistory<K> {
 
     protected static <K> long duration(K kind, String path, Predicate<K> rain,
             Predicate<K> water, Predicate<K> thunder, Predicate<K> afraid) {
-        if (path.startsWith("player_hit_")) return 100L;
+        if (path.startsWith("player_hit_") || path.startsWith("relation_")) return 100L;
         if (Lines.FIGHT.contains(kind)) {
             if (Lines.FIGHT_BEHIND_US.equals(kind) || Lines.FIGHT_CREEPER.equals(kind)) {
                 return 200L;

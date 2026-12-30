@@ -1270,6 +1270,8 @@ tasks.register('preparePortSources', Sync) {
                     if (adapted.contains('table.setText(')) writingSign = true
                 }
                 if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
+                if (fileName == 'McFriendFabric.java') adapted = adapted.replace('S2CPlayChannelEvents', 'ClientboundPlayChannelEvents')
+                if (fileName == 'McFriendClientFabric.java') adapted = adapted.replace('C2SPlayChannelEvents', 'ServerboundPlayChannelEvents')
                 if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
                 if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
                 if (fileName == 'BuildingsCheck.java') {

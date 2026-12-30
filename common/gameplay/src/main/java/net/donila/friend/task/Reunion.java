@@ -27,7 +27,7 @@ abstract class Reunion {
         if (ErrandWorld.server(who) && ErrandWorld.age(who) % 20 == 0) {
             ErrandWorld.Recipient owner = new ErrandWorld.Recipient();
             owner.player = who.nearbyOwner(-1.0);
-            if (owner.player != null) {
+            if (owner.player != null && !who.keepsDistance(ErrandWorld.id(owner.player))) {
                 double far = who.distanceTo(owner.player);
                 long now2 = ErrandWorld.time(who);
                 if (far > 60.0) {

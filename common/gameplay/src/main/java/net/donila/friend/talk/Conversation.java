@@ -55,6 +55,21 @@ final class Conversation<L extends Conversation.Exchange> {
         this.factory = factory;
     }
 
+    static BoryaEntity nearestVisible(Iterable<BoryaEntity> companions,
+            java.util.function.ToDoubleFunction<BoryaEntity> distance,
+            java.util.function.Predicate<BoryaEntity> visible) {
+        BoryaEntity nearest = null;
+        double best = 10.0;
+        for (BoryaEntity who : companions) {
+            double away = distance.applyAsDouble(who);
+            if (who.isAlive() && away <= best && visible.test(who)) {
+                nearest = who;
+                best = away;
+            }
+        }
+        return nearest;
+    }
+
     L prepare(UUID player, UUID speaker, List<String> answers, boolean wait, int seconds, long tick) {
         List<String> choices = new ArrayList<>();
         boolean wantsGift = false;
@@ -75,7 +90,7 @@ final class Conversation<L extends Conversation.Exchange> {
             line.answer = "";
             return line;
         }
-        prompt(who, worldTime, name, task, line.answers, wait, line.wantsGift, line.id);
+        prompt(who, player, worldTime, name, task, line.answers, wait, line.wantsGift, line.id);
         if (llm) notice.accept(Language.translate(PlayerLanguage.code(player), "[ЛЛМ ещё не подключена — говорю по-тестовому]"));
         who.bubble().say2(task, "спокойно", whose);
         if (wait) {
@@ -163,7 +178,7 @@ final class Conversation<L extends Conversation.Exchange> {
         if (line.then != null) line.then.accept(answer);
     }
 
-    private static void prompt(BoryaEntity who, long now, String name, String task, List<String> answers, boolean wait, boolean gift, long id) {
+    private static void prompt(BoryaEntity who, UUID player, long now, String name, String task, List<String> answers, boolean wait, boolean gift, long id) {
         StringBuilder text = new StringBuilder();
         text.append("# разговор «")
             .append(name)
@@ -174,6 +189,7 @@ final class Conversation<L extends Conversation.Exchange> {
         text.append("=== кто говорит ===\n").append(who.getName().getString()).append('\n');
 
         for (Meter meter : who.meters().all()) {
+            if (net.donila.friend.meter.Meters.RELATIONS.equals(meter.name())) meter = who.relations().trust(player);
             text.append(String.format("%s %.1f из %.0f%n", meter.name(), meter.value(), meter.max()));
         }
 

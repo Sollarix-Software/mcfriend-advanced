@@ -87,6 +87,7 @@ public final class InteractionAcceptance {
         check("".equals(parts.get(1).english()) && "two three".equals(parts.get(2).english()), "translation alignment");
         check("two three".equals(parts.get(2).textFor("de_de")), "English fallback");
         check("два".equals(parts.get(2).textFor("ru_ru")), "source language");
+        check("vi".equals(Language.lang("vi_vn")), "Vietnamese locale");
     }
 
     private static void tasks() {
@@ -103,6 +104,19 @@ public final class InteractionAcceptance {
 
     private static void friendshipCatalog() {
         LineCatalog<String> catalog = new LineCatalog<>(id -> id, id -> id, id -> "minecraft");
+        catalog.topics.removeIf(topic -> !topic.startsWith("relation_"));
+        catalog.load(Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptySet());
+        for (String suffix : Arrays.asList("first", "known", "warm", "close", "wary", "distrust")) {
+            List<Lines.SpokenLine> greetings = catalog.lines.get("relation_" + suffix);
+            check(greetings != null && !greetings.isEmpty(), "missing greeting " + suffix);
+            for (Lines.SpokenLine line : greetings) {
+                Lines.Piece part = Dialogue.phrase(line, 1, "voice", "start", false)
+                    .putUnder(Collections.singletonMap("player", "aliCe_7")).piece2().get(0);
+                check(part.textFor("ru_ru").contains("aliCe_7") && part.textFor("en_us").contains("aliCe_7"),
+                    "literal player name in greeting " + suffix);
+            }
+        }
+        catalog = new LineCatalog<>(id -> id, id -> id, id -> "minecraft");
         List<String> topics = Arrays.asList("food", "torch", "creeper", "lava", "cliff", "loot_saved", "loot_return",
             "loot_chest", "loot_bag", "loot_partial", "gift", "purr", "careful", "apology", "treat");
         catalog.topics.removeIf(topic -> !topic.startsWith("friendship_"));
@@ -111,7 +125,11 @@ public final class InteractionAcceptance {
             String id = "friendship_" + suffix;
             List<Lines.SpokenLine> loaded = catalog.lines.get(id);
             check(loaded != null && !loaded.isEmpty(), "missing dialogue " + id);
-            check(loaded.get(0).translations().containsKey("en"), "missing English translation " + id);
+            for (Lines.SpokenLine line : loaded) {
+                for (String lang : Language.LANGUAGES) {
+                    check(line.translations().containsKey(lang), "missing " + lang + " translation " + id);
+                }
+            }
         }
         catalog.parse("test", Arrays.asList("# Имя", "боится", "издалека", "приоритет -4", "значок вена",
             "взгляд радость", "1. (условие)", "2. Привет"), Collections.singletonMap("en", Arrays.asList("1. skip", "2. Hi")));
@@ -127,13 +145,14 @@ public final class InteractionAcceptance {
         Conversation.Exchange line = session.prepare(owner, speaker, options, true, 0, 100);
         check(line.until == 120 && line.wantsGift && line.answers.equals(Collections.singletonList("да")), "answer filtering");
         List<String> hints = new ArrayList<>();
-        for (String locale : Arrays.asList("ru_ru", "en_us")) {
+        for (String locale : Arrays.asList("ru_ru", "en_us", "vi_vn")) {
             Conversation.buttons(line, locale, (label, hint, command, silent) -> {
                 if (silent) hints.add(label + " " + hint + " " + command);
             });
         }
         check(hints.equals(Arrays.asList("[промолчать] ответить молчанием /mcfriend answer 1 -1",
-            "[stay silent] reply with silence /mcfriend answer 1 -1")), "localized silence buttons");
+            "[stay silent] reply with silence /mcfriend answer 1 -1",
+            "[im lặng] đáp lại bằng im lặng /mcfriend answer 1 -1")), "localized silence buttons");
         session.track(line);
         check(!session.answer(line.id, 0, speaker).taken() && !session.answer(line.id, 1, owner).taken(), "foreign or invalid reply");
         session.hold(line);

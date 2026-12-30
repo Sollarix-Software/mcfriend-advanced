@@ -49,6 +49,7 @@ public final class TalkAction extends TalkWorld implements Action {
         this.to = who.allowsControl(run.player()) ? run.player() : who.nearbyOwner(HEARING);
         this.said = age(who);
         this.line = begin(who, name, task, answers, wait, seconds);
+        if (wait) run.listener = this.line == null ? null : this.line.player;
         if (this.line != null) {
             this.watch(who);
             return this.line.answer() == null ? Step.RUNNING : this.step(run);

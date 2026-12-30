@@ -9,9 +9,12 @@ import java.util.List;
 import net.donila.friend.glow.TrackPayload;
 import java.util.UUID;
 import net.donila.friend.client.glow.PointerHud;
+import net.donila.friend.client.okno.BoryaWindowScreen;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.okno.BoryaWindowOpen;
+import net.donila.friend.platform.Platform;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BuildingProgress;
@@ -19,6 +22,7 @@ import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.WorldSkills;
+import net.donila.friend.talk.Language;
 import net.donila.friend.task.OwnMine;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.client.KeyMapping;
@@ -60,7 +64,8 @@ public final class ForgeClientAcceptance {
     private enum Stage {
         TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, OPEN_SKILL, CHECK_SKILL,
         OPEN_BUILDING, AWARD_BUILDING_POINTS, BUY_BUILDING_I, BUY_BUILDING_II, CLOSE_BUILDING,
-        AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL, DONE
+        AIM, RIGHT_CLICK, SECOND_FALL, OPEN_WHEEL, CHOOSE_REVIVE, WHEEL_REVIVAL,
+        OPEN_WINDOW, WINDOW, TREE, BRANCH, DONE
     }
 
     private ForgeClientAcceptance() {}
@@ -250,6 +255,43 @@ public final class ForgeClientAcceptance {
             case WHEEL_REVIVAL -> {
                 if (!revived(game, 16.0F)) return;
                 System.out.println("CI_FORGE_REVIVE_R_WHEEL_OK");
+                game.setScreen(null);
+                next(Stage.OPEN_WINDOW);
+            }
+            case OPEN_WINDOW -> {
+                if (game.getOverlay() != null || elapsed < 1000 || !Language.code().equals(game.options.languageCode)) return;
+                Platform.get().sendToServer(new BoryaWindowOpen());
+                next(Stage.WINDOW);
+            }
+            case WINDOW -> {
+                if (!(game.screen instanceof BoryaWindowScreen screen) || !screen.fullyRendered()) return;
+                capture(game, "window");
+                game.player.closeContainer();
+                skills = new SkillsScreen();
+                game.setScreen(skills);
+                next(Stage.TREE);
+            }
+            case TREE -> {
+                require(game.screen == skills, "skill tree closed");
+                SkillHub hub = (SkillHub) field(skills, "hub").get(skills);
+                if (!hub.appeared.gettingUp(net.minecraft.Util.getMillis())) return;
+                capture(game, "tree");
+                skills.openBranch(Branches.BORYA);
+                next(Stage.BRANCH);
+            }
+            case BRANCH -> {
+                if (elapsed < 1900) return;
+                require(game.screen instanceof BranchScreen, "missing Borya branch");
+                capture(game, "branch");
+                game.setScreen(null);
+                if ("en_us".equals(Language.code())) {
+                    game.options.languageCode = "ru_ru";
+                    game.getLanguageManager().setSelected("ru_ru");
+                    game.reloadResourcePacks();
+                    next(Stage.OPEN_WINDOW);
+                    return;
+                }
+                require("ru_ru".equals(Language.code()), "missing Russian screenshots");
                 next(Stage.DONE);
                 game.stop();
             }
@@ -412,6 +454,13 @@ public final class ForgeClientAcceptance {
             return false;
         }
         throw new IllegalStateException("Building is missing from the main skills screen");
+    }
+
+    private static void capture(Minecraft game, String name) throws Exception {
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(OUTPUT.resolve(Language.code() + "-" + name + ".png"));
+            System.out.println("CI_FORGE_UI " + Language.code() + " " + name + " " + image.getWidth() + "x" + image.getHeight());
+        }
     }
 
     private static void checkSkillScreenshot(Minecraft game) throws Exception {

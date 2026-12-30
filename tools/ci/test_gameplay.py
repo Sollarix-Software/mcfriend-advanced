@@ -52,6 +52,10 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as output:
         sources = [
             ROOT / "common/gameplay" / PACKAGE / "entity/CompanionMeetings.java",
+            ROOT / "core" / PACKAGE / "entity/PlayerRelations.java",
+            ROOT / "core" / PACKAGE / "meter/Meter.java",
+            ROOT / "core" / PACKAGE / "nodes/built/Belts.java",
+            ROOT / "modules/api" / PACKAGE / "module/PlayerHits.java",
             ROOT / "modules/api" / PACKAGE / "module/emotecraft/BoryaGesture.java",
             *sorted(Path(__file__).with_name("meetings").glob("*.java")),
         ]
