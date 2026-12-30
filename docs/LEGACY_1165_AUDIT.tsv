@@ -23,7 +23,8 @@ client/FriendRenderer.java	адаптер	Рендерер сущности, с�
 client/Heads.java	адаптер	Иерархия моделей, матрицы и анимация зависят от API. Выбор кубоида и координаты центра в HeadTarget
 client/MarkScreen.java	адаптер	Ввод отладочной метки, обработка клавиш и возврат в игру
 client/McFriendClient.java	адаптер	Регистрация событий, сетевых обработчиков и привязок API. Приоритеты клавиш, ограничения и реакции в ClientKeys
-client/ModSettingsScreen.java	адаптер	Нативные поля, кнопки, подписи и отрисовка. Общие SettingsPanel, AiForm и ProviderPanel определяют страницы, доступность полей, изменения и проверку значений
+client/WardrobePreview.java	адаптер	Модель и буферы предпросмотра в главном меню 1.16.5
+client/ModSettingsScreen.java	адаптер	Нативные поля, кнопки, подписи и отрисовка. Общие SettingsPanel, SettingsFlow и ProviderPanel определяют страницы, доступность полей, изменения и проверку значений
 client/PathDebugRenderer.java	адаптер	Отладочная геометрия, цвета и буферы отрисовки поверх мира
 client/PeeperRenderer.java	адаптер	Рендерер сущности, слои модели, выбор игровых текстур и преобразования
 client/PlacedRenderer.java	адаптер	Преобразование BlockPos и отрисовка линий, контуры и выбор зоны в PlacementOverlay

@@ -145,6 +145,18 @@ extends PlayerEntityModel<WalkerEntity> {
      */
     private void poseTail(WalkerEntity who, float step, float span, float time) {
         motion.tail(step, span, time, this.tuck, who.getPose() == EntityPose.SLEEPING, true);
+        applyTail();
+    }
+
+    void preview(float time, float yaw, float pitch) {
+        head.yaw = yaw;
+        head.pitch = pitch;
+        hat.copyTransform(head);
+        motion.tail(0, 0, time, 0, false, true);
+        applyTail();
+    }
+
+    private void applyTail() {
         tail1.pitch = motion.tail1X;
         tail1.yaw = motion.tail1Y;
         tail1.roll = 0;

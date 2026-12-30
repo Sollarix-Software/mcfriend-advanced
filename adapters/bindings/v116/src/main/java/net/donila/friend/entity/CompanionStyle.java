@@ -15,39 +15,52 @@ public final class CompanionStyle {
         platform.network().c2s(Update.TYPE, Update.CODEC);
         platform.network().s2c(State.TYPE, State.CODEC);
         platform.network().onServer(Update.TYPE, (update, context) ->
-            context.execute(() -> update(context.player(), update.name(), update.skin())));
+            context.execute(() -> update(context.player(), update)));
+
+        Platform.get().events().useEntity((player, level, hand, target, hit) ->
+            target instanceof BoryaEntity && player.getStackInHand(hand).getItem() == net.minecraft.item.Items.NAME_TAG
+                ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
         StyleSync.register();
     }
 
-    static boolean update(ServerPlayerEntity player, String name, int skin) {
-        if (!StyleSync.editable(Companions.connected(player), player.isAlive(), player.isSpectator())) return false;
-        if (!StyleSync.update(player.getServerWorld().getServer(), player.getUuid(), Companions.ownedBy(player), name, skin)) return false;
-        send(player);
+    private static boolean editable(ServerPlayerEntity player) {
+        return Companions.connected(player) && player.isAlive() && !player.isSpectator();
+    }
+
+    static boolean update(ServerPlayerEntity player, Update update) {
+        if (!editable(player)) return false;
+        net.minecraft.server.MinecraftServer server = player.getServerWorld().getServer();
+        BoryaEntity companion = Companions.personal(server) ? Companions.ownedBy(player) : StyleSync.shared(server);
+        if (!StyleSync.update(server, CompanionWorld.id(player), CompanionWorld.host(server, player), companion, update)) return false;
+        send(player, companion);
         return true;
     }
 
-    public static void send(ServerPlayerEntity player) {
+    static void send(ServerPlayerEntity player, BoryaEntity companion) {
         Platform platform = Platform.get();
-        StyleSync.send(player.getServerWorld().getServer(), player.getUuid(),
-            () -> platform.canSend(player, State.TYPE),
-            () -> Companions.ownedBy(player), state -> platform.sendToPlayer(player, state));
+        if (!platform.canSend(player, State.TYPE)) return;
+        net.minecraft.server.MinecraftServer server = player.getServerWorld().getServer();
+        State state = StyleSync.changes(server, CompanionWorld.id(player), companion,
+            editable(player), CompanionWorld.host(server, player));
+        if (state != null) platform.sendToPlayer(player, state);
     }
 
-    public record Update(String name, int skin) implements CustomPayload {
-        public static final CustomPayload.Id<Update> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_update"));
+    public record Update(String name, int skin, int scarf) implements CustomPayload {
+        public static final CustomPayload.Id<Update> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_update_v2"));
         public static final PacketCodec<PacketByteBuf, Update> CODEC = CustomPayload.codecOf(Update::write, Update::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
         public void write(PacketByteBuf buf) {
             buf.writeString(name);
             buf.writeByte(skin);
+            buf.writeByte(scarf);
         }
         static Update read(PacketByteBuf buf) {
-            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte());
+            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte(), buf.readByte());
         }
     }
 
-    public record State(String name, boolean named, int coat, int skin) implements CustomPayload {
-        public static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style"));
+    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable) implements CustomPayload {
+        public static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_v2"));
         public static final PacketCodec<PacketByteBuf, State> CODEC = CustomPayload.codecOf(State::write, State::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
         public void write(PacketByteBuf buf) {
@@ -55,9 +68,11 @@ public final class CompanionStyle {
             buf.writeBoolean(named);
             buf.writeByte(coat);
             buf.writeByte(skin);
+            buf.writeByte(scarf);
+            buf.writeBoolean(editable);
         }
         static State read(PacketByteBuf buf) {
-            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte());
+            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean());
         }
     }
 }

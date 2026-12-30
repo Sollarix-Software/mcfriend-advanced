@@ -170,10 +170,11 @@ Speaks, net.donila.friend.module.CompanionOwnership {
         return this.dataTracker.get(COAT);
     }
 
-    public void previewCoat(int coat, int skin) {
+    public void previewStyle(int coat, int skin, int scarf) {
         CompanionBody.preview(this, () -> {
             dataTracker.set(COAT, coat);
             dataTracker.set(BASE_SKIN, skin);
+            dataTracker.set(SCARF, scarf);
         });
     }
 
@@ -181,18 +182,14 @@ Speaks, net.donila.friend.module.CompanionOwnership {
         return this.dataTracker.get(BASE_SKIN);
     }
 
-    void setPersonalStyle(String name, int skin) {
-        CompanionBody.style(this, name, size -> getRandom().nextInt(size), value -> dataTracker.set(COAT, value),
-                value -> setCustomName(value == null ? null : new net.minecraft.text.LiteralText(value)),
-                () -> dataTracker.set(BASE_SKIN, skin));
-    }
-
-    public float dyeSpin(float partialTick) {
-        return looks.spin(this.age, partialTick);
+    void setPersonalStyle(String name, int skin, int scarf) {
+        looks.named(true);
+        setCustomName(name.isEmpty() ? null : new net.minecraft.text.LiteralText(name));
+        restoreAppearance(CompanionLooks.scarf(scarf), -1, skin);
     }
 
     public String scarf() {
-        return CompanionBody.scarf(dataTracker.get(SCARF));
+        return CompanionLooks.scarf(dataTracker.get(SCARF));
     }
 
     final Bubble bubble = new Bubble((MobEntity)this, SAYS);
@@ -1350,7 +1347,7 @@ Speaks, net.donila.friend.module.CompanionOwnership {
     static BlockPos unpackPosition(long packed) { return BlockPos.fromLong(packed); }
 
     void restoreAppearance(String scarf, Integer coat, Integer skin) {
-        this.dataTracker.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(scarf));
+        this.dataTracker.set(SCARF, CompanionLooks.scarfIndex(scarf));
         if (coat != null) this.dataTracker.set(COAT, coat);
         if (skin != null) this.dataTracker.set(BASE_SKIN, skin);
     }
@@ -1468,31 +1465,11 @@ Speaks, net.donila.friend.module.CompanionOwnership {
             this.main = hand == Hand.MAIN_HAND;
         }
 
-        boolean sneaking() { return player.isSneaking(); }
-        int scarf() { return dataTracker.get(SCARF); }
-        void scarf(int value) { dataTracker.set(SCARF, value); }
-
         boolean recover() { return revive(player); }
 
         boolean gift() {
             return friendship.loot.returnTo(BoryaEntity.this, player)
                     || net.donila.friend.skills.FriendshipMind.acceptGift(BoryaEntity.this, player);
-        }
-
-        int dye() {
-            return held.getItem() instanceof net.minecraft.item.DyeItem
-                ? ((net.minecraft.item.DyeItem)held.getItem()).getColor().getId() : -1;
-        }
-
-        void color(int color) { CompanionHooks.dye(this, color); }
-        void coat(int color) { dataTracker.set(COAT, color); }
-        boolean creative() { return player.abilities.creativeMode; }
-        void spendDye() { held.decrement(1); }
-        void dyed() {
-            ServerWorld level = (ServerWorld)getEntityWorld();
-            level.sendEntityStatus(BoryaEntity.this, DYED);
-            level.spawnParticles(net.minecraft.particle.ParticleTypes.POOF, getX(), getY() + 0.6, getZ(), 16, 0.35, 0.3, 0.35, 0.02);
-            if (player instanceof ServerPlayerEntity) CompanionStyle.send((ServerPlayerEntity)player);
         }
     }
 }

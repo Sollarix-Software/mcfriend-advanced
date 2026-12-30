@@ -4,32 +4,23 @@ package net.donila.friend.entity;
 public final class CompanionLooks {
     public static final int MAX_NAME = 24;
     public static final int SKINS = 6;
+    private static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
     private boolean named;
-    private boolean chooseCoat;
-    private int dyedAt = Integer.MIN_VALUE / 2;
 
-    public void restore(boolean named, boolean pending) {
-        this.named = named;
-        this.chooseCoat = pending;
-    }
-
-    public void prepareNewCoat() { chooseCoat = true; }
-    public boolean pendingCoat() { return chooseCoat; }
+    public void named(boolean value) { named = value; }
     public boolean named() { return named; }
-
-    /** Only the first naming of a newly spawned, undyed companion rolls a coat. */
-    public boolean acceptName(boolean customName, int coat) {
-        boolean roll = !named && !customName && chooseCoat && coat < 0;
-        chooseCoat = false;
-        named = true;
-        return roll;
+    public static int scarfCount() { return SCARVES.length; }
+    public static String scarf(int index) {
+        return index >= 0 && index < SCARVES.length ? SCARVES[index] : "";
     }
 
-    public void dyed(int tick) { dyedAt = tick; }
+    public static int scarfIndex(String color) {
+        for (int i = 0; i < SCARVES.length; i++) if (SCARVES[i].equals(color)) return i;
+        return -1;
+    }
 
-    public float spin(int tick, float partialTick) {
-        float elapsed = tick - dyedAt + partialTick;
-        return elapsed >= 0.0F && elapsed < 18.0F ? 360.0F * elapsed / 18.0F : 0.0F;
+    public static boolean valid(String name, int skin, int scarf) {
+        return scarf >= -1 && scarf < SCARVES.length && valid(name, skin);
     }
 
     public static String strip(String text) {

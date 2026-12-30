@@ -28,7 +28,7 @@ public enum AiProvider {
         return url;
     }
 
-    String selectedUrl(AiProvider previous, String current) {
+    public String selectedUrl(AiProvider previous, String current) {
         String fixed = fixedUrl();
         if (fixed != null) return fixed;
         if (current == null || current.codePoints().allMatch(Character::isWhitespace) || previous != null && previous.fixedUrl() != null) {

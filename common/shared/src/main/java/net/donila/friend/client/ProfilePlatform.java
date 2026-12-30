@@ -15,6 +15,12 @@ public abstract class ProfilePlatform {
         return CompanionStyle.Update.KIND.canSendToServer();
     }
 
+    static java.util.UUID account() {
+        var profile = net.minecraft.client.Minecraft.getInstance().getUser();
+        return profile.getProfileId() != null ? profile.getProfileId()
+            : java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:" + profile.getName()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     static int localSkin() { return BoryaSkins.get().id(); }
 
     public static Component displayName() {

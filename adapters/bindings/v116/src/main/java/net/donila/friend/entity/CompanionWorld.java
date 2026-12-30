@@ -23,6 +23,20 @@ final class CompanionWorld {
         return world instanceof CompanionMode ? ((CompanionMode)world).mcfriend$choice() : null;
     }
 
+    static boolean host(MinecraftServer server, ServerPlayerEntity player) {
+        return !dedicated(server) && server.isHost(player.getGameProfile());
+    }
+
+    static BoryaEntity shared(MinecraftServer server) {
+        for (ServerWorld level : server.getWorlds()) {
+            for (Entity entity : level.getEntitiesByType(ModEntities.BORYA, Entity::isAlive)) {
+                BoryaEntity borya = (BoryaEntity)entity;
+                if (!borya.ownerId().isPresent()) return borya;
+            }
+        }
+        return null;
+    }
+
     static boolean connected(ServerPlayerEntity player) {
         return player != null && player.getServerWorld().getServer().getPlayerManager().getPlayer(player.getUuid()) == player;
     }

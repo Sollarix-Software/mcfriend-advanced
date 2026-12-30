@@ -58,15 +58,28 @@ public final class SettingsFile {
         save();
     }
 
-    private void save() {
+    /** Commit related fields together. A failed disk write must not become the next login profile. */
+    public boolean setAll(Map<String, String> changes) {
+        Properties before = new Properties();
+        before.putAll(values);
+        values.putAll(changes);
+        if (save()) return true;
+        values.clear();
+        values.putAll(before);
+        return false;
+    }
+
+    private boolean save() {
         try {
             StringWriter writer = new StringWriter();
             values.store(writer, "McFriend");
             Path backup = MindConfigFile.replace(path, writer.toString(), preserveOriginal);
             preserveOriginal = false;
             if (backup != null) McFriend.LOGGER.warn("Original settings preserved at {}", backup);
+            return true;
         } catch (IOException e) {
             McFriend.LOGGER.warn("Could not save settings to {}", path, e);
+            return false;
         }
     }
 }

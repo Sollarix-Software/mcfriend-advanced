@@ -72,8 +72,6 @@ public class McFriendClient {
             context.client().execute(() -> PointerHud.accept(payload, context.client().world)));
         Platform.get().client().hud((canvas, delta) -> PointerHud.render(delta));
         BoryaSkin.load();
-        Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
-        Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
         WheelScreen.key = openWheel;
         ClientCheck.register();
         openMark = Platform.get().client().registerKeyBinding(new KeyBinding("key.mcfriend.mark", InputUtil.Type.KEYSYM, 66, "category.mcfriend"));

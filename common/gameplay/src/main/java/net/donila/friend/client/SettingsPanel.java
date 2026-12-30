@@ -1,280 +1,383 @@
 package net.donila.friend.client;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.donila.friend.client.SettingsFlow.View;
+import net.donila.friend.client.glow.GlowPalette;
 import net.donila.friend.entity.CompanionLooks;
+import net.donila.friend.glow.GlowSettings;
+import net.donila.friend.mind.Settings;
 import net.donila.friend.platform.ClientOnly;
-import net.donila.friend.settings.BoryaPreferences;
-import net.donila.friend.settings.HitReactions;
+import net.donila.friend.settings.AiSettings;
 import net.donila.friend.settings.IntegrationOptions;
-import net.donila.friend.settings.Onboarding;
+import net.donila.friend.settings.SettingsFile;
+import static net.donila.friend.client.SettingsArt.*;
 
-/** Page navigation, widget order and settings actions. Native screens create their own widgets. */
+/** One draft survives tab changes and resize. Only the Save button writes to disk. */
 @ClientOnly
 final class SettingsPanel {
-    static final SettingsFlow.Prompts prompts = new SettingsFlow.Prompts();
-    static final int HEADER = 24;
-    static final int PAD = 14;
-    private final ModSettingsScreen screen;
-    final SettingsFlow flow;
-    final boolean onboarding;
-    final boolean remote;
-    View view;
-    private int width;
-    private int height;
-    int selectedSkin;
-    int panelX;
-    int panelY;
-    int panelW;
-    int panelH;
-    int contentY;
-    int footerY;
-    int ruleY;
-    int noteY;
-    int row;
+    private static final String[] PAGES = {"speech", "glow", "behavior", "ai", "integrations", "guide"};
+    private static final String[] POSITIONS = {"head", "inventory", "both", "chat"};
+    private final ModSettingsScreen ui;
+    private final SettingsArt art;
+    private final SettingsFlow flow = CompanionProfile.draft();
+    private final ProviderPanel ai = new ProviderPanel();
+    private final List<Runnable> paint = new ArrayList<>();
+    private final List<String> integrations = IntegrationOptions.available();
+    private final Map<String, Boolean> switches = new HashMap<>();
+    private final GlowPalette palette = new GlowPalette(GlowSettings.glow(), GlowSettings.marker(), (g, m) -> {});
+    private SpeechDisplay.Where speech = SpeechDisplay.where();
+    private double hearing = Settings.get().hearingRange;
+    private final boolean[] flags = {Settings.get().explain, Settings.get().showPaths, Settings.get().lay, Settings.get().reactToHits};
+    private boolean behaviorChanged;
+    private int integrationPage, guidePage;
+    private int x, y, w, h, top, left, split, right, pane, bottom, body;
+    private float rotation = -32;
+    private boolean dragging;
+    private String error, hint;
 
-    SettingsPanel(ModSettingsScreen screen, boolean remote, boolean onboarding, View view) {
-        this.screen = screen;
-        this.remote = remote;
-        this.onboarding = onboarding;
-        this.view = view;
-        flow = new SettingsFlow(remote);
-    }
-
-    static void joined() {
-        if (!forgeAcceptance() && !Onboarding.done()) prompts.joined();
-    }
-
-    static View pending(boolean ready) {
-        if (!ready || !prompts.pending() || forgeAcceptance()) return null;
-        return prompts.poll(Onboarding.done(), CompanionProfile.available());
-    }
-
-    /** The Forge acceptance client waits for an empty screen while the world loads. */
-    private static boolean forgeAcceptance() {
-        try {
-            Class.forName("net.donila.friend.client.skills.ForgeClientAcceptance");
-            return true;
-        } catch (ClassNotFoundException ignored) {
-            return false;
-        }
+    SettingsPanel(ModSettingsScreen screen) {
+        ui = screen;
+        art = new SettingsArt(ui);
+        for (String id : integrations) switches.put(id, IntegrationOptions.enabled(id));
     }
 
     void init(int width, int height) {
-        this.width = width;
-        this.height = height;
-        this.noteY = -1;
-        this.ruleY = -1;
-        row = height < 280 ? 22 : 26;
-        if (remote && view != View.HUB && view != View.APPEARANCE && view != View.WELCOME && view != View.FINISH) {
-            view = View.HUB;
-        }
-        switch (view) {
-            case HUB: initHub(); break;
-            case WELCOME: place(64, true); nav(false, true, false); break;
-            case FINISH: place(64, true); nav(true, false, true); break;
-            case APPEARANCE: initAppearance(); break;
-            case AI: screen.initAi(); nav(true, onboarding, false); break;
-            case BEHAVIOR: initBehavior(); break;
-            case INTEGRATIONS: initIntegrations(); break;
-        }
-    }
-
-    void open(View page) {
-        view = page;
-        screen.rebuildPanel();
-    }
-
-    void close() {
-        if (view == View.HUB || (onboarding && view == View.WELCOME)) screen.closeToParent();
-        else back();
-    }
-
-    private void back() {
-        open(flow.back(view, onboarding));
-    }
-
-    private void next() {
-        if (view == View.APPEARANCE) screen.saveCompanion();
-        open(flow.next(view));
-    }
-
-    private void finish() {
-        Onboarding.markDone();
-        prompts.finished();
-        screen.closeToParent();
-    }
-
-    private void nav(boolean back, boolean next, boolean finish) {
-        int x = innerX();
-        int w = innerW();
-        int half = (w - 8) / 2;
-        if (back) screen.action(x, footerY, next || finish ? half : w, "mcfriend.settings.back", this::back);
-        if (!next && !finish) return;
-        int offset = back ? half + 8 : 0;
-        if (finish) screen.action(x + offset, footerY, w - offset, "mcfriend.settings.onboarding.finish", this::finish);
-        else screen.action(x + offset, footerY, w - offset, "mcfriend.settings.next", this::next);
-    }
-
-    private int link(int x, int y, int w, View page) {
-        screen.action(x, y, w, header(page), () -> open(page));
-        return y + row;
-    }
-
-    private void initHub() {
-        int body = remote ? row + 26 + 16 + 2 * row : 4 * row + 16 + 2 * row;
-        place(body, false);
-        int x = innerX();
-        int w = innerW();
-        int y = contentY;
-        y = link(x, y, w, View.APPEARANCE);
-        if (remote) {
-            noteY = y + 2;
-            y += 26;
-        } else {
-            y = link(x, y, w, View.AI);
-            y = link(x, y, w, View.BEHAVIOR);
-            y = link(x, y, w, View.INTEGRATIONS);
-        }
-        ruleY = y + 2;
-        y += 16;
-        screen.action(x, y, w, "mcfriend.settings.onboarding", screen::openGuide);
-        screen.action(x, y + row, w, "gui.done", screen::closeToParent);
-    }
-
-    private void initAppearance() {
-        boolean personal = CompanionProfile.available();
-        place((personal ? 5 : 3) * row, true);
-        int x = innerX();
-        int w = innerW();
-        int y = contentY;
-        selectedSkin = CompanionProfile.skin();
-        if (personal) {
-            prompts.openedAppearance();
-            screen.nameField(x, y, w);
-            y += row;
-            screen.action(x, y, w, "mcfriend.companion.save", screen::saveCompanion);
-            y += row;
-        }
-        screen.addCoatButton(x, y, w);
-        screen.speechButton(x, y + row, w);
-        screen.action(x, y + 2 * row, w, "mcfriend.settings.glow", screen::openGlow);
-        nav(true, onboarding, false);
-    }
-
-    void cycleSkin() {
-        selectedSkin = (selectedSkin + 1) % CompanionLooks.SKINS;
-        if (CompanionProfile.available()) screen.saveCompanion();
-        else screen.cycleLocalSkin();
-    }
-
-    static void cycleSpeech() {
-        BubbleHud.Where[] choices = BubbleHud.Where.values();
-        BubbleHud.where(choices[(BubbleHud.where().ordinal() + 1) % choices.length]);
-    }
-
-    private void initBehavior() {
-        place(5 * row, true);
-        int x = innerX();
-        int w = innerW();
-        int y = contentY;
-        screen.hearingButton(x, y, w);
-        y += row;
-        y = screen.toggle(x, y, w, "mcfriend.settings.behavior.explain", "mcfriend.settings.behavior.explain.hint",
-            BoryaPreferences::explain, BoryaPreferences::toggleExplain);
-        y = screen.toggle(x, y, w, "mcfriend.settings.behavior.paths", "mcfriend.settings.behavior.paths.hint",
-            BoryaPreferences::showPaths, BoryaPreferences::togglePaths);
-        y = screen.toggle(x, y, w, "mcfriend.settings.behavior.lay", "mcfriend.settings.behavior.lay.hint",
-            BoryaPreferences::lay, BoryaPreferences::toggleLay);
-        screen.toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
-            HitReactions::enabled, HitReactions::toggle);
-        nav(true, onboarding, false);
-    }
-
-    private void initIntegrations() {
-        List<String> ids = IntegrationOptions.available();
-        int columns = ids.size() > 1 ? 2 : 1;
-        int gridRows = ids.isEmpty() ? 0 : (ids.size() + columns - 1) / columns;
-        place(ids.isEmpty() ? 36 : gridRows * row + 28, true);
-        int x = innerX();
-        int w = innerW();
-        int y = contentY;
-        if (ids.isEmpty()) {
-            noteY = y;
-        } else {
-            int gap = 8;
-            int colW = columns == 2 ? (w - gap) / 2 : w;
-            for (int i = 0; i < ids.size(); i++) {
-                String id = ids.get(i);
-                int col = i % columns;
-                int gridRow = i / columns;
-                int buttonX = x + col * (colW + gap);
-                int buttonW = col == columns - 1 ? w - col * (colW + gap) : colW;
-                screen.integrationButton(buttonX, y + gridRow * row, buttonW, id);
+        paint.clear();
+        dragging = false;
+        w = Math.min(420, width - 8);
+        h = Math.min(276, height - 8);
+        x = (width - w) / 2;
+        y = (height - h) / 2;
+        top = y + 36;
+        bottom = y + h - 40;
+        body = bottom - top;
+        left = x + 11;
+        split = left + (w - 22) * (flow.view == View.APPEARANCE ? 38 : 32) / 100;
+        right = split + 10;
+        pane = x + w - 11 - right;
+        int half = (w - 26) / 2;
+        boolean dressing = flow.view == View.APPEARANCE;
+        tab(left, half, tr("title"), true, dressing, () -> open(View.APPEARANCE));
+        tab(left + half + 4, half, tr("settings"), false, !dressing, () -> open(flow.settings()));
+        if (dressing) appearance();
+        else {
+            int stride = (body + 3) / PAGES.length;
+            for (int i = 0; i < PAGES.length; i++) {
+                View target = View.values()[i + 1];
+                button(left, top + i * stride, split - left, stride - 3, tr(PAGES[i]), flow.view == target, () -> open(target));
             }
-            noteY = y + gridRows * row + 4;
+            switch (flow.view) {
+                case SPEECH: speech(); break;
+                case GLOW: glow(); break;
+                case BEHAVIOR: behavior(); break;
+                case AI: provider(); break;
+                case INTEGRATIONS: integrations(); break;
+                case GUIDE: guide(); break;
+                default: break;
+            }
         }
-        nav(true, onboarding, false);
+        int third = (w - 34) / 3;
+        int footer = y + h - 29;
+        if (dressing) button(left, footer, third, 20, tr("reset"), false, () -> {
+            flow.reset();
+            open(View.APPEARANCE);
+        });
+        button(left + third + 6, footer, third, 20, ui.tr("gui.cancel"), false, ui::onClose);
+        control(left + 2 * (third + 6), footer, third, 20, () -> tr("save"), () -> false, true, null, this::save);
     }
 
-    void place(int body, boolean footer) {
-        int top = HEADER + 6;
-        int bottom = footer ? 32 : 10;
-        panelW = Math.min(348, this.width - 16);
-        if (panelW < 160) panelW = Math.max(120, this.width - 8);
-        int wanted = top + body + bottom;
-        int limit = Math.max(120, this.height - 16);
-        panelH = Math.min(wanted, limit);
-        panelX = (this.width - panelW) / 2;
-        panelY = Math.max(8, (this.height - panelH) / 2);
-        contentY = panelY + top;
-        footerY = panelY + panelH - 26;
+    private void open(View page) {
+        error = null;
+        flow.open(page);
+        ui.rebuildPanel();
     }
 
-    int innerX() {
-        return panelX + PAD;
+    void background() { art.frame(x, y, w, h); }
+
+    void draw(int mouseX, int mouseY) {
+        hint = null;
+        for (Runnable layer : paint) layer.run();
+        if (error != null) art.tag(ui.tr(error), x + 6, bottom - 10, w - 12);
+        if (hint != null) ui.hint(hint, mouseX, mouseY);
     }
 
-    int innerW() {
-        return panelW - PAD * 2;
+    private String tr(String key) { return ui.tr("mcfriend.menu." + key); }
+
+    private void tab(int at, int width, String label, boolean profile, boolean active, Runnable select) {
+        BooleanSupplier hover = ui.button(at, y + 9, width, 22, label, select);
+        paint.add(() -> art.tab(at, y + 9, width, label, profile, active, hover.getAsBoolean()));
     }
 
-    static String speechLabel() {
-        switch (BubbleHud.where()) {
-            case CHAT:
-                return "mcfriend.settings.speech.chat";
-            case ABOVE_HEAD:
-                return "mcfriend.settings.speech.head";
-            case AND_THERE_AND_THERE:
-                return "mcfriend.settings.speech.both";
-            case ABOVE_INVENTORY:
-            default:
-                return "mcfriend.settings.speech.inventory";
+    private void button(int x, int y, int w, int h, String label, boolean selected, Runnable press) {
+        control(x, y, w, h, () -> label, () -> selected, false, null, press);
+    }
+
+    private void control(int x, int y, int w, int h, Supplier<String> label, BooleanSupplier selected,
+                         boolean primary, String tip, Runnable press) {
+        BooleanSupplier hover = ui.button(x, y, w, h, label.get(), press);
+        paint.add(() -> {
+            String text = label.get();
+            art.button(x, y, w, h, text, hover.getAsBoolean(), selected.getAsBoolean(), primary);
+            if (hover.getAsBoolean() && (tip != null || ui.measure(text) > w - 6)) hint = tip == null ? text : tip;
+        });
+    }
+
+    private void title(int at, String label, Supplier<String> selected) {
+        paint.add(() -> {
+            ui.text(label, right, at, WHITE);
+            String value = ui.fit(selected.get(), pane - ui.measure(label) - 6);
+            ui.text(value, right + pane - ui.measure(value), at, GOLD);
+        });
+    }
+
+    private String name() {
+        String cleaned = CompanionLooks.strip(flow.name);
+        return cleaned.isEmpty() ? ui.tr("entity.mcfriend.borya") : cleaned;
+    }
+
+    private String scarfName(int index) {
+        return index < 0 ? tr("none") : ui.tr("color.minecraft." + CompanionLooks.scarf(index));
+    }
+
+    private void appearance() {
+        int preview = split - left;
+        paint.add(() -> {
+            ui.preview(left, top, preview, body, flow.skin, flow.scarf, rotation);
+            art.tag(name(), left, top + 5, preview);
+        });
+        button(left + 4, bottom - 22, 18, 18, "◀", false, () -> rotation -= 30);
+        button(split - 22, bottom - 22, 18, 18, "▶", false, () -> rotation += 30);
+        title(top + 1, tr("name"), () -> flow.name.codePointCount(0, flow.name.length()) + "/24");
+        ui.field(right, top + 13, pane, 18, tr("name"), flow.name, 48, false, true, flow::rename);
+
+        int gap = 3;
+        int minRemove = 0;
+        for (String word : tr("none").split(" ")) minRemove = Math.max(minRemove, ui.measure(word) + 6);
+        int size = Math.min(Math.min((pane - 5 * gap) / 6, (pane - 5 * gap - minRemove) / 5), (body - 74) / 3);
+        int removeWidth = Math.max(size, minRemove);
+        int step = (pane - removeWidth) / 5;
+        int skins = top + 49;
+        int scarves = bottom - size * 2 - gap;
+        title(skins - 12, tr("skin"), () -> ui.tr(LocalCoats.label(flow.skin)));
+        title(scarves - 12, tr("scarf"), () -> scarfName(flow.scarf));
+        for (int i = 0; i < CompanionLooks.SKINS; i++) {
+            int index = i, dx = right + (pane - size) * i / 5;
+            String label = ui.tr(LocalCoats.label(index));
+            BooleanSupplier focus = ui.button(dx, skins, size, size, label, () -> flow.skin(index));
+            paint.add(() -> {
+                art.slot(dx, skins, size, size, index == flow.skin, focus.getAsBoolean());
+                ui.head(index, dx + 4, skins + 4, size - 8);
+                if (focus.getAsBoolean() && index != flow.skin) hint = label;
+            });
+        }
+        for (int i = 0; i < CompanionLooks.scarfCount(); i++) {
+            int index = i, dx = right + step * (i % 5), dy = scarves + (i / 5) * (size + gap);
+            String label = scarfName(index);
+            BooleanSupplier focus = ui.button(dx, dy, size, size, label, () -> flow.scarf(index));
+            paint.add(() -> {
+                art.slot(dx, dy, size, size, index == flow.scarf, focus.getAsBoolean());
+                art.scarf(dx, dy, size, WOOL[index]);
+                if (index == flow.scarf) art.mark(dx + size - 11, dy + size - 11, false);
+                if (focus.getAsBoolean() && index != flow.scarf) hint = label;
+            });
+        }
+        int dx = right + pane - removeWidth;
+        BooleanSupplier remove = ui.button(dx, scarves, removeWidth, size * 2 + gap, tr("none"), () -> flow.scarf(-1));
+        paint.add(() -> {
+            art.slot(dx, scarves, removeWidth, 2 * size + gap, flow.scarf == -1, remove.getAsBoolean());
+            art.scarf(dx + (removeWidth - size) / 2, scarves, size, 0x85858A);
+            art.mark(dx + (removeWidth - 8) / 2, scarves + (size - 8) / 2, true);
+            ui.wrap(tr("none"), dx + 1, scarves + size, removeWidth - 2, 2, WHITE);
+        });
+    }
+
+    boolean startDrag(double mx, double my) {
+        dragging = flow.view == View.APPEARANCE && mx >= left && mx < split && my >= top && my < bottom - 22;
+        return dragging;
+    }
+
+    boolean drag(double dx) {
+        if (dragging) rotation = (rotation + (float)dx * 2) % 360;
+        return dragging;
+    }
+
+    void stopDrag() { dragging = false; }
+
+    private void speech() {
+        int height = body - 69;
+        paint.add(() -> {
+            art.center(tr("where"), right, top + 2, pane, WHITE);
+            ui.preview(right, top + 15, pane, height, flow.skin, flow.scarf, -12);
+            String example = tr("example");
+            if (speech == SpeechDisplay.Where.ABOVE_HEAD || speech == SpeechDisplay.Where.AND_THERE_AND_THERE)
+                art.tag(example, right, top + 18, pane);
+            if (speech == SpeechDisplay.Where.ABOVE_HEAD) return;
+            art.tag(speech == SpeechDisplay.Where.CHAT ? "<" + name() + "> " + example : example,
+                right, top + height - 3, pane);
+        });
+        int half = (pane - 4) / 2;
+        for (int i = 0; i < POSITIONS.length; i++) {
+            SpeechDisplay.Where position = SpeechDisplay.Where.values()[i];
+            String label = tr(POSITIONS[i]);
+            control(right + i % 2 * (half + 4), bottom - 48 + i / 2 * 26, half, 22,
+                () -> label, () -> speech == position, false, null, () -> speech = position);
         }
     }
 
-    static String header(View view) {
-        switch (view) {
-            case WELCOME:
-                return "mcfriend.settings.onboarding.title";
-            case FINISH:
-                return "mcfriend.settings.onboarding.ready";
-            case APPEARANCE:
-                return "mcfriend.settings.group.appearance";
-            case AI:
-                return "mcfriend.settings.group.ai";
-            case BEHAVIOR:
-                return "mcfriend.settings.group.behavior";
-            case INTEGRATIONS:
-                return "mcfriend.settings.group.integrations";
-            case HUB:
-            default:
-                return "mcfriend.settings.title";
+    private void glow() {
+        int group = (body - 22) / 2, row = (group - 13) / 3;
+        for (int i = 0; i < 2; i++) {
+            int at = top + i * group;
+            boolean marker = i == 1;
+            paint.add(() -> {
+                int rgb = marker ? palette.markerColor() : palette.glowColor();
+                ui.text(tr(marker ? "marker" : "glow") + "  #" + GlowSettings.hex(rgb), right, at, WHITE);
+                ui.rect(right + pane - 13, at, 13, 9, 0xFF000000 | rgb);
+            });
+            for (int j = 0; j < 3; j++) {
+                int index = i * 3 + j;
+                int value = ((marker ? palette.markerColor() : palette.glowColor()) >> ((2 - j) * 8)) & 255;
+                ui.slider(right, at + 11 + row * j, pane, row - 1, "RGB".substring(j, j + 1), value, v -> palette.change(index, v));
+            }
+        }
+        button(right, bottom - 19, pane, 19, tr("reset"), false, () -> { palette.reset(); open(View.GLOW); });
+    }
+
+    private String toggle(String label, boolean on) {
+        return ui.tr("mcfriend.settings.line", label, ui.tr(on ? "mcfriend.settings.on" : "mcfriend.settings.off"));
+    }
+
+    private void behavior() {
+        int row = Math.min(30, body / 5);
+        control(right, top, pane, row - 3, () -> ui.tr("mcfriend.settings.behavior.hearing", (int)hearing),
+            () -> false, false, ui.tr("mcfriend.settings.behavior.hearing.hint"), () -> {
+                hearing = hearing < 4 ? 4 : hearing < 8 ? 8 : hearing < 16 ? 16 : hearing < 32 ? 32 : hearing < 64 ? 64 : 4;
+                behaviorChanged = true;
+            });
+        String[] keys = {"explain", "paths", "lay", "hits"};
+        for (int i = 0; i < keys.length; i++) {
+            int index = i;
+            String key = "mcfriend.settings.behavior." + keys[i];
+            control(right, top + (i + 1) * row, pane, row - 3, () -> toggle(ui.tr(key), flags[index]),
+                () -> flags[index], false, ui.tr(key + ".hint"), () -> {
+                    flags[index] = !flags[index];
+                    behaviorChanged = true;
+                });
         }
     }
 
-    int stepNumber() {
-        return flow.step(view);
+    private void integrations() {
+        int count = 5, offset = integrationPage * count;
+        int row = (body - 46) / count;
+        for (int i = offset; i < Math.min(offset + count, integrations.size()); i++) {
+            String id = integrations.get(i);
+            String label = id.equals("thebrokenscript") ? "The Broken Script" : ui.tr(integrationName(id));
+            control(right, top + (i - offset) * row, pane, row - 2, () -> toggle(label, switches.get(id)),
+                () -> switches.get(id), false, null, () -> switches.put(id, !switches.get(id)));
+        }
+        paint.add(() -> ui.wrap(ui.tr("mcfriend.settings.integration." + (integrations.isEmpty() ? "none" : "restart")),
+            right, top + count * row, pane, 2, MUTED));
+        if (integrations.size() > count) {
+            int pages = (integrations.size() + count - 1) / count;
+            button(right, bottom - 20, pane, 20, tr("next") + "   " + (integrationPage + 1) + "/" + pages, false, () -> {
+                integrationPage = (integrationPage + 1) % pages;
+                open(View.INTEGRATIONS);
+            });
+        }
+    }
+
+    private void provider() {
+        int row = Math.min(24, (body - 40) / 6);
+        int label = Math.min(55, pane / 3);
+        String provider = ai.provider == null ? AiSettings.providerId() : ui.tr("mcfriend.settings.ai.provider." + ai.provider.id());
+        button(right, top, pane, row - 1, ui.tr("mcfriend.settings.ai.provider", provider), false,
+            () -> { ai.cycle(); open(View.AI); });
+        input("model", right, top + row, pane, row, label, ai.model, 128, v -> ai.model = v);
+        if (ai.provider != null && ai.provider.editsUrl())
+            input("url", right, top + row * 2, pane, row, label, ai.url, 512, v -> ai.url = v);
+        else paint.add(() -> ui.text(ui.fit(ai.url, pane), right, top + row * 2 + 4, MUTED));
+        if (ai.provider != null && ai.provider.usesKey())
+            input("key", right, top + row * 3, pane, row, label, ai.key(), 512, ai::key);
+        int third = (pane - 6) / 3;
+        int numbers = top + row * 4 + 11;
+        input("temperature", right, numbers, third, row, 0, ai.temperature, 12, v -> ai.temperature = v);
+        input("tokens", right + third + 3, numbers, third, row, 0, ai.tokens, 6, v -> ai.tokens = v);
+        input("timeout", right + 2 * (third + 3), numbers, third, row, 0, ai.timeout, 4, v -> ai.timeout = v);
+        control(right, numbers + row + 1, pane, row - 1, () -> toggle(tr("legacyAi"), ai.enabled),
+            () -> ai.enabled, false, tr("legacyHint"), () -> {
+                ai.enabled = !ai.enabled;
+                ai.legacyChanged = true;
+            });
+        paint.add(() -> {
+            String status = ai.status();
+            boolean valid = status.endsWith(".ok");
+            ui.wrap(valid ? tr("aiHint") : ui.tr(status), right, numbers + 2 * row + 2, pane, 3,
+                valid ? MUTED : 0xFFFF8888);
+        });
+    }
+
+    private void input(String id, int x, int y, int width, int row, int label, String value, int limit, Consumer<String> edit) {
+        String title = ui.tr("mcfriend.settings.ai." + id);
+        paint.add(() -> ui.text(ui.fit(title, label > 0 ? label - 2 : width), x, y + (label > 0 ? 5 : -10), WHITE));
+        ui.field(x + label, y + 1, width - label, row - 3, title, value == null ? "" : value, limit,
+            id.equals("key"), false, text -> { edit.accept(text); ai.dirty = true; error = null; });
+    }
+
+    private void guide() {
+        paint.add(() -> {
+            int size = Math.min(38, body / 4);
+            ui.head(flow.skin, right + (pane - size) / 2, top + 3, size);
+            art.center((guidePage + 1) + " / 4", right, top + size + 8, pane, GOLD);
+            ui.wrap(tr("guide" + guidePage), right, top + size + 23, pane, (body - size - 48) / 10, WHITE);
+        });
+        int half = (pane - 4) / 2;
+        if (guidePage > 0) button(right, bottom - 20, half, 20, ui.tr("mcfriend.settings.back"), false,
+            () -> { guidePage--; open(View.GUIDE); });
+        button(right + half + 4, bottom - 20, half, 20, guidePage == 3 ? ui.tr("gui.done") : tr("next"), false, () -> {
+            guidePage = (guidePage + 1) % 4;
+            open(guidePage == 0 ? View.SPEECH : View.GUIDE);
+        });
+    }
+
+    private void save() {
+        if (!CompanionLooks.valid(flow.name, flow.skin, flow.scarf)) {
+            open(View.APPEARANCE);
+            error = "mcfriend.menu.invalid";
+            return;
+        }
+        if (ai.dirty && !ai.status().endsWith(".ok")) {
+            open(View.AI);
+            return;
+        }
+        Map<String, String> changes = new HashMap<>();
+        if (flow.saveProfile()) changes.putAll(flow.values());
+        if (speech != SpeechDisplay.where()) changes.put("speech.position", speech.name());
+        boolean colors = palette.glowColor() != GlowSettings.glow() || palette.markerColor() != GlowSettings.marker();
+        if (colors) changes.put("glow.colors", GlowSettings.hex(palette.glowColor()) + "," + GlowSettings.hex(palette.markerColor()));
+        if (!changes.isEmpty() && !SettingsFile.client().setAll(changes)) {
+            error = "mcfriend.menu.failed";
+            return;
+        }
+        if (colors) GlowSettings.load();
+        if (speech != SpeechDisplay.where()) SpeechDisplay.loadSettings();
+        if (behaviorChanged || ai.dirty || ai.legacyChanged) {
+            Settings settings = Settings.get();
+            settings.hearingRange = hearing;
+            settings.explain = flags[0];
+            settings.showPaths = flags[1];
+            settings.lay = flags[2];
+            settings.reactToHits = flags[3];
+            ai.apply(settings);
+            settings.save();
+        }
+        for (String id : integrations) if (IntegrationOptions.enabled(id) != switches.get(id)) IntegrationOptions.toggle(id);
+        ui.onClose();
     }
 
     static String integrationName(String id) {

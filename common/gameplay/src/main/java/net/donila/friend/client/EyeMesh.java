@@ -27,6 +27,26 @@ final class EyeMesh {
     record Eye(Clip.Rect bounds, Clip.Rect pupil, float up, float upTilt, float down, float downTilt) {
     }
 
+    /** A world-free gaze for the title screen, using the same eye geometry and texture. */
+    void preview(float x, float y, long millis) {
+        Eye[] eyes = previewEyes(x, y, millis);
+        drawEye(Face.CALM, eyes[0], true);
+        drawEye(Face.CALM, eyes[1], false);
+    }
+
+    static Eye[] previewEyes(float x, float y, long millis) {
+        Eye[] eyes = new Eye[2];
+        Face face = Face.CALM;
+        float phase = (millis % 4300L) / (float)Face.BLINK_MILLIS;
+        float blink = phase < 1 ? Face.BLINK_DEPTH * (float)Math.sin(phase * Math.PI) : 0;
+        for (int i = 0; i < 2; i++) {
+            Clip.Rect eye = face.eye(i == 0);
+            Clip.Rect pupil = Clip.pupil(eye, 45 * x, -90 * y, face.pupilW(), face.pupilH());
+            eyes[i] = new Eye(eye, pupil, 6 + blink, 0, 4, 0);
+        }
+        return eyes;
+    }
+
     static Eye[] frame(Face face, Eyes eye2, float blink, float[] goals2L, float[] goals2P) {
         Eye[] eyes = new Eye[2];
         double scale = face.spread() / 900.0;

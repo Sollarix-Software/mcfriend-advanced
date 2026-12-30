@@ -1,5 +1,8 @@
 package net.donila.friend.client;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.donila.friend.client.SettingsFlow.View;
 
 public final class SettingsFlowAcceptance {
@@ -7,46 +10,37 @@ public final class SettingsFlowAcceptance {
         if (!value) throw new AssertionError(message);
     }
 
-    private static void route(boolean remote, View... pages) {
-        SettingsFlow flow = new SettingsFlow(remote);
-        check(flow.count() == pages.length, "step count");
-        View page = View.WELCOME;
-        for (int i = 0; i < pages.length; i++) {
-            check(page == pages[i] && flow.step(page) == i + 1, "wrong step");
-            check(flow.back(page, false) == View.HUB, "back to hub");
-            if (i > 0) check(flow.back(page, true) == pages[i - 1], "back in wizard");
-            page = flow.next(page);
-        }
-        check(page == View.FINISH, "last page");
-    }
-
     public static void main(String[] args) {
-        route(false, View.WELCOME, View.APPEARANCE, View.AI, View.BEHAVIOR, View.INTEGRATIONS, View.FINISH);
-        route(true, View.WELCOME, View.APPEARANCE, View.FINISH);
-
-        SettingsFlow.Prompts modern = new SettingsFlow.Prompts();
-        modern.joined();
-        check(modern.poll(false, false) == null, "wait for mode");
-        modern.mode(true);
-        modern.profile(true);
-        check(modern.poll(false, true) == View.WELCOME, "profile ready");
-        modern.profile(true);
-        check(!modern.pending(), "duplicate naming prompt");
-        modern.disconnect();
-        modern.joined();
-        modern.mode(false);
-        check(modern.poll(false, false) == View.WELCOME, "shared mode");
-        modern.disconnect();
-        modern.joined();
-        modern.mode(true);
-        check(modern.poll(false, false) == null, "wait for delayed personal profile");
-        modern.profile(true);
-        check(modern.poll(false, true) == View.WELCOME, "personal setup after mode");
-        modern.disconnect();
-        modern.profile(true);
-        check(modern.poll(true, true) == View.APPEARANCE, "name after previous onboarding");
-        modern.profile(true);
-        check(!modern.pending(), "duplicate late profile");
+        UUID player = UUID.randomUUID(), guest = UUID.randomUUID();
+        Map<String, String> disk = new HashMap<>();
+        SettingsFlow draft = new SettingsFlow(player, disk::get, 3);
+        check(!draft.saved() && draft.skin == 3 && draft.scarf == -1, "preserve legacy fallback");
+        check(!draft.saveProfile(), "unchanged appearance must keep the existing world style");
+        draft.open(View.GLOW);
+        check(!draft.saveProfile(), "settings-only save should not activate a profile");
+        draft.open(View.APPEARANCE);
+        draft.rename("  Мурзик  ");
+        draft.skin(5);
+        draft.scarf(9);
+        draft.open(View.AI);
+        check(draft.saveProfile() && disk.isEmpty(), "changes are staged");
+        draft.open(View.APPEARANCE);
+        check(draft.settings() == View.AI && draft.skin == 5 && draft.scarf == 9, "tab navigation");
+        disk.putAll(draft.values());
+        SettingsFlow read = new SettingsFlow(player, disk::get, 0);
+        check(read.saved() && "Мурзик".equals(read.name) && read.skin == 5 && read.scarf == 9, "profile round trip");
+        check(!new SettingsFlow(guest, disk::get, 1).saved(), "profile leaked to another account");
+        read.reset();
+        check(new SettingsFlow(player, disk::get, 0).scarf == 9, "cancel reset");
+        disk.putAll(read.values());
+        read = new SettingsFlow(player, disk::get, 2);
+        check(read.saved() && read.name.isEmpty() && read.skin == 0 && read.scarf == -1, "explicit default");
+        disk.put("profile." + player + ".scarf", "10");
+        check(!new SettingsFlow(player, disk::get, 0).saved(), "out of range scarf");
+        disk.put("profile." + player + ".scarf", "broken");
+        check(!new SettingsFlow(player, disk::get, 0).saved(), "corrupt data");
+        disk.remove("profile." + player + ".skin");
+        check(!new SettingsFlow(player, disk::get, 0).saved(), "incomplete profile");
         System.out.println("CI_SETTINGS_FLOW_OK");
     }
 }

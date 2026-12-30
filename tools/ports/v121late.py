@@ -507,6 +507,10 @@ def _ui(name: str, text: str, patch: int) -> str:
         text = text.replace("super.hasClickedOutside(mouseX, mouseY)", "super.hasClickedOutside(mouseX, mouseY" + tail.replace("int ", "") + ")")
         text = text.replace("super.render(context, mouseX, mouseY, frameDelta);", "super.render(context, mouseX, mouseY, frameDelta);\n        this.renderTooltip(context, mouseX, mouseY);")
     if patch < 9:
+        if name == "WardrobePreview.java":
+            text = text.replace("        state.lightCoords = 0xF000F0;", "")
+        if name == "BoryaOptions.java":
+            text = text.replace('new net.minecraft.network.chat.FontDescription.Resource(McFriend.id("wardrobe"))', 'McFriend.id("wardrobe")')
         text = text.replace("mouseEvent.button()", "button")
         text = text.replace("key.matches(new net.minecraft.client.input.KeyEvent(code, scan, mods))", "key.matches(code, scan)")
         text = text.replace("getWindow(), button.getValue()", "getWindow().getWindow(), button.getValue()")

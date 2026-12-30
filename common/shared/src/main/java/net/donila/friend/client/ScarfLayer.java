@@ -24,13 +24,17 @@ final class ScarfLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
 
     ScarfLayer(RenderLayerParent<T, M> parent) {
         super(parent);
+        scarf = createScarf();
+    }
+
+    static ModelPart createScarf() {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("scarf", CubeListBuilder.create()
             .texOffs(0, 0).addBox(-4.4F, -0.5F, -3.2F, 8.8F, 2.5F, 6.4F)
             .texOffs(0, 10).addBox(-3, 1.8F, -3.1F, 6, 1.5F, 1)
             .texOffs(16, 10).addBox(-2, 3.2F, -3.0F, 4, 1.5F, 1)
             .texOffs(24, 10).addBox(-1, 4.6F, -2.9F, 2, 1, 1), PartPose.ZERO);
-        scarf = LayerDefinition.create(mesh, 32, 16).bakeRoot().getChild("scarf");
+        return LayerDefinition.create(mesh, 32, 16).bakeRoot().getChild("scarf");
     }
 
     @Override
