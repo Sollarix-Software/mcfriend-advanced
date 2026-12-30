@@ -40,7 +40,7 @@ public final class EarStyle {
         switch (tone) {
             case "радость": case "весело": return JOY;
             case "страх": case "испуг": return FEAR;
-            case "злость": case "зло": case "ворчит": return ANGRY;
+            case "злость": case "злится": case "зло": case "ворчит": return ANGRY;
             case "вопрос": case "удивление": return INTEREST;
             case "грусть": case "грустно": return SAD;
             case "смущение": return SHY;

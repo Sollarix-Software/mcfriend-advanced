@@ -228,6 +228,8 @@ public final class CompanionAcceptance {
         System.out.println("CI_TRACK_PACKET_OK");
         net.donila.friend.client.glow.TrackingProbe.verify();
         roundTrip(legacy, new CompanionStyle.Update("🐈".repeat(24), 5));
+        roundTrip(legacy, new CompanionStyle.Update("Три", 3, 345));
+        roundTrip(legacy, new CompanionStyle.State("Мур", true, 6, 3, 1024 + 345));
         roundTrip(legacy, new CompanionStyle.State("", false, -1, -1));
         roundTrip(legacy, new CompanionStyle.State("Мурзик", true, 15, 0));
         Class<?> tag = Class.forName(legacy ? "net.minecraft.nbt.NbtCompound" : "net.minecraft.nbt.CompoundTag");

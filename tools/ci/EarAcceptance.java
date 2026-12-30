@@ -47,6 +47,36 @@ public final class EarAcceptance {
                 }
             }
         }
+        verifyDreams();
         System.out.println("CI_EARS_OK");
     }
+
+    private static void verifyDreams() {
+        BodyMotion body = new BodyMotion();
+        for (boolean legacy : new boolean[]{true, false}) {
+            float calm = 0, startled = 0;
+            for (int tick = 0; tick < 200; ++tick) {
+                body.tail(0, 0, tick, 1, true, legacy, EarStyle.SLEEP);
+                float paw = body.leftArmX, tip = body.tail3Z;
+                calm += movement(body);
+                body.tail(0, 0, tick, 1, true, legacy, EarStyle.NIGHTMARE);
+                startled += movement(body);
+                if (tick == 9) {
+                    check(Math.abs(body.leftArmX - paw) > .15F && Math.abs(body.tail3Z - tip) > .01F, "nightmare");
+                }
+                body.tail(0, 0, tick, 1, true, legacy, EarStyle.SLEEP);
+                check(body.leftArmX == paw && body.tail3Z == tip, "sleep pose leaked to another companion");
+            }
+            check(calm > 0 && startled > calm * 3 && Float.isFinite(startled), "sleep motion range");
+        }
+    }
+
+    private static float movement(BodyMotion body) {
+        return Math.abs(body.leftArmX) + Math.abs(body.rightArmX) + Math.abs(body.leftLegX) + Math.abs(body.rightLegX);
+    }
+}
+
+/** Replacement for the game-specific sine lookup during the pure Java check. */
+final class BoryaModel {
+    static float sin(float angle) { return (float)Math.sin(angle); }
 }

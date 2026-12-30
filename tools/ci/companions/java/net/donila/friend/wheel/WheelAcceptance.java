@@ -7,6 +7,72 @@ import net.minecraft.server.level.ServerPlayer;
 public final class WheelAcceptance {
     private WheelAcceptance() {}
 
+    private static boolean offers(ServerPlayer player, BoryaEntity who, String id) {
+        return Wheel.answer(player, who, null).stream().anyMatch(a -> id.equals(a.id()));
+    }
+
+    public static void visit(ServerPlayer player, BoryaEntity own, BoryaEntity other) {
+        float oldX = player.getXRot(), oldY = player.getYRot();
+        try {
+            // The test platform places both companions east of the viewer, the visitor's target first.
+            double vertical = player.getEyeY() - other.getBoundingBox().getCenter().y;
+            player.setYRot(-90);
+            player.setXRot((float)Math.toDegrees(Math.atan2(vertical, other.getX() - player.getX())));
+            if (Wheel.selectForWindow(player) != other || Wheel.nearest2(player) != own
+                    || !offers(player, other, "life_talk") || !offers(player, other, "life_gift")
+                    || offers(player, other, "навыки") || offers(player, other, "life_room")
+                    || Wheel.takeSelection(player) != null) throw new IllegalStateException("foreign personal wheel");
+            if (Wheel.selectForWindow(player) != other
+                    || Wheel.chooseFromWindow(player, new WheelPick(Wheel.GO, Long.MIN_VALUE))
+                    || Wheel.chooseFromWindow(player, new WheelPick("life_pet", Long.MIN_VALUE))) {
+                throw new IllegalStateException("guest command or replay accepted");
+            }
+        } finally {
+            player.setXRot(oldX);
+            player.setYRot(oldY);
+        }
+        System.out.println("CI_PERSONAL_VISIT_OK");
+    }
+
+    /** Exercise three real ServerPlayer instances against the same entity and server menu. */
+    public static void roles(ServerPlayer owner, ServerPlayer trusted, ServerPlayer guest, BoryaEntity who) {
+        if (!offers(owner, who, "навыки") || !offers(owner, who, "life_room")
+                || !offers(trusted, who, "crafting_order") || offers(trusted, who, "life_room")
+                || offers(trusted, who, "навыки") || !offers(guest, who, "life_talk")
+                || !offers(guest, who, "life_gift") || offers(guest, who, "crafting_order")
+                || offers(guest, who, Wheel.OUR_HOME) || !Wheel.canOrderMine(trusted, who)
+                || Wheel.canOrderMine(guest, who)) throw new IllegalStateException("wrong role menu");
+        for (String id : new String[]{Wheel.GO, "life_room", "crafting_order", "storage_add", "stock_deposit",
+                "fun_fish_ten", "access_revoke_" + trusted.getUUID(), "queue_add_еды"}) {
+            if (Wheel.choice(guest, new WheelPick(id, Long.MIN_VALUE))) {
+                throw new IllegalStateException("accepted guest packet " + id);
+            }
+        }
+        who.tasks().queue.farm(owner.getUUID());
+        who.askedBed(1200);
+        String stop = "queue_stop_" + owner.getUUID();
+        if (!offers(owner, who, stop) || offers(trusted, who, stop)
+                || Wheel.choice(trusted, new WheelPick(stop, Long.MIN_VALUE))
+                || !offers(trusted, who, "queue_add_еды") || offers(guest, who, "queue_add_еды")
+                || !Wheel.choice(owner, new WheelPick(stop, Long.MIN_VALUE)) || who.askedBed2()) {
+            throw new IllegalStateException("wrong queue authority");
+        }
+        int coat = who.coat();
+        for (var player : java.util.List.of(trusted, guest)) {
+            var held = player.getMainHandItem();
+            boolean creative = player.getAbilities().instabuild;
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(coat == 14 ? net.minecraft.world.item.Items.BLUE_DYE
+                    : net.minecraft.world.item.Items.RED_DYE));
+            who.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (who.coat() != coat || player.getMainHandItem().isEmpty()) throw new IllegalStateException("unauthorized dye");
+            player.getAbilities().instabuild = true;
+            if (net.donila.friend.entity.BoryaBag.canEdit(player, who)) throw new IllegalStateException("unauthorized bag edit");
+            player.getAbilities().instabuild = creative;
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+        }
+    }
+
     public static void check(ServerPlayer player, BoryaEntity first) {
         var world = player.serverLevel();
         var second = java.util.Objects.requireNonNull(ModEntities.BORYA.create(world));

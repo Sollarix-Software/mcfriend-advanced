@@ -20,6 +20,12 @@ public final class WindowAcceptance {
         var who = BoryaWindowServer.whose(world.getPlayers().get(0));
         var a = viewer(world);
         var b = viewer(world);
+        var manager = world.getPlayers().get(0).getUuid();
+        if (!net.donila.friend.entity.SharedAccess.claim(who, manager)
+                || !net.donila.friend.entity.SharedAccess.update(who, manager, "trust", a.getUuid(), "ViewerA")
+                || !net.donila.friend.entity.SharedAccess.update(who, manager, "trust", b.getUuid(), "ViewerB")) {
+            throw new IllegalStateException("shared viewer roles unavailable");
+        }
         var first = new BoryaWindow(1, a.inventory, who);
         var second = new BoryaWindow(2, b.inventory, who);
         a.currentScreenHandler = first;

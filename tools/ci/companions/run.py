@@ -103,6 +103,36 @@ def dedicated(project, output, mode):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
 
 
+def household(project, output):
+    """Opt-in shared-world probe with three real clients. Keep the two-player matrix unchanged."""
+    output.mkdir(parents=True)
+    port = available_port()
+    run = project / "run" / "companions-server"
+    run.mkdir(parents=True, exist_ok=True)
+    (run / "eula.txt").write_text("eula=true\n", encoding="ascii")
+    (run / "server.properties").write_text(
+        f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=household-fixture\n"
+        "level-type=flat\nview-distance=4\nsimulation-distance=5\nspawn-monsters=false\n", encoding="ascii")
+    with contextlib.ExitStack() as stack:
+        server = stack.enter_context(process(project, output / "server.log", "household", output / "server", port))
+        running = [server]
+        wait_for(running, [(server[1], "CI_HOUSEHOLD_READY")])
+        expected = []
+        for user in ("Alpha", "Beta", "Gamma"):
+            name = user.lower()
+            client = stack.enter_context(process(project, output / f"{name}.log", "household-client",
+                                                 output / name, port, user, f"127.0.0.1:{port}"))
+            running.append(client)
+            wait_for(running, [(client[1], f"CI_HOUSEHOLD_JOINED {user}")])
+            expected.append((client[1], f"CI_HOUSEHOLD_CLIENT_OK {user}"))
+        wait_for(running, [(server[1], "CI_COMPANIONS_SERVER_OK household")])
+        (output / "roles-ready").touch()
+        wait_for(running, expected)
+        (output / "stop").touch()
+        if server[0].wait(timeout=45) != 0:
+            raise RuntimeError("Household server did not save and stop cleanly")
+
+
 def lan(project, output):
     output.mkdir(parents=True)
     port = available_port()
@@ -114,10 +144,10 @@ def lan(project, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run real two-client Minecraft companion acceptance")
+    parser = argparse.ArgumentParser(description="Run Minecraft companion server and multiplayer acceptance scenarios")
     parser.add_argument("project", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("mode", choices=["dedicated", "lan", "shared", "shared-ui"])
+    parser.add_argument("mode", choices=["dedicated", "lan", "shared", "shared-ui", "household"])
     args = parser.parse_args()
     project, output = args.project.resolve(), args.output.resolve()
     try:
@@ -134,17 +164,20 @@ def main():
             (run / "server.properties").write_text(
                 f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=shared-fixture\n",
                 encoding="ascii")
-            for mode in ("shared", "upgrade"):
+            for mode in ("shared", "shared-restart", "upgrade"):
                 out = output / mode
                 out.mkdir(parents=True)
                 with process(project, out / "server.log", mode, out / "server", port) as server:
-                    wait_for([server], [(server[1], f"CI_COMPANIONS_SERVER_OK {mode}")])
+                    wait_for([server], [(server[1], f"CI_COMPANIONS_SERVER_OK {mode}"),
+                                        (server[1], f"CI_SHARED_ROLES_OK {mode}")])
                     (out / "stop").touch()
                     if server[0].wait(timeout=45) != 0:
                         raise RuntimeError("Shared server failed to stop")
-                if mode == "shared":
+                if mode == "shared-restart":
                     # Simulate the old save format without a mode marker.
                     (run / "shared-fixture/data/mcfriend_companions.dat").unlink()
+        elif args.mode == "household":
+            household(project, output / "household")
         elif args.mode == "dedicated":
             dedicated(project, output / "dedicated", "dedicated")
             dedicated(project, output / "restart", "restart")

@@ -14,6 +14,8 @@ public final class LeadHomeAcceptance {
     public static void check(ServerWorld world) {
         var player = world.getPlayers().get(0);
         var who = ModEntities.BORYA.create(world);
+        if (!net.donila.friend.entity.SharedAccess.claim(who, player.getUuid()))
+            throw new IllegalStateException("escort fixture requires task access");
         var task = new LeadHome();
         double x = player.getX(), y = player.getY(), z = player.getZ();
         who.setPosition(x + 15, y, z);
