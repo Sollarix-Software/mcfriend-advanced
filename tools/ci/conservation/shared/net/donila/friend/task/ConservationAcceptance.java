@@ -16,6 +16,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 final class ConservationAcceptance {
     static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-000000000167");
@@ -475,7 +476,51 @@ final class ConservationAcceptance {
         McFriend.LOGGER.info("CI_BED_TRANSFER_OK");
     }
 
+    private static void householdGate(ServerLevel level) {
+        var gate = level.getSharedSpawnPos().above(35);
+        for (int dy = -1; dy <= 2; dy++) require(level.isEmptyBlock(gate.above(dy)), "door fixture needs air");
+        var who = java.util.Objects.requireNonNull(ModEntities.BORYA.create(level));
+        var cow = java.util.Objects.requireNonNull(net.minecraft.world.entity.EntityType.COW.create(level));
+        var help = new HouseholdHelp();
+        var open = Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(BlockStateProperties.OPEN, true);
+        try {
+            level.setBlock(gate, open, 2);
+            who.moveTo(gate.getX() + 1.5, gate.getY(), gate.getZ() + 0.5, 0, 0);
+            require(level.addFreshEntity(who), "spawn household helper");
+            require(help.canClose(who, gate), "helper must not block its own gate");
+            cow.moveTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0, 0);
+            require(level.addFreshEntity(cow), "spawn gate occupant");
+            require(!help.canClose(who, gate), "another mob is using the gate");
+            cow.discard();
+            level.setBlock(gate, open.setValue(BlockStateProperties.POWERED, true), 2);
+            require(!help.canClose(who, gate), "powered gate stays open");
+            level.setBlock(gate, open, 2);
+            require(help.canClose(who, gate), "gate is clear again");
+            help.target = gate;
+            help.close(who);
+            require(!level.getBlockState(gate).getValue(BlockStateProperties.OPEN), "gate closed");
+            var door = Blocks.OAK_DOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true);
+            level.setBlock(gate.below(), Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(gate, door, 2);
+            level.setBlock(gate.above(), door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+            level.setBlock(gate.above(2), Blocks.REDSTONE_BLOCK.defaultBlockState(), 2);
+            require(!help.canClose(who, gate), "signal at the top of a door");
+            level.setBlock(gate.above(2), Blocks.AIR.defaultBlockState(), 2);
+            require(help.canClose(who, gate), "door is clear");
+            help.close(who);
+            require(!level.getBlockState(gate).getValue(BlockStateProperties.OPEN)
+                && !level.getBlockState(gate.above()).getValue(BlockStateProperties.OPEN), "both halves closed");
+            System.out.println("CI_HOUSEHOLD_GATE_OK");
+        } finally {
+            who.discard();
+            cow.discard();
+            for (int dy = 2; dy >= -1; dy--) level.setBlock(gate.above(dy), Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     static void furnace(ServerLevel level) {
+        householdGate(level);
         net.donila.friend.check.ShearingCheck.check(level, Husbandry::shear);
         temporaryBlocks(level);
         repairLoad();

@@ -39,7 +39,7 @@ final class HouseholdHelp extends ChoreRoutine<BlockPos> {
     }
     @Override boolean canClose(BoryaEntity who, BlockPos pos) {
         ServerLevel world = HouseholdAccess.world(who);
-        return canClose(world, pos, world.getBlockState(pos));
+        return canClose(who, world, pos, world.getBlockState(pos));
     }
     @Override void release() {}
     @Override BlockPos remember(BoryaEntity who, BlockPos pos) { return pos.immutable(); }
@@ -61,20 +61,26 @@ final class HouseholdHelp extends ChoreRoutine<BlockPos> {
         new Stove(world, pos, furnace).refillFromBag(who);
     }
 
-    private static boolean canClose(ServerLevel world, BlockPos pos, BlockState state) {
+    private static boolean powered(ServerLevel world, BlockPos pos, BlockState state) {
+        return state.hasProperty(BlockStateProperties.POWERED) && state.getValue(BlockStateProperties.POWERED)
+            || world.hasNeighborSignal(pos)
+            || state.getBlock() instanceof DoorBlock && world.hasNeighborSignal(pos.above());
+    }
+
+    private static boolean canClose(BoryaEntity who, ServerLevel world, BlockPos pos, BlockState state) {
         boolean door = state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
                 && !state.is(net.minecraft.world.level.block.Blocks.IRON_DOOR);
         return closable(door, state.getBlock() instanceof FenceGateBlock,
-                () -> state.getValue(BlockStateProperties.OPEN), () -> world.hasNeighborSignal(pos),
+                () -> state.getValue(BlockStateProperties.OPEN), () -> powered(world, pos, state),
                 () -> world.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 3.0, p -> true) == null
                         && world.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
-                                new net.minecraft.world.phys.AABB(pos).inflate(3.0)).isEmpty());
+                                new net.minecraft.world.phys.AABB(pos).inflate(3.0), mob -> mob != who && mob.isAlive()).isEmpty());
     }
 
     private static void close(BoryaEntity who, ServerLevel world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         closeDoor(state, block -> block.hasProperty(BlockStateProperties.OPEN) && block.getValue(BlockStateProperties.OPEN),
-            () -> world.hasNeighborSignal(pos),
+            () -> powered(world, pos, state),
             () -> world.setBlock(pos, state.setValue(BlockStateProperties.OPEN, false), 3),
             block -> block.getBlock() instanceof DoorBlock,
             () -> {
