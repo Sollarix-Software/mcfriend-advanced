@@ -11,6 +11,7 @@ public final class CompanionLifecycleAcceptance {
     }
 
     public static void verify() {
+        relations();
         check(FirstAppearance.fresh(1199, true) && !FirstAppearance.fresh(1200, true)
             && !FirstAppearance.fresh(50, false), "shared first join");
         check(FirstAppearance.firstDay(true, 0, 23999) && !FirstAppearance.firstDay(true, 0, 24000)
@@ -44,5 +45,37 @@ public final class CompanionLifecycleAcceptance {
             && saved.child("borya").getLong(id) == Long.MIN_VALUE, "old ticket map");
         saved.putLongArray("НораВход", new long[] { -5, 0, Long.MAX_VALUE });
         check(saved.getLongArray("НораВход")[2] == Long.MAX_VALUE, "burrow positions");
+    }
+
+    private static void relations() {
+        UUID owner = UUID.randomUUID(), guest = UUID.randomUUID(), stranger = UUID.randomUUID();
+        PlayerRelations before = new PlayerRelations();
+        CompanionTag tag = new CompanionTag();
+        CompanionSave.readRelations(before, tag, 100);
+        check(!before.knows(owner) && "5.0".equals(before.scoreText(owner)) && !before.knows(owner),
+            "old world and read-only lookup");
+        before.see(owner, 100);
+        before.see(guest, 100);
+        before.gift(guest, true, 110);
+        before.hit(owner, 111);
+        before.hit(owner, 112);
+        CompanionSave.writeRelations(before, tag);
+        check(tag.children("PlayerRelations").size() == 2, "one record per player");
+        PlayerRelations after = new PlayerRelations();
+        after.rescued(stranger);
+        CompanionSave.readRelations(after, tag, 120);
+        check(!after.knows(stranger) && after.see(guest, 120) == null, "reload replaces state without repeating greetings");
+        after.gift(guest, true, 1309);
+        check(after.trust(guest).value() == 6 && after.trust(owner).value() == 3, "saved scores and cooldown");
+        check(after.see(guest, 1310) == PlayerRelations.Greeting.WARM
+            && after.see(owner, 1310) == PlayerRelations.Greeting.WARY, "recognition after separation");
+        after.gift(guest, true, 1310);
+        check(after.trust(guest).value() == 7 && before.trust(guest).value() == 6, "independent companions");
+        CompanionTag bad = new CompanionTag();
+        bad.putUuid("Player", owner);
+        bad.putDouble("Trust", Double.NaN);
+        tag.putChildren("PlayerRelations", java.util.Arrays.asList(bad, new CompanionTag()));
+        CompanionSave.readRelations(after, tag, 1400);
+        check(!after.knows(owner) && !after.knows(guest), "ignore malformed histories");
     }
 }

@@ -54,6 +54,26 @@ These changes came from the Kenshelent fork:
 - **`H` preview fix:** no shaking of the model and head (including with `EntityCulling`),
   the blue channel of the sky color is fixed.
 
+## How Borya remembers players
+
+Use `/mcfriend relation` within 10 blocks of Borya to check how the nearest visible companion
+feels about you. Only you see the reply. Each companion remembers players by UUID and saves
+their trust scores with the world. Players start at 5 out of 10, including in existing worlds.
+
+| Interaction | Trust change |
+|---|---:|
+| Borya accepts food | +1 |
+| Borya accepts another gift | +0.5 |
+| You revive Borya | +3 |
+| Borya accepts your apology with Quick reconcile | +0.5 |
+| A hit counts against you | −1 |
+
+Only one gift per player counts each minute. After 30 seconds apart, an idle Borya may greet
+you by name. Borya usually refuses requests after three consecutive hits.
+At 8 trust or higher the refusal starts on the fourth hit. At 2 or lower it starts on the second.
+The refusal wears off, and you can rebuild trust through kindness. Friendship grants no extra
+control over another player's companion or bag.
+
 ## Languages
 
 The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English

@@ -27,11 +27,7 @@ final class MeetingWorld {
         return !who.isAiDisabled();
     }
 
-    static boolean hasVisitor(BoryaEntity who, int range) {
-        return who.getEntityWorld().getClosestPlayer(who.getX(), who.getY(), who.getZ(), range,
-            entity -> entity instanceof PlayerEntity && entity.isAlive() && !entity.isSpectator()
-                && !who.ownedById(entity.getUuid()) && who.canSee(entity)) != null;
-    }
+    static boolean visible(BoryaEntity who, PlayerEntity player) { return who.canSee(player); }
 
     static boolean hide(BoryaEntity first, BoryaEntity second, int inner, int outer) {
         ServerWorld level = (ServerWorld)first.getEntityWorld();

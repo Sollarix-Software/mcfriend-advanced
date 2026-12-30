@@ -14,9 +14,17 @@ public final class PlayerHits {
         return hit(player, now, 3);
     }
 
+    /** A change of trust during a burst must not move its warning or refusal. */
+    public int threshold(UUID player, long now, int initial) {
+        Entry entry = players.get(player);
+        return entry != null && entry.count > 0 && (now - entry.hitAt <= WINDOW || entry.refusesUntil > now)
+            ? entry.threshold : initial;
+    }
+
     public int hit(UUID player, long now, int threshold) {
         players.values().removeIf(entry -> now - entry.hitAt > WINDOW && entry.refusesUntil <= now);
         Entry entry = players.computeIfAbsent(player, ignored -> new Entry());
+        entry.threshold = threshold;
         entry.count = entry.refusesUntil > now ? threshold + 1 : now - entry.hitAt <= WINDOW ? entry.count + 1 : 1;
         entry.hitAt = now;
         if (entry.count >= threshold) entry.refusesUntil = now + BREAK;
@@ -64,5 +72,6 @@ public final class PlayerHits {
         long hitAt;
         long refusesUntil;
         int count;
+        int threshold;
     }
 }

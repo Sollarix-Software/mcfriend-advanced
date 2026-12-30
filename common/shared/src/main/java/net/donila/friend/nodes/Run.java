@@ -12,6 +12,7 @@ public final class Run {
     ServerLevel level;
     BlockPos chest;
     Player player;
+    public java.util.UUID listener;
     Entity lookAt;
     ItemStack gift = ItemStack.EMPTY;
     Player giver;
@@ -24,6 +25,7 @@ public final class Run {
     void forget() {
         this.chest = null;
         this.player = null;
+        this.listener = null;
         this.lookAt = null;
         this.gift = ItemStack.EMPTY;
         this.giver = null;
@@ -43,6 +45,12 @@ public final class Run {
 
     public Player player() {
         return this.player;
+    }
+
+    java.util.UUID participant() {
+        if (listener != null) return listener;
+        Player to = who.allowsControl(player) ? player : who.nearbyOwner(32.0);
+        return to == null ? null : to.getUUID();
     }
 
     public ItemStack gift() {

@@ -1046,9 +1046,11 @@ Speaks, net.donila.friend.module.CompanionOwnership {
     }
 
     public boolean revive(PlayerEntity player) {
-        return CompanionRecovery.immediate(this, allowsControl(player), isAlive() && player.isAlive(),
+        boolean revived = CompanionRecovery.immediate(this, allowsControl(player), isAlive() && player.isAlive(),
             sameWorldAs(player), player.isSpectator(), player.squaredDistanceTo(this),
             player.isCreative(), player.getHealth(), player::setHealth);
+        if (revived) relations().rescued(player.getUuid());
+        return revived;
     }
 
     public void wakeUp() {

@@ -108,6 +108,8 @@ public abstract class CompanionState extends WalkerEntity {
     long hurtTo = -1L;
     public static final long HIT_WINDOW = 2400L;
     final net.donila.friend.module.PlayerHits playerHits = new net.donila.friend.module.PlayerHits();
+    private final PlayerRelations relations = new PlayerRelations();
+
     long nextHitRemark;
     UUID poutsOnPrep;
     long poutsTo = -1L;
@@ -287,6 +289,8 @@ public abstract class CompanionState extends WalkerEntity {
     long requestWordBeastTo;
 
     private BoryaEntity companion() { return (BoryaEntity)this; }
+
+    public PlayerRelations relations() { return relations; }
 
     void prepareNewCoat() { looks.prepareNewCoat(); }
 

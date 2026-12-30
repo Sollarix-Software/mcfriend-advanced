@@ -55,8 +55,11 @@ final class CompanionBehavior {
         if (hit.player.isSpectator() || !who.isAlive() || who.inFaint()) return;
         long now = who.behaviorTime();
         if (FriendshipMind.forgiveCombatHit(who, hit.player)) return;
-        int threshold = FriendshipMind.hitThreshold(who, hit.player);
-        int hits = who.playerHits.hit(CompanionWorld.id(hit.player), now, threshold);
+        java.util.UUID player = CompanionWorld.id(hit.player);
+        int threshold = who.playerHits.threshold(player, now,
+            who.relations().hitThreshold(player, FriendshipMind.hitThreshold(who, hit.player)));
+        int hits = who.playerHits.hit(player, now, threshold);
+        who.relations().hit(player, now);
         if (hits >= threshold) {
             who.pouts(hit.player, now + 1200L);
             if (hits == threshold && who.ordered) {
