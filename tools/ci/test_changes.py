@@ -1,5 +1,7 @@
 """Regression cases for required job selection and the live matrix."""
+import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -46,6 +48,26 @@ class Changes(unittest.TestCase):
         }.items():
             with self.subTest(path=path):
                 self.assertEqual(affected(path), want)
+
+    @unittest.skipUnless(shutil.which('pwsh'), 'requires PowerShell Core')
+    def test_review_matches_ci_for_tracked_paths(self):
+        root = Path(__file__).resolve().parents[2]
+        if not (root / '.git').exists():
+            self.skipTest('requires a Git checkout')
+        paths = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')[:-1]
+        # Load the registry only once. Send paths as data, including spaces and Unicode.
+        script = """
+            $ErrorActionPreference = 'Stop'
+            . ./tools/affected-targets.ps1
+            foreach ($path in (ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()))) {
+                @(Get-ReviewTargetsForPath $path | Sort-Object -Unique) -join ','
+            }
+        """
+        rows = subprocess.check_output(['pwsh', '-NoProfile', '-NonInteractive', '-Command', script],
+                                       input=json.dumps(paths), text=True, cwd=root).splitlines()
+        self.assertEqual(len(rows), len(paths))
+        for path, row in zip(paths, rows):
+            self.assertEqual(row, ','.join(sorted(affected(path))), path)
 
     def test_scope_and_fallback(self):
         self.assertEqual(plan(['docs/Guide.md']), (set(), False))
