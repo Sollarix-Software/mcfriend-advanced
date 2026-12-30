@@ -8,6 +8,8 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.donila.friend.okno.BoryaWindowOpen;
+import net.donila.friend.entity.SharedAccess;
+import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.skills.BoryaSkills;
@@ -44,6 +46,17 @@ public final class WorldUpgradeClient {
                 game.createWorldOpenFlows().loadLevel(game.screen, "ci-upgrade");
                 next(Stage.WORLD);
             } else if (this.stage == Stage.WORLD && game.player != null && game.screen == null) {
+                var server = game.getSingleplayerServer();
+                var viewer = game.player.getUUID();
+                server.submit(() -> {
+                    var player = server.getPlayerList().getPlayer(viewer);
+                    // The saved home in world_upgrade_smoke.py belongs to [I;1,2,3,4].
+                    require(SharedAccess.skills(server, new java.util.UUID(0x100000002L, 0x300000004L)),
+                        "saved home lost its original owner");
+                    require(player != null && BoryaWindowServer.whose(player) == null,
+                        "upgraded world exposed the companion camera to a guest");
+                    require(SharedAccess.setManager(server, viewer), "assign the fixture's home owner");
+                }).join();
                 Platform.get().sendToServer(new BoryaWindowOpen());
                 next(Stage.WINDOW);
             } else if (this.stage == Stage.WINDOW && game.screen instanceof BoryaWindowScreen window) {

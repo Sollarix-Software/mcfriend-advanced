@@ -1,6 +1,8 @@
 package net.donila.friend.client.okno;
 
 import net.donila.friend.okno.BoryaWindowOpen;
+import net.donila.friend.entity.SharedAccess;
+import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.settings.Onboarding;
@@ -37,8 +39,16 @@ public final class WorldUpgradeClient implements ClientModInitializer {
             } else if (this.stage == Stage.WORLD && game.player != null && game.currentScreen == null) {
                 if (this.bedCheck == null) {
                     var server = game.getServer();
+                    var viewer = game.player.getUuid();
                     this.bedCheck = java.util.concurrent.CompletableFuture.runAsync(
                         () -> {
+                            var player = server.getPlayerManager().getPlayer(viewer);
+                            // The saved home in world_upgrade_smoke.py belongs to [I;1,2,3,4].
+                            require(SharedAccess.skills(server, new java.util.UUID(0x100000002L, 0x300000004L)),
+                                "saved home lost its original owner");
+                            require(player != null && BoryaWindowServer.whose(player) == null,
+                                "upgraded world exposed the companion camera to a guest");
+                            require(SharedAccess.setManager(server, viewer), "assign the fixture's home owner");
                             net.donila.friend.task.BedAccessAcceptance.check(server.getOverworld());
                             net.donila.friend.task.SackAcceptance.check(server.getOverworld());
                             net.donila.friend.task.ExpeditionAcceptance.check(server.getOverworld());
