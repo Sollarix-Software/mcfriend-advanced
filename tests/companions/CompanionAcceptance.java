@@ -227,11 +227,11 @@ public final class CompanionAcceptance {
         roundTrip(legacy, new net.donila.friend.glow.TrackPayload(net.donila.friend.glow.TrackPayload.POS, -45.5, 48, 304.25, true));
         System.out.println("CI_TRACK_PACKET_OK");
         net.donila.friend.client.glow.TrackingProbe.verify();
-        roundTrip(legacy, new CompanionStyle.Update("🐈".repeat(24), 5));
-        roundTrip(legacy, new CompanionStyle.Update("Три", 3, 345));
-        roundTrip(legacy, new CompanionStyle.State("Мур", true, 6, 3, 1024 + 345));
-        roundTrip(legacy, new CompanionStyle.State("", false, -1, -1));
-        roundTrip(legacy, new CompanionStyle.State("Мурзик", true, 15, 0));
+        roundTrip(legacy, new CompanionStyle.Update("🐈".repeat(24), 5, -1));
+        roundTrip(legacy, new CompanionStyle.State("", false, -1, -1, -1, false));
+        roundTrip(legacy, new CompanionStyle.State("Мурзик", true, 15, 0, 0, true));
+        roundTrip(legacy, new CompanionStyle.Update("Три", 3, 9, 25));
+        roundTrip(legacy, new CompanionStyle.State("Мур", true, 6, 3, 9, false, 25));
         Class<?> tag = Class.forName(legacy ? "net.minecraft.nbt.NbtCompound" : "net.minecraft.nbt.CompoundTag");
         aiRoundTrip(legacy, tag);
         homes(legacy, tag);

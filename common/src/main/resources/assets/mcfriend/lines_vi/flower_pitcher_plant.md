@@ -1,0 +1,6 @@
+# flower_pitcher_plant
+взгляд радость
+голос радость
+147. Cây nắp ấm! Hoa gì mà lạ thế! [взгляд удивление] [тебе] [раз 1]
+148. Thêm một bông nữa! Mình thích hoa này lắm. [взгляд радость] [тебе] [раз 2]
+149. Bông thứ ba rồi! Giờ mình có cả một bộ sưu tập! [взгляд радость] [тебе] [раз 3]

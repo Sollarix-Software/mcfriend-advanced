@@ -15,56 +15,57 @@ public final class CompanionStyle {
         platform.network().c2s(Update.TYPE, Update.CODEC);
         platform.network().s2c(State.TYPE, State.CODEC);
         platform.network().onServer(Update.TYPE, (update, context) ->
-            context.execute(() -> update(context.player(), update.name(), update.skin(), update.options())));
+            context.execute(() -> update(context.player(), update)));
+
+        Platform.get().events().useEntity((player, level, hand, target, hit) ->
+            target instanceof BoryaEntity && player.getStackInHand(hand).getItem() == net.minecraft.item.Items.NAME_TAG
+                ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.PASS);
         StyleSync.register();
     }
 
-    static boolean update(ServerPlayerEntity player, String name, int skin) {
-        return update(player, name, skin, -1);
+    private static boolean editable(ServerPlayerEntity player) {
+        return Companions.connected(player) && player.isAlive() && !player.isSpectator();
     }
 
-    private static boolean update(ServerPlayerEntity player, String name, int skin, int options) {
-        if (!StyleSync.editable(Companions.connected(player), player.isAlive(), player.isSpectator())) return false;
-        if (!StyleSync.update(player.getUuid(), companion(player), name, skin, options)) return false;
-        send(player);
+    static boolean update(ServerPlayerEntity player, Update update) {
+        if (!editable(player)) return false;
+        net.minecraft.server.MinecraftServer server = player.getServerWorld().getServer();
+        BoryaEntity companion = Companions.personal(server) ? Companions.ownedBy(player) : StyleSync.shared(server);
+        if (!StyleSync.update(server, CompanionWorld.id(player), CompanionWorld.host(server, player), companion, update)) return false;
+        send(player, companion);
         return true;
     }
 
-    private static BoryaEntity companion(ServerPlayerEntity player) {
-        return Companions.personal(player.getServerWorld().getServer()) ? Companions.ownedBy(player)
-            : net.donila.friend.okno.BoryaWindowServer.whose(player);
-    }
-
-    public static void send(ServerPlayerEntity player) {
-        send(player, companion(player));
-    }
-
-    static void send(ServerPlayerEntity player, BoryaEntity who) {
+    static void send(ServerPlayerEntity player, BoryaEntity companion) {
         Platform platform = Platform.get();
-        StyleSync.send(player.getUuid(), platform.canSend(player, State.TYPE), who,
-            state -> platform.sendToPlayer(player, state));
+        if (!platform.canSend(player, State.TYPE)) return;
+        net.minecraft.server.MinecraftServer server = player.getServerWorld().getServer();
+        State state = StyleSync.changes(server, CompanionWorld.id(player), companion,
+            editable(player), CompanionWorld.host(server, player));
+        if (state != null) platform.sendToPlayer(player, state);
     }
 
-    public record Update(String name, int skin, int options) implements CustomPayload {
-        public Update(String name, int skin) { this(name, skin, -1); }
+    public record Update(String name, int skin, int scarf, int ears) implements CustomPayload {
+        public Update(String name, int skin, int scarf) { this(name, skin, scarf, -1); }
 
-        public static final CustomPayload.Id<Update> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_update"));
+        public static final CustomPayload.Id<Update> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_update_v2"));
         public static final PacketCodec<PacketByteBuf, Update> CODEC = CustomPayload.codecOf(Update::write, Update::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
         public void write(PacketByteBuf buf) {
             buf.writeString(name);
             buf.writeByte(skin);
-            if (options != -1) buf.writeShort(options);
+            buf.writeByte(scarf);
+            if (ears != -1) buf.writeByte(ears);
         }
         static Update read(PacketByteBuf buf) {
-            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte(), buf.isReadable() ? buf.readUnsignedShort() : -1);
+            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte(), buf.readByte(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 
-    public record State(String name, boolean named, int coat, int skin, int options) implements CustomPayload {
-        public State(String name, boolean named, int coat, int skin) { this(name, named, coat, skin, -1); }
+    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable, int ears) implements CustomPayload {
+        public State(String name, boolean named, int coat, int skin, int scarf, boolean editable) { this(name, named, coat, skin, scarf, editable, -1); }
 
-        public static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style"));
+        public static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_v2"));
         public static final PacketCodec<PacketByteBuf, State> CODEC = CustomPayload.codecOf(State::write, State::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
         public void write(PacketByteBuf buf) {
@@ -72,10 +73,12 @@ public final class CompanionStyle {
             buf.writeBoolean(named);
             buf.writeByte(coat);
             buf.writeByte(skin);
-            if (options != -1) buf.writeShort(options);
+            buf.writeByte(scarf);
+            buf.writeBoolean(editable);
+            if (ears != -1) buf.writeByte(ears);
         }
         static State read(PacketByteBuf buf) {
-            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.isReadable() ? buf.readUnsignedShort() : -1);
+            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 }

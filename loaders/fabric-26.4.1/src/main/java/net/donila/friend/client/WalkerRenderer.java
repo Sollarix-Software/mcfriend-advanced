@@ -77,13 +77,12 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
             frame.gestureStart = borya.gestureStartedAt();
             frame.coat = borya.coat();
             frame.baseSkin = borya.baseSkin() < 0 ? LocalCoats.selected() : borya.baseSkin();
-            frame.spin = borya.dyeSpin(partial);
         } else {
             frame.earStyle = frame.earExpression = 0;
             frame.showHat = true;
             frame.previewEars = false;
             frame.gesture = null;
-            frame.gestureStart = frame.spin = 0;
+            frame.gestureStart = 0;
             frame.coat = WalkerAppearance.NO_COAT;
             frame.baseSkin = -1;
         }

@@ -10,8 +10,7 @@ public final class EarAcceptance {
 
     public static void main(String[] args) {
         check(EarStyle.shape(-1) == 0 && EarStyle.shape(10) == 0 && EarStyle.shape(32) == 0, "unknown shape");
-        check(!EarStyle.validOptions(EarStyle.READ_ONLY, 10), "guest flag in update");
-        check(!EarStyle.validOptions(EarStyle.options(1, 10), 10), "invalid scarf");
+        check(!EarStyle.valid(255) && !EarStyle.valid(26), "invalid wire value");
         check(EarStyle.toward(3, 0, 0) == EarStyle.LEFT && EarStyle.toward(3, 0, 180) == EarStyle.RIGHT,
             "direction relative to wearer");
         EarMotion motion = new EarMotion();
@@ -19,11 +18,8 @@ public final class EarAcceptance {
             for (int skin = 0; skin < CompanionLooks.SKINS; ++skin) {
                 for (boolean moving : new boolean[]{true, false}) {
                     int style = EarStyle.encode(shape, moving);
-                    for (int scarf = -1; scarf < 10; ++scarf) {
-                        int options = EarStyle.options(style, scarf);
-                        check(EarStyle.validOptions(options, 10) && EarStyle.scarf(options) == scarf
-                            && EarStyle.ears(options) == style && EarStyle.moving(style) == moving, "style round trip");
-                    }
+                    check(EarStyle.valid(style) && EarStyle.shape(style) == shape
+                        && EarStyle.moving(style) == moving, "style round trip");
                     int selected = EarMotion.selected(style, skin);
                     int visible = 0;
                     for (int i = 0; i < EarMotion.PARTS; i++) {

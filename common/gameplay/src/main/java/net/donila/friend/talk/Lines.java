@@ -356,6 +356,11 @@ public final class Lines extends LineWorld {
 
             for (Entry<String, String> with : word.entrySet()) {
                 String mark = "{" + (translated ? ENGLISH_MARK.getOrDefault(with.getKey(), with.getKey()) : with.getKey()) + "}";
+                if ("player".equals(with.getKey())) {
+                    // Names are literal, including their case, even in translated lines.
+                    tr = tr.replace(mark, with.getValue());
+                    continue;
+                }
 
                 int i;
                 while ((i = tr.indexOf(mark)) >= 0) {

@@ -2,7 +2,6 @@ package net.donila.friend.entity;
 
 /** Stable shape IDs. The fifth bit disables motion independently of the shape. */
 public final class EarStyle {
-    public static final int READ_ONLY = 1024;
     public static final int NONE = 0, AUTO = 1, CLASSIC = 2, SMALL = 3, LARGE = 4,
         FOLDED = 5, TUFTED = 6, FLUFFY = 7, BENT = 8, NOTCHED = 9, COUNT = 10;
     public static final int IDLE = 0, JOY = 1, FEAR = 2, ANGRY = 3, INTEREST = 4, SLEEP = 5,
@@ -21,14 +20,6 @@ public final class EarStyle {
 
     public static int shape(int value) { return valid(value) ? value & ~STATIC : NONE; }
     public static boolean moving(int value) { return (value & STATIC) == 0; }
-
-    /** The optional two-byte style extension travels with the existing profile. */
-    public static int options(int ears, int scarf) { return (scarf + 1) << 5 | ears; }
-    public static int scarf(int options) { return (options >> 5) - 1; }
-    public static int ears(int options) { return options & 31; }
-    public static boolean validOptions(int options, int scarves) {
-        return options >= 0 && valid(ears(options)) && scarf(options) < scarves;
-    }
 
     public static int toward(double dx, double dz, float headYaw) {
         double yaw = Math.toRadians(headYaw);

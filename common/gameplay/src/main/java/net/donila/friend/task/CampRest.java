@@ -41,7 +41,7 @@ final class CampRest implements Task {
     }
 
     private boolean canContinue(BoryaEntity who, long now) {
-        if (!camp.ownerEligible(who)) return false;
+        if (!camp.ownerEligible(who) || who.keepsDistance(ErrandWorld.id(camp.owner))) return false;
         int interval = CampWorld.CHECK_INTERVAL;
         return interval > 0 && now % interval != 0
             || CampWorld.fire(who, camp.owner, FIRE_RADIUS + 1)
@@ -50,6 +50,7 @@ final class CampRest implements Task {
 
     private boolean canRest(BoryaEntity who) {
         if (camp.candidate == null || !FriendshipEvents.active(FriendshipRules.CAMP_REST, who, camp.candidate)
+                || who.keepsDistance(ErrandWorld.id(camp.candidate))
                 || who.inFaint() || who.isSleeping() || who.fightHimNow()
                 || camp.candidate.hurtTime > 0 || camp.candidate.isSprinting()
                 || ErrandWorld.time(who) < who.friendshipState().campCooldownUntil) return false;
@@ -90,7 +91,7 @@ final class CampRest implements Task {
         if (healingTick(elapsed, now, who.friendshipState().campHealed)) {
             CampWorld.heal(camp.owner);
             CampWorld.guests(who).forEach(guest -> {
-                if (guest != camp.owner && inRange(guest.distanceTo(camp.owner)) && !who.refusesHelp(guest)
+                if (guest != camp.owner && inRange(guest.distanceTo(camp.owner)) && !who.keepsDistance(ErrandWorld.id(guest))
                         && CampWorld.fire(who, guest, FIRE_RADIUS)) {
                     CampWorld.heal(guest);
                 }

@@ -38,7 +38,7 @@ public final class Language {
      * и кладёт в облачко, словарь интерфейса — {@code ui_<код>.json}. Любой другой код сразу считается
      * английским. Новый язык добавляется сюда.
      */
-    public static final List<String> LANGUAGES = List.of("en", "fr", "pt", "de", "zh", "ja");
+    public static final List<String> LANGUAGES = List.of("en", "fr", "pt", "de", "zh", "ja", "vi");
     /** Самая длинная локаль, которую мод запоминает: столько же пропускает пакет {@code player_language}. */
     public static final int MAX_LOCALE_LENGTH = 32;
     private static final Pattern LOCALE = Pattern.compile("[a-z0-9]+([_-][a-z0-9]+)*");

@@ -77,6 +77,15 @@ class SettingsAcceptance {
             require(backups.size() == 1 && Files.readString(backups.get(0)).equals(raw), "properties preserved");
         }
         require(new net.donila.friend.settings.SettingsFile(props).get("c", "").equals("true"), "properties saved");
+        String account = "profile." + java.util.UUID.randomUUID() + ".";
+        var profile = java.util.Map.of(account + "name", "Рыжик", account + "skin", "1", account + "scarf", "-1");
+        require(settings.setAll(profile), "profile save failed");
+        var restored = new net.donila.friend.settings.SettingsFile(props);
+        profile.forEach((key, value) -> require(value.equals(restored.get(key, null)), "incomplete saved profile"));
+        require("true".equals(restored.get("c", "")), "profile replaced unrelated settings");
+        var invalid = new net.donila.friend.settings.SettingsFile(props.resolve("not-a-directory"));
+        require(!invalid.setAll(profile), "reported success on an unwritable path");
+        profile.keySet().forEach(key -> require(invalid.get(key, null) == null, "failed save activated profile"));
         System.out.println("CI_SETTINGS_MIGRATION_RECOVERY_OK");
     }
 

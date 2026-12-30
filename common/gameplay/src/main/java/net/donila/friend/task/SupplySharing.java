@@ -1,9 +1,14 @@
 package net.donila.friend.task;
+import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.skills.FriendshipProgress;
+import net.donila.friend.skills.FriendshipRules;
 
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 abstract class SupplySharing<P> implements Task {
     abstract P player(BoryaEntity who);
+    abstract Iterable<? extends P> players(BoryaEntity who);
+    abstract UUID id(P player);
     abstract boolean active(BoryaEntity who, P player);
     abstract boolean present(BoryaEntity who, P player);
     abstract double distance(BoryaEntity who, P player);
@@ -16,7 +21,9 @@ abstract class SupplySharing<P> implements Task {
     abstract void answer(BoryaEntity who, P player, String id);
 
     private final HelpApproach approach = new HelpApproach();
-    private P owner;
+    private P recipient;
+    private boolean guest;
+    private int nextCheck;
     private boolean food;
 
     @Override
@@ -31,25 +38,53 @@ abstract class SupplySharing<P> implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!approach.ready(who)) return false;
-        P player = player(who);
-        if (player == null || !active(who, player)
-            || distance(who, player) > 8.0 || who.inFaint() || who.isSleeping()) {
-            return false;
-        }
+        int age = ErrandWorld.age(who);
+        if (age < nextCheck || !approach.ready(who) || who.inFaint() || who.isSleeping()
+                || !ErrandWorld.server(who)) return false;
+        nextCheck = age + 10;
+        if (!FriendshipProgress.learned(FriendshipRules.SHARE_SUPPLIES)) return false;
         long now = ErrandWorld.time(who);
-        if (hungry(player) && now >= who.friendshipState().lastShareFood + 1200 && giftSize(count(who, true)) > 0) {
-            this.owner = player;
-            this.food = true;
-            return true;
+        P owner = player(who);
+        boolean nearby = owner != null && eligible(who, owner, false);
+        if (now >= who.friendshipState().lastShareFood + 1200 && giftSize(count(who, true)) > 0) {
+            boolean ownerNeedsFood = nearby && hungry(owner) && visible(who, owner);
+            boolean assigned = who.ownerId().isPresent() || who.home().home() != null && who.home().home().whose() != null;
+            P target = ownerNeedsFood && assigned ? owner : hungryFriend(who);
+            if (target == null && ownerNeedsFood) target = owner;
+            if (target != null) {
+                recipient = target;
+                guest = target != owner;
+                food = true;
+                return true;
+            }
         }
-        if (dark(who, player) && now >= who.friendshipState().lastShareTorch + 900 && giftSize(count(who, false)) > 0
-            && !holdingLight(player)) {
-            this.owner = player;
-            this.food = false;
+        if (nearby && now >= who.friendshipState().lastShareTorch + 900 && dark(who, owner)
+                && !holdingLight(owner) && giftSize(count(who, false)) > 0) {
+            recipient = owner;
+            guest = false;
+            food = false;
             return true;
         }
         return false;
+    }
+
+    private boolean eligible(BoryaEntity who, P player, boolean guest) {
+        if (distance(who, player) > 8.0 || !active(who, player)) return false;
+        return guest ? who.isFriend(id(player)) : !who.keepsDistance(id(player)) && present(who, player);
+    }
+
+    private P hungryFriend(BoryaEntity who) {
+        P nearest = null;
+        double best = Double.MAX_VALUE;
+        for (P other : players(who)) {
+            if (!eligible(who, other, true) || !hungry(other)) continue;
+            double range = distance(who, other);
+            if (range < best && visible(who, other)) {
+                best = range;
+                nearest = other;
+            }
+        }
+        return nearest;
     }
 
     @Override
@@ -59,41 +94,33 @@ abstract class SupplySharing<P> implements Task {
 
     @Override
     public void tick(BoryaEntity who) {
-        if (this.owner == null || !present(who, owner) || HouseholdAccess.world(who) == null) {
+        if (recipient == null || HouseholdAccess.world(who) == null || who.inFaint() || who.isSleeping()
+                || !FriendshipProgress.learned(FriendshipRules.SHARE_SUPPLIES)
+                || !eligible(who, recipient, guest) || (food && !hungry(recipient))) {
             end(who);
             return;
         }
-        if (distance(who, owner) > 2.5 || !visible(who, owner)) {
-            if (!advance(approach, who, owner, 1.1)) end(who);
+        if (distance(who, recipient) > 2.5 || !visible(who, recipient)) {
+            if (!advance(approach, who, recipient, 1.1)) end(who);
             return;
         }
-        if (this.food) {
-            if (!hungry(owner) || !give(who, owner, true)) {
-                end(who);
-                return;
-            }
-            who.friendshipState().lastShareFood = ErrandWorld.time(who);
-            answer(who, owner, "friendship_food");
-        } else {
-            if (holdingLight(owner) || !dark(who, owner)
-                    || !give(who, owner, false)) {
-                end(who);
-                return;
-            }
-            who.friendshipState().lastShareTorch = ErrandWorld.time(who);
-            answer(who, owner, "friendship_torch");
+        if ((food || !holdingLight(recipient) && dark(who, recipient)) && give(who, recipient, food)) {
+            if (food) who.friendshipState().lastShareFood = ErrandWorld.time(who);
+            else who.friendshipState().lastShareTorch = ErrandWorld.time(who);
+            answer(who, recipient, food ? "friendship_food" : "friendship_torch");
         }
-        this.owner = null;
+        end(who);
     }
 
     @Override
     public void end(BoryaEntity who) {
-        this.owner = null;
+        if (recipient != null) who.getNavigation().stop();
+        recipient = null;
     }
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.owner == null;
+        return recipient == null;
     }
 
     static boolean needsFood(int food, float health) {

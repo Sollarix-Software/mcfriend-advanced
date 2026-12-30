@@ -1,0 +1,15 @@
+# fight_sorry
+взгляд испуг
+1. Ồ, xin lỗi! [взгляд испуг]
+2. Ối. Đó không phải là mình. [взгляд испуг]
+3. Không phải mình, là hắn! [взгляд испуг]
+4. Xin lỗi, mình tưởng cậu là người khác! [взгляд испуг]
+5. Được rồi, được rồi, đừng giận! [взгляд испуг]
+6. Thực ra mình chỉ đi ngang qua thôi. [взгляд не испугался]
+7. Mình chỉ đùa thôi! [взгляд испуг]
+8. Ối. Cậu để ý mình. [взгляд удивление]
+9. Ối. Giờ cậu phải tự lo, được chứ? [взгляд испуг] [тебе]
+10. Đưa hắn về! [взгляд испуг] [тебе]
+11. Nó là của cậu! Nó là của cậu! [взгляд испуг] [тебе]
+12. Xin lỗi, mình không có ở đây! [взгляд испуг] [тебе]
+13. Hắn đang đuổi theo mình! Cứu với! [взгляд испуг] [тебе]

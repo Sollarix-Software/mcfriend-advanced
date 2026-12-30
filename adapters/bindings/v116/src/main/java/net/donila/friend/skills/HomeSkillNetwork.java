@@ -55,7 +55,6 @@ public final class HomeSkillNetwork extends HomeSkillView {
     @ClientOnly
     public static void registerClient() {
         Platform.get().network().onClient(State.TYPE, (state, context) -> context.execute(() -> {
-            net.donila.friend.client.ModSettingsScreen.companionMode(state.data.getBoolean("PersonalCompanions"));
             WorldSkills.receive(state.data);
             client = new Values(state.learned, state.reachable, state.points, state.buildingEarned);
         }));

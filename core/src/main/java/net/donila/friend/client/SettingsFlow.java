@@ -1,55 +1,86 @@
 package net.donila.friend.client;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import net.donila.friend.entity.CompanionLooks;
+import net.donila.friend.entity.EarStyle;
 
-/** Only local worlds expose server settings. */
+/** The title screen has no world. Never seed the account profile from the last server visited. */
 final class SettingsFlow {
-    enum View { HUB, WELCOME, APPEARANCE, AI, BEHAVIOR, INTEGRATIONS, FINISH }
+    enum View { APPEARANCE, SPEECH, GLOW, BEHAVIOR, AI, INTEGRATIONS, GUIDE }
 
-    private final List<View> pages;
+    View view = View.APPEARANCE;
+    private View lastSettings = View.SPEECH;
+    private final String prefix;
+    private final boolean saved;
+    private boolean edited;
+    String name = "";
+    int skin;
+    int scarf = -1;
+    int ears = EarStyle.AUTO;
 
-    SettingsFlow(boolean remote) {
-        pages = remote ? Arrays.asList(View.WELCOME, View.APPEARANCE, View.FINISH)
-            : Arrays.asList(View.WELCOME, View.APPEARANCE, View.AI, View.BEHAVIOR, View.INTEGRATIONS, View.FINISH);
+    SettingsFlow(UUID account, Function<String, String> read, int fallbackSkin) {
+        prefix = "profile." + account + ".";
+        skin = fallbackSkin;
+        saved = load(read);
     }
 
-    int count() { return pages.size(); }
-    int step(View view) { return Math.max(1, pages.indexOf(view) + 1); }
-
-    View back(View view, boolean onboarding) {
-        if (!onboarding) return View.HUB;
-        int i = pages.indexOf(view);
-        return i > 0 ? pages.get(i - 1) : view;
-    }
-
-    View next(View view) {
-        int i = pages.indexOf(view);
-        return i >= 0 && i + 1 < count() ? pages.get(i + 1) : view;
-    }
-
-    /** One connection, including the interval before the first profile arrives. */
-    static final class Prompts {
-        private boolean welcome, name, prompted, shared;
-
-        void joined() { welcome = true; }
-        void mode(boolean personal) { shared = !personal; }
-        void profile(boolean unnamed) { name = unnamed && !prompted; }
-        void openedAppearance() { prompted = true; name = false; }
-        void finished() { welcome = false; }
-        void disconnect() { welcome = name = prompted = shared = false; }
-        boolean pending() { return welcome || name; }
-
-        View poll(boolean done, boolean available) {
-            if (welcome && !done && (shared || available)) {
-                welcome = name = false;
-                prompted = available;
-                return View.WELCOME;
+    private boolean load(Function<String, String> read) {
+        String storedName = read.apply(prefix + "name");
+        if (storedName == null) return false;
+        try {
+            int storedSkin = Integer.parseInt(read.apply(prefix + "skin"));
+            int storedScarf = Integer.parseInt(read.apply(prefix + "scarf"));
+            if (!CompanionLooks.valid(storedName, storedSkin, storedScarf)) return false;
+            // Older profiles never selected a pair and must keep the original silhouette.
+            String earKey = read.apply(prefix + "ears");
+            if (earKey == null) ears = EarStyle.NONE;
+            else {
+                try {
+                    int storedEars = Integer.parseInt(earKey);
+                    ears = EarStyle.valid(storedEars) ? storedEars : EarStyle.NONE;
+                } catch (NumberFormatException invalid) {
+                    ears = EarStyle.NONE;
+                }
             }
-            if (done) welcome = false;
-            if (!name) return null;
-            openedAppearance();
-            return View.APPEARANCE;
+            name = storedName;
+            skin = storedSkin;
+            scarf = storedScarf;
+            return true;
+        } catch (NumberFormatException invalid) {
+            return false;
         }
+    }
+
+    void open(View page) {
+        view = page;
+        if (page != View.APPEARANCE) lastSettings = page;
+    }
+
+    View settings() { return lastSettings; }
+    boolean saved() { return saved; }
+    boolean saveProfile() { return edited; }
+    void rename(String value) { name = value; edited = true; }
+    void skin(int value) { skin = value; edited = true; }
+    void scarf(int value) { scarf = value; edited = true; }
+
+    void ears(int value) { ears = value; edited = true; }
+
+    void reset() {
+        rename("");
+        skin = 0;
+        scarf = -1;
+        ears = EarStyle.AUTO;
+    }
+
+    Map<String, String> values() {
+        Map<String, String> values = new HashMap<>();
+        values.put(prefix + "name", CompanionLooks.strip(name));
+        values.put(prefix + "skin", Integer.toString(skin));
+        values.put(prefix + "scarf", Integer.toString(scarf));
+        values.put(prefix + "ears", Integer.toString(ears));
+        return values;
     }
 }

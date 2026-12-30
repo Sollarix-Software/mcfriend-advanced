@@ -30,8 +30,10 @@ public final class Drops {
 
             Taken received(ItemEntity dropped, ItemStack lying, int taken) {
                 pop(who);
-                return new Taken(lying.copyWithCount(taken), dropped.getOwner() instanceof Player thrower ? thrower : null, dropped.getAge(),
+                Taken pickup = new Taken(lying.copyWithCount(taken), dropped.getOwner() instanceof Player thrower ? thrower : null, dropped.getAge(),
                     who instanceof BoryaEntity && ((BoryaEntity)who).throwName2().isGift(dropped));
+                if (who instanceof BoryaEntity borya) borya.throwName2().receivedRequest(borya, dropped.getUUID(), pickup);
+                return pickup;
             }
         }.collect(who.level().getEntitiesOfClass(ItemEntity.class, where), into, wanted);
     }

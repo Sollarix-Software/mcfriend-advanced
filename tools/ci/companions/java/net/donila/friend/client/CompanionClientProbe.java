@@ -8,7 +8,7 @@ import net.donila.friend.client.okno.BoryaWindowScreen;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.EarStyle;
-import net.donila.friend.settings.Onboarding;
+import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.SkillSync;
 import net.minecraft.client.KeyMapping;
@@ -40,7 +40,7 @@ public final class CompanionClientProbe {
     private static boolean reopened;
     private static int tabTicks;
     private static boolean privateSeen;
-    private static boolean namedThroughOnboarding;
+    private static boolean prepared;
     private static int namingTicks;
 
     private CompanionClientProbe() {}
@@ -55,6 +55,23 @@ public final class CompanionClientProbe {
             require((System.nanoTime() - START) / 1_000_000_000L < 235,
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             boolean shared = "shared-ui".equals(MODE);
+            if (!prepared) {
+                if ("host".equals(MODE) || shared || "wardrobe".equals(MODE)) {
+                    if (game.getOverlay() == null) wardrobe(game);
+                    return;
+                }
+                // Quick Play skips the title screen. Seed that account's saved profile before join.
+                if (!"restart-client".equals(MODE)) {
+                    boolean alpha = "Alpha".equals(game.getUser().getName());
+                    SettingsFlow draft = CompanionProfile.draft();
+                    draft.rename(alpha ? "Maple" : "Spruce");
+                    draft.skin(alpha ? 1 : 2);
+                    draft.scarf(alpha ? 8 : 3);
+                    draft.ears(alpha ? EarStyle.CLASSIC : EarStyle.SMALL);
+                    require(SettingsFile.client().setAll(draft.values()), "could not prepare saved profile");
+                }
+                prepared = true;
+            }
             if ((shared || "host".equals(MODE)) && game.player == null) {
                 if (game.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm
                         && creating && game.getOverlay() == null) {
@@ -91,7 +108,9 @@ public final class CompanionClientProbe {
             if (shared) {
                 require(chosen && returned, "world created without confirmation");
                 var server = game.getSingleplayerServer();
-                if (server == null) return;
+                if (server == null || !CompanionProfile.available()) return;
+                require("Maple".equals(CompanionProfile.draft().name), "world changed account profile");
+                require(!"Maple".equals(CompanionProfile.name()), "shared profile imported before manual home claim");
                 stage = 10;
                 server.execute(() -> {
                     if (net.donila.friend.entity.Companions.personal(server)) {
@@ -116,33 +135,7 @@ public final class CompanionClientProbe {
             }
             boolean alpha = game.player.getGameProfile().getName().equals("Alpha");
             String name = alpha ? "Maple" : "Spruce";
-            if (game.screen instanceof ModSettingsScreen settings) {
-                for (var widget : settings.children()) {
-                    if (widget instanceof EditBox nameField) {
-                        if (++namingTicks < 3) return;
-                        if (namingTicks == 3) {
-                            nameField.setValue(name);
-                            int previous = CompanionProfile.ears();
-                            int target = alpha ? EarStyle.CLASSIC : EarStyle.SMALL;
-                            for (int shape = EarStyle.shape(previous); shape != target; shape = (shape + 1) % EarStyle.COUNT) {
-                                require(click(settings, "mcfriend.ears.shape", I18n.get("mcfriend.ears." + shape)),
-                                    "cannot change ears in preview");
-                            }
-                            require(CompanionProfile.ears() == previous, "preview changed the live profile");
-                            return;
-                        }
-                        if (namingTicks < 5) return;
-                        screenshot(game, "naming");
-                        require(click(settings, "mcfriend.companion.save"), "cannot save name from onboarding");
-                        namedThroughOnboarding = true;
-                        Onboarding.markDone();
-                        game.setScreen(null);
-                        return;
-                    }
-                }
-                click(settings, "mcfriend.settings.next");
-                return;
-            }
+            require(!(game.screen instanceof ModSettingsScreen), "title editor opened in a world");
 
             BoryaEntity own = game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
                 entity -> entity.isOwnedBy(game.player)).stream().findFirst().orElse(null);
@@ -178,15 +171,12 @@ public final class CompanionClientProbe {
                         require(FightProgress.lockBroke() == alpha && FightProgress.shownTier() == (alpha ? 2 : 3),
                             "skill presentation was lost on reconnect");
                         System.out.println("CI_COMPANIONS_PRESENTATION_OK " + name);
-                        require(name.equals(own.getName().getString()) && own.coat() == (alpha ? 14 : 11),
+                        require(name.equals(own.getName().getString()) && own.coat() == -1 && own.baseSkin() == (alpha ? 1 : 2),
                             "client appearance after restart differs");
                         require(own.earStyle() == (alpha ? EarStyle.CLASSIC : EarStyle.SMALL), "ear style lost on restart");
                         stage = 5;
                     } else if (FightProgress.points() == 1 && game.screen == null) {
-                        // The mixin can run before the platform opens the pending prompt at tick end.
-                        if (!namedThroughOnboarding && ++wait < 100) return;
-                        require(namedThroughOnboarding, "the owner did not get first-join naming");
-                        CompanionProfile.update(name, alpha ? 1 : 2);
+                        if (!name.equals(own.getName().getString())) return;
                         SkillSync.request("fight", node);
                         SkillSync.request("fight", node);
                         if (!alpha) game.getConnection().sendCommand("borya ai true");
@@ -194,7 +184,7 @@ public final class CompanionClientProbe {
                     }
                 }
                 case 1 -> {
-                    if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != (alpha ? 14 : 11)) return;
+                    if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != -1 || own.baseSkin() != (alpha ? 1 : 2)) return;
                     if (own.earStyle() != (alpha ? EarStyle.CLASSIC : EarStyle.SMALL)) return;
                     if (!(alpha ? "white" : "lime").equals(own.scarf())) return;
                     if (game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
@@ -205,7 +195,7 @@ public final class CompanionClientProbe {
                     FightProgress.lockBroke(alpha);
                     FightProgress.showTier(alpha ? 2 : 3);
                     SkillSync.savePresentation();
-                    screenshot(game, "dye");
+                    screenshot(game, "appearance");
                     KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_H));
                     stage++;
                     wait = 0;
@@ -276,6 +266,86 @@ public final class CompanionClientProbe {
         }
     }
 
+    private static void wardrobe(Minecraft game) throws Exception {
+        String chosenName = "wardrobe".equals(MODE) ? "Рыжик" : "Maple";
+        if (game.screen instanceof TitleScreen title) {
+            if (++namingTicks < 30) return;
+            screenshot(game, "title");
+            require(click(title, "\uE001"), "missing title button");
+            require(game.screen instanceof ModSettingsScreen, "wrong screen");
+            namingTicks = 0;
+        } else if (game.screen instanceof ModSettingsScreen menu) {
+            switch (++namingTicks) {
+                case 2 -> {
+                    require(click(menu, "mcfriend.menu.reset"), "reset missing");
+                    require(click(menu, "color.minecraft.red"), "missing red scarf");
+                }
+                case 13 -> {
+                    screenshot(game, "personalization");
+                    for (var widget : menu.children()) if (widget instanceof EditBox name) {
+                        name.setValue("Я".repeat(30));
+                        require(name.getValue().length() == 24, "name limit");
+                        name.setValue(chosenName);
+                    }
+                    require(click(menu, "mcfriend.skin.ginger") && click(menu, "color.minecraft.white"), "missing style controls");
+                    int savedEars = CompanionProfile.draft().ears;
+                    require(click(menu, "mcfriend.ears.shape", I18n.get("mcfriend.ears." + EarStyle.AUTO)),
+                        "cannot switch automatic ears to classic");
+                    require(CompanionProfile.draft().ears == savedEars, "preview changed the account before saving");
+                }
+                case 23 -> {
+                    screenshot(game, "naming");
+                    require(click(menu, "mcfriend.menu.settings"), "settings tab");
+                }
+                case 33 -> {
+                    screenshot(game, "settings");
+                    require(click(menu, "mcfriend.menu.glow"), "glow page");
+                }
+                case 38 -> {
+                    screenshot(game, "glow");
+                    require(click(menu, "mcfriend.menu.behavior"), "behavior page");
+                }
+                case 49 -> {
+                    screenshot(game, "behavior");
+                    require(click(menu, "mcfriend.menu.ai"), "AI page");
+                }
+                case 55 -> {
+                    // Avoid capturing user configuration or secrets from the AI form.
+                    require(click(menu, "mcfriend.menu.integrations"), "integrations page");
+                }
+                case 61 -> {
+                    require(click(menu, "mcfriend.menu.guide"), "guide page");
+                }
+                case 72 -> {
+                    screenshot(game, "guide");
+                    require(click(menu, "mcfriend.menu.title"), "appearance tab");
+                    require(click(menu, "mcfriend.menu.save"), "cannot save from title");
+                    SettingsFlow saved = CompanionProfile.draft();
+                    require(saved.saved() && saved.skin == 1 && saved.scarf == 8 && chosenName.equals(saved.name), "draft lost");
+                    require(saved.ears == EarStyle.CLASSIC, "ear selection lost while changing tabs");
+                    if ("wardrobe".equals(MODE)) {
+                        require(game.screen instanceof TitleScreen && click(game.screen, "\uE001"), "reopen title menu");
+                        require(click(game.screen, "mcfriend.menu.reset"), "reset missing");
+                        require(click(game.screen, "mcfriend.menu.settings"), "cannot edit speech");
+                        SpeechDisplay.Where before = SpeechDisplay.where();
+                        require(click(game.screen, before == SpeechDisplay.Where.CHAT ? "mcfriend.menu.head" : "mcfriend.menu.chat"),
+                            "missing speech choice");
+                        require(click(game.screen, "gui.cancel"), "cancel missing");
+                        require(SpeechDisplay.where() == before, "cancel applied speech settings");
+                        SettingsFlow afterCancel = CompanionProfile.draft();
+                        require(afterCancel.scarf == 8 && afterCancel.skin == 1 && chosenName.equals(afterCancel.name), "cancel persisted reset");
+                        require(afterCancel.ears == EarStyle.CLASSIC, "cancel persisted ear reset");
+                        System.out.println("CI_WARDROBE_OK");
+                        stage = 10;
+                        game.stop();
+                    }
+                    prepared = true;
+                }
+                default -> { }
+            }
+        }
+    }
+
     private static boolean click(Screen screen, String key, Object... args) {
         for (var widget : screen.children()) {
             if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(key, args))) {
@@ -291,10 +361,7 @@ public final class CompanionClientProbe {
             joined = true;
             System.out.println("CI_HOUSEHOLD_JOINED " + name);
         }
-        if (game.screen instanceof ModSettingsScreen) {
-            Onboarding.markDone();
-            game.setScreen(null);
-        }
+        require(!(game.screen instanceof ModSettingsScreen), "title editor opened in a shared world");
         Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
         if (!Files.exists(evidence.resolve("roles-ready"))) return;
         switch (stage) {

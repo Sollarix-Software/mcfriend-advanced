@@ -61,7 +61,6 @@ final class FirstAppearance {
         if (who == null) return null;
         if (personal) {
             who.setOwnerId(CompanionWorld.id(arrival.player));
-            who.prepareNewCoat();
         }
         arrival.dirt(who, 35, 64);
         arrival.dirt(who, 36, 64);

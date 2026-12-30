@@ -160,6 +160,7 @@ final class FriendshipCare {
             return false;
         }
         view.shortenRefusal(borya, now);
+        borya.relations().apologized(view.ownerId());
         borya.friendshipState().apologyUntil = now + FriendshipRules.APOLOGY_COOLDOWN;
         borya.answer2(McFriend.id("friendship_apology"), view.player);
         FriendshipEvents.addXp(borya, view.player, FriendshipRules.XP_GIFT_OR_PEACE, "peace", FriendshipRules.CD_GIFT_OR_PEACE);

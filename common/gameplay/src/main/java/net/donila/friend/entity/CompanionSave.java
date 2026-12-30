@@ -25,11 +25,33 @@ final class CompanionSave {
         return index >= 0 && index < values.length ? values[index] : BoryaEntity.SeeOff.NO;
     }
 
+    static void readRelations(PlayerRelations relations, CompanionTag nbt, long now) {
+        relations.clear();
+        for (CompanionTag entry : nbt.children("PlayerRelations")) {
+            if (!entry.contains("Trust")) continue;
+            relations.restore(entry.uuid("Player"), entry.getDouble("Trust"),
+                entry.getLong("LastSeen"), entry.getLong("NextGift"), now);
+        }
+    }
+
+    static void writeRelations(PlayerRelations relations, CompanionTag nbt) {
+        List<CompanionTag> players = new ArrayList<>();
+        relations.forEach((id, memory) -> {
+            CompanionTag entry = new CompanionTag();
+            entry.putUuid("Player", id);
+            entry.putDouble("Trust", memory.trust.value());
+            entry.putLong("LastSeen", memory.lastSeen);
+            entry.putLong("NextGift", memory.nextGift);
+            players.add(entry);
+        });
+        nbt.putChildren("PlayerRelations", players);
+    }
+
     static void read(BoryaEntity who, CompanionTag nbt) {
         long now = who.behaviorTime();
         UUID owner = nbt.uuid("CompanionOwner");
         if (owner != null) who.setOwnerId(owner);
-        who.looks.restore(nbt.getBoolean("CompanionNamed"), nbt.getBoolean("CompanionChooseCoat"));
+        who.looks.named(nbt.getBoolean("CompanionNamed"));
         who.restoreAppearance(nbt.getString("CompanionScarf"),
             nbt.contains("CompanionCoat") ? CompanionLooks.coat(nbt.getInt("CompanionCoat")) : null,
             nbt.contains("CompanionSkin") ? CompanionLooks.skin(nbt.getInt("CompanionSkin")) : null);
@@ -123,6 +145,7 @@ final class CompanionSave {
             if (player != null) hitRefusals.put(player, entry.getLong("Until"));
         }
         who.playerHits.restore(hitRefusals, now);
+        readRelations(who.relations(), nbt, now);
         who.readSavedLoot(nbt.value());
 
         who.poutsOnPrep = nbt.uuid("ДуетсяНа");
@@ -145,7 +168,6 @@ final class CompanionSave {
         if (!who.scarf().isEmpty()) nbt.putString("CompanionScarf", who.scarf());
         who.ownerId().ifPresent(owner -> nbt.putUuid("CompanionOwner", owner));
         nbt.putBoolean("CompanionNamed", who.looks.named());
-        nbt.putBoolean("CompanionChooseCoat", who.looks.pendingCoat());
         nbt.putInt("CompanionCoat", who.coat());
         nbt.putInt("CompanionSkin", who.baseSkin());
         nbt.putInt("CompanionEars", who.earStyle());
@@ -244,6 +266,7 @@ final class CompanionSave {
             hitRefusals.add(entry);
         });
         if (!hitRefusals.isEmpty()) nbt.putChildren("PlayerHitRefusals", hitRefusals);
+        writeRelations(who.relations(), nbt);
         who.writeSavedLoot(nbt.value());
         if (who.poutsOnPrep != null) {
             nbt.putUuid("ДуетсяНа", who.poutsOnPrep);

@@ -12,7 +12,6 @@ client/SettingsBase	client/ModSettingsScreen	-	Старый цикл отрис�
 client/Sprites	client/skills/SkillPanel	blitImage(GuiGraphics,ResourceLocation,int,int,int,int) <=*2 ==*2 ?:*2 ||*2; blitImage(GuiGraphics,ResourceLocation,int,int,int,int,int,int,int,int) <=*2 ?:*2; listen() && if instanceof; readIt(ResourceLocation) == if; size(ResourceLocation) if; texture2(ResourceLocation) != else*3 if*4	Поиск и кеширование текстур без атласа GUI
 client/TabTexture	client/BoryaTabIcon	set(PlayerInfo,ResourceLocation) if instanceof	Модификация карты текстур PlayerInfo
 client/WalkerRotations	client/WalkerRenderer	-	Сигнатура поворота модели без параметра масштаба
-client/mixin/BoryaOptions	client/ModSettingsScreen	mcfriend$addSettings(CallbackInfo) && for if instanceof	Точка вставки в OptionsScreen
 client/mixin/ExposureViewfinderSpeech	client/BubbleHud	-	Событие Exposure с GuiGraphics
 client/mixin/LegacyExposureViewfinderSpeech	client/BubbleHud	-	Статическое событие Exposure без GuiGraphics
 client/mixin/PlayerInfoTextures	client/BoryaTabIcon	-	Доступ к полям старого PlayerInfo

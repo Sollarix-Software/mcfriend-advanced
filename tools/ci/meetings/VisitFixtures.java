@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.donila.friend.drop.Drops;
 
 final class CompanionWorld {
+    static UUID id(Visitor visitor) { return visitor.id; }
     static UUID id(BoryaEntity who) { return who.id; }
 }
 

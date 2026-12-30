@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.meter.Meter;
+import net.donila.friend.meter.Meters;
 import net.donila.friend.talk.TalkAction;
 
 /** Version-independent decision tree operators. Words supplies access to the world and inventory. */
@@ -53,14 +54,22 @@ public abstract class DecisionWords {
         }
     }
 
+    private static Meter reading(Run run, String name) {
+        if (Meters.RELATIONS.equals(name)) {
+            java.util.UUID player = run.participant();
+            if (player != null) return run.who.relations().trust(player);
+        }
+        return run.who.meters().get(name);
+    }
+
     public static Question meterBelow(String meter, double number) {
         String name = meter(meter);
-        return run -> yes(run.who.meters().value(name) < number);
+        return run -> yes(reading(run, name).value() < number);
     }
 
     public static Question meterAbove(String meter, double number) {
         String name = meter(meter);
-        return run -> yes(run.who.meters().value(name) > number);
+        return run -> yes(reading(run, name).value() > number);
     }
 
     public static Question belt(String meter, double[] edges, String... answers) {
@@ -69,7 +78,7 @@ public abstract class DecisionWords {
             throw new IllegalArgumentException("у «" + name + "» поясов " + (edges.length + 1) + ", а ответов " + answers.length);
         } else {
             return run -> {
-                Meter m = run.who.meters().get(name);
+                Meter m = reading(run, name);
                 if (!Arrays.equals(m.edges(), edges)) {
                     throw new IllegalStateException(
                         "границы поясов «"
@@ -90,11 +99,18 @@ public abstract class DecisionWords {
     public static Question sumBelow(String first, String second, double number) {
         String a = meter(first);
         String b = meter(second);
-        return run -> yes(run.who.meters().value(a) + run.who.meters().value(b) < number);
+        return run -> yes(reading(run, a).value() + reading(run, b).value() < number);
     }
 
     public static Action changeMeter(String meter, double delta) {
         String name = meter(meter);
+        if (Meters.RELATIONS.equals(name)) {
+            return instant(run -> {
+                // Credit the actual respondent, even if another player has since moved closer.
+                if (run.listener == null) return;
+                run.who.relations().response(run.listener, delta, !run.gift().isEmpty(), Words.time(run));
+            });
+        }
         return instant(run -> run.who.meters().get(name).add(delta));
     }
 

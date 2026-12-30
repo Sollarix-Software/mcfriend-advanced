@@ -1,0 +1,17 @@
+# foe_burrow_self
+взгляд радость
+1. Cảm ơn vì đã đến! Mình đang về nhà, không xa lắm. [тебе]
+2. Nhà không xa, mình sẽ tự làm! [тебе]
+3. Mình về nhà đây! Không cần phải đi bộ, mình sẽ tìm đường. [тебе]
+4. Phù, ra ngoài! Giờ đang chạy về nhà. [тебе]
+5. Cậu đến vì mình! Cảm ơn, mình sẽ lo từ đây. [тебе]
+6. Mình sẽ về nhà, trong khi mọi thứ yên tĩnh! [тебе]
+7. Trong khi mấy con bọ đó đi, mình sẽ đặt chỗ ở nhà! [тебе]
+8. Cảm ơn! Mình có thể tự về nhà. [тебе]
+9. Gần rồi, đừng thấy mình ra ngoài! [тебе]
+10. Phải, chạy về nhà! Cậu cũng phải cẩn thận. [тебе]
+11. Cảm ơn đã tìm mình! Mình đang về nhà. [тебе]
+12. Ngồi trong hang đủ rồi, mình về nhà đây! [тебе]
+13. Mình đang chạy về nhà! Cảm ơn vì đã đến! [тебе]
+14. Đừng lo, nhà không xa đâu. [тебе]
+15. Mình đi đây! Và cậu cũng không đi lang thang quá lâu. [тебе]

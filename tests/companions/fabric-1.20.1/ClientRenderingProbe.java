@@ -10,8 +10,6 @@ import net.donila.friend.client.mixin.PlayerInfoTextures;
 import net.donila.friend.client.skills.LockFragment;
 import net.donila.friend.entity.CompanionLooks;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.resources.ResourceLocation;
 
@@ -33,15 +31,11 @@ public final class ClientRenderingProbe {
                 || WalkerAppearance.tailBlend(0.5F) != 0.5F) {
             throw new AssertionError("walker coat bounds or tail motion");
         }
-        if (ModSettingsScreen.optionsWidth(480) != 150 || ModSettingsScreen.optionsWidth(240) != 112
-                || ModSettingsScreen.OPTIONS_GAP != 8 || ModSettingsScreen.optionsWidth(0) < 1) {
-            throw new AssertionError("settings button width");
-        }
-        Button done = Button.builder(CommonComponents.GUI_DONE, ignored -> {}).width(200).build();
-        Button settings = ModSettingsScreen.optionsButton(null, 240, done).build();
-        if (done.getWidth() != 112 || settings.getWidth() != done.getWidth()) {
-            throw new AssertionError("options footer widths");
-        }
+        SettingsFlow draft = new SettingsFlow(UUID.randomUUID(), key -> null, 2);
+        draft.scarf(7);
+        draft.open(SettingsFlow.View.SPEECH);
+        if (!draft.saveProfile() || draft.skin != 2 || draft.scarf != 7)
+            throw new AssertionError("appearance lost across settings tabs");
         try {
             ResourceLocation id = new ResourceLocation("mcfriend", "probe");
             TabEntry entry = new TabEntry();

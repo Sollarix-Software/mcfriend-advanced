@@ -4,11 +4,10 @@
 package net.donila.friend.talk;
 import net.donila.friend.platform.Platform;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
@@ -31,7 +30,26 @@ public final class TalkCommand {
     public static void register() {
         Platform.get().events().serverStopped(server -> Talk.cancelFor(null));
         Platform.get().events().playerDisconnect((player, server) -> Talk.cancelFor(player.getUuid()));
-        Platform.get().events().registerCommands((dispatcher, registry, environment) -> dispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)CommandManager.literal((String)"mcfriend").then(CommandManager.literal((String)"answer").then(CommandManager.argument((String)"line", (ArgumentType)LongArgumentType.longArg((long)1L)).then(CommandManager.argument((String)"index", (ArgumentType)IntegerArgumentType.integer((int)-1)).executes(TalkCommand::answer))))).then(CommandManager.literal((String)"talk").executes(TalkCommand::test))));
+        Platform.get().events().registerCommands((dispatcher, registry, environment) -> dispatcher.register(
+            CommandManager.literal("mcfriend")
+                .then(CommandManager.literal("relation").executes(TalkCommand::relation))
+                .then(CommandManager.literal("answer").then(CommandManager.argument("line", LongArgumentType.longArg(1L))
+                    .then(CommandManager.argument("index", IntegerArgumentType.integer(-1)).executes(TalkCommand::answer))))
+                .then(CommandManager.literal("talk").executes(TalkCommand::test))));
+    }
+
+    private static int relation(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        ServerPlayerEntity player = context.getSource().getPlayer();
+        BoryaEntity who = Conversation.nearestVisible(
+            player.getServerWorld().getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(10)),
+            player::distanceTo, player::canSee);
+        if (who == null) {
+            player.sendMessage(new LiteralText(PlayerLanguage.tr(player, "Бори рядом нет")), false);
+            return 0;
+        }
+        player.sendMessage(new TranslatableText(who.relations().descriptionKey(player.getUuid()),
+            who.getName(), who.relations().scoreText(player.getUuid())), false);
+        return 1;
     }
 
     private static int answer(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {

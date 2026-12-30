@@ -224,7 +224,8 @@ public abstract class DimensionTravel {
             } else if (this.youReturn) {
                 ErrandWorld.Recipient target = new ErrandWorld.Recipient();
                 if (traveler != null) findTraveler(who, target);
-                if (target.player != null && who.distanceTo(target.player) <= CAUGHT_UP && !target.player.isSpectator() && target.player.isAlive() && ErrandWorld.visible(who, target.player)) {
+                if (target.player != null && who.distanceTo(target.player) <= CAUGHT_UP && !who.keepsDistance(ErrandWorld.id(target.player))
+                        && ErrandWorld.activePlayer(who, target.player) && ErrandWorld.visible(who, target.player)) {
                     this.homeOnFoot = false;
                     this.youReturn = false;
                     who.stop();

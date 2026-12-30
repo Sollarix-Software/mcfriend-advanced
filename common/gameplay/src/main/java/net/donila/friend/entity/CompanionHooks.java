@@ -43,6 +43,9 @@ final class CompanionHooks {
 
     static void gift(BoryaEntity who, BoryaEntity.Gift gift) {
         if (gift.player == null || gift.stack.isEmpty()) return;
+        if (who.serverSide() && !gift.player.isSpectator()) {
+            who.relations().gift(CompanionWorld.id(gift.player), net.donila.friend.food.Food.edible(gift.stack), who.behaviorTime());
+        }
         Task task = who.tasks().current();
         who.diary().write(who.behaviorTime(), BoryaEntity.GAVE, gift.name(), gift.id(), gift.stack.getCount(),
             task == null ? "" : task.name());
@@ -52,10 +55,6 @@ final class CompanionHooks {
     }
 
     static boolean gesture(BoryaEntity who, byte event) {
-        if (event == BoryaEntity.DYED) {
-            who.looks.dyed(who.walkAge());
-            return true;
-        }
         BoryaGesture received = BoryaGesture.fromEvent(event);
         if (received == null) return false;
         who.gesture = received;
@@ -154,11 +153,5 @@ final class CompanionHooks {
 
     static void gaze(BoryaEntity who, Object owner, Runnable update) {
         if (who.lookWhose == owner && who.lookOnPrep != null) update.run();
-    }
-
-    static void dye(BoryaEntity.Click click, int color) {
-        click.coat(color);
-        if (!click.creative()) click.spendDye();
-        click.dyed();
     }
 }

@@ -789,8 +789,13 @@ tasks.register('preparePortSources', Sync) {
                 for (def rule : patterns) {
                     if (adapted.contains(rule[0])) adapted = rule[1].matcher(adapted).replaceAll(rule[2])
                 }
+                if (fileName == 'BoryaOptions.java') {
+                    adapted = adapted.replace('withFont(McFriend.id("wardrobe"))',
+                        'withFont(new net.minecraft.network.chat.FontDescription.Resource(McFriend.id("wardrobe")))')
+                }
                 if (fileName == 'ModSettingsScreen.java') {
                     adapted = adapted.replace('setFormatter(', 'addFormatter(')
+                        .replace('graphics.renderTooltip(font, Component.literal(text),', 'graphics.setTooltipForNextFrame(Component.literal(text),')
                         .replace('super.renderBackground(graphics, mouseX, mouseY, delta);', 'super.extractBackground(graphics);')
                 }
                 if (fileName == 'BoryaBagScreen.java') {
@@ -1063,7 +1068,7 @@ tasks.register('preparePortSources', Sync) {
                         .replace('ResourceArgument.resource(registry, Registries.ENTITY_TYPE)', 'ResourceArgument.resource(Registries.ENTITY_TYPE)')
                         .replace('.suggests(SuggestionProviders.SUMMONABLE_ENTITIES)', '')
                 }
-                if (fileName == 'Departure.java') {
+                if (fileName in ['Departure.java', 'CompanionWorld.java']) {
                     adapted = adapted.replace('isSingleplayerOwner(player.getGameProfile())', 'isSingleplayerOwner(player.nameAndId())')
                         .replace('by.departed.add(NbtUtils.loadUUID(entry))', 'net.minecraft.core.UUIDUtil.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, entry).result().ifPresent(by.departed::add)')
                         .replace('NbtUtils.createUUID(id)', 'net.minecraft.core.UUIDUtil.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, id).getOrThrow()')
@@ -1271,6 +1276,8 @@ tasks.register('preparePortSources', Sync) {
                     if (adapted.contains('table.setText(')) writingSign = true
                 }
                 if (fileName == 'FriendshipChests.java') adapted = adapted.replace('.getMessage(i, false)', '.getMessages(false).get(i)')
+                if (fileName == 'McFriendFabric.java') adapted = adapted.replace('S2CPlayChannelEvents', 'ClientboundPlayChannelEvents')
+                if (fileName == 'McFriendClientFabric.java') adapted = adapted.replace('C2SPlayChannelEvents', 'ServerboundPlayChannelEvents')
                 if (fileName == 'FabricNetwork.java') adapted = adapted.replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()').replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
                 if (fileName == 'VillageCheck.java') adapted = adapted.replace('.getTag(StructureTags.VILLAGE)', '.get(StructureTags.VILLAGE)')
                 if (fileName == 'BuildingsCheck.java') {

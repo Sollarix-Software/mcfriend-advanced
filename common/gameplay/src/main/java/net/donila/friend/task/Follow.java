@@ -314,7 +314,7 @@ final class Follow extends FollowWorld {
         this.look(who);
         if (this.player == null || !who.allowsControl(this.player)
                 || who.switched("ходить за мной") && !net.donila.friend.entity.SharedAccess.orders(who, ErrandWorld.id(this.player))
-                || who.refusesHelp(this.player)) {
+                || who.keepsDistance(ErrandWorld.id(this.player))) {
             return false;
         }
 
@@ -393,7 +393,7 @@ final class Follow extends FollowWorld {
     public boolean done(BoryaEntity who) {
         if (this.player == null || !who.allowsControl(this.player)
                 || who.switched("ходить за мной") && !net.donila.friend.entity.SharedAccess.orders(who, ErrandWorld.id(this.player))
-                || who.refusesHelp(this.player) || who.mine().cannotBehindByYou()) {
+                || who.keepsDistance(ErrandWorld.id(this.player)) || who.mine().cannotBehindByYou()) {
             return true;
         } else if (this.behindByYou(who)) {
             return Sleep.timeToSleep(who)
@@ -810,7 +810,8 @@ final class Follow extends FollowWorld {
 
     private void look(BoryaEntity who) {
         int now = ErrandWorld.age(who);
-        if (player != null && !who.otherWorld().canFollow(ErrandWorld.id(player))) nextLook = 0;
+        if (player != null && (!who.otherWorld().canFollow(ErrandWorld.id(player))
+                || who.keepsDistance(ErrandWorld.id(player)))) nextLook = 0;
         if (now < nextLook) return;
         nextLook = now + CHECK;
         player = nearest(who, net.donila.friend.skills.FriendshipMind.followSearch(who));

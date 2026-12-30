@@ -32,6 +32,8 @@ The project is non-commercial: by the author's condition, the mod is not monetiz
 
 These changes came from the Kenshelent fork:
 
+- **Personalize Borya** from the face button next to Singleplayer. Pick a name, skin and scarf
+  for all your worlds, or switch to the Settings tab to configure the mod.
 - **Built-in `borya-glow`:** a passive locator pointer, an active search that highlights Borya,
   and a settings screen right in the mod, no separate addon needed.
 - **Smart base system (Home / Temporary place / Old homes):**
@@ -58,11 +60,38 @@ These changes came from the Kenshelent fork:
 
 Use **R** to meet a companion, offer a gift or start a game. **H** shows personality, relationships and shared memories. The [player guide (Russian)](docs/LIVING_FRIENDSHIP.md) covers house permissions, rooms, visits, fishing lessons, dreams and ear styles.
 
+## How Borya remembers players
+
+Use `/mcfriend relation` within 10 blocks of Borya to check how the nearest visible companion
+feels about you. Only you see the reply. Each companion remembers players by UUID and saves
+their trust scores with the world. Players start at 5 out of 10, including in existing worlds.
+
+| Interaction | Trust change |
+|---|---:|
+| Borya accepts food | +1 |
+| Borya accepts another gift | +0.5 |
+| You revive Borya | +3 |
+| Borya accepts your apology with Quick reconcile | +0.5 |
+| A hit counts against you | −1 |
+
+Only one gift per player counts each minute. After 30 seconds apart, an idle Borya may greet
+you by name. Borya usually refuses requests after three consecutive hits.
+At 8 trust or higher the refusal starts on the fourth hit. At 2 or lower it starts on the second.
+The refusal wears off, and you can rebuild trust through kindness. Friendship grants no extra
+control over another player's companion or bag.
+
+- At 6 trust, Borya considers you a friend. With the combat skill he can defend a friend
+  from a mob he sees when both are within 16 blocks. He still weighs his chances in combat.
+- With Share Supplies, Borya looks for hungry or injured friends within 8 blocks.
+  His owner gets first choice. He shares up to two portions each minute and keeps at least two.
+- Below 4 trust or while upset with a player, Borya stops following them.
+  If they approach within 5 blocks while he is free, he tries to move away.
+
 ## Languages
 
-The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English
-(`en_us`, `en_gb` and other `en_*`) gets English. The code is ready for other languages: a translation is looked up by the language code
-(`fr_fr` → `fr`, `pt_br` → `pt`…), and whatever it lacks is shown in English, then in Russian.
+Borya’s dialogue and the interface support eight languages — Russian, English, French, Portuguese,
+German, Chinese, Japanese and Vietnamese (`vi_vn`). Brazilian and European Portuguese share dialogue
+and interface text. Missing translations fall back to English, then Russian.
 On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
 Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
 The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).

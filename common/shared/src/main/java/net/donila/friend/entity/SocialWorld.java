@@ -38,12 +38,6 @@ final class SocialWorld {
         return new SocialWorld(who, id == null ? null : who.level().getPlayerByUUID(id));
     }
 
-    static SocialWorld visitor(BoryaEntity who, UUID owner) {
-        Player nearby = who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), 6,
-            e -> e instanceof Player && e.isAlive() && !e.isSpectator() && !e.getUUID().equals(owner) && who.hasLineOfSight(e));
-        return new SocialWorld(who, nearby);
-    }
-
     boolean raining() { return level.isRaining(); }
 
     static String dimension(BoryaEntity who) { return who.level().dimension().location().toString(); }

@@ -5,7 +5,6 @@ import net.donila.friend.entity.CompanionLooks;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.entity.WalkerEntity;
@@ -44,12 +43,6 @@ public class BoryaRenderer extends WalkerRenderer {
         if (coat == null) return color;
         int dye = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(coat);
         return CompanionLooks.tintArgb(color, dye);
-    }
-
-    @Override
-    protected void setupRotations(AvatarRenderState state, PoseStack stack, float bodyRot, float scale) {
-        super.setupRotations(state, stack, bodyRot, scale);
-        stack.rotate(Axis.YP.rotationDegrees(((WalkerRenderState)state).spin));
     }
 
     @Override

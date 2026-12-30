@@ -55,9 +55,12 @@ final class CompanionBehavior {
         if (hit.player.isSpectator() || !who.isAlive() || who.inFaint()) return;
         long now = who.behaviorTime();
         if (FriendshipMind.forgiveCombatHit(who, hit.player)) return;
-        int threshold = FriendshipMind.hitThreshold(who, hit.player);
-        int hits = who.playerHits.hit(CompanionWorld.id(hit.player), now, threshold);
-        LivingSocial.record(who, CompanionWorld.id(hit.player), hits >= threshold ? "attack" : "hit", "");
+        java.util.UUID player = CompanionWorld.id(hit.player);
+        int threshold = who.playerHits.threshold(player, now,
+            who.relations().hitThreshold(player, FriendshipMind.hitThreshold(who, hit.player)));
+        int hits = who.playerHits.hit(player, now, threshold);
+        who.relations().hit(player, now);
+        LivingSocial.record(who, player, hits >= threshold ? "attack" : "hit", "");
         if (hits >= threshold) {
             who.pouts(hit.player, now + 1200L);
             if (hits == threshold && who.ordered) {
@@ -80,7 +83,8 @@ final class CompanionBehavior {
         if (elapsed < 6L || elapsed < 160L && who.bubble().my(who.grumbling)) return;
         Object speaker = who.bubble().whose();
         if (speaker != null && speaker != who.grumbling || who.inFaint() || who.isSleeping()
-                || !who.changeDueWhomDat.isAlive() || !who.sameWorldAs(who.changeDueWhomDat)) {
+                || !who.changeDueWhomDat.isAlive() || !who.sameWorldAs(who.changeDueWhomDat)
+                || who.keepsDistance(CompanionWorld.id(who.changeDueWhomDat))) {
             who.changeDueWhomDat = null;
             who.changeDueCaughtUpWith = -1L;
             return;

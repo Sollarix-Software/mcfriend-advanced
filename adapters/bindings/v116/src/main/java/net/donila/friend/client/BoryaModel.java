@@ -108,17 +108,7 @@ extends PlayerEntityModel<WalkerEntity> {
         boolean helmet = wearer != null && wearer.helmetHidesEars();
         int style = wearer == null || helmet ? 0 : wearer.earStyle();
         int skin = wearer != null && wearer.baseSkin() >= 0 ? wearer.baseSkin() : LocalCoats.selected();
-        int selected = EarMotion.selected(style, skin);
-        this.hat.visible = selected == 0 && !helmet;
-        for (int i = 0; i < ears.length; ++i) {
-            ModelPart ear = ears[i];
-            ear.visible = selected == EarMotion.shape(i);
-            if (!ear.visible) continue;
-            earMotion.pose(i, style, expression, wearer.previewingEars() ? EarPreview.age() : time);
-            ear.pitch = earMotion.pitch;
-            ear.yaw = earMotion.yaw;
-            ear.roll = earMotion.roll;
-        }
+        poseEars(style, skin, helmet, expression, wearer != null && wearer.previewingEars() ? EarPreview.age() : time);
         this.poseTail(who, step2, span, time, expression);
         if (who.getPose() == EntityPose.SLEEPING) {
             rightArm.yaw = leftArm.yaw = rightLeg.yaw = leftLeg.yaw = 0F;
@@ -172,6 +162,33 @@ extends PlayerEntityModel<WalkerEntity> {
      */
     private void poseTail(WalkerEntity who, float step, float span, float time, int expression) {
         motion.tail(step, span, time, this.tuck, who.getPose() == EntityPose.SLEEPING, true, expression);
+        applyTail();
+    }
+
+    void preview(float time, float yaw, float pitch, int style, int skin, int expression) {
+        head.yaw = yaw;
+        head.pitch = pitch;
+        hat.copyTransform(head);
+        poseEars(style, skin, false, expression, time);
+        motion.tail(0, 0, time, 0, false, true, expression);
+        applyTail();
+    }
+
+    private void poseEars(int style, int skin, boolean helmet, int expression, float age) {
+        int selected = EarMotion.selected(style, skin);
+        this.hat.visible = selected == 0 && !helmet;
+        for (int i = 0; i < ears.length; ++i) {
+            ModelPart ear = ears[i];
+            ear.visible = selected == EarMotion.shape(i);
+            if (!ear.visible) continue;
+            earMotion.pose(i, style, expression, age);
+            ear.pitch = earMotion.pitch;
+            ear.yaw = earMotion.yaw;
+            ear.roll = earMotion.roll;
+        }
+    }
+
+    private void applyTail() {
         tail1.pitch = motion.tail1X;
         tail1.yaw = motion.tail1Y;
         tail1.roll = 0;

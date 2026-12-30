@@ -43,10 +43,6 @@ final class BranchCatalog {
             "Грядки", "Боря помогает на грядках. Открывает ветку садовничества."));
         node.add(node(BoryaSkills.BEAST, 2, 3, "wheat",
             "Звери", "Боря разводит и стрижёт зверей. Открывает ветку животноводства."));
-        if (recovery) {
-            node.add(recoveryNode(BoryaSkills.FIRST_AID, 2, "ghast_tear"));
-            node.add(recoveryNode(BoryaSkills.RETURN_ITEMS, 3, "recovery_compass"));
-        }
         node.add(node(BoryaSkills.BAG_II, 3, 1, "chest",
             "Мешок II", "Уровень II — 18 обычных ячеек вместо 9."));
         if (recovery) {

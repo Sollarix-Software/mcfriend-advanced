@@ -28,6 +28,7 @@ public final class TalkCommand {
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("mcfriend")
+                            .then(Commands.literal("relation").executes(TalkCommand::relation))
                             .then(
                                 Commands.literal("answer")
                                     .then(
@@ -38,6 +39,20 @@ public final class TalkCommand {
                         .then(Commands.literal("talk").executes(TalkCommand::test))
                 )
             );
+    }
+
+    private static int relation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        BoryaEntity who = Conversation.nearestVisible(
+            player.serverLevel().getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(10)),
+            player::distanceTo, player::hasLineOfSight);
+        if (who == null) {
+            player.sendSystemMessage(Component.literal(PlayerLanguage.tr(player, "Бори рядом нет")));
+            return 0;
+        }
+        player.sendSystemMessage(Component.translatable(who.relations().descriptionKey(player.getUUID()),
+            who.getName(), who.relations().scoreText(player.getUUID())));
+        return 1;
     }
 
     private static int answer(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

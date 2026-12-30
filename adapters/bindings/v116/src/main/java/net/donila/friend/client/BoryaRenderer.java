@@ -37,15 +37,6 @@ extends WalkerRenderer {
     }
 
     @Override
-    protected void setupTransforms(WalkerEntity who, MatrixStack stack, float bob, float bodyRot, float partial) {
-        super.setupTransforms(who, stack, bob, bodyRot, partial);
-        if (who instanceof net.donila.friend.entity.BoryaEntity) {
-            float spin = ((net.donila.friend.entity.BoryaEntity)who).dyeSpin(partial);
-            stack.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(spin));
-        }
-    }
-
-    @Override
     public Vec3d getPositionOffset(WalkerEntity who, float share2Frame) {
         return who.isInSneakingPose() ? new Vec3d(0.0, -0.125, 0.0) : super.getPositionOffset(who, share2Frame);
     }

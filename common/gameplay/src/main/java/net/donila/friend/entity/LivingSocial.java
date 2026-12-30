@@ -104,8 +104,11 @@ public final class LivingSocial {
         long now = who.behaviorTime();
         for (UUID id : players) {
             if (life.contact(id) == null) record(who, id, "meet", SocialWorld.name(who, id));
-            life.encounter(id, SocialWorld.name(who, id), false, now);
+            Contact player = life.encounter(id, SocialWorld.name(who, id), false, now);
+            int before = player.points();
             life.change(id, "game", now);
+            // The daily cap on friendship also limits the trust gained in repeated rounds.
+            if (player.points() > before) who.relations().response(id, 0.5, false, now);
         }
         for (BoryaEntity other : companions) {
             if (other == who) continue;
@@ -153,8 +156,14 @@ public final class LivingSocial {
         }
     }
 
-    private static String bond(UUID viewer, Contact contact) {
-        return tr(viewer, LEVELS[contact.level()]) + "  " + contact.points() + "/100";
+    private static String bond(BoryaEntity who, UUID viewer, UUID id, Contact contact) {
+        int level = contact.level();
+        if (!contact.companion && who.relations().knows(id)) {
+            // Trust governs the way a player is addressed. Shared history has a separate, longer scale.
+            int trust = who.relations().trust(id).level();
+            level = trust < 2 ? 0 : trust == 2 ? Math.min(3, Math.max(2, level)) : trust + 1;
+        }
+        return tr(viewer, LEVELS[level]) + "  " + contact.points() + "/100";
     }
 
     /** Serialize only the viewer's slice. The client never receives hidden records or world coordinates. */
@@ -174,7 +183,7 @@ public final class LivingSocial {
         for (Map.Entry<UUID, Contact> e : life.contacts.entrySet()) {
             Contact contact = e.getValue();
             if (owner || e.getKey().equals(viewer)) {
-                friends.add((contact.companion ? "◆ " : "") + contact.name + " · " + bond(viewer, contact));
+                friends.add((contact.companion ? "◆ " : "") + contact.name + " · " + bond(who, viewer, e.getKey(), contact));
             }
         }
         snapshot.putStrings("Friends", friends);
@@ -220,7 +229,7 @@ public final class LivingSocial {
         if (w.edible()) option(choices, viewer, "feed", "Угостить", social);
         if (c != null) {
             option(choices, viewer, "bond", "Как мы ладим?", social);
-            if (c.points() < 0) option(choices, viewer, "peace", "Извиниться", social);
+            if (c.points() < 0 || who.relations().avoids(viewer)) option(choices, viewer, "peace", "Извиниться", social);
         }
         if (life.dreamDay >= 0 && (manager || viewer.equals(life.dreamFriend))) {
             option(choices, viewer, "dream", "Что тебе снилось?", social);
@@ -280,11 +289,12 @@ public final class LivingSocial {
                 return true;
             case "life_bond":
                 if (c == null) return false;
-                w.tell(bond(actor, c));
+                w.tell(bond(who, actor, actor, c));
                 return true;
             case "life_peace":
-                if (c == null || c.points() >= 0 || now < c.nextPet) return false;
+                if (c == null || now < c.nextPet || (c.points() >= 0 && !who.relations().avoids(actor))) return false;
                 c.nextPet = now + 1200;
+                who.relations().apologized(actor);
                 record(who, actor, "peace", "");
                 tell(w, "Ладно. Давай мириться.");
                 return true;
@@ -315,6 +325,7 @@ public final class LivingSocial {
                     tell(w, "В мешке нет места.");
                     return true;
                 }
+                who.relations().gift(actor, w.edible(), now);
                 w.consume();
                 received(who, actor, held);
                 who.earReaction(EarStyle.JOY, 45);
@@ -324,13 +335,15 @@ public final class LivingSocial {
             case "life_talk":
                 if (who.isSleeping() || (c != null && now < c.nextTalk)) return false;
                 boolean returning = c != null && now - c.seen >= SocialLife.DAY * 5;
+                who.relations().see(actor, now);
+                who.relations().greeted(actor);
                 record(who, actor, "talk", "");
                 life.contact(actor).nextTalk = now + 40;
                 who.startGesture(BoryaGesture.WAVE);
                 if (c == null) tell(w, life.has(Trait.SHY) ? "Привет… Ты к нам в гости?" : "Привет! Давай знакомиться!");
-                else if (c.points() < -20) tell(w, "Давай сегодня без твоих шуточек.");
+                else if (who.keepsDistance(actor)) tell(w, "Давай сегодня без твоих шуточек.");
                 else if (returning) tell(w, "Ты вернулся! Я уже соскучился.");
-                else if (c.level() >= 4) tell(w, "Рад тебя видеть! Сыграем ещё?");
+                else if (who.relations().friend(actor)) tell(w, "Рад тебя видеть! Сыграем ещё?");
                 else if (c.level() >= 2 && !c.name.isEmpty()) w.tell(c.name + "! " + tr(actor, trLine(life, now)));
                 else tell(w, trLine(life, now));
                 return true;
@@ -357,24 +370,19 @@ public final class LivingSocial {
         }
     }
 
-    private static void greetVisitor(BoryaEntity who, UUID owner, SocialLife life, long now) {
-        if (!who.freeForMeeting() || who.bubble().say() || !net.donila.friend.mind.Settings.get().companionMeetings) return;
-        SocialWorld guest = SocialWorld.visitor(who, owner);
-        if (!guest.close(6)) return;
-        UUID id = guest.id();
+    /** Share the per-player greeting window with ordinary greetings, including on busy servers. */
+    static boolean greetVisitor(BoryaEntity who, UUID id, long now) {
+        if (id.equals(SharedAccess.owner(who)) || who.keepsDistance(id)) return false;
+        SocialLife life = story(who);
         Contact c = life.contact(id);
-        if (c == null && !life.has(Trait.OUTGOING) || c != null && now - c.seen < SocialLife.DAY) return;
-        if (c != null && c.level() == 0) {
-            who.earReaction(EarStyle.SAD, 60);
-            c.seen = now;
-            return;
-        }
-        if (c != null && c.level() < 2) return;
+        if (c == null ? !life.has(Trait.OUTGOING)
+                : now - c.seen < SocialLife.DAY || !who.relations().friend(id)) return false;
+        SocialWorld guest = SocialWorld.visit(who, id);
+        if (!guest.close(6)) return false;
         String line = c == null ? "Привет! Давай знакомиться!" : now - c.seen >= 5 * SocialLife.DAY
-            ? "Ты вернулся! Я уже соскучился." : c.level() >= 4 ? "Рад тебя видеть! Сыграем ещё?" : "Привет!";
+            ? "Ты вернулся! Я уже соскучился." : "Рад тебя видеть! Сыграем ещё?";
         guest.tell((c == null ? "" : c.name + "! ") + tr(id, line));
-        who.startGesture(BoryaGesture.WAVE);
-        record(who, id, "greeting", "");
+        return true;
     }
 
     private static String trLine(SocialLife life, long now) {
@@ -476,7 +484,6 @@ public final class LivingSocial {
         if (now < who.life.nextVisit) return;
         who.life.nextVisit = now + 200;
         UUID ownerId = SharedAccess.owner(who);
-        greetVisitor(who, ownerId, life, now);
         if (ownerId == null) return;
         SocialWorld w = SocialWorld.visit(who, ownerId);
         if (!w.close(16)) return;

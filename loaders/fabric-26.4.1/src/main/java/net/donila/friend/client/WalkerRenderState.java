@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 public class WalkerRenderState extends AvatarRenderState {
     java.util.List<net.minecraft.util.FormattedCharSequence> speech = java.util.List.of();
     float tailBlend;
-    float spin;
     int coat = WalkerAppearance.NO_COAT;
     int baseSkin;
     int earStyle, earExpression;

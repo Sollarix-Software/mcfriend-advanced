@@ -162,7 +162,10 @@ public final class Enemies extends ThreatWatch<Entity, Mob, Player, Vec3, BlockP
     BlockPos feet(Mob mob) { return mob.blockPosition(); }
     double playerSquared(Mob mob, Player you) { return mob.distanceToSqr(you); }
     Player owner(BoryaEntity who, double radius) { return who.nearbyOwner(radius); }
-    boolean spectator(Player player) { return player.isSpectator(); }
+    Player asPlayer(Object target) { return target instanceof Player ? (Player)target : null; }
+    UUID playerId(Player player) { return ErrandWorld.id(player); }
+    boolean activePlayer(BoryaEntity who, Player player) { return ErrandWorld.activePlayer(who, player); }
+    double playerRange(BoryaEntity who, Player player) { return who.distanceTo(player); }
     boolean closeRange(Mob mob) { return Confidence.RULES.close(mob); }
     int attackAge(Player you) { return you.tickCount - you.getLastHurtMobTimestamp(); }
     Mob lastAttacked(Player you) {
@@ -182,7 +185,6 @@ public final class Enemies extends ThreatWatch<Entity, Mob, Player, Vec3, BlockP
     void flinch(BoryaEntity who, Mob mob) { who.eyes().flinch(eye(mob), 2); }
     boolean visiblePlayer(BoryaEntity who, Player you) { return Sights.sawParts2(who, you); }
     void guard(BoryaEntity who, Entity entity) { who.eyes().guards2(entity); }
-    boolean isPlayer(Object target) { return target instanceof Player; }
     String name(Mob mob) { return mob.getName().getString(); }
 
     static boolean behindUs(Player you, Mob m) {
