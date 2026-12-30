@@ -4,7 +4,7 @@ name: release
 # Не срабатывает на PR и main.
 #
 # При ручном запуске rehearse проверяет полную сборку по выбранному ref
-# без публикации. Без rehearse повторяются только шаги внешних площадок
+# без публикации. Без rehearse повторяются только выбранные внешние шаги
 # для уже опубликованного тега. GitHub-релиз вручную не меняется.
 #
 # Порядок из-за immutable releases:
@@ -41,6 +41,15 @@ on:
         description: "Проверить сборку всего релиза без публикации"
         type: boolean
         default: false
+      destination:
+        description: "Площадка для повтора без сборки (all повторно отправит и уведомление в Discord)"
+        type: choice
+        default: all
+        options:
+          - all
+          - modrinth
+          - curseforge
+          - discord
 
 concurrency:
   group: release-${{ inputs.rehearse && 'check-' || '' }}${{ inputs.tag || github.ref_name }}
@@ -364,7 +373,8 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success')
-        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse
+            && (inputs.destination == 'all' || inputs.destination == 'modrinth'))
       )
     steps:
       - uses: actions/checkout@v4
@@ -394,7 +404,8 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success' && needs.publish-modrinth.result != 'cancelled')
-        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse
+            && (inputs.destination == 'all' || inputs.destination == 'curseforge'))
       )
     steps:
       - uses: actions/checkout@v4
@@ -425,7 +436,8 @@ jobs:
       always()
       && (
         (github.event_name == 'push' && needs.publish.result == 'success')
-        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse)
+        || (github.event_name == 'workflow_dispatch' && !inputs.rehearse
+            && (inputs.destination == 'all' || inputs.destination == 'discord'))
       )
     steps:
       - uses: actions/checkout@v4
