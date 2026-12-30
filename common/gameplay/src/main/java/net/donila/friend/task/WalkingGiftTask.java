@@ -43,6 +43,7 @@ abstract class WalkingGiftTask implements Task {
         if (!FriendshipProgress.unlocked() || !ErrandWorld.server(who) || WalkGifts.offered(who)) return false;
         owner.player = FriendshipOwner.owner(who);
         return owner.player != null && FriendshipEvents.active(FriendshipRules.WALK_GIFTS, who, owner.player)
+            && !who.keepsDistance(ErrandWorld.id(owner.player))
             && FriendshipProgress.lastGiftDay() != day(who)
             && !who.byHome() && who.distanceTo(owner.player) <= 6.0;
     }
@@ -55,6 +56,7 @@ abstract class WalkingGiftTask implements Task {
     @Override
     public void tick(BoryaEntity who) {
         if (owner.player == null || !owner.player.isAlive() || !ErrandWorld.sameLevel(owner.player, who)
+            || who.keepsDistance(ErrandWorld.id(owner.player))
             || !FriendshipOwner.perkFor(who, owner.player) || !ErrandWorld.server(who)) {
             end(who);
             return;

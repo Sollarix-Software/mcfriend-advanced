@@ -227,6 +227,7 @@ abstract class IdleRoutine<Pos, Point, Key> implements Task {
     abstract Key visibleSky(BoryaEntity who);
     final void findPlayer(BoryaEntity who) {
         focus.player = home2 ? null : who.nearbyOwner(FAR);
+        if (focus.player != null && who.keepsDistance(ErrandWorld.id(focus.player))) focus.player = null;
     }
     abstract boolean seesPlayer(BoryaEntity who);
 

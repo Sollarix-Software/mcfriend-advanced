@@ -43,6 +43,9 @@ final class CompanionHooks {
 
     static void gift(BoryaEntity who, BoryaEntity.Gift gift) {
         if (gift.player == null || gift.stack.isEmpty()) return;
+        if (who.serverSide() && !gift.player.isSpectator()) {
+            who.relations().gift(CompanionWorld.id(gift.player), net.donila.friend.food.Food.edible(gift.stack), who.behaviorTime());
+        }
         Task task = who.tasks().current();
         who.diary().write(who.behaviorTime(), BoryaEntity.GAVE, gift.name(), gift.id(), gift.stack.getCount(),
             task == null ? "" : task.name());

@@ -102,7 +102,8 @@ abstract class SleepCycle implements Task {
     private void returnBlow(BoryaEntity who, long now) {
         ErrandWorld.Recipient attacker = new ErrandWorld.Recipient();
         attacker.player = Sleep.attackingPlayer(who);
-        boolean retaliated = attacker.player != null && who.hitInSleep(now) >= 3;
+        boolean retaliated = attacker.player != null && who.hitInSleep(now) >= 3
+            && !who.keepsDistance(ErrandWorld.id(attacker.player));
         if (retaliated) {
             who.hitInSleepForgets();
             who.hurtTo(now + WOKE_HIM);

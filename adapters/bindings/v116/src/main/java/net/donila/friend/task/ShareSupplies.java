@@ -3,7 +3,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.skills.FriendshipOwner;
-import net.donila.friend.skills.FriendshipEvents;
 import net.donila.friend.skills.FriendshipRules;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -20,7 +19,9 @@ import net.minecraft.block.BlockState;
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 final class ShareSupplies extends SupplySharing<PlayerEntity> {
     @Override PlayerEntity player(BoryaEntity who) { return FriendshipOwner.owner(who); }
-    @Override boolean active(BoryaEntity who, PlayerEntity player) { return FriendshipEvents.active(FriendshipRules.SHARE_SUPPLIES, who, player); }
+    @Override Iterable<? extends PlayerEntity> players(BoryaEntity who) { return CampWorld.guests(who); }
+    @Override java.util.UUID id(PlayerEntity player) { return ErrandWorld.id(player); }
+    @Override boolean active(BoryaEntity who, PlayerEntity player) { return ErrandWorld.activePlayer(who, player); }
     @Override boolean present(BoryaEntity who, PlayerEntity player) { return FriendshipOwner.perkFor(who, player); }
     @Override double distance(BoryaEntity who, PlayerEntity player) { return who.distanceTo(player); }
     @Override boolean visible(BoryaEntity who, PlayerEntity player) { return who.canSee(player); }

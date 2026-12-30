@@ -103,6 +103,19 @@ public final class InteractionAcceptance {
 
     private static void friendshipCatalog() {
         LineCatalog<String> catalog = new LineCatalog<>(id -> id, id -> id, id -> "minecraft");
+        catalog.topics.removeIf(topic -> !topic.startsWith("relation_"));
+        catalog.load(Collections.emptySet(), Collections.emptySet(), Collections.emptySet(), Collections.emptySet());
+        for (String suffix : Arrays.asList("first", "known", "warm", "close", "wary", "distrust")) {
+            List<Lines.SpokenLine> greetings = catalog.lines.get("relation_" + suffix);
+            check(greetings != null && !greetings.isEmpty(), "missing greeting " + suffix);
+            for (Lines.SpokenLine line : greetings) {
+                Lines.Piece part = Dialogue.phrase(line, 1, "voice", "start", false)
+                    .putUnder(Collections.singletonMap("player", "aliCe_7")).piece2().get(0);
+                check(part.textFor("ru_ru").contains("aliCe_7") && part.textFor("en_us").contains("aliCe_7"),
+                    "literal player name in greeting " + suffix);
+            }
+        }
+        catalog = new LineCatalog<>(id -> id, id -> id, id -> "minecraft");
         List<String> topics = Arrays.asList("food", "torch", "creeper", "lava", "cliff", "loot_saved", "loot_return",
             "loot_chest", "loot_bag", "loot_partial", "gift", "purr", "careful", "apology", "treat");
         catalog.topics.removeIf(topic -> !topic.startsWith("friendship_"));

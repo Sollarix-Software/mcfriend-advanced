@@ -4,7 +4,6 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.skills.FriendshipOwner;
-import net.donila.friend.skills.FriendshipEvents;
 import net.donila.friend.skills.FriendshipRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +20,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Делится едой и факелами из мешка, оставляя себе запас. */
 final class ShareSupplies extends SupplySharing<Player> {
     @Override Player player(BoryaEntity who) { return FriendshipOwner.owner(who); }
-    @Override boolean active(BoryaEntity who, Player player) { return FriendshipEvents.active(FriendshipRules.SHARE_SUPPLIES, who, player); }
+    @Override Iterable<? extends Player> players(BoryaEntity who) { return CampWorld.guests(who); }
+    @Override java.util.UUID id(Player player) { return ErrandWorld.id(player); }
+    @Override boolean active(BoryaEntity who, Player player) { return ErrandWorld.activePlayer(who, player); }
     @Override boolean present(BoryaEntity who, Player player) { return FriendshipOwner.perkFor(who, player); }
     @Override double distance(BoryaEntity who, Player player) { return who.distanceTo(player); }
     @Override boolean visible(BoryaEntity who, Player player) { return who.hasLineOfSight(player); }
@@ -66,7 +67,8 @@ final class ShareSupplies extends SupplySharing<Player> {
 
     private static void transfer(BoryaEntity who, Player player, int slot, int n) {
         ItemStack gift = HouseholdAccess.stack(who, slot).split(n);
-        if (!player.getInventory().add(gift)) {
+        player.getInventory().add(gift);
+        if (!gift.isEmpty()) {
             player.drop(gift, false);
         }
     }

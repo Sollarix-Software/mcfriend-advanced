@@ -10,8 +10,10 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 
-/** Owner defence, delayed warnings and guard attention based on shared enemy memory. */
+/** Player defence, delayed warnings and guard attention based on shared enemy memory. */
 public abstract class ThreatWatch<E, M extends E, P extends E, V, B> extends EnemyMemory<M, V> {
+    private static final double FRIEND_RANGE = 16.0;
+
     static boolean behindPlayer(double gazeX, double gazeZ, double dx, double dz) {
         double gazeLength = Math.hypot(gazeX, gazeZ);
         double distance = Math.hypot(dx, dz);
@@ -25,12 +27,36 @@ public abstract class ThreatWatch<E, M extends E, P extends E, V, B> extends Ene
 
     M protectOwner(BoryaEntity who, boolean engaged) {
         P player = owner(who, CombatSession.ON_PREP_YOU_DAT);
-        if (player == null || spectator(player)) return null;
-        M attacker = onPrepYouDat(player);
-        if (attacker != null && (engaged || saw2(attacker))) return attacker;
+        boolean helpOwner = player != null && activePlayer(who, player) && !who.keepsDistance(playerId(player));
+        M attacker = helpOwner ? onPrepYouDat(player) : null;
+        if (attacker != null && !engaged && !saw2(attacker)) attacker = null;
+        // In shared mode nearbyOwner can simply be the closest stranger.
+        if (attacker != null && who.ownerId().isPresent()) return attacker;
+        M danger = friendAttacker(who);
+        if (danger != null || !helpOwner) return danger;
+        if (attacker != null) return attacker;
         M recent = lastAttacked(player);
         return recent != null && attackAge(player) <= FIGHT_HIM && alive(recent)
             && hostile(recent) && saw2(recent) ? recent : null;
+    }
+
+    // A friend's own attacks never nominate a target. Intervene only while a
+    // known hostile is actually targeting them, even if the owner is absent.
+    private M friendAttacker(BoryaEntity who) {
+        M nearest = null;
+        double best = Double.MAX_VALUE;
+        for (M mob : angry2) {
+            if (!alive(mob) || removed(mob) || !sameWorld(who, mob) || distance(mob, who) > FRIEND_RANGE) continue;
+            P victim = asPlayer(target(mob));
+            if (victim == null || !who.isFriend(playerId(victim)) || !activePlayer(who, victim)
+                    || playerRange(who, victim) > FRIEND_RANGE || !saw2(mob) || !hostile(mob)) continue;
+            double gap = playerSquared(mob, victim);
+            if (gap < best) {
+                nearest = mob;
+                best = gap;
+            }
+        }
+        return nearest;
     }
 
     boolean mayEngage(BoryaEntity who, M mob) {
@@ -301,7 +327,10 @@ public abstract class ThreatWatch<E, M extends E, P extends E, V, B> extends Ene
     abstract B feet(M mob);
     abstract double playerSquared(M mob, P you);
     abstract P owner(BoryaEntity who, double radius);
-    abstract boolean spectator(P player);
+    abstract P asPlayer(Object target);
+    abstract UUID playerId(P player);
+    abstract boolean activePlayer(BoryaEntity who, P player);
+    abstract double playerRange(BoryaEntity who, P player);
     abstract boolean closeRange(M mob);
     abstract int attackAge(P you);
     abstract M lastAttacked(P you);
@@ -318,7 +347,7 @@ public abstract class ThreatWatch<E, M extends E, P extends E, V, B> extends Ene
     abstract void flinch(BoryaEntity who, M mob);
     abstract boolean visiblePlayer(BoryaEntity who, P you);
     abstract void guard(BoryaEntity who, E entity);
-    abstract boolean isPlayer(Object target);
+    boolean isPlayer(Object target) { return asPlayer(target) != null; }
     abstract String name(M mob);
 
     static <T> boolean alternative(T goal, boolean player, java.util.function.Supplier<T> closestPlayer,

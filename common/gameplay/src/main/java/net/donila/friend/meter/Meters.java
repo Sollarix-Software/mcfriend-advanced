@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.donila.friend.entity.PlayerRelations;
 import net.donila.friend.nodes.built.Belts;
 import net.donila.friend.platform.CompanionTag;
 
@@ -26,7 +27,7 @@ public final class Meters implements CompanionTag.Stored {
     public static Meters forBorya(double satietyPerMinute, double attentionPerMinute, double energyPerMinute) {
         Meters meters = new Meters();
         meters.add(new Meter("сытость", 0.0, 10.0, 10.0, satietyPerMinute, Belts.of("сытость")));
-        meters.add(new Meter("отношения", 0.0, 10.0, 5.0, 0.0, Belts.of("отношения")));
+        meters.add(PlayerRelations.neutral());
         meters.add(new Meter("желание внимания", 0.0, 10.0, 0.0, -attentionPerMinute, Belts.of("желание внимания")));
         meters.add(new Meter("энергия", 0.0, 10.0, 10.0, energyPerMinute, 1.0, 3.0, 5.0));
         return meters;
