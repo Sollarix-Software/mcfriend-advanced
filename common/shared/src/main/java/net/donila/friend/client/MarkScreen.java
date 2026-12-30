@@ -53,9 +53,12 @@ public final class MarkScreen extends Screen {
         this.setInitialFocus(this.floor);
         this.addRenderableWidget(
             Button.builder(Component.translatable("mcfriend.mark.save"), button -> this.onClose())
-                .bounds(this.width / 2 - 60, withTop + 80 + 8, 120, 20)
+                .bounds(left, withTop + 88, width / 2 - 3, 20)
                 .build()
         );
+        this.addRenderableWidget(Button.builder(Component.translatable("mcfriend.report.title"),
+            button -> this.minecraft.setScreen(new ModSettingsScreen(this, this.floor.getValue())))
+            .bounds(left + width / 2 + 3, withTop + 88, width / 2 - 3, 20).build());
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

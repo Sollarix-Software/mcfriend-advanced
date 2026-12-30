@@ -42,11 +42,27 @@ if (checkout != null && new File(checkout, '.git').exists()) {
     }.standardOutput.asText.get().trim()
 }
 
+// Only the public relay URL belongs in the client. Never package GitHub credentials.
+def reportUrl = providers.environmentVariable('MCFRIEND_REPORT_URL').getOrElse('').trim()
+if (reportUrl) {
+    def uri = new URI(reportUrl)
+    if (uri.scheme != 'https' || !uri.host || uri.rawUserInfo != null || uri.rawQuery != null ||
+            uri.rawFragment != null || uri.rawPath != '/v1/reports') {
+        throw new GradleException('MCFRIEND_REPORT_URL must be https://<host>/v1/reports')
+    }
+}
+def reportTarget = providers.provider {
+    project.findProperty('mcFriendTarget') ?: project.findProperty('port') ?: project.projectDir.name
+}
 tasks.named('processResources') {
     inputs.property 'buildRevision', revision
+    inputs.property 'reportTarget', reportTarget
+    inputs.property 'reportUrl', reportUrl
     doLast {
         def stamp = new File(destinationDir, 'assets/mcfriend/beta.txt')
         stamp.parentFile.mkdirs()
         stamp.setText(revision + '\n', 'UTF-8')
+        new File(destinationDir, 'mcfriend-report.properties').setText(
+            "target=${reportTarget.get()}\nurl=${reportUrl}\n", 'UTF-8')
     }
 }

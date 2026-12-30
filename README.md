@@ -204,7 +204,13 @@ Details are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) and [`docs/REVIEW.
 A port to a new loader or version lives in `loaders/` or `adapters/`, and the shared code
 is not touched without need.
 
-Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+**Found a bug?** Press `B` or open Borya Settings, then select **Report a bug**.
+Describe what happened, what you expected and how to reproduce it. Review the
+report before publishing it as a **public** [GitHub issue](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+The game adds the build, mod version and play context. Logs stay local.
+Builds without a configured reporting service let you copy the report.
+
+Suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
 How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Authors and license

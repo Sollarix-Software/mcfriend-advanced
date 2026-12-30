@@ -31,6 +31,7 @@ permissions:
 
 env:
   CANDIDATE: ${{ inputs.candidate || false }}
+  MCFRIEND_REPORT_URL: ${{ vars.MCFRIEND_REPORT_URL }}
 
 jobs:
   check-common-purity:
@@ -92,6 +93,9 @@ jobs:
 
       - name: Validate dialogue and interface translations
         run: python3 tools/check_lang.py
+
+      - name: Test in-game bug reports with a local relay and mocked GitHub
+        run: python3 tools/bug_reports/test_app.py
 
       - name: Проверить, что common/ не знает про лоадеры
         shell: bash

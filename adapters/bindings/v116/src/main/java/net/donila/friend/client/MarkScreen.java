@@ -58,7 +58,11 @@ extends Screen {
         this.addButton(this.floor);
         this.setFocused(this.floor);
         this.floor.setTextFieldFocused(true);
-        this.addButton(new ButtonWidget(this.width / 2 - 60, withTop + 80 + 8, 120, 20, (Text)new TranslatableText((String)"mcfriend.mark.save"), button -> this.onClose()));
+        this.addButton(new ButtonWidget(left, withTop + 88, width / 2 - 3, 20,
+            new TranslatableText("mcfriend.mark.save"), button -> this.onClose()));
+        this.addButton(new ButtonWidget(left + width / 2 + 3, withTop + 88, width / 2 - 3, 20,
+            new TranslatableText("mcfriend.report.title"),
+            button -> this.client.openScreen(new ModSettingsScreen(this, this.floor.getText()))));
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

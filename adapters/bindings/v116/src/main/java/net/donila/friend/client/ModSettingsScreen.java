@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.BoryaPreferences;
 import net.donila.friend.settings.IntegrationOptions;
@@ -89,11 +90,69 @@ public final class ModSettingsScreen extends Screen {
         companionName = null;
         hinted.clear();
         hintText.clear();
+        reportLabels.clear();
+        preview.clear();
         panel.init(this.width, this.height);
     }
 
     void action(int x, int y, int w, String key, Runnable action) {
         addButton(new ButtonWidget(x, y, w, 20, new TranslatableText(key), button -> action.run()));
+    }
+
+    private final List<Consumer<MatrixStack>> reportLabels = new ArrayList<>();
+    private final List<OrderedText> preview = new ArrayList<>();
+
+    ModSettingsScreen(Screen parent, String mark) {
+        this(parent, false, View.REPORT);
+        panel.report = new ReportPanel(this, mark, MinecraftClient.getInstance().world == null ? "menu"
+            : panel.remote ? "server" : "singleplayer");
+    }
+
+    void openReport() {
+        this.client.openScreen(new ModSettingsScreen(this, ""));
+    }
+
+    void copyReport(String text) {
+        this.client.keyboard.setClipboard(text);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (panel.report != null) panel.report.tick();
+    }
+
+    int reportLabel(int y, String key, Object... args) {
+        Text label = new TranslatableText(key, args);
+        reportLabels.add(graphics -> drawWrapped(graphics, label, y, 0xFFFFD966));
+        return y + textRenderer.wrapLines(label, panel.innerW()).size() * ReportPanel.LINE_HEIGHT;
+    }
+
+    void reportField(int y, String key, int limit, String value, Consumer<String> edit) {
+        Text label = new TranslatableText(key);
+        reportLabels.add(graphics -> textRenderer.draw(graphics, label, panel.innerX(), y, 0xFFC8B48A));
+        TextFieldWidget box = new TextFieldWidget(textRenderer, panel.innerX(), y + 10, panel.innerW(), 18, label);
+        box.setMaxLength(limit);
+        box.setText(value);
+        box.setChangedListener(edit);
+        addButton(box);
+    }
+
+    int wrapReport(BugReport report) {
+        Text summary = new TranslatableText("mcfriend.report.preview",
+            new TranslatableText(report.contextKey(), report.target, report.version),
+            report.what, report.expected, report.steps);
+        preview.addAll(textRenderer.wrapLines(summary, panel.innerW()));
+        return preview.size();
+    }
+
+    private void drawReport(MatrixStack graphics) {
+        reportLabels.forEach(label -> label.accept(graphics));
+        int y = panel.report.previewY;
+        for (int i = panel.report.firstLine; i < panel.report.lastLine; i++) {
+            textRenderer.draw(graphics, preview.get(i), panel.innerX(), y, 0xFFE6D7B8);
+            y += ReportPanel.LINE_HEIGHT;
+        }
     }
 
     void openGuide() {
@@ -207,6 +266,9 @@ public final class ModSettingsScreen extends Screen {
         drawHeader(matrices);
         super.render(matrices, mouseX, mouseY, delta);
         switch (panel.view) {
+            case REPORT:
+                drawReport(matrices);
+                break;
             case AI:
                 drawAi(matrices);
                 break;

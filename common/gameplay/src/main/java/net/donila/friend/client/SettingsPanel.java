@@ -20,6 +20,7 @@ final class SettingsPanel {
     final boolean onboarding;
     final boolean remote;
     View view;
+    ReportPanel report;
     private int width;
     private int height;
     int selectedSkin;
@@ -66,11 +67,12 @@ final class SettingsPanel {
         this.noteY = -1;
         this.ruleY = -1;
         row = height < 280 ? 22 : 26;
-        if (remote && view != View.HUB && view != View.APPEARANCE && view != View.WELCOME && view != View.FINISH) {
+        if (remote && view != View.HUB && view != View.APPEARANCE && view != View.WELCOME && view != View.FINISH && view != View.REPORT) {
             view = View.HUB;
         }
         switch (view) {
             case HUB: initHub(); break;
+            case REPORT: report.init(this); break;
             case WELCOME: place(64, true); nav(false, true, false); break;
             case FINISH: place(64, true); nav(true, false, true); break;
             case APPEARANCE: initAppearance(); break;
@@ -86,7 +88,8 @@ final class SettingsPanel {
     }
 
     void close() {
-        if (view == View.HUB || (onboarding && view == View.WELCOME)) screen.closeToParent();
+        if (view == View.REPORT) report.back();
+        else if (view == View.HUB || (onboarding && view == View.WELCOME)) screen.closeToParent();
         else back();
     }
 
@@ -122,7 +125,7 @@ final class SettingsPanel {
     }
 
     private void initHub() {
-        int body = remote ? row + 26 + 16 + 2 * row : 4 * row + 16 + 2 * row;
+        int body = (remote ? row + 26 : 4 * row) + 16 + 3 * row;
         place(body, false);
         int x = innerX();
         int w = innerW();
@@ -139,7 +142,8 @@ final class SettingsPanel {
         ruleY = y + 2;
         y += 16;
         screen.action(x, y, w, "mcfriend.settings.onboarding", screen::openGuide);
-        screen.action(x, y + row, w, "gui.done", screen::closeToParent);
+        screen.action(x, y + row, w, "mcfriend.report.title", screen::openReport);
+        screen.action(x, y + 2 * row, w, "gui.done", screen::closeToParent);
     }
 
     private void initAppearance() {
@@ -267,6 +271,8 @@ final class SettingsPanel {
                 return "mcfriend.settings.group.behavior";
             case INTEGRATIONS:
                 return "mcfriend.settings.group.integrations";
+            case REPORT:
+                return "mcfriend.report.title";
             case HUB:
             default:
                 return "mcfriend.settings.title";

@@ -58,6 +58,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  MCFRIEND_REPORT_URL: ${{ vars.MCFRIEND_REPORT_URL }}
+
 jobs:
   verify-version:
     name: verify-version

@@ -7,17 +7,13 @@ body:
     attributes:
       value: |
         Спасибо, что сообщаете! Сначала проверьте, что у вас последний релиз и такого Issue ещё нет.
-  - type: dropdown
+        Отчёт публичный. Удалите личные данные, адреса серверов и ключи из текста и логов.
+        Об уязвимостях [сообщайте приватно](https://github.com/Sollarix-Software/mcfriend-advanced/security/advisories/new).
+  - type: input
     id: target
     attributes:
       label: Версия и загрузчик
-      options:
-        - 1.21.1 Fabric
-        - 1.21.1 Forge
-        - 1.21.1 NeoForge
-        - 1.20.1 Forge
-        - 1.16.5 Fabric
-        - 1.16.5 Forge
+      placeholder: "1.21.1 Fabric"
     validations:
       required: true
   - type: input
@@ -34,13 +30,19 @@ body:
       options:
         - Одиночная игра
         - Сервер
+        - Главное меню
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
       label: Что произошло
-      description: И что вы ожидали вместо этого.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось
     validations:
       required: true
   - type: textarea

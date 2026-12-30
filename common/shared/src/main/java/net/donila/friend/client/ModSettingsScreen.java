@@ -5,6 +5,7 @@ import net.donila.friend.client.SettingsFlow.View;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.donila.friend.client.glow.GlowConfigScreen;
 import net.donila.friend.entity.CompanionLooks;
 import net.donila.friend.platform.ClientOnly;
@@ -104,11 +105,69 @@ public final class ModSettingsScreen extends SettingsBase {
         companionName = null;
         captions.clear();
         ai = null;
+        reportLabels.clear();
+        preview.clear();
         panel.init(this.width, this.height);
     }
 
     void action(int x, int y, int w, String key, Runnable action) {
         addPress(Component.translatable(key), button -> action.run(), x, y, w);
+    }
+
+    private final List<Consumer<GuiGraphics>> reportLabels = new ArrayList<>();
+    private final List<FormattedCharSequence> preview = new ArrayList<>();
+
+    ModSettingsScreen(Screen parent, String mark) {
+        this(parent, false, View.REPORT);
+        panel.report = new ReportPanel(this, mark, Minecraft.getInstance().level == null ? "menu"
+            : panel.remote ? "server" : "singleplayer");
+    }
+
+    void openReport() {
+        this.minecraft.setScreen(new ModSettingsScreen(this, ""));
+    }
+
+    void copyReport(String text) {
+        this.minecraft.keyboardHandler.setClipboard(text);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (panel.report != null) panel.report.tick();
+    }
+
+    int reportLabel(int y, String key, Object... args) {
+        Component label = Component.translatable(key, args);
+        reportLabels.add(graphics -> drawWrapped(graphics, label, y, 0xFFFFD966));
+        return y + this.font.split(label, panel.innerW()).size() * ReportPanel.LINE_HEIGHT;
+    }
+
+    void reportField(int y, String key, int limit, String value, Consumer<String> edit) {
+        Component label = Component.translatable(key);
+        reportLabels.add(graphics -> graphics.drawString(this.font, label, panel.innerX(), y, 0xFFC8B48A));
+        EditBox box = new EditBox(this.font, panel.innerX(), y + 10, panel.innerW(), 18, label);
+        box.setMaxLength(limit);
+        box.setValue(value);
+        box.setResponder(edit);
+        addRenderableWidget(box);
+    }
+
+    int wrapReport(BugReport report) {
+        Component summary = Component.translatable("mcfriend.report.preview",
+            Component.translatable(report.contextKey(), report.target, report.version),
+            report.what, report.expected, report.steps);
+        preview.addAll(this.font.split(summary, panel.innerW()));
+        return preview.size();
+    }
+
+    private void drawReport(GuiGraphics graphics) {
+        reportLabels.forEach(label -> label.accept(graphics));
+        int y = panel.report.previewY;
+        for (int i = panel.report.firstLine; i < panel.report.lastLine; i++) {
+            graphics.drawString(this.font, preview.get(i), panel.innerX(), y, 0xFFE6D7B8);
+            y += ReportPanel.LINE_HEIGHT;
+        }
     }
 
     void openGuide() {
@@ -235,6 +294,7 @@ public final class ModSettingsScreen extends SettingsBase {
             graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xFFC8B48A);
         }
         switch (panel.view) {
+            case REPORT -> drawReport(graphics);
             case WELCOME -> drawWrapped(graphics, Component.translatable(panel.remote
                 ? "mcfriend.settings.onboarding.welcome.server"
                 : "mcfriend.settings.onboarding.welcome"), panel.contentY, 0xFFE6D7B8);

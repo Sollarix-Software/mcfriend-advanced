@@ -180,7 +180,14 @@ cd loaders/forge-1.20.1; cmd /c "gradlew.bat runServer"
 Порт на новый лоадер или версию живёт в `loaders/` или `adapters/`, общий код при этом
 не трогается без необходимости.
 
-Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+**Нашли ошибку в игре?** Нажмите `B` или откройте «Настройки Бори», затем выберите
+«Сообщить об ошибке». Опишите проблему, ожидаемый результат и шаги для повтора.
+«Проверить» покажет текст перед публикацией. «Опубликовать» создаёт **публичный**
+[GitHub Issue](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+В сборках без подключения к сервису можно скопировать отчёт.
+[Что отправляется и как настроить сервис](docs/BUG_REPORTS.md).
+
+Предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
 Как выпускать релиз и сопровождать репозиторий — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Авторы и лицензия

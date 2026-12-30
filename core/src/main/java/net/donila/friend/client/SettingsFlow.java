@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Only local worlds expose server settings. */
 final class SettingsFlow {
-    enum View { HUB, WELCOME, APPEARANCE, AI, BEHAVIOR, INTEGRATIONS, FINISH }
+    enum View { HUB, WELCOME, APPEARANCE, AI, BEHAVIOR, INTEGRATIONS, FINISH, REPORT }
 
     private final List<View> pages;
 
