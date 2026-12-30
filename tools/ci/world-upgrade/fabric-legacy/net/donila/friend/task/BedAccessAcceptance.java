@@ -1,9 +1,11 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.okno.BoryaWindowFigure;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.BedPart;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -26,6 +28,17 @@ public final class BedAccessAcceptance {
             world.setBlockState(head, bed.with(BedBlock.PART, BedPart.HEAD), 2);
             who.setPosition(7.5, 180, 5.5);
             monster.setPosition(7.5, 180, 5.5);
+            if (BoryaWindowFigure.from(who).bed() != -1) throw new IllegalStateException("awake window pose");
+            who.setSleepingPosition(head);
+            who.setPose(EntityPose.SLEEPING);
+            if (BoryaWindowFigure.from(who).bed() != Direction.NORTH.getHorizontal())
+                throw new IllegalStateException("window lost bed facing");
+            who.setPose(EntityPose.STANDING);
+            who.clearSleepingPosition();
+            who.setPose(EntityPose.SLEEPING);
+            if (BoryaWindowFigure.from(who).bed() < 0) throw new IllegalStateException("window lost floor pose");
+            who.setPose(EntityPose.STANDING);
+            who.setPosition(7.5, 180, 5.5);
             for (boolean closed : new boolean[]{true, false}) {
                 for (BlockPos cell : new BlockPos[]{head.east(), foot.east(), head.east().up(), foot.east().up()}) {
                     world.setBlockState(cell, (closed ? Blocks.STONE : Blocks.AIR).getDefaultState(), 2);
