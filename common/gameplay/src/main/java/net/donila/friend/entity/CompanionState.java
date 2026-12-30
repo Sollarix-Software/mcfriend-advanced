@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.drop.Drops;
+import net.donila.friend.face.Trick;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeMemory;
@@ -84,10 +85,22 @@ public abstract class CompanionState extends WalkerEntity {
     public final int earExpression() {
         if (previewExpression >= 0) return previewExpression;
         BoryaEntity who = companion();
-        if (who.earPose() != EarStyle.IDLE) return who.earPose();
-        if (who.isSleeping()) return EarStyle.SLEEP;
-        if (who.inspects()) return EarStyle.INTEREST;
-        return EarStyle.mood(who.bubble().mood());
+        return EarStyle.expression(who.earPose(), who.isSleeping(), who.inspects(),
+            earsForFace(Math.abs(who.eyes().face().trick())),
+            who.bubble().text().isEmpty() ? "" : who.bubble().mood());
+    }
+
+    private static int earsForFace(int trick) {
+        switch (trick) {
+            case Trick.GLAD: return EarStyle.JOY;
+            case Trick.GRIEF: case Trick.HURT: return EarStyle.SAD;
+            case Trick.HIT: case Trick.FEAR_N: return EarStyle.FEAR;
+            case Trick.ANGRY: case Trick.UNHAPPY: return EarStyle.ANGRY;
+            case Trick.QUESTION: case Trick.SURPRISE: return EarStyle.INTEREST;
+            case Trick.LOWER_IT: case Trick.NOT_FRIGHT: return EarStyle.SHY;
+            case Trick.ALERT: case Trick.HUNT: case Trick.STRENGTH_PINCH: return EarStyle.ALERT;
+            default: return EarStyle.IDLE;
+        }
     }
 
     public final void earReaction(int reaction, int ticks) {

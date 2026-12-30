@@ -158,7 +158,7 @@ final class SettingsPanel {
         button(left + 4, bottom - 22, 18, 18, "◀", false, () -> rotation -= 30);
         button(split - 22, bottom - 22, 18, 18, "▶", false, () -> rotation += 30);
         control(left + 25, bottom - 22, preview - 50, 18, () -> ui.tr("mcfriend.ears.mood." + expression),
-            () -> false, false, null, () -> expression = (expression + 1) % (EarStyle.SLEEP + 1));
+            () -> false, false, null, () -> expression = (expression + 1) % EarStyle.EXPRESSIONS);
         control(right, bottom - 18, pane - 42, 18,
             () -> ui.tr("mcfriend.ears.shape", ui.tr("mcfriend.ears." + EarStyle.shape(flow.ears))),
             () -> false, false, null, () -> flow.ears(EarStyle.encode(

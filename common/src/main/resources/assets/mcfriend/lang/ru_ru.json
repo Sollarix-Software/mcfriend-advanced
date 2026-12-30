@@ -361,6 +361,14 @@
   "mcfriend.ears.mood.3": "Злость",
   "mcfriend.ears.mood.4": "Интерес",
   "mcfriend.ears.mood.5": "Сон",
+  "mcfriend.ears.mood.6": "Кошмар",
+  "mcfriend.ears.mood.7": "Ласка",
+  "mcfriend.ears.mood.8": "Настороже",
+  "mcfriend.ears.mood.9": "Грусть",
+  "mcfriend.ears.mood.10": "Смущение",
+  "mcfriend.ears.mood.11": "Звук слева",
+  "mcfriend.ears.mood.12": "Звук справа",
+  "mcfriend.ears.mood.13": "Дождь",
   "mcfriend.shared.failed": "Не удалось сменить хозяина общего Бори.",
   "mcfriend.shared.assigned": "Назначен новый хозяин общего Бори. Список доверенных очищен."
 }

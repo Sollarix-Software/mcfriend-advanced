@@ -30,11 +30,11 @@ public final class EarAcceptance {
                                 && v + h + d <= 64, "skin bounds");
                         });
                         motion.pose(i, style, EarStyle.IDLE, 0);
-                        float yaw = motion.yaw;
-                        for (int pose = EarStyle.IDLE; pose <= EarStyle.RAIN; ++pose) {
+                        float yaw = motion.yaw, pitch = motion.pitch, roll = motion.roll;
+                        for (int pose = EarStyle.IDLE; pose < EarStyle.EXPRESSIONS; ++pose) {
                             motion.pose(i, style, pose, 15);
                             check(Float.isFinite(motion.pitch + motion.roll + motion.yaw), "finite ear pose");
-                            if (!moving) check(motion.yaw == yaw, "disabled ear animation");
+                            if (!moving) check(motion.yaw == yaw && motion.pitch == pitch && motion.roll == roll, "disabled ear animation");
                         }
                         motion.pose(i, style, EarStyle.IDLE, 0);
                         check(motion.yaw == yaw, "pose reset for second companion");
@@ -43,8 +43,37 @@ public final class EarAcceptance {
                 }
             }
         }
+        verifyExpressions();
         verifyDreams();
         System.out.println("CI_EARS_OK");
+    }
+
+    private static void verifyExpressions() {
+        check(EarStyle.expression(EarStyle.LEFT, false, false, EarStyle.SAD, "спокойно") == EarStyle.SAD,
+            "sad face takes priority over background sound");
+        check(EarStyle.expression(EarStyle.RAIN, false, false, EarStyle.IDLE, "радость") == EarStyle.JOY,
+            "joyful voice");
+        check(EarStyle.expression(EarStyle.PET, false, false, EarStyle.FEAR, "") == EarStyle.FEAR,
+            "startled during petting");
+        check(EarStyle.expression(EarStyle.NIGHTMARE, true, false, EarStyle.SAD, "") == EarStyle.NIGHTMARE,
+            "nightmare during sleep");
+        check(EarStyle.expression(EarStyle.NIGHTMARE, false, true, EarStyle.IDLE, "") == EarStyle.INTEREST,
+            "awake and inspecting");
+        check(EarStyle.mood("урон") == EarStyle.FEAR && EarStyle.mood("злой") == EarStyle.ANGRY
+            && EarStyle.mood("обида") == EarStyle.SAD && EarStyle.mood("") == EarStyle.IDLE, "voice mapping");
+        EarMotion ears = new EarMotion();
+        for (int tick = 0; tick < 100; tick++) {
+            ears.pose(1, EarStyle.CLASSIC, EarStyle.IDLE, tick);
+            float resting = ears.roll;
+            ears.pose(1, EarStyle.CLASSIC, EarStyle.JOY, tick);
+            check(ears.roll < resting, "ears perk up");
+            ears.pose(1, EarStyle.CLASSIC, EarStyle.SAD, tick);
+            check(ears.roll > resting + .6F, "ears droop");
+            ears.pose(0, EarStyle.CLASSIC, EarStyle.SHY, tick);
+            float right = Math.abs(ears.roll);
+            ears.pose(1, EarStyle.CLASSIC, EarStyle.SHY, tick);
+            check(ears.roll > right, "one ear dips");
+        }
     }
 
     private static void verifyDreams() {

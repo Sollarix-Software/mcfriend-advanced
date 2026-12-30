@@ -72,14 +72,29 @@ final class EarMotion {
             turn += twitch;
             forward += 2.4F * (float) Math.sin(.12F * phase);
             switch (expression) {
-                case EarStyle.JOY: spread -= 9F; turn -= 7F; break;
+                case EarStyle.JOY:
+                    // Both perk up together, then flick a little out of sync.
+                    spread -= 7F + 5F * (float) Math.sin(.58F * age + .5F * side);
+                    forward += 5F * (float) Math.sin(.29F * age);
+                    turn -= 7F;
+                    break;
                 case EarStyle.ALERT: spread -= 10F; forward += 8F; break;
                 case EarStyle.INTEREST: forward += 19F; turn -= 9F; break;
                 case EarStyle.FEAR: forward -= 52F; spread += 43F; break;
                 case EarStyle.ANGRY: forward -= 31F; turn += 44F; break;
-                case EarStyle.SAD: spread += 35F; forward -= 9F; break;
-                case EarStyle.SHY: if (side > 0) spread += 34F; break;
-                case EarStyle.PET: forward -= 36F; spread += 25F; break;
+                case EarStyle.SAD:
+                    spread += 44F + 4F * (float) Math.sin(.09F * age);
+                    forward -= 12F;
+                    turn -= twitch;
+                    break;
+                case EarStyle.SHY:
+                    spread += side > 0 ? 34F : 8F;
+                    forward -= side > 0 ? 16F : 5F;
+                    break;
+                case EarStyle.PET:
+                    forward -= 36F + 7F * (float) Math.sin(.32F * age);
+                    spread += 25F;
+                    break;
                 case EarStyle.SLEEP: forward -= 24F; spread += 31F; break;
                 case EarStyle.NIGHTMARE:
                     forward -= 39F;

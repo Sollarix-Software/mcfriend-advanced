@@ -6,6 +6,7 @@ public final class EarStyle {
         FOLDED = 5, TUFTED = 6, FLUFFY = 7, BENT = 8, NOTCHED = 9, COUNT = 10;
     public static final int IDLE = 0, JOY = 1, FEAR = 2, ANGRY = 3, INTEREST = 4, SLEEP = 5,
         NIGHTMARE = 6, PET = 7, ALERT = 8, SAD = 9, SHY = 10, LEFT = 11, RIGHT = 12, RAIN = 13;
+    public static final int EXPRESSIONS = RAIN + 1;
     private static final int STATIC = 16;
 
     private EarStyle() {}
@@ -27,13 +28,28 @@ public final class EarStyle {
         return Math.abs(lateral) < 0.4 ? ALERT : lateral > 0 ? LEFT : RIGHT;
     }
 
+    /** The face is already synced, even when the speaker has a calm voice. */
+    public static int expression(int pose, boolean sleeping, boolean inspecting, int face, String voice) {
+        if (sleeping) return pose == NIGHTMARE || pose == PET ? pose : SLEEP;
+        if (face == FEAR) return FEAR;
+        // A deliberate interaction lasts until its timer expires. Background noises can wait.
+        if (pose != IDLE && pose != NIGHTMARE && pose != LEFT && pose != RIGHT && pose != RAIN && pose != ALERT)
+            return pose;
+        if (face != IDLE) return face;
+        int spoken = mood(voice);
+        if (spoken != IDLE) return spoken;
+        if (inspecting) return INTEREST;
+        return pose == NIGHTMARE ? IDLE : pose;
+    }
+
     public static int mood(String tone) {
         switch (tone) {
             case "радость": case "весело": return JOY;
-            case "страх": case "испуг": return FEAR;
-            case "злость": case "злится": case "зло": case "ворчит": return ANGRY;
+            case "страх": case "испуг": case "урон": return FEAR;
+            case "злость": case "злится": case "зло": case "ворчит": case "злой": case "недовольный": return ANGRY;
             case "вопрос": case "удивление": return INTEREST;
-            case "грусть": case "грустно": return SAD;
+            case "грусть": case "грустно": case "обида": return SAD;
+            case "настороженный": return ALERT;
             case "смущение": return SHY;
             case "мурчит": return PET;
             default: return IDLE;

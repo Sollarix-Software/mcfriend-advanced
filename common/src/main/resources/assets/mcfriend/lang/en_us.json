@@ -361,6 +361,14 @@
   "mcfriend.ears.mood.3": "Angry",
   "mcfriend.ears.mood.4": "Curious",
   "mcfriend.ears.mood.5": "Asleep",
+  "mcfriend.ears.mood.6": "Nightmare",
+  "mcfriend.ears.mood.7": "Petting",
+  "mcfriend.ears.mood.8": "Alert",
+  "mcfriend.ears.mood.9": "Sad",
+  "mcfriend.ears.mood.10": "Shy",
+  "mcfriend.ears.mood.11": "Sound left",
+  "mcfriend.ears.mood.12": "Sound right",
+  "mcfriend.ears.mood.13": "Rain",
   "mcfriend.shared.failed": "Could not change the owner of the shared Borya.",
   "mcfriend.shared.assigned": "The shared Borya has a new owner. The trusted list was cleared."
 }
