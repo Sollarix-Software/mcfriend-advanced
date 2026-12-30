@@ -200,14 +200,30 @@ public final class SocialLife {
             if (m.event.equals(event) && (milestone || java.util.Objects.equals(m.participant, actor)
                     && (!event.equals("meeting") || m.detail.equals(detail)))) return false;
         }
+        return append(time, event, detail, actor, dimension, position) != null;
+    }
+
+    /** Each completed round has its own audience, even with the same host and score. */
+    void rememberRound(long time, List<UUID> players, String title, String winners, boolean won,
+                       boolean tournament, String dimension, long position) {
+        if (players.isEmpty()) return;
+        String event = tournament && !remembers("first_tournament") ? "first_tournament" : won ? "win" : "game";
+        Memory result = append(time, event, title, players.get(0), dimension, position);
+        if (result == null) return;
+        for (UUID id : players) result.include(id);
+        result.winners = shortText(winners, 128);
+    }
+
+    private Memory append(long time, String event, String detail, UUID actor, String dimension, long position) {
         if (album.size() >= CAPACITY) {
             int remove = 0;
             while (remove < album.size() && album.get(remove).permanent()) remove++;
-            if (remove == album.size()) return false;
+            if (remove == album.size()) return null;
             album.remove(remove);
         }
-        album.add(new Memory(nextId++, time, event, shortText(detail, 64), actor, dimension, position));
-        return true;
+        Memory entry = new Memory(nextId++, time, event, shortText(detail, 64), actor, dimension, position);
+        album.add(entry);
+        return entry;
     }
 
     public boolean pin(long id) {

@@ -117,11 +117,8 @@ public final class LivingSocial {
             life.change(id, "game", now);
         }
         life.practice(won ? Trait.COMPETITIVE : Trait.PLAYFUL, SocialWorld.day(who));
-        String type = tournament && !life.remembers("first_tournament") ? "first_tournament" : won ? "win" : "game";
-        if (!life.remember(now, type, title, players.get(0), SocialWorld.dimension(who), SocialWorld.position(who))) return;
-        Memory result = life.album.get(life.album.size() - 1);
-        for (UUID id : players) result.include(id);
-        result.winners = SocialLife.shortText(winners, 128);
+        life.rememberRound(now, players, title, winners, won, tournament,
+            SocialWorld.dimension(who), SocialWorld.position(who));
     }
 
     private static String recall(Memory m) {

@@ -104,6 +104,8 @@ public final class WorldSaveAcceptance {
         require(before.story.pin(1), "pin before saving");
         UUID spectator = UUID.fromString("abcdef01-4567-4123-8abc-123456789abc");
         before.story.memories().get(0).include(spectator);
+        before.story.rememberRound(56, java.util.List.of(PLAYER), "tag", "Alex", false, false, "home", 3);
+        before.story.rememberRound(57, java.util.List.of(PLAYER, spectator), "tag", "Sam", false, false, "home", 4);
         before.story.soothed = true;
         before.story.dreamFriend = PLAYER;
         before.story.dream = 5;
@@ -135,6 +137,9 @@ public final class WorldSaveAcceptance {
         var first = after.story.memories().get(0);
         require(first.pinned && first.position == -17 && !first.visible(BORYA, false)
             && first.visible(PLAYER, false) && first.visible(spectator, false), "album privacy, position and pin");
+        var rounds = after.story.memories();
+        require(rounds.size() == 3 && !rounds.get(1).visible(spectator, false) && rounds.get(2).visible(spectator, false)
+            && rounds.get(1).winners.equals("Alex") && rounds.get(2).winners.equals("Sam"), "same-day rematch results");
         require(after.asleep && after.story.soothed && PLAYER.equals(after.story.dreamFriend), "interrupted dream");
         require(after.room.bed() == 17 && after.room.comfort == 4, "room");
         var saved = new CompanionTag();

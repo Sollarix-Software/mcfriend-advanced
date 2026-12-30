@@ -80,8 +80,9 @@ final class WindowSession {
         double y = (mouseY - y0) / k;
         if (left && x >= 16 && x < 354 && y >= 212 && y < 230) {
             release(true);
+            int pixel = (int)x;
             int next = 0;
-            while (next < 3 && x >= start(next + 1)) next++;
+            while (next < 3 && pixel >= start(next + 1)) next++;
             historyOpen = !historyOpen || tab != next;
             tab = next;
             historyOffset = 0;

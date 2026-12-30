@@ -48,6 +48,17 @@ public final class SocialLifeAcceptance {
         game.include(second);
         game.include(second);
         check(game.visible(second, false) && game.participants.size() == 1, "shared result without duplicate audience");
+        life.rememberRound(2, java.util.Arrays.asList(owner, guest), "tag", "B", false, false, "home", 4);
+        life.rememberRound(3, java.util.Arrays.asList(owner, second), "snow", "C", false, false, "home", 5);
+        life.rememberRound(4, java.util.Arrays.asList(owner, second), "snow", "A", false, false, "home", 5);
+        SocialLife.Memory tag = life.memories().get(3), snow = life.memories().get(4), replay = life.memories().get(5);
+        check(tag.visible(guest, false) && !tag.visible(second, false) && tag.winners.equals("B")
+            && snow.visible(second, false) && !snow.visible(guest, false) && snow.winners.equals("C")
+            && replay.id != snow.id && replay.winners.equals("A"), "same-day rounds keep distinct audiences and results");
+        for (int i = 0; i < 3; i++)
+            life.rememberRound(5 + i, java.util.Collections.singletonList(owner), "fish", "A", true, true, "lake", 6);
+        check(life.memories().get(6).event.equals("first_tournament") && life.memories().get(7).event.equals("win")
+            && life.memories().get(8).event.equals("win"), "tournament milestone once and all repeat wins");
         check(life.pin(game.id), "pin");
         for (int i = 1; i < 400; i++) life.remember(i * SocialLife.DAY, "game", "tag", guest, "home", 4);
         check(life.memories().size() == 256 && life.memories().contains(game)
