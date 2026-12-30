@@ -32,8 +32,8 @@ final class SkillPanel {
     private static final ResourceLocation[] CORNER = new ResourceLocation[]{
         tex("fight/corner_tl"), tex("fight/corner_tr"), tex("fight/corner_bl"), tex("fight/corner_br")
     };
+    // В mine/plaque_shadow запечены тени слова «Шахта» и двух кирок.
     private static final ResourceLocation PLAQUE = tex("mine/plaque");
-    private static final ResourceLocation PLAQUE_SHADOW = tex("mine/plaque_shadow");
 
     private SkillPanel() {
     }
@@ -99,7 +99,6 @@ final class SkillPanel {
     static void plaque(GuiGraphics g, int x, int y, float tone) {
         RenderSystem.setShaderColor(tone, tone, tone, 1.0F);
         FightScreen.picture2(g, PLAQUE, x, y, PLAQUE_W, PLAQUE_H, 0, 0, PLAQUE_W, PLAQUE_H, PLAQUE_W, PLAQUE_H);
-        FightScreen.picture2(g, PLAQUE_SHADOW, x, y, PLAQUE_W, PLAQUE_H, 0, 0, 576, 104, 576, 104);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

@@ -176,7 +176,11 @@ public final class ForgeClientAcceptance {
             case BUY_BUILDING_I -> {
                 if (HomeSkillNetwork.buildingPoints() != 2 || !hoverBuilding(game)) return;
                 require(!HomeSkillNetwork.buy(BoryaSkills.BUILD_II), "Building II bypasses Building I");
-                skills.mouseClicked(0, 0, 0);
+                require(!skills.mouseClicked(0, 0, 0) && game.screen == skills, "empty click used the previous Building hover");
+                var display = game.getWindow();
+                double x = game.mouseHandler.xpos() * display.getGuiScaledWidth() / display.getScreenWidth();
+                double y = game.mouseHandler.ypos() * display.getGuiScaledHeight() / display.getScreenHeight();
+                require(skills.mouseClicked(x, y, 0), "Building click ignored");
                 require(game.screen instanceof BranchScreen && field(game.screen, "branch").get(game.screen) == Branches.BUILDING,
                     "the Building icon did not open its skill branch");
                 require(HomeSkillNetwork.buy(BoryaSkills.BUILD_I), "could not buy Building I");

@@ -239,7 +239,10 @@ extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             this.scale();
-            if (SkillSelection.click(this, this.mouse(), this.doneX(), this.doneY(), this.locked2(), this.hub.above, this.hub.aim)) return true;
+            Window window = this.client.getWindow();
+            double[] click = SkillPainting.mouse(behindUs, mouseX, mouseY,
+                window.getFramebufferWidth(), window.getFramebufferHeight(), width, height, s);
+            if (SkillSelection.click(this, click, W, H, locked2(), hub, paint::width)) return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }

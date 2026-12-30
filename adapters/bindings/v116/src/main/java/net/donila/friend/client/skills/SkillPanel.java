@@ -27,8 +27,8 @@ final class SkillPanel {
     private static final Identifier[] CORNER = new Identifier[]{
         tex("fight/corner_tl"), tex("fight/corner_tr"), tex("fight/corner_bl"), tex("fight/corner_br")
     };
+    // В mine/plaque_shadow запечены тени слова «Шахта» и двух кирок.
     private static final Identifier PLAQUE = tex("mine/plaque");
-    private static final Identifier PLAQUE_SHADOW = tex("mine/plaque_shadow");
 
     private SkillPanel() {
     }
@@ -53,7 +53,6 @@ final class SkillPanel {
     static void plaque(MatrixStack g, int x, int y, float tone) {
         RenderSystem.color4f(tone, tone, tone, 1.0F);
         FightScreen.picture2(g, PLAQUE, x, y, PLAQUE_W, PLAQUE_H, 0, 0, PLAQUE_W, PLAQUE_H, PLAQUE_W, PLAQUE_H);
-        FightScreen.picture2(g, PLAQUE_SHADOW, x, y, PLAQUE_W, PLAQUE_H, 0, 0, 576, 104, 576, 104);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

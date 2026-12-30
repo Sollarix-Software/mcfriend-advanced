@@ -100,11 +100,15 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     if (elapsed < 1000) return;
                     require(game.screen == this.tree, "skill tree stayed open");
                     screenshot(game, "tree");
-                    Field behind = SkillsScreen.class.getDeclaredField("behindUs");
-                    behind.setAccessible(true);
-                    behind.setBoolean(this.tree, true);
-                    this.branch = new BranchScreen(this.tree, Branches.BORYA);
-                    game.setScreen(this.branch);
+                    var window = game.getWindow();
+                    int scale = SkillHub.scale(window.getWidth(), window.getHeight());
+                    var layout = SkillHub.arrangement(window.getWidth() / scale, window.getHeight() / scale);
+                    var borya = layout.place2().stream().filter(p -> OpenSkills.BORYA.equals(p.branch().id())).findFirst().orElseThrow();
+                    double x = borya.x() * scale * (double)window.getGuiScaledWidth() / window.getWidth();
+                    double y = borya.y() * scale * (double)window.getGuiScaledHeight() / window.getHeight();
+                    require(this.tree.mouseClicked(x, y, 0) && game.screen instanceof BranchScreen
+                        && game.screen.getTitle().getString().equals(Branches.BORYA.name()), "Borya click relied on previous hover");
+                    this.branch = (BranchScreen)game.screen;
                     next(Stage.BRANCH);
                 }
                 case BRANCH -> {
