@@ -41,6 +41,16 @@ public final class PlayerRelations {
         return players.containsKey(player);
     }
 
+    public boolean friend(UUID player) {
+        Entry entry = players.get(player);
+        return entry != null && entry.trust.level() >= 3;
+    }
+
+    public boolean avoids(UUID player) {
+        Entry entry = players.get(player);
+        return entry != null && entry.trust.level() <= 1;
+    }
+
     public String descriptionKey(UUID player) {
         Entry entry = players.get(player);
         return entry == null ? "mcfriend.relation.unknown" : mood(entry, false).key;

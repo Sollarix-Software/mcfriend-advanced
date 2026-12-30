@@ -7,6 +7,12 @@ public final class ThreatAcceptance {
     }
 
     public static void verify() {
+        require(KeepDistance.away(0, 0, 2, 0, -3, 0), "move away from a nearby offender");
+        require(!KeepDistance.away(0, 0, 1, 0, 6, 0), "do not run through the offender");
+        require(!KeepDistance.away(0, 0, 1, 0, -3, 0), "get clear of the approach radius");
+        require(KeepDistance.away(0, 0, 0, 0, 0, 5), "separate from overlapping player");
+        require(KeepDistance.headingAway(-2, 0, 2, 0, -3, 0)
+                && !KeepDistance.headingAway(-2, 0, -4, 0, -3, 0), "stop if the player cuts in front");
         require(!ThreatWatch.behindPlayer(0, 0, 0, -3), "vertical gaze");
         require(!ThreatWatch.behindPlayer(0, 2, 0, 0), "coincident positions");
         require(!ThreatWatch.behindPlayer(0, 1, 3, 0), "lateral enemy");

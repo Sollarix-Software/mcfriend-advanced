@@ -74,6 +74,13 @@ At 8 trust or higher the refusal starts on the fourth hit. At 2 or lower it star
 The refusal wears off, and you can rebuild trust through kindness. Friendship grants no extra
 control over another player's companion or bag.
 
+- At 6 trust, Borya considers you a friend. With the combat skill he can defend a friend
+  from a mob he sees when both are within 16 blocks. He still weighs his chances in combat.
+- With Share Supplies, Borya looks for hungry or injured friends within 8 blocks.
+  His owner gets first choice. He shares up to two portions each minute and keeps at least two.
+- Below 4 trust or while upset with a player, Borya stops following them.
+  If they approach within 5 blocks while he is free, he tries to move away.
+
 ## Languages
 
 The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English

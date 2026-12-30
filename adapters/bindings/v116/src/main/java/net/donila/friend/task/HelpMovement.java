@@ -6,5 +6,5 @@ final class HelpMovement {
     private HelpMovement() {}
     static int now(BoryaEntity who) { return who.age; }
     static double distance(BoryaEntity who, double x, double y, double z) { return who.squaredDistanceTo(x, y, z); }
-    static void move(BoryaEntity who, double x, double y, double z, double speed) { who.getNavigation().startMovingTo(x, y, z, speed); }
+    static boolean move(BoryaEntity who, double x, double y, double z, double speed) { return who.getNavigation().startMovingTo(x, y, z, speed); }
 }

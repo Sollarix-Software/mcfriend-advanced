@@ -87,6 +87,7 @@ public final class MeetingAcceptance {
 
     private static void relations(UUID alice, UUID bob) {
         PlayerRelations memory = new PlayerRelations();
+        check(!memory.friend(alice) && !memory.avoids(alice) && !memory.knows(alice));
         check(memory.trust(alice).value() == 5 && !memory.knows(alice));
         check(memory.see(alice, 0) == Greeting.FIRST);
         memory.greeted(alice);
@@ -97,9 +98,11 @@ public final class MeetingAcceptance {
         memory.gift(bob, false, 701);
         check(memory.see(alice, 702) == Greeting.WARM && memory.trust(alice).value() == 6);
         check(memory.trust(bob).value() == 5.5);
+        check(memory.friend(alice) && !memory.friend(bob) && !memory.avoids(alice));
         memory.rescued(alice);
         for (int i = 0; i < 10; i++) memory.hit(bob, 702);
         check(memory.trust(bob).value() == 0 && memory.see(bob, 703) == null);
+        check(memory.avoids(bob) && !memory.friend(bob) && memory.friend(alice));
         check(memory.hitThreshold(bob, 3) == 2 && memory.hitThreshold(alice, 3) == 4);
         PlayerHits hits = new PlayerHits();
         for (int i = 1; i <= 4; i++) {
@@ -119,6 +122,14 @@ public final class MeetingAcceptance {
         check(copy.see(bob, 1899) == Greeting.DISTRUST);
         copy.gift(alice, true, 1900);
         check(copy.trust(alice).value() == 6.5);
+        check(copy.friend(alice) && copy.avoids(bob));
+        copy.rescued(bob);
+        copy.apologized(bob);
+        check(copy.avoids(bob));
+        copy.apologized(bob);
+        check(!copy.avoids(bob) && !copy.friend(bob) && copy.trust(bob).value() == 4);
+        copy.hit(alice, 1950);
+        check(!copy.friend(alice) && !copy.avoids(alice));
         copy.restore(bob, 500, 3000, 9000, 2000);
         check(copy.trust(bob).value() == 10);
     }

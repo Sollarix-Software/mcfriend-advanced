@@ -49,15 +49,16 @@ public final class AsksForPiece implements Task {
         }
     }
 
-    private static boolean wantsPiece(BoryaEntity who) {
-        return ErrandWorld.eatingInReach(who, who.nearbyOwner(NEARBY));
+    private boolean wantsPiece(BoryaEntity who) {
+        recipient.player = who.nearbyOwner(NEARBY);
+        if (recipient.player != null && !who.keepsDistance(ErrandWorld.id(recipient.player))
+                && ErrandWorld.eatingInReach(who, recipient.player)) return true;
+        recipient.player = null;
+        return false;
     }
 
     @Override
     public void begin(BoryaEntity who) {
-        recipient.player = who.nearbyOwner(NEARBY);
-        if (!ErrandWorld.eatingInReach(who, recipient.player)) recipient.player = null;
-        if (!ErrandWorld.eatingInReach(who, recipient.player)) recipient.player = null;
         this.notFoodWith = -1;
         this.go2 = false;
         recipient.target = null;
@@ -102,7 +103,8 @@ public final class AsksForPiece implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        if (recipient.player == null || !recipient.player.isAlive() || recipient.player.isSpectator() || !ErrandWorld.sameLevel(recipient.player, who)) {
+        if (recipient.player == null || !ErrandWorld.activePlayer(who, recipient.player)
+                || who.keepsDistance(ErrandWorld.id(recipient.player))) {
             return true;
         } else if (who.hunger().pieceFar() != null || who.hunger().waitAnswer()) {
             return true;

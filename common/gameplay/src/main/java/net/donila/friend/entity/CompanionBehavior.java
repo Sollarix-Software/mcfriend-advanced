@@ -82,7 +82,8 @@ final class CompanionBehavior {
         if (elapsed < 6L || elapsed < 160L && who.bubble().my(who.grumbling)) return;
         Object speaker = who.bubble().whose();
         if (speaker != null && speaker != who.grumbling || who.inFaint() || who.isSleeping()
-                || !who.changeDueWhomDat.isAlive() || !who.sameWorldAs(who.changeDueWhomDat)) {
+                || !who.changeDueWhomDat.isAlive() || !who.sameWorldAs(who.changeDueWhomDat)
+                || who.keepsDistance(CompanionWorld.id(who.changeDueWhomDat))) {
             who.changeDueWhomDat = null;
             who.changeDueCaughtUpWith = -1L;
             return;

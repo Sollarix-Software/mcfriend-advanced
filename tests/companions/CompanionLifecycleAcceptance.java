@@ -67,6 +67,8 @@ public final class CompanionLifecycleAcceptance {
         check(!after.knows(stranger) && after.see(guest, 120) == null, "reload replaces state without repeating greetings");
         after.gift(guest, true, 1309);
         check(after.trust(guest).value() == 6 && after.trust(owner).value() == 3, "saved scores and cooldown");
+        check(after.friend(guest) && !after.avoids(guest) && after.avoids(owner) && !after.friend(owner),
+            "friend and offender roles survive reload independently of ownership");
         check(after.see(guest, 1310) == PlayerRelations.Greeting.WARM
             && after.see(owner, 1310) == PlayerRelations.Greeting.WARY, "recognition after separation");
         after.gift(guest, true, 1310);

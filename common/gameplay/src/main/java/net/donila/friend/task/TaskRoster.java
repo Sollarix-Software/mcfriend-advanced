@@ -39,6 +39,7 @@ final class TaskRoster {
                 new NewPickaxe(),
                 new OreForYou(),
                 new AfterSleep(),
+                new KeepDistance(),
                 new GivesWay(),
                 new Flower(),
                 new ShowsOre(),
