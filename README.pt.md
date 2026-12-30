@@ -55,9 +55,9 @@ Estas mudanças vieram do fork de Kenshelent:
 
 ## Idiomas
 
-A interface e as falas do Borya seguem o idioma do jogador: o russo (`ru_*`) recebe russo, o inglês
-(`en_us`, `en_gb` e outros `en_*`) recebe inglês. O código está pronto para outros idiomas: a tradução é procurada pelo código do idioma
-(`fr_fr` → `fr`, `pt_br` → `pt`…), e o que faltar nela é mostrado em inglês e, depois, em russo.
+A interface e as falas do Borya estão disponíveis em russo, inglês, francês, português, alemão, chinês,
+japonês e vietnamita (`vi_vn`). O português do Brasil e o de Portugal compartilham a interface e as falas.
+Quando falta uma tradução, o jogo procura o texto em inglês e depois em russo.
 Em um servidor e em jogo em rede, cada jogador tem o seu idioma: o mesmo Borya fala com cada jogador no idioma dele.
 Os detalhes e como adicionar textos estão em [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (em russo).
 A tradução para o inglês foi feita por **Serj-Kir** no [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).

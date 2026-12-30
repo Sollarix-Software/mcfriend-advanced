@@ -1,0 +1,6 @@
+# woke_tired
+взгляд недовольный
+голос ворчит
+1. Mình không ngủ đủ giấc…
+2. Ngủ như rác.
+3. Hầu như không nhắm mắt được.

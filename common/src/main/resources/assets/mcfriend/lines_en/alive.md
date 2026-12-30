@@ -18,17 +18,17 @@
 1. Pig.
 2. Oink.
 3. Fat and happy.
-4. Морковку бы ей. Они же едят морковь? (говорится только если животноводство не вкачаны свиньи)
+4. Maybe she'd like a carrot. Pigs eat carrots, right?
 5. Pig! Nice.
 6. Important. Like a pig in a poke. Or wait, is that not how it goes?
 7. Love pigs, they don't lie. At least not to me. Not that I understand them. But THIS one I believe!
 8. Whatcha doin'?
 1. Sheep.
-2. Шерсть отросла. (только если реально отросла)
-3. Стричь пора. (только если реально отросла)
+2. Its wool grew back.
+3. Time for a trim.
 4. He-e-ey!
-5. Овца, лысая... (только если реально нет шерсти)
-6. Шерсти бы на кровать. (только если нет кровати у него)
+5. A sheep with a bald spot...
+6. I could use some wool for a bed.
 7. Want some grass?
 8. Curly.
 1. Chicken.
@@ -65,7 +65,7 @@
 8. Maybe we can tame it?
 1. Cat.
 2. Pspsps.
-3. Сам по себе гуляет.(только если не посажен игроком)
+3. Off on its own adventures.
 4. Loves fish.
 5. Cat. I'm a cat too... sorta.
 6. Bet it's soft.
@@ -112,7 +112,7 @@
 7. Standing around.
 8. Good livestock.
 1. Llama.
-2. Только не плюйся!(говорит со страхом и звуком урона)
+2. Please don't spit!
 3. Ha-tfoo. *spit sound*
 4. Still haven't found your wandering trader, huh.
 5. Llama. Respect.
@@ -124,7 +124,7 @@
 3. Never eaten llama. Never will. They spit.
 4. How do you keep appearing and disappearing?
 5. Ha-tfoo! That's hello in llama.
-6. А где? а где хозяин?(если лама без торговца)
+6. Wait, where's your owner?
 7. Must be tough being a llama. Gotta spit on everyone.
 8. One more spit and I'm bopping you on the head!
 1. Fox!
@@ -187,7 +187,7 @@
 2. GET AWAY FROM ME!
 3. LEAVE ME ALONE!
 4. I HATE THESE LITTLE BASTARDS.
-5. ДАВАЙ ТЫ НЕ ТРОГАЕШЬ МЕНЯ! А Я НЕ ТРОГАЮ ТЕБЯ!(тут не убегает. на шифте тихо отходит назад)
+5. YOU LEAVE ME ALONE AND I'LL LEAVE YOU ALONE!
 6. NO! NO!
 7. I HATE BEES!
 8. QUIET! QUIET!

@@ -18,17 +18,17 @@
 1. Schwein.
 2. Oink.
 3. Dick und glücklich.
-4. Морковку бы ей. Они же едят морковь? (говорится только если животноводство не вкачаны свиньи)
+4. Eine Karotte wär was für sie. Schweine fressen doch Karotten, oder?
 5. Schwein! Schön.
 6. Wichtig. Wie ein Schwein im Sack. Oder wie hieß das noch mal?
 7. Ich mag Schweine, die lügen nicht. Mich zumindest nicht. Nicht, dass ich sie verstehe. Aber DEM hier glaube ich!
 8. Was machst du so?
 1. Schaf.
-2. Шерсть отросла. (только если реально отросла)
-3. Стричь пора. (только если реально отросла)
+2. Die Wolle ist nachgewachsen.
+3. Zeit für die Schur.
 4. He-e-ey!
-5. Овца, лысая... (только если реально нет шерсти)
-6. Шерсти бы на кровать. (только если нет кровати у него)
+5. Ein kahles Schaf…
+6. Wolle für ein Bett wär gut.
 7. Willst du Gras?
 8. Lockig.
 1. Huhn.
@@ -65,7 +65,7 @@
 8. Vielleicht können wir ihn zähmen?
 1. Katze.
 2. Pspsps.
-3. Сам по себе гуляет.(только если не посажен игроком)
+3. Geht ganz allein spazieren.
 4. Liebt Fisch.
 5. Katze. Ich bin auch eine Katze... so halb.
 6. Bestimmt ganz weich.
@@ -112,7 +112,7 @@
 7. Steht rum.
 8. Gutes Nutztier.
 1. Lama.
-2. Только не плюйся!(говорит со страхом и звуком урона)
+2. Bloß nicht spucken!
 3. Ha-tfu. *Spuckgeräusch*
 4. Deinen fahrenden Händler hast du immer noch nicht gefunden, was.
 5. Lama. Respekt.
@@ -124,7 +124,7 @@
 3. Nie Lama gegessen. Werde ich nie. Die spucken.
 4. Wie schaffst du es, ständig aufzutauchen und zu verschwinden?
 5. Ha-tfu! Das heißt Hallo auf Lamaisch.
-6. А где? а где хозяин?(если лама без торговца)
+6. Wo ist denn dein Besitzer?
 7. Muss hart sein, ein Lama zu sein. Man muss auf alle spucken.
 8. Noch einmal spucken, und ich hau dir auf den Kopf!
 1. Fuchs!
@@ -187,7 +187,7 @@
 2. GEH WEG VON MIR!
 3. LASS MICH IN RUHE!
 4. ICH HASSE DIESE KLEINEN MISTVIECHER.
-5. ДАВАЙ ТЫ НЕ ТРОГАЕШЬ МЕНЯ! А Я НЕ ТРОГАЮ ТЕБЯ!(тут не убегает. на шифте тихо отходит назад)
+5. LASS MICH IN RUHE, DANN LASS ICH DICH AUCH IN RUHE!
 6. NEIN! NEIN!
 7. ICH HASSE BIENEN!
 8. LEISE! LEISE!

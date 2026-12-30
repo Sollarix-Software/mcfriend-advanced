@@ -1,0 +1,21 @@
+# stone_made
+взгляд радость
+голос радость
+1. Xem này, xem này! Là {item} đấy! [взгляд радость]
+2. Ai có {item} nào? Mình! [взгляд радость]
+3. Biết mình vừa làm gì không? Chính là {item} này! [взгляд радость]
+4. Đây là {item}, làm từ đá hẳn hoi. [взгляд радость]
+5. Nhìn này, giờ mình có {item}, chuyên nghiệp chưa! [взгляд радость]
+6. Khó tin lắm, nhưng giờ mình có {item} rồi! [взгляд радость]
+7. Xin giới thiệu {item}! [взгляд радость]
+8. Là {item} đấy! Mình tự làm thật mà. [взгляд прищур]
+9. Hoan hô, tụi mình có {item} rồi! [взгляд радость]
+10. Báo cậu biết, đã có {item} rồi nhé. Cần thì gọi mình! [взгляд прищур]
+11. Tốn cả đống đá, nhưng giờ có {item} rồi! [взгляд обычный]
+12. Ai là mèo ngoan nào? Mình! Mình có {item} đây! [взгляд радость]
+13. Xem mình làm được gì này! Là {item} đấy. [взгляд прищур]
+14. Đoán xem mình có gì nào. Đúng rồi, {item}! [взгляд прищур]
+15. Cuối cùng mình cũng có {item} riêng! [взгляд радость]
+16. Nhìn món đồ đẹp thế này xem! Đây là {item}. [взгляд радость]
+17. Đá có ích thật! Giờ có {item} rồi. [взгляд радость]
+18. Ô, nhìn xem này! Mình có {item} rồi! [взгляд удивление]

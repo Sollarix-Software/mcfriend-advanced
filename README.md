@@ -56,9 +56,9 @@ These changes came from the Kenshelent fork:
 
 ## Languages
 
-The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English
-(`en_us`, `en_gb` and other `en_*`) gets English. The code is ready for other languages: a translation is looked up by the language code
-(`fr_fr` → `fr`, `pt_br` → `pt`…), and whatever it lacks is shown in English, then in Russian.
+Borya’s dialogue and the interface support eight languages — Russian, English, French, Portuguese,
+German, Chinese, Japanese and Vietnamese (`vi_vn`). Brazilian and European Portuguese share dialogue
+and interface text. Missing translations fall back to English, then Russian.
 On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
 Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
 The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
