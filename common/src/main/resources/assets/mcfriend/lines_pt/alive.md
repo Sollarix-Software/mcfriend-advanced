@@ -18,17 +18,17 @@
 1. Porco.
 2. Oinc.
 3. Gordinho e feliz.
-4. Uma cenoura cairia bem pra ele. Eles comem cenoura, né? (говорится только если животноводство не вкачаны свиньи)
+4. Uma cenoura cairia bem pra ele. Eles comem cenoura, né?
 5. Porco! Legal.
 6. Todo importante. Que nem porco de gravata. Ou não é assim que se fala?
 7. Amo porcos, eles não mentem. Pelo menos pra mim. Não que eu entenda eles. Mas ESTE aqui eu acredito!
 8. Tá fazendo o quê?
 1. Ovelha.
-2. A lã cresceu. (только если реально отросла)
-3. Hora de tosar. (только если реально отросла)
+2. A lã cresceu.
+3. Hora de tosar.
 4. Ei-ei-ei!
-5. Ovelha careca... (только если реально нет шерсти)
-6. Essa lã ia bem pra uma cama. (только если нет кровати у него)
+5. Ovelha careca...
+6. Essa lã ia bem pra uma cama.
 7. Quer um pouco de grama?
 8. Cacheada.
 1. Galinha.
@@ -65,7 +65,7 @@
 8. Será que dá pra domar ele?
 1. Gato.
 2. Psspsps.
-3. Anda por conta própria.(только если не посажен игроком)
+3. Anda por conta própria.
 4. Ama peixe.
 5. Gato. Eu também sou um gato... meio que sou.
 6. Aposto que é macio.
@@ -112,7 +112,7 @@
 7. Só parada.
 8. Bom animal de carga.
 1. Lhama.
-2. Só não cospe!(говорит со страхом и звуком урона)
+2. Só não cospe!
 3. Ra-tfu. *som de cuspe*
 4. Ainda não achou seu vendedor ambulante, né.
 5. Lhama. Respeito.
@@ -124,7 +124,7 @@
 3. Nunca comi lhama. E nunca vou. Elas cospem.
 4. Como é que vocês ficam aparecendo e sumindo?
 5. Ra-tfu! Isso é oi na língua das lhamas.
-6. Cadê? Cadê o dono?(если лама без торговца)
+6. Cadê? Cadê o dono?
 7. Deve ser difícil ser lhama. Tem que cuspir em todo mundo.
 8. Mais uma cuspida e eu te dou um tapa na cabeça!
 1. Raposa!
@@ -187,7 +187,7 @@
 2. SAI DE PERTO DE MIM!
 3. ME DEIXA EM PAZ!
 4. EU ODEIO ESSAS PESTINHAS.
-5. VAMOS FAZER ASSIM: VOCÊ NÃO MEXE COMIGO! E EU NÃO MEXO COM VOCÊ!(тут не убегает. на шифте тихо отходит назад)
+5. VAMOS FAZER ASSIM: VOCÊ NÃO MEXE COMIGO! E EU NÃO MEXO COM VOCÊ!
 6. NÃO! NÃO!
 7. EU ODEIO ABELHAS!
 8. QUIETA! QUIETA!

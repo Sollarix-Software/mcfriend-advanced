@@ -774,7 +774,7 @@
   "Сворачиваюсь. Выбираюсь наверх с добычей!": "Packing up. I’m heading up with what I found!",
   "Ладно, заканчиваю вылазку.": "All right, I’m ending the expedition.",
   "Без факелов в шахту не пойду. Там темно.": "I’m staying out of the mine without torches. It’s dark down there.",
-  "Дай еды в дорогу, без неё в шахту не пойду.": "Can I have some food for the trip? I need it before heading down.",
+  "Дай еды в дорогу, без неё в шахту не пойду.": "I need some food for the trip before I go down the mine.",
   "Нужна каменная кирка или лучше": "Requires a stone pickaxe or better",
   "Мне нужна каменная кирка, чтобы добыть железо.": "I need a stone pickaxe to mine iron.",
   "По лестнице не пройти. Ищу другой выход.": "The stairs are blocked. I’m looking for another way out.",
@@ -801,5 +801,9 @@
   "проведи время вместе с Борей": "spend time together with Borya",
   "Извиниться": "Apologize",
   "В походе": "On the road",
-  "Рядом и дома": "Nearby and at home"
+  "Рядом и дома": "Nearby and at home",
+  "[дом] поставленное игроком": "[home] placed by the player",
+  "[дом] примерная зона": "[home] approximate zone",
+  "[дом] скрыто": "[home] hidden",
+  "Не хватает здоровья": "Not enough health"
 }

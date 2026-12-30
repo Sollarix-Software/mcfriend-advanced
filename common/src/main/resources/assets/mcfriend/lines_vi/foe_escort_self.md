@@ -1,0 +1,17 @@
+# foe_escort_self
+взгляд радость
+1. Cảm ơn vì đã đi dạo! Mình sẽ lo từ đây. [тебе]
+2. Từ đây mình ổn, gần như ở nhà! Cảm ơn! [тебе]
+3. Nhà gần rồi! Cảm ơn, mình sẽ chạy hết tốc lực. [тебе]
+4. Cậu đã hạ được mình, giờ mình ổn rồi! [тебе]
+5. Cảm ơn cậu đã đi cùng! Mình chuồn đây. [тебе]
+6. Được rồi, mình đã nhận nó từ đây! Cảm ơn! [тебе]
+7. Mình sẽ chạy từ đây, không cần phải đi bộ mình hơn nữa. Cảm ơn! [тебе]
+8. Không sợ gì cậu đâu! Từ đây mình ổn. [тебе]
+9. Sắp tới rồi! Cảm ơn, mình đi đây. [тебе]
+10. Cảm ơn! Từ đây mình ổn, đêm nay! [тебе]
+11. Cậu là người giỏi nhất! Nhà gần rồi, mình ổn. [тебе]
+12. Cảm ơn vì đã không bỏ rơi mình! Từ đây mình ổn. [тебе]
+13. Nhà gần rồi! Cảm ơn đã đi cùng mình. [тебе]
+14. Mình ổn rồi, cảm ơn! Cậu là người thật. [тебе]
+15. Cảm ơn! Không đáng sợ từ đây. [тебе]

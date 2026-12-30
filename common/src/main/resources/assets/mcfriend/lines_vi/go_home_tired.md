@@ -1,0 +1,21 @@
+# go_home_tired
+взгляд грусть
+голос ворчит
+1. Về nhà… Nhưng đi chậm thôi nhé. [взгляд грусть] [тебе]
+2. Mình đang về. Lê từng bước, nhưng vẫn đang đi. [взгляд грусть] [тебе]
+3. Về nhà à? Ừ, mình muốn nằm nghỉ chút. [взгляд грусть] [тебе]
+4. Mình đang về nhà. Chân chẳng chịu nghe lời gì hết. [взгляд грусть] [тебе]
+5. Ừ, về nhà thôi. Bò thì bò, mình cũng sẽ về tới nơi. [взгляд грусть] [тебе]
+6. Để mình về nhà nghỉ một lát. [взгляд обычный] [голос спокойно] [тебе]
+7. Mình đang về nhà. Đừng giục nhé. [взгляд недовольный] [тебе]
+8. Về nhà… Mình còn đủ sức mà. Chắc thế. [взгляд грусть] [тебе]
+9. Về nhà à? Được. Miễn là đừng ngủ gật dọc đường. [взгляд грусть] [тебе]
+10. Ừ, về nhà nào. Từng bước một. [взгляд обычный] [голос спокойно] [тебе]
+11. Về nhà. Nghỉ ngơi. Ngay lập tức. [взгляд грусть] [тебе]
+12. Cứ chậm mà chắc, mình đang về nhà đây. [взгляд обычный] [голос спокойно] [тебе]
+13. Mình đang… về nhà… từ từ thôi. [взгляд грусть] [тебе]
+14. Ừ, về nhà thôi. Mình hết hơi thật rồi. [взгляд грусть] [тебе]
+15. Về nhà! Ôi… Đến sức để hét cũng chẳng còn. [взгляд грусть] [тебе]
+16. Mình về nhà đây. Dọc đường mà thấy giường là mình nằm luôn. [взгляд грусть] [тебе]
+17. Về nhà… Gặp giường trên đường thì mình chợp mắt chút. [взгляд грусть] [тебе]
+18. Mình về nhà nhé. Dọc đường mình sẽ tìm chỗ nằm nghỉ. [взгляд обычный] [голос спокойно] [тебе]
