@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def core_test():
     sources = sorted((ROOT / "core/src/main/java").rglob("*.java"))
-    tests = ["food.RationsAcceptance", "skills.SkillProgressionAcceptance", "skills.FriendshipAcceptance", "settings.AiProviderAcceptance", "task.CraftingPlanAcceptance"]
+    tests = ["entity.SocialLifeAcceptance", "food.RationsAcceptance", "skills.SkillProgressionAcceptance", "skills.FriendshipAcceptance", "settings.AiProviderAcceptance", "task.CraftingPlanAcceptance"]
     probes = [ROOT / "tools/ci" / (test.split(".")[-1] + ".java") for test in tests]
     with tempfile.TemporaryDirectory() as output:
         subprocess.run(["javac", "--release", "8", "-encoding", "UTF-8", "-d", output,
