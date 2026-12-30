@@ -165,6 +165,12 @@ final class ConservationAcceptance {
         level.players().add(owner);
         try {
             portal.follow(who, OWNER);
+            // A saved follow target alone must not grant control of an unclaimed household.
+            if (net.donila.friend.entity.SharedAccess.unclaimed(who)) {
+                portal.youCrossed(who, OWNER, OtherWorld.World.TOP, OtherWorld.World.HELL);
+                require(!portal.homeOnFoot() && who.switched("ходить за мной"), "unclaimed portal trip");
+            }
+            require(net.donila.friend.entity.SharedAccess.claim(who, OWNER), "portal leader owns the home");
             for (var destination : new OtherWorld.World[]{OtherWorld.World.HELL, OtherWorld.World.EDGE}) {
                 portal.youCrossed(who, visitor.getUUID(), OtherWorld.World.TOP, destination);
                 require(who.switched("ходить за мной") && pos.equals(who.blockPosition()), "visitor cannot send companion home");

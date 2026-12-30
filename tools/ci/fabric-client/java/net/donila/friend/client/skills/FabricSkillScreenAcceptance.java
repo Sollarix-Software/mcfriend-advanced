@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.entity.SharedAccess;
 import net.donila.friend.settings.Onboarding;
 import net.donila.friend.task.Enemies;
 import net.donila.friend.skills.SkillClock;
@@ -229,6 +230,12 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private static void prepareSkillPoint(ServerPlayer player) {
         require(player != null, "player still connected for skill purchase");
         var level = player.serverLevel();
+        var server = level.getServer();
+        var actor = player.getUUID();
+        // The temporary HomeMemory used for the storage overlay never claims the shared companion.
+        require(!SharedAccess.skills(server, actor), "shared skills unlocked before the home was claimed");
+        require(SharedAccess.setManager(server, actor) && SharedAccess.skills(server, actor),
+            "shared fixture requires a home owner before spending points");
         SkillClock.boryaExists(level);
         BoryaProgress.timeAdded(6000);
         level.setDayTime(level.getDayTime() + 6000);
