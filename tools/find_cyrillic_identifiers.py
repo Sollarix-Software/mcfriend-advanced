@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """Найти кириллические идентификаторы Java.
 
-Сканирует .java в четырёх целях: common/, loaders/ (обёртки 1.21.1),
-adapters/bindings/v120 и adapters/bindings/v116. Строковые литералы, символы
-и комментарии пропускаются: русский текст там остаётся.
+Проверяет исходники мода в core/, common/, adapters/, loaders/ и modules/.
+Строковые литералы, символы и комментарии могут содержать русский текст.
 
-Код возврата 0, если не осталось ни кириллических идентификаторов, ни кириллических
-имён файлов и каталогов. Иначе 1.
-Так последующие PR переименования (#25, #26, #27) проверяют, что ничего
-не осталось. В CI шаг подключён, но выключен, пока эти PR не влиты
-(см. .github/workflows/ci.yml и docs/NAMING.md).
+Проверка возвращает 1 при обнаружении кириллицы в идентификаторах или именах
+файлов и каталогов. В режимах --json и --list ошибки разбора дают код 2.
 
 Запуск из любой папки:
 
@@ -30,15 +26,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Четыре цели, между которыми одно русское имя переводится одинаково.
+SKIP_DIRS = {"build", "run", ".gradle", "bin", "out", ".git"}
+
+# Сохраняем прежние имена групп в отчётах о привязках.
 TARGETS = (
     ("common", (ROOT / "common",)),
     ("loaders", (ROOT / "loaders",)),
     ("forge-1.20.1", (ROOT / "adapters/bindings/v120",)),
     ("1.16.5", (ROOT / "adapters/bindings/v116",)),
+    ("core", (ROOT / "core",)),
+    ("modules", (ROOT / "modules",)),
+    ("adapters", tuple(sorted(path for path in (ROOT / "adapters").iterdir()
+                              if path.is_dir() and path.name != "bindings" and path.name not in SKIP_DIRS))),
 )
-
-SKIP_DIRS = {"build", "run", ".gradle", "bin", "out", ".git"}
 
 KEYWORDS = frozenset(
     """
@@ -711,7 +711,7 @@ def java_files(root: Path) -> list[Path]:
     if not root.exists():
         return found
     for path in root.rglob("*.java"):
-        if any(part in SKIP_DIRS for part in path.parts):
+        if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
             continue
         found.append(path)
     return found
@@ -728,7 +728,7 @@ def cyrillic_path_names() -> tuple[list[str], list[str]]:
             if not root.exists():
                 continue
             for path in root.rglob("*"):
-                if any(part in SKIP_DIRS for part in path.parts):
+                if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
                     continue
                 if not has_cyrillic(path.name):
                     continue
@@ -1123,6 +1123,14 @@ def self_test() -> int:
         failed += 1
     else:
         print("ok filename-only")
+    expected = {p for name in ("core", "common", "loaders", "modules", "adapters")
+                for p in java_files(ROOT / name)}
+    scanned = [p for _, roots in TARGETS for root in roots for p in java_files(root)]
+    if not expected or set(scanned) != expected or len(scanned) != len(expected):
+        print(f"FAIL source coverage: {len(scanned)} visits, {len(expected)} expected files")
+        failed += 1
+    else:
+        print(f"ok source coverage ({len(expected)} files)")
     return failed
 
 
