@@ -60,6 +60,7 @@ def names = [
     'b.getServer()': 'b.level().getServer()',
     '.isDay()': '.isBrightOutside()',
     '.isNight()': '.isDarkOutside()',
+    'world.level.dimensionType().bedWorks()': 'world.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, world.who.blockPosition()).canSleep(world.level)',
     'b.level().dimensionType().timeOfDay(b.level().getDayTime())': 'net.donila.friend.platform.FabricPortWorld.skyAngle(b.level(), b.blockPosition())',
     'net.minecraft.client.gui.GuiGraphics': 'net.minecraft.client.gui.GuiGraphicsExtractor',
     'GuiGraphics': 'GuiGraphicsExtractor',
@@ -78,6 +79,7 @@ def names = [
     'net.minecraft.world.entity.npc.Villager': 'net.minecraft.world.entity.npc.villager.Villager',
     'net.minecraft.world.entity.projectile.AbstractArrow': 'net.minecraft.world.entity.projectile.arrow.AbstractArrow',
     'net.minecraft.world.entity.projectile.Arrow': 'net.minecraft.world.entity.projectile.arrow.Arrow',
+    'net.minecraft.world.entity.projectile.Snowball': 'net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball',
     'net.minecraft.world.entity.projectile.ThrownPotion': 'net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion',
     'ThrownPotion': 'AbstractThrownPotion',
     'net.minecraft.world.inventory.ClickType': 'net.minecraft.world.inventory.ContainerInput',
@@ -1087,6 +1089,10 @@ tasks.register('preparePortSources', Sync) {
                         .replace('buf.writeResourceLocation(', 'buf.writeIdentifier(')
                         .replace('buf.readResourceLocation()', 'buf.readIdentifier()')
                 }
+                // Since 26.4 Snowball inherits its entity-hit handler. The callback still filters balls by type.
+                if (fileName == 'PlaySnowball.java') adapted = adapted.replace('@Mixin(Snowball.class)',
+                    '@Mixin(net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile.class)')
+                if (fileName == 'PlayBindings.java') adapted = adapted.replace('body.swinging && body.swingTime == 1', 'body.isSwinging()').replace('target.drop(gift, false)', 'target.drop(gift, false, net.minecraft.util.Prediction.SERVER_ONLY)')
                 if (fileName == 'CombatIntegrations.java') adapted = adapted.replace('enemy.swinging &&', 'enemy.isSwinging() &&').replace('who.hurtMarked = true', 'who.needsSync = true')
                 if (fileName == 'WalkerEntity.java') adapted = adapted.replace('this.hasImpulse = true', 'this.needsSync = true')
                 if (fileName == 'When.java') {

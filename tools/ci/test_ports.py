@@ -142,6 +142,28 @@ class PortMatrix(unittest.TestCase):
                 self.assertEqual('event.getHealthDamage()' in source, split)
                 self.assertEqual('event.getNewDamage()' in source, not split)
 
+    def test_snowball_hit_owner_and_bed_rules(self):
+        # Snowball inherits its hit handler only from 26.4 onward. Earlier ports must
+        # target the class declaring the method or Mixin fails when the game starts.
+        package = 'net.minecraft.world.entity.projectile.throwableitemprojectile.'
+        target = '@Mixin(' + package + 'ThrowableBallProjectile.class)'
+        source = 'import ' + package + 'Snowball;\n' + target
+        rules = json.loads((ROOT / 'adapters/ports/v263/api.json').read_text(encoding='utf-8'))
+        for name, old, new in rules:
+            if name == 'PlaySnowball.java':
+                source = source.replace(old, new)
+        self.assertIn('@Mixin(Snowball.class)', source)
+
+        rule = ('world.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.'
+                'BED_RULE, world.who.blockPosition()).canSleep(world.level)')
+        for version in EARLY[5:]:
+            with self.subTest(version=version):
+                snowball = compose.minecraft_api('PlaySnowball.java', 'import ' + package + 'Snowball;\n' + target, version)
+                self.assertIn('@Mixin(Snowball.class)', snowball)
+                self.assertEqual('throwableitemprojectile.' in snowball, version == '1.21.11')
+                bed = compose.minecraft_api('VisitWorld.java', rule, version)
+                self.assertEqual(bed, rule if version == '1.21.11' else 'world.level.dimensionType().bedWorks()')
+
     def test_no_loader_in_neutral_rules(self):
         for path in (ROOT / 'adapters/ports').glob('*/api.json'):
             for rule in json.loads(path.read_text(encoding='utf-8')):

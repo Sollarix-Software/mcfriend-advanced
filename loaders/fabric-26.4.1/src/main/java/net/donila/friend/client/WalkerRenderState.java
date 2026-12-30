@@ -10,6 +10,8 @@ public class WalkerRenderState extends AvatarRenderState {
     float spin;
     int coat = WalkerAppearance.NO_COAT;
     int baseSkin;
+    int earStyle, earExpression;
+    boolean previewEars;
     boolean showOffhand;
     BoryaGesture gesture;
     float gestureStart;

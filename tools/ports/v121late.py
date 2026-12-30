@@ -61,6 +61,9 @@ def adapt(path: str, text: str, version: str) -> str | None:
         return text
     name = path.rsplit("/", 1)[-1]
     patch = int(version.rsplit(".", 1)[1])
+    if name == "PlaySnowball.java":
+        text = text.replace("@Mixin(net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile.class)",
+                            "@Mixin(Snowball.class)")
     for src, dst in _COMMON.items():
         text = text.replace(src, dst)
     if patch < 11:
@@ -557,6 +560,8 @@ def _before_attributes(name: str, text: str, patch: int) -> str:
     text = text.replace(".getGameRules().get(GameRules.SPAWN_MOBS)", ".getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)")
     text = text.replace(".getGameRules().get(GameRules.MOB_GRIEFING)", ".getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)")
     text = text.replace(".environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES)", ".dimensionType().ultraWarm()")
+    text = text.replace(".environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, world.who.blockPosition()).canSleep(world.level)",
+                        ".dimensionType().bedWorks()")
     text = text.replace(".environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, who2.blockPosition()) == net.minecraft.world.level.MoonPhase.FULL_MOON", ".getMoonPhase() == 0")
     text = text.replace(".environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.MOON_PHASE, who.blockPosition()) != net.minecraft.world.level.MoonPhase.NEW_MOON", ".getMoonPhase() != 4")
     text = re.sub(r"Math.toRadians\((who2?\.level\(\))\.environmentAttributes\(\).getValue\(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE, who2?\.blockPosition\(\)\)\)", r"\1.getSunAngle(1.0F)", text)
