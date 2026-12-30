@@ -1,10 +1,12 @@
-"""Offline checks for per-job Forge installation reuse."""
+"""Offline checks for shared downloads and per-job Forge installation reuse."""
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import cached_download
 from serene_seasons import install_loader
 
 
@@ -13,6 +15,40 @@ def fixture(directory, installer, java):
     (directory / "libraries/loader.jar").write_bytes(b"loader")
     for name in ("run.sh", "forge-shim.jar", "user_jvm_args.txt", "installer.jar", "server.properties"):
         (directory / name).write_text(name)
+
+
+class DownloadAcceptance(unittest.TestCase):
+    def test_overlapping_cache_misses(self):
+        url = "https://example.invalid/loader.jar"
+        with tempfile.TemporaryDirectory() as temp, patch.object(cached_download, "CACHE", Path(temp)):
+            output = Path(temp) / "job/loader.jar"
+            writes = []
+
+            def fetch(command, check):
+                partial = Path(command[command.index("-o") + 1])
+                writes.append(partial)
+                partial.write_bytes(b"loader")
+                # A second reader completes while the first is still staging its file.
+                if len(writes) == 1:
+                    self.assertEqual(cached_download.download_bytes(url), b"loader")
+
+            with patch.object(cached_download.subprocess, "run", side_effect=fetch):
+                self.assertEqual(cached_download.download_file(url, output), output)
+                self.assertEqual(output.read_bytes(), b"loader")
+                self.assertEqual(cached_download.download_bytes(url), b"loader")
+            self.assertEqual(len(writes), 2)
+            self.assertNotEqual(*writes)
+
+    def test_failed_download_is_not_cached(self):
+        def fail(command, check):
+            Path(command[command.index("-o") + 1]).write_bytes(b"partial")
+            raise subprocess.CalledProcessError(1, command)
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(cached_download, "CACHE", Path(temp)), \
+                patch.object(cached_download.subprocess, "run", side_effect=fail):
+            with self.assertRaises(subprocess.CalledProcessError):
+                cached_download.download_bytes("https://example.invalid/loader.jar")
+            self.assertEqual(list(Path(temp).iterdir()), [])
 
 
 class LoaderAcceptance(unittest.TestCase):

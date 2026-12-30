@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
 
 CACHE = Path(os.environ.get("MCFRIEND_CI_CACHE", Path.home() / ".cache" / "mcfriend-ci"))
@@ -32,28 +33,27 @@ def cache_path(url: str) -> Path:
     return CACHE / hashlib.sha256(url.encode("utf-8")).hexdigest()
 
 
+def _cached_file(url: str) -> Path:
+    cached = cache_path(url)
+    if cached.is_file() and cached.stat().st_size > 0:
+        return cached
+    # Concurrent requests for the same URL must never write the same staging file.
+    with tempfile.TemporaryDirectory(dir=cached.parent) as temp:
+        partial = Path(temp) / "download.part"
+        subprocess.run(CURL + ["-o", str(partial), url], check=True)
+        partial.replace(cached)
+    return cached
+
+
 def download_file(url: str, output: Path | str) -> Path:
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    cached = cache_path(url)
-    if cached.is_file() and cached.stat().st_size > 0:
-        shutil.copyfile(cached, destination)
-        return destination
-    partial = cached.with_suffix(".part")
-    subprocess.run(CURL + ["-o", str(partial), url], check=True)
-    partial.replace(cached)
-    shutil.copyfile(cached, destination)
+    shutil.copyfile(_cached_file(url), destination)
     return destination
 
 
 def download_bytes(url: str) -> bytes:
-    cached = cache_path(url)
-    if cached.is_file() and cached.stat().st_size > 0:
-        return cached.read_bytes()
-    partial = cached.with_suffix(".part")
-    subprocess.run(CURL + ["-o", str(partial), url], check=True)
-    partial.replace(cached)
-    return cached.read_bytes()
+    return _cached_file(url).read_bytes()
 
 
 def download_json(url: str):
