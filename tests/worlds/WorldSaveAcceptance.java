@@ -51,6 +51,9 @@ public final class WorldSaveAcceptance {
         putId(data, "LegacyOwner", PLAYER);
         var snapshot = CompanionTags.save(registry, new CompoundTag());
         require(snapshot.equals(data), "owner and UUID encoding");
+        require(registry.story == 0, "ordinary world inherited a story");
+        registry.story = 4;
+        snapshot = CompanionTags.save(registry, new CompoundTag());
         var file = folder.resolve("mcfriend_companions.dat");
         var root = new CompoundTag();
         root.put("data", snapshot);
@@ -58,6 +61,7 @@ public final class WorldSaveAcceptance {
         var loaded = NbtIo.readCompressed(file, NbtAccounter.create(1L << 20));
         var reopened = new CompanionRegistry();
         CompanionTags.read(reopened, (CompoundTag)loaded.get("data"));
+        require(reopened.story == 4, "lost permanent story lock");
         require(PLAYER.equals(reopened.legacyOwner()) && BORYA.equals(reopened.legacyEntity())
                 && BORYA.equals(reopened.entity(PLAYER)) && !reopened.maySpawn(PLAYER, () -> false),
                 "companion after restart");
@@ -91,6 +95,7 @@ public final class WorldSaveAcceptance {
     public static void main(String[] args) throws Exception {
         var folder = Files.createTempDirectory(Path.of(args[0]), "world-");
         try {
+            net.donila.friend.module.impostor.ImpostorAcceptance.verify();
             ownership(folder);
             settings();
             System.out.println("CI_WORLD_SAVE_OK");

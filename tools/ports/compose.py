@@ -16,7 +16,7 @@ TARGETS = json.loads((ROOT / 'targets.json').read_text(encoding='utf-8'))
 MODERN = ROOT / 'loaders/fabric-26.4.1'
 MAIN = Path('src/main/java')
 PKG = 'net/donila/friend/'
-MODULES = ('api/src/main', 'carryon/modern', 'boats/modern', 'dynamictrees/modern', 'delight', 'exposure',
+MODULES = ('api/src/main', 'impostor/modern', 'carryon/modern', 'boats/modern', 'dynamictrees/modern', 'delight', 'exposure',
            'patpat/modern', 'handlight/modern', 'pingwheel', 'recovery', 'adastra/modern', 'emotecraft/modern',
            'create', 'combat/modern', 'simplevoice/modern', 'plasmovoice/modern')
 RESOURCE_FORMATS = {
@@ -47,7 +47,7 @@ def source_text(path):
     return path.read_text(encoding='utf-8')
 
 
-NEUTRAL = (ROOT / 'core' / MAIN, ROOT / 'common/gameplay' / MAIN)
+NEUTRAL = (ROOT / 'core' / MAIN, ROOT / 'common/gameplay' / MAIN, ROOT / 'modules/impostor/shared/java')
 
 
 def inputs(loader, version, base):
@@ -216,7 +216,7 @@ def main():
     parser.add_argument('target', choices=[t for t, row in TARGETS.items() if row.get('project') == 'loaders/ports'])
     parser.add_argument('--base', type=Path)
     parser.add_argument('--direct-shared', action='store_true',
-                        help='Gradle compiles core and common/gameplay directly')
+                        help='Gradle compiles the neutral sources directly')
     args = parser.parse_args()
     loader, version = args.target.split('-', 1)
     output = ROOT / 'loaders/ports/build' / args.target / 'generated/port'

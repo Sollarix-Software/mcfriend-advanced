@@ -414,7 +414,7 @@ def _game(name: str, text: str, patch: int) -> str:
     if name == "CreateTerrain.java":
         text = text.replace("state.getValues().anyMatch", "state.getValues().entrySet().stream().anyMatch")
         text = text.replace("property.property()", "property.getKey()").replace("property.value()", "property.getValue()")
-    if name in {"FriendEntity.java", "ChiselTest.java", "Departure.java", "FabricPortPlayer.java"}:
+    if name in {"FriendEntity.java", "ChiselTest.java", "Departure.java", "ImpostorAccess.java", "FabricPortPlayer.java"}:
         text = re.sub(r"(\w+)\.sendSystemMessage\((.*)\);", r"\1.displayClientMessage(\2, false);", text)
     if name in {"GroveCheck.java", "MineCheck.java", "Check.java"}:
         text = text.replace("import net.minecraft.world.level.levelgen.feature.Feature;", "import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;")

@@ -9,6 +9,7 @@ import java.util.function.BiConsumer;
 public final class CompanionRegistry {
     private final Map<UUID, UUID> byOwner = new HashMap<>();
     private boolean personal;
+    int story;
     private UUID legacyEntity;
     private UUID legacyOwner;
 

@@ -3,7 +3,7 @@
 def overlay = layout.projectDirectory.dir('src/main/java')
 def shared = [
     '../fabric-1.21.1/src/main/java', '../../common/src/main/java', '../../common/shared/src/main/java', '../../modules/api/src/main/java',
-    '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java',
+    '../../modules/impostor/modern/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java',
     '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java',
     '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java',
     '../../modules/adastra/modern/java', '../../modules/emotecraft/modern/java', '../../modules/create/java',
@@ -1060,6 +1060,10 @@ tasks.register('preparePortSources', Sync) {
                         .replace('source.getPlayer().getGameProfile()', 'source.getPlayer().nameAndId()')
                         .replace('ResourceArgument.resource(registry, Registries.ENTITY_TYPE)', 'ResourceArgument.resource(Registries.ENTITY_TYPE)')
                         .replace('.suggests(SuggestionProviders.SUMMONABLE_ENTITIES)', '')
+                }
+                if (fileName == 'ImpostorAccess.java') {
+                    adapted = adapted.replace('isSingleplayerOwner(player.getGameProfile())', 'isSingleplayerOwner(player.nameAndId())')
+                        .replace('enemy.hurt(actor.damageSources()', 'enemy.hurtServer(level(), actor.damageSources()')
                 }
                 if (fileName == 'Departure.java') {
                     adapted = adapted.replace('isSingleplayerOwner(player.getGameProfile())', 'isSingleplayerOwner(player.nameAndId())')

@@ -206,6 +206,7 @@ public final class CompanionAcceptance {
     }
 
     public static void main(String[] args) throws Exception {
+        net.donila.friend.module.impostor.ImpostorAcceptance.verify();
         stateRoundTrip();
         net.donila.friend.task.TaskAcceptance.verify();
         net.donila.friend.client.wheel.WheelAcceptance.verify();

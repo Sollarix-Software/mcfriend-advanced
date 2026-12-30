@@ -53,7 +53,7 @@ def main():
     python_step(env, "build-forge.py", "--tables-only")
     python_step(env, "transpile_java8.py", ROOT / "adapters/bindings/v116" / "src" / "main" / "java", java8_sources)
     modules = ROOT / "modules"
-    for source in [modules.parent / "common/gameplay/src/main/java", modules / "api/src/main/java", *sorted(modules.glob("*/legacy/java"))]:
+    for source in [modules.parent / "common/gameplay/src/main/java", modules / "api/src/main/java", modules / "impostor/shared/java", *sorted(modules.glob("*/legacy/java"))]:
         python_step(env, "transpile_java8.py", source, java8_sources)
     python_step(env, "transpile_switch.py", java8_sources)
     python_step(env, "post_fixes.py")

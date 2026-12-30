@@ -36,8 +36,9 @@ final class ScarfLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T who, float swing,
                        float amount, float partial, float age, float yaw, float pitch) {
-        if (!(who instanceof BoryaEntity) || who.isInvisible()) return;
-        String color = ((BoryaEntity) who).scarf();
+        if (who.isInvisible()) return;
+        String color = who instanceof BoryaEntity ? ((BoryaEntity) who).scarf()
+            : who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.scarf() : "";
         if (color.isEmpty()) return;
         ResourceLocation texture = ResourceIds.vanilla("textures/block/" + color + "_wool.png");
         pose.pushPose();

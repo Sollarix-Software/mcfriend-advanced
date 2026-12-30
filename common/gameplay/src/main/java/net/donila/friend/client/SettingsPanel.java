@@ -122,7 +122,7 @@ final class SettingsPanel {
     }
 
     private void initHub() {
-        int body = remote ? row + 26 + 16 + 2 * row : 4 * row + 16 + 2 * row;
+        int body = remote ? row + 26 + 16 + 2 * row : 5 * row + 16 + 2 * row;
         place(body, false);
         int x = innerX();
         int w = innerW();
@@ -135,6 +135,8 @@ final class SettingsPanel {
             y = link(x, y, w, View.AI);
             y = link(x, y, w, View.BEHAVIOR);
             y = link(x, y, w, View.INTEGRATIONS);
+            screen.action(x, y, w, "mcfriend.impostor.modules", screen::storySettings);
+            y += row;
         }
         ruleY = y + 2;
         y += 16;

@@ -64,6 +64,8 @@ public final class PointerHud extends Tracking {
             return;
         }
 
+        net.donila.friend.module.impostor.ImpostorModule.View story = net.donila.friend.module.impostor.ImpostorModule.view();
+        if (story != null && story.decoy && !searching) target = new Vec3(story.x, story.y, story.z);
         Camera camera = minecraft.gameRenderer.getMainCamera();
         Vec3 at = camera.getPosition();
         double yaw = Locator.yaw(target.x - at.x, target.z - at.z, camera.getYRot());

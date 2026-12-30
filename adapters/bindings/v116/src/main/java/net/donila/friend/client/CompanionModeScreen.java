@@ -1,6 +1,6 @@
 package net.donila.friend.client;
 
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import net.donila.friend.entity.CompanionMode.Choice;
 import net.donila.friend.platform.ClientOnly;
 import net.minecraft.client.util.math.MatrixStack;
@@ -12,20 +12,25 @@ import net.minecraft.text.TranslatableText;
 @ClientOnly
 public final class CompanionModeScreen extends Screen {
     private final Screen parent;
-    private final Consumer<Choice> create;
+    private final BiConsumer<Choice, Integer> create;
 
-    public CompanionModeScreen(Screen parent, Consumer<Choice> create) {
+    public CompanionModeScreen(Screen parent, BiConsumer<Choice, Integer> create) {
         super(new TranslatableText("mcfriend.world.title"));
         this.parent = parent;
         this.create = create;
+    }
+
+    private void select(Choice choice) {
+        if (ImpostorScreen.offer()) ImpostorScreen.confirm(this, level -> create.accept(choice, level));
+        else create.accept(choice, 0);
     }
 
     @Override
     protected void init() {
         int center = width / 2;
         int top = height / 2 - 88;
-        addButton(new ButtonWidget(center - 100, top + 26, 200, 20, new TranslatableText("mcfriend.world.shared"), b -> create.accept(Choice.SHARED)));
-        addButton(new ButtonWidget(center - 100, top + 78, 200, 20, new TranslatableText("mcfriend.world.personal"), b -> create.accept(Choice.PERSONAL)));
+        addButton(new ButtonWidget(center - 100, top + 26, 200, 20, new TranslatableText("mcfriend.world.shared"), b -> select(Choice.SHARED)));
+        addButton(new ButtonWidget(center - 100, top + 78, 200, 20, new TranslatableText("mcfriend.world.personal"), b -> select(Choice.PERSONAL)));
         addButton(new ButtonWidget(center - 75, top + 156, 150, 20, new TranslatableText("gui.back"), b -> onClose()));
     }
 

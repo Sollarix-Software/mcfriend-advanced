@@ -87,7 +87,7 @@ public final class BoryaModel extends CoatModel {
 
     public void setupAnim(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
         super.setupAnim(who, step2, span, time, head, tilt);
-        this.coat = who instanceof BoryaEntity borya ? borya.coat() : WalkerAppearance.NO_COAT;
+        this.coat = who instanceof BoryaEntity borya ? borya.coat() : who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.coat() : WalkerAppearance.NO_COAT;
         if (who.hasPose(Pose.SLEEPING)) {
             for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
                 parts2.xRot = 0.0F;

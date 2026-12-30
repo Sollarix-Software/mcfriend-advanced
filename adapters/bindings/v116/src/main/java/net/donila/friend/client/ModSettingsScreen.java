@@ -96,6 +96,8 @@ public final class ModSettingsScreen extends Screen {
         addButton(new ButtonWidget(x, y, w, 20, new TranslatableText(key), button -> action.run()));
     }
 
+    void storySettings() { ImpostorScreen.settings(this); }
+
     void openGuide() {
         if (this.client != null) this.client.openScreen(new ModSettingsScreen(this, true));
     }

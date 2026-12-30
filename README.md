@@ -54,6 +54,10 @@ These changes came from the Kenshelent fork:
 - **`H` preview fix:** no shaking of the model and head (including with `EntityCulling`),
   the blue channel of the sky color is fixed.
 
+## The Impostor
+
+This optional single-player story has four difficulties and five endings. It is off by default. In the main menu, open Borya’s settings and enable the prompt under **Story modules**. Confirming the story during world creation permanently disables LAN for that world, even after the ending. The setting only controls prompts for new worlds. See the [Russian guide](docs/IMPOSTOR.md).
+
 ## Languages
 
 The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English

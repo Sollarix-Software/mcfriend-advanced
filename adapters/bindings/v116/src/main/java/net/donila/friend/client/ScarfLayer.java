@@ -29,8 +29,9 @@ final class ScarfLayer<T extends LivingEntity, M extends BipedEntityModel<T>> ex
     @Override
     public void render(MatrixStack pose, VertexConsumerProvider buffers, int light, T who, float swing,
                        float amount, float partial, float age, float yaw, float pitch) {
-        if (!(who instanceof BoryaEntity) || who.isInvisible()) return;
-        String color = ((BoryaEntity) who).scarf();
+        if (who.isInvisible()) return;
+        String color = who instanceof BoryaEntity ? ((BoryaEntity) who).scarf()
+            : who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.scarf() : "";
         if (color.isEmpty()) return;
         Identifier texture = new Identifier("minecraft", "textures/block/" + color + "_wool.png");
         pose.push();

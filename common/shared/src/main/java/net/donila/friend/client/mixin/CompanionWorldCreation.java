@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CompanionWorldCreation {
     @Shadow private void onCreate() { throw new AssertionError(); }
     @Unique private CompanionMode.Choice mcfriend$selected;
+    @Unique private int mcfriend$story;
     @Unique private boolean mcfriend$continuing;
 
     @Inject(method = "onCreate", at = @At("HEAD"), cancellable = true)
@@ -26,7 +27,8 @@ public abstract class CompanionWorldCreation {
         if (mcfriend$continuing) return;
         callback.cancel();
         CreateWorldScreen parent = (CreateWorldScreen) (Object) this;
-        Minecraft.getInstance().setScreen(new CompanionModeScreen(parent, choice -> {
+        Minecraft.getInstance().setScreen(new CompanionModeScreen(parent, (choice, story) -> {
+            mcfriend$story = story;
             mcfriend$selected = choice;
             mcfriend$continuing = true;
             try {
@@ -41,6 +43,7 @@ public abstract class CompanionWorldCreation {
     private void mcfriend$apply(boolean debug, CallbackInfoReturnable<LevelSettings> result) {
         if (mcfriend$selected != null) {
             ((CompanionMode) (Object) result.getReturnValue()).mcfriend$choose(mcfriend$selected);
+            ((CompanionMode) (Object) result.getReturnValue()).mcfriend$story(mcfriend$story);
         }
     }
 }

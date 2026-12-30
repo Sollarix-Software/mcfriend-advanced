@@ -16,6 +16,7 @@ final class CompanionTags {
         }
         UUID legacy = tag.hasUUID("LegacyEntity") ? tag.getUUID("LegacyEntity") : null;
         UUID owner = tag.hasUUID("LegacyOwner") ? tag.getUUID("LegacyOwner") : null;
+        registry.story = new net.donila.friend.platform.CompanionTag(tag).getInt("Impostor");
         registry.restore(tag.contains("Personal") ? tag.getBoolean("Personal") : null, entries, legacy, owner);
     }
 
@@ -26,6 +27,7 @@ final class CompanionTags {
         if (registry.legacyEntity() != null) tag.putUUID("LegacyEntity", registry.legacyEntity());
         if (registry.legacyOwner() != null) tag.putUUID("LegacyOwner", registry.legacyOwner());
         tag.putBoolean("Personal", registry.personal());
+        if (registry.story > 0) tag.putInt("Impostor", registry.story);
         return tag;
     }
 }

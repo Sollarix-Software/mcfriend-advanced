@@ -26,6 +26,11 @@ final class CompanionWorld {
     static boolean overworld(ServerLevel level) { return level.dimension() == net.minecraft.world.level.Level.OVERWORLD; }
     static List<ServerPlayer> players(MinecraftServer server) { return server.getPlayerList().getPlayers(); }
 
+    static int story(MinecraftServer server) {
+        Object world = server.getWorldData();
+        return world instanceof CompanionMode ? ((CompanionMode) world).mcfriend$story() : 0;
+    }
+
     static CompanionMode.Choice choice(MinecraftServer server) {
         Object world = server.getWorldData();
         return world instanceof CompanionMode ? ((CompanionMode)world).mcfriend$choice() : null;

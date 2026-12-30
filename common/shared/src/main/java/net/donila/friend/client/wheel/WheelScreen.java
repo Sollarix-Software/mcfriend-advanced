@@ -177,6 +177,10 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
     }
 
     @Override public void pick(WheelShow.Answer answer) {
+        if ("impostor".equals(answer.id())) {
+            net.donila.friend.client.ImpostorScreen.journal();
+            return;
+        }
         Platform.get().sendToServer(new WheelPick(answer.id(), this.wheel.bed()));
         if (this.minecraft.player != null) {
             this.minecraft.player.displayClientMessage(Component.literal(Language.tr("Выбрано: ") + Language.tr(TrackingWheel.shownText(answer))), true);

@@ -16,6 +16,7 @@ def _renderer(name, source, patch):
         s = s.replace("walker, stack, bob, bodyRot, partial, scale", "state, stack, bodyRot, scale")
         s = s.replace("adjust(walker, stack, partial)", "adjust((WalkerEntity)((Frame)state).entity(), stack, ((Frame)state).partial)")
     elif name == "BoryaRenderer":
+        s = s.replace("if (who instanceof net.donila.friend.entity.ImpostorActor)", "if (((Frame)state).entity() instanceof net.donila.friend.entity.ImpostorActor)")
         s = s.replace("context.getModelManager()", "context.getEquipmentRenderer()")
         s = s.replace("if (who instanceof BoryaEntity borya && borya.baseSkin()", "if (((Frame)state).entity() instanceof BoryaEntity borya && borya.baseSkin()")
         s = s.replace("getRenderOffset(WalkerEntity who, float share2Frame)", "getRenderOffset("+_STATE+" state)")
@@ -29,6 +30,9 @@ def _renderer(name, source, patch):
         int base = super.getModelTint(state);
         if (((Frame)state).entity() instanceof BoryaEntity borya) {
             var dye = WalkerAppearance.dye(borya.coat());
+            if (dye != null) return net.donila.friend.entity.CompanionLooks.tintArgb(base, dye.getTextureDiffuseColor());
+        } else if (((Frame)state).entity() instanceof net.donila.friend.entity.ImpostorActor) {
+            var dye = WalkerAppearance.dye(net.donila.friend.module.impostor.ImpostorModule.coat());
             if (dye != null) return net.donila.friend.entity.CompanionLooks.tintArgb(base, dye.getTextureDiffuseColor());
         }
         return base;
@@ -80,7 +84,7 @@ def adapt(path: str, text: str, version: str) -> str | None:
     if name == "ModelHeads" or (name == "FabricPortTickets" and patch < 5): return None
     if name in ("ModItems", "Peepers", "ModEntities"):
         key = "net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries."
-        s = re.sub(r'\.build\(("(?:friend|borya|walker|lupoglazych)")\)', ".build("+key+r"ENTITY_TYPE, McFriend.id(\1)))", s)
+        s = re.sub(r'\.build\(("(?:friend|borya|walker|impostor|lupoglazych)")\)', ".build("+key+r"ENTITY_TYPE, McFriend.id(\1)))", s)
         s = re.sub(r'(McFriend\.id\(("\w+")\), new [\w.]+\(new Properties\(\))\.stacksTo', r"\1.setId("+key+r"ITEM, McFriend.id(\2))).stacksTo", s)
     if name in {"NeoEvents", "ForgeEvents"}:
         s = s.replace("result.getResult() != InteractionResult.PASS", "result != InteractionResult.PASS")
@@ -132,6 +136,7 @@ def _world(s, name, patch):
         s = s.replace(typ+" "+action+"(DamageSource ", typ+" "+new+"("+_SERVER+" serverLevel, DamageSource ")
         s = s.replace("super."+action+"(", "super."+new+"(serverLevel, ")
     s = s.replace("return hurtCompanion(source", "return hurtCompanion(serverLevel, source")
+    s = s.replace("enemy.hurt(actor.damageSources()", "enemy.hurtServer(level(), actor.damageSources()")
     s = s.replace("whomDat.hurt(", "whomDat.hurtOrSimulate(")
     s = s.replace("void customServerAiStep()", "void customServerAiStep("+_SERVER+" serverLevel)").replace("super.customServerAiStep()", "super.customServerAiStep(serverLevel)")
     s = s.replace("new Vector3f(0.95F, 0.1F, 0.15F), 1.35F", "0xF21926, 1.35F").replace("new Vector3f(0.6F, 0.3F, 1.0F), 2.0F", "0x994CFF, 2.0F")

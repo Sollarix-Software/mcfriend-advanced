@@ -68,6 +68,8 @@ public final class BoryaProgress {
         }
     }
 
+    public static long livedTicks() { return WorldSkills.get().livedThrough; }
+
     public static int earned() {
         long livedThrough = WorldSkills.get().livedThrough;
         int points = 0;

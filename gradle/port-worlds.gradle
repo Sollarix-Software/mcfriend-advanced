@@ -32,6 +32,7 @@ def probe = tasks.register('compilePortProbes', JavaCompile) {
     // Reading it requires both producers to have finished, even on a clean build.
     dependsOn tasks.named('classes')
     source '../../tests/worlds/WorldSaveAcceptance.java'
+    source '../../tests/worlds/ImpostorAcceptance.java'
     source '../../tests/ports/mixins/MixinTargets.java'
     javaCompiler.set(javaToolchains.compilerFor(java.toolchain))
     options.release.set(javaCompiler.map { it.metadata.languageVersion.asInt() })

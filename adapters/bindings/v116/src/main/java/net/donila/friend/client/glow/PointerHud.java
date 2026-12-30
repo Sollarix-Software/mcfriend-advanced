@@ -54,6 +54,8 @@ public final class PointerHud extends Tracking {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || client.options.hudHidden || client.currentScreen != null) return;
         Vec3d target = target(client, delta);
+        net.donila.friend.module.impostor.ImpostorModule.View story = net.donila.friend.module.impostor.ImpostorModule.view();
+        if (story != null && story.decoy && !searching) target = new Vec3d(story.x, story.y, story.z);
         if (target == null) return;
         Camera camera = client.gameRenderer.getCamera();
         Vec3d offset = target.subtract(camera.getPos());

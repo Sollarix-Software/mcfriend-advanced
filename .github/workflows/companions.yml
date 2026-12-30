@@ -16,6 +16,8 @@ on:
       - 'common/**/OtherWorld.java'
       - 'loaders/*-1.21.1/**/*Network.java'
       - 'tools/ci/companions/**'
+      - 'modules/impostor/**'
+      - 'core/**/impostor/**'
 
 permissions:
   contents: read
@@ -32,9 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One dedicated test per loader for relevant PRs. All eight scenarios weekly or on demand.
+        # Keep the story probe separate from the ordinary LAN regression.
         loader: [fabric, forge, neoforge]
-        scenario: ${{ fromJSON(github.event_name == 'pull_request' && '["dedicated"]' || '["dedicated","lan","shared","shared-ui"]') }}
+        scenario: ${{ fromJSON(github.event_name == 'pull_request' && '["dedicated","impostor"]' || '["dedicated","lan","shared","shared-ui","impostor"]') }}
         exclude:
           - {loader: forge, scenario: shared}
           - {loader: forge, scenario: shared-ui}
@@ -67,11 +69,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew classes -PcompanionAcceptance --console=plain
-      - name: Run the two-player scenario
+      - name: Run the companion scenario
         run: |
           python3 -u tools/ci/companions/run.py "loaders/${{ matrix.loader }}-1.21.1" \
             "$RUNNER_TEMP/companions" "${{ matrix.scenario }}"
-      - name: Upload multiplayer logs and screenshots
+      - name: Upload game logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:

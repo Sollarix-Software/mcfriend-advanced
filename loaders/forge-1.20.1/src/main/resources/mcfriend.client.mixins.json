@@ -6,6 +6,8 @@
 	"refmap": "mcfriend.refmap.json",
 	"client": [
 		"CompanionWorldCreation",
+		"ImpostorLanGuard",
+		"ImpostorPause",
 		"BoryaOptions",
 		"ExampleClientMixin",
 		"ExposureViewfinderSpeech",

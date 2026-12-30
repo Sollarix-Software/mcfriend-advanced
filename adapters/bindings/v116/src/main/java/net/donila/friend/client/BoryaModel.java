@@ -86,7 +86,7 @@ extends PlayerEntityModel<WalkerEntity> {
     @Override
     public void setAngles(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
         this.coat = who instanceof net.donila.friend.entity.BoryaEntity
-            ? ((net.donila.friend.entity.BoryaEntity)who).coat() : -1;
+            ? ((net.donila.friend.entity.BoryaEntity)who).coat() : who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.coat() : -1;
         BoryaEntity borya;
         boolean show3;
         super.setAngles(who, step2, span, time, head, tilt);

@@ -29,6 +29,10 @@ extends WalkerRenderer {
 
     @Override
     public Identifier getTexture(WalkerEntity entity) {
+        if (entity instanceof net.donila.friend.entity.ImpostorActor) {
+            int skin = net.donila.friend.module.impostor.ImpostorModule.skin();
+            if (skin >= 0) return BoryaSkin.values()[skin].texture();
+        }
         if (entity instanceof net.donila.friend.entity.BoryaEntity) {
             int skin = ((net.donila.friend.entity.BoryaEntity)entity).baseSkin();
             if (skin >= 0 && skin < BoryaSkin.values().length) return BoryaSkin.values()[skin].texture();

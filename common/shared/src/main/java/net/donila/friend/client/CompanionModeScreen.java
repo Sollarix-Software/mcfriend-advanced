@@ -1,6 +1,6 @@
 package net.donila.friend.client;
 
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import net.donila.friend.entity.CompanionMode.Choice;
 import net.donila.friend.platform.ClientOnly;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,21 +12,26 @@ import net.minecraft.network.chat.Component;
 @ClientOnly
 public final class CompanionModeScreen extends SettingsBase {
     private final Screen parent;
-    private final Consumer<Choice> create;
+    private final BiConsumer<Choice, Integer> create;
 
-    public CompanionModeScreen(Screen parent, Consumer<Choice> create) {
+    public CompanionModeScreen(Screen parent, BiConsumer<Choice, Integer> create) {
         super(Component.translatable("mcfriend.world.title"));
         this.parent = parent;
         this.create = create;
+    }
+
+    private void select(Choice choice) {
+        if (ImpostorScreen.offer()) ImpostorScreen.confirm(this, level -> create.accept(choice, level));
+        else create.accept(choice, 0);
     }
 
     @Override
     protected void init() {
         int center = width / 2;
         int top = height / 2 - 88;
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.world.shared"), b -> create.accept(Choice.SHARED))
+        addRenderableWidget(Button.builder(Component.translatable("mcfriend.world.shared"), b -> select(Choice.SHARED))
             .bounds(center - 100, top + 26, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.world.personal"), b -> create.accept(Choice.PERSONAL))
+        addRenderableWidget(Button.builder(Component.translatable("mcfriend.world.personal"), b -> select(Choice.PERSONAL))
             .bounds(center - 100, top + 78, 200, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose())
             .bounds(center - 75, top + 156, 150, 20).build());

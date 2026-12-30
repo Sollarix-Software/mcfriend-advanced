@@ -85,7 +85,7 @@ public final class CompanionServerProbe {
     }
 
     public static void tick(MinecraftServer server) {
-        if (MODE == null || "shared-ui".equals(MODE)) return;
+        if (MODE == null || "shared-ui".equals(MODE) || "impostor".equals(MODE)) return;
         Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
         if (stage == 10) {
             if (server.isDedicatedServer() && Files.exists(evidence.resolve("stop"))) {
@@ -113,6 +113,10 @@ public final class CompanionServerProbe {
             }
             require(!CompanionAi.enabled(server), "new world AI must be disabled");
             if ("dedicated".equals(MODE)) {
+                // Simulate the opening of an imported story on a dedicated server.
+                net.donila.friend.module.impostor.ImpostorModule.open(server, 2, true);
+                require(!net.donila.friend.module.impostor.ImpostorModule.locked(server)
+                        && !net.donila.friend.module.FriendModules.enabled("impostor"), "dedicated story");
                 verifyEmbeddedItems(world);
                 CompoundTag data = new CompoundTag();
                 data.putInt("уровеньБоя", 2);

@@ -98,7 +98,8 @@ final class FriendshipCare {
     }
 
     static boolean dontGetLost(BoryaEntity borya) {
-        return FriendshipEvents.active(FriendshipRules.DONT_GET_LOST, borya, FriendshipOwner.owner(borya));
+        return net.donila.friend.module.impostor.ImpostorModule.trusts(borya)
+            || FriendshipEvents.active(FriendshipRules.DONT_GET_LOST, borya, FriendshipOwner.owner(borya));
     }
 
     static boolean shoulder(BoryaEntity borya) {
@@ -141,6 +142,7 @@ final class FriendshipCare {
     }
 
     static int hitThreshold(BoryaEntity borya, FriendshipView view) {
+        if (net.donila.friend.module.impostor.ImpostorModule.trusts(borya)) return 4;
         if (FriendshipEvents.active(FriendshipRules.QUICK_RECONCILE, borya, view.player)
             && !FriendshipMind.hostiles(borya, 8.0).isEmpty()) {
             return 4;

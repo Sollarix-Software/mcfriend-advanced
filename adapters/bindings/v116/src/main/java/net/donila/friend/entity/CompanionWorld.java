@@ -18,6 +18,11 @@ final class CompanionWorld {
     static boolean overworld(ServerWorld level) { return level.getRegistryKey() == net.minecraft.world.World.OVERWORLD; }
     static List<ServerPlayerEntity> players(MinecraftServer server) { return server.getPlayerManager().getPlayerList(); }
 
+    static int story(MinecraftServer server) {
+        Object world = server.getSaveProperties();
+        return world instanceof CompanionMode ? ((CompanionMode) world).mcfriend$story() : 0;
+    }
+
     static CompanionMode.Choice choice(MinecraftServer server) {
         Object world = server.getSaveProperties();
         return world instanceof CompanionMode ? ((CompanionMode)world).mcfriend$choice() : null;

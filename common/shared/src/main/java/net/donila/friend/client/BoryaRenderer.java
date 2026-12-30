@@ -33,6 +33,10 @@ public class BoryaRenderer extends WalkerRenderer {
     }
 
     public ResourceLocation getTextureLocation(WalkerEntity who) {
+        if (who instanceof net.donila.friend.entity.ImpostorActor) {
+            int skin = net.donila.friend.module.impostor.ImpostorModule.skin();
+            if (skin >= 0) return BoryaSkins.byId(skin).texture();
+        }
         if (who instanceof BoryaEntity borya && borya.baseSkin() >= 0) {
             return BoryaSkins.byId(borya.baseSkin()).texture();
         }

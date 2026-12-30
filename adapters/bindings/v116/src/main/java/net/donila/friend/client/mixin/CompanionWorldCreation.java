@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class CompanionWorldCreation {
     @Shadow private void createLevel() { throw new AssertionError(); }
     @Unique private CompanionMode.Choice mcfriend$selected;
+    @Unique private int mcfriend$story;
     @Unique private boolean mcfriend$continuing;
 
     @Inject(method = "createLevel", at = @At("HEAD"), cancellable = true)
@@ -26,7 +27,8 @@ public abstract class CompanionWorldCreation {
         if (mcfriend$continuing) return;
         callback.cancel();
         CreateWorldScreen parent = (CreateWorldScreen) (Object) this;
-        MinecraftClient.getInstance().openScreen(new CompanionModeScreen(parent, choice -> {
+        MinecraftClient.getInstance().openScreen(new CompanionModeScreen(parent, (choice, story) -> {
+            mcfriend$story = story;
             mcfriend$selected = choice;
             mcfriend$continuing = true;
             try {
@@ -41,6 +43,7 @@ public abstract class CompanionWorldCreation {
         target = "Lnet/minecraft/client/MinecraftClient;createWorld(Ljava/lang/String;Lnet/minecraft/world/level/LevelInfo;Lnet/minecraft/util/registry/DynamicRegistryManager$Impl;Lnet/minecraft/world/gen/GeneratorOptions;)V"), index = 1)
     private LevelInfo mcfriend$apply(LevelInfo settings) {
         if (mcfriend$selected != null) ((CompanionMode) (Object) settings).mcfriend$choose(mcfriend$selected);
+        if (mcfriend$selected != null) ((CompanionMode) (Object) settings).mcfriend$story(mcfriend$story);
         return settings;
     }
 }

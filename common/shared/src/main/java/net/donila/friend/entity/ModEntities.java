@@ -21,7 +21,13 @@ public class ModEntities {
         Builder.of(BoryaEntity::new, MobCategory.CREATURE).sized(0.6F, 1.8F).clientTrackingRange(10).build("borya")
     );
 
+    public static final EntityType<ImpostorActor> IMPOSTOR = (EntityType<ImpostorActor>)Platform.get().registry().register(
+        BuiltInRegistries.ENTITY_TYPE, McFriend.id("impostor"),
+        Builder.<ImpostorActor>of(ImpostorActor::new, MobCategory.MISC).sized(0.6F, 1.8F)
+            .clientTrackingRange(10).noSave().noSummon().build("impostor"));
+
     public static void register() {
+        Platform.get().registry().entityAttributes(IMPOSTOR, () -> WalkerEntity.createAttributes());
         Platform.get().registry().entityAttributes(FRIEND, FriendEntity::createAttributes);
         Platform.get().registry().entityAttributes(WALKER, WalkerEntity::createAttributes);
         Platform.get().registry().entityAttributes(BORYA, WalkerEntity::createAttributes);

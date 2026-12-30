@@ -12,6 +12,10 @@ final class TrackingWheel {
             String id = answer.id();
             return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id);
         });
+        answers.removeIf(answer -> "impostor".equals(answer.id()));
+        if (net.donila.friend.module.impostor.ImpostorModule.view() != null) {
+            answers.add(new WheelShow.Answer("impostor", net.donila.friend.client.ImpostorScreen.label(), true, "", ""));
+        }
         boolean hasAction = answers.stream().anyMatch(a -> a.folder().startsWith("Действие…"));
         String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
         answers.add(new WheelShow.Answer(

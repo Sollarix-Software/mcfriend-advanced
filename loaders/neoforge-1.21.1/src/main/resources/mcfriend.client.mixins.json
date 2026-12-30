@@ -6,6 +6,8 @@
 	"client": [
 		"BoryaOptions",
 		"CompanionWorldCreation",
+		"ImpostorLanGuard",
+		"ImpostorPause",
 		"ExampleClientMixin",
 		"ExposureViewfinderSpeech",
 		"GuiTexts",

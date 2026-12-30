@@ -56,7 +56,7 @@ dependencies {
 }
 def patch = game.startsWith('26.') ? 26 : game.tokenize('.').last().toInteger()
 sourceSets.main.java.setSrcDirs([composed.map { it.dir('java') }, '../../core/src/main/java',
-                                '../../common/gameplay/src/main/java'])
+                                '../../common/gameplay/src/main/java', '../../modules/impostor/shared/java'])
 sourceSets.main.resources.setSrcDirs([composed.map { it.dir('resources') }, '../../common/src/main/resources'])
 // Only publish WTHIT entrypoints when the module is compiled (currently 1.21.1).
 sourceSets.main.resources.exclude 'waila_plugins.json'

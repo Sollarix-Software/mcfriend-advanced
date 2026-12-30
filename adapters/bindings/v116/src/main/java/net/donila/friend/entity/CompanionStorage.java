@@ -39,6 +39,7 @@ public abstract class CompanionStorage extends PersistentState {
         }
         UUID legacy = tag.containsUuid("LegacyEntity") ? tag.getUuid("LegacyEntity") : null;
         UUID owner = tag.containsUuid("LegacyOwner") ? tag.getUuid("LegacyOwner") : null;
+        registry.story = new net.donila.friend.platform.CompanionTag(tag).getInt("Impostor");
         registry.restore(tag.contains("Personal") ? tag.getBoolean("Personal") : null, entries, legacy, owner);
     }
 
@@ -50,6 +51,7 @@ public abstract class CompanionStorage extends PersistentState {
         if (registry.legacyEntity() != null) tag.putUuid("LegacyEntity", registry.legacyEntity());
         if (registry.legacyOwner() != null) tag.putUuid("LegacyOwner", registry.legacyOwner());
         tag.putBoolean("Personal", registry.personal());
+        if (registry.story > 0) tag.putInt("Impostor", registry.story);
         return tag;
     }
 

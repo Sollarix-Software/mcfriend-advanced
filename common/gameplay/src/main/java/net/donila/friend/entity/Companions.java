@@ -18,6 +18,7 @@ public final class Companions extends CompanionStorage {
             boolean dedicated = CompanionWorld.dedicated(server);
             data.registry.create(choice, dedicated, dedicated && choice != CompanionMode.Choice.EXISTING
                 && Settings.get().personalCompanions);
+            if (!dedicated) data.registry.story = CompanionWorld.story(server);
             data.changed();
         }
         return data;
@@ -25,7 +26,12 @@ public final class Companions extends CompanionStorage {
 
     public static void register() {
         Platform.get().events().worldLoad((server, level) -> {
-            if (CompanionWorld.overworld(level)) Companions.of(level);
+            if (!CompanionWorld.overworld(level)) return;
+            Companions data = Companions.of(level);
+            if (!CompanionWorld.dedicated(server) && data.registry.story > 0) {
+                net.donila.friend.module.impostor.ImpostorModule.open(server, data.registry.story,
+                    CompanionWorld.story(server) > 0);
+            }
         });
         Platform.get().events().entityLoad((entity, level) -> {
             if (entity instanceof BoryaEntity) onLoad(Companions.of(level.getServer()), (BoryaEntity)entity);

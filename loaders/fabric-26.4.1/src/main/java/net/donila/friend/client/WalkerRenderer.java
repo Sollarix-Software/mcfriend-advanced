@@ -62,6 +62,7 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
         super.extractRenderState(who, state, partial);
         FaceLayer.State frame = (FaceLayer.State)state;
         frame.scarf = who instanceof net.donila.friend.entity.BoryaEntity borya ? borya.scarf() : "";
+        if (who instanceof net.donila.friend.entity.ImpostorActor) frame.scarf = net.donila.friend.module.impostor.ImpostorModule.scarf();
         frame.face = FaceLayer.extract(who, partial, state.xRot);
         float raw = who.tailTuckAmount(partial);
         frame.tailBlend = WalkerAppearance.tailBlend(raw);
@@ -77,8 +78,8 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
         } else {
             frame.gesture = null;
             frame.gestureStart = frame.spin = 0;
-            frame.coat = WalkerAppearance.NO_COAT;
-            frame.baseSkin = -1;
+            frame.coat = who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.coat() : WalkerAppearance.NO_COAT;
+            frame.baseSkin = who instanceof net.donila.friend.entity.ImpostorActor ? net.donila.friend.module.impostor.ImpostorModule.skin() : -1;
         }
     }
 

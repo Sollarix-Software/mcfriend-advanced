@@ -117,15 +117,16 @@ def main():
     parser = argparse.ArgumentParser(description="Run real two-client Minecraft companion acceptance")
     parser.add_argument("project", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("mode", choices=["dedicated", "lan", "shared", "shared-ui"])
+    parser.add_argument("mode", choices=["dedicated", "lan", "shared", "shared-ui", "impostor"])
     args = parser.parse_args()
     project, output = args.project.resolve(), args.output.resolve()
     try:
-        if args.mode == "shared-ui":
-            out = output / "shared-ui"
+        if args.mode in ("shared-ui", "impostor"):
+            out = output / args.mode
             out.mkdir(parents=True)
-            with process(project, out / "host.log", "shared-ui", out / "alpha", available_port(), "Alpha") as host:
-                wait_for([host], [(host[1], "CI_COMPANIONS_SHARED_UI_OK")])
+            with process(project, out / "host.log", args.mode, out / "alpha", available_port(), "Alpha") as host:
+                marker = "CI_IMPOSTOR_OK" if args.mode == "impostor" else "CI_COMPANIONS_SHARED_UI_OK"
+                wait_for([host], [(host[1], marker)], timeout=450 if args.mode == "impostor" else 300)
         elif args.mode == "shared":
             run = project / "run" / "companions-server"
             run.mkdir(parents=True, exist_ok=True)

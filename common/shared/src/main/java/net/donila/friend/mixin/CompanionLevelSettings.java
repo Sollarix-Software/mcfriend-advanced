@@ -7,6 +7,10 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(LevelSettings.class)
 public abstract class CompanionLevelSettings implements CompanionMode {
+    @Unique private int mcfriend$story;
+    @Override public int mcfriend$story() { return mcfriend$story; }
+    @Override public void mcfriend$story(int difficulty) { mcfriend$story = difficulty; }
+
     @Unique private Choice mcfriend$mode = Choice.SHARED;
 
     @Override public Choice mcfriend$choice() { return mcfriend$mode; }

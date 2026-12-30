@@ -29,6 +29,9 @@ public final class CompanionClientProbe {
     private static int stage;
     private static int wait;
     private static boolean creating;
+    private static String storySave;
+    private static java.util.UUID secondId;
+    private static String initialName;
     private static boolean returned;
     private static boolean chosen;
     private static int choiceTicks;
@@ -47,10 +50,18 @@ public final class CompanionClientProbe {
     public static void tick(Minecraft game) {
         if (MODE == null || stage == 10) return;
         try {
-            require((System.nanoTime() - START) / 1_000_000_000L < 235,
+            require((System.nanoTime() - START) / 1_000_000_000L < ("impostor".equals(MODE) ? 360 : 235),
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             boolean shared = "shared-ui".equals(MODE);
-            if ((shared || "host".equals(MODE)) && game.player == null) {
+            boolean story = "impostor".equals(MODE);
+            if ((shared || story || "host".equals(MODE)) && game.player == null) {
+                if (story && stage == 5 && game.screen instanceof TitleScreen && game.getOverlay() == null) {
+                    require(!ImpostorScreen.offer(), "global toggle changed on exit");
+                    require(net.donila.friend.module.impostor.ImpostorModule.view() == null, "stale session");
+                    stage = 6;
+                    game.createWorldOpenFlows().openWorld(storySave, () -> game.setScreen(new TitleScreen()));
+                    return;
+                }
                 if (game.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen confirm
                         && creating && game.getOverlay() == null) {
                     String title = confirm.getTitle().getString();
@@ -62,6 +73,13 @@ public final class CompanionClientProbe {
                     return;
                 }
                 if (game.screen instanceof TitleScreen && game.getOverlay() == null && !creating) {
+                    if (story || "host".equals(MODE)) {
+                        net.donila.friend.settings.SettingsFile.client().set("impostor.enabled", "true");
+                    }
+                    if (story) {
+                        System.setProperty("mcfriend.impostor.phase", "CHOOSE");
+                        Onboarding.markDone();
+                    }
                     creating = true;
                     CreateWorldScreen.openFresh(game, game.screen);
                 } else if (game.screen instanceof CreateWorldScreen screen && !chosen && game.getOverlay() == null) {
@@ -76,17 +94,84 @@ public final class CompanionClientProbe {
                         require(game.screen instanceof CreateWorldScreen, "back did not restore creation screen");
                         return;
                     }
+                    choiceTicks = 0;
                     screenshot(game, "world-mode");
                     chosen = true;
                     require(click(screen, shared ? "mcfriend.world.shared" : "mcfriend.world.personal"), "missing mode button");
+                } else if ((story || "host".equals(MODE)) && game.screen instanceof ImpostorScreen screen && ++choiceTicks >= 5) {
+                    screenshot(game, "story-warning");
+                    require(click(screen, story ? "mcfriend.impostor.yes" : "mcfriend.impostor.no"), "missing confirmation");
+                    net.donila.friend.settings.SettingsFile.client().set("impostor.enabled", "false");
                 }
                 return;
             }
             if (game.player == null || game.level == null) return;
+            if (story) {
+                var server = game.getSingleplayerServer();
+                if (server == null || game.getOverlay() != null) return;
+                require(net.donila.friend.module.impostor.ImpostorModule.locked(server), "world lock missing");
+                if (game.screen instanceof ModSettingsScreen) { game.setScreen(null); return; }
+                if (stage == 0 && game.screen == null) {
+                    require(!server.publishServer(GameType.SURVIVAL, false, 0), "LAN publication not blocked");
+                    game.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+                    stage++;
+                } else if (stage == 1 && game.screen instanceof net.minecraft.client.gui.screens.PauseScreen pause && ++wait >= 12) {
+                    require(pause.children().stream().anyMatch(w -> w instanceof AbstractButton button &&
+                        button.getMessage().getString().equals(I18n.get("menu.shareToLan")) && !button.active), "LAN button");
+                    screenshot(game, "story-pause");
+                    game.setScreen(null);
+                    stage++;
+                } else if (stage == 2 && game.screen == null) {
+                    var v = net.donila.friend.module.impostor.ImpostorModule.view();
+                    if (v == null || v.left.equals("…") || v.right.equals("…")) return;
+                    ImpostorScreen.journal();
+                    stage++;
+                } else if (stage == 3 && game.screen instanceof ImpostorScreen menu) {
+                    require(click(menu, "mcfriend.impostor.choose"), "choice branch");
+                    require(click(menu, "mcfriend.impostor.final.both"), "second chance");
+                    require(click(menu, "mcfriend.impostor.commit"), "final confirmation");
+                    stage++;
+                } else if ((stage == 4 || stage == 6) && game.screen == null) {
+                    var v = net.donila.friend.module.impostor.ImpostorModule.view();
+                    if (v == null || !v.companion) return;
+                    if (game.level.getEntitiesOfClass(net.donila.friend.entity.ImpostorActor.class,
+                        game.player.getBoundingBox().inflate(32)).size() != 1) return;
+                    require(game.level.getEntitiesOfClass(BoryaEntity.class,
+                        game.player.getBoundingBox().inflate(40)).size() == 1, "original missing");
+                    var second = game.level.getEntitiesOfClass(net.donila.friend.entity.ImpostorActor.class,
+                        game.player.getBoundingBox().inflate(32)).get(0);
+                    require(!server.publishServer(GameType.SURVIVAL, false, 0), "LAN unlocked after ending");
+                    if (stage == 4 && secondId == null) {
+                        secondId = second.getUUID();
+                        initialName = v.name;
+                        net.donila.friend.module.impostor.ImpostorModule.submit(v, "name");
+                        net.donila.friend.module.impostor.ImpostorModule.submit(v, "STAY");
+                        return;
+                    }
+                    if (stage == 4) {
+                        if (initialName.equals(v.name) || !v.order.name().equals("STAY")) return;
+                        storySave = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                                .normalize().getFileName().toString();
+                        System.clearProperty("mcfriend.impostor.phase");
+                        stage = 5;
+                        game.level.disconnect();
+                        game.disconnect();
+                        game.setScreen(new TitleScreen());
+                        return;
+                    }
+                    require(secondId.equals(second.getUUID()), "companion replaced after reload");
+                    require(!initialName.equals(v.name) && v.order.name().equals("STAY"), "lost name or order");
+                    stage = 10;
+                    System.out.println("CI_IMPOSTOR_OK");
+                    if (System.getenv("MCFRIEND_IMPOSTOR_EXIT") != null) game.stop();
+                }
+                return;
+            }
             if (shared) {
                 require(chosen && returned, "world created without confirmation");
                 var server = game.getSingleplayerServer();
                 if (server == null) return;
+                require(!net.donila.friend.module.impostor.ImpostorModule.locked(server), "default world locked");
                 stage = 10;
                 server.execute(() -> {
                     if (net.donila.friend.entity.Companions.personal(server)) {
@@ -100,6 +185,7 @@ public final class CompanionClientProbe {
             if ("host".equals(MODE) && !published) {
                 var server = game.getSingleplayerServer();
                 require(server != null, "LAN server missing");
+                require(!net.donila.friend.module.impostor.ImpostorModule.locked(server), "declined world locked");
                 server.setUsesAuthentication(false);
                 require(server.publishServer(GameType.SURVIVAL, false, Integer.parseInt(PORT)), "could not publish LAN");
                 published = true;

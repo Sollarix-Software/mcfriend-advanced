@@ -24,6 +24,12 @@ public final class FriendModules {
     private static final Map<String, String> defaults = new LinkedHashMap<>();
     private static final Map<String, String> requiredMods = new LinkedHashMap<>();
     private static SettingsFile settings;
+    // World-scoped gameplay never inherits the default-on integration config.
+    private static FriendModule local;
+
+    public static void local(FriendModule module) {
+        local = module;
+    }
 
     private FriendModules() {}
 
@@ -32,6 +38,7 @@ public final class FriendModules {
     }
 
     public static void init(Runnable optionalModules) {
+        local = null;
         active.clear();
         defaults.clear();
         requiredMods.clear();
@@ -83,6 +90,7 @@ public final class FriendModules {
         SeasonalWork.register();
         ToughAsNails.register();
         SecurityCraftProtection.register();
+        net.donila.friend.module.impostor.ImpostorModule.register();
         optionalModules.run();
         settings.createIfMissing(defaults);
         Platform.get().events().serverStarted(server -> {
@@ -163,6 +171,7 @@ public final class FriendModules {
     }
 
     public static boolean enabled(String id) {
+        if (local != null && local.id().equals(id)) return true;
         for (FriendModule module : active) if (module.id().equals(id)) return true;
         return false;
     }
@@ -172,6 +181,7 @@ public final class FriendModules {
     }
 
     public static void tick(BoryaEntity borya) {
+        if (local != null) local.tick(borya);
         for (FriendModule module : active) module.tick(borya);
     }
 

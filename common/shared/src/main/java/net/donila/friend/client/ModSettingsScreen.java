@@ -111,6 +111,8 @@ public final class ModSettingsScreen extends SettingsBase {
         addPress(Component.translatable(key), button -> action.run(), x, y, w);
     }
 
+    void storySettings() { ImpostorScreen.settings(this); }
+
     void openGuide() {
         if (this.minecraft != null) this.minecraft.setScreen(new ModSettingsScreen(this, true));
     }
