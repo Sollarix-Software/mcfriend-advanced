@@ -87,7 +87,8 @@ public class McFriendClient {
             context.execute(() -> {
                 var client = context.client();
                 if (client.level != null && client.level.getEntity(payload.entityId()) instanceof net.donila.friend.entity.BoryaEntity borya
-                        && borya.isOwnedBy(client.player)) {
+                        && borya.allowsControl(client.player)) {
+                    // A shared companion also sends addressed replies to just one listener.
                     borya.bubble().acceptPrivateSpeech(payload.speech());
                 }
             }));
