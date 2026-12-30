@@ -68,10 +68,8 @@ public abstract class CompanionState extends WalkerEntity {
 
     int crampedTo;
     int inspectsTo;
-    static final byte DYED = 94;
     final CompanionLooks looks = new CompanionLooks();
     final CompanionMeetings meetings = new CompanionMeetings();
-    static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
     BoryaGesture gesture;
     int gestureStartedAt;
     int gestureUntil;
@@ -287,8 +285,6 @@ public abstract class CompanionState extends WalkerEntity {
     long requestWordBeastTo;
 
     private BoryaEntity companion() { return (BoryaEntity)this; }
-
-    void prepareNewCoat() { looks.prepareNewCoat(); }
 
     public boolean named() {
         return looks.named() || hasCustomName();

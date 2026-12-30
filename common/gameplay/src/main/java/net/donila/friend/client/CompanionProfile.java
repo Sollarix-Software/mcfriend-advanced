@@ -3,6 +3,7 @@ package net.donila.friend.client;
 import net.donila.friend.entity.CompanionStyle;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Platform;
+import net.donila.friend.settings.SettingsFile;
 
 @ClientOnly
 public final class CompanionProfile extends ProfilePlatform {
@@ -10,36 +11,30 @@ public final class CompanionProfile extends ProfilePlatform {
 
     private CompanionProfile() {}
 
+    static SettingsFlow draft() {
+        return new SettingsFlow(account(), key -> SettingsFile.client().get(key, null), localSkin());
+    }
+
     public static void register() {
         listen(state -> {
             current = state;
-            ModSettingsScreen.companionAvailable(!state.named());
+            if (!state.editable() || !canUpdate()) return;
+            SettingsFlow profile = draft();
+            if (profile.saved()) {
+                Platform.get().sendToServer(new CompanionStyle.Update(profile.name, profile.skin, profile.scarf));
+            }
         });
-        Platform.get().client().playDisconnect((player, client) -> {
-            current = null;
-            ModSettingsScreen.companionDisconnected();
-        });
+        Platform.get().client().playDisconnect((player, client) -> current = null);
     }
 
-    public static boolean available() {
-        return current != null;
-    }
-
-    public static String name() {
-        return current == null ? "" : current.name();
-    }
+    public static boolean available() { return current != null; }
+    public static String name() { return current == null ? "" : current.name(); }
 
     public static int skin() {
         return current == null || current.skin() < 0 ? localSkin() : current.skin();
     }
 
     public static void applyPreview(net.donila.friend.entity.BoryaEntity doll) {
-        if (current != null && doll != null) doll.previewCoat(current.coat(), current.skin());
-    }
-
-    public static void update(String name, int skin) {
-        if (available() && canUpdate()) {
-            Platform.get().sendToServer(new CompanionStyle.Update(name, skin));
-        }
+        if (current != null && doll != null) doll.previewStyle(current.coat(), current.skin(), current.scarf());
     }
 }

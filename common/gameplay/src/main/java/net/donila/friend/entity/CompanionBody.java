@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
-import java.util.function.IntUnaryOperator;
 import java.util.function.DoublePredicate;
 import java.util.function.Supplier;
 
@@ -165,20 +164,8 @@ final class CompanionBody {
         if (Math.abs(current - next) >= 0.02F) set.accept(next);
     }
 
-    static String scarf(int index) {
-        String[] scarves = CompanionState.SCARVES;
-        return index >= 0 && index < scarves.length ? scarves[index] : "";
-    }
-
     static void preview(BoryaEntity who, Runnable show) {
         if (who.clientWorld()) show.run();
-    }
-
-    static void style(BoryaEntity who, String name, IntUnaryOperator random, IntConsumer coat,
-                      Consumer<String> rename, Runnable skin) {
-        if (who.looks.acceptName(who.hasCustomName(), who.coat())) coat.accept(random.applyAsInt(16));
-        rename.accept(name.isEmpty() ? null : name);
-        skin.run();
     }
 
     static boolean showLight(BoryaEntity who, BooleanSupplier empty) {

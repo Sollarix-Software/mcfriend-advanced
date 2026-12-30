@@ -102,8 +102,6 @@ public class McFriendClient {
         );
         HomeZones.KIND.onClient((payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         GlowSettings.load();
-        Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
-        Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);
         TrackPayload.KIND.onClient((payload, context) -> context.client().execute(() -> {
             PointerHud.accept(payload, context.client().level);
         }));

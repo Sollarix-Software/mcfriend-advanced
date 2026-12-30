@@ -283,17 +283,18 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     }
 
     public String scarf() {
-        return CompanionBody.scarf(entityData.get(SCARF));
+        return CompanionLooks.scarf(entityData.get(SCARF));
     }
 
     public int coat() {
         return this.entityData.get(COAT);
     }
 
-    public void previewCoat(int coat, int skin) {
+    public void previewStyle(int coat, int skin, int scarf) {
         CompanionBody.preview(this, () -> {
             entityData.set(COAT, coat);
             entityData.set(BASE_SKIN, skin);
+            entityData.set(SCARF, scarf);
         });
     }
 
@@ -301,14 +302,10 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         return this.entityData.get(BASE_SKIN);
     }
 
-    void setPersonalStyle(String name, int skin) {
-        CompanionBody.style(this, name, size -> getRandom().nextInt(size), value -> entityData.set(COAT, value),
-                value -> setCustomName(value == null ? null : net.minecraft.network.chat.Component.literal(value)),
-                () -> entityData.set(BASE_SKIN, skin));
-    }
-
-    public float dyeSpin(float partialTick) {
-        return looks.spin(this.tickCount, partialTick);
+    void setPersonalStyle(String name, int skin, int scarf) {
+        looks.named(true);
+        setCustomName(name.isEmpty() ? null : net.minecraft.network.chat.Component.literal(name));
+        restoreAppearance(CompanionLooks.scarf(scarf), -1, skin);
     }
 
     public java.util.Optional<UUID> ownerId() {
@@ -1319,7 +1316,7 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
     static BlockPos unpackPosition(long packed) { return BlockPos.of(packed); }
 
     void restoreAppearance(String scarf, Integer coat, Integer skin) {
-        this.entityData.set(SCARF, java.util.Arrays.asList(SCARVES).indexOf(scarf));
+        this.entityData.set(SCARF, CompanionLooks.scarfIndex(scarf));
         if (coat != null) this.entityData.set(COAT, coat);
         if (skin != null) this.entityData.set(BASE_SKIN, skin);
     }
@@ -1430,10 +1427,6 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
             this.main = hand == InteractionHand.MAIN_HAND;
         }
 
-        boolean sneaking() { return player.isShiftKeyDown(); }
-        int scarf() { return entityData.get(SCARF); }
-        void scarf(int value) { entityData.set(SCARF, value); }
-
         boolean recover() {
             startRevival(player);
             return true;
@@ -1441,20 +1434,5 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
 
         // FriendshipMind handles the use-entity event before vanilla dispatches this interaction.
         boolean gift() { return false; }
-
-        int dye() {
-            return held.getItem() instanceof net.minecraft.world.item.DyeItem dye ? dye.getDyeColor().getId() : -1;
-        }
-
-        void color(int color) { CompanionHooks.dye(this, color); }
-        void coat(int color) { entityData.set(COAT, color); }
-        boolean creative() { return player.getAbilities().instabuild; }
-        void spendDye() { held.shrink(1); }
-        void dyed() {
-            ServerLevel level = (ServerLevel)level();
-            level.broadcastEntityEvent(BoryaEntity.this, DYED);
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, getX(), getY() + 0.6, getZ(), 16, 0.35, 0.3, 0.35, 0.02);
-            if (player instanceof ServerPlayer owner) CompanionStyle.send(owner);
-        }
     }
 }

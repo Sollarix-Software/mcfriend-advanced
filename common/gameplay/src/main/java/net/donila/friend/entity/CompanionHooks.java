@@ -51,10 +51,6 @@ final class CompanionHooks {
     }
 
     static boolean gesture(BoryaEntity who, byte event) {
-        if (event == BoryaEntity.DYED) {
-            who.looks.dyed(who.walkAge());
-            return true;
-        }
         BoryaGesture received = BoryaGesture.fromEvent(event);
         if (received == null) return false;
         who.gesture = received;
@@ -153,11 +149,5 @@ final class CompanionHooks {
 
     static void gaze(BoryaEntity who, Object owner, Runnable update) {
         if (who.lookWhose == owner && who.lookOnPrep != null) update.run();
-    }
-
-    static void dye(BoryaEntity.Click click, int color) {
-        click.coat(color);
-        if (!click.creative()) click.spendDye();
-        click.dyed();
     }
 }

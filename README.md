@@ -32,6 +32,8 @@ The project is non-commercial: by the author's condition, the mod is not monetiz
 
 These changes came from the Kenshelent fork:
 
+- **Personalize Borya** from the face button next to Singleplayer. Pick a name, skin and scarf
+  for all your worlds, or switch to the Settings tab to configure the mod.
 - **Built-in `borya-glow`:** a passive locator pointer, an active search that highlights Borya,
   and a settings screen right in the mod, no separate addon needed.
 - **Smart base system (Home / Temporary place / Old homes):**

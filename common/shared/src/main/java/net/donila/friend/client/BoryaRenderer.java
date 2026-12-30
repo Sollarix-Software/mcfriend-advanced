@@ -3,7 +3,6 @@ package net.donila.friend.client;
 import net.donila.friend.platform.ClientOnly;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.entity.WalkerEntity;
@@ -37,12 +36,6 @@ public class BoryaRenderer extends WalkerRenderer {
             return BoryaSkins.byId(borya.baseSkin()).texture();
         }
         return BoryaSkins.get().texture();
-    }
-
-    @Override
-    protected void adjust(WalkerEntity who, PoseStack stack, float partial) {
-        super.adjust(who, stack, partial);
-        if (who instanceof BoryaEntity borya) stack.mulPose(Axis.YP.rotationDegrees(borya.dyeSpin(partial)));
     }
 
     public Vec3 getRenderOffset(WalkerEntity who, float share2Frame) {

@@ -6,47 +6,66 @@ import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.minecraft.server.MinecraftServer;
 
-/** Authoritative edits and per-connection deltas. Only the packet codecs differ by loader API. */
+/** The server offers one profile import per player and companion, once the entity is loaded. */
 final class StyleSync {
     private static final Map<UUID, CompanionStyle.State> SENT = new HashMap<>();
+    private static final Map<UUID, UUID> APPLIED = new HashMap<>();
+    private static UUID sharedId;
 
     private StyleSync() {}
 
     static void register() {
         Platform.get().events().serverTickEnd(server -> {
-            if (CompanionWorld.oncePerSecond(server) && Companions.personal(server)) {
-                CompanionWorld.players(server).forEach(CompanionStyle::send);
-            }
+            if (!CompanionWorld.oncePerSecond(server) || CompanionWorld.players(server).isEmpty()) return;
+            boolean personal = Companions.personal(server);
+            BoryaEntity shared = personal ? null : shared(server);
+            CompanionWorld.players(server).forEach(player ->
+                CompanionStyle.send(player, personal ? Companions.ownedBy(player) : shared));
         });
-        Platform.get().events().playerDisconnect((player, server) -> SENT.remove(CompanionWorld.id(player)));
-        Platform.get().events().serverStopped(server -> SENT.clear());
+        Platform.get().events().playerDisconnect((player, server) -> {
+            SENT.remove(CompanionWorld.id(player));
+            APPLIED.remove(CompanionWorld.id(player));
+        });
+        Platform.get().events().serverStopped(server -> {
+            sharedId = null;
+            SENT.clear();
+            APPLIED.clear();
+        });
     }
 
-    static boolean update(MinecraftServer server, UUID owner, BoryaEntity borya, String name, int skin) {
-        if (!Companions.personal(server) || borya == null || !borya.ownedById(owner)) return false;
-        String cleaned = CompanionLooks.strip(name);
-        if (!CompanionLooks.valid(cleaned, skin)) return false;
-        borya.setPersonalStyle(cleaned, skin);
+    static BoryaEntity shared(MinecraftServer server) {
+        BoryaEntity borya = CompanionWorld.loaded(server, sharedId);
+        if (borya == null) {
+            borya = CompanionWorld.shared(server);
+            sharedId = borya == null ? null : CompanionWorld.id(borya);
+        }
+        return borya;
+    }
+
+    static boolean update(MinecraftServer server, UUID player, boolean host, BoryaEntity borya, CompanionStyle.Update update) {
+        if (borya == null || !canImport(server, player, host, borya)) return false;
+        String cleaned = CompanionLooks.strip(update.name());
+        if (!CompanionLooks.valid(cleaned, update.skin(), update.scarf())) return false;
+        borya.setPersonalStyle(cleaned, update.skin(), update.scarf());
+        APPLIED.put(player, CompanionWorld.id(borya));
         return true;
     }
 
-    static CompanionStyle.State changes(UUID owner, BoryaEntity borya) {
-        if (borya == null || !borya.ownedById(owner)) return null;
+    private static boolean canImport(MinecraftServer server, UUID player, boolean host, BoryaEntity borya) {
+        if (CompanionWorld.id(borya).equals(APPLIED.get(player))) return false;
+        return Companions.personal(server) ? borya.ownedById(player)
+            : host && !CompanionWorld.dedicated(server) && !borya.ownerId().isPresent();
+    }
+
+    static CompanionStyle.State changes(MinecraftServer server, UUID player, BoryaEntity borya, boolean editable, boolean host) {
+        if (borya == null) {
+            SENT.remove(player);
+            return null;
+        }
         CompanionStyle.State state = new CompanionStyle.State(
             borya.hasCustomName() ? borya.getCustomName().getString() : "",
-            borya.named(), borya.coat(), borya.baseSkin());
-        return state.equals(SENT.put(owner, state)) ? null : state;
-    }
-
-    static boolean editable(boolean connected, boolean alive, boolean spectator) {
-        return connected && alive && !spectator;
-    }
-
-    static void send(MinecraftServer server, UUID owner, java.util.function.BooleanSupplier supported,
-                     java.util.function.Supplier<BoryaEntity> companion,
-                     java.util.function.Consumer<CompanionStyle.State> transmit) {
-        if (!Companions.personal(server) || !supported.getAsBoolean()) return;
-        CompanionStyle.State change = changes(owner, companion.get());
-        if (change != null) transmit.accept(change);
+            borya.named(), borya.coat(), borya.baseSkin(), CompanionLooks.scarfIndex(borya.scarf()),
+            editable && canImport(server, player, host, borya));
+        return state.equals(SENT.put(player, state)) ? null : state;
     }
 }

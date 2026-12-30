@@ -157,7 +157,7 @@ public final class CompanionServerProbe {
                     && WorldSkills.forOwner(server, beta.getUUID()).experienceMine == 0, "command progress lost after restart");
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
                 require("white".equals(first.scarf()) && "lime".equals(second.scarf()), "scarves lost on restart");
-                require(first.coat() == 14 && second.coat() == 11, "coats lost on restart");
+                require(first.coat() == -1 && second.coat() == -1 && first.baseSkin() == 1 && second.baseSkin() == 2, "wrong skins after restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
                 require(first.bag().countItem(Items.AMETHYST_SHARD) == 3 && second.bag().countItem(Items.AMETHYST_SHARD) == 0,
                     "bag edit lost or transferred to another owner on restart");
@@ -190,6 +190,10 @@ public final class CompanionServerProbe {
                 OpenSkills.opens2("borya", "бой");
                 FightProgress.addExperience(FightProgress.needExperience());
             }
+            // Either client can open H as soon as its own purchase resolves.
+            // Prepare both bags before sending points, independently of the other player's latency.
+            first.bag().setItem(33, new ItemStack(Items.ARROW, 7));
+            second.bag().setItem(33, new ItemStack(Items.ARROW, 13));
             SkillSync.send(alpha, true);
             SkillSync.send(beta, true);
             stage = 3;
@@ -200,12 +204,8 @@ public final class CompanionServerProbe {
             require(!FightProgressFor.has(beta, "м1") && !FightProgressFor.has(alpha, "б1"), "purchase leaked");
             require(WorldSkills.forOwner(server, alpha.getUUID()).pointsFear == 0
                 && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
-            dye(alpha, first, second, Items.RED_DYE.getDefaultInstance(), 14);
-            dye(beta, second, first, Items.BLUE_DYE.getDefaultInstance(), 11);
-            scarf(alpha, first, second, 9, "white");
-            scarf(beta, second, first, 4, "lime");
-            first.bag().setItem(33, new ItemStack(Items.ARROW, 7));
-            second.bag().setItem(33, new ItemStack(Items.ARROW, 13));
+            lockedAppearance(alpha, first, second, "white", 1);
+            lockedAppearance(beta, second, first, "lime", 2);
             stage++;
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
@@ -397,37 +397,24 @@ public final class CompanionServerProbe {
         System.out.println("CI_COMPANIONS_DIMENSION_OK");
     }
 
-    private static void scarf(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, int clicks, String color) {
+    private static void lockedAppearance(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, String color, int skin) {
         String previous = foreign.scarf();
-        require(own.scarf().isEmpty() && owner.getMainHandItem().isEmpty(), "expected an empty hand and no scarf");
+        require(color.equals(own.scarf()) && own.baseSkin() == skin && own.coat() == -1, "wrong account profile");
         owner.setShiftKeyDown(true);
+        ItemStack before = owner.getMainHandItem();
         try {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             foreign.interact(owner, InteractionHand.MAIN_HAND);
-            require(previous.equals(foreign.scarf()), "foreign scarf changed");
-            for (int i = 0; i < 10; i++) {
-                own.interact(owner, InteractionHand.MAIN_HAND);
-                require(!own.scarf().isEmpty(), "missing scarf color");
-            }
             own.interact(owner, InteractionHand.MAIN_HAND);
-            require(own.scarf().isEmpty(), "scarf cannot be removed");
-            for (int i = 0; i < clicks; i++) own.interact(owner, InteractionHand.MAIN_HAND);
-            require(color.equals(own.scarf()) && owner.getMainHandItem().isEmpty(), "wrong scarf or charged item");
+            require(previous.equals(foreign.scarf()) && color.equals(own.scarf()), "in-world scarf change");
+            ItemStack dye = Items.RED_DYE.getDefaultInstance();
+            owner.setItemInHand(InteractionHand.MAIN_HAND, dye);
+            own.interact(owner, InteractionHand.MAIN_HAND);
+            require(dye.getCount() == 1 && own.coat() == -1, "in-world dye change");
         } finally {
+            owner.setItemInHand(InteractionHand.MAIN_HAND, before);
             owner.setShiftKeyDown(false);
         }
-    }
-
-    private static void dye(ServerPlayer owner, BoryaEntity own, BoryaEntity foreign, ItemStack dye, int color) {
-        if (own.coat() == color) {
-            owner.setItemInHand(InteractionHand.MAIN_HAND, Items.GREEN_DYE.getDefaultInstance());
-            own.interact(owner, InteractionHand.MAIN_HAND);
-        }
-        int previous = foreign.coat();
-        owner.setItemInHand(InteractionHand.MAIN_HAND, dye);
-        foreign.interact(owner, InteractionHand.MAIN_HAND);
-        require(dye.getCount() == 1 && foreign.coat() == previous, "foreign dye succeeded");
-        own.interact(owner, InteractionHand.MAIN_HAND);
-        require(dye.isEmpty() && own.coat() == color, "owner dye did not succeed exactly once");
     }
 
     private static void shared(MinecraftServer server, ServerLevel world) {

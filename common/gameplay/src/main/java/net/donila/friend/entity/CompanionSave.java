@@ -29,7 +29,7 @@ final class CompanionSave {
         long now = who.behaviorTime();
         UUID owner = nbt.uuid("CompanionOwner");
         if (owner != null) who.setOwnerId(owner);
-        who.looks.restore(nbt.getBoolean("CompanionNamed"), nbt.getBoolean("CompanionChooseCoat"));
+        who.looks.named(nbt.getBoolean("CompanionNamed"));
         who.restoreAppearance(nbt.getString("CompanionScarf"),
             nbt.contains("CompanionCoat") ? CompanionLooks.coat(nbt.getInt("CompanionCoat")) : null,
             nbt.contains("CompanionSkin") ? CompanionLooks.skin(nbt.getInt("CompanionSkin")) : null);
@@ -141,7 +141,6 @@ final class CompanionSave {
         if (!who.scarf().isEmpty()) nbt.putString("CompanionScarf", who.scarf());
         who.ownerId().ifPresent(owner -> nbt.putUuid("CompanionOwner", owner));
         nbt.putBoolean("CompanionNamed", who.looks.named());
-        nbt.putBoolean("CompanionChooseCoat", who.looks.pendingCoat());
         nbt.putInt("CompanionCoat", who.coat());
         nbt.putInt("CompanionSkin", who.baseSkin());
         who.writeOrders(nbt.value());

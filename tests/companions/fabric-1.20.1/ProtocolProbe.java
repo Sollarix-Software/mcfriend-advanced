@@ -49,11 +49,11 @@ public final class ProtocolProbe {
                 buffer.clear();
             }
             String name = "🐈".repeat(24);
-            new CompanionStyle.Update(name, 0).write(buffer);
+            new CompanionStyle.Update(name, 0, -1).write(buffer);
             if (!name.equals(buffer.readUtf(48))) throw new AssertionError("valid Unicode name");
             buffer.clear();
             try {
-                new CompanionStyle.Update("a".repeat(49), 0).write(buffer);
+                new CompanionStyle.Update("a".repeat(49), 0, -1).write(buffer);
                 throw new AssertionError("sender exceeded receiver limit");
             } catch (EncoderException expected) {
                 // Both peers limit the payload to 48 UTF-16 code units.

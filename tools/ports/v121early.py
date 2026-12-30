@@ -41,6 +41,7 @@ def _renderer(name, source, patch):
     elif name == "CoatModel":
         s = s[:s.index('    @Override\n    public void renderToBuffer')] + "}\n"
     elif name == "BoryaModel":
+        s = s.replace("        hat.copyFrom(head);", "")  # The hat is now a child of the head.
         s = s.replace("public void prepareMobModel(WalkerEntity who, float step2, float span, float share2) {", """public void setupAnim(STATE state) {
         WalkerEntity who = (WalkerEntity)((CompanionRenderer.Frame)state).entity();
         float share2 = ((CompanionRenderer.Frame)state).partial;
@@ -240,6 +241,8 @@ def _gui(s, name, patch):
         s = re.sub(r" *g.setColor\(.*?;\n", "", s)
         s = s.replace("VertexConsumer brush = g.bufferSource().getBuffer", "g.drawSpecial(buffers -> {\n        VertexConsumer brush = buffers.getBuffer")
         s = s.replace("x, y, color));\n        g.flush();", "x, y, color));\n        });")
+    if name == "ModSettingsScreen":
+        s = re.sub(r"x, y, (w, h|size, size), ([\d.]+F, [\d.]+F),", r"x, y, \2, \1,", s)
     if name == "WheelDrawing":
         s = s.replace("g.blitSprite(sprite, x, y, w, h);", "g.blitSprite(sprite, x, y, w, h, WheelLines.argbColor(o, 0xffffff));")
     s = re.sub(r"\b(g|context|graphics)\.(blit|blitSprite)\(", r"\1.\2("+_TEXTURE+", ", s)

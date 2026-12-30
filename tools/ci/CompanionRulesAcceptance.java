@@ -31,13 +31,11 @@ public final class CompanionRulesAcceptance {
         registry.restore(true, owners, entity, first);
         check(entity.equals(registry.entity(first)) && registry.maySpawn(second, () -> false), "restore assignment");
 
-        CompanionLooks looks = new CompanionLooks();
-        looks.prepareNewCoat();
-        check(looks.acceptName(false, -1) && !looks.acceptName(false, -1), "first name only");
-        looks.restore(false, true);
-        check(!looks.acceptName(false, 3), "preserve dye");
-        looks.dyed(20);
-        check(looks.spin(29, 0) == 180 && looks.spin(38, 0) == 0, "dye animation");
+        for (int i = -1; i < CompanionLooks.scarfCount(); i++)
+            check(CompanionLooks.scarfIndex(CompanionLooks.scarf(i)) == i, "scarf round trip");
+        check(CompanionLooks.scarfIndex("unknown") == -1, "unknown scarf");
+        check(!CompanionLooks.valid("A", 0, -2) && !CompanionLooks.valid("A", 0, 10), "scarf bounds");
+        check(CompanionLooks.valid("", 0, -1) && CompanionLooks.valid("Боря", 5, 9), "valid styles");
         check("Боря".equals(CompanionLooks.strip("  Боря\t")), "trim name");
         check(CompanionLooks.valid("Боря", 5) && !CompanionLooks.valid("Боря", 6)
             && !CompanionLooks.valid("§a", 0), "validate style");

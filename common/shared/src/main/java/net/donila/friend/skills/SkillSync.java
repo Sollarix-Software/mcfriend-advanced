@@ -224,7 +224,6 @@ public final class SkillSync extends SkillPackets {
                 if (client.getConnection() != connection) return;
                 if (LIVE_RECORD && !replies.accept(snapshot.answered())) return;
                 CompoundTag data = snapshot.data();
-                net.donila.friend.client.ModSettingsScreen.companionMode(NbtCompat.flag(data, "PersonalCompanions"));
                 if (PacketProtocol.LOCAL_PRESENTATION) accepted2(data, connection.registryAccess());
                 else if (WorldSkills.remoteClient()) substitute(WorldSkills.load(data), WorldSkills.get());
             });

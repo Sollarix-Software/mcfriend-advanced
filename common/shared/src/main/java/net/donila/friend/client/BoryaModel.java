@@ -145,6 +145,18 @@ public final class BoryaModel extends CoatModel {
      */
     private void swayTail(WalkerEntity who, float step2, float span, float time) {
         motion.tail(step2, span, time, this.tailBlend, who.hasPose(Pose.SLEEPING), false);
+        applyTail();
+    }
+
+    void preview(float time, float yaw, float pitch) {
+        head.yRot = yaw;
+        head.xRot = pitch;
+        hat.copyFrom(head);
+        motion.tail(0, 0, time, 0, false, false);
+        applyTail();
+    }
+
+    private void applyTail() {
         tail1.xRot = motion.tail1X;
         tail1.yRot = motion.tail1Y;
         tail1.zRot = 0;
