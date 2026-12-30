@@ -1,4 +1,5 @@
 {
+  "mcfriend.skill.incompatible": "McFriend 版本不兼容。请安装与服务器相同的模组版本。",
   "mcfriend.skill.denied.player": "当前状态下无法购买技能。",
   "mcfriend.skill.denied.learned": "已学会该技能。",
   "mcfriend.skill.denied.points": "此分支没有可用技能点。",

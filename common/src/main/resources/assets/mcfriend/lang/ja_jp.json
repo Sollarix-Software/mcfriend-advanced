@@ -1,4 +1,5 @@
 {
+  "mcfriend.skill.incompatible": "McFriend のバージョンに互換性がありません。サーバーと同じバージョンをインストールしてください。",
   "mcfriend.skill.denied.player": "今の状態ではスキルを購入できません。",
   "mcfriend.skill.denied.learned": "すでに習得したスキルです。",
   "mcfriend.skill.denied.points": "この分岐に使えるポイントがありません。",

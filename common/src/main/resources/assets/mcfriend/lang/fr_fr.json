@@ -1,4 +1,5 @@
 {
+  "mcfriend.skill.incompatible": "Versions de McFriend incompatibles. Installez la même version du mod que celle du serveur.",
   "mcfriend.skill.denied.player": "Vous ne pouvez pas acheter de compétences dans cet état.",
   "mcfriend.skill.denied.learned": "Compétence déjà acquise.",
   "mcfriend.skill.denied.points": "Aucun point disponible dans cette branche.",
