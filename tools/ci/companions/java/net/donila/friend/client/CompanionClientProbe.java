@@ -332,6 +332,7 @@ public final class CompanionClientProbe {
                 if (++wait < 30) return;
                 if (name.equals("Gamma")) {
                     require(!(game.screen instanceof BoryaWindowScreen), "guest received the camera");
+                    if (game.screen == null || !game.screen.getClass().getSimpleName().equals("GuestHistoryScreen")) return;
                 } else if (!(game.screen instanceof BoryaWindowScreen)) return;
                 screenshot(game, "household-h");
                 stage = 10;

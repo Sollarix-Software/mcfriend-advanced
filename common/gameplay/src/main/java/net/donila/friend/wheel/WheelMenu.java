@@ -44,15 +44,21 @@ final class WheelMenu extends WheelRules {
         return target == null ? Wheel.nearest2(s.player) : target;
     }
 
-    /** H on a visitor's target returns a private line, without opening the remote camera. */
+    /** H on a visitor's target opens a private snapshot, without opening the remote camera. */
     static boolean guestProfile(Session s) {
         if (!active(s)) return false;
         BoryaEntity target = nearbyTarget(s);
         if (target == null || SharedAccess.orders(target, s.owner) || !nearby(s, target)
                 || Pastimes.hidden(target, s.player) || target.perished() || target.inFaint()) return false;
-        if (!LivingSocial.choose(target, s.player, "life_bond")) {
-            s.message("R · " + PlayerLanguage.tr(s.player, "Познакомиться"));
-        }
+        net.donila.friend.platform.CompanionTag source = new net.donila.friend.platform.CompanionTag();
+        LivingSocial.profile(target, s.owner, source);
+        net.donila.friend.platform.CompanionTag guest = new net.donila.friend.platform.CompanionTag();
+        guest.putString("Guest", target.getName().getString());
+        List<String> friends = source.strings("Friends");
+        guest.putStrings("Friends", friends.isEmpty()
+            ? java.util.Collections.singletonList("R · " + PlayerLanguage.tr(s.player, "Познакомиться")) : friends);
+        guest.putStrings("Memories", source.strings("Memories"));
+        Platform.get().sendToPlayer(s.player, new net.donila.friend.okno.SpeechHistoryPacket(guest.value()));
         return true;
     }
 

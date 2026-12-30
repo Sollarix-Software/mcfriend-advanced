@@ -56,8 +56,7 @@ def process(project, log, mode, evidence, port, user=None, address=None):
         # legacy worlds without a mcfriend_companions.dat record.
         config = project / "run/companions-server/config/mcfriend.json"
         config.parent.mkdir(parents=True, exist_ok=True)
-        if mode != "shared":
-            config.write_text(json.dumps({"personalCompanions": mode in ("dedicated", "upgrade")}), encoding="utf-8")
+        config.write_text(json.dumps({"personalCompanions": mode in ("dedicated", "upgrade")}), encoding="utf-8")
         command = [*gradle, "runServer"]
     with log.open("w", encoding="utf-8") as output:
         child = subprocess.Popen(command, cwd=project, env=env, stdout=output, stderr=subprocess.STDOUT,
@@ -111,7 +110,7 @@ def household(project, output):
     run.mkdir(parents=True, exist_ok=True)
     (run / "eula.txt").write_text("eula=true\n", encoding="ascii")
     (run / "server.properties").write_text(
-        f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=household-fixture\n"
+        f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=household-fixture-{port}\n"
         "level-type=flat\nview-distance=4\nsimulation-distance=5\nspawn-monsters=false\n", encoding="ascii")
     with contextlib.ExitStack() as stack:
         server = stack.enter_context(process(project, output / "server.log", "household", output / "server", port))
@@ -162,8 +161,8 @@ def main():
             port = available_port()
             (run / "eula.txt").write_text("eula=true\n", encoding="ascii")
             (run / "server.properties").write_text(
-                f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=shared-fixture\n",
-                encoding="ascii")
+                f"server-port={port}\nserver-ip=127.0.0.1\nonline-mode=false\nlevel-name=shared-fixture-{port}\n"
+                "level-type=flat\nview-distance=4\nsimulation-distance=5\nspawn-monsters=false\n", encoding="ascii")
             for mode in ("shared", "shared-restart", "upgrade"):
                 out = output / mode
                 out.mkdir(parents=True)
@@ -175,7 +174,7 @@ def main():
                         raise RuntimeError("Shared server failed to stop")
                 if mode == "shared-restart":
                     # Simulate the old save format without a mode marker.
-                    (run / "shared-fixture/data/mcfriend_companions.dat").unlink()
+                    (run / f"shared-fixture-{port}/data/mcfriend_companions.dat").unlink()
         elif args.mode == "household":
             household(project, output / "household")
         elif args.mode == "dedicated":

@@ -56,8 +56,16 @@ public final class BoryaWindowClient {
             }
         });
         SpeechHistoryPacket.KIND.onClient((packet, context) -> context.client().execute(() -> {
-            if (context.client().screen instanceof BoryaWindowScreen window && packet.data() != null) {
-                window.session.profile(new net.donila.friend.platform.CompanionTag(packet.data()));
+            if (packet.data() == null) return;
+            var data = new net.donila.friend.platform.CompanionTag(packet.data());
+            if (data.contains("Guest")) {
+                if (context.client().screen == null && context.client().player != null) {
+                    context.client().setScreen(new GuestHistoryScreen(data));
+                }
+                return;
+            }
+            if (context.client().screen instanceof BoryaWindowScreen window) {
+                window.session.profile(data);
                 window.history = NbtCompat.list(packet.data(), "entries", 10);
             }
         }));
