@@ -27,6 +27,12 @@ abstract class CompanionChat {
         "Use at most two short sentences and reply in the language of the player's message.";
     private static final Set<BoryaEntity> PENDING = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
+    static final class Recipient {
+        final java.util.UUID id;
+        Recipient(java.util.UUID id) { this.id = id; }
+    }
+
+    abstract java.util.UUID listener();
     abstract boolean connected();
     abstract BoryaEntity closest(double maxDistance);
     abstract boolean canAnswer(BoryaEntity borya, double maxDistance);
@@ -50,7 +56,7 @@ abstract class CompanionChat {
 
         double maxDistance = range * range;
         BoryaEntity borya = closest(maxDistance);
-        if (borya == null || borya.bubble().my(BoryaChat.class)) return;
+        if (borya == null || borya.bubble().whose() instanceof Recipient) return;
         String question = question(borya, message);
         if (question == null || !PENDING.add(borya)) return;
 
@@ -80,7 +86,7 @@ abstract class CompanionChat {
                 if (codePoints > MAX_REPLY_CODE_POINTS) {
                     text = text.substring(0, text.offsetByCodePoints(0, MAX_REPLY_CODE_POINTS)) + "…";
                 }
-                borya.bubble().say2(text, "спокойно", BoryaChat.class);
+                borya.bubble().say2(text, "спокойно", new Recipient(listener()));
                 deliver(borya, text);
             }));
     }

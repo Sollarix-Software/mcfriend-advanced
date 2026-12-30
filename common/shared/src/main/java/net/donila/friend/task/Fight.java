@@ -128,6 +128,11 @@ public final class Fight extends BattleMoves<Mob, BlockPos, LivingEntity, Abstra
         Platform.get().events().livingDamaged((who2, fromWhere, base, howMany, block) -> {
             if (who2 instanceof Mob && fromWhere.getEntity() instanceof Player) {
                 playerDamaged(who2.getUUID(), howMany);
+                if (howMany > 0 && who2 instanceof net.minecraft.world.entity.monster.Enemy
+                        && ((Mob)who2).getTarget() instanceof BoryaEntity) {
+                    net.donila.friend.entity.LivingSocial.defended((BoryaEntity)((Mob)who2).getTarget(),
+                        fromWhere.getEntity().getUUID());
+                }
             }
         });
         Platform.get().events().livingDeath((who2, fromWhere) -> {

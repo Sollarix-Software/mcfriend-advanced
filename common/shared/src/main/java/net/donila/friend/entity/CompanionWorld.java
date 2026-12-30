@@ -19,6 +19,13 @@ final class CompanionWorld {
         return CompanionTransfer.permitted(OtherWorld.top(destination), () -> destination.dimension().location().getPath());
     }
 
+    static MinecraftServer server(BoryaEntity who) { return ((ServerLevel)who.level()).getServer(); }
+    static void visitShared(MinecraftServer server, java.util.function.Consumer<BoryaEntity> visitor) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (BoryaEntity who : level.getEntities(ModEntities.BORYA, entity -> entity.sharedCompanion())) visitor.accept(who);
+        }
+    }
+
     static UUID id(Entity entity) { return entity.getUUID(); }
     static void discard(BoryaEntity entity) { entity.discard(); }
     static boolean dedicated(MinecraftServer server) { return server.isDedicatedServer(); }

@@ -70,7 +70,55 @@ public abstract class CompanionState extends WalkerEntity {
     int inspectsTo;
     static final byte DYED = 94;
     final CompanionLooks looks = new CompanionLooks();
+    private long earsUntil;
+    private int previewExpression = -1;
+
+    public final void previewStyle(int ears, int scarf, int expression) {
+        BoryaEntity who = companion();
+        if (!who.clientWorld()) return;
+        who.earStyle(ears);
+        who.scarfIndex(scarf);
+        previewExpression = expression;
+    }
+
+    public final boolean previewingEars() { return previewExpression >= 0; }
+
+    public final int earExpression() {
+        if (previewExpression >= 0) return previewExpression;
+        BoryaEntity who = companion();
+        if (who.earPose() != EarStyle.IDLE) return who.earPose();
+        if (who.isSleeping()) return EarStyle.SLEEP;
+        if (who.inspects()) return EarStyle.INTEREST;
+        return EarStyle.mood(who.bubble().mood());
+    }
+
+    public final void earReaction(int reaction, int ticks) {
+        BoryaEntity who = companion();
+        // Sleep reactions also animate the paws and tail when ears are hidden or still.
+        if (who.clientWorld() || (!who.isSleeping() && !EarStyle.moving(who.earStyle()))) return;
+        who.earPose(reaction);
+        earsUntil = who.behaviorTime() + ticks;
+    }
+
+    /** Read the existing listener without consuming an event or scanning for mobs. */
+    final void listenWithEars() {
+        BoryaEntity who = companion();
+        long now = who.behaviorTime();
+        if (now < earsUntil) return;
+        if (who.earPose() != EarStyle.IDLE) who.earPose(EarStyle.IDLE);
+        if (who.isSleeping() || EarStyle.shape(who.earStyle()) == EarStyle.NONE
+            || !EarStyle.moving(who.earStyle()) || (now & 3) != 0) return;
+        net.donila.friend.perception.Ears.Sound sound = who.ears().found(now,
+            event -> event.who2() != who && now - event.whenName() < 4);
+        if (sound != null) {
+            earReaction(EarStyle.toward(sound.where().x - who.getX(), sound.where().z - who.getZ(), who.earYaw()), 16);
+        } else if (now % 80 == 0 && who.weather().outsideRain() && !who.weather().inSheltered()) {
+            earReaction(EarStyle.RAIN, 10);
+        }
+    }
+
     final CompanionMeetings meetings = new CompanionMeetings();
+    final CompanionLife life = new CompanionLife();
     static final String[] SCARVES = {"red", "orange", "yellow", "lime", "cyan", "blue", "purple", "pink", "white", "black"};
     BoryaGesture gesture;
     int gestureStartedAt;

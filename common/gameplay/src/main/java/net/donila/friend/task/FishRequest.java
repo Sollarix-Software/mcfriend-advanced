@@ -9,6 +9,7 @@ import net.donila.friend.talk.Lines;
 
 /** One minute to answer a request and one acknowledgement for the matching player. */
 public abstract class FishRequest {
+    final Angling angling = new Angling();
     public static final long MINUTE = 1200L;
     static final long WAIT = 300L;
     long waitTo = -1L;

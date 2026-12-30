@@ -104,6 +104,7 @@ final class TravelState {
 
     static void recordCrumb(BoryaEntity who) {
         if (who.crumbWorld != who.travelDimension()) {
+            if (who.crumbWorld != null) LivingSocial.record(who, SharedAccess.owner(who), "travel", "");
             who.crumbWorld = who.travelDimension();
             who.pathCrumbs.clear();
         }

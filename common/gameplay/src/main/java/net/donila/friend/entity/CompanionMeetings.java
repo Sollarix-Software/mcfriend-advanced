@@ -9,6 +9,7 @@ public final class CompanionMeetings {
     private static final int COOLDOWN_TICKS = 1200;
     private static final int GREETING_TICKS = 65;
     private static final int SCENE_TICKS = 174;
+    private static final Game[] GAMES = {Game.DANCE, Game.TAG, Game.HIDE};
     private long next;
     private long nextSearch;
     private long nextVisitor;
@@ -17,6 +18,7 @@ public final class CompanionMeetings {
 
     public boolean tick(BoryaEntity who) {
         long time = MeetingWorld.time(who);
+        if (CompanionVisits.busy(who)) return CompanionVisits.guest(who);
         if (scene != null) {
             if (!scene.valid()) {
                 scene.finish();
@@ -31,7 +33,7 @@ public final class CompanionMeetings {
         BoryaEntity partner = null;
         double best = RANGE * RANGE;
         for (BoryaEntity other : MeetingWorld.nearby(who, RANGE)) {
-            if (other == who || other.meetings.scene != null || other.meetings.next > time
+            if (other == who || CompanionVisits.busy(other) || other.meetings.scene != null || other.meetings.next > time
                     || !MeetingWorld.grounded(other) || !ready(other) || other.bubble().say() || !MeetingWorld.visible(who, other)) continue;
             double distance = MeetingWorld.distanceSquared(who, other);
             if (distance < best) {
@@ -53,14 +55,16 @@ public final class CompanionMeetings {
             return false;
         }
         next = time + COOLDOWN_TICKS;
-        Scene meeting = new Scene(who, partner, time, Game.values()[nextGame++ % Game.values().length]);
+        Game game = GAMES[nextGame];
+        nextGame = (nextGame + 1) % GAMES.length;
+        Scene meeting = new Scene(who, partner, time, CompanionVisits.scene(who, partner, time, game));
         scene = meeting;
         partner.meetings.scene = meeting;
         partner.meetings.next = time + COOLDOWN_TICKS;
         who.startGesture(BoryaGesture.WAVE);
         partner.startGesture(BoryaGesture.WAVE);
-        who.bubble().say2("Привет, поиграем?", "спокойно", this);
-        partner.bubble().say2("Давай, только недолго.", "спокойно", partner.meetings);
+        who.bubble().say2(LivingSocial.meeting(who, partner, "Привет, поиграем?"), "спокойно", this);
+        partner.bubble().say2(LivingSocial.meeting(partner, who, "Давай, только недолго."), "спокойно", partner.meetings);
         return true;
     }
 
@@ -72,15 +76,17 @@ public final class CompanionMeetings {
         return Settings.get().companionMeetings;
     }
 
-    private static boolean ready(BoryaEntity who) {
+    static boolean ready(BoryaEntity who) {
         try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(who)) {
             return MeetingWorld.aiEnabled(who) && who.ownerId().isPresent()
                 && who.nearbyOwner(24.0) != null && who.freeForMeeting();
         }
     }
 
-    private enum Game {
-        DANCE("Смотри, какой танец!"), TAG("Догоняй!"), HIDE("Я спрячусь, а ты ищи!");
+    enum Game {
+        DANCE("Смотри, какой танец!"), TAG("Догоняй!"), HIDE("Я спрячусь, а ты ищи!"),
+        REUNION("Давай больше так надолго не расставаться!"), FIRE("Погреемся у костра?"),
+        RIVALS("Спорим, ты меня не догонишь?");
         final String line;
         Game(String line) { this.line = line; }
     }
@@ -110,13 +116,38 @@ public final class CompanionMeetings {
             }
             if (elapsed == GREETING_TICKS) {
                 first.bubble().fallSilent();
-                first.bubble().say2(game.line, "спокойно", first.meetings);
+                boolean gift = CompanionVisits.exchange(first, second, now);
+                first.bubble().say2(gift ? "Друзья делятся находками!" : game.line, "спокойно", first.meetings);
             }
             if (elapsed < GREETING_TICKS || (elapsed - GREETING_TICKS) % 20 != 0) return;
             switch (game) {
                 case DANCE:
                     first.startGesture(BoryaGesture.DANCE);
                     second.startGesture(BoryaGesture.DANCE);
+                    break;
+                case REUNION:
+                    if (MeetingWorld.distanceSquared(first, second) > 6) MeetingWorld.move(first, second, 1, 2);
+                    else if (elapsed == GREETING_TICKS || elapsed == GREETING_TICKS + 60) {
+                        first.startGesture(BoryaGesture.CHEER);
+                        second.startGesture(BoryaGesture.CHEER);
+                    }
+                    break;
+                case FIRE:
+                    if (elapsed == GREETING_TICKS) {
+                        first.startGesture(BoryaGesture.STRETCH);
+                        second.startGesture(BoryaGesture.STRETCH);
+                    }
+                    break;
+                case RIVALS:
+                    if (elapsed >= GREETING_TICKS + 80) {
+                        if (elapsed == GREETING_TICKS + 80) {
+                            BoryaEntity winner = MeetingWorld.distanceSquared(first, second) <= 6 ? second : first;
+                            winner.startGesture(BoryaGesture.CHEER);
+                        }
+                        break;
+                    }
+                    MeetingWorld.move(first, first, 3, 5);
+                    MeetingWorld.move(second, first, 1, 2);
                     break;
                 case TAG:
                     boolean switchRoles = elapsed >= GREETING_TICKS + 40;

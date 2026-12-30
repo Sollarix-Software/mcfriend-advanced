@@ -2,7 +2,7 @@ package net.donila.friend.task;
 
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.home.HomeMemory;
+import net.donila.friend.entity.SharedAccess;
 import net.donila.friend.task.CraftingOrderRequest.Action;
 
 /** Authorize the selected companion before changing an order or handing over saved items. */
@@ -12,7 +12,7 @@ abstract class OrderConversation<P> {
     abstract boolean refuses(BoryaEntity who, P player);
     abstract void refund(CraftingOrder order, UUID owner, P player);
     abstract void collect(CraftingOrder order, P player);
-    abstract boolean start(CraftingOrder order, UUID owner, UUID resident, String item, int count);
+    abstract boolean start(CraftingOrder order, UUID owner, String item, int count);
     abstract void respond(P player, String key);
     abstract void status(P player, CraftingOrder order);
 
@@ -40,14 +40,12 @@ abstract class OrderConversation<P> {
         }
         switch (action) {
             case START:
-                HomeMemory.Home home = who.home().home();
-                UUID resident = home == null ? null : home.whose();
                 if (who.perished() || who.inFaint() || refuses(who, player) || order.belongsTo(owner)
-                        || foreign(owner, resident)) {
+                        || !SharedAccess.orders(who, owner) || who.tasks().queue.busy(who)) {
                     respond(player, "mcfriend.order.busy");
                     return;
                 }
-                if (!start(order, owner, resident, item, count)) {
+                if (!start(order, owner, item, count)) {
                     respond(player, "mcfriend.order.invalid");
                     return;
                 }

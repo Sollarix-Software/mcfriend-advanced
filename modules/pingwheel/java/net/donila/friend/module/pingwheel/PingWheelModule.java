@@ -124,10 +124,10 @@ public final class PingWheelModule implements FriendModule {
     }
 
     private static boolean available(BoryaEntity borya, ServerPlayer player) {
-        var home = borya.home().home();
         int distance = range();
         return player.level() == borya.level() && player.distanceToSqr(borya) <= distance * distance
-            && (home == null || home.whose() == null || home.whose().equals(player.getUUID()))
+            && net.donila.friend.entity.SharedAccess.orders(borya, player.getUUID())
+            && !borya.tasks().queue.busy(borya)
             && borya.isAlive() && !borya.perished() && !borya.isSleeping() && !borya.inFaint()
             && borya.getTarget() == null && !borya.fightHimNow() && !borya.runsAwayNow()
             && !borya.isPassenger() && borya.tasks().withoutDoes();

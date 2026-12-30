@@ -11,6 +11,8 @@ import net.minecraft.world.PersistentState;
 
 public abstract class CompanionStorage extends PersistentState {
     private static final String NAME = "mcfriend_companions";
+    final RoomClaims rooms = new RoomClaims();
+    final SharedHousehold household = new SharedHousehold();
     final CompanionRegistry registry = new CompanionRegistry();
 
     static Companions of(MinecraftServer server) {
@@ -32,6 +34,8 @@ public abstract class CompanionStorage extends PersistentState {
 
     @Override
     public void fromTag(NbtCompound tag) {
+        rooms.read(new net.donila.friend.platform.CompanionTag(tag));
+        SharedAccess.read(household, new net.donila.friend.platform.CompanionTag(tag));
         NbtCompound owners = tag.getCompound("Owners");
         Map<UUID, UUID> entries = new HashMap<>();
         for (String key : owners.getKeys()) {
@@ -44,6 +48,8 @@ public abstract class CompanionStorage extends PersistentState {
 
     @Override
     public NbtCompound writeNbt(NbtCompound tag) {
+        rooms.write(new net.donila.friend.platform.CompanionTag(tag));
+        SharedAccess.write(household, new net.donila.friend.platform.CompanionTag(tag));
         NbtCompound owners = new NbtCompound();
         registry.save((owner, entity) -> owners.putUuid(owner.toString(), entity));
         tag.put("Owners", owners);

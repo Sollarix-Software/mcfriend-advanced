@@ -54,9 +54,9 @@ public record CraftingOrderRequest(Action action, String item, int quantity) imp
         boolean refuses(BoryaEntity who, ServerPlayerEntity player) { return who.refusesHelp(player); }
         void refund(CraftingOrder order, UUID owner, ServerPlayerEntity player) { order.claimRefund(owner, player.inventory); }
         void collect(CraftingOrder order, ServerPlayerEntity player) { order.collect(player); }
-        boolean start(CraftingOrder order, UUID owner, UUID resident, String item, int count) {
+        boolean start(CraftingOrder order, UUID owner, String item, int count) {
             Identifier id = Identifier.tryParse(item);
-            return order.startForHome(owner, resident, id == null ? Items.AIR : Registry.ITEM.get(id), count);
+            return order.startAuthorized(owner, true, id == null ? Items.AIR : Registry.ITEM.get(id), count);
         }
         void respond(ServerPlayerEntity player, String key) { reply(player, new net.minecraft.text.TranslatableText(key)); }
         void status(ServerPlayerEntity player, CraftingOrder order) { reply(player, order.status()); }

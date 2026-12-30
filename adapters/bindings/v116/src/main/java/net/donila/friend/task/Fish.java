@@ -21,10 +21,12 @@ public final class Fish extends FishRequest {
 
     public void save(NbtCompound tag) {
         tag.putLong("РыбаДо", this.waitTo);
+        angling.save(new net.donila.friend.platform.CompanionTag(tag));
     }
 
     public void load(NbtCompound tag) {
         this.waitTo = tag.contains("РыбаДо") ? tag.getLong("РыбаДо") : -1L;
+        angling.load(new net.donila.friend.platform.CompanionTag(tag));
         this.gift2 = null;
     }
 

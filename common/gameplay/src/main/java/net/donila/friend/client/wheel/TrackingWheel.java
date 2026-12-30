@@ -12,6 +12,7 @@ final class TrackingWheel {
             String id = answer.id();
             return "подсветить".equals(id) || "указать".equals(id) || "пассив".equals(id) || "актив".equals(id);
         });
+        if (PointerHud.hidden()) return;
         boolean hasAction = answers.stream().anyMatch(a -> a.folder().startsWith("Действие…"));
         String searchFolder = hasAction ? "Действие…/Отслеживание…" : "Отслеживание";
         answers.add(new WheelShow.Answer(

@@ -11,6 +11,8 @@ public record TrackPayload(int action, double x, double y, double z, boolean val
     public static final int SEARCH_OFF = 2;
     public static final int SEARCH_FOUND = 3;
     public static final int POS = 4;
+    public static final int HIDE = 5;
+    public static final int SHOW = 6;
 
     public TrackPayload(int action) {
         this(action, 0.0, 0.0, 0.0, false);

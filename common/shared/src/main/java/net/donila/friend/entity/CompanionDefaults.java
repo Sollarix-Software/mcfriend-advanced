@@ -33,5 +33,7 @@ final class CompanionDefaults {
         sink.define(CompanionBindings.LOOKS, false);
         sink.define(CompanionBindings.TIGHT, false);
         sink.define(CompanionBindings.HAND_LIGHT, ItemStack.EMPTY);
+        sink.define(CompanionBindings.EAR_STYLE, EarStyle.AUTO);
+        sink.define(CompanionBindings.EAR_POSE, EarStyle.IDLE);
     }
 }

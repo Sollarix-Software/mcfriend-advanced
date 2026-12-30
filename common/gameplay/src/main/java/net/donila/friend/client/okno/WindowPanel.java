@@ -170,8 +170,16 @@ final class WindowPanel {
 
     static <T> void history(Canvas g, WindowSession session, int count,
                             IntFunction<? extends Iterable<T>> lines, BiConsumer<T, Integer> draw) {
-        g.fill(16, 212, 354, 230, 0xff303030);
-        g.label(session.historyOpen ? Language.tr("‹ назад") : Language.tr("История реплик"), 22, 217, -1);
+        String[] tabs = {Language.tr("Реплики"), Language.tr("Характер"), Language.tr("Знакомые"), Language.tr("Наша история")};
+        for (int i = 0; i < tabs.length; i++) {
+            boolean active = session.historyOpen && session.tab == i;
+            int left = WindowSession.start(i), right = WindowSession.start(i + 1) - 1;
+            g.fill(left, 212, right, 230, active ? 0xff574831 : 0xff303030);
+            if (active) g.fill(left, 228, right, 230, 0xffffce66);
+            String label = active ? Language.tr("‹ назад") : tabs[i];
+            while (label.length() > 1 && g.width(label) > right - left - 4) label = label.substring(0, label.length() - 1);
+            g.label(label, (left + right - g.width(label)) / 2, 217, active ? 0xffffdc8b : -1);
+        }
         if (!session.historyOpen) return;
 
         g.fill(14, 28, 356, 208, 0xff171717);
@@ -184,7 +192,7 @@ final class WindowPanel {
             row++;
         }
         session.historyRows(row);
-        if (count == 0) g.label(Language.tr("Боря пока ничего не сказал"), 21, 34, -1);
+        if (count == 0) g.label(session.tab == 0 ? Language.tr("Боря пока ничего не сказал") : Language.tr("Пока нет записей"), 21, 34, -1);
     }
 
     static String distance(BoryaWindowState state, double x, double y, double z) {

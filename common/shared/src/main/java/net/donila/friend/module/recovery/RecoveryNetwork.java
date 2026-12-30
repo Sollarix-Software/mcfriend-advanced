@@ -26,7 +26,8 @@ public final class RecoveryNetwork {
         Buy.KIND.onServer((buy, context) -> context.execute(() -> {
             String skill = BoryaSkills.fromBit(buy.mask);
             ServerPlayer player = context.player();
-            if (skill != null && net.donila.friend.entity.Companions.connected(player)) {
+            if (skill != null && net.donila.friend.entity.Companions.connected(player)
+                    && net.donila.friend.entity.SharedAccess.skills(context.server(), player.getUUID())) {
                 try (var scope = net.donila.friend.skills.WorldSkills.activate(player)) {
                     RecoveryModule.buy(player, skill);
                 }

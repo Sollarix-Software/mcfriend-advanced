@@ -5,6 +5,7 @@ import java.util.List;
 public abstract class TaskOrders {
     // A failed task pauses the legacy roster for two seconds and newer rosters for thirty.
     static final int BROKEN_TICKS = IntegrationWorld.legacy() ? 40 : 600;
+    public final net.donila.friend.wheel.OrderQueue queue = new net.donila.friend.wheel.OrderQueue();
     public final StorageVisit storageVisit = new StorageVisit();
     private final CraftingOrder craftingOrder = new CraftingOrder();
 

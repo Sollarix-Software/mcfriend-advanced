@@ -39,6 +39,7 @@ public final class ModSettingsScreen extends SettingsBase {
             button -> Minecraft.getInstance().setScreen(new ModSettingsScreen(parent))).width(buttonWidth);
     }
 
+    private net.donila.friend.entity.BoryaEntity preview;
     private final SettingsPanel panel;
     private EditBox companionName;
 
@@ -55,7 +56,7 @@ public final class ModSettingsScreen extends SettingsBase {
     }
 
     void saveCompanion() {
-        if (companionName != null) CompanionProfile.update(companionName.getValue(), panel.selectedSkin);
+        if (panel.draft != null) panel.draft.save(panel.selectedSkin);
     }
 
     private final Screen parent;
@@ -126,9 +127,47 @@ public final class ModSettingsScreen extends SettingsBase {
     void nameField(int x, int y, int w) {
         companionName = new EditBox(this.font, x, y, w, 20, Component.translatable("mcfriend.companion.name"));
         companionName.setMaxLength(CompanionLooks.MAX_NAME);
-        companionName.setValue(CompanionProfile.name());
+        companionName.setValue(panel.draft.name);
+        companionName.setResponder(text -> panel.draft.name = text);
         companionName.setHint(CompanionProfile.displayName());
         addRenderableWidget(companionName);
+    }
+
+    void readOnly(int x, int y, int w) {
+        addRenderableWidget(Button.builder(Component.translatable("mcfriend.ears.read_only"),
+            button -> {}).bounds(x, y, w, 20).build()).active = false;
+    }
+
+    void appearanceControl(int x, int y, int w, AppearanceDraft.Control control) {
+        addPress(appearanceLabel(control), button -> {
+            panel.draft.change(control);
+            button.setMessage(appearanceLabel(control));
+        }, x, y, w);
+    }
+
+    private Component appearanceLabel(AppearanceDraft.Control control) {
+        Component value = Component.translatable(panel.draft.key(control));
+        String format = panel.draft.format(control);
+        return format == null ? value : Component.translatable(format, value);
+    }
+
+    private void drawPreview(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (panel.draft == null || minecraft == null || minecraft.level == null) return;
+        if (preview == null || preview.level() != minecraft.level) {
+            preview = new net.donila.friend.entity.BoryaEntity(net.donila.friend.entity.ModEntities.BORYA, minecraft.level);
+        }
+        panel.draft.show(preview, panel.selectedSkin);
+        int x = panel.innerX(), y = panel.contentY, w = panel.previewWidth, h = panel.row * 5 - 3;
+        int size = panel.portraitScale();
+        int portraitHeight = panel.draft.closeUp ? Math.round(size * 2.5F) : h;
+        graphics.fill(x, y, x + w, y + h, 0xFF100D0A);
+        graphics.enableScissor(x, y, x + w, y + h);
+        try {
+            new PortraitFrame(x, y, x + w, y + portraitHeight).draw(graphics, preview, size, mouseX,
+                mouseY + (portraitHeight - h) / 2);
+        } finally {
+            graphics.disableScissor();
+        }
     }
 
     void speechButton(int x, int y, int w) {
@@ -258,7 +297,8 @@ public final class ModSettingsScreen extends SettingsBase {
                     drawWrapped(graphics, Component.translatable("mcfriend.settings.server"), panel.noteY, 0xFFC8B48A);
                 }
             }
-            case APPEARANCE, BEHAVIOR -> {
+            case APPEARANCE -> drawPreview(graphics, mouseX, mouseY);
+            case BEHAVIOR -> {
             }
         }
     }

@@ -33,7 +33,9 @@ final class CompanionSave {
         who.restoreAppearance(nbt.getString("CompanionScarf"),
             nbt.contains("CompanionCoat") ? CompanionLooks.coat(nbt.getInt("CompanionCoat")) : null,
             nbt.contains("CompanionSkin") ? CompanionLooks.skin(nbt.getInt("CompanionSkin")) : null);
+        who.earStyle(nbt.contains("CompanionEars") ? nbt.getInt("CompanionEars") : EarStyle.NONE);
         who.readOrders(nbt.value());
+        who.life.read(nbt);
 
         SeasonalWork.load(who, nbt.value());
         who.bubble().readHistory(nbt.value());
@@ -86,6 +88,7 @@ final class CompanionSave {
         who.notes().load(nbt.value());
         who.diary().load(nbt.value());
         who.home().load(nbt.value());
+        who.tasks().queue.read(nbt);
         who.bed().load(nbt.value());
         who.eventHome().load(nbt.value(), now);
         who.met().load(nbt.value());
@@ -137,6 +140,7 @@ final class CompanionSave {
     }
 
     static void write(BoryaEntity who, CompanionTag nbt) {
+        who.life.write(nbt);
         long now = who.behaviorTime();
         if (!who.scarf().isEmpty()) nbt.putString("CompanionScarf", who.scarf());
         who.ownerId().ifPresent(owner -> nbt.putUuid("CompanionOwner", owner));
@@ -144,6 +148,7 @@ final class CompanionSave {
         nbt.putBoolean("CompanionChooseCoat", who.looks.pendingCoat());
         nbt.putInt("CompanionCoat", who.coat());
         nbt.putInt("CompanionSkin", who.baseSkin());
+        nbt.putInt("CompanionEars", who.earStyle());
         who.writeOrders(nbt.value());
 
         SeasonalWork.save(who, nbt.value());
@@ -199,6 +204,7 @@ final class CompanionSave {
         who.notes().save(nbt.value());
         who.diary().save(nbt.value());
         who.home().save(nbt.value());
+        who.tasks().queue.write(nbt);
         who.bed().save(nbt.value());
         who.eventHome().save(nbt.value());
         who.met().save(nbt.value());

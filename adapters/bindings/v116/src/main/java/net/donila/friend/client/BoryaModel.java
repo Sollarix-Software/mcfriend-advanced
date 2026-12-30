@@ -8,7 +8,6 @@ import net.donila.friend.entity.CompanionLooks;
 
 import net.donila.friend.platform.ClientOnly;
 
-import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.module.emotecraft.BoryaGesture;
@@ -26,6 +25,8 @@ import net.minecraft.util.math.MathHelper;
 @ClientOnly
 final class BoryaModel
 extends PlayerEntityModel<WalkerEntity> {
+    private final ModelPart[] ears = new ModelPart[EarMotion.PARTS];
+    private final EarMotion earMotion = new EarMotion();
     private int coat = -1;
 
     @Override
@@ -55,6 +56,18 @@ extends PlayerEntityModel<WalkerEntity> {
         // В yarn 1.16.5 тело называется body (torso — имя более новых версий).
         this.textureWidth = 64;
         this.textureHeight = 64;
+        for (int i = 0; i < ears.length; ++i) {
+            ModelPart ear = new ModelPart(this, 0, 0);
+            ears[i] = ear;
+            ear.visible = false;
+            ear.setPivot(2.32F * EarMotion.side(i), -7.94F, -1.75F);
+            EarMotion.bake(i, (u, v, x, y, z, w, h, d) -> {
+                ModelPart box = new ModelPart(this, u, v);
+                box.addCuboid(x, y, z, w, h, d);
+                ear.addChild(box);
+            });
+            this.head.addChild(ear);
+        }
         this.tail1 = tailBone(56, 16, 0.0f, 10.0f, 2.0f, 5.0f, BodyMotion.REST_1);
         this.tail2 = tailBone(56, 23, 0.0f, 5.0f, 0.0f, 5.0f, BodyMotion.REST_2);
         this.tail3 = tailBone(56, 30, 0.0f, 5.0f, 0.0f, 4.0f, BodyMotion.REST_3);
@@ -90,16 +103,27 @@ extends PlayerEntityModel<WalkerEntity> {
         BoryaEntity borya;
         boolean show3;
         super.setAngles(who, step2, span, time, head, tilt);
+        BoryaEntity wearer = who instanceof BoryaEntity ? (BoryaEntity)who : null;
+        int expression = wearer == null ? 0 : wearer.earExpression();
+        boolean helmet = wearer != null && wearer.helmetHidesEars();
+        int style = wearer == null || helmet ? 0 : wearer.earStyle();
+        int skin = wearer != null && wearer.baseSkin() >= 0 ? wearer.baseSkin() : LocalCoats.selected();
+        int selected = EarMotion.selected(style, skin);
+        this.hat.visible = selected == 0 && !helmet;
+        for (int i = 0; i < ears.length; ++i) {
+            ModelPart ear = ears[i];
+            ear.visible = selected == EarMotion.shape(i);
+            if (!ear.visible) continue;
+            earMotion.pose(i, style, expression, wearer.previewingEars() ? EarPreview.age() : time);
+            ear.pitch = earMotion.pitch;
+            ear.yaw = earMotion.yaw;
+            ear.roll = earMotion.roll;
+        }
+        this.poseTail(who, step2, span, time, expression);
         if (who.getPose() == EntityPose.SLEEPING) {
-            for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
-                parts2.pitch = 0.0f;
-                parts2.yaw = 0.0f;
-                parts2.roll = 0.0f;
-            }
-            this.rightSleeve.copyTransform(this.rightArm);
-            this.leftSleeve.copyTransform(this.leftArm);
-            this.rightPants.copyTransform(this.rightLeg);
-            this.leftPants.copyTransform(this.leftLeg);
+            rightArm.yaw = leftArm.yaw = rightLeg.yaw = leftLeg.yaw = 0F;
+            rightLeg.roll = leftLeg.roll = 0F;
+            applyLimbs();
         } else {
             boolean bl = show3 = who instanceof BoryaEntity && (borya = (BoryaEntity)who).show3();
             if (show3 || who.getOffHandStack().getItem().isIn(ItemTags.FLOWERS) || who.getOffHandStack().getItem().isIn(ItemTags.FISHES) || who.getOffHandStack().getItem() instanceof SwordItem || who.getOffHandStack().getItem() instanceof AxeItem) {
@@ -113,7 +137,6 @@ extends PlayerEntityModel<WalkerEntity> {
                 && !who.isTouchingWater() && !who.hasVehicle()) {
             this.animateGesture((BoryaEntity) who, time);
         }
-        this.poseTail(who, step2, span, time);
     }
 
     private final BodyMotion motion = new BodyMotion();
@@ -127,6 +150,10 @@ extends PlayerEntityModel<WalkerEntity> {
         if (gesture == null) return;
         motion.gesture(gesture, time - borya.gestureStartedAt(), rightArm.pitch, rightArm.roll,
             leftArm.pitch, leftArm.roll, rightLeg.pitch, leftLeg.pitch);
+        applyLimbs();
+    }
+
+    private void applyLimbs() {
         rightArm.pitch = motion.rightArmX;
         rightArm.roll = motion.rightArmZ;
         leftArm.pitch = motion.leftArmX;
@@ -143,8 +170,8 @@ extends PlayerEntityModel<WalkerEntity> {
      * Качание idle/walk, затем смешение с позой «прижат» (сон и плавание).
      * Амплитуды в градусах, фазы синуса — в радианах, как в tail.bbmodel.
      */
-    private void poseTail(WalkerEntity who, float step, float span, float time) {
-        motion.tail(step, span, time, this.tuck, who.getPose() == EntityPose.SLEEPING, true);
+    private void poseTail(WalkerEntity who, float step, float span, float time, int expression) {
+        motion.tail(step, span, time, this.tuck, who.getPose() == EntityPose.SLEEPING, true, expression);
         tail1.pitch = motion.tail1X;
         tail1.yaw = motion.tail1Y;
         tail1.roll = 0;

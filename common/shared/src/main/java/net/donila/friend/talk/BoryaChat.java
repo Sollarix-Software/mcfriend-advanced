@@ -19,6 +19,8 @@ public final class BoryaChat extends CompanionChat {
         else server.execute(() -> new BoryaChat(from).request(server, message));
     }
 
+    @Override java.util.UUID listener() { return from.getUUID(); }
+
     @Override boolean connected() {
         return net.donila.friend.entity.Companions.connected(from);
     }

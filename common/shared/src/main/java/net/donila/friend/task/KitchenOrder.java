@@ -65,6 +65,7 @@ public final class KitchenOrder implements WheelOrder {
         return true;
     }
 
+    @Override public UUID requester() { return owner; }
     @Override public String name() { return "готовит рагу"; }
     @Override public int rank() { return 11; }
     @Override public boolean claims(BoryaEntity who) {

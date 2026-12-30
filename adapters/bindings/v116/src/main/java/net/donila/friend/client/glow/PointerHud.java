@@ -50,7 +50,7 @@ public final class PointerHud extends Tracking {
     }
 
     public static void render(float delta) {
-        if (!enabled && !searching) return;
+        if (hidden || !enabled && !searching) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || client.options.hudHidden || client.currentScreen != null) return;
         Vec3d target = target(client, delta);

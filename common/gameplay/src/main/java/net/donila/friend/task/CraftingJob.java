@@ -25,8 +25,7 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
 
     private U requester(BoryaEntity who) {
         if (!active() || !ErrandWorld.server(who) || MinePort.now(who) < retryAt) return null;
-        net.donila.friend.home.HomeMemory.Home home = who.home().home();
-        if (home != null && home.whose() != null && !owner.equals(home.whose())) return null;
+        if (!net.donila.friend.entity.SharedAccess.orders(who, owner)) return null;
         U player = findRequester(server(who), who);
         return player != null && HouseholdChests.mayWork(who) ? player : null;
     }
@@ -113,9 +112,14 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
 
     boolean startForHome(UUID requester, UUID resident, I target, int count) {
         if (resident != null && !resident.equals(requester)) return false;
+        return startAuthorized(requester, resident != null, target, count);
+    }
+
+    /** Permission has been checked against the selected companion before resolving the item. */
+    boolean startAuthorized(UUID requester, boolean replace, I target, int count) {
         if (refunds.containsKey(requester) || target == air || count < 1 || count > MAX_QUANTITY) return false;
         if (owner != null) {
-            if (resident == null || owner.equals(requester)) return false;
+            if (!replace || owner.equals(requester)) return false;
             if (!products.isEmpty() || !supplies.isEmpty()) {
                 if (refunds.size() >= 16 || refunds.containsKey(owner)) return false;
                 List<S> pending = new ArrayList<>(products);
@@ -162,6 +166,10 @@ public abstract class CraftingJob<W, U, I, S, T, P, C> implements Task {
     boolean active() {
         return owner != null && !cancelled && produced < quantity;
     }
+
+    public UUID activeRequester() { return active() ? owner : null; }
+
+    public boolean recoverable(UUID requester) { return hasRefund(requester) || belongsTo(requester); }
 
     public boolean belongsTo(UUID requester) {
         return requester.equals(owner);

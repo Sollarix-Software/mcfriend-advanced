@@ -25,7 +25,8 @@ abstract class FollowTarget<P, D> implements Task {
     abstract String label(P at);
 
     static boolean eligible(BoryaEntity who, UUID id, boolean allowed, boolean spectator, boolean alive) {
-        return who.otherWorld().canFollow(id) && allowed && !spectator && alive;
+        return who.otherWorld().canFollow(id) && allowed && !spectator && alive
+            && (!who.switched("ходить за мной") || net.donila.friend.entity.SharedAccess.orders(who, id));
     }
 
     static boolean closeDigging(double distance) {

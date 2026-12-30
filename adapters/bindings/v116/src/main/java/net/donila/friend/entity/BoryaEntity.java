@@ -164,10 +164,21 @@ Speaks, net.donila.friend.module.CompanionOwnership {
     private static final TrackedData<Integer> SCARF = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> COAT = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> BASE_SKIN = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> EAR_STYLE = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> EAR_POSE = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
 
     public int coat() {
         return this.dataTracker.get(COAT);
     }
+
+    public int earStyle() { return dataTracker.get(EAR_STYLE); }
+    public int scarfIndex() { return dataTracker.get(SCARF); }
+    public int earPose() { return dataTracker.get(EAR_POSE); }
+    void earPose(int pose) { dataTracker.set(EAR_POSE, pose); }
+    void earStyle(int style) { dataTracker.set(EAR_STYLE, EarStyle.valid(style) ? style : EarStyle.NONE); }
+    void scarfIndex(int scarf) { dataTracker.set(SCARF, scarf); }
+    float earYaw() { return getHeadYaw(); }
+    public boolean helmetHidesEars() { return !getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).isEmpty(); }
 
     public void previewCoat(int coat, int skin) {
         CompanionBody.preview(this, () -> {
@@ -398,6 +409,8 @@ Speaks, net.donila.friend.module.CompanionOwnership {
         this.dataTracker.startTracking(SCARF, -1);
         this.dataTracker.startTracking(COAT, -1);
         this.dataTracker.startTracking(BASE_SKIN, -1);
+        this.dataTracker.startTracking(EAR_STYLE, EarStyle.AUTO);
+        this.dataTracker.startTracking(EAR_POSE, EarStyle.IDLE);
         this.dataTracker.startTracking(VEIN_HOLD, Float.valueOf(0.0f));
         this.dataTracker.startTracking(LIE, -1);
         this.dataTracker.startTracking(SHOWS, false);
@@ -1046,9 +1059,11 @@ Speaks, net.donila.friend.module.CompanionOwnership {
     }
 
     public boolean revive(PlayerEntity player) {
-        return CompanionRecovery.immediate(this, allowsControl(player), isAlive() && player.isAlive(),
+        boolean revived = CompanionRecovery.immediate(this, allowsControl(player), isAlive() && player.isAlive(),
             sameWorldAs(player), player.isSpectator(), player.squaredDistanceTo(this),
             player.isCreative(), player.getHealth(), player::setHealth);
+        if (revived) LivingSocial.record(this, player.getUuid(), "rescue", "");
+        return revived;
     }
 
     public void wakeUp() {

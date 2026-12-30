@@ -39,6 +39,8 @@ public abstract class CompanionBindings extends CompanionState {
     static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> BASE_SKIN = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> EAR_STYLE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> EAR_POSE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
 
     private static final String SLOW_SHIELD_NAME = CompanionDefaults.SHIELD_SLOW.toString();
     static final UUID SHIELD_SLOW = UUID.nameUUIDFromBytes(SLOW_SHIELD_NAME.getBytes(java.nio.charset.StandardCharsets.UTF_8));

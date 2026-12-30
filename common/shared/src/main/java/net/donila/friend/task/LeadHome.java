@@ -29,7 +29,9 @@ public final class LeadHome extends HomeEscort<BlockPos, Vec3, ServerLevel, Serv
         return world3.getPlayerByUUID(whomGen) instanceof ServerPlayer sp ? sp : null;
     }
 
-    @Override boolean canGuide(ServerPlayer player, HomeMemory.Home home) { return player.isAlive() && !player.isSpectator(); }
+    @Override boolean canGuide(BoryaEntity who, ServerPlayer player, HomeMemory.Home home) {
+        return player.isAlive() && !player.isSpectator() && net.donila.friend.entity.SharedAccess.orders(who, player.getUUID());
+    }
     @Override void look(BoryaEntity who, ServerPlayer player) { who.getLookControl().setLookAt(player, 30.0F, 30.0F); }
     @Override int age(BoryaEntity who) { return who.tickCount; }
     @Override double distance(BoryaEntity who, ServerPlayer player) { return who.distanceTo(player); }

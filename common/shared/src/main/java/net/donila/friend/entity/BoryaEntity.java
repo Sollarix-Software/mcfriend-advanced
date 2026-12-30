@@ -290,6 +290,15 @@ public class BoryaEntity extends CompanionBindings implements Faced, Speaks, net
         return this.entityData.get(COAT);
     }
 
+    public int earStyle() { return entityData.get(EAR_STYLE); }
+    public int scarfIndex() { return entityData.get(SCARF); }
+    public int earPose() { return entityData.get(EAR_POSE); }
+    void earPose(int pose) { entityData.set(EAR_POSE, pose); }
+    void earStyle(int style) { entityData.set(EAR_STYLE, EarStyle.valid(style) ? style : EarStyle.NONE); }
+    void scarfIndex(int scarf) { entityData.set(SCARF, scarf); }
+    float earYaw() { return getYHeadRot(); }
+    public boolean helmetHidesEars() { return !getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(); }
+
     public void previewCoat(int coat, int skin) {
         CompanionBody.preview(this, () -> {
             entityData.set(COAT, coat);

@@ -139,7 +139,7 @@ public class McFriend {
             Platform.get().sendToPlayer((ServerPlayerEntity)player, (CustomPayload)new PlacedMarks(cell2));
             BoryaEntity borya = CompanionEvents.nearest(
                 player.getServerWorld().getNonSpectatingEntities(BoryaEntity.class, player.getBoundingBox().expand(64.0)),
-                who -> who.allowsControl(player), player::squaredDistanceTo);
+                who -> net.donila.friend.entity.SharedAccess.orders(who, player.getUuid()), player::squaredDistanceTo);
             Platform.get().sendToPlayer((ServerPlayerEntity)player, (CustomPayload)HomeZones.from(HomeGuess.rate(player.getServerWorld(), player.getBlockPos(), radius, player), borya == null ? null : borya.home()));
         }));
         Platform.get().events().serverTickStart(server -> net.donila.friend.move.Snapshot.clearCopies());
@@ -170,7 +170,7 @@ public class McFriend {
             }
             BlockPos head = s.get((Property)BedBlock.PART) == BedPart.HEAD ? where : where.offset((Direction)s.get((Property)BedBlock.FACING));
             if (CompanionEvents.yieldBed(server.getNonSpectatingEntities(BoryaEntity.class, new Box(head).expand(2.0)),
-                    who -> who.allowsControl(player), who -> Sleep.yields3(who, head, player))) {
+                    who -> net.donila.friend.entity.SharedAccess.orders(who, player.getUuid()), who -> Sleep.yields3(who, head, player))) {
                 return ActionResult.SUCCESS;
             }
             return ActionResult.PASS;

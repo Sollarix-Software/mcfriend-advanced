@@ -56,6 +56,7 @@ public final class BoryaWindowClient {
         });
         Platform.get().network().onClient(SpeechHistoryPacket.TYPE, (packet, context) -> context.client().execute(() -> {
             if (context.client().currentScreen instanceof BoryaWindowScreen && packet.data() != null) {
+                ((BoryaWindowScreen) context.client().currentScreen).session.profile(new net.donila.friend.platform.CompanionTag(packet.data()));
                 ((BoryaWindowScreen) context.client().currentScreen).history = packet.data().getList("entries", 10);
             }
         }));

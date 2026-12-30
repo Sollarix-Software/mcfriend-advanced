@@ -103,6 +103,11 @@ public final class HomeStorage extends StorageData {
         };
 
     public static boolean allowed(ServerLevel level, BlockPos pos, Home home) {
+        return ACCESS.allowed(level, pos, home) && !net.donila.friend.entity.RoomClaims.dedicated(
+            level.getServer(), level.dimension().location().toString(), pos.asLong(), other(level, pos).asLong());
+    }
+
+    public static boolean roomAccess(ServerLevel level, BlockPos pos, Home home) {
         return ACCESS.allowed(level, pos, home);
     }
 

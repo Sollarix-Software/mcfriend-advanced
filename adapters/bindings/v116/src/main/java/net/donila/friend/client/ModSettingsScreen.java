@@ -24,6 +24,7 @@ import net.minecraft.text.TranslatableText;
  */
 @ClientOnly
 public final class ModSettingsScreen extends Screen {
+    private net.donila.friend.entity.BoryaEntity preview;
     private final SettingsPanel panel;
     private net.minecraft.client.gui.widget.TextFieldWidget companionName;
 
@@ -40,7 +41,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     void saveCompanion() {
-        if (companionName != null) CompanionProfile.update(companionName.getText(), panel.selectedSkin);
+        if (panel.draft != null) panel.draft.save(panel.selectedSkin);
     }
 
     private final Screen parent;
@@ -112,10 +113,52 @@ public final class ModSettingsScreen extends Screen {
         companionName = new net.minecraft.client.gui.widget.TextFieldWidget(textRenderer, x, y, w, 20,
             new TranslatableText("mcfriend.companion.name"));
         companionName.setMaxLength(24);
-        companionName.setText(CompanionProfile.name());
+        companionName.setText(panel.draft.name);
         companionName.setSuggestion(companionName.getText().isEmpty() ? CompanionProfile.displayName().getString() : null);
-        companionName.setChangedListener(value -> companionName.setSuggestion(value.isEmpty() ? CompanionProfile.displayName().getString() : null));
+        companionName.setChangedListener(value -> {
+            panel.draft.name = value;
+            companionName.setSuggestion(value.isEmpty() ? CompanionProfile.displayName().getString() : null);
+        });
         addButton(companionName);
+    }
+
+    void readOnly(int x, int y, int w) {
+        addButton(new ButtonWidget(x, y, w, 20, new TranslatableText("mcfriend.ears.read_only"), b -> {})).active = false;
+    }
+
+    void appearanceControl(int x, int y, int w, AppearanceDraft.Control control) {
+        addButton(new ButtonWidget(x, y, w, 20, appearanceLabel(control), button -> {
+            panel.draft.change(control);
+            button.setMessage(appearanceLabel(control));
+        }));
+    }
+
+    private Text appearanceLabel(AppearanceDraft.Control control) {
+        Text value = new TranslatableText(panel.draft.key(control));
+        String format = panel.draft.format(control);
+        return format == null ? value : new TranslatableText(format, value);
+    }
+
+    private void drawPreview(MatrixStack graphics, int mouseX, int mouseY) {
+        if (panel.draft == null || client == null || client.world == null) return;
+        if (preview == null || preview.getEntityWorld() != client.world) {
+            preview = net.donila.friend.entity.ModEntities.BORYA.create(client.world);
+        }
+        if (preview == null) return;
+        panel.draft.show(preview, panel.selectedSkin);
+        int x = panel.innerX(), y = panel.contentY, w = panel.previewWidth, h = panel.row * 5 - 3;
+        int size = panel.portraitScale();
+        fill(graphics, x, y, x + w, y + h, 0xFF100D0A);
+        double scale = client.getWindow().getScaleFactor();
+        int bottom = client.getWindow().getFramebufferHeight() - (int)((y + h) * scale);
+        com.mojang.blaze3d.systems.RenderSystem.enableScissor((int)(x * scale), bottom, (int)(w * scale), (int)(h * scale));
+        try {
+            int feet = panel.draft.closeUp ? y + Math.round(2.16F * size) : y + h - 4;
+            net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(x + w / 2, feet, size,
+                x + w / 2 - mouseX, y + h / 2 - mouseY, preview);
+        } finally {
+            com.mojang.blaze3d.systems.RenderSystem.disableScissor();
+        }
     }
 
     void speechButton(int x, int y, int w) {
@@ -232,6 +275,8 @@ public final class ModSettingsScreen extends Screen {
                 }
                 break;
             case APPEARANCE:
+                drawPreview(matrices, mouseX, mouseY);
+                break;
             case BEHAVIOR:
             default:
                 break;

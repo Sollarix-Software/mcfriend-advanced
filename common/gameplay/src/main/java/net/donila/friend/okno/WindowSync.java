@@ -20,13 +20,13 @@ final class WindowSync {
                                   ToDoubleFunction<BoryaEntity> distance) {
         if (remote) {
             BoryaEntity owned = Companions.ownedBy(viewer.player);
-            if (owned != null) return owned;
+            if (owned != null) return viewer.mayWatch(owned) ? owned : null;
         }
         BoryaEntity nearest = null;
         double best = Double.POSITIVE_INFINITY;
         for (Object entity : loaded.apply(world)) {
             BoryaEntity companion = (BoryaEntity)entity;
-            if (!companion.isAlive() || !companion.allowsControl(viewer.player)) continue;
+            if (!companion.isAlive() || !viewer.mayWatch(companion)) continue;
             double d = distance.applyAsDouble(companion);
             if (d < best) {
                 best = d;
@@ -38,7 +38,7 @@ final class WindowSync {
             if (!overworld.test(other)) continue;
             for (Object entity : loaded.apply(other)) {
                 BoryaEntity companion = (BoryaEntity)entity;
-                if (companion.isAlive() && companion.allowsControl(viewer.player)) return companion;
+                if (companion.isAlive() && viewer.mayWatch(companion)) return companion;
             }
         }
         return null;
@@ -46,7 +46,7 @@ final class WindowSync {
 
     static void open(Viewer viewer) {
         BoryaEntity who = BoryaWindowServer.select(viewer);
-        if (who == null) {
+        if (who == null || !viewer.mayWatch(who)) {
             viewer.notFound();
             return;
         }
@@ -85,7 +85,7 @@ final class WindowSync {
             BoryaWindow window = viewer.window();
             if (window == null || !viewer.valid(window)) continue;
             BoryaEntity who = window.whose();
-            if (who == null || !who.allowsControl(viewer.player)) continue;
+            if (who == null || !viewer.mayWatch(who)) continue;
             WorldAroundBorya.Sent sent = viewer.sent(window);
             if (terrain) terrain(viewer, who, sent);
             if (frames) {

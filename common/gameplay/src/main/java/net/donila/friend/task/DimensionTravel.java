@@ -118,7 +118,8 @@ public abstract class DimensionTravel {
     }
 
     final boolean linked(BoryaEntity who, UUID player) {
-        if (who.ownerId().isPresent()) return who.ownedById(player);
+        if (!net.donila.friend.entity.SharedAccess.orders(who, player)) return false;
+        if (who.ownerId().isPresent()) return true;
         if (this.followTarget != null) return this.followTarget.equals(player);
         if (this.homeOnFoot && this.traveler != null) return this.traveler.equals(player);
         return who.tracksPlayer(player);

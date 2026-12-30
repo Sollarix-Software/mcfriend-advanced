@@ -25,6 +25,10 @@ final class WheelExtras {
         return null;
     }
 
+    static java.util.UUID extraRequester(BoryaEntity who) { return null; }
+
+    static void cancelExtra(BoryaEntity who, java.util.UUID player) {}
+
     static boolean chooseKitchen(ServerPlayerEntity player, BoryaEntity borya, String id) {
         return false;
     }

@@ -112,6 +112,11 @@ public final class HomeStorage extends net.minecraft.world.PersistentState {
         };
 
     public static boolean allowed(ServerWorld level, BlockPos pos, Home home) {
+        return ACCESS.allowed(level, pos, home) && !net.donila.friend.entity.RoomClaims.dedicated(
+            level.getServer(), level.getRegistryKey().getValue().toString(), pos.asLong(), other(level, pos).asLong());
+    }
+
+    public static boolean roomAccess(ServerWorld level, BlockPos pos, Home home) {
         return ACCESS.allowed(level, pos, home);
     }
 

@@ -8,6 +8,8 @@ import net.donila.friend.platform.SavedRecord;
 
 public abstract class CompanionStorage extends SavedRecord {
     private static final String NAME = "mcfriend_companions";
+    final RoomClaims rooms = new RoomClaims();
+    final SharedHousehold household = new SharedHousehold();
     final CompanionRegistry registry = new CompanionRegistry();
 
     static Companions of(MinecraftServer server) {
@@ -32,11 +34,15 @@ public abstract class CompanionStorage extends SavedRecord {
     }
 
     final void read(CompoundTag tag) {
+        rooms.read(new net.donila.friend.platform.CompanionTag(tag));
+        SharedAccess.read(household, new net.donila.friend.platform.CompanionTag(tag));
         CompanionTags.read(registry, tag);
     }
 
     @Override
     public CompoundTag save(CompoundTag tag) {
+        rooms.write(new net.donila.friend.platform.CompanionTag(tag));
+        SharedAccess.write(household, new net.donila.friend.platform.CompanionTag(tag));
         return CompanionTags.save(registry, tag);
     }
 

@@ -193,7 +193,7 @@ public abstract class HomeEscort<P, V, W, U, D> implements Task {
         }
 
         U player = this.player(who, world3);
-        if (player == null || !canGuide(player, home)) {
+        if (player == null || !canGuide(who, player, home)) {
             who.cancelGuideHome();
             return;
         }
@@ -816,7 +816,7 @@ public abstract class HomeEscort<P, V, W, U, D> implements Task {
 
     abstract W server(BoryaEntity who);
     abstract U player(BoryaEntity who, W world3);
-    abstract boolean canGuide(U player, HomeMemory.Home home);
+    abstract boolean canGuide(BoryaEntity who, U player, HomeMemory.Home home);
     abstract void look(BoryaEntity who, U player);
     abstract int age(BoryaEntity who);
     abstract double distance(BoryaEntity who, U player);

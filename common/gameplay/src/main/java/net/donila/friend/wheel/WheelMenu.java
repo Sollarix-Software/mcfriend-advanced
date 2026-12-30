@@ -15,6 +15,9 @@ import net.donila.friend.wheel.Wheel.Session;
 import net.donila.friend.wheel.WheelShow.Answer;
 import java.util.WeakHashMap;
 import net.donila.friend.entity.Appearance;
+import net.donila.friend.entity.SharedAccess;
+import net.donila.friend.entity.LivingSocial;
+import net.donila.friend.task.Pastimes;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
@@ -36,8 +39,25 @@ final class WheelMenu extends WheelRules {
 
     private WheelMenu() {}
 
+    private static BoryaEntity nearbyTarget(Session s) {
+        BoryaEntity target = s.pointed();
+        return target == null ? Wheel.nearest2(s.player) : target;
+    }
+
+    /** H on a visitor's target returns a private line, without opening the remote camera. */
+    static boolean guestProfile(Session s) {
+        if (!active(s)) return false;
+        BoryaEntity target = nearbyTarget(s);
+        if (target == null || SharedAccess.orders(target, s.owner) || !nearby(s, target)
+                || Pastimes.hidden(target, s.player) || target.perished() || target.inFaint()) return false;
+        if (!LivingSocial.choose(target, s.player, "life_bond")) {
+            s.message("R · " + PlayerLanguage.tr(s.player, "Познакомиться"));
+        }
+        return true;
+    }
+
     static BoryaEntity select(Session s) {
-        BoryaEntity target = Wheel.nearest2(s.player);
+        BoryaEntity target = nearbyTarget(s);
         selected.remove(s.player);
         if (target != null) selected.put(s.player, Wheel.uuid(target));
         return target;
@@ -48,22 +68,36 @@ final class WheelMenu extends WheelRules {
     }
 
     static BoryaEntity take(Session s) {
+        BoryaEntity target = takeTarget(s);
+        if (target == null || !target.allowsControl(s.player)) return null;
+        return SharedAccess.orders(target, s.owner) || target.tasks().craftingOrder().recoverable(s.owner)
+            ? target : null;
+    }
+
+    private static boolean nearby(Session s, BoryaEntity who) {
+        return s.sameWorld(who) && s.distanceSquared(who) <= HAND * HAND && s.visible(who);
+    }
+
+    private static BoryaEntity takeTarget(Session s) {
         UUID id = selected.remove(s.player);
         if (id == null || !active(s)) return null;
         BoryaEntity target = s.find(id);
-        if (target == null || !target.isAlive() || !target.allowsControl(s.player)
+        if (target == null || !target.isAlive() || (!target.allowsControl(s.player) && !nearby(s, target))
                 || s.distanceSquared(target) > BORYA_FAR * BORYA_FAR) return null;
         return target;
     }
 
     static boolean fromWindow(Session s, WheelPick choice) {
         // A remote wheel grants one tracking toggle, never a remote task or crafting order.
-        if (selected.containsKey(s.player) && active(s)
-                && ActiveSearch.choose(new SearchPlayer(s.player), WheelExtras.action(choice))) {
-            selected.remove(s.player);
-            return true;
+        String action = WheelExtras.action(choice);
+        if (selected.containsKey(s.player) && active(s) && ("пассив".equals(action) || "актив".equals(action))) {
+            UUID id = selected.remove(s.player);
+            BoryaEntity target = id == null ? BoryaWindowServer.whose(s.player) : s.find(id);
+            if (target == null ? !ActiveSearch.watching(s.owner)
+                    : !SharedAccess.orders(target, s.owner) || Pastimes.hidden(target, s.player)) return false;
+            return ActiveSearch.choose(new SearchPlayer(s.player), action);
         }
-        BoryaEntity target = take(s);
+        BoryaEntity target = takeTarget(s);
         if (target == null) {
             s.nearby();
             return false;
@@ -72,8 +106,7 @@ final class WheelMenu extends WheelRules {
     }
 
     static boolean ownsHome(BoryaEntity borya, UUID owner) {
-        HomeMemory.Home home = borya.home().home();
-        return home == null || home.whose() == null || owner.equals(home.whose());
+        return SharedAccess.orders(borya, owner);
     }
 
     private static Answer skills(Session s) {
@@ -84,11 +117,11 @@ final class WheelMenu extends WheelRules {
     }
 
     static void open(Session s, WheelAsk request) {
-        try (WorldSkills.Scope scope = WorldSkills.activate(s.player)) {
-            BoryaEntity borya = select(s);
+        BoryaEntity borya = select(s);
+        try (WorldSkills.Scope scope = borya == null ? WorldSkills.activate(s.player) : WorldSkills.activate(borya)) {
             List<Answer> options;
             long target = Long.MIN_VALUE;
-            if (borya == null || !borya.allowsControl(s.player)) {
+            if (borya == null) {
                 borya = BoryaWindowServer.whose(s.player);
                 if (borya == null && !ActiveSearch.watching(s.owner)) {
                     s.message(PlayerLanguage.tr(s.player, "Бори в этом мире нет"));
@@ -96,13 +129,13 @@ final class WheelMenu extends WheelRules {
                 }
                 selected.put(s.player, null);
                 options = new ArrayList<>();
-                options.add(skills(s));
+                if (borya != null && SharedAccess.manager(borya, s.owner)) options.add(skills(s));
             } else {
                 s.look(request.look());
                 options = answers(s, borya);
-                if (Wheel.CLASSIC) options.add(skills(s));
+                if (Wheel.CLASSIC && SharedAccess.manager(borya, s.owner)) options.add(skills(s));
                 if (s.bed != null) target = s.bed.asLong();
-                if (!borya.perished() && request.look() != Long.MIN_VALUE) {
+                if (!borya.perished() && SharedAccess.manager(borya, s.owner) && request.look() != Long.MIN_VALUE) {
                     Answer storage = net.donila.friend.box.HomeStorage.action(s.player, borya.home().home(), s.target);
                     if (storage != null) {
                         options.add(storage);
@@ -111,17 +144,27 @@ final class WheelMenu extends WheelRules {
                     }
                 }
             }
+            if (borya != null && !SharedAccess.orders(borya, s.owner)) {
+                options.removeIf(o -> "навыки".equals(o.id()));
+                if (options.isEmpty()) options.add(new Answer("visitor_near", "Подойди к нему", false, ""));
+                int entity = nearby(s, borya) && !Pastimes.hidden(borya, s.player) ? Wheel.entityId(borya) : -1;
+                options.add(new Answer("visitor_menu", Integer.toString(entity), false, ""));
+            } else if (borya != null && Pastimes.hidden(borya, s.player)) {
+                options.add(new Answer("visitor_menu", "", false, ""));
+            }
             String name = borya == null ? PlayerLanguage.tr(s.player, "Боря") : borya.getName().getString();
             Platform.get().sendToPlayer(s.player, new WheelShow(name, options, target));
         }
     }
 
     static boolean choose(Session s, WheelPick choice, BoryaEntity borya) {
-        try (WorldSkills.Scope scope = WorldSkills.activate(s.player)) {
-            if (borya == null || !borya.allowsControl(s.player)) return false;
+        if (borya == null) return false;
+        try (WorldSkills.Scope scope = WorldSkills.activate(borya)) {
+            if (!active(s) || !s.sameWorld(borya) || !borya.isAlive()
+                    || (!borya.allowsControl(s.player) && !nearby(s, borya))) return false;
             String id = WheelExtras.action(choice);
             if (id.startsWith("storage_") || id.startsWith("stock_")) {
-                if (borya.perished() || choice.bed() == Long.MIN_VALUE) return false;
+                if (!SharedAccess.manager(borya, s.owner) || borya.perished() || choice.bed() == Long.MIN_VALUE) return false;
                 s.target(choice.bed());
                 return id.startsWith("stock_")
                     ? borya.tasks().storageVisit.choose(s.player, borya, s.target, id)
@@ -142,6 +185,10 @@ final class WheelMenu extends WheelRules {
                 McFriend.LOGGER.info("Боря: колесо — «{}» уже нельзя", id);
                 return false;
             }
+            if (id.startsWith("access_")) return SharedWheel.choose(s, borya, id);
+            if (id.startsWith("life_")) return LivingSocial.choose(borya, s.player, id);
+            if (id.startsWith("fun_")) return Pastimes.choose(borya, s.player, id);
+            if (id.startsWith("queue_")) return OrderQueue.choose(s, borya, id);
             borya.cancelMeeting();
             if (Wheel.REVIVE.equals(id)) return s.revive(borya);
             if (id.startsWith("kitchen_")) return WheelExtras.chooseKitchen(s.player, borya, id);
@@ -157,6 +204,25 @@ final class WheelMenu extends WheelRules {
 
     static List<Answer> answers(Session s, BoryaEntity borya) {
         List<Answer> options = new ArrayList<>();
+        if (!active(s)) return options;
+        boolean manager = SharedAccess.manager(borya, s.owner);
+        boolean orders = SharedAccess.orders(borya, s.owner);
+        if (!borya.perished()) {
+            if (orders || nearby(s, borya)) {
+                LivingSocial.options(borya, s.player, options);
+                Pastimes.options(borya, s.player, options);
+            }
+            SharedWheel.options(s, borya, options);
+        }
+        if (!orders) {
+            if (borya.perished() && borya.sharedCompanion()) revive(s, borya, options);
+            if (!borya.perished() && SharedAccess.unclaimed(borya) && table(s)) {
+                String reason = Wheel.wait(borya);
+                options.add(new Answer("наш_дом", "Это наш дом", reason.isEmpty(), reason, HOME_FOLDER));
+            }
+            if (borya.sharedCompanion() && borya.tasks().craftingOrder().recoverable(s.owner)) crafting(s, borya, options);
+            return options;
+        }
         if (borya.perished() && !Wheel.CLASSIC) {
             revive(s, borya, options);
             return options;
@@ -186,8 +252,8 @@ final class WheelMenu extends WheelRules {
             String reason = s.player.distanceTo(borya) > WOKE_HIM_NEARBY ? "Подойди к нему" : wait;
             options.add(new Answer(WOKE_HIM, "Разбудить Борю", reason.isEmpty(), reason, Wheel.INTERACTION));
         }
-        house(s, borya, options, wait);
-        if (!Wheel.CLASSIC) options.add(skills(s));
+        if (manager) house(s, borya, options, wait);
+        if (manager && !Wheel.CLASSIC) options.add(skills(s));
         responses(s, borya, options, wait);
         WheelActions.firewood(s, borya, options, wait);
         if (Wheel.CLASSIC) expedition(s, borya, options);
@@ -199,6 +265,7 @@ final class WheelMenu extends WheelRules {
                 && (!active(s) || !s.owner.equals(borya.ownMine().trip().whose))) {
             options.removeIf(o -> GO.equals(o.id()));
         }
+        OrderQueue.options(s, borya, options);
         return options;
     }
 
@@ -301,6 +368,7 @@ final class WheelMenu extends WheelRules {
             HomeMemory.Home home = borya.home().home();
             boolean near = !Wheel.CLASSIC && home != null && Math.hypot(s.bed.getX() + 0.5 - home.x(), s.bed.getZ() + 0.5 - home.z()) <= 28.0;
             String reason = home == null ? "Дома нет" : !BoryaBed.inHome(home, s.bed) && !near ? "Кровать не в доме"
+                : net.donila.friend.entity.RoomClaims.reservedBed(borya, s.bed.asLong()) ? "Здесь уже живёт мой друг."
                 : s.bed.equals(borya.bed().where()) ? "Она и так его" : wait;
             options.add(new Answer(BED, "Это твоя кровать", reason.isEmpty(), reason, Wheel.CLASSIC ? "" : HOME_FOLDER));
         }
@@ -379,7 +447,7 @@ final class WheelMenu extends WheelRules {
     }
 
     static boolean assignHome(Session s, BoryaEntity borya) {
-        if (!table(s)) return false;
+        if (!active(s) || !table(s)) return false;
         double cx = s.table.getX() + 0.5;
         double cz = s.table.getZ() + 0.5;
         List<HomeGuess.Score> nearby = HomeGuess.rate(s.level, s.table, 16, s.player);
@@ -413,6 +481,7 @@ final class WheelMenu extends WheelRules {
             newHome = HomeMemory.clusterArea(s.level, s.table, s.owner, s.now, HomeGuess.Tier.HOME, 1.0);
         }
 
+        if (!SharedAccess.claim(borya, s.owner)) return false;
         borya.home().assignManually(borya, newHome, s.now);
         String[] remarks = withWalls != null ? HOME_RECOGNIZED : WALLLESS_HOME;
         borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);

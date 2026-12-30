@@ -59,7 +59,7 @@ extends ScreenHandler {
 
     public static boolean canEdit(PlayerEntity player, BoryaEntity borya) {
         return BagLayout.mayEdit(player.abilities.creativeMode, player.isSpectator(), player.isAlive(), borya.isAlive(),
-                player.getEntityWorld() == borya.getEntityWorld(), player.squaredDistanceTo(borya), borya.allowsControl(player));
+                player.getEntityWorld() == borya.getEntityWorld(), player.squaredDistanceTo(borya), SharedAccess.manager(borya, player.getUuid()));
     }
 
     public static void opens2(PlayerEntity player, BoryaEntity borya) {

@@ -118,6 +118,10 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
         if (this.minecraft == null || this.minecraft.level == null) {
             return null;
         }
+        if (session.visitorTarget != null) {
+            Object visitor = this.minecraft.level.getEntity(session.visitorTarget);
+            return visitor instanceof BoryaEntity ? (BoryaEntity)visitor : null;
+        }
         if (this.dollCenter == null || this.dollCenter.level() != this.minecraft.level) {
             this.dollCenter = new BoryaEntity(ModEntities.BORYA, this.minecraft.level);
         }

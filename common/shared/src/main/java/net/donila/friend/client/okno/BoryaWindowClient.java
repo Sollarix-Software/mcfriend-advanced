@@ -57,6 +57,7 @@ public final class BoryaWindowClient {
         });
         SpeechHistoryPacket.KIND.onClient((packet, context) -> context.client().execute(() -> {
             if (context.client().screen instanceof BoryaWindowScreen window && packet.data() != null) {
+                window.session.profile(new net.donila.friend.platform.CompanionTag(packet.data()));
                 window.history = NbtCompat.list(packet.data(), "entries", 10);
             }
         }));

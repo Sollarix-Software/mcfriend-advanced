@@ -14,6 +14,7 @@ public final class HandLightModule implements FriendModule {
     @Override
     public void tick(BoryaEntity borya) {
         if (borya.age % 10 != 0) return;
+        if (net.donila.friend.task.Pastimes.casting(borya)) return;
         ItemStack held = borya.getOffHandStack();
         int light = borya.getEntityWorld().getLightLevel(borya.getBlockPos());
         boolean needsHand = !borya.isAlive() || borya.perished() || borya.isSleeping()

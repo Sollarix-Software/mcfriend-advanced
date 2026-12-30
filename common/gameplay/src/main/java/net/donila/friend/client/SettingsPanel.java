@@ -23,6 +23,8 @@ final class SettingsPanel {
     private int width;
     private int height;
     int selectedSkin;
+    AppearanceDraft draft;
+    int previewWidth;
     int panelX;
     int panelY;
     int panelW;
@@ -81,6 +83,7 @@ final class SettingsPanel {
     }
 
     void open(View page) {
+        if (page != View.APPEARANCE) draft = null;
         view = page;
         screen.rebuildPanel();
     }
@@ -143,29 +146,63 @@ final class SettingsPanel {
     }
 
     private void initAppearance() {
-        boolean personal = CompanionProfile.available();
-        place((personal ? 5 : 3) * row, true);
-        int x = innerX();
-        int w = innerW();
-        int y = contentY;
-        selectedSkin = CompanionProfile.skin();
-        if (personal) {
-            prompts.openedAppearance();
-            screen.nameField(x, y, w);
-            y += row;
-            screen.action(x, y, w, "mcfriend.companion.save", screen::saveCompanion);
-            y += row;
+        if (!CompanionProfile.available()) {
+            draft = null;
+            place(3 * row, true);
+            selectedSkin = CompanionProfile.skin();
+            if (CompanionProfile.locallySelectable()) screen.addCoatButton(innerX(), contentY, innerW());
+            else screen.readOnly(innerX(), contentY, innerW());
+            screen.speechButton(innerX(), contentY + row, innerW());
+            screen.action(innerX(), contentY + 2 * row, innerW(), "mcfriend.settings.glow", screen::openGlow);
+            nav(true, onboarding, false);
+            return;
         }
-        screen.addCoatButton(x, y, w);
-        screen.speechButton(x, y + row, w);
-        screen.action(x, y + 2 * row, w, "mcfriend.settings.glow", screen::openGlow);
-        nav(true, onboarding, false);
+        prompts.openedAppearance();
+        if (draft == null) {
+            draft = new AppearanceDraft();
+            selectedSkin = CompanionProfile.skin();
+        }
+        row = Math.max(20, Math.min(row, (height - 76) / 7));
+        place(7 * row, true);
+        panelW = Math.min(414, width - 16);
+        panelX = (width - panelW) / 2;
+        previewWidth = innerW() * 36 / 100;
+        int x = innerX() + previewWidth + 8;
+        int w = innerW() - previewWidth - 8;
+        int y = contentY;
+        screen.nameField(x, y, w);
+        screen.addCoatButton(x, y + row, w);
+        screen.appearanceControl(x, y + row * 2, w, AppearanceDraft.Control.EARS);
+        screen.appearanceControl(x, y + row * 3, w, AppearanceDraft.Control.SCARF);
+        screen.appearanceControl(x, y + row * 4, w, AppearanceDraft.Control.ANIMATION);
+        screen.speechButton(x, y + row * 5, w);
+        screen.action(x, y + row * 6, w, "mcfriend.settings.glow", screen::openGlow);
+        screen.appearanceControl(innerX(), y + row * 5, previewWidth, AppearanceDraft.Control.EXPRESSION);
+        screen.appearanceControl(innerX(), y + row * 6, previewWidth, AppearanceDraft.Control.ZOOM);
+        int part = (innerW() - 12) / 3;
+        screen.action(innerX(), footerY, part, "mcfriend.ears.reset", () -> {
+            draft.reset();
+            selectedSkin = 0;
+            screen.rebuildPanel();
+        });
+        screen.action(innerX() + part + 6, footerY, part, "gui.cancel", this::back);
+        screen.action(innerX() + 2 * (part + 6), footerY, part, "mcfriend.companion.save", () -> {
+            if (onboarding) next();
+            else {
+                screen.saveCompanion();
+                back();
+            }
+        });
     }
 
     void cycleSkin() {
         selectedSkin = (selectedSkin + 1) % CompanionLooks.SKINS;
-        if (CompanionProfile.available()) screen.saveCompanion();
-        else screen.cycleLocalSkin();
+        if (draft == null && CompanionProfile.locallySelectable()) screen.cycleLocalSkin();
+    }
+
+    int portraitScale() {
+        int room = Math.min(row * 5 - 8, previewWidth - 4);
+        return (int)(room * (draft.closeUp ? 1.04F : .41F));
     }
 
     static void cycleSpeech() {

@@ -39,8 +39,11 @@ final class CompanionTick {
             ActionLog.tickClient(who);
             return;
         }
+        who.listenWithEars();
+        if (tick % 20 == 0 && who.isAlive()) who.tasks().queue.tick(who);
         FriendModules.tick(who);
         FriendshipMind.tick(who);
+        if (tick % 10 == 0 && who.isAlive()) LivingSocial.tick(who);
         if (tick % 10 == 0 && who.withoutDoes() && !who.isSleeping() && !who.inFaint()
             && !CompanionBehavior.dangerous(who) && who.getTarget() == null) {
             who.music.listen(who);
@@ -122,6 +125,7 @@ final class CompanionTick {
         who.sheltered2().tick(who);
         WeatherPanel.borya(who);
         if (who.home().tick(who)) {
+            if (who.sharedCompanion()) who.home().bindManager(SharedAccess.owner(who));
             if (who.home().player() != null) {
                 who.eventHome.check(who, who.home().player(), who.home().last());
             }
@@ -186,7 +190,7 @@ final class CompanionTick {
         who.pickaxe().tick(who);
         who.otherWorld().tick(who);
         who.shieldSlows();
-        if (who.isSleeping() && !(who.tasks().current() instanceof Sleep)) {
+        if (who.isSleeping() && !(who.tasks().current() instanceof Sleep) && !CompanionVisits.sleeping(who)) {
             who.endCompanionSleep();
             who.bubble().sleep(false);
         } else if (who.isSleeping()) {

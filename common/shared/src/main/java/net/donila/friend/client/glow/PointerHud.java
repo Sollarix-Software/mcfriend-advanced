@@ -41,7 +41,7 @@ public final class PointerHud extends Tracking {
     }
 
     public static void render(GuiGraphics graphics, float partialTick) {
-        if (!enabled && !searching) {
+        if (hidden || !enabled && !searching) {
             return;
         }
 

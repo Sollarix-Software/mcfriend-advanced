@@ -21,13 +21,15 @@ public abstract class HomeAccess extends CampSurvey<BlockPos, ServerPlayer> {
         return who.level() instanceof ServerLevel ? who.level().getGameTime() : Long.MIN_VALUE;
     }
     ServerPlayer nearby(BoryaEntity who, double range) {
-        net.minecraft.world.entity.player.Player owner = who.nearbyOwner(range);
-        return owner instanceof ServerPlayer && owner.isAlive() ? (ServerPlayer) owner : null;
+        UUID id = net.donila.friend.entity.SharedAccess.owner(who);
+        net.minecraft.world.entity.player.Player owner = id == null ? who.nearbyOwner(range) : who.level().getPlayerByUUID(id);
+        return owner instanceof ServerPlayer && owner.isAlive() && !owner.isSpectator() && who.distanceTo(owner) <= range ? (ServerPlayer) owner : null;
     }
     UUID id(ServerPlayer player) { return player.getUUID(); }
     boolean accessible(BoryaEntity who, ServerPlayer player) {
         ServerLevel world3 = player.serverLevel();
-        return who.allowsControl(player) && world3 != null && who.level() == world3 && OtherWorld.top(world3);
+        return (net.donila.friend.entity.SharedAccess.unclaimed(who)
+            || net.donila.friend.entity.SharedAccess.manager(who, player.getUUID())) && world3 != null && who.level() == world3 && OtherWorld.top(world3);
     }
     List<HomeGuess.Score> rate(ServerPlayer player, int range) {
         return HomeGuess.rate(player.serverLevel(), player.blockPosition(), range, player);
