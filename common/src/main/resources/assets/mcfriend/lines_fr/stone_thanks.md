@@ -15,3 +15,5 @@
 12. Attrapé ! Merci. [взгляд радость] [тебе]
 13. Merci ! Maintenant, j'irai plus vite. [взгляд радость] [тебе]
 14. Waouh, pour moi ? Merci beaucoup ! [взгляд удивление] [тебе]
+15. Merci, ma pioche peut souffler ! [тебе] [взгляд радость]
+16. Des pierres droit dans mes pattes ! [тебе] [взгляд радость]

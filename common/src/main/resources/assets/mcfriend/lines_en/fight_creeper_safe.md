@@ -14,3 +14,5 @@
 12. [пауза 1] Fur's intact. Tail's still there. [взгляд радость]
 13. [пауза 1] And the creeper's gone. [взгляд обычный]
 14. [пауза 1] Ran off just in time! [взгляд радость]
+15. [пауза 1] All four paws accounted for! [взгляд радость]
+16. [пауза 1] Just a bit of fluffed-up fur. [взгляд не испугался]

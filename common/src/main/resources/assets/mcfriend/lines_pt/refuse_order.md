@@ -13,3 +13,5 @@
 10. Me deixa descansar. Por favor.
 11. Eu só quero chegar no meu travesseiro, e você: “me segue”.
 12. Depois. Prometo. Mas depois.
+13. Mal consigo chegar à porta. [взгляд грусть]
+14. Primeiro quero as minhas forças de volta.

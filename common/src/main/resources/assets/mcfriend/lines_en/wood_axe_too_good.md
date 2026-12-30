@@ -8,3 +8,5 @@
 5. Too important an axe. I'd rather have a regular one. [взгляд прищур] [тебе]
 6. Here, take it back. I'm not big enough for this yet. [взгляд грусть] [тебе]
 7. I can't even lift it! Got anything simpler? [взгляд удивление] [тебе]
+8. I need more practice for this axe. [тебе]
+9. Keep your treasure, I need a basic axe. [взгляд вопрос] [тебе]

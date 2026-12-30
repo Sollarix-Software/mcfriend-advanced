@@ -64,3 +64,5 @@
 61. Eu não fiz nada! [взгляд испуг] [зверь]
 62. Não morde! [взгляд испуг] [зверь]
 63. Sai pra lá, eu sou amigo! [взгляд испуг] [зверь]
+64. Me deixa ficar atrás de você! [взгляд испуг] [тебе]
+65. Já tá tentando pegar meu rabo! [взгляд испуг] [тебе]

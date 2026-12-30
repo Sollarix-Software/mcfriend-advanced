@@ -16,3 +16,5 @@
 13. Attrape-le ! [тебе]
 14. Hop ! [тебе] [взгляд обычный]
 15. Tout est à toi ! [тебе]
+16. Tends les mains ! [тебе]
+17. Tout droit de la mine pour toi ! [тебе]

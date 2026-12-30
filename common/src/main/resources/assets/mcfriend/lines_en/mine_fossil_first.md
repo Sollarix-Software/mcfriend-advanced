@@ -11,3 +11,5 @@
 8. Now that's a skeleton! [впервые]
 9. Wonder if he was friendly? [впервые] [взгляд вопрос] [голос вопрос]
 10. Never seen bones this big before! [впервые]
+11. I could walk between those ribs! [впервые]
+12. I'd love to find one of its footprints. [впервые]

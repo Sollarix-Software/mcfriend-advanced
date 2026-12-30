@@ -6,3 +6,5 @@
 3. Me dá trigo, cenoura ou sementes e eu cuido do rebanho! [тебе]
 4. Uma tesoura ia bem, se você quiser lã das ovelhas. [тебе]
 5. Ninguém tá pronto pra procriar agora — deixa eles descansarem um pouco. [тебе]
+6. Todo mundo com fome olhando pras minhas patas vazias. [тебе]
+7. Sem tesoura, só dá pra fazer carinho nas ovelhas. [тебе]

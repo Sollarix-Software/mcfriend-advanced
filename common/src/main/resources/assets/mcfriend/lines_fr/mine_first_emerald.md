@@ -13,3 +13,5 @@
 10. Je la donne pas aux villageois. Elle est à moi.
 11. Verte et brillante. Magnifique.
 12. Faut que je la montre à ma maîtresse.
+13. Un villageois me donnera quoi en échange ?
+14. Une petite étoile verte dans ma patte !

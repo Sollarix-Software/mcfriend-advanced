@@ -16,3 +16,5 @@
 13. Không cần thịt ướt.
 14. Mình sẽ đợi cho đến khi cậu cập bờ.
 15. Thôi rồi, bữa tối bơi mất tiêu.
+16. Hủy bữa trưa kèm bơi lội. [голос ворчит]
+17. Có phải cá đâu mà cứ bơi, lên đi!

@@ -17,3 +17,5 @@
 14. Lợn đằng sau hàng rào. Không công bằng. [за преградой]
 15. Mình thấy cậu rồi, heo con. Chỉ là không với tới được. [за преградой]
 16. Hàng rào chắn đường. Hừ. [за преградой]
+17. Chỉ thấy cái mõm thôi. [за преградой]
+18. Hố đó thì câu thịt heo lên sao được. [ниже]

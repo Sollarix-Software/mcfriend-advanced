@@ -7,3 +7,5 @@
 4. Ich bin wach. Und das ist für dich. [взгляд радость] [тебе]
 5. Hab ein Nickerchen gemacht, dich nicht vergessen. Fang. [взгляд радость] [тебе]
 6. Hier ist, was ich vorm Schlafen gehackt hab. [взгляд обычный] [тебе]
+7. Hier ist dein Holz, ich hab es die ganze Nacht im Traum gezählt. [взгляд радость] [тебе]
+8. Ausgeruht und geliefert, bitte schön. [взгляд обычный] [тебе]

@@ -15,3 +15,5 @@
 12. Không có ai ở đây. Mình đói quá. [тебе] [взгляд грусть] [голос ворчит]
 13. Đi và đi, không tìm thấy gì. [тебе] [взгляд грусть] [голос ворчит]
 14. Được rồi, mình bỏ cuộc. Cho mình ăn đi. [тебе]
+15. Quanh đây toàn cỏ, cậu có gì cho mình ăn không? [тебе]
+16. Trốn hết rồi, cậu cho thợ săn ăn nhé? [тебе] [взгляд грусть]

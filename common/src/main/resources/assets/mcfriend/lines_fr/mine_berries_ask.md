@@ -7,3 +7,5 @@
 4. C'est des baies ou des lanternes ? [впервые]
 5. Ça te dérange si j'en goûte une ? Elles ont l'air bonnes. [тебе] [впервые]
 6. Elles brillent... Si j'en mange une, je vais briller aussi ? [тебе] [впервые] [засвечусь]
+7. C’est des baies ou des petites lanternes ? [тебе] [впервые]
+8. Ça va faire briller ma langue ? [тебе] [впервые]

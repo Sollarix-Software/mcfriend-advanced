@@ -11,3 +11,5 @@
 8. I really don't like it here. [впервые]
 9. Shhh... No noise allowed here. [тебе] [впервые]
 10. Who could live in a place like this? [впервые]
+11. Even footsteps sound scary in this city. [впервые]
+12. Where did everyone go? [впервые]

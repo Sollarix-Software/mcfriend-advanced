@@ -16,3 +16,5 @@
 13. Ich wär fast ertrunken! Warum hast du das gemacht? [тебе]
 14. Igitt, Wasser in den Ohren. Deine Schuld. [взгляд недовольный] [тебе]
 15. Hättest auch einfach sagen können, dass ich dreckig bin. [тебе]
+16. Ich hab dich nicht gebeten, mich zu baden! [тебе]
+17. Jetzt schüttel ich mich direkt neben dir! [взгляд недовольный] [тебе]

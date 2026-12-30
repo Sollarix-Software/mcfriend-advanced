@@ -17,3 +17,5 @@
 13. Perfekt. Nach Hause, und ohne dich. [взгляд недовольный] [голос ворчит] [тебе]
 14. Nach Hause? Wollte ich gerade selbst! [взгляд недовольный] [голос ворчит] [тебе]
 15. Ich geh nach Hause. Hmpf. [взгляд обида] [голос ворчит] [тебе]
+16. Dann schmoll ich eben zu Hause! [взгляд обида] [голос ворчит] [тебе]
+17. Ich geh, wehe du rufst mich zurück. [взгляд злость] [тебе]

@@ -16,3 +16,5 @@
 13. Grabbing it, thanks! Won't stay hungry. [тебе]
 14. Thanks! Handy for the road. [тебе]
 15. Now that's a friend! Thanks for the food. [тебе]
+16. How'd you know I was getting hungry? [тебе]
+17. An afternoon snack for me, huh? [тебе]

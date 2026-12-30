@@ -11,3 +11,5 @@
 8. Sieh dir das an, ein ganzes Gebäude unter der Erde! [впервые]
 9. Guck dir diese schicken Krüge an! [тебе] [впервые] [взгляд радость] [голос радость]
 10. Was für ein komischer Ort... [впервые] [взгляд настороженный]
+11. Wer hat das ganze Kupfer poliert? [впервые]
+12. Prüfen sie hier unseren Mut? [впервые] [взгляд вопрос] [голос вопрос]

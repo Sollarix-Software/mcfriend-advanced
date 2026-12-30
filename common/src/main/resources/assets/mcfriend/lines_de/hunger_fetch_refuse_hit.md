@@ -16,3 +16,5 @@
 13. vielleicht später. gerade bin ich beleidigt. [тебе]
 14. ich weiß noch, wer mich geschlagen hat. [тебе]
 15. auf keinen Fall. selber. [тебе]
+16. Mir tut noch die Seite weh und du willst Mittagessen? [тебе]
+17. Wer mich haut, darf selber suchen! [тебе] [взгляд злость] [голос злой]

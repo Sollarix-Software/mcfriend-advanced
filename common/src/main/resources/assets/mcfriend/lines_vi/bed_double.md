@@ -13,3 +13,5 @@
 10. Ngủ cạnh nhau sẽ dễ chịu hơn. [тебе]
 11. Đừng có ném nữa, nếu không cậu đánh thức mình đấy. [тебе]
 12. Ngủ đi. Mình ở ngay đây. [тебе]
+13. Đừng đè lên đuôi mình nhé. [тебе]
+14. Cậu mà ngáy thì mình sẽ rừ rừ to hơn. [тебе]

@@ -16,3 +16,5 @@
 13. Hab einen Ofen! [взгляд радость] [тебе]
 14. Fertig. Steht er im Weg? [взгляд вопрос] [тебе]
 15. Aufgestellt. Sieht gut aus da. [взгляд радость] [тебе]
+16. Jetzt kann ich hier meine Pfoten wärmen! [взгляд радость] [тебе]
+17. Hab ich ihn gerade hingestellt? [взгляд вопрос] [тебе]

@@ -7,3 +7,5 @@
 6. Một con rùa. Tôn trọng.
 7. Bơi giỏi hơn mình. Nhưng mình đẹp hơn.
 8. Con rùa nói gì? [тебе]
+9. Cõng nhà trên lưng tiện không?
+10. Sinh ra đã có giáp.

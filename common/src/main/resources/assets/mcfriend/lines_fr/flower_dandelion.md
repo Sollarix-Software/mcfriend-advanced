@@ -11,3 +11,5 @@
 8. Je le mets dans ma poche. Délicatement. [взгляд обычный] [голос спокойно] [тебе]
 9. Jaune ! Ma couleur préférée... aujourd'hui. [взгляд радость] [тебе]
 10. Maintenant, j'ai une fleur. Affaire sérieuse. [взгляд прищур] [голос спокойно] [тебе] [первый такой]
+11. Quand il sera blanc, on fera un concours de souffle. [взгляд радость] [тебе]
+12. J’ai le nez jaune maintenant ? [взгляд прищур] [тебе]

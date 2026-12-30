@@ -15,3 +15,5 @@
 12. Pronto, vivemos mais um dia.
 13. Desculpa. Mas gato tem que comer. [взгляд грусть] [голос спокойно]
 14. Minha presa!
+15. O almoço chegou!
+16. Valeu a pena ir de fininho. [взгляд прищур] [голос спокойно]

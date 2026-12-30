@@ -7,3 +7,5 @@
 6. Axolotl! So ein mieser Name für was so Süßes. Muss ich umbenennen. In Akaki zum Beispiel.
 7. Axolotl! Der einzige Fisch, den ich nicht essen würde.
 8. Lustig.
+9. Der hat ja Fächerschnurrhaare!
+10. Der lächelt sogar unter Wasser.

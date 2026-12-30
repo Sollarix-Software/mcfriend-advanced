@@ -12,3 +12,5 @@
 9. Je vais chercher de la pierre tant qu'il fait jour. [взгляд обычный] [тебе]
 10. J'aurais besoin de pierre. J'arrive tout de suite. [взгляд обычный] [тебе]
 11. Je vais chercher de la pierre. Les outils se fabriquent pas tout seuls. [взгляд прищур] [тебе]
+12. Ma pioche va tapoter la roche. [тебе]
+13. Je reviendrai avec des pierres. [тебе]

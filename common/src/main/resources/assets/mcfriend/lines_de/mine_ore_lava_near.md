@@ -16,3 +16,5 @@
 13. Lava direkt neben dem Erz. Das würde die Besitzerin nicht erlauben. [тебе]
 14. {ore} {where}, aber die Lava ist direkt daneben. Vielleicht fällt dir was ein? [тебе] [взгляд вопрос] [голос вопрос]
 15. Nee. Da ist Lava, und ich will leben. [тебе] [взгляд испуг]
+16. Ein Sprung bis zum Erz, nur ist unten Lava. [тебе]
+17. {ore} {where} kann warten, erst muss die Lava weg. [тебе]

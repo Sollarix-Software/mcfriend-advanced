@@ -16,3 +16,5 @@
 13. Cảm giác vàng.
 14. Được rồi, bây giờ hãy chiến đấu.
 15. Táo ăn, mèo còn nguyên vẹn.
+16. Lo cho hàm răng uổng công rồi. [голос спокойно]
+17. Thì ra vàng có vị thế này!

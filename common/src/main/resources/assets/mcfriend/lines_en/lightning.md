@@ -11,3 +11,5 @@
 9. [пауза 1] My fur's all staticky. Don't touch, you'll get zapped. [тебе]
 12. Mrow! [прячется] [есть укрытие]
 14. [пауза 1] What if it hits a fish? Instant grilled fish?
+15. [пауза 1] Even my whiskers jumped!
+16. [пауза 1] Did the sky just split in two?!

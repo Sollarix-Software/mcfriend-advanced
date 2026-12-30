@@ -8,3 +8,5 @@
 6. Raposinha!
 7. Raposa! Comendo frutinhas, eu vi.
 8. Então, o que a raposa diz?
+9. Olha a pontinha branca do rabo!
+10. As galinhas reconhecem ela na hora.

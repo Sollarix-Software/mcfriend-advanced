@@ -12,3 +12,5 @@
 9. Tốt thôi. Mình sẽ ngủ ở chỗ khác.
 10. Giường của mình ở sau bức tường. Tuyệt.
 11. Làm cho mình một đường dẫn đến giường, được không? [тебе]
+12. Thấy giường mà chẳng thấy lối vào.
+13. Mở lối tới cái gối cho mình nhé? [тебе]

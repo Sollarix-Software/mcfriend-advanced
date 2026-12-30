@@ -16,3 +16,5 @@
 12. Não quero. E se lá também tiver água?
 13. Não. Primeiro pensa no que você fez. [взгляд прищур]
 14. Depois da água? Não vou a lugar nenhum.
+15. Já te segui uma vez e fiquei encharcado.
+16. Enquanto eu estiver pingando, não saio daqui.

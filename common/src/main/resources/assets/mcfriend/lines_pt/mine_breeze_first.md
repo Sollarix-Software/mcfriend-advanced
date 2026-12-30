@@ -9,3 +9,5 @@
 6. Ela fica jogando vento pra todo lado! [впервые]
 7. Meu pelo tá todo arrepiado com esse vento! [впервые]
 8. Que mob esquisito, feito todinho de vento! [впервые]
+9. Essa corrente de ar tem olhos! [впервые]
+10. O vento tá mirando em mim! [впервые]

@@ -9,3 +9,5 @@
 6. Dein Baum ist gewachsen. Krieg ich ihn? [взгляд вопрос] [тебе]
 7. Ich will nicht fällen, ohne zu fragen. Deiner? [взгляд вопрос] [тебе]
 8. Hier sind nur deine. Erlaubst du's? [взгляд вопрос] [тебе]
+9. Darf dein Baum zu Brennholz werden? [тебе]
+10. Die hast du gepflanzt, darf ich ran? [тебе]

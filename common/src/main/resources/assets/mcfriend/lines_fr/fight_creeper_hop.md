@@ -14,3 +14,5 @@
 12. Hop ! [взгляд настороженный]
 13. Explose sans moi ! [взгляд прищур]
 14. Aïe, ça brûle ! [взгляд испуг]
+15. Ça siffle, je fais un bond en arrière ! [взгляд настороженный]
+16. Suis-moi, la queue ! [взгляд испуг]

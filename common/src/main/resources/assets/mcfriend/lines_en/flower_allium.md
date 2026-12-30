@@ -11,3 +11,5 @@
 38. You always know what to get me! [взгляд радость] [тебе]
 39. Purple! Very fancy. [взгляд радость] [тебе]
 40. Even an onion’s nice to get from you. [взгляд радость] [тебе]
+41. A purple ball on a stick! [взгляд удивление] [тебе]
+42. This onion won't make me cry, will it? [взгляд прищур] [тебе]

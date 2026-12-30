@@ -9,3 +9,5 @@
 6. E se um me morder, eu viro vampiro? Ou um gato-morcego?
 7. Esvoaça feito doido. [летает]
 8. De noite tem um monte deles.
+9. Dorme de cabeça pra baixo, eu cairia.
+10. Ratinho, o teto não vale como esconderijo!

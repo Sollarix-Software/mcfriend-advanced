@@ -16,3 +16,5 @@
 13. If there was another tree, I'd help. [взгляд обычный] [тебе]
 14. Sigh, would help, but there's no other tree. [взгляд грусть] [тебе]
 15. No other tree, otherwise I'd help. [взгляд обычный] [тебе]
+16. One tree between us isn’t much. [взгляд грусть] [тебе]
+17. Just bushes left for me to chop here. [взгляд обычный] [тебе]

@@ -16,3 +16,5 @@
 13. Ei-ei-ei! O que a fornalha te fez? [взгляд недовольный] [тебе]
 14. Quebrou? E agora eu fundo onde? [взгляд недовольный] [тебе]
 15. Eu aqui fundindo, e você quebrando as coisas! [взгляд злость] [голос злой] [тебе]
+16. O que minha fornalha fez pra você? [взгляд недовольный] [тебе]
+17. Nem terminei de fundir o minério! [взгляд злость] [голос злой] [тебе]

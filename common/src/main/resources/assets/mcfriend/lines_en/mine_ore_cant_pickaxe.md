@@ -16,3 +16,5 @@
 13. Well look, {ore} {where}. Now's when a {pickaxe} would come in handy! [тебе] [взгляд удивление]
 14. Great, {ore} {where}. Where's a {pickaxe} when you need one? [тебе] [взгляд недовольный] [голос ворчит]
 15. Oh, {ore} {where}... If only I had a {pickaxe}! [тебе]
+16. There's {ore} {where}, I need a stronger tool. [тебе]
+17. That {ore} {where} stays put until I get a {pickaxe}. [тебе]

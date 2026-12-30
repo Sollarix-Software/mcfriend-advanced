@@ -16,3 +16,5 @@
 13. Hold on, I'm not out yet! [взгляд недовольный] [тебе]
 14. Fine, going. I'll dig later. [взгляд недовольный] [тебе]
 15. Wait! I'll get stone later. [взгляд недовольный] [тебе]
+16. I’m mining stone, where are you going? [тебе] [взгляд недовольный]
+17. Fine, I’ll catch up without the stone. [тебе] [взгляд грусть]

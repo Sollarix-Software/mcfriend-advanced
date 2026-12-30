@@ -2,3 +2,5 @@
 1. Kêu gừ gừ bên đống lửa. [мурчит]
 2. Khẽ gừ gừ bên cạnh bạn. [мурчит]
 3. Ngồi sát bên bạn và kêu gừ gừ. [мурчит]
+4. Rừ rừ theo từng nhịp thở. [мурчит]
+5. Khép mắt rồi khẽ gừ gừ. [мурчит]

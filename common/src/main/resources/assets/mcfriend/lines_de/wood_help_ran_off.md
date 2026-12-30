@@ -9,3 +9,5 @@
 6. Hättest ja warten können. Hier sind die Stämme. [взгляд обида] [тебе]
 7. So verlierst du mich noch. Hier, nimm das Holz. [взгляд недовольный] [тебе]
 8. Wart nächstes Mal auf mich. Hier sind deine Stämme. [взгляд недовольный] [тебе]
+9. Mit Stämmen hinter dir herzurennen ist anstrengend! [взгляд недовольный] [тебе]
+10. Kaum fiel der Baum, warst du weg. [взгляд обида] [тебе]

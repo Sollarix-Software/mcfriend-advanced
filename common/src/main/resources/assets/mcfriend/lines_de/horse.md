@@ -7,3 +7,5 @@
 6. Guck dir diese Mähne an!
 7. Bestimmt schnell.
 8. Mag Äpfel. Komisch. Fisch schmeckt viel besser...
+9. Das ist mal ein Schwanz zum Fliegenverscheuchen!
+10. An die geh ich nur von vorn ran. [взгляд прищур] [голос ворчит] [тебе]

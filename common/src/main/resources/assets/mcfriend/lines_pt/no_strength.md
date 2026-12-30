@@ -16,3 +16,5 @@
 13. Os olhos tão fechando sozinhos. Vou enquanto ainda consigo.
 14. Não encosta em mim. Vou dormir.
 15. Fim. Dormir. Urgente.
+16. Não consigo nem terminar de bocejar.
+17. Termino amanhã, agora preciso dormir.

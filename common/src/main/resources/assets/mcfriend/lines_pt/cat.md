@@ -7,3 +7,5 @@
 6. Macio, aposto.
 7. Eu faria carinho nele...
 8. Tá ronronando? Ou é impressão minha.
+9. Ô bigodudo, veio de qual telhado?
+10. Reconheço esse andar da família. [не сидит]

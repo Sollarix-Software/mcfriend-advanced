@@ -57,3 +57,5 @@
 40. Sống ở đây hơi nguy hiểm, cậu không nghĩ vậy sao? [заброшенная шахта] [смотрит на вещи]
 41. Chỗ này tốt cho một ngôi nhà. Và một cánh cổng ngay bên cạnh! [разрушенный портал] [смотрит на вещи]
 42. [взгляд прищур] [голос ворчит] Tụi mình đang sống cạnh một Cổng Địa ngục bị phá hủy sao? [взгляд радость] [голос спокойно] Tuyệt vời! [разрушенный портал] [смотрит на вещи]
+43. Chừa cho mình một góc nhé? [строит сам] [смотрит на вещи]
+44. Mình đúng là những cư dân đầu tiên ở đây chứ? [взгляд настороженный] [пещера]

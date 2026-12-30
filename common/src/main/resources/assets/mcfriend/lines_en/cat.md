@@ -7,3 +7,5 @@
 6. Soft, I bet.
 7. I'd pet him...
 8. Purring? Or am I imagining it.
+9. Hey whiskers, which roof are you from?
+10. I'd know that family walk anywhere. [не сидит]

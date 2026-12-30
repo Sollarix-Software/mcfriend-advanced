@@ -16,3 +16,5 @@
 13. Nứt rồi… Vỡ tan luôn rồi.
 14. Mình không còn cuốc chim của cô chủ cũ nữa…
 15. Mình sẽ nhớ cái cuốc chim này.
+16. Mình đã cố giữ gìn cuốc chim của cô chủ.
+17. Xin lỗi cô chủ, mình không giữ được rồi.

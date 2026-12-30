@@ -21,3 +21,5 @@
 18. Ah, dormi feito pedra.
 19. Solzinho! Vamos passear. [тебе]
 20. Bom dia. Você de novo. Que bom. [тебе]
+21. Primeiro vou me espreguiçar até o sol.
+22. Já acordei, mas meu rabo ainda dorme.

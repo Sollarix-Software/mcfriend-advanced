@@ -14,3 +14,5 @@
 11. Warm! Wärmer! [взгляд прищур] [тебе]
 12. Gut versteckt, was? [взгляд прищур] [тебе]
 13. Komm näher, dann komm ich raus! [взгляд радость] [тебе]
+14. Hörst du mich hier unten miauen? [взгляд вопрос] [тебе]
+15. Hier wartet eine Katze unter der Erde! [взгляд радость] [тебе]

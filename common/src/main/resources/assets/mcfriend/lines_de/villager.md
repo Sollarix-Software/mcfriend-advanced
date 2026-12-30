@@ -7,3 +7,5 @@
 6. [взгляд прищур] Du denkst, ich kauf diesen Stock für 3 Smaragde? Ich bin doch nicht verrückt! Runter auf zwei!
 7. [взгляд прищур] Du bist irgendwie verdächtig. [взгляд удивление] aber das gefällt mir!
 8. [взгляд прищур] Wichtige Typen laufen hier rum. Papiertypen.
+9. Hm? War das richtig begrüßt? [взгляд вопрос]
+10. Gibt’s Schnurr-Rabatt?

@@ -11,3 +11,5 @@
 8. Ouais, de nouveau ensemble ! [тебе]
 9. Te voilà ! [тебе]
 10. Enfin ! On continue ensemble ! [тебе]
+11. Tu sens la fumée, c’est bien toi ! [тебе]
+12. Au moindre bruit je croyais entendre tes pas. [тебе]

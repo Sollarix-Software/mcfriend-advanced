@@ -8,3 +8,5 @@
 6. Il y a un ocelot ! Je partage pas mon poisson. Je l'aurais mangé moi-même de toute façon.
 7. Un ocelot ! Il y a un ocelot ! Lui fais pas peur !
 8. Nom d'un chat ! Un ocelot !
+9. Ces taches ont une queue !
+10. Cet ocelot est plus discret que moi.

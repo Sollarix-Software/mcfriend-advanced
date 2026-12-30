@@ -16,3 +16,5 @@
 13. Halt durch, kleine Spitzhacke...
 14. Nur noch ein bisschen, Spitzhacke, halt durch!
 15. Fühlt sich an, als würde mich die Spitzhacke der Besitzerin gleich verlassen.
+16. Gestern war der Riss noch nicht zu sehen.
+17. Ich trau mich kaum, ihre Spitzhacke noch mal zu schwingen.

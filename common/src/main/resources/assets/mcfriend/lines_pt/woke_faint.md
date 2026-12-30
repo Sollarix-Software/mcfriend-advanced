@@ -12,3 +12,5 @@
 9. Levantando... devagar... bem devagar...
 10. Ufa... tive o sonho mais esquisito.
 11. O chão é gelado. Zero estrelas. Não recomendo.
+12. Porque estou no chão? [взгляд вопрос]
+13. Ficou tudo escuro. [взгляд удивление]

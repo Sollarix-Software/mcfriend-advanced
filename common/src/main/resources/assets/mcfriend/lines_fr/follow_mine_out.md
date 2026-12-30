@@ -16,3 +16,5 @@
 13. J'ai attendu. Tout ce temps ! [взгляд обида] [голос спокойно] [тебе]
 14. Qu'est-ce qui t'a pris si longtemps en bas ? [взгляд вопрос] [голос ворчит] [тебе]
 15. Tu m'as manqué. Un petit peu. [взгляд радость] [голос спокойно] [тебе]
+16. J’arrêtais pas de guetter au fond du trou ! [взгляд радость] [голос радость] [тебе]
+17. Fais voir, il te manque rien ? [взгляд радость] [голос спокойно] [тебе]

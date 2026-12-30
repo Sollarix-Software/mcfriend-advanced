@@ -7,3 +7,5 @@
 6. Nòng nọc. Không được chạm vào nó.
 7. Bơi theo vòng tròn.
 8. Nhỏ xíu.
+9. Cái đuôi có mắt!
+10. Bao giờ mới mọc chân nhỉ?

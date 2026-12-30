@@ -16,3 +16,5 @@
 13. Mmm... was I out long? [тебе] [взгляд вопрос] [голос вопрос]
 14. Thanks for the bed! Slept great. [тебе]
 15. Full of energy again! [тебе]
+16. You’re the first thing I see! [тебе]
+17. I sleep better with you close by. [тебе]

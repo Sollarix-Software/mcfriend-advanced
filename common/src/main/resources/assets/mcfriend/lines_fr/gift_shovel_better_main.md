@@ -16,3 +16,5 @@
 13. Ça, c'est un cadeau ! Celle-là en service, la mienne en secours. [взгляд радость] [тебе]
 14. Meilleure que la mienne ! Maintenant, je pourrais creuser toute une montagne. [взгляд радость] [тебе]
 15. Merci ! Maintenant, j'ai une vraie pelle. [взгляд радость] [тебе]
+16. La mienne ramasse moins bien la terre. [взгляд удивление] [тебе]
+17. Voilà celle que je vais utiliser pour creuser ! [взгляд радость] [тебе]

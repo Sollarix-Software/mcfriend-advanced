@@ -16,3 +16,5 @@
 13. Rương trống rồi. Chắc gỗ ở chỗ cậu. [взгляд вопрос] [тебе]
 14. Cậu nhanh chân hơn mình. Lấy gỗ hết rồi. [взгляд удивление] [тебе]
 15. May mà cậu lấy rồi. Mình đỡ phải mang. [взгляд радость] [тебе]
+16. Cậu đến rương trước tớ rồi! [тебе] [взгляд удивление]
+17. Vậy là cậu đã lấy gỗ rồi. [тебе]

@@ -7,3 +7,5 @@
 6. Quem mora no fundo do mar? [тебе]
 7. Já pensou em trabalhar como cão farejador?
 8. Parece que veio de outro mundo.
+9. Um nariz do meu tamanho!
+10. Com esse nariz até se acha um tesouro.

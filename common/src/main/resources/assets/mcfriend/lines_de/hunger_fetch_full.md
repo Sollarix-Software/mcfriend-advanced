@@ -11,3 +11,5 @@
 8. hier, auf dem Boden. vergiss es nicht. [тебе]
 9. heb's später auf, das ist Essen. [тебе]
 10. ich leg's hier hin, okay? [тебе]
+11. Mach eine Tasche frei, das Essen liegt dir zu Füßen. [тебе]
+12. Ich leg’s hierhin, tritt nicht drauf. [тебе]

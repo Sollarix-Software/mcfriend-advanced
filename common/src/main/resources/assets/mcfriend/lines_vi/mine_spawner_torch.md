@@ -7,3 +7,5 @@
 4. Cần ánh sáng! Đặt đuốc lên lồng triệu hồi đi! [тебе]
 5. Một cây đuốc trên lồng triệu hồi là chặn được chúng! [тебе]
 6. Chúng cần bóng tối, mau cắm đuốc lên lồng triệu hồi! [тебе]
+7. Mau cắm đuốc lên lồng! [тебе]
+8. Mình đánh lạc hướng, cậu thắp sáng lồng triệu hồi nhé. [тебе]

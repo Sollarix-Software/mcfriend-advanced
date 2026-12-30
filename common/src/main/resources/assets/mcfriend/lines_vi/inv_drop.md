@@ -16,3 +16,5 @@
 13. Không vừa đâu. Ném thứ mình không quan tâm. [тебе]
 14. Cứ để nó mục ở đây. Mình cần thêm không gian. [тебе]
 15. Dù sao thì cũng là đồ bỏ. Ném nó đi. [взгляд обычный] [голос спокойно] [тебе]
+16. Cậu cần thì nhặt lại nhé. [тебе]
+17. Túi thắng rồi, cái này ở lại đây. [тебе]

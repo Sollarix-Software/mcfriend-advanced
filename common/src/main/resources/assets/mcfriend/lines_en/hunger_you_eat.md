@@ -16,3 +16,5 @@
 13. Let me have a bite? [тебе]
 14. I'm looking with very hungry eyes. [тебе] [взгляд прищур] [голос спокойно]
 15. At least a crumb. [тебе]
+16. Which end aren't you eating? [тебе]
+17. Can I have the last bite? [тебе]

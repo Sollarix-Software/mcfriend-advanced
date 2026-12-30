@@ -16,3 +16,5 @@
 13. Third axe is redundant. Keep it, it'll come in handy. [взгляд обычный] [тебе]
 14. You gave me another axe? I already have two. Here. [взгляд вопрос] [тебе]
 15. That's enough axes for me! You take this one. [взгляд радость] [тебе]
+16. I’d have to hold a third with my tail. [взгляд прищур] [тебе]
+17. Take this one and chop with me! [взгляд радость] [тебе]

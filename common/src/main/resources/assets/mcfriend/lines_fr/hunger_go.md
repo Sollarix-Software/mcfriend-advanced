@@ -16,3 +16,5 @@
 13. J'en ai pas pour longtemps. J'ai faim. [тебе]
 14. Attends ou marche, je te rattraperai. [тебе]
 15. Bon, pause déjeuner. [тебе] [взгляд радость] [голос радость]
+16. Je prends deux bouchées de retard. [тебе]
+17. Une bouchée et je file te rattraper ! [тебе] [взгляд радость] [голос радость]

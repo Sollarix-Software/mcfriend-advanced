@@ -8,3 +8,5 @@
 6. Bläulich.
 7. Ganz schön schick.
 8. Man sagt, es ist nützlich. Aber ich bin nützlicher.
+9. Allay, findest du mir noch einen Fisch?
+10. Tanzt der zu meinem Schnurren?

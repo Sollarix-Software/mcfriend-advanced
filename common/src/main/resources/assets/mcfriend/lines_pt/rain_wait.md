@@ -21,3 +21,5 @@
 118. Espero mais um pouco... e mais um pouco...
 119. As minhocas devem tá adorando. Eu? Nem tanto.
 120. Tudo bem. A gente espera. Não é a primeira vez.
+121. Perdi a conta na centésima gota.
+122. Acho que a chuva resolveu morar aqui.

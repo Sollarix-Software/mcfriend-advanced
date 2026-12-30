@@ -10,3 +10,5 @@
 7. Would be fun to ride them! [взгляд радость] [голос радость]
 8. Where the rails end, that's probably where it gets interesting. [взгляд радость] [голос радость]
 9. Somewhere over there's probably the end of the mine. [взгляд обычный] [голос спокойно]
+10. Are we walking along the tracks? [тебе]
+11. I'd love to race down those tracks.

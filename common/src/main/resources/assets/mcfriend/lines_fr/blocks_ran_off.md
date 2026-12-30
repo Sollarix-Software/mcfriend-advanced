@@ -16,3 +16,5 @@
 13. Déjà ? J'ai pas fini de ramasser ! Bon, je cours. [тебе]
 14. Attends ! Je te rattrape vite. [тебе]
 15. La terre ne va pas s'envoler. Je te rattrape ! [тебе]
+16. J’ai encore de la terre sur les pattes ! [тебе]
+17. J’arrête de creuser, ralentis ! [тебе]

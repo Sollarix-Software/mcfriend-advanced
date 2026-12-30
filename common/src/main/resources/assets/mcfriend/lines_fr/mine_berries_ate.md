@@ -6,3 +6,5 @@
 3. Goûte aussi, c'est bon ! [тебе]
 4. Le plein est fait. On continue. [тебе]
 5. J'ai pas brillé. Dommage. [засвечусь] [взгляд грусть] [голос спокойно]
+6. Y en a une qui a éclaté dans ma bouche !
+7. J’en reprendrais bien une poignée.

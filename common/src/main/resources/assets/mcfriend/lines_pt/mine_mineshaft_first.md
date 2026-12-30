@@ -11,3 +11,5 @@
 8. Olha só isso, alguém cavou tudo isso! [впервые]
 9. Escuro aqui, tem cheiro de tábua velha. [впервые] [взгляд настороженный]
 10. Mina antiga! Fica perto, é fácil se perder aqui. [тебе] [впервые] [взгляд настороженный]
+11. Foram embora e esqueceram os trilhos. [впервые]
+12. Essas vigas ainda aguentam? [впервые] [взгляд настороженный]

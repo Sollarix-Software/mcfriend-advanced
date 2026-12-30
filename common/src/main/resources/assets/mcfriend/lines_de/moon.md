@@ -15,3 +15,5 @@
 13. Wenigstens muss man bei ihm nicht blinzeln.
 14. So rund! [полнолуние]
 15. Vollmond... mein Fell sträubt sich [полнолуние]
+16. Der Mond läuft mir überall nach.
+17. Da oben ist wieder die Untertasse mit Milch! [полнолуние]

@@ -16,3 +16,5 @@
 13. Oh, schön. Den bunker ich tief. Aber hast du Snacks? [тебе]
 14. Das ist ein Schatz, kein Abendessen. Hast du das normale Zeug? [тебе]
 15. Danke, ich heb ihn auf. Aber gibt's nirgends normales Essen? [тебе]
+16. Das Gold versteck ich, hast du Brot? [тебе]
+17. Zu schade für zwischendurch, gibt’s Fisch? [тебе]

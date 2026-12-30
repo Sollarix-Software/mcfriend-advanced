@@ -21,3 +21,5 @@
 18. Dormir, dormir, dormir.
 19. Mais um dia que acabou. Vou dormir.
 20. Cedo pra cama... ah, tanto faz.
+21. O travesseiro tá me chamando.
+22. Vou pescar nos meus sonhos.

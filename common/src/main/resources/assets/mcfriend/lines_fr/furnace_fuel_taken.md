@@ -16,3 +16,5 @@
 13. Techniquement, c'était mon combustible. [взгляд недовольный]
 14. Pff. Faut croire que je brûle le mien. [взгляд недовольный]
 15. Bon, je l'alimente. Mais en prends plus. [взгляд недовольный]
+16. Heureusement que j’avais une réserve. [взгляд недовольный]
+17. Encore fouiller mon sac pour du combustible. [взгляд недовольный]

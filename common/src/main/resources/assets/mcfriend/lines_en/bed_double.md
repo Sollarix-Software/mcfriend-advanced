@@ -13,3 +13,5 @@
 10. It's calmer sleeping side by side. [тебе]
 11. Stop tossing, or you'll wake me. [тебе]
 12. Sleep. I'm right here. [тебе]
+13. Just don't squish my tail. [тебе]
+14. If you snore, I'll purr louder. [тебе]

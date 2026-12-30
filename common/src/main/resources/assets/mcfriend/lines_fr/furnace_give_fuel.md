@@ -14,3 +14,5 @@
 11. Attends, le fer a pas encore fondu ! Rends le combustible. [взгляд недовольный] [тебе]
 12. Pas cool. J'ai plus rien à brûler ! [взгляд недовольный] [тебе]
 13. Hé-hé-hé, et le feu alors ? Rends le combustible ! [взгляд недовольный] [тебе]
+14. Remets ça, le feu va s’éteindre ! [взгляд недовольный] [тебе]
+15. C’était tout ce qu’il me restait pour le feu ! [взгляд недовольный] [тебе]

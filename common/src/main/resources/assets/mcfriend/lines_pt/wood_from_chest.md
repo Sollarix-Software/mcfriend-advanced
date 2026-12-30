@@ -11,3 +11,5 @@
 8. Toma. Até o último tronco. [взгляд прищур] [тебе]
 9. Toma! [взгляд прищур] [тебе]
 10. Entrega direto do baú! [взгляд радость] [тебе]
+11. O baú ficou mais leve, toma a lenha. [взгляд радость] [тебе]
+12. Aqui tá o que guardamos no baú. [взгляд обычный] [тебе]

@@ -9,3 +9,5 @@
 6. Na gut, soll er wachsen. [взгляд обычный]
 7. Mach ich nicht. Ich such weiter draußen. [взгляд обычный]
 8. Dann fass ich ihn wohl nicht an. [взгляд обычный]
+9. Dann darf er weiterwachsen. [взгляд обычный]
+10. Ich mache einen Bogen um deine Bäume. [тебе]

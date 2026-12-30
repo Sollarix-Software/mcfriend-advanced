@@ -16,3 +16,5 @@
 13. Ha, das klingt, wenn man drauftritt! [впервые] [зазвенел] [взгляд радость] [голос радость]
 14. Es klingt! Darf ich noch ein bisschen rumlaufen? [тебе] [впервые] [зазвенел] [взгляд радость] [голос радость]
 15. Wie kleine Glöckchen! [впервые] [зазвенел] [взгляд радость] [голос радость]
+16. Die Steine blühen hier lila! [впервые] [первый взгляд]
+17. Ich bin auf einen Ton getreten! [впервые] [зазвенел] [взгляд радость] [голос радость]

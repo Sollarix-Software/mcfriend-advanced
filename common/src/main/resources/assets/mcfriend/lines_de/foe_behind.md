@@ -10,3 +10,5 @@
 8. Ich steh einfach leise hier. [взгляд настороженный]
 9. Beweg dich nicht, ich bin direkt hinter dir! [взгляд испуг] [тебе]
 10. Mit dir hab ich keine Angst. Na ja, meistens. [взгляд не испугался] [тебе]
+11. Ich bin dir dicht auf den Fersen! [взгляд испуг] [тебе]
+12. Bleib da, du bist meine Deckung! [взгляд испуг] [тебе]

@@ -10,3 +10,5 @@
 6. Nein! Nein!
 7. Ich hasse Bienen!
 8. Leise! Leise!
+9. ICH BIN KEINE BLUME! [пятится]
+10. Stachel weg, ich war nicht am Honig!

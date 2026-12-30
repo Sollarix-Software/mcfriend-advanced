@@ -16,3 +16,5 @@
 13. Giữ lấy chiến lợi phẩm. [тебе]
 14. Cậu đào nhanh đến nỗi bỏ lỡ một nửa. Đây. [тебе] [взгляд прищур]
 15. Tất cả là của cậu. Mình không cần đồ của người khác. [тебе]
+16. Quặng mình nhặt đằng sau cậu đây. [тебе]
+17. Suýt nữa mình mang chiến lợi phẩm của cậu về nhà. [тебе]

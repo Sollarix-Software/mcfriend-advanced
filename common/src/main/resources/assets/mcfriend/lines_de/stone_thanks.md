@@ -15,3 +15,5 @@
 12. Gefangen! Danke. [взгляд радость] [тебе]
 13. Danke! Jetzt geht's schneller. [взгляд радость] [тебе]
 14. Wow, für mich? Vielen Dank! [взгляд удивление] [тебе]
+15. Danke, meine Spitzhacke hat Pause! [тебе] [взгляд радость]
+16. Bruchstein direkt in die Pfoten! [тебе] [взгляд радость]

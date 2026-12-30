@@ -16,3 +16,5 @@
 13. Mình suýt chết đuối! Tại sao cậu làm vậy? [тебе]
 14. Hừ, nước chảy vào tai mình. Lỗi của cậu. [взгляд недовольный] [тебе]
 15. Có thể nói là mình bẩn thỉu. [тебе]
+16. Mình có nhờ cậu tắm cho đâu! [тебе]
+17. Giờ mình sẽ rũ nước lên người cậu! [взгляд недовольный] [тебе]

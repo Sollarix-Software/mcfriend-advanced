@@ -8,3 +8,5 @@
 6. Na gut, ich lauf so rum. [взгляд обычный] [броня]
 7. Fell wärmt auch. [взгляд обычный] [броня]
 8. So ist es auch nicht schlecht. [взгляд обычный] [броня]
+9. Wenigstens kann ich Krallen schärfen. [взгляд обычный] [меч]
+10. Dann muss ich öfter ausweichen. [взгляд недовольный] [броня]

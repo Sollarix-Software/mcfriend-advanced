@@ -15,3 +15,5 @@
 12. Caught it! Thanks. [взгляд радость] [тебе]
 13. Thanks! Now I'll handle things faster. [взгляд радость] [тебе]
 14. Wow, for me? Thanks a bunch! [взгляд удивление] [тебе]
+15. Thanks, my pick gets a break! [тебе] [взгляд радость]
+16. Cobble straight into my paws! [тебе] [взгляд радость]

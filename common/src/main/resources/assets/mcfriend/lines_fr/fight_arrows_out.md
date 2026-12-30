@@ -9,3 +9,5 @@
 7. Bon, je vais m'approcher. [взгляд прищур]
 8. Plus de flèches ! [взгляд недовольный]
 9. J'aurais dû en prendre plus. [взгляд грусть]
+10. Il reste une plume dans le carquois ! [взгляд удивление]
+11. Pourquoi je tends l’arc sans flèches ? [взгляд прищур]

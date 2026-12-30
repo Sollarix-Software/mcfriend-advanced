@@ -5,3 +5,5 @@
 2. Warte auf mich! [тебе]
 3. Hey, ich geh auch hoch! [тебе]
 4. Langweilig hier ohne dich. Ich komm! [тебе]
+5. Ich pack ein und komm nach. [тебе]
+6. Spitzhacke in den Sack und hinterher! [тебе]

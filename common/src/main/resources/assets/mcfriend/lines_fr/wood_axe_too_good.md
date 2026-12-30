@@ -8,3 +8,5 @@
 5. Une hache trop importante. Je préférerais une normale. [взгляд прищур] [тебе]
 6. Tiens, reprends-la. Je suis pas encore assez grand pour ça. [взгляд грусть] [тебе]
 7. J'arrive même pas à la soulever ! T'as plus simple ? [взгляд удивление] [тебе]
+8. Il faut que je m’entraîne pour cette hache. [тебе]
+9. Garde ton trésor, il me faut une hache simple. [взгляд вопрос] [тебе]

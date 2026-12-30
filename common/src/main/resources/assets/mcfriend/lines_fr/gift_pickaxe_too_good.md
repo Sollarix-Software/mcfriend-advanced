@@ -16,3 +16,5 @@
 13. En or ? Dommage de gâcher de la bonne pierre avec ça. Tiens. [взгляд прищур] [золотая] [тебе]
 14. En diamant ? J'ai même peur de la tenir. Tiens. [взгляд испуг] [алмазная] [тебе]
 15. Ouah, qu'elle est lourde ! Pas pour ces pattes-là. Tiens. [взгляд удивление] [незеритовая] [тебе]
+16. Pour l’instant, je sais juste l’admirer. [взгляд удивление] [тебе]
+17. Je dois encore apprendre, reprends ta pioche. [взгляд грусть] [тебе]

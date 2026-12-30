@@ -7,3 +7,5 @@
 6. If I eat a ton of fish, will I get that big?
 7. Look how important he looks.
 8. One of ours. Sort of.
+9. His fist's as big as me!
+10. Who guards him against rust?

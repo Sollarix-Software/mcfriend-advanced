@@ -12,3 +12,5 @@
 9. Na gut. Dann schlafe ich woanders.
 10. Mein Bett ist hinter einer Wand. Super.
 11. Machst du mir einen Weg zum Bett? [тебе]
+12. Bett in Sicht, Weg versperrt.
+13. Machst du mir den Weg zum Kissen frei? [тебе]

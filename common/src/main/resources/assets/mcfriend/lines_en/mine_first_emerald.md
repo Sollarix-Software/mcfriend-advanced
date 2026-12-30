@@ -13,3 +13,5 @@
 10. Not giving it to villagers. It's mine.
 11. Green and shiny. Gorgeous.
 12. Gotta show the owner.
+13. What'll a villager give me for it?
+14. Like a little green star in my paw!

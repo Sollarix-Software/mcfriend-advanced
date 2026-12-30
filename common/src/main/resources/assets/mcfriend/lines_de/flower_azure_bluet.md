@@ -11,3 +11,5 @@
 48. Im Gras kaum zu sehen. Aber du hast es gefunden! [взгляд радость] [тебе]
 49. Riecht nach Frühling! [взгляд радость] [тебе]
 50. Ich werd es hüten wie einen Schatz. [взгляд радость] [тебе]
+51. So winzig, mit goldener Mitte! [взгляд удивление] [тебе]
+52. Ein Fingerhut reicht da als Vase. [взгляд радость] [тебе]

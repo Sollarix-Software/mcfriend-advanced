@@ -8,3 +8,5 @@
 5. Phải làm theo cách cũ. [взгляд недовольный]
 6. Không sao đâu. Bàn chân cứng lắm. [взгляд обычный]
 7. Chỉ cần đừng mong đợi nó nhanh. [взгляд недовольный]
+8. Hôm nay chân tớ làm rìu.
+9. Dằm ơi, tha cho đệm chân tớ nhé! [взгляд испуг]

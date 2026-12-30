@@ -11,3 +11,5 @@
 8. Hab keinen Platz dafür, also hier. [взгляд обычный] [тебе]
 9. Hier. Schwer zu tragen. [взгляд недовольный] [тебе]
 10. Endlich getroffen! Das ist für dich. [взгляд радость] [тебе]
+11. Da bist du ja, hier ist deine Bestellung! [взгляд радость] [тебе]
+12. Das Holz wartet schon so lange auf dich wie ich. [взгляд обычный] [тебе]

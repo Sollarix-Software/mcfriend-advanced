@@ -16,3 +16,5 @@
 13. Não quero buracos embaixo das janelas. Vou cavar mais longe. [тебе]
 14. A casa tá perto. Tá, vou achar um lugar melhor. [тебе]
 15. Vou cavar mais longe pra não estragar a casa. [тебе]
+16. Só faltava cavar debaixo da nossa casa. [тебе]
+17. Agora tenho que ir mais longe buscar terra. [тебе]

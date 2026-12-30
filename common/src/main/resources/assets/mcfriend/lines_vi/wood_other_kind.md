@@ -9,3 +9,5 @@
 6. Chúng không mọc ở đây. Mang theo những gì có thể. [взгляд обычный] [тебе]
 7. Cây đang đến. Chỉ là không phải cây * của cậu *. [взгляд прищур] [тебе]
 8. Của cậu không có ở đây. Eh, gỗ là gỗ. [взгляд обычный] [тебе]
+9. Không có loại cậu cần, để mình chọn. [взгляд обычный] [тебе]
+10. Gỗ màu khác được không? [взгляд вопрос] [тебе]

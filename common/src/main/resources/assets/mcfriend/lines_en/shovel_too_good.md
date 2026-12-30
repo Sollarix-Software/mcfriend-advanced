@@ -15,3 +15,5 @@
 13. Are you nuts? Diamond's for treasure only. Here. [взгляд удивление] [тебе] [алмазная]
 14. A shovel from the Nether? Scares me. Here. [взгляд испуг] [тебе] [незеритовая]
 15. Only masters dig with that. Here. [взгляд прищур] [тебе] [незеритовая]
+16. I haven’t grown into this shovel yet. [тебе]
+17. Take it back, I might ruin it. [тебе]

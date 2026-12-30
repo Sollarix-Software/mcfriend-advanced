@@ -16,3 +16,5 @@
 13. Treino hoje? Tô pronto pra briga. [тебе] [взгляд радость]
 14. Me mostra como lutar com mobs? [тебе]
 15. As garras tão coçando pra uma briga. Bora pros mobs? [тебе] [взгляд радость]
+16. Me ensina a desviar das flechas? [тебе]
+17. Bora caçar juntos à noite? [тебе]

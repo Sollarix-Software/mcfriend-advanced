@@ -16,3 +16,5 @@
 13. Ma maîtresse aussi avait deux houes. Merci ! [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]
 15. Une houe de rechange, ça, c'est prévoir ! Merci. [взгляд радость] [тебе]
+16. Je la garde pour le deuxième carré. [взгляд радость] [тебе]
+17. Même si l’une casse, je sèmerai à temps ! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Rein und raus: Essen von den Dorfbewohnern schnappen und nach Hause.
 14. Leise jetzt... die Dorfbewohner merken nicht, wenn ich ein bisschen Essen mopse.
 15. Meine Güte, guck mich an: Ich klau Essen von Dorfbewohnern.
+16. Greif zu, Borya, nur keine Scheu.
+17. Dorfbewohner, kann ich das später in Fisch zurückzahlen?

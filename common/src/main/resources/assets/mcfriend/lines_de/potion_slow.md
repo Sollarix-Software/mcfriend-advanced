@@ -2,3 +2,5 @@
 1. He, warte. Mit meinen Pfoten stimmt was nicht.
 2. Warte auf mich. Meine Pfoten sind ganz schwer.
 3. Hey, nicht so schnell. Ich krieg kaum eine Pfote vor die andere.
+4. Gleich überholt mich eine Schnecke.
+5. Als würde ich durch Honig laufen.

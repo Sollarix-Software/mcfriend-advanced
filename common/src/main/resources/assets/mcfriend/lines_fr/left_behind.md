@@ -11,3 +11,5 @@
 8. T'es trop rapide pour un chat fatigué.
 9. Je t'ai trouvé ! Je croyais que tu m'avais perdu. Ou que je t'avais perdu.
 10. La prochaine fois, cours moins vite.
+11. Un pas pour toi, trois pour moi !
+12. J’ai perdu ma propre piste en te cherchant.

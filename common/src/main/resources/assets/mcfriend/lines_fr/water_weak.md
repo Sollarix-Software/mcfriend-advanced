@@ -13,3 +13,5 @@
 10. Les chats nagent pas. Surtout les chats épuisés.
 11. Si je me noie, ce sera un peu ta faute. [тебе]
 12. Je tiens... je tiens à peine...
+13. Mes pattes lâchent, sors-moi de là ! [взгляд страх]
+14. Je n’y arriverai pas seul ! [взгляд страх]

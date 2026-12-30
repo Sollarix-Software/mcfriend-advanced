@@ -16,3 +16,5 @@
 13. Ich brauch eine Spitzhacke... Craftest du eine? [тебе]
 14. Ohne Spitzhacke bin ich nutzlos. Eine neue? [тебе]
 15. Irgendeine alte Spitzhacke reicht, oder? [тебе]
+16. Hast du eine Spitzhacke übrig? [тебе]
+17. Mit Krallen dauert's ewig, leihst du mir eine Spitzhacke? [тебе]

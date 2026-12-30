@@ -9,3 +9,5 @@
 6. Reviens vivant, compris ? [тебе]
 7. Dommage que je puisse pas venir. [тебе]
 8. Fais attention là-bas, dans le Nether. [тебе]
+9. Tu vas me manquer avec ce bourdonnement. [тебе]
+10. N’oublie pas le chemin du retour dans le Nether. [тебе]

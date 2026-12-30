@@ -16,3 +16,5 @@
 13. Mắt chúng nhắm nghiền. Đi khi mình còn có thể.
 14. Đừng đụng vào mình. Mình đi ngủ đây.
 15. Kết thúc. Ngủ đi. Khẩn cấp.
+16. Mình chẳng đủ sức ngáp cho xong.
+17. Mai làm nốt, giờ mình cần ngủ.

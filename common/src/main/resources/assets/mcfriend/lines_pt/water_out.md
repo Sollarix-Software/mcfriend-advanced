@@ -10,3 +10,5 @@
 7. A água tá congelando
 8. molhado...
 9. eu não merecia isso
+10. Afasta-te, vou sacudir a água! [тебе]
+11. O pelo pesa tanto como um balde.

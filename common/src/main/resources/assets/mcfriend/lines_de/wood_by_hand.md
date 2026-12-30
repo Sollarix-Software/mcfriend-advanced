@@ -8,3 +8,5 @@
 5. Muss es wohl auf die altmodische Art machen. [взгляд недовольный]
 6. Schon gut. Die Pfoten sind zäh. [взгляд обычный]
 7. Erwarte nur nicht, dass es schnell geht. [взгляд недовольный]
+8. Heute ist die Pfote meine Axt.
+9. Splitter, verschont meine Ballen! [взгляд испуг]

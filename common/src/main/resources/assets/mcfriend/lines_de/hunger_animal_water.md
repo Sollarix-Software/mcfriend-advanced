@@ -16,3 +16,5 @@
 13. Nasses Fleisch brauch ich nicht.
 14. Ich warte, bis du ans Ufer kommst.
 15. Na toll, da schwimmt mein Abendessen davon.
+16. Mittagessen mit Schwimmen fällt aus. [голос ворчит]
+17. Du bist doch kein Fisch, komm raus!

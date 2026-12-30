@@ -19,3 +19,5 @@
 16. Regarde-moi cette beauté ! Voilà : {item}. [взгляд радость]
 17. La pierre a bien servi ! Maintenant, il y a ça : {item}. [взгляд радость]
 18. Eh bien, regarde-moi ça ! J'ai ça : {item} ! [взгляд удивление]
+19. Voilà ce que donne la pierre — {item} ! [взгляд радость]
+20. Fini ! J’ai maintenant ceci — {item}. [взгляд радость]

@@ -15,3 +15,5 @@
 12. Thanks! My belly says thanks too. [тебе]
 13. Well, thanks! [тебе]
 14. Thanks, pal. I won't forget this. [тебе] [взгляд радость] [голос спокойно]
+15. Thanks, I was eyeing your sleeve! [тебе]
+16. Thanks, now I can stop sucking my belly in. [тебе]

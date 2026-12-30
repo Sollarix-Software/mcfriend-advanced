@@ -20,3 +20,5 @@
 18. Tu me fixes. Je te fixe. Et maintenant ?
 19. Tu veux que je te fixe aussi ? [пауза 1] Voilà. Content ?
 20. Arrête de me fixer. Ça me met mal à l'aise
+21. J’ai quelque chose sur le nez ? [тебе]
+22. Tu comptes mes moustaches ? [тебе]

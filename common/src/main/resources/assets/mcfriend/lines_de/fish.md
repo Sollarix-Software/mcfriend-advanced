@@ -7,3 +7,5 @@
 6. Wie atmen die unter Wasser? Hab's mal probiert. Hat nicht geklappt. Obwohl ich mich echt angestrengt hab. [тебе]
 7. Ich fress dich. Sobald du nicht aufpasst.
 8. Ab in den Eimer mit dem.
+9. Die Flossen flitzen ja nur so.
+10. Einmal mit dem Kescher durch.

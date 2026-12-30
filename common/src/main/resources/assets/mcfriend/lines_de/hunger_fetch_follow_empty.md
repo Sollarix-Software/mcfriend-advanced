@@ -16,3 +16,5 @@
 13. Mann, fast hätte ich's gehabt. na gut, komme. [тебе]
 14. kein einziges Viech erwischt. komme. [тебе]
 15. mit leeren Pfoten zurück. du hast zu schnell gerufen. [тебе]
+16. Suche beendet, ich komm mit leeren Pfoten. [тебе]
+17. Gehen wir jetzt hungrig los? [взгляд вопрос] [тебе]

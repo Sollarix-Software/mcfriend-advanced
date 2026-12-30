@@ -12,3 +12,5 @@
 9. Gold! Jetzt bin ich eine reiche Katze.
 10. Daraus macht man goldene Äpfel!
 11. Wenn mein Mensch das doch sehen könnte!
+12. Ich hab ein Stück Sonne ausgegraben!
+13. Für eine Krone ist's noch zu wenig Gold.

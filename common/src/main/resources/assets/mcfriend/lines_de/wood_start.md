@@ -20,3 +20,5 @@
 17. Kein Problem! [взгляд обычный] [тебе]
 18. Aye aye, ich hack! [взгляд обычный] [тебе]
 19. Bin gleich da. [взгляд обычный] [тебе]
+20. Mach Platz fürs Holz! [взгляд радость] [тебе]
+21. Ich such mir einen schön dicken Stamm aus. [взгляд прищур] [тебе]

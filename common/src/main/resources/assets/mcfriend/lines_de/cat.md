@@ -7,3 +7,5 @@
 6. Bestimmt weich.
 7. Würde ihn streicheln...
 8. Schnurrt der? Oder bilde ich mir das ein.
+9. Na Schnurrbart, von welchem Dach kommst du?
+10. Den Gang erkenne ich, der liegt in der Familie. [не сидит]

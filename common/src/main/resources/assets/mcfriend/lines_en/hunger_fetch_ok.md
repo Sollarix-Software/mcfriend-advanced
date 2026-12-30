@@ -14,3 +14,5 @@
 11. Bringing it now. [тебе]
 12. Good. I could eat too. [тебе]
 13. Wait, be back soon with food. [тебе]
+14. Got it, nose on the job! [тебе]
+15. I’ll track down our lunch. [охота] [тебе]

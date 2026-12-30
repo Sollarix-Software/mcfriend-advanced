@@ -2,3 +2,5 @@
 1. Bon, ça suffit.
 2. C’est bon, j’ai eu assez de caresses.
 3. Ça suffit pour aujourd’hui, d’accord ?
+4. Laisse-moi remettre mes poils en place.
+5. Là ça chatouille, on fait une pause.

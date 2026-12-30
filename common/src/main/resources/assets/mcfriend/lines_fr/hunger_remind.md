@@ -16,3 +16,5 @@
 13. un morceau. un tout petit morceau. [тебе]
 14. ho ! à manger ! [тебе]
 15. bon, je redemande : y a quelque chose à manger ? [тебе]
+16. T’entends mon ventre qui réclame encore à manger ? [тебе]
+17. Tu penses toujours à mon déjeuner ? [тебе]

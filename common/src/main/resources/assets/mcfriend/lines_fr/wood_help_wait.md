@@ -9,3 +9,5 @@
 6. Plus d'arbres. J'attends que tu finisses. [взгляд обычный] [тебе]
 7. Les bûches sont sur moi. Termine, j'attends. [взгляд радость] [тебе]
 8. Termine, et je te donne ce que j'ai coupé. [взгляд обычный] [тебе]
+9. J’ai fini mon côté, prends ton temps. [взгляд обычный] [тебе]
+10. Je me secoue pour enlever les copeaux pendant que tu coupes. [взгляд радость] [тебе]

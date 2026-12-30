@@ -8,3 +8,5 @@
 6. Cứu với! Hắn đang cắm trại mình! [взгляд испуг] [тебе]
 7. Mình sẽ đợi cho tới khi ổng đi. [взгляд настороженный]
 8. Ha! Cậu không thể lên đây! [взгляд не испугался]
+9. Phải nhấc đuôi cao hơn chút nữa… [взгляд испуг]
+10. Cứ đi vòng vòng dưới đó đi! [взгляд не испугался]

@@ -16,3 +16,5 @@
 13. Il me faut une pioche... Tu en fabriques une ? [тебе]
 14. Sans pioche, je sers à rien. Une nouvelle ? [тебе]
 15. N'importe quelle vieille pioche fera l'affaire, hein ? [тебе]
+16. T’as une pioche de rechange ? [тебе]
+17. Aux griffes c’est long, tu me prêtes une pioche ? [тебе]

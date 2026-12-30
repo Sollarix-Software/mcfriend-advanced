@@ -10,3 +10,5 @@
 7. Je me sens un peu bizarre ici, c'est juste trop immense. [впервые] [взгляд настороженный]
 8. Regarde cette caverne ! [тебе] [впервые]
 9. Ça, c'est ce que j'appelle avoir de la place ! [впервые] [взгляд радость] [голос радость]
+10. Un village entier tiendrait ici ! [впервые]
+11. Même une chauve-souris se fatiguerait à atteindre le plafond. [впервые]

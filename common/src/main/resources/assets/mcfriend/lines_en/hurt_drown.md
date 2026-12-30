@@ -9,3 +9,5 @@
 6. Out of air! Up, quickly!
 7. I'm a cat, not a fish!
 8. I hate water. Even more now.
+9. Up, quick, up!
+10. My last bubble popped!

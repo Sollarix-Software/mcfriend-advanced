@@ -16,3 +16,5 @@
 13. Xem kìa, {ore} {where}. Lúc này mà có {pickaxe} thì tốt quá! [тебе] [взгляд удивление]
 14. Hay thật, {ore} {where}. Kiếm đâu ra {pickaxe} bây giờ? [тебе] [взгляд недовольный] [голос ворчит]
 15. Ồ, {ore} {where}… Ước gì có {pickaxe}! [тебе]
+16. Có {ore} {where}, mình cần dụng cụ tốt hơn. [тебе]
+17. Đành để {ore} {where} đến khi kiếm được {pickaxe}. [тебе]

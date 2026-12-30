@@ -15,3 +15,5 @@
 12. Ai. Eu me esforcei tanto.
 13. Eu não mergulho por comida. Princípio. [взгляд испуг] [голос ворчит]
 14. Tchau, carne.
+15. A carne vai ficar pros peixes. [голос ворчит]
+16. Não vou mergulhar por um pedaço.

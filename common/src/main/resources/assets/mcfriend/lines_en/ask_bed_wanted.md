@@ -16,3 +16,5 @@
 13. Sigh. Guess I won't learn to fight today. [тебе]
 14. Claws went to waste. And I wanted to fight. [тебе] [взгляд обида]
 15. Mobs out there strolling without me. And I wanted a scrap. [тебе] [взгляд обида]
+16. I'll practice on my pillow then. [тебе]
+17. But I just made up a battle cry! [тебе] [взгляд обида]

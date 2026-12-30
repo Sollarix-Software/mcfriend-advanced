@@ -16,3 +16,5 @@
 13. Na gut, vielleicht später. [тебе]
 14. Schon gut, ich find schon was. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Na gut. [тебе]
+16. Na gut, meine Nase findet schon Futter. [тебе]
+17. Ich zieh die Frage zurück, mein Bauch protestiert. [тебе] [взгляд прищур] [голос ворчит]

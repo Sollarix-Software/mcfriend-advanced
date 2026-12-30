@@ -16,3 +16,5 @@
 13. I don't sleep on the floor. Need a bed. [тебе] [взгляд недовольный] [голос ворчит]
 14. Night... I'd like a bed too. [тебе]
 15. I need a bed too. You gonna make one? [тебе] [взгляд вопрос] [голос вопрос]
+16. Could you put another beside yours? [тебе] [взгляд вопрос]
+17. All I got here was the floor. [тебе]

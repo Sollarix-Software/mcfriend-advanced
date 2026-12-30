@@ -15,3 +15,5 @@
 12. Như thế là không công bằng. [тебе]
 13. Một tình bạn. [тебе]
 14. Vậy thì không có gì. [тебе]
+15. Cái đuôi cũng không chừa cho mình à? [тебе]
+16. Lần sau mình ăn luôn. [тебе]

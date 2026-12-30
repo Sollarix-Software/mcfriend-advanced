@@ -16,3 +16,5 @@
 13. Não paro de pensar na mina. Vamos? [тебе]
 14. Me ensina a minerar. Vamos? [тебе]
 15. Minhas patas tão coçando pela mina. Vamos? [тебе] [взгляд радость]
+16. Quem acha ferro primeiro na mina? [тебе]
+17. Me mostra como achar diamantes? [тебе]

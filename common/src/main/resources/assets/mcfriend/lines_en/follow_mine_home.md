@@ -16,3 +16,5 @@
 13. Get out of there already! I'm at home. [взгляд грусть] [голос спокойно] [тебе]
 14. I'll go home and wait. At least it's light there. [взгляд обычный] [голос спокойно] [тебе]
 15. Don't want the dark. I'm going home. [взгляд испуг] [голос спокойно] [тебе]
+16. You take the mine, I’ll take the hearth. [взгляд обычный] [голос спокойно] [тебе]
+17. At least I can’t see that hole from home. [взгляд испуг] [голос ворчит] [тебе]

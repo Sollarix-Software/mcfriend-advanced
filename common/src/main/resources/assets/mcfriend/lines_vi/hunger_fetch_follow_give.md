@@ -16,3 +16,5 @@
 13. Vì cậu mà mình bỏ dở cuộc săn đấy. Cầm lấy. [тебе]
 14. Mình chỉ kịp kiếm một ít. Lấy đi. [тебе]
 15. Này, cầm lấy. Mình kiếm được chừng đó thôi. [тебе]
+16. Cầm ăn dọc đường nhé, mình theo sau. [тебе]
+17. Đưa hết cho cậu rồi mình đi nào! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. L'inventaire déborde. Faut décharger à la maison. [тебе]
 14. Zéro place. Retour à la maison, on décharge, puis on continue. [тебе]
 15. Inventaire plein. Si on rentre pas, je jette mon équipement. [взгляд недовольный] [тебе]
+16. La maison est loin et mon sac craque déjà. [тебе]
+17. On peut me vider au moins une poche avant ? [тебе]

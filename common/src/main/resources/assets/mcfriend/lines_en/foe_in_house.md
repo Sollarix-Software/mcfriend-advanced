@@ -7,3 +7,5 @@
 4. That's it, nowhere left to hide! [взгляд испуг]
 5. Who let him in?! [взгляд злость]
 6. House is lost! Running for it! [взгляд испуг]
+7. Who let that thing in? [взгляд злость]
+8. He's on our side of the door already! [взгляд испуг]

@@ -15,3 +15,5 @@
 12. Haiz, ước gì tụi mình có lửa trại ở đây.
 13. Cũng được.
 14. Quan trọng là thức ăn. [взгляд обычный] [голос спокойно]
+15. Tiếc lớp vỏ giòn quá.
+16. Nhắm mắt nuốt sống vậy.

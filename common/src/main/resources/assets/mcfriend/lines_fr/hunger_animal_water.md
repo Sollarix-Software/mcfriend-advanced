@@ -16,3 +16,5 @@
 13. J'ai pas besoin de viande mouillée.
 14. J'attendrai que t'arrives sur la rive.
 15. Bon, voilà le dîner qui s'en va à la nage.
+16. Le déjeuner avec baignade, j’annule. [голос ворчит]
+17. T’es pas un poisson, sors de là !

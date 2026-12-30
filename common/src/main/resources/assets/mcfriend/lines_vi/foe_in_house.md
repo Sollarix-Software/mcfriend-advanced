@@ -7,3 +7,5 @@
 4. Đúng rồi, không còn chỗ nào để trốn nữa! [взгляд испуг]
 5. Ai cho hắn vào? [взгляд злость]
 6. Mất nhà rồi! Chạy thôi! [взгляд испуг]
+7. Ai cho cái thứ này vào nhà thế? [взгляд злость]
+8. Nó qua ngưỡng cửa vào trong rồi! [взгляд испуг]

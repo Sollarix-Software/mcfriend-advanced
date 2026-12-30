@@ -16,3 +16,5 @@
 13. Cảm ơn, cảm ơn! Bận rộn với công việc bây giờ. [взгляд радость] [тебе]
 14. Cảm ơn cậu nhiều! Mình phải tập trung kẻo quên mất đang nghĩ gì. [взгляд обычный] [тебе]
 15. Cảm ơn! Mình bận, nhưng siêu vui mừng. [взгляд радость] [тебе]
+16. Cảm ơn, rảnh mình xem kỹ nhé. [взгляд радость] [тебе]
+17. Đang bận cả chân, mà cảm ơn quà nhé! [взгляд радость] [тебе]

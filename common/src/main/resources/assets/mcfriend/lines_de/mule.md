@@ -7,3 +7,5 @@
 6. Den bringt nichts aus der Ruhe.
 7. Steht einfach nur da.
 8. Gutes Tier.
+9. Mit solchen Ohren hört man die ganze Welt.
+10. Der könnte meinen schweren Sack tragen.

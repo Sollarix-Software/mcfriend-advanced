@@ -15,3 +15,5 @@
 12. Je faisais juste une sieste ! [взгляд прищур] [тебе]
 13. Bien caché, hein ? [взгляд прищур] [тебе]
 14. On bouge ! Mais toi d'abord. [взгляд прищур] [тебе]
+15. Je secoue la terre et je te suis ! [взгляд радость] [тебе]
+16. J’ai reconnu tes pas et je suis sorti. [взгляд радость] [тебе] [ты пришёл]

@@ -16,3 +16,5 @@
 13. Aqui só tem minério. Da comida eu cuido lá em cima. [тебе]
 14. Segura a ansiedade até a superfície. [тебе]
 15. Primeiro sair, depois comida. [тебе]
+16. Não dá pra talhar almoço na pedra. [тебе]
+17. Aqui embaixo só dá pra caçar morcego. [охота] [тебе]

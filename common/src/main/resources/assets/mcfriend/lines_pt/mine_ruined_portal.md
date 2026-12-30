@@ -9,3 +9,5 @@
 6. A dona dizia que o pessoal usa esses portões pra entrar no Inferno. [взгляд обычный]
 7. É um portão pro Inferno, só que destruído.
 8. Portões assim não são pra mim. [взгляд грусть]
+9. E se do outro lado só tiver escombros também?
+10. Alguém deixou o portal pela metade. [взгляд грусть]

@@ -33,3 +33,5 @@
 30. Oups. Je vois quelqu'un dans le noir. [тебе] [кто-то] [в темноте] [взгляд страх]
 31. Un ennemi dans le noir, là-bas. Allons pas par là. [тебе] [кто-то] [в темноте] [туда]
 32. Quelqu'un dans le noir. J'ai peur. [тебе] [кто-то] [в темноте] [взгляд страх]
+33. Il a l’air loin, ce zombie, à l’entendre ? [тебе] [зомби]
+34. J’entends des os, mais je vois pas l’archer. [тебе] [скелет]

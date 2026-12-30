@@ -16,3 +16,5 @@
 13. About time. I've been waiting forever.
 14. And there's lunch.
 15. Aha! Found it!
+16. My lunch is getting away!
+17. Quiet, I'll scare dinner off. [взгляд прищур] [голос спокойно]

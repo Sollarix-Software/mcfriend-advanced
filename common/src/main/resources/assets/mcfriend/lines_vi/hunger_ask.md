@@ -16,3 +16,5 @@
 13. Không có gì ăn được trong túi à? [тебе]
 14. Còn ít phút nữa là mình ăn cỏ. Ném cho mình một khúc xương, được không? [тебе]
 15. Thức ăn. Mình. Bây giờ. [тебе]
+16. Cho mình xin một miếng nhỏ nhé? [тебе]
+17. Bụng mình hỏi bao giờ ăn trưa. [тебе]

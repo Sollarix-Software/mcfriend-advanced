@@ -33,3 +33,5 @@
 30. Ối. Mình thấy một người trong bóng tối. [тебе] [кто-то] [в темноте] [взгляд страх]
 31. Kẻ thù trong bóng tối. Đừng đi lối đó. [тебе] [кто-то] [в темноте] [туда]
 32. Ai đó trong bóng tối. Mình sợ. [тебе] [кто-то] [в темноте] [взгляд страх]
+33. Nghe tiếng thì thây ma đó ở xa không? [тебе] [зомби]
+34. Nghe tiếng xương mà chẳng thấy cung thủ. [тебе] [скелет]

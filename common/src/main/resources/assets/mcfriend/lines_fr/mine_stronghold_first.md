@@ -11,3 +11,5 @@
 8. C'est si calme et si vide... [впервые] [взгляд настороженный]
 9. Tant de couloirs et de portes ! [впервые]
 10. Reste près de moi, cet endroit est un vrai labyrinthe. [тебе] [впервые] [взгляд настороженный]
+11. Une porte à chaque tournant ! [впервые]
+12. Qui construit une forteresse sans fenêtres ? [впервые]

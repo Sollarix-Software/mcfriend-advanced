@@ -16,3 +16,5 @@
 13. Je sens la chaleur. Je laisse ce minerai tranquille. [тебе]
 14. De la lave, juste derrière le minerai. Je le fais pas. [тебе] [взгляд страх]
 15. Ma maîtresse me l'a appris : pierre tiède, lave à côté. [тебе]
+16. Si je casse ce minerai, la lave va jaillir ici ! [тебе] [взгляд испуг]
+17. {ore} {where} retient encore la lave. [тебе]

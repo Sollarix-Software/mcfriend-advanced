@@ -16,3 +16,5 @@
 13. Que chato. Essa comida é minha! [тебе]
 14. Ei! Eu tô morrendo de fome aqui! [тебе]
 15. Devolve minha presa! [тебе]
+16. Quem correu e quem pegou? [охота] [тебе]
+17. Devolve meu almoço já! [тебе] [взгляд злость] [голос злой]

@@ -2,3 +2,5 @@
 1. Ronrona perto do fogo. [мурчит]
 2. Ronrona baixinho ao seu lado. [мурчит]
 3. Senta bem perto e ronrona. [мурчит]
+4. Ronrona no ritmo da respiração. [мурчит]
+5. Fecha os olhos e ronrona baixinho. [мурчит]

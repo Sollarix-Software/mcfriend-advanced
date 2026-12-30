@@ -10,3 +10,5 @@
 6. Grita tão alto que meus ouvidos estalam.
 7. Metendo o nariz onde não deve.
 8. Parece que ela dá leite. Mas deixa isso pra lá...
+9. Essa sobe montanha sem escada.
+10. Dá passagem, eu já dei.

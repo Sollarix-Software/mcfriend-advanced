@@ -8,3 +8,5 @@
 6. Bleuté.
 7. Plutôt chouette.
 8. On dit qu'il est utile. Mais moi, je suis plus utile.
+9. Allay, tu me trouves un deuxième poisson ?
+10. Il danserait si je ronronnais ?

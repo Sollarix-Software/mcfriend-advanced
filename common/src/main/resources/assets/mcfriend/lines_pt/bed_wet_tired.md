@@ -11,3 +11,5 @@
 8. Tão cansado que nem tô resmungando. Quase.
 9. Água em cima, água embaixo, e eu nem ligo. Vou dormir.
 10. Muda a cama de lugar, vai? Eu não consigo.
+11. O sono tá ganhando da chuva…
+12. Torço o rabo de manhã.

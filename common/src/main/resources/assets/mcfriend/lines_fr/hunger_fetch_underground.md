@@ -16,3 +16,5 @@
 13. Rien que du minerai ici. Je m'occupe de la nourriture en surface. [тебе]
 14. Patiente jusqu'à la surface. [тебе]
 15. D'abord dehors, la nourriture après. [тебе]
+16. On taille pas un repas dans la pierre. [тебе]
+17. Ici on peut juste chasser les chauves-souris. [охота] [тебе]

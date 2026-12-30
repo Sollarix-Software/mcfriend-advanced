@@ -16,3 +16,5 @@
 13. Tô esperando há séculos. Vai dividir comida? [тебе]
 14. Você tá aqui! Mas trouxe comida? [тебе]
 15. Esperei tanto. Principalmente por comida. [тебе]
+16. Tô com tanta fome que ouvi seus passos a cem blocos. [тебе]
+17. Trouxe comida, espero? [тебе] [взгляд грусть] [голос ворчит]

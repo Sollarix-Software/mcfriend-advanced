@@ -16,3 +16,5 @@
 13. Rends le minerai, ça va devenir mon fer. [взгляд недовольный] [тебе]
 14. C'est mon minerai, en fait. Rends-le. [взгляд недовольный] [тебе]
 15. Hé ! Il est encore en train de fondre ! Remets-le. [взгляд недовольный] [тебе]
+16. Hé, mon combustible brûle pour rien ! [взгляд злость] [голос злой] [тебе]
+17. Je fais fondre quoi sans minerai ? [взгляд недовольный] [тебе]

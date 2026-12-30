@@ -11,3 +11,5 @@
 8. Ich dreh um. Hab jetzt ein neues Bett.
 9. Na gut. Dann eben ein anderes.
 10. Fast wär ich in einem fremden eingepennt.
+11. Kehrtwende, das Schlafzimmer liegt andersrum!
+12. Einmal gegähnt und schon hab ich ein anderes Bett.

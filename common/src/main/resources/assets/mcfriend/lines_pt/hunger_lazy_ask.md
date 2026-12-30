@@ -16,3 +16,5 @@
 13. Um petisco ia bem, mas andar dá trabalho. [тебе]
 14. De amigo pra amigo: tem comida? [тебе]
 15. Eu iria sozinho, mas e se você tiver? Você não ia negar, né? [тебе]
+16. Aqui tem entrega de comida? [тебе] [взгляд радость] [голос спокойно]
+17. Preguiça de levantar, joga um pedaço? [тебе]

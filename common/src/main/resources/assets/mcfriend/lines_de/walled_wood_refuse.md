@@ -10,3 +10,5 @@
 7. Ich geh nicht. Du mauerst mich bestimmt wieder ein. [взгляд обида]
 8. Welches Holz? Ich hab mich von deinem Streich noch nicht erholt. [взгляд злость]
 9. Entschuldige dich erst. Dann reden wir über Holz. [взгляд обида]
+10. Kein Holz für deine Wände. [взгляд злость]
+11. Nach dem Käfig nimm selbst die Axt. [взгляд обида]

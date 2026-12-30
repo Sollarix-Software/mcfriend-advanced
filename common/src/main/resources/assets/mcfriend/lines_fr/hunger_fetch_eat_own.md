@@ -15,3 +15,5 @@
 12. un morceau. promis. [тебе] [взгляд прищур] [голос спокойно]
 13. moi aussi je meurs de faim. je vais manger un peu. [тебе]
 14. le reste est à toi, vraiment. [тебе]
+15. J’ai goûté, ça se mange. [тебе] [взгляд прищур] [голос спокойно]
+16. On va dire que c’est ma part de chasseur. [охота] [тебе]

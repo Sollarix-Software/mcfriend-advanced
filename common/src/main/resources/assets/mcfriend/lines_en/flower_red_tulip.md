@@ -11,3 +11,5 @@
 58. Thanks! You've got an eye for flowers. [взгляд радость] [тебе]
 59. You're the best! Thanks! [взгляд радость] [тебе]
 60. Staring at it and grinning like an idiot. [взгляд радость] [тебе]
+61. A ripe cherry on a stem! [взгляд радость] [тебе]
+62. Look how those petals glow in the light! [взгляд удивление] [тебе]

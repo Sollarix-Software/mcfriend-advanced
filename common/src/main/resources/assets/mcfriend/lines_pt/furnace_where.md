@@ -16,3 +16,5 @@
 13. Tenho uma fornalha. Qual é o lugar dela? [взгляд вопрос] [тебе]
 14. Vou fundir um pouco de ferro. Onde coloco a fornalha? [взгляд вопрос] [тебе]
 15. Hora de fundir ferro. Onde vai ficar a fornalha? [взгляд вопрос] [тебе]
+16. Em que canto vamos nos aquecer? [взгляд вопрос] [тебе]
+17. Onde tem um bloco livre pra fornalha? [взгляд вопрос] [тебе]

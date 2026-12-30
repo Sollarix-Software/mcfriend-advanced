@@ -11,3 +11,5 @@
 8. Ma maîtresse s'en servait pour enchanter des livres.
 9. Tu vois ? Du lapis ! Je l'ai eu ! [тебе]
 10. Pas du charbon, pas du fer. C'est bleu !
+11. Le lapis va me bleuir les pattes ?
+12. Je savais pas qu’on pouvait miner le ciel !

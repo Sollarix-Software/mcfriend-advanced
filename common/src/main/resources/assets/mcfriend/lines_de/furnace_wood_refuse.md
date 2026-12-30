@@ -13,3 +13,5 @@
 10. Du nimmst meine Sachen, und ich hol dir Holz? Auf keinen Fall. [взгляд злость] [тебе]
 11. Hack's selbst. Ich bin beschäftigt: mit Beleidigtsein. [взгляд прищур] [тебе]
 12. Keine Stämme, bis du dich entschuldigst. [взгляд обида] [тебе]
+13. Hol dir das Holz doch auch aus meinem Ofen! [взгляд злость] [тебе]
+14. Die Axt ruht, ich schmolle noch. [взгляд обида] [тебе]

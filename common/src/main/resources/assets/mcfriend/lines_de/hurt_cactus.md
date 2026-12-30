@@ -9,3 +9,5 @@
 6. Das tut weh! Ich mag keine Kakteen mehr.
 7. Mein Fell! Der hat direkt durchs Fell gestochen! [тебе]
 8. Mann, Wüste. Nichts als Stacheln.
+9. Kaktus, ich hab dich nicht mal umarmt!
+10. Nur gestreift und schon piekst die ganze Seite.

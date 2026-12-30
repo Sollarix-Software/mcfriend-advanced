@@ -11,3 +11,5 @@
 167. So eine zarte Farbe. Gefällt mir. [взгляд радость] [тебе]
 168. Ich stopf ihn in die Tasche. Falls er reinpasst. [взгляд прищур] [голос спокойно] [тебе]
 169. Jetzt hab ich Flieder! [взгляд радость] [тебе] [первый такой]
+170. Suchen wir eine Blüte mit fünf Blättern? [взгляд радость] [тебе]
+171. Den Flieder hab ich schon von Weitem gerochen. [взгляд прищур] [тебе]

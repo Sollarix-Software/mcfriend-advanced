@@ -16,3 +16,5 @@
 12. Will nicht. Was, wenn da auch Wasser ist?
 13. Nein. Denk erst mal darüber nach, was du getan hast. [взгляд прищур]
 14. Nach dem Wasser? Ich geh nirgendwohin.
+15. Ich bin dir schon mal gefolgt und wurde klatschnass.
+16. Solange ich tropfe, rühr ich mich nicht.

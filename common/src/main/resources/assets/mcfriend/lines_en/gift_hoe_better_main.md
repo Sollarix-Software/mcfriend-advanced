@@ -16,3 +16,5 @@
 13. Now *this* is a gift! This one's active duty, mine's reserve. [взгляд радость] [тебе]
 14. Better than mine! The missus would be jealous. [взгляд радость] [тебе]
 15. Thanks! Now I've got a hoe that actually works. [взгляд радость] [тебе]
+16. This hoe’s itching to get into the dirt! [взгляд радость] [тебе]
+17. I’ll put mine aside, this one handles better. [взгляд обычный] [тебе]

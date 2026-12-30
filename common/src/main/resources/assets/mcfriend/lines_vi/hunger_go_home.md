@@ -16,3 +16,5 @@
 13. Mình nóng lòng muốn về nhà.
 14. Chân nó đang tự mang mình về nhà.
 15. Cố lên, bụng. Sắp tới rồi.
+16. Bụng đói thì chỉ biết đường về nhà. [взгляд обычный] [голос спокойно]
+17. Biết đâu trong rương còn sót gì đó.

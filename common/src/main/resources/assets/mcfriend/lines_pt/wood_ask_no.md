@@ -9,3 +9,5 @@
 6. Tá, deixa crescer. [взгляд обычный]
 7. Não vou. Procuro mais longe. [взгляд обычный]
 8. Então acho que não vou mexer. [взгляд обычный]
+9. Que continue a crescer. [взгляд обычный]
+10. Vou evitar as tuas árvores. [тебе]

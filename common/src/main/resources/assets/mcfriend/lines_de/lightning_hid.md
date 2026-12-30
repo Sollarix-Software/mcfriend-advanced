@@ -4,3 +4,5 @@
 1. Ich hab mich nicht versteckt. [тебе]
 2. Ich saß nur hier. [тебе]
 3. Ich hätte auch ohne den Blitz hier sitzen können. [тебе]
+4. Ich hab nach Staub geschaut. [тебе]
+5. Von hier sieht man das Gewitter besser. [тебе]

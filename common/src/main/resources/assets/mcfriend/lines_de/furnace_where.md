@@ -16,3 +16,5 @@
 13. Hab einen Ofen. Wo ist sein Platz? [взгляд вопрос] [тебе]
 14. Ich will Eisen schmelzen. Wo stell ich den Ofen hin? [взгляд вопрос] [тебе]
 15. Zeit, Eisen zu schmelzen. Wo kommt der Ofen hin? [взгляд вопрос] [тебе]
+16. In welcher Ecke wärmen wir uns auf? [взгляд вопрос] [тебе]
+17. Wo ist noch ein Block für den Ofen frei? [взгляд вопрос] [тебе]

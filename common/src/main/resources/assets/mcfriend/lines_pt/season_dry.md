@@ -2,3 +2,5 @@
 1. A estação seca começou.
 2. Agora a chuva vai ser mais rara.
 3. Parece que a época seca tá começando.
+4. Estação seca, o paraíso dos gatos!
+5. Agora vamos ter de procurar poças.

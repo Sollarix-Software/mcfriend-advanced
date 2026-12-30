@@ -10,3 +10,5 @@
 8. On y est ! Je t'en dois une. [взгляд радость] [тебе]
 9. À la maison, c'est pas effrayant. Merci ! [взгляд радость] [тебе]
 10. Bon, je suis rentré. Bonne nuit ! [взгляд радость] [тебе]
+11. Enfin notre porte, merci ! [взгляд радость] [тебе]
+12. À la maison, je connais même les ombres. [взгляд радость] [тебе]

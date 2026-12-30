@@ -10,3 +10,5 @@
 8. Ufa, foi por pouco. [взгляд удивление]
 9. Tenta de novo! [взгляд прищур]
 10. Desviei por um triz! [взгляд испуг]
+11. Já tô aqui do lado! [взгляд прищур]
+12. Passou entre os bigodes! [взгляд удивление]

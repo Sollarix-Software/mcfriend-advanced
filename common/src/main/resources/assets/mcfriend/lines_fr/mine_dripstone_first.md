@@ -9,3 +9,5 @@
 6. Ça goutte même ici. T'entends ? Plic-ploc. [тебе] [впервые] [взгляд радость]
 7. Je me demande combien de temps elles ont mis à pousser ? [впервые] [взгляд вопрос] [голос вопрос]
 8. Sans blague ! On dirait que la grotte fond. [впервые]
+9. La grotte a des crocs qui poussent ! [впервые]
+10. Et si ces deux pointes se rejoignaient ? [впервые]

@@ -7,3 +7,5 @@
 6. Oai ghê. Sướng như lợn ăn no… Hay người ta nói thế nào ấy nhỉ?
 7. Mình thích lợn, chúng không nói dối. Ít nhất là với mình. Mình có biết tiếng lợn đâu. Nhưng con này á? Mình tin nó!
 8. Cậu làm gì thế? Sao bừa bộn như chuồng lợn vậy?
+9. Cái mõm trông như hai cái nút.
+10. Đuôi xoăn như lò xo kìa!

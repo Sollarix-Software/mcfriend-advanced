@@ -11,3 +11,5 @@
 8. Ai, água! Tô indo. [взгляд испуг]
 9. Pra debaixo do telhado! Agora! [взгляд испуг]
 10. Não suporto chuva. [взгляд недовольный]
+11. Pingou no nariz, vou parar! [взгляд недовольный]
+12. A floresta que beba, vou pra um lugar seco. [взгляд обычный]

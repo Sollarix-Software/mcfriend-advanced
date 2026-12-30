@@ -16,3 +16,5 @@
 13. Ich muss ständig an die Mine denken. Gehen wir? [тебе]
 14. Bring mir das Minen bei. Gehen wir? [тебе]
 15. Meine Pfoten jucken nach der Mine. Gehen wir? [тебе] [взгляд радость]
+16. Wer findet zuerst Eisen in der Mine? [тебе]
+17. Zeigst du mir, wie man Diamanten findet? [тебе]

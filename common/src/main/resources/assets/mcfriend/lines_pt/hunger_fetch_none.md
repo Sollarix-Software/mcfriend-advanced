@@ -16,3 +16,5 @@
 13. voltei de patas vazias. [тебе]
 14. desculpa, sem sorte. [тебе]
 15. da próxima vez com certeza. [тебе]
+16. Nada, nem uma migalha. [тебе]
+17. Trazia até o cheiro, mas nem isso achei. [тебе]

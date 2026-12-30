@@ -9,3 +9,5 @@
 6. Mình sẽ đợi cho đến khi nó lên. [взгляд обычный]
 7. Lá cây không đánh bại gì. [взгляд недовольный]
 8. Tụi mình sẽ chờ cho nó qua. Mưa không kéo dài mãi. [взгляд обычный]
+9. Tạm mượn cây này làm ô. [взгляд прищур]
+10. Mình nép sát thân cây thêm chút. [взгляд обычный]

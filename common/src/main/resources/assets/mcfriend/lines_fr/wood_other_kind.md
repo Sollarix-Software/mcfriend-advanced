@@ -9,3 +9,5 @@
 6. Ceux-là poussent pas ici. J'apporte ce qui pousse. [взгляд обычный] [тебе]
 7. L'arbre arrive. Juste pas *ton* arbre. [взгляд прищур] [тебе]
 8. Les tiens sont pas là. Bah, du bois, c'est du bois. [взгляд обычный] [тебе]
+9. Il manque ton essence de bois, je vais choisir. [взгляд обычный] [тебе]
+10. Du bois d’une autre couleur, ça va ? [взгляд вопрос] [тебе]

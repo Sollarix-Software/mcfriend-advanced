@@ -15,3 +15,5 @@
 12. Você me deu outro machado? Valeu, vou guardar pra emergências. [взгляд вопрос] [тебе]
 13. Um machado reserva, olha só! Valeu. [взгляд радость] [тебе]
 14. Valeu! Quando o meu quebrar, pego o seu. [взгляд обычный] [тебе]
+15. Vou guardar pra um carvalho bem grosso. [взгляд радость] [тебе]
+16. Agora não preciso voltar da mata por outro machado. [взгляд радость] [тебе]

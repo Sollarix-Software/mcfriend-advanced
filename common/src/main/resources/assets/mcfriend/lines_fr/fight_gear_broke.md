@@ -27,3 +27,5 @@
 25. Me voilà sans arc. [взгляд грусть] [лук]
 26. Faudra faire sans arc, faut croire. [взгляд прищур] [лук]
 27. Bah, je suis pas un grand archer. [взгляд грусть] [лук]
+28. Il reste juste la poignée du bouclier ! [взгляд испуг] [щит]
+29. C’est ma corde d’arc qui a cassé ? [взгляд удивление] [лук]

@@ -16,3 +16,5 @@
 13. Je m'assois, j'attends. L'essentiel, c'est de pas m'endormir trop tôt.
 14. Faut juste tenir jusqu'au noir.
 15. Hé, le ciel, assombris-toi un peu. S'il te plaît.
+16. De garde près de l’oreiller jusqu’au soir.
+17. Soleil, tu en as encore pour longtemps ?

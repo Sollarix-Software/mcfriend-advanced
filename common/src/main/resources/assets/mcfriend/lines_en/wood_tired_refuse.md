@@ -11,3 +11,5 @@
 8. Sleep now, firewood later. [взгляд обычный] [тебе]
 9. I'm gassed. Sorry. [взгляд грусть] [тебе]
 10. Just... not now. Zero energy. [взгляд недовольный] [тебе]
+11. I'm a log myself right now, let me lie here. [взгляд грусть] [тебе]
+12. I need to save up strength for that first swing. [взгляд грусть] [тебе]

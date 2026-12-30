@@ -16,3 +16,5 @@
 13. On a un établi ! [взгляд радость] [тебе]
 14. Fait. Il gêne pas ? [взгляд вопрос] [тебе]
 15. Je l'ai posé. Ça rend bien. [взгляд радость] [тебе]
+16. Établi en place, on peut bricoler. [тебе]
+17. L’établi a enfin son coin. [тебе] [взгляд радость]

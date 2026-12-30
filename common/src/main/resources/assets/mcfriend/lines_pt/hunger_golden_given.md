@@ -16,3 +16,5 @@
 13. Você é generoso! [тебе]
 14. Sem brincadeira. Muito obrigado. [тебе]
 15. Vou guardar no bolso mais fundo. [тебе]
+16. Tem que esconder essa maçã de mim. [тебе]
+17. Minha própria reserva de ouro! [тебе] [взгляд удивление] [голос радость]

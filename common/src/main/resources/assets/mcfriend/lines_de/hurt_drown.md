@@ -9,3 +9,5 @@
 6. Keine Luft mehr! Hoch, schnell!
 7. Ich bin eine Katze, kein Fisch!
 8. Ich hasse Wasser. Jetzt noch mehr.
+9. Rauf, schnell nach oben!
+10. Meine letzte Luftblase ist geplatzt!

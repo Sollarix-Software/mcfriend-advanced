@@ -16,3 +16,5 @@
 13. Got a crafting table! [взгляд радость] [тебе]
 14. Done. Not in the way? [взгляд вопрос] [тебе]
 15. Placed it. Looks nice. [взгляд радость] [тебе]
+16. Table’s in place, ready to craft. [тебе]
+17. The crafting table has its own nook. [тебе] [взгляд радость]

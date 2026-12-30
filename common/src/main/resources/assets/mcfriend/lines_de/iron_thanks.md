@@ -16,3 +16,5 @@
 13. Danke! Ab zum Craften. [взгляд радость] [тебе]
 14. Danke! Hab nicht umsonst gefragt. [взгляд радость] [тебе]
 15. Du bist ein echter Freund. Danke! [взгляд радость] [тебе]
+16. Danke, jetzt reicht das Eisen! [взгляд радость] [тебе]
+17. Du ersparst mir die Suche nach Eisen! [взгляд радость] [тебе]

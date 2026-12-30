@@ -16,3 +16,5 @@
 13. Je peux croquer un bout ? [тебе]
 14. Je te regarde avec des yeux très affamés. [тебе] [взгляд прищур] [голос спокойно]
 15. Au moins une miette. [тебе]
+16. Tu me laisses quel bout ? [тебе]
+17. Tu me gardes la dernière bouchée ? [тебе]

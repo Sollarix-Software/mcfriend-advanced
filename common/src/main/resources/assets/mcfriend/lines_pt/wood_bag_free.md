@@ -7,3 +7,5 @@
 4. Liberou? Toma! [взгляд вопрос] [тебе]
 5. Agora tem espaço. Pega. [взгляд радость] [тебе]
 6. Finalmente! Toma. [взгляд радость] [тебе]
+7. Espaço à medida destes troncos! [тебе] [взгляд радость]
+8. Bolso livre? Aqui está a madeira. [тебе]

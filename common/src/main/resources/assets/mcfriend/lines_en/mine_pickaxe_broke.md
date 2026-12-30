@@ -16,3 +16,5 @@
 13. Left without a pickaxe again.
 14. Pickaxe is finished. [взгляд обычный] [голос спокойно]
 15. Welp, did its job and quit. [взгляд обычный] [голос спокойно]
+16. My pickaxe fell apart in my paws.
+17. And I thought the rock had cracked.

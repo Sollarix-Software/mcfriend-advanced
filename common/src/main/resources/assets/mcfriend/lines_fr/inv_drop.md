@@ -16,3 +16,5 @@
 13. Ça rentre pas. Je jette ce qui m'importe pas. [тебе]
 14. Que ça pourrisse ici. J'ai plus besoin de place. [тебе]
 15. De toute façon, c'est que du bazar. Je le jette. [взгляд обычный] [голос спокойно] [тебе]
+16. Ramasse-le si t’en as besoin. [тебе]
+17. Le sac a gagné, je laisse ça ici. [тебе]

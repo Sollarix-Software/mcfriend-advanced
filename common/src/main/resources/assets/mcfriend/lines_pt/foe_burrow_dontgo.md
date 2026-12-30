@@ -15,3 +15,5 @@
 13. Passou direto. Valeu. [взгляд обида] [тебе]
 14. Tá. Eu saio sozinho. Depois. [взгляд обида] [тебе]
 15. Tem alguém aí?.. [взгляд грусть] [тебе]
+16. Seus passos tão ficando mais baixos! [взгляд грусть] [тебе]
+17. Quem vai me convencer a sair da toca? [взгляд обида] [тебе]

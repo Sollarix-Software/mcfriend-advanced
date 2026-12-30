@@ -15,3 +15,5 @@
 14. Abanando o rabo. Por quê? Não faz sentido. [ручной]
 15. Que menino obediente. [ручной]
 16. Não divido meu peixe. Nem com você. [ручной]
+17. Essa coleira fica-te bem. [ручной]
+18. Uiva, eu canto contigo. [дикий]

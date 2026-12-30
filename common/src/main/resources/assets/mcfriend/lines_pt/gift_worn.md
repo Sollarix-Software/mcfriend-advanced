@@ -16,3 +16,5 @@
 13. Ah, tá totalmente gasta. Valeu mesmo assim! [взгляд грусть] [тебе]
 14. Quase sem durabilidade. Mas valeu! [взгляд обычный] [тебе]
 15. Valeu! Deixa ela trabalhar uma última vez. [взгляд радость] [тебе]
+16. Valeu, vou usar com jeitinho. [взгляд обычный] [тебе]
+17. Se quebrar, não vai pôr a culpa em mim. [взгляд удивление] [тебе]

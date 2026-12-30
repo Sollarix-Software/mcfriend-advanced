@@ -13,3 +13,5 @@
 10. Để mình nghỉ ngơi. Làm ơn.
 11. Chỉ muốn với tới gối của mình, cậu: "theo mình".
 12. Để sau. Hứa đi. Nhưng để sau.
+13. Tớ đi đến cửa còn không nổi. [взгляд грусть]
+14. Trả sức cho tớ trước đã.

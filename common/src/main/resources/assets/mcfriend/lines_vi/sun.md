@@ -15,3 +15,5 @@
 13. Nhìn chằm chằm vào mặt trời không tốt cho cậu. Nhưng mình đặc biệt. Có thể
 14. Cảm ơn cá tuyết trời không mưa
 15. [мурчит] [пауза 1] Mình đâu có rừ rừ!
+16. Lò sưởi vuông trên trời.
+17. Đổi bên phơi nắng thôi.

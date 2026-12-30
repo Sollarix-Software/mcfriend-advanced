@@ -9,3 +9,5 @@
 6. Ele é enorme... Vamos sair daqui! [тебе]
 7. Anda, vamos! [тебе]
 8. Tô com medo, vamos sair daqui! [тебе]
+9. Ele acha a gente pelo som, silêncio! [тебе]
+10. Pra trás, antes que ele sinta nosso cheiro! [тебе]

@@ -16,3 +16,5 @@
 13. Je suis prêt ! Elle est où, la mine, par ici ? [тебе]
 14. Youpi ! Aujourd'hui, on a une mine ! [тебе]
 15. Quelle journée ! En route pour la mine ! [тебе]
+16. La première veine est pour moi ! [тебе]
+17. À la mine ensemble, comme de vrais mineurs ! [тебе]

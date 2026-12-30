@@ -16,3 +16,5 @@
 13. Pois é. E eu queria tanto. [тебе] [взгляд обида]
 14. Entendido. Hoje não. [тебе] [взгляд обычный]
 15. Tá, eu peço outro dia. [тебе] [взгляд обычный]
+16. Então a picareta tá de folga hoje. [тебе]
+17. E se os diamantes lá embaixo sentirem nossa falta? [тебе]

@@ -11,3 +11,5 @@
 78. Die hübscheste weiße Blume! [взгляд радость] [тебе]
 79. Ich steck sie in die Tasche. Ganz vorsichtig. [взгляд обычный] [голос спокойно] [тебе]
 80. Weiß! Meine Lieblingsfarbe. [взгляд радость] [тебе]
+81. Eine Schneeflocke am grünen Stiel! [взгляд радость] [тебе]
+82. Für die Blütenblätter muss ich mir die Pfoten waschen. [взгляд обычный] [тебе]

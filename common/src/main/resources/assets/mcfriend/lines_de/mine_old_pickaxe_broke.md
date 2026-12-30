@@ -16,3 +16,5 @@
 13. Gesprungen... Ganz zerfallen.
 14. Ich hab die Spitzhacke der Besitzerin nicht mehr...
 15. Diese Spitzhacke werd ich nicht vergessen.
+16. Ich wollte ihre Spitzhacke so gern bewahren.
+17. Tut mir leid, Frauchen, ich konnte sie nicht schützen.

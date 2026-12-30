@@ -9,3 +9,5 @@
 6. That's not snow, it's a trap!
 7. Ow, so cold! I don't like this kind of snow.
 8. I'm shivering all over...
+9. There's snow down my neck!
+10. My whiskers clink when I shiver.

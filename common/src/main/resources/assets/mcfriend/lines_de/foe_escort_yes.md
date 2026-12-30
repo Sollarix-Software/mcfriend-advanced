@@ -10,3 +10,5 @@
 8. Danke! Wir sind unterwegs. [взгляд радость] [тебе]
 9. Wusste, dass du mich nicht im Stich lässt! [взгляд радость] [тебе]
 10. Oh, komm, beeilen wir uns! [взгляд радость] [тебе]
+11. Dann bleib ich dicht bei dir! [взгляд радость] [тебе]
+12. Los, meine Pfoten sind schon warm! [взгляд радость] [тебе]

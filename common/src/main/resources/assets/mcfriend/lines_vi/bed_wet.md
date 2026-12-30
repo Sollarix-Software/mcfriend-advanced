@@ -11,3 +11,5 @@
 8. Mình có thể dùng mái hiên. Một mái hiên đơn giản. Mình có đòi hỏi quá nhiều không?
 9. Giường đẹp đấy. Nhưng ướt.
 10. Đây không phải giường, đây là bể cá.
+11. Giọt mưa tạo vòng tròn trên gối rồi.
+12. Chăn ướt vắt ra nước luôn!

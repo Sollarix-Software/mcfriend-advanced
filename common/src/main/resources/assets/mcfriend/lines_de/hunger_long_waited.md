@@ -16,3 +16,5 @@
 13. Ich warte schon ewig. Teilst du Essen? [тебе]
 14. Du bist da! Aber hast du Essen mitgebracht? [тебе]
 15. So lange gewartet. Vor allem aufs Essen. [тебе]
+16. Vor Hunger hör ich dich hundert Blöcke weit. [тебе]
+17. Du hast hoffentlich Essen dabei? [тебе] [взгляд грусть] [голос ворчит]

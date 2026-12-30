@@ -11,3 +11,5 @@
 8. Cortar com o quê? Sem machado. [взгляд недовольный] [тебе]
 9. Me joga um machado, vai? [взгляд вопрос] [тебе]
 10. Me dá um machado que eu trago mais rápido! [взгляд радость] [тебе]
+11. Me empresta um machado pra umas duas árvores? [взгляд вопрос] [тебе]
+12. Lenhador presente, machado ausente. [взгляд грусть] [тебе]

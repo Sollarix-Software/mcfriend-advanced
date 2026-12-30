@@ -7,3 +7,5 @@
 6. Comment ils respirent sous l'eau ? J'ai essayé une fois. Ça a pas marché. Pourtant j'ai vraiment essayé fort. [тебе]
 7. Je vais te manger. Dès que t'auras baissé ta garde.
 8. Mets-le dans un seau, celui-là.
+9. Ça frétille, ces nageoires.
+10. Un petit coup d’épuisette suffirait.

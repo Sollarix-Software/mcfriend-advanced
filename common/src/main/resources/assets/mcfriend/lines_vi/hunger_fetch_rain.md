@@ -16,3 +16,5 @@
 13. Khi nó khô, sau đó hỏi. [тебе]
 14. Đi săn ướt à? Không, cảm ơn. [охота] [тебе]
 15. Đừng đi săn dưới mưa. [охота] [тебе]
+16. Đợi người ta vắt khô bầu trời đã. [тебе]
+17. Ướt thế này chỉ tìm được cá thôi. [тебе]

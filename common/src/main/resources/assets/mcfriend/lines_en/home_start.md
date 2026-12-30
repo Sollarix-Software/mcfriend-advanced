@@ -57,3 +57,5 @@
 40. Kinda dangerous to live here, don't ya think? [заброшенная шахта] [смотрит на вещи]
 41. Good spot for a house. And a portal right next door! [разрушенный портал] [смотрит на вещи]
 42. [взгляд прищур] [голос ворчит] We livin' next to a busted Nether portal?! [взгляд радость] [голос спокойно] AWESOME! [разрушенный портал] [смотрит на вещи]
+43. Will you save me a little corner? [строит сам] [смотрит на вещи]
+44. Are we sure we’re the first ones living here? [взгляд настороженный] [пещера]

@@ -12,3 +12,5 @@
 9. With my hands? Yeah right. I'll make an axe. [взгляд прищур] [тебе]
 10. I still need my paws. I'll make an axe. [взгляд радость] [тебе]
 11. I'll handle it myself. [взгляд радость] [тебе]
+12. No need to order an axe, I can make one. [тебе]
+13. My axe starts with a stick. [тебе]

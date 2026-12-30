@@ -16,3 +16,5 @@
 13. Me mostra, que eu coloco. [взгляд обычный] [тебе]
 14. Certo, você que manda. [взгляд радость] [тебе]
 15. Vai, me surpreende. [взгляд прищур] [тебе]
+16. Aponta com a pata onde eu ponho. [взгляд обычный] [тебе]
+17. Tá, tô olhando bem. [взгляд прищур] [тебе]

@@ -16,3 +16,5 @@
 13. Die Augen fallen von allein zu. Ich geh, solange ich noch kann.
 14. Fass mich nicht an. Ich geh schlafen.
 15. Ende. Schlafen. Dringend.
+16. Ich schaff nicht mal mehr einen ganzen Gähner.
+17. Morgen mach ich weiter, jetzt brauch ich Schlaf.

@@ -7,3 +7,5 @@
 6. Why is a snowman Alive anyway?
 7. Seriously though. If you squint... you're kinda... actually, nah. Still a frostbitten weirdo.
 8. He's got this cold, dead stare.
+9. The snow’s throwing itself!
+10. Winter follows in his footsteps.

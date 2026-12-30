@@ -15,3 +15,5 @@
 12. C'est pas juste. [тебе]
 13. Belle amitié. [тебе]
 14. De rien, alors. [тебе]
+15. Tu me laisses même pas un bout de queue ? [тебе]
+16. La prochaine fois, j’avale tout de suite. [тебе]

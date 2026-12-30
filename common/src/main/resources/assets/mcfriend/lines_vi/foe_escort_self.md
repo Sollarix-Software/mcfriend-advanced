@@ -15,3 +15,5 @@
 13. Nhà gần rồi! Cảm ơn đã đi cùng mình. [тебе]
 14. Mình ổn rồi, cảm ơn! Cậu là người thật. [тебе]
 15. Cảm ơn! Không đáng sợ từ đây. [тебе]
+16. Nhận ra đường rồi, mình chạy nốt đây! [тебе]
+17. Cảm ơn, từ đây chân mình tự tìm được đường về. [тебе]

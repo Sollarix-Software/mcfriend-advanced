@@ -11,3 +11,5 @@
 8. Hier riecht's nach altem Papier. [взгляд обычный]
 9. Guck dir die ganzen Spinnweben an den Regalen an... [взгляд настороженный]
 10. Ein ganzer Raum voller Bücher unter der Erde!
+11. Gibt's hier ein Buch über Katzen?
+12. Konnte hier jemand im Dunkeln lesen?

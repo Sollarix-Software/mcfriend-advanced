@@ -11,3 +11,5 @@
 9. [пауза 1] Meu pelo tá todo eletrizado. Não encosta, vai levar choque. [тебе]
 12. Miau! [прячется] [есть укрытие]
 14. [пауза 1] E se cair num peixe? Peixe grelhado na hora?
+15. [пауза 1] Até meus bigodes deram um pulo!
+16. [пауза 1] O céu rachou no meio?!

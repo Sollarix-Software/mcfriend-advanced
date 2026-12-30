@@ -9,3 +9,5 @@
 6. Tá. Você deu permissão. [взгляд прищур] [тебе]
 7. Ótimo. Tô indo. [взгляд обычный] [тебе]
 8. Considera feito. [взгляд обычный] [тебе]
+9. Obrigado, agora posso começar. [тебе] [взгляд радость]
+10. Com licença do dono, vou começar! [тебе]

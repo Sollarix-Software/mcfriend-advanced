@@ -11,3 +11,5 @@
 8. Du bist zu schnell für eine müde Katze.
 9. Hab dich! Dachte, du hast mich verloren. Oder ich dich.
 10. Lauf nächstes Mal langsamer.
+11. Du machst einen Schritt, ich drei!
+12. Beim Suchen hab ich meine eigene Spur verloren.

@@ -17,3 +17,5 @@
 14. Gà đằng sau hàng rào. Không công bằng. [за преградой]
 15. Mình thấy cậu, lông vũ não. Chỉ cần không thể đạt được cậu. [за преградой]
 16. Hàng rào chắn đường rồi. Hừ. [за преградой]
+17. Gà ơi, mình không cánh thì lên sao đây? [выше]
+18. Ra là bữa trưa lăn xuống tận đó. [ниже]

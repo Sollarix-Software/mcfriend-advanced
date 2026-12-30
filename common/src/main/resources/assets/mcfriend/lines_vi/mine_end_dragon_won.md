@@ -9,3 +9,5 @@
 6. Hoan hô! Tụi mình đã thắng! Ồ, cậu đã thắng. Nhưng mình đã chờ đợi! [тебе]
 7. Mình đã rất lo lắng! Nhưng cậu đã đánh bại con rồng! [тебе]
 8. Con rồng đó ra sao? Lớn? [тебе] [взгляд вопрос] [голос вопрос]
+9. Mình kể cho mọi người ai hạ rồng nhé? [тебе]
+10. Bạn mình hạ được cả một con rồng! [тебе]

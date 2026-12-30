@@ -9,3 +9,5 @@
 6. Komm lebend zurück, verstanden? [тебе]
 7. Schade, dass ich nicht mitkann. [тебе]
 8. Pass auf dich auf da unten, im Nether. [тебе]
+9. Bei dem Summen werd ich dich vermissen. [тебе]
+10. Vergiss den Rückweg aus dem Nether nicht. [тебе]

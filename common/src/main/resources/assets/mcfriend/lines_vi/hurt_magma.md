@@ -9,3 +9,5 @@
 6. Nó phát sáng và mình bước lên nó. Thông minh, phải không?
 7. Khối nóng! Đừng đến đây! [тебе]
 8. Ai lại để thứ này trên sàn chứ?
+9. Mình giẫm lên chảo à?!
+10. Có mùi chân mèo cháy khét!

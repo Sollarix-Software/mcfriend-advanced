@@ -44,3 +44,5 @@
 42. Como é que eu me escondo atrás disso? [взгляд вопрос] [тебе] [щит]
 43. Pesado. Ainda não sei como. [взгляд вопрос] [тебе] [щит]
 44. Primeiro aprendo, depois pego. [взгляд вопрос] [тебе] [щит]
+45. Minha pata treme só de segurar essa espada. [взгляд обычный] [тебе] [железный]
+46. Me ensina a espiar por cima do escudo? [взгляд вопрос] [тебе] [щит]

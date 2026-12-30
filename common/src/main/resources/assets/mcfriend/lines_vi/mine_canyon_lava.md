@@ -9,3 +9,5 @@
 6. Đừng rơi, dung nham dưới đó! [тебе]
 7. Dưới đó nóng quá, mình thấy dung nham. [тебе]
 8. Dung nham dưới kia! Tránh xa mép vực ra. [тебе]
+9. Đừng nhoài ra, có dung nham đấy! [тебе]
+10. Con sông màu cam bên dưới là dung nham. [тебе]

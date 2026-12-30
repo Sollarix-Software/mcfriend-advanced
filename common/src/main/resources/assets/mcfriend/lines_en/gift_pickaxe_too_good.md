@@ -16,3 +16,5 @@
 13. Gold? Waste of good stone to dig with that. Here. [взгляд прищур] [золотая] [тебе]
 14. Diamond? I'm afraid to even hold it. Here. [взгляд испуг] [алмазная] [тебе]
 15. Whoa, heavy much! Not for these paws. Here. [взгляд удивление] [незеритовая] [тебе]
+16. All I can do with that pick is admire it. [взгляд удивление] [тебе]
+17. I need more practice, take the pick back. [взгляд грусть] [тебе]

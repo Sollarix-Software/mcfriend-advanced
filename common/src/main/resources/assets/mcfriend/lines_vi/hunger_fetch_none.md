@@ -16,3 +16,5 @@
 13. Trở lại với bàn chân trống rỗng. [тебе]
 14. Xin lỗi, không có may mắn. [тебе]
 15. Lần sau chắc chắn. [тебе]
+16. Trống trơn, một vụn cũng chẳng thấy. [тебе]
+17. Muốn mang chút mùi về mà đến mùi cũng không có. [тебе]

@@ -17,3 +17,5 @@
 13. Perfeito. Casa, e sem você. [взгляд недовольный] [голос ворчит] [тебе]
 14. Pra casa? Eu já ia mesmo! [взгляд недовольный] [голос ворчит] [тебе]
 15. Indo pra casa. Hmpf. [взгляд обида] [голос ворчит] [тебе]
+16. Pois vou ficar de bico em casa! [взгляд обида] [голос ворчит] [тебе]
+17. Tô indo, nem pense em me chamar de volta. [взгляд злость] [тебе]

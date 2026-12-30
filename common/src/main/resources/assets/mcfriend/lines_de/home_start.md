@@ -57,3 +57,5 @@
 40. Ziemlich gefährlich, hier zu wohnen, findest du nicht? [заброшенная шахта] [смотрит на вещи]
 41. Guter Platz für ein Haus. Und gleich nebenan ein Portal! [разрушенный портал] [смотрит на вещи]
 42. [взгляд прищур] [голос ворчит] Wir wohnen neben einem kaputten Netherportal?! [взгляд радость] [голос спокойно] WAHNSINN! [разрушенный портал] [смотрит на вещи]
+43. Lässt du mir eine kleine Ecke frei? [строит сам] [смотрит на вещи]
+44. Sind wir hier wirklich die ersten Bewohner? [взгляд настороженный] [пещера]

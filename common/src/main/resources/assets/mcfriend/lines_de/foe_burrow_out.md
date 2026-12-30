@@ -15,3 +15,5 @@
 12. Hab nur ein Nickerchen gemacht! [взгляд прищур] [тебе]
 13. Gut versteckt, oder? [взгляд прищур] [тебе]
 14. Los geht's! Aber du zuerst. [взгляд прищур] [тебе]
+15. Kurz die Erde abschütteln und ich bin dabei! [взгляд радость] [тебе]
+16. Ich hab deine Schritte erkannt und bin rausgekommen. [взгляд радость] [тебе] [ты пришёл]

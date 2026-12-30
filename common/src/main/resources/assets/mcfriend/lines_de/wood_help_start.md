@@ -10,3 +10,5 @@
 7. Meiner ist der da drüben. [взгляд обычный]
 8. Ich fang jetzt an! [взгляд радость]
 9. Okay, los geht's. [взгляд радость]
+10. Hab mir einen dicken Stamm ausgesucht. [взгляд прищур]
+11. Ich fang mit dem daneben an. [взгляд обычный]

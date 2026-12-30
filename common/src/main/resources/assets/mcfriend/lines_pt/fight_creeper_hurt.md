@@ -14,3 +14,5 @@
 12. [пауза 1] Pra que tanto barulho?! [взгляд злость]
 13. [пауза 1] Devia ter corrido mais rápido. [взгляд грусть]
 14. [пауза 1] Da próxima vez corro pra bem mais longe. [взгляд недовольный]
+15. [пауза 1] Meus bigodes ainda tão vibrando. [взгляд недовольный]
+16. Chamuscou meu flanco! [взгляд испуг]

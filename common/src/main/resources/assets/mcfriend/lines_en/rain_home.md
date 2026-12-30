@@ -20,3 +20,5 @@
 78. Glad we're not stuck in a field.
 79. Smells like... [пауза 1] [взгляд вопрос] by the stove. You cooking something? [тебе]
 80. Home and the rain ain't scary.
+81. Now that's why we built a roof!
+82. Pouring outside, curled up inside.

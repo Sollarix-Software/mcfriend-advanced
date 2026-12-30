@@ -13,3 +13,5 @@
 10. Ça siffle ! Ça siffle ! [взгляд испуг]
 11. Il va éclater ! [взгляд испуг]
 12. Creeper !!! [взгляд испуг]
+13. Une mèche verte sur pattes ! [взгляд испуг]
+14. Loin de ce Creeper, vite ! [взгляд испуг] [тебе]

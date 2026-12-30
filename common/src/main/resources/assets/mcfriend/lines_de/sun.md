@@ -15,3 +15,5 @@
 13. In die Sonne starren ist schlecht für dich. aber ich bin was Besonderes. wahrscheinlich
 14. Kabeljau sei Dank, es regnet nicht
 15. [мурчит] [пауза 1] Ich hab nicht geschnurrt!
+16. Eine eckige Heizung am Himmel.
+17. Jetzt sonne ich die andere Seite.

@@ -5,3 +5,5 @@
 2. Attends-moi ! [тебе]
 3. Hé, moi aussi je remonte ! [тебе]
 4. C'est ennuyeux ici sans toi. J'arrive ! [тебе]
+5. Je remballe et je te rejoins. [тебе]
+6. La pioche dans le sac et je te suis ! [тебе]

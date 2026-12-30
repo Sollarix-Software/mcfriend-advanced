@@ -319,3 +319,5 @@
 6. Azulado.
 7. Tilinta.
 8. Útil, dizem.
+9. Queria asas assim!
+10. Um sininho azul com patinhas!

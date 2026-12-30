@@ -9,3 +9,5 @@
 6. C'est pas de la neige, c'est un piège !
 7. Aïe, tellement froid ! J'aime pas cette neige-là.
 8. Je tremble de partout...
+9. J’ai de la neige dans le cou !
+10. Mes moustaches tintent quand je grelotte.

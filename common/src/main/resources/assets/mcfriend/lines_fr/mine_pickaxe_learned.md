@@ -16,3 +16,5 @@
 13. Voilà, j'ai appris ! À partir de maintenant, on creuse ensemble ! [тебе]
 14. La pioche de ma maîtresse a encore de beaux restes ! [тебе]
 15. Regarde ce que j'ai ! Maintenant, moi aussi je creuse ! [тебе]
+16. Je sais enfin tenir une pioche ! [тебе]
+17. La prochaine pierre est pour moi, j’ai compris ! [тебе]

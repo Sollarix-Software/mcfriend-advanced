@@ -16,3 +16,5 @@
 13. um pedaço. um pedacinho só. [тебе]
 14. ô! comida! [тебе]
 15. tá, pergunto de novo: tem algo pra comer? [тебе]
+16. Ouviu minha barriga pedindo comida de novo? [тебе]
+17. Lembra do meu almoço? [тебе]

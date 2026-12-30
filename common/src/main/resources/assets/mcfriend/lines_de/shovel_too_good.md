@@ -15,3 +15,5 @@
 13. Bist du verrückt? Diamant ist nur für Schätze. Hier. [взгляд удивление] [тебе] [алмазная]
 14. Eine Schaufel aus dem Nether? Die macht mir Angst. Hier. [взгляд испуг] [тебе] [незеритовая]
 15. Damit graben nur Meister. Hier. [взгляд прищур] [тебе] [незеритовая]
+16. Für diese Schaufel bin ich noch zu klein. [тебе]
+17. Nimm sie zurück, ich mach sie noch kaputt. [тебе]

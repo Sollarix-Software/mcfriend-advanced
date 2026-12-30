@@ -16,3 +16,5 @@
 13. Oh, sympa. Je la cache bien. Mais t'as un casse-croûte ? [тебе]
 14. C'est un trésor, pas un dîner. T'as du normal ? [тебе]
 15. Merci, je la garde. Mais y a pas de nourriture normale ? [тебе]
+16. Je cache l’or, t’as du pain ? [тебе]
+17. Trop précieux pour un goûter, t’as du poisson ? [тебе]

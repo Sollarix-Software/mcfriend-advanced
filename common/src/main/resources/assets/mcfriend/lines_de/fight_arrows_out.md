@@ -9,3 +9,5 @@
 7. Na gut, dann geh ich näher ran. [взгляд прищур]
 8. Keine Pfeile mehr! [взгляд недовольный]
 9. Hätte mehr mitnehmen sollen. [взгляд грусть]
+10. Nur noch eine Feder im Köcher! [взгляд удивление]
+11. Warum spanne ich den Bogen ohne Pfeile? [взгляд прищур]

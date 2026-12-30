@@ -7,3 +7,5 @@
 6. As corcovas dele são meio esquisitas. Não que as corcovas dos outros camelos não sejam esquisitas. Mas as dele são simplesmente esquisitas [взгляд прищур]
 7. Ele deve cuspir igual lhama.
 8. As corcovas são bem maneiras.
+9. Cabe nós dois nessa corcova? [тебе]
+10. Pernas maiores que minha cama!

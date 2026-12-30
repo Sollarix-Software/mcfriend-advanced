@@ -16,3 +16,5 @@
 13. no. I'm not talking to you. [тебе]
 14. push me in the water, and expect me to feed you? [тебе] [взгляд злость] [голос злой]
 15. later. right now I'm offended and wet. [тебе]
+16. I’m still dripping and you want food? [тебе]
+17. Go fish where you gave me that bath. [тебе] [взгляд прищур]

@@ -11,3 +11,5 @@
 8. Put it in my pocket. Carefully. [взгляд обычный] [голос спокойно] [тебе]
 9. Yellow! My favorite... today. [взгляд радость] [тебе]
 10. Now I have a flower. Serious business. [взгляд прищур] [голос спокойно] [тебе] [первый такой]
+11. Once it turns white, let's have a blowing contest. [взгляд радость] [тебе]
+12. Is my nose yellow now? [взгляд прищур] [тебе]

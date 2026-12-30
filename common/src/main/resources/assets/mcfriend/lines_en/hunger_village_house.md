@@ -16,3 +16,5 @@
 13. In and out: grab villager food and back home.
 14. Quiet now... villagers won't notice if I nick a little food.
 15. Sheesh, look at me: stealing food from villagers.
+16. Help yourself, Borya, don't be shy.
+17. Can I pay you back in fish, villager?

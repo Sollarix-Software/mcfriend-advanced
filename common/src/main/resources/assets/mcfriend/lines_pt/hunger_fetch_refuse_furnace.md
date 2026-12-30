@@ -16,3 +16,5 @@
 13. Não quero. Meus sentimentos foram feridos. [взгляд обида] [тебе]
 14. Não. Pega você mesmo. [взгляд обида] [тебе]
 15. Depois. Agora tô bravo com você. [взгляд обида] [тебе]
+16. Procura na minha fornalha, você já tem prática. [взгляд прищур] [тебе]
+17. Primeiro vamos acertar aquela história da fornalha. [взгляд обида] [тебе]

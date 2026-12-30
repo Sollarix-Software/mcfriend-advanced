@@ -12,3 +12,5 @@
 9. Vàng! Bây giờ mình là một con mèo giàu có.
 10. Họ làm táo vàng từ cái này!
 11. Ước gì người của mình có thể thấy chuyện này!
+12. Mình đào được một mẩu mặt trời!
+13. Vẫn chưa đủ vàng làm vương miện.

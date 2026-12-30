@@ -21,3 +21,5 @@
 98. Wet cat = angry cat. Remember that. [тебе]
 99. This isn't rain. It's a trial.
 100. At least give me a poncho! [тебе]
+101. Just one block over my head, please!
+102. Can I hide under your chin? [тебе]

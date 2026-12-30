@@ -16,3 +16,5 @@
 13. Prends le butin. [тебе]
 14. T'as creusé si vite que t'en as raté la moitié. Tiens. [тебе] [взгляд прищур]
 15. Tout est à toi. J'ai pas besoin des affaires des autres. [тебе]
+16. Tiens, j’ai ramassé le minerai derrière toi. [тебе]
+17. J’ai failli rapporter ton butin chez moi. [тебе]

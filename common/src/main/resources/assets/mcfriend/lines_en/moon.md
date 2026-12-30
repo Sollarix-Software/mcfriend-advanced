@@ -15,3 +15,5 @@
 13. At least you don't have to squint at it.
 14. So round! [полнолуние]
 15. Full moon... fur standing on end [полнолуние]
+16. The moon follows me everywhere.
+17. That saucer of milk's back in the sky! [полнолуние]

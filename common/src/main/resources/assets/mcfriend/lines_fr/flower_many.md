@@ -11,3 +11,5 @@
 197. J'ai tout un parterre de fleurs maintenant ! [взгляд радость] [тебе]
 198. Ma poche va être pleine de fleurs ! [взгляд радость] [тебе]
 199. Tu veux m'ensevelir sous les fleurs ? [взгляд прищур] [голос спокойно] [тебе]
+200. Tu me vois encore derrière tout ça ? [взгляд удивление] [тебе]
+201. Les abeilles vont me suivre partout. [взгляд прищур] [тебе]

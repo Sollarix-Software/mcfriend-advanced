@@ -10,3 +10,5 @@
 6. Bon. Prudence. Il y a un ours
 7. Un ours. Magnifique. Et effrayant.
 8. Un ours. On dirait qu'il s'en fiche de nous. Tant mieux.
+9. Une congère avec un museau, j’ai failli m’approcher !
+10. Dans la neige, seul son nez le trahit.

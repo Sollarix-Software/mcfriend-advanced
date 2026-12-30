@@ -2,3 +2,5 @@
 1. O inverno tá perto, e tem pouca lenha.
 2. Antes do frio, tem que trazer mais lenha.
 3. A lenha tá pouca. Tem que repor o estoque.
+4. Que vamos queimar quando gelar? [взгляд вопрос]
+5. A lenha não chega para o inverno todo.

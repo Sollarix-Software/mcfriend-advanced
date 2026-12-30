@@ -16,3 +16,5 @@
 13. J'ai hâte d'être à la maison.
 14. Mes pattes me ramènent toutes seules à la maison.
 15. Tiens bon, mon ventre. On y est presque.
+16. Le ventre vide, une seule direction, la maison. [взгляд обычный] [голос спокойно]
+17. Il reste peut-être un morceau dans le coffre.

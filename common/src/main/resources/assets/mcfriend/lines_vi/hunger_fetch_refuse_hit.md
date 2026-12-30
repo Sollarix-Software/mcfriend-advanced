@@ -16,3 +16,5 @@
 13. Có lẽ để sau. Cảm thấy bị xúc phạm ngay lúc này. [тебе]
 14. Mình nhớ ai đã đánh mình. [тебе]
 15. Không đời nào. Chính cậu. [тебе]
+16. Sườn mình còn đau mà cậu đã đòi ăn à? [тебе]
+17. Ai đánh mình thì tự đi tìm đi! [тебе] [взгляд злость] [голос злой]

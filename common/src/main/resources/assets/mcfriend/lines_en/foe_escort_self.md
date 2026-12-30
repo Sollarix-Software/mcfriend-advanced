@@ -15,3 +15,5 @@
 13. Home's close! Thanks for walking with me. [тебе]
 14. I'm good from here, thanks! You're a real one. [тебе]
 15. Thanks! Not scary from here. [тебе]
+16. I know this path, I'll run the rest! [тебе]
+17. Thanks, my paws know the way home from here. [тебе]

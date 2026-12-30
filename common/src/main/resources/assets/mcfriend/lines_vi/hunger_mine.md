@@ -16,3 +16,5 @@
 13. Không hay đâu. Đó là thức ăn của mình! [тебе]
 14. Này! Mình đói chết mất! [тебе]
 15. Đưa mình lại của cải! [тебе]
+16. Ai đuổi còn ai nhặt đấy? [охота] [тебе]
+17. Trả bữa trưa cho mình ngay! [тебе] [взгляд злость] [голос злой]

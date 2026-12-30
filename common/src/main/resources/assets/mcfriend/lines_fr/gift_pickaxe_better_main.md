@@ -16,3 +16,5 @@
 13. Ça, c'est un cadeau ! Celle-là pour bosser, la mienne en réserve. [взгляд радость] [тебе]
 14. Meilleure que la mienne ! Je vais creuser avec celle-là. [взгляд радость] [тебе]
 15. Merci ! Maintenant, j'ai une vraie pioche. [взгляд радость] [тебе]
+16. Cette pioche traverse la pierre comme du beurre ! [взгляд радость] [тебе]
+17. Avec cette pioche, la mienne va vite être oubliée. [взгляд радость] [тебе]

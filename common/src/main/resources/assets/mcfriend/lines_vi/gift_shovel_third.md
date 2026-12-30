@@ -16,3 +16,5 @@
 13. Mình đâu phải kho chứa xẻng. Cậu lấy lại nhé. [взгляд прищур] [тебе]
 14. Cậu cho mình thêm xẻng nữa à? Mình có hai cái rồi. Cậu cầm lấy nhé. [взгляд вопрос] [тебе]
 15. Mình đủ xẻng rồi! Cái này cậu giữ đi. [взгляд радость] [тебе]
+16. Ba cái xẻng mà mỗi mình đào! [взгляд прищур] [тебе]
+17. Cậu đào bằng cái này đi, mình có hai cái rồi. [взгляд обычный] [тебе]

@@ -16,3 +16,5 @@
 13. Got a furnace. Where's its spot? [взгляд вопрос] [тебе]
 14. Gonna smelt some iron. Where to put the furnace? [взгляд вопрос] [тебе]
 15. Time to smelt iron. Where's the furnace going? [взгляд вопрос] [тебе]
+16. Which corner shall we warm up in? [взгляд вопрос] [тебе]
+17. Any free spot for a furnace here? [взгляд вопрос] [тебе]

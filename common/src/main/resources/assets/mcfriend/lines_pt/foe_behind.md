@@ -10,3 +10,5 @@
 8. Vou só ficar aqui quietinho. [взгляд настороженный]
 9. Não se mexe, tô bem atrás de você! [взгляд испуг] [тебе]
 10. Com você por perto não tenho medo. Bom, quase. [взгляд не испугался] [тебе]
+11. Tô nos seus calcanhares! [взгляд испуг] [тебе]
+12. Não sai daí, você tá me escondendo! [взгляд испуг] [тебе]

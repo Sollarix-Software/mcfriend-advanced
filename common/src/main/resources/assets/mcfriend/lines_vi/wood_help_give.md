@@ -8,3 +8,5 @@
 5. Đây. Rất vui được làm việc với cậu. [взгляд радость] [тебе]
 6. Đây, cắt nó ra khi cậu đang cắt. [взгляд обычный] [тебе]
 7. Tụi mình tuyệt quá! [взгляд радость] [тебе]
+8. Gộp gỗ của mình với của cậu nhé. [взгляд обычный] [тебе]
+9. Hai đứa chặt được bao nhiêu gỗ này! [взгляд радость] [тебе]

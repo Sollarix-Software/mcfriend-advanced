@@ -16,3 +16,5 @@
 13. ditched the hunt for you. here. [тебе]
 14. got a little. take it. [тебе]
 15. here, hold it. got what I could. [тебе]
+16. Here’s a snack for the road, I’m right behind you. [тебе]
+17. All yours, let’s get moving! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Quà tuyệt quá! Mình sẽ dùng cái này, còn cái cũ thì để dự phòng. [взгляд радость] [тебе]
 14. Tốt hơn cái của mình! Giờ mình san bằng cả quả đồi cũng được. [взгляд радость] [тебе]
 15. Cảm ơn nhé! Giờ mình có cái xẻng đúng ý rồi. [взгляд радость] [тебе]
+16. Xẻng mình đâu xúc đất khéo được thế. [взгляд удивление] [тебе]
+17. Từ giờ mình đào bằng xẻng này! [взгляд радость] [тебе]

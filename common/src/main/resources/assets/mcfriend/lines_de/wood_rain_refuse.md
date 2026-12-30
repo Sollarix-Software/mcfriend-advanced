@@ -10,3 +10,5 @@
 7. Siehst du, was da draußen los ist? Wasser fällt vom Himmel! [взгляд удивление] [тебе]
 8. Nö. Nass mach ich nicht. [взгляд недовольный] [тебе]
 9. Wenn der Regen aufhört, dann frag. [взгляд обычный] [тебе]
+10. Die Axt rutscht mir aus den nassen Pfoten. [взгляд недовольный] [тебе]
+11. Zum Holzholen schwimm ich nicht. [взгляд недовольный] [тебе]

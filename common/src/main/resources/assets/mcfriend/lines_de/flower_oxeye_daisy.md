@@ -11,3 +11,5 @@
 98. Danke! Das ist echt lieb von dir. [взгляд радость] [тебе]
 99. Ich steck sie in die Tasche. Dann hab ich sie dabei. [взгляд радость] [тебе]
 100. Eine Margerite! Meine Lieblingsblume. [взгляд радость] [тебе]
+101. Fragen wir die Blütenblätter, ob es heute Fisch gibt? [взгляд радость] [тебе]
+102. Die Margerite hat längere Wimpern als ich! [взгляд удивление] [тебе]

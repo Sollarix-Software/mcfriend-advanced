@@ -8,3 +8,5 @@
 6. Mùi như thứ gì đó ngon lành. Hoặc có thể mình đang tưởng tượng ra. [взгляд вопрос]
 7. Ở đây đẹp đấy, nếu cậu nhìn kỹ. [взгляд радость]
 8. Chủ sở hữu cho biết: chậm và ổn định giữ đuôi nguyên vẹn. [взгляд прищур]
+9. Cá có con mèo yêu thích không nhỉ? [взгляд вопрос]
+10. Phải nghĩ ra cái túi đựng nắng mới được.

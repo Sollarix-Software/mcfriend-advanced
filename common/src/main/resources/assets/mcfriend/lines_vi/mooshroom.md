@@ -8,3 +8,5 @@
 6. Cậu có thể vắt sữa thứ này không?
 7. Nó đỏ cả người.
 8. Bò-ò-ò nấm! Hê hê! Mình tự nghĩ ra đấy. [тебе]
+9. Bãi nấm đi dạo rồi!
+10. Nó cho sữa hay cho súp nhỉ?

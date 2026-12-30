@@ -7,3 +7,5 @@
 4. Hast mich gefunden! Hier. [взгляд радость] [тебе]
 5. Nimm's. Von der Stelle rühr ich mich nicht. [взгляд недовольный] [тебе]
 6. Hier ist das Brennholz. Hast du zufällig einen Regenschirm? [взгляд вопрос] [тебе]
+7. Komm fürs Holz unters Dach. [взгляд обычный] [тебе]
+8. Hier, die hab ich vor dem Regen geschützt. [взгляд радость] [тебе]

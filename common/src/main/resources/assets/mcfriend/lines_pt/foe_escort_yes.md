@@ -10,3 +10,5 @@
 8. Valeu! Lá vamos nós. [взгляд радость] [тебе]
 9. Sabia que você não ia me largar! [взгляд радость] [тебе]
 10. Uuh, vamos, vamos logo! [взгляд радость] [тебе]
+11. Então vou ficar bem perto! [взгляд радость] [тебе]
+12. Vamos, já aqueci as patas! [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Aïe-aïe ! Le buisson m'a attaqué !
 7. Bon, c'est vexant. Un buisson m'a griffé.
 8. Des épines ! J'aurais dû faire le tour. [тебе]
+9. Je voulais la baie, le buisson me voulait moi !
+10. Une épine entre les orteils !

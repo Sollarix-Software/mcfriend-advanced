@@ -11,3 +11,5 @@
 9. Plus fort ! [взгляд злость] [тебе]
 10. Ça, c'est un coup ! [взгляд радость] [тебе]
 11. Lâche rien ! [взгляд испуг] [тебе]
+12. Comme ça, encore un coup ! [взгляд радость] [тебе]
+13. Je te soutiens de mes quatre pattes ! [взгляд радость] [тебе]

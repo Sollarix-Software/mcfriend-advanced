@@ -16,3 +16,5 @@
 13. Can't just leave a bed in a mine! Here. [тебе]
 14. I'm here! Bed's here. Take it. [тебе]
 15. Thanks for the nap! Returning the bed. [тебе]
+16. Bed delivery right to you! [тебе]
+17. Here’s your bed, still warm. [тебе]

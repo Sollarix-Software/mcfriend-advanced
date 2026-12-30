@@ -7,3 +7,5 @@
 6. Ngon? Chưa bao giờ thử.
 7. Quá nhiều quái vật dưới nước. Đó là lý do tại sao mình ghét nước!
 8. Nghĩ lại thì nướng cũng không khó. Chỉ cần tìm cách nhét nó vào lò nung thôi.
+9. Bao nhiêu chân mà chẳng đi được trên bờ.
+10. Nó mang theo mực à?

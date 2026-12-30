@@ -8,3 +8,5 @@
 6. On peut traire ce truc, au moins ?
 7. Elle est toute rouge.
 8. Champi-MEUH ! HÉ-HÉ ! C'est moi qui l'ai trouvée, celle-là. [тебе]
+9. Le coin à champignons se promène !
+10. Elle donne du lait ou de la soupe ?

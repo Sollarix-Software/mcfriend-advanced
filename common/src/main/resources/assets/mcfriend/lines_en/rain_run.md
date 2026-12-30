@@ -20,3 +20,5 @@
 37. Shelter! Right there!
 38. Just a little more!
 40. Not giving up wet!
+41. Racing the raindrops!
+42. Wet cat coming through! [тебе]

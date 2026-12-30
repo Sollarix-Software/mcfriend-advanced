@@ -16,3 +16,5 @@
 13. Seufz... Komm bald zurück! [тебе]
 14. Na dann. Ich geh nach oben. [тебе] [взгляд обычный]
 15. Seufz. Die Mine kann warten. [тебе] [взгляд обычный]
+16. Erzählst du mir dann, was da unten ist? [тебе]
+17. Ich zähl die Minuten, bis du wieder da bist. [тебе]

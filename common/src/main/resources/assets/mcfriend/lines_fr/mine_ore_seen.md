@@ -128,3 +128,5 @@
 125. Quelle chance ! Plein de minerai ici. [тебе] [много] [взгляд удивление]
 126. Du minerai, du minerai, encore du minerai ! [тебе] [много] [взгляд удивление]
 127. Assez de minerai ici pour tout le monde. [тебе] [много] [взгляд удивление]
+128. Ce reflet {where} dans le noir, c’est {ore} ! [тебе] [в темноте]
+129. Tant de filons, on commence par lequel ? [тебе] [много] [взгляд удивление]

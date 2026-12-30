@@ -16,3 +16,5 @@
 13. Juntei uma montanha de coisas. Levo pra casa e volto. [тебе]
 14. Inventário cheio. Vou rápido, só casa e volta. [тебе]
 15. Não tem onde colocar. Passo em casa pra largar a tralha. [тебе]
+16. Hora de levar tudo pra casa. [тебе]
+17. Deixo a carga em casa e continuo. [тебе]

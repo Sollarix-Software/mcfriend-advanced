@@ -15,3 +15,5 @@
 13. Meow... I mean... AAAH!
 14. The ground's shaking. My paws are shaking. Everything's shaking.
 15. You gotta warn a cat first! [голос ворчит]
+16. My whiskers are still shaking!
+17. WHO DROPPED THE SKY?!

@@ -5,3 +5,5 @@
 2. Le bois, plus tard. Je suis avec toi. [взгляд обычный] [тебе]
 3. Pas de bûches. T'es trop rapide. [взгляд недовольный] [тебе]
 4. J'en couperai la prochaine fois. [взгляд обычный] [тебе]
+5. Je prenais à peine mon élan et on part déjà. [взгляд грусть] [тебе]
+6. Je te rejoins les pattes vides. [взгляд обычный] [тебе]

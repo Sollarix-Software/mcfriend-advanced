@@ -8,3 +8,5 @@
 5. La forêt est loin. Je reviendrai pas de sitôt. [взгляд недовольный]
 6. Calme plat ici. Je cherche plus loin. [взгляд обычный]
 7. Bon, je file à la forêt. [взгляд недовольный]
+8. Je vais voir plus loin, ici même pas d’ombre. [взгляд обычный]
+9. On dirait une sacrée balade jusqu’au premier arbre. [взгляд недовольный]

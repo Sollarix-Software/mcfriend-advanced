@@ -5,3 +5,5 @@
 2. Regarde, les animaux me font confiance tout de suite ! [взгляд радость] [тебе]
 3. Avec un talent pareil, la ferme va prospérer ! [взгляд прищур] [тебе]
 4. Merci ! Je suis un vrai berger maintenant ! [взгляд радость] [тебе]
+5. Je peux même gérer un grand troupeau ! [взгляд радость] [тебе]
+6. Les moutons vont me prendre pour un des leurs. [взгляд прищур] [тебе]

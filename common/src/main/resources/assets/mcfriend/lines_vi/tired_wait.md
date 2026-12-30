@@ -16,3 +16,5 @@
 13. Mình sẽ ngồi, mình sẽ đợi. Điều chính - đừng gật đầu quá sớm.
 14. Chỉ cần giữ khoảng cách với bóng tối.
 15. Này trời, tối hơn chút nữa. Làm ơn.
+16. Trực gối đến hoàng hôn.
+17. Mặt trời ơi, còn lâu không?

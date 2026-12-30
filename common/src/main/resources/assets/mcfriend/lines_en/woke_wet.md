@@ -10,3 +10,5 @@
 7. Fur's wet. Morning sucks.
 8. Heard nothing. Figured it all out.
 9. Rain showed up uninvited. Right in my bed.
+10. My pillow’s dripping. [взгляд недовольный]
+11. Who watered me in my sleep? [взгляд вопрос]

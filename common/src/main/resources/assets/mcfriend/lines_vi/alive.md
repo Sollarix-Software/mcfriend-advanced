@@ -319,3 +319,5 @@
 6. Màu xanh.
 7. Leng keng.
 8. Họ nói là hữu dụng.
+9. Mình cũng muốn có đôi cánh như thế!
+10. Cái chuông xanh có chân kìa!

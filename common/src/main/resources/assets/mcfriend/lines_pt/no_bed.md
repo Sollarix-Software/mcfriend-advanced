@@ -22,3 +22,5 @@
 19. Saudade de casa. Mais saudade ainda da minha cama. [дом далеко]
 20. Três noites de caminhada até em casa. Mas eu quero dormir *agora*. [дом далеко]
 21. Cama portátil — ideia boa. Pensa nisso. [дом далеко]
+22. Me arruma uma cama, do travesseiro eu cuido. [кровати нет]
+23. Nem em sonho chego até minha cama. [дом далеко]

@@ -64,3 +64,5 @@
 61. J'ai rien fait ! [взгляд испуг] [зверь]
 62. Mords pas ! [взгляд испуг] [зверь]
 63. Recule, je suis gentil ! [взгляд испуг] [зверь]
+64. Laisse-moi me cacher derrière toi ! [взгляд испуг] [тебе]
+65. Il essaie de m’attraper la queue ! [взгляд испуг] [тебе]

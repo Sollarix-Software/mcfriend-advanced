@@ -21,3 +21,5 @@
 18. Schönes Plätzchen. Hier schlafe ich. [сам]
 19. Danke für das Bett. Hab ich gemerkt. [тебе] [сам]
 20. Jetzt hab ich einen Schlafplatz. [сам]
+21. Hier strecke ich die Pfoten aus! [колесом]
+22. Dieses Bett markiere ich mit Fell. [сам]

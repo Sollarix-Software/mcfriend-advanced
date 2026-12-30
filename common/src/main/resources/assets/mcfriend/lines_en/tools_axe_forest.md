@@ -16,3 +16,5 @@
 13. One moment, crafting an axe. [взгляд радость] [тебе]
 14. I'll make an axe, then straight to business. [взгляд радость] [тебе]
 15. Axe first, not ruining my paws. [взгляд прищур] [тебе]
+16. Workshop under a tree, I need an axe. [тебе]
+17. First I’ll make an axe for these trees. [тебе]

@@ -16,3 +16,5 @@
 13. So that's what the walls were for. Thanks for hiding me. [взгляд радость] [тебе]
 14. Hiding together? Then it's cool. [взгляд обычный] [тебе]
 15. Got it, got it, it's a shelter. Not mad. [взгляд обычный] [тебе]
+16. Tight fit for two, but safe. [взгляд радость] [тебе]
+17. Oh, we’re hiding together? [взгляд удивление] [тебе]

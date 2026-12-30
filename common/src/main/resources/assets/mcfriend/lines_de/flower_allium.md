@@ -11,3 +11,5 @@
 38. Du weißt immer, was du mir schenken musst! [взгляд радость] [тебе]
 39. Lila! Sehr edel. [взгляд радость] [тебе]
 40. Von dir freut man sich sogar über eine Zwiebel. [взгляд радость] [тебе]
+41. Ein lila Ball am Stiel! [взгляд удивление] [тебе]
+42. Von der Zwiebel muss ich doch nicht weinen? [взгляд прищур] [тебе]

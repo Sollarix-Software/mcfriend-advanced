@@ -16,3 +16,5 @@
 13. Je le range avec le reste. Il y en a déjà plein. [тебе]
 14. Maintenant, je vais pas avoir à chasser pendant longtemps. [тебе]
 15. Plein de nourriture. Tu peux arrêter d'en lancer. [тебе]
+16. Tu m’engraisses pour l’hiver ? [тебе]
+17. J’ai le petit déj, le déjeuner et encore trois petits déj. [тебе]

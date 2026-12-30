@@ -9,3 +9,5 @@
 6. À l'aide ! Je brûle ! [тебе]
 7. Éteins-moi ! Vite ! [тебе]
 8. J'ai chaud ! Vraiment chaud !
+9. Où est l’eau, je vais brûler !
+10. Je suis pas une torche, éteins-moi ! [тебе]

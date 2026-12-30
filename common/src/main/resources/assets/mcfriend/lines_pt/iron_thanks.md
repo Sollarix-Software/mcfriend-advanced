@@ -16,3 +16,5 @@
 13. Valeu! Vou fabricar. [взгляд радость] [тебе]
 14. Valeu! Não pedi à toa. [взгляд радость] [тебе]
 15. Você é um amigo de verdade. Valeu! [взгляд радость] [тебе]
+16. Valeu, agora tenho ferro suficiente! [взгляд радость] [тебе]
+17. Você me poupou uma viagem atrás de ferro! [взгляд радость] [тебе]

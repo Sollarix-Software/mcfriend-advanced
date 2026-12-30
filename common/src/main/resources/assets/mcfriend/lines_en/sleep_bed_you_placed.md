@@ -16,3 +16,5 @@
 13. You thought of me! Thanks! [тебе]
 14. Thanks! Just don't wander off too far. [тебе]
 15. Gonna rest up and get back to work. Thanks! [тебе]
+16. Just my size, thanks! [тебе]
+17. Even my tail fits! [тебе]

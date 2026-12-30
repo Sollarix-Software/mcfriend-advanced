@@ -15,3 +15,5 @@
 12. Được rồi, tụi mình sống để chờ một ngày khác.
 13. Xin lỗi. Nhưng con mèo thì phải ăn chứ. [взгляд грусть] [голос спокойно]
 14. Mình bắt được đấy!
+15. Bữa trưa tới rồi!
+16. Không uổng công rón rén. [взгляд прищур] [голос спокойно]

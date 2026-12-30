@@ -13,3 +13,5 @@
 10. Je suis partant pour les bûches ! [взгляд радость] [тебе]
 11. Je vais t'aider avec les bûches. [взгляд обычный] [тебе]
 12. J'apporte d'autres bûches tout de suite. [взгляд обычный] [тебе]
+13. Je commence de l’autre côté ? [взгляд вопрос] [тебе]
+14. À deux haches, c’est plus drôle ! [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Não sobrou nada crescendo. Pega o que tem. [взгляд обычный] [тебе]
 7. A floresta acabou. Toma. [взгляд грусть] [тебе]
 8. Tudo que tinha por perto tá bem aqui. [взгляд обычный] [тебе]
+9. Toma, não sobrou nada pra cortar. [взгляд обычный] [тебе]
+10. Até o último tronco daqui tá aqui. [взгляд обычный] [тебе]

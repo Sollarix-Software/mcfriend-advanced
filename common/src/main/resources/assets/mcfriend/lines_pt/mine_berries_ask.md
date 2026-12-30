@@ -7,3 +7,5 @@
 4. Isso é fruta ou lanterna? [впервые]
 5. Posso provar uma? Parece gostosa. [тебе] [впервые]
 6. Tão brilhando... Se eu comer uma, eu também vou brilhar? [тебе] [впервые] [засвечусь]
+7. São frutinhas ou lanterninhas? [тебе] [впервые]
+8. Minha língua vai brilhar se eu comer? [тебе] [впервые]

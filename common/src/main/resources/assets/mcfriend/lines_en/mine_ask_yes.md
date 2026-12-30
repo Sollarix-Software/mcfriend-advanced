@@ -16,3 +16,5 @@
 13. Yay yay! To the mines! [тебе]
 14. Thanks thanks! Off to the mines! [тебе]
 15. Right, I'm a miner now! Let's go! [тебе] [взгляд не испугался]
+16. Dibs on finding the first vein! [тебе]
+17. I'm already on tiptoe, let's go! [тебе]

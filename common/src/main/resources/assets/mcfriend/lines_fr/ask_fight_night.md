@@ -16,3 +16,5 @@
 13. Entraînement ce soir ? Je suis prêt à en découdre. [тебе] [взгляд радость]
 14. Tu me montres comment combattre les monstres ? [тебе]
 15. Mes griffes me démangent. On va voir les monstres ? [тебе] [взгляд радость]
+16. Tu me montres comment esquiver les flèches ? [тебе]
+17. On part chasser de nuit tous les deux ? [тебе]

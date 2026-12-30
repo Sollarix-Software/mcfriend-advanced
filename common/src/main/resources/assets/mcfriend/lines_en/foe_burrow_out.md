@@ -15,3 +15,5 @@
 12. Just taking a nap! [взгляд прищур] [тебе]
 13. Hid good, right? [взгляд прищур] [тебе]
 14. Let's move! You first, though. [взгляд прищур] [тебе]
+15. One shake to get the dirt off and I'm with you! [взгляд радость] [тебе]
+16. I knew those footsteps and came right out. [взгляд радость] [тебе] [ты пришёл]

@@ -10,3 +10,5 @@
 7. Le poil mouillé. Le matin, c'est nul.
 8. J'ai rien entendu. J'ai tout compris.
 9. La pluie est venue sans invitation. En plein dans mon lit.
+10. Mon oreiller dégouline. [взгляд недовольный]
+11. Qui m’a arrosé pendant la nuit ? [взгляд вопрос]

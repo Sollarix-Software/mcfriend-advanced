@@ -16,3 +16,5 @@
 13. Vou juntar com o resto. Já tem um monte. [тебе]
 14. Agora não vou precisar cavar por um bom tempo. [тебе]
 15. Blocos de sobra. Pode parar de jogar. [тебе]
+16. Vai pôr uma montanha na minha sacola! [тебе]
+17. Fica com esses, já tenho de sobra. [тебе]

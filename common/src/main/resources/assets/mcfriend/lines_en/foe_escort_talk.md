@@ -14,3 +14,5 @@
 12. I'm calmer with you. [взгляд радость] [тебе]
 13. What's that rustling? [взгляд настороженный]
 14. Good to have a friend. [взгляд радость] [тебе]
+15. Let's walk in step, it's quieter. [взгляд настороженный] [тебе]
+16. Is that your shadow or mine? [взгляд настороженный] [тебе]

@@ -16,3 +16,5 @@
 13. J'aurais bien besoin de bûches. Même quelques-unes. [взгляд грусть] [тебе]
 14. T'as des bûches en trop ? [взгляд вопрос] [тебе]
 15. Aide-moi, il y a zéro arbre ici. [взгляд грусть] [тебе]
+16. Il te reste une bûche qui traîne ? [тебе] [взгляд вопрос]
+17. Pas même une souche, tu as du bois ? [тебе] [взгляд вопрос]

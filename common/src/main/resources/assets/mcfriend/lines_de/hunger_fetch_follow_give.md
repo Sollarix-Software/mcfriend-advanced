@@ -16,3 +16,5 @@
 13. die Jagd für dich sausen lassen. hier. [тебе]
 14. hab ein bisschen. nimm. [тебе]
 15. hier, halt das. hab geholt, was ging. [тебе]
+16. Wegzehrung für dich, ich komm nach. [тебе]
+17. Nimm alles und los geht’s! [взгляд радость] [тебе]

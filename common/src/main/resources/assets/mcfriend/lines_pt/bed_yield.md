@@ -30,3 +30,5 @@
 26. Tá, pode pegar. Não ligo. [ничья]
 27. Você me acordou por causa dessa cama? Ela é igual às outras. [ничья]
 28. Tá. Vou procurar uma livre. [ничья]
+29. Já esquentei meu cantinho pra você. [своя]
+30. Devolvo sua cama com pelos e tudo. [твоя]

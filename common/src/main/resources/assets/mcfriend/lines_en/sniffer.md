@@ -7,3 +7,5 @@
 6. Who lives at the bottom of the ocean? [тебе]
 7. Ever tried working as a sniffer dog?
 8. Like he's from another world.
+9. A nose as big as me!
+10. That nose could sniff out treasure.

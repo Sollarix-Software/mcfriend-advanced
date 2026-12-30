@@ -11,3 +11,5 @@
 48. Hầu như không thể nhìn thấy trên cỏ. Nhưng cậu đã tìm thấy nó! [взгляд радость] [тебе]
 49. Mùi như mùa xuân! [взгляд радость] [тебе]
 50. Mình sẽ trân trọng nó. [взгляд радость] [тебе]
+51. Bé xíu mà nhụy vàng óng! [взгляд удивление] [тебе]
+52. Hoa bé thế này cắm vào đê khâu là vừa. [взгляд радость] [тебе]

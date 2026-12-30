@@ -11,3 +11,5 @@
 38. Você sempre sabe o que me dar! [взгляд радость] [тебе]
 39. Roxa! Muito chique. [взгляд радость] [тебе]
 40. Até cebola é bom ganhar de você. [взгляд радость] [тебе]
+41. Uma bolinha roxa no palito! [взгляд удивление] [тебе]
+42. Essa cebola não vai me fazer chorar, né? [взгляд прищур] [тебе]

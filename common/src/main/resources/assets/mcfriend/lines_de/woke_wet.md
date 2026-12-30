@@ -10,3 +10,5 @@
 7. Das Fell ist nass. Der Morgen ist doof.
 8. Nichts gehört. Alles kapiert.
 9. Der Regen kam ungebeten. Direkt in mein Bett.
+10. Mein Kissen tropft. [взгляд недовольный]
+11. Wer hat mich im Schlaf gegossen? [взгляд вопрос]

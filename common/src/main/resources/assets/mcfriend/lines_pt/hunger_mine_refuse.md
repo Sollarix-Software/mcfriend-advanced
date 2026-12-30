@@ -13,3 +13,5 @@
 10. não quero. [тебе]
 11. se manda. tô ofendido. [тебе]
 12. nem pensar. nem um passo. [тебе]
+13. Te seguir pra ficar sem almoço de novo? [тебе]
+14. Devolve primeiro, depois mostra o caminho. [взгляд обида] [голос ворчит] [тебе]

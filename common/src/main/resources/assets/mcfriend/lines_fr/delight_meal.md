@@ -2,3 +2,5 @@
 1. Oh, c’est bon !
 2. Qu’est-ce que c’est bon !
 3. Mmm, c’est bien réussi !
+4. Je vais me lécher les moustaches jusqu’au soir.
+5. Je peux en reprendre ?

@@ -8,3 +8,5 @@
 5. Toma. Bom trabalhar com você. [взгляд радость] [тебе]
 6. Toma, cortei enquanto você cortava. [взгляд обычный] [тебе]
 7. A gente é demais! [взгляд радость] [тебе]
+8. Junta meus troncos aos seus. [взгляд обычный] [тебе]
+9. Olha quanta madeira cortamos juntos! [взгляд радость] [тебе]

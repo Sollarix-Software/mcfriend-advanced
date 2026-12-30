@@ -14,3 +14,5 @@
 11. Hừ. Để mình ăn, làm ơn. [тебе]
 12. Mình đây. Đói như một con mèo. Cho mình ăn không? [тебе]
 13. Tìm thấy cậu rồi! Bây giờ đi tìm thức ăn. [тебе] [взгляд радость] [голос вопрос]
+14. Ở nhà chẳng còn vụn nào, cậu có gì không? [тебе]
+15. Suốt đường tới chỗ cậu mình chỉ nghĩ đến cá. [тебе]

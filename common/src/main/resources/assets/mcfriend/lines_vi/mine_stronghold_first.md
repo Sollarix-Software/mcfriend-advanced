@@ -11,3 +11,5 @@
 8. Nó thật yên tĩnh và trống rỗng… [впервые] [взгляд настороженный]
 9. Quá nhiều hành lang và cửa ra vào! [впервые]
 10. Ở gần đây, nơi này đúng là mê cung. [тебе] [впервые] [взгляд настороженный]
+11. Rẽ đâu cũng thấy cửa! [впервые]
+12. Ai xây thành trì mà chẳng có cửa sổ thế? [впервые]

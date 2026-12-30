@@ -12,3 +12,5 @@
 8. Ah, você é assim?! Pois eu sou assim!
 9. Até quando?! Toma!
 10. Um, dois... três! Agora eu!
+11. Acordou a fera em mim!
+12. Isso é por estragar meu sonho!

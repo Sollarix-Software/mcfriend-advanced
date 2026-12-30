@@ -14,3 +14,5 @@
 11. Valeu! Com uma picareta me sinto mais seguro. [взгляд обычный] [тебе]
 12. Você me deu uma picareta? Valeu! [взгляд вопрос] [тебе]
 13. Uma picareta! Isso sim é ideia brilhante. [взгляд радость] [тебе]
+14. Valeu, pedra estraga as garras. [взгляд радость] [тебе]
+15. Ouviu o tinido dela? [взгляд удивление] [тебе]

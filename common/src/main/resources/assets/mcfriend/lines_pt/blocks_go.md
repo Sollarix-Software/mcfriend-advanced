@@ -16,3 +16,5 @@
 13. Se precisar, fui buscar terra. [тебе]
 14. Vou cavar um pouco. É por uma boa causa. [тебе]
 15. Vou buscar terra enquanto ainda tá claro. [тебе]
+16. Vou procurar um lugar pra cavar terra. [тебе]
+17. Volto com as patas cheias de terra! [тебе]

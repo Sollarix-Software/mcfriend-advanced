@@ -12,3 +12,5 @@
 9. Steh auf... langsam... ganz langsam.
 10. Puh... hab das Seltsamste geträumt.
 11. Der Boden ist kalt. Null Sterne. Nicht zu empfehlen.
+12. Warum lieg ich am Boden? [взгляд вопрос]
+13. Bei mir ging das Licht aus. [взгляд удивление]

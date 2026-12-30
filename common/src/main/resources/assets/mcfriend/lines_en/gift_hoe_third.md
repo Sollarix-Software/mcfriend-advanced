@@ -16,3 +16,5 @@
 13. Even my owner didn't have this many hoes. Here. [взгляд удивление] [тебе]
 14. You gave me another hoe? I already have two. Here. [взгляд вопрос] [тебе]
 15. That's enough hoes for me! You take this one. [взгляд радость] [тебе]
+16. Two hoes will cover the whole garden, here. [взгляд обычный] [тебе]
+17. Are we growing hoes now? [взгляд прищур] [тебе]

@@ -7,3 +7,5 @@
 6. Kaulquappe. Fass ich nicht an.
 7. Schwimmt im Kreis.
 8. Klitzeklein.
+9. Ein Schwanz mit Augen!
+10. Wann wachsen die Beinchen?

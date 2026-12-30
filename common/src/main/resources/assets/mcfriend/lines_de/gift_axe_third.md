@@ -16,3 +16,5 @@
 13. Eine dritte Axt ist überflüssig. Behalt sie, die kannst du brauchen. [взгляд обычный] [тебе]
 14. Du schenkst mir noch eine Axt? Ich hab schon zwei. Hier. [взгляд вопрос] [тебе]
 15. Genug Äxte für mich! Nimm du die hier. [взгляд радость] [тебе]
+16. Die dritte müsste ich mit dem Schwanz halten. [взгляд прищур] [тебе]
+17. Nimm die hier und hack mit mir! [взгляд радость] [тебе]

@@ -12,3 +12,5 @@
 9. Mit den Händen? Na klar. Ich mach eine Axt. [взгляд прищур] [тебе]
 10. Ich brauch meine Pfoten noch. Ich mach eine Axt. [взгляд радость] [тебе]
 11. Ich krieg das selbst hin. [взгляд радость] [тебе]
+12. Eine Axt kann ich selbst bauen. [тебе]
+13. Meine Axt fängt mit einem Stock an. [тебе]

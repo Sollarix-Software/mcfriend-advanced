@@ -16,3 +16,5 @@
 13. Hừ, suýt nữa thì xong rồi. Tốt thôi, đến đây. [тебе]
 14. Không bắt được một con vật nào. Đang đến. [тебе]
 15. Trở lại trống rỗng chân. Cậu gọi nhanh quá. [тебе]
+16. Thôi không tìm nữa, mình đi tay không đây. [тебе]
+17. Bụng đói thế này mà đi luôn à? [взгляд вопрос] [тебе]

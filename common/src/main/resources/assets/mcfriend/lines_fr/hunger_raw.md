@@ -15,3 +15,5 @@
 12. Soupir, si seulement on avait un feu de camp ici.
 13. Ça ira.
 14. L'essentiel, c'est que ça se mange. [взгляд обычный] [голос спокойно]
+15. Adieu la petite croûte dorée.
+16. Je ferme les yeux et j’avale ça tout cru.

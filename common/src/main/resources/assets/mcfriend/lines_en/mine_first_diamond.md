@@ -13,3 +13,5 @@
 10. They make diamond pickaxes out of these!
 11. Prettiest rock in my whole life.
 12. Just don't scream... Diamond!
+13. I'm hiding this diamond deep in my bag.
+14. I can see myself in the diamond!

@@ -7,3 +7,5 @@
 6. Big shot. Like a pig in clover... or whatever the saying is.
 7. Love pigs, they don't lie. Not to me, anyway. Not that I speak Pig Latin. But this one? I trust her!
 8. Whatcha doin'? What's the pigsty?
+9. That snout looks like two buttons.
+10. Her tail's a little spring!

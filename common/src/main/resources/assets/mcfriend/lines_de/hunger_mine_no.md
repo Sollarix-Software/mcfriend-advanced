@@ -15,3 +15,5 @@
 12. Das ist unfair. [тебе]
 13. Tolle Freundschaft. [тебе]
 14. Gern geschehen, dann eben. [тебе]
+15. Nicht mal ein Schwänzchen lässt du mir? [тебе]
+16. Nächstes Mal ess ich’s gleich auf. [тебе]

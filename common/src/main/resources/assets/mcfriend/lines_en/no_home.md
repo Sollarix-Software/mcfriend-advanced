@@ -13,3 +13,5 @@
 10. I'd curl up. If there was a place to.
 11. We need a house. Me especially.
 12. No home makes the night long.
+13. I want to yawn under my own roof.
+14. Wish we had a corner to curl up in.

@@ -11,3 +11,5 @@
 8. You left so fast! Here's what I managed. [взгляд удивление] [тебе]
 9. Caught up! Not much here, but take it. [взгляд радость] [тебе]
 10. Wanted more, but you left. Here. [взгляд обида] [тебе]
+11. Last few logs, now I’m with you. [взгляд обычный] [тебе]
+12. Glad I got this much done in time! [взгляд радость] [тебе]

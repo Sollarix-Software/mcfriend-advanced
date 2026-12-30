@@ -16,3 +16,5 @@
 13. Mình mệt quá, sắp té rồi. Về nhà? [тебе] [взгляд вопрос]
 14. Quay lại thôi? Mình muốn giường của mình. [тебе] [взгляд вопрос]
 15. Nếu tụi mình không về nhà, mình sẽ ngã lăn ra đây… [тебе]
+16. Bò về giường có xa không? [тебе] [взгляд вопрос]
+17. Về nhà trước khi mình ngủ đứng nhé? [тебе] [взгляд вопрос]

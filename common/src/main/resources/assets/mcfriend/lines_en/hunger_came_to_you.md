@@ -14,3 +14,5 @@
 11. Ugh. Lemme eat, please. [тебе]
 12. Here I am. Hungry as a cat. Gonna feed me? [тебе]
 13. Found ya! Now to find some food. [тебе] [взгляд радость] [голос вопрос]
+14. Not a crumb at home, how about you? [тебе]
+15. I thought about fish all the way here. [тебе]

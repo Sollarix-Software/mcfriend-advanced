@@ -16,3 +16,5 @@
 13. On peut pas laisser un lit dans une mine ! Tiens. [тебе]
 14. Je suis là ! Le lit aussi. Prends-le. [тебе]
 15. Merci pour la sieste ! Je te rends le lit. [тебе]
+16. Livraison de lit à domicile ! [тебе]
+17. Voilà ton lit, encore chaud. [тебе]

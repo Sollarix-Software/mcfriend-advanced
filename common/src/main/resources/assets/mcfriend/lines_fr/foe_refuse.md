@@ -18,3 +18,5 @@
 16. L'arbre attend. Les affaires d'abord. [взгляд прищур] [тебе] [уверенный]
 17. Une minute. J'ai un nuisible en trop ici. [взгляд прищур] [тебе] [уверенный]
 18. Occupé ici. L'arbre, plus tard. [взгляд прищур] [тебе] [уверенный]
+19. Du bois ? Je vais me faire croquer ! [взгляд испуг] [тебе] [неуверенный]
+20. Je vais d’abord chasser ce bûcheron. [взгляд прищур] [тебе] [уверенный]

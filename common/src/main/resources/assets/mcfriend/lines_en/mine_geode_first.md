@@ -16,3 +16,5 @@
 13. Ha, it chimes when you step on it! [впервые] [зазвенел] [взгляд радость] [голос радость]
 14. Chiming! Can I run around some more? [тебе] [впервые] [зазвенел] [взгляд радость] [голос радость]
 15. Like little bells! [впервые] [зазвенел] [взгляд радость] [голос радость]
+16. The rocks bloom purple here! [впервые] [первый взгляд]
+17. I stepped on a musical note! [впервые] [зазвенел] [взгляд радость] [голос радость]

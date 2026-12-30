@@ -13,3 +13,5 @@
 10. Tiếng xì! Nó đang xì kìa! [взгляд испуг]
 11. Nó sắp nổ rồi! [взгляд испуг]
 12. Creeper! [взгляд испуг]
+13. Dây cháy chậm màu xanh có chân kìa! [взгляд испуг]
+14. Tránh xa creeper mau! [взгляд испуг] [тебе]

@@ -8,3 +8,5 @@
 5. A floresta é longe. Não volto tão cedo. [взгляд недовольный]
 6. Silêncio total aqui. Procurando mais longe. [взгляд обычный]
 7. Tá, disparando pra floresta. [взгляд недовольный]
+8. Vou procurar mais longe, aqui nem sombra tem. [взгляд обычный]
+9. Parece uma caminhada e tanto até a árvore mais próxima. [взгляд недовольный]

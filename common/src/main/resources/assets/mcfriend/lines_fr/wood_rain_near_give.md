@@ -8,3 +8,5 @@
 5. Tiens, et maintenant mets-toi à l'abri. [взгляд обычный] [тебе]
 6. La pluie. Voilà ce que j'ai eu le temps de prendre. [взгляд грусть] [тебе]
 7. Prends avant qu'on soit trempés. [взгляд обычный] [тебе]
+8. Prends les bûches, je vais essorer ma queue. [взгляд недовольный] [тебе]
+9. Heureusement que tu es là, tiens ton bois ! [взгляд обычный] [тебе]

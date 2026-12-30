@@ -9,3 +9,5 @@
 6. Gehst ohne mich, was? Komm nur bald zurück. [тебе]
 7. Wenn du da hingehst, geh ich nach Hause. [тебе] [дом]
 8. Für mich gibt's dahin keinen Weg... Komm einfach zurück, okay? [тебе]
+9. Ich warte daheim, wenn nötig die ganze Nacht. [тебе] [дом]
+10. Versprich mir, dass du aus dem Ende zurückkommst. [тебе]

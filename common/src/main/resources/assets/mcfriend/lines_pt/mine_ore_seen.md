@@ -128,3 +128,5 @@
 125. Que sorte! Muito minério aqui. [тебе] [много] [взгляд удивление]
 126. Minério, minério, mais minério! [тебе] [много] [взгляд удивление]
 127. Tem minério aqui pra todo mundo. [тебе] [много] [взгляд удивление]
+128. Esse brilho {where} no escuro é {ore}! [тебе] [в темноте]
+129. Tantos veios, por qual começamos? [тебе] [много] [взгляд удивление]

@@ -7,3 +7,5 @@
 6. Qui vit au fond de l'océan ? [тебе]
 7. T'as déjà essayé de bosser comme chien renifleur ?
 8. On dirait qu'il vient d'un autre monde.
+9. Un nez aussi grand que moi !
+10. Avec ce nez, il trouverait un trésor.

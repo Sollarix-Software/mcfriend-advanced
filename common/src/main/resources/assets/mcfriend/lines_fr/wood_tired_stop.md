@@ -11,3 +11,5 @@
 8. Prends. Il me faut une sieste. [взгляд обычный] [тебе]
 9. Tout ce que j'ai pu couper est ici. [взгляд обычный] [тебе]
 10. Crevé comme un chien. Hé, t'as compris ? Chat ? Chien ? Jeu de mots ? [взгляд прищур] [тебе]
+11. Prends le bois, mes pattes tremblent. [взгляд грусть] [тебе]
+12. À toi les bûches, à moi l’oreiller. [взгляд прищур] [тебе]

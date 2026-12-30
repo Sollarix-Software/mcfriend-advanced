@@ -12,3 +12,5 @@
 9. Gold! Now I'm a rich cat.
 10. They make golden apples out of this!
 11. Wish my human could see this!
+12. I dug up a bit of sunshine!
+13. Not quite enough gold for a crown yet.

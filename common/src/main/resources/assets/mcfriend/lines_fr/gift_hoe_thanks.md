@@ -16,3 +16,5 @@
 13. J'adore jardiner. Merci ! [взгляд радость] [тебе]
 14. Merci ! Une houe, ça sert toujours à la maison. [взгляд обычный] [тебе]
 15. Une houe, ça, c'est un outil ! Merci. [взгляд радость] [тебе]
+16. Merci, où sont nos graines ? [взгляд вопрос] [тебе]
+17. Fini de bêcher avec les pattes ! [взгляд радость] [тебе]

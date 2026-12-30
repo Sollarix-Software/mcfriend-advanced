@@ -7,3 +7,5 @@
 6. They're cute. But they spit. Then not cute.
 7. Looking down on everyone. Literally.
 8. I once tried a staring contest with a llama. Lost. 'Cause it started spitting. Pretty sure that's cheating. But hey, what do I know? [тебе]
+9. Can I stand behind the llama?
+10. Uh-oh, she puffed her cheeks out! [взгляд испуг] [голос урон]

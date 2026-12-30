@@ -16,3 +16,5 @@
 13. I've got a crafting table. Where's its spot? [взгляд вопрос] [тебе]
 14. Tell me where the crafting table goes. [взгляд вопрос] [тебе]
 15. I'd put down the crafting table. Where can I? [взгляд вопрос] [тебе]
+16. Where’s a good spot to craft? [взгляд вопрос] [тебе]
+17. Got room for a crafting table? [взгляд вопрос] [тебе]

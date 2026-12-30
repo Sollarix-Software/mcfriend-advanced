@@ -16,3 +16,5 @@
 13. Siehst du die Tropfen? Da oben ist Wasser. Grab nicht nach oben. [тебе] [вода сверху]
 14. Es tropft... Wasser über uns, das wird uns fluten. [тебе] [вода сверху]
 15. Über diesem Block ist Wasser. Ganz vorsichtig. [тебе] [вода сверху]
+16. Zur Seite, gleich regnet's Kies! [тебе] [гравий]
+17. Die orangen Tropfen verraten die Lava über uns. [тебе] [лава сверху]

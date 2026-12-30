@@ -6,3 +6,5 @@
 3. Nothing ripe around here, and no seeds to plant either. [тебе]
 4. My bag is empty, and I didn't spot any seeds in the chests. [тебе]
 5. Toss me some seeds or a hoe and I'll get right back to the crops! [взгляд радость] [тебе]
+6. Claws only till so much, I need a hoe. [тебе]
+7. Got seeds for the empty rows? [тебе]

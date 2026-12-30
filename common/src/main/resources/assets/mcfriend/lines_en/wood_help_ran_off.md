@@ -9,3 +9,5 @@
 6. Could've waited, you know. Here's the logs. [взгляд обида] [тебе]
 7. You're gonna lose me like that. Here, take the wood. [взгляд недовольный] [тебе]
 8. Next time wait for me. Here's your logs. [взгляд недовольный] [тебе]
+9. Chasing you with logs is hard work! [взгляд недовольный] [тебе]
+10. The tree fell and you were gone. [взгляд обида] [тебе]

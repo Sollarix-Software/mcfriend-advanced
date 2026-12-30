@@ -13,3 +13,5 @@
 10. Générateur d'araignées venimeuses. Casse-le si tu peux. [тебе]
 11. Un générateur là-bas. Les araignées sont petites mais venimeuses. [тебе]
 12. Attention ! Générateur d'araignées, elles ont du poison. [тебе]
+13. Des toiles autour de la cage, gare aux morsures venimeuses ! [тебе]
+14. C’est de là que sortent les petites venimeuses ! [тебе]

@@ -16,3 +16,5 @@
 13. Cố lên, cuốc chim nhỏ…
 14. Thêm một chút nữa, cuốc chim, giữ chặt!
 15. Cảm giác như cuốc chim của chủ sắp rời bỏ mình.
+16. Hôm qua còn chưa thấy vết nứt này.
+17. Mình sợ vung cuốc chim của cô chủ thêm lần nữa.

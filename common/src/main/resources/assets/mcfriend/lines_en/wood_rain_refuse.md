@@ -10,3 +10,5 @@
 7. You see what's out there? Water falling from the sky! [взгляд удивление] [тебе]
 8. Nope. I don't do wet. [взгляд недовольный] [тебе]
 9. When the rain stops, then ask. [взгляд обычный] [тебе]
+10. The axe would slip out of wet paws. [взгляд недовольный] [тебе]
+11. I'm not swimming out for firewood. [взгляд недовольный] [тебе]

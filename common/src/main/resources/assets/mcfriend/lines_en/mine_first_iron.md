@@ -10,3 +10,5 @@
 7. First iron! Diamonds next, I can feel it.
 8. See that? Iron! I got it! [тебе]
 9. Cold as heck. But it's mine.
+10. My own iron, straight to the furnace!
+11. That's a start on an iron pickaxe.

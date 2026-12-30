@@ -11,3 +11,5 @@
 197. Agora eu tenho um canteiro inteiro! [взгляд радость] [тебе]
 198. Meu bolso vai ficar cheio de flores! [взгляд радость] [тебе]
 199. Tá querendo me enterrar em flores? [взгляд прищур] [голос спокойно] [тебе]
+200. Ainda dá pra me ver atrás delas? [взгляд удивление] [тебе]
+201. Agora as abelhas vão me seguir. [взгляд прищур] [тебе]

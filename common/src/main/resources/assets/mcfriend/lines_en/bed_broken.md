@@ -10,3 +10,5 @@
 6. So where am I supposed to sleep now? Where's the bed?
 7. Very funny. Give it back.
 8. Bed's gone... That's a sign. A bad one.
+9. Not even a pillow left…
+10. Where am I supposed to curl up now?

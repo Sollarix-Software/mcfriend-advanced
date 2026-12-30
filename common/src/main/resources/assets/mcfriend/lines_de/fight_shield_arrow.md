@@ -8,3 +8,5 @@
 6. Gut, dass ich einen Schild hab. [взгляд обычный]
 7. Einfach abgeprallt! [взгляд удивление]
 8. Schieß, so viel du willst! [взгляд прищур]
+9. Jetzt hat mein Schild Federn! [взгляд радость]
+10. Plopp, und der Pfeil steckt fest. [взгляд обычный]

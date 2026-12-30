@@ -8,3 +8,5 @@
 6. Can you even milk this thing?
 7. She's all red.
 8. MooooShroom! HEH-HEH! I came up with that myself. [тебе]
+9. The mushroom patch went for a walk!
+10. Does she give milk or soup?

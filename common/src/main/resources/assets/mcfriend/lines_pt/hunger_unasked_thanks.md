@@ -16,3 +16,5 @@
 13. Vou pegar, valeu! Não vou ficar com fome. [тебе]
 14. Valeu! Útil pra estrada. [тебе]
 15. Isso que é amigo! Valeu pela comida. [тебе]
+16. Como adivinhou que eu tava com fome? [тебе]
+17. É meu lanchinho da tarde, né? [тебе]

@@ -11,3 +11,5 @@
 8. Nulle part où les mettre, alors tiens. [взгляд обычный] [тебе]
 9. Tiens. C'est lourd à porter. [взгляд недовольный] [тебе]
 10. Enfin on se retrouve ! C'est pour toi. [взгляд радость] [тебе]
+11. Te voilà, voici ta commande ! [взгляд радость] [тебе]
+12. Les bûches t’attendent depuis aussi longtemps que moi. [взгляд обычный] [тебе]

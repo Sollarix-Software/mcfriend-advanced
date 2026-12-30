@@ -7,3 +7,5 @@
 4. Vou pegar. Mas eu quis dizer o machado. [взгляд прищур] [тебе]
 5. Valeu! Só que com isso não se corta. [взгляд прищур] [тебе]
 6. Legal. Mas cadê o machado? [взгляд вопрос] [тебе]
+7. Valeu, com o que vamos derrubar a árvore? [взгляд вопрос] [тебе]
+8. O presente vem com um machado? [взгляд прищур] [тебе]

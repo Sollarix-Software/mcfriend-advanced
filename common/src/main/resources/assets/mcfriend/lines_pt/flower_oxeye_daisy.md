@@ -11,3 +11,5 @@
 98. Valeu! Que gentileza sua. [взгляд радость] [тебе]
 99. Vou guardar no bolso. Levar comigo. [взгляд радость] [тебе]
 100. Uma margarida! Minha flor favorita. [взгляд радость] [тебе]
+101. Vamos tirar nas pétalas se hoje tem peixe no jantar? [взгляд радость] [тебе]
+102. Essa margarida tem cílios maiores que os meus! [взгляд удивление] [тебе]

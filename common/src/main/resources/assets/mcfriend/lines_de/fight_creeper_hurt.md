@@ -14,3 +14,5 @@
 12. [пауза 1] Warum so laut?! [взгляд злость]
 13. [пауза 1] Hätte schneller rennen sollen. [взгляд грусть]
 14. [пауза 1] Nächstes Mal renn ich viel weiter weg. [взгляд недовольный]
+15. [пауза 1] Meine Schnurrhaare brummen noch. [взгляд недовольный]
+16. Meine Flanke ist angesengt! [взгляд испуг]

@@ -9,3 +9,5 @@
 6. Fine. You gave permission. [взгляд прищур] [тебе]
 7. Great. On my way. [взгляд обычный] [тебе]
 8. Consider it done. [взгляд обычный] [тебе]
+9. Thanks, now I can get to work. [тебе] [взгляд радость]
+10. With the owner’s permission, here goes! [тебе]

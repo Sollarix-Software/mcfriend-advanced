@@ -16,3 +16,5 @@
 13. Hoan hô, hoan hô! Xuống mỏ nào! [тебе]
 14. Cảm ơn, cảm ơn cậu! Xuống mỏ thôi! [тебе]
 15. Thế là mình thành thợ mỏ rồi! Đi nào! [тебе] [взгляд не испугался]
+16. Để mình tìm mạch quặng đầu tiên! [тебе]
+17. Mình nhón chân sẵn rồi, đi thôi! [тебе]

@@ -16,3 +16,5 @@
 13. Oh, das ist völlig hinüber. Trotzdem danke! [взгляд грусть] [тебе]
 14. Kaum noch Haltbarkeit übrig. Aber danke! [взгляд обычный] [тебе]
 15. Danke! Soll es ein letztes Mal schuften. [взгляд радость] [тебе]
+16. Danke, ich geh vorsichtig damit um. [взгляд обычный] [тебе]
+17. Wenn das kaputtgeht, bin ich aber nicht schuld. [взгляд удивление] [тебе]

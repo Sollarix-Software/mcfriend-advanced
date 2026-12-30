@@ -19,3 +19,5 @@
 16. Mình về nhà đây. Dọc đường mà thấy giường là mình nằm luôn. [взгляд грусть] [тебе]
 17. Về nhà… Gặp giường trên đường thì mình chợp mắt chút. [взгляд грусть] [тебе]
 18. Mình về nhà nhé. Dọc đường mình sẽ tìm chỗ nằm nghỉ. [взгляд обычный] [голос спокойно] [тебе]
+19. Chỉ mong bò được tới giường. [взгляд грусть] [тебе]
+20. Chân ơi, đưa mình về nhà đi… [взгляд обычный] [голос спокойно] [тебе]

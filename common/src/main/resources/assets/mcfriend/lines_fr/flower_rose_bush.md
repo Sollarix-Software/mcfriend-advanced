@@ -11,3 +11,5 @@
 187. Surtout, pique-toi pas ! [взгляд радость] [тебе]
 188. Sens-moi ça ! [взгляд радость] [тебе]
 189. Maintenant, j'ai des roses ! [взгляд радость] [тебе] [первый такой]
+190. Je prends la tige ou directement les épines ? [взгляд прищур] [тебе]
+191. Tout le rosier rien que pour moi ? [взгляд удивление] [тебе]

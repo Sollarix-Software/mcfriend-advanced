@@ -8,3 +8,5 @@
 6. Thỏ. Quá tải dễ thương.
 7. Thỏ kìa! Nhanh lên nhóc.
 8. Yêu cà rốt, mình biết chuyện đó. Khoan đã, không. Mình không.
+9. Đôi tai nhảy trước, thỏ chạy theo sau!
+10. Chỉ thoáng thấy cái đuôi trắng.

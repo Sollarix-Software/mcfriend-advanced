@@ -6,3 +6,5 @@
 3. The key worked! [тебе]
 4. Our effort paid off! [тебе]
 5. We did it! [тебе]
+6. The key fits! [тебе]
+7. I heard the lock click! [тебе]

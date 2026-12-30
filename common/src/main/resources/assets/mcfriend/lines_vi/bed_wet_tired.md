@@ -11,3 +11,5 @@
 8. Mệt đến nỗi mình không còn càu nhàu nữa. Sắp rồi.
 9. Nước ở trên, nước dưới, và mình không quan tâm. Đang ngủ.
 10. Di chuyển giường đi, được không? Mình không thể.
+11. Cơn buồn ngủ thắng cơn mưa rồi…
+12. Sáng mai mình vắt đuôi sau.

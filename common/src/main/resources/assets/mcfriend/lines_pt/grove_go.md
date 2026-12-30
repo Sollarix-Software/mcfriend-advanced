@@ -16,3 +16,5 @@
 13. Vou trabalhar no bosque. [тебе] [роща есть]
 14. Indo pro bosque. Sentiu saudade? Vai me visitar. [взгляд радость] [тебе] [роща есть]
 15. Certo, tenho muda suficiente. Vou plantar meu próprio bosque! [взгляд радость] [тебе] [рощи нет]
+16. Vou apresentar as mudas à terra. [тебе]
+17. Vou plantar mais árvores no bosque. [взгляд радость] [тебе] [роща есть]

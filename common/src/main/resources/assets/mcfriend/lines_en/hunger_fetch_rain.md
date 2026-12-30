@@ -16,3 +16,5 @@
 13. When it dries up, then ask. [тебе]
 14. Wet hunting? No thanks. [охота] [тебе]
 15. Don't hunt in the rain. [охота] [тебе]
+16. I’ll wait till they wring the sky dry. [тебе]
+17. Only fish to be found in this wet. [тебе]

@@ -7,3 +7,5 @@
 6. Como eles respiram debaixo d'água? Tentei uma vez. Não deu. E olha que eu tentei muito. [тебе]
 7. Vou te comer. No segundo em que você se distrair.
 8. Bota esse aí num balde.
+9. Olha o vaivém dessas nadadeiras.
+10. Uma passada de puçá resolvia.

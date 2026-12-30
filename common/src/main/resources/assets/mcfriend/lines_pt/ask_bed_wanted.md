@@ -16,3 +16,5 @@
 13. Ai. Parece que hoje não vou aprender a lutar. [тебе]
 14. As garras ficaram sem uso. E eu queria lutar. [тебе] [взгляд обида]
 15. Os mobs passeando lá fora sem mim. E eu queria uma briga. [тебе] [взгляд обида]
+16. Então vou treinar no travesseiro. [тебе]
+17. Mas eu já inventei um grito de guerra! [тебе] [взгляд обида]

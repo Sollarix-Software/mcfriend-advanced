@@ -16,3 +16,5 @@
 13. Pff, si seulement elle pêchait toute seule. Tiens. [взгляд обычный] [тебе]
 14. Pêche un poisson, et après viens me chercher. Tiens. [взгляд радость] [тебе]
 15. La pêche, c'est pas pour moi. Mais le poisson ? Le poisson, c'est pour moi ! Tiens. [взгляд радость] [тебе]
+16. Montre-moi plutôt comment lancer la ligne. [взгляд обычный] [тебе]
+17. Et si je m’accroche à l’hameçon ? [взгляд вопрос] [тебе]

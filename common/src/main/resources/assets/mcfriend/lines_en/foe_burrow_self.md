@@ -15,3 +15,5 @@
 13. I'm running home! Thanks for coming! [тебе]
 14. Don't worry, home's not far. [тебе]
 15. I'm off home! And you don't wander too long either. [тебе]
+16. It's two hops home from here, I'll manage. [тебе]
+17. Thanks, I can already smell home. [тебе]

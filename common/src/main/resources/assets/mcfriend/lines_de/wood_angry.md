@@ -12,3 +12,5 @@
 9. Hack's selbst. Du hast doch Hände. [взгляд злость]
 10. Frag gar nicht erst. [взгляд злость]
 11. Zum Hauen hast du Hände. Dann kannst du auch selbst Holz hacken. [взгляд злость]
+12. Kein Holz für Fieslinge. [взгляд обида]
+13. Meine Pfote tut noch weh und du willst Holz! [взгляд злость]

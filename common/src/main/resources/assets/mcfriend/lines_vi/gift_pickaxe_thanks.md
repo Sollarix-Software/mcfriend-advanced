@@ -14,3 +14,5 @@
 11. Cảm ơn! Có cuốc chim mình thấy yên tâm hơn. [взгляд обычный] [тебе]
 12. Cậu cho mình cuốc chim à? Cảm ơn nhé! [взгляд вопрос] [тебе]
 13. Cuốc chim! Cậu nghĩ ra món quà hay thật đấy. [взгляд радость] [тебе]
+14. Cảm ơn, cào đá hại móng lắm. [взгляд радость] [тебе]
+15. Nghe nó kêu leng keng không? [взгляд удивление] [тебе]

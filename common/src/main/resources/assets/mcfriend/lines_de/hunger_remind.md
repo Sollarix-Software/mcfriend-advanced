@@ -16,3 +16,5 @@
 13. ein Stück. ein winziges Stück. [тебе]
 14. hey! Essen! [тебе]
 15. na gut, ich frag noch mal: was zu essen? [тебе]
+16. Hörst du, wie mein Bauch wieder nach Essen fragt? [тебе]
+17. Denkst du noch an mein Mittagessen? [тебе]

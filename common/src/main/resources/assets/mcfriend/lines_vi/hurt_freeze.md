@@ -9,3 +9,5 @@
 6. Đó không phải tuyết, đó là một cái bẫy!
 7. Ôi, lạnh quá! Mình không thích loại tuyết này.
 8. Mình run rẩy khắp người…
+9. Tuyết lọt vào cổ áo rồi!
+10. Mỗi lần mình run là râu kêu leng keng.

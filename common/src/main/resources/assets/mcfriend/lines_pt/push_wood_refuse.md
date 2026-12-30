@@ -16,3 +16,5 @@
 13. Não. Água no ouvido, não escuto nada. [взгляд прищур]
 14. A árvore pode esperar. Tô ofendido.
 15. Vai cortar você mesmo. Quem sabe você também cai na água. [взгляд прищур]
+16. De pata molhada não consigo segurar machado.
+17. Quer lenha ou dar outro banho no gato?

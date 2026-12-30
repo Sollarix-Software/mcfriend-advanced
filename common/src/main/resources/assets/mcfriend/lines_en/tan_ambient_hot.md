@@ -2,3 +2,5 @@
 1. It’s too hot here. Shall we find somewhere cooler?
 2. Let’s get out of the heat.
 3. Let’s take a break somewhere cooler.
+4. You could fry paws here.
+5. Race you to the shade!

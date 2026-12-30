@@ -11,3 +11,5 @@
 88. Thanks! I'll treasure it. [взгляд радость] [тебе]
 89. Cutest flower ever! [взгляд радость] [тебе]
 90. Does pink suit me? [взгляд радость] [тебе]
+91. Same shade as my paw pads! [взгляд удивление] [тебе]
+92. I think the tulip and I are both blushing. [взгляд радость] [тебе]

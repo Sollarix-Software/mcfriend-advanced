@@ -11,3 +11,5 @@
 8. Cậu đi nhanh quá! Đây là những gì mình đã làm. [взгляд удивление] [тебе]
 9. Bắt được rồi! Không nhiều ở đây, nhưng lấy nó đi. [взгляд радость] [тебе]
 10. Muốn nhiều hơn, nhưng cậu đã bỏ đi. Đây. [взгляд обида] [тебе]
+11. Mấy khúc cuối đây, giờ mình theo cậu. [взгляд обычный] [тебе]
+12. May mà còn kịp chặt được chừng này! [взгляд радость] [тебе]

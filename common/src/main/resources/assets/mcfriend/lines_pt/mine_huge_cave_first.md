@@ -10,3 +10,5 @@
 7. Tô meio esquisito aqui, é grande demais. [впервые] [взгляд настороженный]
 8. Olha essa caverna! [тебе] [впервые]
 9. Isso sim é espaço de sobra! [впервые] [взгляд радость] [голос радость]
+10. Cabia uma vila inteira aqui! [впервые]
+11. Até um morcego cansaria de voar até o teto. [впервые]

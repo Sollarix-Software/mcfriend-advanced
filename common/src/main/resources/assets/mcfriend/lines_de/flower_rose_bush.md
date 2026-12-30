@@ -11,3 +11,5 @@
 187. Stich dich bloß nicht! [взгляд радость] [тебе]
 188. Riech mal daran! [взгляд радость] [тебе]
 189. Jetzt hab ich Rosen! [взгляд радость] [тебе] [первый такой]
+190. Am Stiel anfassen oder gleich an den Dornen? [взгляд прищур] [тебе]
+191. Der ganze Strauch für mich allein? [взгляд удивление] [тебе]

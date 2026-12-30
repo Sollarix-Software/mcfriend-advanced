@@ -9,3 +9,5 @@
 6. Cậu điên à? [тебе]
 7. Mẹ… Ý mình là… CHẠY ĐI!
 8. Tại sao? Không vui chút nào!
+9. CHÁY NGÒI RỒI! [тебе]
+10. TRÁNH XA THUỐC NỔ! [тебе]

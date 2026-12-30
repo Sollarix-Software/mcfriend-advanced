@@ -16,3 +16,5 @@
 13. Diamond? Come on, I'd just ruin it. Here. [взгляд испуг] [алмазная] [тебе]
 14. Netherite hoe? Scares me. Here. [взгляд испуг] [незеритовая] [тебе]
 15. Only masters work with that one. Here. [взгляд прищур] [незеритовая] [тебе]
+16. I’ve got some growing to do before I use that hoe. [взгляд грусть] [тебе]
+17. Teach me first, you keep it till then. [взгляд обычный] [тебе]

@@ -14,3 +14,5 @@
 11. Pff. Laisse-moi manger, s'il te plaît. [тебе]
 12. Me voilà. Affamé comme un chat. Tu me nourris ? [тебе]
 13. Je t'ai trouvé ! Maintenant, faut trouver à manger. [тебе] [взгляд радость] [голос вопрос]
+14. Pas une miette à la maison, et chez toi ? [тебе]
+15. Tout le trajet jusqu’à toi, je pensais au poisson. [тебе]

@@ -2,3 +2,5 @@
 1. It’s nice here. Thanks for getting me out.
 2. I feel safe here. Thanks for helping me.
 3. Phew, I can breathe now. Thanks for carrying me here.
+4. Thanks, I can unhook my claws from your sleeve now.
+5. Back on steady paws at last!

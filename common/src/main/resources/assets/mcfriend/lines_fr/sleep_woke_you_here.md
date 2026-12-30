@@ -16,3 +16,5 @@
 13. Mmm... j'ai dormi longtemps ? [тебе] [взгляд вопрос] [голос вопрос]
 14. Merci pour le lit ! J'ai super bien dormi. [тебе]
 15. De nouveau plein d'énergie ! [тебе]
+16. C’est toi que je vois en premier ! [тебе]
+17. Je dors mieux près de toi. [тебе]

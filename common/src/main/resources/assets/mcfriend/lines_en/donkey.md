@@ -7,3 +7,5 @@
 6. Just don't yell.
 7. Slow, but reliable.
 8. A horse too, just in its own way.
+9. Ears half a block above his head!
+10. A fellow hauler.

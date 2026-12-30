@@ -7,3 +7,5 @@
 6. [взгляд прищур] You think I'm buyin' that stick for 3 emeralds? I ain't crazy! Drop it to two!
 7. [взгляд прищур] You're kinda sus. [взгляд удивление] but I like it!
 8. [взгляд прищур] Important types walkin' round. Paper types.
+9. Hmm? Did I say hello right? [взгляд вопрос]
+10. Any discount for purring?

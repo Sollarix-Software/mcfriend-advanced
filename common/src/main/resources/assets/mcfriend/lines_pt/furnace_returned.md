@@ -11,3 +11,5 @@
 8. Sabia que você não era pão-duro. [взгляд радость] [тебе]
 9. Pronto, agora tá melhor. [взгляд радость] [тебе]
 10. Trégua. [взгляд радость] [тебе]
+11. Reconheço, é meu! [взгляд радость] [тебе]
+12. Valeu, achei que tinha sumido de vez. [взгляд радость] [тебе]

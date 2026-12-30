@@ -8,3 +8,5 @@
 6. Primeiro eles que vão embora. [взгляд недовольный]
 7. Dormir com monstros por perto? Não, valeu. [взгляд злость]
 8. Não consigo deitar. Tô com muito medo. [взгляд грусть]
+9. Tô contando monstros em vez de carneirinhos. [взгляд недовольный]
+10. E se chegarem de mansinho quando eu fechar os olhos? [взгляд настороженный]

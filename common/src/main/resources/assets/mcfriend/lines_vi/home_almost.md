@@ -43,3 +43,5 @@
 41. Vậy thì, nhà của thợ mỏ sắp sẵn sàng rồi! [заброшенная шахта] [смотрит на вещи]
 42. Nhà đã gần xong, cánh cổng ở ngay đó. Hoàn hảo! [взгляд радость] [разрушенный портал] [смотрит на вещи]
 43. Đừng vào cổng mà không có mình. Dù sao họ cũng sẽ không cho mình vào. [взгляд прищур] [разрушенный портал]
+44. Mình chọn chỗ ngủ luôn rồi. [взгляд радость] [строит сам] [смотрит на вещи]
+45. Thêm chút nữa là hết tiếng vang. [пещера]

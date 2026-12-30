@@ -16,3 +16,5 @@
 13. Cô chủ cũ của mình cũng có hai cái cuốc. Cảm ơn nhé! [взгляд радость] [тебе]
 14. Cảm ơn cậu! Khi nào cái của mình hỏng, mình sẽ dùng cái của cậu. [взгляд обычный] [тебе]
 15. Có cả cuốc dự phòng, đủ đồ nghề rồi! Cảm ơn nhé. [взгляд радость] [тебе]
+16. Cái này để dành cho luống thứ hai. [взгляд радость] [тебе]
+17. Gãy một cái vẫn kịp gieo hạt! [взгляд радость] [тебе]

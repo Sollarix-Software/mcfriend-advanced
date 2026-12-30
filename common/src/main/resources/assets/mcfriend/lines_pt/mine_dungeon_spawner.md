@@ -13,3 +13,5 @@
 10. Cuidado, gerador de aranhas! [тебе] [паук]
 11. Tá saindo aranha dali! [тебе] [паук]
 12. Gerador de aranhas, odeio essas coisas... [паук] [взгляд страх]
+13. Tem um zumbizinho girando na jaula! [тебе] [зомби]
+14. Essa jaula solta aranhas sem parar! [тебе] [паук]

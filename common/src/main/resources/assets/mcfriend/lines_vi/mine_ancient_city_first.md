@@ -11,3 +11,5 @@
 8. Mình thực sự không thích ở đây. [впервые]
 9. Suỵt… Không có tiếng ồn ở đây. [тебе] [впервые]
 10. Ai có thể sống ở một nơi như thế này? [впервые]
+11. Ở thành phố này đến tiếng bước chân cũng đáng sợ. [впервые]
+12. Mọi người đi đâu hết rồi? [впервые]

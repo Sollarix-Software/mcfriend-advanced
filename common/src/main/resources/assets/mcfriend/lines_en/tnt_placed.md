@@ -9,3 +9,5 @@
 6. Just don't pull out a flint and steel, okay?! [тебе]
 7. TNT?! No-no-no, I'm not standing next to that.
 8. I hope you're just building... something weird. [тебе]
+9. No sparks near that thing! [тебе] [взгляд испуг]
+10. I’ll keep my distance from that TNT. [взгляд настороженный]

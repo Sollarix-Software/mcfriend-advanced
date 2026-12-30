@@ -16,3 +16,5 @@
 13. Rachou... Desmanchou de vez.
 14. Não tenho mais a picareta da dona...
 15. Vou lembrar dessa picareta.
+16. Tentei tanto preservar a picareta dela.
+17. Desculpa, dona, não consegui cuidar dela.

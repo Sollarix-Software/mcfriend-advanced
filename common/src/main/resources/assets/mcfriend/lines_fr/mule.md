@@ -7,3 +7,5 @@
 6. Rien ne perturbe cette bête.
 7. Elle reste plantée là.
 8. Brave bête.
+9. Avec de telles oreilles on entend le monde entier.
+10. Voilà qui pourrait porter mon lourd sac.

@@ -17,3 +17,5 @@
 14. Porco atrás da cerca. Não é justo. [за преградой]
 15. Tô te vendo, porquinho. Só não alcanço. [за преградой]
 16. A cerca tá no caminho. Ah. [за преградой]
+17. Só vejo o focinho. [за преградой]
+18. Não dá pra pescar porco nesse buraco. [ниже]

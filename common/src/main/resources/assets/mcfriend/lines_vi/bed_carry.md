@@ -13,3 +13,5 @@
 10. Có một mái nhà ở đó. Đem nó đến đó.
 11. Không sao đâu, ngủ đi, sắp khô rồi.
 12. Không phải ngủ trong vũng nước.
+13. Mong là mang tới nơi gối vẫn khô.
+14. Mình giấu giường khỏi mây đen đây!

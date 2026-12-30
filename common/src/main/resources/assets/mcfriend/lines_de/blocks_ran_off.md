@@ -16,3 +16,5 @@
 13. Schon? Ich bin noch nicht fertig mit Sammeln! Na gut, ich renne. [тебе]
 14. Warte! Ich hol dich gleich ein. [тебе]
 15. Die Erde läuft nicht weg. Ich hol dich ein! [тебе]
+16. Ich hab noch Erde an den Pfoten! [тебе]
+17. Schluss mit Graben, lauf langsamer! [тебе]

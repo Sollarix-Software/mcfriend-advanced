@@ -11,3 +11,5 @@
 8. Eba, juntos de novo! [тебе]
 9. Aí está você! [тебе]
 10. Finalmente! Vamos seguir juntos! [тебе]
+11. Cheiro de fumaça, é você mesmo! [тебе]
+12. Qualquer barulhinho parecia seus passos. [тебе]

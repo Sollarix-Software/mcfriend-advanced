@@ -10,3 +10,5 @@
 7. Got it! Going to chop. [взгляд радость] [тебе]
 8. Thanks! But I'm not giving it back. [взгляд прищур] [тебе]
 9. Ever so grateful! [взгляд радость] [тебе]
+10. Caught it by the handle, thanks! [тебе] [взгляд радость]
+11. My paws will thank you. [тебе] [взгляд радость]

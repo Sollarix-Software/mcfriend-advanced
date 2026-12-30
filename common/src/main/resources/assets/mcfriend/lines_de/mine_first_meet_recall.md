@@ -11,3 +11,5 @@
 8. Mann, die haben uns nicht gucken lassen. Egal, sehen wir's uns später an. [тебе] [общее] [взгляд грусть] [голос спокойно]
 9. Ich hab da unten verrückte Sachen gesehen, bevor sie alles kaputt gemacht haben! [тебе] [общее]
 10. Diese Mobs haben alles ruiniert. Ich wollte doch nur gucken! [общее] [взгляд обида] [голос ворчит]
+11. Gehen wir noch mal in den Garten unter der Erde? [тебе] [пышная]
+12. Bevor ich blinzeln konnte, ging's schon los. [тебе] [общее] [взгляд грусть] [голос спокойно]

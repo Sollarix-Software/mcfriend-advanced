@@ -9,3 +9,5 @@
 6. Aqui até pinga. Tá ouvindo? Pinga-pinga. [тебе] [впервые] [взгляд радость]
 7. Quanto tempo será que isso levou pra crescer? [впервые] [взгляд вопрос] [голос вопрос]
 8. Sem brincadeira! Parece que a caverna tá derretendo. [впервые]
+9. A caverna tá criando presas! [впервые]
+10. E se aquelas duas pontas se encontrarem? [впервые]

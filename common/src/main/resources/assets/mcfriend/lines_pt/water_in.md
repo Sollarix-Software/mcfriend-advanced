@@ -14,3 +14,5 @@
 11. [пауза 2] Por quê... o que foi que eu fiz?!
 12. AH, DROGA!
 13. Definitivamente não é meu dia hoje
+14. Entrou água nas orelhas!
+15. Já não quero ser peixe!

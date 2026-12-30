@@ -11,3 +11,5 @@
 8. Le bûcheron de nuit au rapport. [взгляд прищур]
 9. Sombre, calme. Magnifique. [взгляд обычный]
 10. T'inquiète, je vois la nuit comme en plein jour. [взгляд не испугался]
+11. Pourvu que ma hache ne réveille personne. [взгляд обычный]
+12. Je vais couper du bois sous les étoiles. [взгляд прищур]

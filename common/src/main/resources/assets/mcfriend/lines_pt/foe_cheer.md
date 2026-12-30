@@ -11,3 +11,5 @@
 9. Mais forte! [взгляд злость] [тебе]
 10. Isso sim é golpe! [взгляд радость] [тебе]
 11. Não desiste! [взгляд испуг] [тебе]
+12. Isso, mais uma vez! [взгляд радость] [тебе]
+13. Torço por você com as quatro patas! [взгляд радость] [тебе]

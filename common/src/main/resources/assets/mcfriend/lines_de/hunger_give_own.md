@@ -16,3 +16,5 @@
 13. Hier. Wir rechnen später ab. [тебе]
 14. Ich hab ein bisschen was gebunkert. Nimm. [тебе]
 15. Nimm, du brauchst es dringender. [тебе]
+16. Ich hab was gebunkert, wir teilen. [тебе]
+17. Das war für später, nimm’s. [тебе]

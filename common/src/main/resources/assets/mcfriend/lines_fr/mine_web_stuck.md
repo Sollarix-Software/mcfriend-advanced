@@ -13,3 +13,5 @@
 10. Je vais m'en sortir tout seul, arrête de me fixer. [тебе] [взгляд обида]
 11. Génial, maintenant je suis tout collant. [взгляд грусть] [голос спокойно]
 12. Des toiles partout ! Comment je suis censé marcher ?
+13. Mes moustaches sont collées !
+14. Je me suis emballé en cadeau pour l’araignée.

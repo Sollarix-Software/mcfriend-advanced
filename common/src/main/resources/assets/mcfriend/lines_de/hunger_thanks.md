@@ -15,3 +15,5 @@
 12. Danke! Mein Bauch sagt auch danke. [тебе]
 13. Na, danke! [тебе]
 14. Danke, Kumpel. Das vergess ich dir nicht. [тебе] [взгляд радость] [голос спокойно]
+15. Danke, ich hatte schon deinen Ärmel im Blick! [тебе]
+16. Danke, jetzt muss ich den Bauch nicht mehr einziehen. [тебе]

@@ -20,3 +20,5 @@
 17. Müde, als hätte ich den ganzen Tag Steine geschleppt.
 18. Bist du nicht müde? Ich schon. [тебе]
 19. Ich würd bis morgen schlafen. Oder bis übermorgen.
+20. Mein Schwanz wiegt doppelt so viel.
+21. Zu müde zum Gähnen.

@@ -28,3 +28,5 @@
 26. Ils sont pas encore partis ! [взгляд испуг] [тебе] [много злых]
 27. Reste pas planté comme ça, il est tout près ! [взгляд испуг] [тебе] [один злой]
 28. Reste pas planté comme ça, ils sont tout près ! [взгляд испуг] [тебе] [много злых]
+29. Il piétine juste au-dessus de mon trou ! [взгляд испуг] [тебе] [один злой]
+30. Je les entends des deux côtés ! [взгляд испуг] [тебе] [много злых]

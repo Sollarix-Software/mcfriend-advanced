@@ -15,3 +15,5 @@
 13. Another time! [взгляд испуг]
 14. Draw! Draw! [взгляд испуг]
 15. This was a bad idea! [взгляд испуг]
+16. My leg's giving out, I'm leaving! [взгляд испуг] [ранен]
+17. Where do you all keep coming from? [взгляд недовольный] [ещё]

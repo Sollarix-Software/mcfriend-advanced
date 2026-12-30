@@ -43,3 +43,5 @@
 41. Na dann, das Bergmannshaus ist fast fertig! [заброшенная шахта] [смотрит на вещи]
 42. Das Zuhause ist fast fertig, und das Portal ist gleich da. Perfekt! [взгляд радость] [разрушенный портал] [смотрит на вещи]
 43. Geh bloß nicht ohne mich durchs Portal. Mich lassen sie da eh nicht rein. [взгляд прищур] [разрушенный портал]
+44. Ich such schon meinen Schlafplatz aus. [взгляд радость] [строит сам] [смотрит на вещи]
+45. Bald ist auch das Echo weg. [пещера]

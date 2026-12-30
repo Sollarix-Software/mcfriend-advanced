@@ -11,3 +11,5 @@
 8. Thợ mộc đêm báo cáo nhận nhiệm vụ. [взгляд прищур]
 9. Tối, yên tĩnh. Đẹp quá. [взгляд обычный]
 10. Đừng lo, ban đêm mình thấy như ban ngày. [взгляд не испугался]
+11. Mong tiếng rìu chẳng đánh thức ai. [взгляд обычный]
+12. Mình đi chặt cây dưới ánh sao. [взгляд прищур]

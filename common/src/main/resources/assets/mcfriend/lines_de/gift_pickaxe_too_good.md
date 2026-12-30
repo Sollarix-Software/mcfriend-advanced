@@ -16,3 +16,5 @@
 13. Gold? Schade um guten Stein, damit zu graben. Hier. [взгляд прищур] [золотая] [тебе]
 14. Diamant? Ich trau mich nicht mal, sie zu halten. [взгляд испуг] [алмазная] [тебе]
 15. Wow, ist die schwer! Nichts für diese Pfoten. Hier. [взгляд удивление] [незеритовая] [тебе]
+16. Die kann ich bisher nur bestaunen. [взгляд удивление] [тебе]
+17. Ich muss noch üben, nimm die Spitzhacke zurück. [взгляд грусть] [тебе]

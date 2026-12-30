@@ -16,3 +16,5 @@
 13. Ich halte hier oben Wache! [взгляд прищур] [голос спокойно] [тебе]
 14. Ruf, wenn du mich brauchst. Runter komm ich nicht. [взгляд настороженный] [голос ворчит] [тебе]
 15. Oh nein. Mir geht's hier gut. [взгляд настороженный] [голос спокойно] [тебе]
+16. Ich halte am Eingang Wache. [взгляд настороженный] [голос спокойно] [тебе]
+17. Meine Pfoten wollen nicht weiter. [взгляд испуг] [голос ворчит] [тебе]

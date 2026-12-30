@@ -16,3 +16,5 @@
 13. je t'ai eu. prends. [тебе] [взгляд радость] [голос спокойно]
 14. tu t'attendais pas du tout à me voir ? tiens. [тебе]
 15. je t'ai suivi à l'odeur. je rigole. tiens. [тебе]
+16. J’ai trouvé le dîner plus vite que toi. [тебе]
+17. Ne bouge plus, le déjeuner t’a rattrapé ! [взгляд радость] [тебе]

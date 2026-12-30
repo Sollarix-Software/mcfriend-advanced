@@ -11,3 +11,5 @@
 8. Pff, on nous a pas laissé regarder. Peu importe, on verra plus tard. [тебе] [общее] [взгляд грусть] [голос спокойно]
 9. J'ai vu des trucs dingues là-dessous avant qu'ils gâchent tout ! [тебе] [общее]
 10. Ces monstres ont tout gâché. Je voulais juste regarder ! [общее] [взгляд обида] [голос ворчит]
+11. On retournera dans ce jardin souterrain ? [тебе] [пышная]
+12. J’ai même pas eu le temps de cligner des yeux. [тебе] [общее] [взгляд грусть] [голос спокойно]

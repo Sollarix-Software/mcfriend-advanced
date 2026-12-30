@@ -16,3 +16,5 @@
 13. Man kann doch kein Bett in der Mine liegen lassen! Hier. [тебе]
 14. Ich bin da! Das Bett ist da. Nimm's. [тебе]
 15. Danke fürs Nickerchen! Ich geb das Bett zurück. [тебе]
+16. Bettlieferung direkt zu dir! [тебе]
+17. Hier ist dein Bett, noch warm. [тебе]

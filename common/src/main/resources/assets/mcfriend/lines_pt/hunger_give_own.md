@@ -16,3 +16,5 @@
 13. Toma. A gente acerta depois. [тебе]
 14. Tenho um pouquinho guardado. Pega. [тебе]
 15. Pega, você precisa mais. [тебе]
+16. Tenho uma reserva escondida, vamos dividir. [тебе]
+17. Guardei pra depois, pode pegar. [тебе]

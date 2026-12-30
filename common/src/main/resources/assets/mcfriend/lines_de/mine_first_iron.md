@@ -10,3 +10,5 @@
 7. Erstes Eisen! Als Nächstes Diamanten, ich spür's.
 8. Hast du das gesehen? Eisen! Ich hab's geholt! [тебе]
 9. Eiskalt. Aber es gehört mir.
+10. Mein eigenes Eisen kommt jetzt in den Ofen!
+11. Der Anfang für eine Eisenspitzhacke ist gemacht.

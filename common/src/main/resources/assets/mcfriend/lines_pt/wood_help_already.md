@@ -9,3 +9,5 @@
 6. O que você acha que eu tô fazendo? [взгляд вопрос] [тебе]
 7. Já tô ajudando, olha! [взгляд радость] [тебе]
 8. Não tá vendo? Cortando. [взгляд прищур] [тебе]
+9. Quem você acha que tá fazendo esse toc-toc? [взгляд вопрос] [тебе]
+10. Já tô coberto de lascas! [взгляд удивление] [тебе]

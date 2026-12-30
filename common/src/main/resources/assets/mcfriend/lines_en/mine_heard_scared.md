@@ -33,3 +33,5 @@
 30. Oop. I see someone in the dark. [тебе] [кто-то] [в темноте] [взгляд страх]
 31. Enemy in the dark there. Let's not go that way. [тебе] [кто-то] [в темноте] [туда]
 32. Someone in the dark. I'm scared. [тебе] [кто-то] [в темноте] [взгляд страх]
+33. Does that zombie sound far away? [тебе] [зомби]
+34. I hear bones but can't see the archer. [тебе] [скелет]

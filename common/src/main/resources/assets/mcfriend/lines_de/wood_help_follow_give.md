@@ -11,3 +11,5 @@
 8. Du bist so schnell gegangen! Hier ist, was ich geschafft hab. [взгляд удивление] [тебе]
 9. Eingeholt! Ist nicht viel, aber nimm's. [взгляд радость] [тебе]
 10. Wollte mehr, aber du bist gegangen. Hier. [взгляд обида] [тебе]
+11. Hier die letzten Stämme, jetzt komm ich mit. [взгляд обычный] [тебе]
+12. Gut, dass ich wenigstens so viel geschafft hab! [взгляд радость] [тебе]

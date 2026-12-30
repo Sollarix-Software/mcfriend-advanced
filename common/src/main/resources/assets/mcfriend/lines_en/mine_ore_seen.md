@@ -128,3 +128,5 @@
 125. Lucky us! Lots of ore here. [тебе] [много] [взгляд удивление]
 126. Ore, ore, more ore! [тебе] [много] [взгляд удивление]
 127. Enough ore here for everyone. [тебе] [много] [взгляд удивление]
+128. See that glint {where} in the dark, it's {ore}! [тебе] [в темноте]
+129. So many veins, where do we start? [тебе] [много] [взгляд удивление]

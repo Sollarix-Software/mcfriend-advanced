@@ -16,3 +16,5 @@
 13. Ra vào: lấy thức ăn của dân làng và về nhà.
 14. Im lặng nào… Dân làng sẽ không để ý nếu mình làm hư thức ăn.
 15. Nhìn mình này: ăn cắp thức ăn của dân làng.
+16. Borya cứ tự nhiên, đừng ngại nhé.
+17. Dân làng ơi, cho mình trả bằng cá sau nhé?

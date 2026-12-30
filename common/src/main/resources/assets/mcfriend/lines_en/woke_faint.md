@@ -12,3 +12,5 @@
 9. Getting up... slowly... very slowly.
 10. Phew... had the weirdest dream.
 11. Ground's cold. Zero stars. Would not recommend.
+12. Why am I on the floor? [взгляд вопрос]
+13. My lights went out. [взгляд удивление]

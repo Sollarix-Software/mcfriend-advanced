@@ -13,3 +13,5 @@
 10. C'est plus rassurant de dormir côte à côte. [тебе]
 11. Arrête de te retourner, tu vas me réveiller. [тебе]
 12. Dors. Je suis juste là. [тебе]
+13. N’écrase pas ma queue. [тебе]
+14. Si tu ronfles, je ronronnerai plus fort. [тебе]

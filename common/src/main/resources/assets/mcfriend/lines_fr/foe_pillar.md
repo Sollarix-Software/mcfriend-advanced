@@ -8,3 +8,5 @@
 6. Au secours ! Il m'attend en bas ! [взгляд испуг] [тебе]
 7. J'attendrai qu'il s'en aille. [взгляд настороженный]
 8. Ha ! Tu peux pas monter jusqu'ici ! [взгляд не испугался]
+9. Faut que je remonte ma queue… [взгляд испуг]
+10. Tourne en rond si ça t’amuse ! [взгляд не испугался]

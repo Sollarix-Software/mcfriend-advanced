@@ -15,3 +15,5 @@
 12. Tu m'as donné une autre hache ? Merci, je la garde pour les mauvais jours. [взгляд вопрос] [тебе]
 13. Une hache de rechange, regarde-moi ça ! Merci. [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]
+15. Je la garde pour un gros chêne. [взгляд радость] [тебе]
+16. Plus besoin de rentrer chercher une hache. [взгляд радость] [тебе]

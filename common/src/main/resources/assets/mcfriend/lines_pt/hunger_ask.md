@@ -16,3 +16,5 @@
 13. Nada comestível nos seus bolsos? [тебе]
 14. Mais uns minutos e eu começo a comer grama. Me ajuda aí, vai? [тебе]
 15. Comida. Eu. Agora. [тебе]
+16. Me dá só um bocadinho? [тебе]
+17. Minha barriga quer saber quando é o almoço. [тебе]

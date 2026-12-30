@@ -14,3 +14,5 @@
 11. Diamanten! Du hast Diamanten gefunden! [тебе] [алмаз] [взгляд удивление]
 12. Ist das... ein Diamant? Das ist ein Diamant! [тебе] [алмаз] [взгляд удивление]
 13. Smaragd! Dafür würden Dorfbewohner ihre Oma eintauschen. [тебе] [изумруд]
+14. Guck mal, hinterm Stein war Gold versteckt! [тебе] [золото]
+15. Du hast Kohle gefunden, jetzt gibt's Fackeln! [тебе] [уголь]

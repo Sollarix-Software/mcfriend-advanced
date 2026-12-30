@@ -11,3 +11,5 @@
 8. tiens, par terre. l'oublie pas. [тебе]
 9. ramasse-le plus tard, c'est à manger. [тебе]
 10. je le pose ici, d'accord ? [тебе]
+11. Vide une poche, le repas est à tes pieds. [тебе]
+12. Je pose ça ici, marche pas dessus. [тебе]

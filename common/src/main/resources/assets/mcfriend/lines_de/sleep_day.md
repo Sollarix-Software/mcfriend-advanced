@@ -13,3 +13,5 @@
 10. Ich schlaf, bis ich wieder ich bin.
 11. Ruhestunde. Meine Regeln.
 12. Morgenstund hat Gold im Mund. Auch wenn gerade Tag ist.
+13. Sonne, geh kurz aus.
+14. Hiermit eröffne ich den Mittagsschlaf.

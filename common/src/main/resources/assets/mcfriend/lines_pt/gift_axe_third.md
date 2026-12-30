@@ -16,3 +16,5 @@
 13. O terceiro machado sobra. Fica com ele, vai ser útil. [взгляд обычный] [тебе]
 14. Você me deu outro machado? Eu já tenho dois. Toma. [взгляд вопрос] [тебе]
 15. Chega de machado pra mim! Fica você com esse. [взгляд радость] [тебе]
+16. O terceiro só se eu segurar com o rabo. [взгляд прищур] [тебе]
+17. Fica com esse e vem cortar comigo! [взгляд радость] [тебе]

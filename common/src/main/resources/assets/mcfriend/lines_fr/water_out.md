@@ -10,3 +10,5 @@
 7. L'eau est glaciale
 8. mouillé...
 9. j'ai pas mérité ça
+10. Recule, je me secoue ! [тебе]
+11. Ma fourrure pèse autant qu’un seau.

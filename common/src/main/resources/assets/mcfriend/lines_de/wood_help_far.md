@@ -9,3 +9,5 @@
 6. Verlier mich nicht, ich hol Stämme. [взгляд радость] [тебе]
 7. Da gibt's jede Menge Bäume. Bin gleich zurück. [взгляд радость] [тебе]
 8. Ich flitz da rüber. Die Stämme gehen auf mich! [взгляд радость] [тебе]
+9. Ich flitz mal zu den Bäumen dahinten. [взгляд обычный] [тебе]
+10. Für die Stämme muss ich ein Stück flitzen! [взгляд радость] [тебе]

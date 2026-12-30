@@ -12,3 +12,5 @@
 9. Cậu bị mộng du à? Mình ở ngay sau cậu, phòng khi cần. [тебе]
 10. Đừng bỏ rơi mình! [тебе]
 11. Mình đã có một giấc mơ đẹp… Dù sao, mình sẽ hoàn thành nó sau. Đi thôi. [тебе]
+12. Mình mở mắt nổi là theo cậu ngay. [тебе]
+13. Đừng quên mình trong chăn nhé! [тебе]

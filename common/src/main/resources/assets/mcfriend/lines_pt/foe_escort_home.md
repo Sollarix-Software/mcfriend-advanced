@@ -10,3 +10,5 @@
 8. Chegamos! Te devo uma. [взгляд радость] [тебе]
 9. Em casa não dá medo. Valeu! [взгляд радость] [тебе]
 10. Pronto, tô em casa. Boa noite! [взгляд радость] [тебе]
+11. Enfim nossa porta, valeu! [взгляд радость] [тебе]
+12. Em casa até as sombras são conhecidas. [взгляд радость] [тебе]

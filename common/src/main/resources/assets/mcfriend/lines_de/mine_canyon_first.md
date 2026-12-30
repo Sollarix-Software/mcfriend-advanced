@@ -11,3 +11,5 @@
 8. Guck dir diese Tiefe an! [тебе] [впервые]
 9. Von hier sieht man nicht mal, wo's aufhört. [впервые]
 10. Einmal hier runterfallen, und das war's... [впервые] [взгляд настороженный]
+11. Unter den Pfoten hört der Boden auf! [впервые]
+12. Wie lang braucht das Echo zurück? [впервые]

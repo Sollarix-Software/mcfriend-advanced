@@ -16,3 +16,5 @@
 13. Eba, eba! Pra mina! [тебе]
 14. Valeu, valeu! Rumo à mina! [тебе]
 15. Pronto, agora sou minerador! Vamos! [тебе] [взгляд не испугался]
+16. Deixa que eu procuro o primeiro veio! [тебе]
+17. Já tô na ponta das patas, vamos! [тебе]

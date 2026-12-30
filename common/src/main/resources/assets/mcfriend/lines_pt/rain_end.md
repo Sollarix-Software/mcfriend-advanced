@@ -19,3 +19,5 @@
 138. Vamos sair? [тебе]
 139. O mundo tá molhado, eu tô seco. Me escondi bem. [сухой]
 140. Tá, acho que agora dá pra trabalhar. [пауза 1] Ou não.
+141. Posso sacudir a última gota dos bigodes!
+142. Que silêncio estranho sem a chuva.

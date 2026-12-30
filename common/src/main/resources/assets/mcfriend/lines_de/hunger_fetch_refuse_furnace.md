@@ -16,3 +16,5 @@
 13. Will nicht. Meine Gefühle sind verletzt. [взгляд обида] [тебе]
 14. Nein. Hol's dir selbst. [взгляд обида] [тебе]
 15. Später. Gerade bin ich sauer auf dich. [взгляд обида] [тебе]
+16. Such in meinem Ofen, du weißt ja, wo der ist. [взгляд прищур] [тебе]
+17. Erst klären wir die Sache mit dem Ofen. [взгляд обида] [тебе]

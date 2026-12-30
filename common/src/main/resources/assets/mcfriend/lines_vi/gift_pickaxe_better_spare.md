@@ -16,3 +16,5 @@
 13. Đổi nhé? Mình đưa cậu cái cũ, cậu cho mình cái mới. Cầm lấy này. [взгляд вопрос] [тебе]
 14. Cảm ơn! Mình giữ cái này để dự phòng, cái cũ cho cậu. [взгляд радость] [тебе]
 15. Tốt hơn cái dự phòng rồi! Cậu cầm cái cũ nhé, mình có hai cái là đủ. [взгляд радость] [тебе]
+16. Lấy cuốc chim dự phòng đi, cây này còn nguyên mũi hơn. [взгляд обычный] [тебе]
+17. Cây cậu cho bền hơn, trả cậu cây thứ hai của mình. [взгляд радость] [тебе]

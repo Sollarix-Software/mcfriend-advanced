@@ -12,3 +12,5 @@
 9. Nhỡ rồi, nhầm chân. Có thức ăn không? [тебе]
 10. Săn hụt rồi. Cậu cho mình ăn nhé? [тебе]
 11. Đúng rồi, mình bỏ cuộc. Để mình ăn, làm ơn. [тебе]
+12. Chạy bở hơi tai mà chẳng có gì ăn, chia mình ít nhé? [тебе]
+13. Cho thợ săn xui xẻo một miếng nhé? [тебе]

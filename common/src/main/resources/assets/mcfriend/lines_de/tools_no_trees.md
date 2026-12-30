@@ -16,3 +16,5 @@
 13. Ich könnte Stämme gebrauchen. Auch nur ein paar. [взгляд грусть] [тебе]
 14. Hast du Stämme übrig? [взгляд вопрос] [тебе]
 15. Hilf mir, hier gibt's null Bäume. [взгляд грусть] [тебе]
+16. Hast du noch einen Stamm übrig? [тебе] [взгляд вопрос]
+17. Nicht mal ein Stumpf, hast du Holz? [тебе] [взгляд вопрос]

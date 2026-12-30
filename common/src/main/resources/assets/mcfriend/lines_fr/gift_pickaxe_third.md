@@ -16,3 +16,5 @@
 13. Merci, mais c'est trop. Tiens. [взгляд прищур] [тебе]
 14. Deux, ça me suffit. Garde-la, elle pourrait servir. [взгляд обычный] [тебе]
 15. Assez de pioches ! Reprends-la. [взгляд радость] [тебе]
+16. La troisième prendrait la place du minerai, tiens. [взгляд обычный] [тебе]
+17. Deux pour moi, celle-ci pour toi, d’accord ? [взгляд вопрос] [тебе]

@@ -8,3 +8,5 @@
 6. Socorro! Ele tá me cercando! [взгляд испуг] [тебе]
 7. Vou esperar até ele ir embora. [взгляд настороженный]
 8. Há! Você não sobe aqui! [взгляд не испугался]
+9. Melhor levantar mais o rabo… [взгляд испуг]
+10. Pode ficar dando voltas aí! [взгляд не испугался]

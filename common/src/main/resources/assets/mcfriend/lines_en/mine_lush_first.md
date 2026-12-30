@@ -9,3 +9,5 @@
 6. Never saw this much green at the owner's place. [впервые] [взгляд радость]
 7. We're underground, but there's more greenery than up top! [впервые]
 8. Now *this* is a cave! A cat could live here. [впервые]
+9. This moss is softer than my bed! [впервые]
+10. Who waters this garden? [впервые]

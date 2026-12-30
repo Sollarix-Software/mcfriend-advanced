@@ -16,3 +16,5 @@
 13. Il me faut un four pour faire fondre le fer. Tu me donnes de la pierre taillée ? [взгляд вопрос] [тебе]
 14. Je construirai le four moi-même, il me faut juste la pierre. Marché conclu ? [взгляд вопрос] [тебе]
 15. Tu me passes de la pierre taillée ? Il me faut un four, j'ai du fer à faire fondre. [взгляд вопрос] [тебе]
+16. Fouille tes poches, t’as pas de pierre dedans ? [взгляд вопрос] [тебе]
+17. Tu fournis la pierre, je fabrique le four, marché conclu ? [взгляд вопрос] [тебе]

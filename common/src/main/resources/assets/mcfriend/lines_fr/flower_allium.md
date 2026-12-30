@@ -11,3 +11,5 @@
 38. Tu sais toujours quoi m'offrir ! [взгляд радость] [тебе]
 39. Violette ! Très chic. [взгляд радость] [тебе]
 40. Même de l'ail, c'est sympa venant de toi. [взгляд радость] [тебе]
+41. Une boule mauve sur une tige ! [взгляд удивление] [тебе]
+42. Cet ail-là ne va pas me faire pleurer ? [взгляд прищур] [тебе]

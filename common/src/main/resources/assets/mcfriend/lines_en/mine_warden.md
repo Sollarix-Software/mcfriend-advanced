@@ -9,3 +9,5 @@
 6. It's massive... Let's get out of here! [тебе]
 7. Come on, let's go! [тебе]
 8. I'm scared, let's get out of here! [тебе]
+9. He'll track us by sound, hush! [тебе]
+10. Back up before he smells us! [тебе]

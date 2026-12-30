@@ -16,3 +16,5 @@
 13. Schnapp's dir! [тебе]
 14. Hopp! [тебе] [взгляд обычный]
 15. Gehört dir! [тебе]
+16. Hände auf! [тебе]
+17. Direkt aus der Mine zu dir! [тебе]

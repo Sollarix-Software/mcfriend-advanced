@@ -16,3 +16,5 @@
 13. Errei.
 14. Bom, droga.
 15. Tá, azar o seu.
+16. A janta anda ligeira ultimamente.
+17. Faltou uma patinha!

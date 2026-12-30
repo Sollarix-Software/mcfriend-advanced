@@ -16,3 +16,5 @@
 13. Training heute Nacht? Ich bin bereit zum Raufen. [тебе] [взгляд радость]
 14. Zeigst du mir, wie man gegen Mobs kämpft? [тебе]
 15. Die Krallen jucken nach einer Rauferei. Auf zu den Mobs? [тебе] [взгляд радость]
+16. Zeigst du mir, wie man Pfeilen ausweicht? [тебе]
+17. Lust auf eine Nachtjagd zu zweit? [тебе]

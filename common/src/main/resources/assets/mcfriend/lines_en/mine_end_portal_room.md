@@ -11,3 +11,5 @@
 8. Frame over lava... don't like it one bit. [взгляд настороженный] [голос спокойно]
 9. This frame gives me the creeps. [взгляд настороженный] [голос спокойно]
 10. Why would anyone need a frame deep underground?
+11. Why does a frame need so many eyes?
+12. Is the lava under the frame part of the portal too?

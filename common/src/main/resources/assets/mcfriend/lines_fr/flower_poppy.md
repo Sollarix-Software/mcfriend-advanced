@@ -11,3 +11,5 @@
 18. Pour moi ? T'es sûr ? [взгляд удивление] [тебе]
 19. Il est magnifique ! Merci. [взгляд радость] [тебе]
 20. Mon coquelicot. Personne ne me le prendra ! [взгляд радость] [тебе]
+21. Ce coquelicot est si fragile que j’ai peur d’éternuer. [взгляд прищур] [тебе]
+22. Un petit nez noir au milieu du coquelicot ! [взгляд радость] [тебе]

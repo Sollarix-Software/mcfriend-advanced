@@ -8,3 +8,5 @@
 5. Nó đang thức dậy! Ở gần nhau! [тебе]
 6. Mọi thứ sắp nóng lên rồi!
 7. Bắt đầu! [взгляд удивление]
+8. Đứng tựa lưng nhau, bắt đầu rồi! [тебе]
+9. Nhìn quanh đi, lại có thêm rồi! [тебе]

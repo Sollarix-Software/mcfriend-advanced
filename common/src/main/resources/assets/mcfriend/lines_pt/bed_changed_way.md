@@ -11,3 +11,5 @@
 8. Dando meia-volta. Agora tenho cama nova.
 9. Tá bom. Outra, então.
 10. Quase capotei na cama dos outros.
+11. Meia-volta, o quarto é pro outro lado!
+12. Foi só bocejar que trocaram minha cama.

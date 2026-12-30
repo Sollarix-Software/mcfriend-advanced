@@ -15,3 +15,5 @@
 12. Don't rush me, I'm playing! [тебе]
 13. This crystal's the loudest one!
 14. Dzying! I like this sound.
+15. My left paw makes a clearer chime.
+16. Now for a tail solo!

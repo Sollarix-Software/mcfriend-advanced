@@ -9,3 +9,5 @@
 6. Isso dói! Não gosto mais de cactos.
 7. Meu pelo! Atravessou meu pelo! [тебе]
 8. Ah, deserto. Só tem espinho.
+9. Cacto, eu nem te abracei!
+10. Só encostei e meu lado inteiro tá ardendo.

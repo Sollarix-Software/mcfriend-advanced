@@ -11,3 +11,5 @@
 157. He's so cheerful! [взгляд радость] [тебе]
 158. Now I've got a sunflower! [взгляд радость] [тебе] [первый такой]
 159. Any seeds in there? [взгляд прищур] [голос спокойно] [тебе]
+160. With this I'll always know which way is east. [взгляд радость] [тебе]
+161. Can the sunflower see me from up there? [взгляд прищур] [тебе]

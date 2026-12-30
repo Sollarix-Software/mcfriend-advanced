@@ -9,3 +9,5 @@
 6. T'es malade ?! [тебе]
 7. Maman... enfin... COURS !
 8. POURQUOI ?! C'est même pas drôle !
+9. LA MÈCHE BRÛLE ! [тебе]
+10. ÉLOIGNE-TOI DE LA TNT ! [тебе]

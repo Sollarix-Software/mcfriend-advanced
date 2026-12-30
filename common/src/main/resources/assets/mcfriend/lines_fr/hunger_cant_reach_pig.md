@@ -17,3 +17,5 @@
 14. Le cochon est derrière une clôture. C'est pas juste. [за преградой]
 15. Je te vois, le cochon. Mais j'arrive pas à t'atteindre. [за преградой]
 16. La clôture gêne. Pff. [за преградой]
+17. Je vois juste un groin. [за преградой]
+18. Impossible de pêcher du porc dans ce trou. [ниже]

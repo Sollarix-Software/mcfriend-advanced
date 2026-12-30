@@ -19,3 +19,5 @@
 16. Just look at this beauty! It's a {item}. [взгляд радость]
 17. Stone came in handy! Now there's a {item}. [взгляд радость]
 18. Well, would you look at that! I've got a {item}! [взгляд удивление]
+19. Look what I made from stone — {item}! [взгляд радость]
+20. Done! Now I’ve got {item}. [взгляд радость]

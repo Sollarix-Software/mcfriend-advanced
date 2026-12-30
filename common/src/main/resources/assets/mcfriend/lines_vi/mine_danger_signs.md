@@ -16,3 +16,5 @@
 13. Thấy nước nhỏ giọt không? Nước ở trên đó. Đừng đào lên. [тебе] [вода сверху]
 14. Nhỏ giọt… Nước ở trên, sẽ làm ngập tụi mình. [тебе] [вода сверху]
 15. Nước ở trên khu nhà này. Dễ thôi. [тебе] [вода сверху]
+16. Tránh sang bên, sỏi sắp rơi đấy! [тебе] [гравий]
+17. Giọt màu cam làm lộ dung nham trên đầu rồi. [тебе] [лава сверху]

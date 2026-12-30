@@ -15,3 +15,5 @@
 12. Cậu cho mình thêm rìu à? Cảm ơn, mình sẽ giữ để dự phòng. [взгляд вопрос] [тебе]
 13. Có cả rìu dự phòng, đủ đồ nghề rồi! Cảm ơn nhé. [взгляд радость] [тебе]
 14. Cảm ơn cậu! Khi nào cái của mình hỏng, mình sẽ dùng cái của cậu. [взгляд обычный] [тебе]
+15. Để dành gặp cây sồi to. [взгляд радость] [тебе]
+16. Khỏi chạy từ rừng về lấy rìu nữa. [взгляд радость] [тебе]

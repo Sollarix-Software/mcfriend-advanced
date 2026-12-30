@@ -16,3 +16,5 @@
 13. Dig away! Taking it for a spare. Thanks! [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'm taking yours. [взгляд обычный] [тебе]
 15. With a backup shovel, no hole scares me. Thanks! [взгляд радость] [тебе]
+16. I’ll save this one for sand. [взгляд обычный] [тебе]
+17. Now I can dig two holes in a row! [взгляд радость] [тебе]

@@ -11,3 +11,5 @@
 8. Das ist mal ein Skelett! [впервые]
 9. Ob er wohl freundlich war? [впервые] [взгляд вопрос] [голос вопрос]
 10. So große Knochen hab ich noch nie gesehen! [впервые]
+11. Ich könnte zwischen den Rippen durchlaufen! [впервые]
+12. Ich würd gern einen Fußabdruck davon finden. [впервые]

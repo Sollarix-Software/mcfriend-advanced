@@ -5,3 +5,5 @@
 2. Look, the animals trust me right away! [взгляд радость] [тебе]
 3. With skills like these, the farm's going to thrive! [взгляд прищур] [тебе]
 4. Thanks! I'm a real shepherd now! [взгляд радость] [тебе]
+5. I can handle a big herd now! [взгляд радость] [тебе]
+6. Soon the sheep will think I’m one of them. [взгляд прищур] [тебе]

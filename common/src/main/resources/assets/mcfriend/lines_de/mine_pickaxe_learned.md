@@ -16,3 +16,5 @@
 13. Das war's, ich hab's gelernt! Ab jetzt graben wir zusammen! [тебе]
 14. In der Spitzhacke der Besitzerin steckt noch Leben! [тебе]
 15. Guck, was ich hab! Jetzt grab ich auch! [тебе]
+16. Jetzt weiß ich, wie man die Spitzhacke hält! [тебе]
+17. Den nächsten Stein nehm ich, jetzt kann ich's! [тебе]

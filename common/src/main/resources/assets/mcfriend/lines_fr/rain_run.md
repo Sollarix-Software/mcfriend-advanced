@@ -20,3 +20,5 @@
 37. Un abri ! Juste là !
 38. Encore un peu !
 40. Je me rends pas mouillé !
+41. Je fais la course avec les gouttes !
+42. Laissez passer le chat trempé ! [тебе]

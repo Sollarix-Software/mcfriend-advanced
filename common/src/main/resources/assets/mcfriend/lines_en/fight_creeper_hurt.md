@@ -14,3 +14,5 @@
 12. [пауза 1] Why so loud?! [взгляд злость]
 13. [пауза 1] Should've run faster. [взгляд грусть]
 14. [пауза 1] Next time I'm running way farther. [взгляд недовольный]
+15. [пауза 1] My whiskers are still buzzing. [взгляд недовольный]
+16. It singed my side! [взгляд испуг]

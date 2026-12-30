@@ -20,3 +20,5 @@
 37. Nơi trú ẩn! Ngay đó!
 38. Thêm chút nữa thôi!
 40. Không được để ướt!
+41. Đua với hạt mưa thôi!
+42. Nhường đường cho mèo ướt nào! [тебе]

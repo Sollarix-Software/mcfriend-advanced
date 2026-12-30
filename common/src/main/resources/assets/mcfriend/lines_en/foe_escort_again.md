@@ -5,3 +5,5 @@
 3. There. Now you're definitely escorting me? [взгляд вопрос] [тебе]
 4. Let's head home before anyone else shows up? [взгляд грусть] [тебе]
 5. I'm even more scared now. Escort me, will ya? [взгляд грусть] [тебе]
+6. After that, you'll walk with me, right? [взгляд вопрос] [тебе]
+7. Now even the walk to the door scares me on my own. [взгляд грусть] [тебе]

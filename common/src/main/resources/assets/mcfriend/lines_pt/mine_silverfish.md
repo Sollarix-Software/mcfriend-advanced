@@ -7,3 +7,5 @@
 4. Quebra as paredes com cuidado, tão cheias de traça! [тебе]
 5. Argh, traça, para de quebrar pedra aqui! [тебе] [взгляд недовольный] [голос ворчит]
 6. As traças se escondem na pedra, não quebra as paredes! [тебе]
+7. A pedra criou perninhas! [тебе]
+8. Não acorda as outras traças. [тебе]

@@ -16,3 +16,5 @@
 13. Mình thích làm vườn lắm. Cảm ơn nhé! [взгляд радость] [тебе]
 14. Cảm ơn! Có cái cuốc trong nhà lúc nào cũng tiện. [взгляд обычный] [тебе]
 15. Có cuốc thì hay quá! Cảm ơn cậu. [взгляд радость] [тебе]
+16. Cảm ơn, hạt giống để đâu nhỉ? [взгляд вопрос] [тебе]
+17. Khỏi dùng chân xới đất nữa rồi! [взгляд радость] [тебе]

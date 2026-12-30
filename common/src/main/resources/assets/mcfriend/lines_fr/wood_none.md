@@ -7,3 +7,5 @@
 4. J'ai cherché. Pas d'arbres nulle part. [взгляд грусть] [тебе]
 5. Pas un arbre en vue. Même au loin. [взгляд удивление] [тебе]
 6. Il y a pas de forêt du tout ici. [взгляд грусть] [тебе]
+7. Toute cette course pour pas un copeau. [взгляд грусть] [тебе]
+8. On plante une forêt d’abord ? [взгляд вопрос] [тебе]

@@ -15,3 +15,5 @@
 13. Tô correndo pra casa! Valeu por vir! [тебе]
 14. Relaxa, a casa não é longe. [тебе]
 15. Tô indo pra casa! E você também não fica andando por aí muito tempo. [тебе]
+16. Da toca até em casa são dois pulos, eu consigo. [тебе]
+17. Valeu, já sinto o cheiro de casa. [тебе]

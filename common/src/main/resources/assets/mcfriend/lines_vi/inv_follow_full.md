@@ -16,3 +16,5 @@
 13. Túi đồ đang tăng. Phải dỡ đồ ở nhà. [тебе]
 14. Không còn chỗ trống. Về nhà, dỡ hàng, rồi tiếp tục đi. [тебе]
 15. Túi đồ đầy đủ. Nếu tụi mình không về nhà, mình sẽ vứt đồ. [взгляд недовольный] [тебе]
+16. Nhà còn xa mà túi sắp bục chỉ rồi. [тебе]
+17. Mình dọn trống một túi nhỏ trước nhé? [тебе]

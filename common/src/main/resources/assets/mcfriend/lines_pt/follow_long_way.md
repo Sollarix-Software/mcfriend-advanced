@@ -14,3 +14,5 @@
 11. Oi! Andei um tempão até você! [тебе]
 12. Cheguei! Uhu! Que caminhada! [тебе]
 13. Que bom que te achei! Tô tão feliz! [тебе]
+14. Reconheci seus passos! [тебе]
+15. Gastei as patinhas procurando você. [тебе]

@@ -8,3 +8,5 @@
 6. Bon, je suis pas vexé. Pas du tout. [взгляд обида] [тебе]
 7. À demain matin. Si je survis. [взгляд грусть] [тебе]
 8. Bon... Je serai dans mon terrier. [взгляд грусть]
+9. Je vais passer la nuit dans un trou. [взгляд грусть]
+10. Pas la peine de m’appeler avant l’aube. [взгляд обида] [тебе]

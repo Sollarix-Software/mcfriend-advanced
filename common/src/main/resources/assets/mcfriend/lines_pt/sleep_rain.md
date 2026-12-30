@@ -12,3 +12,5 @@
 9. Tão cansado que nem a água me assusta. Quase.
 10. Que chova. Não tô nem aí.
 11. Molhado... mas cama é cama.
+12. Vou secar enquanto durmo.
+13. Sem forças para sacudir a chuva, vou dormir.

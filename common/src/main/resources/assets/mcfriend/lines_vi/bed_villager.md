@@ -10,3 +10,5 @@
 7. Ai cho cậu vào đây?
 8. Đứng dậy!
 9. Cậu có nhà riêng rồi! Đến đó đi.
+10. Mũi ông chiếm hết gối của mình rồi!
+11. Một viên ngọc lục bảo thì mình không cho thuê giường đâu.

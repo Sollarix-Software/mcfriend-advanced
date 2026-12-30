@@ -11,3 +11,5 @@
 78. A flor branca mais bonita! [взгляд радость] [тебе]
 79. Vou guardar no bolso. Com muito cuidado. [взгляд обычный] [голос спокойно] [тебе]
 80. Branca! Minha cor favorita. [взгляд радость] [тебе]
+81. Um floco de neve num talinho verde! [взгляд радость] [тебе]
+82. Preciso lavar as patas antes de tocar essas pétalas. [взгляд обычный] [тебе]

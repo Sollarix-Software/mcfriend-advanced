@@ -10,3 +10,5 @@
 7. Le mien, c'est celui-là, juste là. [взгляд обычный]
 8. Je commence ! [взгляд радость]
 9. Bon, c'est parti. [взгляд радость]
+10. J’ai repéré un bon gros tronc. [взгляд прищур]
+11. Je commence par celui d’à côté. [взгляд обычный]

@@ -16,3 +16,5 @@
 13. Je trouve pas de terre ici. T'en as ? [тебе]
 14. Il me faut de la terre, juste un peu. Nulle part où creuser. [тебе]
 15. Tu me lances un peu de terre ? Je peux pas en creuser moi-même. [тебе]
+16. Tu aurais de la terre dans tes poches ? [тебе]
+17. Tu me prêtes deux blocs pour faire des marches ? [тебе]

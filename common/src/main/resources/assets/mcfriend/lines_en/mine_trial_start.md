@@ -8,3 +8,5 @@
 5. It's waking up! Stay close! [тебе]
 6. Things are about to heat up!
 7. Here we go! [взгляд удивление]
+8. Back to back, it's started! [тебе]
+9. Keep looking around, more are coming! [тебе]

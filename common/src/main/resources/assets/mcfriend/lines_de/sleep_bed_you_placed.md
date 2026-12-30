@@ -16,3 +16,5 @@
 13. Du hast an mich gedacht! Danke! [тебе]
 14. Danke! Geh nur nicht zu weit weg. [тебе]
 15. Ich ruh mich aus und mach dann weiter. Danke! [тебе]
+16. Genau meine Größe, danke! [тебе]
+17. Sogar mein Schwanz passt drauf! [тебе]

@@ -6,3 +6,5 @@
 3. Der Schlüssel hat funktioniert! [тебе]
 4. Die Mühe hat sich gelohnt! [тебе]
 5. Wir haben's geschafft! [тебе]
+6. Der Schlüssel passt! [тебе]
+7. Ich hab das Schloss klicken hören! [тебе]

@@ -7,3 +7,5 @@
 6. His humps are kinda weird. Not that other camels' humps aren't weird. But this one's are just weird [взгляд прищур]
 7. He'll probably spit like a llama.
 8. The humps are pretty cool.
+9. Room for both of us on that hump? [тебе]
+10. Legs longer than my bed!

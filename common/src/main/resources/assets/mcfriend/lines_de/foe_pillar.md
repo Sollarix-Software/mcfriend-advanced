@@ -8,3 +8,5 @@
 6. Hilfe! Der belagert mich! [взгляд испуг] [тебе]
 7. Ich warte, bis er weg ist. [взгляд настороженный]
 8. Ha! Hier kommst du nicht hoch! [взгляд не испугался]
+9. Bloß den Schwanz höher ziehen… [взгляд испуг]
+10. Dann lauf doch im Kreis! [взгляд не испугался]

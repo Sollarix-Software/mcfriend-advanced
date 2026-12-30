@@ -10,3 +10,5 @@
 6. Et je suis censé dormir où, maintenant ? Il est où, le lit ?
 7. Très drôle. Rends-le-moi.
 8. Le lit a disparu... C'est un signe. Un mauvais.
+9. Même l’oreiller a disparu…
+10. Où est-ce que je me mets en boule maintenant ?

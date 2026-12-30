@@ -16,3 +16,5 @@
 13. Du wirst nie müde, oder? Wie machst du das?
 14. Wenn ich umkippe, trägst du mich.
 15. Ich komm. Aber erwarte keine Heldentaten.
+16. Warte auf meine Hinterpfoten.
+17. Ich folge dir schon im Schlaf.

@@ -16,3 +16,5 @@
 13. Can't wait to get home.
 14. Legs are carrying me home on their own.
 15. Hang in there, stomach. Almost there.
+16. An empty stomach points one way, home. [взгляд обычный] [голос спокойно]
+17. Maybe there’s a bite left in the chest.

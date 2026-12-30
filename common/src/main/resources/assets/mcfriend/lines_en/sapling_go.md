@@ -16,3 +16,5 @@
 13. Just so you know, I'm getting saplings. [тебе] [роща есть]
 14. Heading to that tree. Saplings are there. [тебе] [роща есть]
 15. Going to pick up saplings. Might come in handy. [тебе] [роща есть]
+16. Off to rescue future trees. [тебе] [роща есть]
+17. I’ll grab those saplings before they vanish. [тебе] [рощи нет]

@@ -31,3 +31,5 @@
 28. Elytren... Hübsch. Aber wozu brauch ich die? Na ja, danke. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Elytren für mich? Ich kann nicht fliegen, aber danke! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Elytren? Keine Ahnung, was ich damit soll. Aber danke! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. Hab ich jetzt ein zehntes Leben? [тотем] [тебе]
+32. Ich seh meine Schnurrhaare im Diamanten! [алмаз] [тебе]

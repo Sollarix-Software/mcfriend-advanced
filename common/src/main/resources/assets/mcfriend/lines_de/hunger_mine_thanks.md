@@ -16,3 +16,5 @@
 13. Stellt sich raus, du bist ehrlich. [тебе]
 14. Danke! Ich ess es gleich. [тебе]
 15. Puh. Dachte, es ist für immer weg. [тебе]
+16. Da ist ja mein ausgebüxtes Mittagessen! [тебе] [взгляд радость] [голос радость]
+17. Danke, jetzt kann ich endlich essen. [тебе]

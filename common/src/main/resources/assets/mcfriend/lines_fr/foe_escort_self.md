@@ -15,3 +15,5 @@
 13. La maison est tout près ! Merci de m'avoir accompagné. [тебе]
 14. Ça va aller à partir d'ici, merci ! T'es un vrai. [тебе]
 15. Merci ! À partir d'ici, ça fait plus peur. [тебе]
+16. Je connais ce chemin, je finis en courant ! [тебе]
+17. Merci, d’ici mes pattes rentrent toutes seules. [тебе]

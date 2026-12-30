@@ -21,3 +21,5 @@
 18. As promised! [взгляд радость] [тебе]
 19. Take it! [взгляд радость] [тебе]
 20. Done. What's next, boss? [взгляд вопрос] [тебе]
+21. You get the logs, I get the splinters. [взгляд прищур] [тебе]
+22. Here, they still smell of the forest! [взгляд радость] [тебе]

@@ -10,3 +10,5 @@
 7. Mir ist hier etwas mulmig, das ist einfach zu riesig. [впервые] [взгляд настороженный]
 8. Guck dir diese Grotte an! [тебе] [впервые]
 9. Das nenn ich mal Bewegungsfreiheit! [впервые] [взгляд радость] [голос радость]
+10. Hier passt ein ganzes Dorf rein! [впервые]
+11. Bis zur Decke wird sogar eine Fledermaus müde. [впервые]

@@ -10,3 +10,5 @@
 7. Ausgeruht. Jetzt: die Arbeit fertig machen. [взгляд радость]
 8. Ich hab das Brennholz nicht vergessen. [взгляд обычный]
 9. Morgen! Machen wir weiter. [взгляд радость]
+10. Wieder ran an die Axt! [взгляд радость]
+11. Pfoten ausgeruht, weiter geht’s mit dem Holz. [взгляд обычный]

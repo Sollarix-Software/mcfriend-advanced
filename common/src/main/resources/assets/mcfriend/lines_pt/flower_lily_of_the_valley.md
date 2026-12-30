@@ -11,3 +11,5 @@
 118. Tem um cheiro incrível! [взгляд радость] [тебе]
 119. Gostei muito disso! Valeu! [взгляд радость] [тебе]
 120. Valeu! Vou ir cheirando até em casa. [взгляд радость] [тебе]
+121. Tantos sininhos e nenhum som! [взгляд удивление] [тебе]
+122. O lírio-do-vale cheira a mata depois da chuva. [взгляд радость] [тебе]

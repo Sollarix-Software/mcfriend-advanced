@@ -16,3 +16,5 @@
 13. Mình đã nhặt cả núi đồ. Đem nó về nhà và trở lại. [тебе]
 14. Túi đồ đầy. Nhanh lên, về nhà và quay lại. [тебе]
 15. Không nơi nào để đặt nó. Về nhà đổ rác. [тебе]
+16. Đến lúc mang chiến lợi phẩm về nhà rồi. [тебе]
+17. Mình cất đồ ở nhà rồi làm tiếp. [тебе]

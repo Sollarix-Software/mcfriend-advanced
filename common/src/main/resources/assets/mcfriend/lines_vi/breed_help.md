@@ -9,3 +9,5 @@
 6. Đừng lo, mình sẽ chăm sóc đàn bò. [тебе]
 7. Đây là một miếng cho hai người, được chứ? [взгляд прищур]
 8. Mấy đứa nhỏ sẽ xuất hiện sớm thôi! [взгляд радость] [тебе]
+9. Một đôi dễ thương quá, cho ăn nhé? [тебе]
+10. Mình muốn thấy thú con, mang thức ăn tới đi! [взгляд радость] [тебе]

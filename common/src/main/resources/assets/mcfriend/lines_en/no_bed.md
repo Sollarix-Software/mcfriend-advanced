@@ -22,3 +22,5 @@
 19. Miss home. Miss my bed even more. [дом далеко]
 20. Three nights' walk to home. But I wanna sleep *now*. [дом далеко]
 21. Portable bed — solid idea. Think about it. [дом далеко]
+22. Just get me a bed, I'll sort out the pillow. [кровати нет]
+23. I couldn't reach my bed even in a dream. [дом далеко]

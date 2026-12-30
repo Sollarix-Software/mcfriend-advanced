@@ -7,3 +7,5 @@
 6. Regarde-moi cette crinière !
 7. Rapide, je parie.
 8. Il aime les pommes. Bizarre. Le poisson, c'est bien meilleur...
+9. Ça, c’est une queue pour chasser les mouches !
+10. Moi, je l’approche que par devant. [взгляд прищур] [голос ворчит] [тебе]

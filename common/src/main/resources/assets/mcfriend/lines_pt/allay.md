@@ -8,3 +8,5 @@
 6. Azulado.
 7. Bem bacana.
 8. Dizem que ele é útil. Mas eu sou mais útil.
+9. Allay, acha outro peixinho pra mim?
+10. Será que ele dança se eu ronronar?

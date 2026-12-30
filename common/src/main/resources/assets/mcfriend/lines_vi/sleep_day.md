@@ -13,3 +13,5 @@
 10. Sẽ ngủ cho đến khi mình là chính mình.
 11. Giờ yên tĩnh. Luật của mình.
 12. Buổi sáng khôn ngoan hơn buổi tối. Ngay cả khi đó là ngày ngay bây giờ.
+13. Mặt trời ơi, tắt một lát đi.
+14. Tớ tuyên bố giờ ngủ trưa bắt đầu.

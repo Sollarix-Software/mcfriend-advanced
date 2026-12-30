@@ -16,3 +16,5 @@
 13. Je les mets avec les autres. Il y en a déjà un tas. [взгляд обычный] [тебе]
 14. Des pousses, il y en a plein. Tu peux arrêter de lancer. [взгляд обычный] [тебе]
 15. Des pousses à revendre. Je les planterai quand il y aura de la place. [взгляд обычный] [тебе]
+16. J’ai déjà une forêt dans la poche. [взгляд прищур] [тебе]
+17. Elles vont prendre racine dans mon sac ! [взгляд радость] [тебе]

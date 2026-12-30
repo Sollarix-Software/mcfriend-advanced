@@ -16,3 +16,5 @@
 13. Valeu, valeu! Ocupado com umas coisas por enquanto. [взгляд радость] [тебе]
 14. Muito obrigado! Não vou me distrair, senão perco o fio da meada. [взгляд обычный] [тебе]
 15. Valeu! Tô ocupado, mas superfeliz. [взгляд радость] [тебе]
+16. Valeu, depois olho com calma. [взгляд радость] [тебе]
+17. Patinhas ocupadas, mas valeu pelo presente! [взгляд радость] [тебе]

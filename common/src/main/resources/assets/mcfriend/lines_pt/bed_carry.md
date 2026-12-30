@@ -13,3 +13,5 @@
 10. Lá tem telhado. Vou levar pra lá.
 11. Tudo bem, cama, logo você fica seca.
 12. Não vou dormir numa poça.
+13. Tomara que o travesseiro chegue seco.
+14. Vou esconder a cama das nuvens!

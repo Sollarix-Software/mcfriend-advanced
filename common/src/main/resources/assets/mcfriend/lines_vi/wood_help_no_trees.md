@@ -16,3 +16,5 @@
 13. Nếu có một cái cây khác, mình sẽ giúp. [взгляд обычный] [тебе]
 14. Haiz, cũng được, nhưng không còn cái cây nào khác. [взгляд грусть] [тебе]
 15. Không cây nào khác, nếu không mình sẽ giúp. [взгляд обычный] [тебе]
+16. Hai đứa mà có mỗi cây thì hơi ít. [взгляд грусть] [тебе]
+17. Gần đây chỉ còn bụi cây để chặt thôi. [взгляд обычный] [тебе]

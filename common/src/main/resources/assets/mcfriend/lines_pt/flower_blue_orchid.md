@@ -11,3 +11,5 @@
 28. Tem cheiro de pântano. Mas é bonita! [взгляд прищур] [голос спокойно] [тебе]
 29. Valeu! Não é todo dia que se acha uma dessas. [взгляд радость] [тебе]
 30. Cor do céu depois da chuva. [взгляд радость] [тебе]
+31. Você foi até o pântano buscar essa flor? [взгляд удивление] [тебе]
+32. Parece uma borboleta azul pousada no caule. [взгляд радость] [тебе]

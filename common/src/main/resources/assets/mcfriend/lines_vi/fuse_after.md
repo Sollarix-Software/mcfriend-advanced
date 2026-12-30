@@ -11,3 +11,5 @@
 8. Tại sao cậu lại cho nổ tung mặt đất? Nó đã làm gì với cậu? [тебе]
 9. Làm lại lần nữa và mình sẽ chuyển đến ở với lũ gà. Và mình ghét gà. [тебе]
 10. Ít nhất cũng làm choáng vài con cá. Sẽ có ích đấy. [тебе]
+11. Cậu không cho nổ nhỏ tiếng hơn được à? [тебе]
+12. Giờ mình chẳng tin nổi tai mình nữa. [тебе]

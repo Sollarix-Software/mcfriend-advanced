@@ -16,3 +16,5 @@
 13. Giờ mình có cả rìu dự phòng xịn rồi! Cái cũ cho cậu. [взгляд радость] [тебе]
 14. Lỡ cái của mình hỏng thì đã có cái của cậu. Cậu lấy cái dự phòng cũ nhé. [взгляд обычный] [тебе]
 15. Cảm ơn! Cái này mình để dành, cái cũ cho cậu. Cầm lấy này. [взгляд радость] [тебе]
+16. Đổi rìu dự phòng nhé, của cậu sắc hơn! [взгляд радость] [тебе]
+17. Cậu lấy rìu dự phòng cũ, cây này chắc hơn. [взгляд обычный] [тебе]

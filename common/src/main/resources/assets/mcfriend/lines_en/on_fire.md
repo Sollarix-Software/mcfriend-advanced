@@ -9,3 +9,5 @@
 6. Help! I'm burning! [тебе]
 7. Put me out! Hurry! [тебе]
 8. I'm hot! Really hot!
+9. Where's the water, I'm burning up!
+10. I'm no torch, put me out! [тебе]

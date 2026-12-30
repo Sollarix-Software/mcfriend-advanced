@@ -16,3 +16,5 @@
 13. En diamant ? Allez, je ferais que l'abîmer. Tiens. [взгляд испуг] [алмазная] [тебе]
 14. Une houe en netherite ? Elle me fait peur. Tiens. [взгляд испуг] [незеритовая] [тебе]
 15. Seuls les maîtres travaillent avec celle-là. Tiens. [взгляд прищур] [незеритовая] [тебе]
+16. Je suis encore trop petit pour cette houe. [взгляд грусть] [тебе]
+17. Apprends-moi d’abord, garde-la en attendant. [взгляд обычный] [тебе]

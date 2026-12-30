@@ -16,3 +16,5 @@
 13. Gefangen! Danke. [взгляд радость] [тебе]
 14. Danke! Jetzt bin ich schneller fertig. [взгляд радость] [тебе]
 15. Wow, für mich? Vielen Dank! [взгляд удивление] [тебе]
+16. Holz für den Stiel, danke! [тебе] [взгляд радость]
+17. Du ersparst mir den Weg in den Wald! [тебе] [взгляд радость]

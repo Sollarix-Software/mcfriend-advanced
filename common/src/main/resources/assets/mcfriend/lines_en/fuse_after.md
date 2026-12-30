@@ -11,3 +11,5 @@
 8. Why'd you blow up the ground anyway? What'd it ever do to you? [тебе]
 9. Do that again and I'm moving in with the chickens. And I hate chickens. [тебе]
 10. Could've at least stunned some fish. Would've been useful. [тебе]
+11. Can’t you blow things up more quietly? [тебе]
+12. Now I can’t trust my own ears. [тебе]

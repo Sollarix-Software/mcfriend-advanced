@@ -9,3 +9,5 @@
 6. Đi mà không có mình hả? Chỉ cần quay lại sớm. [тебе]
 7. Nếu cậu tới đó, cậu sẽ về nhà. [тебе] [дом]
 8. Không có đường cho mình… Hãy quay lại, được chứ? [тебе]
+9. Mình sẽ đợi ở nhà, cả đêm cũng được. [тебе] [дом]
+10. Hứa với mình cậu sẽ trở về từ The End nhé. [тебе]

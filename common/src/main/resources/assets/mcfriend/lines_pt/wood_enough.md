@@ -11,3 +11,5 @@
 8. Tá bom. O quanto eu cortei — é tudo seu. [взгляд радость] [тебе]
 9. Parar é parar. [взгляд прищур] [тебе]
 10. Tá. A árvore pode esperar. [взгляд обычный] [тебе]
+11. Entendi, fim da derrubada. [взгляд прищур] [тебе]
+12. Vou juntar os troncos e te encontrar! [взгляд радость] [тебе]

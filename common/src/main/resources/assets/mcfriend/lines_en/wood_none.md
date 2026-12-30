@@ -7,3 +7,5 @@
 4. I looked. No trees anywhere. [взгляд грусть] [тебе]
 5. Not a tree in sight. Even far out. [взгляд удивление] [тебе]
 6. There's no forest here at all. [взгляд грусть] [тебе]
+7. All that running and not a splinter. [взгляд грусть] [тебе]
+8. Maybe we should plant a forest first? [взгляд вопрос] [тебе]

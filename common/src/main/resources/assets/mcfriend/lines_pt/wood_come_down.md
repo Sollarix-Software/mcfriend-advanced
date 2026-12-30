@@ -9,3 +9,5 @@
 6. Desce! Eu espero aqui. [взгляд радость] [тебе]
 7. Não chega. Vem cá. [взгляд обычный] [тебе]
 8. Desce, vai? Tô com os troncos aqui. [взгляд вопрос] [тебе]
+9. Desce, troncos não são pássaros! [взгляд недовольный] [тебе]
+10. Dá pra descer uns dois blocos? [взгляд вопрос] [тебе]

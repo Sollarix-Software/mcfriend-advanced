@@ -16,3 +16,5 @@
 13. Mình sẽ cho họ đi cùng. Đã có một đống rồi. [взгляд обычный] [тебе]
 14. Cây non thì nhiều. Cậu có thể ngừng ném. [взгляд обычный] [тебе]
 15. Cây non để dành. Mình sẽ trồng khi có chỗ. [взгляд обычный] [тебе]
+16. Trong túi mình có cả rừng rồi. [взгляд прищур] [тебе]
+17. Sắp mọc rễ trong túi mình luôn rồi! [взгляд радость] [тебе]

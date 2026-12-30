@@ -16,3 +16,5 @@
 13. Aguenta firme, picaretinha...
 14. Só mais um pouco, picareta, aguenta!
 15. Parece que a picareta da dona vai me deixar.
+16. Ontem não dava pra ver essa rachadura.
+17. Tenho medo de usar a picareta dela outra vez.

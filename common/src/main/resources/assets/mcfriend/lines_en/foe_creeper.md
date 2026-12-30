@@ -13,3 +13,5 @@
 10. Hissing! It's hissing! [взгляд испуг]
 11. He's gonna pop! [взгляд испуг]
 12. Creeper!!! [взгляд испуг]
+13. A green fuse on legs! [взгляд испуг]
+14. Get away from that creeper, quick! [взгляд испуг] [тебе]

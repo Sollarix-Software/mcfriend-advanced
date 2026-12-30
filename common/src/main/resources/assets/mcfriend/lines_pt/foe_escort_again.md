@@ -5,3 +5,5 @@
 3. Pronto. Agora você vai me acompanhar mesmo? [взгляд вопрос] [тебе]
 4. Vamos pra casa antes que apareça mais alguém? [взгляд грусть] [тебе]
 5. Agora tô com mais medo ainda. Me acompanha, vai? [взгляд грусть] [тебе]
+6. Depois dessa vai comigo, né? [взгляд вопрос] [тебе]
+7. Agora tô com medo até de ir sozinho até a porta. [взгляд грусть] [тебе]

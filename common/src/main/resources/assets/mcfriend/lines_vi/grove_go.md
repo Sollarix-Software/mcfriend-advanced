@@ -16,3 +16,5 @@
 13. Đi làm trong rừng. [тебе] [роща есть]
 14. Ra ngoài lùm cây. Nhớ mình không? Đến thăm. [взгляд радость] [тебе] [роща есть]
 15. Phải, có đủ cây non rồi. Trồng rừng của riêng mình! [взгляд радость] [тебе] [рощи нет]
+16. Mình đưa cây non đi làm quen với đất. [тебе]
+17. Mình đi trồng thêm cây trong lùm nhé. [взгляд радость] [тебе] [роща есть]

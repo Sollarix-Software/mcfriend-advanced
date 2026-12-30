@@ -7,3 +7,5 @@
 6. Alors il est où ? Il est où, le patron ? [без торговца]
 7. Ça doit être dur d'être un lama. Faut cracher sur tout le monde.
 8. Essaie un peu de cracher, et je te tape sur la tête ! [взгляд прищур] [голос ворчит]
+9. Lama, on te paie en foin ?
+10. Jolies couvertures pour cette caravane de lamas.

@@ -5,3 +5,5 @@
 2. Me espera! [тебе]
 3. Ei, eu também vou subir! [тебе]
 4. Sem você aqui é chato. Tô indo! [тебе]
+5. Vou guardar tudo e te alcançar. [тебе]
+6. Picareta no saco e vou atrás de você! [тебе]

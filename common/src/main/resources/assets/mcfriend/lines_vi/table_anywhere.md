@@ -16,3 +16,5 @@
 13. Tốt thôi, sau này đừng có hét vào mặt mình. [взгляд прищур] [тебе]
 14. Mình sẽ để nó ở chỗ mình, không làm phiền cậu. [взгляд обычный] [тебе]
 15. Ngọt ngào, góc nhỏ của mình. [взгляд радость] [тебе]
+16. Vậy tớ tự chọn một góc nhé. [тебе]
+17. Tớ sẽ đánh hơi chọn chỗ! [тебе] [взгляд радость]

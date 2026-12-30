@@ -16,3 +16,5 @@
 13. Got a furnace! [взгляд радость] [тебе]
 14. Done. In the way? [взгляд вопрос] [тебе]
 15. Placed. Looks good there. [взгляд радость] [тебе]
+16. Now I’ve got a place to warm my paws! [взгляд радость] [тебе]
+17. Did I set it down straight? [взгляд вопрос] [тебе]

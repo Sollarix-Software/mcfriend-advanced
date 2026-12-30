@@ -9,3 +9,5 @@
 6. Don't fall, lava down there! [тебе]
 7. It's hot down there, I see lava. [тебе]
 8. Lava down below! Stay back from the edge. [тебе]
+9. Don't lean over, there's lava! [тебе]
+10. That orange river below is lava. [тебе]

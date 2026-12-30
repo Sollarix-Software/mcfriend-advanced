@@ -10,3 +10,5 @@
 7. J'y vais pas. Tu vas sûrement encore m'enterrer. [взгляд обида]
 8. Quel bois ? Je suis pas encore remis de ton petit numéro. [взгляд злость]
 9. Excuse-toi d'abord. Après, on parlera bois. [взгляд обида]
+10. Pas de bois pour tes murs. [взгляд злость]
+11. Après cette cage, prends ta hache toi-même. [взгляд обида]

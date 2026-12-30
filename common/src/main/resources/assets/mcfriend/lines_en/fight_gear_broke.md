@@ -27,3 +27,5 @@
 25. Now I'm stuck without a bow. [взгляд грусть] [лук]
 26. Guess I'll have to go without a bow. [взгляд прищур] [лук]
 27. Eh, I'm not much of an archer. [взгляд грусть] [лук]
+28. All that's left of my shield is the grip! [взгляд испуг] [щит]
+29. Was that my bowstring snapping? [взгляд удивление] [лук]

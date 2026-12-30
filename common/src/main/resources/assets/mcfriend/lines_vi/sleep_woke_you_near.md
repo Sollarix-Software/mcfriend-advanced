@@ -16,3 +16,5 @@
 13. Không thể để một giường trong mỏ được! Đây. [тебе]
 14. Mình đây! Giường ở đây. Cầm lấy. [тебе]
 15. Cảm ơn vì đã ngủ trưa! Trả giường lại. [тебе]
+16. Giao giường tận nơi đây! [тебе]
+17. Giường của cậu đây, vẫn còn ấm. [тебе]

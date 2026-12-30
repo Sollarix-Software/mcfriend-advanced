@@ -7,3 +7,5 @@
 6. Eine Schildkröte. Respekt.
 7. Schwimmt besser als ich. Aber ich bin hübscher.
 8. Was sagt die Schildkröte? [тебе]
+9. Ist so ein Haus auf dem Rücken bequem?
+10. Schon mit Rüstung geboren.

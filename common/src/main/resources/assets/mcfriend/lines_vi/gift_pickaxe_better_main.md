@@ -16,3 +16,5 @@
 13. Quà tuyệt quá! Mình sẽ dùng cái này, còn cái cũ thì để dự phòng. [взгляд радость] [тебе]
 14. Tốt hơn cái của mình! Từ giờ mình sẽ đào bằng cái này. [взгляд радость] [тебе]
 15. Cảm ơn nhé! Giờ mình có cái cuốc chim đúng ý rồi. [взгляд радость] [тебе]
+16. Cuốc chim này bổ đá cứ như cắt bơ! [взгляд радость] [тебе]
+17. Có cuốc chim này mình quên luôn cây cũ. [взгляд радость] [тебе]

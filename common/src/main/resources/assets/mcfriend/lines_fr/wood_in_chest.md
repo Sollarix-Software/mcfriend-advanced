@@ -13,3 +13,5 @@
 10. Le bois est dans le coffre. Tu vas le chercher toi-même ? [взгляд прищур] [тебе]
 11. T'étais où ? Le bois est déjà dans le coffre. [взгляд удивление] [тебе]
 12. Tout est dans le coffre. Je te l'apporte ? [взгляд вопрос] [тебе]
+13. Je file chercher tes bûches dans le coffre ? [взгляд вопрос] [тебе]
+14. C’est déjà dans le coffre, je le ressors ? [взгляд вопрос] [тебе]

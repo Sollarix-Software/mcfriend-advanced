@@ -14,3 +14,5 @@
 11. Hey-hey-hey, those are my ingots! [взгляд недовольный] [тебе]
 12. Return the iron, I smelted it for a reason. [взгляд недовольный] [тебе]
 13. Those ingots are mine, actually. Give them back. [взгляд недовольный] [тебе]
+14. I counted those ingots, give them back! [взгляд злость] [голос злой] [тебе]
+15. Give it back, I need iron for tools. [взгляд недовольный] [тебе]

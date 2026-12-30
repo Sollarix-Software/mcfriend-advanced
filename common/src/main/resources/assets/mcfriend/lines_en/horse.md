@@ -7,3 +7,5 @@
 6. Look at that mane!
 7. Bet she's fast.
 8. Likes apples. Weird. Fish is way tastier...
+9. Now that’s a tail for swatting flies!
+10. I’ll only approach her from the front. [взгляд прищур] [голос ворчит] [тебе]

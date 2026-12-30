@@ -16,3 +16,5 @@
 13. Swapping? I give old, you give new. Here. [взгляд вопрос] [тебе]
 14. Thanks! This goes in reserve, old one's yours. [взгляд радость] [тебе]
 15. Better than my spare! Keep the old one, two is plenty for me. [взгляд радость] [тебе]
+16. Take my spare, this one’s tip is in better shape. [взгляд обычный] [тебе]
+17. Yours will last longer, here’s my second pick. [взгляд радость] [тебе]

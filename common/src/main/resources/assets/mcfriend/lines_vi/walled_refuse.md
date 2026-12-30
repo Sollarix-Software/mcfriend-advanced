@@ -10,3 +10,5 @@
 6. Xin lỗi vì đã gọi mình vào trước.
 7. Không đi đâu. Cậu sẽ lại trói mình vào tường.
 8. Mình nhớ cậu đã bao vây mình như thế nào.
+9. Theo cậu vào hộp nữa à? [взгляд обида]
+10. Cậu đi một mình đi, tớ còn nhớ mấy bức tường.

@@ -10,3 +10,5 @@
 8. Giờ mình có thể mặc áo giáp rồi. Chia sẻ? [взгляд вопрос] [тебе] [броня]
 9. Mình muốn được như cậu. Có áo giáp dự phòng không? [взгляд вопрос] [тебе] [броня]
 10. Lông không ngăn được thây ma. Có áo giáp? [взгляд грусть] [тебе] [броня]
+11. Có kiếm nào vừa chân mình không? [взгляд вопрос] [тебе] [меч]
+12. Có áo giáp chừa chỗ cho đuôi không? [взгляд вопрос] [тебе] [броня]

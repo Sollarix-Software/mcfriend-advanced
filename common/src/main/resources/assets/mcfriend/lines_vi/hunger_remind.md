@@ -16,3 +16,5 @@
 13. Một mảnh. Một mảnh nhỏ xíu. [тебе]
 14. Này! Đồ ăn! [тебе]
 15. Được rồi, hỏi lại: có gì ăn không? [тебе]
+16. Cậu nghe bụng mình lại đòi ăn không? [тебе]
+17. Cậu còn nhớ bữa trưa của mình chứ? [тебе]

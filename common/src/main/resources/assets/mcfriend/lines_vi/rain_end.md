@@ -19,3 +19,5 @@
 138. Ra ngoài? [тебе]
 139. Thế giới ẩm ướt, mình khô khan. Giấu tốt. [сухой]
 140. Được rồi, đoán là mình có thể làm việc. [пауза 1] Hoặc không.
+141. Rũ nốt giọt nước cuối trên râu thôi!
+142. Hết mưa yên tĩnh đến lạ.

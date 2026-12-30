@@ -13,3 +13,5 @@
 10. j'ai pas envie. [тебе]
 11. fiche le camp. je suis vexé. [тебе]
 12. hors de question. pas un pas. [тебе]
+13. Te suivre pour me faire piquer mon repas encore ? [тебе]
+14. Rends ça, après tu pourras me guider. [взгляд обида] [голос ворчит] [тебе]

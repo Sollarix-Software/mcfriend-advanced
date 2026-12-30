@@ -9,3 +9,5 @@
 6. Dunkel und stickig! Hier gefällt's mir nicht!
 7. Hust-hust! Ich brauch Luft!
 8. Hilfe, ich bin im Stein!
+9. Meine Schnauze steckt fest!
+10. Mach den Block weg, ich bin drunter! [тебе]

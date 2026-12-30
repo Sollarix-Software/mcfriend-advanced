@@ -45,3 +45,5 @@
 43. House by the portal. [пауза 1] [взгляд радость] Coolest address in the district! [разрушенный портал] [смотрит на вещи]
 44. If anything - portal's right there. [пауза 1] [взгляд обычный] But I like it here just fine. [разрушенный портал] [смотрит на вещи]
 45. You hit the portal, I'll guard the house. [взгляд вопрос] Deal? [разрушенный портал]
+46. Even purring feels better in here! [взгляд радость] [строит сам] [смотрит на вещи]
+47. Now we’ve got a whole mountain for a roof! [взгляд радость] [пещера]

@@ -16,3 +16,5 @@
 13. Du bist großzügig! [тебе]
 14. Ohne Witz. Riesigen Dank. [тебе]
 15. Ich steck ihn in meine tiefste Tasche. [тебе]
+16. Den Apfel muss man vor mir verstecken. [тебе]
+17. Meine eigene Goldreserve! [тебе] [взгляд удивление] [голос радость]

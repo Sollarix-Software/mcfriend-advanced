@@ -15,3 +15,5 @@
 12. one piece. promise. [тебе] [взгляд прищур] [голос спокойно]
 13. starving myself. gonna eat a little. [тебе]
 14. rest is yours, really. [тебе]
+15. I tasted it, it’s edible. [тебе] [взгляд прищур] [голос спокойно]
+16. Call it my hunting fee. [охота] [тебе]

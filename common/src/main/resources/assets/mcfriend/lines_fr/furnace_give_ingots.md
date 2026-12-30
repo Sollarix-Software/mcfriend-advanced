@@ -14,3 +14,5 @@
 11. Hé-hé-hé, ce sont mes lingots ! [взгляд недовольный] [тебе]
 12. Rends le fer, je l'ai pas fondu pour rien. [взгляд недовольный] [тебе]
 13. Ces lingots sont à moi, en fait. Rends-les. [взгляд недовольный] [тебе]
+14. J’ai compté les lingots, rends-les ! [взгляд злость] [голос злой] [тебе]
+15. Rends ça, j’ai besoin de fer pour mes outils. [взгляд недовольный] [тебе]

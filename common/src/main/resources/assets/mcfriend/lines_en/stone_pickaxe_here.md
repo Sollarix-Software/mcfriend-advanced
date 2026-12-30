@@ -16,3 +16,5 @@
 13. No worries, I've got everything on me. [взгляд прищур]
 14. I'll make a pickaxe and get right to it. [взгляд радость]
 15. Crafting table's always on me. One sec! [взгляд прищур]
+16. I’ll craft a pick right here.
+17. Poor pick, I’ll make another.

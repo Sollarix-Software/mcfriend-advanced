@@ -9,3 +9,5 @@
 6. So viel Grün hab ich bei der Besitzerin nie gesehen. [впервые] [взгляд радость]
 7. Wir sind unter der Erde, aber hier ist mehr Grün als oben! [впервые]
 8. *Das* ist mal eine Höhle! Hier könnte eine Katze wohnen. [впервые]
+9. Das Moos ist weicher als mein Bett! [впервые]
+10. Wer gießt diesen Garten? [впервые]

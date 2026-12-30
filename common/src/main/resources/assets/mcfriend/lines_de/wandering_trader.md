@@ -7,3 +7,5 @@
 6. [взгляд прищур] Du denkst, ich kauf diesen Stock für 3 Smaragde? Ich bin doch nicht verrückt! Mach zwei draus!
 7. [взгляд прищур] Du bist irgendwie verdächtig. [взгляд удивление] Gefällt mir!
 8. [взгляд прищур] Die laufen hier rum. Wichtige Typen. Papierschieber.
+9. Neues aus fernen Dörfern?
+10. Verkaufst du eine Karte deiner Reisen?

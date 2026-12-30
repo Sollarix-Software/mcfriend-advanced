@@ -9,3 +9,5 @@
 6. Those don't grow here. Bringing what does. [взгляд обычный] [тебе]
 7. Tree's coming. Just not *your* tree. [взгляд прищур] [тебе]
 8. Yours aren't here. Eh, wood is wood. [взгляд обычный] [тебе]
+9. Your pick's missing, so I'll choose. [взгляд обычный] [тебе]
+10. Will a different wood color work? [взгляд вопрос] [тебе]

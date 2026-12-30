@@ -6,3 +6,5 @@
 3. Nada maduro por aqui, e nem sementes pra plantar. [тебе]
 4. Minha bolsa tá vazia, e não vi sementes nos baús. [тебе]
 5. Me joga umas sementes ou uma enxada e eu volto pra plantação na hora! [взгляд радость] [тебе]
+6. Garras não dão conta, preciso de uma enxada. [тебе]
+7. Tem sementes pras fileiras vazias? [тебе]

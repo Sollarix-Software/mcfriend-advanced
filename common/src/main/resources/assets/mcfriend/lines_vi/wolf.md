@@ -15,3 +15,5 @@
 14. Vẫy đuôi. Tại sao? Không có ý nghĩa gì cả. [ручной]
 15. Đúng là một cậu ngoan ngoãn. [ручной]
 16. Không chia sẻ cá của mình. Kể cả với cậu. [ручной]
+17. Vòng cổ hợp với cậu đấy. [ручной]
+18. Cậu hú đi, tớ hát theo. [дикий]

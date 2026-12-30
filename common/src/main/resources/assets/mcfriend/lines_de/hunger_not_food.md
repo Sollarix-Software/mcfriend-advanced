@@ -16,3 +16,5 @@
 13. Ich hab Hunger, ich bin nicht arm. Gib Essen. [тебе]
 14. Davon werd ich nicht satt. [тебе]
 15. Danke, klar. Aber ich hab immer noch Hunger. [тебе] [взгляд вопрос] [голос спокойно]
+16. Womit soll ich das kauen, mit der Spitzhacke? [тебе]
+17. Daran beiß ich mir die Zähne aus. [тебе]

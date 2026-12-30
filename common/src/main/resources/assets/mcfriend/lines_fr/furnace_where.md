@@ -16,3 +16,5 @@
 13. J'ai un four. C'est où sa place ? [взгляд вопрос] [тебе]
 14. Je vais faire fondre du fer. Je mets le four où ? [взгляд вопрос] [тебе]
 15. C'est l'heure de faire fondre du fer. Il va où, le four ? [взгляд вопрос] [тебе]
+16. Dans quel coin on va se réchauffer ? [взгляд вопрос] [тебе]
+17. Il reste une case libre pour le four ? [взгляд вопрос] [тебе]

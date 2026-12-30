@@ -16,3 +16,5 @@
 13. Nach Hause? Na gut, wenn du so drauf bestehst. [взгляд вопрос] [голос вопрос] [тебе]
 14. Gut, ich bin weg. Ich kenn den Weg! [взгляд радость] [тебе]
 15. Ich geh nach Hause. Allein, oder? [взгляд грусть] [голос спокойно] [тебе]
+16. Such mich daheim am Fenster. [взгляд радость] [тебе]
+17. Ich flitz heim, hatte schon Heimweh. [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Danke! Jetzt bekomm ich einen Ofen. [взгляд радость] [тебе]
 14. Danke! Das ist für meinen Ofen. [взгляд радость] [тебе]
 15. Danke! Das merk ich mir. [взгляд радость] [тебе]
+16. Der Ofen ist gesichert, danke! [взгляд радость] [тебе]
+17. Jetzt reicht’s für einen Ofen. [взгляд радость] [тебе]

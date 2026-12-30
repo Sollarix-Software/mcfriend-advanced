@@ -7,3 +7,5 @@
 6. Tadpole. Not touching it.
 7. Swimming in circles.
 8. Teeny-tiny.
+9. A tail with eyes!
+10. When do the legs grow in?

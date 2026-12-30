@@ -12,3 +12,5 @@
 9. Vou pegar pedra enquanto tá claro. [взгляд обычный] [тебе]
 10. Uma pedra ia bem. Já volto. [взгляд обычный] [тебе]
 11. Fui buscar pedra. Ferramenta não se fabrica sozinha. [взгляд прищур] [тебе]
+12. Hora de bater na pedra com a picareta. [тебе]
+13. Já volto com pedregulho. [тебе]

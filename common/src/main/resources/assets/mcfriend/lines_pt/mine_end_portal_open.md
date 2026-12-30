@@ -9,3 +9,5 @@
 6. Vai sem mim, é? Só volta logo. [тебе]
 7. Se você for lá, eu vou pra casa. [тебе] [дом]
 8. Não tem caminho pra mim lá... Só volta, tá? [тебе]
+9. Vou esperar em casa nem que leve a noite toda. [тебе] [дом]
+10. Promete que volta do End. [тебе]

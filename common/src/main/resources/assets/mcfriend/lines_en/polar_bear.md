@@ -10,3 +10,5 @@
 6. Okay. Careful. There's a bear
 7. Bear. Beautiful. And scary.
 8. Bear. Doesn't seem to care about us. Good.
+9. A snowdrift with a nose, I nearly walked right up!
+10. Only his nose gives him away in the snow.

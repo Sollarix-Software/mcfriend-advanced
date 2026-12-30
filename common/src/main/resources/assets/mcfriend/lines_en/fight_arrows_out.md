@@ -9,3 +9,5 @@
 7. Fine, I'll get closer. [взгляд прищур]
 8. Ran out of arrows! [взгляд недовольный]
 9. Should've brought more. [взгляд грусть]
+10. Just a feather left in the quiver! [взгляд удивление]
+11. Why am I drawing the bow with no arrows? [взгляд прищур]

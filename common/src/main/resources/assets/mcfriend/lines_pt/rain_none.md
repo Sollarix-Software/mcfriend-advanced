@@ -21,3 +21,5 @@
 98. Gato molhado = gato bravo. Lembra disso. [тебе]
 99. Isso não é chuva. É provação.
 100. Pelo menos me dá uma capa de chuva! [тебе]
+101. Só um bloco em cima da cabeça, por favor!
+102. Posso me esconder debaixo do seu queixo? [тебе]

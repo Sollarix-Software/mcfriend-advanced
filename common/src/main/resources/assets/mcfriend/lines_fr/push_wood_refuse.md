@@ -16,3 +16,5 @@
 13. Non. De l'eau dans les oreilles, j'entends rien. [взгляд прищур]
 14. L'arbre peut attendre. Je suis vexé.
 15. Va le couper toi-même. Tu tomberas peut-être à l'eau aussi. [взгляд прищур]
+16. Avec les pattes mouillées je peux pas tenir une hache.
+17. Tu veux du bois ou redonner un bain au chat ?

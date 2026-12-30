@@ -16,3 +16,5 @@
 13. Mình sẽ để cái này với phần còn lại. Đã có hàng rồi. [тебе]
 14. Bây giờ mình sẽ không phải đào bới hàng thế kỷ. [тебе]
 15. Nhiều dãy nhà. Cậu có thể ngừng ném chúng. [тебе]
+16. Cậu nhét cả quả núi vào túi mình à! [тебе]
+17. Cậu giữ đi, mình tích đủ rồi. [тебе]

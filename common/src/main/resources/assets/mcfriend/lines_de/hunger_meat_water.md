@@ -15,3 +15,5 @@
 12. Seufz. Ich hab mir so viel Mühe gegeben.
 13. Nach Essen tauche ich nicht. Aus Prinzip. [взгляд испуг] [голос ворчит]
 14. Tschüss, Fleisch.
+15. Das Fleisch kriegen die Fische. [голос ворчит]
+16. Für ein Stück tauch ich nicht.

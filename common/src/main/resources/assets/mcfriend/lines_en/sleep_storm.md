@@ -12,3 +12,5 @@
 9. We'll wake up and the storm'll be over. Wouldn't that be nice.
 10. Have a good... day? Yeah, you get it [тебе]
 11. Fine, I'm laying down.
+12. Let’s sleep through the storm. [тебе]
+13. I’ll hide my ears under the pillow.

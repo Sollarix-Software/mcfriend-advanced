@@ -8,3 +8,5 @@
 5. Toma — agora vai pra debaixo de um teto. [взгляд обычный] [тебе]
 6. Chuva. Toma o que deu tempo de pegar. [взгляд грусть] [тебе]
 7. Pega antes que a gente fique encharcado. [взгляд обычный] [тебе]
+8. Pega os troncos, vou torcer a cauda. [взгляд недовольный] [тебе]
+9. Que bom que tá perto, toma a madeira! [взгляд обычный] [тебе]

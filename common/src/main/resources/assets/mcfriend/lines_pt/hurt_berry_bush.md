@@ -9,3 +9,5 @@
 6. Ai-ai! O arbusto me atacou!
 7. Tá, isso é humilhante. Um arbusto me arranhou.
 8. Espinhos! Devia ter dado a volta. [тебе]
+9. Fui pegar a fruta e o arbusto me pegou!
+10. Um espinho entre os dedos!

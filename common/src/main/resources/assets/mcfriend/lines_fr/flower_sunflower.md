@@ -11,3 +11,5 @@
 157. Il est tellement joyeux ! [взгляд радость] [тебе]
 158. Maintenant, j'ai un tournesol ! [взгляд радость] [тебе] [первый такой]
 159. Il y a des graines dedans ? [взгляд прищур] [голос спокойно] [тебе]
+160. Avec lui, je trouverai toujours l’est. [взгляд радость] [тебе]
+161. Il me voit de là-haut, le tournesol ? [взгляд прищур] [тебе]

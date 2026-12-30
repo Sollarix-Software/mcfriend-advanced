@@ -11,3 +11,5 @@
 8. Nowhere to put 'em, so here. [взгляд обычный] [тебе]
 9. Here. Heavy to carry. [взгляд недовольный] [тебе]
 10. Finally met up! This is for you. [взгляд радость] [тебе]
+11. There you are, here’s your order! [взгляд радость] [тебе]
+12. The firewood’s been waiting for you as long as I have. [взгляд обычный] [тебе]

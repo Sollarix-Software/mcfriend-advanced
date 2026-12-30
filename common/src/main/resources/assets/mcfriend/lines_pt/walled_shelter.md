@@ -16,3 +16,5 @@
 13. Então era pra isso as paredes. Valeu por me esconder. [взгляд радость] [тебе]
 14. Escondidos juntos? Então tá de boa. [взгляд обычный] [тебе]
 15. Entendi, entendi, é um abrigo. Não tô bravo. [взгляд обычный] [тебе]
+16. Apertado para dois, mas seguro. [взгляд радость] [тебе]
+17. Ah, estamos a esconder-nos juntos? [взгляд удивление] [тебе]

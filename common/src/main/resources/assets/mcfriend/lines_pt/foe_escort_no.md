@@ -8,3 +8,5 @@
 6. Tá, não fiquei ofendido. Nem um pouco. [взгляд обида] [тебе]
 7. Te vejo de manhã. Se eu sobreviver. [взгляд грусть] [тебе]
 8. Tá bom... vou ficar na minha toca. [взгляд грусть]
+9. Vou ter que passar a noite num buraco. [взгляд грусть]
+10. Nem me chama antes do amanhecer. [взгляд обида] [тебе]

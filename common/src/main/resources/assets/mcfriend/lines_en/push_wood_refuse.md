@@ -16,3 +16,5 @@
 13. Nope. Water in my ears, can't hear a thing. [взгляд прищур]
 14. The tree can wait. I'm offended.
 15. Go chop it yourself. Maybe you'll fall in too. [взгляд прищур]
+16. Can't grip an axe with wet paws.
+17. Want firewood or another cat bath?

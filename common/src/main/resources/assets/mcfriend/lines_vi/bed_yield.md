@@ -30,3 +30,5 @@
 26. Được rồi, cầm lấy. Đừng bận tâm. [ничья]
 27. Cậu đánh thức cậu dậy vì giường này? Nó cũng như những thứ khác. [ничья]
 28. Tốt thôi. Mình sẽ đi tìm một cái miễn phí. [ничья]
+29. Mình ủ ấm chỗ của mình cho cậu rồi. [своя]
+30. Trả giường cho cậu kèm cả lông nhé. [твоя]

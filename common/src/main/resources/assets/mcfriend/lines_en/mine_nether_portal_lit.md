@@ -9,3 +9,5 @@
 6. Come back alive, got it? [тебе]
 7. Shame I can't come with. [тебе]
 8. Be careful down there, in the Nether. [тебе]
+9. I'll miss you with that thing humming away. [тебе]
+10. Don't lose your way back from the Nether. [тебе]

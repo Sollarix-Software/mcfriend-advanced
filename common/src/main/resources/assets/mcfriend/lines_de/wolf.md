@@ -15,3 +15,5 @@
 14. Wedelt mit dem Schwanz. Warum? Ergibt keinen Sinn. [ручной]
 15. So ein gehorsamer Junge. [ручной]
 16. Meinen Fisch teil ich nicht. Nicht mal mit dir. [ручной]
+17. Das Halsband steht dir. [ручной]
+18. Du heulst, ich singe mit. [дикий]

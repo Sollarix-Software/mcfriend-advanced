@@ -11,3 +11,5 @@
 8. Tiens. Jusqu'à la dernière bûche. [взгляд прищур] [тебе]
 9. Tiens ! [взгляд прищур] [тебе]
 10. Livraison depuis le coffre ! [взгляд радость] [тебе]
+11. Le coffre pèse moins lourd, tiens ton bois. [взгляд радость] [тебе]
+12. Voilà nos réserves du coffre. [взгляд обычный] [тебе]

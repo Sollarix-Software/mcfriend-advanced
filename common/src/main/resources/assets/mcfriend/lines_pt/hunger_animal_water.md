@@ -16,3 +16,5 @@
 13. Não preciso de carne molhada.
 14. Vou esperar você chegar na margem.
 15. Pois é, lá vai o jantar nadando.
+16. Almoço com mergulho cancelado. [голос ворчит]
+17. Você não é peixe, sai daí!

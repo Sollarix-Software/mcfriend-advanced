@@ -17,3 +17,5 @@
 13. Parfait. À la maison, et sans toi. [взгляд недовольный] [голос ворчит] [тебе]
 14. À la maison ? J'allais justement y aller moi-même ! [взгляд недовольный] [голос ворчит] [тебе]
 15. Je rentre. Hmpf. [взгляд обида] [голос ворчит] [тебе]
+16. Je vais bouder à la maison, voilà ! [взгляд обида] [голос ворчит] [тебе]
+17. Je rentre, t’as pas intérêt à me rappeler. [взгляд злость] [тебе]

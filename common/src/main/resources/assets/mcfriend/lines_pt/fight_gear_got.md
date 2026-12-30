@@ -52,3 +52,5 @@
 50. Um escudo! Agora podem atirar. [взгляд радость] [тебе] [щит]
 51. Atrás disso nem me enxergam! [взгляд радость] [тебе] [щит]
 52. Isso sim é proteção! Valeu! [взгляд радость] [тебе] [щит]
+53. Dá pra ver meus bigodes na lâmina! [взгляд радость] [тебе] [железный]
+54. Até dá pra respirar com ela! [взгляд радость] [тебе] [железная]

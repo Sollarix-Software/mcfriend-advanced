@@ -7,3 +7,5 @@
 6. Menino ou menina?
 7. Será que gostam de peixe? São ursos, né?
 8. Olhos tristes.
+9. Dá pra ouvir o bambu estalando de longe.
+10. O panda já tá de pijama.

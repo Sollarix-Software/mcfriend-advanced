@@ -6,3 +6,5 @@
 3. Prova também, é boa! [тебе]
 4. Reabastecido. Vamos em frente. [тебе]
 5. Não acendi. Pena. [засвечусь] [взгляд грусть] [голос спокойно]
+6. Uma estourou na minha boca!
+7. Comia mais um punhado fácil.

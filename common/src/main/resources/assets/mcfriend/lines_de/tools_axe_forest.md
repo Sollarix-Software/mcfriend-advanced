@@ -16,3 +16,5 @@
 13. Einen Moment, ich crafte eine Axt. [взгляд радость] [тебе]
 14. Ich mach eine Axt, dann direkt ans Werk. [взгляд радость] [тебе]
 15. Erst die Axt, ich ruinier mir nicht die Pfoten. [взгляд прищур] [тебе]
+16. Werkstatt unterm Baum, ich brauch eine Axt. [тебе]
+17. Erst bau ich eine Axt für die Bäume. [тебе]

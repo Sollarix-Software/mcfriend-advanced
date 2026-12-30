@@ -15,3 +15,5 @@
 12. Sigh, wish we had a campfire here.
 13. It'll do.
 14. Main thing is it's food. [взгляд обычный] [голос спокойно]
+15. So much for a crispy crust.
+16. Eyes shut and down it goes, raw.

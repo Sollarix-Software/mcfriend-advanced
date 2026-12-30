@@ -9,3 +9,5 @@
 6. Das ist kein Schnee, das ist eine Falle!
 7. Au, so kalt! Diesen Schnee mag ich nicht.
 8. Ich zittere am ganzen Körper...
+9. Der Schnee steckt schon im Kragen!
+10. Meine Schnurrhaare klirren beim Zittern.

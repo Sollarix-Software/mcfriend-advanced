@@ -11,3 +11,5 @@
 8. Nhìn độ sâu kìa! [тебе] [впервые]
 9. Không thể thấy nó kết thúc ở đâu. [впервые]
 10. Một cú ngã từ đây và thế thôi… [впервые] [взгляд настороженный]
+11. Đất hết ngay dưới chân mình! [впервые]
+12. Tiếng vang mất bao lâu mới vọng lại nhỉ? [впервые]

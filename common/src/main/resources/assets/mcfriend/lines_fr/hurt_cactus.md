@@ -9,3 +9,5 @@
 6. Ça fait mal ! J'aime plus les cactus.
 7. Mon poil ! Il a transpercé mon poil ! [тебе]
 8. Pff, le désert. Rien que des aiguilles.
+9. Cactus, je t’ai même pas serré dans mes bras !
+10. Je l’ai frôlé et j’ai tout le flanc qui pique.

@@ -16,3 +16,5 @@
 13. Wir haben eine Werkbank! [взгляд радость] [тебе]
 14. Fertig. Nicht im Weg? [взгляд вопрос] [тебе]
 15. Hingestellt. Sieht schön aus. [взгляд радость] [тебе]
+16. Werkbank steht, los geht’s. [тебе]
+17. Die Werkbank hat jetzt ihre Ecke. [тебе] [взгляд радость]

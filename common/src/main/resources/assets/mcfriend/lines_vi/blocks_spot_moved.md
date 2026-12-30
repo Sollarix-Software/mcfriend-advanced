@@ -16,3 +16,5 @@
 13. Mình không muốn có lỗ dưới cửa sổ. Đào xa hơn. [тебе]
 14. Ngôi nhà ở gần đây. Được rồi, mình sẽ tìm chỗ khác tốt hơn. [тебе]
 15. Mình sẽ đào xa hơn để không làm hỏng ngôi nhà. [тебе]
+16. Suýt nữa thì đào ngay dưới nhà mình. [тебе]
+17. Giờ phải đi xa hơn để kiếm đất rồi. [тебе]

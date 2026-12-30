@@ -11,3 +11,5 @@
 8. Cậu không đi lang thang, hiểu chưa? [тебе] [впервые]
 9. Khiếp, ở đây đáng sợ quá… [впервые]
 10. Cảm giác như tụi mình không nên ở đây. [тебе] [впервые]
+11. Ở đây đến tiếng gừ gừ cũng to. [впервые]
+12. Hình như mặt đất nghe thấy mình đấy. [впервые]

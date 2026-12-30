@@ -16,3 +16,5 @@
 13. Ich bin so müde, dass ich gleich umfalle. Nach Hause? [тебе] [взгляд вопрос]
 14. Gehen wir zurück? Ich will in mein Bett. [тебе] [взгляд вопрос]
 15. Wenn wir nicht nach Hause gehen, kipp ich gleich hier um... [тебе]
+16. Wie weit ist es kriechend bis zum Bett? [тебе] [взгляд вопрос]
+17. Gehen wir heim, bevor ich im Stehen einschlafe? [тебе] [взгляд вопрос]

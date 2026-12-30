@@ -16,3 +16,5 @@
 13. Ich brauch einen Ofen, um Eisen zu schmelzen. Gibst du mir Bruchstein? [взгляд вопрос] [тебе]
 14. Den Ofen bau ich selbst, ich brauch nur den Bruchstein. Abgemacht? [взгляд вопрос] [тебе]
 15. Hast du etwas Bruchstein übrig? Ich brauch einen Ofen, hab Eisen zum Schmelzen. [взгляд вопрос] [тебе]
+16. Kram mal in den Taschen, ist da Bruchstein drin? [взгляд вопрос] [тебе]
+17. Du besorgst Bruchstein, ich bau den Ofen, abgemacht? [взгляд вопрос] [тебе]

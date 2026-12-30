@@ -15,3 +15,5 @@
 12. Ai, queria uma fogueira aqui.
 13. Serve.
 14. O principal é que é comida. [взгляд обычный] [голос спокойно]
+15. Adeus, casquinha crocante.
+16. Vou fechar os olhos e engolir cru.

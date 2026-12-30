@@ -16,3 +16,5 @@
 13. Zéro place. Je ramène le surplus à la maison, puis je suis juste derrière toi. [тебе]
 14. Je suis complètement chargé. Je fais un saut à la maison, toi continue. [тебе]
 15. La maison est juste là. Je vide le bazar, puis droit vers toi. [тебе]
+16. Avance, je fais un saut au coffre et je reviens. [тебе]
+17. Sans tout ce poids, je te rattrape vite. [тебе]

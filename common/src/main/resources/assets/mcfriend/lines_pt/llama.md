@@ -7,3 +7,5 @@
 6. Elas são fofas. Mas cospem. Aí não são fofas.
 7. Olhando todo mundo de cima. Literalmente.
 8. Uma vez tentei um duelo de encarar com uma lhama. Perdi. Porque ela começou a cuspir. Tenho quase certeza que isso é roubo. Mas, sei lá, o que eu sei? [тебе]
+9. Posso ficar atrás da lhama?
+10. Ih, ela encheu as bochechas! [взгляд испуг] [голос урон]

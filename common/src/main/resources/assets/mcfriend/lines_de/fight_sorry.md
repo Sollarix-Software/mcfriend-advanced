@@ -13,3 +13,5 @@
 11. Der gehört dir! Der gehört dir! [взгляд испуг] [тебе]
 12. Sorry, ich bin raus! [взгляд испуг] [тебе]
 13. Der ist hinter mir her! Hilfe! [взгляд испуг] [тебе]
+14. Verzeihung, ich hab weiter links gezielt! [взгляд испуг]
+15. Die Pfote hat von allein ausgeholt! [взгляд удивление]

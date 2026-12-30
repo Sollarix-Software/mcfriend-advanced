@@ -17,3 +17,5 @@
 13. Perfect. Home, and without you. [взгляд недовольный] [голос ворчит] [тебе]
 14. Home? I was just about to go myself! [взгляд недовольный] [голос ворчит] [тебе]
 15. Going home. Hmph. [взгляд обида] [голос ворчит] [тебе]
+16. Fine, I’ll sulk at home! [взгляд обида] [голос ворчит] [тебе]
+17. I’m leaving, don’t you dare call me back. [взгляд злость] [тебе]

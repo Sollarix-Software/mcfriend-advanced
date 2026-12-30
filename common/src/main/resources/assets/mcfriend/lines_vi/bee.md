@@ -10,3 +10,5 @@
 6. Không! Không!
 7. Mình ghét ong!
 8. Im lặng! Im lặng!
+9. MÌNH ĐÂU PHẢI HOA! [пятится]
+10. Cất ngòi đi, mình có đụng vào mật đâu!

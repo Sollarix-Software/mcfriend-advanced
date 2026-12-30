@@ -9,3 +9,5 @@
 6. Pile à temps pour récolter ça. [взгляд обычный]
 7. Les potagers vont bien — je suis là. [тебе]
 8. Je finis de planter, attends. [взгляд обычный]
+9. Je m’occupe du potager, repose-toi. [тебе]
+10. Il reste de la place pour un rang ! [взгляд радость]

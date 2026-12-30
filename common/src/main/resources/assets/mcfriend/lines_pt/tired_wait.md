@@ -16,3 +16,5 @@
 13. Vou sentar, vou esperar. O principal — não cochilar cedo demais.
 14. Só tenho que aguentar até escurecer.
 15. Ei, céu, escurece um pouquinho. Por favor.
+16. De vigia junto à almofada até ao anoitecer.
+17. Sol, ainda demoras?

@@ -9,3 +9,5 @@
 6. Hab eine Spitzhacke, bin weg. [тебе]
 7. Ich geh graben. Bin bald zurück. [тебе]
 8. Bergmann Borja meldet sich zum Dienst. [тебе] [взгляд радость]
+9. Spitzhacke in die Pfoten und ab nach unten! [тебе]
+10. Mal sehen, was unter uns liegt. [тебе]

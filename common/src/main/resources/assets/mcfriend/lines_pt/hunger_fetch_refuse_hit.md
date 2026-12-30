@@ -16,3 +16,5 @@
 13. quem sabe depois. agora tô ofendido. [тебе]
 14. eu lembro quem me bateu. [тебе]
 15. nem pensar. você mesmo. [тебе]
+16. Meu lado ainda dói e você quer almoço? [тебе]
+17. Quem me bateu que vá procurar! [тебе] [взгляд злость] [голос злой]

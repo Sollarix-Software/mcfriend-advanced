@@ -13,3 +13,5 @@
 10. Não quero cortar nada. [тебе]
 11. Pela minha carne? Nem pensar. [тебе]
 12. Arruma outro lenhador. [тебе]
+13. Vai ficar com a lenha também? [тебе]
+14. Sem almoço nem levanto o machado. [взгляд обида] [голос ворчит] [тебе]

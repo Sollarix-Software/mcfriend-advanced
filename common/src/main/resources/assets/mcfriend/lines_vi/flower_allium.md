@@ -11,3 +11,5 @@
 38. Cậu luôn biết phải mua gì cho mình! [взгляд радость] [тебе]
 39. Màu tím! Rất đẹp. [взгляд радость] [тебе]
 40. Ngay cả một củ hành cũng rất tuyệt khi được ăn từ cậu. [взгляд радость] [тебе]
+41. Quả bóng tím có cán kìa! [взгляд удивление] [тебе]
+42. Hành này không làm mình cay mắt chứ? [взгляд прищур] [тебе]

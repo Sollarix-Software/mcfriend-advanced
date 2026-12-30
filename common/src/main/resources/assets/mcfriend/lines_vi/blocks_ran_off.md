@@ -16,3 +16,5 @@
 13. Đã? Mình vẫn chưa thu thập xong! Được rồi, chạy. [тебе]
 14. Đợi đã! Mình sẽ bắt kịp nhanh thôi. [тебе]
 15. Bụi đất sẽ không đi đâu hết. Bắt lấy! [тебе]
+16. Mình còn chưa phủi đất ở chân! [тебе]
+17. Mình thôi đào rồi, chạy chậm lại đi! [тебе]

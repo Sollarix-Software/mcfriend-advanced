@@ -52,3 +52,5 @@
 50. Ein Schild! Jetzt sollen sie ruhig schießen. [взгляд радость] [тебе] [щит]
 51. Dahinter sehen sie mich nicht mal! [взгляд радость] [тебе] [щит]
 52. Das ist mal Schutz! Danke! [взгляд радость] [тебе] [щит]
+53. Ich seh meine Schnurrhaare in der Klinge! [взгляд радость] [тебе] [железный]
+54. Ich kann darin sogar atmen! [взгляд радость] [тебе] [железная]

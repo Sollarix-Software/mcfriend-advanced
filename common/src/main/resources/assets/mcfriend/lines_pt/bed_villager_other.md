@@ -9,3 +9,5 @@
 6. Sai daí, por favor. Não tenho outro lugar. [взгляд грусть]
 7. Hmm... vai se mexer ou não? [взгляд вопрос]
 8. Vai pro seu lugar. Eu durmo aqui. [взгляд недовольный]
+9. Vizinho, vamos revezar a cama. [взгляд вопрос]
+10. Você já roncou, agora é minha vez! [взгляд прищур]

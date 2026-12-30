@@ -15,3 +15,5 @@
 14. Il remue la queue. Pourquoi ? Ça a aucun sens. [ручной]
 15. Quel chien obéissant. [ручной]
 16. Je partage pas mon poisson. Même pas avec toi. [ручной]
+17. Ce collier te va bien. [ручной]
+18. Hurle, je t’accompagne. [дикий]

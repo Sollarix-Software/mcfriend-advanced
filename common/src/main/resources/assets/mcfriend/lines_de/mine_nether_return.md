@@ -11,3 +11,5 @@
 8. Juhu, wieder zusammen! [тебе]
 9. Da bist du ja! [тебе]
 10. Endlich! Gehen wir zusammen weiter! [тебе]
+11. Du riechst nach Rauch, du bist's wirklich! [тебе]
+12. Bei jedem Rascheln dachte ich, du kommst. [тебе]

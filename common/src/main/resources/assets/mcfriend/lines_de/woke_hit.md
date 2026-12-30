@@ -52,3 +52,5 @@
 48. Au... mir geht's auch ohne dich schlecht genug... [в обмороке]
 49. Au... ich bin noch nicht ausgeruht... [в обмороке]
 50. Au... schönen Zeitpunkt hast du dir ausgesucht... [в обмороке]
+51. Wecken geht auch mit Worten! [бодрый] [взгляд злость]
+52. Mir tut doch schon alles weh… [без сил] [взгляд грусть]

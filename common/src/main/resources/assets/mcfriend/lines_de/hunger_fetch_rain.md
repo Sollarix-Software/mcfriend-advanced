@@ -16,3 +16,5 @@
 13. Wenn's trocken ist, dann frag. [тебе]
 14. Nass jagen? Nein danke. [охота] [тебе]
 15. Im Regen wird nicht gejagt. [охота] [тебе]
+16. Ich warte, bis der Himmel ausgewrungen ist. [тебе]
+17. Bei der Nässe findet man nur Fisch. [тебе]

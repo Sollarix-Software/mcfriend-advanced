@@ -16,3 +16,5 @@
 13. I nearly drowned! Why'd you do it? [тебе]
 14. Ugh, water in my ears. Your fault. [взгляд недовольный] [тебе]
 15. Could've just said I was dirty. [тебе]
+16. I didn't ask you for a bath! [тебе]
+17. Now I'll shake all over you! [взгляд недовольный] [тебе]

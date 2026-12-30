@@ -8,3 +8,5 @@
 6. Tá, vou andar assim mesmo. [взгляд обычный] [броня]
 7. Pelo também esquenta. [взгляд обычный] [броня]
 8. Assim também não é ruim. [взгляд обычный] [броня]
+9. Pelo menos sei afiar as garras. [взгляд обычный] [меч]
+10. Vou ter que desviar mais vezes. [взгляд недовольный] [броня]

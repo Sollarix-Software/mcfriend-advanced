@@ -13,3 +13,5 @@
 10. Je vais dormir jusqu'à redevenir moi-même.
 11. L'heure du calme. Mes règles.
 12. La nuit porte conseil. Même s'il fait jour en ce moment.
+13. Soleil, éteins-toi une minute.
+14. Je déclare la sieste ouverte.

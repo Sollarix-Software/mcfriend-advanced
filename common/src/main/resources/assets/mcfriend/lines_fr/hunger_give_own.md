@@ -16,3 +16,5 @@
 13. Tiens. On fera les comptes plus tard. [тебе]
 14. J'ai une petite réserve. Prends. [тебе]
 15. Prends, t'en as plus besoin que moi. [тебе]
+16. J’ai une petite réserve, on partage. [тебе]
+17. Je gardais ça pour plus tard, prends. [тебе]

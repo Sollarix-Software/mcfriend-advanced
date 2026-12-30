@@ -16,3 +16,5 @@
 13. Danke, danke! Bin erst mal mit Sachen beschäftigt. [взгляд радость] [тебе]
 14. Vielen Dank! Ich lass mich nicht ablenken, sonst verlier ich den Faden. [взгляд обычный] [тебе]
 15. Danke! Ich bin beschäftigt, aber freu mich riesig. [взгляд радость] [тебе]
+16. Danke, das seh ich mir später in Ruhe an. [взгляд радость] [тебе]
+17. Pfoten voll, aber danke fürs Geschenk! [взгляд радость] [тебе]

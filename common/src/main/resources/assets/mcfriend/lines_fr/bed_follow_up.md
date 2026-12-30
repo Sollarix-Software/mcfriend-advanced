@@ -12,3 +12,5 @@
 9. T'es somnambule ? Je te suis, au cas où. [тебе]
 10. Ne me laisse pas tomber ! [тебе]
 11. Je faisais un si beau rêve... tant pis, je le finirai plus tard. On y va. [тебе]
+12. Je te suis dès que j’arrive à ouvrir les yeux. [тебе]
+13. Ne m’oublie pas sous la couette ! [тебе]

@@ -16,3 +16,5 @@
 13. Ich bin bereit! Wo ist hier die Mine? [тебе]
 14. Juhu! Heute gibt's Mine! [тебе]
 15. Was für ein Tag! Ab in die Mine! [тебе]
+16. Die erste Ader baue ich ab! [тебе]
+17. Zusammen in die Mine wie echte Bergleute! [тебе]

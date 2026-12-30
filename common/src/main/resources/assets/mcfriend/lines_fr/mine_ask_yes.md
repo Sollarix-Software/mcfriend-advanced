@@ -16,3 +16,5 @@
 13. Ouais, ouais ! À la mine ! [тебе]
 14. Merci, merci ! En route pour la mine ! [тебе]
 15. Bon, maintenant je suis mineur ! On y va ! [тебе] [взгляд не испугался]
+16. C’est moi qui cherche le premier filon ! [тебе]
+17. Je suis déjà sur la pointe des pattes, allons-y ! [тебе]

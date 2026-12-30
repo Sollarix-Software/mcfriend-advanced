@@ -13,3 +13,5 @@
 10. Không muốn. [тебе]
 11. Đi chỗ khác đi. Mình đang dỗi. [тебе]
 12. Không đời nào. Không một bước. [тебе]
+13. Theo cậu để lại mất bữa trưa à? [тебе]
+14. Trả lại rồi hẵng dẫn đường. [взгляд обида] [голос ворчит] [тебе]

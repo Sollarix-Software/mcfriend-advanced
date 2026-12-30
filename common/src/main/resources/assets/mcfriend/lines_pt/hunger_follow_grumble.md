@@ -16,3 +16,5 @@
 13. Quero comida. [тебе]
 14. A gente não vai esquecer do almoço, né? [тебе] [взгляд вопрос] [голос вопрос]
 15. Ai... [тебе]
+16. A gente passou direto pelo almoço? [тебе] [взгляд вопрос] [голос вопрос]
+17. De barriga vazia até o rabo pesa. [тебе]

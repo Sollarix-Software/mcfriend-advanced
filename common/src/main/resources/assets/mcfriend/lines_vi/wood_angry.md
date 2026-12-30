@@ -12,3 +12,5 @@
 9. Tự chặt đi. Cậu có tay. [взгляд злость]
 10. Đừng hỏi gì cả. [взгляд злость]
 11. Cậu có tay để đánh mình. Nghĩa là cậu có thể tự chặt củi. [взгляд злость]
+12. Tớ không mang củi cho kẻ bắt nạt. [взгляд обида]
+13. Chân tớ còn đau mà cậu đòi gỗ! [взгляд злость]

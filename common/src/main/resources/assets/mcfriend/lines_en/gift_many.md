@@ -16,3 +16,5 @@
 13. Look at all these tools! Thanks a ton! [взгляд радость] [тебе]
 14. Wow, you really deliver! Thanks! [взгляд радость] [тебе]
 15. Thanks! Now I feel like a real pro. [взгляд радость] [тебе]
+16. Is it my birthday today? [взгляд вопрос] [тебе]
+17. So many presents I lost count! [взгляд удивление] [тебе]

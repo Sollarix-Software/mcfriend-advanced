@@ -16,3 +16,5 @@
 13. Mình đã chờ đợi hàng thế kỷ. Chia sẻ thức ăn? [тебе]
 14. Cậu ở đây! Nhưng cậu có mang thức ăn theo không? [тебе]
 15. Chờ đợi quá lâu. Đặc biệt là thức ăn. [тебе]
+16. Đói quá nên cách trăm khối mình đã nghe tiếng chân cậu. [тебе]
+17. Mong là cậu có mang đồ ăn nhỉ? [тебе] [взгляд грусть] [голос ворчит]

@@ -21,3 +21,5 @@
 18. Chut... je dors. [тебе]
 19. Bonne nuit, dors bien. [тебе]
 20. Bonne nuit. Merci d'être là. [тебе]
+21. Dors, je ronronne encore un peu. [тебе]
+22. On se retrouve en rêve ? [тебе]

@@ -14,3 +14,5 @@
 10. You did that on purpose, didn't you?
 11. Where am I supposed to sleep? Fine, I'll find a spot.
 12. Great. Came to sleep — and you're here.
+13. Any room for the owner of this bed?
+14. I made that dent for me!

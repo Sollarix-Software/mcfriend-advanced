@@ -16,3 +16,5 @@
 13. Pego um pouco e a gente vai. [тебе]
 14. Um pouco de terra ia bem... Um, dois, pronto. [тебе]
 15. Não liga pra mim, tô cavando. [тебе]
+16. Vou pegar um pouco de terra aqui. [тебе]
+17. Mais umas pás de terra e tô pronto. [тебе]

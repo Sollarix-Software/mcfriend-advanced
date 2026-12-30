@@ -16,3 +16,5 @@
 13. Maintenant, je suis un chat sérieux. J'ai ça : {item} ! [взгляд прищур]
 14. Qui est le forgeron ici ? Moi ! Voilà : {item}. [взгляд прищур]
 15. Regarde ce que j'ai fait avec du fer ! {item}. [взгляд радость]
+16. Tout droit sorti de l’établi — {item} ! [взгляд радость]
+17. Voilà ce qu’ont donné les lingots — {item}. [взгляд радость]

@@ -16,3 +16,5 @@
 13. Return the ore, it's gonna be my iron. [взгляд недовольный] [тебе]
 14. That's my ore, actually. Give it back. [взгляд недовольный] [тебе]
 15. Hey! It's still smelting! Put it back. [взгляд недовольный] [тебе]
+16. Hey, now I’m burning fuel for nothing! [взгляд злость] [голос злой] [тебе]
+17. What am I supposed to smelt without ore? [взгляд недовольный] [тебе]

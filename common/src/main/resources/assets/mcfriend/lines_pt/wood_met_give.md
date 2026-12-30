@@ -11,3 +11,5 @@
 8. Não tenho onde guardar, então toma. [взгляд обычный] [тебе]
 9. Toma. É pesado de carregar. [взгляд недовольный] [тебе]
 10. Finalmente a gente se encontrou! Isso é pra você. [взгляд радость] [тебе]
+11. Aí está você, aqui vai seu pedido! [взгляд радость] [тебе]
+12. A lenha esperou por você tanto quanto eu. [взгляд обычный] [тебе]

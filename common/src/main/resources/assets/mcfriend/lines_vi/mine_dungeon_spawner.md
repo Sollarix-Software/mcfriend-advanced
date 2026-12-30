@@ -13,3 +13,5 @@
 10. Coi chừng lồng triệu hồi nhện! [тебе] [паук]
 11. Nhện đang bò ra từ đó! [тебе] [паук]
 12. Lại lồng triệu hồi nhện, mình ghét chúng lắm… [паук] [взгляд страх]
+13. Có thây ma tí hon quay trong lồng! [тебе] [зомби]
+14. Cái lồng đó cứ sinh ra nhện! [тебе] [паук]

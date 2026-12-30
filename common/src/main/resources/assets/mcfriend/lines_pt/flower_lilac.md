@@ -11,3 +11,5 @@
 167. Que cor delicada. Gostei. [взгляд радость] [тебе]
 168. Vou enfiar no bolso. Se couber. [взгляд прищур] [голос спокойно] [тебе]
 169. Agora eu tenho lilás! [взгляд радость] [тебе] [первый такой]
+170. Vamos procurar uma florzinha de cinco pétalas? [взгляд радость] [тебе]
+171. Senti o cheiro do lilás de longe. [взгляд прищур] [тебе]

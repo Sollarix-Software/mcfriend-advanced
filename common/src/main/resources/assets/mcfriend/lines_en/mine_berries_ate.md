@@ -6,3 +6,5 @@
 3. You try it too, it's good! [тебе]
 4. Refueled. Let's keep moving. [тебе]
 5. Didn't light up. Shame. [засвечусь] [взгляд грусть] [голос спокойно]
+6. One popped right in my mouth!
+7. I'd love another handful.

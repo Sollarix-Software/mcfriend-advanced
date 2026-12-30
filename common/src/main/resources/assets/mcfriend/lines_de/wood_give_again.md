@@ -7,3 +7,5 @@
 4. Daneben. Versuchen wir's noch mal. [взгляд обычный] [тебе]
 5. Du hast nicht gefangen. Noch ein Versuch. [взгляд прищур] [тебе]
 6. Ich hol's und werf's noch mal. [взгляд обычный] [тебе]
+7. Zweiter Versuch, fang! [взгляд радость] [тебе]
+8. Hätte weiter ausholen sollen. [взгляд прищур] [тебе]

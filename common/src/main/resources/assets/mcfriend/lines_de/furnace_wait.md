@@ -16,3 +16,5 @@
 13. Hauptsache, das Feuer geht nicht aus. [взгляд обычный]
 14. Brennt gut. [взгляд обычный]
 15. Ich warte auf die Barren. [взгляд обычный]
+16. Da wärm ich mich gleich mit auf. [взгляд радость]
+17. Was macht mein Eisen? [взгляд обычный]

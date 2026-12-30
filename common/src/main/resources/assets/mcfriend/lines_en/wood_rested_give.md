@@ -7,3 +7,5 @@
 4. I'm up. And this is for you. [взгляд радость] [тебе]
 5. Had a nap, didn't forget you. Catch. [взгляд радость] [тебе]
 6. Here's what I chopped before bed. [взгляд обычный] [тебе]
+7. Here's your wood, I counted it in my dreams all night. [взгляд радость] [тебе]
+8. Rested up and made the delivery, here you go. [взгляд обычный] [тебе]

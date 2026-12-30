@@ -16,3 +16,5 @@
 13. Danke! Kein Holzhacken mehr mit bloßen Pfoten. [взгляд радость] [тебе]
 14. Stabile Axt. Danke! [взгляд обычный] [тебе]
 15. Danke! Bereit fürs Feuerholz, sofort. [взгляд радость] [тебе]
+16. Danke, der Stiel passt genau in die Pfote! [взгляд радость] [тебе]
+17. Damit spalt ich die Scheite! [взгляд радость] [тебе]

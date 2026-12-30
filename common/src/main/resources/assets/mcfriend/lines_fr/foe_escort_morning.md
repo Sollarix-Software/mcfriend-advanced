@@ -8,3 +8,5 @@
 6. Youpi, la lumière ! Plus besoin d'avoir peur. [взгляд радость]
 7. Bon, c'est le matin. Merci pour la nuit ! [взгляд радость] [тебе]
 8. La nuit est finie ! [взгляд радость] [тебе]
+9. Il fait jour, me voilà brave même tout seul ! [взгляд радость] [тебе]
+10. Merci, au petit matin je vois le chemin. [взгляд радость] [тебе]

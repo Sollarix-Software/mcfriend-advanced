@@ -16,3 +16,5 @@
 13. Tu te fatigues jamais, toi ? Comment tu fais ?
 14. Si je tombe, c'est toi qui me portes.
 15. J'arrive. Mais attends pas d'exploits.
+16. Attends mes pattes arrière.
+17. Je te suis déjà en dormant.

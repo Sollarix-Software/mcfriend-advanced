@@ -13,3 +13,5 @@
 10. Ich will gar nichts hacken. [тебе]
 11. Für mein Fleisch? Auf keinen Fall. [тебе]
 12. Such dir einen anderen Holzfäller. [тебе]
+13. Nimmst du das Holz dann auch für dich? [тебе]
+14. Ohne Mittagessen rühr ich keine Axt an. [взгляд обида] [голос ворчит] [тебе]

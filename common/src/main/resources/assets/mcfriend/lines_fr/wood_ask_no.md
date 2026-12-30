@@ -9,3 +9,5 @@
 6. Bon, qu'il pousse. [взгляд обычный]
 7. J'y touche pas. Je chercherai plus loin. [взгляд обычный]
 8. Alors j'y touche pas, je suppose. [взгляд обычный]
+9. Alors, ça pousse encore. [взгляд обычный]
+10. Je laisserai tes plantations tranquilles. [тебе]

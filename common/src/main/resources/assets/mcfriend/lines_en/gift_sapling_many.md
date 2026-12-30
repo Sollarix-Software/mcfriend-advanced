@@ -16,3 +16,5 @@
 13. I'll put 'em with the rest. There's already a pile. [взгляд обычный] [тебе]
 14. Saplings are plenty. You can stop throwing. [взгляд обычный] [тебе]
 15. Saplings to spare. I'll plant 'em when there's room. [взгляд обычный] [тебе]
+16. I’ve already got a forest in my pocket. [взгляд прищур] [тебе]
+17. They’ll be taking root in my bag soon! [взгляд радость] [тебе]

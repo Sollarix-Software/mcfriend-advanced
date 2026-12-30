@@ -13,3 +13,5 @@
 10. Eu me enrolava todo. Se tivesse onde.
 11. A gente precisa de uma casa. Eu principalmente.
 12. Sem casa a noite fica longa.
+13. Quero bocejar debaixo do meu teto.
+14. Queria um cantinho pra me enroscar.

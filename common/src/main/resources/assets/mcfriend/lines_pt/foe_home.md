@@ -63,3 +63,5 @@
 60. Eu não fiz nada! [взгляд испуг] [зверь]
 61. Não morde! [взгляд испуг] [зверь]
 62. Sai pra lá, eu sou amigo! [взгляд испуг] [зверь]
+63. Tomara que dê tempo de entrar em casa! [взгляд испуг]
+64. As quatro patas a caminho de casa! [взгляд испуг]

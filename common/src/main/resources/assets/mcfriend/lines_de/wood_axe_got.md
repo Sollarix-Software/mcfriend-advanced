@@ -10,3 +10,5 @@
 7. Hab sie! Ich geh hacken. [взгляд радость] [тебе]
 8. Danke! Aber zurück kriegst du sie nicht. [взгляд прищур] [тебе]
 9. Ganz herzlichen Dank! [взгляд радость] [тебе]
+10. Am Stiel gefangen, danke! [тебе] [взгляд радость]
+11. Meine Pfoten werden dir danken. [тебе] [взгляд радость]

@@ -16,3 +16,5 @@
 13. Will Essen. [тебе]
 14. Wir vergessen das Mittagessen doch nicht, oder? [тебе] [взгляд вопрос] [голос вопрос]
 15. Seufz... [тебе]
+16. Sind wir am Mittagessen vorbeigelaufen? [тебе] [взгляд вопрос] [голос вопрос]
+17. Hungrig ist sogar mein Schwanz schwer. [тебе]

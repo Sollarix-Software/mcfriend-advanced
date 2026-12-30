@@ -16,3 +16,5 @@
 13. Na guck, {ore} {where}. Jetzt wär {pickaxe} praktisch! [тебе] [взгляд удивление]
 14. Toll, {ore} {where}. Wo ist {pickaxe}, wenn man sie braucht? [тебе] [взгляд недовольный] [голос ворчит]
 15. Oh, {ore} {where}... Hätte ich doch nur {pickaxe}! [тебе]
+16. Da ist {ore} {where}, ich brauch besseres Werkzeug. [тебе]
+17. {ore} {where} bleibt liegen, bis ich das hier hab — {pickaxe}. [тебе]

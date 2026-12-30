@@ -13,3 +13,5 @@
 10. Firewood's in the chest. Gonna get it yourself? [взгляд прищур] [тебе]
 11. Where were you? Firewood's already in the chest. [взгляд удивление] [тебе]
 12. All in the chest. Bring it to you? [взгляд вопрос] [тебе]
+13. Shall I run to the chest for your logs? [взгляд вопрос] [тебе]
+14. Already put it in the chest, want it back out? [взгляд вопрос] [тебе]

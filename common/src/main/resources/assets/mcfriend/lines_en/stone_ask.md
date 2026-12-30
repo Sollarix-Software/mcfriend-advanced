@@ -16,3 +16,5 @@
 13. Toss me cobblestone? I'm good for it. [взгляд обычный] [тебе]
 14. Could use stone. You got any? [взгляд обычный] [тебе]
 15. Share some stone? Just need a little. [взгляд обычный] [тебе]
+16. Spare some cobble for crafting? [тебе] [взгляд вопрос]
+17. My cobble pocket’s empty. [тебе]

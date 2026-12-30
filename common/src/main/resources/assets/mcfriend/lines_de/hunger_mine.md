@@ -16,3 +16,5 @@
 13. Nicht cool. Das ist mein Essen! [тебе]
 14. Hey! Ich verhungere hier! [тебе]
 15. Gib mir meine Beute zurück! [тебе]
+16. Wer ist gerannt und wer hat’s eingesammelt? [охота] [тебе]
+17. Gib sofort mein Mittagessen zurück! [тебе] [взгляд злость] [голос злой]

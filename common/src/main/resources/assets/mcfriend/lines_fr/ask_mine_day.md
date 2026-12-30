@@ -16,3 +16,5 @@
 13. J'arrête pas de penser à la mine. On y va ? [тебе]
 14. Apprends-moi à miner. On y va ? [тебе]
 15. Mes pattes me démangent, je veux aller à la mine. On y va ? [тебе] [взгляд радость]
+16. Qui trouvera du fer en premier dans la mine ? [тебе]
+17. Tu me montres comment trouver des diamants ? [тебе]

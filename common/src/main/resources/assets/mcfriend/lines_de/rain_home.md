@@ -20,3 +20,5 @@
 78. Zum Glück stecken wir nicht auf einem Feld fest.
 79. Riecht nach... [пауза 1] [взгляд вопрос] am Ofen. Kochst du was? [тебе]
 80. Zuhause ist der Regen nicht schlimm.
+81. Dafür haben wir das Dach gebaut!
+82. Draußen schüttet's, hier roll ich mich ein.

@@ -28,3 +28,5 @@
 26. Eles ainda não foram embora! [взгляд испуг] [тебе] [много злых]
 27. Não fica parado assim, ele tá perto! [взгляд испуг] [тебе] [один злой]
 28. Não fica parado assim, eles tão perto! [взгляд испуг] [тебе] [много злых]
+29. Ele tá pisando bem em cima da toca! [взгляд испуг] [тебе] [один злой]
+30. Ouço eles dos dois lados! [взгляд испуг] [тебе] [много злых]

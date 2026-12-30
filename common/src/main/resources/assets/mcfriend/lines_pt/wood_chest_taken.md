@@ -16,3 +16,5 @@
 13. O baú tá vazio. Os troncos devem tá com você. [взгляд вопрос] [тебе]
 14. Você chegou antes. Os troncos já são seus. [взгляд удивление] [тебе]
 15. Ainda bem que você pegou. Menos pra eu carregar. [взгляд радость] [тебе]
+16. Chegaste ao baú primeiro! [тебе] [взгляд удивление]
+17. Então já tens os troncos. [тебе]

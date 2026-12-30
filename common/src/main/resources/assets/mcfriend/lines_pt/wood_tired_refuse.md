@@ -11,3 +11,5 @@
 8. Agora dormir, lenha depois. [взгляд обычный] [тебе]
 9. Tô morto. Desculpa. [взгляд грусть] [тебе]
 10. Só... agora não. Zero energia. [взгляд недовольный] [тебе]
+11. Agora eu que sou um tronco, me deixa deitado. [взгляд грусть] [тебе]
+12. Preciso juntar forças pra primeira machadada. [взгляд грусть] [тебе]

@@ -16,3 +16,5 @@
 13. Tá, quem sabe depois. [тебе]
 14. Tudo bem, eu acho alguma coisa. [тебе] [взгляд обычный] [голос спокойно]
 15. Ah. Bom, tá bem. [тебе]
+16. Tá bom, meu focinho acha comida. [тебе]
+17. Retiro a pergunta, minha barriga discorda. [тебе] [взгляд прищур] [голос ворчит]

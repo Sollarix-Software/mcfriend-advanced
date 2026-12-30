@@ -16,3 +16,5 @@
 13. Haiz… Nhớ về sớm nhé! [тебе]
 14. Thôi được. Mình lên trên đây. [тебе] [взгляд обычный]
 15. Haiz. Để lúc khác xuống mỏ vậy. [тебе] [взгляд обычный]
+16. Vậy về kể mình nghe dưới đó có gì nhé? [тебе]
+17. Mình sẽ đếm từng phút chờ cậu về. [тебе]

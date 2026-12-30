@@ -5,3 +5,5 @@
 2. Il pleut, voyons. J'attends et j'y vais. [тебе]
 3. C'est mouillé. J'irai à la mine quand ça se calmera. [тебе]
 4. J'irai quand la pluie sera passée. [тебе]
+5. À la dernière goutte, je descends. [тебе]
+6. J’attends la fin de la pluie, j’oublie pas la mine. [тебе]

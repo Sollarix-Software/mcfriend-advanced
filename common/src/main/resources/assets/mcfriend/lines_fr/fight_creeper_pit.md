@@ -14,3 +14,5 @@
 12. Nulle part où fuir ! [взгляд испуг]
 13. Allez, allez, bouclier ! [взгляд настороженный]
 14. Il va exploser ! [взгляд испуг]
+15. Coincé, je lève le bouclier ! [взгляд настороженный]
+16. Pourvu que ma queue tienne derrière le bouclier ! [взгляд испуг]

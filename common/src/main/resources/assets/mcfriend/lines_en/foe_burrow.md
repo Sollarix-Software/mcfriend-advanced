@@ -61,3 +61,5 @@
 58. I didn't do nothing! [взгляд испуг] [зверь]
 59. Don't bite! [взгляд испуг] [зверь]
 60. Back off, I'm friendly! [взгляд испуг] [зверь]
+61. Underground while I've still got paws! [взгляд испуг]
+62. Hope it's deep enough! [взгляд испуг]

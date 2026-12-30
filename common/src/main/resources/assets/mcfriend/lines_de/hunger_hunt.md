@@ -16,3 +16,5 @@
 13. Ich geh jagen.
 14. Das Fleisch kommt nicht von allein.
 15. Na gut, dann hol ich's mir selbst.
+16. Mal sehen, was hier Leckeres rumläuft.
+17. Leise Pfoten, Schwanz runter. [взгляд прищур]

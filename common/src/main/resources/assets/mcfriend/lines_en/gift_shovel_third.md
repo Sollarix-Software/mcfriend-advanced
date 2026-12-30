@@ -16,3 +16,5 @@
 13. I'm not a shovel warehouse. Take it back. [взгляд прищур] [тебе]
 14. You gave me another shovel? I already have two. Here. [взгляд вопрос] [тебе]
 15. That's enough shovels! You take this one. [взгляд радость] [тебе]
+16. Three shovels and just me digging! [взгляд прищур] [тебе]
+17. Dig with this one, I’ve got a pair. [взгляд обычный] [тебе]

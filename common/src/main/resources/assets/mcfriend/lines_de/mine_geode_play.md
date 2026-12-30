@@ -15,3 +15,5 @@
 12. Hetz mich nicht, ich spiele! [тебе]
 13. Dieser Kristall ist der lauteste!
 14. Dsching! Der Klang gefällt mir.
+15. Links klingt's heller.
+16. Jetzt spiel ich mit dem Schwanz!

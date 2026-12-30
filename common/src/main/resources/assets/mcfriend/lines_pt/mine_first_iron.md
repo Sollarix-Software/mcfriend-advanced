@@ -10,3 +10,5 @@
 7. Primeiro ferro! Depois vêm os diamantes, eu sinto.
 8. Viu? Ferro! Eu peguei! [тебе]
 9. Gelado pra caramba. Mas é meu.
+10. Meu próprio ferro vai pro forno!
+11. Já dei o primeiro passo pra picareta de ferro.

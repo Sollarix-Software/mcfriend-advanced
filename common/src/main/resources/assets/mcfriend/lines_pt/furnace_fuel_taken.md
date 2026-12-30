@@ -16,3 +16,5 @@
 13. Tecnicamente aquele combustível era meu. [взгляд недовольный]
 14. Puxa. Parece que vou queimar o meu. [взгляд недовольный]
 15. Tá, eu alimento. Só não pega mais. [взгляд недовольный]
+16. Ainda bem que escondi uma reserva. [взгляд недовольный]
+17. Lá vou eu catar combustível na sacola de novo. [взгляд недовольный]

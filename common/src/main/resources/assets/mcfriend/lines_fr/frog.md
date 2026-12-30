@@ -7,3 +7,5 @@
 6. Le marais en grouille.
 7. Les grenouilles mangent des insectes. Pas du poisson...
 8. C'est ça, croâ.
+9. Elle saute plus haut que moi !
+10. Quelle langue immense !

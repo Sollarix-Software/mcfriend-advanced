@@ -11,3 +11,5 @@
 8. You're too fast for a tired cat.
 9. Found you! Thought you lost me. Or I lost you.
 10. Next time run slower.
+11. One step for you, three for me!
+12. I lost my own trail looking for you.

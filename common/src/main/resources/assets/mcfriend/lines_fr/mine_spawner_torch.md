@@ -7,3 +7,5 @@
 4. De la lumière ! Pose une torche sur le générateur ! [тебе]
 5. Une torche sur le générateur, ça les arrêtera ! [тебе]
 6. Ils ont besoin de noir, pose une torche sur le générateur ! [тебе]
+7. Vite, une torche sur la cage ! [тебе]
+8. Je les distrais, éclaire le générateur. [тебе]

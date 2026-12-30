@@ -16,3 +16,5 @@
 13. En diamant ? Je ferais que l'abîmer. Tiens. [взгляд испуг] [алмазный] [тебе]
 14. Une hache du Nether ? Elle me fait peur. Tiens. [взгляд испуг] [незеритовый] [тебе]
 15. Seuls les maîtres manient celles-là. Tiens. [взгляд прищур] [незеритовый] [тебе]
+16. Il m’en faut une plus simple, reprends celle-ci. [взгляд обычный] [тебе]
+17. Je vais me couper la patte avec ça ! [взгляд удивление] [тебе]

@@ -11,3 +11,5 @@
 108. Merci ! Il me plaît vraiment. [взгляд радость] [тебе]
 109. Tu sais comment me remonter le moral. [взгляд прищур] [голос спокойно] [тебе]
 110. Maintenant, j'ai un bleuet ! [взгляд радость] [тебе] [первый такой]
+111. Les pétales du bleuet ont de petites dents ! [взгляд удивление] [тебе]
+112. Avec ce bleu, je peindrais toute une rivière. [взгляд радость] [тебе]

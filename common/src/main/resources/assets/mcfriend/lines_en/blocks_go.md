@@ -16,3 +16,5 @@
 13. If anything, I'm off for dirt. [тебе]
 14. Gonna dig a bit. It's for a good cause. [тебе]
 15. Heading out for dirt while it's still light. [тебе]
+16. I'll go find a place to dig up dirt. [тебе]
+17. I'll be back with my paws full of dirt! [тебе]

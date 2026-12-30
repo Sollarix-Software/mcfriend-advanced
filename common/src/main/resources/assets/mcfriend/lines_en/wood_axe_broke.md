@@ -9,3 +9,5 @@
 6. Had an axe, now I don't. [взгляд прищур] [тебе]
 7. Axe gave out before the trees did. [взгляд прищур] [тебе]
 8. Here. No more axe for me. [взгляд грусть] [тебе]
+9. One last swing and the axe was gone. [тебе] [взгляд грусть]
+10. No spare axe, here’s the whole haul. [тебе] [взгляд грусть]

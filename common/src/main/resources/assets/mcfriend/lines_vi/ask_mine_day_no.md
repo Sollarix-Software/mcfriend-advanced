@@ -16,3 +16,5 @@
 13. Thế đấy. Mình đã mong lắm mà. [тебе] [взгляд обида]
 14. Hiểu rồi. Hôm nay không đi. [тебе] [взгляд обычный]
 15. Được thôi, để hôm khác mình hỏi lại. [тебе] [взгляд обычный]
+16. Vậy hôm nay cuốc chim được nghỉ. [тебе]
+17. Nhỡ kim cương dưới đó nhớ tụi mình thì sao? [тебе]

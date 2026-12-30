@@ -14,3 +14,5 @@
 12. Com você eu fico mais calmo. [взгляд радость] [тебе]
 13. Que barulho é esse? [взгляд настороженный]
 14. É bom ter um amigo. [взгляд радость] [тебе]
+15. Vamos andar no mesmo passo, faz menos barulho. [взгляд настороженный] [тебе]
+16. Essa sombra é sua ou minha? [взгляд настороженный] [тебе]

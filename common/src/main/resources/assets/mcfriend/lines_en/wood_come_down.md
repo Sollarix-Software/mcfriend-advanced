@@ -9,3 +9,5 @@
 6. Come down! I'll wait right here. [взгляд радость] [тебе]
 7. Won't make it. Come here. [взгляд обычный] [тебе]
 8. Get down, will ya? Got the logs right here. [взгляд вопрос] [тебе]
+9. Come down, logs aren’t birds! [взгляд недовольный] [тебе]
+10. Could you come down a couple of blocks? [взгляд вопрос] [тебе]

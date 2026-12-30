@@ -22,3 +22,5 @@
 19. La maison me manque. Mon lit me manque encore plus. [дом далеко]
 20. Trois nuits de marche jusqu'à la maison. Mais moi, je veux dormir *maintenant*. [дом далеко]
 21. Un lit portable, c'est une sacrée idée. Penses-y. [дом далеко]
+22. Trouve-moi un lit, je me débrouille pour l’oreiller. [кровати нет]
+23. Même en rêve j’arriverai pas jusqu’à mon lit. [дом далеко]

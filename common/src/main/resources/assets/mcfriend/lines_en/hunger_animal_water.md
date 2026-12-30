@@ -16,3 +16,5 @@
 13. Don't need wet meat.
 14. I'll wait till you hit the shore.
 15. Welp, there goes dinner swimming away.
+16. Lunch with a swim is off. [голос ворчит]
+17. You’re not a fish, come out!

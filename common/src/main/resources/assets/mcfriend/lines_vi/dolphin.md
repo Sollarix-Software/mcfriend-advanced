@@ -8,3 +8,5 @@
 6. Ngốc thật đấy!
 7. Đừng cho nó ăn cá! Đưa nó cho mình!
 8. Nó đang chơi.
+9. Cá heo ơi, ai dạy cậu lặn hay thế?
+10. Nước bắn tới tận râu mình!

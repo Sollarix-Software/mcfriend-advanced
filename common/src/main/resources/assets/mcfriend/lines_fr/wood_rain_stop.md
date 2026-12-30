@@ -11,3 +11,5 @@
 8. Aïe, de l'eau ! Je m'en vais. [взгляд испуг]
 9. Sous un toit ! Tout de suite ! [взгляд испуг]
 10. Je supporte pas la pluie. [взгляд недовольный]
+11. Une goutte sur le nez, je remballe ! [взгляд недовольный]
+12. Que la forêt boive, moi je me mets au sec. [взгляд обычный]

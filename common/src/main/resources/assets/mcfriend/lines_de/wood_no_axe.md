@@ -11,3 +11,5 @@
 8. Womit soll ich hacken? Keine Axt. [взгляд недовольный] [тебе]
 9. Wirfst du mir eine Axt rüber? [взгляд вопрос] [тебе]
 10. Gib mir eine Axt, dann bring ich's schneller! [взгляд радость] [тебе]
+11. Leihst du mir für ein paar Bäume eine Axt? [взгляд вопрос] [тебе]
+12. Holzfäller da, Axt fehlt. [взгляд грусть] [тебе]

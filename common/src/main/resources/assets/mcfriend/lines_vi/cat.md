@@ -7,3 +7,5 @@
 6. Chắc lông mềm lắm.
 7. Muốn vuốt ve nó ghê…
 8. Nó đang gừ gừ à? Hay mình nghe nhầm nhỉ.
+9. Này bạn râu dài, cậu ở mái nhà nào thế?
+10. Nhìn dáng đi là biết họ hàng rồi. [не сидит]

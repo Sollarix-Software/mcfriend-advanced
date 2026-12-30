@@ -31,3 +31,5 @@
 28. Elytra… Đẹp. Nhưng mình cần chúng để làm gì? Cảm ơn. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Elytra cho mình? Mình không thể bay, nhưng nhờ! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Elytra? Không có đầu mối phải làm gì với họ. Nhưng cảm ơn! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. Thế là mình có mạng thứ mười à? [тотем] [тебе]
+32. Mình thấy râu mình trong viên kim cương này! [алмаз] [тебе]

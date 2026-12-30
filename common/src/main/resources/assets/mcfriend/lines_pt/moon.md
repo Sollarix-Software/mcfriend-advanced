@@ -15,3 +15,5 @@
 13. Pelo menos não precisa apertar os olhos pra ela.
 14. Tão redondinha! [полнолуние]
 15. Lua cheia... pelo arrepiado [полнолуние]
+16. A lua me segue por toda parte.
+17. Olha o pires de leite no céu de novo! [полнолуние]

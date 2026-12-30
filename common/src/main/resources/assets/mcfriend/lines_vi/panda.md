@@ -7,3 +7,5 @@
 6. Con trai hay con gái?
 7. Họ có thích cá không? Chúng là gấu, phải không?
 8. Đôi mắt buồn.
+9. Nó nhai tre nghe rôm rốp từ xa.
+10. Gấu trúc mặc sẵn đồ ngủ rồi.

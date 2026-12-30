@@ -16,3 +16,5 @@
 13. Vou juntar com o resto. Já tem uma pilha. [взгляд обычный] [тебе]
 14. Muda tem de sobra. Pode parar de jogar. [взгляд обычный] [тебе]
 15. Mudas sobrando. Planto quando tiver espaço. [взгляд обычный] [тебе]
+16. Já tenho uma floresta no bolso. [взгляд прищур] [тебе]
+17. Já já vão criar raiz na minha sacola! [взгляд радость] [тебе]

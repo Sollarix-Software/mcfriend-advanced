@@ -10,3 +10,5 @@
 8. Eu disse que a gente dava conta! [взгляд не испугался] [тебе]
 9. Silêncio. Que bom. [взгляд радость]
 10. As pernas ainda tão tremendo. [взгляд испуг]
+11. Meus bigodes estão todos aqui! [взгляд радость]
+12. Eu já tinha me despedido da janta. [взгляд испуг]

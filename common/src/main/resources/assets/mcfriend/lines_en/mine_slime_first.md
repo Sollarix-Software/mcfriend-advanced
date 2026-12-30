@@ -7,3 +7,5 @@
 4. Oh my, so green and slippery! [впервые]
 5. A slime! Just don't stick to me! [впервые] [взгляд страх]
 6. Funny little hopper! But mean. [впервые]
+7. That cube wobbles like jelly! [впервые]
+8. Is there another cube inside it? [впервые]

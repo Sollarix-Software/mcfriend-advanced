@@ -21,3 +21,5 @@
 18. Chỗ này đẹp đấy. Mình sẽ ngủ ở đây. [сам]
 19. Cảm ơn vì giường. Mình để ý. [тебе] [сам]
 20. Giờ mình có chỗ ngủ rồi. [сам]
+21. Đây là chỗ mình duỗi chân! [колесом]
+22. Mình đánh dấu giường này bằng lông nhé. [сам]

@@ -16,3 +16,5 @@
 13. Need a furnace to smelt iron. Hand over the cobblestone? [взгляд вопрос] [тебе]
 14. I'll build the furnace myself, just need the cobble. Deal? [взгляд вопрос] [тебе]
 15. Spare some cobblestone? Need a furnace, got iron to smelt. [взгляд вопрос] [тебе]
+16. Check your pockets, any cobblestone in there? [взгляд вопрос] [тебе]
+17. You bring the cobblestone, I’ll make the furnace, deal? [взгляд вопрос] [тебе]

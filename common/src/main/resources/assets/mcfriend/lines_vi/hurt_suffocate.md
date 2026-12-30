@@ -9,3 +9,5 @@
 6. Tối tăm và ngột ngạt! Mình không thích ở đây!
 7. Ho ho! Mình cần không khí!
 8. Giúp với, mình đang ở trong hòn đá!
+9. Mặt mình bị kẹt rồi!
+10. Bỏ khối đó ra, mình ở dưới! [тебе]

@@ -8,3 +8,5 @@
 5. Một cái rìu quá quan trọng. Mình muốn có một cái bình thường. [взгляд прищур] [тебе]
 6. Đây, lấy nó lại. Mình chưa đủ lớn cho việc này. [взгляд грусть] [тебе]
 7. Mình không thể nhấc nó lên! Có gì đơn giản hơn? [взгляд удивление] [тебе]
+8. Tớ cần tập thêm để dùng rìu này. [тебе]
+9. Cầm lại báu vật đi, tớ cần rìu thường thôi. [взгляд вопрос] [тебе]

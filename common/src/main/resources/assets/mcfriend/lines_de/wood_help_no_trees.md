@@ -16,3 +16,5 @@
 13. Wenn's noch einen Baum gäbe, würd ich helfen. [взгляд обычный] [тебе]
 14. Seufz, würd helfen, aber es gibt keinen anderen Baum. [взгляд грусть] [тебе]
 15. Kein anderer Baum, sonst würd ich helfen. [взгляд обычный] [тебе]
+16. Ein Baum für uns beide ist etwas wenig. [взгляд грусть] [тебе]
+17. Für mich bleiben hier nur Büsche. [взгляд обычный] [тебе]

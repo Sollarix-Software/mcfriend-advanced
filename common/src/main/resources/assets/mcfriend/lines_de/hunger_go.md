@@ -16,3 +16,5 @@
 13. Dauert nicht lang. Hunger. [тебе]
 14. Warte oder geh, ich hol dich ein. [тебе]
 15. So, Mittagspause. [тебе] [взгляд радость] [голос радость]
+16. Ich bleib zwei Bissen zurück. [тебе]
+17. Kurz was futtern, dann flitz ich dir nach! [тебе] [взгляд радость] [голос радость]

@@ -13,3 +13,5 @@
 10. Mình không muốn cắt bất cứ thứ gì. [тебе]
 11. Cho thịt của mình? Không đời nào. [тебе]
 12. Cậu tìm tiều phu khác đi. [тебе]
+13. Củi cậu cũng lấy hết luôn à? [тебе]
+14. Không có cơm trưa thì mình chẳng nhấc rìu đâu. [взгляд обида] [голос ворчит] [тебе]

@@ -16,3 +16,5 @@
 13. Can't stop thinking about the mines. Going? [тебе]
 14. Teach me to mine. Going? [тебе]
 15. My paws are itching for the mines. Let's go? [тебе] [взгляд радость]
+16. Who'll find iron in the mine first? [тебе]
+17. Will you show me how to find diamonds? [тебе]

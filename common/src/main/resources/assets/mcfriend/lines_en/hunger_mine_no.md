@@ -15,3 +15,5 @@
 12. That's not fair. [тебе]
 13. Some friendship. [тебе]
 14. You're welcome then. [тебе]
+15. Not even a little tail left for me? [тебе]
+16. Next time I’ll eat it right away. [тебе]

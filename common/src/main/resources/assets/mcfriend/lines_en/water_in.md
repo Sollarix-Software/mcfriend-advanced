@@ -14,3 +14,5 @@
 11. [пауза 2] Why... what did I do?!
 12. OH CRAP!
 13. Definitely not my day today
+14. Water got in my ears!
+15. I changed my mind about being a fish!

@@ -16,3 +16,5 @@
 13. Thanks! Off to craft. [взгляд радость] [тебе]
 14. Thanks! Didn't ask for nothing. [взгляд радость] [тебе]
 15. You're a true friend. Thanks! [взгляд радость] [тебе]
+16. Thanks, that's enough iron now! [взгляд радость] [тебе]
+17. You saved me a trip for iron! [взгляд радость] [тебе]

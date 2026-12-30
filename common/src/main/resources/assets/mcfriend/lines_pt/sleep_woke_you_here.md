@@ -16,3 +16,5 @@
 13. Hmm... eu apaguei muito tempo? [тебе] [взгляд вопрос] [голос вопрос]
 14. Valeu pela cama! Dormi ótimo. [тебе]
 15. Cheio de energia de novo! [тебе]
+16. És a primeira pessoa que vejo! [тебе]
+17. Durmo melhor contigo por perto. [тебе]

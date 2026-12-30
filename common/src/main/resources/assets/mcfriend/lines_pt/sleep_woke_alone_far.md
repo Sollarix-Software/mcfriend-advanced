@@ -16,3 +16,5 @@
 13. Toma sua cama. E não me deixa sozinho de novo. [тебе] [взгляд недовольный] [голос ворчит]
 14. Sono em dia! [взгляд вопрос] [голос вопрос] Só não faz de novo, tá? [тебе]
 15. [взгляд недовольный] [голос ворчит] Acordei sozinho no escuro... Brr. [взгляд радость] [голос радость] Mas descansei! Pega a cama. [тебе]
+16. Para a próxima, acorda-me antes de sair. [взгляд грусть] [голос спокойно] [тебе]
+17. Acordei sozinho e abracei a cama. [взгляд грусть] [голос спокойно] [тебе]

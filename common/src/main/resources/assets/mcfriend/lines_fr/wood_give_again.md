@@ -7,3 +7,5 @@
 4. Raté. On réessaie. [взгляд обычный] [тебе]
 5. Tu l'as raté. Encore un coup. [взгляд прищур] [тебе]
 6. Je vais le récupérer et le relancer. [взгляд обычный] [тебе]
+7. Deuxième prise, attrape ! [взгляд радость] [тебе]
+8. J’aurais dû prendre plus d’élan. [взгляд прищур] [тебе]

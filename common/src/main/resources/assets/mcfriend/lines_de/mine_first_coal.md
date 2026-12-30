@@ -15,3 +15,5 @@
 12. Wow, ich hab's tatsächlich geschafft! [взгляд удивление]
 13. Noch mal! Ich will mehr graben!
 14. Die erste ist geschafft! Mehr kommt!
+15. Jetzt hab ich Kohle und eine schwarze Nase!
+16. Die erste Fackel wird aus meiner Kohle.

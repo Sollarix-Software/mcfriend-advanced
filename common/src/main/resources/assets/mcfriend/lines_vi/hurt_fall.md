@@ -9,3 +9,5 @@
 6. Đừng nhìn mình như thế. Mình đã định làm thế!
 7. Ôi, đầu gối của mình! Mình có đầu gối không?
 8. Mình ngã. Có ai thấy không? [тебе]
+9. Đất ơi, mềm hơn chút được không?
+10. Nhìn từ trên xuống đâu có cao thế.

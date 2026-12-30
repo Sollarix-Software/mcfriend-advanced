@@ -8,3 +8,5 @@
 5. Here — now get under cover. [взгляд обычный] [тебе]
 6. Rain. Here's what I got in time. [взгляд грусть] [тебе]
 7. Take it before we get soaked. [взгляд обычный] [тебе]
+8. Take the logs, I need to wring out my tail. [взгляд недовольный] [тебе]
+9. Glad you're close, here's the wood! [взгляд обычный] [тебе]

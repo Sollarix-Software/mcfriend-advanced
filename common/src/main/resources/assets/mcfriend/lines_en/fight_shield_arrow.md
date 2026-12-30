@@ -8,3 +8,5 @@
 6. Good thing I've got a shield. [взгляд обычный]
 7. Bounced right off! [взгляд удивление]
 8. Shoot all you want! [взгляд прищур]
+9. Now my shield has feathers! [взгляд радость]
+10. Thud, and the arrow stuck. [взгляд обычный]

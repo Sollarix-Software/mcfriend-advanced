@@ -8,3 +8,5 @@
 6. Fine, I'm not offended. At all. [взгляд обида] [тебе]
 7. See you in the morning. If I survive. [взгляд грусть] [тебе]
 8. Alright... I'll be in my den. [взгляд грусть]
+9. Guess I'm spending the night in a hole. [взгляд грусть]
+10. Don't bother calling me till dawn. [взгляд обида] [тебе]

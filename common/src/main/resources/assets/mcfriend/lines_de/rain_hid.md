@@ -21,3 +21,5 @@
 58. Wir warten's hier ab! [тебе]
 59. Ich sitz hier. Denk an Fisch.
 60. So. [пауза 1] Jetzt kann ich in Ruhe grummeln.
+61. Bloß den Schwanz nicht raushängen lassen.
+62. Das Laub hält besser dicht als gedacht. [под деревом]

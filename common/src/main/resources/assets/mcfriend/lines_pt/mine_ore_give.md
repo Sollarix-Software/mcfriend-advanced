@@ -16,3 +16,5 @@
 13. Agarra! [тебе]
 14. Opa! [тебе] [взгляд обычный]
 15. Todo seu! [тебе]
+16. Abre as mãos! [тебе]
+17. Direto da mina pra você! [тебе]

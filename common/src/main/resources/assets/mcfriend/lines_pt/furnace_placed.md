@@ -16,3 +16,5 @@
 13. Tenho uma fornalha! [взгляд радость] [тебе]
 14. Pronto. Tá atrapalhando? [взгляд вопрос] [тебе]
 15. Coloquei. Ficou bem ali. [взгляд радость] [тебе]
+16. Agora tenho onde esquentar as patas! [взгляд радость] [тебе]
+17. Coloquei bem retinha? [взгляд вопрос] [тебе]

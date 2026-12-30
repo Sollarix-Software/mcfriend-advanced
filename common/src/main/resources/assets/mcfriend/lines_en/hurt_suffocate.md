@@ -9,3 +9,5 @@
 6. Dark and stuffy! I don't like it here!
 7. Cough-cough! I need air!
 8. Help, I'm inside the stone!
+9. My face is stuck!
+10. Break the block, I'm under it! [тебе]

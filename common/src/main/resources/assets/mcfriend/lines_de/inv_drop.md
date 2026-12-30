@@ -16,3 +16,5 @@
 13. Passt nicht. Ich werf weg, was mir egal ist. [тебе]
 14. Soll's hier vergammeln. Ich brauch den Platz dringender. [тебе]
 15. Ist eh alles Kram. Weg damit. [взгляд обычный] [голос спокойно] [тебе]
+16. Heb's auf, falls du's brauchst. [тебе]
+17. Na gut, der Sack gewinnt, das bleibt hier. [тебе]

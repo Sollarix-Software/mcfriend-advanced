@@ -11,3 +11,5 @@
 8. Kết thúc ở sai chỗ. Xảy ra.
 9. Giường này không còn là của mình nữa. Ghi chú.
 10. Đến mà không có gì.
+11. Mình đặt cả chân lên gối rồi mà!
+12. Tới nơi mới biết là giường người khác.

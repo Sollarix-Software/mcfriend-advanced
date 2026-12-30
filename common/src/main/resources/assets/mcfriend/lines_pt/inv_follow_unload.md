@@ -16,3 +16,5 @@
 13. Zero espaço. Levando o excesso pra casa, depois tô logo atrás de você. [тебе]
 14. Tô totalmente carregado. Dou uma passada em casa, você continua. [тебе]
 15. A casa é logo ali. Largo a tralha e vou direto pra você. [тебе]
+16. Pode ir, vou até o baú e já volto. [тебе]
+17. Sem esse peso te alcanço rapidinho. [тебе]

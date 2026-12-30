@@ -16,3 +16,5 @@
 13. Mmm... war ich lange weg? [тебе] [взгляд вопрос] [голос вопрос]
 14. Danke fürs Bett! Super geschlafen. [тебе]
 15. Wieder voller Energie! [тебе]
+16. Dich sehe ich als Erstes! [тебе]
+17. Bei dir schlaf ich besser. [тебе]

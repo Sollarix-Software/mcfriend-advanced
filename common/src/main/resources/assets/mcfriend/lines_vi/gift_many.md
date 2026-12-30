@@ -16,3 +16,5 @@
 13. Nhìn vào tất cả những công cụ này! Cảm ơn nhiều nhé! [взгляд радость] [тебе]
 14. Chà, cậu thực sự cung cấp! Cảm ơn! [взгляд радость] [тебе]
 15. Cảm ơn! Bây giờ mình cảm thấy như một chuyên nghiệp thực sự. [взгляд радость] [тебе]
+16. Hôm nay sinh nhật mình à? [взгляд вопрос] [тебе]
+17. Quà nhiều quá mình đếm lộn rồi! [взгляд удивление] [тебе]

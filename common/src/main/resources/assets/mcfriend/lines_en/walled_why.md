@@ -13,3 +13,5 @@
 10. Let me out nice and easy. [взгляд прищур] [тебе]
 11. You think this is funny? I don't. Let me out! [взгляд недовольный] [тебе]
 12. This isn't funny! Let me out! [взгляд злость] [тебе]
+13. Where did you leave the exit?! [взгляд недовольный] [тебе]
+14. Am I building material too? [взгляд обида] [тебе]

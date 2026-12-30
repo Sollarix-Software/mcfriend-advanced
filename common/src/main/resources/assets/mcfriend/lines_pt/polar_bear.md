@@ -10,3 +10,5 @@
 6. Tá. Cuidado. Tem um urso
 7. Urso. Lindo. E assustador.
 8. Urso. Parece que não liga pra gente. Ótimo.
+9. Um monte de neve com focinho, quase cheguei perto!
+10. Na neve, só o nariz entrega ele.

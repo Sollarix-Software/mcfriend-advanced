@@ -15,3 +15,5 @@
 12. Haiz. Mình đã cố gắng rất nhiều.
 13. Mình không lặn để ăn. Nguyên tắc. [взгляд испуг] [голос ворчит]
 14. Tạm biệt, thịt.
+15. Cá được ăn thịt rồi. [голос ворчит]
+16. Mình chẳng lặn xuống vì miếng thịt đâu.

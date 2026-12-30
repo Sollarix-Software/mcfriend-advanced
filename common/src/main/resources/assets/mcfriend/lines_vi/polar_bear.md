@@ -10,3 +10,5 @@
 6. Được rồi. Cẩn thận. Có một con gấu.
 7. Gấu. Đẹp. Và đáng sợ.
 8. Gấu. Có vẻ như không quan tâm đến tụi mình. Tốt.
+9. Đống tuyết có mũi, suýt nữa mình lại gần!
+10. Giữa tuyết chỉ mỗi cái mũi làm lộ nó.

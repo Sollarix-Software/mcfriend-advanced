@@ -14,3 +14,5 @@
 12. Bounce! [взгляд настороженный]
 13. Blow up without me! [взгляд прищур]
 14. Ow, hot! [взгляд испуг]
+15. It's hissing, I'm jumping back! [взгляд настороженный]
+16. Tail, keep up! [взгляд испуг]

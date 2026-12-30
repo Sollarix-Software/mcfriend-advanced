@@ -24,3 +24,5 @@
 21. La clôture gêne. Pff. [за преградой]
 22. Faut faire le tour, mais y a pas de passage. [за преградой]
 23. La vache, je te vois, mais j'arrive pas à t'atteindre. [за преградой]
+24. J’entends meugler mais je peux pas passer. [за преградой]
+25. Tu joues à la chèvre là-haut, la vache ? [выше]

@@ -20,3 +20,5 @@
 18. Você me encara. Eu te encaro. E agora?
 19. Quer que eu te encare também? [пауза 1] Pronto. Feliz?
 20. Para de encarar. Tá me deixando sem graça
+21. Tenho alguma coisa no nariz? [тебе]
+22. Estás a contar os meus bigodes? [тебе]

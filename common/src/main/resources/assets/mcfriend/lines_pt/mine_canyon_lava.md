@@ -9,3 +9,5 @@
 6. Não cai, tem lava lá embaixo! [тебе]
 7. Tá quente lá embaixo, tô vendo lava. [тебе]
 8. Lava lá embaixo! Fica longe da beirada. [тебе]
+9. Não se debruça, tem lava! [тебе]
+10. Aquele rio laranja lá embaixo é lava. [тебе]

@@ -7,3 +7,5 @@
 6. Cool. Kleiner Racker.
 7. Erschrickt und rollt sich ein.
 8. Seine Schuppen sind der Hammer.
+9. Wo versteckt er die Nase?
+10. Bei mir guckt da der Schwanz raus.

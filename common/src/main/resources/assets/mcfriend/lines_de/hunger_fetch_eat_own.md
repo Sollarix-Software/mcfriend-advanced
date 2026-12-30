@@ -15,3 +15,5 @@
 12. ein Stück. versprochen. [тебе] [взгляд прищур] [голос спокойно]
 13. ich verhungere selbst. ich ess ein bisschen. [тебе]
 14. der Rest gehört dir, wirklich. [тебе]
+15. Hab probiert, ist essbar. [тебе] [взгляд прищур] [голос спокойно]
+16. Sieh’s als meinen Jagdlohn an. [охота] [тебе]

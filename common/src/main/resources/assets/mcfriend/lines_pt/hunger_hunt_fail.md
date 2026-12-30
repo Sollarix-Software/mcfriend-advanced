@@ -12,3 +12,5 @@
 9. Errei, patas erradas. Tem comida? [тебе]
 10. A caçada foi um fiasco. Vai me pagar um lanche? [тебе]
 11. Pronto, desisto. Me deixa comer, por favor. [тебе]
+12. Corri tanto e nada de comida, divide comigo? [тебе]
+13. Um pedacinho pro caçador sem sorte? [тебе]

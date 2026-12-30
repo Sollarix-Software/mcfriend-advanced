@@ -8,3 +8,5 @@
 5. Zu wichtige Axt. Ich hätte lieber eine normale. [взгляд прищур] [тебе]
 6. Hier, nimm sie zurück. Dafür bin ich noch nicht groß genug. [взгляд грусть] [тебе]
 7. Die kann ich nicht mal heben! Hast du was Einfacheres? [взгляд удивление] [тебе]
+8. Für die Axt muss ich noch üben. [тебе]
+9. Behalte deinen Schatz, mir reicht eine einfache Axt. [взгляд вопрос] [тебе]

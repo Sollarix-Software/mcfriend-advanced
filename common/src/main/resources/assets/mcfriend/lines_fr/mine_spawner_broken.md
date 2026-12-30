@@ -13,3 +13,5 @@
 10. Enfin !
 11. Fait, je l'ai cassé ! [тебе]
 12. Il y avait un générateur, maintenant y en a plus !
+13. Fini l’usine à monstres ! [тебе]
+14. Je peux enfin lui tourner le dos. [тебе]

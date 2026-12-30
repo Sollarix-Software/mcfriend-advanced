@@ -11,3 +11,5 @@
 8. Không có chỗ để đặt chúng, nên ở đây. [взгляд обычный] [тебе]
 9. Đây. Nặng để mang theo. [взгляд недовольный] [тебе]
 10. Cuối cùng cũng gặp nhau! Cái này là cho cậu. [взгляд радость] [тебе]
+11. Cậu đây rồi, nhận hàng nào! [взгляд радость] [тебе]
+12. Củi cũng đợi cậu lâu như mình vậy. [взгляд обычный] [тебе]

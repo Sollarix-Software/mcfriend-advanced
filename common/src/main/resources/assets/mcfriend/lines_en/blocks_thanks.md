@@ -16,3 +16,5 @@
 13. Thanks! With blocks, I won't be stuck. [тебе]
 14. Thanks! Saved me some time. [тебе]
 15. Thanks! Now I can climb that hill too. [тебе]
+16. Thanks, less digging for my paws! [тебе]
+17. These blocks will make a nice little bridge! [тебе]

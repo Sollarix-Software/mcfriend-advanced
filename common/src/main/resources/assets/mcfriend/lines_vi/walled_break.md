@@ -9,3 +9,5 @@
 6. Mình sẽ nổi điên trong một thời gian dài, chỉ để cậu biết! [взгляд обида]
 7. Mình sẽ tự cứu mình, vì cậu không muốn! [взгляд обида]
 8. Sau chuyện này còn làm bạn kiểu gì nữa! [взгляд обида]
+9. Không có cửa thì tớ tự mở. [взгляд злость]
+10. Sắp có lối ra ở đây rồi! [взгляд недовольный]

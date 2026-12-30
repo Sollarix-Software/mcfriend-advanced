@@ -9,3 +9,5 @@
 6. Il balance du vent partout ! [впервые]
 7. Mon poil se hérisse avec ce vent ! [впервые]
 8. Quel drôle de monstre, entièrement fait de vent ! [впервые]
+9. Il a des yeux, ce courant d’air ! [впервые]
+10. Le vent me vise ! [впервые]

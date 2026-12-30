@@ -7,3 +7,5 @@
 6. Espinhos pra fora.
 7. Murchou de novo.
 8. Melhor ficar longe.
+9. Um peixe com espinhos por fora!
+10. Parece que um cacto tá guardando meu peixe.

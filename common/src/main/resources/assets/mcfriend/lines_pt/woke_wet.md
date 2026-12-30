@@ -10,3 +10,5 @@
 7. Pelo molhado. Que manhã horrível.
 8. Não ouvi nada. Mas entendi tudo.
 9. A chuva apareceu sem ser convidada. Bem na minha cama.
+10. A almofada está a pingar. [взгляд недовольный]
+11. Quem me regou enquanto dormia? [взгляд вопрос]

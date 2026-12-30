@@ -16,3 +16,5 @@
 12. Không. Nghĩ về những gì cậu đã làm trước. [взгляд прищур] [тебе]
 13. Không đi đâu. Vẫn còn giận. [взгляд обида] [тебе]
 14. Nếu cậu tự cất nó lại, mình sẽ đi. [взгляд обида] [тебе]
+15. Thế ai trông lò để cậu khỏi lấy đồ nữa? [взгляд прищур] [тебе]
+16. Trả lại rồi hẵng gọi mình. [взгляд обида] [тебе]

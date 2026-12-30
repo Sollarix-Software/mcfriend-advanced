@@ -16,3 +16,5 @@
 13. Show me, I'll place it. [взгляд обычный] [тебе]
 14. Alright, you're the boss. [взгляд радость] [тебе]
 15. Go on, surprise me. [взгляд прищур] [тебе]
+16. Point with your paw where it goes. [взгляд обычный] [тебе]
+17. Right, I’m watching closely. [взгляд прищур] [тебе]

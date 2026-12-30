@@ -13,3 +13,5 @@
 10. Zischen! Der zischt! [взгляд испуг]
 11. Gleich knallt's! [взгляд испуг]
 12. Creeper!!! [взгляд испуг]
+13. Eine grüne Lunte auf Beinen! [взгляд испуг]
+14. Weg von dem Creeper, schnell! [взгляд испуг] [тебе]

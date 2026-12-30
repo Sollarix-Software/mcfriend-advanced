@@ -87,3 +87,5 @@
 84. Long time no see. [взгляд прищур] [уверенный]
 85. Come on, come on, I'm waitin'. [взгляд прищур] [уверенный]
 86. Finally. Was gettin' bored. [взгляд радость] [уверенный]
+87. Is it sniffing me out? [взгляд настороженный] [неуверенный]
+88. Just sharpened my claws. [взгляд прищур] [уверенный]

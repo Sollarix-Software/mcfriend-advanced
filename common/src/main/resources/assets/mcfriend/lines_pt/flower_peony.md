@@ -11,3 +11,5 @@
 177. Tem um cheiro absolutamente incrível! [взгляд радость] [тебе]
 178. Valeu! Você é demais. [взгляд радость] [тебе]
 179. Agora eu tenho uma peônia! [взгляд радость] [тебе] [первый такой]
+180. Essa peônia é mais fofinha que eu! [взгляд удивление] [тебе]
+181. Uma almofada perfeita pra enfiar o focinho. [взгляд радость] [тебе]

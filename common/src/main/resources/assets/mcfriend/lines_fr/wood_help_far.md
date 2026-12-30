@@ -9,3 +9,5 @@
 6. Me perds pas, je vais chercher des bûches. [взгляд радость] [тебе]
 7. Plein d'arbres là-bas. Je reviens tout de suite. [взгляд радость] [тебе]
 8. Je file là-bas. Les bûches, c'est pour moi ! [взгляд радость] [тебе]
+9. Je file vers ces arbres là-bas. [взгляд обычный] [тебе]
+10. Va falloir courir un peu pour ces bûches ! [взгляд радость] [тебе]

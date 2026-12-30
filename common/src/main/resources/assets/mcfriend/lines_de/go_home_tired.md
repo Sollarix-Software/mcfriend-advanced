@@ -19,3 +19,5 @@
 16. Ich geh nach Hause. Wenn ich unterwegs ein Bett seh, schlaf ich ein. [взгляд грусть] [тебе]
 17. Nach Hause... Wenn ich unterwegs ein Bett finde, mach ich ein Nickerchen. [взгляд грусть] [тебе]
 18. Ich geh nach Hause. Unterwegs such ich mir ein Plätzchen für ein Nickerchen. [взгляд обычный] [голос спокойно] [тебе]
+19. Wenn ich’s nur noch bis zum Bett schaffe. [взгляд грусть] [тебе]
+20. Pfoten, tragt mich heim… [взгляд обычный] [голос спокойно] [тебе]

@@ -12,3 +12,5 @@
 9. Chop it yourself. You've got hands. [взгляд злость]
 10. Don't even ask. [взгляд злость]
 11. You've got hands to hit me. Means you can chop your own wood. [взгляд злость]
+12. No firewood for bullies. [взгляд обида]
+13. My paw still hurts and you want wood! [взгляд злость]

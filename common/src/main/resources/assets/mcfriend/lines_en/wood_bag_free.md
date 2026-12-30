@@ -7,3 +7,5 @@
 4. Freed up? Here! [взгляд вопрос] [тебе]
 5. Room now. Take it. [взгляд радость] [тебе]
 6. Finally! Here. [взгляд радость] [тебе]
+7. Just enough room for these logs! [тебе] [взгляд радость]
+8. Freed a pocket? Here’s the wood. [тебе]

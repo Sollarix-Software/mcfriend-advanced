@@ -16,3 +16,5 @@
 13. Ich hab gewartet. Die ganze Zeit! [взгляд обида] [голос спокойно] [тебе]
 14. Warum hat das da unten so lange gedauert? [взгляд вопрос] [голос ворчит] [тебе]
 15. Ich hab dich vermisst. Ein kleines bisschen. [взгляд радость] [голос спокойно] [тебе]
+16. Ich hab dauernd ins Loch geguckt! [взгляд радость] [голос радость] [тебе]
+17. Zeig mal, noch alles dran? [взгляд радость] [голос спокойно] [тебе]

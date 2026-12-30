@@ -16,3 +16,5 @@
 13. Here I am. What's the plan? [тебе] [взгляд вопрос] [голос вопрос]
 14. Full up. Thanks for waiting. [тебе]
 15. Right. I'm back in action. [тебе]
+16. I’m back, one lunch heavier. [тебе]
+17. Back on your heels at a well-fed waddle. [тебе]

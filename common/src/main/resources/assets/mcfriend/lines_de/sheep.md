@@ -7,3 +7,5 @@
 6. Wolle für ein Bett wär gut.
 7. Willst du Gras?
 8. Lockig.
+9. Eine Wolke auf Hufen. [есть шерсть]
+10. Sprichst du auch Kätzisch, Schaf?

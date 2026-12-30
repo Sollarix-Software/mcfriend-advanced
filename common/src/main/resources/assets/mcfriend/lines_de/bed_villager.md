@@ -10,3 +10,5 @@
 7. Wer hat dich hier reingelassen?
 8. Aufstehen!
 9. Du hast dein eigenes Haus! Geh dahin.
+10. Deine Nase belegt mein ganzes Kissen!
+11. Für einen Smaragd vermiete ich mein Bett nicht.

@@ -14,3 +14,5 @@
 11. Je l'apporte tout de suite. [тебе]
 12. Bien. Moi aussi, je mangerais bien. [тебе]
 13. Attends, je reviens vite avec à manger. [тебе]
+14. Compris, à toi de jouer, mon nez ! [тебе]
+15. Je vais pister notre déjeuner. [охота] [тебе]

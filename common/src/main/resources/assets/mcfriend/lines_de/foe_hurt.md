@@ -8,3 +8,5 @@
 5. Uff, meine Seite tut weh... Ich muss mich verstecken. [взгляд грусть]
 6. Noch ein Treffer, und ich bin erledigt! [взгляд испуг]
 7. Ich muss mich eine Weile verkriechen! [взгляд грусть]
+8. Sogar Schwanzwedeln tut weh. [взгляд грусть]
+9. Noch ein Treffer und ich kippe um! [взгляд испуг]

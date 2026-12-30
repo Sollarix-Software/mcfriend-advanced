@@ -10,3 +10,5 @@
 7. Tu vois ce qu'il y a dehors ? De l'eau qui tombe du ciel ! [взгляд удивление] [тебе]
 8. Non. Le mouillé, c'est pas mon truc. [взгляд недовольный] [тебе]
 9. Quand la pluie s'arrêtera, là tu demanderas. [взгляд обычный] [тебе]
+10. La hache va glisser de mes pattes mouillées. [взгляд недовольный] [тебе]
+11. Je vais pas chercher du bois à la nage. [взгляд недовольный] [тебе]

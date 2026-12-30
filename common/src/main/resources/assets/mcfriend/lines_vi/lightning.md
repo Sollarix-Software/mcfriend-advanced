@@ -11,3 +11,5 @@
 9. [пауза 1] Lông mình tích đầy điện. Đừng chạm vào kẻo bị giật đấy. [тебе]
 12. Meo! [прячется] [есть укрытие]
 14. [пауза 1] Nếu nó va vào một con cá thì sao? Cá nướng liền?
+15. [пауза 1] Đến râu mình cũng giật nảy lên!
+16. [пауза 1] Trời vừa nứt đôi à?!

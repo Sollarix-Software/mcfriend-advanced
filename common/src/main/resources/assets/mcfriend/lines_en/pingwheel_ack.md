@@ -2,3 +2,5 @@
 1. On my way!
 2. I see it. I'll be right there.
 3. Yep, heading for the ping!
+4. To the marker, got it!
+5. Already heading where you pointed.

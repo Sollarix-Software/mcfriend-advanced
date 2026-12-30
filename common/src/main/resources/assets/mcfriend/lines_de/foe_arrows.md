@@ -8,3 +8,5 @@
 5. Nicht schießen! [взгляд испуг]
 6. Deckung! Ich brauch Deckung! [взгляд испуг]
 7. Der zielt auf mich! [взгляд испуг]
+8. Der Pfeil hätte fast meine Schnurrhaare gestutzt! [взгляд испуг]
+9. In Deckung, noch ein Pfeil! [взгляд испуг] [тебе]

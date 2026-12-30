@@ -11,3 +11,5 @@
 78. Bông hoa trắng đẹp nhất! [взгляд радость] [тебе]
 79. Để nó trong túi áo. Rất cẩn thận. [взгляд обычный] [голос спокойно] [тебе]
 80. Trắng! Màu ưa thích của mình. [взгляд радость] [тебе]
+81. Bông tuyết trên cuống xanh! [взгляд радость] [тебе]
+82. Phải rửa chân trước khi chạm cánh hoa này. [взгляд обычный] [тебе]

@@ -9,3 +9,5 @@
 6. Owner said folks use these gates to walk into Hell. [взгляд обычный]
 7. It's a gateway to Hell, just smashed to bits.
 8. Gates like these ain't for me. [взгляд грусть]
+9. What if it's rubble on the other side too?
+10. Someone never finished the gate. [взгляд грусть]

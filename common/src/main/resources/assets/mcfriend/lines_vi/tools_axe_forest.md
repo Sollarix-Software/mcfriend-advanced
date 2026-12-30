@@ -16,3 +16,5 @@
 13. Chờ một chút, chế tạo một cái rìu. [взгляд радость] [тебе]
 14. Mình sẽ làm một cái rìu, rồi đi thẳng vào công việc. [взгляд радость] [тебе]
 15. Rìu trước, không làm hỏng chân mình. [взгляд прищур] [тебе]
+16. Mở xưởng dưới gốc cây, tớ cần cái rìu. [тебе]
+17. Trước hết tớ làm rìu chặt mấy cây này. [тебе]

@@ -7,3 +7,5 @@
 4. Are these berries or lanterns? [впервые]
 5. Mind if I try one? Looks tasty. [тебе] [впервые]
 6. They're glowing... If I eat one, will I glow too? [тебе] [впервые] [засвечусь]
+7. Are those berries or tiny lanterns? [тебе] [впервые]
+8. Will they make my tongue glow? [тебе] [впервые]

@@ -16,3 +16,5 @@
 13. Hey-hey-hey! Was hat dir der Ofen getan? [взгляд недовольный] [тебе]
 14. Kaputt gemacht? Und wo soll ich jetzt schmelzen? [взгляд недовольный] [тебе]
 15. Ich schmelze hier, und du machst Sachen kaputt! [взгляд злость] [голос злой] [тебе]
+16. Was hat dir mein Ofen getan? [взгляд недовольный] [тебе]
+17. Ich war noch mitten im Schmelzen! [взгляд злость] [голос злой] [тебе]

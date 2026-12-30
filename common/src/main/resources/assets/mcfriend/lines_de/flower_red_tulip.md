@@ -11,3 +11,5 @@
 58. Danke! Du hast ein Händchen für Blumen. [взгляд радость] [тебе]
 59. Du bist der Beste! Danke! [взгляд радость] [тебе]
 60. Ich starre sie an und grinse wie ein Honigkuchenpferd. [взгляд радость] [тебе]
+61. Wie eine reife Kirsche am Stiel! [взгляд радость] [тебе]
+62. Wie die Blütenblätter im Licht leuchten! [взгляд удивление] [тебе]

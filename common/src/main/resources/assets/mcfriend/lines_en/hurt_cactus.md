@@ -9,3 +9,5 @@
 6. That hurts! I don't like cacti anymore.
 7. My fur! It poked right through my fur! [тебе]
 8. Ugh, desert. Nothing but needles.
+9. Cactus, I didn't even hug you!
+10. I barely brushed it and my whole side stings.

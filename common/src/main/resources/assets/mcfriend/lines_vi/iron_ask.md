@@ -10,3 +10,5 @@
 7. Có sắt dự phòng không? Cần nó cho trang bị. [взгляд вопрос] [тебе]
 8. Ném cho mình ít sắt? Mình sẽ làm tốt. [взгляд обычный] [голос спокойно] [тебе]
 9. Có sắt không? Mình sẽ làm cho mình những thứ tốt hơn. [взгляд вопрос] [тебе]
+10. Cho mình xin một thỏi sắt nhé? [взгляд вопрос] [тебе]
+11. Mình còn sắt để chế đồ không? [взгляд вопрос] [тебе]

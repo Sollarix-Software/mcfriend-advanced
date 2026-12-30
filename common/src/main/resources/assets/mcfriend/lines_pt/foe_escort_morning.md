@@ -8,3 +8,5 @@
 6. Eba, luz! Não precisa ter medo. [взгляд радость]
 7. Certo, manhã. Valeu pela noite! [взгляд радость] [тебе]
 8. A noite acabou! [взгляд радость] [тебе]
+9. Clareou, agora sou valente até sozinho! [взгляд радость] [тебе]
+10. Valeu, de manhã dá pra ver o caminho. [взгляд радость] [тебе]

@@ -11,3 +11,5 @@
 8. So still und leer hier... [впервые] [взгляд настороженный]
 9. So viele Gänge und Türen! [впервые]
 10. Bleib dicht bei mir, das hier ist ein echtes Labyrinth. [тебе] [впервые] [взгляд настороженный]
+11. Hinter jeder Ecke wieder eine Tür! [впервые]
+12. Wer baut eine Festung ohne Fenster? [впервые]

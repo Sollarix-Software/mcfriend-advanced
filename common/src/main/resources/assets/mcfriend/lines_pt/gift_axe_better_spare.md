@@ -16,3 +16,5 @@
 13. Agora sim o reserva presta! Fica com o velho. [взгляд радость] [тебе]
 14. Quando o meu quebrar, o seu tá pronto na reserva. Fica com o reserva velho. [взгляд обычный] [тебе]
 15. Valeu! O seu vai pra reserva, o velho é seu. Fica com ele. [взгляд радость] [тебе]
+16. Vamos trocar os reservas, o seu corta melhor! [взгляд радость] [тебе]
+17. Fica com o reserva antigo, esse é mais firme. [взгляд обычный] [тебе]

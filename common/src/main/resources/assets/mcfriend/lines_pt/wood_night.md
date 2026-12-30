@@ -11,3 +11,5 @@
 8. Lenhador noturno se apresentando pro serviço. [взгляд прищур]
 9. Escuro, silêncio. Lindo. [взгляд обычный]
 10. Relaxa, de noite eu enxergo como se fosse de dia. [взгляд не испугался]
+11. Tomara que o machado não acorde ninguém. [взгляд обычный]
+12. Vou cortar lenha à luz das estrelas. [взгляд прищур]

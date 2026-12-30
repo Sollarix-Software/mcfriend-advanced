@@ -16,3 +16,5 @@
 177. L'hiver est arrivé et il m'a même pas demandé mon avis.
 179. Froid, mais bien.
 180. Si la neige fond, elle devient de l'eau. [пауза 1] [взгляд прищур] Neige suspecte.
+181. La neige crisse, impossible d’être discret.
+182. J’ai attrapé un flocon avec la langue ! [взгляд радость]

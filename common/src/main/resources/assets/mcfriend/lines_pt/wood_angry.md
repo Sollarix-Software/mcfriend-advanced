@@ -12,3 +12,5 @@
 9. Corta você mesmo. Você tem mãos. [взгляд злость]
 10. Nem pede. [взгляд злость]
 11. Tem mão pra me bater. Então pode cortar sua própria madeira. [взгляд злость]
+12. Nada de lenha para quem me magoa. [взгляд обида]
+13. A pata ainda dói e queres lenha! [взгляд злость]

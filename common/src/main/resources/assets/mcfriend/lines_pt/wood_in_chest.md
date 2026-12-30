@@ -13,3 +13,5 @@
 10. A lenha tá no baú. Vai pegar você mesmo? [взгляд прищур] [тебе]
 11. Onde você tava? A lenha já tá no baú. [взгляд удивление] [тебе]
 12. Tudo no baú. Trago pra você? [взгляд вопрос] [тебе]
+13. Quer que eu vá buscar seus troncos no baú? [взгляд вопрос] [тебе]
+14. Já guardei no baú, quer que tire? [взгляд вопрос] [тебе]

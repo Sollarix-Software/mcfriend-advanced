@@ -16,3 +16,5 @@
 13. Ich leg die zu den anderen. Da sind schon jede Menge. [тебе]
 14. Jetzt muss ich ewig nicht mehr graben. [тебе]
 15. Genug Blöcke. Du kannst aufhören, welche zu werfen. [тебе]
+16. Du stopfst mir einen Berg in den Beutel! [тебе]
+17. Behalt die, ich hab genug auf Vorrat. [тебе]

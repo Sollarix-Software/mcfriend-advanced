@@ -16,3 +16,5 @@
 13. En fait, t'es honnête. [тебе]
 14. Merci ! Je le mange tout de suite. [тебе]
 15. Ouf. Je croyais l'avoir perdu pour de bon. [тебе]
+16. Voilà mon déjeuner en fuite ! [тебе] [взгляд радость] [голос радость]
+17. Merci, je peux enfin manger. [тебе]

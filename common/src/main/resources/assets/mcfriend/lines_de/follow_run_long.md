@@ -16,3 +16,5 @@
 13. Also... wo gehen wir hin? [тебе]
 14. Langsam frag ich mich, warum wir es so eilig haben. [тебе]
 15. Rennen und rennen. Gibt's am Ende was Schönes? [тебе] [взгляд радость]
+16. Haben wir das Gehen verlernt? [тебе] [взгляд недовольный]
+17. Sogar mein Schwanz ist außer Puste. [тебе] [взгляд грусть]

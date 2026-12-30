@@ -13,3 +13,5 @@
 10. Gato não nada. Principalmente gato exausto.
 11. Se eu me afogar, a culpa é meio sua. [тебе]
 12. Aguentando... mal aguentando...
+13. As patas falham, tira-me daqui! [взгляд страх]
+14. Não chego à margem sozinho! [взгляд страх]

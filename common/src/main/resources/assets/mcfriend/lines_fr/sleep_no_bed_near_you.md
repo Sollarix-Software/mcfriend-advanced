@@ -16,3 +16,5 @@
 13. Je dors pas par terre. Il me faut un lit. [тебе] [взгляд недовольный] [голос ворчит]
 14. La nuit... Moi aussi, je voudrais un lit. [тебе]
 15. Il me faut un lit aussi. Tu vas en faire un ? [тебе] [взгляд вопрос] [голос вопрос]
+16. Tu en poses un deuxième à côté ? [тебе] [взгляд вопрос]
+17. Il ne me reste que le sol. [тебе]

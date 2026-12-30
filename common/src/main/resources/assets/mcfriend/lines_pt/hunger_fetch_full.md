@@ -11,3 +11,5 @@
 8. toma, no chão. não esquece. [тебе]
 9. pega depois, é comida. [тебе]
 10. vou deixar aqui, combinado? [тебе]
+11. Esvazia um bolso, a comida tá aos seus pés. [тебе]
+12. Vou pôr aqui, não pisa em cima. [тебе]

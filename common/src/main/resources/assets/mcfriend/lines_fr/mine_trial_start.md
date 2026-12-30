@@ -8,3 +8,5 @@
 5. Ça se réveille ! Reste près de moi ! [тебе]
 6. Ça va chauffer !
 7. C'est parti ! [взгляд удивление]
+8. Dos à dos, ça commence ! [тебе]
+9. Regarde autour, y en a encore ! [тебе]

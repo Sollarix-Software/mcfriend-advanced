@@ -7,3 +7,5 @@
 6. So where is he? Where's the owner? [без торговца]
 7. Gotta be tough being a llama. Gotta spit at everyone.
 8. Just try spitting, and I'll bonk you on the head! [взгляд прищур] [голос ворчит]
+9. Llama, do they pay you in hay?
+10. Fancy blankets on that llama caravan.

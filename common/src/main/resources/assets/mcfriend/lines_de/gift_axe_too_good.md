@@ -16,3 +16,5 @@
 13. Diamant? Die mach ich nur kaputt. Hier. [взгляд испуг] [алмазный] [тебе]
 14. Eine Axt aus dem Nether? Die macht mir Angst. Hier. [взгляд испуг] [незеритовый] [тебе]
 15. So eine schwingen nur Meister. Hier. [взгляд прищур] [незеритовый] [тебе]
+16. Ich brauch eine einfachere Axt, nimm die zurück. [взгляд обычный] [тебе]
+17. Damit hack ich mir die Pfote ab! [взгляд удивление] [тебе]

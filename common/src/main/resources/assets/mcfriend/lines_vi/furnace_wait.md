@@ -16,3 +16,5 @@
 13. Quan trọng là lửa không tắt. [взгляд обычный]
 14. Đốt tốt. [взгляд обычный]
 15. Đang chờ thỏi. [взгляд обычный]
+16. Nhân lúc lò nóng mình cũng sưởi chút. [взгляд радость]
+17. Sắt của mình tới đâu rồi nhỉ? [взгляд обычный]

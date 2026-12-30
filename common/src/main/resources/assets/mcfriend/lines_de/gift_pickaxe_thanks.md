@@ -14,3 +14,5 @@
 11. Danke! Mit einer Spitzhacke fühl ich mich sicherer. [взгляд обычный] [тебе]
 12. Du schenkst mir eine Spitzhacke? Danke! [взгляд вопрос] [тебе]
 13. Eine Spitzhacke! Das ist mal eine schlaue Idee. [взгляд радость] [тебе]
+14. Danke, Stein ist schlecht für die Krallen. [взгляд радость] [тебе]
+15. Hörst du, wie die klingt? [взгляд удивление] [тебе]

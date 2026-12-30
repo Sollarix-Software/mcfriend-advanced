@@ -16,3 +16,5 @@
 13. Thanks, thanks! Busy with stuff for now. [взгляд радость] [тебе]
 14. Thanks a lot! Not getting distracted, or I'll lose my train of thought. [взгляд обычный] [тебе]
 15. Thanks! I'm busy, but super glad. [взгляд радость] [тебе]
+16. Thanks, I’ll look it over when I’m free. [взгляд радость] [тебе]
+17. Paws full, but thanks for the present! [взгляд радость] [тебе]

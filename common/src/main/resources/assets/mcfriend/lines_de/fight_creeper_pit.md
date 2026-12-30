@@ -14,3 +14,5 @@
 12. Kein Fluchtweg! [взгляд испуг]
 13. Komm schon, komm schon, Schild! [взгляд настороженный]
 14. Gleich knallt's! [взгляд испуг]
+15. Keine Flucht möglich, Schild hoch! [взгляд настороженный]
+16. Hoffentlich passt der Schwanz hinter den Schild! [взгляд испуг]

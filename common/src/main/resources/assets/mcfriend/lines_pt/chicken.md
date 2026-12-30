@@ -9,3 +9,5 @@
 6. Galinha. Bom, galinha é galinha.
 7. Ela cai de altura e não se quebra. Eu testei. Não pergunte por quê... [тебе]
 8. Penas.
+9. Um travesseiro ambulante com bico.
+10. Será que o ovo já tá pronto? [тебе]

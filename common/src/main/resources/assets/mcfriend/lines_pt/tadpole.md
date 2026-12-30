@@ -7,3 +7,5 @@
 6. Girino. Não vou encostar.
 7. Nadando em círculos.
 8. Pequenininho.
+9. Uma cauda com olhos!
+10. Quando crescem as patinhas?

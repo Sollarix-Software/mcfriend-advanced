@@ -13,3 +13,5 @@
 10. Ich würd mich einrollen. Wenn es einen Platz dafür gäbe.
 11. Wir brauchen ein Haus. Vor allem ich.
 12. Ohne Zuhause ist die Nacht lang.
+13. Ich will unterm eigenen Dach gähnen.
+14. Hätten wir doch ein Eckchen zum Einrollen.

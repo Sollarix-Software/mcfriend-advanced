@@ -9,3 +9,5 @@
 6. Au-au! Der Strauch hat mich angegriffen!
 7. Okay, das ist beleidigend. Ein Strauch hat mich zerkratzt.
 8. Dornen! Ich hätte drumherum gehen sollen. [тебе]
+9. Ich wollte die Beere, der Busch wollte mich!
+10. Ein Dorn zwischen den Zehen!

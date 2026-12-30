@@ -11,3 +11,5 @@
 8. Eu realmente não gosto daqui. [впервые]
 9. Shhh... Aqui não pode fazer barulho. [тебе] [впервые]
 10. Quem poderia morar num lugar desses? [впервые]
+11. Até os passos assustam nessa cidade. [впервые]
+12. Pra onde todo mundo foi? [впервые]

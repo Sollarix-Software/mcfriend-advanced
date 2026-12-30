@@ -61,3 +61,5 @@
 58. J'ai rien fait du tout ! [взгляд испуг] [зверь]
 59. Mords pas ! [взгляд испуг] [зверь]
 60. Recule, je suis gentil ! [взгляд испуг] [зверь]
+61. Sous terre tant que j’ai mes pattes ! [взгляд испуг]
+62. Pourvu que ce soit assez profond ! [взгляд испуг]

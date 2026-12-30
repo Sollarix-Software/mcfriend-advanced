@@ -16,3 +16,5 @@
 13. Nem minha dona tinha tantas enxadas. Toma. [взгляд удивление] [тебе]
 14. Você me deu outra enxada? Eu já tenho duas. Toma. [взгляд вопрос] [тебе]
 15. Chega de enxada pra mim! Fica você com essa. [взгляд радость] [тебе]
+16. Duas enxadas dão pra horta toda, toma. [взгляд обычный] [тебе]
+17. A gente tá plantando enxada agora? [взгляд прищур] [тебе]

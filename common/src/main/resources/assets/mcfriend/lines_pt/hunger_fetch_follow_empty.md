@@ -16,3 +16,5 @@
 13. ah, quase peguei. tá, tô indo. [тебе]
 14. não peguei nem um bichinho. tô indo. [тебе]
 15. voltei de patas vazias. você chamou rápido demais. [тебе]
+16. Parei de procurar, tô indo de patas vazias. [тебе]
+17. Vamos sair de barriga vazia mesmo? [взгляд вопрос] [тебе]

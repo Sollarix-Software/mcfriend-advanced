@@ -16,3 +16,5 @@
 13. Je les mets avec les autres. Il y en a déjà des tonnes. [тебе]
 14. Maintenant, je n'aurai pas à creuser avant longtemps. [тебе]
 15. Plein de blocs. Tu peux arrêter de les lancer. [тебе]
+16. Tu me mets une montagne dans le sac ! [тебе]
+17. Garde-les, j’ai déjà des réserves. [тебе]

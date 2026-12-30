@@ -16,3 +16,5 @@
 13. Ich leg's zu den anderen Sachen. Da ist schon jede Menge. [тебе]
 14. Jetzt muss ich ewig nicht mehr jagen. [тебе]
 15. Genug Essen. Du kannst aufhören zu werfen. [тебе]
+16. Fütterst du mich für den Winter rund? [тебе]
+17. Ich hab Frühstück, Mittagessen und noch dreimal Frühstück. [тебе]

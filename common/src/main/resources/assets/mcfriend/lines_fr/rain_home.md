@@ -20,3 +20,5 @@
 78. Content qu'on soit pas coincés dans un champ.
 79. Ça sent... [пауза 1] [взгляд вопрос] près du four. Tu cuisines quelque chose ? [тебе]
 80. À la maison, la pluie fait pas peur.
+81. Voilà pourquoi on a fait un toit !
+82. Dehors il pleut à verse et moi je me roule en boule.

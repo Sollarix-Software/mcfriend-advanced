@@ -16,3 +16,5 @@
 13. Na gut, aber meckere später nicht. [взгляд прищур] [тебе]
 14. Ich stell sie bei mir hin, stört dich nicht. [взгляд обычный] [тебе]
 15. Super, mein kleines Eckchen. [взгляд радость] [тебе]
+16. Dann such ich selbst ein Eckchen. [тебе]
+17. Ich erschnüffle den Platz! [тебе] [взгляд радость]

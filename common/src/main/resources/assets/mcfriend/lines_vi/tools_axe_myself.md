@@ -12,3 +12,5 @@
 9. Bằng tay của mình? Ừ đúng rồi. Mình sẽ làm một cái rìu. [взгляд прищур] [тебе]
 10. Mình vẫn cần bàn chân của mình. Mình sẽ làm một cái rìu. [взгляд радость] [тебе]
 11. Mình sẽ tự xử lý. [взгляд радость] [тебе]
+12. Không cần đặt rìu, tớ tự làm được. [тебе]
+13. Rìu của tớ bắt đầu từ một cái que. [тебе]

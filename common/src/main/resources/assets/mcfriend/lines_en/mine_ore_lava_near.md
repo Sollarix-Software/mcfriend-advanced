@@ -16,3 +16,5 @@
 13. Lava right next to the ore. Owner wouldn't allow it. [тебе]
 14. {ore} {where}, but lava's right there. Maybe you'll think of something? [тебе] [взгляд вопрос] [голос вопрос]
 15. Nah. Lava there, and I want to live. [тебе] [взгляд испуг]
+16. One jump to the ore, with lava underneath. [тебе]
+17. The {ore} {where} can wait till we clear the lava. [тебе]

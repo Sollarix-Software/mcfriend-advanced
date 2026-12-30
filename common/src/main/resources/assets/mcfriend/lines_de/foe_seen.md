@@ -87,3 +87,5 @@
 84. Lange nicht gesehen. [взгляд прищур] [уверенный]
 85. Komm schon, komm schon, ich warte. [взгляд прищур] [уверенный]
 86. Endlich. Mir wurde schon langweilig. [взгляд радость] [уверенный]
+87. Schnüffelt der nach mir? [взгляд настороженный] [неуверенный]
+88. Hab gerade die Krallen geschärft. [взгляд прищур] [уверенный]

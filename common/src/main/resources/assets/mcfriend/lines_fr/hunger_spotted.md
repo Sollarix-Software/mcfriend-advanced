@@ -16,3 +16,5 @@
 13. Il était temps. J'attends depuis une éternité.
 14. Et voilà le déjeuner.
 15. Ah ! Trouvé !
+16. Mon déjeuner se sauve !
+17. Chut, je vais faire fuir mon dîner. [взгляд прищур] [голос спокойно]

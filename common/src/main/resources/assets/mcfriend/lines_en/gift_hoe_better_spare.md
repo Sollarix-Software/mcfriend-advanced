@@ -16,3 +16,5 @@
 13. Now the spare's proper! Keep the old one. [взгляд радость] [тебе]
 14. When mine breaks, yours is ready in reserve. Keep my old spare. [взгляд обычный] [тебе]
 15. Thanks! Yours goes in reserve, old one's yours. Keep it. [взгляд радость] [тебе]
+16. Here’s my second hoe, yours is tougher. [взгляд радость] [тебе]
+17. Take my old spare, I’ll save this one. [взгляд обычный] [тебе]

@@ -10,3 +10,5 @@
 6. Apologize for walling me in first.
 7. Not going. You'll just wall me in again.
 8. I remember how you walled me in.
+9. Follow you into another box? [взгляд обида]
+10. Go alone, I remember those walls.

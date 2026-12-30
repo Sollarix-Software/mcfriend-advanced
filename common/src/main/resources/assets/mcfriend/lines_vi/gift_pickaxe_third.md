@@ -16,3 +16,5 @@
 13. Cảm ơn, nhưng nhiều quá rồi. Cậu cầm lấy đi. [взгляд прищур] [тебе]
 14. Hai cái là đủ cho mình rồi. Cậu giữ đi, sẽ có lúc cần đấy. [взгляд обычный] [тебе]
 15. Mình đủ cuốc chim rồi! Cậu lấy lại nhé. [взгляд радость] [тебе]
+16. Cây thứ ba chiếm chỗ đựng quặng mất, cậu cầm đi. [взгляд обычный] [тебе]
+17. Mình lấy hai, cậu lấy cây này nhé? [взгляд вопрос] [тебе]

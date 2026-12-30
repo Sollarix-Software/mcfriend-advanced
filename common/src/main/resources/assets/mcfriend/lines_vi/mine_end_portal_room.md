@@ -11,3 +11,5 @@
 8. Khung trên dung nham… Không thích nó một chút. [взгляд настороженный] [голос спокойно]
 9. Cái khung hình này làm mình rùng mình. [взгляд настороженный] [голос спокойно]
 10. Tại sao lại cần một cái khung sâu dưới lòng đất?
+11. Sao cái khung cần nhiều mắt thế?
+12. Dung nham dưới khung cũng để mở cổng à?

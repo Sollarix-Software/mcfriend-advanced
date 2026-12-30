@@ -16,3 +16,5 @@
 13. Ferro pra mim? Puxa, valeu! [взгляд удивление] [тебе]
 14. Adivinhou sozinho? Valeu! [взгляд удивление] [тебе]
 15. Uau, ferro! Bem o que eu precisava. [взгляд удивление] [тебе]
+16. Eu nem tinha pedido ainda! [взгляд удивление] [тебе]
+17. Ferro de presente, que legal! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Ça fait des siècles que j'attends. Tu partages ? [тебе]
 14. T'es là ! Mais t'as apporté à manger ? [тебе]
 15. J'ai attendu si longtemps. Surtout à manger. [тебе]
+16. J’ai si faim que j’ai entendu tes pas à cent blocs. [тебе]
+17. T’as apporté à manger, j’espère ? [тебе] [взгляд грусть] [голос ворчит]

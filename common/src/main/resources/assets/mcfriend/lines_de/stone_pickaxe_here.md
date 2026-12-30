@@ -16,3 +16,5 @@
 13. Keine Sorge, ich hab alles dabei. [взгляд прищур]
 14. Ich mach eine Spitzhacke und leg sofort los. [взгляд радость]
 15. Die Werkbank hab ich immer dabei. Sekunde! [взгляд прищур]
+16. Ich bau die Spitzhacke gleich hier.
+17. Arme Spitzhacke, ich mach eine neue.

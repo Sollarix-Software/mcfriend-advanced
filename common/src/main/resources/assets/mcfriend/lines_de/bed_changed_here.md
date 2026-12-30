@@ -11,3 +11,5 @@
 8. Am falschen Ort gelandet. Kommt vor.
 9. Dieses Bett ist nicht mehr meins. Gemerkt.
 10. Na ja, umsonst hergekommen.
+11. Ich hatte schon eine Pfote auf dem Kissen!
+12. Da steh ich nun am fremden Bett.

@@ -13,3 +13,5 @@
 10. J'ai pas envie de couper quoi que ce soit. [тебе]
 11. Pour ma viande ? Hors de question. [тебе]
 12. Trouve-toi un autre bûcheron. [тебе]
+13. Tu vas garder le bois aussi ? [тебе]
+14. Sans déjeuner, je touche pas à la hache. [взгляд обида] [голос ворчит] [тебе]

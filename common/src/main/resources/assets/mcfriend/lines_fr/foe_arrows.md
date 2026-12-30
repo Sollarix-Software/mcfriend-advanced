@@ -8,3 +8,5 @@
 5. Tirez pas ! [взгляд испуг]
 6. À couvert ! Il me faut un abri ! [взгляд испуг]
 7. Il me vise ! [взгляд испуг]
+8. Cette flèche a failli me raser les moustaches ! [взгляд испуг]
+9. À couvert, une autre flèche ! [взгляд испуг] [тебе]

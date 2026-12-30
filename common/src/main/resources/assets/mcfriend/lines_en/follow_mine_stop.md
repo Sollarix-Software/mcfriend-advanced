@@ -16,3 +16,5 @@
 13. I'll keep watch up here! [взгляд прищур] [голос спокойно] [тебе]
 14. Holler if you need me. I'm not coming down. [взгляд настороженный] [голос ворчит] [тебе]
 15. Oh, no. I'm good right here. [взгляд настороженный] [голос спокойно] [тебе]
+16. I’ll stand guard at the entrance. [взгляд настороженный] [голос спокойно] [тебе]
+17. My paws won’t go any farther. [взгляд испуг] [голос ворчит] [тебе]

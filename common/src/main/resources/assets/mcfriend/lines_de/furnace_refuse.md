@@ -16,3 +16,5 @@
 12. Nein. Denk erst mal darüber nach, was du getan hast. [взгляд прищур] [тебе]
 13. Ich geh nicht. Bin immer noch sauer. [взгляд обида] [тебе]
 14. Hättest du's selbst zurückgelegt, würde ich mitgehen. [взгляд обида] [тебе]
+15. Wer bewacht dann den Ofen vor dir? [взгляд прищур] [тебе]
+16. Gib’s zurück, dann ruf mich. [взгляд обида] [тебе]

@@ -14,3 +14,5 @@
 11. Já trago. [тебе]
 12. Boa. Eu também comeria. [тебе]
 13. Espera, já volto com comida. [тебе]
+14. Entendi, focinho ao trabalho! [тебе]
+15. Vou rastrear nosso almoço. [охота] [тебе]

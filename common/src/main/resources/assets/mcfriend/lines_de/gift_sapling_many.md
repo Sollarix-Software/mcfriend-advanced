@@ -16,3 +16,5 @@
 13. Ich leg sie zu den anderen. Da ist schon ein ganzer Haufen. [взгляд обычный] [тебе]
 14. Setzlinge hab ich genug. Du kannst aufhören zu werfen. [взгляд обычный] [тебе]
 15. Setzlinge im Überfluss. Ich pflanz sie, wenn Platz ist. [взгляд обычный] [тебе]
+16. Ich hab schon einen Wald in der Tasche. [взгляд прищур] [тебе]
+17. Bald schlagen die in meinem Beutel Wurzeln! [взгляд радость] [тебе]

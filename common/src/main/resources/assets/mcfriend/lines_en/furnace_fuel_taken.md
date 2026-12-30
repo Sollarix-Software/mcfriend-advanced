@@ -16,3 +16,5 @@
 13. Technically that was my fuel. [взгляд недовольный]
 14. Sheesh. Guess I'm burning my own. [взгляд недовольный]
 15. Fine, I'll feed it. Just don't take more. [взгляд недовольный]
+16. Good thing I hid some extra fuel. [взгляд недовольный]
+17. Back to digging through my bag for fuel. [взгляд недовольный]

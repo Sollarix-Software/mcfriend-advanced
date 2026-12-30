@@ -2,3 +2,5 @@
 1. Regarde, {item}. Contournons et restons ensemble.
 2. Regarde, {item}. Mieux vaut garder nos distances.
 3. Il y a {item} là-bas. Contournons sans faire de bruit.
+4. Devant nous — {item}, reculons sans bruit. [взгляд настороженный]
+5. Attention, {item} ! Garde tes distances. [взгляд страх]

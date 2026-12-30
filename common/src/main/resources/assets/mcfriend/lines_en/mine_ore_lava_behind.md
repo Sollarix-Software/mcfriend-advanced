@@ -16,3 +16,5 @@
 13. Feeling the heat. Leaving this ore alone. [тебе]
 14. Lava there, right behind the ore. Not doing it. [тебе] [взгляд страх]
 15. Owner taught me: warm stone means lava nearby. [тебе]
+16. Break that ore and lava will pour right in! [тебе] [взгляд испуг]
+17. The {ore} {where} is holding the lava back. [тебе]

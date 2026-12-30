@@ -34,3 +34,5 @@
 31. Quelqu'un dans le noir. Qu'il sache que je le vois. [тебе] [кто-то] [в темноте] [взгляд прищур]
 32. Un ennemi là-bas, dans le noir. Je le lâche pas des yeux. [тебе] [кто-то] [в темноте]
 33. Un ennemi dans le noir. Doucement, je suis avec toi. [тебе] [кто-то] [в темноте]
+34. Le bruit d’os a trahi le squelette. [тебе] [скелет]
+35. Qu’elle remue, j’ai pas peur des araignées. [тебе] [паук]

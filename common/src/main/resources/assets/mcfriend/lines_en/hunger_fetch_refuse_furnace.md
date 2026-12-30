@@ -16,3 +16,5 @@
 13. Don't wanna. My feelings are hurt. [взгляд обида] [тебе]
 14. No. Get it yourself. [взгляд обида] [тебе]
 15. Later. Right now I'm mad at you. [взгляд обида] [тебе]
+16. Try my furnace, you know the way. [взгляд прищур] [тебе]
+17. We settle the furnace business first. [взгляд обида] [тебе]

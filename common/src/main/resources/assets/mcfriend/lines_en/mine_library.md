@@ -11,3 +11,5 @@
 8. Smells like old paper in here. [взгляд обычный]
 9. Look at all the cobwebs on the shelves... [взгляд настороженный]
 10. A whole room of books underground!
+11. Got any books about cats?
+12. Who could read in the dark down here?

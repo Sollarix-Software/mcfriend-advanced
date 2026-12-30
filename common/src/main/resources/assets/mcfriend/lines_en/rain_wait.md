@@ -21,3 +21,5 @@
 118. I'll wait a bit more... and a bit more...
 119. Worms are probably loving this. Me? Not so much.
 120. It's fine. We'll wait it out. Not our first rodeo.
+121. I lost count at a hundred drops.
+122. I think this rain's moved in.

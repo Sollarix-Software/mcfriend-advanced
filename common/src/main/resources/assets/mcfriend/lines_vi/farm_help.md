@@ -9,3 +9,5 @@
 6. Vừa kịp lúc để thu hoạch thứ này. [взгляд обычный]
 7. Giường trong vườn cũng được, mình ở ngay đây. [тебе]
 8. Kết thúc việc trồng trọt, chờ đã. [взгляд обычный]
+9. Để mình chăm luống rau, cậu nghỉ đi. [тебе]
+10. Đây còn chỗ cho một hàng nữa! [взгляд радость]

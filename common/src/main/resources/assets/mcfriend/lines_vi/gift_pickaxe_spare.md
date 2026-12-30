@@ -16,3 +16,5 @@
 13. Cái cuốc chim thứ hai đến đúng lúc lắm. Cảm ơn nhé! [взгляд радость] [тебе]
 14. Cậu cho mình thêm cuốc chim à? Cảm ơn, mình sẽ giữ để dự phòng. [взгляд вопрос] [тебе]
 15. Cảm ơn! Một cái để dùng, một cái để dự phòng. [взгляд обычный] [тебе]
+16. Khỏi lo mắc kẹt dưới đất vì hết cuốc chim! [взгляд радость] [тебе]
+17. Một cây để xuống, một cây để về. [взгляд обычный] [тебе]

@@ -9,3 +9,5 @@
 6. Sem mais árvores. Espero enquanto você termina. [взгляд обычный] [тебе]
 7. Os troncos tão comigo. Você termina, eu espero. [взгляд радость] [тебе]
 8. Você termina, aí eu te dou o que cortei. [взгляд обычный] [тебе]
+9. Meu lado tá pronto, sem pressa. [взгляд обычный] [тебе]
+10. Enquanto você corta, vou sacudir as lascas. [взгляд радость] [тебе]

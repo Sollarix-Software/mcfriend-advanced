@@ -9,3 +9,5 @@
 6. T'inquiète, je m'occupe du troupeau. [тебе]
 7. Voilà de quoi grignoter pour vous deux, d'accord ? [взгляд прищур]
 8. Les petits vont bientôt pointer le bout de leur nez ! [взгляд радость] [тебе]
+9. Joli couple, on les nourrit ? [тебе]
+10. Moi je veux des petits, apporte la nourriture ! [взгляд радость] [тебе]

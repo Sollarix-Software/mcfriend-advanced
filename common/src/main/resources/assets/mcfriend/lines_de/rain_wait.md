@@ -21,3 +21,5 @@
 118. Ich wart noch ein bisschen... und noch ein bisschen...
 119. Die Würmer finden das bestimmt toll. Ich? Nicht so sehr.
 120. Schon gut. Wir warten's ab. Ist nicht unser erstes Mal.
+121. Beim hundertsten Tropfen hab ich mich verzählt.
+122. Ich glaub, der Regen wohnt jetzt hier.

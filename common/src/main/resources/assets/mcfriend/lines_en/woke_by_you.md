@@ -51,3 +51,5 @@
 48. There goes the best nap ever. Okay, it wasn't the best. [энергия 9-10]
 49. Rested up for the whole week ahead. [энергия 9-10]
 50. I'm up! Full of energy! [энергия 9-10]
+51. Give me the end of my dream back. [вена] [энергия 3-5]
+52. Fine, one eye’s open already. [энергия 9-10] [взгляд прищур]

@@ -16,3 +16,5 @@
 13. Danke! Wirfst du noch was rüber? Für den Ofen reicht's nicht. [взгляд вопрос] [голос вопрос] [тебе]
 14. Danke. Für den Ofen wird das nicht reichen. [взгляд обычный] [тебе]
 15. Danke! Noch mehr Bruchstein, und wir haben einen Ofen. [взгляд радость] [голос радость] [тебе]
+16. Danke, aber acht sind’s noch nicht. [взгляд обычный] [тебе]
+17. Gibt’s noch mehr für meinen Ofen? [взгляд вопрос] [тебе]

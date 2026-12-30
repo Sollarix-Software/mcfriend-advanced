@@ -7,3 +7,5 @@
 4. Kein Platz dafür. Ich geb's dir später. [взгляд обычный] [тебе]
 5. Kein Platz. Mach was frei, dann geb ich's dir. [взгляд обычный] [тебе]
 6. Inventar voll? Ich halt's kurz. [взгляд обычный] [тебе]
+7. Bei dir ist alles voll, ich behalte die Stämme erst mal. [тебе]
+8. Sag Bescheid, wenn Platz für Holz ist. [тебе]

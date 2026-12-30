@@ -9,3 +9,5 @@
 6. Derrière toi, derrière toi ! [взгляд испуг] [тебе]
 7. Retourne-toi, vite ! [взгляд испуг] [тебе]
 8. Attention ! [взгляд испуг] [тебе]
+9. On te vise dans le dos ! [взгляд испуг] [тебе]
+10. Juste derrière ton épaule ! [взгляд испуг] [тебе]

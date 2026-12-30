@@ -14,3 +14,5 @@
 11. Hallöchen! Bin ewig gelaufen, um zu dir zu kommen! [тебе]
 12. Geschafft! Juhu! Was für ein Marsch! [тебе]
 13. So schön, dass ich dich gefunden hab! Ich freu mich so! [тебе]
+14. Ich hab dich am Schritt erkannt! [тебе]
+15. Hab mir die Pfoten nach dir wund gelaufen. [тебе]

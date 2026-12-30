@@ -11,3 +11,5 @@
 68. Thanks! I'll treasure it. [взгляд радость] [тебе]
 69. The cheerfullest flower! [взгляд радость] [тебе]
 70. Now I've got a tulip! [взгляд радость] [тебе] [первый такой]
+71. Orange as a fox's tail! [взгляд радость] [тебе]
+72. Who poured the sunset into a tulip? [взгляд удивление] [тебе]

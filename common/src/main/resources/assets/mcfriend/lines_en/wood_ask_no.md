@@ -9,3 +9,5 @@
 6. Fine, let it grow. [взгляд обычный]
 7. I won't. I'll look further out. [взгляд обычный]
 8. Guess I won't touch it then. [взгляд обычный]
+9. Let it grow then. [взгляд обычный]
+10. I’ll steer clear of your trees. [тебе]

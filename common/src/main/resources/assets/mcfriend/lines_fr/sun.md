@@ -15,3 +15,5 @@
 13. Fixer le soleil, c'est mauvais pour la santé. mais moi je suis spécial. sûrement
 14. Dieu merci, il pleut pas
 15. [мурчит] [пауза 1] Je ronronnais pas !
+16. Un radiateur carré dans le ciel.
+17. Je bronze de l’autre côté.

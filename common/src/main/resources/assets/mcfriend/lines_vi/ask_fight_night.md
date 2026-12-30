@@ -16,3 +16,5 @@
 13. Tối nay có tập không? Mình sẵn sàng chiến đấu rồi. [тебе] [взгляд радость]
 14. Cậu chỉ mình cách đánh quái nhé? [тебе]
 15. Móng vuốt ngứa ngáy quá rồi. Đi đánh quái nhé? [тебе] [взгляд радость]
+16. Chỉ mình cách né tên nhé? [тебе]
+17. Tối nay đi săn cùng nhau nhé? [тебе]

@@ -9,3 +9,5 @@
 6. Hết không khí! Lên, nhanh lên!
 7. Mình là mèo, không phải cá!
 8. Mình ghét nước. Thậm chí nhiều hơn bây giờ.
+9. Lên mau, lên mặt nước!
+10. Bong bóng cuối cùng vỡ rồi!

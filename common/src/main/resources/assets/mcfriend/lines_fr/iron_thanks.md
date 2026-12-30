@@ -16,3 +16,5 @@
 13. Merci ! Je vais fabriquer. [взгляд радость] [тебе]
 14. Merci ! J'ai pas demandé pour rien. [взгляд радость] [тебе]
 15. T'es un vrai ami. Merci ! [взгляд радость] [тебе]
+16. Merci, j’ai assez de fer maintenant ! [взгляд радость] [тебе]
+17. Tu m’évites d’aller chercher du fer ! [взгляд радость] [тебе]

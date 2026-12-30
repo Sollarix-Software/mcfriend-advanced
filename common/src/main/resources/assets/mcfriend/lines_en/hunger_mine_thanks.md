@@ -16,3 +16,5 @@
 13. Turns out you're honest. [тебе]
 14. Thanks! Eating it now. [тебе]
 15. Phew. Thought it was gone for good. [тебе]
+16. There’s my runaway lunch! [тебе] [взгляд радость] [голос радость]
+17. Thanks, now I can finally eat. [тебе]

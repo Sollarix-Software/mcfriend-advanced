@@ -16,3 +16,5 @@
 13. Mình có một cái bàn chế tạo. Vị trí của nó ở đâu? [взгляд вопрос] [тебе]
 14. Nói cho mình biết cái bàn chế tạo ở đâu. [взгляд вопрос] [тебе]
 15. Mình sẽ đặt bàn chế tạo xuống. Mình có thể ở đâu? [взгляд вопрос] [тебе]
+16. Làm đồ ở đâu thì tiện nhỉ? [взгляд вопрос] [тебе]
+17. Có chỗ đặt bàn chế tạo không? [взгляд вопрос] [тебе]

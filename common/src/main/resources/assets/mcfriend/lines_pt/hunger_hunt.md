@@ -16,3 +16,5 @@
 13. Indo caçar.
 14. A carne não vem andando sozinha.
 15. Tá, eu mesmo pego.
+16. Vamos ver o que tem de gostoso correndo por aqui.
+17. Patas de mansinho, rabo baixo. [взгляд прищур]

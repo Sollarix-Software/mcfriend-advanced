@@ -9,3 +9,5 @@
 6. Descends ! J'attends juste ici. [взгляд радость] [тебе]
 7. J'y arriverai pas. Viens ici. [взгляд обычный] [тебе]
 8. Descends, tu veux ? J'ai les bûches juste là. [взгляд вопрос] [тебе]
+9. Descends, les bûches ne volent pas ! [взгляд недовольный] [тебе]
+10. Tu peux descendre de deux blocs ? [взгляд вопрос] [тебе]

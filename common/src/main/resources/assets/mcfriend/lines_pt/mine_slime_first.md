@@ -7,3 +7,5 @@
 4. Minha nossa, tão verde e escorregadio! [впервые]
 5. Um slime! Só não gruda em mim! [впервые] [взгляд страх]
 6. Pulador engraçadinho! Mas malvado. [впервые]
+7. Esse cubo treme feito gelatina! [впервые]
+8. Tem outro cubo dentro dele? [впервые]

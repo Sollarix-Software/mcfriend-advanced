@@ -17,3 +17,5 @@
 14. Le mouton est derrière une clôture. C'est pas juste. [за преградой]
 15. Je te vois, le laineux. Mais j'arrive pas à t'atteindre. [за преградой]
 16. La clôture gêne. Pff. [за преградой]
+17. Du mouton dans les nuages ! [выше]
+18. C’est facile de bêler de là-bas. [взгляд прищур] [голос спокойно]

@@ -13,3 +13,5 @@
 10. Cats don't swim. Especially exhausted ones.
 11. If I drown, that's kinda on you. [тебе]
 12. Holding on... barely holding on...
+13. My paws won’t paddle, pull me out! [взгляд страх]
+14. I can’t make it alone! [взгляд страх]

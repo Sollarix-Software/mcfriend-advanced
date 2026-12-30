@@ -12,3 +12,5 @@
 9. Tụi mình sẽ thức dậy và cơn bão sẽ qua. Như thế không tốt sao?
 10. Chúc… Ngày? Ừ, cậu hiểu rồi đấy. [тебе]
 11. Được rồi, mình đang nằm đây.
+12. Mình ngủ qua cơn giông đi. [тебе]
+13. Tớ giấu tai dưới gối đây.

@@ -10,3 +10,5 @@
 7. Who let you in here?
 8. Get up!
 9. You’ve got your own house! Go there.
+10. Your nose takes up my whole pillow!
+11. Not renting my bed out for an emerald.

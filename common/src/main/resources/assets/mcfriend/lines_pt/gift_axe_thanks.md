@@ -16,3 +16,5 @@
 13. Valeu! Chega de cortar com as próprias mãos. [взгляд радость] [тебе]
 14. Machado firme. Valeu! [взгляд обычный] [тебе]
 15. Valeu! Pronto pra lenha agora mesmo. [взгляд радость] [тебе]
+16. Valeu, o cabo encaixa certinho na pata! [взгляд радость] [тебе]
+17. Agora tenho com que rachar lenha! [взгляд радость] [тебе]

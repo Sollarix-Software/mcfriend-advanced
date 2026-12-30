@@ -7,3 +7,5 @@
 6. [взгляд прищур] Tu crois que je vais t'acheter ce bâton pour 3 émeraudes ? Je suis pas fou ! Fais-le à deux !
 7. [взгляд прищур] T'es un peu louche. [взгляд удивление] Ça me plaît !
 8. [взгляд прищур] Ils se baladent par ici. Des gens importants. Des gratte-papier.
+9. Des nouvelles des villages lointains ?
+10. Tu vends une carte de tes voyages ?

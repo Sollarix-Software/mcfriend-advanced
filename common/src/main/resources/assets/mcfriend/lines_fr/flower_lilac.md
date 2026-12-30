@@ -11,3 +11,5 @@
 167. Une couleur si délicate. Ça me plaît. [взгляд радость] [тебе]
 168. Je vais le fourrer dans ma poche. Si ça rentre. [взгляд прищур] [голос спокойно] [тебе]
 169. Maintenant, j'ai du lilas ! [взгляд радость] [тебе] [первый такой]
+170. On cherche une fleur à cinq pétales ? [взгляд радость] [тебе]
+171. Le lilas, je l’ai senti de loin. [взгляд прищур] [тебе]

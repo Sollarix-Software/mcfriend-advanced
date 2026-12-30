@@ -16,3 +16,5 @@
 13. Hóa ra cậu rất trung thực. [тебе]
 14. Cảm ơn! Ăn đi. [тебе]
 15. Phù. Tưởng nó đã biến mất vĩnh viễn. [тебе]
+16. Bữa trưa bỏ trốn của mình về rồi! [тебе] [взгляд радость] [голос радость]
+17. Cảm ơn, giờ mình ăn được rồi. [тебе]

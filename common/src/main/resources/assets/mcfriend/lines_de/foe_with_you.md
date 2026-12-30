@@ -7,3 +7,5 @@
 5. Lass mich nicht hier. [взгляд грусть] [тебе]
 6. Darf ich in deiner Nähe bleiben? Bis morgen früh. [взгляд грусть] [тебе]
 7. Mit dir hab ich keine Angst. Darf ich mit? [взгляд грусть] [тебе]
+8. Nimmst du mich bis zum Morgen unter deinen Schutz? [взгляд грусть] [тебе]
+9. Ich wedle auch für uns beide. [взгляд грусть] [тебе]

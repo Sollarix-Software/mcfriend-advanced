@@ -16,3 +16,5 @@
 13. Só pra você saber, tô pegando mudas. [тебе] [роща есть]
 14. Indo pra aquela árvore. As mudas tão lá. [тебе] [роща есть]
 15. Vou pegar mudas. Podem ser úteis. [тебе] [роща есть]
+16. Vou salvar as árvores do futuro. [тебе] [роща есть]
+17. Vou apanhar as mudas antes que sumam. [тебе] [рощи нет]

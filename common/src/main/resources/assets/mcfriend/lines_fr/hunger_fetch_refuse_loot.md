@@ -11,3 +11,5 @@
 8. t'es déjà en train de manger ma nourriture. [тебе]
 9. peut-être plus tard. là, je suis vexé. [тебе]
 10. hors de question. toi-même. [тебе]
+11. T’as fait quoi de ma dernière prise ? [тебе]
+12. À ton tour de me nourrir. [тебе]

@@ -11,3 +11,5 @@
 8. Chop with what? No axe. [взгляд недовольный] [тебе]
 9. Toss me an axe, will ya? [взгляд вопрос] [тебе]
 10. Give me an axe, I'll bring it back faster! [взгляд радость] [тебе]
+11. Lend me an axe for a couple of trees? [взгляд вопрос] [тебе]
+12. Lumberjack’s here, axe is missing. [взгляд грусть] [тебе]

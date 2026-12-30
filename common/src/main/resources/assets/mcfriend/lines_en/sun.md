@@ -15,3 +15,5 @@
 13. Staring at the sun's bad for you. but I'm special. probably
 14. Thank cod it's not raining
 15. [мурчит] [пауза 1] I wasn't purring!
+16. A square heater in the sky.
+17. Time to sun my other side.

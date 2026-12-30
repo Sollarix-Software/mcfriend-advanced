@@ -16,3 +16,5 @@
 13. Going to work in the grove. [тебе] [роща есть]
 14. Off to the grove. Miss me? Come visit. [взгляд радость] [тебе] [роща есть]
 15. Right, got enough saplings. Planting my own grove! [взгляд радость] [тебе] [рощи нет]
+16. I’ll introduce the saplings to the soil. [тебе]
+17. Off to add a few trees to my grove. [взгляд радость] [тебе] [роща есть]

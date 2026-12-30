@@ -21,3 +21,5 @@
 58. We'll wait it out here! [тебе]
 59. Gonna sit here. Think about fish.
 60. There we go. [пауза 1] Now I can grumble in peace.
+61. Best keep my tail tucked in.
+62. The leaves hold up better than I thought. [под деревом]

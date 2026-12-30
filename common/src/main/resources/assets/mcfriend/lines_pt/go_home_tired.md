@@ -19,3 +19,5 @@
 16. Indo pra casa. Se eu vir uma cama no caminho, eu capoto. [взгляд грусть] [тебе]
 17. Casa... Se eu achar uma cama no caminho, tiro um cochilo. [взгляд грусть] [тебе]
 18. Indo pra casa. Vou procurar um lugar pra cochilar no caminho. [взгляд обычный] [голос спокойно] [тебе]
+19. Só quero me arrastar até a cama. [взгляд грусть] [тебе]
+20. Patinhas, me levem pra casa… [взгляд обычный] [голос спокойно] [тебе]

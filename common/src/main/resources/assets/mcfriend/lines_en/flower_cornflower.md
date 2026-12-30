@@ -11,3 +11,5 @@
 108. Thanks! I really like it. [взгляд радость] [тебе]
 109. You know how to cheer me up. [взгляд прищур] [голос спокойно] [тебе]
 110. Now I have a cornflower! [взгляд радость] [тебе] [первый такой]
+111. This cornflower has tiny teeth on its petals! [взгляд удивление] [тебе]
+112. I'd paint a whole river with that blue. [взгляд радость] [тебе]

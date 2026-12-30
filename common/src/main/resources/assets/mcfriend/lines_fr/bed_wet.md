@@ -11,3 +11,5 @@
 8. Un abri, ça m'irait. Un simple abri. C'est trop demander ?
 9. Joli lit. Mais mouillé.
 10. C'est pas un lit, c'est un aquarium.
+11. Les gouttes font des ronds sur mon oreiller.
+12. Je pourrais essorer la couette !

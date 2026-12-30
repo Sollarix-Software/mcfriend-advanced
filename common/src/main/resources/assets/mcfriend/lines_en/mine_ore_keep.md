@@ -16,3 +16,5 @@
 13. I need iron too. Kept it for myself. [взгляд обычный] [тебе]
 14. Kept my iron. Gonna turn it into gear. [взгляд обычный] [тебе]
 15. Iron stays with me. I need it. [взгляд обычный] [тебе]
+16. That iron's promised to my pickaxe. [взгляд обычный] [тебе]
+17. Without that iron I'll be empty-pawed. [взгляд обычный] [тебе]

@@ -10,3 +10,5 @@
 7. A minha é aquela, bem ali. [взгляд обычный]
 8. Começando agora! [взгляд радость]
 9. Tá, vamos lá. [взгляд радость]
+10. Escolhi um tronco bem grosso. [взгляд прищур]
+11. Vou começar pela árvore do lado. [взгляд обычный]

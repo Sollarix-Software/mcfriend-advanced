@@ -2,3 +2,5 @@
 1. Those footsteps are on the record, right? Please say they are.
 2. Is someone breathing? Is that definitely on the record?
 3. Hang on. Those footsteps are coming from the jukebox, right?
+4. That record makes my fur stand on end.
+5. Turn it off a second, let me listen.

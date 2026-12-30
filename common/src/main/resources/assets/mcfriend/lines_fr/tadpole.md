@@ -7,3 +7,5 @@
 6. Un têtard. J'y touche pas.
 7. Il nage en rond.
 8. Riquiqui.
+9. Une queue avec des yeux !
+10. Elles poussent quand, les pattes ?

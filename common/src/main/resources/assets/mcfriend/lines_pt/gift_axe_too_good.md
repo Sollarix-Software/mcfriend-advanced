@@ -16,3 +16,5 @@
 13. De diamante? Eu só ia estragar. Toma. [взгляд испуг] [алмазный] [тебе]
 14. Um machado do Nether? Me dá medo. Toma. [взгляд испуг] [незеритовый] [тебе]
 15. Só mestre maneja um desses. Toma. [взгляд прищур] [незеритовый] [тебе]
+16. Preciso de um machado mais simples, pega esse de volta. [взгляд обычный] [тебе]
+17. Com esse eu corto minha própria pata! [взгляд удивление] [тебе]

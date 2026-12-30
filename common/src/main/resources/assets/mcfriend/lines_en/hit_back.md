@@ -12,3 +12,5 @@
 8. Oh, you're like that?! Well, I'm like this!
 9. How much longer?! Take it!
 10. One, two... three! Now me!
+11. You woke the beast in me!
+12. That’s for ruining my dream!

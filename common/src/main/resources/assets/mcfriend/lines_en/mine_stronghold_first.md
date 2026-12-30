@@ -11,3 +11,5 @@
 8. It's so quiet and empty... [впервые] [взгляд настороженный]
 9. So many corridors and doors! [впервые]
 10. Stick close, this place is a real maze. [тебе] [впервые] [взгляд настороженный]
+11. Another door around every corner! [впервые]
+12. Who builds a stronghold without windows? [впервые]

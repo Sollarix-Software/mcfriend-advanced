@@ -16,3 +16,5 @@
 13. Could use a snack, but walking is effort. [тебе]
 14. Friend to friend: got food? [тебе]
 15. Would've gone myself, but what if you have some? You wouldn't say no, right? [тебе]
+16. Do you deliver food by any chance? [тебе] [взгляд радость] [голос спокойно]
+17. Can’t be bothered getting up, toss me a bite? [тебе]

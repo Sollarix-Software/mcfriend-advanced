@@ -16,3 +16,5 @@
 13. Merci ! Je vais les planter dans le bosquet. [тебе] [роща есть]
 14. Oh, des pousses ! Le bosquet en a bien besoin. [тебе] [роща есть]
 15. Des pousses ! Je vais démarrer mon propre bosquet avec. [тебе] [рощи нет]
+16. Les voilà, mes futurs arbres ! [тебе]
+17. Je les planterai avec les autres. [тебе] [роща есть]

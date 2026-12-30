@@ -10,3 +10,5 @@
 6. Excuse-toi d'abord de m'avoir emmuré.
 7. J'y vais pas. Tu vas encore m'emmurer.
 8. Je me souviens comment tu m'as emmuré.
+9. Te suivre dans une autre boîte ? [взгляд обида]
+10. Vas-y sans moi, je me souviens des murs.

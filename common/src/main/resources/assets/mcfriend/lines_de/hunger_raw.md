@@ -15,3 +15,5 @@
 12. Seufz, wär hier doch ein Lagerfeuer.
 13. Reicht schon.
 14. Hauptsache, es ist Essen. [взгляд обычный] [голос спокойно]
+15. Das war's wohl mit der Kruste.
+16. Augen zu und roh runter damit.

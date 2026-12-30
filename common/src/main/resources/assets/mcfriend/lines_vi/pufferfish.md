@@ -7,3 +7,5 @@
 6. Gai nhọn hết rồi.
 7. Xì hơi trở lại.
 8. Tốt hơn nên tránh xa.
+9. Cá mọc gai bên ngoài kìa!
+10. Có vẻ xương rồng đang canh cá của mình.

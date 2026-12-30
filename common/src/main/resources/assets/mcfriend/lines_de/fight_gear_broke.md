@@ -27,3 +27,5 @@
 25. Jetzt steh ich ohne Bogen da. [взгляд грусть] [лук]
 26. Muss ich wohl ohne Bogen auskommen. [взгляд прищур] [лук]
 27. Na ja, ein Bogenschütze bin ich eh nicht. [взгляд грусть] [лук]
+28. Vom Schild ist nur der Griff übrig! [взгляд испуг] [щит]
+29. Ist das meine Bogensehne gewesen? [взгляд удивление] [лук]

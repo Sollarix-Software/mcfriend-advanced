@@ -11,3 +11,5 @@
 8. Por que você explodiu o chão, afinal? O que ele te fez? [тебе]
 9. Faz isso de novo e eu vou morar com as galinhas. E eu odeio galinhas. [тебе]
 10. Pelo menos podia ter atordoado uns peixes. Ia ser útil. [тебе]
+11. Não dá pra explodir mais baixinho? [тебе]
+12. Agora nem confio nos meus ouvidos. [тебе]

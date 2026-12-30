@@ -20,3 +20,5 @@
 17. Aye aye, captain!
 18. Together's more fun. Let's go.
 19. Coming. If there's water, I'm out.
+20. I’ll bring up the tail!
+21. One step for you, two for me.

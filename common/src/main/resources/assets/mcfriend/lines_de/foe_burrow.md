@@ -61,3 +61,5 @@
 58. Ich hab gar nix gemacht! [взгляд испуг] [зверь]
 59. Nicht beißen! [взгляд испуг] [зверь]
 60. Zurück, ich bin freundlich! [взгляд испуг] [зверь]
+61. Ab unter die Erde, solange die Pfoten heil sind! [взгляд испуг]
+62. Hoffentlich tief genug! [взгляд испуг]

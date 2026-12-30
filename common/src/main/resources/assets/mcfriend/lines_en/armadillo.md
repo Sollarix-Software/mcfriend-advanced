@@ -7,3 +7,5 @@
 6. Cool. Little bastard.
 7. Gets scared and curls up.
 8. His scales are awesome.
+9. Where does the nose go?
+10. When I curl up like that, my tail sticks out.

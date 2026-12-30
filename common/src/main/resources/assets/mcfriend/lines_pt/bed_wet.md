@@ -11,3 +11,5 @@
 8. Um telhadinho ia bem. Um simples telhadinho. Tô pedindo demais?
 9. Cama boa. Mas molhada.
 10. Isso não é cama, é aquário.
+11. As gotas fazem círculos no travesseiro.
+12. Dá até pra torcer a coberta!

@@ -10,3 +10,5 @@
 8. Merci ! On y va. [взгляд радость] [тебе]
 9. Je savais que tu me laisserais pas tomber ! [взгляд радость] [тебе]
 10. Ooh, allez, dépêchons-nous ! [взгляд радость] [тебе]
+11. Alors je reste tout près de toi ! [взгляд радость] [тебе]
+12. En route, j’ai déjà échauffé mes pattes ! [взгляд радость] [тебе]

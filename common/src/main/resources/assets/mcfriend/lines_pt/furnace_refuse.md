@@ -16,3 +16,5 @@
 12. Não. Primeiro pensa no que você fez. [взгляд прищур] [тебе]
 13. Não vou. Ainda tô bravo. [взгляд обида] [тебе]
 14. Se você tivesse devolvido sozinho, eu iria. [взгляд обида] [тебе]
+15. E quem vai proteger a fornalha de você? [взгляд прищур] [тебе]
+16. Devolve primeiro, depois me chama. [взгляд обида] [тебе]

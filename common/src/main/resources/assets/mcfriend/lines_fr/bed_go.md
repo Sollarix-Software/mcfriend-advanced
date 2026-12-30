@@ -21,3 +21,5 @@
 18. Dodo, dodo, dodo.
 19. Encore une journée de finie. Au lit.
 20. Tôt au lit... bon, peu importe.
+21. Mon oreiller m’appelle.
+22. Je vais pêcher dans mes rêves.

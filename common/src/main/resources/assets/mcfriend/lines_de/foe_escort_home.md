@@ -10,3 +10,5 @@
 8. Wir sind da! Ich schulde dir was. [взгляд радость] [тебе]
 9. Zu Hause ist es nicht gruselig. Danke! [взгляд радость] [тебе]
 10. So, ich bin zu Hause. Gute Nacht! [взгляд радость] [тебе]
+11. Endlich unsere Tür, danke! [взгляд радость] [тебе]
+12. Zu Hause kenn ich sogar die Schatten. [взгляд радость] [тебе]

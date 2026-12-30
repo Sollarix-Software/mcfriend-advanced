@@ -5,3 +5,5 @@
 2. Tá chovendo, né. Vou esperar e vou. [тебе]
 3. Tá molhado. Vou pra mina quando estiar. [тебе]
 4. Vou quando a chuva passar. [тебе]
+5. Caiu a última gota, eu desço. [тебе]
+6. Vou esperar a chuva passar, não esqueci a mina. [тебе]

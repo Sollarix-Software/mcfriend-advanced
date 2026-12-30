@@ -11,3 +11,5 @@
 8. Je fais demi-tour. J'ai un nouveau lit maintenant.
 9. Bon. Va pour l'autre.
 10. J'ai failli m'écrouler dans celui de quelqu'un d'autre.
+11. Demi-tour, la chambre est de l’autre côté !
+12. On m’a changé de lit pendant que je bâillais.

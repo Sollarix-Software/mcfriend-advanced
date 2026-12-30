@@ -16,3 +16,5 @@
 177. Der Winter ist gekommen und hat mich nicht mal gefragt.
 179. Kalt, aber schön.
 180. Wenn Schnee schmilzt, wird er zu Wasser. [пауза 1] [взгляд прищур] Verdächtiger Schnee.
+181. Bei knirschendem Schnee kann man nicht schleichen.
+182. Eine Flocke auf der Zunge gefangen! [взгляд радость]

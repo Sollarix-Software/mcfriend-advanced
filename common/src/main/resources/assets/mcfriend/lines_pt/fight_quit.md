@@ -15,3 +15,5 @@
 13. Fica pra outra vez! [взгляд испуг]
 14. Empate! Empate! [взгляд испуг]
 15. Isso foi uma péssima ideia! [взгляд испуг]
+16. Minha pata tá falhando, vou sair! [взгляд испуг] [ранен]
+17. De onde vocês continuam saindo? [взгляд недовольный] [ещё]

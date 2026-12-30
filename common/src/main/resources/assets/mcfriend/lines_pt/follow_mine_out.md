@@ -16,3 +16,5 @@
 13. Eu esperei. Esse tempo todo! [взгляд обида] [голос спокойно] [тебе]
 14. Por que você demorou tanto lá embaixo? [взгляд вопрос] [голос ворчит] [тебе]
 15. Senti sua falta. Um pouquinho. [взгляд радость] [голос спокойно] [тебе]
+16. Fiquei espiando esse buraco sem parar! [взгляд радость] [голос радость] [тебе]
+17. Deixa eu ver, tá tudo inteiro? [взгляд радость] [голос спокойно] [тебе]

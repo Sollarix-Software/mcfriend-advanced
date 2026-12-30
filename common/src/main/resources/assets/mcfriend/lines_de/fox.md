@@ -8,3 +8,5 @@
 6. Kleiner Fuchs!
 7. Fuchs! Frisst Beeren, hab's gesehen.
 8. Und was sagt der Fuchs?
+9. Guck mal, eine weiße Schwanzspitze!
+10. Hühner erkennen sie sofort.

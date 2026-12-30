@@ -13,3 +13,5 @@
 10. Não vou dar pros aldeões. É minha.
 11. Verde e brilhante. Linda.
 12. Tenho que mostrar pra dona.
+13. O que um aldeão me dá por ele?
+14. Uma estrelinha verde na minha pata!

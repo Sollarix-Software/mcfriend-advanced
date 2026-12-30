@@ -16,3 +16,5 @@
 13. Até que enfim. Tô esperando há séculos.
 14. E aí está o almoço.
 15. Aha! Achei!
+16. Meu almoço tá fugindo!
+17. Quietinho pra não espantar a janta. [взгляд прищур] [голос спокойно]

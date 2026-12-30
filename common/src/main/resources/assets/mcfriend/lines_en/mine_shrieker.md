@@ -9,3 +9,5 @@
 6. My fur's standing on end... Shh. [тебе]
 7. Let's just skirt around this thing, nice and quiet. [тебе]
 8. No clue what it is, but silence is golden. [тебе]
+9. Don't step on it, it might scream. [тебе]
+10. Tiptoe, I've even lifted my tail. [тебе]

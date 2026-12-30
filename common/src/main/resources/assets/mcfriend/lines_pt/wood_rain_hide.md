@@ -9,3 +9,5 @@
 6. Vou esperar até diminuir. [взгляд обычный]
 7. Folha é melhor que nada. [взгляд недовольный]
 8. A gente espera passar. Chuva não dura pra sempre. [взгляд обычный]
+9. Essa árvore vai servir de guarda-chuva por enquanto. [взгляд прищур]
+10. Vou chegar mais perto do tronco. [взгляд обычный]

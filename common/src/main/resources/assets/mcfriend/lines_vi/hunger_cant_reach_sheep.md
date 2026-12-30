@@ -17,3 +17,5 @@
 14. Cừu đằng sau hàng rào. Không công bằng. [за преградой]
 15. Mình thấy cậu rồi, cừu ơi. Chỉ là không với tới. [за преградой]
 16. Hàng rào chắn đường. Hừ. [за преградой]
+17. Thịt cừu trên tận mây rồi! [выше]
+18. Đứng đó thì cứ việc kêu be be. [взгляд прищур] [голос спокойно]

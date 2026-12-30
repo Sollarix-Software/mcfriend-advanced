@@ -16,3 +16,5 @@
 13. Chest's empty. Logs are probably on you. [взгляд вопрос] [тебе]
 14. You beat me to it. Logs are already yours. [взгляд удивление] [тебе]
 15. Good thing you grabbed 'em. Less for me to carry. [взгляд радость] [тебе]
+16. You beat me to the chest! [тебе] [взгляд удивление]
+17. So you’ve already got the logs. [тебе]

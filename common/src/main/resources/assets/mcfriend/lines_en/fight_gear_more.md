@@ -10,3 +10,5 @@
 8. That's not armor. But thanks. [взгляд прищур] [тебе] [броня]
 9. Can't walk around in that. But thanks. [взгляд прищур] [тебе] [броня]
 10. Nice bit of kit. But armor? [взгляд вопрос] [тебе] [броня]
+11. Any chance of a sword for my free paw? [взгляд вопрос] [тебе] [меч]
+12. Now for my ribs, got any armor? [взгляд вопрос] [тебе] [броня]

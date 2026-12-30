@@ -9,3 +9,5 @@
 6. Guck mich nicht so an. Das war Absicht!
 7. Au, meine Knie! Hab ich überhaupt Knie?
 8. Ich bin gefallen. Hat das jemand gesehen? [тебе]
+9. Boden, geht's auch weicher?
+10. Von oben sah das niedriger aus.

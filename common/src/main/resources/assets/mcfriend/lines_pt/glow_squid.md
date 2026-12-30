@@ -7,3 +7,5 @@
 6. Será que é radioativa?
 7. A tinta dela também brilha?
 8. Que nem uma lanterna. Mas nada.
+9. Tem estrelas dos lados dele!
+10. Como ele se apaga pra dormir?

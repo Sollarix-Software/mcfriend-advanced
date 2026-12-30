@@ -16,3 +16,5 @@
 13. Même ma maîtresse avait pas autant de houes. Tiens. [взгляд удивление] [тебе]
 14. Tu m'as donné une autre houe ? J'en ai déjà deux. Tiens. [взгляд вопрос] [тебе]
 15. Assez de houes pour moi ! Prends celle-là. [взгляд радость] [тебе]
+16. Deux houes suffisent pour le potager, tiens. [взгляд обычный] [тебе]
+17. On fait pousser des houes maintenant ? [взгляд прищур] [тебе]

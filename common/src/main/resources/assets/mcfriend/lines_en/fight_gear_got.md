@@ -52,3 +52,5 @@
 50. A shield! Let them shoot now. [взгляд радость] [тебе] [щит]
 51. They can't even see me behind this! [взгляд радость] [тебе] [щит]
 52. Now that's protection! Thanks! [взгляд радость] [тебе] [щит]
+53. I can see my whiskers in the blade! [взгляд радость] [тебе] [железный]
+54. I can even breathe in this! [взгляд радость] [тебе] [железная]

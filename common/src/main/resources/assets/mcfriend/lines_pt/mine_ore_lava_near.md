@@ -16,3 +16,5 @@
 13. Lava bem do lado do minério. A dona não deixaria. [тебе]
 14. {ore} {where}, mas a lava tá bem ali. Talvez você pense em alguma coisa? [тебе] [взгляд вопрос] [голос вопрос]
 15. Não. Tem lava, e eu quero viver. [тебе] [взгляд испуг]
+16. Um pulo até o minério, mas embaixo tem lava. [тебе]
+17. {ore} {where} pode esperar, primeiro tiramos a lava. [тебе]

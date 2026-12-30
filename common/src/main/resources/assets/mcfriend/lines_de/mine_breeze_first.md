@@ -9,3 +9,5 @@
 6. Der wirft mit Wind um sich! [впервые]
 7. Von dem Wind sträubt sich mein Fell! [впервые]
 8. Was für ein komischer Mob, ganz aus Wind! [впервые]
+9. Der Luftzug hat Augen! [впервые]
+10. Der Wind zielt auf mich! [впервые]

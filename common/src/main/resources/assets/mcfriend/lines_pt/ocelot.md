@@ -8,3 +8,5 @@
 6. Uma jaguatirica! Não vou dividir meu peixe. Eu ia comer ele mesmo.
 7. Jaguatirica! Uma jaguatirica! Não assusta ela!
 8. Minha nossa! Uma jaguatirica!
+9. Aquelas pintas têm rabo!
+10. Essa jaguatirica anda mais quieta que eu.

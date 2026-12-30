@@ -31,3 +31,5 @@
 28. Elytra... Pretty. But what do I need them for? Well, thanks. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Elytra for me? I can't fly, but thanks! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Elytra? No clue what to do with them. But thanks! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. Does that give me a tenth life? [тотем] [тебе]
+32. I can see my whiskers in the diamond! [алмаз] [тебе]

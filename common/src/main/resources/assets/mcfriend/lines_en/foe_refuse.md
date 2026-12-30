@@ -18,3 +18,5 @@
 16. Tree waits. Business first. [взгляд прищур] [тебе] [уверенный]
 17. Minute. Got an extra pest here. [взгляд прищур] [тебе] [уверенный]
 18. Busy here. Tree later. [взгляд прищур] [тебе] [уверенный]
+19. Firewood? I’ll get eaten! [взгляд испуг] [тебе] [неуверенный]
+20. I’ll chase off this lumberjack first. [взгляд прищур] [тебе] [уверенный]

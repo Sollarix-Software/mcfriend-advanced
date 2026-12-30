@@ -16,3 +16,5 @@
 13. Không. Nước chảy vào tai mình, không nghe thấy gì. [взгляд прищур]
 14. Cái cây có thể đợi. Mình thấy bị xúc phạm.
 15. Tự chặt đi. Có lẽ cậu cũng sẽ ngã. [взгляд прищур]
+16. Chân ướt thế này sao cầm rìu được.
+17. Cậu muốn củi hay muốn tắm mèo lần nữa?

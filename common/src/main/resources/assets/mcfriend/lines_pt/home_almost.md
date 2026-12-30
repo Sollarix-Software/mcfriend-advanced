@@ -43,3 +43,5 @@
 41. Pois é, a casa do minerador tá quase pronta! [заброшенная шахта] [смотрит на вещи]
 42. A casa tá quase pronta, e o portal é logo ali. Perfeito! [взгляд радость] [разрушенный портал] [смотрит на вещи]
 43. Só não entra no portal sem mim. Lá eles não me deixam entrar mesmo. [взгляд прищур] [разрушенный портал]
+44. Já tô escolhendo onde dormir. [взгляд радость] [строит сам] [смотрит на вещи]
+45. Mais um pouco e acaba o eco. [пещера]

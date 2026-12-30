@@ -16,3 +16,5 @@
 13. Attrapé ! Merci. [взгляд радость] [тебе]
 14. Merci ! Maintenant, j'irai plus vite. [взгляд радость] [тебе]
 15. Oh, pour moi ? Merci beaucoup ! [взгляд удивление] [тебе]
+16. De quoi faire un manche, merci ! [тебе] [взгляд радость]
+17. Tu m’épargnes tout un aller-retour en forêt ! [тебе] [взгляд радость]

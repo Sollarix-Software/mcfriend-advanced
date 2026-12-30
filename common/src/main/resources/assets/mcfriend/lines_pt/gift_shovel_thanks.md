@@ -16,3 +16,5 @@
 13. Agora consigo cavar uma toca bem mais rápido. Valeu! [взгляд радость] [тебе]
 14. Areia e cascalho agora não são problema. Valeu! [взгляд радость] [тебе]
 15. Valeu! Acho que vou cavar agora mesmo. [взгляд радость] [тебе]
+16. Essa pá é perfeita pra desenterrar tesouros! [взгляд радость] [тебе]
+17. Onde eu cavo, chefe? [взгляд вопрос] [тебе]

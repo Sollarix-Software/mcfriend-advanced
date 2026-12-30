@@ -8,3 +8,5 @@
 6. Un perroquet. On en voit rarement.
 7. Pas de cookies pour lui. Certainement pas.
 8. il piaille de façon agaçante. [взгляд прищур] [голос ворчит]
+9. Tu sais miauler aussi ?
+10. Perroquet, arrête de m’imiter ! [взгляд прищур] [голос ворчит]

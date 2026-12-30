@@ -16,3 +16,5 @@
 13. Caçador? Agora eu sou uma batata. [охота] [тебе]
 14. Me dá um respiro, depois eu saio pra caçar. [охота] [тебе] [взгляд обычный]
 15. Zero energia, não pegava nem uma galinha. [охота] [тебе] [взгляд прищур]
+16. Vou dormir no caminho. [тебе]
+17. Que a janta corra atrás de mim. [охота] [тебе] [взгляд прищур]

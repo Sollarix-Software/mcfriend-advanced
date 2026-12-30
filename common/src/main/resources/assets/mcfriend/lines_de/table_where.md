@@ -16,3 +16,5 @@
 13. Ich hab eine Werkbank. Wo ist ihr Platz? [взгляд вопрос] [тебе]
 14. Sag mir, wo die Werkbank hinkommt. [взгляд вопрос] [тебе]
 15. Ich würd die Werkbank aufstellen. Wo darf ich? [взгляд вопрос] [тебе]
+16. Wo kann ich gut werkeln? [взгляд вопрос] [тебе]
+17. Platz für eine Werkbank? [взгляд вопрос] [тебе]

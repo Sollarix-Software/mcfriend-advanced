@@ -57,3 +57,5 @@
 40. C'est un peu dangereux de vivre ici, tu trouves pas ? [заброшенная шахта] [смотрит на вещи]
 41. Bon endroit pour une maison. Et un portail juste à côté ! [разрушенный портал] [смотрит на вещи]
 42. [взгляд прищур] [голос ворчит] On va vivre à côté d'un portail du Nether en ruine ?! [взгляд радость] [голос спокойно] GÉNIAL ! [разрушенный портал] [смотрит на вещи]
+43. Tu me gardes un petit coin ? [строит сам] [смотрит на вещи]
+44. On est sûrs d’être les premiers habitants ? [взгляд настороженный] [пещера]

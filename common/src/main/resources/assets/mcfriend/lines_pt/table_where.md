@@ -16,3 +16,5 @@
 13. Tenho uma bancada de trabalho. Qual é o lugar dela? [взгляд вопрос] [тебе]
 14. Me diz onde vai a bancada de trabalho. [взгляд вопрос] [тебе]
 15. Eu colocaria a bancada de trabalho. Onde posso? [взгляд вопрос] [тебе]
+16. Qual é o melhor lugar para trabalhar? [взгляд вопрос] [тебе]
+17. Há espaço para a bancada? [взгляд вопрос] [тебе]

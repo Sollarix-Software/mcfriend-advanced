@@ -2,3 +2,5 @@
 1. Je n’ai pas la place de m’écarter ici. Je vais chercher un autre arbre.
 2. Cet arbre n’a pas la place de tomber. Je vais en choisir un autre.
 3. Je n’aurai pas le temps de m’écarter ici. Je vais chercher un endroit plus dégagé.
+4. Ce tronc m’écraserait, je vais en chercher un autre.
+5. Qu’il pousse, c’est trop étroit pour l’abattre.

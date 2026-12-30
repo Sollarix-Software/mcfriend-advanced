@@ -13,3 +13,5 @@
 11. Ele é seu! Ele é seu! [взгляд испуг] [тебе]
 12. Desculpa, tô fora! [взгляд испуг] [тебе]
 13. Ele tá atrás de mim! Socorro! [взгляд испуг] [тебе]
+14. Desculpa, eu mirei mais pra esquerda! [взгляд испуг]
+15. Minha pata bateu sozinha! [взгляд удивление]

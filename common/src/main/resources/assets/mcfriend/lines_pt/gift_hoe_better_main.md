@@ -16,3 +16,5 @@
 13. Isso *sim* é presente! Essa vai pro trabalho, a minha pra reserva. [взгляд радость] [тебе]
 14. Melhor que a minha! A dona da casa ia ficar com inveja. [взгляд радость] [тебе]
 15. Valeu! Agora tenho uma enxada que funciona de verdade. [взгляд радость] [тебе]
+16. Essa enxada tá doida pra cair na terra! [взгляд радость] [тебе]
+17. Vou guardar a minha, essa é mais jeitosa. [взгляд обычный] [тебе]

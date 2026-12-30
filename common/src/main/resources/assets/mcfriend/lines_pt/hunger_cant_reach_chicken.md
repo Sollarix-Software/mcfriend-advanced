@@ -17,3 +17,5 @@
 14. Galinha atrás da cerca. Não é justo. [за преградой]
 15. Tô te vendo, cabeça de pena. Só não te alcanço. [за преградой]
 16. A cerca tá no caminho. Ah. [за преградой]
+17. Como eu subo sem asas, galinha? [выше]
+18. Olha onde meu almoço foi parar lá embaixo. [ниже]

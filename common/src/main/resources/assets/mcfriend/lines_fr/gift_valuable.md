@@ -31,3 +31,5 @@
 28. Des élytres... Jolies. Mais j'en ai besoin pour quoi ? Bon, merci. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Des élytres pour moi ? Je sais pas voler, mais merci ! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Des élytres ? Aucune idée de quoi en faire. Mais merci ! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. J’ai une dixième vie maintenant ? [тотем] [тебе]
+32. Je vois mes moustaches dans le diamant ! [алмаз] [тебе]

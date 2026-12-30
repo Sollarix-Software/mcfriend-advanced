@@ -14,3 +14,5 @@
 12. [пауза 1] Pourquoi c'est si fort ?! [взгляд злость]
 13. [пауза 1] J'aurais dû courir plus vite. [взгляд грусть]
 14. [пауза 1] La prochaine fois, je cours beaucoup plus loin. [взгляд недовольный]
+15. [пауза 1] Mes moustaches vibrent encore. [взгляд недовольный]
+16. Ça m’a roussi le flanc ! [взгляд испуг]

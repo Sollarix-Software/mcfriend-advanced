@@ -11,3 +11,5 @@
 177. Riecht einfach himmlisch! [взгляд радость] [тебе]
 178. Danke! Du bist der Beste. [взгляд радость] [тебе]
 179. Jetzt hab ich eine Pfingstrose! [взгляд радость] [тебе] [первый такой]
+180. Die Pfingstrose ist flauschiger als ich! [взгляд удивление] [тебе]
+181. Genau das richtige Kissen für meine Nase. [взгляд радость] [тебе]

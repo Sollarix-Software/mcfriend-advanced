@@ -7,3 +7,5 @@
 6. Think it's radioactive?
 7. Does its ink glow too?
 8. Like a lantern. But it swims.
+9. He’s got stars on his sides!
+10. How does he switch off at bedtime?

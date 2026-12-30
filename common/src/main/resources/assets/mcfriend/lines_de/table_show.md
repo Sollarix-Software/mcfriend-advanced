@@ -16,3 +16,5 @@
 13. Zeig's mir, ich stell sie hin. [взгляд обычный] [тебе]
 14. Na gut, du bist der Boss. [взгляд радость] [тебе]
 15. Na los, überrasch mich. [взгляд прищур] [тебе]
+16. Geh vor, ich hab die Werkbank. [тебе]
+17. Zeig mit der Pfote, wohin. [тебе]

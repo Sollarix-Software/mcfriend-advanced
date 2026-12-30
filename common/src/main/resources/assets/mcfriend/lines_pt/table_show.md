@@ -16,3 +16,5 @@
 13. Me mostra, eu coloco. [взгляд обычный] [тебе]
 14. Tá, você que manda. [взгляд радость] [тебе]
 15. Vai, me surpreende. [взгляд прищур] [тебе]
+16. Mostra o caminho, trago a bancada. [тебе]
+17. Aponta com a pata onde fica. [тебе]

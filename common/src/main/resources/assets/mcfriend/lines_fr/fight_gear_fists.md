@@ -8,3 +8,5 @@
 6. Bon, je vais me balader comme ça. [взгляд обычный] [броня]
 7. Le poil, ça tient chaud aussi. [взгляд обычный] [броня]
 8. C'est pas mal comme ça. [взгляд обычный] [броня]
+9. Au moins, je sais aiguiser mes griffes. [взгляд обычный] [меч]
+10. Va falloir esquiver plus souvent. [взгляд недовольный] [броня]

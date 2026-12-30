@@ -11,3 +11,5 @@
 78. The prettiest white flower! [взгляд радость] [тебе]
 79. Putting it in my pocket. Very carefully. [взгляд обычный] [голос спокойно] [тебе]
 80. White! My favorite color. [взгляд радость] [тебе]
+81. A snowflake on a green stem! [взгляд радость] [тебе]
+82. Better wash my paws before I touch those petals. [взгляд обычный] [тебе]

@@ -7,3 +7,5 @@
 6. Die Stacheln sind draußen.
 7. Wieder geschrumpft.
 8. Lieber fernbleiben.
+9. Ein Fisch mit Stacheln außen!
+10. Da bewacht wohl ein Kaktus meinen Fisch.

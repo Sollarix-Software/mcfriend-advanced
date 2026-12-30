@@ -16,3 +16,5 @@
 13. Bỏ lỡ nó.
 14. Chết thật.
 15. Tốt, mất mát của cậu.
+16. Bữa tối dạo này chạy nhanh ghê.
+17. Chậm đúng một bước chân!

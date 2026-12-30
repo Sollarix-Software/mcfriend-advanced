@@ -7,3 +7,5 @@
 6. [взгляд прищур] You think I'm buying that stick for 3 emeralds? I'm not crazy! Make it two!
 7. [взгляд прищур] You're kinda sus. [взгляд удивление] I like it!
 8. [взгляд прищур] They walk around here. Important types. Paper pushers.
+9. Any news from distant villages?
+10. Selling a map of your travels?

@@ -16,3 +16,5 @@
 13. Regarde tous ces outils ! Merci mille fois ! [взгляд радость] [тебе]
 14. Ouah, t'assures vraiment ! Merci ! [взгляд радость] [тебе]
 15. Merci ! Maintenant, je me sens comme un vrai pro. [взгляд радость] [тебе]
+16. C’est mon anniversaire aujourd’hui ? [взгляд вопрос] [тебе]
+17. Tant de cadeaux que j’en perds le compte ! [взгляд удивление] [тебе]

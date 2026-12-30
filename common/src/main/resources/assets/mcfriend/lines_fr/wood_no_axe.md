@@ -11,3 +11,5 @@
 8. Couper avec quoi ? Pas de hache. [взгляд недовольный] [тебе]
 9. Tu me lances une hache, tu veux ? [взгляд вопрос] [тебе]
 10. Donne-moi une hache, je te rapporterai le bois plus vite ! [взгляд радость] [тебе]
+11. Tu me prêtes une hache pour deux arbres ? [взгляд вопрос] [тебе]
+12. Bûcheron présent, hache absente. [взгляд грусть] [тебе]

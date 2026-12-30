@@ -16,3 +16,5 @@
 13. Tô pronto! Cadê a mina por aqui? [тебе]
 14. Eba! Hoje tem mina! [тебе]
 15. Que dia! Rumo à mina! [тебе]
+16. O primeiro veio é meu! [тебе]
+17. Juntos pra mina, feito mineiros de verdade! [тебе]

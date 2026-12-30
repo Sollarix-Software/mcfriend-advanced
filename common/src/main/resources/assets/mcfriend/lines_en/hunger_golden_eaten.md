@@ -16,3 +16,5 @@
 13. Feeling golden.
 14. Right, now let's fight.
 15. Apple eaten, cat intact.
+16. I needn’t have worried about my teeth. [голос спокойно]
+17. So that’s what gold tastes like!

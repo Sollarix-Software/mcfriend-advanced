@@ -16,3 +16,5 @@
 13. Null Platz. Ich schlepp den Überschuss heim, dann bin ich direkt hinter dir. [тебе]
 14. Ich bin voll beladen. Ich husch nach Hause, geh du ruhig weiter. [тебе]
 15. Zuhause ist gleich da. Ich lad den Kram ab, dann direkt zu dir. [тебе]
+16. Geh vor, ich flitz kurz zur Truhe und zurück. [тебе]
+17. Ohne das Gepäck hol ich dich schnell ein. [тебе]

@@ -10,3 +10,5 @@
 6. Vậy giờ mình phải ngủ ở đâu? Giường đâu?
 7. Rất vui. Trả lại đây.
 8. Giường biến mất rồi… Đó là một dấu hiệu. Một người xấu.
+9. Đến cái gối cũng mất rồi…
+10. Giờ mình cuộn tròn ngủ ở đâu đây?

@@ -24,3 +24,5 @@
 21. Fence in the way. Ugh. [за преградой]
 22. Gotta go around, but nowhere to go. [за преградой]
 23. Cow, I see you, but can't reach you. [за преградой]
+24. I hear a moo but can’t get through. [за преградой]
+25. Playing mountain goat up there, cow? [выше]

@@ -15,3 +15,5 @@
 13. Zuhause ist nah! Danke, dass du mitgegangen bist. [тебе]
 14. Ab hier geht's, danke! Du bist echt einer von den Guten. [тебе]
 15. Danke! Ab hier ist es nicht mehr gruselig. [тебе]
+16. Den Weg kenn ich, den Rest schaff ich im Lauf! [тебе]
+17. Danke, ab hier finden meine Pfoten allein heim. [тебе]

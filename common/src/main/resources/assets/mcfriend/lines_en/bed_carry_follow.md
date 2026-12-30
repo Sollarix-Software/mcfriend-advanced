@@ -10,3 +10,5 @@
 7. I'll catch up! Just need to stash the bed. [тебе]
 8. Bed first, adventure later. [тебе]
 9. Don't wander far! I'm coming with the bed. [тебе]
+10. Slow down, the bed hasn't got paws! [тебе]
+11. I'll put the bed down first, then follow you. [тебе]

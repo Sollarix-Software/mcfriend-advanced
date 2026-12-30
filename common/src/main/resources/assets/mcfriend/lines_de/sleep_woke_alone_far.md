@@ -16,3 +16,5 @@
 13. Hier ist dein Bett. Und lass mich nicht wieder allein. [тебе] [взгляд недовольный] [голос ворчит]
 14. Ausgeschlafen! [взгляд вопрос] [голос вопрос] Mach das nur nicht wieder, okay? [тебе]
 15. [взгляд недовольный] [голос ворчит] Allein im Dunkeln aufgewacht... Brr. [взгляд радость] [голос радость] Aber ich bin ausgeruht! Fang das Bett. [тебе]
+16. Weck mich nächstes Mal vorm Gehen. [взгляд грусть] [голос спокойно] [тебе]
+17. Ich war allein und hab das Bett umarmt. [взгляд грусть] [голос спокойно] [тебе]

@@ -7,3 +7,5 @@
 6. Bướu của nó lạ thật. Bướu mấy con lạc đà khác cũng lạ. Nhưng con này lạ hơn hẳn. [взгляд прищур]
 7. Nó có thể nhổ nước bọt như lạc đà không bướu.
 8. Mấy cái bướu đẹp đấy.
+9. Cái bướu đó đủ chỗ cho hai đứa không? [тебе]
+10. Chân còn dài hơn giường mình!

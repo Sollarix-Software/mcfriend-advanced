@@ -16,3 +16,5 @@
 13. Nö. Wasser in den Ohren, ich hör nichts. [взгляд прищур]
 14. Der Baum kann warten. Ich bin beleidigt.
 15. Hack's selbst. Vielleicht fällst du ja auch rein. [взгляд прищур]
+16. Mit nassen Pfoten halt ich keine Axt.
+17. Willst du Holz oder noch mal den Kater baden?

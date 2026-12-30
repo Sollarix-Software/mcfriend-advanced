@@ -16,3 +16,5 @@
 13. Có thể ăn nhẹ, nhưng đi bộ là một nỗ lực. [тебе]
 14. Cậu với cậu: có thức ăn không? [тебе]
 15. Mình cũng sẽ đi, nhưng nếu cậu có thì sao? Cậu sẽ không nói không, đúng không? [тебе]
+16. Ở đây có giao đồ ăn không? [тебе] [взгляд радость] [голос спокойно]
+17. Lười đứng dậy quá, ném mình miếng nhé? [тебе]

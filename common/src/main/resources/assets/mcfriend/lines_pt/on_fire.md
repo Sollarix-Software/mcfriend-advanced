@@ -9,3 +9,5 @@
 6. Socorro! Tô pegando fogo! [тебе]
 7. Me apaga! Rápido! [тебе]
 8. Tô com calor! Muito calor!
+9. Cadê a água, tô pegando fogo!
+10. Não sou tocha, me apaga! [тебе]

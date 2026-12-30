@@ -10,3 +10,5 @@
 7. Não vou. Você provavelmente vai me enterrar de novo. [взгляд обида]
 8. Que madeira? Ainda não me recuperei da sua gracinha. [взгляд злость]
 9. Primeiro pede desculpa. Depois a gente fala de madeira. [взгляд обида]
+10. Nada de madeira para as tuas paredes. [взгляд злость]
+11. Depois daquela jaula, pega tu no machado. [взгляд обида]

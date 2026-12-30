@@ -9,3 +9,5 @@
 6. Bist du verrückt?! [тебе]
 7. Mama... ich meine... LAUF!
 8. WARUM?! Das ist nicht mal lustig!
+9. DIE LUNTE BRENNT! [тебе]
+10. WEG VOM TNT! [тебе]

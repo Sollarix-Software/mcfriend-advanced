@@ -7,3 +7,5 @@
 6. Đầm lầy đầy bọn chúng.
 7. Ếch ăn sâu bọ. Không phải cá…
 8. Ừ, ộp ộp.
+9. Nó nhảy cao hơn cả mình!
+10. Lưỡi dài ghê!

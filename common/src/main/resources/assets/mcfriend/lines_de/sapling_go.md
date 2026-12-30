@@ -16,3 +16,5 @@
 13. Nur damit du's weißt, ich hol Setzlinge. [тебе] [роща есть]
 14. Ich geh zu dem Baum da. Da sind Setzlinge. [тебе] [роща есть]
 15. Ich heb Setzlinge auf. Könnten nützlich sein. [тебе] [роща есть]
+16. Ich rette die Bäume von morgen. [тебе] [роща есть]
+17. Ich hol die Setzlinge, bevor sie verschwinden. [тебе] [рощи нет]

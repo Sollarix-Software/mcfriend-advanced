@@ -5,3 +5,5 @@
 2. Com essas habilidades, a plantação vai praticamente crescer sozinha! [взгляд радость] [тебе]
 3. Parece que a colheita vai ser ainda mais farta! [взгляд прищур] [тебе]
 4. Valeu por me ensinar — agora sou um jardineiro de verdade! [взгляд радость] [тебе]
+5. Peguei o jeito da horta, né? [взгляд прищур] [тебе]
+6. Aprendi outro truque de jardinagem! [взгляд радость] [тебе]

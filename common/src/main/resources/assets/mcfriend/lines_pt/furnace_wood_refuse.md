@@ -13,3 +13,5 @@
 10. Você pegou minhas coisas, e eu pego madeira pra você? Nem pensar. [взгляд злость] [тебе]
 11. Corta você mesmo. Tô ocupado: ofendido. [взгляд прищур] [тебе]
 12. Nada de tronco até você pedir desculpa. [взгляд обида] [тебе]
+13. Pega a lenha da minha fornalha também! [взгляд злость] [тебе]
+14. O machado descansa, eu continuo de bico. [взгляд обида] [тебе]

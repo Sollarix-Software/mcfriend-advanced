@@ -13,3 +13,5 @@
 10. Höhlenspinnen-Spawner. Mach ihn kaputt, wenn du kannst. [тебе]
 11. Da drüben ist ein Spawner. Die Spinnen sind klein, aber giftig. [тебе]
 12. Vorsicht! Spinnen-Spawner, die haben Gift. [тебе]
+13. Netze am Käfig, Vorsicht vor Giftbissen! [тебе]
+14. Da kommen die kleinen Giftigen raus! [тебе]

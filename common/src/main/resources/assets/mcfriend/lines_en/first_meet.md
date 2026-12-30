@@ -6,3 +6,5 @@
 3. Hey! I'm Borya. I already like you. [тебе]
 4. Hey! I'm Borya. A cat. Sort of. [тебе]
 5. Hey! I'm Borya. Yeah, I'm a cat. Don't ask me what kind. [тебе]
+6. I'm Borya, wanna bump noses? [тебе]
+7. Hi, I'm Borya, what's your name? [тебе]

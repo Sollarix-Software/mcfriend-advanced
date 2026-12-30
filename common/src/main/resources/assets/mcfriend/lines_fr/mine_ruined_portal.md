@@ -9,3 +9,5 @@
 6. Ma maîtresse disait que les gens passent par ces portes pour aller en enfer. [взгляд обычный]
 7. C'est une porte vers l'enfer, juste réduite en miettes.
 8. Ces portes-là, c'est pas pour moi. [взгляд грусть]
+9. Et s’il y a aussi des débris de l’autre côté ?
+10. Quelqu’un n’a jamais fini ce portail. [взгляд грусть]

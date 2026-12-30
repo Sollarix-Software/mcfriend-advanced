@@ -14,3 +14,5 @@
 12. Pulo! [взгляд настороженный]
 13. Explode sem mim! [взгляд прищур]
 14. Ai, quente! [взгляд испуг]
+15. Tá chiando, vou pular pra trás! [взгляд настороженный]
+16. Vem comigo, cauda! [взгляд испуг]

@@ -90,3 +90,5 @@
 88. Dry, I'm not scared of you. [взгляд прищур] [утопленник] [на суше]
 89. With a trident? That's it. [взгляд прищур] [утопленник] [трезубец]
 90. Just not the trident. [взгляд испуг] [утопленник] [трезубец]
+91. Claws out, tail tucked away. [взгляд настороженный] [нейтральный]
+92. Who's first in line for a smack? [взгляд прищур] [уверенный]

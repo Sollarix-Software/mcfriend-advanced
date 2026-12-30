@@ -11,3 +11,5 @@
 8. Die Besitzerin hat damit Bücher verzaubert.
 9. Siehst du? Lapislazuli! Ich hab ihn geholt! [тебе]
 10. Keine Kohle, kein Eisen. Es ist blau!
+11. Macht Lapislazuli meine Pfoten blau?
+12. Ich wusste gar nicht, dass man den Himmel abbauen kann!

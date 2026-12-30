@@ -13,3 +13,5 @@
 10. Endlich!
 11. Fertig, zerschlagen! [тебе]
 12. Da war ein Spawner, jetzt nicht mehr!
+13. Schluss mit der Monsterfabrik! [тебе]
+14. Jetzt kann ich dem Ding den Rücken zudrehen. [тебе]

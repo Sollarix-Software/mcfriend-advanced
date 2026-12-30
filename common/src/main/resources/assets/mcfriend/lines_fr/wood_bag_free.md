@@ -7,3 +7,5 @@
 4. T'as fait de la place ? Tiens ! [взгляд вопрос] [тебе]
 5. Il y a de la place maintenant. Prends. [взгляд радость] [тебе]
 6. Enfin ! Tiens. [взгляд радость] [тебе]
+7. Juste assez de place pour ces bûches ! [тебе] [взгляд радость]
+8. Une poche libre ? Voilà le bois. [тебе]

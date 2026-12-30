@@ -16,3 +16,5 @@
 13. Devolve o minério, ele vai virar o meu ferro. [взгляд недовольный] [тебе]
 14. Esse minério é meu, aliás. Devolve. [взгляд недовольный] [тебе]
 15. Ei! Ainda tá fundindo! Põe de volta. [взгляд недовольный] [тебе]
+16. Ei, meu combustível tá queimando à toa! [взгляд злость] [голос злой] [тебе]
+17. Sem minério vou fundir o quê? [взгляд недовольный] [тебе]

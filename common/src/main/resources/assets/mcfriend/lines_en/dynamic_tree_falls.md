@@ -2,3 +2,5 @@
 1. Look out, it is falling!
 2. Stand back, the tree's coming down!
 3. Watch out, it's about to fall!
+4. Step aside, the trunk's tipping!
+5. Get out from under those branches, quick!

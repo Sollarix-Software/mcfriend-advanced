@@ -14,3 +14,5 @@
 11. Thanks! I feel safer with a pickaxe. [взгляд обычный] [тебе]
 12. You gave me a pickaxe? Thanks! [взгляд вопрос] [тебе]
 13. A pickaxe! Now that's a bright idea. [взгляд радость] [тебе]
+14. Thanks, rocks are rough on claws. [взгляд радость] [тебе]
+15. Hear that pick ring? [взгляд удивление] [тебе]

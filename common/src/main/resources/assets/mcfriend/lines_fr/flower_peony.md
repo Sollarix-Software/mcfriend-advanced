@@ -11,3 +11,5 @@
 177. Ça sent absolument divin ! [взгляд радость] [тебе]
 178. Merci ! T'es le meilleur. [взгляд радость] [тебе]
 179. Maintenant, j'ai une pivoine ! [взгляд радость] [тебе] [первый такой]
+180. Cette pivoine est plus touffue que moi ! [взгляд удивление] [тебе]
+181. Un coussin parfait pour y enfouir mon nez. [взгляд радость] [тебе]

@@ -11,3 +11,5 @@
 8. Cậu đã ăn hết đồ của mình rồi. [тебе]
 9. Có lẽ để sau. Cảm thấy bị xúc phạm ngay lúc này. [тебе]
 10. Không đời nào. Chính cậu. [тебе]
+11. Con mồi lần trước cậu lấy đâu rồi? [тебе]
+12. Giờ đến lượt cậu cho mình ăn. [тебе]

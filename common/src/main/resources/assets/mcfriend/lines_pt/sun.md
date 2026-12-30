@@ -15,3 +15,5 @@
 13. Olhar pro sol faz mal. mas eu sou especial. provavelmente
 14. Graças ao bacalhau que não tá chovendo
 15. [мурчит] [пауза 1] Eu não tava ronronando!
+16. Um aquecedor quadrado no céu.
+17. Vou apanhar sol do outro lado.

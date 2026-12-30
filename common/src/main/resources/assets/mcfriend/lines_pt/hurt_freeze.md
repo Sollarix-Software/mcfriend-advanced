@@ -9,3 +9,5 @@
 6. Isso não é neve, é armadilha!
 7. Ai, que frio! Não gosto desse tipo de neve.
 8. Tô tremendo todo...
+9. Entrou neve na minha gola!
+10. Meus bigodes tilintam quando eu tremo.

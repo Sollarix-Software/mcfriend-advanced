@@ -11,3 +11,5 @@
 8. Trong này có mùi giấy cũ. [взгляд обычный]
 9. Nhìn mạng nhện trên kệ kìa… [взгляд настороженный]
 10. Cả một căn phòng đầy sách dưới lòng đất!
+11. Có sách nào về mèo không?
+12. Ở đây ai đọc được sách trong bóng tối nhỉ?

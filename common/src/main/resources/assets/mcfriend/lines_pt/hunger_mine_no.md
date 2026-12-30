@@ -15,3 +15,5 @@
 12. Isso não é justo. [тебе]
 13. Bela amizade. [тебе]
 14. De nada, então. [тебе]
+15. Nem um pedacinho do rabo pra mim? [тебе]
+16. Da próxima vez como na hora. [тебе]

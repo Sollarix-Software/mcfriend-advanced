@@ -11,3 +11,5 @@
 8. Take it. I need a nap. [взгляд обычный] [тебе]
 9. Everything I could chop is right here. [взгляд обычный] [тебе]
 10. Tired like a dog. Heh, get it? Cat? Dog? Pun? [взгляд прищур] [тебе]
+11. Take the wood, my paws are shaking. [взгляд грусть] [тебе]
+12. Logs for you, a pillow for me. [взгляд прищур] [тебе]

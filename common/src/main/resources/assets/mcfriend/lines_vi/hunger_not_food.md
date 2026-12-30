@@ -16,3 +16,5 @@
 13. Mình đói, không nghèo. Cho ăn. [тебе]
 14. Sẽ không lấp đầy trên này. [тебе]
 15. Cảm ơn, chắc chắn rồi. Nhưng mình vẫn đói. [тебе] [взгляд вопрос] [голос спокойно]
+16. Mình phải nhai bằng cuốc chim à? [тебе]
+17. Cắn cái này gãy răng mất. [тебе]

@@ -11,3 +11,5 @@
 8. Ended up in the wrong place. Happens.
 9. This bed's not mine anymore. Noted.
 10. Well, came for nothing.
+11. But I already had one paw on the pillow!
+12. Here I am, at somebody else's bed.

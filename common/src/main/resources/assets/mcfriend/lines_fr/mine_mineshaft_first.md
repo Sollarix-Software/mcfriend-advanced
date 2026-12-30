@@ -11,3 +11,5 @@
 8. Regarde-moi ça, quelqu'un a creusé tout ça ! [впервые]
 9. Il fait sombre ici, ça sent les vieilles planches. [впервые] [взгляд настороженный]
 10. Une vieille mine ! Reste près de moi, on se perd facilement ici. [тебе] [впервые] [взгляд настороженный]
+11. Tout le monde est parti en oubliant les rails. [впервые]
+12. Ces poutres tiennent encore ? [впервые] [взгляд настороженный]

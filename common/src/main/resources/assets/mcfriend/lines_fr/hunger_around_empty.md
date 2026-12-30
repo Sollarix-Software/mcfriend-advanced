@@ -15,3 +15,5 @@
 12. Personne autour. Je meurs de faim. [тебе] [взгляд грусть] [голос ворчит]
 13. J'ai marché et marché, j'ai rien trouvé. [тебе] [взгляд грусть] [голос ворчит]
 14. Bon, j'abandonne. Nourris-moi, s'il te plaît. [тебе]
+15. Y a que de l’herbe ici, t’as un truc à manger ? [тебе]
+16. Tout le monde se cache, tu nourris le chasseur ? [тебе] [взгляд грусть]

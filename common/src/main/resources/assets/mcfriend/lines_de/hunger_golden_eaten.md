@@ -16,3 +16,5 @@
 13. Ich fühl mich golden.
 14. So, jetzt wird gekämpft.
 15. Apfel gegessen, Katze heil.
+16. Um meine Zähne hab ich mir umsonst Sorgen gemacht. [голос спокойно]
+17. So schmeckt also Gold!

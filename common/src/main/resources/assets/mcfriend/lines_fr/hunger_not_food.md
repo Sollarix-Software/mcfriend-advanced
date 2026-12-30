@@ -16,3 +16,5 @@
 13. J'ai faim, je suis pas pauvre. Donne-moi à manger. [тебе]
 14. Ça va pas me remplir le ventre. [тебе]
 15. Merci, bien sûr. Mais j'ai toujours faim. [тебе] [взгляд вопрос] [голос спокойно]
+16. Je mâche ça avec une pioche ? [тебе]
+17. Je vais me casser les dents là-dessus. [тебе]

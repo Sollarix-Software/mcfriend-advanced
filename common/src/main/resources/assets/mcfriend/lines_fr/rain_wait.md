@@ -21,3 +21,5 @@
 118. J'attends encore un peu... et encore un peu...
 119. Les vers de terre doivent adorer ça. Moi ? Pas tellement.
 120. Ça va. On va attendre que ça passe. C'est pas notre première fois.
+121. J’ai perdu le fil à la centième goutte.
+122. Cette pluie a décidé de s’installer ici.

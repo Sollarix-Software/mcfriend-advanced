@@ -5,3 +5,5 @@
 2. With skills like this, the crops will practically grow themselves! [взгляд радость] [тебе]
 3. Feels like the harvest is gonna be even livelier! [взгляд прищур] [тебе]
 4. Thanks for teaching me — I'm a real gardener now! [взгляд радость] [тебе]
+5. Getting handy in the garden, aren’t I? [взгляд прищур] [тебе]
+6. Another gardening trick learned! [взгляд радость] [тебе]

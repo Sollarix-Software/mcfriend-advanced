@@ -8,3 +8,5 @@
 5. D'ici, ça porte. Attrape ! [взгляд прищур] [тебе]
 6. T'es monté haut. Attrape ! [взгляд удивление] [тебе]
 7. Tu attrapes ? Je lance ! [взгляд вопрос] [тебе]
+8. Hé, là-haut, le bois arrive ! [взгляд радость] [тебе]
+9. Tends les bras, je te lance ça en haut ! [взгляд обычный] [тебе]

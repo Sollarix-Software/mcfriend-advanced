@@ -10,3 +10,5 @@
 7. Ich hol dich ein! Muss nur das Bett verstauen. [тебе]
 8. Erst das Bett, dann das Abenteuer. [тебе]
 9. Geh nicht zu weit weg! Ich komme mit dem Bett. [тебе]
+10. Langsam, das Bett hat keine Pfoten! [тебе]
+11. Erst stelle ich das Bett ab, dann folge ich dir. [тебе]

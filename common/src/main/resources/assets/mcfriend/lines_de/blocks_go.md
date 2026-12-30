@@ -16,3 +16,5 @@
 13. Falls was ist, ich bin Erde holen. [тебе]
 14. Ich grab ein bisschen. Ist für einen guten Zweck. [тебе]
 15. Ich hol Erde, solange es noch hell ist. [тебе]
+16. Ich suche einen Platz zum Erdegraben. [тебе]
+17. Ich komme mit beiden Pfoten voll Erde zurück! [тебе]

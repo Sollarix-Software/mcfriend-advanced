@@ -21,3 +21,5 @@
 18. Voilà. Adieu, le duvet.
 19. La pluie a commencé, et personne m'a acheté de parapluie. [тебе]
 20. Mince. [пауза 1] Mouillé.
+21. La première goutte en plein sur le nez !
+22. Je viens de faire ma toilette pour rien.

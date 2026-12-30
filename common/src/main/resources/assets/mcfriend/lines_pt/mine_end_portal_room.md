@@ -11,3 +11,5 @@
 8. Moldura em cima de lava... não gosto nem um pouco. [взгляд настороженный] [голос спокойно]
 9. Essa moldura me dá arrepios. [взгляд настороженный] [голос спокойно]
 10. Pra que alguém ia querer uma moldura tão fundo debaixo da terra?
+11. Pra que tantos olhos numa moldura?
+12. A lava sob a moldura também é pro portal?

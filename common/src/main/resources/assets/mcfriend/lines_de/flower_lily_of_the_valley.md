@@ -11,3 +11,5 @@
 118. Riecht wunderbar! [взгляд радость] [тебе]
 119. Das gefällt mir echt! Danke! [взгляд радость] [тебе]
 120. Danke! Daran schnupper ich den ganzen Heimweg. [взгляд радость] [тебе]
+121. So viele Glöckchen und kein Ton! [взгляд удивление] [тебе]
+122. Maiglöckchen duften wie Wald nach einem Guss. [взгляд радость] [тебе]

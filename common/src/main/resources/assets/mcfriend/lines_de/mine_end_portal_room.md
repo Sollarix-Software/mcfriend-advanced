@@ -11,3 +11,5 @@
 8. Ein Rahmen über Lava... gefällt mir überhaupt nicht. [взгляд настороженный] [голос спокойно]
 9. Dieser Rahmen ist mir unheimlich. [взгляд настороженный] [голос спокойно]
 10. Wozu braucht jemand einen Rahmen tief unter der Erde?
+11. Wozu braucht ein Rahmen so viele Augen?
+12. Gehört die Lava drunter auch zum Portal?

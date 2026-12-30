@@ -7,3 +7,5 @@
 6. Tout doux, je parie.
 7. Je le caresserais bien...
 8. Il ronronne ? Ou c'est moi qui imagine.
+9. Hé, le moustachu, tu viens de quel toit ?
+10. Je reconnais la démarche de la famille. [не сидит]

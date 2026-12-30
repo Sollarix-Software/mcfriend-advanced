@@ -8,3 +8,5 @@
 6. Dá pra ordenhar isso?
 7. Ela é toda vermelha.
 8. CoguMUUUvaca! HEH-HEH! Eu mesmo inventei. [тебе]
+9. O canteiro de cogumelos saiu pra passear!
+10. Ela dá leite ou sopa?

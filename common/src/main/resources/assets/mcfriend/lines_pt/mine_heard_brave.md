@@ -34,3 +34,5 @@
 31. Alguém no escuro. Que saiba que eu tô vendo. [тебе] [кто-то] [в темноте] [взгляд прищур]
 32. Inimigo ali, no escuro. Não perco ele de vista. [тебе] [кто-то] [в темноте]
 33. Inimigo no escuro. Calma, tô com você. [тебе] [кто-то] [в темноте]
+34. Os ossos batendo entregaram o esqueleto. [тебе] [скелет]
+35. Pode fazer barulho, não tenho medo de aranha. [тебе] [паук]

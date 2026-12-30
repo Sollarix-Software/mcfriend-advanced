@@ -16,3 +16,5 @@
 13. Eisen für mich? Na, danke! [взгляд удивление] [тебе]
 14. Selbst drauf gekommen? Danke! [взгляд удивление] [тебе]
 15. Wow, Eisen! Genau, was ich brauchte. [взгляд удивление] [тебе]
+16. Ich hab doch noch gar nicht gefragt! [взгляд удивление] [тебе]
+17. Eisen geschenkt, wie nett! [взгляд радость] [тебе]

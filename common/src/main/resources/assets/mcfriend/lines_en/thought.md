@@ -8,3 +8,5 @@
 6. Smells like something tasty. Or maybe I'm imagining it. [взгляд вопрос]
 7. It's pretty here, if you look close enough. [взгляд радость]
 8. Owner said: slow and steady keeps the tail intact. [взгляд прищур]
+9. Do fish have favourite cats? [взгляд вопрос]
+10. I should invent a pocket for sunshine.

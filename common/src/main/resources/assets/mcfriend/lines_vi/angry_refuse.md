@@ -12,3 +12,5 @@
 8. Mình đang giận. Mèo giận thì không đi đâu hết.
 9. Cậu đánh mình. Mình không đi cùng cậu đâu.
 10. Để mình nghĩ xem. Nghĩ xong rồi. Không.
+11. Làm hòa trước rồi hẵng sai mình.
+12. Mình vẫn đang tức đến mức đập đuôi xuống sàn.

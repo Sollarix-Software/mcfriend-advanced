@@ -8,3 +8,5 @@
 6. Hoan hô, ánh sáng! Không cần phải sợ. [взгляд радость]
 7. Được rồi, chào buổi sáng. Cảm ơn vì đêm nay! [взгляд радость] [тебе]
 8. Đêm qua rồi! [взгляд радость] [тебе]
+9. Sáng rồi, giờ một mình mình cũng gan! [взгляд радость] [тебе]
+10. Cảm ơn, trời sáng thấy đường rồi. [взгляд радость] [тебе]

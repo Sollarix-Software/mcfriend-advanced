@@ -8,3 +8,5 @@
 6. Da ist ein Ozelot! Meinen Fisch teil ich nicht. Hätte ihn eh selbst gegessen.
 7. Ozelot! Da ist ein Ozelot! Erschreck ihn nicht!
 8. Ach du meine Güte! Ein Ozelot!
+9. Die Flecken da haben einen Schwanz!
+10. Der Ozelot schleicht leiser als ich.

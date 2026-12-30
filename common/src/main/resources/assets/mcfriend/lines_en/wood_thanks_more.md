@@ -7,3 +7,5 @@
 4. I'll take it. But I meant the axe. [взгляд прищур] [тебе]
 5. Thanks! Only you don't chop with this. [взгляд прищур] [тебе]
 6. Nice. But where's the axe? [взгляд вопрос] [тебе]
+7. Thanks, what do we fell the tree with? [взгляд вопрос] [тебе]
+8. Does the gift come with an axe? [взгляд прищур] [тебе]

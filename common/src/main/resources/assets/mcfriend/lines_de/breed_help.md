@@ -9,3 +9,5 @@
 6. Keine Sorge, ich kümmere mich um die Herde. [тебе]
 7. Hier, ein Happen für euch zwei, ja? [взгляд прищур]
 8. Bald gibt's Kleine! [взгляд радость] [тебе]
+9. Süßes Paar, füttern wir sie? [тебе]
+10. Ich bin für Nachwuchs, hol das Futter! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. De la lave juste à côté du minerai. Ma maîtresse l'aurait pas permis. [тебе]
 14. {ore}, {where}, mais la lave est juste là. T'as peut-être une idée ? [тебе] [взгляд вопрос] [голос вопрос]
 15. Non. Il y a de la lave, et je tiens à la vie. [тебе] [взгляд испуг]
+16. Un saut jusqu’au minerai, avec la lave dessous. [тебе]
+17. {ore} {where} peut attendre, enlevons la lave d’abord. [тебе]

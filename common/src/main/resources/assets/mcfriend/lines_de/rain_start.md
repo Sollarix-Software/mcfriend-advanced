@@ -21,3 +21,5 @@
 18. Das war's. Tschüss, Flauschigkeit.
 19. Es regnet, und keiner hat mir einen Regenschirm gekauft. [тебе]
 20. Verdammt. [пауза 1] Nass.
+21. Der erste Tropfen direkt auf die Nase!
+22. Gerade erst geputzt und schon war's umsonst.

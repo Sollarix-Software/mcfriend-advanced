@@ -15,3 +15,5 @@
 12. Merci ! Mon ventre te dit merci aussi. [тебе]
 13. Eh bien, merci ! [тебе]
 14. Merci, l'ami. Je l'oublierai pas. [тебе] [взгляд радость] [голос спокойно]
+15. Merci, je lorgnais déjà ta manche ! [тебе]
+16. Merci, je peux enfin arrêter de rentrer le ventre. [тебе]

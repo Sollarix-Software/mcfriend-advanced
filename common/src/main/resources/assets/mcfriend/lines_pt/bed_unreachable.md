@@ -12,3 +12,5 @@
 9. Tá. Vou dormir em outro lugar.
 10. Minha cama tá atrás de uma parede. Ótimo.
 11. Faz um caminho até a cama pra mim, vai? [тебе]
+12. Vejo a cama, mas não tem passagem.
+13. Abre um caminho até meu travesseiro? [тебе]

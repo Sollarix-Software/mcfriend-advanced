@@ -16,3 +16,5 @@
 13. Olha só, {ore} {where}. Agora é que {pickaxe} ia bem! [тебе] [взгляд удивление]
 14. Ótimo, {ore} {where}. Cadê {pickaxe} quando a gente precisa? [тебе] [взгляд недовольный] [голос ворчит]
 15. Ah, {ore} {where}... Se eu tivesse {pickaxe}! [тебе]
+16. Tem {ore} {where}, preciso de uma ferramenta melhor. [тебе]
+17. {ore} {where} vai esperar até eu conseguir {pickaxe}. [тебе]

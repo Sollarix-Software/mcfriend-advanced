@@ -10,3 +10,5 @@
 8. Ouf, c'était juste. [взгляд удивление]
 9. Essaie encore ! [взгляд прищур]
 10. Esquivé de justesse ! [взгляд испуг]
+11. Je suis déjà sur le côté ! [взгляд прищур]
+12. C’est passé entre mes moustaches ! [взгляд удивление]

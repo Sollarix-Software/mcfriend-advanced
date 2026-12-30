@@ -20,3 +20,5 @@
 37. Unterschlupf! Da drüben!
 38. Nur noch ein bisschen!
 40. Nass geb ich nicht auf!
+41. Um die Wette mit den Tropfen!
+42. Platz für den nassen Kater! [тебе]

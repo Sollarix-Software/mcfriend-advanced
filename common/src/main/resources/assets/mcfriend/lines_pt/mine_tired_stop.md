@@ -16,3 +16,5 @@
 13. Cavar cansa tanto... [тебе]
 14. Pronto, as patas tão falhando. [тебе]
 15. Um cochilo ia bem... Não cavo nem mais um bloco. [тебе]
+16. Tô exausto, termina esse veio pra mim? [тебе]
+17. Não aguento nem mais uma batida. [тебе]

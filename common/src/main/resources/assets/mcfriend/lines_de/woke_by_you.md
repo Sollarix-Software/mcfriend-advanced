@@ -51,3 +51,5 @@
 48. Da geht das beste Nickerchen aller Zeiten dahin. Okay, es war nicht das beste. [энергия 9-10]
 49. Ausgeruht für die ganze nächste Woche. [энергия 9-10]
 50. Ich bin wach! Voller Energie! [энергия 9-10]
+51. Gib mir mein Traumende zurück. [вена] [энергия 3-5]
+52. Na gut, ein Auge ist schon auf. [энергия 9-10] [взгляд прищур]

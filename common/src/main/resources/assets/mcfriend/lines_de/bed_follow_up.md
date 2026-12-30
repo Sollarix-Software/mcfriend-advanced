@@ -12,3 +12,5 @@
 9. Schlafwandelst du? Ich bin direkt hinter dir, nur für den Fall. [тебе]
 10. Lass mich nicht zurück! [тебе]
 11. Ich hatte so einen schönen Traum... egal, den träum ich später zu Ende. Los geht's. [тебе]
+12. Ich komme nach, sobald ich die Augen aufkriege. [тебе]
+13. Vergiss mich nicht unter der Decke! [тебе]

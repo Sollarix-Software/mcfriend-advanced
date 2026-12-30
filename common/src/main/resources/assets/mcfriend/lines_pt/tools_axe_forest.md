@@ -16,3 +16,5 @@
 13. Um momento, fabricando um machado. [взгляд радость] [тебе]
 14. Faço um machado e vou direto ao que interessa. [взгляд радость] [тебе]
 15. Primeiro o machado, não vou estragar minhas patas. [взгляд прищур] [тебе]
+16. Oficina debaixo da árvore, preciso de um machado. [тебе]
+17. Primeiro faço um machado para estas árvores. [тебе]

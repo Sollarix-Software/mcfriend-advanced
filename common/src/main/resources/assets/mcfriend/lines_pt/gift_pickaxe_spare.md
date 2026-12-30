@@ -16,3 +16,5 @@
 13. A segunda picareta chegou na hora certa. Valeu! [взгляд радость] [тебе]
 14. Você me deu outra picareta? Valeu, vou guardar de reserva. [взгляд вопрос] [тебе]
 15. Valeu! Uma pro trabalho, uma pro banco. [взгляд обычный] [тебе]
+16. Não vou ficar preso lá embaixo sem picareta! [взгляд радость] [тебе]
+17. Uma pra descer, outra pra voltar. [взгляд обычный] [тебе]

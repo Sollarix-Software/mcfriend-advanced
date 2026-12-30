@@ -9,3 +9,5 @@
 6. Tinha um machado, agora não tenho. [взгляд прищур] [тебе]
 7. O machado desistiu antes das árvores. [взгляд прищур] [тебе]
 8. Toma. Acabou o machado pra mim. [взгляд грусть] [тебе]
+9. Um último golpe e o machado partiu-se. [тебе] [взгляд грусть]
+10. Sem machado de reserva, trouxe isto tudo. [тебе] [взгляд грусть]

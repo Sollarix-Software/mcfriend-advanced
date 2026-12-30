@@ -14,3 +14,5 @@
 11. Peraí, o ferro ainda não derreteu! Devolve o combustível. [взгляд недовольный] [тебе]
 12. Que chato. Não tenho nada pra queimar! [взгляд недовольный] [тебе]
 13. Ei-ei-ei, e o fogo? Devolve o combustível! [взгляд недовольный] [тебе]
+14. Devolve que o fogo vai apagar! [взгляд недовольный] [тебе]
+15. Era o restinho do meu combustível! [взгляд недовольный] [тебе]

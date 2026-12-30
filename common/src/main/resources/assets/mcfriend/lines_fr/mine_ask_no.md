@@ -16,3 +16,5 @@
 13. Soupir... Reviens vite ! [тебе]
 14. Bon, d'accord. Je remonte. [тебе] [взгляд обычный]
 15. Soupir. La mine peut attendre. [тебе] [взгляд обычный]
+16. Alors tu me raconteras ce qu’il y a en bas ? [тебе]
+17. Je vais compter les minutes avant ton retour. [тебе]

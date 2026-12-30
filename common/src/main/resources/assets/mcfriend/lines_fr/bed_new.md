@@ -21,3 +21,5 @@
 18. Bel endroit. Je vais dormir ici. [сам]
 19. Merci pour le lit. J'ai remarqué. [тебе] [сам]
 20. Maintenant, j'ai un endroit où dormir. [сам]
+21. Ici je pourrai étendre mes pattes ! [колесом]
+22. Je marque ce lit avec mes poils. [сам]

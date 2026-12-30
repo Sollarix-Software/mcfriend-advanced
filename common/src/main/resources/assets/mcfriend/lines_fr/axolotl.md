@@ -7,3 +7,5 @@
 6. Un axolotl ! Un nom tout pourri pour un truc aussi mignon. Faut le renommer. Genre Akaki.
 7. Un axolotl ! Le seul poisson que je ne mangerais pas.
 8. Rigolo.
+9. Ses moustaches sont en éventail !
+10. Il sourit même sous l’eau.

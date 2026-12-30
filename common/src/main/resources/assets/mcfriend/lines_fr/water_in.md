@@ -14,3 +14,5 @@
 11. [пауза 2] Pourquoi... qu'est-ce que j'ai fait ?!
 12. OH ZUT !
 13. Vraiment pas mon jour aujourd'hui
+14. De l’eau dans mes oreilles !
+15. Finalement, je ne veux plus être poisson !

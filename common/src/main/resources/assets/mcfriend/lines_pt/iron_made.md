@@ -16,3 +16,5 @@
 13. Agora sou um gato sério. Tenho {item}! [взгляд прищур]
 14. Quem é o ferreiro aqui? Eu! Toma {item}. [взгляд прищур]
 15. Olha o que eu fiz de ferro! É {item}. [взгляд радость]
+16. Direto da bancada — {item}! [взгляд радость]
+17. Olha o que as barras viraram — {item}. [взгляд радость]

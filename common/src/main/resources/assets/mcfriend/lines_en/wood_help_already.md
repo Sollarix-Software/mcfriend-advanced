@@ -9,3 +9,5 @@
 6. What do you think I'm doing? [взгляд вопрос] [тебе]
 7. Already helping, look! [взгляд радость] [тебе]
 8. Can't you see? Chopping. [взгляд прищур] [тебе]
+9. Whose chopping do you think that is? [взгляд вопрос] [тебе]
+10. I’m already covered in wood chips! [взгляд удивление] [тебе]

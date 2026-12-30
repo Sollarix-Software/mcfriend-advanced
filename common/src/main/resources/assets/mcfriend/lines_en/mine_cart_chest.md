@@ -16,3 +16,5 @@
 13. Another minecart with a chest! [тебе] [снова]
 14. Another cart. Check it? [тебе] [снова] [взгляд вопрос] [голос вопрос]
 15. Another chest on wheels! [тебе] [снова] [взгляд удивление]
+16. What were they hauling in that chest? [тебе] [взгляд вопрос] [голос вопрос]
+17. Caught the chest before it rolled away! [тебе]

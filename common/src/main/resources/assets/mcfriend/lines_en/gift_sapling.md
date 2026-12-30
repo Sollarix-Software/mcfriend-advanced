@@ -16,3 +16,5 @@
 13. Thanks! I'll plant 'em in the grove. [тебе] [роща есть]
 14. Oh, saplings! The grove could use these. [тебе] [роща есть]
 15. Saplings! I'll start my own grove with these. [тебе] [рощи нет]
+16. There they are, my future trees! [тебе]
+17. I’ll plant them with the others. [тебе] [роща есть]

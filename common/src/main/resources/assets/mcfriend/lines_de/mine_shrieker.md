@@ -9,3 +9,5 @@
 6. Mein Fell sträubt sich... Psst. [тебе]
 7. Gehen wir einfach um das Ding herum, schön leise. [тебе]
 8. Keine Ahnung, was das ist, aber Schweigen ist Gold. [тебе]
+9. Tritt nicht drauf, das schreit bestimmt. [тебе]
+10. Auf Zehenspitzen, ich heb sogar den Schwanz. [тебе]
