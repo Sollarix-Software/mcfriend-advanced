@@ -62,6 +62,13 @@ public final class SkillPurchases {
         return reachable(FIGHT, FightProgress.NEED, OpenSkills.FIGHT, id);
     }
 
+    static boolean hasMiningPurchase() {
+        for (Node node : MINE) {
+            if (MineProgress.costsPoint(node.id()) && mineReachable(node.id())) return true;
+        }
+        return false;
+    }
+
     public static boolean mineReachable(String id) {
         return reachable(MINE, MineProgress.NEED, OpenSkills.MINE, id);
     }
