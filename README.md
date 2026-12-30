@@ -54,6 +54,10 @@ These changes came from the Kenshelent fork:
 - **`H` preview fix:** no shaking of the model and head (including with `EntityCulling`),
   the blue channel of the sky color is fixed.
 
+## Living Friendship
+
+Use **R** to meet a companion, offer a gift or start a game. **H** shows personality, relationships and shared memories. The [player guide (Russian)](docs/LIVING_FRIENDSHIP.md) covers house permissions, rooms, visits, fishing lessons, dreams and ear styles.
+
 ## Languages
 
 The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English
