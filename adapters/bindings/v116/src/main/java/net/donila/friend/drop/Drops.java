@@ -42,9 +42,10 @@ public final class Drops {
             Taken received(ItemEntity dropped, ItemStack lying, int taken) {
                 pop(who);
                 Entity owner = ItemOwner.of(dropped);
+                BoryaEntity borya = who instanceof BoryaEntity ? (BoryaEntity)who : null;
                 Taken pickup = new Taken(Stacks.copyWithCount(lying, taken), owner instanceof PlayerEntity ? (PlayerEntity)owner : null,
-                    ServerValues.age(dropped), who instanceof BoryaEntity && ((BoryaEntity)who).throwName2().isGift(dropped));
-                if (who instanceof BoryaEntity borya) borya.throwName2().receivedRequest(borya, dropped.getUuid(), pickup);
+                    ServerValues.age(dropped), borya != null && borya.throwName2().isGift(dropped));
+                if (borya != null) borya.throwName2().receivedRequest(borya, dropped.getUuid(), pickup);
                 return pickup;
             }
         }.collect(who.getEntityWorld().getNonSpectatingEntities(ItemEntity.class, where), into, wanted);
