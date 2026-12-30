@@ -109,9 +109,14 @@ a violation fails the build.
 
 ### Build targets
 
-**1.1.0-rc.2 is planned for 20 Minecraft versions and 58 separate JARs.**
-The eight regular CI targets below retain their `stable` status. The other
-50 builds are release candidate ports with limited gameplay and integration testing.
+**1.1.0 ships eight stable JARs** for Minecraft 1.16.5, 1.20.1 and 1.21.1.
+See the [stable targets](#regular-ci-targets) below for the loader versions.
+
+#### Earlier release candidate
+
+[1.1.0-rc.2](https://github.com/Sollarix-Software/mcfriend-advanced/releases/tag/v1.1.0-rc.2)
+also included 50 experimental ports with limited gameplay and integration testing.
+The table shows the full RC.2 inventory.
 
 | Minecraft | Fabric | Forge | NeoForge | JARs |
 |---|---:|---:|---:|---:|
