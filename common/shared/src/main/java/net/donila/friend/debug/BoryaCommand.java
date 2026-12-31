@@ -61,7 +61,7 @@ public final class BoryaCommand {
     }
 
     // The host may manage world AI even when cheats are off. Child permissions remain independent.
-    private static boolean canUseRoot(CommandSourceStack source) {
+    static boolean canUseRoot(CommandSourceStack source) {
         return rootAllowed(source.hasPermission(2), canManageAi(source));
     }
 
@@ -71,7 +71,11 @@ public final class BoryaCommand {
 
     static boolean canManageAi(CommandSourceStack source) {
         var server = source.getServer();
-        return CompanionCommands.canManageAi(server.isDedicatedServer(), source.getPlayer() != null, source.hasPermission(2),
+        boolean operator = source.hasPermission(2);
+        // Minecraft probes command restrictions during login with a serverless compilation context.
+        // Only its explicit permission level applies, just as for other non-player sources.
+        if (server == null) return operator;
+        return CompanionCommands.canManageAi(server.isDedicatedServer(), source.getPlayer() != null, operator,
             !server.isDedicatedServer() && source.getPlayer() != null && server.isSingleplayerOwner(source.getPlayer().getGameProfile()));
     }
 

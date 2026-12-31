@@ -241,3 +241,19 @@ level-seed=140
 }
 
 apply from: '../../gradle/shared-sources.gradle'
+
+// 26.1–26.3 inspect command restrictions with Commands.createCompilationContext during login.
+if (gameMinor <= 3) {
+    def commands = tasks.named('compilePortProbes', JavaCompile) {
+        source '../../tests/ports/commands/CommandSyncAcceptance.java'
+    }
+    def sync = tasks.register('commandSyncAcceptance', JavaExec) {
+        group = 'verification'
+        classpath = files(commands) + sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+        mainClass.set('net.donila.friend.debug.CommandSyncAcceptance')
+        javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+        maxHeapSize = '1g'
+        doFirst { workingDir temporaryDir }
+    }
+    tasks.named('worldSaveAcceptance') { dependsOn sync }
+}
