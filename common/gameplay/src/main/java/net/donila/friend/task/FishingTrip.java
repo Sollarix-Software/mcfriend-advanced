@@ -60,6 +60,10 @@ final class FishingTrip {
             owner.tell("Дай Боре удочку");
             return null;
         }
+        if (!PlayWorld.space(who)) {
+            owner.tell("Проверь берег, удочку и место в мешке");
+            return null;
+        }
         trip.site = PlayWorld.shore(who, trip.progress, "fun_fish_lake".equals(order), "tournament".equals(order));
         if (trip.site == null) {
             owner.tell("Нет безопасного берега рядом");

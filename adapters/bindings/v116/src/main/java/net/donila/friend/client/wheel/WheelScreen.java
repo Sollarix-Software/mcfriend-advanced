@@ -187,6 +187,8 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
     }
 
     @Override public void pick(WheelShow.Answer answer) {
+        // A server lobby can arrive before the regular closing animation finishes.
+        if (answer.id().startsWith("fun_new_") || "fun_refresh".equals(answer.id())) this.client.openScreen(null);
         Platform.get().sendToServer(new WheelPick(answer.id(), this.wheel.bed()));
         if (this.client.player != null) {
             this.client.player.sendMessage((Text)new LiteralText((String)(Language.tr("Выбрано: ") + Language.tr(TrackingWheel.shownText(answer)))), true);

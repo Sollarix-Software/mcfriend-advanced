@@ -115,9 +115,11 @@ public abstract class PlayBindings {
             return false;
         }
         int aim(Body p) {
+            Vec3 from = ErrandWorld.eyes(p.body);
+            var hit = world.clip(GameCompat.blockRay(from, from.add(p.body.getLookAngle().scale(5))));
+            if (hit.getType() != HitResult.Type.BLOCK) return -1;
             for (int i = 0; i < chimes.length; i++) {
-                Vec3 toward = ErrandWorld.center(chimes[i]).subtract(ErrandWorld.eyes(p.body));
-                if (toward.length() < 5 && p.body.getLookAngle().dot(toward.normalize()) > 0.986) return i;
+                if (hit.getBlockPos().equals(chimes[i])) return i;
             }
             return -1;
         }
@@ -204,8 +206,8 @@ public abstract class PlayBindings {
         Snowball snowball = new Snowball(EntityType.SNOWBALL, world);
         snowball.setOwner(cat);
         snowball.setPos(cat.getX(), cat.getEyeY() - .1, cat.getZ());
-        snowball.shoot(target.getX() - cat.getX(), target.getEyeY() - cat.getEyeY() + cat.distanceTo(target) * .1,
-            target.getZ() - cat.getZ(), 1.4F, 5F);
+        double rise = target.getY() + target.getBbHeight() * .55 - snowball.getY() + cat.distanceToSqr(target) * .008;
+        snowball.shoot(target.getX() - cat.getX(), rise, target.getZ() - cat.getZ(), 1.4F, 3F);
         world.addFreshEntity(snowball);
     }
 

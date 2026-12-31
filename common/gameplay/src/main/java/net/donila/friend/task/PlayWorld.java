@@ -64,9 +64,11 @@ final class PlayWorld extends PlayBindings {
             ErrandWorld.send(cat, ErrandWorld.block(other.body));
         }
 
-        void escape(Actor other, boolean hide) {
+        void escape(Arena arena, Actor other, boolean hide) {
             if (cat == null) return;
-            evade(cat, other, hide);
+            // Retreat toward the play area before another sprint could cross the boundary.
+            if (arena.range(this, false) > (hide ? 14 : 21)) arena.explore(cat);
+            else evade(cat, other, hide);
         }
 
         void shoot(Actor other) {

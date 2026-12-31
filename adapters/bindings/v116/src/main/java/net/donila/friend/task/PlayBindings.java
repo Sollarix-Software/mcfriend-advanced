@@ -109,9 +109,13 @@ public abstract class PlayBindings {
             return false;
         }
         int aim(Body p) {
+            Vec3d from = ErrandWorld.eyes(p.body);
+            net.minecraft.util.hit.BlockHitResult hit = world.raycast(new RaycastContext(from,
+                from.add(p.body.getRotationVec(1.0F).multiply(5)), RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE, p.body));
+            if (hit.getType() != HitResult.Type.BLOCK) return -1;
             for (int i = 0; i < chimes.length; i++) {
-                Vec3d toward = ErrandWorld.center(chimes[i]).subtract(ErrandWorld.eyes(p.body));
-                if (toward.length() < 5 && p.body.getRotationVec(1.0F).dotProduct(toward.normalize()) > 0.986) return i;
+                if (hit.getBlockPos().equals(chimes[i])) return i;
             }
             return -1;
         }

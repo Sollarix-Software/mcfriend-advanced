@@ -1,11 +1,52 @@
 package net.donila.friend.wheel;
 
+import io.netty.buffer.Unpooled;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class WheelAcceptance {
     private WheelAcceptance() {}
+
+    /** Exercise the request, reply and selection codecs without opening extra screens on the UI probes. */
+    public static WheelShow open(ServerPlayer player) {
+        var wire = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            new WheelAsk(WheelAsk.NOWHERE).write(wire);
+            var menu = WheelMenu.show(new Wheel.Session(player, null), WheelAsk.read(wire));
+            if (menu == null) throw new IllegalStateException("missing server menu for " + player.getName().getString());
+            menu.write(wire);
+            return WheelShow.read(wire);
+        } finally {
+            wire.release();
+        }
+    }
+
+    public static boolean pick(ServerPlayer player, String id) {
+        var wire = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            new WheelPick(id, WheelAsk.NOWHERE).write(wire);
+            return Wheel.chooseFromWindow(player, WheelPick.read(wire));
+        } finally {
+            wire.release();
+        }
+    }
+
+    public static void lobby(ServerPlayer host, BoryaEntity cat) {
+        var session = new Wheel.Session(host, null);
+        var menu = open(host);
+        if (menu.answer().stream().noneMatch(a -> "fun_new_HIDE".equals(a.id()) && a.may())
+                || Wheel.takeSelection(host) != cat
+                || !WheelMenu.choose(session, new WheelPick("fun_new_HIDE", WheelAsk.NOWHERE), cat))
+            throw new IllegalStateException("shared game unavailable: " + menu.answer());
+        var lobby = WheelMenu.lobby(session, cat);
+        for (String action : new String[]{"fun_start", "fun_refresh"}) {
+            if (lobby == null || lobby.answer().stream().noneMatch(a ->
+                    action.equals(a.id()) && a.folder().isEmpty() && a.may()))
+                throw new IllegalStateException("missing " + action + " in multiplayer lobby");
+        }
+    }
 
     private static boolean offers(ServerPlayer player, BoryaEntity who, String id) {
         return Wheel.answer(player, who, null).stream().anyMatch(a -> id.equals(a.id()));
