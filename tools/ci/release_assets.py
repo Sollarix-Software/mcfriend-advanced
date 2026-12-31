@@ -27,22 +27,24 @@ def publication_targets(version):
     """Use one inventory for builds, validation, update feeds and both storefronts."""
     match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-[0-9A-Za-z.]+)?", version)
     require(match, f"Invalid release version: {version}")
-    if tuple(map(int, match.groups())) >= (1, 1, 1):
+    current = tuple(map(int, match.groups())) >= (1, 1, 1)
+    # Storefront retries must match immutable releases, even after new ports land.
+    games = {"1.16.5", "1.20.1", "1.21.1"}
+    if current or version == "1.1.0-rc.2":
+        games.update(f"1.21.{n}" for n in range(2, 12))
+        games.update(("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"))
+    required = {f"{loader}-{game}" for game in games for loader in ("fabric", "forge", "neoforge")}
+    required.difference_update({"neoforge-1.16.5", "forge-1.21.2"})
+    if current:
         selected = {name: row for name, row in REGISTRY.items()
                     if row["status"] in {"stable", "adapters", "experimental"}}
-        require(len(selected) >= 58, "Incomplete release matrix (expected at least 58 builds)")
+        require(required <= selected.keys(), f"Missing release builds: {sorted(required - selected.keys())}")
         for name, row in selected.items():
             require("project" in row, f"Missing project for {name}")
         return selected
 
-    # Storefront retries must match immutable releases, even after new ports land.
-    games = {"1.16.5", "1.20.1", "1.21.1"}
-    if version == "1.1.0-rc.2":
-        games.update(f"1.21.{n}" for n in range(2, 12))
-        games.update(("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"))
-    selected = {name: row for name, row in REGISTRY.items()
-                if name.split("-", 1)[1] in games and name not in {"neoforge-1.16.5", "forge-1.21.2"}}
-    require(len(selected) == (58 if version == "1.1.0-rc.2" else 8), "Incomplete historical inventory")
+    selected = {name: row for name, row in REGISTRY.items() if name in required}
+    require(selected.keys() == required, "Incomplete historical inventory")
     if re.fullmatch(r"1\.0\.[0-4](?:-.*)?", version):
         selected.pop("neoforge-1.20.1")
         selected.pop("forge-1.16.5")

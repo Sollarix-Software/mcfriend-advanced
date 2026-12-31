@@ -4,6 +4,7 @@ import json
 from contextlib import chdir
 from unittest.mock import patch
 import candidate
+import release_assets
 import os
 from pathlib import Path
 import re
@@ -71,6 +72,15 @@ class ReleaseSafety(unittest.TestCase):
             self.assertEqual(row["modern"], mc in games)
             self.assertEqual(bool(row["gradle"]), mc in games[1:])
         self.assertIn("fromJSON(needs.verify-version.outputs.builds)", WORKFLOW)
+
+    def test_future_port_cannot_replace_a_missing_build(self):
+        registry = release_assets.REGISTRY
+        with patch.dict(registry, {"fabric-26.5": registry["fabric-26.4.1"]}):
+            self.assertIn("fabric-26.5", publication_targets("1.2.0"))
+            self.assertNotIn("fabric-26.5", publication_targets("1.1.0-rc.2"))
+            del registry["fabric-1.21.1"]
+            with self.assertRaisesRegex(ValueError, "fabric-1.21.1"):
+                publication_targets("1.2.0")
 
     def test_rehearsal_cannot_publish(self):
         rehearsal, publish = WORKFLOW.split("\n  publish:\n")

@@ -43,6 +43,8 @@ _COMMON = {
     "AFTER_PLAYER_CHANGE_LEVEL": "AFTER_PLAYER_CHANGE_WORLD",
     ".clientboundPlay()": ".playS2C()",
     ".serverboundPlay()": ".playC2S()",
+    "ClientboundPlayChannelEvents": "S2CPlayChannelEvents",
+    "ServerboundPlayChannelEvents": "C2SPlayChannelEvents",
 }
 _BEFORE_11 = {
     "Identifier": "ResourceLocation",
