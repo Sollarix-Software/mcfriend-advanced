@@ -49,9 +49,8 @@ abstract class SkillBackdrop {
     }
 
     static void captureAndBlur(GuiGraphics g, Minecraft client, ScreenCapture capture, float partialTick,
-                               double fade, boolean clearBefore) {
+                               double fade) {
         g.flush();
-        if (clearBefore) clearDepth();
         capture.capture(client, fade);
         blurAndRestore(client, partialTick);
     }
@@ -78,9 +77,16 @@ abstract class SkillBackdrop {
     static void draw(GuiGraphics g, Minecraft client, ScreenCapture capture, SkillsScreen parent,
                      ResourceLocation dimming, int width, int height, float partialTick, double fade) {
         parent.render(g, -10000, -10000, partialTick);
-        captureAndBlur(g, client, capture, partialTick, fade, !SkillPlatform.CLEAR_AFTER_BLUR);
+        // The 1.21.1 post-process can leave the foreground behind the blurred depth buffer.
+        // Match BranchScreen on that renderer and keep the older transition on 1.20.1.
+        if (SkillPlatform.CLEAR_AFTER_BLUR) {
+            captureAndBlur(g, client, capture, partialTick, fade);
+        } else {
+            g.flush();
+            prepareBranch(client, partialTick);
+        }
         FightScreen.picture2(g, dimming, 0, 0, width, height, 0, 0, 512, 288, 512, 288);
-        capture.blend(g, width, height, fade);
+        if (SkillPlatform.CLEAR_AFTER_BLUR) capture.blend(g, width, height, fade);
         finishBranch(g);
     }
 

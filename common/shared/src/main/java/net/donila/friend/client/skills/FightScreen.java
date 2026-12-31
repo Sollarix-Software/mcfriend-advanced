@@ -265,6 +265,10 @@ public class FightScreen extends Screen {
         SkillAnimation.timeN(in.was, "очко", 30.0, tr, () -> z2(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1));
     }
 
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        // SkillBackdrop draws the background before the tree, as in BranchScreen.
+    }
+
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         long now = Util.getMillis();
         this.arrangement();

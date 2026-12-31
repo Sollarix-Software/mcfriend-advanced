@@ -37,7 +37,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, FIGHT, MINE, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -143,6 +143,24 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     require(game.screen instanceof BranchScreen screen && screen != this.branch
                         && screen.getTitle().getString().equals(Branches.BUILDING.name()), "Building branch opened");
                     screenshot(game, "building");
+                    game.screen.onClose();
+                    this.tree.openFight();
+                    next(Stage.FIGHT);
+                }
+                case FIGHT -> {
+                    if (elapsed < 1900) return;
+                    require(game.screen instanceof FightScreen, "combat tree stayed open");
+                    checkFrame(game, "fight", 0xB13B36);
+                    game.screen.onClose();
+                    this.tree.openMine();
+                    next(Stage.MINE);
+                }
+                case MINE -> {
+                    if (elapsed < 1900) return;
+                    require(game.screen instanceof MineScreen, "mining tree stayed open");
+                    checkFrame(game, "mine", 0x3F311D);
+                    game.screen.onClose();
+                    require(game.screen == this.tree, "return to skill tree");
                     System.out.println("CI_FABRIC_SKILL_PANEL_OK");
                     next(Stage.DONE);
                     game.stop();
@@ -280,6 +298,22 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private static boolean click(Screen screen, AbstractButton button) {
         return button != null && screen.mouseClicked(button.getX() + button.getWidth() / 2.0,
             button.getY() + button.getHeight() / 2.0, 0);
+    }
+
+    // The thin red and brown frame strips in skills/{fight,mine}/frame.png
+    // must keep their original pixels even at maximum vanilla menu blur.
+    private static void checkFrame(Minecraft game, String name, int rgb) throws Exception {
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(OUTPUT.resolve(name + ".png"));
+            int matches = 0;
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getPixelRGBA(x, y);
+                    if ((Integer.reverseBytes(pixel) >>> 8) == rgb) matches++;
+                }
+            }
+            require(matches > 100, name + " frame missing or blurred, pixels=" + matches);
+        }
     }
 
     private static void screenshot(Minecraft game, String name) throws Exception {
