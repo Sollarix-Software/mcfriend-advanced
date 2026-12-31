@@ -157,6 +157,21 @@ class PortMatrix(unittest.TestCase):
                 self.assertEqual('event.getHealthDamage()' in source, split)
                 self.assertEqual('event.getNewDamage()' in source, not split)
 
+    def test_wheel_mouse_buttons_follow_minecraft(self):
+        # All loaders start with the 26.4 wheel. The 26.3 SDL buttons are 1/3,
+        # while 26.1 and 26.2 use 0/1 and inherit the same adapter rules.
+        source = 'mouseEvent.buttonInfo().isLeftMouse(), mouseEvent.buttonInfo().isRightMouse()'
+        for layer in ('v263', 'v262', 'v261'):
+            rules = ROOT / 'adapters/ports' / layer / 'api.json'
+            for name, old, new in json.loads(rules.read_text(encoding='utf-8')):
+                if not name or name == 'WheelScreen.java':
+                    source = source.replace(old, new)
+            with self.subTest(layer=layer):
+                buttons = [''.join(arg.split()).strip('()') for arg in source.split(',')]
+                self.assertEqual(buttons, [
+                    'mouseEvent.button()==com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_' + side
+                    for side in ('LEFT', 'RIGHT')])
+
     def test_snowball_hit_owner_and_bed_rules(self):
         # Snowball inherits its hit handler only from 26.4 onward. Earlier ports must
         # target the class declaring the method or Mixin fails when the game starts.
